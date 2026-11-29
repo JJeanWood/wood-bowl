@@ -83,6 +83,10 @@ h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .effet{margin:6px 0 0;font-size:13.5px;color:var(--creme-sourde);min-height:1.4em}
 select{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--trait);border-radius:4px;padding:9px 10px}
+/* les listes déroulantes suivent le thème : fond de la planche, texte crème (sinon le téléphone ouvre une liste blanche illisible) */
+html{color-scheme:dark}
+select{background:var(--planche);color:var(--creme)}
+select option,select optgroup{background:var(--planche);color:var(--creme)}
 
 /* États et équilibre */
 .etats{display:flex;flex-wrap:wrap;gap:6px}
