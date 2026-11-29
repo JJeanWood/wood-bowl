@@ -1116,7 +1116,7 @@ function trophees(S){
   ];
   regles.forEach(([f,txt],k)=>{
     const o=tous.slice().sort((a,b)=>f(b)-f(a)||a.p.sm-b.p.sm)[0];if(!o||f(o)<=0)return;
-    const e={titre:CRITERES[k].titre,grand:!!CRITERES[k].grand,nom:o.p.nom,race:o.p.race,tete:o.p.tete,poste:o.p.poste,club:o.T.court,couleur:o.T.couleur,moi:estH(o.T),saison:S.saison,detail:txt(o)};if(S.multi)e.cid=o.T.id;
+    const e={titre:CRITERES[k].titre,grand:!!CRITERES[k].grand,pid:o.p.id,nom:o.p.nom,race:o.p.race,tete:o.p.tete,poste:o.p.poste,club:o.T.court,couleur:o.T.couleur,moi:estH(o.T),saison:S.saison,detail:txt(o)};if(S.multi)e.cid=o.T.id;
     if(k===0){o.p.etoiles=(o.p.etoiles||0)+1;STATS.forEach(x=>{o.p[x]=clamp(o.p[x]+3,10,99);o.p.cap[x]=Math.max(o.p.cap[x],o.p[x])})}
     S.fame.push(e);out.push(e);
     /* LABO : chaque titre compte pour devenir une légende maison */
@@ -1332,10 +1332,14 @@ function migrerLabo(o){
   const tq=p=>{if(p&&p.poste==='Trois-quarts')p.poste=p.f>=p.v?'Cogneur':'Coureur'};o.teams.forEach(T=>T.joueurs.forEach(tq));(o.marche||[]).forEach(tq);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>tq(a.p));(o.fame||[]).forEach(tq);
   /* LABO : les anciens tableaux comptent pour la légende maison */
   /* les tableaux gagnés avant les légendes maison comptent ; ceux qui en ont deux ou plus entrent tout de suite dans la légende */
-  if(o.fame&&!o.tabV2){o.tabV2=1;const n={},n2={};o.fame.forEach(e=>{if(e.legM||!e.tete)return;const k=CRITERES.findIndex(c=>c.titre===e.titre);if(k<0)return;(n[e.nom+'|'+e.tete]=n[e.nom+'|'+e.tete]||[]).push(k);(n2[e.nom+'|'+e.race]=n2[e.nom+'|'+e.race]||[]).push(k)});
-    /* si le portrait a changé depuis (doublons de visages corrigés), on le reconnaît à son nom et à son peuple */
-    const homonymes={};o.teams.forEach(T=>T.joueurs.forEach(p=>{const c=p.nom+'|'+p.race;homonymes[c]=(homonymes[c]||0)+1}));
-    o.teams.forEach(T=>T.joueurs.forEach(p=>{const t=n[p.nom+'|'+p.tete]||(homonymes[p.nom+'|'+p.race]===1?n2[p.nom+'|'+p.race]:null);if(!t)return;p.titres=t.slice();p.tab=t.length;if(p.tab>=LEG_SEUIL&&!p.leg&&!p.mort)promouvoirLegende(o,p,T)}))}
+  /* recompté à chaque ouverture : un joueur reconnu au mur (même nom et même portrait, sinon même nom s'il est le seul à le porter) */
+  if(o.fame){const parNom={},parTete={};o.fame.forEach(e=>{if(e.legM)return;const k=CRITERES.findIndex(c=>c.titre===e.titre);if(k<0)return;if(e.pid!=null)return;(parNom[e.nom]=parNom[e.nom]||[]).push(e);(parTete[e.nom+'|'+e.tete]=parTete[e.nom+'|'+e.tete]||[]).push(e)});
+    const parId={};o.fame.forEach(e=>{if(!e.legM&&e.pid!=null){const k=CRITERES.findIndex(c=>c.titre===e.titre);if(k>=0)(parId[e.pid]=parId[e.pid]||[]).push(k)}});
+    const homonymes={};o.teams.forEach(T=>T.joueurs.forEach(p=>{homonymes[p.nom]=(homonymes[p.nom]||0)+1}));
+    o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.mort)return;const anciens=parTete[p.nom+'|'+p.tete]||(homonymes[p.nom]===1?parNom[p.nom]:null)||[];
+      const t=anciens.map(e=>CRITERES.findIndex(c=>c.titre===e.titre)).concat(parId[p.id]||[]);if(!t.length)return;
+      if(t.length>(p.tab||0)){p.titres=t;p.tab=t.length}
+      if(p.tab>=LEG_SEUIL&&!p.leg)promouvoirLegende(o,p,T)}))}
   /* les piliers d'avant les mastodontes deviennent des mastodontes (avec un visage d'espèce) */
   const masto=p=>{if(p&&p.poste==='Pilier'&&!p.espece&&!p.leg){p.race='mastodonte';p.espece=pick(ESPECE_IDS);p.sexe='m';p.tete=choisirPortrait(o,'mastodonte','std','m',p.espece)}};
   o.teams.forEach(T=>T.joueurs.forEach(masto));(o.marche||[]).forEach(masto);const tous=p=>mainsDe(p);
