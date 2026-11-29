@@ -967,3 +967,10 @@ body::after{content:"LABO";position:fixed;top:6px;right:6px;z-index:999;backgrou
 .place.tj-gris{opacity:.75}
 
 html.theme-programme .barre-ch i.d,html.theme-carte .barre-ch i.d{color:#fff}
+
+/* LABO : la confiance du stratège */
+.rapport .confiance{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13.5px}
+.rapport .barre-conf{flex:0 0 110px;height:8px;border-radius:4px;background:var(--trait);overflow:hidden}
+.rapport .barre-conf i{display:block;height:100%;background:var(--or)}
+.rapport ul.raisons{margin:3px 0 0;padding-left:18px;font-size:13.5px;color:var(--creme-sourde)}
+.rapport ul.raisons b{color:var(--creme)}

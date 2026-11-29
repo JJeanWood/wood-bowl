@@ -204,6 +204,16 @@ function entete(){
 const CONSIGNES={prudent:'On protège ses joueurs : moins de blessés et de cartons chez vous, attaque plus timide.',normal:'On joue, on cogne un peu. Ni fou ni sage.',brutal:"On vise les genoux : plus de blessés en face, mais des cartons si l'arbitre regarde."};
 const NOM_CONSIGNE={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const CITATIONS=[["« J'ai rêvé de ce match cette nuit. Faites-moi confiance. »","« Mon petit doigt me dit des choses. Il se trompe parfois. »"],["« J'ai jeté un œil à leurs derniers matchs, entre deux chopes. »","« Rien de sûr, mais je sens quelque chose. »"],["« J'ai mes informateurs à la buvette adverse. »","« Le vent tourne, et je sais dans quel sens. »"],["« J'ai lu leurs carnets d'entraînement. Ne me demandez pas comment. »","« Tout est écrit. Il suffit de savoir lire les bleus. »"],["« Je connais ce match. Je l'ai déjà gagné trois fois dans ma tête. »","« Ils ne le savent pas encore, mais ils ont déjà perdu. »"]];
+/* ce qui fait dire au stratège ce qu'il dit */
+const DIT_TAC=t=>TACTIQUES[t].nom.toLowerCase();
+function raisonsHTML(r){
+  const L=[];
+  if(r.vide)L.push('Aucun match à étudier : il se fie à leur réputation.');
+  (r.traces||[]).forEach(x=>L.push((x.moi?'À l\'aller contre vous (journée '+(x.j+1)+')':'Contre '+esc(x.club)+(r.niv>=2&&x.genre?', une équipe '+GENRES[x.genre]:'')+' (journée '+(x.j+1)+(x.s!==S.saison?', saison passée':'')+')')+', ils ont joué <b>'+DIT_TAC(x.t)+'</b>, consigne '+NOM_CONSIGNE[x.c]+'.'));
+  if(r.humeur)L.push(L.length?'Et puis : '+r.humeur+'.':r.humeur.charAt(0).toUpperCase()+r.humeur.slice(1)+'.');
+  if(!L.length)return'';
+  return'<p class="note" style="margin:4px 0 0"><b>Ce qui le fait dire</b> (il '+FOUILLE[r.niv]+') :</p><ul class="raisons">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
 function rapportHTML(adv){
   const r=S.rapport;const moi=moiT();
   if(!r)return'<div class="rapport"><span class="qui">Aucun stratège</span><p class="note" style="margin-top:4px">Embauchez un stratège dans l\'onglet Club pour connaître les intentions adverses et recevoir des conseils.</p></div>';
@@ -214,7 +224,9 @@ function rapportHTML(adv){
     +(men?'<li>Homme à surveiller : <b>'+esc(men.nom)+'</b> ('+men.poste.toLowerCase()+', '+pl(men.sb,'but')+' cette saison).</li>':'')
     +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+TACTIQUES[r.tacPrediction].nom.toLowerCase()+'</b>.</li>':'')
     +'<li>Conseil : consigne <b>'+NOM_CONSIGNE[r.conseil]+'</b>'+(r.tacConseil?', plan <b>'+TACTIQUES[r.tacConseil].nom.toLowerCase()+'</b>':'')+(men?', marquer '+esc(men.nom):'')+'.</li></ul>'
-    +'<p class="note" style="margin-top:4px">Fiabilité de ce stratège : environ '+Math.round(K.fiab[st.niv+1]*100)+' %. S\'il a vu juste et que vous suivez sa consigne : +'+K.plan[st.niv+1]+' % sur le terrain.</p></div>';
+    +raisonsHTML(r)
+    +'<div class="confiance"><div class="barre-conf"><i style="width:'+Math.round((r.conf||0)*100)+'%"></i></div><span>Confiance : <b>'+Math.round((r.conf||0)*100)+' %</b> <small>(au mieux '+Math.round(K.fiab[st.niv+1]*100)+' % pour ce stratège)</small></span></div>'
+    +'<p class="note" style="margin-top:4px">S\'il a vu juste sur leur consigne et que vous suivez la sienne : +'+K.plan[st.niv+1]+' % sur le terrain.</p></div>';
 }
 function blocEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const ids=new Set(actifs.map(e=>e.id));const n=compterPostes(tit);
@@ -478,11 +490,11 @@ function courbe(){
   const pts=d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
   return'<svg class="courbe" viewBox="0 0 '+w+' '+hh+'" preserveAspectRatio="none" role="img" aria-label="Évolution de la caisse sur les dernières journées"><line x1="0" x2="'+w+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#e8735c" stroke-dasharray="4 4" stroke-width="1"/><polyline points="0,'+hh+' '+pts+' '+w+','+hh+'" fill="rgba(232,184,78,.15)" stroke="none"/><polyline points="'+pts+'" fill="none" stroke="#e8b84e" stroke-width="2.5" vector-effect="non-scaling-stroke"/><circle cx="'+X(d.length-1)+'" cy="'+Y(d[d.length-1])+'" r="4" fill="#e8b84e"/></svg><p class="note" style="margin-top:2px">Caisse sur les '+d.length+' dernières journées (pointillés : zéro).</p>';
 }
-const POURQUOI_STAFF={prep:'Vos joueurs récupèrent plus vite, progressent plus et guérissent plus tôt.',chin:'Le marché vous propose plus de joueurs, avec des notes plus précises.',strat:'Il devine le plan adverse, conseille vos ordres et rend le pronostic plus sûr.'};
+const POURQUOI_STAFF={prep:'Vos joueurs récupèrent plus vite, progressent plus et guérissent plus tôt.',chin:'Le marché vous propose plus de joueurs, avec des notes plus précises.',strat:'Il épluche les matchs de votre adversaire, devine son plan et sa consigne, et vous conseille. Plus il est bon, plus il fouille loin.'};
 function effetSimple(r,n){const f=['un peu','correctement','bien','très bien','remarquablement'][n];
   if(r==='prep')return'Soigne et fait progresser '+f+(n>=2?', peut sauver un joueur mortellement touché':'');
   if(r==='chin')return K.marche[n+1]+' joueurs au marché, notes à ±'+K.bruit[n+1]+(K.remise[n+1]?', '+K.remise[n+1]+' % de remise':'');
-  return'Voit juste '+Math.round(K.fiab[n+1]*100)+' fois sur 100, +'+K.plan[n+1]+' % si vous suivez son conseil';}
+  return FOUILLE[n].charAt(0).toUpperCase()+FOUILLE[n].slice(1)+' ; confiance jusqu\'à '+Math.round(K.fiab[n+1]*100)+' %, +'+K.plan[n+1]+' % si vous suivez son conseil';}
 function vueClubComplet(){
   const moi=moiT();const pr=previsionParMatch(S);const sp=sponsorDe(S.sponsor);
   const lig=(l,v)=>'<tr><td>'+l+'</td><td class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v>0?'+':'')+v+' po</td></tr>';

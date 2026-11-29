@@ -177,7 +177,7 @@ const ROLE_IDS=['prep','chin','strat'];
 const K={
   gain:[.75,.85,1,1.12,1.25,1.4], fatigue:[5,4,4,3,2,1], recup:[0,1,3,5,7,9], guerison:[0,.05,.12,.2,.3,.45], sauvetage:[0,0,0,.1,.2,.35],
   marche:[5,6,7,8,9,10], bruit:[12,10,7,4,2,0], remise:[0,0,0,5,10,15],
-  fiab:[0,.55,.7,.8,.9,.97], plan:[0,1,2,3,4,6], marquage:[.88,.86,.83,.8,.77,.72]
+  fiab:[0,.55,.7,.8,.9,.97], plan:[0,1,2,3,5,8], marquage:[.88,.86,.83,.8,.77,.72]
 };
 const niv=(T,role)=>T&&T.staff&&T.staff[role]?T.staff[role].niv:-1;
 const kk=(T,role,cle)=>K[cle][niv(T,role)+1];
@@ -188,7 +188,7 @@ function effetStaff(role,n){
   const i=n+1;
   if(role==='prep')return'Progrès ×'+String(K.gain[i]).replace('.',',')+' · '+(K.recup[i]?'+'+K.recup[i]+' de forme par semaine · ':'')+(K.guerison[i]?Math.round(K.guerison[i]*100)+' % de chances par semaine d\'écourter chaque blessure':'aucun soin')+(K.sauvetage[i]?' · '+Math.round(K.sauvetage[i]*100)+' % de chances de sauver un joueur mortellement touché':'');
   if(role==='chin')return K.marche[i]+' joueurs proposés par journée · notes estimées à ±'+K.bruit[i]+(K.remise[i]?' · '+K.remise[i]+' % de remise à la signature':'')+(n>=2?' · signale le joueur qui comble vos manques':'');
-  return'Rapport d\'avant-match fiable à '+Math.round(K.fiab[i]*100)+' % · +'+K.plan[i]+' % sur le terrain si vous suivez un bon conseil · marquage plus serré'+(n>=1?' · devine les pots-de-vin adverses':'');
+  return FOUILLE[n].charAt(0).toUpperCase()+FOUILLE[n].slice(1)+' · confiance jusqu\'à '+Math.round(K.fiab[i]*100)+' % · +'+K.plan[i]+' % sur le terrain si vous suivez un bon conseil · marquage plus serré'+(n>=1?' · devine les pots-de-vin adverses':'');
 }
 
 /* ---------- Sponsors ---------- */
@@ -492,12 +492,6 @@ function prochainMatch(S,T){
   const m=S.calendrier[S.jour].find(([h,a])=>h===id||a===id);const dom=m[0]===id;
   return{adv:S.teams[dom?m[1]:m[0]],dom};
 }
-function optsIA(S,id){
-  const ia=S.teams[id].ia||IA_NEUTRE;const r=R();
-  const cp=compterPostes(onzeDe(S.teams[id]).tit);
-  const w={equilibre:2,sol:cp.Coureur>=2?2.5:.3,aerien:cp.Passeur>=1?2:.3,pressing:1.2,mur:cp.Cogneur>=3?2:1,contre:1.2};
-  return{consigne:r<ia.brutal?'brutal':r<ia.brutal+ia.prudent?'prudent':'normal',pot:R()<ia.pot,marqueAuto:R()<.35,tactique:wpick(TACTIQUE_IDS,k=>w[k])};
-}
 function menaceDe(T){const{tit}=onzeDe(T);return tit.filter(p=>p.poste!=='Cogneur').sort((a,b)=>(b.v+2*b.t)-(a.v+2*a.t))[0]||tit[0]||null}
 function conseilIdeal(S,adv,o,T){
   const moi=moiDe(S,T);const a=onzeDe(moi).tit,b=onzeDe(adv).tit;
@@ -536,28 +530,102 @@ function preparerJournee(S){
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
   if(S.fini||S.phase!=='saison')return;
   H.forEach(T=>tirerEvenement(S,T));
-  S.calendrier[S.jour].forEach(m=>m.forEach(id=>{if(!estH(S.teams[id]))S.opts[id]=optsIA(S,id)}));
+  S.calendrier[S.jour].forEach(m=>m.forEach((id,i)=>{if(!estH(S.teams[id]))S.opts[id]=optsIA(S,id,m[1-i])}));
   S.teams.forEach(T=>{if(!estH(T))T.iaEntr=iaEntrainement(T)});
   H.forEach(T=>preparerRapport(S,T));
+}
+/* ---------- LABO : le stratège qui enquête ----------
+   Chaque match laisse une trace (S.hist) : la composition des deux équipes, leur consigne, leur plan, le score.
+   Les entraîneurs de l'ordinateur ont des habitudes (T.coach) : un plan préféré selon le genre d'équipe d'en face,
+   une fidélité à ces habitudes, la mémoire du match aller, et l'humeur du classement.
+   Le stratège cherche les matchs de l'adversaire contre des équipes qui ressemblent à la vôtre, et en déduit ses choix.
+   Plus il est bon, plus il fouille loin ; sa confiance vient de ce qu'il a trouvé, plafonnée par son niveau. */
+const GENRES={Cogneur:'de cogneurs',Coureur:'de coureurs',Passeur:'de passeurs',equilibre:'classique'};
+function profilClub(T){
+  const tit=onzeDe(T).tit.filter(p=>!p.temp);const p=compterPostes(tit);
+  const genre=p.Cogneur>=4?'Cogneur':p.Coureur>=3?'Coureur':p.Passeur>=2?'Passeur':'equilibre';
+  const n={};tit.forEach(x=>{if(x.race!=='mastodonte')n[x.race]=(n[x.race]||0)+1});
+  const race=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||null;
+  return{genre,race,cog:p.Cogneur,cou:p.Coureur,pas:p.Passeur,pil:p.Pilier};
+}
+function ressemblance(a,b,fin){
+  if(!a||!b)return .3;
+  let s=a.genre===b.genre?1:.35;
+  if(fin){s*=1-.08*(Math.abs(a.cog-b.cog)+Math.abs(a.cou-b.cou)+Math.abs(a.pas-b.pas))/2;if(a.race&&a.race===b.race)s+=.15}
+  return Math.max(.05,s);
+}
+function coachDe(S,T){
+  if(T.coach)return T.coach;
+  const ia=T.ia||IA_NEUTRE;const cp=compterPostes(onzeDe(T).tit);
+  const w={equilibre:1.5,sol:cp.Coureur>=2?2.5:.3,aerien:cp.Passeur>=1?2:.3,pressing:1.2,mur:cp.Cogneur>=3?2:1,contre:1.2};
+  const cons=()=>{const r=R();return r<ia.brutal?'brutal':r<ia.brutal+ia.prudent?'prudent':'normal'};
+  /* une habitude de fond, et une exception face à un genre d'équipe qu'il n'aime pas */
+  const fond={t:wpick(TACTIQUE_IDS,k=>w[k]),c:cons()};const bete=pick(Object.keys(GENRES));
+  const regles={};Object.keys(GENRES).forEach(g=>{regles[g]=g===bete?{t:pick(TACTIQUE_IDS.filter(k=>k!==fond.t)),c:pick(['prudent','normal','brutal'])}:Object.assign({},fond)});
+  T.coach={fidele:U(.8,.95),regles,rancunier:R()<.5};
+  return T.coach;
+}
+function rangActuel(S,T){const cl=S.teams.slice().sort((a,b)=>(b.pts||0)-(a.pts||0)||(b.bp-b.bc)-(a.bp-a.bc));return cl.indexOf(T)+1}
+function optsIA(S,id,advId){
+  const T=S.teams[id];const ia=T.ia||IA_NEUTRE;const c=coachDe(S,T);
+  if(advId===undefined){const m=(S.calendrier[S.jour]||[]).find(x=>x.includes(id));if(m)advId=m[0]===id?m[1]:m[0]}
+  const A=advId!=null?S.teams[advId]:null;const g=A?profilClub(A).genre:'equilibre';
+  let tac=c.regles[g].t,con=c.regles[g].c;
+  /* le match aller : on garde ce qui a marché, on change ce qui a perdu */
+  const aller=A&&(S.hist||[]).filter(h=>h.s===S.saison&&((h.d===id&&h.e===advId)||(h.e===id&&h.d===advId))).pop();
+  if(aller){const k=aller.d===id?0:1;const gagne=aller.sc[k]>=aller.sc[1-k];
+    if(gagne){tac=aller.o[k].t;con=aller.o[k].c}else if(c.rancunier){tac=contreDe(aller.o[1-k].t);con='brutal'}}
+  /* l'humeur du classement, en deuxième moitié de saison */
+  if(S.jour>=S.calendrier.length/2){const r=rangActuel(S,T);if(r>S.teams.length/2&&R()<.6)con='brutal';else if(r===1&&R()<.6)tac='mur'}
+  if(R()>c.fidele){tac=wpick(TACTIQUE_IDS,()=>1);con=pick(['prudent','normal','brutal'])}
+  return{consigne:con,pot:R()<ia.pot,marqueAuto:R()<.35,tactique:tac};
+}
+function noterMatch(S,res,prof,opts){
+  S.hist=(S.hist||[]).filter(h=>h.s>=S.saison-1);
+  S.hist.push({s:S.saison,j:S.jour,d:res.dom,e:res.ext,x:prof,o:opts.map(o=>({c:o.consigne,t:o.tactique||'equilibre',p:!!o.pot})),sc:res.score.slice()});
+}
+const FOUILLE=['ne regarde que leur dernier match','étudie leurs trois derniers matchs','étudie toute leur saison','compare votre équipe à celles qu\'ils ont affrontées','compare votre équipe à celles qu\'ils ont affrontées, se souvient du match aller et lit le classement'];
+function enquete(S,T,adv,n){
+  const moi=profilClub(T);const tous=(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id);
+  let L=n<=2?tous.filter(h=>h.s===S.saison):tous;
+  L=L.slice(-[1,3,99,99,99][n]);
+  const votes={c:{},t:{},p:{}};let total=0;const traces=[];
+  L.forEach(h=>{const k=h.d===adv.id?0:1;const face=h.x[1-k];const contreMoi=(k===0?h.e:h.d)===T.id;
+    const age=(S.saison-h.s)*S.calendrier.length+(S.jour-h.j);
+    let w=Math.pow(.93,age)*(n>=2?ressemblance(moi,face,n>=3):1);if(contreMoi)w*=n>=4?3:1.5;
+    const o=h.o[k];votes.c[o.c]=(votes.c[o.c]||0)+w;votes.t[o.t]=(votes.t[o.t]||0)+w;votes.p[o.p]=(votes.p[o.p]||0)+w;total+=w;
+    traces.push({w,o,contreMoi,club:S.teams[k===0?h.e:h.d].court,genre:face.genre,j:h.j,s:h.s})});
+  const top=v=>{const k=Object.keys(v).sort((a,b)=>v[b]-v[a])[0];return k===undefined?null:{k,part:v[k]/(total||1)}};
+  let c=top(votes.c),t=top(votes.t),p=top(votes.p);
+  /* le légendaire lit aussi le classement : en bas de tableau, on s'énerve */
+  let humeur=null;
+  if(n>=4&&S.jour>=S.calendrier.length/2&&rangActuel(S,adv)>S.teams.length/2){humeur='mal classés, ils risquent de durcir le jeu';if(!c||c.k!=='brutal')c={k:'brutal',part:Math.max(.5,c?c.part*.8:.5)}}
+  /* le légendaire connaît le caractère de l'entraîneur : après l'aller, il garde ce qui a marché, ou il se venge */
+  let allerTxt=null;
+  if(n>=4){const al=tous.filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).pop();
+    if(al){const k=al.d===adv.id?0:1;const gagne=al.sc[k]>=al.sc[1-k];const co=coachDe(S,adv);
+      if(gagne){t={k:al.o[k].t,part:.9};c={k:al.o[k].c,part:.9};allerTxt='vainqueurs à l\'aller, ils referont la même chose'}
+      else if(co.rancunier){t={k:contreDe(al.o[1-k].t),part:.85};c={k:'brutal',part:.85};allerTxt='battus à l\'aller, ils veulent leur revanche et contreront votre plan d\'alors'}}
+    if(S.jour>=S.calendrier.length/2&&rangActuel(S,adv)===1&&!allerTxt){humeur='en tête, ils vont fermer le jeu';t={k:'mur',part:Math.max(.5,t?t.part:.5)}}}
+  const cap=K.fiab[n+1];
+  if(!c||!t){const ia=adv.ia||IA_NEUTRE;return{consigne:ia.brutal>ia.prudent?'brutal':ia.prudent>ia.brutal?'prudent':'normal',tactique:null,pot:null,conf:Math.round(cap*30)/100,traces:[],vide:true,humeur}}
+  const couverture=allerTxt?1:Math.min(1,total/(n>=2?2.2:1.2));
+  const conf=Math.min(cap,(.25+.75*(c.part+t.part)/2*couverture)*cap/.97*[1,1,1,.93,.9][n]);
+  /* un stratège moyen lit mal ses notes : il se trompe parfois dans ses conclusions */
+  if(R()<[.35,.25,.15,.07,0][n]){if(R()<.5)t={k:pick(TACTIQUE_IDS.filter(x=>x!==t.k)),part:t.part};else c={k:pick(['prudent','normal','brutal'].filter(x=>x!==c.k)),part:c.part}}
+  traces.sort((a,b)=>b.w-a.w);
+  const appuis=traces.filter(x=>x.o.t===t.k||x.o.c===c.k).slice(0,2);
+  return{consigne:c.k,tactique:t.k,pot:p?p.k==='true':null,conf:Math.round(conf*100)/100,traces:allerTxt?[]:appuis,humeur:allerTxt||humeur,nb:L.length};
 }
 /* le rapport du stratège d'un club humain sur son prochain adversaire */
 function preparerRapport(S,T){
   const g=G(S,T);
   const pm=prochainMatch(S,T);if(g.choix.marque&&!pm.adv.joueurs.some(p=>p.id===g.choix.marque))g.choix.marque=null;
   const n=niv(T,'strat');if(n<0)return;
-  const adv=pm.adv,o=S.opts[adv.id];const fiable=R()<K.fiab[n+1];
-  const autres=['prudent','normal','brutal'];
-  if(!o){/* adversaire humain : ses choix ne sont pas encore faits. Le stratège juge le rapport de forces et désigne la menace, sans rien prédire. */
-    const vrai=conseilIdeal(S,adv,{consigne:'normal'},T);const menace=menaceDe(adv);
-    g.rapport={adv:adv.id,niv:n,fiable,conseil:fiable?vrai:pick(autres.filter(x=>x!==vrai)),prediction:null,pot:null,menace:menace?menace.id:null,humain:true,tacPrediction:null,tacConseil:null};
-    return;
-  }
-  const vrai=conseilIdeal(S,adv,o,T);
-  const menace=menaceDe(adv);
-  g.rapport={adv:adv.id,niv:n,fiable,conseil:fiable?vrai:pick(autres.filter(x=>x!==vrai)),prediction:fiable?o.consigne:pick(autres.filter(x=>x!==o.consigne)),
-    pot:n>=1?(fiable?o.pot:!o.pot):null,menace:menace?menace.id:null};
-  const tacP=fiable?o.tactique:pick(TACTIQUE_IDS.filter(x=>x!==o.tactique&&x!=='equilibre'));
-  g.rapport.tacPrediction=tacP;g.rapport.tacConseil=contreDe(tacP);
+  const adv=pm.adv,o=S.opts[adv.id];const E=enquete(S,T,adv,n);const menace=menaceDe(adv);
+  const vrai=conseilIdeal(S,adv,{consigne:E.consigne},T);
+  g.rapport={adv:adv.id,niv:n,conf:E.conf,fiable:o?o.consigne===E.consigne:null,conseil:vrai,prediction:E.consigne,pot:n>=1?E.pot:null,menace:menace?menace.id:null,
+    humain:!o,tacPrediction:E.tactique,tacConseil:E.tactique?contreDe(E.tactique):null,traces:E.traces.map(x=>({c:x.o.c,t:x.o.t,moi:x.contreMoi,club:x.club,genre:x.genre,j:x.j,s:x.s})),humeur:E.humeur,vide:!!E.vide,nb:E.nb||0};
 }
 
 /* ---------- Match ---------- */
@@ -896,6 +964,8 @@ function ordresValides(S,M){
 function optsHumain(S,T,pr){
   const g=G(S,T),rap=g.rapport;
   const o={consigne:g.choix.consigne,pot:g.choix.pot&&T.or>=COUT_POT,marque:g.choix.marque,plan:1,tactique:g.choix.tactique||'equilibre',pression:pr,ordres:ordresValides(S,T)};
+  /* le bonus du stratège : il a vu juste sur la consigne adverse, et vous suivez son conseil */
+  if(rap&&rap.humain&&S.teams[rap.adv]&&estH(S.teams[rap.adv]))rap.fiable=G(S,S.teams[rap.adv]).choix.consigne===rap.prediction;
   if(rap&&rap.fiable&&g.choix.consigne===rap.conseil)o.plan=1+K.plan[rap.niv+1]/100;
   if(S.multi&&g.auto){o.ordres=null;o.ordresAuto=true} /* pilote automatique : les cogneurs reçoivent parfois des ordres, comme chez l'ordinateur */
   return o;
@@ -918,7 +988,7 @@ function jouerJournee(S,ordres){
   const pr=jour>=S.calendrier.length-2; /* les deux dernières journées se jouent sous pression */
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
-  const resultats=S.calendrier[jour].map(([h,a])=>simMatch(S,S.teams[h],S.teams[a],[optsDe(h),optsDe(a)]));
+  const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
   const matchDe={};
   resultats.forEach(res=>{
     const A=S.teams[res.dom],B=S.teams[res.ext];const[a,b]=res.score;
@@ -1383,8 +1453,9 @@ if(typeof module!=='undefined')module.exports={};
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
 function optsAdvPronostic(S,adv,M){
-  const rap=G(S,moiDe(S,M)).rapport;const o=optsIA(S,adv.id);
-  if(rap&&!rap.humain&&rap.adv===adv.id&&R()<K.fiab[rap.niv+1]){o.tactique=rap.tacPrediction;o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
+  const rap=G(S,moiDe(S,M)).rapport;const o=S.opts&&S.opts[adv.id]?Object.assign({},S.opts[adv.id]):optsIA(S,adv.id,moiDe(S,M).id);
+  /* la barre de chances croit le stratège à hauteur de sa confiance */
+  if(rap&&rap.adv===adv.id&&R()<(rap.conf||0)){if(rap.tacPrediction)o.tactique=rap.tacPrediction;o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
   return o;
 }
 function graine(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1401,7 +1472,7 @@ function pronostic(S,choix,N,modif,M){
     const A=JSON.parse(gelMoi),B=JSON.parse(gelAdv);
     entrainer(A);entrainer(B);if(!estH(B))choisirTitulaires(B);if(modif)modif(A,B);
     const mo={consigne:choix.consigne,pot:!!choix.pot&&potOk,marque:choix.marque,plan:1,tactique:choix.tactique||'equilibre',pression:S.jour>=S.calendrier.length-2,ordres:ordresValides(S,moi)};
-    if(rap&&rap.adv===adv.id&&choix.consigne===rap.conseil&&R()<K.fiab[rap.niv+1])mo.plan=1+K.plan[rap.niv+1]/100;
+    if(rap&&rap.adv===adv.id&&choix.consigne===rap.conseil&&R()<(rap.conf||0))mo.plan=1+K.plan[rap.niv+1]/100;
     if(mo.marque&&!B.joueurs.some(p=>p.id===mo.marque))mo.marque=null;
     const oa=Object.assign({},optsAdvPronostic(S,adv,moi),{pression:S.jour>=S.calendrier.length-2});
     const r=dom?simMatch(S,A,B,[mo,oa]):simMatch(S,B,A,[oa,mo]);
