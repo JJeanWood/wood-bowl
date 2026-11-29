@@ -155,7 +155,7 @@ function jaugesJoueur(p,vu,bruit){
 function pastillePlace(p,mode){if(mode!=='equipe')return'';return tjPastille(p);const pl=p.poste,hors=false;
   return'<span class="place'+(hors?' hors':'')+'"'+aide(hors?'Il jouera à une place de '+pl.toLowerCase()+', pas à son poste de '+p.poste.toLowerCase()+' : il y vaut '+notePoste(p,null,pl)+' (contre '+notePoste(p)+' à son poste). Aucune pénalité : seules ses notes comptent. L\'entraîneur répartit les 7 titulaires pour que l\'équipe soit la plus forte possible.':'Il jouera à son poste : une place de '+pl.toLowerCase()+'.')+'>'+(hors?'joue ':'')+POSTES[pl].court+(hors?' · '+notePoste(p,null,pl):'')+'</span>'}
 /* LABO : les styles de poste, expliqués dans les conseils de composition */
-const LI_STYLES='<li><b>Les styles de poste</b><span>À partir de 5 titulaires du même poste, l\'équipe joue à sa façon et le malus des postes absents disparaît. '+ETATS.filter(e=>e.style).map(e=>'<b>'+e.nom+'</b> ('+e.cond.replace(' titulaires','')+') : '+e.effet+'.').join(' ')+'</span></li>';
+const LI_STYLES='<li><b>Les styles de poste</b><span>Avec 5 cogneurs, 4 coureurs ou 4 passeurs titulaires, l\'équipe joue à sa façon et le malus des postes absents disparaît. Les styles se tiennent comme pierre-feuille-ciseaux : <b>les coureurs</b> sont trop vifs pour les cogneurs, <b>les cogneurs</b> écrasent les passeurs, <b>les passeurs</b> confisquent le ballon aux coureurs. Face à une équipe classique, aucun style ne vaut mieux qu\'un autre. '+ETATS.filter(e=>e.style).map(e=>'<b>'+e.nom+'</b> ('+e.cond.replace(' titulaires','')+') : '+e.effet+'.').join(' ')+'</span></li>';
 /* LABO : un club de l'ordinateur qui joue un style de poste l'annonce */
 function styleClub(T){if(!T.style)return'';const e=etatsDe(T,onzeDe(T).tit).find(x=>x.style);return' <b>Un club à part : il aligne presque uniquement des '+POSTES[T.style].pl.toLowerCase()+(e?' ('+esc(e.nom)+')':'')+'.</b>'}
 const nomPeuple=p=>p&&p.espece?ESPECES[p.espece].nom:RACES[p.race].nom;
@@ -218,8 +218,9 @@ function rapportHTML(adv){
 }
 function blocEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const ids=new Set(actifs.map(e=>e.id));const n=compterPostes(tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||Math.max(...POSTES_BASE.map(x=>n[x]))>=5?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||actifs.some(e=>e.fam)?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état actif avec ces titulaires.</span>')+'</div>'
+    +(()=>{const st=actifs.find(e=>e.fam);if(!st)return'';const F={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};const bat=BAT[st.fam],craint=Object.keys(BAT).find(k=>BAT[k]===st.fam);return'<p class="note" style="margin:6px 0 0">Style '+F[st.fam]+' : avantage face à une équipe de '+F[bat]+', difficultés face à une équipe de '+F[craint]+'.</p>'})()
     +'<details class="regles"><summary>Tous les états d\'équipe et leurs conditions</summary><ul>'+ETATS.map(e=>'<li class="'+(ids.has(e.id)?'actif':'')+'"><b>'+e.nom+(ids.has(e.id)?' · actif':'')+'</b><span>'+e.cond+' : '+e.effet+'.</span></li>').join('')+'</ul></details>'
     +'<details class="regles"><summary>Peuples : atouts, faiblesses, alliés et rivaux</summary><ul>'+RACE_IDS.map(k=>'<li><b>'+RACES[k].pl+'</b><span>'+esc(ficheRace(k).replace(RACES[k].pl+'. ',''))+'</span></li>').join('')+'</ul></details>'
     +'<details class="regles"><summary>Conseils de composition</summary><ul>'
@@ -853,7 +854,7 @@ function ligneJ(p,mode,rang,nb){
 }
 function resumeEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const n=compterPostes(T.id===0?T.joueurs.filter(p=>dispo(p)&&p.titulaire):tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||Math.max(...POSTES_BASE.map(x=>n[x]))>=5?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||n.Cogneur>=5||n.Coureur>=4||n.Passeur>=4?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun bonus d\'équipe actif.</span>')+'</div>';
 }
 function ongletEquipe(){

@@ -240,12 +240,12 @@ const ETATS=[
   {id:'feu',nom:'Jambes de feu',cond:'3 coureurs titulaires',effet:'+3 % en attaque, −4 % en défense',att:1.03,def:.96,test:x=>x.p.Coureur===3},
   {id:'leche',nom:'Jeu léché',cond:'2 ou 3 passeurs titulaires',effet:'+2 % en attaque',att:1.02,test:x=>x.p.Passeur>=2&&x.p.Passeur<=3},
   /* LABO : les styles de poste. À partir de 5 titulaires du même poste, l'équipe joue à sa façon : un point fort, un point faible. Réglés par simulation (voir LABO.md). */
-{id:'brutes',style:1,nom:'Bande de brutes',cond:'5 cogneurs titulaires',effet:'charges bien plus fréquentes (+35 %) et défense de fer, mais presque plus personne pour marquer : des matchs à un but',att:1.06,def:1.08,cast:1.35,test:x=>x.p.Cogneur===5},
-  {id:'rouleau',style:2,nom:'Le Rouleau',cond:'6 cogneurs titulaires',effet:"on ne joue plus au ballon, on écrase : l'adversaire finit le match décimé, deux fois plus de charges, et les buts sont rares des deux côtés (un nul sur trois)",att:1.14,def:1.14,cast:2,test:x=>x.p.Cogneur>=6},
-  {id:'charge',style:1,nom:'La Charge',cond:'4 ou 5 coureurs titulaires',effet:'attaque à toute allure, mais −10 % en défense : des matchs à cinq buts',att:1,def:.9,test:x=>x.p.Coureur===4||x.p.Coureur===5},
-  {id:'cavalerie',style:2,nom:'La Cavalerie',cond:'6 coureurs titulaires',effet:"tout le monde court au but : une pluie d'occasions, et un boulevard derrière (−14 % en défense). Six buts par match en moyenne",att:1,def:.86,test:x=>x.p.Coureur>=6},
-  {id:'fanfare',style:1,nom:'La Fanfare',cond:'4 ou 5 passeurs titulaires',effet:"ils gardent le ballon plus que leur part, mais concluent moins bien (−11 % en attaque)",att:.89,def:1.03,poss:.07,test:x=>x.p.Passeur===4||x.p.Passeur===5},
-  {id:'orchestre',style:2,nom:'Le Grand Orchestre',cond:'6 passeurs titulaires',effet:"ils confisquent le ballon : l'adversaire le voit à peine, mais eux-mêmes concluent mal (−32 % en attaque). Fragiles sous les coups",att:.68,def:1.2,poss:.2,test:x=>x.p.Passeur>=6},
+{id:'brutes',style:1,fam:'Cogneur',nom:'Bande de brutes',cond:'5 cogneurs titulaires',effet:'charges bien plus fréquentes (+35 %) et défense de fer, mais presque plus personne pour marquer : des matchs à un but',att:1.06,def:1.08,cast:1.35,test:x=>x.p.Cogneur===5},
+  {id:'rouleau',style:2,fam:'Cogneur',nom:'Le Rouleau',cond:'6 cogneurs titulaires',effet:"on ne joue plus au ballon, on écrase : l'adversaire finit le match décimé, deux fois plus de charges, et les buts sont rares des deux côtés (un nul sur trois)",att:1.14,def:1.14,cast:2,test:x=>x.p.Cogneur>=6},
+  {id:'charge',style:1,fam:'Coureur',nom:'La Charge',cond:'4 ou 5 coureurs titulaires',effet:'attaque à toute allure, mais −10 % en défense : des matchs à cinq buts',att:1,def:.9,test:x=>x.p.Coureur===4||x.p.Coureur===5},
+  {id:'cavalerie',style:2,fam:'Coureur',nom:'La Cavalerie',cond:'6 coureurs titulaires',effet:"tout le monde court au but : une pluie d'occasions, et un boulevard derrière (−14 % en défense). Six buts par match en moyenne",att:1,def:.86,test:x=>x.p.Coureur>=6},
+  {id:'fanfare',style:1,fam:'Passeur',nom:'La Fanfare',cond:'4 ou 5 passeurs titulaires',effet:"ils gardent le ballon plus que leur part, mais concluent moins bien (−11 % en attaque)",att:.89,def:1.03,poss:.07,test:x=>x.p.Passeur===4||x.p.Passeur===5},
+  {id:'orchestre',style:2,fam:'Passeur',nom:'Le Grand Orchestre',cond:'6 passeurs titulaires',effet:"ils confisquent le ballon : l'adversaire le voit à peine, mais eux-mêmes concluent mal (−32 % en attaque). Fragiles sous les coups",att:.68,def:1.2,poss:.2,test:x=>x.p.Passeur>=6},
   {id:'copains',nom:'Bande de copains',cond:"des titulaires qui s'apprécient (leur camaraderie est cachée)",effet:'+3 % en attaque et en défense',att:1.03,def:1.03,test:x=>x.cam>=63},
   {id:'glacial',nom:'Vestiaire glacial',cond:"des titulaires qui ne peuvent pas se voir (leur camaraderie est cachée)",effet:'−3 % en attaque et en défense',att:.97,def:.97,mal:true,test:x=>x.cam>0&&x.cam<=50},
   {id:'sursaut',nom:'Les coudes serrés',cond:"après une défaite, quand les titulaires s'apprécient (camaraderie cachée)",effet:'+3 % en attaque et en défense : la défaite de la veille les a soudés',att:1.03,def:1.03,test:x=>x.defaite&&x.cam>=60},
@@ -607,10 +607,11 @@ function camp(T,opt,dom){
   const et=etatsDe(T,tit);
   const m=k=>et.reduce((x,e)=>x*(e[k]||1),1);
   const tac=TACTIQUES[opt.tactique]?opt.tactique:'equilibre';
-  return{T,dom,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
+  return{T,dom,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),fam:(et.find(e=>e.fam)||{}).fam||null,famN:(et.find(e=>e.fam)||{}).style||0,poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
     etats:et.map(e=>e.nom),etatsMal:et.filter(e=>e.mal).map(e=>e.nom),mAtt:m('att'),mDef:m('def'),mCast:m('cast'),depart:tit.map(p=>p.id).sort((a,b)=>a-b).join(','),
     st:{occ:0,tirs:0,coups:0,blInfl:0,blSubies:0,expuls:0,jaunes:0,aveugle:0,scandale:false,penalty:0,formeMoy:Math.round(tit.reduce((s,p)=>s+p.forme,0)/NB_TIT),postes:compterPostes(tit)}};
 }
+const BAT={Cogneur:'Passeur',Passeur:'Coureur',Coureur:'Cogneur'},BAT_K={Cogneur:[1,.97],Coureur:[1.03,1.05],Passeur:[1.02,.95]};
 function notes(c){
   const P=c.terrain,n=P.length;if(!n)return{att:1,def:1,cast:1};
   /* un pilier debout ouvre les côtés : ses coureurs attaquent mieux. Le deuxième pilier ne sert à rien de plus. */
@@ -625,6 +626,9 @@ function notes(c){
   att*=c.tacMult;def*=c.tacMult;
   if(c.effondre){att*=.93;def*=.93} /* le pilier est sorti : tout le monde recule */
   /* la particularité du mastodonte en jeu, et la peur que fait la gargouille d'en face */
+  /* LABO : les styles se tiennent en respect, comme pierre-feuille-ciseaux.
+     Les cogneurs attrapent les coureurs, les coureurs débordent les passeurs, les passeurs font tourner les cogneurs en bourrique. */
+  if(c.fam&&c.adv&&c.adv.fam){if(BAT[c.fam]===c.adv.fam){const k=BAT_K[c.fam][c.famN-1];att*=k;def*=k}else if(BAT[c.adv.fam]===c.fam){const k=BAT_K[c.adv.fam][c.adv.famN-1];att/=k;def/=k}}
   const fx=fxPilier(P);att*=(fx.att||1)*(fx.domAtt&&c.dom?fx.domAtt:1);def*=fx.def||1;if(c.adv&&c.adv.peur)att*=c.adv.peur;
   const nb=r=>Math.min(3,P.filter(p=>p.race===r).length);
   def*=1+.02*nb('nain');att*=1+.015*nb('orque');def*=1+.015*nb('orque');att*=1+.012*nb('humain');def*=1+.012*nb('humain');
