@@ -69,3 +69,9 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - `nouveauJoueur` : tout pilier devient un mastodonte d'une espèce tirée au hasard. `migrerLabo` convertit les anciens piliers.
 - 22 portraits `img/pilier_<espèce><1|2>.jpg` (recadrés sans le liseré). Bandeau « Un mastodonte se présente » au marché.
 - Mesuré : pilier à la place d'un cogneur 1,39 point par match, d'un 3/4 1,35, avec 3 coureurs 1,51, deux piliers 1,13 (référence 1,44).
+
+## Nouveaux portraits (29/11/2026, après-midi)
+
+- Génération arrêtée à la demande de Juju après 8 lots sur 12 : 88 portraits, 9 écartés (deux personnages sur l'image, ou un humain à la place d'un elfe noir), 3 reclassés. **79 ajoutés** : 41 joueurs, 38 joueuses, dans `PORTRAITS` / `PORTRAITS_F`.
+- Correctif du tirage des visages : `portraitsPris` voit aussi le vivier de draft, les marchés de chaque club et les invités de la coupe ; `S._recents` garde 160 visages au lieu de 24. **Ce défaut existe aussi dans l'appli** (doublons dans le vivier de draft).
+- Mesuré sur 20 ligues de 10 amis : 22 visages en double par ligue avant, 1,2 après.
