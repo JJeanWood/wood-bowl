@@ -254,6 +254,9 @@ function portraitsPris(S){
   (S.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1}));
   (S.marche||[]).forEach(p=>{if(typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1});
   if(S.evt&&S.evt.p&&typeof S.evt.p.tete==='string')actifs[S.evt.p.tete]=1;
+  /* aussi les joueurs du vivier de draft, des marchés de chaque club (ligue) et des clubs invités de la coupe */
+  const vu=p=>{if(p&&typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1};
+  if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(vu);(S.teams||[]).forEach(T=>{if(T.gest&&T.gest.marche)T.gest.marche.forEach(vu)});if(S.coupe&&S.coupe.invites)S.coupe.invites.forEach(T=>(T.joueurs||[]).forEach(vu));
   (S._recents||[]).forEach(k=>{actifs[k]=(actifs[k]||0)+1}); /* visages tout juste distribués (joueurs pas encore rangés dans une liste) */
   (S.fame||[]).concat(S.morts||[]).forEach(f=>{if(typeof f.tete==='string')anciens[f.tete]=1});
   const miens={};((S.teams||[])[0]||{joueurs:[]}).joueurs.forEach(p=>{if(typeof p.tete==='string')miens[p.tete]=1});
@@ -267,7 +270,7 @@ function choisirPortrait(S,race,type,sexe){
   const score=k=>(actifs[k]||0)*10+(miens[k]?5:0)+(anciens[k]?1:0); /* en dernier recours, on évite surtout les visages de VOTRE équipe */
   if(Math.min(...pool.map(score))>=10){const tous=[].concat(R0.std||[],R0.jeune||[],type==='veteran'?(R0.veteran||[]):[]);if(Math.min(...tous.map(score))<10)pool=tous} /* plutôt un visage d'une autre catégorie qu'un doublon */
   const m=Math.min(...pool.map(score));
-  const k=pick(pool.filter(k=>score(k)===m));(S._recents||(S._recents=[])).push(k);if(S._recents.length>24)S._recents.shift();return k;
+  const k=pick(pool.filter(k=>score(k)===m));(S._recents||(S._recents=[])).push(k);if(S._recents.length>160)S._recents.shift();return k;
 }
 function varierTetes(T,p){
   const S=window_S();if(!S)return;
