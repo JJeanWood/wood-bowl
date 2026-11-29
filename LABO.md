@@ -90,4 +90,4 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - Étoiles du stratège : normal, un stratège se trompe parfois (fiabilité 55 % à 97 % selon son niveau).
 - Piliers : 3,7 par saison en moyenne au marché, aucune saison sans ; poids relevé de 0,45 à 0,65 (environ un toutes les deux journées).
 - Renvoi d'un joueur gratuit : les garde-fous marchent pour les nouvelles recrues ; les joueurs gratuits recrutés avant eux reçoivent un coût nul à la reprise de la partie. **Aussi dans l'appli.**
-- Notes cachées : Camaraderie révélée dès la 4e division, Mental en 3e, Régularité en 2e, Robustesse en 1re. Avant leur division, plus aucune trace : ni ligne « ? · révélé en… », ni pierre « brume » sur le cadre.
+- Notes cachées : Camaraderie révélée dès la 4e division, Mental en 3e, Régularité en 2e, Robustesse en 1re. Avant leur division : une ligne « Note mystère · ? · révélée en… » sans le nom de la note, et la pierre de brume sur le cadre (Juju tient à ces indices).

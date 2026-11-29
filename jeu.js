@@ -781,9 +781,10 @@ function vueTiroir(){
 }
 /* profil caché */
 function profilCacheHTML(p){
-  if(!p.h||!CACHE_IDS.some(k=>revele(S,k)))return'';
-  return'<div class="savoir cache"><small>Profil révélé</small>'+CACHE_IDS.map(k=>{const C=CACHE[k];
-    if(!revele(S,k))return'';
+  if(!p.h)return'';
+  return'<div class="savoir cache"><small>Profil caché</small>'+CACHE_IDS.map(k=>{const C=CACHE[k];
+    /* une note pas encore révélée : on sait qu'elle existe et quand on la découvrira, sans savoir ce qu'elle mesure */
+    if(!revele(S,k))return'<div class="pc"><span>Note mystère</span><span class="pc-inc"'+aide('Une qualité cachée de ce joueur. Personne ne sait encore ce qu\'elle mesure : vous le découvrirez '+DIVS[C.div].en+'.')+'>? · révélée '+DIVS[C.div].en+'</span></div>';
     const n=niveauCache(p.h[k]);return'<div class="pc"><span>'+C.nom+'</span><span class="pips n'+n+'"'+aide(C.desc)+'>'+'●'.repeat(n+1)+'<i>'+'●'.repeat(4-n)+'</i> '+motCache(k,p.h[k])+'</span></div>'}).join('')+'</div>';
 }
 function pucesCache(p){

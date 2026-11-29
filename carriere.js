@@ -181,7 +181,7 @@ function cadreDe(S,p,vu){
   let s=null;
   if(p.leg)s='leg';
   else if((p.sp||0)>=50)s='spe';
-  else if(p.h){/* une note cachée reste un mystère complet tant que sa division n'est pas atteinte : pas d'indice avant */const ex=CACHE_IDS.filter(k=>p.h[k]>=85&&revele(S,k));if(ex.length)s='atout'}
+  else if(p.h){const ex=CACHE_IDS.filter(k=>p.h[k]>=85);if(ex.length)s=ex.some(k=>revele(S,k))?'atout':'brume'}
   /* le cadre montre TOUJOURS le niveau ; une pierre au coin signale le reste (la légende garde son cadre doré) */
   return{tier:t,spe:s,cls:s==='leg'?'cad-leg':'cad-'+t.k+(s?' pierre pierre-'+s:'')};
 }
