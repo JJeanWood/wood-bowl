@@ -27,7 +27,24 @@ const RACES={
   elfenoir:{nom:'Elfe noir',pl:'Elfes noirs',base:{f:42,v:58,t:52},atout:'Cruels : leurs coups visent le meilleur joueur adverse.',faible:"Sournois mais repérés : l'arbitre les surveille.",pouvoir:'',allies:['gobelin'],rivaux:['elfe']},
   gobelin:{nom:'Gobelin',pl:'Gobelins',base:{f:31,v:66,t:49},atout:'Fourbes : tentent des buts en douce.',faible:'Petits : un coup bien placé les envoie à l\'infirmerie.',pouvoir:'',allies:['orque','elfenoir'],rivaux:['nain']}
 };
-const RACE_IDS=Object.keys(RACES);
+/* LABO : les mastodontes. Ce ne sont pas un peuple : ils n'occupent que le poste de pilier, chacun d'une espèce à part. */
+RACES.mastodonte={nom:'Mastodonte',pl:'Mastodontes',base:{f:66,v:44,t:40},atout:"Énormes : chacun est d'une espèce à part, avec sa particularité.",faible:"Ils ne comptent pour aucun peuple : ni sang pur, ni clan, ni alliés.",pouvoir:'',allies:[],rivaux:[]};
+const ESPECES={
+  ogre:{nom:'Ogre',f:6,v:-2,t:-4,effet:"Frappe le plus fort de tous : ses charges blessent plus souvent.",fx:{cast:1.12}},
+  sanglier:{nom:'Sanglier-garou',f:2,v:6,t:-6,effet:"Charge tout droit : il ouvre encore plus les côtés à ses coureurs.",fx:{att:1.03}},
+  troll:{nom:'Troll',f:4,v:0,t:-6,effet:"Se régénère : ses blessures guérissent deux fois plus vite.",fx:{regen:true}},
+  crapaud:{nom:'Crapaud géant',f:0,v:-4,t:8,effet:"Gobe le ballon : son équipe a un peu plus souvent la possession.",fx:{poss:.03}},
+  golem:{nom:'Golem de pierre',f:8,v:-8,t:-6,effet:"Ne se fatigue jamais, et encaisse les coups sans broncher.",fx:{infatigable:true,dur:true}},
+  ours:{nom:'Ours des cavernes',f:5,v:2,t:-6,effet:"Somnole en début de match, enragé en fin de match : sa défense monte quand le match avance.",fx:{def:1.02}},
+  minotaure:{nom:'Minotaure',f:6,v:0,t:-6,effet:"Voit rouge à domicile : son équipe y attaque plus fort.",fx:{domAtt:1.05}},
+  geant:{nom:'Géant des collines',f:7,v:-6,t:-4,effet:"Si grand qu'il protège aussi ses coureurs des coups, pas seulement ses passeurs.",fx:{protegeCou:true}},
+  arbre:{nom:'Homme-arbre',f:6,v:-10,t:-2,effet:"Prend racine : la défense de son équipe ne recule plus.",fx:{def:1.04}},
+  cerf:{nom:'Cerf ancestral',f:-6,v:14,t:0,effet:"Le seul pilier rapide, mais le plus fragile.",fx:{att:1.02,fragile:true}},
+  gargouille:{nom:'Gargouille',f:3,v:2,t:-4,effet:"Terrorise : l'adversaire attaque un peu moins bien.",fx:{peur:.97}}
+};
+const ESPECE_IDS=Object.keys(ESPECES);
+const fxPilier=P=>{const p=P.find(x=>x.poste==='Pilier'&&!x.temp&&x.espece);return p?ESPECES[p.espece].fx:{}};
+const RACE_IDS=Object.keys(RACES).filter(r=>r!=='mastodonte');
 /* ---------- Spécialités de peuple : une 4e jauge qu'on entraîne à part ---------- */
 const SPECIALITES={
   humain:{nom:'Touche-à-tout',desc:"S'entraîner en spécialité fait progresser un peu la force, la vitesse et l'adresse en même temps. Plus la spécialité est haute, plus ces petits gains sont fréquents."},
@@ -50,6 +67,8 @@ const POSTE_IDS=['Cogneur','Trois-quarts','Coureur','Passeur','Pilier'];
 /* les quatre postes de base : ceux qui comptent pour les styles et pour « il vous manque un… » */
 const POSTES_BASE=['Cogneur','Trois-quarts','Coureur','Passeur'];
 const AFF={humain:[1,1.3,1,1,.35],orque:[5,3,2,1,1.1],nain:[4,2.5,1,3,.9],elfe:[1,1.5,4,5,.05],elfenoir:[2,3,5,3,.1],gobelin:[1,1.2,6,2,.03]};
+SPECIALITES.mastodonte={nom:'Masse',desc:"Plus sa masse grandit, plus il est dur à faire tomber : il encaisse mieux les coups."};
+AFF.mastodonte=[0,0,0,0,1];
 /* ce que les clubs cherchent : 2 cogneurs, 2 coureurs, 2 trois-quarts, 1 passeur, parfois 1 pilier. Le marché en propose dans les mêmes proportions, pour qu'aucun poste ne soit plus dur à trouver qu'un autre. */
 const DEMANDE={Cogneur:2,'Trois-quarts':1.7,Coureur:2,Passeur:1,Pilier:.45};
 /* LABO : 7 joueurs sur le terrain, à 7 places fixes ; l'effectif monte à 11 */
@@ -83,6 +102,7 @@ const NOMS={
   gobelin:[['Snik','Glub','Rikiki','Zip','Moisi','Kroupi','Fizz','Tordu','Gnak','Pustule','Bidule','Crado','Zogzog','Pétard','Grignote'],
            ['la Fouine','Doigts-Gluants','le Recompté','Sac-à-Malices','Mord-Mollet','Demi-Portion','le Glissant','Vide-Poches','Rase-Mottes','Trois-Chaussettes','Pas-Moi']]
 };
+NOMS.mastodonte=[['Grondemasse','Bouffetout','Pierre-Lourde','Mange-Tonneau','Gros-Bidon','Écrase-Tout','Grumf','Boulder','Tonnerre','Panse-Creuse','Croque-Banc','Vieux-Roc','Trapu','Bastringue','Moignon','Rocaille'],['le Mur','la Montagne','Deux-Tonnes','Sans-Cou','le Rempart','la Bétonnière','le Tas','Grosse-Patte','Ventre-Creux','le Bourdon','Pied-Lourd','la Muraille','le Silo','Trois-Places']];
 const NOMS_F={
   humain:[['Berthe','Gudule','Mahaut','Ermengarde','Pernelle','Aliénor','Brunehaut','Clotilde','Isabeau','Jehanne','Margot','Ursule','Héloïse','Frédégonde','Sidonie','Adélaïde'],
           ['la Teigne','Trois-Doigts','Sans-Peur','Pied-Carré','la Poisse','Longue-Soif','Tête-de-Bois','la Rouille','Bon-Appétit','Gros-Genou','Main-Lourde','la Tornade','Belle-Droite','la Terrible']],
@@ -121,14 +141,16 @@ function nomsUtilises(S){
 }
 function nouveauJoueur(S,race,bonus,opts){
   opts=opts||{};
-  const poste=opts.poste||wpick(POSTE_IDS,(x,i)=>AFF[race][i]);
-  const b=RACES[race].base,m=POSTES[poste].mod;
-  const mk=k=>clamp(Math.round(b[k]+m[k]+ri(-9,9)+(bonus||0)),15,92);
+  let poste=opts.poste||wpick(POSTE_IDS,(x,i)=>AFF[race][i]);
+  /* un pilier est toujours un mastodonte, d'une espèce tirée au hasard */
+  let espece=null;if(poste==='Pilier'||race==='mastodonte'){poste='Pilier';race='mastodonte';espece=opts.espece||pick(ESPECE_IDS)}
+  const b=RACES[race].base,m=POSTES[poste].mod,E=espece?ESPECES[espece]:null;
+  const mk=k=>clamp(Math.round(b[k]+m[k]+(E?E[k]:0)+ri(-9,9)+(bonus||0)),15,92);
   const trait=opts.trait||(R()<.42?'aucun':pick(TRAIT_IDS));
   const typeP=opts.portrait||(opts.jeune&&R()<.5?'jeune':'std');
   const nF=(PORTRAITS_F[race]&&PORTRAITS_F[race].std.length)||0;
-  const sexe=opts.sexe||(R()<.42*Math.min(1,nF/4)&&aPortraitF(race,typeP)?'f':'m');
-  const p={id:S.nextId++,sexe,nom:nomJoueur(race,S._noms||nomsUtilises(S),sexe),race,poste,f:mk('f'),v:mk('v'),t:mk('t'),forme:ri(72,90),trait,tete:null,
+  const sexe=espece?'m':opts.sexe||(R()<.42*Math.min(1,nF/4)&&aPortraitF(race,typeP)?'f':'m');
+  const p={id:S.nextId++,sexe,nom:nomJoueur(race,S._noms||nomsUtilises(S),sexe),race,poste,espece,f:mk('f'),v:mk('v'),t:mk('t'),forme:ri(72,90),trait,tete:null,
     blesse:0,suspendu:0,mort:false,cicatrices:0,etoiles:0,titulaire:false,entr:'repos',gain:null,saisons:0,
     buts:0,victimes:0,matchs:0,pd:0,cj:0,cr:0,sb:0,sv:0,sm:0,sj:0,spd:0,sn:0,snb:0};
   if(trait==='vedette'){STATS.forEach(k=>{p[k]=clamp(p[k]+8,15,95)});p.vedV2=1}
@@ -136,7 +158,7 @@ function nouveauJoueur(S,race,bonus,opts){
   p.cap={};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+mg+ri(-3,3),p[k],99)});
   p.sp=clamp(ri(5,25)+Math.round((bonus||0)*1.5),0,90);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99);
   p.sal=salaire(p);
-  p.tete=choisirPortrait(S,race,typeP,sexe);
+  p.tete=choisirPortrait(S,race,typeP,sexe,espece);
   (S._sexe||(S._sexe={}))[p.nom]=sexe;
   NOMS_RECENTS.push(p.nom);if(NOMS_RECENTS.length>80)NOMS_RECENTS.shift();
   completerJoueur(p,opts,typeP);
@@ -249,7 +271,7 @@ const ETATS=[
 ];
 function compterPostes(P){const p={Cogneur:0,'Trois-quarts':0,Coureur:0,Passeur:0,Pilier:0};P.forEach(j=>{if(!j.temp)p[j.poste]++});return p}
 function etatsDe(T,P){
-  const r={};P.forEach(j=>{if(j.temp)return;r[j.race]=(r[j.race]||0)+1});
+  const r={};P.forEach(j=>{if(j.temp||j.race==='mastodonte')return;r[j.race]=(r[j.race]||0)+1});
   const vals=Object.values(r);const ids=P.map(j=>j.id).sort((a,b)=>a-b).join(',');
   const cp=compterPostes(P);const avecH=P.filter(j=>!j.temp&&j.h&&typeof j.h.k==='number');
   const x={defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,memes:P.length===NB_TIT&&!P.some(j=>j.temp)&&T.dernier===ids};
@@ -315,9 +337,12 @@ function portraitsPris(S){
   const miens={};((S.teams||[])[0]||{joueurs:[]}).joueurs.forEach(p=>{if(typeof p.tete==='string')miens[p.tete]=1});
   return{actifs,anciens,miens};
 }
+/* LABO : deux portraits par espèce de mastodonte */
+const PORTRAITS_MASTO={ogre:["pilier_ogre1","pilier_ogre2"],sanglier:["pilier_sanglier1","pilier_sanglier2"],troll:["pilier_troll1","pilier_troll2"],crapaud:["pilier_crapaud1","pilier_crapaud2"],golem:["pilier_golem1","pilier_golem2"],ours:["pilier_ours1","pilier_ours2"],minotaure:["pilier_minotaure1","pilier_minotaure2"],geant:["pilier_geant1","pilier_geant2"],arbre:["pilier_arbre1","pilier_arbre2"],cerf:["pilier_cerf1","pilier_cerf2"],gargouille:["pilier_gargouille1","pilier_gargouille2"]};
 const PORTRAITS_F={"orque":{"std":["orque_fs0","orque_fs1","orque_fs2","orque_fs3","orque_fs4"],"jeune":["orque_fj0"],"veteran":["orque_fv0","orque_fv1","orque_fv2"]},"humain":{"std":["humain_fs0","humain_fs1","humain_fs2","humain_fs3","humain_fs4"],"jeune":["humain_fj0"],"veteran":["humain_fv0","humain_fv1","humain_fv2","humain_fv3"]},"nain":{"std":["nain_fs0","nain_fs1","nain_fs2"],"jeune":["nain_fj0","nain_fj1"],"veteran":["nain_fv0","nain_fv1"]},"elfe":{"std":["elfe_fs0","elfe_fs1","elfe_fs2","elfe_fs3","elfe_fs4"],"jeune":["elfe_fj0"],"veteran":["elfe_fv0","elfe_fv1","elfe_fv2","elfe_fv3"]},"elfenoir":{"std":["elfenoir_fs0","elfenoir_fs1","elfenoir_fs2","elfenoir_fs3","elfenoir_fs4"],"jeune":["elfenoir_fj0"],"veteran":["elfenoir_fv0","elfenoir_fv1","elfenoir_fv2","elfenoir_fv3"]},"gobelin":{"std":["gobelin_fs0","gobelin_fs1","gobelin_fs2","gobelin_fs3","gobelin_fs4"],"jeune":["gobelin_fj0","gobelin_fj1"],"veteran":["gobelin_fv0","gobelin_fv1","gobelin_fv2","gobelin_fv3"]}};
 function aPortraitF(race,type){const R0=PORTRAITS_F[race];return!!(R0&&((R0[type]&&R0[type].length)||(type==='std'&&R0.std.length)))}
-function choisirPortrait(S,race,type,sexe){
+function choisirPortrait(S,race,type,sexe,espece){
+  if(race==='mastodonte'){const pool=PORTRAITS_MASTO[espece]||[].concat(...Object.values(PORTRAITS_MASTO));const{actifs}=portraitsPris(S);const m=Math.min(...pool.map(k=>actifs[k]||0));return pick(pool.filter(k=>(actifs[k]||0)===m))}
   const R0=(sexe==='f'&&PORTRAITS_F[race]&&PORTRAITS_F[race].std.length?PORTRAITS_F[race]:PORTRAITS[race])||PORTRAITS.humain;let pool=(R0[type]&&R0[type].length)?R0[type]:R0.std;
   const{actifs,anciens,miens}=portraitsPris(S);
   const score=k=>(actifs[k]||0)*10+(miens[k]?5:0)+(anciens[k]?1:0); /* en dernier recours, on évite surtout les visages de VOTRE équipe */
@@ -330,9 +355,9 @@ function varierTetes(T,p){
   const autres=j=>{let n=0;const vu=new Set([j]);const c=x=>{if(x&&!vu.has(x)&&x.id!==j.id&&x.tete===j.tete)n++;if(x)vu.add(x)};(S.teams||[]).forEach(T=>T.joueurs.forEach(c));(S.marche||[]).forEach(c);if(S.evt&&S.evt.p)c(S.evt.p);return n};
   /* on ne change le visage d'un joueur que si quelqu'un d'AUTRE le porte déjà (un joueur acheté garde le sien) */
   const tenants=j=>{const out=[];(S.teams||[]).forEach(T=>T.joueurs.forEach(x=>{if(x!==j&&x.id!==j.id&&x.tete===j.tete)out.push([x,T.id])}));(S.marche||[]).forEach(x=>{if(x!==j&&x.id!==j.id&&x.tete===j.tete)out.push([x,-1])});return out};
-  if(p&&T&&estH(T)&&typeof p.tete==='string'&&!p.leg){const t=tenants(p);if(t.length&&t.every(([x,id])=>!estHId(S,id)&&!x.leg)){t.forEach(([x])=>{x.tete=null;x.tete=choisirPortrait(S,x.race,x.veteran?'veteran':x.jeune&&x.saisons===0?'jeune':'std',x.sexe)});return}}
+  if(p&&T&&estH(T)&&typeof p.tete==='string'&&!p.leg){const t=tenants(p);if(t.length&&t.every(([x,id])=>!estHId(S,id)&&!x.leg)){t.forEach(([x])=>{x.tete=null;x.tete=choisirPortrait(S,x.race,x.veteran?'veteran':x.jeune&&x.saisons===0?'jeune':'std',x.sexe,x.espece)});return}}
   const faire=j=>{if(j.leg)return;if(typeof j.tete==='string'&&autres(j)===0)return;
-    const old=j.tete;j.tete=null;j.tete=choisirPortrait(S,j.race,j.veteran?'veteran':j.jeune&&j.saisons===0?'jeune':'std',j.sexe);};
+    const old=j.tete;j.tete=null;j.tete=choisirPortrait(S,j.race,j.veteran?'veteran':j.jeune&&j.saisons===0?'jeune':'std',j.sexe,j.espece);};
   if(p)faire(p);else T.joueurs.forEach(faire);
 }
 let _S=null;const window_S=()=>_S;function courant(S){_S=S;return S}
@@ -585,7 +610,7 @@ function camp(T,opt,dom){
   const et=etatsDe(T,tit);
   const m=k=>et.reduce((x,e)=>x*(e[k]||1),1);
   const tac=TACTIQUES[opt.tactique]?opt.tactique:'equilibre';
-  return{T,dom,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),poss:et.reduce((s,e)=>s+(e.poss||0),0),antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
+  return{T,dom,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
     etats:et.map(e=>e.nom),etatsMal:et.filter(e=>e.mal).map(e=>e.nom),mAtt:m('att'),mDef:m('def'),mCast:m('cast'),depart:tit.map(p=>p.id).sort((a,b)=>a-b).join(','),
     st:{occ:0,tirs:0,coups:0,blInfl:0,blSubies:0,expuls:0,jaunes:0,aveugle:0,scandale:false,penalty:0,formeMoy:Math.round(tit.reduce((s,p)=>s+p.forme,0)/NB_TIT),postes:compterPostes(tit)}};
 }
@@ -593,7 +618,7 @@ function notes(c){
   const P=c.terrain,n=P.length;if(!n)return{att:1,def:1,cast:1};
   /* un pilier debout ouvre les côtés : ses coureurs attaquent mieux. Le deuxième pilier ne sert à rien de plus. */
   const pilier=P.some(p=>p.poste==='Pilier'&&!p.temp);
-  let A=0,D=0,F=0;P.forEach(p=>{const x=apport(p);const mm=mentalMult(p,c);A+=x.a*mm*(pilier&&p.poste==='Coureur'?1.1:1);D+=x.d*mm;F+=eff(p,'f')*({Pilier:1.9,Cogneur:1.4,'Trois-quarts':1}[pj(p)]||.6)});
+  let A=0,D=0,F=0;P.forEach(p=>{const x=apport(p);const mm=mentalMult(p,c);A+=x.a*mm*(pilier&&p.poste==='Coureur'?1.1:1);D+=x.d*mm;F+=eff(p,'f')*({Pilier:1.9,Cogneur:1.4,'Trois-quarts':1}[pj(p)]||.6)*(p.espece&&ESPECES[p.espece].fx.cast||1)});
   const comp=n<NB_TIT?Math.pow(NB_TIT/n,.35):1;
   /* face à un Pack ou à un Bloc, l'avantage du plan de jeu fond */
   const plan=c.adv&&c.adv.antiplan&&c.plan>1?1+(c.plan-1)*(1-c.adv.antiplan):c.plan;
@@ -602,6 +627,8 @@ function notes(c){
   if(actif){att*=tc.att||1;def*=tc.def||1}
   att*=c.tacMult;def*=c.tacMult;
   if(c.effondre){att*=.93;def*=.93} /* le pilier est sorti : tout le monde recule */
+  /* la particularité du mastodonte en jeu, et la peur que fait la gargouille d'en face */
+  const fx=fxPilier(P);att*=(fx.att||1)*(fx.domAtt&&c.dom?fx.domAtt:1);def*=fx.def||1;if(c.adv&&c.adv.peur)att*=c.adv.peur;
   const nb=r=>Math.min(3,P.filter(p=>p.race===r).length);
   def*=1+.02*nb('nain');att*=1+.015*nb('orque');def*=1+.015*nb('orque');att*=1+.012*nb('humain');def*=1+.012*nb('humain');
   const nL=P.filter(p=>p.leg).length;if(nL){att*=1+.02*nL;def*=1+.02*nL} /* une légende inspire toute l'équipe */
@@ -657,9 +684,11 @@ function simMatch(S,TA,TB,opts){
   const infliger=(h,o,fr,vi,sev,e)=>{
     fr.victimes++;if(!fr.temp)fr.sv++;P(fr).sort++;P(vi).bl++;if(sev==='mort')P(vi).mort=1;C[h].st.blInfl++;C[o].st.blSubies++;
     if(!vi.temp){
+      if(vi.espece==='golem'&&sev!=='mort'&&R()<.4)sev='blesse';if(vi.espece==='cerf'&&sev==='blesse'&&R()<.3)sev='grave';
       if(sev==='blesse'){vi.blesse=ri(1,2)}
       else if(sev==='grave'){vi.blesse=ri(3,4);vi.cicatrices++;const k=pick(STATS);vi[k]=Math.max(10,vi[k]-ri(3,6));vi.cap[k]=Math.max(vi[k],vi.cap[k]-ri(2,5))}
       else vi.mort=true;
+      if(vi.espece==='troll'&&vi.blesse>1)vi.blesse=Math.ceil(vi.blesse/2);
       vi.frais=true;e.n=vi.blesse;
     }else e.n=sev==='grave'?ri(3,4):ri(1,2);
     e.sev=sev;sortir(C[o],vi);e.r=remplacer(C[o]);
@@ -706,7 +735,7 @@ function simMatch(S,TA,TB,opts){
         const g=C[o].terrain.find(p=>p!==vi&&C[o].ordres[p.id]&&C[o].ordres[p.id].k==='garde'&&C[o].ordres[p.id].id===vi.id);
         if(g&&R()<(asn?.25:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});vi=g;garde=true}
         /* le pilier encaisse les coups destinés à ses passeurs */
-        if(!asn&&!vise&&!garde&&vi.poste==='Passeur'){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
+        if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
         C[h].st.coups++;
         /* spécialité elfe : le pas de danse */
         if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
@@ -778,7 +807,7 @@ function simMatch(S,TA,TB,opts){
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(c.joue.has(p)){p.matchs++;p.sm++;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
     st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],duel,
@@ -1199,7 +1228,7 @@ function choisirTitulairesSiVide(T){if(T.joueurs.filter(p=>p.titulaire&&dispo(p)
 /* ---------- Ancienne sauvegarde (Brutball) ---------- */
 function convertirPortraits(o){
   /* tous les portraits connus, joueurs ET joueuses (oublier les joueuses leur faisait perdre leur visage à chaque ouverture de la partie) */
-  const tous=new Set();[PORTRAITS,PORTRAITS_F].forEach(P=>Object.values(P).forEach(d=>Object.values(d).forEach(l=>l.forEach(k=>tous.add(k)))));
+  const tous=new Set();[PORTRAITS,PORTRAITS_F].forEach(P=>Object.values(P).forEach(d=>Object.values(d).forEach(l=>l.forEach(k=>tous.add(k)))));Object.values(PORTRAITS_MASTO).forEach(l=>l.forEach(k=>tous.add(k)));
   const conv=(race,t)=>{const k=typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));return tous.has(k)||k.startsWith('leg/')?k:race+'0'};
   o.teams.forEach(T=>T.joueurs.forEach(p=>{p.tete=conv(p.race,p.tete)}));
   (o.marche||[]).forEach(p=>{p.tete=conv(p.race,p.tete)});
@@ -1207,11 +1236,11 @@ function convertirPortraits(o){
   /* doublons : on redistribue les visages */
   /* règle d'or : le visage d'un joueur d'un club humain ne change JAMAIS. Seuls les clubs de l'ordinateur cèdent le leur en cas de doublon. */
   const vus={};o.teams.forEach(T=>{if(estH(T))T.joueurs.forEach(p=>{vus[p.tete]=1})});
-  o.teams.forEach(T=>{if(estH(T))return;T.joueurs.forEach(p=>{if(vus[p.tete]&&!p.leg){p.tete=null;p.tete=choisirPortrait(o,p.race,p.veteran?'veteran':'std',p.sexe)}vus[p.tete]=1})});
+  o.teams.forEach(T=>{if(estH(T))return;T.joueurs.forEach(p=>{if(vus[p.tete]&&!p.leg){p.tete=null;p.tete=choisirPortrait(o,p.race,p.veteran?'veteran':'std',p.sexe,p.espece)}vus[p.tete]=1})});
   /* réparation des parties abîmées par l'ancien défaut : une joueuse retrouve un portrait de joueuse (et un joueur, de joueur) */
   const estF=k=>/_f[sjv]\d+$/.test(k);
   const reparer=p=>{if(!p||p.leg||typeof p.tete!=='string'||!tous.has(p.tete))return;const f=p.sexe==='f';
-    if(f!==estF(p.tete)&&(!f||aPortraitF(p.race,'std'))){p.tete=null;p.tete=choisirPortrait(o,p.race,p.veteran?'veteran':p.jeune&&!p.saisons?'jeune':'std',p.sexe)}};
+    if(f!==estF(p.tete)&&(!f||aPortraitF(p.race,'std'))){p.tete=null;p.tete=choisirPortrait(o,p.race,p.veteran?'veteran':p.jeune&&!p.saisons?'jeune':'std',p.sexe,p.espece)}};
   o.teams.forEach(T=>T.joueurs.forEach(reparer));(o.marche||[]).forEach(reparer);
 }
 function vedettesV2(o){const f=p=>{if(p&&p.trait==='vedette'&&!p.vedV2&&!p.leg){p.vedV2=1;p.f=clamp(p.f+8,10,99);p.v=clamp(p.v+2,10,99);p.t=clamp(p.t+2,10,99);STATS.forEach(k=>{p.cap[k]=clamp(Math.max(p.cap[k]+8,p[k]),p[k],99)})}};(o.teams||[]).forEach(T=>T.joueurs.forEach(f));(o.marche||[]).forEach(f);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>f(a&&a.p?a.p:a))}
@@ -1222,7 +1251,10 @@ const MN_POSTE={Cogneur:0,'Trois-quarts':0,Coureur:6,Passeur:-8},MN_RACE={humain
 /* la note Mains, essayée puis abandonnée dans le Labo : on l'efface des parties qui l'ont connue */
 function mainsDe(p){if(!p)return;delete p.mn;if(p.cap)delete p.cap.mn;if(p.vu)delete p.vu.mn;if(p.entr==='mn')p.entr='t'}
 function migrerLabo(o){
-  if(!o.teams)return;const tous=p=>mainsDe(p);
+  if(!o.teams)return;
+  /* les piliers d'avant les mastodontes deviennent des mastodontes (avec un visage d'espèce) */
+  const masto=p=>{if(p&&p.poste==='Pilier'&&!p.espece&&!p.leg){p.race='mastodonte';p.espece=pick(ESPECE_IDS);p.sexe='m';p.tete=choisirPortrait(o,'mastodonte','std','m',p.espece)}};
+  o.teams.forEach(T=>T.joueurs.forEach(masto));(o.marche||[]).forEach(masto);const tous=p=>mainsDe(p);
   o.teams.forEach(T=>{T.joueurs.forEach(tous);const g=T.gest||{};[g.marche,g.prets&&g.prets.liste].forEach(L=>(L||[]).forEach(tous));if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>tous(a.p))});
   (o.marche||[]).forEach(tous);if(o.prets&&o.prets.liste)o.prets.liste.forEach(tous);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>tous(a.p));
   if(o.coupe&&o.coupe.invites)o.coupe.invites.forEach(T=>(T.joueurs||[]).forEach(tous));if(o.evt&&o.evt.p)tous(o.evt.p);

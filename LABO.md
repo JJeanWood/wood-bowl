@@ -62,3 +62,10 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - **Portraits** pour éviter les visages en double à 11 joueurs par club : 75 joueuses et 55 joueurs (`wb_<peuple>_<f?><s|j|v>_<nn>_*.png`), objectif ~14 standard, 3 jeunes, 5 vétéranes par peuple côté femmes ; ~20/5/5 côté hommes.
 - Scripts, liste et identifiants des tâches : dossier `labo_images/`. Workflows copiés sur le PC dans `user\default\workflows\woodbowl_lots` et `woodbowl_piliers`.
 - **Reste à faire** : récupérer les images, les trier (écarter les ratées), les recadrer en 480×480 JPEG dans `img/`, les déclarer dans `PORTRAITS`/`PORTRAITS_F` ; donner aux Piliers une espèce (`p.espece`) et son portrait, son effet, et un bandeau au marché.
+
+## Mastodontes intégrés (29/11/2026, midi)
+
+- `RACES.mastodonte` (hors `RACE_IDS`, ne compte pour aucun peuple dans `etatsDe`), `ESPECES` (11 espèces, chacune `f/v/t` et un effet `fx` : `cast`, `att`, `def`, `domAtt`, `poss`, `peur`, `regen`, `infatigable`, `dur`, `protegeCou`, `fragile`), `fxPilier`, `PORTRAITS_MASTO`, `NOMS.mastodonte`.
+- `nouveauJoueur` : tout pilier devient un mastodonte d'une espèce tirée au hasard. `migrerLabo` convertit les anciens piliers.
+- 22 portraits `img/pilier_<espèce><1|2>.jpg` (recadrés sans le liseré). Bandeau « Un mastodonte se présente » au marché.
+- Mesuré : pilier à la place d'un cogneur 1,39 point par match, d'un 3/4 1,35, avec 3 coureurs 1,51, deux piliers 1,13 (référence 1,44).
