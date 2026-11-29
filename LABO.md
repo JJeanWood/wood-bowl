@@ -83,3 +83,11 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - Exemptés : jeunes (20 ans ou moins, ou jeunes du pays) pendant leur première saison au club, joueurs prêtés. Aucune note n'est perdue.
 - `MAX_EFFECTIF` passe à 14. Pastilles au vestiaire (« 2/5 », « IMPATIENT · 2 », « PROMESSE », « VEUT PARTIR ») et bloc « Temps de jeu » sur la carte du joueur.
 - **Pas fait** : en ligue entre amis, la liste publique des joueurs qui veulent partir et les offres des autres clubs.
+
+## Retours de Juju (29/11/2026, soir)
+
+- Lisibilité : couleurs de texte claires codées en dur, illisibles dans les thèmes clairs (Carte à collectionner, Programme de match). Nouvelles variables `--txt-bon`, `--txt-mal`, `--txt-niv0/1/3`, `--sur-or`, redéfinies par ces thèmes. Vérifié par un contrôle automatique du contraste sur tous les onglets et sous-onglets des cinq thèmes, en saison et à l'intersaison (script `/tmp/labo/contraste.py`, à recopier). **Aussi corrigé dans l'appli.**
+- Étoiles du stratège : normal, un stratège se trompe parfois (fiabilité 55 % à 97 % selon son niveau).
+- Piliers : 3,7 par saison en moyenne au marché, aucune saison sans ; poids relevé de 0,45 à 0,65 (environ un toutes les deux journées).
+- Renvoi d'un joueur gratuit : les garde-fous marchent pour les nouvelles recrues ; les joueurs gratuits recrutés avant eux reçoivent un coût nul à la reprise de la partie. **Aussi dans l'appli.**
+- Notes cachées : Camaraderie révélée dès la 4e division, Mental en 3e, Régularité en 2e, Robustesse en 1re. Avant leur division, plus aucune trace : ni ligne « ? · révélé en… », ni pierre « brume » sur le cadre.

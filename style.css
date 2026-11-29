@@ -1,3 +1,4 @@
+:root{--txt-bon:#a6ebc4;--txt-mal:#f3b4a1;--txt-niv0:#b9a58a;--txt-niv1:#d8cdb8;--txt-niv3:#7fc4e8;--sur-or:#14110a}
 /* Wood Bowl : un stade de nuit sous les projecteurs, la gazette en papier journal, les joueurs en cartes années 80.
    Colonne unique pensée pour le téléphone. */
 :root{
@@ -243,7 +244,7 @@ table.prev{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
 .role:first-child{border-top:0;padding-top:0}
 .role h3{font-family:var(--etroit);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
 .niv{display:inline-block;font-family:var(--etroit);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:1px 7px;border-radius:3px;border:1px solid}
-.niv0{color:#b9a58a;border-color:#7a6650}.niv1{color:#d8cdb8;border-color:#a89a80}.niv2{color:var(--bon);border-color:var(--bon)}.niv3{color:#7fc4e8;border-color:#7fc4e8}.niv4{color:var(--or);border-color:var(--or);box-shadow:0 0 8px rgba(232,184,78,.45)}
+.niv0{color:var(--txt-niv0);border-color:#7a6650}.niv1{color:var(--txt-niv1);border-color:#a89a80}.niv2{color:var(--bon);border-color:var(--bon)}.niv3{color:var(--txt-niv3);border-color:var(--txt-niv3)}.niv4{color:var(--or);border-color:var(--or);box-shadow:0 0 8px rgba(232,184,78,.45)}
 .ligne-staff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0}
 .ligne-staff p{margin:2px 0 0;font-size:13.5px;color:var(--creme-sourde)}
 .sponsors{display:flex;flex-direction:column;gap:8px}
@@ -358,7 +359,7 @@ body{background-color:var(--fond);background-attachment:fixed;
 .affiche .duel{font-family:var(--etroit);font-style:italic;font-weight:700;font-size:27px;text-transform:uppercase;letter-spacing:.02em;
   background:#050b0e;color:var(--or);display:inline-block;padding:4px 12px;border-radius:3px;border:1px solid #2a3a40;text-shadow:0 0 8px rgba(245,197,24,.45)}
 .seg button{background:#0a1418;border-color:var(--trait);font-family:var(--etroit);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.03em}
-.seg button[aria-pressed="true"]{background:var(--or);color:#14110a;border-color:var(--or)}
+.seg button[aria-pressed="true"]{background:var(--or);color:var(--sur-or);border-color:var(--or)}
 button.gros{background:linear-gradient(180deg,#ef4b31,#b52a17);color:#fff;border:0;border-radius:4px;font-family:var(--etroit);font-style:italic;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 #6d1509,0 8px 18px rgba(0,0,0,.4)}
 button.gros:active{transform:translateY(2px);box-shadow:0 2px 0 #6d1509}
 .discret{background:#0a1418;border-color:var(--trait)}
@@ -377,7 +378,7 @@ nav.onglets button[aria-current="page"]{color:var(--or);border-top-color:var(--o
    Tous partent des portraits en cartes de collection années 80. */
 
 /* 1 · CARTE À COLLECTIONNER : carton crème, encre noire, bandeaux de couleur en biais */
-html.theme-carte{color-scheme:light;--fond:#ece1c4;--planche:#f8f1dd;--planche-haut:#fffaf0;--trait:#1d1b18;--creme:#1d1b18;--creme-sourde:#5d5346;--or:#d9302a;--rouge:#d9302a;--laiton:#2b5fa8;--bon:#3d8a3a;--moyen:#d8a417;--mauvais:#c9392b}
+html.theme-carte{color-scheme:light;--txt-bon:#1f6b3a;--txt-mal:#a3301a;--txt-niv0:#7a6650;--txt-niv1:#4d4438;--txt-niv3:#1f6a9a;--sur-or:#fff;--fond:#ece1c4;--planche:#f8f1dd;--planche-haut:#fffaf0;--trait:#1d1b18;--creme:#1d1b18;--creme-sourde:#5d5346;--or:#d9302a;--rouge:#d9302a;--laiton:#2b5fa8;--bon:#3d8a3a;--moyen:#d8a417;--mauvais:#c9392b}
 html.theme-carte body{background:#ece1c4 radial-gradient(rgba(29,27,24,.09) 1.2px,transparent 1.4px) 0 0/7px 7px fixed}
 html.theme-carte .panneau,html.theme-carte .carte,html.theme-carte .fiche{background:#fffaf0;border:2px solid #1d1b18;border-radius:6px;box-shadow:4px 4px 0 #1d1b18}
 html.theme-carte .bloc>h2{font-family:var(--titre);font-style:normal;font-size:19px;display:inline-flex;background:#2b5fa8;color:#fff;padding:4px 12px 3px;border:2px solid #1d1b18;transform:skewX(-8deg);box-shadow:3px 3px 0 #1d1b18;border-bottom:2px solid #1d1b18}
@@ -417,7 +418,7 @@ html.theme-tele nav.onglets button[aria-current="page"]{color:#fff;border-top-co
 html.theme-tele .mur{background:#06102e}
 
 /* 3 · PROGRAMME DE MATCH : papier journal, encre rouge et marine, filets doubles */
-html.theme-programme{color-scheme:light;--fond:#e6dcc3;--planche:#efe7d2;--planche-haut:#f4eddc;--trait:#2a2a33;--creme:#23232b;--creme-sourde:#5c5a55;--or:#b3261e;--rouge:#b3261e;--bon:#3d7a3a;--moyen:#b88a10;--mauvais:#b3261e}
+html.theme-programme{color-scheme:light;--txt-bon:#1f6b3a;--txt-mal:#a3301a;--txt-niv0:#7a6650;--txt-niv1:#4d4438;--txt-niv3:#1f6a9a;--sur-or:#fff;--fond:#e6dcc3;--planche:#efe7d2;--planche-haut:#f4eddc;--trait:#2a2a33;--creme:#23232b;--creme-sourde:#5c5a55;--or:#b3261e;--rouge:#b3261e;--bon:#3d7a3a;--moyen:#b88a10;--mauvais:#b3261e}
 html.theme-programme body{background:#e6dcc3;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:4px 4px;font-family:var(--article)}
 html.theme-programme .panneau,html.theme-programme .carte,html.theme-programme .fiche{background:#f4eddc;border:0;border-top:4px double #23232b;border-bottom:1px solid #23232b;border-radius:0;box-shadow:none}
 html.theme-programme .bloc>h2{font-family:var(--gazette);font-style:normal;text-transform:none;font-size:30px;font-weight:400;border-bottom:3px double #23232b;color:#b3261e}
@@ -492,7 +493,7 @@ table.classement td:nth-child(2) .lien{max-width:120px;overflow:hidden;text-over
 .entete .sous{font-size:12.5px}
 .sous[role=tablist]{position:sticky;top:0;z-index:4;display:flex;gap:4px;margin:8px -14px 6px;padding:6px 14px;background:var(--fond);border-bottom:1px solid var(--trait);overflow-x:auto}
 .sous[role=tablist] button{flex:1;white-space:nowrap;background:transparent;border:1px solid var(--trait);border-radius:20px;padding:6px 10px;color:var(--creme-sourde);font:700 14px var(--etroit);text-transform:uppercase;letter-spacing:.03em}
-.sous[role=tablist] button[aria-selected=true]{background:var(--or);border-color:var(--or);color:#14110a}
+.sous[role=tablist] button[aria-selected=true]{background:var(--or);border-color:var(--or);color:var(--sur-or)}
 .sous[role=tablist] i{font-style:normal;margin-left:5px;background:var(--rouge);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
 .panneau.compact{padding:10px 12px}
 .panneau.compact .equilibre{margin-bottom:6px}
@@ -513,11 +514,11 @@ table.classement td:nth-child(2) .lien{max-width:120px;overflow:hidden;text-over
 .lj .puces{gap:3px}.lj .puce{font-size:11px;padding:1px 6px}
 .lj-d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .mini{font:700 12px var(--etroit);text-transform:uppercase;padding:6px 8px;border-radius:5px;border:1px solid var(--trait);background:transparent;color:var(--creme-sourde);min-width:64px}
-.mini.on{background:var(--or);color:#14110a;border-color:var(--or)}
+.mini.on{background:var(--or);color:var(--sur-or);border-color:var(--or)}
 .lj .ordre{display:flex;gap:3px}.lj .ordre button{padding:2px 8px}
 .entr-mini{display:grid;grid-template-columns:repeat(5,auto);gap:3px}
 .entr-mini button{font:700 11px var(--etroit);padding:6px 4px;border-radius:4px;border:1px solid var(--trait);background:transparent;color:var(--creme-sourde);min-width:34px}
-.entr-mini button[aria-pressed=true]{background:var(--or);color:#14110a;border-color:var(--or)}
+.entr-mini button[aria-pressed=true]{background:var(--or);color:var(--sur-or);border-color:var(--or)}
 @media (max-width:420px){.lj[class]{grid-template-columns:46px 1fr}.lj-img{width:46px;height:46px}.lj-d{grid-column:1/-1;flex-direction:row;justify-content:flex-end}}
 .barre-jouer{position:fixed;left:0;right:0;bottom:62px;z-index:4;padding:8px 14px;background:linear-gradient(180deg,transparent,var(--fond) 35%)}
 .barre-jouer .gros{max-width:512px;margin:0 auto;display:block;width:100%}
@@ -735,7 +736,7 @@ details.avance>div+div{margin-top:12px}
 .savoir.poste{border-left:3px solid #c99a2e}
 .entr-mini button.conseil,.entr button.conseil{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
 .entr-mini button.conseil::before,.entr button.conseil::before{content:'★';color:var(--or);margin-right:2px;font-size:9px}
-.entr-mini button.conseil[aria-pressed=true]::before,.entr button.conseil[aria-pressed="true"]::before{color:#14110a}
+.entr-mini button.conseil[aria-pressed=true]::before,.entr button.conseil[aria-pressed="true"]::before{color:var(--sur-or)}
 /* ---------- Réglage de la musique ---------- */
 .modes-mus{display:grid;gap:6px;margin-bottom:8px}
 .modes-mus button{text-align:left;padding:9px 11px;border:1px solid var(--trait);border-radius:6px;background:rgba(0,0,0,.18);color:var(--creme);font-weight:700}
@@ -795,13 +796,13 @@ i.mini-img{width:26px;height:26px;margin-right:6px}
 .chez-vous{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;font-size:12.5px}
 .chez-vous small{color:var(--creme-sourde)}
 .chez-vous .cv{padding:1px 6px;border-radius:3px;border:1px solid var(--trait);background:rgba(0,0,0,.2)}
-.chez-vous .cv.mieux{border-color:#d97a5c;color:#f3b4a1}
-.chez-vous .cv.moins{border-color:#5cc08a;color:#a6ebc4}
-.chez-vous .cv-vide{color:#a6ebc4}
+.chez-vous .cv.mieux{border-color:#d97a5c;color:var(--txt-mal)}
+.chez-vous .cv.moins{border-color:#5cc08a;color:var(--txt-bon)}
+.chez-vous .cv-vide{color:var(--txt-bon)}
 .dos .chez-vous .cv{background:rgba(0,0,0,.06);color:var(--encre)}
 .dos .chez-vous .cv.mieux{color:#9b2c12}.dos .chez-vous .cv.moins{color:#16643a}.dos .chez-vous small{color:#6b5d48}
 /* ---------- Tiroir « Mon équipe » ---------- */
-.btn-tiroir{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:9;background:var(--or);color:#14110a;border:0;border-radius:22px;padding:10px 16px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.btn-tiroir{position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:9;background:var(--or);color:var(--sur-or);border:0;border-radius:22px;padding:10px 16px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .voile.bas{align-items:flex-end}
 .tiroir{background:var(--planche);border-top:3px solid var(--or);border-radius:14px 14px 0 0;width:100%;max-width:560px;max-height:78vh;overflow:auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom));animation:tiroir-monte .22s ease-out}
 @keyframes tiroir-monte{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
@@ -823,7 +824,7 @@ i.mini-img{width:26px;height:26px;margin-right:6px}
 .classement tr.descend td:first-child{box-shadow:inset 3px 0 0 #e0412a}
 .encadre.mouv{border-left:4px solid var(--or)}.encadre.mouv.monte,.encadre.mouv.sacre{border-left-color:#3fbf74}.encadre.mouv.descend{border-left-color:#e0412a}
 .encadre.jubile{border-left:4px solid var(--or);margin-top:10px}
-.note.revele{color:#a6ebc4}
+.note.revele{color:var(--txt-bon)}
 /* ---------- Coupe ---------- */
 .coupe .tour-c{margin-top:8px}
 .coupe .mc{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:5px 6px;border-top:1px solid var(--trait);font-size:14px}
@@ -839,8 +840,8 @@ i.mini-img{width:26px;height:26px;margin-right:6px}
 .savoir.cache .pips i{font-style:normal;opacity:.25}
 .savoir.cache .pips.n0,.savoir.cache .pips.n1{color:#9b2c12}
 .savoir.cache .pc-inc{color:#6b5d48;font-style:italic}
-.puce.cache-bon{border-color:#3fbf74;color:#a6ebc4}
-.puce.cache-mal{border-color:#e0412a;color:#f3b4a1}
+.puce.cache-bon{border-color:#3fbf74;color:var(--txt-bon)}
+.puce.cache-mal{border-color:#e0412a;color:var(--txt-mal)}
 /* ---------- Avis de décès ---------- */
 .deuil-voile{background:rgba(0,0,0,.88)}
 .fiche.deuil{background:#15120f;border:2px solid #000;outline:1px solid #6b5d48;outline-offset:-7px;color:#e9e1cf;text-align:center;animation:deuil-entre .6s ease-out}
@@ -937,7 +938,7 @@ li.mien{color:var(--creme)}
 .lg-petit{font-size:12.5px;padding:5px 8px;opacity:.85}
 .lg-case{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14.5px;text-transform:none;letter-spacing:0;color:var(--creme)}
 .lg-case input{width:20px;height:20px}
-.puce.alerte{border-color:var(--rouge);color:var(--rouge)}
+
 .lg-match{margin-top:8px}.lg-match summary{cursor:pointer;display:flex;flex-direction:column;gap:2px}.lg-match summary span{font-size:13.5px;color:var(--creme-sourde)}
 .lg-para{margin:6px 0;font-size:14.5px}.lg-para.but{font-weight:700}
 .lg-jours button{padding:8px 0}
@@ -957,6 +958,8 @@ body::after{content:"LABO";position:fixed;top:6px;right:6px;z-index:999;backgrou
 .place.hors{border-color:var(--or);color:var(--or)}
 .equilibre{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:5px}
 .equilibre span{font-size:9px;letter-spacing:0}
-.place.tj-rouge{border-color:#d0574a;color:#ff8f80}
+.place.tj-rouge{border-color:#d0574a;color:var(--txt-mal)}
 .place.tj-orange{border-color:var(--or);color:var(--or)}
 .place.tj-gris{opacity:.75}
+
+html.theme-programme .barre-ch i.d,html.theme-carte .barre-ch i.d{color:#fff}

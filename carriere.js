@@ -143,9 +143,9 @@ const CACHE={
      desc:'Résiste aux coups (blessures jusqu\'à 35 % plus ou moins fréquentes) et vieillit mieux : un joueur robuste décline moins vite.',
      rev:'Les médecins du Grand Bol de Bois savent l\'évaluer.'},
   /* LABO : la camaraderie */
-  k:{nom:'Camaraderie',div:3,mots:['Tête de lard','Ours','Correct','Bon camarade','Boute-en-train'],
+  k:{nom:'Camaraderie',div:4,mots:['Tête de lard','Ours','Correct','Bon camarade','Boute-en-train'],
      desc:"Sa façon de vivre avec les autres. Des titulaires qui s'apprécient jouent mieux ensemble (jusqu'à +3 %), et les bons camarades nouent des amitiés qui rapportent encore. Une tête de lard glace le vestiaire et provoque des brouilles.",
-     rev:'Les aubergistes de la Ligue des Comtés savent tout.'}
+     rev:'Les aubergistes de la Ligue des Tavernes savent tout.'}
 };
 const CACHE_IDS=['m','r','c','k'];
 const motCache=(k,v)=>CACHE[k].mots[v<=30?0:v<=45?1:v<=60?2:v<=75?3:4];
@@ -181,7 +181,7 @@ function cadreDe(S,p,vu){
   let s=null;
   if(p.leg)s='leg';
   else if((p.sp||0)>=50)s='spe';
-  else if(p.h){const ex=CACHE_IDS.filter(k=>p.h[k]>=85);if(ex.length)s=ex.some(k=>revele(S,k))?'atout':'brume'}
+  else if(p.h){/* une note cachée reste un mystère complet tant que sa division n'est pas atteinte : pas d'indice avant */const ex=CACHE_IDS.filter(k=>p.h[k]>=85&&revele(S,k));if(ex.length)s='atout'}
   /* le cadre montre TOUJOURS le niveau ; une pierre au coin signale le reste (la légende garde son cadre doré) */
   return{tier:t,spe:s,cls:s==='leg'?'cad-leg':'cad-'+t.k+(s?' pierre pierre-'+s:'')};
 }
