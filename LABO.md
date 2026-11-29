@@ -46,3 +46,11 @@ Le Labo est le brouillon de Wood Bowl : une copie du jeu, en solo, publiée comm
 - Pilier : `POSTES.Pilier`, `POSTES_BASE` (les quatre postes qui comptent pour les styles et les manques), état « Embouteillage » à 2 piliers, salaire ×1,6, `c.effondre` quand il sort. Mesuré : une équipe avec un pilier vaut une équipe sans (1,40 à 1,46 point par match contre 1,44), 1,57 avec trois coureurs.
 - Réglages : attaque ×1,14, salaires ×0,72, Cavalerie −18 % en défense, Orchestre −36 % en attaque, Rouleau +20 % / +20 %.
 - **Pas fait** : camaraderie et défaites (encaisser mieux une défaite), piliers et joueurs libres en ligue entre amis, portraits propres aux piliers (ils portent ceux de leur peuple).
+
+## Étape 3 (29/11/2026)
+
+- **Clubs de l'ordinateur à style** : `tirerStyles`, `poserStyle`, `postesClub` ; `T.style` (poste) et `T.styleTotal`. Un club par division, deux une fois sur deux ; 40 % vont jusqu'aux 7. `choisirTitulaires` et `postesManquants` en tiennent compte. Mesuré sur 240 saisons : ils prennent environ 8 % de points de moins que les autres clubs de l'ordinateur.
+- **Camaraderie et défaites** : `T.dr` (dernier résultat), états « Les coudes serrés » (+3 % après une défaite si la camaraderie moyenne des titulaires est d'au moins 60) et « Règlements de comptes » (−3 % si elle est de 49 ou moins).
+- Fréquence mesurée sur 1 200 équipes : « Bande de copains » 14 %, « Vestiaire glacial » environ 15 %.
+- La phrase en double de la gazette est corrigée **dans l'appli** et reprise ici.
+- **En discussion** : le tableau « chaque peuple joue chaque poste à sa façon » (proposé à Juju le 29/11, pas codé).

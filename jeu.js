@@ -156,6 +156,8 @@ function pastillePlace(p,mode){if(mode!=='equipe'||!dispo(p))return'';return'';c
   return'<span class="place'+(hors?' hors':'')+'"'+aide(hors?'Il jouera à une place de '+pl.toLowerCase()+', pas à son poste de '+p.poste.toLowerCase()+' : il y vaut '+notePoste(p,null,pl)+' (contre '+notePoste(p)+' à son poste). Aucune pénalité : seules ses notes comptent. L\'entraîneur répartit les 7 titulaires pour que l\'équipe soit la plus forte possible.':'Il jouera à son poste : une place de '+pl.toLowerCase()+'.')+'>'+(hors?'joue ':'')+POSTES[pl].court+(hors?' · '+notePoste(p,null,pl):'')+'</span>'}
 /* LABO : les styles de poste, expliqués dans les conseils de composition */
 const LI_STYLES='<li><b>Les styles de poste</b><span>À partir de 5 titulaires du même poste, l\'équipe joue à sa façon et le malus des postes absents disparaît. '+ETATS.filter(e=>e.style).map(e=>'<b>'+e.nom+'</b> ('+e.cond.replace(' titulaires','')+') : '+e.effet+'.').join(' ')+'</span></li>';
+/* LABO : un club de l'ordinateur qui joue un style de poste l'annonce */
+function styleClub(T){if(!T.style)return'';const e=etatsDe(T,onzeDe(T).tit).find(x=>x.style);return' <b>Un club à part : il aligne presque uniquement des '+POSTES[T.style].pl.toLowerCase()+(e?' ('+esc(e.nom)+')':'')+'.</b>'}
 function hierarchie(p){return ORDRE_POSTE[p.poste].map(k=>{const r=rangStat(p,k);return NOM_STAT[k]+(r===1?' ▲▲ (principale)':r===2?' ▲ (secondaire)':r===3?' (compte peu)':' (ne sert pas)')}).join(' · ')}
 function texteConseil(p){const k=conseilEntr(p);if(k==='repos')return'toutes ses notes sont au plafond : du repos lui suffit.';if(k==='sp')return'ses notes utiles sont presque au plafond : travaillez sa spécialité.';const r=rangStat(p,k);return'travaillez la '+NOM_STAT[k].toLowerCase()+' (note '+RANG_NOM[r]+', encore '+(p.cap[k]-p[k])+' points à gagner).'}
 const tamponDe=p=>p.blesse>0?'Blessé':p.suspendu?'Suspendu':'';
@@ -252,7 +254,7 @@ function vueVestiaireAncien(){
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
     h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
-      +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
+      +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+styleClub(adv)+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
     const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;
     const cible=onzeDe(adv).tit;
     h+='<section class="bloc"><h2>Vos ordres</h2><div class="panneau choix">'+blocChances()
@@ -642,7 +644,7 @@ function feuilleDeMatch(){
 function ongletMatch(){const moi=moiT();let h=encartCoupe();const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
-    +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
+    +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+styleClub(adv)+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
     +(r?rapportHTML(adv):'<p class="note" style="margin:6px 0 0">Sans stratège, vous ignorez leurs plans. <button class="lien" data-act="vue-club" data-v="staff">En embaucher un</button></p>')+'</div></section>';
   h+='<section class="bloc">'+feuilleDeMatch()+'</section>';
   const tc=TACTIQUES[c.tactique||'equilibre'];

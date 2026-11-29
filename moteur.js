@@ -229,7 +229,9 @@ const ETATS=[
   {id:'pack',style:1,nom:'Le Pack',cond:'5 ou 6 trois-quarts titulaires',effet:"ni point fort ni point faible, et le plan de jeu adverse mord moitié moins sur eux",att:1.02,def:1.03,antiplan:.5,test:x=>x.p['Trois-quarts']===5||x.p['Trois-quarts']===6},
   {id:'bloc',style:2,nom:'Le Bloc',cond:'7 trois-quarts titulaires',effet:"aucun point faible : le plan de jeu adverse ne mord pas sur eux. Aucun point fort non plus",att:1,def:1.01,antiplan:1,test:x=>x.p['Trois-quarts']>=7},
   {id:'copains',nom:'Bande de copains',cond:"des titulaires qui s'apprécient (leur camaraderie est cachée)",effet:'+3 % en attaque et en défense',att:1.03,def:1.03,test:x=>x.cam>=63},
-  {id:'glacial',nom:'Vestiaire glacial',cond:"des titulaires qui ne peuvent pas se voir (leur camaraderie est cachée)",effet:'−3 % en attaque et en défense',att:.97,def:.97,mal:true,test:x=>x.cam>0&&x.cam<=51},
+  {id:'glacial',nom:'Vestiaire glacial',cond:"des titulaires qui ne peuvent pas se voir (leur camaraderie est cachée)",effet:'−3 % en attaque et en défense',att:.97,def:.97,mal:true,test:x=>x.cam>0&&x.cam<=50},
+  {id:'sursaut',nom:'Les coudes serrés',cond:"après une défaite, quand les titulaires s'apprécient (camaraderie cachée)",effet:'+3 % en attaque et en défense : la défaite de la veille les a soudés',att:1.03,def:1.03,test:x=>x.defaite&&x.cam>=60},
+  {id:'comptes',nom:'Règlements de comptes',cond:"après une défaite, quand les titulaires ne s'entendent pas (camaraderie cachée)",effet:'−3 % en attaque et en défense : chacun accuse son voisin',att:.97,def:.97,mal:true,test:x=>x.defaite&&x.cam>0&&x.cam<=49},
   {id:'soude',nom:'Vestiaire soudé',cond:"les 7 mêmes titulaires qu'au match précédent",effet:'+3 % en attaque et en défense',att:1.03,def:1.03,test:x=>x.memes},
   {id:'horde',nom:'La Horde',cond:'un orque et un gobelin titulaires',effet:'+5 % en attaque : les gobelins filent dans le sillage des charges orques',att:1.05,test:x=>x.r.orque&&x.r.gobelin},
   {id:'alliance',nom:'Vieille alliance',cond:'un humain et un nain titulaires',effet:'+5 % en défense : ils ont déjà tenu des remparts ensemble',def:1.05,test:x=>x.r.humain&&x.r.nain},
@@ -250,7 +252,7 @@ function etatsDe(T,P){
   const r={};P.forEach(j=>{if(j.temp)return;r[j.race]=(r[j.race]||0)+1});
   const vals=Object.values(r);const ids=P.map(j=>j.id).sort((a,b)=>a-b).join(',');
   const cp=compterPostes(P);const avecH=P.filter(j=>!j.temp&&j.h&&typeof j.h.k==='number');
-  const x={cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,memes:P.length===NB_TIT&&!P.some(j=>j.temp)&&T.dernier===ids};
+  const x={defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,memes:P.length===NB_TIT&&!P.some(j=>j.temp)&&T.dernier===ids};
   const out=ETATS.filter(e=>e.test(x));
   /* les amitiés et les brouilles nées au fil des matchs ne comptent que si les deux joueurs sont alignés ensemble */
   (T.liens||[]).forEach(L=>{const a=P.find(j=>j.id===L.a),b2=P.find(j=>j.id===L.b);if(!a||!b2)return;
@@ -284,11 +286,23 @@ function onzeDe(T){
 function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordinateur : les meilleurs, en gardant au moins un joueur de chaque poste si possible
   const d=T.joueurs.filter(dispo).sort((a,b)=>puissance(b)-puissance(a));
   T.joueurs.forEach(p=>p.titulaire=false);
-  const tit=[];['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p));if(x)tit.push(x)});
+  const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tit.length<NB_TIT)tit.push(p)});
+  if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p));if(x)tit.push(x)});
   d.forEach(p=>{if(tit.length<NB_TIT&&!tit.includes(p))tit.push(p)});
   tit.forEach(p=>p.titulaire=true);
 }
-function postesManquants(T){const n=compterPostes(T.joueurs.filter(p=>!p.mort));return POSTE_IDS.filter(po=>n[po]<MIN_POSTE[po])}
+function postesManquants(T){const n=compterPostes(T.joueurs.filter(p=>!p.mort));
+  if(T.style&&!estH(T))return n[T.style]<(T.styleTotal?8:6)?[T.style]:[]; /* un club à style recrute dans son poste */
+  return POSTE_IDS.filter(po=>n[po]<MIN_POSTE[po])}
+/* ---------- LABO : des clubs de l'ordinateur qui jouent un style de poste ----------
+   Dans chaque division, un club (parfois deux) ne recrute presque que des joueurs du même poste.
+   Deux fois sur cinq il va jusqu'au bout (les 7 titulaires), sinon il en aligne 5 ou 6. */
+function tirerStyles(nb){const out={};const libres=POSTES_BASE.slice();const combien=R()<.5?2:1;
+  for(let i=0;i<combien;i++){let k;let g=0;do{k=Math.floor(R()*nb)}while(out[k]&&g++<20);const po=libres.splice(Math.floor(R()*libres.length),1)[0];out[k]={po,total:R()<.4}}
+  return out}
+function poserStyle(T,st){delete T.style;delete T.styleTotal;if(st){T.style=st.po;T.styleTotal=st.total}}
+function postesClub(T){if(!T.style)return POSTES_DEPART;const nb=T.styleTotal?8:6;const reste=['Passeur','Coureur','Cogneur','Trois-quarts'].filter(po=>po!==T.style);
+  return POSTES_DEPART.map((x,k)=>k<nb?T.style:reste[(k-nb)%reste.length])}
 /* ---------- Portraits : chaque visage n'est porté que par un seul joueur, tant que la réserve le permet ---------- */
 const PORTRAITS={"orque":{"std":["orque0","orque1","orque2","orque3","orque4","orque5","orque6","orque_s0","orque_s1","orque_s2","orque_s3","orque_s4","orque_s5","orque_s6","orque_s7","orque_s8"],"jeune":["orque_j0","orque_j1","orque_j2","orque_j3"],"veteran":["orque_v0","orque_v1","orque_v2","orque_v3","orque_v4"]},"humain":{"std":["humain0","humain1","humain2","humain3","humain4","humain5","humain6","humain_s0","humain_s1","humain_s2","humain_s3","humain_s4","humain_s5","humain_s6"],"jeune":["humain_j0","humain_j2"],"veteran":["humain_v0","humain_v1","humain_v2","humain_v3"]},"nain":{"std":["nain0","nain1","nain2","nain3","nain4","nain5","nain6","nain_s0","nain_s1","nain_s2","nain_s3","nain_s4","nain_s5","nain_s6","nain_s7","nain_s8"],"jeune":["nain_j0","nain_j1","nain_j2","nain_j3"],"veteran":["nain_v0","nain_v1","nain_v2","nain_v3"]},"elfe":{"std":["elfe0","elfe1","elfe2","elfe3","elfe4","elfe5","elfe_s0","elfe_s1","elfe_s2","elfe_s3","elfe_s4","elfe_s5"],"jeune":["elfe_j0","elfe_j1","elfe_j2"],"veteran":["elfe_v0","elfe_v1","elfe_v2","elfe_v3"]},"elfenoir":{"std":["elfenoir0","elfenoir1","elfenoir2","elfenoir3","elfenoir4","elfenoir5","elfenoir6","elfenoir_s0","elfenoir_s1","elfenoir_s2","elfenoir_s3","elfenoir_s4","elfenoir_s5","elfenoir_s6","elfenoir_s7","elfenoir_s8"],"jeune":[],"veteran":["elfenoir_v0"]},"gobelin":{"std":["gobelin0","gobelin1","gobelin2","gobelin3","gobelin4","gobelin5","gobelin6","gobelin_s0","gobelin_s1","gobelin_s2","gobelin_s3","gobelin_s4","gobelin_s5","gobelin_s6","gobelin_s7"],"jeune":["gobelin_j0","gobelin_j1","gobelin_j2","gobelin_j3"],"veteran":["gobelin_v0"]}};
 function portraitsPris(S){
@@ -356,9 +370,10 @@ function nouvellePartie(nomClub,race){
   const autres=RACE_IDS.filter(r=>r!==race);
   [race,race,race,race,race,race,race,pick(autres),pick(autres)].forEach((r,i)=>moi.joueurs.push(nouveauJoueur(S,r,0,{poste:POSTES_DEPART[i]})));
   remiseAZero(moi);S.teams.push(moi);
+  const sty=tirerStyles(CLUBS_IA.length);
   CLUBS_IA.forEach((c,i)=>{
-    const T={id:i+1,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
-    racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,ri(-4,-1),{poste:POSTES_DEPART[k]})));
+    const T={id:i+1,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};poserStyle(T,sty[i]);
+    racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,ri(-4,-1),{poste:postesClub(T)[k]})));
     remiseAZero(T);S.teams.push(T);
   });
   courant(S);if(R()<.5)legendeIA(S);S.teams.forEach(T=>{varierTetes(T);choisirTitulaires(T)});
@@ -762,6 +777,7 @@ function simMatch(S,TA,TB,opts){
       let n=5.5+1.5*x.b+.9*x.pd+.25*x.occ+.6*x.sort-.7*x.cj-2*x.cr+r+((placeDe[p.id]||p.poste)==='Cogneur'&&res[o]<=1?.5:0)+(p.forme-60)/50+U(-.5,.5)-(x.bl?.4:0);
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
+  C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
   C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(c.joue.has(p)){p.matchs++;p.sm++;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],

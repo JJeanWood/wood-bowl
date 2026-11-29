@@ -23,11 +23,11 @@ const MONTEES=2; /* les 2 premiers montent, le dernier descend */
 function nomClubDiv(i,d){const L=CLUBS_DIV[d];return L?{nom:L[i][0],court:L[i][1]}:{nom:CLUBS_IA[i].nom,court:CLUBS_IA[i].court}}
 /* reconstruit les 5 clubs de l'ordinateur pour la division d */
 function peuplerDivision(S,d){
-  const D=DIVS[d];
+  const D=DIVS[d];const sty=tirerStyles(S.teams.length-1);
   S.teams.slice(1).forEach((T,k)=>{
-    const c=CLUBS_IA[T.id-1],n=nomClubDiv(T.id-1,d);
+    const c=CLUBS_IA[T.id-1],n=nomClubDiv(T.id-1,d);poserStyle(T,sty[k]);delete T.dr;T.liens=[];
     T.nom=n.nom;T.court=n.court;T.pop=40+(4-d)*8;T.liste=[];T.dernier='';
-    T.joueurs=racesDepart(c).map((r,i)=>nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:POSTES_DEPART[i]}));
+    T.joueurs=racesDepart(c).map((r,i)=>nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:postesClub(T)[i]}));
     T.staff={};ROLE_IDS.forEach(r=>{const nv=ri(D.staff[0],D.staff[1]);if(nv>=0)T.staff[r]=nouveauStaff(r,Math.min(3,nv))});
     remiseAZero(T);
   });
