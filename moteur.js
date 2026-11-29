@@ -1331,7 +1331,11 @@ function migrerLabo(o){
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
   const tq=p=>{if(p&&p.poste==='Trois-quarts')p.poste=p.f>=p.v?'Cogneur':'Coureur'};o.teams.forEach(T=>T.joueurs.forEach(tq));(o.marche||[]).forEach(tq);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>tq(a.p));(o.fame||[]).forEach(tq);
   /* LABO : les anciens tableaux comptent pour la légende maison */
-  if(o.fame&&!o.tabV1){o.tabV1=1;const n={};o.fame.forEach(e=>{if(!e.legM&&e.tete){n[e.nom+'|'+e.tete]=(n[e.nom+'|'+e.tete]||0)+1}});o.teams.forEach(T=>T.joueurs.forEach(p=>{const c=n[p.nom+'|'+p.tete];if(c&&!p.tab)p.tab=c}))}
+  /* les tableaux gagnés avant les légendes maison comptent ; ceux qui en ont deux ou plus entrent tout de suite dans la légende */
+  if(o.fame&&!o.tabV2){o.tabV2=1;const n={},n2={};o.fame.forEach(e=>{if(e.legM||!e.tete)return;const k=CRITERES.findIndex(c=>c.titre===e.titre);if(k<0)return;(n[e.nom+'|'+e.tete]=n[e.nom+'|'+e.tete]||[]).push(k);(n2[e.nom+'|'+e.race]=n2[e.nom+'|'+e.race]||[]).push(k)});
+    /* si le portrait a changé depuis (doublons de visages corrigés), on le reconnaît à son nom et à son peuple */
+    const homonymes={};o.teams.forEach(T=>T.joueurs.forEach(p=>{const c=p.nom+'|'+p.race;homonymes[c]=(homonymes[c]||0)+1}));
+    o.teams.forEach(T=>T.joueurs.forEach(p=>{const t=n[p.nom+'|'+p.tete]||(homonymes[p.nom+'|'+p.race]===1?n2[p.nom+'|'+p.race]:null);if(!t)return;p.titres=t.slice();p.tab=t.length;if(p.tab>=LEG_SEUIL&&!p.leg&&!p.mort)promouvoirLegende(o,p,T)}))}
   /* les piliers d'avant les mastodontes deviennent des mastodontes (avec un visage d'espèce) */
   const masto=p=>{if(p&&p.poste==='Pilier'&&!p.espece&&!p.leg){p.race='mastodonte';p.espece=pick(ESPECE_IDS);p.sexe='m';p.tete=choisirPortrait(o,'mastodonte','std','m',p.espece)}};
   o.teams.forEach(T=>T.joueurs.forEach(masto));(o.marche||[]).forEach(masto);const tous=p=>mainsDe(p);
