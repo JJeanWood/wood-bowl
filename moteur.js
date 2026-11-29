@@ -668,7 +668,7 @@ function simMatch(S,TA,TB,opts){
     c.joue.forEach(p=>{if(p.temp)return;const x=P(p);
       let n=5.5+1.5*x.b+.9*x.pd+.25*x.occ+.6*x.sort-.7*x.cj-2*x.cr+r+(p.poste==='Cogneur'&&res[o]<=1?.5:0)+(p.forme-60)/50+U(-.5,.5)-(x.bl?.4:0);
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
-  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(c.joue.has(p)){p.matchs++;p.sm++;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;if(c.joue.has(p)){p.matchs++;p.sm++;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
     st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],duel,
@@ -1035,12 +1035,15 @@ function executerEchange(S,cibleId,donneIds,po,M){
 }
 /* ---------- Garde-fous : pas d'argent facile ----------
    On note ce qu'un joueur a coûté et quand il est arrivé. Un renvoi ne rapporte jamais plus que 40 % de ce prix
-   (donc rien pour un joueur venu gratuitement), et rien du tout avant 5 matchs du club (qu'il les ait joués ou non).
+   et rien du tout avant 5 matchs du club (qu'il les ait joués ou non). Un joueur venu gratuitement rapporte comme les autres
+   (40 % de sa valeur) dès qu'il a joué un match pour le club, et rien avant.
    Un joueur arrivé depuis moins de 5 matchs ne peut pas non plus être mis sur la liste des transferts. */
 const MATCHS_AVANT_REVENTE=5;
-function arriver(p,cout){p.arr=0;p.cout=Math.max(0,Math.round(cout||0));return p}
-const tropRecent=p=>!!p&&typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE;
-function indemnite(p){if(tropRecent(p))return 0;const v=Math.round(valeur(p)*.4);return typeof p.cout==='number'?Math.min(v,Math.round(p.cout*.4)):v}
+function arriver(p,cout){p.arr=0;p.jc=0;p.cout=Math.max(0,Math.round(cout||0));return p}
+/* un joueur venu gratuitement : il suffit qu'il ait joué un match pour le club ; les autres attendent 5 matchs du club */
+const gratuitDe=p=>!!p&&p.cout===0;
+const tropRecent=p=>!!p&&(gratuitDe(p)?!(p.jc>=1):typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE);
+function indemnite(p){if(tropRecent(p))return 0;const v=Math.round(valeur(p)*.4);return typeof p.cout==='number'&&!gratuitDe(p)?Math.min(v,Math.round(p.cout*.4)):v}
 function offresRecues(S,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter;const out=[];
   /* chaque joueur n'est proposé qu'une fois aux autres clubs par intersaison : réécouter ne retire pas de nouvelles offres */
