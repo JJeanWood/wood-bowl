@@ -466,10 +466,10 @@ function entrainer(T){
     if(p.mort)return;
     p.gain=null;
     p.forme=clamp(p.forme+10+rec,5,100);
-    if(p.blesse>0){if(gue&&R()<gue){p.blesse--;p.soigne=true}return}
+    if(p.blesse>0){if(gue&&R()<gue){p.blesse--;p.soigne=true}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
-    p.forme=clamp(p.forme-fat,5,100);
+    if(p.espece!=='golem')p.forme=clamp(p.forme-fat,5,100);
     const reste=p.cap[e]-p[e];
     let gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
     if(gain&&p.trait==='vedette')gain=Math.round(gain*1.25+(R()<.25?1:0));
@@ -749,6 +749,8 @@ function simMatch(S,TA,TB,opts){
         if(C[h].consigne==='brutal')mult*=1.35;if(C[o].consigne==='prudent')mult*=.65;
         mult*=clamp(eff(fr,'f')/Math.max(15,eff(vi,'f')),.6,1.6);
         mult*=robMult(vi);
+        /* LABO : le cuir épais des mastodontes (le golem est de pierre, le cerf reste fragile) */
+        if(vi.espece&&!vi.temp)mult*=vi.espece==='golem'?.3:vi.espece==='cerf'?.8:.45;
         const x=R()/mult;
         let sev=x<.008?'mort':x<.03?'grave':x<.11?'blesse':x<.5?'sonne':null;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
@@ -930,7 +932,7 @@ function jouerJournee(S,ordres){
     T.joueurs.filter(p=>p.mort).forEach(p=>{const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T)});
     T.joueurs=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.pret);
     T.joueurs.forEach(p=>{
-      if(p.frais)delete p.frais;else if(p.blesse>0)p.blesse--;
+      if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if(p.espece==='troll'&&p.blesse>0)p.blesse--}
       if(p.frais2)delete p.frais2;else if(p.suspendu>0)p.suspendu--;
       delete p.soigne;
     });
