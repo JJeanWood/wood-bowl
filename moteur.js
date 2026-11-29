@@ -166,7 +166,7 @@ function nouveauJoueur(S,race,bonus,opts){
 
 /* ---------- Staff ---------- */
 const NIV=['Médiocre','Correct','Bon','Excellent','Légendaire'];
-const STAFF_SAL=[1,2,4,6,9],STAFF_PRIME=[4,10,22,40,70];
+const STAFF_SAL=[1,2,3,5,7],STAFF_PRIME=[4,10,20,35,55];
 const ROLES={
   prep:{nom:'Préparateur-kiné',court:'Préparateur',noms:['Mère Bobote','Gaspard Strapping','Docteur Lacatelle','Brunhilde Massepain','Frère Onguent','Ulric Boyau-Sec','Madame Pommade','Gorm le Rebouteux','Ysolde Cataplasme','Pépin Bandage','Oncle Embrocation','Hilda Genouillère']},
   chin:{nom:'Chineur de talents',court:'Chineur',noms:['Fouinard','Barnabé Œil-de-Lynx','Tante Rumeur','Zizka la Pie','Monsieur Carnet','Gilou Trois-Tavernes','Vieux Rapporteur','Ondine Lorgnette','Krob le Pisteur','Sylvain Longue-Vue','Mamie Potins','Nestor Jumelles']},
@@ -175,7 +175,7 @@ const ROLES={
 const ROLE_IDS=['prep','chin','strat'];
 // indice 0 = poste vacant, puis Médiocre → Légendaire
 const K={
-  gain:[.75,.85,1,1.12,1.25,1.4], fatigue:[5,4,4,3,2,1], recup:[0,1,3,5,7,9], guerison:[0,.05,.12,.2,.3,.45], sauvetage:[0,0,0,.1,.2,.35],
+  gain:[.75,.85,1,1.12,1.25,1.4], fatigue:[5,4,4,3,2,1], recup:[0,1,3,5,7,9], guerison:[0,.08,.18,.3,.45,.6], sauvetage:[0,0,0,.1,.2,.35], bord:[0,.05,.1,.18,.27,.38],
   marche:[5,6,7,8,9,10], bruit:[12,10,7,4,2,0], remise:[0,0,0,5,10,15],
   fiab:[0,.55,.7,.8,.9,.97], plan:[0,1,2,3,5,8], marquage:[.88,.86,.83,.8,.77,.72]
 };
@@ -186,8 +186,8 @@ function candidatsStaff(nb){nb=nb||3;const c={};ROLE_IDS.forEach(r=>{const noms=
 function staffIA(){const s={};ROLE_IDS.forEach(r=>{const n=wpick([-1,0,1,2,3],x=>[2,3,3,2,1][x+1]);if(n>=0)s[r]=nouveauStaff(r,n)});return s}
 function effetStaff(role,n){
   const i=n+1;
-  if(role==='prep')return'Progrès ×'+String(K.gain[i]).replace('.',',')+' · '+(K.recup[i]?'+'+K.recup[i]+' de forme par semaine · ':'')+(K.guerison[i]?Math.round(K.guerison[i]*100)+' % de chances par semaine d\'écourter chaque blessure':'aucun soin')+(K.sauvetage[i]?' · '+Math.round(K.sauvetage[i]*100)+' % de chances de sauver un joueur mortellement touché':'');
-  if(role==='chin')return K.marche[i]+' joueurs proposés par journée · notes estimées à ±'+K.bruit[i]+(K.remise[i]?' · '+K.remise[i]+' % de remise à la signature':'')+(n>=2?' · signale le joueur qui comble vos manques':'');
+  if(role==='prep')return'Progrès ×'+String(K.gain[i]).replace('.',',')+' · '+(K.recup[i]?'+'+K.recup[i]+' de forme par semaine · ':'')+(K.guerison[i]?Math.round(K.guerison[i]*100)+' % de chances par semaine d\'écourter chaque blessure':'aucun soin')+(K.bord[i]?' · remet sur pied '+Math.round(K.bord[i]*100)+' % des blessés au bord du terrain':'')+(K.sauvetage[i]?' · '+Math.round(K.sauvetage[i]*100)+' % de chances de sauver un joueur mortellement touché':'');
+  if(role==='chin')return K.marche[i]+' joueurs proposés par journée · notes estimées à ±'+K.bruit[i]+(K.remise[i]?' · '+K.remise[i]+' % de remise à la signature':'')+(n>=2?' · signale le joueur qui comble vos manques':'')+' · déniche une pépite '+['une journée sur 20','une journée sur 8','une journée sur 5','une journée sur 3','deux journées sur 5'][n];
   return FOUILLE[n].charAt(0).toUpperCase()+FOUILLE[n].slice(1)+' · confiance jusqu\'à '+Math.round(K.fiab[i]*100)+' % · +'+K.plan[i]+' % sur le terrain si vous suivez un bon conseil · marquage plus serré'+(n>=1?' · devine les pots-de-vin adverses':'');
 }
 
@@ -447,6 +447,10 @@ function nouveauMarche(S){
   /* le contrepoids : un club mal classé attire un jeune prometteur qui veut du temps de jeu */
   if(S.jour>=3&&rangDe(S,T.id)>S.teams.length/2&&R()<.5){const y=nouveauJoueur(S,pick(RACE_IDS),ri(-6,-1)+divDe(S).marche,{poste:wpick(POSTE_IDS,x=>DEMANDE[x]),jeune:true});STATS.forEach(k=>{y.cap[k]=clamp(y.cap[k]+7,y[k],95)});
     y.promesse=true;y.libre=true;y.flou=b;y.vu={};STATS.forEach(k=>{y.vu[k]=clamp(y[k]+ri(-b,b),10,99)});y.vu.m=Math.max(0,marge(y)+ri(-Math.ceil(b/2),Math.ceil(b/2)));y.demande=Math.max(5,Math.round(valeur(y)*.6));out.push(y)}
+  /* LABO : la pépite du chineur. Un jeune aux notes modestes mais au très gros potentiel, vu jouer par votre chineur
+     (notes exactes), vendu au prix de ce qu'il vaut aujourd'hui. Plus le chineur est bon, plus il en trouve. */
+  if(nv>=0&&R()<[.05,.12,.2,.3,.42][nv]){const y=nouveauJoueur(S,pick(RACE_IDS),ri(-3,0)+divDe(S).marche,{poste:wpick(POSTE_IDS,x=>DEMANDE[x]),jeune:true});const prix=valeurBase(y)+3;
+    STATS.forEach(k=>{y.cap[k]=clamp(y.cap[k]+10+nv*2,y[k],97)});y.pepite=T.staff.chin.nom;y.libre=true;y.flou=0;y.vu={f:y.f,v:y.v,t:y.t,m:marge(y)};y.demande=Math.max(5,Math.round(prix));out.push(y)}
   /* le centre de formation propose toujours un jeune gratuit quand l'effectif est court */
   if(T.joueurs.length<EFF_IA){const y=jeuneDuPays(S,T.joueurs.length?pick(T.joueurs).race:null);y.vu={f:y.f,v:y.v,t:y.t,m:marge(y)};out.unshift(y)}
   if(nv>=1){
@@ -822,6 +826,8 @@ function simMatch(S,TA,TB,opts){
         const x=R()/mult;
         let sev=x<.008?'mort':x<.03?'grave':x<.11?'blesse':x<.5?'sonne':null;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
+        /* LABO : les soins au bord du terrain : le préparateur remet sur pied un joueur qui semblait blessé */
+        if(sev==='blesse'&&!vi.temp&&C[o].T.staff&&R()<kk(C[o].T,'prep','bord'))sev='sonne';
         /* spécialité nain : tête de pioche */
         if(sev&&sev!=='sonne'&&((vi.race==='nain'&&!vi.temp&&R()<(vi.sp||0)/90)||(vi.pv==='roc'&&R()<.85))){ev.push({m,k:'increvable',c:o,j:vi.nom,f:fr.nom});sev=null}
         if(sev&&sev!=='sonne'&&vi.trait==='chanceux'&&R()<.45){sev='sonne';ev.push({m,k:'miracle',c:o,j:vi.nom,f:fr.nom})}
