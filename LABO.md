@@ -75,3 +75,11 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - Génération arrêtée à la demande de Juju après 8 lots sur 12 : 88 portraits, 9 écartés (deux personnages sur l'image, ou un humain à la place d'un elfe noir), 3 reclassés. **79 ajoutés** : 41 joueurs, 38 joueuses, dans `PORTRAITS` / `PORTRAITS_F`.
 - Correctif du tirage des visages : `portraitsPris` voit aussi le vivier de draft, les marchés de chaque club et les invités de la coupe ; `S._recents` garde 160 visages au lieu de 24. **Ce défaut existe aussi dans l'appli** (doublons dans le vivier de draft).
 - Mesuré sur 20 ligues de 10 amis : 22 visages en double par ligue avant, 1,2 après.
+
+## Temps de jeu (29/11/2026, soir)
+
+- `tempsJeu` (appelé après chaque match pour chaque joueur d'un club humain) : `p.tj` = 8 derniers matchs au club (1 joué, 0 banc ; blessure ou suspension ne comptent pas). À 1 match joué ou moins sur 8 : `p.impat={reste}` avec un délai de 5 matchs (camaraderie ≥ 70), 3, ou 2 (camaraderie ≤ 40). Délai écoulé sur le banc : `p.depart`.
+- `decisionDepart` : promettre (il doit jouer au match suivant, sinon il part sans indemnité), vendre à 60 % de sa valeur, ou laisser filer. Messages dans la gazette du club (`p._tjMsg`).
+- Exemptés : jeunes (20 ans ou moins, ou jeunes du pays) pendant leur première saison au club, joueurs prêtés. Aucune note n'est perdue.
+- `MAX_EFFECTIF` passe à 14. Pastilles au vestiaire (« 2/5 », « IMPATIENT · 2 », « PROMESSE », « VEUT PARTIR ») et bloc « Temps de jeu » sur la carte du joueur.
+- **Pas fait** : en ligue entre amis, la liste publique des joueurs qui veulent partir et les offres des autres clubs.

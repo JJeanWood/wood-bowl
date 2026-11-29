@@ -957,3 +957,6 @@ body::after{content:"LABO";position:fixed;top:6px;right:6px;z-index:999;backgrou
 .place.hors{border-color:var(--or);color:var(--or)}
 .equilibre{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:5px}
 .equilibre span{font-size:9px;letter-spacing:0}
+.place.tj-rouge{border-color:#d0574a;color:#ff8f80}
+.place.tj-orange{border-color:var(--or);color:var(--or)}
+.place.tj-gris{opacity:.75}

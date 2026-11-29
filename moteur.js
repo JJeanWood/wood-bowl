@@ -810,15 +810,49 @@ function simMatch(S,TA,TB,opts){
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
     st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],duel,
     marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
 }
 
+/* ---------- LABO : le temps de jeu ----------
+   Chaque joueur d'un club humain garde la trace de ses 8 derniers matchs au club (1 joué, 0 sur le banc ;
+   les matchs manqués sur blessure ou suspension ne comptent pas). À 1 match joué ou moins sur 8, il s'impatiente ;
+   s'il reste sur le banc pendant le délai que lui donne sa camaraderie, il demande à partir.
+   Ne se plaignent pas : les jeunes (20 ans ou moins, ou jeunes du pays) pendant leur première saison au club, les joueurs prêtés. Aucune note n'est jamais perdue. */
+const TJ_FENETRE=8,TJ_SEUIL=1;
+const delaiPatience=p=>{const k=p.h&&typeof p.h.k==='number'?p.h.k:57;return k>=70?5:k<=40?2:3};
+const tjExempt=p=>!!(p.temp||p.pret||((p.jeune||p.age<=20)&&!p.saisons));
+const tjJoues=p=>(p.tj||[]).reduce((s,x)=>s+x,0);
+function tempsJeu(S,T,p,joue){
+  if(!estH(T))return;
+  if(p.promis){delete p.promis;if(joue){p.tj=[1];delete p.impat;delete p.depart;p._tjMsg=p.nom+' a eu sa chance, comme promis. Il ne parle plus de partir.';return}
+    p._depart=true;return}
+  if(joue)(p.tj=p.tj||[]).push(1);else if(!dispo(p))return;else (p.tj=p.tj||[]).push(0);
+  if(p.tj.length>TJ_FENETRE)p.tj.shift();
+  if(tjExempt(p)){delete p.impat;delete p.depart;return}
+  if(p.tj.length<TJ_FENETRE||tjJoues(p)>TJ_SEUIL){if(p.impat||p.depart)p._tjMsg=p.nom+' a retrouvé du temps de jeu : il est de nouveau content.';delete p.impat;delete p.depart;return}
+  if(p.depart)return;
+  if(!p.impat){p.impat={reste:delaiPatience(p)};p._tjMsg=p.nom+" s'impatiente : "+tjJoues(p)+' match joué sur ses '+TJ_FENETRE+' derniers. Faites-le jouer dans les '+p.impat.reste+' prochains matchs, sinon il demandera à partir.';return}
+  if(!joue)p.impat.reste--;
+  if(p.impat.reste<=0){delete p.impat;p.depart=true;p._tjMsg=p.nom+' en a assez du banc et demande à partir. Promettez-lui du temps de jeu, vendez-le, ou laissez-le filer.'}
+}
+/* ce que l'entraîneur décide pour un joueur qui veut partir */
+function decisionDepart(S,p,choix,M){
+  const T=M||S.teams[0];if(!p||!p.depart||!T.joueurs.includes(p))return'';
+  if(choix==='promettre'){p.promis=true;delete p.depart;return p.nom+' reste, à condition de jouer au prochain match. Sinon, il partira.'}
+  if(T.joueurs.length<=MIN_EFFECTIF)return'Il vous faut au moins '+MIN_EFFECTIF+' joueurs.';
+  const prix=choix==='vendre'?Math.round(valeur(p)*.6):0;
+  T.joueurs=T.joueurs.filter(x=>x!==p);T.or+=prix;T.liste=(T.liste||[]).filter(id=>id!==p.id);
+  /* il ira tenter sa chance ailleurs : on le revoit parfois au marché */
+  delete p.depart;delete p.impat;delete p.tj;p.titulaire=false;p.libre=true;
+  return choix==='vendre'?p.nom+' est vendu à un autre club pour '+prix+' po.':p.nom+' quitte le club, libre de tout contrat.';
+}
+
 /* ---------- Une journée ---------- */
-const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=11,MIN_EFFECTIF=7,MAX_ECHANGES=3;
+const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=14,MIN_EFFECTIF=7,MAX_ECHANGES=3;
 const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
 function prixFin(rang,n){if(!n||n===6)return PRIX_FIN[rang-1]||0;if(rang<1||rang>n)return 0;const x=(rang-1)*5/(n-1),i=Math.floor(x),f=x-i;return Math.round(PRIX_FIN[i]+(i<5?(PRIX_FIN[i+1]-PRIX_FIN[i])*f:0))}
@@ -945,6 +979,8 @@ function bilanClub(S,moi,x){
   const g=G(S,moi);const jour=x.jour,monMatch=x.res,cup=x.cup,infirmerie=x.infirmerie;
   const i=monMatch.dom===moi.id?0:1,bm=monMatch.score[i],be=monMatch.score[1-i];
   const mortsMatch=monMatch.ev.filter(e=>e.k==='mort').length;
+  /* temps de jeu : les impatiences, les demandes de départ et les promesses non tenues */
+  moi.joueurs.slice().forEach(p=>{if(p._tjMsg){infirmerie.push(p._tjMsg);delete p._tjMsg}if(p._depart){delete p._depart;delete p.impat;delete p.tj;moi.joueurs=moi.joueurs.filter(x=>x!==p);infirmerie.push(p.nom+" n'a pas joué malgré votre promesse : il claque la porte et quitte le club.")}});
   const lien=monMatch.liens&&monMatch.liens[i];if(lien)infirmerie.push(lien.k==='ami'?lien.a+' et '+lien.b+' ne se quittent plus depuis ce match : on les a vus partager la même chope. Alignés ensemble, ils jouent mieux.':lien.a+' et '+lien.b+' en sont venus aux mains dans le vestiaire. Alignés ensemble, ils jouent moins bien : la brouille passera avec le temps.');
   if(g.plumes){infirmerie.push('Toute l\'équipe a joué coiffée de chapeaux à plumes, offerts par le baron de Moisy-sur-Fange. Les adversaires ont ri. Pas longtemps.');g.plumes=false}
   // comptes du club

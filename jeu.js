@@ -152,13 +152,31 @@ function jaugesJoueur(p,vu,bruit){
   return'<div class="jauges num">'+ligne('FOR','f')+ligne('VIT','v')+ligne('ADR','t')+'<span'+aide('Spécialité de peuple : '+SPECIALITES[p.race].nom+' ('+NIV_SPE(p.sp||0)+'). '+SPECIALITES[p.race].desc+' Elle se développe avec l\'entraînement SPÉ.')+'>SPÉ</span>'+jauge(p.sp||0,'spe',vu?0:(p.cap.sp||0))+'<span>'+(p.sp||0)+'</span><span'+aide(AIDE.Forme)+'>Forme</span>'+jauge(p.forme,'forme')+'<span>'+Math.round(p.forme)+'</span><span class="vp"'+aide(AIDE.poste)+'>Poste</span>'+jauge(notePoste(p,vu),'poste')+'<span class="vp">'+(vu&&bruit?'~':'')+notePoste(p,vu)+'</span></div>';
 }
 /* LABO : la place que le joueur occupera sur le terrain, d'après la composition du moment */
-function pastillePlace(p,mode){if(mode!=='equipe'||!dispo(p))return'';return'';const pl=p.poste,hors=false;
+function pastillePlace(p,mode){if(mode!=='equipe')return'';return tjPastille(p);const pl=p.poste,hors=false;
   return'<span class="place'+(hors?' hors':'')+'"'+aide(hors?'Il jouera à une place de '+pl.toLowerCase()+', pas à son poste de '+p.poste.toLowerCase()+' : il y vaut '+notePoste(p,null,pl)+' (contre '+notePoste(p)+' à son poste). Aucune pénalité : seules ses notes comptent. L\'entraîneur répartit les 7 titulaires pour que l\'équipe soit la plus forte possible.':'Il jouera à son poste : une place de '+pl.toLowerCase()+'.')+'>'+(hors?'joue ':'')+POSTES[pl].court+(hors?' · '+notePoste(p,null,pl):'')+'</span>'}
 /* LABO : les styles de poste, expliqués dans les conseils de composition */
 const LI_STYLES='<li><b>Les styles de poste</b><span>À partir de 5 titulaires du même poste, l\'équipe joue à sa façon et le malus des postes absents disparaît. '+ETATS.filter(e=>e.style).map(e=>'<b>'+e.nom+'</b> ('+e.cond.replace(' titulaires','')+') : '+e.effet+'.').join(' ')+'</span></li>';
 /* LABO : un club de l'ordinateur qui joue un style de poste l'annonce */
 function styleClub(T){if(!T.style)return'';const e=etatsDe(T,onzeDe(T).tit).find(x=>x.style);return' <b>Un club à part : il aligne presque uniquement des '+POSTES[T.style].pl.toLowerCase()+(e?' ('+esc(e.nom)+')':'')+'.</b>'}
 const nomPeuple=p=>p&&p.espece?ESPECES[p.espece].nom:RACES[p.race].nom;
+/* LABO : le temps de jeu, affiché sur chaque joueur */
+function tjTexte(p){const n=(p.tj||[]).length;if(!n)return'pas encore de match au club';return tjJoues(p)+' match'+(tjJoues(p)>1?'s':'')+' joué'+(tjJoues(p)>1?'s':'')+' sur '+n}
+function tjPastille(p){
+  if(p.depart)return'<span class="place tj-rouge"'+aide('Il demande à partir : touchez son nom pour décider (promettre du temps de jeu, le vendre ou le laisser filer).')+'>VEUT PARTIR</span>';
+  if(p.promis)return'<span class="place tj-orange"'+aide('Vous lui avez promis du temps de jeu : il doit jouer au prochain match, sinon il partira.')+'>PROMESSE</span>';
+  if(p.impat)return'<span class="place tj-orange"'+aide('Temps de jeu : '+tjTexte(p)+'. Il s\'impatiente : faites-le jouer dans les '+p.impat.reste+' prochains matchs, sinon il demandera à partir.')+'>IMPATIENT · '+p.impat.reste+'</span>';
+  const n=(p.tj||[]).length;if(n<3||tjExempt(p))return'';const j=tjJoues(p);
+  return j<=2?'<span class="place tj-gris"'+aide('Temps de jeu : '+tjTexte(p)+'. À 1 match ou moins sur les '+TJ_FENETRE+' derniers, il s\'impatientera.')+'>'+j+'/'+n+'</span>':'';
+}
+function tjBloc(p,mien){
+  if(!mien)return'';
+  const ex=tjExempt(p)?' <span class="note">'+(p.pret?'Joueur prêté':'Jeune en formation')+' : il accepte le banc sans se plaindre.</span>':'';
+  let h='<p class="note" style="margin:6px 0 0"><b>Temps de jeu</b> : '+tjTexte(p)+' (sur ses '+TJ_FENETRE+' derniers matchs au club).'+ex+'</p>';
+  if(p.impat)h+='<p class="note alerte">Il s\'impatiente : faites-le jouer dans les '+p.impat.reste+' prochains matchs, sinon il demandera à partir. Sa patience dépend de sa camaraderie.</p>';
+  if(p.promis)h+='<p class="note alerte">Vous lui avez promis du temps de jeu : il doit jouer au prochain match.</p>';
+  if(p.depart)h+='<div class="panneau" style="margin-top:6px"><p class="note alerte" style="margin-top:0">'+esc(p.nom)+' demande à partir.</p><div class="actions"><button class="btn" data-act="tjdecide" data-v="promettre">Lui promettre du temps de jeu</button><button class="btn" data-act="tjdecide" data-v="vendre">Le vendre ('+Math.round(valeur(p)*.6)+' po)</button><button class="btn" data-act="tjdecide" data-v="filer">Le laisser filer</button></div></div>';
+  return h;
+}
 function hierarchie(p){return ORDRE_POSTE[p.poste].map(k=>{const r=rangStat(p,k);return NOM_STAT[k]+(r===1?' ▲▲ (principale)':r===2?' ▲ (secondaire)':r===3?' (compte peu)':' (ne sert pas)')}).join(' · ')}
 function texteConseil(p){const k=conseilEntr(p);if(k==='repos')return'toutes ses notes sont au plafond : du repos lui suffit.';if(k==='sp')return'ses notes utiles sont presque au plafond : travaillez sa spécialité.';const r=rangStat(p,k);return'travaillez la '+NOM_STAT[k].toLowerCase()+' (note '+RANG_NOM[r]+', encore '+(p.cap[k]-p[k])+' points à gagner).'}
 const tamponDe=p=>p.blesse>0?'Blessé':p.suspendu?'Suspendu':'';
@@ -514,6 +532,7 @@ function vueFiche(){
     +'<div class="savoir poste"><small>Au poste de '+p.poste.toLowerCase()+' · valeur '+(vu&&b?'~':'')+notePoste(p,vu)+'</small>'+hierarchie(p)+(mien&&p.blesse<=0?'<br><b>Conseil d\'entraînement :</b> '+texteConseil(p):'')+'</div>'+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div><div class="savoir"><small>Spécialité · '+NIV_SPE(p.sp||0)+'</small>'+SPECIALITES[p.race].nom+' ('+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+') : '+SPECIALITES[p.race].desc+'</div>'
     +'<div class="savoir cadre-txt"><small>Son cadre</small>'+texteCadre(p,vu&&b?vu:null)+'</div>'+profilCacheHTML(p)+(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')+(p.cicatrices?'<div class="savoir"><small>Le saviez-vous ?</small>'+pl(p.cicatrices,'cicatrice')+' de guerre, et une note abîmée à chaque fois.</div>':'')+'</div>';
   if(mien){
+    h+=tjBloc(p,true);
     h+='<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
       +(p.blesse>0?'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>':'')
@@ -1088,6 +1107,7 @@ function action(b,ev){
     case'ok':message=null;break;
     case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}p.nom=n.slice(0,28)}fiche=null;break}
     case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN){moi.or-=COUT_SOIN;p.blesse--;Son.jouer('piece')}});break}
+    case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const m=decisionDepart(S,p,v==='filer'?'filer':v);if(v!=='promettre')fiche=null;informer('Décision prise',m)};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?'Arrivé depuis moins de '+MATCHS_AVANT_REVENTE+' matchs (encore '+(MATCHS_AVANT_REVENTE-p.arr)+'), son départ ne rapporte rien. Vous économisez ':'Venu gratuitement, son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){moi.or+=indemnite(p);moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null}});break}
     case'acheter':{const p=S.marche.find(p=>p.id===id);if(!p)break;const prix=prixMarche(S,p);
       demander('Recruter '+p.nom+' ?',p.poste+' '+nomPeuple(p).toLowerCase()+'. Prix : <b>'+(prix?prix+' po':'gratuit')+'</b>, puis '+(p.gratuit?p.sal:salaire(p))+' po par match. '+(p.sexe==='f'?'Elle arrive':'Il arrive')+' tout de suite et s\'entraîne avant le prochain match.',(prix?'Recruter pour '+prix+' po':'Signer gratuitement'),()=>{
