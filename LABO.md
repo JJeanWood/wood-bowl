@@ -126,3 +126,12 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - **Préparateur** : soins renforcés (8 à 60 % de chances par semaine d'écourter une blessure) et soins au bord du terrain : 5 à 38 % des « blessés » se relèvent simplement sonnés (`K.bord`).
 - **Salaires** : 1, 2, 3, 5, 7 po par match (au lieu de 1, 2, 4, 6, 9) ; primes 4, 10, 20, 35, 55 (au lieu de 4, 10, 22, 40, 70).
 - Mesures (100 parties de 2 saisons, joueur automatique) : stratège de aucun à légendaire 15,7 → 16,2 → 16,4 → 16,5 → 17,7 → 19,3 points par saison ; préparateur 14,5 → 15,4 → 15,9 → 16,1 → 16,9 → 16,9 points, et blessés en moyenne 7,9 → 5,4.
+
+## Happenings : décisions de Juju (29/11/2026, 23 h)
+
+- **Jamais en première saison** : elle reste standard. Tout commence à la saison 2.
+- **Lois de la saison** : une loi par saison ; trois lois tirées au sort, le commissaire (en solo : le joueur) en choisit une à l'intersaison, avant le mercato. Liste de départ : Saison des jeunes, Saison des vétérans, Année du sang, Ballon de plomb, Grande Ferveur, Or dévalué, Arbitres vénaux.
+- **Vieilles Gloires** : seulement en coupe, comme invitées. Le club qui les bat se voit proposer un de leurs joueurs (celui qui a le mieux joué contre lui), qui le rejoint à l'intersaison. Joueurs âgés : une ou deux saisons avant la retraite. C'est aussi par là que les légendes arrivent en ligue.
+- **Artefact maudit** : un seul en jeu à la fois ; il passe au club qui bat son détenteur ; malédiction qui grandit avec le temps de détention ; on ne s'en débarrasse qu'en perdant. Objet(s) à définir avec Juju (pistes : Casque de Krom, Gourdin de Grognak, Corne de Brume, Chope sans fond, Balle du Roi Mort).
+- **Contrôle des potions** : version simple, liée aux pots-de-vin (les clubs qui en ont beaucoup versé risquent amende et suspension). Pas de vraies potions.
+- **Marché de minuit, scandale de la taverne, fantôme, grève** : retenus, règles proposées dans la conversation (à reprendre au moment de coder).
