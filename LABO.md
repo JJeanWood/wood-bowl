@@ -12,17 +12,18 @@ Le Labo est le brouillon de Wood Bowl : une copie du jeu, en solo, publiée comm
 
 | Idée | État |
 |---|---|
-| 7 joueurs sur le terrain, effectif maximum 11 (minimum 7) | **dans le Labo** (28/11/2026) |
-| Poste de trois-quarts (3/4), polyvalent : force et vitesse à parts égales | **dans le Labo** |
+| 6 joueurs sur le terrain (repère : 3 cogneurs, 2 coureurs, 1 passeur, ou 1 pilier à la place d'un cogneur), effectif de 6 à 12 | **dans le Labo** (29/11/2026 ; 7 joueurs avant) |
+| Poste de trois-quarts (3/4), polyvalent : force et vitesse à parts égales | **retiré** (29/11/2026) : les anciens deviennent cogneurs ou coureurs |
 | Note « Balle » coupée en Passe et Mains | **retiré** (28/11/2026) : la Passe ne servait qu'aux passeurs. La note s'appelle maintenant **Adresse** (`t`) |
 | 7 places fixes avec placement automatique | **retiré** (28/11/2026) : Juju préfère que chacun garde son poste et qu'on compose librement |
-| Styles de poste : à partir de 5 titulaires du même poste (Bande de brutes / Le Rouleau, La Charge / La Cavalerie, La Fanfare / Le Grand Orchestre, Le Pack / Le Bloc), un point fort et un point faible ; le malus « sans tel poste » disparaît | **dans le Labo** |
+| Styles de poste : à partir de 5 titulaires du même poste (Bande de brutes / Le Rouleau, La Charge / La Cavalerie, La Fanfare / Le Grand Orchestre), un point fort et un point faible ; le malus « sans tel poste » disparaît | **dans le Labo** |
 | Chaque peuple joue chaque poste à sa façon | en discussion |
 | Camaraderie (note cachée `h.k`) : états « Bande de copains » / « Vestiaire glacial », amitiés et brouilles entre deux joueurs (`T.liens`) | **dans le Labo** |
 | Le Pilier : poste facultatif, un seul utile à la fois | **dans le Labo** |
 | Joueurs libres (prime, notes floues) et sous contrat (transfert, notes sûres) | **dans le Labo** |
 | Attractivité du club (stade, ferveur, fidélité, style) : plus de choix au marché et au staff ; jeune prometteur pour les clubs mal classés | **dans le Labo** |
 | Marché tiré selon la demande des clubs (`DEMANDE`) | **dans le Labo** |
+| Légendes maison : deux apparitions au mur des légendes (même saison ou non), joueurs de l'ordinateur compris → cadre de légende, +3 partout, salaire ×1,5, pouvoir tiré de ses titres | **dans le Labo** (29/11/2026) |
 | Nouveaux peuples : Ratiers d'abord ; Mutants ; Suce-cervelle et Vampires en joueurs rares ; ogres, trolls, minotaures comme Piliers | en attente des portraits |
 
 ## Étape 1 : ce qui a changé dans le code (pour le report sur `main`)
@@ -91,3 +92,11 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - Piliers : 3,7 par saison en moyenne au marché, aucune saison sans ; poids relevé de 0,45 à 0,65 (environ un toutes les deux journées).
 - Renvoi d'un joueur gratuit : les garde-fous marchent pour les nouvelles recrues ; les joueurs gratuits recrutés avant eux reçoivent un coût nul à la reprise de la partie. **Aussi dans l'appli.**
 - Notes cachées : Camaraderie révélée dès la 4e division, Mental en 3e, Régularité en 2e, Robustesse en 1re. Avant leur division : une ligne « Note mystère · ? · révélée en… » sans le nom de la note, et la pierre de brume sur le cadre (Juju tient à ces indices).
+
+## Six joueurs et légendes maison (29/11/2026, nuit)
+
+- **Six titulaires**, le trois-quarts disparaît. `NB_TIT=6`, `EFF_IA=8`, effectif de 6 à 12 (`MIN_EFFECTIF`, `MAX_EFFECTIF`). Départ : 3 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. `DEMANDE` : Cogneur 3, Coureur 2, Passeur 1, Pilier 0,65. Un ancien trois-quarts devient cogneur (si sa force ≥ sa vitesse) ou coureur (`migrerLabo`).
+- États revus : sang pur à 6, clan à 4-5, bric et broc à 4 peuples ; Mur de brutes à 4 cogneurs, Jambes de feu à 3 coureurs, Jeu léché à 2-3 passeurs ; styles : Bande de brutes 5 cogneurs, Rouleau 6 ; Charge 4-5 coureurs, Cavalerie 6 ; Fanfare 4-5 passeurs, Orchestre 6. « Ligne de béliers », « Le Pack », « Le Bloc » et « Sans trois-quarts » supprimés. Les malus « sans tel poste » sautent dès qu'un style est en place.
+- Rééquilibrage : défense du cogneur ×1,2 (sinon 2 cogneurs valaient mieux que 3), attaque du passeur ×0,93, attaque générale ×1,40 (1,40 but par équipe et par match). Brutes 1,06/1,08, Rouleau 1,14/1,14, Cavalerie −14 % en défense, Fanfare −11 % en attaque, Orchestre −32 %. Résultat face à une équipe de base : toutes les compositions entre 1,35 et 1,47 point par match (base 1,39) ; pilier à la place d'un cogneur 1,36 ; deux piliers 0,96. Entre styles extrêmes, les cogneurs battent coureurs et passeurs, les passeurs battent les coureurs.
+- **Légendes maison** (`LEG_SEUIL=2`) : chaque titre du mur ajoute 1 à `p.tab` et son numéro dans `p.titres`. À 2, `promouvoirLegende` : `p.leg='M'+id`, `p.legM`, +3 partout, salaire ×1,5, pouvoir choisi par `pouvoirMerite` (titre le plus fréquent, puis peuple et poste : buteur → Finisseur, Roublard pour un gobelin, Lame dans l'ombre pour un elfe noir, Sang-froid sinon ; passeur → Capitaine, Éclair ou Meneur de jeu ; boucher → Boucher, Terreur ou Lame dans l'ombre ; joueur de la saison → selon le poste). Une ligne « Entre dans la légende » s'ajoute au mur (elle ne compte pas). Fiche : `legMaison(p)` (pouvoir et biographie tirée des titres). Carte d'un joueur sur le chemin : « Au mur des légendes : 1 tableau. Encore 1… ». Les anciens tableaux sont recomptés à la reprise d'une partie (`o.tabV1`).
+- Fréquence mesurée : environ 0,6 légende maison par saison dans toute la division (91 sur 150 saisons simulées), dont une sur huit chez le joueur ; la première arrive en général dès la saison 1 ou 2 (un joueur peut faire deux titres la même saison).
