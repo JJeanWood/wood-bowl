@@ -54,3 +54,11 @@ Le Labo est le brouillon de Wood Bowl : une copie du jeu, en solo, publiée comm
 - Fréquence mesurée sur 1 200 équipes : « Bande de copains » 14 %, « Vestiaire glacial » environ 15 %.
 - La phrase en double de la gazette est corrigée **dans l'appli** et reprise ici.
 - **En discussion** : le tableau « chaque peuple joue chaque poste à sa façon » (proposé à Juju le 29/11, pas codé).
+
+## Images en cours (29/11/2026, nuit)
+
+Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024×1024), sortie réelle : `D:\Comfy-Desktop\ComfyUI-Shared\output`.
+- **Piliers** (pas de peuple) : ogre, sanglier, troll, crapaud, golem, ours, minotaure, géant, arbre, cerf, gargouille, 2 chacun (`pilier_<espèce><n>_*.png`). L'araignée est abandonnée.
+- **Portraits** pour éviter les visages en double à 11 joueurs par club : 75 joueuses et 55 joueurs (`wb_<peuple>_<f?><s|j|v>_<nn>_*.png`), objectif ~14 standard, 3 jeunes, 5 vétéranes par peuple côté femmes ; ~20/5/5 côté hommes.
+- Scripts, liste et identifiants des tâches : dossier `labo_images/`. Workflows copiés sur le PC dans `user\default\workflows\woodbowl_lots` et `woodbowl_piliers`.
+- **Reste à faire** : récupérer les images, les trier (écarter les ratées), les recadrer en 480×480 JPEG dans `img/`, les déclarer dans `PORTRAITS`/`PORTRAITS_F` ; donner aux Piliers une espèce (`p.espece`) et son portrait, son effet, et un bandeau au marché.
