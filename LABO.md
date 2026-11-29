@@ -24,6 +24,8 @@ Le Labo est le brouillon de Wood Bowl : une copie du jeu, en solo, publiée comm
 | Attractivité du club (stade, ferveur, fidélité, style) : plus de choix au marché et au staff ; jeune prometteur pour les clubs mal classés | **dans le Labo** |
 | Marché tiré selon la demande des clubs (`DEMANDE`) | **dans le Labo** |
 | Légendes maison : deux apparitions au mur des légendes (même saison ou non), joueurs de l'ordinateur compris → cadre de légende, +3 partout, salaire ×1,5, pouvoir tiré de ses titres | **dans le Labo** (29/11/2026) |
+| Happenings (choisis par Juju le 29/11/2026, jamais en première saison) : **lois de la saison** (une règle tirée pour toute la saison, dont « Saison des jeunes ») ; **les Vieilles Gloires** (équipe de vieilles légendes invitée à la coupe ; un club qui la bat se voit proposer un de ses joueurs) ; **marché de minuit** ; **artefact maudit** (objet qui passe au club qui bat son détenteur) | en discussion (règles à écrire) |
+| Nouveaux peuples qui débarquent par surprise | plus tard, un par un, avec Juju |
 | Nouveaux peuples : Ratiers d'abord ; Mutants ; Suce-cervelle et Vampires en joueurs rares ; ogres, trolls, minotaures comme Piliers | en attente des portraits |
 
 ## Étape 1 : ce qui a changé dans le code (pour le report sur `main`)
