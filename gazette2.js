@@ -145,7 +145,6 @@ Object.assign(GAB,{
     let t=base(S,res,e,prev);
     if(e.asn){const A=S.teams[res.dom],B=S.teams[res.ext];t=elide(remplir(choisir(S,'assassinat',GAB.assassinat),{j:e.j,v:e.v}))+' '+t}
     if((e.k==='armeOk'||e.k==='armeBoum')&&e.r===null)t+=' Personne sur le banc pour le remplacer.';
-    else if((e.k==='armeOk'||e.k==='armeBoum')&&e.r)t+=' '+e.r+' entre à sa place.';
     return t;
   };
 })();
