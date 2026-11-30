@@ -445,7 +445,7 @@ function relationMarche(p){const moi=moiT();const races=new Set(onzeDe(moi).tit.
   return h}
 /* LABO : libre ou sous contrat */
 function statutMarche(p){
-  if(p.minuit)return'<div class="coeur-txt" style="color:var(--or)">🌙 Marché de minuit'+(p.maudit?' · joueur maudit : fragile comme du verre, d\'où son prix':p.espece?' · mastodonte rare':' · une star de passage, plus chère')+' · parti à l\'aube</div>';
+  if(p.minuit)return'<div class="coeur-txt" style="color:var(--or)">🌙 Marché de minuit'+(p.maudit?' · joueur maudit : excellent mais fragile comme du verre (il se blesse très souvent), d\'où son prix cassé':p.espece?' · mastodonte rare':' · une star de passage, plus chère')+' · parti à l\'aube</div>';
   if(p.pepite)return'<div class="coeur-txt" style="color:var(--or)"'+aide('Votre chineur l\'a vu jouer en cachette : ses notes sont exactes. Il ne vaut pas grand-chose aujourd\'hui, mais son potentiel est énorme. Il coûte le prix de ce qu\'il vaut maintenant, pas de ce qu\'il deviendra.')+'>✦ Pépite dénichée par '+esc(p.pepite)+' · gros potentiel</div>';
   if(p.promesse)return'<div class="coeur-txt" style="color:var(--bon)"'+aide('Un jeune prometteur qui cherche du temps de jeu : il préfère un club mal classé où il jouera vite. Il ne se présente que chez les clubs de la seconde moitié du classement. Gros potentiel, prime réduite.')+'>Jeune prometteur · veut du temps de jeu</div>';
   if(p.club)return'<div class="coeur-txt" style="color:var(--creme)"'+aide('Il joue déjà en ligue : ses notes sont sûres, vous voyez les vraies. En échange, il faut payer son transfert à son club, plus cher qu\'une simple prime.')+'>Sous contrat à '+esc(p.club)+' · notes sûres</div>';
@@ -653,7 +653,11 @@ function happeningsHTML(){
   const info=[];
   if(S.loi)info.push('<b>Loi de la saison : '+esc(LOIS[S.loi].nom)+'.</b> '+esc(LOIS[S.loi].effet));
   if(S.loiProchaine)info.push('Loi choisie pour la saison prochaine : '+esc(LOIS[S.loiProchaine].nom)+'.');
-  if(S.artefact){const A=S.artefact,T=S.teams[A.club],X=ARTEFACTS[A.id];info.push('<b>'+esc(X.nom)+'</b> : chez '+esc(T.court)+(estH(T)&&T===moiT()?' (vous !)':'')+' depuis '+pl(A.n,'journée','journées')+'. '+esc(X.effet)+' '+esc(X.maudit)+' Le club qui bat son détenteur le lui prend.')}
+  if(S.artefact){const A=S.artefact,T=S.teams[A.club],X=ARTEFACTS[A.id],moi=moiT();
+    info.push('<b>⛑ '+esc(X.nom)+'</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(A.n,'journée','journées')+'. '+esc(X.effet)+' '+esc(X.maudit)+' <b>Le club qui bat son détenteur lui prend le casque.</b>');
+    const pm=S.phase==='saison'&&!S.fini&&prochainMatch(S,moi);
+    if(pm&&pm.adv.id===A.club)info.push('<b>Votre prochain adversaire porte le '+esc(X.nom)+'. Battez-le, et le casque est à vous !</b>');
+    else if(pm&&A.club===moi.id)info.push('<b>Attention : si vous perdez contre '+esc(pm.adv.court)+', il vous prend le '+esc(X.nom)+'.</b>')}
   if(S.minuitOuvert===S.saison*100+S.jour)info.push('<b>Le marché de minuit est ouvert cette nuit !</b> Trois raretés au marché, parties à l\'aube.');
   if(info.length)h+='<section class="bloc"><h2>Les nouvelles de la Ligue</h2><div class="panneau"><ul class="raisons">'+info.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></section>';
   return h;
@@ -1175,7 +1179,7 @@ function action(b,ev){
       if(oui||a.k==='depart')demander(a.k==='depart'?(oui?'Laisser partir '+a.p.nom+' ?':'Retenir '+a.p.nom+' ?'):'Engager '+a.p.nom+' ?',a.k==='depart'?(oui?'Il quitte le club définitivement. Vous recevez '+a.indem+' po.':'Il reste, mais commencera la saison fatigué et grognon.'):(a.prime?'Prime : <b>'+a.prime+' po</b>. ':'')+''+(a.p.sexe==='f'?'Elle':'Il')+' arrive tout de suite dans votre effectif.',oui?'Confirmer':'Le retenir',go);else go();break}
     case'filtreR':filtreR=v;break;
     case'vest':{const r=resoudreVestiaire(S,v);if(r)informer('Dans le vestiaire',esc(r),'piece');preparerOpts();break}
-    case'laboHapp':{S.laboHapp=true;if(!S.loi&&!S.loisChoix)tirerLois(S);poserArtefact(S);if(S.coupe&&!S.coupe.tours.length&&!S.coupe.invites.some(T=>T.gloires)){const k=S.coupe.invites.length-1;S.coupe.invites[k]=equipeGloires(S,S.coupe.invites[k].id)}informer('Labo','Les happenings sont actifs dès maintenant : choisissez la loi de la saison dans le vestiaire. Les Vieilles Gloires sont invitées à la coupe.','piece');break}
+    case'laboHapp':{S.laboHapp=true;if(!S.loi&&!S.loisChoix)tirerLois(S);poserArtefact(S,classement(S)[0]);if(S.coupe&&!S.coupe.tours.length&&!S.coupe.invites.some(T=>T.gloires)){const k=S.coupe.invites.length-1;S.coupe.invites[k]=equipeGloires(S,S.coupe.invites[k].id)}informer('Labo','Les happenings sont actifs dès maintenant : choisissez la loi de la saison dans le vestiaire. Les Vieilles Gloires sont invitées à la coupe.','piece');break}
     case'loi':{const r=choisirLoi(S,v);if(r)informer('Loi de la saison',esc(r),'piece');break}
     case'evt':{const r=resoudreEvenement(S,v==='1');if(r)informer(v==='1'?'C\'est fait':'Rebondissement',esc(r),'piece');else Son.jouer('refus');preparerOpts();break}
     case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;

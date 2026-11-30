@@ -1154,8 +1154,9 @@ function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S
   if(S.phase==='saison'&&!S.loi){S.loi=k;S.loiProchaine=null;return'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}
   return'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'.'}
 /* l'artefact maudit : un seul en jeu. Il passe au club qui bat son détenteur ; plus on le garde, plus il blesse. */
-const ARTEFACTS={krom:{nom:'Casque de Krom',effet:'+6 % en défense pour le club qui le détient.',maudit:'Chaque journée gardée rend ses joueurs un peu plus fragiles (+6 % de risque de blessure par journée, jusqu\'à +60 %).'}};
-function poserArtefact(S){if(S.artefact)return;const T=pick(S.teams);S.artefact={id:'krom',club:T.id,n:0};S.artefactLog=[T.court+' trouve le '+ARTEFACTS.krom.nom+' dans un vieux vestiaire.']}
+const ARTEFACTS={krom:{nom:'Casque de Krom',effet:'+6 % en défense pour le club qui le porte.',maudit:'Chaque journée gardée rend ses joueurs un peu plus fragiles (+6 % de risque de blessure par journée, jusqu\'à +60 %).'}};
+/* le Casque de Krom récompense le champion de la première saison ; ensuite, il se gagne sur le terrain */
+function poserArtefact(S,T){if(S.artefact)return;T=T||classement(S)[0];S.artefact={id:'krom',club:T.id,n:0};S.artefactLog=[T.court+', champion'+(S.phase==='inter'?' de la saison '+S.saison:' en tête du classement')+', reçoit le '+ARTEFACTS.krom.nom+'. Qui le battra le lui prendra.']}
 function suitesArtefact(S,resultats){
   const A=S.artefact;if(!A)return;A.n++;
   resultats.forEach(res=>{const k=res.dom===A.club?0:res.ext===A.club?1:-1;if(k<0)return;
@@ -1174,7 +1175,6 @@ function marcheMinuit(S){
 }
 function happeningsJournee(S){
   if(!happActif(S))return;
-  if(!S.artefact)poserArtefact(S);
   /* le marché de minuit (solo) : il repart à l'aube */
   if(!S.multi&&Array.isArray(S.marche)){
     S.marche=S.marche.filter(p=>!p.minuit||p.minuit===S.saison*100+S.jour);
@@ -1450,6 +1450,7 @@ function passerIntersaison(S){
   S.phase='inter';
   /* LABO : trois lois sont proposées pour la saison prochaine */
   if(S.saison+1>=2||S.laboHapp)tirerLois(S);
+  if(!S.artefact)poserArtefact(S,classement(S)[0]);
   S.classFinal=classement(S).map(T=>({id:T.id,nom:T.nom,court:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts}));S.classFinalDiv=divDe(S).nom;
   /* les cartons et suspensions s'effacent dès la fin de la saison */
   S.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0;p.frais2=false}));
