@@ -5,7 +5,7 @@ const fs=require('fs');
 const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn {nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
+  '\nreturn {revele,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
 let erreurs=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
@@ -76,7 +76,8 @@ function partie(E,seed,nH,taille,o){
       verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter','chaque club a joué un match');
       H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.article&&g.article.paras.length&&g.analyse.length&&Array.isArray(g.comptes),'gazette complète pour '+T.nom);
         verifier(Number.isFinite(T.or)&&Number.isFinite(T.pop),'caisse et ferveur valides');
-        verifier(g.solde===T.or||!!g.final,'solde de la gazette = caisse');
+        /* LABO : les suites du vestiaire (amendes, pacte…) tombent juste après la gazette, et sont annoncées au vestiaire */
+        verifier(g.solde===T.or||!!g.final||(E.G(S,T).vestEcho||[]).length>0,'solde de la gazette = caisse');
         verifier(g.mini.some(m=>m.moi),'le club se voit au classement de sa gazette');
         if(!O[T.id])nbAuto++;
         T.joueurs.forEach(p=>['f','v','t','forme','sal'].forEach(k=>verifier(Number.isFinite(p[k]),'note valide '+k)))});
@@ -99,7 +100,9 @@ function partie(E,seed,nH,taille,o){
   }
   /* --- secret : la vue d'un joueur ne contient ni profil caché, ni ordres, ni gestion des autres --- */
   const V=E.vuePour(S,0),txt=JSON.stringify(V);
-  verifier(!/"h":\{"m":/.test(txt),'aucun profil caché dans la vue');
+  /* LABO : une note cachée de plus est dévoilée à chaque saison ; aucune autre ne doit sortir du serveur */
+  const fuite=[];(function f(o,ch){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach((x,i)=>f(x,ch+'['+i+']'));return}if(o.h&&typeof o.h==='object')Object.keys(o.h).forEach(k=>{if(!E.revele(S,k))fuite.push(ch+'.h.'+k)});Object.entries(o).forEach(([k,x])=>f(x,ch+'.'+k))})(V,'V');if(fuite.length)console.log('    fuites',S.saison,fuite.slice(0,4).join(' '));
+  verifier(!fuite.length,'aucun profil caché pas encore dévoilé dans la vue');
   verifier(!('opts' in V),'intentions de l\'ordinateur absentes de la vue');
   verifier(V.teams.every(T=>!T.humain||T.id===0||(!T.gest&&T.or===undefined&&T.joueurs.every(p=>p.entr===undefined&&p.titulaire===undefined))),'gestion, caisse et composition des autres amis absentes de la vue');
   verifier(V.teams[0].gest&&V.teams[0].or!==undefined,'ma propre gestion est bien dans ma vue');

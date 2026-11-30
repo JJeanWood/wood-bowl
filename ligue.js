@@ -310,6 +310,8 @@ function vuePour(S,id){
     if(p.leg){q.f=p.f;q.v=p.v;q.t=p.t} /* une légende est connue de tous */
     return q;
   });
+  /* LABO : balayage final, pour ne rien oublier (dilemmes du vestiaire, arrivées, joueurs cités…) */
+  (function balayer(o,d){if(!o||typeof o!=='object'||d>9)return;if(Array.isArray(o)){o.forEach(x=>balayer(x,d+1));return}if(o.h&&typeof o.h==='object'&&o.nom!==undefined)cacher(o);Object.keys(o).forEach(k=>{if(k!=='h')balayer(o[k],d+1)})})(V,0);
   V.moi=id;
   return V;
 }

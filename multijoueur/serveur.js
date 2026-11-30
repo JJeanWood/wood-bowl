@@ -234,6 +234,24 @@ async function demande(db,uid,q,now){
       if(!x)await db.ajouterClub({ligue_id:L.id,club_index:T.id,user_id:null,pseudo:'',nom_club:T.nom,couleur:T.couleur,peuple:T.peuple||'humain',adjoint:false});
       await db.poserReprise(L.id,T.id,code);
       return{ok:true,code}}
+    /* LABO : la loi de la saison, choisie par le commissaire parmi les trois proposées */
+    case'loi':{if(!chef)return ko('Réservé au commissaire.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
+      return modifier(db,L.id,S=>{const k=String(q.loi||'');if(!S.loisChoix||!S.loisChoix.includes(k)||!LOIS[k])return{erreur:'Cette loi n\'est pas proposée en ce moment.'};
+        if(S.phase==='saison'&&!S.loi){S.loi=k;S.loisChoix=null;S.loiProchaine=null;ligueNews(S,'Le commissaire a promulgué la loi de la saison : '+LOIS[k].nom+'.');return{ok:true,msg:'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}}
+        S.loiProchaine=k;return{ok:true,msg:'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'. Vous pouvez encore changer d\'avis jusqu\'à la reprise.'}})}
+    /* LABO : corriger une caisse (une erreur, une récompense, une amende) ; tout le monde en est informé */
+    case'caisse':{if(!chef)return ko('Réservé au commissaire.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
+      const po=Math.round(Number(q.po));if(!Number.isFinite(po)||!po||Math.abs(po)>300)return ko('Montant entre −300 et +300 po, différent de 0.');
+      const motif=propre(q.motif,120);
+      return modifier(db,L.id,S=>{const T=S.teams[q.club];if(!T)return{erreur:'Club introuvable.'};T.or+=po;
+        ligueNews(S,'Le commissaire '+(po>0?'verse '+po+' po à ':'retire '+(-po)+' po à ')+T.court+(motif?' : '+motif:'')+'.');
+        return{ok:true,or:T.or}})}
+    /* LABO : qui est prêt ? (on ne montre jamais le contenu des ordres ni le montant des mises) */
+    case'suivi':{if(!adjoint)return ko('Réservé au commissaire.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
+      const{etat:S}=await db.etat(L.id);if(!S)return ko('La partie n\'a pas encore commencé.');
+      const tour=S.encheres&&S.encheres.tour;const mises=tour?await db.encheres(L.id,tour):[];
+      const ord=S.phase==='saison'?await db.ordres(L.id,S.srv.version+1):{};
+      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,vu:c.dernier_passage||null}))}}
     case'happening':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
       return modifier(db,L.id,S=>{const m=happening(S,S.teams[q.club],q.happening);return m?{erreur:m}:{ok:true}})}
   }
