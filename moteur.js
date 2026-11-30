@@ -370,7 +370,7 @@ function calendrier(n){
 }
 /* en ligue, le commissaire peut choisir une saison en matchs aller simples */
 function calendrierSaison(S){const c=calendrier(S.teams.length);return S.multi&&S.reglages&&S.reglages.allerSimple?c.slice(0,S.teams.length-1):c}
-function remiseAZero(T){Object.assign(T,{pts:0,j:0,g:0,n:0,p:0,bp:0,bc:0})}
+function remiseAZero(T){Object.assign(T,{pts:0,j:0,g:0,n:0,p:0,bp:0,bc:0,sst:{}})}
 function classement(S){return S.teams.slice().sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp||a.id-b.id)}
 const rangDe=(S,id)=>classement(S).findIndex(T=>T.id===id)+1;
 function tousLesJoueurs(S){return S.teams.flatMap(T=>T.joueurs.map(p=>({p,T})))}
@@ -1098,6 +1098,9 @@ function jouerJournee(S,ordres){
   resultats.forEach(res=>{
     const A=S.teams[res.dom],B=S.teams[res.ext];const[a,b]=res.score;
     A.j++;B.j++;A.bp+=a;A.bc+=b;B.bp+=b;B.bc+=a;
+    /* LABO : les à-côtés de la saison (trophées de fin de saison sans rapport avec le classement) */
+    [A,B].forEach((T,k)=>{const x=T.sst||(T.sst={}),st=res.st[k];x.sortis=(x.sortis||0)+st.blInfl;x.cartons=(x.cartons||0)+st.jaunes+2*st.expuls;x.buts=(x.buts||0)+a+b;
+      if(res.pot[k]&&!st.scandale)x.pots=(x.pots||0)+1;x.jeunes=(x.jeunes||0)+res.joueurs[k].filter(j=>{const p=T.joueurs.find(q=>q.id===j.id);return p&&p.age<=21}).length});
     if(a>b){A.g++;A.pts+=3;B.p++}else if(a<b){B.g++;B.pts+=3;A.p++}else{A.n++;B.n++;A.pts++;B.pts++}
     matchDe[res.dom]=res;matchDe[res.ext]=res;
   });
@@ -1122,7 +1125,7 @@ function jouerJournee(S,ordres){
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
   S.jour++;H.forEach(T=>{const g=G(S,T);g.choix.pot=false;g.choix.marque=null});
   if(S.jour>=S.calendrier.length){
-    S.fini=true;const cl=classement(S);const nT=S.teams.length;const AR=divDe(S).argent;let tro=null;
+    S.fini=true;const cl=classement(S);const nT=S.teams.length;const AR=divDe(S).argent;let tro=null,cote=null;
     H.forEach(T=>{
       const g=G(S,T),num=nums[T.id];const sp=sponsorDe(g.sponsor);
       const rang=cl.indexOf(T)+1;
@@ -1131,8 +1134,8 @@ function jouerJournee(S,ordres){
       const mouv=S.multi?{k:rang===1?'sacre':'reste',de:S.div||4,vers:S.div||4}:bilanDivision(S,rang);let primeMontee=0;if(mouv.k==='monte'){primeMontee=Math.round(30*DIVS[mouv.vers].argent);T.or+=primeMontee}
       const bonusSp=sp&&sp.fin?sp.fin(rang,nT):0;T.or+=bonusSp;
       if(rang===1)g.titres=(g.titres||0)+1;
-      if(!tro)tro=trophees(S);
-      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro};num.solde=T.or;
+      if(!tro)tro=trophees(S);if(!cote)cote=tropheesCote(S);
+      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T)};num.solde=T.or;
     });
     passerIntersaison(S);
   }
@@ -1297,6 +1300,49 @@ const AMBITIONS={
   honnete:{nom:'Mains propres',but:'Ne verser aucun pot-de-vin de la saison.'}
 };
 const AMB_PRIME=30;
+/* LABO : les trophées d'à-côté, pour ceux qui jouent pour le plaisir autant que pour gagner */
+const COTE={
+  gourdin:{nom:'Le Marteau de fer',desc:'le club le plus brutal',val:x=>x.sortis||0,txt:v=>pl(v,'adversaire sorti','adversaires sortis'),min:3},
+  plume:{nom:'La Colombe',desc:'le club le plus fair-play',val:x=>-(x.cartons||0)*10-(x.sortis||0)-(x.pots||0)*5,txt:(v,x)=>(x.cartons?pl(x.cartons,'point de carton','points de carton'):'aucun carton')+(x.pots?', mais '+pl(x.pots,'pot-de-vin'):''),min:-1e9},
+  pot:{nom:'Le Pot-de-vin d\'honneur',desc:'le meilleur client des arbitres',val:x=>x.pots||0,txt:v=>pl(v,'arbitre acheté','arbitres achetés'),min:3},
+  spectacle:{nom:'Le Grand Spectacle',desc:'le club dont les matchs font le plus de buts',val:x=>x.buts||0,txt:v=>pl(v,'but','buts')+' dans ses matchs',min:1},
+  formateur:{nom:'Le Formateur',desc:'le club qui fait le plus jouer ses jeunes',val:x=>x.jeunes||0,txt:v=>pl(v,'match','matchs')+' joués par des 21 ans ou moins',min:5}
+};
+const COTE_PRIME=15;
+function tropheesCote(S){
+  const out=[];
+  Object.keys(COTE).forEach(k=>{const C=COTE[k];const L=S.teams.map(T=>({T,v:C.val(T.sst||{})})).sort((a,b)=>b.v-a.v||a.T.id-b.T.id);const w=L[0];if(!w||w.v<C.min)return;
+    w.T.or+=COTE_PRIME;out.push({k,nom:C.nom,desc:C.desc,club:w.T.court,id:w.T.id,detail:C.txt(w.v,w.T.sst||{})})});
+  S.cote={s:S.saison,L:out};
+  out.forEach(c=>{if(S.multi||estH(S.teams[c.id]))ligueNews(S,c.nom+' ('+c.desc+') : '+c.club+', '+c.detail+'. +'+COTE_PRIME+' po.')});
+  return out;
+}
+/* l'ambition d'un club humain : en solo, celle de S ; en ligue, celle de chaque ami (secrète) */
+function ambitionReussie(S,T,k){
+  const cl=S.classFinal||classement(S),r=cl.findIndex(x=>x.id===T.id)+1,bp=(cl.find(x=>x.id===T.id)||{}).bp||0;
+  if(k==='podium')return r<=3;
+  if(k==='sansmort')return!(S.morts||[]).some(m=>m.club===T.court&&m.saison===S.saison);
+  if(k==='buteur')return bp>=20;
+  if(k==='jeunes')return T.joueurs.filter(p=>p.age<=21&&(p.mS||0)>=5).length>=2;
+  if(k==='casque')return!!(S.artefact&&S.artefact.club===T.id);
+  if(k==='coupe')return!!(S.coupe&&S.coupe.vainqueur===T.id);
+  if(k==='honnete')return!(S.hist||[]).some(h=>h.s===S.saison&&((h.d===T.id&&h.o[0].p)||(h.e===T.id&&h.o[1].p)));
+  return false;
+}
+/* au bilan de fin de saison : l'ambition de ce club, et en ligue celles de tous les amis, enfin révélées */
+function ambitionsDuBilan(S,T){
+  const L=[];humains(S).forEach(X=>{const g=G(S,X);if(!g.ambition||!AMBITIONS[g.ambition])return;if(!S.multi&&X!==T)return;
+    const ok=ambitionReussie(S,X,g.ambition);L.push({club:X.court,nom:AMBITIONS[g.ambition].nom,but:AMBITIONS[g.ambition].but,ok,moi:X===T})});
+  return L;
+}
+/* paie les ambitions réussies et les efface (appelé une seule fois, à l'intersaison) */
+function solderAmbitions(S){
+  humains(S).forEach(T=>{const g=G(S,T);if(!g.ambition||!AMBITIONS[g.ambition])return;const ok=ambitionReussie(S,T,g.ambition);
+    if(ok)T.or+=AMB_PRIME;g.ambBilan={s:S.saison,nom:AMBITIONS[g.ambition].nom,ok};
+    if(S.multi)ligueNews(S,'Défi secret '+deClub(T.court)+' : « '+AMBITIONS[g.ambition].nom+' » ('+AMBITIONS[g.ambition].but.toLowerCase().replace(/\.$/,'')+'), '+(ok?'réussi ! +'+AMB_PRIME+' po.':'raté.'));
+    g.ambition=null});
+}
+const deClub=n=>/^Les /.test(n)?'des '+n.slice(4):/^Le /.test(n)?'du '+n.slice(3):/^La /.test(n)?'de la '+n.slice(3):/^[AEÉÈIOUYaeéèiouy]/.test(n)?'d\''+n:'de '+n;
 const MISES={
   caisse:{nom:'Caisse maigre',effet:'Chaque saison commence avec 30 po de moins.'},
   arbitres:{nom:'Arbitres incorruptibles',effet:'Plus aucun pot-de-vin possible.'},
@@ -1307,26 +1353,20 @@ const ROYAUMES=[['Les Lanciers de Valmor','Valmor','#5a7fa8'],['Les Corsaires d\
 const aMise=(S,k)=>(S.mises||[]).includes(k);
 function rangMoi(S){const moi=humains(S)[0];return(S.classFinal||classement(S)).findIndex(x=>x.id===moi.id)+1}
 function hautIntersaison(S){
-  if(S.multi||S.hautS===S.saison)return;S.hautS=S.saison;
+  if(S.hautS===S.saison)return;S.hautS=S.saison;
+  const g0=S.multi?null:G(S,humains(S)[0]),amb0=g0&&g0.ambition;
+  solderAmbitions(S);if(S.multi)return;
   const moi=humains(S)[0],d=S.div||4,r=rangMoi(S);
   const scoreBp=(S.classFinal.find(x=>x.id===moi.id)||{}).bp||0;
   /* l'ambition de la saison */
-  let amb=null;if(S.ambition){const k=S.ambition;let ok=false;
-    if(k==='podium')ok=r<=3;
-    if(k==='sansmort')ok=!(S.morts||[]).some(m=>m.club===moi.court&&m.saison===S.saison);
-    if(k==='buteur')ok=scoreBp>=20;
-    if(k==='jeunes')ok=moi.joueurs.filter(p=>p.age<=21&&(p.mS||0)>=5).length>=2;
-    if(k==='casque')ok=!!(S.artefact&&S.artefact.club===moi.id);
-    if(k==='coupe')ok=!!(S.coupe&&S.coupe.vainqueur===moi.id);
-    if(k==='honnete')ok=!(S.hist||[]).some(h=>h.s===S.saison&&((h.d===moi.id&&h.o[0].p)||(h.e===moi.id&&h.o[1].p)));
-    amb={nom:AMBITIONS[k].nom,ok};if(ok)moi.or+=AMB_PRIME;S.ambition=null}
+  let amb=null;if(amb0&&S.ambBilan&&S.ambBilan.s===S.saison)amb={nom:S.ambBilan.nom,ok:S.ambBilan.ok};
   /* les records et le musée */
   const rec=S.records=S.records||{};const best=moi.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.sb||0)-(a.sb||0))[0];
   if(best&&(best.sb||0)>((rec.buts&&rec.buts.v)||0))rec.buts={v:best.sb||0,nom:best.nom,s:S.saison};
   const pts=(S.classFinal.find(x=>x.id===moi.id)||{}).pts||0;if(pts>((rec.pts&&rec.pts.v)||0))rec.pts={v:pts,s:S.saison};
   if(scoreBp>((rec.bp&&rec.bp.v)||0))rec.bp={v:scoreBp,s:S.saison};
   const titreD1=r===1&&d===1;
-  (S.musee=S.musee||[]).push({s:S.saison,club:moi.court,div:DIVS[d].nom,rang:r,coupe:!!(S.coupe&&S.coupe.vainqueur===moi.id),royaumes:!!(S.coupe&&S.coupe.royaumes),amb,titre:titreD1});
+  (S.musee=S.musee||[]).push({s:S.saison,club:moi.court,div:DIVS[d].nom,rang:r,coupe:!!(S.coupe&&S.coupe.vainqueur===moi.id),royaumes:!!(S.coupe&&S.coupe.royaumes),amb,titre:titreD1,cote:(S.cote&&S.cote.s===S.saison?S.cote.L.filter(c=>c.id===moi.id).map(c=>c.nom):[])});
   if(titreD1){S.titresD1=(S.titresD1||0)+1;S.misesChoix=Object.keys(MISES).filter(k=>!aMise(S,k))}
   /* l'ennemi juré : quand vous dominez, un club vous prend en grippe */
   if(r<=2&&!S.nemesis){const N=S.classFinal.find(x=>x.id!==moi.id);if(N){S.nemesis=N.id;ligueNews(S,N.court+' vous a juré une haine éternelle. Il recrutera pour vous battre, ciblera vos stars et voudra vous les acheter.')}}
@@ -1334,13 +1374,14 @@ function hautIntersaison(S){
     const f=N.joueurs.slice().sort((a,b)=>valeur(a)-valeur(b))[0];if(f){const p=nouveauJoueur(S,pick(archDe(N).races),divDe(S).ia[1]+2,{poste:f.poste});N.joueurs=N.joueurs.map(x=>x===f?p:x);varierTetes(N,p)}}}
 }
 function choisirMise(S,k){if(!S.misesChoix)return null;S.misesChoix=null;if(!k||!MISES[k])return'Pas de mise cette fois.';(S.mises=S.mises||[]).push(k);S.prestige=(S.prestige||0)+1;return'Mise relevée : '+MISES[k].nom+'. Prestige : '+'★'.repeat(S.prestige)+'.'}
-function choisirAmbition(S,k){if(!S.ambChoix||!S.ambChoix.includes(k))return null;S.ambition=k;S.ambChoix=null;return'Ambition de la saison : '+AMBITIONS[k].nom+' ('+AMBITIONS[k].but.toLowerCase()+' Prime : '+AMB_PRIME+' po.)'}
-function ligueNews(S,t){(S.ligueNews=S.ligueNews||[]).unshift({s:S.saison,t});S.ligueNews=S.ligueNews.slice(0,8)}
+function choisirAmbition(S,k,T){const g=T?G(S,T):S;if(!g.ambChoix||!g.ambChoix.includes(k))return null;g.ambition=k;g.ambChoix=null;return'Ambition de la saison : '+AMBITIONS[k].nom+' ('+AMBITIONS[k].but.toLowerCase()+' Prime : '+AMB_PRIME+' po.)'}
+function ligueNews(S,t){(S.ligueNews=S.ligueNews||[]).unshift({s:S.saison,t});S.ligueNews=S.ligueNews.slice(0,12)}
 function hautNouvelleSaison(S){
+  if(happActif(S))humains(S).forEach(T=>{const g=G(S,T);const ids=Object.keys(AMBITIONS).sort(()=>R()-.5);g.ambChoix=ids.slice(0,3);g.ambition=null});
+  S.teams.forEach(T=>{T.sst={}});
   if(S.multi)return;
   const moi=humains(S)[0];
   if(aMise(S,'caisse'))moi.or-=30;
-  if(happActif(S)){const ids=Object.keys(AMBITIONS).sort(()=>R()-.5);S.ambChoix=ids.slice(0,3);S.ambition=null}
   moi.joueurs.forEach(p=>{p.mS=0});
   /* l'ennemi juré vous suit : s'il n'est plus dans votre division, le meilleur club d'ici prend le relais */
   if(S.nemesis!=null&&(!S.teams[S.nemesis]||estH(S.teams[S.nemesis]))){S.nemesis=null}
