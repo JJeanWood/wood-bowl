@@ -368,6 +368,8 @@ function pagesGazette(g){
   if(g.notes&&g.notes.length){let h=tete('Les notes')+'<h3 class="rub">Les notes de la rédaction</h3><table class="notes">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+'<small>'+n.poste+'</small></td><td class="c">'+esc(n.com)+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>';
     if(g.homme)h+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
     P.push({id:'notes',court:'Les notes',html:h})}
+  /* LABO : les coulisses (interview et rubriques tournantes) */
+  if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
   /* 5. La vie du club */
   let cl=tete('La vie du club');
   if(g.vente)cl+='<h3>Huissiers</h3><p>Les huissiers ont vendu <b>'+esc(g.vente.nom)+'</b> pour '+g.vente.prix+' po afin de renflouer la caisse.</p>';
@@ -378,10 +380,23 @@ function pagesGazette(g){
   /* 6. La ligue */
   let lg=tete('La ligue')+'<h3 class="rub">Ailleurs dans la ligue</h3>'+(g.matchs?g.matchs.map(m=>'<article class="autre-match"><h4>'+esc(m.titre)+'</h4><p class="am-score"><span style="--c:'+m.cd+'">'+esc(m.dom)+'</span> '+m.score[0]+' – '+m.score[1]+' <span style="--c:'+m.ce+'">'+esc(m.ext)+'</span></p>'+(m.texte?'<p class="am-txt">'+esc(m.texte)+'</p>':'')+carteHomme(m.homme)+'</article>').join(''):'<ul>'+g.ailleurs.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>');
   if(g.mini)lg+='<h3>Le classement</h3><table class="classt">'+g.mini.map(t=>'<tr class="'+(t.moi?'moi':'')+'"><td>'+t.rang+'. '+esc(t.nom)+'</td><td>'+pl(t.pts,'pt')+'</td></tr>').join('')+'</table>';
-  if(g.prochain)lg+='<p class="petit"><b>Prochain match :</b> '+esc(g.prochain)+'</p>';
+  if(g.coulisses&&g.coulisses.avant)lg+='<div class="encadre"><h3>L\'avant-match</h3><ul>'+g.coulisses.avant.lignes.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>';
+  else if(g.prochain)lg+='<p class="petit"><b>Prochain match :</b> '+esc(g.prochain)+'</p>';
+
   lg+='<p class="breve">'+esc(g.breve)+'</p>';
   P.push({id:'ligue',court:'La ligue',html:lg});
   return P;
+}
+/* LABO : les coulisses de la gazette */
+function coulissesHTML(c){
+  let h='';
+  if(c.itw)h+='<h3 class="rub">L\'interview d\'après-match</h3><p class="itw-qui"><b>'+esc(c.itw.nom)+'</b> · '+c.itw.poste.toLowerCase()+' · '+fr(c.itw.note)+' sur 10</p>'+c.itw.qr.map(([q,a])=>'<p class="itw-q">— '+esc(q)+'</p><p class="itw-r">— '+esc(a)+'</p>').join('');
+  c.rub.forEach(r=>{h+='<h3>'+esc(r.titre)+'</h3>';
+    if(r.grand)h+='<div class="chiffre-j"><b>'+esc(r.grand)+'</b><span>'+esc(r.lignes[0])+'</span></div>';
+    else if(r.lettres)h+=r.lettres.map(l=>'<blockquote class="lettre">« '+esc(l.t)+' »<cite>'+esc(l.sign)+'</cite></blockquote>').join('');
+    else if(r.listes)h+='<div class="podiums">'+r.listes.map(x=>'<div><b>'+esc(x.t)+'</b><ol>'+x.L.map(([n,cl,v,m])=>'<li'+(m?' class="moi"':'')+'>'+esc(n)+' <small>('+esc(cl)+')</small> · '+esc(v)+'</li>').join('')+'</ol></div>').join('')+'</div>';
+    else h+=(r.id==='dessin'?'<p class="dessin">':'<ul><li>')+r.lignes.map(esc).join(r.id==='dessin'?'</p><p class="dessin">':'</li><li>')+(r.id==='dessin'?'</p>':'</li></ul>')});
+  return h;
 }
 /* LABO : l'explication d'après-match */
 function pourquoiHTML(x){

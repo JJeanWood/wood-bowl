@@ -989,3 +989,10 @@ ul.pq-fac b{font-family:var(--texte);display:block;font-size:13px;text-transform
 .pq-lecon p{margin:4px 0 0}
 .filtres.trois{grid-template-columns:1fr 1fr 1fr;gap:6px}
 .filtres.trois select{font-size:13px;padding-left:6px;padding-right:4px}
+/* LABO : les coulisses de la gazette */
+.itw-qui{font:13px var(--texte);color:var(--encre-sourde);margin:4px 0 8px}
+.itw-q{font-weight:700;margin:8px 0 2px}.itw-r{margin:0 0 6px;font-style:italic}
+.chiffre-j{display:flex;gap:12px;align-items:center;margin:6px 0}.chiffre-j b{font:900 40px var(--etroit);line-height:1;flex:none}.chiffre-j span{font-size:15px}
+blockquote.lettre{margin:8px 0;padding:6px 10px;border-left:3px solid var(--encre);font-style:italic}blockquote.lettre cite{display:block;font-style:normal;font-size:12.5px;color:var(--encre-sourde);margin-top:4px;text-align:right}blockquote.lettre cite::before{content:'— '}
+.podiums{display:grid;grid-template-columns:1fr 1fr;gap:10px}.podiums ol{margin:4px 0 0;padding-left:18px;font-size:14px}.podiums li.moi{font-weight:700}.podiums small{color:var(--encre-sourde)}
+p.dessin{border:2px dashed var(--encre-sourde);padding:10px;font-style:italic;text-align:center}

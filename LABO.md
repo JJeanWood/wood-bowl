@@ -217,3 +217,11 @@ Tests : 12 parties de 5 saisons en D1 avec un club dominant (7 titres, mises, en
 - Le moteur ne change pas : mêmes graines, mêmes résultats (test de non-régression identique, hors nouvelle page).
 - **Marché** : troisième filtre « Cadre » à côté de Poste et Peuple : Tous, Fer +, Bronze +, Argent +, Or +, Mythril, Légendes. Les légendes passent tous les filtres. Le cadre est celui que voit votre chineur. Aussi dans le mercato de la ligue.
 - Remarque : `test_ecrans.py` (ligue) échouait déjà sur le Labo avant ce changement, comme `test_ligue.js` ; à réparer au passage dans l'appli.
+
+## La gazette plus riche : les coulisses (30/11/2026, soir)
+
+- **Nouvelle page « Coulisses »** à chaque numéro (après les notes) :
+  - **L'interview d'après-match** : le meilleur joueur du match parle (ou le triple buteur, l'expulsé, celui qui a démoli un adversaire). Questions et réponses selon la victoire, le nul, la défaite, la raclée ou la remontada ; quelques tics de peuple (« GRAAAH. Pardon. », « Par ma barbe… »).
+  - **Deux rubriques tournantes**, choisies parmi celles qui ont quelque chose à dire, en évitant celles du numéro précédent : le chiffre de la journée (séries de victoires ou de défaites, meilleur buteur, civières, affluence, ferveur), le courrier des lecteurs (réagit au résultat, à la consigne, au pot-de-vin, au classement, au meilleur et au plus mauvais joueur), les bruits de taverne (la star d'un autre club, le président du dernier, le leader trop sûr de lui), les podiums de la saison (buteurs et bouchers), le carnet des records (premier but, 10/25/50/100 buts, 50/100/150 matchs, 10/25/50 victimes), l'horoscope de Madame Grumelle, le dessin de la semaine.
+- **L'avant-match** en page « La ligue » : le prochain adversaire, son rang, sa forme sur trois matchs, son meilleur buteur, le score du match aller, l'ennemi juré.
+- Tirages avec leur propre graine : les matchs ne changent pas (test de non-régression identique). Fonctionne aussi en ligue (chaque ami a ses coulisses).
