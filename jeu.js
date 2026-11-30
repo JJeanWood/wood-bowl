@@ -258,6 +258,7 @@ function blocInter(){
   if(ca){
     if(ca.retraites.length)h+='<div class="encadre jubile"><b>Jubilé</b>'+ca.retraites.map(r=>'<p style="margin:4px 0 0"><b>'+esc(r.nom)+'</b> raccroche les crampons à '+r.age+' ans, après '+pl(r.matchs,'match')+' et '+pl(r.buts,'but')+'. Le public l\'ovationne (+2 de ferveur). Son portrait rejoint le mur des légendes.</p>').join('')+'</div>';
     if(ca.annonces.length)h+='<p class="note"><b>Dernière saison annoncée</b> : '+ca.annonces.map(a=>esc(a.nom)+' ('+a.age+' ans)').join(', ')+'. Ils partiront à la fin de la saison prochaine : préparez la relève.</p>';
+  h+=happeningsHTML();
   if(ca.anciensStaff&&ca.anciensStaff.length)h+='<p class="note revele"><b>Promesse tenue</b> : '+ca.anciensStaff.map(esc).join(' ; ')+'.</p>';
     if(ca.declins.length)h+='<details class="regles" open><summary>Le poids des ans</summary><ul>'+ca.declins.map(d=>'<li><b>'+esc(d.nom)+' ('+d.age+' ans)</b><span>'+Object.entries(d.perte).map(([k,n])=>ENTR[k].court+' −'+n).join(', ')+'</span></li>').join('')+'</ul></details>';
   }
@@ -444,6 +445,7 @@ function relationMarche(p){const moi=moiT();const races=new Set(onzeDe(moi).tit.
   return h}
 /* LABO : libre ou sous contrat */
 function statutMarche(p){
+  if(p.minuit)return'<div class="coeur-txt" style="color:var(--or)">🌙 Marché de minuit'+(p.maudit?' · joueur maudit : fragile comme du verre, d\'où son prix':p.espece?' · mastodonte rare':' · une star de passage, plus chère')+' · parti à l\'aube</div>';
   if(p.pepite)return'<div class="coeur-txt" style="color:var(--or)"'+aide('Votre chineur l\'a vu jouer en cachette : ses notes sont exactes. Il ne vaut pas grand-chose aujourd\'hui, mais son potentiel est énorme. Il coûte le prix de ce qu\'il vaut maintenant, pas de ce qu\'il deviendra.')+'>✦ Pépite dénichée par '+esc(p.pepite)+' · gros potentiel</div>';
   if(p.promesse)return'<div class="coeur-txt" style="color:var(--bon)"'+aide('Un jeune prometteur qui cherche du temps de jeu : il préfère un club mal classé où il jouera vite. Il ne se présente que chez les clubs de la seconde moitié du classement. Gros potentiel, prime réduite.')+'>Jeune prometteur · veut du temps de jeu</div>';
   if(p.club)return'<div class="coeur-txt" style="color:var(--creme)"'+aide('Il joue déjà en ligue : ses notes sont sûres, vous voyez les vraies. En échange, il faut payer son transfert à son club, plus cher qu\'une simple prime.')+'>Sous contrat à '+esc(p.club)+' · notes sûres</div>';
@@ -644,10 +646,23 @@ function sections(html,garder){
   for(const p of parts.slice(1)){const m=p.match(/<h2>([^<]*)/);if(m&&garder.test(m[1]))out+='<section class="bloc">'+p}
   return out;
 }
+/* LABO : les grands happenings */
+function happeningsHTML(){
+  let h='';
+  if(S.loisChoix&&S.loisChoix.length)h+='<section class="bloc"><h2>La loi de la saison'+(S.phase==='saison'&&!S.loi?'':' prochaine')+'</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Le Conseil de la Ligue vous laisse choisir parmi trois lois :</p>'+S.loisChoix.map(k=>'<button class="btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-act="loi" data-v="'+k+'"><b>'+esc(LOIS[k].nom)+'</b><br><small>'+esc(LOIS[k].effet)+'</small></button>').join('')+'</div></section>';
+  const info=[];
+  if(S.loi)info.push('<b>Loi de la saison : '+esc(LOIS[S.loi].nom)+'.</b> '+esc(LOIS[S.loi].effet));
+  if(S.loiProchaine)info.push('Loi choisie pour la saison prochaine : '+esc(LOIS[S.loiProchaine].nom)+'.');
+  if(S.artefact){const A=S.artefact,T=S.teams[A.club],X=ARTEFACTS[A.id];info.push('<b>'+esc(X.nom)+'</b> : chez '+esc(T.court)+(estH(T)&&T===moiT()?' (vous !)':'')+' depuis '+pl(A.n,'journée','journées')+'. '+esc(X.effet)+' '+esc(X.maudit)+' Le club qui bat son détenteur le lui prend.')}
+  if(S.minuitOuvert===S.saison*100+S.jour)info.push('<b>Le marché de minuit est ouvert cette nuit !</b> Trois raretés au marché, parties à l\'aube.');
+  if(info.length)h+='<section class="bloc"><h2>Les nouvelles de la Ligue</h2><div class="panneau"><ul class="raisons">'+info.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></section>';
+  return h;
+}
 /* LABO : la vie du vestiaire */
 function vestiaireHTML(){
   let h='';const moi=moiT();
-  if(!S.enLigue&&!vestActif(S))h+='<p class="note" style="margin:6px 0">Labo : la vie du vestiaire commence à la saison 2. <button class="mini" data-act="laboHapp">L\'essayer dès maintenant</button></p>';
+  if(!S.enLigue&&!vestActif(S))h+='<p class="note" style="margin:6px 0">Labo : les happenings (vestiaire, lois, artefact, marché de minuit, Vieilles Gloires…) commencent à la saison 2. <button class="mini" data-act="laboHapp">Les essayer dès maintenant</button></p>';
+  h+=happeningsHTML();
   if(S.vestEcho&&S.vestEcho.length)h+='<section class="bloc"><h2>Nouvelles du vestiaire</h2><div class="panneau"><ul class="raisons">'+S.vestEcho.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div></section>';
   const e=S.vest;if(!e)return h;
   const p=e.p&&e.p.nom?e.p:(e.pid!=null?moi.joueurs.find(x=>x.id===e.pid):null);
@@ -1160,7 +1175,8 @@ function action(b,ev){
       if(oui||a.k==='depart')demander(a.k==='depart'?(oui?'Laisser partir '+a.p.nom+' ?':'Retenir '+a.p.nom+' ?'):'Engager '+a.p.nom+' ?',a.k==='depart'?(oui?'Il quitte le club définitivement. Vous recevez '+a.indem+' po.':'Il reste, mais commencera la saison fatigué et grognon.'):(a.prime?'Prime : <b>'+a.prime+' po</b>. ':'')+''+(a.p.sexe==='f'?'Elle':'Il')+' arrive tout de suite dans votre effectif.',oui?'Confirmer':'Le retenir',go);else go();break}
     case'filtreR':filtreR=v;break;
     case'vest':{const r=resoudreVestiaire(S,v);if(r)informer('Dans le vestiaire',esc(r),'piece');preparerOpts();break}
-    case'laboHapp':{S.laboHapp=true;informer('Labo','La vie du vestiaire est active dès maintenant : un dilemme peut survenir avant chaque journée (environ une fois sur trois).','piece');break}
+    case'laboHapp':{S.laboHapp=true;if(!S.loi&&!S.loisChoix)tirerLois(S);poserArtefact(S);if(S.coupe&&!S.coupe.tours.length&&!S.coupe.invites.some(T=>T.gloires)){const k=S.coupe.invites.length-1;S.coupe.invites[k]=equipeGloires(S,S.coupe.invites[k].id)}informer('Labo','Les happenings sont actifs dès maintenant : choisissez la loi de la saison dans le vestiaire. Les Vieilles Gloires sont invitées à la coupe.','piece');break}
+    case'loi':{const r=choisirLoi(S,v);if(r)informer('Loi de la saison',esc(r),'piece');break}
     case'evt':{const r=resoudreEvenement(S,v==='1');if(r)informer(v==='1'?'C\'est fait':'Rebondissement',esc(r),'piece');else Son.jouer('refus');preparerOpts();break}
     case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
     case'theme':appliquerTheme(v);break;

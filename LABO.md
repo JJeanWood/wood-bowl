@@ -165,3 +165,16 @@ Portraits dans `img/amis/` (pas encore branchés dans le jeu). Pouvoirs à équi
 | **Grexouille la Fripouille** (légende de Greg's, `greg_chaos.jpg`) | Chaos (peuple qui n'existe dans le jeu que par lui), passeur | le chaos : il veut être chaotique, mais aime jouer sa stratégie | « Passes folles » : +8 % en attaque, −3 % de possession. Seul de son peuple : jamais de sang pur ni de clan, compte comme un peuple pour « bric et broc ». Notes de passeur dans la moyenne des légendes passeurs. Clin d'œil possible : « mal du pays » avec texte spécial (l'appel des dieux sombres) |
 
 Génération des images : lancer **une image à la fois** sur ComfyUI (les lots de 3-4 images restaient bloqués longtemps).
+
+## Les grands happenings (30/11/2026, fin d'après-midi)
+
+Choix de Juju : tout, sauf les lois « Or dévalué » et « Ballon de plomb ». Jamais en première saison (`happActif`) ; bouton du vestiaire « Les essayer dès maintenant » (`S.laboHapp`), qui tire aussi trois lois, pose l'artefact et invite les Vieilles Gloires à la coupe en cours si elle n'a pas commencé.
+
+- **Lois de la saison** (`LOIS`, `S.loi`) : à l'intersaison, trois lois tirées (`tirerLois`), le joueur choisit (`choisirLoi`, bloc « La loi de la saison prochaine ») ; sans choix, tirage au sort. En ligue, tirage au sort pour l'instant (choix du commissaire à faire). Saison des jeunes (progrès ×2 avant 23 ans), Saison des vétérans (pas de déclin à l'intersaison), Année du sang (charges ×1,25), Grande Ferveur (billetterie ×1,3), Arbitres vénaux (pot-de-vin à moitié prix, `coutPot()`).
+- **Artefact maudit** (`S.artefact`, un seul en jeu, Casque de Krom en attendant l'objet de Juju) : +6 % en défense ; malédiction : +6 % de risque de blessure par journée gardée (jusqu'à +60 %) ; passe au club qui bat son détenteur (`suitesArtefact`, journal `S.artefactLog`). Bloc « Les nouvelles de la Ligue ».
+- **Marché de minuit** (solo) : environ une journée sur huit, trois raretés pour une seule journée (mastodonte rare, star de passage +30 % de prix, joueur maudit à 40 % du prix mais robustesse 12). Bandeau 🌙 au marché.
+- **Vieilles Gloires** (`equipeGloires`) : remplacent un invité de la coupe ; légendes de 33 à 36 ans, forme 70, notes réduites selon la division (×0,8 en D4 … ×1 en D1) ; battues environ une fois sur quatre. Le club humain qui les bat reçoit un dilemme « Une Vieille Gloire frappe à la porte » (20 po, dernière saison).
+- **Contrôle des pots-de-vin** : trois pots-de-vin ou plus sur les cinq derniers matchs → 35 % de contrôle à chaque journée (pas plus d'un tous les quatre journées) : amende de 25 po et un joueur suspendu un match.
+- **Nouveaux dilemmes du vestiaire** : scandale de la taverne (suspendre un match / couvrir, 40 % d'amende de 15 po plus tard), fantôme (un mort du club revient : +6 % sur un match, une fois par saison), grève (une fois par saison : payer 2 po par joueur et +5 de forme / négocier, une chance sur deux / refuser : −5 % sur le match et −4 de camaraderie).
+
+Tests : 30 parties de 3 saisons avec tout actif, aucune erreur ; contrôle d'écran (lois, nouvelles de la Ligue, marché de minuit).

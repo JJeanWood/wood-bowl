@@ -109,7 +109,7 @@ function vieillir(S){
       p.age++;
       const a=p.age,rob=(p.h&&p.h.c)||57;
       if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],99)});if(estH(T))bilanDe(T).croissances.push(p.nom)}
-      if(a>=30){
+      if(a>=30&&S.loi!=='veterans'){
         const perte={};let tot=0;
         STATS.forEach(k=>{let n=ri(0,2)+(k==='v'?1:0)+(a>=32?ri(1,2):0)+(a>=34?ri(1,2):0);
           if(rob>=75&&R()<.5)n=Math.max(0,n-1);if(rob<=35)n++;
@@ -209,6 +209,8 @@ function nouvelleCoupe(S){
     const modeles=[];[d,dHaut].forEach(dd=>{for(let a=0;a<5;a++)modeles.push([a,dd])});modeles.sort(()=>R()-.5);
     inv=[];for(let k=0;k<taille-n;k++){const m=modeles[k%modeles.length];inv.push(equipeInvitee(S,101+k,m[1],m[0]))}
   }else inv=[equipeInvitee(S,101,dHaut),equipeInvitee(S,102,dBas===d?dHaut:dBas)];
+  /* LABO : à partir de la saison 2, les Vieilles Gloires prennent la place d'un invité */
+  if(happActif(S)&&inv.length){const k=inv.length-1;inv[k]=equipeGloires(S,inv[k].id)}
   /* l'invité ne doit pas porter le nom d'un club de la ligue */
   inv.forEach(T=>{if(S.teams.some(x=>x.court===T.court)){T.nom+=' (réserve)'}});
   const ids=S.teams.map(T=>T.id).concat(inv.map(T=>T.id)).sort(()=>R()-.5);
@@ -265,6 +267,8 @@ function jouerCoupe(S,jour,mes){
       while(a===b){if(R()<.7)a++;if(R()<.7)b++}
       tab=[a,b];g=a>b?0:1}
     const W=g===0?A:B;vainqueurs.push(W.id);
+    /* LABO : battre les Vieilles Gloires attire l'une d'elles */
+    {const P0=g===0?B:A;if(P0.gloires&&estH(W))offreGloire(S,W,P0)}
     const m={a:A.court,b:B.court,ida:A.id,idb:B.id,score:res.score,tab,v:W.id,moi:estH(A)||estH(B)};
     matchs.push(m);
     [A,B].forEach((T,i0)=>{
