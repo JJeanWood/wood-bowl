@@ -1653,7 +1653,12 @@ function mainsDe(p){if(!p)return;delete p.mn;if(p.cap)delete p.cap.mn;if(p.vu)de
 function migrerLabo(o){
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
-  const tq=p=>{if(p&&p.poste==='Trois-quarts')p.poste=p.f>=p.v?'Cogneur':'Coureur'};o.teams.forEach(T=>T.joueurs.forEach(tq));(o.marche||[]).forEach(tq);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>tq(a.p));(o.fame||[]).forEach(tq);
+  /* on fouille toute la sauvegarde : joueurs, marché, coupe, intersaison, styles de club, filtres… */
+  const vus=new Set();const fouille=x=>{if(!x||typeof x!=='object'||vus.has(x))return;vus.add(x);
+    if(x.poste==='Trois-quarts')x.poste=typeof x.f==='number'&&typeof x.v==='number'?(x.f>=x.v?'Cogneur':'Coureur'):'Cogneur';
+    ['style','filtrePoste','fPoste','posteFiltre'].forEach(k=>{if(x[k]==='Trois-quarts')x[k]='Cogneur'});
+    (Array.isArray(x)?x:Object.values(x)).forEach(fouille)};
+  fouille(o);
   /* LABO : les anciens tableaux comptent pour la légende maison */
   /* les tableaux gagnés avant les légendes maison comptent ; ceux qui en ont deux ou plus entrent tout de suite dans la légende */
   /* recompté à chaque ouverture : un joueur reconnu au mur (même nom et même portrait, sinon même nom s'il est le seul à le porter) */

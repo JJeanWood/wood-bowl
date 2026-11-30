@@ -157,7 +157,7 @@ function pastillePlace(p,mode){if(mode!=='equipe')return'';return tjPastille(p);
 /* LABO : les styles de poste, expliqués dans les conseils de composition */
 const LI_STYLES='<li><b>Les styles de poste</b><span>Avec 5 cogneurs, 4 coureurs ou 4 passeurs titulaires, l\'équipe joue à sa façon et le malus des postes absents disparaît. Les styles se tiennent comme pierre-feuille-ciseaux : <b>les coureurs</b> sont trop vifs pour les cogneurs, <b>les cogneurs</b> écrasent les passeurs, <b>les passeurs</b> confisquent le ballon aux coureurs. Face à une équipe classique, aucun style ne vaut mieux qu\'un autre. '+ETATS.filter(e=>e.style).map(e=>'<b>'+e.nom+'</b> ('+e.cond.replace(' titulaires','')+') : '+e.effet+'.').join(' ')+'</span></li>';
 /* LABO : un club de l'ordinateur qui joue un style de poste l'annonce */
-function styleClub(T){if(!T.style)return'';const e=etatsDe(T,onzeDe(T).tit).find(x=>x.style);return' <b>Un club à part : il aligne presque uniquement des '+POSTES[T.style].pl.toLowerCase()+(e?' ('+esc(e.nom)+')':'')+'.</b>'}
+function styleClub(T){if(!T.style)return'';const e=etatsDe(T,onzeDe(T).tit).find(x=>x.style);return' <b>Un club à part : il aligne presque uniquement des '+(POSTES[T.style]||POSTES.Cogneur).pl.toLowerCase()+(e?' ('+esc(e.nom)+')':'')+'.</b>'}
 const nomPeuple=p=>p&&p.espece?ESPECES[p.espece].nom:RACES[p.race].nom;
 /* LABO : le temps de jeu, affiché sur chaque joueur */
 function tjTexte(p){const n=(p.tj||[]).length;if(!n)return'pas encore de match au club';return tjJoues(p)+' match'+(tjJoues(p)>1?'s':'')+' joué'+(tjJoues(p)>1?'s':'')+' sur '+n}
@@ -817,7 +817,7 @@ function chezVous(p,vu){
   const moi=moiT();if(!moi)return'';const v=notePoste(p,vu||null);
   const L=moi.joueurs.filter(x=>x!==p&&x.id!==p.id&&x.poste===p.poste&&!x.mort).sort((a,b)=>notePoste(b)-notePoste(a));
   if(!L.length)return'<div class="chez-vous"><small>Chez vous :</small> <span class="cv-vide">aucun '+p.poste.toLowerCase()+'</span></div>';
-  return'<div class="chez-vous"><small>Vos '+POSTES[p.poste].pl.toLowerCase()+' :</small> '+L.map(x=>{const d=notePoste(x)-v;return'<span class="cv '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="'+esc(x.nom)+' : valeur au poste '+notePoste(x)+', '+x.age+' ans">'+esc(x.nom.split(' ')[0])+' <b>'+notePoste(x)+'</b></span>'}).join('')+'</div>';
+  return'<div class="chez-vous"><small>Vos '+(POSTES[p.poste]||POSTES.Cogneur).pl.toLowerCase()+' :</small> '+L.map(x=>{const d=notePoste(x)-v;return'<span class="cv '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="'+esc(x.nom)+' : valeur au poste '+notePoste(x)+', '+x.age+' ans">'+esc(x.nom.split(' ')[0])+' <b>'+notePoste(x)+'</b></span>'}).join('')+'</div>';
 }
 /* le tiroir « Mon équipe », ouvrable pendant les transactions */
 function boutonTiroir(){return(fiche!==null||offre||tiroir||clubVu!==null)?'':'<button class="btn-tiroir" data-act="tiroir">👥 Mon équipe</button>'}
@@ -1088,7 +1088,10 @@ function vueTuto(){const t=TUTO[tuto];
 }
 
 const ONGLETS=[['vestiaire','Vestiaire'],['gazette','Gazette'],['ligue','Ligue'],['legendes','Légendes'],['marche','Marché'],['club','Club']];
-function rendre(){cacherBulle();
+/* LABO : si un écran plante, on l'affiche au lieu de rester bloqué en silence */
+function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font:14px sans-serif';d.textContent='Oups, un bug ('+ou+') : '+(e&&e.message||e)+'. Fais une capture et envoie-la à Juju.';document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}catch(_){}}
+function rendre(){try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}}
+function rendre0(){cacherBulle();
   if(!S){$app.innerHTML=({titre:vueTitre,solo:vueSolo,nouvelle:vueAccueil,multi:vueMulti,reglages:vueReglages}[ecran]||vueTitre)()+(message?vueMessage():'')+(confirmation?vueConfirm():'');return}
   /* en ligue entre amis (S.enLigue), on garde tous les écrans du solo ; ligue-ui.js remplace le marché par les enchères et ajoute un bandeau */
   const EL=!!S.enLigue&&!!window.LigueSolo;
@@ -1113,7 +1116,8 @@ function lancerJournee(){
   if((S.deuils||[]).some(d=>!d.vu))setTimeout(()=>{deuilSuivant();rendre()},1600);
   clearTimeout(finJournee);finJournee=setTimeout(()=>{Son.jouer('journal');setTimeout(()=>Son.jouer(g&&g.victoire>0?'fanfare':g&&g.victoire<0?'triste':'foule'),350)},2300);
 }
-function action(b,ev){
+function action(b,ev){try{return action0(b,ev)}catch(e){console.error(e);signalerPanne(e,'bouton '+(b&&b.dataset&&b.dataset.act||''))}}
+function action0(b,ev){
   const act=b.dataset.act,v=b.dataset.v,id=Number(b.dataset.id);const moi=S&&moiT();
   /* en ligue, ce qui touche à la caisse ou à l'effectif passe par le serveur */
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
