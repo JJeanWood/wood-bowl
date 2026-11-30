@@ -12,7 +12,7 @@
    Entre-temps : appliquerAction(S,T,action) pour la gestion (stade, staff, sponsor…), appliquerEchange(S,e) entre amis.
    Une mise : {club: index du club, joueur: id du joueur, montant: po}. */
 
-const BUDGET_DRAFT=260,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=5,SEUIL_JEUNE=6;
+const BUDGET_DRAFT=260,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
 const REGLAGES_LIGUE={budget:BUDGET_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */

@@ -73,6 +73,10 @@ async def main():
         verifier('Lancer la draft ?' in await txt(), 'confirmation avant de lancer')
         await clic('[data-act="oui"]'); await pg.wait_for_timeout(600)
         verifier('Draft · premier tour' in await txt(), 'écran de draft affiché')
+        verifier('Le conseiller de draft' in await txt() and 'repère ~' in await txt(), 'conseiller de draft et repères de prix')
+        await pg.screenshot(path=SORTIE + '/ecran_draft_conseil.png', full_page=False)
+        await clic('[data-l="onglet"][data-v="guide"]'); verifier('Le Wood Bowl entre amis' in await txt(), 'guide de la ligue'); await pg.screenshot(path=SORTIE + '/ecran_guide.png', full_page=True)
+        await clic('[data-l="onglet"][data-v="ligue"]')
         n = await pg.locator('.lg-carte').count(); verifier(n == 36, '36 joueurs au vivier pour 3 amis : ' + str(n))
         # --- mises de u0
         ids = await pg.evaluate("LG.L.etat.draft.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)).slice(0,10).map(p=>[p.id,p.plancher])")

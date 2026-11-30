@@ -998,3 +998,9 @@ blockquote.lettre{margin:8px 0;padding:6px 10px;border-left:3px solid var(--encr
 p.dessin{border:2px dashed var(--encre-sourde);padding:10px;font-style:italic;text-align:center}
 .lg-suivi{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.lg-suivi th{text-align:left;font-size:12px;color:var(--creme-sourde);font-weight:600}.lg-suivi td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.08);vertical-align:top}.lg-suivi .ok{color:#7fc98a}.lg-suivi .ko{color:#e0a060}
 .btn.lg-loi{display:block;width:100%;text-align:left;margin:6px 0}.btn.lg-loi.choisie{outline:2px solid var(--or)}
+.lg-guide-pub{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lg-guide-pub b{flex-basis:100%}
+details.lg-guide{margin:10px 0}details.lg-guide ul,details.lg-guide ol{margin:6px 0 0;padding-left:20px;font-size:14.5px}details.lg-guide li{margin:5px 0}
+.lg-conseil ul.lg-besoins{list-style:none;padding:0;margin:8px 0}.lg-besoins li{padding:4px 0;font-size:14.5px}.lg-besoins li.manque span{color:#e0a060;font-weight:700}.lg-besoins li.ok{color:var(--creme)}.lg-besoins li.moyen{color:#e8d48a}
+.lg-repere{font-size:11.5px;color:var(--or);text-align:center;margin-bottom:4px}
+details.lg-guide ul{list-style:disc;display:block}details.lg-guide ol{display:block}details.lg-guide summary{font-size:15.5px;color:var(--creme);padding:6px 0}
+details.lg-guide.panneau{margin:8px 0;padding:10px 14px}details.lg-guide summary{cursor:pointer;font-weight:700}details.lg-guide li b{display:inline}
