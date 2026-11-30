@@ -289,7 +289,8 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
-  const cacher=p=>{if(!p)return;if(p.h){if(CACHE_IDS.some(k=>p.h[k]>=85))p.brume=true;delete p.h}if(p.mortInfo)delete p.mortInfo.rob};
+  /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
+  const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   delete V.opts;delete V.memo;delete V._recents;delete V.srv; /* srv contient la graine du hasard : elle ne sort pas du serveur */
   V.teams.forEach(T=>{
     T.joueurs.forEach(cacher);
@@ -299,13 +300,13 @@ function vuePour(S,id){
     }
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});
-      if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);(g.deuils||[]).forEach(d=>{if(d.info)delete d.info.rob})}
+      if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
   });
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>T.joueurs.forEach(cacher));
   if(V.draft&&V.draft.vivier)V.draft.vivier.forEach(cacher);
   V.marche=(V.marche||[]).map(p=>{
     const vu=(p.vuPar&&p.vuPar[id])||null;cacher(p);
-    const q={id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,leg:p.leg,pv:p.pv,brume:p.brume,sp:p.sp,forme:p.forme,plancher:p.plancher,vu};
+    const q={id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,leg:p.leg,pv:p.pv,brume:p.brume,sp:p.sp,forme:p.forme,plancher:p.plancher,vu,h:p.h};
     if(p.leg){q.f=p.f;q.v=p.v;q.t=p.t} /* une légende est connue de tous */
     return q;
   });

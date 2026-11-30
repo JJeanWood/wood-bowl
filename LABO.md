@@ -225,3 +225,12 @@ Tests : 12 parties de 5 saisons en D1 avec un club dominant (7 titres, mises, en
   - **Deux rubriques tournantes**, choisies parmi celles qui ont quelque chose à dire, en évitant celles du numéro précédent : le chiffre de la journée (séries de victoires ou de défaites, meilleur buteur, civières, affluence, ferveur), le courrier des lecteurs (réagit au résultat, à la consigne, au pot-de-vin, au classement, au meilleur et au plus mauvais joueur), les bruits de taverne (la star d'un autre club, le président du dernier, le leader trop sûr de lui), les podiums de la saison (buteurs et bouchers), le carnet des records (premier but, 10/25/50/100 buts, 50/100/150 matchs, 10/25/50 victimes), l'horoscope de Madame Grumelle, le dessin de la semaine.
 - **L'avant-match** en page « La ligue » : le prochain adversaire, son rang, sa forme sur trois matchs, son meilleur buteur, le score du match aller, l'ennemi juré.
 - Tirages avec leur propre graine : les matchs ne changent pas (test de non-régression identique). Fonctionne aussi en ligue (chaque ami a ses coulisses).
+
+## Les notes cachées dévoilées au fil du temps (30/11/2026, soir) — décision de Juju
+
+- **Solo** : inchangé, on les découvre en montant les divisions (camaraderie dès la D4, mental en D3, régularité en D2, robustesse en D1).
+- **Ligue entre amis** : une de plus à chaque saison, dans le même ordre : saison 1 camaraderie, saison 2 mental, saison 3 régularité, saison 4 robustesse.
+  - Le serveur n'envoie à chacun que les notes déjà dévoilées (`vuePour`) ; les autres restent secrètes, seule la pierre de brume signale un talent caché exceptionnel.
+  - Sur la fiche : « Note mystère · révélée à la saison N ».
+  - En début de saison, les nouvelles de la Ligue annoncent la note dévoilée.
+  - Dans l'appli, une note pas encore dévoilée compte comme « correcte » (57) pour la barre des chances, sans jamais s'afficher.

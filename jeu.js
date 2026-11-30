@@ -712,6 +712,7 @@ function happeningsHTML(){
   if(S.ambChoix&&S.ambChoix.length)h+='<section class="bloc"><h2>Votre ambition pour la saison</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Choisissez un défi. Réussi en fin de saison : '+AMB_PRIME+' po et une ligne au musée du club.</p>'+S.ambChoix.map(k=>'<button class="btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-act="ambition" data-v="'+k+'"><b>'+esc(AMBITIONS[k].nom)+'</b><br><small>'+esc(AMBITIONS[k].but)+'</small></button>').join('')+'</div></section>';
   if(S.misesChoix&&S.misesChoix.length)h+='<section class="bloc"><h2>Relever la mise ?</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Champion de première division ! Pour la gloire, vous pouvez vous imposer une difficulté de plus, pour toujours. Chaque mise vaut une étoile de prestige (+5 % de billetterie par étoile).</p>'+S.misesChoix.map(k=>'<button class="btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-act="mise" data-v="'+k+'"><b>'+esc(MISES[k].nom)+'</b><br><small>'+esc(MISES[k].effet)+'</small></button>').join('')+'<button class="btn" style="display:block;width:100%;margin:6px 0" data-act="mise" data-v="">Pas de mise cette fois</button></div></section>';
   const info=[];
+  {const nk=nouveauCache(S);if(nk&&S.phase==='saison'&&(S.jour||0)<3)info.push('<b>Nouveau cette saison : '+(nk==='m'?'le ':'la ')+CACHE[nk].nom.toLowerCase()+' de chaque joueur est dévoilé'+(nk==='m'?'':'e')+'.</b> '+esc(CACHE[nk].desc)+' Regardez la fiche de vos joueurs.'+(CACHE_ORDRE.indexOf(nk)<3?' Une autre note cachée sera dévoilée la saison prochaine.':' Tout est dévoilé.'))}
   if(S.ambition)info.push('<b>Ambition de la saison : '+esc(AMBITIONS[S.ambition].nom)+'.</b> '+esc(AMBITIONS[S.ambition].but));
   if(S.prestige)info.push('<b>Prestige '+'★'.repeat(S.prestige)+'</b> : '+(S.mises||[]).map(k=>esc(MISES[k].nom)).join(', ')+'.');
   if(S.nemesis!=null&&S.teams[S.nemesis]&&!S.multi)info.push('<b>Ennemi juré : '+esc(S.teams[S.nemesis].court)+'.</b> Il joue toujours dur contre vous, contre votre dernier plan, et veut vos stars.');
@@ -835,7 +836,7 @@ function causesMort(d){
   if(i.brutal)L.push(['Un adversaire déchaîné',esc(i.club||'L\'adversaire')+' jouait en consigne « Brutal » : +35 % de dégâts.']);
   if(i.rapport>=1.25)L.push(['Un colosse en face',esc(i.par||'Son bourreau')+' était bien plus fort'+(i.rapport>=1.5?' (près de deux fois sa force)':'')+'. Plus l\'écart de force est grand, plus le coup fait mal.']);
   if(i.boucher)L.push(['Un boucher légendaire',esc(i.par)+' est une légende au pouvoir « Boucher » : ses coups sont bien plus dangereux.']);
-  if(i.rob!==undefined&&i.rob<=40)L.push([revele(S,'c')?'Fragile':'Une constitution fragile',revele(S,'c')?'Sa robustesse était faible : les blessures étaient plus fréquentes et plus graves.':'Son profil caché le rendait plus vulnérable aux coups (vous le découvrirez au Grand Bol de Bois).']);
+  if(i.rob!==undefined&&i.rob<=40)L.push([revele(S,'c')?'Fragile':'Une constitution fragile',revele(S,'c')?'Sa robustesse était faible : les blessures étaient plus fréquentes et plus graves.':'Son profil caché le rendait plus vulnérable aux coups (vous le découvrirez '+quandRevele(S,'c')+').']);
   if(!i.prudent&&!L.length)L.push(['La malchance','Rien de particulier : chaque coup a une petite chance d\'être fatal, même dans un match sans enjeu. C\'est rare, et c\'est le Wood Bowl.']);
   return L;
 }
@@ -899,7 +900,7 @@ function profilCacheHTML(p){
   if(!p.h)return'';
   return'<div class="savoir cache"><small>Profil caché</small>'+CACHE_IDS.map(k=>{const C=CACHE[k];
     /* une note pas encore révélée : on sait qu'elle existe et quand on la découvrira, sans savoir ce qu'elle mesure */
-    if(!revele(S,k))return'<div class="pc"><span>Note mystère</span><span class="pc-inc"'+aide('Une qualité cachée de ce joueur. Personne ne sait encore ce qu\'elle mesure : vous le découvrirez '+DIVS[C.div].en+'.')+'>? · révélée '+DIVS[C.div].en+'</span></div>';
+    if(!revele(S,k))return'<div class="pc"><span>Note mystère</span><span class="pc-inc"'+aide('Une qualité cachée de ce joueur. Personne ne sait encore ce qu\'elle mesure : vous le découvrirez '+quandRevele(S,k)+'.')+'>? · révélée '+quandRevele(S,k)+'</span></div>';
     const n=niveauCache(p.h[k]);return'<div class="pc"><span>'+C.nom+'</span><span class="pips n'+n+'"'+aide(C.desc)+'>'+'●'.repeat(n+1)+'<i>'+'●'.repeat(4-n)+'</i> '+motCache(k,p.h[k])+'</span></div>'}).join('')+'</div>';
 }
 function pucesCache(p){

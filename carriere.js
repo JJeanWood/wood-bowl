@@ -154,7 +154,12 @@ const CACHE={
 const CACHE_IDS=['m','r','c','k'];
 const motCache=(k,v)=>CACHE[k].mots[v<=30?0:v<=45?1:v<=60?2:v<=75?3:4];
 const niveauCache=v=>v<=30?0:v<=45?1:v<=60?2:v<=75?3:4;
-const revele=(S,k)=>(S.divMax||S.div||4)<=CACHE[k].div;
+/* LABO : en ligue entre amis (une seule division), on en dévoile un par saison, dans le même ordre qu'en montant les divisions */
+const CACHE_ORDRE=['k','m','r','c'];
+const enLigueC=S=>!!(S&&(S.multi||S.enLigue));
+const revele=(S,k)=>enLigueC(S)?(S.saison||1)>CACHE_ORDRE.indexOf(k):(S.divMax||S.div||4)<=CACHE[k].div;
+const quandRevele=(S,k)=>enLigueC(S)?'à la saison '+(CACHE_ORDRE.indexOf(k)+1):DIVS[CACHE[k].div].en;
+const nouveauCache=S=>enLigueC(S)?CACHE_ORDRE[(S.saison||1)-1]||null:null;
 /* effets en match */
 function mentalMult(p,c){
   if(!p.h||p.temp)return 1;
@@ -177,7 +182,7 @@ const CADRES_SPE={
   leg:{nom:'Légende',desc:'joueur légendaire, unique dans tout le Wood Bowl'},
   spe:{nom:'Pierre améthyste',desc:'spécialiste : sa spécialité de peuple est au niveau Expert ou Maître. Sa valeur tient à ce talent, plus qu\'à ses notes'},
   atout:{nom:'Pierre émeraude',desc:'atout caché révélé : une note du profil caché est exceptionnelle'},
-  brume:{nom:'Pierre de brume',desc:'mystère : ce joueur cache quelque chose d\'exceptionnel, que vous découvrirez en montant de division'}
+  brume:{nom:'Pierre de brume',desc:'mystère : ce joueur cache quelque chose d\'exceptionnel, que vous découvrirez plus tard (en montant de division, ou au fil des saisons en ligue)'}
 };
 function rangCadre(v){let c=CADRES[0];CADRES.forEach(x=>{if(v>=x.min)c=x});return c}
 function cadreDe(S,p,vu){
@@ -185,7 +190,7 @@ function cadreDe(S,p,vu){
   let s=null;
   if(p.leg)s='leg';
   else if((p.sp||0)>=50)s='spe';
-  else if(p.h){const ex=CACHE_IDS.filter(k=>p.h[k]>=85);if(ex.length)s=ex.some(k=>revele(S,k))?'atout':'brume'}
+  else if(p.h||p.brume){const ex=CACHE_IDS.filter(k=>p.h&&p.h[k]>=85);if(ex.some(k=>revele(S,k)))s='atout';else if(ex.length||p.brume)s='brume'}
   /* le cadre montre TOUJOURS le niveau ; une pierre au coin signale le reste (la légende garde son cadre doré) */
   return{tier:t,spe:s,cls:s==='leg'?'cad-leg':'cad-'+t.k+(s?' pierre pierre-'+s:'')};
 }

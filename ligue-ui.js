@@ -299,6 +299,10 @@ function construireSolo(){
   }
   E.gazettes=(LG.gazettes||[]).slice();E.marche=[];E.opts={};E.multi=false;E.enLigue=true;E.monIndex=k;E.div=4;E.divMax=4;E.v=3;
   E.vus=E.vus||[];E.morts=E.morts||[];E.fame=E.fame||[];
+  /* LABO : le serveur n'envoie que les notes cachées déjà dévoilées ; les autres valent « correct » (57) dans les calculs de l'appli, sans jamais s'afficher */
+  (function remplir(o,d){if(!o||typeof o!=='object'||d>8)return;if(Array.isArray(o)){o.forEach(x=>remplir(x,d+1));return}
+    if(o.h&&typeof o.h==='object'&&o.nom!==undefined){CACHE_IDS.forEach(k=>{if(typeof o.h[k]!=='number')o.h[k]=57})}
+    Object.keys(o).forEach(k=>{if(k!=='h')remplir(o[k],d+1)})})(E,0);
   return E;
 }
 function contenuDepuisSolo(){
