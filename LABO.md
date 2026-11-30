@@ -250,3 +250,14 @@ Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les sy
 - **Draft guidée** : « Le conseiller de draft » montre les postes acquis et misés (3 cogneurs, 2 coureurs, 1 passeur, pilier facultatif), le budget par joueur restant, des conseils selon le tour, et un **repère de prix** sous chaque joueur. Filtre « Piliers » ajouté. Minimum de 6 joueurs en fin de draft (au lieu de 5).
 - **Notifications dans l'appli** (en haut de l'onglet Ligue) : gazette sortie, joueurs remportés ou perdus de peu au mercato, mercato qui ferme bientôt sans mise, équipe pas réglée avant le match (12 h avant), draft qui se termine sans mise, décision qui attend (rebondissement, vestiaire), sponsor à choisir. Le nombre s'affiche aussi sur l'icône de l'appli installée quand le téléphone le permet.
 - Reste à faire plus tard : notifications quand l'appli est fermée (web push).
+
+## Jouer pour le plaisir (30/11/2026, soir)
+
+- **Les trophées d'à-côté**, en fin de saison, sans rapport avec le classement (15 po chacun, une ligne au musée en solo, annoncés à tous) :
+  - Le Marteau de fer : le club le plus brutal (adversaires sortis, 3 au moins) ;
+  - La Colombe : le club le plus fair-play (le moins de cartons, puis le moins de blessés infligés et de pots-de-vin) ;
+  - Le Pot-de-vin d'honneur : le meilleur client des arbitres (3 au moins) ;
+  - Le Grand Spectacle : le club dont les matchs font le plus de buts ;
+  - Le Formateur : le club qui fait le plus jouer ses 21 ans ou moins.
+  - Tous les clubs y ont droit, ceux de l'ordinateur compris. Page « Le palmarès » de la gazette de fin de saison.
+- **Les ambitions aussi en ligue** (dès la saison 2) : chaque ami choisit son **défi secret** parmi trois. Personne d'autre ne le voit ; tous les défis sont révélés dans la gazette de fin de saison (réussi : 30 po).
