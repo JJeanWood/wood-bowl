@@ -234,3 +234,7 @@ Tests : 12 parties de 5 saisons en D1 avec un club dominant (7 titres, mises, en
   - Sur la fiche : « Note mystère · révélée à la saison N ».
   - En début de saison, les nouvelles de la Ligue annoncent la note dévoilée.
   - Dans l'appli, une note pas encore dévoilée compte comme « correcte » (57) pour la barre des chances, sans jamais s'afficher.
+
+## Peuple×poste : abandonné (30/11/2026, soir) — décision de Juju
+
+Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les synergies d'équipe et par sa spécialité (assassinat des elfes noirs, tête de pioche des nains, etc.), ce qui suffit à construire des équipes à thème et des stratégies spéciales.
