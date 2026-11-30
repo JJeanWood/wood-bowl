@@ -654,7 +654,7 @@ function happeningsHTML(){
   if(S.loi)info.push('<b>Loi de la saison : '+esc(LOIS[S.loi].nom)+'.</b> '+esc(LOIS[S.loi].effet));
   if(S.loiProchaine)info.push('Loi choisie pour la saison prochaine : '+esc(LOIS[S.loiProchaine].nom)+'.');
   if(S.artefact){const A=S.artefact,T=S.teams[A.club],X=ARTEFACTS[A.id],moi=moiT();
-    info.push('<b>⛑ '+esc(X.nom)+'</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(A.n,'journée','journées')+'. '+esc(X.effet)+' '+esc(X.maudit)+' <b>Le club qui bat son détenteur lui prend le casque.</b>');
+    info.push('<b>⛑ '+esc(X.nom)+'</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(A.n,'journée','journées')+'. '+esc(X.effet)+' <b>Le club qui bat son détenteur lui prend le casque.</b>');
     const pm=S.phase==='saison'&&!S.fini&&prochainMatch(S,moi);
     if(pm&&pm.adv.id===A.club)info.push('<b>Votre prochain adversaire porte le '+esc(X.nom)+'. Battez-le, et le casque est à vous !</b>');
     else if(pm&&A.club===moi.id)info.push('<b>Attention : si vous perdez contre '+esc(pm.adv.court)+', il vous prend le '+esc(X.nom)+'.</b>')}

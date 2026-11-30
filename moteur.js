@@ -831,7 +831,6 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(C[h].consigne==='brutal')mult*=1.35;if(C[o].consigne==='prudent')mult*=.65;
         mult*=clamp(eff(fr,'f')/Math.max(15,eff(vi,'f')),.6,1.6);
         mult*=robMult(vi);
-        if(_S&&_S.artefact&&_S.artefact.club===C[o].T.id)mult*=1+.06*Math.min(10,_S.artefact.n);
         /* LABO : le cuir épais des mastodontes (le golem est de pierre, le cerf reste fragile) */
         if(vi.espece&&!vi.temp)mult*=vi.espece==='golem'?.3:vi.espece==='cerf'?.8:.45;
         const x=R()/mult;
@@ -1154,11 +1153,13 @@ function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S
   if(S.phase==='saison'&&!S.loi){S.loi=k;S.loiProchaine=null;return'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}
   return'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'.'}
 /* l'artefact maudit : un seul en jeu. Il passe au club qui bat son détenteur ; plus on le garde, plus il blesse. */
-const ARTEFACTS={krom:{nom:'Casque de Krom',effet:'+6 % en défense pour le club qui le porte.',maudit:'Chaque journée gardée rend ses joueurs un peu plus fragiles (+6 % de risque de blessure par journée, jusqu\'à +60 %).'}};
+const ARTEFACTS={krom:{nom:'Casque de Krom',effet:'+6 % en défense pour le club qui le porte.',maudit:'(caché) Le casque pèse : après chaque match, ceux qui ont joué perdent 2 de forme de plus, puis 1 de plus par journée gardée, jusqu\'à 10.'}};
 /* le Casque de Krom récompense le champion de la première saison ; ensuite, il se gagne sur le terrain */
 function poserArtefact(S,T){if(S.artefact)return;T=T||classement(S)[0];S.artefact={id:'krom',club:T.id,n:0};S.artefactLog=[T.court+', champion'+(S.phase==='inter'?' de la saison '+S.saison:' en tête du classement')+', reçoit le '+ARTEFACTS.krom.nom+'. Qui le battra le lui prendra.']}
 function suitesArtefact(S,resultats){
   const A=S.artefact;if(!A)return;A.n++;
+  /* la malédiction cachée : le casque épuise ceux qui jouent sous ses couleurs */
+  const P=S.teams[A.club];if(P){const f=Math.min(10,1+A.n);P.joueurs.forEach(p=>{if(p.dj===1&&!p.mort)p.forme=clamp(p.forme-f,5,100)})}
   resultats.forEach(res=>{const k=res.dom===A.club?0:res.ext===A.club?1:-1;if(k<0)return;
     if(res.score[k]<res.score[1-k]){const W=k===0?res.ext:res.dom;const de=S.teams[A.club].court;A.club=W;A.n=0;
       (S.artefactLog=S.artefactLog||[]).unshift(S.teams[W].court+' arrache le '+ARTEFACTS[A.id].nom+' à '+de+' (journée '+(S.jour+1)+').');S.artefactLog=S.artefactLog.slice(0,6)}});
