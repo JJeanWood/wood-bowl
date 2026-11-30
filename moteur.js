@@ -1169,7 +1169,8 @@ function marcheMinuit(S){
   let m=null;for(let i=0;i<40&&!m;i++){const x=nouveauJoueur(S,'humain',d+2,{poste:'Pilier'});if(['golem','gargouille','arbre','cerf'].includes(x.espece))m=x}
   if(m)out.push(m);
   const star=nouveauJoueur(S,pick(RACE_IDS),d+6,{poste:wpick(POSTES_BASE,x=>DEMANDE[x])});star.demande=Math.round(valeur(star)*1.3);out.push(star);
-  const mau=nouveauJoueur(S,pick(RACE_IDS),d+7,{poste:wpick(POSTES_BASE,x=>DEMANDE[x])});if(mau.h)mau.h.c=12;mau.maudit=true;mau.demande=Math.max(5,Math.round(valeur(mau)*.4));out.push(mau);
+  /* le joueur du pacte : excellent et bradé, mais il prélève sa part à chaque victoire où il joue */
+  const mau=nouveauJoueur(S,pick(RACE_IDS),d+7,{poste:wpick(POSTES_BASE,x=>DEMANDE[x])});mau.pacte=true;mau.demande=Math.max(5,Math.round(valeur(mau)*.4));out.push(mau);
   out.forEach(p=>{p.minuit=S.saison*100+S.jour;p.libre=true;p.flou=0;p.vu={f:p.f,v:p.v,t:p.t,m:marge(p)}});
   return out;
 }
@@ -1202,7 +1203,7 @@ function offreGloire(S,W,G0){
    De temps en temps, un joueur vient voir l'entraîneur avec un dilemme. Aucun choix n'est gratuit, et le jeu s'en souvient :
    les suites arrivent quelques journées plus tard dans « Nouvelles du vestiaire ».
    Jamais pendant la première saison (elle reste standard), sauf si l'on active l'essai du Labo. */
-const VEST_PROBA=.3,VEST_POIDS={offre:.7,bookmaker:.6,malpays:.7,mentor:1.6,cygne:2.5,releve:.8};
+const PACTE_PART=5,VEST_PROBA=.3,VEST_POIDS={offre:.7,bookmaker:.6,malpays:.7,mentor:1.6,cygne:2.5,releve:.8};
 const vestActif=S=>S.saison>=2||!!S.laboHapp;
 const jVest=T=>T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.mercenaire&&!p.pret);
 const ieV=(p,M,f)=>p.sexe==='f'?f:M;
@@ -1342,6 +1343,7 @@ function suitesVestiaire(S,resultats,jour){
     const grave=res.ev.find(e=>(e.k==='grave'||e.k==='mort')&&e.c===1-k&&e.fid!=null);
     if(grave&&vestActif(S)&&R()<.5)g.vengeance={club:adv,cible:grave.fid,par:grave.j,victime:grave.v,mort:grave.k==='mort'};
     T.joueurs.forEach(p=>{
+      if(p.pacte&&p.dj===1&&res.score[k]>res.score[1-k]){T.or-=PACTE_PART;echo(g,p.nom+' prélève sa part du pacte : '+PACTE_PART+' po.')}
       if(p.vendetta&&p.vendetta.club===adv){echo(g,p.nom+' a réglé ses comptes avec '+S.teams[adv].court+'.');delete p.vendetta}
       if(p.douleur!=null){if(R()<.35){p.blesse=p.douleur+2;echo(g,'La blessure de '+p.nom+' s\'est aggravée : '+pl(p.blesse,'match','matchs')+' d\'absence.')}else echo(g,p.nom+' a tenu bon malgré la douleur.');delete p.douleur}
       if(p.exige>0){if(p.dj===0){camar(p,-3);echo(g,p.nom+' a passé le match sur le banc : le mentor fait la tête.')}p.exige--}
