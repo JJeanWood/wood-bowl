@@ -682,7 +682,7 @@ function vueReglages(){
 const tutoVu=()=>{try{return localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){return false}};
 const THEMES=[['stade','Stade de nuit','Projecteurs et pelouse'],['carte','Carte à collectionner','Carton crème, encre noire'],['tele','Retransmission télé','Plateau bleu des années 80'],['programme','Programme de match','Papier journal et encre rouge'],['fer','Fer et sang','Pierre noire et or gothique']];
 function themeActuel(){try{return localStorage.getItem('woodbowl-theme')||'stade'}catch(e){return'stade'}}
-function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}document.documentElement.className=k==='stade'?'':'theme-'+k}
+function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}const c=document.documentElement.classList;[...c].filter(x=>x.startsWith('theme-')).forEach(x=>c.remove(x));if(k!=='stade')c.add('theme-'+k)}
 
 /* ================= ERGONOMIE : sous-onglets, lignes compactes, guide ================= */
 let sous={vestiaire:null,club:'finances',ligue:'classement'},guide=false;
