@@ -12,7 +12,7 @@ Le Labo est le brouillon de Wood Bowl : une copie du jeu, en solo, publiée comm
 
 | Idée | État |
 |---|---|
-| 6 joueurs sur le terrain (repère : 3 cogneurs, 2 coureurs, 1 passeur, ou 1 pilier à la place d'un cogneur), effectif de 6 à 12 | **dans le Labo** (29/11/2026 ; 7 joueurs avant) |
+| 6 joueurs sur le terrain (repère : 3 cogneurs, 2 coureurs, 1 passeur, ou 1 pilier à la place d'un cogneur), effectif de 6 à 10 | **dans le Labo** (29/11/2026 ; 7 joueurs avant) |
 | Poste de trois-quarts (3/4), polyvalent : force et vitesse à parts égales | **retiré** (29/11/2026) : les anciens deviennent cogneurs ou coureurs |
 | Note « Balle » coupée en Passe et Mains | **retiré** (28/11/2026) : la Passe ne servait qu'aux passeurs. La note s'appelle maintenant **Adresse** (`t`) |
 | 7 places fixes avec placement automatique | **retiré** (28/11/2026) : Juju préfère que chacun garde son poste et qu'on compose librement |
@@ -97,7 +97,7 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 
 ## Six joueurs et légendes maison (29/11/2026, nuit)
 
-- **Six titulaires**, le trois-quarts disparaît. `NB_TIT=6`, `EFF_IA=8`, effectif de 6 à 12 (`MIN_EFFECTIF`, `MAX_EFFECTIF`). Départ : 3 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. `DEMANDE` : Cogneur 3, Coureur 2, Passeur 1, Pilier 0,65. Un ancien trois-quarts devient cogneur (si sa force ≥ sa vitesse) ou coureur (`migrerLabo`).
+- **Six titulaires**, le trois-quarts disparaît. `NB_TIT=6`, `EFF_IA=8`, effectif de 6 à 10 (`MIN_EFFECTIF`, `MAX_EFFECTIF`). Départ : 3 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. `DEMANDE` : Cogneur 3, Coureur 2, Passeur 1, Pilier 0,65. Un ancien trois-quarts devient cogneur (si sa force ≥ sa vitesse) ou coureur (`migrerLabo`).
 - États revus : sang pur à 6, clan à 4-5, bric et broc à 4 peuples ; Mur de brutes à 4 cogneurs, Jambes de feu à 3 coureurs, Jeu léché à 2-3 passeurs ; styles : Bande de brutes 5 cogneurs, Rouleau 6 ; Charge 4-5 coureurs, Cavalerie 6 ; Fanfare 4-5 passeurs, Orchestre 6. « Ligne de béliers », « Le Pack », « Le Bloc » et « Sans trois-quarts » supprimés. Les malus « sans tel poste » sautent dès qu'un style est en place.
 - Rééquilibrage : défense du cogneur ×1,2 (sinon 2 cogneurs valaient mieux que 3), attaque du passeur ×0,93, attaque générale ×1,40 (1,40 but par équipe et par match). Brutes 1,06/1,08, Rouleau 1,14/1,14, Cavalerie −14 % en défense, Fanfare −11 % en attaque, Orchestre −32 %. Résultat face à une équipe de base : toutes les compositions entre 1,35 et 1,47 point par match (base 1,39) ; pilier à la place d'un cogneur 1,36 ; deux piliers 0,96. Entre styles extrêmes, les cogneurs battent coureurs et passeurs, les passeurs battent les coureurs.
 - **Légendes maison** (`LEG_SEUIL=2`) : chaque titre du mur ajoute 1 à `p.tab` et son numéro dans `p.titres`. À 2, `promouvoirLegende` : `p.leg='M'+id`, `p.legM`, +3 partout, salaire ×1,5, pouvoir choisi par `pouvoirMerite` (titre le plus fréquent, puis peuple et poste : buteur → Finisseur, Roublard pour un gobelin, Lame dans l'ombre pour un elfe noir, Sang-froid sinon ; passeur → Capitaine, Éclair ou Meneur de jeu ; boucher → Boucher, Terreur ou Lame dans l'ombre ; joueur de la saison → selon le poste). Une ligne « Entre dans la légende » s'ajoute au mur (elle ne compte pas). Fiche : `legMaison(p)` (pouvoir et biographie tirée des titres). Carte d'un joueur sur le chemin : « Au mur des légendes : 1 tableau. Encore 1… ». Les anciens tableaux sont recomptés à la reprise d'une partie (`o.tabV1`).
@@ -178,3 +178,4 @@ Choix de Juju : tout, sauf les lois « Or dévalué » et « Ballon de plomb ».
 - **Nouveaux dilemmes du vestiaire** : scandale de la taverne (suspendre un match / couvrir, 40 % d'amende de 15 po plus tard), fantôme (un mort du club revient : +6 % sur un match, une fois par saison), grève (une fois par saison : payer 2 po par joueur et +5 de forme / négocier, une chance sur deux / refuser : −5 % sur le match et −4 de camaraderie).
 
 Tests : 30 parties de 3 saisons avec tout actif, aucune erreur ; contrôle d'écran (lois, nouvelles de la Ligue, marché de minuit).
+- 30/11/2026 : effectif maximum ramené à **10 joueurs** (6 sur le terrain, 4 remplaçants), à la demande de Juju (`MAX_EFFECTIF=10`). Une partie en cours à 11 ou 12 joueurs reste valable, mais on ne peut plus recruter avant d'être repassé sous 10.
