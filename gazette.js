@@ -127,7 +127,7 @@ function analyse(S,res,x){
   const def=rd>1.15?choisir(S,'def-',["Derrière, ça a craqué : ils ont eu {o}.","Leur attaque a débordé votre défense, {o} à la clé.","Votre défense a pris l'eau : {o}."]):rd<.87?choisir(S,'def+',["Votre défense a tenu bon : {o} seulement.","Vos cogneurs ont fermé la boutique ({o}).","Rien ne passait derrière : {o}."]):choisir(S,'def=',["Leur attaque et votre défense se sont rendu coup pour coup ({o}).","Défense correcte, sans plus : {o}."]);
   L.push(remplir(def,{o:pl(so.occ,'occasion')}));
   // postes
-  const po=st.postes;const compo=pl(po.Cogneur,'cogneur')+', '+pl(po.Coureur,'coureur')+', '+pl(po.Passeur,'passeur');
+  const po=st.postes;const compo=(po.Pilier?pl(po.Pilier,'pilier')+', ':'')+pl(po.Cogneur,'cogneur')+', '+pl(po.Coureur,'coureur')+', '+pl(po.Passeur,'passeur');
   if(res.etatsMal[i].length)L.push('Composition déséquilibrée ('+compo+') : '+res.etatsMal[i].map(n=>'« '+n+' »').join(' et ')+' vous a coûté cher.');
   else if(res.etats[i].length)L.push(choisir(S,'etats',["Vos titulaires ({c}) ont profité de : {e}.","Avec {c}, vous aviez {e} en votre faveur.","Composition : {c}. États actifs : {e}."]).replace('{c}',compo).replace('{e}',res.etats[i].join(', ')));
   else L.push('Composition : '+compo+', sans état d\'équipe particulier.');
@@ -210,7 +210,7 @@ function gazette(S,res,ailleurs,x){
   const titreM=r=>memo('t'+r.dom,()=>titreDe(S,r,faitsDuMatch(r)));
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
   return{saison:S.saison,jour:x.jour,article:{titre:C?titreM(res):titreDe(S,res,f),score:A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court,chapo,paras},
-    analyse:analyse(S,res,x),notes,homme:hommeDe(S,res,moi),
+    analyse:analyse(S,res,x),pourquoi:typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null,coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
     breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0};

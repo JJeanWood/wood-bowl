@@ -23,11 +23,11 @@ const MONTEES=2; /* les 2 premiers montent, le dernier descend */
 function nomClubDiv(i,d){const L=CLUBS_DIV[d];return L?{nom:L[i][0],court:L[i][1]}:{nom:CLUBS_IA[i].nom,court:CLUBS_IA[i].court}}
 /* reconstruit les 5 clubs de l'ordinateur pour la division d */
 function peuplerDivision(S,d){
-  const D=DIVS[d];
+  const D=DIVS[d];const sty=tirerStyles(S.teams.length-1);
   S.teams.slice(1).forEach((T,k)=>{
-    const c=CLUBS_IA[T.id-1],n=nomClubDiv(T.id-1,d);
+    const c=CLUBS_IA[T.id-1],n=nomClubDiv(T.id-1,d);poserStyle(T,sty[k]);delete T.dr;T.liens=[];
     T.nom=n.nom;T.court=n.court;T.pop=40+(4-d)*8;T.liste=[];T.dernier='';
-    T.joueurs=c.races.map((r,i)=>nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:POSTES_DEPART[i]}));
+    T.joueurs=racesDepart(c).map((r,i)=>nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:postesClub(T)[i]}));
     T.staff={};ROLE_IDS.forEach(r=>{const nv=ri(D.staff[0],D.staff[1]);if(nv>=0)T.staff[r]=nouveauStaff(r,Math.min(3,nv))});
     remiseAZero(T);
   });
@@ -60,7 +60,8 @@ function ageInitial(opts,typeP){
 const gauss=(m,s)=>m+s*((R()+R()+R()-1.5)/.5);
 function profilCache(p,opts){
   const g=()=>clamp(Math.round(gauss(57,15)),20,95);
-  const h={m:g(),r:g(),c:g()};
+  const h={m:g(),r:g(),c:g(),k:g()};
+  if(p.trait==='vedette')h.k=Math.min(h.k,ri(24,58));if(p.trait==='fetard')h.k=Math.max(h.k,ri(55,85));
   if(p.trait==='verre')h.c=ri(20,38);if(p.trait==='coriace')h.c=ri(72,92);
   if(p.trait==='fetard')h.r=Math.min(h.r,ri(25,48));if(p.trait==='vedette')h.m=Math.max(h.m,ri(55,80));
   if(opts&&opts.leg){h.m=ri(76,95);h.r=ri(66,90);h.c=ri(60,88);if(p.pv==='roc')h.c=95;if(p.pv==='sangfroid')h.m=95}
@@ -77,6 +78,7 @@ function assurerCarriere(p){
   if(!p)return;
   if(p.age===undefined)p.age=p.leg?ri(26,31):p.veteran?ri(31,34):(p.jeune&&!p.saisons?ri(17,20):ri(21,27)+Math.min(p.saisons||0,4));
   if(!p.h)p.h=profilCache(p,p.leg?{leg:true}:{});
+  if(typeof p.h.k!=='number')p.h.k=clamp(Math.round(gauss(57,15)),20,95);
 }
 
 /* à l'entraînement : l'âge module les progrès, un vétéran parraine un jeune du même poste */
@@ -102,11 +104,12 @@ function vieillir(S){
     T.joueurs.forEach(p=>{
       if(p.mort)return;assurerCarriere(p);
       /* ceux qui avaient annoncé leur dernière saison s'en vont */
-      if(p.retraite){partent.push(p);return}
+      delete p.vendetta;delete p.malpays;delete p.offreS;
+      if(p.retraite){if(estH(T)&&!S.multi&&((p.saisons||0)>=5||p.tab||p.leg)){(S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,leg:!!p.leg,club:T.court,s:S.saison})}partent.push(p);return}
       p.age++;
       const a=p.age,rob=(p.h&&p.h.c)||57;
       if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],99)});if(estH(T))bilanDe(T).croissances.push(p.nom)}
-      if(a>=30){
+      if(a>=30&&S.loi!=='veterans'){
         const perte={};let tot=0;
         STATS.forEach(k=>{let n=ri(0,2)+(k==='v'?1:0)+(a>=32?ri(1,2):0)+(a>=34?ri(1,2):0);
           if(rob>=75&&R()<.5)n=Math.max(0,n-1);if(rob<=35)n++;
@@ -118,13 +121,16 @@ function vieillir(S){
     });
     partent.forEach(p=>{
       T.joueurs=T.joueurs.filter(x=>x!==p);
+      /* LABO : le chant du cygne tenu : l'ancien reste au club, dans le personnel, à moitié prix */
+      if(p.cygneOk&&estH(T)){const role=p.poste==='Passeur'?'strat':'prep';const n=p.h&&p.h.m>=70?3:2;const st=T.staff[role];
+        if(!st||st.niv<n){const s2=nouveauStaff(role,n);s2.nom=p.nom;s2.sal=Math.ceil(s2.sal/2);s2.ancien=true;T.staff[role]=s2;(bilanDe(T).anciensStaff=bilanDe(T).anciensStaff||[]).push(p.nom+' raccroche les crampons et devient votre '+ROLES[role].court.toLowerCase()+' ('+NIV[n].toLowerCase()+', à moitié prix)')}}
       if(estH(T)){
         const e={titre:'Jubilé',grand:false,nom:p.nom,race:p.race,tete:p.tete,poste:p.poste,club:T.court,couleur:T.couleur,moi:true,saison:S.saison,
           detail:p.age+' ans, '+pl(p.saisons+1,'saison')+' au club, '+pl(p.buts,'but')+', '+pl(p.matchs,'match')};
         if(S.multi)e.cid=T.id;S.fame.push(e);bilanDe(T).retraites.push({nom:p.nom,age:p.age,buts:p.buts,matchs:p.matchs});T.pop=clamp(T.pop+2,5,100);
       }
     });
-    if(!estH(T)){const D=divDe(S);while(T.joueurs.length<6){const n=nouveauJoueur(S,pick(archDe(T).races),ri(D.ia[0]-2,D.ia[1]-2),{poste:postesManquants(T)[0]||null,jeune:true});T.joueurs.push(n);varierTetes(T,n)}}
+    if(!estH(T)){const D=divDe(S);while(T.joueurs.length<EFF_IA-1){const n=nouveauJoueur(S,pick(archDe(T).races),ri(D.ia[0]-2,D.ia[1]-2),{poste:postesManquants(T)[0]||null,jeune:true});T.joueurs.push(n);varierTetes(T,n)}}
   });
   return S.multi?{par}:par[S.teams[0].id];
 }
@@ -139,12 +145,21 @@ const CACHE={
      rev:'Les statisticiens de la Ligue des Royaumes la mesurent.'},
   c:{nom:'Robustesse',div:1,mots:['Fragile','Délicat','Correct','Robuste','Increvable'],
      desc:'Résiste aux coups (blessures jusqu\'à 35 % plus ou moins fréquentes) et vieillit mieux : un joueur robuste décline moins vite.',
-     rev:'Les médecins du Grand Bol de Bois savent l\'évaluer.'}
+     rev:'Les médecins du Grand Bol de Bois savent l\'évaluer.'},
+  /* LABO : la camaraderie */
+  k:{nom:'Camaraderie',div:4,mots:['Tête de lard','Ours','Correct','Bon camarade','Boute-en-train'],
+     desc:"Sa façon de vivre avec les autres. Des titulaires qui s'apprécient jouent mieux ensemble (jusqu'à +3 %), et les bons camarades nouent des amitiés qui rapportent encore. Une tête de lard glace le vestiaire et provoque des brouilles.",
+     rev:'Les aubergistes de la Ligue des Tavernes savent tout.'}
 };
-const CACHE_IDS=['m','r','c'];
+const CACHE_IDS=['m','r','c','k'];
 const motCache=(k,v)=>CACHE[k].mots[v<=30?0:v<=45?1:v<=60?2:v<=75?3:4];
 const niveauCache=v=>v<=30?0:v<=45?1:v<=60?2:v<=75?3:4;
-const revele=(S,k)=>(S.divMax||S.div||4)<=CACHE[k].div;
+/* LABO : en ligue entre amis (une seule division), on en dévoile un par saison, dans le même ordre qu'en montant les divisions */
+const CACHE_ORDRE=['k','m','r','c'];
+const enLigueC=S=>!!(S&&(S.multi||S.enLigue));
+const revele=(S,k)=>!S?true /* écrans de ligue hors club : le serveur n'a envoyé que les notes dévoilées */:enLigueC(S)?(S.saison||1)>CACHE_ORDRE.indexOf(k):(S.divMax||S.div||4)<=CACHE[k].div;
+const quandRevele=(S,k)=>!S||enLigueC(S)?'à la saison '+(CACHE_ORDRE.indexOf(k)+1):DIVS[CACHE[k].div].en;
+const nouveauCache=S=>enLigueC(S)?CACHE_ORDRE[(S.saison||1)-1]||null:null;
 /* effets en match */
 function mentalMult(p,c){
   if(!p.h||p.temp)return 1;
@@ -167,7 +182,7 @@ const CADRES_SPE={
   leg:{nom:'Légende',desc:'joueur légendaire, unique dans tout le Wood Bowl'},
   spe:{nom:'Pierre améthyste',desc:'spécialiste : sa spécialité de peuple est au niveau Expert ou Maître. Sa valeur tient à ce talent, plus qu\'à ses notes'},
   atout:{nom:'Pierre émeraude',desc:'atout caché révélé : une note du profil caché est exceptionnelle'},
-  brume:{nom:'Pierre de brume',desc:'mystère : ce joueur cache quelque chose d\'exceptionnel, que vous découvrirez en montant de division'}
+  brume:{nom:'Pierre de brume',desc:'mystère : ce joueur cache quelque chose d\'exceptionnel, que vous découvrirez plus tard (en montant de division, ou au fil des saisons en ligue)'}
 };
 function rangCadre(v){let c=CADRES[0];CADRES.forEach(x=>{if(v>=x.min)c=x});return c}
 function cadreDe(S,p,vu){
@@ -175,7 +190,7 @@ function cadreDe(S,p,vu){
   let s=null;
   if(p.leg)s='leg';
   else if((p.sp||0)>=50)s='spe';
-  else if(p.h){const ex=CACHE_IDS.filter(k=>p.h[k]>=85);if(ex.length)s=ex.some(k=>revele(S,k))?'atout':'brume'}
+  else if(p.h||p.brume){const ex=CACHE_IDS.filter(k=>p.h&&p.h[k]>=85);if(ex.some(k=>revele(S,k)))s='atout';else if(ex.length||p.brume)s='brume'}
   /* le cadre montre TOUJOURS le niveau ; une pierre au coin signale le reste (la légende garde son cadre doré) */
   return{tier:t,spe:s,cls:s==='leg'?'cad-leg':'cad-'+t.k+(s?' pierre pierre-'+s:'')};
 }
@@ -186,7 +201,7 @@ const COUPE_VICTOIRE=30;
 function equipeInvitee(S,id,d,archChoisi){
   const D=DIVS[d],arch=archChoisi!==undefined?archChoisi:ri(0,4),c=CLUBS_IA[arch],n=nomClubDiv(arch,d);
   const T={id,nom:n.nom,court:n.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:{},liste:[],invite:true,div:d};
-  c.races.forEach((r,i)=>T.joueurs.push(nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:POSTES_DEPART[i]})));
+  racesDepart(c).forEach((r,i)=>T.joueurs.push(nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:POSTES_DEPART[i]})));
   ROLE_IDS.forEach(r=>{const nv=ri(D.staff[0],D.staff[1]);if(nv>=0)T.staff[r]=nouveauStaff(r,Math.min(3,nv))});
   remiseAZero(T);choisirTitulaires(T);return T;
 }
@@ -199,10 +214,14 @@ function nouvelleCoupe(S){
     const modeles=[];[d,dHaut].forEach(dd=>{for(let a=0;a<5;a++)modeles.push([a,dd])});modeles.sort(()=>R()-.5);
     inv=[];for(let k=0;k<taille-n;k++){const m=modeles[k%modeles.length];inv.push(equipeInvitee(S,101+k,m[1],m[0]))}
   }else inv=[equipeInvitee(S,101,dHaut),equipeInvitee(S,102,dBas===d?dHaut:dBas)];
+  /* LABO : à partir de la saison 2, les Vieilles Gloires prennent la place d'un invité */
+  /* LABO : après un titre de première division, la coupe devient la Coupe des Contrées lointaines : des clubs d'autres contrées, bien plus forts */
+  const royaumes=!S.multi&&(S.titresD1||0)>=1;if(royaumes)inv=inv.map((T,k)=>equipeRoyaume(S,T.id,k+S.saison));
+  if(happActif(S)&&inv.length){const k=inv.length-1;inv[k]=equipeGloires(S,inv[k].id)}
   /* l'invité ne doit pas porter le nom d'un club de la ligue */
   inv.forEach(T=>{if(S.teams.some(x=>x.court===T.court)){T.nom+=' (réserve)'}});
   const ids=S.teams.map(T=>T.id).concat(inv.map(T=>T.id)).sort(()=>R()-.5);
-  S.coupe={invites:inv,tableau:[ids],tours:[],vivant:true,vainqueur:null};
+  S.coupe={invites:inv,tableau:[ids],tours:[],vivant:true,vainqueur:null,royaumes};
   if(S.multi)S.coupe.plan=planCoupe(ids.length,S.calendrier.length);
   inv.forEach(T=>varierTetes(T));
 }
@@ -251,10 +270,12 @@ function jouerCoupe(S,jour,mes){
     let g=res.score[0]>res.score[1]?0:res.score[0]<res.score[1]?1:-1;
     if(g<0){/* séance de tirs au but : la balle et le mental décident */
       const tir=T=>{const{tit}=onzeDe(T);return tit.reduce((s,p)=>s+p.t*(.7+.6*((p.h&&p.h.m)||57)/95),0)};
-      let a=0,b=0;for(let k=0;k<5;k++){if(R()<.55+tir(A)/9000)a++;if(R()<.55+tir(B)/9000)b++}
+      let a=0,b=0;for(let k=0;k<5;k++){if(R()<.55+tir(A)/12600)a++;if(R()<.55+tir(B)/12600)b++}
       while(a===b){if(R()<.7)a++;if(R()<.7)b++}
       tab=[a,b];g=a>b?0:1}
     const W=g===0?A:B;vainqueurs.push(W.id);
+    /* LABO : battre les Vieilles Gloires attire l'une d'elles */
+    {const P0=g===0?B:A;if(P0.gloires&&estH(W))offreGloire(S,W,P0)}
     const m={a:A.court,b:B.court,ida:A.id,idb:B.id,score:res.score,tab,v:W.id,moi:estH(A)||estH(B)};
     matchs.push(m);
     [A,B].forEach((T,i0)=>{
@@ -263,7 +284,7 @@ function jouerCoupe(S,jour,mes){
         buts:res.ev.filter(e=>(e.k==='but'||e.k==='penalty'||e.k==='douce')&&e.c===i0).map(e=>e.j),
         blesses:res.ev.filter(e=>(e.k==='blesse'||e.k==='grave'||e.k==='mort')&&e.c!==i0).map(e=>e.v+(e.k==='mort'?' (mort)':e.k==='grave'?' (gravement)':'')),
         rot:!!G(S,T).choix.coupeRot});
-      par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent):0};
+      par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent*(S.coupe.royaumes?2:1)):0};
     });
   }
   rots.forEach(({moi,rot,sauve})=>{if(rot)moi.joueurs.forEach((p,i)=>{p.titulaire=sauve[i]})});

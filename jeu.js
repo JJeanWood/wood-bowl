@@ -1,7 +1,7 @@
 'use strict';
 /* ================= WOOD BOWL · INTERFACE ================= */
 const CLE='woodbowl-v3',ANCIENNE='brutball-v2';
-let filtreR='tous',S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,filtre='tous',accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
+let HERITAGE=null,filtreR='tous',filtreC='tous',S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,filtre='tous',accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- Sauvegardes : plusieurs équipes, chacune dans son emplacement ---------- */
@@ -84,19 +84,19 @@ const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const listeP=a=>a.length?a.map(r=>RACES[r].pl.toLowerCase()).join(' et '):'personne';
 function ficheRace(r){const R0=RACES[r];return R0.pl+'. Atout : '+R0.atout+' Faiblesse : '+R0.faible+(R0.pouvoir?' '+R0.pouvoir:'')+' Spécialité : '+SPECIALITES[r].nom+', '+SPECIALITES[r].desc.charAt(0).toLowerCase()+SPECIALITES[r].desc.slice(1)+' Alliés : '+listeP(R0.allies)+'. Rivaux : '+listeP(R0.rivaux)+'.'}
 const aide=t=>' data-aide="'+esc(t)+'" tabindex="0"';
-const NOM_STAT={f:'Force',v:'Vitesse',t:'Balle',sp:'Spécialité',repos:'Repos'};const RANG_NOM=['','principale','secondaire','moins importante'];const RANG_MARQ=['','▲▲','▲',''];
+const NOM_STAT={f:'Force',v:'Vitesse',t:'Adresse',sp:'Spécialité',repos:'Repos'};const RANG_NOM=['','principale','secondaire','moins importante','qui ne sert pas à ce poste'];const RANG_MARQ=['','▲▲','▲','',''];
 const AIDE={
-  poste:"Valeur au poste : ce que le joueur apporte vraiment à son poste. Elle mélange ses trois notes selon leur importance pour ce poste : ▲▲ la note principale, ▲ la secondaire, et la note grisée compte peu. Un coureur à 99 en vitesse a une excellente valeur même avec peu de force.",
-  FOR:'Force : cogner, encaisser les coups et protéger le porteur. Essentielle pour un cogneur.',
+  poste:"Valeur au poste : ce que le joueur apporte vraiment à son poste. Elle mélange ses notes selon leur importance pour ce poste : ▲▲ la note principale, ▲ la secondaire, et les notes grisées comptent peu ou pas du tout. Un coureur à 99 en vitesse a une excellente valeur même avec peu de force.",
+  FOR:'Force : cogner, encaisser les coups et protéger le porteur. Essentielle pour un cogneur et un pilier.',
   VIT:'Vitesse : percer la défense, filer au but, rattraper les fuyards. Essentielle pour un coureur.',
-  BAL:'Jeu de balle : passes, réceptions et tirs. Essentiel pour un passeur.',
+  ADR:'Adresse : passes, réceptions et tirs. Essentielle pour un passeur, utile à un coureur.',
   Forme:"Forme : l'énergie du joueur. Elle baisse à chaque match et à l'entraînement, remonte au repos. Sous 40, il joue nettement moins bien et se blesse plus.",
   plafond:"La barre claire derrière la note est le plafond du joueur : il ne pourra pas monter au-delà, et plus il s'en approche, plus ses progrès ralentissent.",
   potentiel:"Potentiel : la marge de progression qui lui reste avant ses plafonds. 5 étoiles = beaucoup à gagner à l'entraînement.",
   repos:"Repos : pas de progrès, mais la forme remonte nettement. Idéal pour un joueur fatigué (forme sous 60) ou avant un gros match.",
   sp:'Entraînement de la spécialité de peuple (voir la jauge SPÉ). Fatigue comme les autres entraînements.',
-  f:"Musculation : la force progresse, mais le joueur se fatigue.",v:"Sprints : la vitesse progresse, mais le joueur se fatigue.",t:"Ateliers ballon : le jeu de balle progresse, mais le joueur se fatigue.",
-  titulaire:"Touchez pour faire passer le joueur de titulaire à remplaçant. Cinq titulaires commencent le match ; le banc entre, dans l'ordre, quand quelqu'un sort blessé ou expulsé.",
+  f:"Musculation : la force progresse, mais le joueur se fatigue.",v:"Sprints : la vitesse progresse, mais le joueur se fatigue.",t:"Ateliers ballon : l'adresse progresse, mais le joueur se fatigue.",
+  titulaire:"Touchez pour faire passer le joueur de titulaire à remplaçant. Six titulaires commencent le match, chacun à son poste ; le banc entre, dans l'ordre, quand quelqu'un sort blessé ou expulsé.",
 };
 function aidePuce(k,p){
   if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt.';
@@ -109,7 +109,7 @@ function aidePuce(k,p){
   if(k==='jeune')return'Recrue du centre de formation : faible pour l\'instant, mais avec beaucoup de marge de progression. Petit salaire pendant sa première saison.';
   if(k==='mercenaire')return(p.sexe==='f'?auFemininUI:x=>x)('Mercenaire loué pour un seul match. Il repart juste après.');
   if(k==='poste')return p.poste+' : '+POSTES[p.poste].role;
-  if(k==='race')return ficheRace(p.race);
+  if(k==='race')return p.espece?ESPECES[p.espece].nom+' : un mastodonte, pas un peuple. '+ESPECES[p.espece].effet+' Il ne compte pour aucun peuple dans les états d\'équipe.':ficheRace(p.race);
   if(k==='trait')return TRAITS[p.trait].nom+' : '+TRAITS[p.trait].desc;
   return'';
 }
@@ -130,9 +130,9 @@ function jauge(v,cl,cap){return'<div class="jauge '+(cl||'')+'">'+(cap?'<b style
 const etoiles=n=>'<span class="etoiles" aria-label="'+n+' sur 5"'+aide(AIDE.potentiel)+'>'+'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span></span>';
 function puces(p,opt){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';
-  let h=P('poste','poste',p.poste)+P('','race',RACES[p.race].nom)+((p.sp||0)>=25?'<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+' · '+NIV_SPE(p.sp)+'</span>':'');
+  let h=P('poste','poste',p.poste)+P('','race',nomPeuple(p))+((p.sp||0)>=25?'<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+' · '+NIV_SPE(p.sp)+'</span>':'');
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
-  if(p.leg){const L=legendeDe(p.leg);h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+POUVOIRS[L.pv].nom+' » : '+POUVOIRS[L.pv].desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+POUVOIRS[L.pv].nom+'</span>'}
+  if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+POUVOIRS[L.pv].nom+' » : '+POUVOIRS[L.pv].desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+POUVOIRS[L.pv].nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles)+' Légende');
   if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match. Il repart juste après.')+'>Prêté · 1 match</span>';
   if(p.veteran)h+=P('trait','veteran','Vétéran');
@@ -149,9 +149,35 @@ function puces(p,opt){
 function jaugesJoueur(p,vu,bruit){
   const ligne=(lab,k)=>{if(vu&&bruit){const a=clamp(vu[k]-bruit,10,99),b=clamp(vu[k]+bruit,10,99);const r=rangStat(p,k);return'<span class="r'+r+'"'+aide(AIDE[lab]+' Pour un '+p.poste.toLowerCase()+', c\'est la note '+RANG_NOM[r]+'. Note estimée par votre chineur : la vraie valeur est quelque part entre '+a+' et '+b+'.')+'>'+lab+(RANG_MARQ[r]?'<i>'+RANG_MARQ[r]+'</i>':'')+'</span>'+jauge(vu[k],'flou')+'<span>'+a+'–'+b+'</span>'}
     const v=vu?vu[k]:p[k];const r=rangStat(p,k);return'<span class="r'+r+'"'+aide(AIDE[lab]+' Pour un '+p.poste.toLowerCase()+', c\'est la note '+RANG_NOM[r]+'.'+(vu?'':' Plafond de ce joueur : '+p.cap[k]+'. '+AIDE.plafond))+'>'+lab+(RANG_MARQ[r]?'<i>'+RANG_MARQ[r]+'</i>':'')+'</span>'+jauge(v,'',vu?0:p.cap[k])+'<span>'+v+'</span>'};
-  return'<div class="jauges num">'+ligne('FOR','f')+ligne('VIT','v')+ligne('BAL','t')+'<span'+aide('Spécialité de peuple : '+SPECIALITES[p.race].nom+' ('+NIV_SPE(p.sp||0)+'). '+SPECIALITES[p.race].desc+' Elle se développe avec l\'entraînement SPÉ.')+'>SPÉ</span>'+jauge(p.sp||0,'spe',vu?0:(p.cap.sp||0))+'<span>'+(p.sp||0)+'</span><span'+aide(AIDE.Forme)+'>Forme</span>'+jauge(p.forme,'forme')+'<span>'+Math.round(p.forme)+'</span><span class="vp"'+aide(AIDE.poste)+'>Poste</span>'+jauge(notePoste(p,vu),'poste')+'<span class="vp">'+(vu&&bruit?'~':'')+notePoste(p,vu)+'</span></div>';
+  return'<div class="jauges num">'+ligne('FOR','f')+ligne('VIT','v')+ligne('ADR','t')+'<span'+aide('Spécialité de peuple : '+SPECIALITES[p.race].nom+' ('+NIV_SPE(p.sp||0)+'). '+SPECIALITES[p.race].desc+' Elle se développe avec l\'entraînement SPÉ.')+'>SPÉ</span>'+jauge(p.sp||0,'spe',vu?0:(p.cap.sp||0))+'<span>'+(p.sp||0)+'</span><span'+aide(AIDE.Forme)+'>Forme</span>'+jauge(p.forme,'forme')+'<span>'+Math.round(p.forme)+'</span><span class="vp"'+aide(AIDE.poste)+'>Poste</span>'+jauge(notePoste(p,vu),'poste')+'<span class="vp">'+(vu&&bruit?'~':'')+notePoste(p,vu)+'</span></div>';
 }
-function hierarchie(p){return ORDRE_POSTE[p.poste].map((k,i)=>NOM_STAT[k]+(i===0?' ▲▲ (principale)':i===1?' ▲ (secondaire)':' (compte peu)')).join(' · ')}
+/* LABO : la place que le joueur occupera sur le terrain, d'après la composition du moment */
+function pastillePlace(p,mode){if(mode!=='equipe')return'';return tjPastille(p);const pl=p.poste,hors=false;
+  return'<span class="place'+(hors?' hors':'')+'"'+aide(hors?'Il jouera à une place de '+pl.toLowerCase()+', pas à son poste de '+p.poste.toLowerCase()+' : il y vaut '+notePoste(p,null,pl)+' (contre '+notePoste(p)+' à son poste). Aucune pénalité : seules ses notes comptent. L\'entraîneur répartit les 7 titulaires pour que l\'équipe soit la plus forte possible.':'Il jouera à son poste : une place de '+pl.toLowerCase()+'.')+'>'+(hors?'joue ':'')+POSTES[pl].court+(hors?' · '+notePoste(p,null,pl):'')+'</span>'}
+/* LABO : les styles de poste, expliqués dans les conseils de composition */
+const LI_STYLES='<li><b>Les styles de poste</b><span>Avec 5 cogneurs, 4 coureurs ou 4 passeurs titulaires, l\'équipe joue à sa façon et le malus des postes absents disparaît. Les styles se tiennent comme pierre-feuille-ciseaux : <b>les coureurs</b> sont trop vifs pour les cogneurs, <b>les cogneurs</b> écrasent les passeurs, <b>les passeurs</b> confisquent le ballon aux coureurs. Face à une équipe classique, aucun style ne vaut mieux qu\'un autre. '+ETATS.filter(e=>e.style).map(e=>'<b>'+e.nom+'</b> ('+e.cond.replace(' titulaires','')+') : '+e.effet+'.').join(' ')+'</span></li>';
+/* LABO : un club de l'ordinateur qui joue un style de poste l'annonce */
+function styleClub(T){if(!T.style)return'';const e=etatsDe(T,onzeDe(T).tit).find(x=>x.style);return' <b>Un club à part : il aligne presque uniquement des '+(POSTES[T.style]||POSTES.Cogneur).pl.toLowerCase()+(e?' ('+esc(e.nom)+')':'')+'.</b>'}
+const nomPeuple=p=>p&&p.espece?ESPECES[p.espece].nom:RACES[p.race].nom;
+/* LABO : le temps de jeu, affiché sur chaque joueur */
+function tjTexte(p){const n=(p.tj||[]).length;if(!n)return'pas encore de match au club';return tjJoues(p)+' match'+(tjJoues(p)>1?'s':'')+' joué'+(tjJoues(p)>1?'s':'')+' sur '+n}
+function tjPastille(p){
+  if(p.depart)return'<span class="place tj-rouge"'+aide('Il demande à partir : touchez son nom pour décider (promettre du temps de jeu, le vendre ou le laisser filer).')+'>VEUT PARTIR</span>';
+  if(p.promis)return'<span class="place tj-orange"'+aide('Vous lui avez promis du temps de jeu : il doit jouer au prochain match, sinon il partira.')+'>PROMESSE</span>';
+  if(p.impat)return'<span class="place tj-orange"'+aide('Temps de jeu : '+tjTexte(p)+'. Il s\'impatiente : faites-le jouer dans les '+p.impat.reste+' prochains matchs, sinon il demandera à partir.')+'>IMPATIENT · '+p.impat.reste+'</span>';
+  const n=(p.tj||[]).length;if(n<3||tjExempt(p))return'';const j=tjJoues(p);
+  return j<=2?'<span class="place tj-gris"'+aide('Temps de jeu : '+tjTexte(p)+'. À 1 match ou moins sur les '+TJ_FENETRE+' derniers, il s\'impatientera.')+'>'+j+'/'+n+'</span>':'';
+}
+function tjBloc(p,mien){
+  if(!mien)return'';
+  const ex=tjExempt(p)?' <span class="note">'+(p.pret?'Joueur prêté':'Jeune en formation')+' : il accepte le banc sans se plaindre.</span>':'';
+  let h='<p class="note" style="margin:6px 0 0"><b>Temps de jeu</b> : '+tjTexte(p)+' (sur ses '+TJ_FENETRE+' derniers matchs au club).'+ex+'</p>';
+  if(p.impat)h+='<p class="note alerte">Il s\'impatiente : faites-le jouer dans les '+p.impat.reste+' prochains matchs, sinon il demandera à partir. Sa patience dépend de sa camaraderie.</p>';
+  if(p.promis)h+='<p class="note alerte">Vous lui avez promis du temps de jeu : il doit jouer au prochain match.</p>';
+  if(p.depart)h+='<div class="panneau" style="margin-top:6px"><p class="note alerte" style="margin-top:0">'+esc(p.nom)+' demande à partir.</p><div class="actions"><button class="btn" data-act="tjdecide" data-v="promettre">Lui promettre du temps de jeu</button><button class="btn" data-act="tjdecide" data-v="vendre">Le vendre ('+Math.round(valeur(p)*.6)+' po)</button><button class="btn" data-act="tjdecide" data-v="filer">Le laisser filer</button></div></div>';
+  return h;
+}
+function hierarchie(p){return ORDRE_POSTE[p.poste].map(k=>{const r=rangStat(p,k);return NOM_STAT[k]+(r===1?' ▲▲ (principale)':r===2?' ▲ (secondaire)':r===3?' (compte peu)':' (ne sert pas)')}).join(' · ')}
 function texteConseil(p){const k=conseilEntr(p);if(k==='repos')return'toutes ses notes sont au plafond : du repos lui suffit.';if(k==='sp')return'ses notes utiles sont presque au plafond : travaillez sa spécialité.';const r=rangStat(p,k);return'travaillez la '+NOM_STAT[k].toLowerCase()+' (note '+RANG_NOM[r]+', encore '+(p.cap[k]-p[k])+' points à gagner).'}
 const tamponDe=p=>p.blesse>0?'Blessé':p.suspendu?'Suspendu':'';
 function vignette(p,couleur){const t=tamponDe(p);return'<div class="vignette '+cad(p,p.vu)+(t?' gris':'')+(p.leg?' leg':'')+'" style="--c:'+couleur+'"><img alt="" src="'+img(p.race,p.tete)+'"><span class="pp">'+POSTES[p.poste].court+'</span>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'}
@@ -178,6 +204,16 @@ function entete(){
 const CONSIGNES={prudent:'On protège ses joueurs : moins de blessés et de cartons chez vous, attaque plus timide.',normal:'On joue, on cogne un peu. Ni fou ni sage.',brutal:"On vise les genoux : plus de blessés en face, mais des cartons si l'arbitre regarde."};
 const NOM_CONSIGNE={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const CITATIONS=[["« J'ai rêvé de ce match cette nuit. Faites-moi confiance. »","« Mon petit doigt me dit des choses. Il se trompe parfois. »"],["« J'ai jeté un œil à leurs derniers matchs, entre deux chopes. »","« Rien de sûr, mais je sens quelque chose. »"],["« J'ai mes informateurs à la buvette adverse. »","« Le vent tourne, et je sais dans quel sens. »"],["« J'ai lu leurs carnets d'entraînement. Ne me demandez pas comment. »","« Tout est écrit. Il suffit de savoir lire les bleus. »"],["« Je connais ce match. Je l'ai déjà gagné trois fois dans ma tête. »","« Ils ne le savent pas encore, mais ils ont déjà perdu. »"]];
+/* ce qui fait dire au stratège ce qu'il dit */
+const DIT_TAC=t=>TACTIQUES[t].nom.toLowerCase();
+function raisonsHTML(r){
+  const L=[];
+  if(r.vide)L.push('Aucun match à étudier : il se fie à leur réputation.');
+  (r.traces||[]).forEach(x=>L.push((x.moi?'À l\'aller contre vous (journée '+(x.j+1)+')':'Contre '+esc(x.club)+(r.niv>=2&&x.genre?', une équipe '+GENRES[x.genre]:'')+' (journée '+(x.j+1)+(x.s!==S.saison?', saison passée':'')+')')+', ils ont joué <b>'+DIT_TAC(x.t)+'</b>, consigne '+NOM_CONSIGNE[x.c]+'.'));
+  if(r.humeur)L.push(L.length?'Et puis : '+r.humeur+'.':r.humeur.charAt(0).toUpperCase()+r.humeur.slice(1)+'.');
+  if(!L.length)return'';
+  return'<p class="note" style="margin:4px 0 0"><b>Ce qui le fait dire</b> (il '+FOUILLE[r.niv]+') :</p><ul class="raisons">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+}
 function rapportHTML(adv){
   const r=S.rapport;const moi=moiT();
   if(!r)return'<div class="rapport"><span class="qui">Aucun stratège</span><p class="note" style="margin-top:4px">Embauchez un stratège dans l\'onglet Club pour connaître les intentions adverses et recevoir des conseils.</p></div>';
@@ -188,21 +224,24 @@ function rapportHTML(adv){
     +(men?'<li>Homme à surveiller : <b>'+esc(men.nom)+'</b> ('+men.poste.toLowerCase()+', '+pl(men.sb,'but')+' cette saison).</li>':'')
     +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+TACTIQUES[r.tacPrediction].nom.toLowerCase()+'</b>.</li>':'')
     +'<li>Conseil : consigne <b>'+NOM_CONSIGNE[r.conseil]+'</b>'+(r.tacConseil?', plan <b>'+TACTIQUES[r.tacConseil].nom.toLowerCase()+'</b>':'')+(men?', marquer '+esc(men.nom):'')+'.</li></ul>'
-    +'<p class="note" style="margin-top:4px">Fiabilité de ce stratège : environ '+Math.round(K.fiab[st.niv+1]*100)+' %. S\'il a vu juste et que vous suivez sa consigne : +'+K.plan[st.niv+1]+' % sur le terrain.</p></div>';
+    +raisonsHTML(r)
+    +'<div class="confiance"><div class="barre-conf"><i style="width:'+Math.round((r.conf||0)*100)+'%"></i></div><span>Confiance : <b>'+Math.round((r.conf||0)*100)+' %</b> <small>(au mieux '+Math.round(K.fiab[st.niv+1]*100)+' % pour ce stratège)</small></span></div>'
+    +'<p class="note" style="margin-top:4px">S\'il a vu juste sur leur consigne et que vous suivez la sienne : +'+K.plan[st.niv+1]+' % sur le terrain.</p></div>';
 }
 function blocEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const ids=new Set(actifs.map(e=>e.id));const n=compterPostes(tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||actifs.some(e=>e.fam)?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état actif avec ces titulaires.</span>')+'</div>'
+    +(()=>{const st=actifs.find(e=>e.fam);if(!st)return'';const F={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};const bat=BAT[st.fam],craint=Object.keys(BAT).find(k=>BAT[k]===st.fam);return'<p class="note" style="margin:6px 0 0">Style '+F[st.fam]+' : avantage face à une équipe de '+F[bat]+', difficultés face à une équipe de '+F[craint]+'.</p>'})()
     +'<details class="regles"><summary>Tous les états d\'équipe et leurs conditions</summary><ul>'+ETATS.map(e=>'<li class="'+(ids.has(e.id)?'actif':'')+'"><b>'+e.nom+(ids.has(e.id)?' · actif':'')+'</b><span>'+e.cond+' : '+e.effet+'.</span></li>').join('')+'</ul></details>'
     +'<details class="regles"><summary>Peuples : atouts, faiblesses, alliés et rivaux</summary><ul>'+RACE_IDS.map(k=>'<li><b>'+RACES[k].pl+'</b><span>'+esc(ficheRace(k).replace(RACES[k].pl+'. ',''))+'</span></li>').join('')+'</ul></details>'
     +'<details class="regles"><summary>Conseils de composition</summary><ul>'
-    +'<li><b>La base</b><span>2 cogneurs, 2 coureurs, 1 passeur. Sans l\'un des trois postes, vous prenez un malus de 8 à 10 %.</span></li>'
-    +'<li><b>Le pari du sang pur</b><span>5 titulaires du même peuple : +8 % partout. Simple et fort, mais vous héritez de toutes les faiblesses du peuple (des elfes purs se cassent vite, des nains purs n\'avancent pas).</span></li>'
+    +'<li><b>La base</b><span>Six titulaires : 3 cogneurs, 2 coureurs, 1 passeur. Ou, si vous en avez un, 1 pilier, 2 cogneurs, 2 coureurs, 1 passeur. Sans cogneur, coureur ou passeur, vous prenez un malus de 8 à 10 %.</span></li><li><b>Le pilier</b><span>Facultatif. '+POSTES.Pilier.role.replace(/'/g,'’')+' Il prend en général la place d\'un cogneur.</span></li>'
+    +'<li><b>Le pari du sang pur</b><span>6 titulaires du même peuple : +8 % partout. Simple et fort, mais vous héritez de toutes les faiblesses du peuple (des elfes purs se cassent vite, des nains purs n\'avancent pas).</span></li>'
     +'<li><b>Le jeu des alliances</b><span>Mélangez des alliés pour cumuler les petits bonus : un humain avec un nain et un elfe active la Vieille alliance et le Pacte de l\'Ouest. Un orque, un gobelin et un elfe noir activent la Horde et les Coups tordus.</span></li>'
     +'<li><b>Le joyeux bazar</b><span>4 peuples différents : +7 % en attaque. Pensez à glisser un humain pour calmer une éventuelle rivalité.</span></li>'
     +'<li><b>Les rivalités</b><span>Elfe et elfe noir, nain et orque, nain et gobelin se gênent sur le terrain. Évitez-les, ou alignez un humain médiateur.</span></li>'
-    +'<li><b>Les formations</b><span>3 cogneurs (Mur de brutes) pour un plan Mur défensif ; 3 coureurs (Jambes de feu) pour le Jeu au sol ; 2 passeurs (Jeu léché) pour le Jeu aérien.</span></li></ul></details>'
+    +'<li><b>Les formations</b><span>4 cogneurs (Mur de brutes) pour un plan Mur défensif ; 3 coureurs (Jambes de feu) pour le Jeu au sol ; 2 passeurs (Jeu léché) pour le Jeu aérien.</span></li>'+LI_STYLES+'</ul></details>'
     +'<details class="regles"><summary>Le rôle de chaque poste</summary><ul>'+POSTE_IDS.map(po=>'<li><b>'+po+'</b><span>'+POSTES[po].role+'</span></li>').join('')+'</ul></details>';
 }
 function blocInter(){
@@ -219,6 +258,8 @@ function blocInter(){
   if(ca){
     if(ca.retraites.length)h+='<div class="encadre jubile"><b>Jubilé</b>'+ca.retraites.map(r=>'<p style="margin:4px 0 0"><b>'+esc(r.nom)+'</b> raccroche les crampons à '+r.age+' ans, après '+pl(r.matchs,'match')+' et '+pl(r.buts,'but')+'. Le public l\'ovationne (+2 de ferveur). Son portrait rejoint le mur des légendes.</p>').join('')+'</div>';
     if(ca.annonces.length)h+='<p class="note"><b>Dernière saison annoncée</b> : '+ca.annonces.map(a=>esc(a.nom)+' ('+a.age+' ans)').join(', ')+'. Ils partiront à la fin de la saison prochaine : préparez la relève.</p>';
+  h+=happeningsHTML();
+  if(ca.anciensStaff&&ca.anciensStaff.length)h+='<p class="note revele"><b>Promesse tenue</b> : '+ca.anciensStaff.map(esc).join(' ; ')+'.</p>';
     if(ca.declins.length)h+='<details class="regles" open><summary>Le poids des ans</summary><ul>'+ca.declins.map(d=>'<li><b>'+esc(d.nom)+' ('+d.age+' ans)</b><span>'+Object.entries(d.perte).map(([k,n])=>ENTR[k].court+' −'+n).join(', ')+'</span></li>').join('')+'</ul></details>';
   }
   if(I.partis&&I.partis.length)h+='<p class="note">Fin de contrat : '+I.partis.map(esc).join(', ')+'.</p>';
@@ -229,17 +270,18 @@ function blocInter(){
   if(I.hausses.length)h+='<details class="regles" open><summary>Contrats revus pour la saison prochaine</summary><ul>'+I.hausses.map(x=>'<li><b>'+esc(x.nom)+'</b><span>'+x.avant+' → '+x.apres+' po par match</span></li>').join('')+'</ul></details>';
   if(I.journal.length)h+='<details class="regles"><summary>Échanges réalisés</summary><ul>'+I.journal.map(x=>'<li><span>'+esc(x)+'</span></li>').join('')+'</ul></details>';
   h+='<button class="gros" data-act="lancer"'+(moi.joueurs.length<MIN_EFFECTIF?' disabled':'')+'>Lancer la saison '+(S.saison+1)+'</button>';
-  if(moi.joueurs.length<MIN_EFFECTIF)h+='<p class="note alerte">Il vous faut au moins 5 joueurs : recrutez au marché.</p>';
+  if(moi.joueurs.length<MIN_EFFECTIF)h+='<p class="note alerte">Il vous faut au moins 6 joueurs : recrutez au marché.</p>';
   return h+'</div></section>';
 }
 function vueVestiaireAncien(){
   const moi=moiT();let h='';
+  h+=vestiaireHTML();
   if(S.evt)h+='<section class="bloc"><h2>Rebondissement</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(S.evt.titre)+'</div>'+(S.evt.p&&S.evt.p.nom?'<div class="carte" style="margin-top:10px;box-shadow:none">'+vignette(S.evt.p,'#7a6650')+'<div style="min-width:0"><b>'+esc(S.evt.p.nom)+'</b><div class="puces">'+puces(S.evt.p)+'</div>'+jaugesJoueur(S.evt.p)+'</div></div>':'')+'<p style="margin-top:10px">'+esc(S.evt.texte)+'</p><div class="seg" style="margin-top:10px"><button data-act="evt" data-v="1">'+esc(S.evt.oui)+'</button><button data-act="evt" data-v="0">'+esc(S.evt.non)+'</button></div></div></section>';
   if(moi.or<0||moi.joueurs.length<6){const cs=[];
     if(moi.joueurs.length<7)cs.push('Signez un <b>jeune du pays</b> au marché : gratuit, 1 po par match, et il progresse vite.');
     if(!moi.pret)cs.push('Le <b>banquier</b> (onglet Club) prête '+PRET.montant+' po, remboursés '+PRET.parMatch+' po par match.');
     if(coutStaff(moi)>=8)cs.push('Votre staff coûte '+coutStaff(moi)+' po par match : un membre moins cher, ou aucun, soulagera la caisse.');
-    const cher=moi.joueurs.slice().sort((a,b)=>b.sal-a.sal)[0];if(cher&&cher.sal>=6&&moi.joueurs.length>5)cs.push('<b>'+esc(cher.nom)+'</b> coûte '+cher.sal+' po par match : le renvoyer rapporte '+Math.round(valeur(cher)*.4)+' po.');
+    const cher=moi.joueurs.slice().sort((a,b)=>b.sal-a.sal)[0];if(cher&&cher.sal>=6&&moi.joueurs.length>NB_TIT)cs.push('<b>'+esc(cher.nom)+'</b> coûte '+cher.sal+' po par match : le renvoyer rapporte '+Math.round(valeur(cher)*.4)+' po.');
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
   if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les huissiers sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
@@ -247,7 +289,7 @@ function vueVestiaireAncien(){
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
     h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
-      +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
+      +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+styleClub(adv)+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
     const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;
     const cible=onzeDe(adv).tit;
     h+='<section class="bloc"><h2>Vos ordres</h2><div class="panneau choix">'+blocChances()
@@ -258,19 +300,19 @@ function vueVestiaireAncien(){
       +'<div><span class="t">Arbitre</span><div class="seg"><button data-act="pot" data-v="0" aria-pressed="'+(!c.pot)+'">Honnête</button><button data-act="pot" data-v="1" aria-pressed="'+(!!c.pot)+'" '+(potOk?'':'disabled')+'>Pot-de-vin ('+COUT_POT+' po)</button></div><p class="effet">'+(c.pot?"L'arbitre gardera ses cartons en poche, et sifflera peut-être en votre faveur. Petit risque de scandale.":potOk?'Vos fautes seront jugées normalement.':huissiers(S)?'Les huissiers surveillent votre caisse : pas de pot-de-vin.':'Caisse trop maigre pour corrompre qui que ce soit.')+'</p></div>'
       +'</div></section>';
   }
-  h+='<section class="bloc"><h2>Composition <small>selon vos 5 titulaires</small></h2><div class="panneau">'+blocEtats(moi)+'</div></section>';
+  h+='<section class="bloc"><h2>Composition <small>selon vos 6 titulaires</small></h2><div class="panneau">'+blocEtats(moi)+'</div></section>';
   const{tit,reste}=onzeDe(moi);const marques=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).length;const valides=moi.joueurs.filter(dispo).length;
   const out=moi.joueurs.filter(p=>!dispo(p));const ent=S.phase==='saison';
   h+='<section class="bloc"><h2>Effectif <small>'+moi.joueurs.length+' joueurs · '+Math.min(5,tit.length)+' titulaires</small></h2>';
-  h+='<div class="tous"><button class="discret or" data-act="auto" title="Choisit 5 titulaires équilibrés : au moins un joueur par poste, les plus en forme et les plus forts.">Composition automatique</button></div>';
+  h+='<div class="tous"><button class="discret or" data-act="auto" title="Choisit 6 titulaires équilibrés : un joueur de métier à chaque place si possible, les plus en forme et les plus forts.">Composition automatique</button></div>';
   if(ent)h+='<div class="tous"><span>Entraînement de tous :</span>'+Object.keys(ENTR).map(k=>'<button data-act="entr-tous" data-v="'+k+'">'+ENTR[k].nom+'</button>').join('')+'</div>';
   h+='<div class="effectif">'+tit.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)||puissance(b)-puissance(a)).map(p=>carteJoueur(p,moi,0,0,ent)).join('')
     +(reste.length?'<p class="soustitre">Banc, dans l\'ordre d\'entrée en jeu</p>'+reste.map((p,i)=>carteJoueur(p,moi,i+1,reste.length,ent)).join(''):'')
     +(out.length?'<p class="soustitre">Indisponibles</p>'+out.map(p=>carteJoueur(p,moi,0,0,ent)).join(''):'')+'</div>';
   if(ent){
     if(marques<5&&valides>=5)h+='<p class="note alerte">Vous n\'avez désigné que '+pl(marques,'titulaire')+' : les premiers du banc complètent l\'équipe.</p>';
-    if(valides<5)h+='<p class="note alerte">Moins de 5 joueurs disponibles : des stagiaires compléteront l\'équipe. Passez au marché.</p>';
-    if(marques>5)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 5 plus en forme débuteront.</p>';
+    if(valides<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront l\'équipe. Passez au marché.</p>';
+    if(marques>NB_TIT)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 5 plus en forme débuteront.</p>';
     h+='<p class="note">L\'entraînement de chaque joueur est gardé d\'une semaine à l\'autre. La barre claire derrière chaque note montre son plafond : plus on s\'en approche, plus les progrès ralentissent.</p>';
     h+='<button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button>';
   }
@@ -294,6 +336,7 @@ function pagesGazette(g){
   une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+'</p>';
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
   P.push({id:'une',court:'La une',html:une});
+  if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});
   /* 2. Fin de saison */
   if(g.final){let h=tete('Le palmarès')+'<h2>Le Bol de Bois pour '+esc(g.final.champion)+'</h2><p class="chapo">Le rideau tombe sur la saison. Podium : '+g.final.podium.map(esc).join(', ')+'. Votre club termine à la '+g.final.rang+(g.final.rang===1?'re':'e')+' place'+(g.final.prix?' et empoche '+g.final.prix+' po de prime.':'.')+(g.final.bonusSp?' Le sponsor '+(g.final.bonusSp>0?'verse '+g.final.bonusSp:'réclame '+(-g.final.bonusSp))+' po.':'')+'</p>';
     if(g.final.trophees&&g.final.trophees.length)h+='<h3>Les trophées de la saison</h3><ul>'+g.final.trophees.map(t=>'<li><b>'+esc(t.titre)+'</b> : '+esc(t.nom)+' ('+esc(t.club)+'), '+esc(t.detail)+'.</li>').join('')+'</ul><p class="petit">Les lauréats entrent au mur des légendes.</p>';
@@ -302,8 +345,8 @@ function pagesGazette(g){
   /* 1 bis. Le carnet noir */
   if(g.deuils&&g.deuils.length)P.push({id:'necro',court:'† Carnet noir',html:pageNecro(g)});
   /* 2 bis. La Coupe du Gourdin */
-  if(g.coupe){const c=g.coupe,m=c.mien;let h=tete('La coupe')+'<h3 class="rub">Coupe du Gourdin · '+esc(c.tour)+'</h3>';
-    if(m)h+='<h2>'+(m.gagne?(c.fin?'Vous remportez la Coupe du Gourdin !':'Qualifiés !'):'Éliminés de la coupe')+'</h2><p class="chapo">'+esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (tirs au but '+m.tab[0]+'-'+m.tab[1]+')':'')+'.'+(m.buts.length?' Buts : '+m.buts.map(esc).join(', ')+'.':'')+(m.blesses.length?' Touchés chez vous : '+m.blesses.map(esc).join(', ')+'.':'')+(m.rot?' L\'équipe bis a démarré la rencontre.':'')+'</p>';
+  if(g.coupe){const c=g.coupe,m=c.mien;let h=tete('La coupe')+'<h3 class="rub">'+nomCoupe()+' · '+esc(c.tour)+'</h3>';
+    if(m)h+='<h2>'+(m.gagne?(c.fin?'Vous remportez la '+nomCoupe()+' !':'Qualifiés !'):'Éliminés de la coupe')+'</h2><p class="chapo">'+esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (tirs au but '+m.tab[0]+'-'+m.tab[1]+')':'')+'.'+(m.buts.length?' Buts : '+m.buts.map(esc).join(', ')+'.':'')+(m.blesses.length?' Touchés chez vous : '+m.blesses.map(esc).join(', ')+'.':'')+(m.rot?' L\'équipe bis a démarré la rencontre.':'')+'</p>';
     else h+='<p class="chapo">Vous n\'êtes plus en course. Les résultats du tour :</p>';
     h+='<ul>'+c.matchs.filter(x=>!x.moi).map(x=>'<li>'+esc(x.a)+' '+x.score[0]+' – '+x.score[1]+' '+esc(x.b)+(x.tab?' (t.a.b. '+x.tab[0]+'-'+x.tab[1]+')':'')+'</li>').join('')+'</ul>';
     if(c.fin)h+='<p class="homme">🏆 '+esc(c.fin.vainqueur)+' remporte la Coupe du Gourdin.</p>';
@@ -325,6 +368,8 @@ function pagesGazette(g){
   if(g.notes&&g.notes.length){let h=tete('Les notes')+'<h3 class="rub">Les notes de la rédaction</h3><table class="notes">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+'<small>'+n.poste+'</small></td><td class="c">'+esc(n.com)+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>';
     if(g.homme)h+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
     P.push({id:'notes',court:'Les notes',html:h})}
+  /* LABO : les coulisses (interview et rubriques tournantes) */
+  if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
   /* 5. La vie du club */
   let cl=tete('La vie du club');
   if(g.vente)cl+='<h3>Huissiers</h3><p>Les huissiers ont vendu <b>'+esc(g.vente.nom)+'</b> pour '+g.vente.prix+' po afin de renflouer la caisse.</p>';
@@ -335,10 +380,38 @@ function pagesGazette(g){
   /* 6. La ligue */
   let lg=tete('La ligue')+'<h3 class="rub">Ailleurs dans la ligue</h3>'+(g.matchs?g.matchs.map(m=>'<article class="autre-match"><h4>'+esc(m.titre)+'</h4><p class="am-score"><span style="--c:'+m.cd+'">'+esc(m.dom)+'</span> '+m.score[0]+' – '+m.score[1]+' <span style="--c:'+m.ce+'">'+esc(m.ext)+'</span></p>'+(m.texte?'<p class="am-txt">'+esc(m.texte)+'</p>':'')+carteHomme(m.homme)+'</article>').join(''):'<ul>'+g.ailleurs.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>');
   if(g.mini)lg+='<h3>Le classement</h3><table class="classt">'+g.mini.map(t=>'<tr class="'+(t.moi?'moi':'')+'"><td>'+t.rang+'. '+esc(t.nom)+'</td><td>'+pl(t.pts,'pt')+'</td></tr>').join('')+'</table>';
-  if(g.prochain)lg+='<p class="petit"><b>Prochain match :</b> '+esc(g.prochain)+'</p>';
+  if(g.coulisses&&g.coulisses.avant)lg+='<div class="encadre"><h3>L\'avant-match</h3><ul>'+g.coulisses.avant.lignes.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>';
+  else if(g.prochain)lg+='<p class="petit"><b>Prochain match :</b> '+esc(g.prochain)+'</p>';
+
   lg+='<p class="breve">'+esc(g.breve)+'</p>';
   P.push({id:'ligue',court:'La ligue',html:lg});
   return P;
+}
+/* LABO : les coulisses de la gazette */
+function coulissesHTML(c){
+  let h='';
+  if(c.itw)h+='<h3 class="rub">L\'interview d\'après-match</h3><p class="itw-qui"><b>'+esc(c.itw.nom)+'</b> · '+c.itw.poste.toLowerCase()+' · '+fr(c.itw.note)+' sur 10</p>'+c.itw.qr.map(([q,a])=>'<p class="itw-q">— '+esc(q)+'</p><p class="itw-r">— '+esc(a)+'</p>').join('');
+  c.rub.forEach(r=>{h+='<h3>'+esc(r.titre)+'</h3>';
+    if(r.grand)h+='<div class="chiffre-j"><b>'+esc(r.grand)+'</b><span>'+esc(r.lignes[0])+'</span></div>';
+    else if(r.lettres)h+=r.lettres.map(l=>'<blockquote class="lettre">« '+esc(l.t)+' »<cite>'+esc(l.sign)+'</cite></blockquote>').join('');
+    else if(r.listes)h+='<div class="podiums">'+r.listes.map(x=>'<div><b>'+esc(x.t)+'</b><ol>'+x.L.map(([n,cl,v,m])=>'<li'+(m?' class="moi"':'')+'>'+esc(n)+' <small>('+esc(cl)+')</small> · '+esc(v)+'</li>').join('')+'</ol></div>').join('')+'</div>';
+    else h+=(r.id==='dessin'?'<p class="dessin">':'<ul><li>')+r.lignes.map(esc).join(r.id==='dessin'?'</p><p class="dessin">':'</li><li>')+(r.id==='dessin'?'</p>':'</li></ul>')});
+  return h;
+}
+/* LABO : l'explication d'après-match */
+function pourquoiHTML(x){
+  const lib={v:'la victoire',n:'le nul',d:'la défaite'};
+  let h='<h3 class="rub">Pourquoi ce résultat ?</h3>'
+    +'<p class="pq-intro">Au coup d\'envoi, avec les choix réels des deux camps, ce match se terminait :</p>'
+    +'<div class="pq-barre"><i class="v" style="width:'+x.v+'%">'+(x.v>=14?x.v+' %':'')+'</i><i class="n" style="width:'+x.n+'%">'+(x.n>=14?x.n+' %':'')+'</i><i class="d" style="width:'+x.d+'%">'+(x.d>=14?x.d+' %':'')+'</i></div>'
+    +'<div class="pq-leg"><span>Victoire '+x.v+' %</span><span>Nul '+x.n+' %</span><span>Défaite '+x.d+' %</span></div>'
+    +'<p class="pq-verdict">'+esc(x.verdict)+'</p>';
+  if(x.fac.length)h+='<h3>Ce qui a pesé avant le coup d\'envoi</h3><ul class="pq-fac">'+x.fac.map(f=>'<li class="'+(f.pts>0?'pour':'contre')+'"><span class="pq-pts">'+(f.pts>0?'+':'−')+Math.abs(f.pts)+'</span><div><b>'+esc(f.nom)+'</b> '+esc(f.t)+'</div></li>').join('')+'</ul>'
+    +'<p class="petit">Le chiffre : combien de chances de victoire sur 100 ce point vous a fait gagner (+) ou perdre (−).</p>';
+  else h+='<p>Rien ne séparait vraiment les deux équipes avant le match : tout s\'est joué sur le terrain.</p>';
+  if(x.pend.length)h+='<h3>Pendant le match</h3><ul>'+x.pend.map(p=>'<li>'+esc(p.t)+'</li>').join('')+'</ul>';
+  if(x.lecon)h+='<div class="encadre pq-lecon"><h3>'+(x.r==='v'?'Pour la suite':'La leçon')+'</h3><p>'+esc(x.lecon)+'</p></div>';
+  return h;
 }
 function vueGazette(){
   if(!S.gazettes.length)return'<section class="bloc"><div class="panneau"><p style="margin:0">Aucun numéro pour l\'instant. La gazette paraît après chaque journée.</p></div></section>';
@@ -401,31 +474,52 @@ function relationMarche(p){const moi=moiT();const races=new Set(onzeDe(moi).tit.
   if(al.length)h+='<span class="puce gain"'+aide('Ce joueur est l\'allié de vos titulaires '+listeP(al)+' : le titulariser avec eux active un bonus d\'équipe.')+'>Allié de vos '+listeP(al)+'</span>';
   if(ri2.length)h+='<span class="puce alerte"'+aide('Rival de vos titulaires '+listeP(ri2)+' : les aligner ensemble déclenche un malus, sauf si un humain fait le médiateur.')+'>Rival de vos '+listeP(ri2)+'</span>';
   return h}
+/* LABO : libre ou sous contrat */
+function statutMarche(p){
+  if(p.minuit)return'<div class="coeur-txt" style="color:var(--or)">🌙 Marché de minuit'+(p.pacte?' · joueur du pacte : excellent et bradé, mais à chaque victoire où il joue, il prélève '+PACTE_PART+' po pour lui':p.espece?' · mastodonte rare':' · une star de passage, plus chère')+' · parti à l\'aube</div>';
+  if(p.pepite)return'<div class="coeur-txt" style="color:var(--or)"'+aide('Votre chineur l\'a vu jouer en cachette : ses notes sont exactes. Il ne vaut pas grand-chose aujourd\'hui, mais son potentiel est énorme. Il coûte le prix de ce qu\'il vaut maintenant, pas de ce qu\'il deviendra.')+'>✦ Pépite dénichée par '+esc(p.pepite)+' · gros potentiel</div>';
+  if(p.promesse)return'<div class="coeur-txt" style="color:var(--bon)"'+aide('Un jeune prometteur qui cherche du temps de jeu : il préfère un club mal classé où il jouera vite. Il ne se présente que chez les clubs de la seconde moitié du classement. Gros potentiel, prime réduite.')+'>Jeune prometteur · veut du temps de jeu</div>';
+  if(p.club)return'<div class="coeur-txt" style="color:var(--creme)"'+aide('Il joue déjà en ligue : ses notes sont sûres, vous voyez les vraies. En échange, il faut payer son transfert à son club, plus cher qu\'une simple prime.')+'>Sous contrat à '+esc(p.club)+' · notes sûres</div>';
+  if(p.libre)return'<div class="coeur-txt" style="color:var(--creme-sourde)"'+aide('Sans club : pas de transfert à payer, seulement une prime d\'embauche, moins chère. Mais personne ne l\'a vu jouer en ligue : ses notes sont floues (à '+p.flou+' points près), et son prix est fixé sur ces notes floues. Bonne ou mauvaise surprise, vous le saurez à la signature.')+'>Joueur libre · notes floues (± '+p.flou+')</div>';
+  return'';
+}
 function carteMarche(p,T){
   const moi=moiT();const b=kk(moi,'chin','bruit');const prix=prixMarche(S,p);const plein=moi.joueurs.length>=MAX_EFFECTIF;const bloque=huissiers(S)&&!p.gratuit;
-  return'<div class="carte'+(p.coeur?' coeur':'')+(p.leg?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Légende de passage au marché ✦</div>':'')+vignette(p,'#7a6650')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+(p.coeur?'<div class="coeur-txt">Coup de cœur de votre chineur</div>':'')+(p.gratuit?'<div class="coeur-txt" style="color:var(--bon)"'+aide('Jeune du pays : le centre de formation vous le propose gratuitement tant que votre effectif compte moins de 7 joueurs, même si la caisse est dans le rouge. Il est faible au départ mais a un gros potentiel, et ne coûte que 1 po par match pendant sa première saison.')+'>Jeune du pays · gratuit</div>':'')+'<div class="puces">'+puces(p)+relationMarche(p)+'</div>'+jaugesJoueur(p,p.vu,p.gratuit?0:b)
+  return'<div class="carte'+(p.coeur?' coeur':'')+(p.leg?' leg':'')+(p.espece?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Légende de passage au marché ✦</div>':'')+(p.espece?'<div class="bandeau-leg">✦ Un mastodonte se présente ✦</div>':'')+vignette(p,'#7a6650')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+(p.espece?'<div class="coeur-txt" style="color:var(--or);text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600">'+esc(ESPECES[p.espece].nom)+' : '+esc(ESPECES[p.espece].effet)+'</div>':'')+(p.coeur?'<div class="coeur-txt">Coup de cœur de votre chineur</div>':'')+(p.gratuit?'<div class="coeur-txt" style="color:var(--bon)"'+aide('Jeune du pays : le centre de formation vous le propose gratuitement tant que votre effectif compte moins de 7 joueurs, même si la caisse est dans le rouge. Il est faible au départ mais a un gros potentiel, et ne coûte que 1 po par match pendant sa première saison.')+'>Jeune du pays · gratuit</div>':'')+statutMarche(p)+'<div class="puces">'+puces(p)+relationMarche(p)+'</div>'+jaugesJoueur(p,p.vu,p.gratuit?0:(typeof p.flou==='number'?p.flou:b))
     +'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(p.vu.m))+(b?' <span style="opacity:.8">(estimé)</span>':'')+' · '+ageCourt(p)+'</div>'+chezVous(p,p.vu)+'</div>'
-    +'<div class="achat"><div class="prix-po num">'+(prix?prix+' po':'Gratuit')+'</div><div style="font-size:12px;color:var(--creme-sourde);text-align:center">'+(p.gratuit?p.sal:salaire(p))+' po/match</div><button class="discret" data-act="acheter" data-id="'+p.id+'" '+((prix>0&&moi.or<prix)||plein||bloque?'disabled':'')+'>Recruter</button></div></div>';
+    +'<div class="achat"><div class="prix-po num">'+(prix?prix+' po':'Gratuit')+'</div>'+(p.club?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">transfert</div>':p.libre?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">prime d\'embauche</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">'+(p.gratuit?p.sal:salaire(p))+' po/match</div><button class="discret" data-act="acheter" data-id="'+p.id+'" '+((prix>0&&moi.or<prix)||plein||bloque?'disabled':'')+'>Recruter</button></div></div>';
+}
+/* les filtres du marché : poste, peuple, et LABO : cadre minimum (le cadre tel que votre chineur le voit) */
+const FILTRE_CADRE=[['tous','Tous'],['fer','Fer +'],['bronze','Bronze +'],['argent','Argent +'],['or','Or +'],['mythril','Mythril'],['leg','Légendes']];
+function passeFiltres(p){
+  if(filtre!=='tous'&&p.poste!==filtre)return false;if(filtreR!=='tous'&&p.race!==filtreR)return false;
+  if(filtreC==='tous'||p.leg)return true;if(filtreC==='leg')return false;
+  const ordre=CADRES.map(c=>c.k);return ordre.indexOf(cadreDe(S,p,p.vu||null).tier.k)>=ordre.indexOf(filtreC);
+}
+function filtresMarche(){
+  const sel=(v,cur,L)=>'<select data-act="filtreSel" data-v="'+v+'">'+L.map(([k,l])=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+  return'<div class="filtres trois"><label>Poste '+sel('poste',filtre,[['tous','Tous']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])))+'</label>'
+    +'<label>Peuple '+sel('race',filtreR,[['tous','Tous']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])))+'</label>'
+    +'<label>Cadre '+sel('cadre',filtreC,FILTRE_CADRE)+'</label></div>';
 }
 function vueMarche(){
   const moi=moiT();let h=boutonTiroir();
   if(S.phase==='inter')h+=vueEchanges();
   const manque=postesManquants(moi);const n=niv(moi,'chin');
   h+='<section class="bloc"><h2>Agents libres <small>renouvelés à chaque journée</small></h2>';
-  h+='<div class="panneau" style="margin-bottom:10px"><p style="margin:0;font-size:14.5px">'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b> (repère : 2 cogneurs, 2 coureurs, 1 passeur).':'Votre effectif couvre tous les postes.')+'</p>'
+  h+='<div class="panneau" style="margin-bottom:10px"><p style="margin:0;font-size:14.5px">'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b> (repère : 3 cogneurs, 2 coureurs, 1 passeur).':'Votre effectif couvre tous les postes.')+'</p>'
     +'<p class="note">'+(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+'). Embauchez-en un dans l\'onglet Club.')+'</p></div>';
-  h+='<div class="filtres"><label>Poste <select data-act="filtreSel" data-v="poste">'+[['tous','Tous les postes']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])).map(([k,l])=>'<option value="'+k+'"'+(filtre===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
-    +'<label>Peuple <select data-act="filtreSel" data-v="race">'+[['tous','Tous les peuples']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])).map(([k,l])=>'<option value="'+k+'"'+(filtreR===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>';
-  const liste=S.marche.filter(p=>(filtre==='tous'||p.poste===filtre)&&(filtreR==='tous'||p.race===filtreR));
-  h+='<div class="effectif">'+(liste.length?liste.map(p=>carteMarche(p)).join(''):'<div class="panneau">Personne à ce poste cette semaine. Revenez après la prochaine journée.</div>')+'</div>';
-  h+='<p class="note">'+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge. Les jeunes du pays restent possibles.':moi.joueurs.length>=MAX_EFFECTIF?'Effectif complet (8 joueurs) : renvoyez quelqu\'un avant de recruter.':'Une recrue arrive tout de suite : elle participe à l\'entraînement et peut jouer dès le prochain match. Ses notes réelles se révèlent à la signature.')+'</p></section>';
+  h+=filtresMarche();
+  const liste=S.marche.filter(passeFiltres);
+  h+='<div class="effectif">'+(liste.length?liste.map(p=>carteMarche(p)).join(''):'<div class="panneau">Personne ne correspond à ces filtres cette semaine. Élargissez la recherche, ou revenez après la prochaine journée.</div>')+'</div>';
+  h+='<p class="note">'+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge. Les jeunes du pays restent possibles.':moi.joueurs.length>=MAX_EFFECTIF?'Effectif complet ('+MAX_EFFECTIF+' joueurs) : renvoyez quelqu\'un avant de recruter.':'Une recrue arrive tout de suite : elle participe à l\'entraînement et peut jouer dès le prochain match. Ses notes réelles se révèlent à la signature.')+'</p></section>';
   return h;
 }
 function vueEchanges(){
   const moi=moiT();const I=S.inter;
   let h='<section class="bloc"><h2>Bourse aux échanges <small>'+I.faits+' sur '+MAX_ECHANGES+' échanges</small></h2>';
   h+='<div class="panneau" style="margin-bottom:10px"><span class="t">1. Vos joueurs à l\'échange</span><p class="note" style="margin:0 0 8px">Cochez ceux que vous êtes prêt à céder. Eux seuls peuvent entrer dans une offre, et les autres clubs peuvent faire des offres dessus.</p><div class="cases">'
-    +moi.joueurs.map(p=>'<label><input type="checkbox" data-act="lister" data-id="'+p.id+'"'+(moi.liste.includes(p.id)?' checked':'')+(tropRecent(p)?' disabled':'')+'> '+esc(p.nom)+(tropRecent(p)?' <span class="note">('+(gratuitDe(p)?'venu gratuitement : pas de transfert avant son premier match joué pour le club':'vient d\'arriver : pas de transfert avant '+MATCHS_AVANT_REVENTE+' matchs au club')+')</span>':'')+' <span style="color:var(--creme-sourde);font-size:13px">· '+p.poste.toLowerCase()+' · '+p.age+' ans · au poste '+notePoste(p)+' · FOR '+p.f+' VIT '+p.v+' BAL '+p.t+'</span></label>').join('')+'</div>'
+    +moi.joueurs.map(p=>'<label><input type="checkbox" data-act="lister" data-id="'+p.id+'"'+(moi.liste.includes(p.id)?' checked':'')+(tropRecent(p)?' disabled':'')+'> '+esc(p.nom)+(tropRecent(p)?' <span class="note">('+(gratuitDe(p)?'venu gratuitement : pas de transfert avant son premier match joué pour le club':'vient d\'arriver : pas de transfert avant '+MATCHS_AVANT_REVENTE+' matchs au club')+')</span>':'')+' <span style="color:var(--creme-sourde);font-size:13px">· '+p.poste.toLowerCase()+' · '+p.age+' ans · au poste '+notePoste(p)+' · FOR '+p.f+' VIT '+p.v+' ADR '+p.t+'</span></label>').join('')+'</div>'
     +'<button class="discret or" data-act="ecouter" style="margin-top:10px"'+(moi.liste.length?'':' disabled')+'>Écouter les offres des autres clubs</button>';
   if(I.recues.length)h+='<div class="cases" style="margin-top:10px">'+I.recues.map((o,k)=>{const p=moi.joueurs.find(x=>x.id===o.veut);const q=o.donne?S.teams[o.de].joueurs.find(x=>x.id===o.donne):null;if(!p)return'';
       return'<div class="offre"><div><b>'+esc(o.club)+'</b> veut <b>'+esc(p.nom)+'</b> contre '+(q?'<button class="lien" data-act="fiche" data-id="'+q.id+'">'+esc(q.nom)+'</button> ('+q.poste.toLowerCase()+')'+(o.po?' et '+o.po+' po':''):o.po+' po')+'.</div><div class="boutons"><button class="discret or" data-act="accepter-offre" data-v="'+k+'">Accepter</button><button class="discret" data-act="refuser-offre" data-v="'+k+'">Refuser</button></div></div>'}).join('')+'</div>';
@@ -444,11 +538,11 @@ function courbe(){
   const pts=d.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
   return'<svg class="courbe" viewBox="0 0 '+w+' '+hh+'" preserveAspectRatio="none" role="img" aria-label="Évolution de la caisse sur les dernières journées"><line x1="0" x2="'+w+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#e8735c" stroke-dasharray="4 4" stroke-width="1"/><polyline points="0,'+hh+' '+pts+' '+w+','+hh+'" fill="rgba(232,184,78,.15)" stroke="none"/><polyline points="'+pts+'" fill="none" stroke="#e8b84e" stroke-width="2.5" vector-effect="non-scaling-stroke"/><circle cx="'+X(d.length-1)+'" cy="'+Y(d[d.length-1])+'" r="4" fill="#e8b84e"/></svg><p class="note" style="margin-top:2px">Caisse sur les '+d.length+' dernières journées (pointillés : zéro).</p>';
 }
-const POURQUOI_STAFF={prep:'Vos joueurs récupèrent plus vite, progressent plus et guérissent plus tôt.',chin:'Le marché vous propose plus de joueurs, avec des notes plus précises.',strat:'Il devine le plan adverse, conseille vos ordres et rend le pronostic plus sûr.'};
+const POURQUOI_STAFF={prep:'Vos joueurs récupèrent plus vite, progressent plus et guérissent plus tôt.',chin:'Le marché vous propose plus de joueurs, avec des notes plus précises, et il vous déniche des pépites : des jeunes au très gros potentiel, vendus au prix de ce qu\'ils valent aujourd\'hui.',strat:'Il épluche les matchs de votre adversaire, devine son plan et sa consigne, et vous conseille. Plus il est bon, plus il fouille loin.'};
 function effetSimple(r,n){const f=['un peu','correctement','bien','très bien','remarquablement'][n];
-  if(r==='prep')return'Soigne et fait progresser '+f+(n>=2?', peut sauver un joueur mortellement touché':'');
-  if(r==='chin')return K.marche[n+1]+' joueurs au marché, notes à ±'+K.bruit[n+1]+(K.remise[n+1]?', '+K.remise[n+1]+' % de remise':'');
-  return'Voit juste '+Math.round(K.fiab[n+1]*100)+' fois sur 100, +'+K.plan[n+1]+' % si vous suivez son conseil';}
+  if(r==='prep')return'Soigne et fait progresser '+f+', relève '+Math.round(K.bord[n+1]*100)+' % des blessés sur le bord du terrain'+(n>=2?', peut sauver un joueur mortellement touché':'');
+  if(r==='chin')return K.marche[n+1]+' joueurs au marché, notes à ±'+K.bruit[n+1]+(K.remise[n+1]?', '+K.remise[n+1]+' % de remise':'')+', une pépite '+['une journée sur 20','une journée sur 8','une journée sur 5','une journée sur 3','deux journées sur 5'][n];
+  return FOUILLE[n].charAt(0).toUpperCase()+FOUILLE[n].slice(1)+' ; confiance jusqu\'à '+Math.round(K.fiab[n+1]*100)+' %, +'+K.plan[n+1]+' % si vous suivez son conseil';}
 function vueClubComplet(){
   const moi=moiT();const pr=previsionParMatch(S);const sp=sponsorDe(S.sponsor);
   const lig=(l,v)=>'<tr><td>'+l+'</td><td class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v>0?'+':'')+v+' po</td></tr>';
@@ -460,12 +554,14 @@ function vueClubComplet(){
     +'<details class="regles"><summary>Comment gérer son argent</summary><ul>'
     +'<li><b>Ce qui rapporte</b><span>Les droits de retransmission ('+DROITS_TV+' po par journée pour tous), la billetterie (surtout à domicile, et d\'autant plus que le public est fervent), les primes de match, le sponsor, la prime de fin de saison, et les ventes de joueurs à l\'intersaison.</span></li>'
     +'<li><b>Ce qui coûte</b><span>Les salaires, fixés à la signature et revus à chaque intersaison selon les progrès du joueur ; le staff ; les recrues ; les pots-de-vin, soins et amendes.</span></li>'
-    +'<li><b>Le piège</b><span>Un joueur qui progresse demandera plus à la fin de la saison. Un effectif de 8 coûte cher : 6 ou 7 joueurs suffisent souvent.</span></li>'
+    +'<li><b>Le piège</b><span>Un joueur qui progresse demandera plus à la fin de la saison. Un gros effectif coûte cher : 7 ou 8 joueurs suffisent souvent.</span></li>'
     +'<li><b>Pour s\'en sortir</b><span>Jeunes du pays gratuits au marché, prêt du banquier, rebondissements (supporters, vétérans, mécènes) plus fréquents quand le club va mal. Les clubs de l\'ordinateur suivent les mêmes règles : eux aussi ne reçoivent que des jeunes quand ils perdent des joueurs.</span></li><li><b>La dette</b><span>Caisse négative : les huissiers bloquent recrutements payants, embauches et pots-de-vin. Sous '+DETTE_MAX+' po, ils vendent un joueur.</span></li></ul></details></div></section>';
   h+='<section class="bloc"><h2>Le stade <small>investissements durables</small></h2><div class="panneau stade">'+STADE_IDS.map(k=>{const B=STADE[k],n=nivStade(moi,k);
-    return'<div class="batiment"><div class="niveaux">'+[0,1,2,3].map(x=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div><b>'+B.nom+'</b> <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span><p>'+esc(B.effet(n))+'</p>'+(n<3?'<p class="note" style="margin:2px 0 0">Prochain niveau, '+esc(B.niv[n+1])+' : '+esc(B.effet(n+1))+'</p>':'<p class="note" style="margin:2px 0 0">Niveau maximum.</p>')+'</div>'
-      +(n<3?'<button class="discret or" data-act="stade" data-v="'+k+'"'+(moi.or<B.cout[n]||huissiers(S)?' disabled':'')+'>'+B.cout[n]+' po</button>':'')+'</div>'}).join('')+'<p class="note" style="margin:6px 0 0">Les travaux sont définitifs et ne coûtent rien à l\'entretien : c\'est là que va l\'argent des bonnes saisons.</p></div></section>';
+    return'<div class="batiment"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div><b>'+B.nom+'</b> <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span><p>'+esc(B.effet(n))+'</p>'+(n<3?'<p class="note" style="margin:2px 0 0">Prochain niveau, '+esc(B.niv[n+1])+' : '+esc(B.effet(n+1))+'</p>':'<p class="note" style="margin:2px 0 0">Niveau maximum.</p>')+'</div>'
+      +(n<B.niv.length-1?'<button class="discret or" data-act="stade" data-v="'+k+'"'+(moi.or<B.cout[n]||huissiers(S)?' disabled':'')+'>'+B.cout[n]+' po</button>':'')+'</div>'}).join('')+'<p class="note" style="margin:6px 0 0">Les travaux sont définitifs et ne coûtent rien à l\'entretien : c\'est là que va l\'argent des bonnes saisons.</p></div></section>';
+  h+=museeHTML();
   h+='<section class="bloc"><h2>Ferveur du public <small>'+moi.pop+' sur 100</small></h2><div class="panneau"><div class="ferveur"><i style="width:'+moi.pop+'%"></i></div><p class="note" style="margin:0">Monte avec les victoires (+3), les gros scores, les adversaires sortis sur civière et les drames ; baisse avec les défaites (−2) et les scandales. Chaque point rapporte environ 0,3 po par match à domicile.</p></div></section>';
+  h+=blocAttractivite(moi);
   h+='<section class="bloc"><h2>Sponsor <small>'+(sp?'sous contrat':'à choisir')+'</small></h2><div class="panneau"><div class="sponsors">';
   if(sp)h+='<div class="sponsor actif"><div><b>'+esc(sp.nom)+'</b><p>'+esc(sp.desc)+'</p></div><span class="niv niv2">Signé</span></div><p class="note" style="margin:0">Le contrat court jusqu\'à la fin de la saison.</p>';
   else h+='<p class="note" style="margin:0 0 4px">Trois maisons vous proposent un contrat pour la saison. Un seul choix, sans retour.</p>'+S.offresSponsor.map(id=>{const s=sponsorDe(id);return'<div class="sponsor"><div><b>'+esc(s.nom)+'</b><p>'+esc(s.desc)+'</p></div><button class="discret or" data-act="sponsor" data-v="'+id+'">Signer</button></div>'}).join('');
@@ -487,17 +583,21 @@ function vueFiche(){
   const vu=!T?p.vu:null;const b=!T?kk(moi,'chin','bruit'):0;
   const note4=(lab,k)=>'<div class="r'+rangStat(p,k)+'">'+lab+(RANG_MARQ[rangStat(p,k)]?' '+RANG_MARQ[rangStat(p,k)]:'')+'<b>'+(vu&&b?'~'+vu[k]:p[k])+'</b>'+(mien?(p[k]>=p.cap[k]?'<small>max atteint</small>':'<small>max '+p.cap[k]+'</small>'):'')+'</div>';
   let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Carte du joueur">'
-    +'<div class="c80'+(p.leg?' legendaire':'')+'" style="--c:'+(p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+RACES[p.race].nom+' · Saison '+S.saison+'</span></div>'
+    +'<div class="c80'+(p.leg?' legendaire':'')+'" style="--c:'+(p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b></div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
-    +'<div class="dos">'+(p.leg?(()=>{const L=legendeDe(p.leg);return'<div class="pouvoir"><small>Pouvoir légendaire</small><b>'+POUVOIRS[L.pv].nom+'</b> : '+POUVOIRS[L.pv].desc+'<p class="bio">'+L.bio+'</p></div>'})():'')+'<p>'+POSTES[p.poste].role+'<br>'+RACES[p.race].atout+' '+RACES[p.race].faible+'<br>'+(p.trait!=='aucun'?TRAITS[p.trait].nom+' : '+TRAITS[p.trait].desc+'<br>':'')+(T?'Contrat : '+p.sal+' po par match':'Prix : '+prixMarche(S,p)+' po, puis '+salaire(p)+' po par match')+(p.etoiles?' · '+pl(p.etoiles,'titre')+' de joueur de la saison':'')+'</p>'
+    +'<div class="dos">'+(p.leg?(()=>{const L=(legendeDe(p.leg)||legMaison(p));return'<div class="pouvoir"><small>Pouvoir légendaire</small><b>'+POUVOIRS[L.pv].nom+'</b> : '+POUVOIRS[L.pv].desc+'<p class="bio">'+L.bio+'</p></div>'})():'')+'<p>'+POSTES[p.poste].role+'<br>'+(p.espece?'<b>'+esc(ESPECES[p.espece].nom)+'</b> : '+ESPECES[p.espece].effet+' '+RACES.mastodonte.faible:RACES[p.race].atout+' '+RACES[p.race].faible)+'<br>'+(p.trait!=='aucun'?TRAITS[p.trait].nom+' : '+TRAITS[p.trait].desc+'<br>':'')+(T?'Contrat : '+p.sal+' po par match':'Prix : '+prixMarche(S,p)+' po, puis '+salaire(p)+' po par match')+(p.etoiles?' · '+pl(p.etoiles,'titre')+' de joueur de la saison':'')+'</p>'
     +'<p><b>'+p.age+' ans</b> · '+etapeAge(p.age||25)[1]+' ('+etapeAge(p.age||25)[2]+')'+(p.retraite?' · <b>dernière saison</b>':'')+'</p><p>Potentiel : '+etoiles(etoilesPot(vu?vu.m:marge(p)))+(vu&&b?' (estimé par votre chineur)':'')+(p.snb?' · Moyenne de notes : '+fr((p.sn/p.snb).toFixed(1)):'')+'</p>'
     +'<table><thead><tr><th></th><th>Matchs</th><th>Buts</th><th>Passes</th><th>Sortis</th><th>Cartons</th></tr></thead><tbody>'
     +'<tr><td>Saison</td><td>'+p.sm+'</td><td>'+p.sb+'</td><td>'+p.spd+'</td><td>'+p.sv+'</td><td>'+p.sj+'</td></tr>'
     +'<tr><td>Carrière</td><td>'+p.matchs+'</td><td>'+p.buts+'</td><td>'+p.pd+'</td><td>'+p.victimes+'</td><td>'+(p.cj+p.cr)+'</td></tr></tbody></table>'
-    +'<div class="savoir poste"><small>Au poste de '+p.poste.toLowerCase()+' · valeur '+(vu&&b?'~':'')+notePoste(p,vu)+'</small>'+hierarchie(p)+(mien&&p.blesse<=0?'<br><b>Conseil d\'entraînement :</b> '+texteConseil(p):'')+'</div>'+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('BALLE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div><div class="savoir"><small>Spécialité · '+NIV_SPE(p.sp||0)+'</small>'+SPECIALITES[p.race].nom+' ('+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+') : '+SPECIALITES[p.race].desc+'</div>'
+    +'<div class="savoir poste"><small>Au poste de '+p.poste.toLowerCase()+' · valeur '+(vu&&b?'~':'')+notePoste(p,vu)+'</small>'+hierarchie(p)+(mien&&p.blesse<=0?'<br><b>Conseil d\'entraînement :</b> '+texteConseil(p):'')+'</div>'+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div><div class="savoir"><small>Spécialité · '+NIV_SPE(p.sp||0)+'</small>'+SPECIALITES[p.race].nom+' ('+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+') : '+SPECIALITES[p.race].desc+'</div>'
     +'<div class="savoir cadre-txt"><small>Son cadre</small>'+texteCadre(p,vu&&b?vu:null)+'</div>'+profilCacheHTML(p)+(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')+(p.cicatrices?'<div class="savoir"><small>Le saviez-vous ?</small>'+pl(p.cicatrices,'cicatrice')+' de guerre, et une note abîmée à chaque fois.</div>':'')+'</div>';
+  /* LABO : le chemin vers la légende maison */
+  if(!p.leg&&p.tab)h+='<p class="note revele" style="margin:6px 0 0">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>';
+  if(p.legM)h+='<p class="note revele" style="margin:6px 0 0">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
   if(mien){
+    h+=tjBloc(p,true);
     h+='<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
       +(p.blesse>0?'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>':'')
@@ -511,14 +611,14 @@ function vueClubAdv(){
   let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Fiche du club"><h2><span class="pastille" style="background:'+T.couleur+'"></span>'+esc(T.nom)+'</h2>'
     +'<p class="note" style="margin:4px 0 0">'+rang+(rang===1?'er':'e')+' · '+pl(T.g,'victoire')+', '+pl(T.n,'nul')+', '+pl(T.p,'défaite')+' · '+T.bp+' buts marqués, '+T.bc+' encaissés'+(T.rep?'<br>'+T.rep:'')+'</p>'
     +'<div class="etats" style="margin-top:10px">'+(et.length?et.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état d\'équipe actif.</span>')+'</div><div style="margin-top:10px">';
-  h+=T.joueurs.slice().sort((a,b)=>(setTit.has(b)-setTit.has(a))||puissance(b)-puissance(a)).map(p=>'<div class="ligne-joueur" style="--c:'+T.couleur+'"><img class="'+cad(p)+'" alt="" src="'+img(p.race,p.tete)+'"><div><button data-act="fiche" data-id="'+p.id+'">'+(p.leg?'✦ ':'')+esc(p.nom)+'</button><small>'+(p.leg?'Légende · '+POUVOIRS[p.pv].nom+' · ':'')+p.poste+' · '+RACES[p.race].nom+(p.trait!=='aucun'?' · '+TRAITS[p.trait].nom:'')+' · '+(p.blesse>0?'blessé':p.suspendu?'suspendu':setTit.has(p)?'titulaire probable':'banc')+(T.liste&&T.liste.includes(p.id)&&S.phase==='inter'?' · à l\'échange':'')+'</small></div>'
+  h+=T.joueurs.slice().sort((a,b)=>(setTit.has(b)-setTit.has(a))||puissance(b)-puissance(a)).map(p=>'<div class="ligne-joueur" style="--c:'+T.couleur+'"><img class="'+cad(p)+'" alt="" src="'+img(p.race,p.tete)+'"><div><button data-act="fiche" data-id="'+p.id+'">'+(p.leg?'✦ ':'')+esc(p.nom)+'</button><small>'+(p.leg?'Légende · '+POUVOIRS[p.pv].nom+' · ':'')+p.poste+' · '+nomPeuple(p)+(p.trait!=='aucun'?' · '+TRAITS[p.trait].nom:'')+' · '+(p.blesse>0?'blessé':p.suspendu?'suspendu':setTit.has(p)?'titulaire probable':'banc')+(T.liste&&T.liste.includes(p.id)&&S.phase==='inter'?' · à l\'échange':'')+'</small></div>'
     +'<div class="chiffres">'+p.f+' · '+p.v+' · '+p.t+'<br>'+pl(p.sb,'but')+', '+p.sv+' sortis</div></div>').join('');
-  return h+'</div><p class="note">Les trois nombres sont la force, la vitesse et le jeu de balle.</p><div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
+  return h+'</div><p class="note">Les trois nombres sont la force, la vitesse et l\'adresse.</p><div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
 }
 function vueOffre(){
   const moi=moiT();const o=trouver(offre.cible);if(!o){offre=null;return''}
   const p=o.p,T=o.T;const mes=moi.joueurs.filter(x=>moi.liste.includes(x.id));
-  let h='<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Faire une offre"><h2>Offre pour '+esc(p.nom)+'</h2><p class="note">'+esc(T.court)+' · '+p.poste.toLowerCase()+' · '+p.age+' ans · au poste '+notePoste(p)+' · FOR '+p.f+' VIT '+p.v+' BAL '+p.t+'</p>'+chezVous(p);
+  let h='<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Faire une offre"><h2>Offre pour '+esc(p.nom)+'</h2><p class="note">'+esc(T.court)+' · '+p.poste.toLowerCase()+' · '+p.age+' ans · au poste '+notePoste(p)+' · FOR '+p.f+' VIT '+p.v+' ADR '+p.t+'</p>'+chezVous(p);
   h+='<span class="t" style="margin-top:12px">Vous donnez</span>'+(mes.length?'<div class="cases">'+mes.map(x=>'<label><input type="checkbox" data-act="offre-donne" data-id="'+x.id+'"'+(offre.donne.includes(x.id)?' checked':'')+'> '+esc(x.nom)+' <span style="color:var(--creme-sourde);font-size:13px">· '+x.poste.toLowerCase()+' · au poste '+notePoste(x)+' · '+x.age+' ans</span></label>').join('')+'</div>':'<p class="note">Aucun joueur sur votre liste d\'échange : l\'offre se fera en pièces d\'or seulement.</p>');
   h+='<span class="t" style="margin-top:12px">Et en pièces d\'or</span><div class="seg"><button data-act="offre-po" data-v="-5">−5</button><button disabled style="opacity:1">'+offre.po+' po</button><button data-act="offre-po" data-v="5">+5</button></div>';
   if(offre.rep)h+='<p style="margin-top:12px;font-size:15px"><b>'+esc(offre.rep.club||'')+' :</b> « '+esc(offre.rep.msg)+' »</p>';
@@ -540,7 +640,7 @@ function vueTitre(){
     +'<div class="menu">'
     +(r?'<button class="gros" data-act="ouvrir" data-v="'+r.id+'">Continuer<small>'+esc(r.nom)+' · '+etatPartie(r)+'</small></button>':'<button class="gros" data-act="ecran" data-v="nouvelle">Fonder mon premier club</button>')
     +'<button class="menu-btn" data-act="ecran" data-v="solo"><b>Partie solo</b><small>'+(L.length?pl(L.length,'équipe enregistrée','équipes enregistrées')+' · nouvelle équipe':'Votre club contre 5 clubs de l\'ordinateur')+'</small></button>'
-    +'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur <span class="bientot">en test</span></b><small>Une ligue entre amis : créer, rejoindre, draft</small></button>'
+    +'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur <span class="bientot">dans l\'appli</span></b><small>Le Labo ne se joue qu\'en solo</small></button>'
     +'<button class="menu-btn" data-act="ecran" data-v="reglages"><b>Réglages</b><small>Son, apparence, tutoriel</small></button>'
     +'</div><p class="pied">Jeu privé entre amis · aucune publicité · sauvegardes gardées sur cet appareil</p></section>';
 }
@@ -562,17 +662,12 @@ function vueAccueil(){
   return'<section class="accueil">'+retourTitre('Nouveau club')
     +'<label for="club">Nom de votre club</label><input type="text" id="club" maxlength="26" placeholder="Les Gros Bras de Varoque" value="'+esc(accueil.nom)+'">'
     +'<span class="lab">Peuple dominant de votre effectif de départ</span><div class="peuples">'+RACE_IDS.map(k=>'<button data-act="peuple" data-v="'+k+'" aria-pressed="'+(accueil.race===k)+'"><img alt="" src="'+img(k,0)+'"><span><b>'+RACES[k].pl+'</b><small>'+RACES[k].atout+'</small></span></button>').join('')+'</div>'
-    +'<button class="gros" data-act="creer">Fonder le club</button><p class="note">Vous recevez 5 joueurs de ce peuple et 2 d\'ailleurs : 2 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. Une saison compte 10 journées face à 5 clubs dirigés par l\'ordinateur. Votre club est sauvegardé automatiquement.</p></section>';
+    +'<button class="gros" data-act="creer">Fonder le club</button><p class="note">Vous recevez 6 joueurs de ce peuple et 2 d\'ailleurs : 3 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. Une saison compte 10 journées face à 5 clubs dirigés par l\'ordinateur. Votre club est sauvegardé automatiquement.</p></section>';
 }
 function vueMulti(){
   if(typeof vueLigueAmis==='function')return vueLigueAmis(); /* les écrans de ligue sont dans ligue-ui.js */
-  return'<section class="ecran-menu">'+retourTitre('Multijoueur')+'<div class="panneau multi"><span class="bientot grand">En préparation</span>'
-    +'<p>Le but final de Wood Bowl : <b>une ligue entre amis</b>, où chacun dirige son club depuis son téléphone.</p><ul>'
-    +'<li><b>Rejoindre</b><span>On entre dans la ligue au début d\'une saison, avec un code d\'invitation.</span></li>'
-    +'<li><b>Jouer à son rythme</b><span>Chacun règle ses ordres avant la date limite de la journée ; les matchs se jouent tous ensemble.</span></li>'
-    +'<li><b>Personne ne bloque</b><span>Un ami absent ? Son équipe est dirigée automatiquement jusqu\'à son retour.</span></li>'
-    +'<li><b>Une gazette commune</b><span>L\'Écho du Gourdin raconte les matchs de tout le monde… et les coups bas entre amis.</span></li></ul>'
-    +'<p class="note">En attendant, la partie solo sert d\'entraînement : vos équipes enregistrées resteront jouables.</p></div></section>';
+  return'<section class="ecran-menu">'+retourTitre('Multijoueur')+'<div class="panneau multi"><span class="bientot grand">Le Labo</span>'
+    +'<p>Ici, c\'est <b>le Labo</b> : le brouillon où l\'on essaie les idées avant de les mettre dans l\'appli. Il ne se joue qu\'en solo.</p><p class="note">La ligue entre amis se joue dans l\'appli, pas ici.</p></div></section>';
 }
 function vueReglages(){
   return'<section class="ecran-menu">'+retourTitre('Réglages')
@@ -595,13 +690,65 @@ function sections(html,garder){
   for(const p of parts.slice(1)){const m=p.match(/<h2>([^<]*)/);if(m&&garder.test(m[1]))out+='<section class="bloc">'+p}
   return out;
 }
+const nomCoupe=()=>S&&S.coupe&&S.coupe.royaumes?'Coupe des Contrées lointaines':'Coupe du Gourdin';
+/* LABO : le musée du club */
+function museeHTML(){
+  if(S.enLigue)return'';
+  const M=S.musee||[],R0=S.records||{},RT=S.retires||[];
+  let h='<section class="bloc"><h2>Le musée du club'+(S.prestige?' <small>prestige '+'★'.repeat(S.prestige)+'</small>':'')+'</h2><div class="panneau">';
+  if(S.heritage)h+='<p class="note" style="margin:0 0 6px">Dynastie fondée après '+esc(S.heritage.club)+(S.heritage.titres?' ('+pl(S.heritage.titres,'titre','titres')+' de première division)':'')+'.</p>';
+  if(!M.length)h+='<p class="note" style="margin:0">Le musée est encore vide. Chaque saison terminée y laissera sa trace.</p>';
+  else h+='<ul class="raisons">'+M.slice().reverse().map(m=>'<li>Saison '+m.s+(m.ancien?' ('+esc(m.ancien)+')':'')+' : '+(m.titre?'<b>🏆 champion de '+esc(m.div)+'</b>':m.rang+'e de '+esc(m.div))+(m.coupe?' · <b>vainqueur de la '+(m.royaumes?'Coupe des Contrées lointaines':'coupe')+'</b>':'')+(m.amb?' · ambition « '+esc(m.amb.nom)+' » '+(m.amb.ok?'réussie':'manquée'):'')+'</li>').join('')+'</ul>';
+  const rec=[];if(R0.buts)rec.push('Meilleur buteur sur une saison : '+esc(R0.buts.nom)+', '+pl(R0.buts.v,'but','buts')+' (saison '+R0.buts.s+')');if(R0.pts)rec.push('Plus de points sur une saison : '+R0.pts.v+' (saison '+R0.pts.s+')');if(R0.bp)rec.push('Plus de buts marqués sur une saison : '+R0.bp.v+' (saison '+R0.bp.s+')');
+  if(rec.length)h+='<p style="margin:8px 0 2px"><b>Records</b></p><ul class="raisons">'+rec.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+  if(RT.length)h+='<p style="margin:8px 0 2px"><b>Numéros retirés</b></p><ul class="raisons">'+RT.map(r=>'<li>'+esc(r.nom)+' ('+esc(r.poste.toLowerCase())+', '+pl(r.saisons,'saison','saisons')+(r.leg?', légende':'')+')</li>').join('')+'</ul>';
+  if((S.titresD1||0)>=1)h+='<button class="btn" style="margin-top:10px;width:100%" data-act="dynastie">Fonder une nouvelle dynastie</button>';
+  return h+'</div></section>';
+}
+/* LABO : les grands happenings */
+function happeningsHTML(){
+  let h='';
+  if(S.enLigue&&S.loisChoix&&S.loisChoix.length)h+='<section class="bloc"><h2>La loi de la saison'+(S.phase==='saison'&&!S.loi?'':' prochaine')+'</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Le commissaire choisira parmi :</p><ul class="raisons">'+S.loisChoix.map(k=>'<li><b>'+esc(LOIS[k].nom)+'</b>'+(S.loiProchaine===k?' (choisie)':'')+' : '+esc(LOIS[k].effet)+'</li>').join('')+'</ul></div></section>';
+  else if(S.loisChoix&&S.loisChoix.length)h+='<section class="bloc"><h2>La loi de la saison'+(S.phase==='saison'&&!S.loi?'':' prochaine')+'</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Le Conseil de la Ligue vous laisse choisir parmi trois lois :</p>'+S.loisChoix.map(k=>'<button class="btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-act="loi" data-v="'+k+'"><b>'+esc(LOIS[k].nom)+'</b><br><small>'+esc(LOIS[k].effet)+'</small></button>').join('')+'</div></section>';
+  if(S.ambChoix&&S.ambChoix.length)h+='<section class="bloc"><h2>Votre ambition pour la saison</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Choisissez un défi. Réussi en fin de saison : '+AMB_PRIME+' po et une ligne au musée du club.</p>'+S.ambChoix.map(k=>'<button class="btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-act="ambition" data-v="'+k+'"><b>'+esc(AMBITIONS[k].nom)+'</b><br><small>'+esc(AMBITIONS[k].but)+'</small></button>').join('')+'</div></section>';
+  if(S.misesChoix&&S.misesChoix.length)h+='<section class="bloc"><h2>Relever la mise ?</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Champion de première division ! Pour la gloire, vous pouvez vous imposer une difficulté de plus, pour toujours. Chaque mise vaut une étoile de prestige (+5 % de billetterie par étoile).</p>'+S.misesChoix.map(k=>'<button class="btn" style="display:block;width:100%;text-align:left;margin:6px 0" data-act="mise" data-v="'+k+'"><b>'+esc(MISES[k].nom)+'</b><br><small>'+esc(MISES[k].effet)+'</small></button>').join('')+'<button class="btn" style="display:block;width:100%;margin:6px 0" data-act="mise" data-v="">Pas de mise cette fois</button></div></section>';
+  const info=[];
+  {const nk=nouveauCache(S);if(nk&&S.phase==='saison'&&(S.jour||0)<3)info.push('<b>Nouveau cette saison : '+(nk==='m'?'le ':'la ')+CACHE[nk].nom.toLowerCase()+' de chaque joueur est dévoilé'+(nk==='m'?'':'e')+'.</b> '+esc(CACHE[nk].desc)+' Regardez la fiche de vos joueurs.'+(CACHE_ORDRE.indexOf(nk)<3?' Une autre note cachée sera dévoilée la saison prochaine.':' Tout est dévoilé.'))}
+  if(S.ambition)info.push('<b>Ambition de la saison : '+esc(AMBITIONS[S.ambition].nom)+'.</b> '+esc(AMBITIONS[S.ambition].but));
+  if(S.prestige)info.push('<b>Prestige '+'★'.repeat(S.prestige)+'</b> : '+(S.mises||[]).map(k=>esc(MISES[k].nom)).join(', ')+'.');
+  if(S.nemesis!=null&&S.teams[S.nemesis]&&!S.multi)info.push('<b>Ennemi juré : '+esc(S.teams[S.nemesis].court)+'.</b> Il joue toujours dur contre vous, contre votre dernier plan, et veut vos stars.');
+  (S.ligueNews||[]).filter(n=>n.s===S.saison).slice(0,3).forEach(n=>info.push(esc(n.t)));
+  if(S.loi)info.push('<b>Loi de la saison : '+esc(LOIS[S.loi].nom)+'.</b> '+esc(LOIS[S.loi].effet));
+  if(S.loiProchaine)info.push('Loi choisie pour la saison prochaine : '+esc(LOIS[S.loiProchaine].nom)+'.');
+  if(S.artefact){const A=S.artefact,T=S.teams[A.club],X=ARTEFACTS[A.id],moi=moiT();
+    info.push('<b>⛑ '+esc(X.nom)+'</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(A.n,'journée','journées')+'. '+esc(X.effet)+' <b>Le club qui bat son détenteur lui prend le casque.</b>');
+    const pm=S.phase==='saison'&&!S.fini&&prochainMatch(S,moi);
+    if(pm&&pm.adv.id===A.club)info.push('<b>Votre prochain adversaire porte le '+esc(X.nom)+'. Battez-le, et le casque est à vous !</b>');
+    else if(pm&&A.club===moi.id)info.push('<b>Attention : si vous perdez contre '+esc(pm.adv.court)+', il vous prend le '+esc(X.nom)+'.</b>')}
+  if(S.minuitOuvert===S.saison*100+S.jour)info.push('<b>Le marché de minuit est ouvert cette nuit !</b> Trois raretés au marché, parties à l\'aube.');
+  if(info.length)h+='<section class="bloc"><h2>Les nouvelles de la Ligue</h2><div class="panneau"><ul class="raisons">'+info.map(t=>'<li>'+t+'</li>').join('')+'</ul></div></section>';
+  return h;
+}
+/* LABO : la vie du vestiaire */
+function vestiaireHTML(){
+  let h='';const moi=moiT();
+  if(window.LABO&&!S.enLigue&&!vestActif(S))h+='<p class="note" style="margin:6px 0">Labo : les happenings (vestiaire, lois, artefact, marché de minuit, Vieilles Gloires…) commencent à la saison 2. <button class="mini" data-act="laboHapp">Les essayer dès maintenant</button></p>';
+  h+=happeningsHTML();
+  if(S.vestEcho&&S.vestEcho.length)h+='<section class="bloc"><h2>Nouvelles du vestiaire</h2><div class="panneau"><ul class="raisons">'+S.vestEcho.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div></section>';
+  const e=S.vest;if(!e)return h;
+  const p=e.p&&e.p.nom?e.p:(e.pid!=null?moi.joueurs.find(x=>x.id===e.pid):null);
+  return h+'<section class="bloc"><h2>Dans le vestiaire</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(e.titre)+'</div>'
+    +(p?'<div class="carte" style="margin-top:10px;box-shadow:none">'+vignette(p,'#7a6650')+'<div style="min-width:0"><b>'+esc(p.nom)+'</b><div class="puces">'+puces(p)+'</div>'+jaugesJoueur(p)+'</div></div>':'')
+    +'<p style="margin-top:10px">'+esc(e.texte)+'</p><div class="seg" style="margin-top:10px;flex-wrap:wrap">'+e.choix.map(([v,t])=>'<button data-act="vest" data-v="'+v+'">'+esc(t)+'</button>').join('')+'</div></div></section>';
+}
 function alertesVestiaire(){const moi=moiT();let h='';
+  h+=vestiaireHTML();
   if(S.evt)h+='<section class="bloc"><h2>Rebondissement</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(S.evt.titre)+'</div>'+(S.evt.p&&S.evt.p.nom?'<div class="carte" style="margin-top:10px;box-shadow:none">'+vignette(S.evt.p,'#7a6650')+'<div style="min-width:0"><b>'+esc(S.evt.p.nom)+'</b><div class="puces">'+puces(S.evt.p)+'</div>'+jaugesJoueur(S.evt.p)+'</div></div>':'')+'<p style="margin-top:10px">'+esc(S.evt.texte)+'</p><div class="seg" style="margin-top:10px"><button data-act="evt" data-v="1">'+esc(S.evt.oui)+'</button><button data-act="evt" data-v="0">'+esc(S.evt.non)+'</button></div></div></section>';
   if(moi.or<0||moi.joueurs.length<6){const cs=[];
     if(moi.joueurs.length<7)cs.push('Signez un <b>jeune du pays</b> au marché : gratuit, 1 po par match, et il progresse vite.');
     if(!moi.pret)cs.push('Le <b>banquier</b> (onglet Club) prête '+PRET.montant+' po, remboursés '+PRET.parMatch+' po par match.');
     if(coutStaff(moi)>=8)cs.push('Votre staff coûte '+coutStaff(moi)+' po par match : un membre moins cher, ou aucun, soulagera la caisse.');
-    const cher=moi.joueurs.slice().sort((a,b)=>b.sal-a.sal)[0];if(cher&&cher.sal>=6&&moi.joueurs.length>5)cs.push('<b>'+esc(cher.nom)+'</b> coûte '+cher.sal+' po par match : le renvoyer rapporte '+Math.round(valeur(cher)*.4)+' po.');
+    const cher=moi.joueurs.slice().sort((a,b)=>b.sal-a.sal)[0];if(cher&&cher.sal>=6&&moi.joueurs.length>NB_TIT)cs.push('<b>'+esc(cher.nom)+'</b> coûte '+cher.sal+' po par match : le renvoyer rapporte '+Math.round(valeur(cher)*.4)+' po.');
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
   if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les huissiers sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
@@ -612,7 +759,7 @@ function feuilleDeMatch(){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];
   const it=(cl,txt,btn)=>L.push('<li class="'+cl+'"><span>'+txt+'</span>'+(btn||'')+'</li>');
   const bEq='<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>';
-  const manque=POSTE_IDS.filter(po=>!tit.some(p=>p.poste===po&&!p.temp));
+  const cpF=compterPostes(tit);const manque=Math.max(...POSTES_BASE.map(po=>cpF[po]))>=5?[]:POSTES_BASE.filter(po=>!tit.some(p=>p.poste===po&&!p.temp));
   if(besoinPret(S))it('alerte','Il vous manque '+pl(besoinPret(S),'joueur valide','joueurs valides')+' : des stagiaires très faibles (26 partout) compléteront. Empruntez un joueur pour ce match.','<button class="discret or" data-act="pret">Prêt d\'urgence</button>');
   manque.forEach(po=>it('alerte','Aucun <b>'+po.toLowerCase()+'</b> titulaire : '+(po==='Cogneur'?'−10 % en défense':'−8 % en attaque')+'.',bEq));
   const las=tit.filter(p=>!p.temp&&p.forme<50).sort((a,b)=>a.forme-b.forme);
@@ -634,7 +781,7 @@ function feuilleDeMatch(){
 function ongletMatch(){const moi=moiT();let h=encartCoupe();const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
-    +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
+    +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+styleClub(adv)+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
     +(r?rapportHTML(adv):'<p class="note" style="margin:6px 0 0">Sans stratège, vous ignorez leurs plans. <button class="lien" data-act="vue-club" data-v="staff">En embaucher un</button></p>')+'</div></section>';
   h+='<section class="bloc">'+feuilleDeMatch()+'</section>';
   const tc=TACTIQUES[c.tactique||'equilibre'];
@@ -669,7 +816,7 @@ function pucesC(p){
   if(p.suspendu)h+=P('alerte','susp','Suspendu');
   if(p.sj%3)h+=P('jaune','jaune','🟨 '+p.sj%3);
   if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match.')+'>Prêté</span>';if(p.veteran)h+=P('trait','veteran','Vétéran');if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');if(p.mercenaire)h+=P('alerte','mercenaire','Mercenaire');
-  if(p.leg){const L=legendeDe(p.leg);h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+POUVOIRS[L.pv].nom+' » : '+POUVOIRS[L.pv].desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+POUVOIRS[L.pv].nom+'</span>'}
+  if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+POUVOIRS[L.pv].nom+' » : '+POUVOIRS[L.pv].desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+POUVOIRS[L.pv].nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles));
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
   if((p.sp||0)>=25)h+='<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+'</span>';
@@ -690,7 +837,7 @@ function causesMort(d){
   if(i.brutal)L.push(['Un adversaire déchaîné',esc(i.club||'L\'adversaire')+' jouait en consigne « Brutal » : +35 % de dégâts.']);
   if(i.rapport>=1.25)L.push(['Un colosse en face',esc(i.par||'Son bourreau')+' était bien plus fort'+(i.rapport>=1.5?' (près de deux fois sa force)':'')+'. Plus l\'écart de force est grand, plus le coup fait mal.']);
   if(i.boucher)L.push(['Un boucher légendaire',esc(i.par)+' est une légende au pouvoir « Boucher » : ses coups sont bien plus dangereux.']);
-  if(i.rob!==undefined&&i.rob<=40)L.push([revele(S,'c')?'Fragile':'Une constitution fragile',revele(S,'c')?'Sa robustesse était faible : les blessures étaient plus fréquentes et plus graves.':'Son profil caché le rendait plus vulnérable aux coups (vous le découvrirez au Grand Bol de Bois).']);
+  if(i.rob!==undefined&&i.rob<=40)L.push([revele(S,'c')?'Fragile':'Une constitution fragile',revele(S,'c')?'Sa robustesse était faible : les blessures étaient plus fréquentes et plus graves.':'Son profil caché le rendait plus vulnérable aux coups (vous le découvrirez '+quandRevele(S,'c')+').']);
   if(!i.prudent&&!L.length)L.push(['La malchance','Rien de particulier : chaque coup a une petite chance d\'être fatal, même dans un match sans enjeu. C\'est rare, et c\'est le Wood Bowl.']);
   return L;
 }
@@ -708,7 +855,7 @@ function vueDeuil(){
     +'<div class="deuil-portrait"><img alt="" src="'+img(d.race,d.tete)+'"><span class="crepe"></span></div>'
     +'<h2>† '+esc(d.nom)+'</h2>'
     +'<p class="deuil-sous">'+esc(d.poste)+' · '+RACES[d.race].nom.toLowerCase()+(d.age?' · '+d.age+' ans':'')+'</p>'
-    +'<p class="deuil-recit">'+ilElle(d,1)+' est '+accorde(d,'tombé','tombée')+' '+momentMort(i)+(d.coupe?' en <b>Coupe du Gourdin</b>':' lors de la <b>journée '+d.jour+'</b>')+(i.club?', contre <b>'+esc(i.clubNom||i.club)+'</b>':'')+(i.par?', sous les coups de <b>'+esc(i.par)+'</b>'+(i.parPoste?' ('+i.parPoste.toLowerCase()+')':''):'')+'. '+ilElle(d,1)+' a quitté l\'équipe pour toujours.</p>'
+    +'<p class="deuil-recit">'+ilElle(d,1)+' est '+accorde(d,'tombé','tombée')+' '+momentMort(i)+(d.coupe?' en <b>'+nomCoupe()+'</b>':' lors de la <b>journée '+d.jour+'</b>')+(i.club?', contre <b>'+esc(i.clubNom||i.club)+'</b>':'')+(i.par?', sous les coups de <b>'+esc(i.par)+'</b>'+(i.parPoste?' ('+i.parPoste.toLowerCase()+')':''):'')+'. '+ilElle(d,1)+' a quitté l\'équipe pour toujours.</p>'
     +'<p class="deuil-carriere">'+pl(d.matchs,'match')+' · '+pl(d.buts,'but')+(d.sb?' · '+pl(d.sb,'adversaire sorti','adversaires sortis'):'')+(d.saisons?' · '+pl(d.saisons+1,'saison')+' au club':' · sa première saison')+'</p>'
     +'<h3>Pourquoi ?</h3><ul class="deuil-causes">'+C.map(c=>'<li><b>'+c[0]+'</b><span>'+c[1]+'</span></li>').join('')+'</ul>'
     +'<details class="regles"><summary>Protéger les autres</summary><ul>'+protections().map(t=>'<li><span>'+t+'</span></li>').join('')+'</ul></details>'
@@ -737,14 +884,14 @@ function chezVous(p,vu){
   const moi=moiT();if(!moi)return'';const v=notePoste(p,vu||null);
   const L=moi.joueurs.filter(x=>x!==p&&x.id!==p.id&&x.poste===p.poste&&!x.mort).sort((a,b)=>notePoste(b)-notePoste(a));
   if(!L.length)return'<div class="chez-vous"><small>Chez vous :</small> <span class="cv-vide">aucun '+p.poste.toLowerCase()+'</span></div>';
-  return'<div class="chez-vous"><small>Vos '+POSTES[p.poste].pl.toLowerCase()+' :</small> '+L.map(x=>{const d=notePoste(x)-v;return'<span class="cv '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="'+esc(x.nom)+' : valeur au poste '+notePoste(x)+', '+x.age+' ans">'+esc(x.nom.split(' ')[0])+' <b>'+notePoste(x)+'</b></span>'}).join('')+'</div>';
+  return'<div class="chez-vous"><small>Vos '+(POSTES[p.poste]||POSTES.Cogneur).pl.toLowerCase()+' :</small> '+L.map(x=>{const d=notePoste(x)-v;return'<span class="cv '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="'+esc(x.nom)+' : valeur au poste '+notePoste(x)+', '+x.age+' ans">'+esc(x.nom.split(' ')[0])+' <b>'+notePoste(x)+'</b></span>'}).join('')+'</div>';
 }
 /* le tiroir « Mon équipe », ouvrable pendant les transactions */
 function boutonTiroir(){return(fiche!==null||offre||tiroir||clubVu!==null)?'':'<button class="btn-tiroir" data-act="tiroir">👥 Mon équipe</button>'}
 function vueTiroir(){
   const moi=moiT();const L=moi.joueurs.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)||notePoste(b)-notePoste(a));
   return'<div class="voile bas" data-act="voile"><div class="tiroir" role="dialog" aria-label="Mon équipe"><div class="tiroir-t"><b>Mon équipe</b><span>'+moi.joueurs.length+' / '+MAX_EFFECTIF+' joueurs · '+masseSalariale(moi)+' po de salaires par match</span><button class="discret" data-act="fermer">Fermer</button></div>'
-    +'<table class="mini-eq"><thead><tr><th></th><th>Joueur</th><th title="Valeur au poste">Val.</th><th>FOR</th><th>VIT</th><th>BAL</th><th>Âge</th></tr></thead><tbody>'
+    +'<table class="mini-eq"><thead><tr><th></th><th>Joueur</th><th title="Valeur au poste">Val.</th><th>FOR</th><th>VIT</th><th>ADR</th><th>Âge</th></tr></thead><tbody>'
     +L.map(p=>'<tr><td><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span></td><td><button class="lien" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><small>'+p.poste+(p.retraite?' · dernière saison':'')+(dispo(p)?'':' · indisponible')+'</small></td><td class="val">'+notePoste(p)+'</td>'
       +STATS.map(k=>'<td class="r'+rangStat(p,k)+'">'+p[k]+'</td>').join('')+'<td>'+p.age+'</td></tr>').join('')
     +'</tbody></table><p class="note" style="margin:6px 0 0">Val. = valeur au poste. En doré, la note principale de chaque poste.</p></div></div>';
@@ -753,7 +900,8 @@ function vueTiroir(){
 function profilCacheHTML(p){
   if(!p.h)return'';
   return'<div class="savoir cache"><small>Profil caché</small>'+CACHE_IDS.map(k=>{const C=CACHE[k];
-    if(!revele(S,k))return'<div class="pc"><span>'+C.nom+'</span><span class="pc-inc"'+aide(C.desc+' '+C.rev)+'>? · révélé '+DIVS[C.div].en+'</span></div>';
+    /* une note pas encore révélée : on sait qu'elle existe et quand on la découvrira, sans savoir ce qu'elle mesure */
+    if(!revele(S,k))return'<div class="pc"><span>Note mystère</span><span class="pc-inc"'+aide('Une qualité cachée de ce joueur. Personne ne sait encore ce qu\'elle mesure : vous le découvrirez '+quandRevele(S,k)+'.')+'>? · révélée '+quandRevele(S,k)+'</span></div>';
     const n=niveauCache(p.h[k]);return'<div class="pc"><span>'+C.nom+'</span><span class="pips n'+n+'"'+aide(C.desc)+'>'+'●'.repeat(n+1)+'<i>'+'●'.repeat(4-n)+'</i> '+motCache(k,p.h[k])+'</span></div>'}).join('')+'</div>';
 }
 function pucesCache(p){
@@ -777,9 +925,9 @@ function vuePret(){
 }
 /* la coupe */
 function blocCoupe(){
-  const C=S.coupe;if(!C)return'<section class="bloc"><h2>Coupe du Gourdin</h2><div class="panneau"><p class="note" style="margin:0">La prochaine Coupe du Gourdin commencera avec la prochaine saison.</p></div></section>';
+  const C=S.coupe;if(!C)return'<section class="bloc"><h2>'+nomCoupe()+'</h2><div class="panneau"><p class="note" style="margin:0">La prochaine '+nomCoupe()+' commencera avec la prochaine saison.</p></div></section>';
   const nom=id=>{const T=equipeCoupe(S,id);return T?(id===0?'<b>'+esc(T.court)+'</b>':esc(T.court)+(T.invite?' <small>('+DIVS[T.div].court+')</small>':'')):'?'};
-  let h='<section class="bloc"><h2>Coupe du Gourdin <small>à élimination directe</small></h2><div class="panneau coupe">';
+  let h='<section class="bloc"><h2>'+nomCoupe()+' <small>à élimination directe</small></h2><div class="panneau coupe">';
   h+='<p class="note" style="margin:0 0 8px">Les 6 clubs de la ligue et 2 invités d\'autres divisions. Un seul match par tour, joué juste après la journée de championnat : vos joueurs enchaînent deux matchs. En cas d\'égalité, tirs au but. Victoire finale : '+Math.round(COUPE_VICTOIRE*divDe(S).argent)+' po, et un trophée.</p>';
   TOURS_COUPE.forEach((t,n)=>{const fait=C.tours[n],pr=C.tableau[n];
     h+='<div class="tour-c"><span class="t">'+t.nom+' · après la journée '+(t.apres+1)+'</span>';
@@ -793,7 +941,7 @@ function blocCoupe(){
 function encartCoupe(){
   const c=prochainTourCoupe(S);if(!c||!c.maintenant)return'';
   if(!c.enCourse)return'';
-  return'<section class="bloc"><div class="panneau coupe-ordre"><span class="t">Coupe du Gourdin · '+c.tour.nom.toLowerCase()+'</span><p style="margin:2px 0 8px">Juste après ce match, vous affrontez <b>'+esc(c.adv.nom)+'</b>'+(c.adv.invite?' (invité de la '+DIVS[c.adv.div].nom+')':'')+' en coupe. Vos joueurs enchaînent deux matchs : la forme va fondre.</p>'
+  return'<section class="bloc"><div class="panneau coupe-ordre"><span class="t">'+nomCoupe()+' · '+c.tour.nom.toLowerCase()+'</span><p style="margin:2px 0 8px">Juste après ce match, vous affrontez <b>'+esc(c.adv.nom)+'</b>'+(c.adv.invite?' (invité de la '+DIVS[c.adv.div].nom+')':'')+' en coupe. Vos joueurs enchaînent deux matchs : la forme va fondre.</p>'
     +'<div class="seg"><button data-act="coupe-rot" data-v="0" aria-pressed="'+!S.choix.coupeRot+'">Équipe type</button><button data-act="coupe-rot" data-v="1" aria-pressed="'+!!S.choix.coupeRot+'">Faire tourner</button></div>'
     +'<p class="note" style="margin:6px 0 0">'+(S.choix.coupeRot?'Vos remplaçants démarreront le match de coupe. Les titulaires se reposent un peu.':'Vos titulaires jouent les deux matchs. Plus fort en coupe, mais plus fatigués ensuite.')+'</p></div></section>';
 }
@@ -812,14 +960,14 @@ function ligneJ(p,mode,rang,nb){
     d=p.blesse>0?'<span class="note" style="margin:0">Aux soins</span>':'<div class="entr-mini">'+Object.keys(ENTR).map(k=>'<button data-act="entr" data-id="'+p.id+'" data-v="'+k+'" aria-pressed="'+(p.entr===k)+'"'+(k===conseilEntr(p)?' class="conseil"':'')+' title="'+esc((k===conseilEntr(p)?'Conseillé. ':'')+AIDE[k]+(k!=='repos'&&p[k]>=p.cap[k]?' Plafond atteint.':''))+'"'+(k!=='repos'&&p[k]>=p.cap[k]?' disabled data-max="1"':'')+'>'+(k==='repos'?'Rep.':ENTR[k].court)+(k!=='repos'&&p[k]>=p.cap[k]?'<small>MAX</small>':'')+'</button>').join('')+'</div>';
   }
   return'<div class="lj'+(out?' out':'')+(tit&&mode==='equipe'?' tit':'')+(p.leg?' leg':'')+'"><button class="lj-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" style="--c:'+moi.couleur+'" aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"><span>'+POSTES[p.poste].court+'</span></button>'
-    +'<div class="lj-c"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><span class="age"'+aide(etapeAge(p.age||25)[1]+' : '+etapeAge(p.age||25)[2]+'.')+'>'+ageCourt(p)+'</span>'
-    +'<div class="lj-s">'+vp+st('FOR','f')+st('VIT','v')+st('BAL','t')+'<span'+aide('Spécialité '+SPECIALITES[p.race].nom+' : '+SPECIALITES[p.race].desc)+'>SPÉ <b>'+(p.sp||0)+'</b></span><span class="fo '+(p.forme>=65?'b':p.forme>=40?'m':'f')+'"'+aide(AIDE.Forme)+'>FORME <b>'+Math.round(p.forme)+'</b></span></div>'
+    +'<div class="lj-c"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+pastillePlace(p,mode)+'<span class="age"'+aide(etapeAge(p.age||25)[1]+' : '+etapeAge(p.age||25)[2]+'.')+'>'+ageCourt(p)+'</span>'
+    +'<div class="lj-s">'+vp+st('FOR','f')+st('VIT','v')+st('ADR','t')+'<span'+aide('Spécialité '+SPECIALITES[p.race].nom+' : '+SPECIALITES[p.race].desc)+'>SPÉ <b>'+(p.sp||0)+'</b></span><span class="fo '+(p.forme>=65?'b':p.forme>=40?'m':'f')+'"'+aide(AIDE.Forme)+'>FORME <b>'+Math.round(p.forme)+'</b></span></div>'
     +'<div class="lj-f"'+aide(AIDE.Forme)+'><i class="'+(p.forme>=65?'b':p.forme>=40?'m':'f')+'" style="width:'+Math.round(p.forme)+'%"></i></div>'
     +'<div class="puces">'+pucesC(p)+pucesCarriere(p)+pucesCache(p)+'</div></div><div class="lj-d">'+d+'</div></div>';
 }
 function resumeEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const n=compterPostes(T.id===0?T.joueurs.filter(p=>dispo(p)&&p.titulaire):tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||n.Cogneur>=5||n.Coureur>=4||n.Passeur>=4?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun bonus d\'équipe actif.</span>')+'</div>';
 }
 function ongletEquipe(){
@@ -828,12 +976,12 @@ function ongletEquipe(){
   let h='<section class="bloc"><div class="panneau compact">'+resumeEtats(moi)+'<div class="ligne-boutons"><button class="discret or" data-act="auto">Composition auto</button><button class="discret" data-act="guide" data-v="compo">Synergies et conseils</button></div></div>';
   const choisis=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste));
   const autos=tit.filter(p=>!p.titulaire);const banc=autos.concat(reste);
-  h+='<p class="soustitre">Titulaires · '+choisis.length+' sur 5</p>'+choisis.map(p=>ligneJ(p,'equipe',0)).join('');
-  for(let k=choisis.length;k<5;k++){const a=autos[k-choisis.length];h+='<div class="place-libre"><b>Place libre</b><span>'+(a?'Si vous ne choisissez personne, <b>'+esc(a.nom)+'</b> ('+a.poste.toLowerCase()+') entrera. Touchez « Titulaire » sur un joueur du banc.':'Plus personne de disponible : un stagiaire très faible jouera. <button class="lien" data-act="pret">Emprunter un joueur pour ce match</button>')+'</span></div>'}
+  h+='<p class="soustitre">Titulaires · '+choisis.length+' sur '+NB_TIT+'</p>'+choisis.map(p=>ligneJ(p,'equipe',0)).join('');
+  for(let k=choisis.length;k<NB_TIT;k++){const a=autos[k-choisis.length];h+='<div class="place-libre"><b>Place libre</b><span>'+(a?'Si vous ne choisissez personne, <b>'+esc(a.nom)+'</b> ('+a.poste.toLowerCase()+') entrera. Touchez « Titulaire » sur un joueur du banc.':'Plus personne de disponible : un stagiaire très faible jouera. <button class="lien" data-act="pret">Emprunter un joueur pour ce match</button>')+'</span></div>'}
   if(banc.length)h+='<p class="soustitre">Banc, dans l\'ordre d\'entrée</p>'+banc.map((p,i)=>ligneJ(p,'equipe',i+1,banc.length)).join('');
   if(out.length)h+='<p class="soustitre">Indisponibles</p>'+out.map(p=>ligneJ(p,'equipe',0,0)).join('');
   if(S.phase==='saison'){
-    if(valides<5)h+='<p class="note alerte">Moins de 5 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
+    if(valides<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
 
   }
   return h+'</section>';
@@ -841,7 +989,7 @@ function ongletEquipe(){
 function ongletEntr(){
   const moi=moiT();
   let h='<section class="bloc"><div class="panneau compact"><div class="ligne-boutons"><span class="t" style="margin:0">Tous :</span>'+Object.keys(ENTR).map(k=>'<button class="discret" data-act="entr-tous" data-v="'+k+'">'+(k==='repos'?'Repos':ENTR[k].court)+'</button>').join('')+'</div>'
-    +'<button class="discret or" data-act="repos-fatigues" style="margin-top:8px">Reposer les joueurs sous 55 de forme</button><p class="note" style="margin:6px 0 0"><b>Repos</b> : la forme remonte. <b>FOR, VIT, BAL, SPÉ</b> : la note progresse, mais le joueur se fatigue. Règle simple : sous 55 de forme, repos. Le choix est gardé d\'une semaine à l\'autre.</p></div>';
+    +'<button class="discret or" data-act="repos-fatigues" style="margin-top:8px">Reposer les joueurs sous 55 de forme</button><p class="note" style="margin:6px 0 0"><b>Repos</b> : la forme remonte. <b>FOR, VIT, ADR, SPÉ</b> : la note progresse, mais le joueur se fatigue. Règle simple : sous 55 de forme, repos. Le choix est gardé d\'une semaine à l\'autre.</p></div>';
   h+=moi.joueurs.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)).map(p=>ligneJ(p,'entr')).join('');
   return h+'</section>';
 }
@@ -857,11 +1005,19 @@ function vueVestiaire(){
   if(!inter)h+='<div class="barre-jouer"><button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button></div>';
   return h;
 }
+/* LABO : l'attractivité du club */
+function blocAttractivite(T){
+  const a=attractivite(S,T);
+  return'<section class="bloc"><h2>Attractivité du club <small>'+a.score+' sur 100</small></h2><div class="panneau"><div class="ferveur"><i style="width:'+a.score+'%"></i></div>'
+    +'<p class="note" style="margin:0 0 6px">Un club attractif a plus de <b>choix</b>, pas de meilleurs candidats : '+(a.palier===2?'<b>2 candidats de plus</b> au marché chaque journée, et 5 candidats par poste de staff à l\'intersaison.':a.palier===1?'<b>1 candidat de plus</b> au marché chaque journée, et 4 candidats par poste de staff à l\'intersaison. Palier suivant à 60.':'aucun bonus pour l\'instant. Premier palier à 32, second à 60.')+'</p>'
+    +'<ul class="note" style="margin:0;padding-left:18px">'+a.detail.map(d=>'<li>'+d[0]+' : <b>'+d[1]+'</b> sur '+d[2]+'</li>').join('')+'</ul>'
+    +'<p class="note" style="margin:6px 0 0">Le classement n\'y compte pas. À l\'inverse, un club de la seconde moitié du tableau voit parfois se présenter un jeune prometteur qui veut du temps de jeu.</p></div></section>';
+}
 function vueClub(){
   const tabs=[['finances','Finances'],['stade','Stade'],['staff','Staff'],['options','Options']];
   if(!tabs.some(t=>t[0]===sous.club))sous.club='finances';
   const tout=vueClubComplet();
-  const g={finances:/Trésorerie|Ferveur/,stade:/stade/,staff:/Staff|Sponsor/,options:/Apparence/}[sous.club];
+  const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée/,staff:/Staff|Sponsor/,options:/Apparence/}[sous.club];
   let h=barreSous('club',tabs)+sections(tout,g);
   if(sous.club==='options')h+='<section class="bloc"><h2>Partie</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="titre">Écran titre</button><button class="discret" data-act="exporter" data-v="'+partieId+'">Exporter ce club</button><button class="discret danger" data-act="suppr" data-v="'+partieId+'">Supprimer ce club</button></div><p class="note">Votre club est sauvegardé automatiquement sur cet appareil, à chaque action. L\'écran titre permet de changer d\'équipe ou d\'en fonder une nouvelle.</p></div></section>';
   return h;
@@ -870,7 +1026,7 @@ function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Adversaires'],['calendrier','Calendrier']];
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';
   const t=S.phase==='saison'?tabs:tabs.slice(0,3);
-  const g={classement:/Classement/,coupe:/Coupe du Gourdin/,adversaires:/De qui/,calendrier:/calendrier/}[sous.ligue];
+  const g={classement:/Classement/,coupe:/Coupe du Gourdin|Coupe des Contrées/,adversaires:/De qui/,calendrier:/calendrier/}[sous.ligue];
   return barreSous('ligue',t)+sections(vueLigueComplet(),g);
 }
 function vueGuide(){
@@ -893,17 +1049,17 @@ function vueGuide(){
       +'<li><b>Les coups</b><span>Plus la consigne est brutale et vos cogneurs forts, plus l\'adversaire perd de joueurs. Un blessé ou un expulsé n\'est remplacé que s\'il reste un remplaçant : sinon on joue à 4.</span></li>'
       +'<li><b>Les coups du sort</b><span>Penalty (pot-de-vin), but en douce (fourbes, gobelins), arme secrète gobeline, assassinat elfe noir, esquive elfe, nain increvable.</span></li></ol>'
       +'<h4>D\'où viennent l\'attaque et la défense ?</h4><ul>'
-      +'<li><b>Les joueurs</b><span>Coureurs : attaque (vitesse surtout). Passeurs : attaque (balle surtout). Cogneurs : défense (force surtout). Chaque note est multipliée par la forme : un joueur à 40 de forme perd 12 %.</span></li>'
+      +'<li><b>Les joueurs</b><span>Coureurs : attaque (vitesse surtout). Passeurs : attaque (adresse surtout). Cogneurs : défense (force surtout). Pilier : défense, et il aide ses coureurs. Chaque note est multipliée par la forme : un joueur à 40 de forme perd 12 %.</span></li>'
       +'<li><b>Les bonus qui multiplient</b><span>États d\'équipe (de −10 % à +8 %), plan de jeu (jusqu\'à +10 %), contrer le plan adverse (+7 %), jouer à domicile (+5 %), consigne prudente (−6 % en attaque, +7 % en défense), suivre le conseil du stratège (+1 à +6 %), peuples (nains en défense, orques et humains partout).</span></li>'
       +'<li><b>Le marquage</b><span>Le joueur marqué perd 12 à 28 % d\'efficacité selon votre stratège ; votre attaque perd 3 %.</span></li></ul>'
       +'<p class="note">Le bouton « Comprendre et améliorer mes chances », dans Vestiaire › Match, rejoue votre prochain match des centaines de fois et montre l\'effet de chaque réglage.</p>',guide==='calcul')
     +sec('Conseils de composition','<ul>'
-      +'<li><b>La base</b><span>2 cogneurs, 2 coureurs, 1 passeur. Sans l\'un des trois postes : malus de 8 à 10 %.</span></li>'
-      +'<li><b>Sang pur</b><span>5 titulaires du même peuple : +8 % partout, mais toutes les faiblesses du peuple.</span></li>'
+      +'<li><b>La base</b><span>3 cogneurs, 2 coureurs, 1 passeur (ou 1 pilier et 2 cogneurs). Sans cogneur, coureur ou passeur : malus de 8 à 10 %.</span></li>'+LI_STYLES+''
+      +'<li><b>Sang pur</b><span>6 titulaires du même peuple : +8 % partout, mais toutes les faiblesses du peuple.</span></li>'
       +'<li><b>Alliances</b><span>Humain + nain + elfe : Vieille alliance et Pacte de l\'Ouest. Orque + gobelin + elfe noir : la Horde et les Coups tordus.</span></li>'
       +'<li><b>Joyeux bazar</b><span>4 peuples différents : +7 % en attaque. Glissez un humain pour calmer les rivalités.</span></li>'
       +'<li><b>Rivalités</b><span>Elfe et elfe noir, nain et orque, nain et gobelin se gênent. Un humain médiateur atténue.</span></li>'
-      +'<li><b>Formations</b><span>3 cogneurs pour le Mur défensif, 3 coureurs pour le Jeu au sol, 2 passeurs pour le Jeu aérien.</span></li></ul>',guide==='compo')
+      +'<li><b>Formations</b><span>4 cogneurs pour le Mur défensif, 3 coureurs pour le Jeu au sol, 2 passeurs pour le Jeu aérien.</span></li></ul>',guide==='compo')
     +sec('Tous les états d\'équipe','<ul>'+ETATS.map(e=>'<li class="'+(ids.has(e.id)?'actif':'')+'"><b>'+e.nom+(ids.has(e.id)?' · actif':'')+'</b><span>'+e.cond+' : '+e.effet+'.</span></li>').join('')+'</ul>')
     +sec('Peuples et spécialités','<ul>'+RACE_IDS.map(k=>'<li><b>'+RACES[k].pl+'</b><span>'+esc(ficheRace(k).replace(RACES[k].pl+'. ',''))+'</span></li>').join('')+'</ul>')
     +sec('Plans de jeu : qui bat qui','<ul>'+TACTIQUE_IDS.map(k=>'<li><b>'+TACTIQUES[k].nom+'</b><span>'+esc(TACTIQUES[k].desc)+(TACTIQUES[k].bat?' Bat le '+TACTIQUES[TACTIQUES[k].bat].nom.toLowerCase()+'.':'')+'</span></li>').join('')+'</ul><p class="note">Celui qui contre le plan adverse gagne +7 % en attaque et en défense.</p>',guide==='plans')
@@ -971,14 +1127,14 @@ const TUTO=[
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.vos-chances',titre:'Vos chances de gagner',texte:"Votre meilleur outil. Le jeu <b>rejoue le prochain match 300 fois</b> avec le vrai moteur : <b style=\"color:#3d7a1f\">vert</b> victoire, <b style=\"color:#9a7a00\">jaune</b> nul, <b style=\"color:#b3261e\">rouge</b> défaite.<br>La barre <b>se recalcule dès que vous changez un ordre</b> : tentez des choses et regardez-la bouger. Le bouton en dessous classe tous les réglages, du plus utile au plus nuisible."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.choix .seg',titre:'La consigne',texte:"<b>Prudent</b> : moins de blessés et de cartons chez vous, mais −6 % en attaque.<br><b>Normal</b> : l'équilibre.<br><b>Brutal</b> : vous cognez bien plus et l'adversaire perd des joueurs… mais l'arbitre sort ses cartons.<br>Brutal convient aux équipes de cogneurs, prudent aux équipes fragiles (elfes)."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.seg.tactiques',titre:'Le plan de jeu',texte:"Comme pierre-feuille-ciseaux : <b>chaque plan en bat un autre</b>. Si le vôtre contre celui de l'adversaire : <b>+7 %</b> en attaque et en défense.<br>Certains plans demandent des postes : le Jeu au sol veut 2 coureurs, le Jeu aérien un passeur. Sans stratège, « Équilibré » ne risque rien."},
-  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.panneau.compact',titre:'Vos cinq titulaires',texte:"Cinq joueurs jouent. Il faut <b>au moins un cogneur, un coureur et un passeur</b>, sinon −8 à −10 %.<br>Les pastilles <b>dorées</b> sont vos bonus d'équipe (même peuple, alliances…), les <b>rouges</b> vos malus (rivalités). « Composition auto » fait un choix sûr."},
-  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.lj',titre:'Lire un joueur',texte:"Chaque poste a sa note clé :<ul><li><b>Cogneur</b> : la force, pour la défense et les coups ;</li><li><b>Coureur</b> : la vitesse, pour marquer ;</li><li><b>Passeur</b> : la balle, pour l'attaque et les passes.</li></ul>Touchez le portrait pour la carte complète. Touchez une pastille pour son explication."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.panneau.compact',titre:'Vos six titulaires',texte:"Six joueurs jouent. Le repère : <b>3 cogneurs, 2 coureurs, 1 passeur</b>, ou un pilier à la place d'un cogneur. Sans cogneur, coureur ou passeur : −8 à −10 %. Mais vous êtes libre : en alignant beaucoup de joueurs du même poste (5 cogneurs, 4 coureurs, 4 passeurs), l'équipe prend un <b>style</b> à elle, avec un point fort et un point faible.<br>Les pastilles <b>dorées</b> sont vos bonus d'équipe (même peuple, alliances…), les <b>rouges</b> vos malus (rivalités). « Composition auto » fait un choix sûr."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.lj',titre:'Lire un joueur',texte:"Chaque poste a sa note clé :<ul><li><b>Cogneur</b> : la force, pour la défense et les coups ;</li><li><b>Coureur</b> : la vitesse, pour marquer ;</li><li><b>Passeur</b> : l'adresse, pour l'attaque et les passes ;</li><li><b>Pilier</b> : la force. Facultatif : il protège vos passeurs et aide vos coureurs.</li></ul>Touchez le portrait pour la carte complète. Touchez une pastille pour son explication."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','entr'],cible:'.entr-mini',titre:'La forme, le piège n° 1',texte:"La forme <b>multiplie tout</b> : un joueur à 40 de forme perd 12 % de ses notes et se blesse plus. Chaque match fatigue. Chaque semaine, choisissez pour chacun : <b>repos</b> (il récupère) ou une <b>note à travailler</b> (il progresse mais se fatigue). Alternez ! Le bouton marqué <b>★</b> est la note la plus utile à travailler pour son poste : ▲▲ signale la note principale, ▲ la secondaire, la note grisée compte peu."},
   {ch:'Jouer',vue:'vestiaire',sous:['vestiaire','match'],cible:'.barre-jouer',titre:'Lancer la journée',texte:"Quand tout est prêt, lancez la journée. Le match est simulé en 8 temps forts : le camp le plus fort a le ballon plus souvent, puis son attaque affronte la défense adverse, avec une part de chance. Vous arrivez ensuite dans la gazette."},
   {ch:'Après le match',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="gazette"]',titre:'La gazette',texte:"« L'Écho du Gourdin » raconte chaque journée. Il se <b>feuillette</b> : touchez une rubrique en haut, utilisez les flèches, ou <b>glissez le doigt</b> pour tourner les pages. La page « L'analyse » explique <b>pourquoi</b> vous avez gagné ou perdu : lisez-la, c'est là qu'on apprend."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="marche"]',titre:'Le marché',texte:"Pour recruter. Les pastilles indiquent si la recrue <b>s'entend avec vos joueurs</b> (alliance) ou non (rivalité). Fauché ? Les <b>jeunes du pays</b> sont gratuits et progressent vite."},
   {ch:'Clé n° 3 : le club',vue:'club',sous:['club','finances'],cible:'.caisse',titre:"L'argent",texte:"Salaires et staff coûtent <b>à chaque match</b>. Billetterie, droits télé et sponsor rapportent. Dans le rouge, les huissiers bloquent les achats.<br>Dans l'onglet Club : signez un <b>sponsor</b>, embauchez un <b>stratège</b> (conseils, pronostic plus précis), un <b>préparateur</b> (progrès, récupération) ou un <b>chineur</b> (meilleur marché)."},
-  {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'À chaque journée, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les joueurs fatigués.</li><li><b>Équipe</b> : cinq titulaires en forme, un de chaque poste.</li><li><b>Ordres</b> : consigne et plan de jeu, en regardant la barre de chances.</li><li><b>Comprendre et améliorer</b> : essayez les meilleurs leviers.</li><li><b>Jouez</b>, puis lisez l'analyse dans la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>, dont « Comment se gagne un match ». Bonne saison !"}
+  {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'À chaque journée, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les joueurs fatigués.</li><li><b>Équipe</b> : six titulaires en forme.</li><li><b>Ordres</b> : consigne et plan de jeu, en regardant la barre de chances.</li><li><b>Comprendre et améliorer</b> : essayez les meilleurs leviers.</li><li><b>Jouez</b>, puis lisez l'analyse dans la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>, dont « Comment se gagne un match ». Bonne saison !"}
 ];
 let tuto=-1;
 function tutoAller(i){
@@ -999,7 +1155,10 @@ function vueTuto(){const t=TUTO[tuto];
 }
 
 const ONGLETS=[['vestiaire','Vestiaire'],['gazette','Gazette'],['ligue','Ligue'],['legendes','Légendes'],['marche','Marché'],['club','Club']];
-function rendre(){cacherBulle();
+/* LABO : si un écran plante, on l'affiche au lieu de rester bloqué en silence */
+function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font:14px sans-serif';d.textContent='Oups, un bug ('+ou+') : '+(e&&e.message||e)+'. Fais une capture et envoie-la à Juju.';document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}catch(_){}}
+function rendre(){try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}}
+function rendre0(){cacherBulle();
   if(!S){$app.innerHTML=({titre:vueTitre,solo:vueSolo,nouvelle:vueAccueil,multi:vueMulti,reglages:vueReglages}[ecran]||vueTitre)()+(message?vueMessage():'')+(confirmation?vueConfirm():'');return}
   /* en ligue entre amis (S.enLigue), on garde tous les écrans du solo ; ligue-ui.js remplace le marché par les enchères et ajoute un bandeau */
   const EL=!!S.enLigue&&!!window.LigueSolo;
@@ -1024,7 +1183,8 @@ function lancerJournee(){
   if((S.deuils||[]).some(d=>!d.vu))setTimeout(()=>{deuilSuivant();rendre()},1600);
   clearTimeout(finJournee);finJournee=setTimeout(()=>{Son.jouer('journal');setTimeout(()=>Son.jouer(g&&g.victoire>0?'fanfare':g&&g.victoire<0?'triste':'foule'),350)},2300);
 }
-function action(b,ev){
+function action(b,ev){try{return action0(b,ev)}catch(e){console.error(e);signalerPanne(e,'bouton '+(b&&b.dataset&&b.dataset.act||''))}}
+function action0(b,ev){
   const act=b.dataset.act,v=b.dataset.v,id=Number(b.dataset.id);const moi=S&&moiT();
   /* en ligue, ce qui touche à la caisse ou à l'effectif passe par le serveur */
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
@@ -1033,7 +1193,7 @@ function action(b,ev){
     case'son':Son.basculer(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
     case'peuple':accueil.nom=document.getElementById('club').value;accueil.race=v;break;
-    case'creer':{const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}if(!dejaVu)setTimeout(()=>tutoAller(0),300);vue='vestiaire';Son.jouer('fanfare');break}
+    case'creer':{const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}if(!dejaVu)setTimeout(()=>tutoAller(0),300);vue='vestiaire';Son.jouer('fanfare');break}
     case'vue':vue=v;numero=-1;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;break;
     case'tactique':S.choix.tactique=v;break;
@@ -1042,7 +1202,7 @@ function action(b,ev){
       if(p.titulaire){/* le retirer : il passe au banc, sa place reste libre jusqu'à ce que vous choisissiez */
         p.titulaire=false;p.auBanc=true}
       else{const choisis=moi.joueurs.filter(x=>dispo(x)&&x.titulaire);
-        if(choisis.length>=5){informer('Déjà 5 titulaires','Retirez d\'abord un titulaire (touchez son bouton « Titulaire »), puis choisissez qui le remplace.');break}
+        if(choisis.length>=NB_TIT){informer('Déjà 6 titulaires','Retirez d\'abord un titulaire (touchez son bouton « Titulaire »), puis choisissez qui le remplace.');break}
         p.titulaire=true;delete p.auBanc}
       Son.jouer('bascule');break}
     case'monter':deplacer(moi,id,-1);break;
@@ -1067,13 +1227,14 @@ function action(b,ev){
     case'oui':{const f=confirmation&&confirmation.fn;confirmation=null;if(f)f();Son.jouer('confirme');break}
     case'non':confirmation=null;break;
     case'ok':message=null;break;
-    case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}p.nom=n.slice(0,28)}fiche=null;break}
+    case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}(S.fame||[]).forEach(e=>{if(e.pid===p.id||(e.pid==null&&e.nom===p.nom&&e.tete===p.tete))e.nom=n.slice(0,28)});p.nom=n.slice(0,28)}fiche=null;break}
     case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN){moi.or-=COUT_SOIN;p.blesse--;Son.jouer('piece')}});break}
+    case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const m=decisionDepart(S,p,v==='filer'?'filer':v);if(v!=='promettre')fiche=null;informer('Décision prise',m)};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?(gratuitDe(p)?'Venu gratuitement, il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Arrivé depuis moins de '+MATCHS_AVANT_REVENTE+' matchs (encore '+(MATCHS_AVANT_REVENTE-p.arr)+'), son départ ne rapporte rien. Vous économisez '):'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){moi.or+=indemnite(p);moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null}});break}
     case'acheter':{const p=S.marche.find(p=>p.id===id);if(!p)break;const prix=prixMarche(S,p);
-      demander('Recruter '+p.nom+' ?',p.poste+' '+RACES[p.race].nom.toLowerCase()+'. Prix : <b>'+(prix?prix+' po':'gratuit')+'</b>, puis '+(p.gratuit?p.sal:salaire(p))+' po par match. '+(p.sexe==='f'?'Elle arrive':'Il arrive')+' tout de suite et s\'entraîne avant le prochain match.',(prix?'Recruter pour '+prix+' po':'Signer gratuitement'),()=>{
-        if((!prix||moi.or>=prix)&&moi.joueurs.length<MAX_EFFECTIF&&(p.gratuit||!huissiers(S))){moi.or-=prix;delete p.vu;delete p.coeur;p.titulaire=false;if(!p.gratuit)p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,prix);moi.joueurs.push(p);varierTetes(moi,p);Son.jouer('piece');
-          informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', balle '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
+      demander('Recruter '+p.nom+' ?',p.poste+' '+nomPeuple(p).toLowerCase()+'. Prix : <b>'+(prix?prix+' po':'gratuit')+'</b>, puis '+(p.gratuit?p.sal:salaire(p))+' po par match. '+(p.sexe==='f'?'Elle arrive':'Il arrive')+' tout de suite et s\'entraîne avant le prochain match.',(prix?'Recruter pour '+prix+' po':'Signer gratuitement'),()=>{
+        if((!prix||moi.or>=prix)&&moi.joueurs.length<MAX_EFFECTIF&&(p.gratuit||!huissiers(S))){moi.or-=prix;delete p.vu;delete p.coeur;delete p.flou;delete p.demande;delete p.club;delete p.libre;delete p.promesse;delete p.pepite;p.titulaire=false;if(!p.gratuit)p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,prix);moi.joueurs.push(p);varierTetes(moi,p);Son.jouer('piece');
+          informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
     case'filtre':filtre=v;break;
     case'sous':{const[a,b2]=v.split(':');sous[a]=b2;window.scrollTo(0,0);break}
     case'guide':guide=v||true;Son.jouer('carte');break;
@@ -1088,6 +1249,12 @@ function action(b,ev){
       const go=()=>{const r=reponseArrivee(S,id,oui);if(r)informer(oui||a.k==='depart'?'C\'est réglé':'Refus',esc(r),oui?'piece':'refus')};
       if(oui||a.k==='depart')demander(a.k==='depart'?(oui?'Laisser partir '+a.p.nom+' ?':'Retenir '+a.p.nom+' ?'):'Engager '+a.p.nom+' ?',a.k==='depart'?(oui?'Il quitte le club définitivement. Vous recevez '+a.indem+' po.':'Il reste, mais commencera la saison fatigué et grognon.'):(a.prime?'Prime : <b>'+a.prime+' po</b>. ':'')+''+(a.p.sexe==='f'?'Elle':'Il')+' arrive tout de suite dans votre effectif.',oui?'Confirmer':'Le retenir',go);else go();break}
     case'filtreR':filtreR=v;break;
+    case'vest':{const r=resoudreVestiaire(S,v);if(r)informer('Dans le vestiaire',esc(r),'piece');preparerOpts();break}
+    case'laboHapp':{S.laboHapp=true;if(!S.loi&&!S.loisChoix)tirerLois(S);poserArtefact(S,classement(S)[0]);if(S.coupe&&!S.coupe.tours.length&&!S.coupe.invites.some(T=>T.gloires)){const k=S.coupe.invites.length-1;S.coupe.invites[k]=equipeGloires(S,S.coupe.invites[k].id)}informer('Labo','Les happenings sont actifs dès maintenant : choisissez la loi de la saison dans le vestiaire. Les Vieilles Gloires sont invitées à la coupe.','piece');break}
+    case'loi':{const r=choisirLoi(S,v);if(r)informer('Loi de la saison',esc(r),'piece');break}
+    case'ambition':{const r=choisirAmbition(S,v);if(r)informer('Ambition',esc(r),'piece');break}
+    case'mise':{const r=choisirMise(S,v);if(r)informer('La mise',esc(r),'piece');break}
+    case'dynastie':demander('Fonder une nouvelle dynastie ?','Votre club actuel reste sauvegardé. Vous repartez en quatrième division avec un nouveau club, mais pas les mains vides : votre musée vous suit, votre plus grand joueur devient votre préparateur, et vous recevez 40 po de plus.','Fonder',()=>{const moi=moiT();const best=moi.joueurs.filter(p=>!p.mort).sort((a,b)=>valeur(b)-valeur(a))[0];HERITAGE={club:moi.nom,court:moi.court,musee:(S.musee||[]).slice(),retires:(S.retires||[]).slice(),records:S.records||null,ancien:best?best.nom:null,titres:S.titresD1||0};quitterPartie();ecran='nouvelle';rendre()});break;
     case'evt':{const r=resoudreEvenement(S,v==='1');if(r)informer(v==='1'?'C\'est fait':'Rebondissement',esc(r),'piece');else Son.jouer('refus');preparerOpts();break}
     case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
     case'theme':appliquerTheme(v);break;
@@ -1137,7 +1304,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;
-  if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
+  if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else if(b.dataset.v==='cadre')filtreC=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
   if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else O[id]={k:b.value[0]==='c'?'cible':'garde',id:Number(b.value.slice(2))};Son.toucher();Son.jouer('bascule');sauver();rendre();return}

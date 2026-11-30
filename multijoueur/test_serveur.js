@@ -107,8 +107,20 @@ const H=3600000;
   }
   verifier(journees===nJ&&pub().phase==='inter','saison complète de '+nJ+' journées, puis intersaison');
   verifier(new Date(pub().echeance).getTime()-now===3*24*H,'intersaison de 3 jours');
+  /* --- LABO : outils du commissaire --- */
+  const lois=priv().loisChoix||[];verifier(lois.length===3,'trois lois proposées à l\'intersaison');
+  verifier((await D('u2',{action:'loi',ligue:L,loi:lois[0]})).erreur,'seul le commissaire choisit la loi');
+  verifier((await D('u0',{action:'loi',ligue:L,loi:'nimporte'})).erreur,'loi non proposée refusée');
+  verifier((await D('u0',{action:'loi',ligue:L,loi:lois[1]})).ok&&(await D('u0',{action:'loi',ligue:L,loi:lois[2]})).ok&&priv().loiProchaine===lois[2],'le commissaire peut changer d\'avis');
+  const or0=priv().teams[1].or;
+  verifier((await D('u0',{action:'caisse',ligue:L,club:1,po:999})).erreur,'montant trop gros refusé');
+  verifier((await D('u2',{action:'caisse',ligue:L,club:1,po:10})).erreur,'seul le commissaire corrige une caisse');
+  verifier((await D('u0',{action:'caisse',ligue:L,club:1,po:-12,motif:'Amende <b>test</b>'})).ok&&priv().teams[1].or===or0-12&&/retire 12 po/.test(priv().ligueNews[0].t)&&!/</.test(priv().ligueNews[0].t),'caisse corrigée et annoncée à tous');
+  const su=await D('u1',{action:'suivi',ligue:L});verifier(su.ok&&su.clubs.length>=3&&su.clubs.every(c=>typeof c.mises==='number'&&c.montant===undefined),'l\'adjoint voit qui est prêt, sans les montants');
+  verifier((await D('u2',{action:'suivi',ligue:L})).erreur,'un simple membre ne voit pas le suivi');
   now=new Date(pub().echeance).getTime()+1000;t=await J.tick(db,now);
   verifier(t[0].fait==='reprise'&&pub().phase==='saison'&&pub().etape==='mercato'&&priv().saison===2,'saison 2 lancée');
+  verifier(priv().loi===lois[2],'la loi choisie par le commissaire est en vigueur');
   /* --- soirée éclair : un match toutes les 12 minutes --- */
   verifier((await D('u0',{action:'reglages',ligue:L,reglages:{rythmeMin:12}})).ok,'réglage « soirée éclair »');
   const t0=now;let m=0;for(let k=0;k<8;k++){now=new Date(pub().echeance).getTime()+1000;await J.tick(db,now);if(pub().etape==='mercato')m++}

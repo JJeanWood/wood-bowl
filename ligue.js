@@ -12,7 +12,7 @@
    Entre-temps : appliquerAction(S,T,action) pour la gestion (stade, staff, sponsor…), appliquerEchange(S,e) entre amis.
    Une mise : {club: index du club, joueur: id du joueur, montant: po}. */
 
-const BUDGET_DRAFT=260,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=5,SEUIL_JEUNE=6;
+const BUDGET_DRAFT=260,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
 const REGLAGES_LIGUE={budget:BUDGET_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
@@ -216,7 +216,7 @@ function appliquerOrdres(S,T,o){
 
 /* ---------- Gestion du club ---------- */
 /* Une action de gestion d'un club humain. Renvoie {ok:true,msg} ou {erreur:'…'}.
-   stade {id} · embaucher {role,i} · licencier {role} · sponsor {id} · evenement {oui} · soigner {id} · renvoyer {id}
+   stade {id} · embaucher {role,i} · licencier {role} · sponsor {id} · evenement {oui} · vestiaire {v} · soigner {id} · renvoyer {id}
    pret {id} (prêt d'urgence) · funerailles {i} · arrivee {i,oui} · lister {id} · offres · offre {i}
    echangeIA {cible,donne:[ids],po} (avec un club de l'ordinateur, à l'intersaison) */
 function appliquerAction(S,T,a){
@@ -232,6 +232,7 @@ function appliquerAction(S,T,a){
     case'licencier':{if(!T.staff[a.role])return ko('Ce poste est déjà vacant.');delete T.staff[a.role];if(a.role==='strat')g.rapport=null;return ok()}
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}
     case'evenement':{if(!g.evt)return ko('Rien à décider pour l\'instant.');const m=resoudreEvenement(S,!!a.oui,T);return ok(m)}
+    case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;return ok()}
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
@@ -288,7 +289,8 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
-  const cacher=p=>{if(!p)return;if(p.h){if(CACHE_IDS.some(k=>p.h[k]>=85))p.brume=true;delete p.h}if(p.mortInfo)delete p.mortInfo.rob};
+  /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
+  const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   delete V.opts;delete V.memo;delete V._recents;delete V.srv; /* srv contient la graine du hasard : elle ne sort pas du serveur */
   V.teams.forEach(T=>{
     T.joueurs.forEach(cacher);
@@ -298,16 +300,18 @@ function vuePour(S,id){
     }
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});
-      if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);(g.deuils||[]).forEach(d=>{if(d.info)delete d.info.rob})}
+      if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
   });
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>T.joueurs.forEach(cacher));
   if(V.draft&&V.draft.vivier)V.draft.vivier.forEach(cacher);
   V.marche=(V.marche||[]).map(p=>{
     const vu=(p.vuPar&&p.vuPar[id])||null;cacher(p);
-    const q={id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,leg:p.leg,pv:p.pv,brume:p.brume,sp:p.sp,forme:p.forme,plancher:p.plancher,vu};
+    const q={id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,leg:p.leg,pv:p.pv,brume:p.brume,sp:p.sp,forme:p.forme,plancher:p.plancher,vu,h:p.h};
     if(p.leg){q.f=p.f;q.v=p.v;q.t=p.t} /* une légende est connue de tous */
     return q;
   });
+  /* LABO : balayage final, pour ne rien oublier (dilemmes du vestiaire, arrivées, joueurs cités…) */
+  (function balayer(o,d){if(!o||typeof o!=='object'||d>9)return;if(Array.isArray(o)){o.forEach(x=>balayer(x,d+1));return}if(o.h&&typeof o.h==='object'&&o.nom!==undefined)cacher(o);Object.keys(o).forEach(k=>{if(k!=='h')balayer(o[k],d+1)})})(V,0);
   V.moi=id;
   return V;
 }

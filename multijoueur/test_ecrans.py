@@ -36,6 +36,9 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await pg.add_init_script(INIT)
         await pg.goto('file://' + RACINE + '/index.html'); await pg.wait_for_timeout(600)
+        # le Labo ne charge pas les écrans de ligue (il ne se joue qu'en solo) : on les ajoute pour le test
+        if not await pg.evaluate("typeof vueLigueAmis==='function'"):
+            await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)
         txt = lambda: pg.evaluate("document.body.innerText")
         async def changer(uid):
             await pg.evaluate("(u)=>{window.__uid=u;try{localStorage.removeItem('woodbowl-code')}catch(e){};Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,code:null,onglet:'ligue',mises:{},saisie:{}});ecran='multi';rendre()}", uid)
@@ -70,6 +73,10 @@ async def main():
         verifier('Lancer la draft ?' in await txt(), 'confirmation avant de lancer')
         await clic('[data-act="oui"]'); await pg.wait_for_timeout(600)
         verifier('Draft · premier tour' in await txt(), 'écran de draft affiché')
+        verifier('Le conseiller de draft' in await txt() and 'repère ~' in await txt(), 'conseiller de draft et repères de prix')
+        await pg.screenshot(path=SORTIE + '/ecran_draft_conseil.png', full_page=False)
+        await clic('[data-l="onglet"][data-v="guide"]'); verifier('Le Wood Bowl entre amis' in await txt(), 'guide de la ligue'); await pg.screenshot(path=SORTIE + '/ecran_guide.png', full_page=True)
+        await clic('[data-l="onglet"][data-v="ligue"]')
         n = await pg.locator('.lg-carte').count(); verifier(n == 36, '36 joueurs au vivier pour 3 amis : ' + str(n))
         # --- mises de u0
         ids = await pg.evaluate("LG.L.etat.draft.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)).slice(0,10).map(p=>[p.id,p.plancher])")
@@ -136,6 +143,19 @@ async def main():
         await clic('[data-l="sortirClub"]'); verifier(not await solo() and 'classement' in (await txt()).lower(), 'retour aux écrans de la ligue')
         # --- le créateur envoie un cadeau à son propre club, puis un joueur sur mesure
         await clic('[data-l="onglet"][data-v="commissaire"]'); verifier('Créateur' in await txt() and 'Rythme de la ligue' in await txt(), 'rythme et créateur affichés')
+        # LABO : notifications dans l'appli
+        await pg.evaluate("localStorage.removeItem('woodbowl-vu-'+LG.id);LG.ordres=null;LG.mises={};window.__maintenant=()=>Date.parse(LG.L.etat.horaires.mercato)-3600000"); await clic('[data-l="onglet"][data-v="ligue"]'); n_avis = await pg.locator('.lg-avis .avis').count()
+        if not n_avis: print(await pg.evaluate("JSON.stringify([LG.L.phase,LG.L.etape,(LG.gazettes||[]).length,!!LG.ordres,LG.L.etat.horaires])"))
+        verifier(n_avis >= 1 and 'mercato ferme dans 1 h' in await txt(), 'notifications affichées : ' + str(n_avis)); await pg.screenshot(path=SORTIE + '/ecran_avis.png')
+        await pg.evaluate("window.__maintenant=()=>Date.parse(LG.L.etat.horaires.match)-3*3600000;rendre()"); verifier('pas réglée pour le match de ce soir' in await txt(), 'rappel : équipe pas réglée')
+        await pg.evaluate("delete window.__maintenant;rendre()")
+        await clic('[data-l="onglet"][data-v="commissaire"]')
+        # LABO : outils du commissaire
+        await clic('[data-l="suivi"]'); await pg.wait_for_timeout(400)
+        verifier('réglée' in await txt() or 'pas encore' in await txt(), 'tableau « Qui est prêt ? »')
+        await pg.fill('[data-cs="po"]', '-7'); await pg.fill('#lg-cs-motif', 'Amende pour retard'); await clic('[data-l="caisse"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(500); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        verifier('Amende pour retard' in json.dumps(await pg.evaluate("LG.L.etat.ligueNews||[]"), ensure_ascii=False), 'caisse corrigée et annoncée')
+        await pg.screenshot(path=SORTIE + '/ecran_commissaire_outils.png', full_page=True)
         await pg.fill('[data-hap="po"]', '40'); await pg.fill('#lg-hap-texte', 'Merci pour tes retours.'); await clic('[data-l="happening"]'); await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500); verifier('Merci pour tes retours.' in await txt(), 'le don attend dans le vestiaire, rubrique Rebondissement')
         av = await pg.evaluate("S.teams[0].or"); await clic('[data-act="evt"][data-v="1"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)

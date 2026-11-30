@@ -173,3 +173,144 @@ function auFeminin(t){
     return t;
   };
 })();
+
+/* ================= LABO : LES COULISSES DE LA GAZETTE =================
+   Une page de plus à chaque numéro : l'interview d'après-match, puis deux rubriques tirées parmi celles
+   qui ont quelque chose à dire ce jour-là (chiffre du jour, courrier des lecteurs, bruits de taverne,
+   classement des buteurs et des bouchers, carnet des records, horoscope, dessin de la semaine).
+   Et l'avant-match du prochain adversaire, en page « La ligue ».
+   Tirages avec leur propre graine : le moteur ne consomme pas un tirage de plus, les matchs restent identiques. */
+function coulisses(S,res,x,i){
+  const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S.teams[i===0?res.ext:res.dom];
+  let h=2166136261;(S.saison+'|'+x.jour+'|'+moi+'|'+res.score.join('-')+'|'+M.nom).split('').forEach(c=>{h=Math.imul(h^c.charCodeAt(0),16777619)});
+  const rg=graine(h>>>0),pk=a=>a[Math.floor(rg()*a.length)];
+  const mem=S.memoC||(S.memoC={});
+  const tire=(cat,pool)=>{const vus=mem[cat]||(mem[cat]=[]);let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));if(!L.length){vus.length=0;L=pool.map((_,k)=>k)}const k=pk(L);vus.push(k);if(vus.length>40)vus.shift();return pool[k]};
+  const F=(t,v)=>elide(remplir(t,v));
+  const nous=res.score[i],eux=res.score[o],r=nous>eux?'v':nous<eux?'d':'n',ecart=Math.abs(nous-eux);
+  const fem=nom=>sexeDe(S,nom)==='f';
+  const mesJ=res.joueurs[i].slice().sort((a,b)=>b.note-a.note);
+  const best=mesJ[0],flop=mesJ[mesJ.length-1];
+  const prenom=n=>n?n.split(' ')[0]:'';
+  const leurs=res.ev.filter(e=>e.c===o&&e.s).length;
+  const f=faitsDuMatch(res);
+  /* ---------- 1. L'interview ---------- */
+  const expulse=res.ev.find(e=>e.c===i&&(e.k==='rouge'||e.k==='rouge2'));
+  const touche=res.ev.find(e=>e.c===o&&(e.k==='grave'||e.k==='mort'));
+  const triple=f.triple&&f.triple.c===i?f.triple.nom:null;
+  let qui=best,situ=r;
+  if(triple){qui=mesJ.find(j=>j.nom===triple)||best;situ='triple'}
+  else if(expulse&&rg()<.5){qui=mesJ.find(j=>j.nom===expulse.j)||best;situ='expulse'}
+  else if(touche&&rg()<.6&&touche.k!=='mort'){situ='touche'}
+  else if(r==='v'&&f.remontada&&f.W===i)situ='remontada';
+  else if(r==='d'&&ecart>=3)situ='raclee';
+  const ITW={
+    v:[["Qu'est-ce qui a fait la différence ?","On a joué simple : on cogne, on court, on marque. Dans cet ordre-là, de préférence."],["Vous vous attendiez à gagner ?","Moi oui. Le reste de l'équipe, je ne sais pas, ils ne m'ont pas dit."],["Un mot pour vos supporters ?","Merci d'être venus. Et pardon à celui qui a reçu la balle sur la tête : c'était pour {prenomB}."],["Comment allez-vous fêter ça ?","Une chope. Peut-être deux. Le coach a dit une, alors disons une grande."],["Le match a-t-il été facile ?","Facile, non. J'ai encore l'empreinte d'un crampon {deA} sur la joue. Mais on l'a voulu plus qu'eux."],
+      ["Le secret de cette victoire ?","La soupe aux choux du cuisinier. Je ne dis pas que c'est légal, je dis que ça marche."],["Vous pensez au titre ?","Je pense au prochain match. Et un peu au titre. Et beaucoup au repas de ce soir."],["Votre adversaire vous a-t-il surpris ?","Oui, au début. Ensuite on l'a surpris aussi, et plus fort."],["Qu'a dit le coach à la mi-temps ?","Des choses que je ne peux pas répéter dans un journal sérieux. Ni dans celui-ci."],["Vous êtes en forme en ce moment ?","Je mange bien, je dors bien, je cogne bien. La sainte trinité."],["Un mot pour {nomA} ?","Bien joué, et bon retour. Faites attention dans la descente, les nids-de-poule sont à nous."]],
+    n:[["Un point, c'est bien payé ?","Un point, c'est un point. On aurait préféré trois, mais on n'a pas trouvé les deux autres."],["Frustré ?","Un peu. On a eu nos occasions. Eux aussi. Le poteau, lui, n'a rien eu, et il est content."],["Que retenir de ce match ?","Qu'on ne lâche rien. Et qu'il faudra changer de crampons, ceux-là glissent dans la boue."],["Le partage est-il logique ?","Logique, je ne sais pas. Il y avait de la boue partout, même dans la logique."],
+      ["Qu'a-t-il manqué ?","Un but. C'est souvent ça, au fond, qui manque."],["Content de ce point ?","Content, non. Pas mécontent non plus. Disons tiède, comme la soupe de la buvette."],["Le public a-t-il pesé ?","Il a surtout pesé sur la buvette. Mais il a chanté, et ça, ça aide."],["Votre adversaire méritait-il mieux ?","Il méritait ce qu'il a eu. Nous aussi. C'est ça, l'injustice parfaite."]],
+    d:[["Que s'est-il passé ?","Ils ont été meilleurs. Ça arrive. Rarement, mais ça arrive."],["Inquiet pour la suite ?","Non. On va regarder le match, on va comprendre, et on va revenir. Sauf {prenomFlop}, qui a demandé à ne pas le regarder."],["Un mot sur l'arbitre ?","Je n'ai rien à dire sur l'arbitre. Absolument rien. Notez bien que je n'ai rien dit."],["Comment rebondir ?","En travaillant. Et en dormant, aussi : on avait des jambes en bois, et pas du bon bois."],["Ce résultat est-il mérité ?","Sur le tableau, oui. Dans mon cœur, non. Mais c'est le tableau qui compte, paraît-il."],
+      ["Vous avez manqué de quoi, ce soir ?","De jambes, de chance, et d'une balle qui accepte d'entrer. Le reste était là."],["Le vestiaire est-il touché ?","Personne ne parle. Même pas le troll de l'intendance, et lui ne parle jamais, alors c'est dire."],["Une revanche au match retour ?","On la prépare déjà. J'ai noté des noms. Au crayon, mais j'ai noté."],["Qu'allez-vous changer ?","Tout. Ou rien. Le coach décidera. Moi, je change de chaussettes, c'est déjà ça."],["{nomA} était-il trop fort ?","Trop fort, non. Plus fort, ce soir, oui. Nuance importante pour mon moral."]],
+    triple:[["Trois buts : votre plus beau match ?","Le plus beau, je ne sais pas. Le plus fatigant, sûrement. Je dédie le troisième à ma mère, qui ne l'a pas vu : elle était à la buvette."],["Vous gardez la balle en souvenir ?","Je l'ai déjà mise sous mon lit. Le règlement dit qu'il en faut une pour le prochain match ? On verra."]],
+    expulse:[["Votre carton rouge était-il mérité ?","J'ai touché la balle. Puis le joueur. Puis un peu l'arbitre. Mais d'abord la balle."],["Un message pour vos coéquipiers ?","Désolé, les gars. La prochaine fois, je cogne moins fort, ou plus discrètement."]],
+    touche:[["Vous avez blessé gravement {victime}. Un regret ?","C'est un sport de contact. Je lui enverrai des fleurs. Des fleurs qui piquent, mais des fleurs."]],
+    remontada:[["Menés, vous n'avez jamais douté ?","Si, tout le temps. Mais on a fait semblant, et ça a marché."]],
+    raclee:[["Comment expliquer une telle défaite ?","Je n'explique pas. Je subis. Demain, j'expliquerai, peut-être."],["Que va dire le coach ?","Il va crier. Il a raison. Je vais crier avec lui, ça fera moins seul."]]
+  };
+  const TIC={orque:["GRAAAH. Pardon. ","",""],nain:["Par ma barbe, ","",""],elfe:["Naturellement, ","",""],elfenoir:["","Hmm. ",""],gobelin:["Hé hé. ","",""],humain:["","",""]};
+  const nb=situ==='touche'||situ==='remontada'?1:situ==='triple'||situ==='expulse'||situ==='raclee'?2:2;
+  const qr=[];
+  if(situ!==r){const pool=ITW[situ].slice();for(let k=0;k<nb&&pool.length;k++)qr.push(pool.splice(Math.floor(rg()*pool.length),1)[0])}
+  while(qr.length<2){const q=tire('itw'+r,ITW[r]);if(!qr.includes(q))qr.push(q)}
+  const vars={nomA:A.court,prenomB:prenom((res.joueurs[o][0]||{}).nom)||'leur capitaine',deA:deN(A.court),prenomFlop:flop&&flop!==qui?prenom(flop.nom):'le gardien de la buvette',victime:touche?touche.v:''};
+  if(situ==='touche'){const fr=mesJ.find(j=>j.nom===touche.j);if(fr)qui=fr}
+  const tic=qui?pk(TIC[qui.race]||TIC.humain):'';
+  let itw=qui?{nom:qui.nom,poste:qui.poste,note:qui.note,qr:qr.map(([q,a],k)=>{let t=F(a,vars);if(!k&&tic)t=tic+(/, $/.test(tic)?t.charAt(0).toLowerCase()+t.slice(1):t);if(fem(qui.nom))t=t.replace(/\bJe suis content\b/g,'Je suis contente');return[F(q,vars),t]})}:null;
+  /* ---------- 2. Les rubriques ---------- */
+  const R0=[];
+  /* le chiffre de la journée */
+  const hist=(S.hist||[]).filter(hh=>hh.s===S.saison&&(hh.d===moi||hh.e===moi)).map(hh=>{const k=hh.d===moi?0:1;return hh.sc[k]>hh.sc[1-k]?'v':hh.sc[k]<hh.sc[1-k]?'d':'n'});
+  let serie=0;for(let k=hist.length-1;k>=0&&hist[k]===hist[hist.length-1];k--)serie++;
+  let invaincu=0;for(let k=hist.length-1;k>=0&&hist[k]!=='d';k--)invaincu++;
+  let disette=0;for(let k=hist.length-1;k>=0&&hist[k]!=='v';k--)disette++;
+  const chiffres=[];
+  if(serie>=3&&hist[hist.length-1]==='v')chiffres.push({n:serie,t:'victoires de suite pour '+M.court+'. Les bookmakers commencent à transpirer.',p:3});
+  else if(invaincu>=4)chiffres.push({n:invaincu,t:'matchs sans défaite pour '+M.court+'. Quelqu\'un a pensé à remercier le cordonnier ?',p:2});
+  if(disette>=4)chiffres.push({n:disette,t:'matchs sans victoire pour '+M.court+'. Les supporters ont ressorti les cierges.',p:3});
+  if(serie>=3&&hist[hist.length-1]==='d')chiffres.push({n:serie,t:'défaites d\'affilée. Au vestiaire, on ne parle plus, on soupire.',p:3});
+  const tous=[].concat(...S.teams.map(T=>T.joueurs.filter(p=>!p.mort).map(p=>({p,T}))));
+  const topB=tous.slice().sort((a,b)=>(b.p.sb||0)-(a.p.sb||0))[0];
+  if(topB&&topB.p.sb>=4)chiffres.push({n:topB.p.sb,t:'buts cette saison pour '+topB.p.nom+' ('+topB.T.court+'), meilleur'+(topB.p.sexe==='f'?'e buteuse':' buteur')+' de la ligue.',p:1});
+  const bless=res.st[0].blSubies+res.st[1].blSubies;if(bless>=3)chiffres.push({n:bless,t:'joueurs sortis sur civière pendant ce seul match. Le syndicat des brancardiers demande une prime.',p:2});
+  chiffres.push({n:res.public.toLocaleString('fr-FR'),t:'spectateurs au stade, '+pk(['dont trois qui regardaient vraiment le match.','sans compter le chien qui a traversé le terrain en seconde mi-temps.','et pas un seul siège en état de marche à la fin.','pour une recette engloutie en tourtes à la buvette.']),p:0});
+  if(M.pop>=80)chiffres.push({n:M.pop,t:'sur 100 : la ferveur du public '+deN(M.court)+'. On a vu des enfants se faire tatouer le blason.',p:1});
+  chiffres.sort((a,b)=>b.p-a.p);const ch=chiffres[0].p>0?chiffres[0]:pk(chiffres);
+  R0.push({id:'chiffre',titre:'Le chiffre de la journée',grand:String(ch.n),lignes:[ch.t],poids:1+ch.p});
+  /* le courrier des lecteurs */
+  const SIGN=['Gertrude, abonnée depuis l\'âge du bronze','Un orque qui sait lire (et qui en est fier)','Maître Bidule, notaire à Fange-sur-Boue','Une mère inquiète','Le vendeur de soupe, tribune nord','Un nain, tribune sud, place 12, rang des petits','Anonyme (mais tout le monde sait que c\'est le maire)','Grobul, ancien joueur, deux genoux en moins','Une elfe de passage, très déçue par la propreté du stade','Un gobelin qui n\'a rien volé, c\'est promis'];
+  const LET={v:["Enfin une équipe qui nous ressemble : sale, têtue et gagnante. Je renouvelle mon abonnement, et celui de mon cochon.","Bravo à {best} ! Je propose qu'on donne son nom à une rue. Ou au moins à une ruelle. Ou à une flaque.","Je suis venu pour la bagarre, je suis resté pour la victoire. Le contraire de la semaine dernière.","Mon fils veut devenir {poste} comme {best}. Je préférais notaire, mais bon, au moins il saura se défendre.","J'ai crié si fort que j'ai perdu ma voix. Ma femme vous remercie chaleureusement.","Victoire ! J'ai embrassé un inconnu dans la tribune. C'était un nain. Il ne s'en est pas remis."],
+    n:["Un nul. J'ai fait trois heures de charrette pour un nul. La prochaine fois, je reste à la maison regarder mes poules, elles au moins se décident.","Match nul, soupe tiède, bière éventée : tout était à l'unisson. Bravo pour la cohérence.","J'ai parié sur un nul. Je n'y croyais pas moi-même. Merci, sincèrement, de votre absence d'ambition.","Ni victoire ni défaite. Comme mon mariage. Au moins, le match a duré moins longtemps."],
+    d:["Je demande solennellement que {flop} soit remplacé par un épouvantail. Il ferait aussi peur et coûterait moins cher.","Encore une défaite. Mon mari a mangé son chapeau. C'était son seul chapeau. Faites quelque chose.","On a perdu, d'accord. Mais avez-vous vu notre charge en seconde mi-temps ? Moi non plus. Je pose la question.","Je ne reviendrai plus au stade. Sauf samedi. Et peut-être mardi. Mais c'est bien la dernière fois.","Mes navets étaient prêts pour fêter la victoire. Je les ai lancés quand même. Pardon au vendeur de soupe.","Quelqu'un peut-il expliquer à {flop} de quel côté se trouve l'en-but adverse ? Je propose une flèche peinte sur le terrain."],
+    brutal:["Monsieur l'entraîneur, je trouve qu'on cogne trop. Ma voisine trouve qu'on ne cogne pas assez. Pouvez-vous trancher ? Nous ne nous parlons plus."],
+    prudent:["Jouer prudent ? Au Wood Bowl ? Mon grand-père se retourne dans sa tombe, et il n'est pas encore mort."],
+    pot:["Qui a vu l'arbitre ouvrir une bourse en seconde mi-temps ? Personne ? Moi non plus. Je ne dis rien. Je n'écris même pas cette lettre."],
+    haut:["Premiers du classement ! Je l'ai toujours dit, même quand je disais le contraire."],
+    bas:["Derniers. Bon. Au moins, on ne peut plus descendre. Ah si ? Ah."]};
+  const rang=classement(S).findIndex(T=>T.id===moi)+1;
+  const sujets=[r];if(res.consigne[i]==='brutal')sujets.push('brutal');if(res.consigne[i]==='prudent')sujets.push('prudent');if(res.pot[i])sujets.push('pot');if(S.jour>=3&&rang===1)sujets.push('haut');if(S.jour>=3&&rang===S.teams.length)sujets.push('bas');
+  const lettres=[];const s1=pk(sujets);lettres.push(s1);if(sujets.length>1&&rg()<.6){const s2=pk(sujets.filter(s=>s!==s1));lettres.push(s2)}
+  R0.push({id:'courrier',titre:'Le courrier des lecteurs',lettres:lettres.map(s=>({t:F(tire('let'+s,LET[s]),{best:best?best.nom:'notre capitaine',flop:flop?flop.nom:'le remplaçant',poste:best?best.poste.toLowerCase():'cogneur'}),sign:tire('sign',SIGN)})),poids:2});
+  /* les bruits de taverne */
+  const cl=classement(S);const autres=cl.filter(T=>T.id!==moi);
+  const tete=autres[0],lanterne=autres[autres.length-1];
+  const star=tous.filter(z=>z.T.id!==moi).sort((a,b)=>puissance(b.p)-puissance(a.p))[0];
+  const BRUITS=[];
+  if(star)BRUITS.push(F('On murmure que {s} ({c}) aurait été vu{e} à la terrasse d\'une auberge avec un recruteur. Ou avec sa cousine. Les témoins ne sont pas d\'accord.',{s:star.p.nom,c:star.T.court,e:star.p.sexe==='f'?'e':''}));
+  if(lanterne&&S.jour>=3)BRUITS.push(F('Chez {c}, le président aurait offert un nouveau balai à l\'entraîneur. Dans le milieu, on appelle ça un avertissement.',{c:lanterne.court}));
+  if(tete&&S.jour>=3)BRUITS.push(F('{c} aurait commandé ses médailles avant la fin de la saison. Le forgeron confirme, et propose une remise pour le deuxième.',{c:tete.court}));
+  BRUITS.push(pk(['Un célèbre alchimiste prétend avoir inventé une potion qui rend la balle plus facile à attraper. Il l\'a bue. Il cherche maintenant ses mains.','Les marchands de chopes annoncent une hausse des prix. Le public annonce une hausse des jets de chopes.','Un ancien arbitre publie ses mémoires. Le livre est vendu avec une bourse vide, pour l\'authenticité.','La ligue envisagerait d\'interdire les catapultes en tribune. Les supporters orques ont déjà lancé une pétition, et une pierre.','Un barde prépare une ballade sur la saison en cours. Il attend de savoir qui meurt pour finir le troisième couplet.','Le comité des arbitres se réunira la semaine prochaine. À huis clos, et avec une escorte.','On aurait aperçu un troll rôder autour des terrains d\'entraînement. Personne n\'a osé lui demander s\'il cherchait un club.']));
+  const nbB=Math.min(BRUITS.length,2);const bruits=[];const bb=BRUITS.slice();for(let k=0;k<nbB;k++)bruits.push(bb.splice(Math.floor(rg()*bb.length),1)[0]);
+  R0.push({id:'bruits',titre:'Bruits de taverne',lignes:bruits,poids:1.5});
+  /* le classement des buteurs et des bouchers */
+  if(S.jour>=2){const tb=tous.filter(z=>z.p.sb>0).sort((a,b)=>b.p.sb-a.p.sb).slice(0,3),tv=tous.filter(z=>z.p.sv>0).sort((a,b)=>b.p.sv-a.p.sv).slice(0,3);
+    if(tb.length)R0.push({id:'podiums',titre:'Les podiums de la saison',listes:[{t:'Buteurs',L:tb.map(z=>[z.p.nom,z.T.court,pl(z.p.sb,'but'),z.T.id===moi])}].concat(tv.length?[{t:'Bouchers',L:tv.map(z=>[z.p.nom,z.T.court,pl(z.p.sv,'victime'),z.T.id===moi])}]:[]),poids:1.2})}
+  /* le carnet des records : jalons de vos joueurs */
+  const jal=[];
+  res.joueurs[i].forEach(j=>{const p=M.joueurs.find(q=>q.id===j.id);if(!p)return;const b=(j.perf&&j.perf.b)||0;
+    if(b&&p.buts===b)jal.push(p.nom+' marque le premier but de sa carrière. Un brin d\'herbe de l\'en-but a été mis sous verre.');
+    else if(b)[10,25,50,100].forEach(n=>{if(p.buts>=n&&p.buts-b<n)jal.push(p.nom+' passe la barre des '+n+' buts en carrière. Le club fait graver une chope.')});
+    [50,100,150].forEach(n=>{if(p.matchs===n)jal.push(p.nom+' dispute son '+n+'e match. Ses genoux demandent une médaille aussi.')});
+    if(p.victimes&&j.perf&&j.perf.sort)[10,25,50].forEach(n=>{if(p.victimes>=n&&p.victimes-j.perf.sort<n)jal.push(p.nom+' atteint '+n+' adversaires mis hors de combat. Les guérisseurs lui envoient une carte de vœux.')});
+  });
+  if(jal.length)R0.push({id:'carnet',titre:'Le carnet des records',lignes:jal.slice(0,3),poids:2.2});
+  /* l'horoscope */
+  const HORO={humain:['Humains : Mars est dans votre camp, Vénus dans celui d\'en face. Prévoyez un casque.','Humains : une rencontre importante. Probablement un poing.'],orque:['Orques : journée idéale pour tout casser. Comme hier. Comme demain.','Orques : Jupiter vous conseille la subtilité. Ignorez Jupiter.'],nain:['Nains : un trésor vous attend. Il est au fond d\'une chope.','Nains : évitez les escaliers et les elfes, dans cet ordre.'],elfe:['Elfes : votre beauté vous ouvrira des portes. Les défenses adverses, moins.','Elfes : la lune vous conseille de ne pas vous salir. La boue n\'est pas d\'accord.'],elfenoir:['Elfes noirs : une vengeance se prépare. Pour une fois, ce n\'est pas la vôtre.','Elfes noirs : le destin vous sourit. Méfiez-vous, c\'est souvent un piège.'],gobelin:['Gobelins : ce qui brille n\'est pas de l\'or. Volez-le quand même.','Gobelins : un objet perdu revient vers vous. Son propriétaire aussi, armé.']};
+  const peuples=Object.keys(HORO);const hp=[];const pp=peuples.slice();for(let k=0;k<3;k++)hp.push(pk(HORO[pp.splice(Math.floor(rg()*pp.length),1)[0]]));
+  R0.push({id:'horoscope',titre:'L\'horoscope de Madame Grumelle',lignes:hp,poids:.8});
+  /* le dessin de la semaine */
+  const DESSIN={v:['On y voit {best} porté en triomphe par ses coéquipiers, qui l\'ont lâché dans la fontaine juste après. Légende : « La gloire, ça mouille. »','Un supporter {de} explique à son fils : « Tu vois, petit, un jour, tout ça sera à toi. » Le petit regarde la buvette.'],
+    d:['On y voit l\'entraîneur {de} lire la gazette à l\'envers. Légende : « Dans ce sens-là, on a gagné. »','Un supporter {de} rend son écharpe au vendeur. Le vendeur lui rend sa monnaie en navets.'],
+    n:['Deux capitaines se serrent la main en se marchant sur les pieds. Légende : « Match nul, rancune pleine. »','Le tableau d\'affichage montre deux chiffres identiques ; un supporter tente de les additionner. Légende : « Toujours rien. »']};
+  DESSIN.v.push('L\'entraîneur {de} compte ses points sur ses doigts, puis sur ceux de son voisin. Légende : « Il nous faudra des orteils. »');
+  DESSIN.d.push('Un joueur {de} cherche la balle dans le brouillard. Légende : « Elle est passée par là. Il y a une heure. »');
+  R0.push({id:'dessin',titre:'Le dessin de la semaine',lignes:[F(tire('des'+r,DESSIN[r]),{best:best?best.nom:'le capitaine',de:deN(M.court)})],poids:.9});
+  /* on garde deux rubriques : le carnet passe d'abord ; on évite celles du numéro précédent */
+  const der=mem._rub||[];
+  const cand=R0.map(z=>({z,w:z.poids*(der.includes(z.id)?.25:1)*(.6+rg())})).sort((a,b)=>b.w-a.w);
+  const garde=cand.slice(0,2).map(c=>c.z);mem._rub=garde.map(z=>z.id);
+  /* ---------- 3. L'avant-match ---------- */
+  let avant=null;
+  if(S.jour+1<S.calendrier.length){const m=S.calendrier[S.jour+1]&&S.calendrier[S.jour+1].find(([a,b])=>a===moi||b===moi);
+    if(m){const adv=S.teams[m[0]===moi?m[1]:m[0]];
+      const forme=(S.hist||[]).filter(hh=>hh.s===S.saison&&(hh.d===adv.id||hh.e===adv.id)).slice(-3).map(hh=>{const k=hh.d===adv.id?0:1;return hh.sc[k]>hh.sc[1-k]?'V':hh.sc[k]<hh.sc[1-k]?'D':'N'});
+      const ab=adv.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.sb||0)-(a.sb||0))[0];
+      const aller=(S.hist||[]).filter(hh=>hh.s===S.saison&&((hh.d===moi&&hh.e===adv.id)||(hh.e===moi&&hh.d===adv.id))).pop();
+      const L=[];
+      L.push((m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+adv.nom.replace(/^(Les|La|Le) /,x=>x.toLowerCase())+', '+(cl.findIndex(T=>T.id===adv.id)+1)+'e du classement.');
+      if(forme.length)L.push('Leur forme : '+forme.join(' ')+' (du plus ancien au plus récent).');
+      if(ab&&ab.sb)L.push('Leur danger numéro un : '+ab.nom+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
+      if(aller){const k=aller.d===moi?0:1;L.push('Au match aller : '+(aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul')+' '+aller.sc[k]+' – '+aller.sc[1-k]+(aller.sc[k]<aller.sc[1-k]?'. Ils s\'en souviennent, vous aussi.':'.'))}
+      if(!S.multi&&S.nemesis===adv.id)L.push('Attention : c\'est votre ennemi juré. Il jouera dur.');
+      avant={club:adv.nom,lignes:L}}}
+  return{itw,rub:garde,avant};
+}
