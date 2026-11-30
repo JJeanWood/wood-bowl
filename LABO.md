@@ -238,3 +238,15 @@ Tests : 12 parties de 5 saisons en D1 avec un club dominant (7 titres, mises, en
 ## Peuple×poste : abandonné (30/11/2026, soir) — décision de Juju
 
 Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les synergies d'équipe et par sa spécialité (assassinat des elfes noirs, tête de pioche des nains, etc.), ce qui suffit à construire des équipes à thème et des stratégies spéciales.
+
+## Ligue entre amis : préparation du test (30/11/2026, soir)
+
+- **Outils du commissaire** (onglet Commissaire), en plus de ceux qui existaient (lancer l'étape, pause, rythme, repousser, adjoints, exclure, confier un club, happenings) :
+  - **La loi de la saison** : le commissaire choisit parmi les trois lois proposées, et peut changer d'avis jusqu'à la reprise. Sans choix, tirage au sort. Les joueurs voient les trois lois proposées, puis celle qui est choisie.
+  - **Qui est prêt ?** : qui a réglé son équipe pour le prochain match, combien de mises chacun a posées, quand chacun est passé. Jamais le contenu des ordres ni le montant des mises.
+  - **Corriger une caisse** (−300 à +300 po, avec un motif) : annoncé à tous dans les nouvelles de la Ligue.
+- **Tests réparés** : `test_ligue.js` (règle des notes cachées par saison ; les amendes du vestiaire tombent après la gazette) et `test_ecrans.py` (le Labo ne charge pas les écrans de ligue : le test les ajoute ; une page plantait faute de partie solo).
+- **Mode d'emploi** : onglet « Guide » dans chaque ligue, sept rubriques dépliables (calendrier réel de la ligue, enchères secrètes, avant le match, la gazette, l'argent, ce qui se découvre, cinq conseils). Bandeau « Première ligue ? » tant qu'il n'a pas été lu.
+- **Draft guidée** : « Le conseiller de draft » montre les postes acquis et misés (3 cogneurs, 2 coureurs, 1 passeur, pilier facultatif), le budget par joueur restant, des conseils selon le tour, et un **repère de prix** sous chaque joueur. Filtre « Piliers » ajouté. Minimum de 6 joueurs en fin de draft (au lieu de 5).
+- **Notifications dans l'appli** (en haut de l'onglet Ligue) : gazette sortie, joueurs remportés ou perdus de peu au mercato, mercato qui ferme bientôt sans mise, équipe pas réglée avant le match (12 h avant), draft qui se termine sans mise, décision qui attend (rebondissement, vestiaire), sponsor à choisir. Le nombre s'affiche aussi sur l'icône de l'appli installée quand le téléphone le permet.
+- Reste à faire plus tard : notifications quand l'appli est fermée (web push).

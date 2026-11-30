@@ -143,6 +143,13 @@ async def main():
         await clic('[data-l="sortirClub"]'); verifier(not await solo() and 'classement' in (await txt()).lower(), 'retour aux écrans de la ligue')
         # --- le créateur envoie un cadeau à son propre club, puis un joueur sur mesure
         await clic('[data-l="onglet"][data-v="commissaire"]'); verifier('Créateur' in await txt() and 'Rythme de la ligue' in await txt(), 'rythme et créateur affichés')
+        # LABO : notifications dans l'appli
+        await pg.evaluate("localStorage.removeItem('woodbowl-vu-'+LG.id);LG.ordres=null;LG.mises={};window.__maintenant=()=>Date.parse(LG.L.etat.horaires.mercato)-3600000"); await clic('[data-l="onglet"][data-v="ligue"]'); n_avis = await pg.locator('.lg-avis .avis').count()
+        if not n_avis: print(await pg.evaluate("JSON.stringify([LG.L.phase,LG.L.etape,(LG.gazettes||[]).length,!!LG.ordres,LG.L.etat.horaires])"))
+        verifier(n_avis >= 1 and 'mercato ferme dans 1 h' in await txt(), 'notifications affichées : ' + str(n_avis)); await pg.screenshot(path=SORTIE + '/ecran_avis.png')
+        await pg.evaluate("window.__maintenant=()=>Date.parse(LG.L.etat.horaires.match)-3*3600000;rendre()"); verifier('pas réglée pour le match de ce soir' in await txt(), 'rappel : équipe pas réglée')
+        await pg.evaluate("delete window.__maintenant;rendre()")
+        await clic('[data-l="onglet"][data-v="commissaire"]')
         # LABO : outils du commissaire
         await clic('[data-l="suivi"]'); await pg.wait_for_timeout(400)
         verifier('réglée' in await txt() or 'pas encore' in await txt(), 'tableau « Qui est prêt ? »')

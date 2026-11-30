@@ -1004,3 +1004,5 @@ details.lg-guide{margin:10px 0}details.lg-guide ul,details.lg-guide ol{margin:6p
 .lg-repere{font-size:11.5px;color:var(--or);text-align:center;margin-bottom:4px}
 details.lg-guide ul{list-style:disc;display:block}details.lg-guide ol{display:block}details.lg-guide summary{font-size:15.5px;color:var(--creme);padding:6px 0}
 details.lg-guide.panneau{margin:8px 0;padding:10px 14px}details.lg-guide summary{cursor:pointer;font-weight:700}details.lg-guide li b{display:inline}
+.lg-avis{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.lg-avis .avis{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.05);border-left:4px solid var(--creme-sourde);font-size:14.5px}
+.lg-avis .avis span{flex:1}.lg-avis .avis.urgent{border-left-color:#e0a060;background:rgba(224,160,96,.12)}.lg-avis .avis.bon{border-left-color:#7fc98a}.lg-avis .avis.mal{border-left-color:#d06a5a}.lg-avis .avis button{flex:none}
