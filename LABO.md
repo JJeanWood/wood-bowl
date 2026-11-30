@@ -135,3 +135,20 @@ Lancées sur le ComfyUI de Juju (Qwen-Image 2512 Q4 + Lightning 4 étapes, 1024�
 - **Artefact maudit** : un seul en jeu à la fois ; il passe au club qui bat son détenteur ; malédiction qui grandit avec le temps de détention ; on ne s'en débarrasse qu'en perdant. Objet(s) à définir avec Juju (pistes : Casque de Krom, Gourdin de Grognak, Corne de Brume, Chope sans fond, Balle du Roi Mort).
 - **Contrôle des potions** : version simple, liée aux pots-de-vin (les clubs qui en ont beaucoup versé risquent amende et suspension). Pas de vraies potions.
 - **Marché de minuit, scandale de la taverne, fantôme, grève** : retenus, règles proposées dans la conversation (à reprendre au moment de coder).
+
+## La vie du vestiaire (30/11/2026, matin)
+
+Dix dilemmes de joueurs retenus par Juju (pas le vieux casque ni l'interview). Jamais en première saison ; bouton « L'essayer dès maintenant » dans le vestiaire du Labo (`S.laboHapp`). Environ un dilemme toutes les trois journées (`VEST_PROBA`, poids `VEST_POIDS`), jamais deux fois le même de suite. Les suites arrivent dans « Nouvelles du vestiaire » (`g.vestEcho`).
+
+- **L'offre du siècle** : un club de l'ordinateur offre 1,6 × la valeur de votre meilleur joueur. Vendre / refuser (une fois sur deux il boudait : −10 forme, −5 camaraderie) / prolonger (+40 % de salaire, +10 forme, +3 camaraderie).
+- **Jouer blessé** (blessure d'un ou deux matchs) : il joue, l'équipe gagne +3 % sur ce match ; 35 % de chances que la blessure s'aggrave (+2 matchs).
+- **Le mentor** (vétéran de 29 ans et plus, jeune de 21 ans et moins) : progrès du jeune ×1,5 pendant huit journées ; chaque match du mentor sur le banc lui coûte 3 de camaraderie.
+- **La guerre des places** (même poste, valeurs proches, le remplaçant n'a pas joué) : garder l'un (l'autre perd 6 de camaraderie et 8 de forme) ou duel à l'entraînement (le perdant accepte : pas d'impatience pendant six journées).
+- **Changer de poste** (sa meilleure note dépasse de 6 celle de son poste) : accepter = −10 % pendant trois matchs puis heureux ; refuser = −5 de camaraderie.
+- **Le serment de vengeance** (une fois sur deux après qu'un des vôtres a été gravement blessé ou tué) : au prochain match contre ce club, il vise le coupable (80 %) et charge bien plus souvent ; ou on le calme (−4 de camaraderie).
+- **Le mal du pays** (seul de son peuple au club) : deux journées de congé puis retour à 100 de forme et +5 de camaraderie ; ou il reste mais devient plus irrégulier (régularité −8).
+- **Le bookmaker gobelin** : dénoncer (+15 po, le joueur vexé) ou fermer les yeux (40 % de scandale deux à quatre journées plus tard : −20 po et le public gronde).
+- **Le chant du cygne** (joueur qui a annoncé sa dernière saison, en seconde moitié de saison) : si on promet et qu'il est titulaire au dernier match, il devient préparateur (ou stratège pour un passeur), niveau Bon ou Excellent selon son mental, à moitié prix, si c'est mieux que le personnel actuel. Promesse non tenue : −10 de camaraderie.
+- **La relève** : le fils ou la fille d'un ancien du club (mur des légendes, jubilé ou mort au combat) se présente : 18 ans, même nom de famille, potentiel +6, gratuit, 1 po par match.
+
+Ligue : geste `vestiaire {v}` (ligue.js) et relais `vest` dans `LigueSolo`. À noter pour le passage dans l'appli : `node multijoueur/test_ligue.js` échoue déjà sur le Labo (cas d'une ligue à un seul ami, vivier de draft), avant ce chantier.

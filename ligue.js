@@ -216,7 +216,7 @@ function appliquerOrdres(S,T,o){
 
 /* ---------- Gestion du club ---------- */
 /* Une action de gestion d'un club humain. Renvoie {ok:true,msg} ou {erreur:'…'}.
-   stade {id} · embaucher {role,i} · licencier {role} · sponsor {id} · evenement {oui} · soigner {id} · renvoyer {id}
+   stade {id} · embaucher {role,i} · licencier {role} · sponsor {id} · evenement {oui} · vestiaire {v} · soigner {id} · renvoyer {id}
    pret {id} (prêt d'urgence) · funerailles {i} · arrivee {i,oui} · lister {id} · offres · offre {i}
    echangeIA {cible,donne:[ids],po} (avec un club de l'ordinateur, à l'intersaison) */
 function appliquerAction(S,T,a){
@@ -232,6 +232,7 @@ function appliquerAction(S,T,a){
     case'licencier':{if(!T.staff[a.role])return ko('Ce poste est déjà vacant.');delete T.staff[a.role];if(a.role==='strat')g.rapport=null;return ok()}
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}
     case'evenement':{if(!g.evt)return ko('Rien à décider pour l\'instant.');const m=resoudreEvenement(S,!!a.oui,T);return ok(m)}
+    case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;return ok()}
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}

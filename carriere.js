@@ -104,6 +104,7 @@ function vieillir(S){
     T.joueurs.forEach(p=>{
       if(p.mort)return;assurerCarriere(p);
       /* ceux qui avaient annoncé leur dernière saison s'en vont */
+      delete p.vendetta;delete p.malpays;delete p.offreS;
       if(p.retraite){partent.push(p);return}
       p.age++;
       const a=p.age,rob=(p.h&&p.h.c)||57;
@@ -120,6 +121,9 @@ function vieillir(S){
     });
     partent.forEach(p=>{
       T.joueurs=T.joueurs.filter(x=>x!==p);
+      /* LABO : le chant du cygne tenu : l'ancien reste au club, dans le personnel, à moitié prix */
+      if(p.cygneOk&&estH(T)){const role=p.poste==='Passeur'?'strat':'prep';const n=p.h&&p.h.m>=70?3:2;const st=T.staff[role];
+        if(!st||st.niv<n){const s2=nouveauStaff(role,n);s2.nom=p.nom;s2.sal=Math.ceil(s2.sal/2);s2.ancien=true;T.staff[role]=s2;(bilanDe(T).anciensStaff=bilanDe(T).anciensStaff||[]).push(p.nom+' raccroche les crampons et devient votre '+ROLES[role].court.toLowerCase()+' ('+NIV[n].toLowerCase()+', à moitié prix)')}}
       if(estH(T)){
         const e={titre:'Jubilé',grand:false,nom:p.nom,race:p.race,tete:p.tete,poste:p.poste,club:T.court,couleur:T.couleur,moi:true,saison:S.saison,
           detail:p.age+' ans, '+pl(p.saisons+1,'saison')+' au club, '+pl(p.buts,'but')+', '+pl(p.matchs,'match')};
