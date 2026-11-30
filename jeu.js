@@ -1,7 +1,7 @@
 'use strict';
 /* ================= WOOD BOWL · INTERFACE ================= */
 const CLE='woodbowl-v3',ANCIENNE='brutball-v2';
-let HERITAGE=null,filtreR='tous',S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,filtre='tous',accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
+let HERITAGE=null,filtreR='tous',filtreC='tous',S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,filtre='tous',accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- Sauvegardes : plusieurs équipes, chacune dans son emplacement ---------- */
@@ -336,6 +336,7 @@ function pagesGazette(g){
   une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+'</p>';
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
   P.push({id:'une',court:'La une',html:une});
+  if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});
   /* 2. Fin de saison */
   if(g.final){let h=tete('Le palmarès')+'<h2>Le Bol de Bois pour '+esc(g.final.champion)+'</h2><p class="chapo">Le rideau tombe sur la saison. Podium : '+g.final.podium.map(esc).join(', ')+'. Votre club termine à la '+g.final.rang+(g.final.rang===1?'re':'e')+' place'+(g.final.prix?' et empoche '+g.final.prix+' po de prime.':'.')+(g.final.bonusSp?' Le sponsor '+(g.final.bonusSp>0?'verse '+g.final.bonusSp:'réclame '+(-g.final.bonusSp))+' po.':'')+'</p>';
     if(g.final.trophees&&g.final.trophees.length)h+='<h3>Les trophées de la saison</h3><ul>'+g.final.trophees.map(t=>'<li><b>'+esc(t.titre)+'</b> : '+esc(t.nom)+' ('+esc(t.club)+'), '+esc(t.detail)+'.</li>').join('')+'</ul><p class="petit">Les lauréats entrent au mur des légendes.</p>';
@@ -381,6 +382,21 @@ function pagesGazette(g){
   lg+='<p class="breve">'+esc(g.breve)+'</p>';
   P.push({id:'ligue',court:'La ligue',html:lg});
   return P;
+}
+/* LABO : l'explication d'après-match */
+function pourquoiHTML(x){
+  const lib={v:'la victoire',n:'le nul',d:'la défaite'};
+  let h='<h3 class="rub">Pourquoi ce résultat ?</h3>'
+    +'<p class="pq-intro">Au coup d\'envoi, avec les choix réels des deux camps, ce match se terminait :</p>'
+    +'<div class="pq-barre"><i class="v" style="width:'+x.v+'%">'+(x.v>=14?x.v+' %':'')+'</i><i class="n" style="width:'+x.n+'%">'+(x.n>=14?x.n+' %':'')+'</i><i class="d" style="width:'+x.d+'%">'+(x.d>=14?x.d+' %':'')+'</i></div>'
+    +'<div class="pq-leg"><span>Victoire '+x.v+' %</span><span>Nul '+x.n+' %</span><span>Défaite '+x.d+' %</span></div>'
+    +'<p class="pq-verdict">'+esc(x.verdict)+'</p>';
+  if(x.fac.length)h+='<h3>Ce qui a pesé avant le coup d\'envoi</h3><ul class="pq-fac">'+x.fac.map(f=>'<li class="'+(f.pts>0?'pour':'contre')+'"><span class="pq-pts">'+(f.pts>0?'+':'−')+Math.abs(f.pts)+'</span><div><b>'+esc(f.nom)+'</b> '+esc(f.t)+'</div></li>').join('')+'</ul>'
+    +'<p class="petit">Le chiffre : combien de chances de victoire sur 100 ce point vous a fait gagner (+) ou perdre (−).</p>';
+  else h+='<p>Rien ne séparait vraiment les deux équipes avant le match : tout s\'est joué sur le terrain.</p>';
+  if(x.pend.length)h+='<h3>Pendant le match</h3><ul>'+x.pend.map(p=>'<li>'+esc(p.t)+'</li>').join('')+'</ul>';
+  if(x.lecon)h+='<div class="encadre pq-lecon"><h3>'+(x.r==='v'?'Pour la suite':'La leçon')+'</h3><p>'+esc(x.lecon)+'</p></div>';
+  return h;
 }
 function vueGazette(){
   if(!S.gazettes.length)return'<section class="bloc"><div class="panneau"><p style="margin:0">Aucun numéro pour l\'instant. La gazette paraît après chaque journée.</p></div></section>';
@@ -458,6 +474,19 @@ function carteMarche(p,T){
     +'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(p.vu.m))+(b?' <span style="opacity:.8">(estimé)</span>':'')+' · '+ageCourt(p)+'</div>'+chezVous(p,p.vu)+'</div>'
     +'<div class="achat"><div class="prix-po num">'+(prix?prix+' po':'Gratuit')+'</div>'+(p.club?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">transfert</div>':p.libre?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">prime d\'embauche</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">'+(p.gratuit?p.sal:salaire(p))+' po/match</div><button class="discret" data-act="acheter" data-id="'+p.id+'" '+((prix>0&&moi.or<prix)||plein||bloque?'disabled':'')+'>Recruter</button></div></div>';
 }
+/* les filtres du marché : poste, peuple, et LABO : cadre minimum (le cadre tel que votre chineur le voit) */
+const FILTRE_CADRE=[['tous','Tous'],['fer','Fer +'],['bronze','Bronze +'],['argent','Argent +'],['or','Or +'],['mythril','Mythril'],['leg','Légendes']];
+function passeFiltres(p){
+  if(filtre!=='tous'&&p.poste!==filtre)return false;if(filtreR!=='tous'&&p.race!==filtreR)return false;
+  if(filtreC==='tous'||p.leg)return true;if(filtreC==='leg')return false;
+  const ordre=CADRES.map(c=>c.k);return ordre.indexOf(cadreDe(S,p,p.vu||null).tier.k)>=ordre.indexOf(filtreC);
+}
+function filtresMarche(){
+  const sel=(v,cur,L)=>'<select data-act="filtreSel" data-v="'+v+'">'+L.map(([k,l])=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+  return'<div class="filtres trois"><label>Poste '+sel('poste',filtre,[['tous','Tous']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])))+'</label>'
+    +'<label>Peuple '+sel('race',filtreR,[['tous','Tous']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])))+'</label>'
+    +'<label>Cadre '+sel('cadre',filtreC,FILTRE_CADRE)+'</label></div>';
+}
 function vueMarche(){
   const moi=moiT();let h=boutonTiroir();
   if(S.phase==='inter')h+=vueEchanges();
@@ -465,10 +494,9 @@ function vueMarche(){
   h+='<section class="bloc"><h2>Agents libres <small>renouvelés à chaque journée</small></h2>';
   h+='<div class="panneau" style="margin-bottom:10px"><p style="margin:0;font-size:14.5px">'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b> (repère : 3 cogneurs, 2 coureurs, 1 passeur).':'Votre effectif couvre tous les postes.')+'</p>'
     +'<p class="note">'+(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+'). Embauchez-en un dans l\'onglet Club.')+'</p></div>';
-  h+='<div class="filtres"><label>Poste <select data-act="filtreSel" data-v="poste">'+[['tous','Tous les postes']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])).map(([k,l])=>'<option value="'+k+'"'+(filtre===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
-    +'<label>Peuple <select data-act="filtreSel" data-v="race">'+[['tous','Tous les peuples']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])).map(([k,l])=>'<option value="'+k+'"'+(filtreR===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div>';
-  const liste=S.marche.filter(p=>(filtre==='tous'||p.poste===filtre)&&(filtreR==='tous'||p.race===filtreR));
-  h+='<div class="effectif">'+(liste.length?liste.map(p=>carteMarche(p)).join(''):'<div class="panneau">Personne à ce poste cette semaine. Revenez après la prochaine journée.</div>')+'</div>';
+  h+=filtresMarche();
+  const liste=S.marche.filter(passeFiltres);
+  h+='<div class="effectif">'+(liste.length?liste.map(p=>carteMarche(p)).join(''):'<div class="panneau">Personne ne correspond à ces filtres cette semaine. Élargissez la recherche, ou revenez après la prochaine journée.</div>')+'</div>';
   h+='<p class="note">'+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge. Les jeunes du pays restent possibles.':moi.joueurs.length>=MAX_EFFECTIF?'Effectif complet ('+MAX_EFFECTIF+' joueurs) : renvoyez quelqu\'un avant de recruter.':'Une recrue arrive tout de suite : elle participe à l\'entraînement et peut jouer dès le prochain match. Ses notes réelles se révèlent à la signature.')+'</p></section>';
   return h;
 }
@@ -1259,7 +1287,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;
-  if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
+  if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else if(b.dataset.v==='cadre')filtreC=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
   if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else O[id]={k:b.value[0]==='c'?'cible':'garde',id:Number(b.value.slice(2))};Son.toucher();Son.jouer('bascule');sauver();rendre();return}

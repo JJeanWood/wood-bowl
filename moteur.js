@@ -691,38 +691,46 @@ function camp(T,opt,dom){
     st:{occ:0,tirs:0,coups:0,blInfl:0,blSubies:0,expuls:0,jaunes:0,aveugle:0,scandale:false,penalty:0,formeMoy:Math.round(tit.reduce((s,p)=>s+p.forme,0)/NB_TIT),postes:compterPostes(tit)}};
 }
 const BAT={Cogneur:'Passeur',Passeur:'Coureur',Coureur:'Cogneur'},BAT_K={Cogneur:[1,.97],Coureur:[1.03,1.05],Passeur:[1.02,.95]};
-function notes(c){
+/* rec (facultatif) : on note chaque multiplicateur par famille, pour l'explication d'après-match */
+function notes(c,rec){
   const P=c.terrain,n=P.length;if(!n)return{att:1,def:1,cast:1};
+  const X=(k,ma,md)=>{if(rec){const r=rec[k]||(rec[k]={a:1,d:1});r.a*=ma;r.d*=md}};
   /* un pilier debout ouvre les côtés : ses coureurs attaquent mieux. Le deuxième pilier ne sert à rien de plus. */
   const pilier=P.some(p=>p.poste==='Pilier'&&!p.temp);
-  let A=0,D=0,F=0;P.forEach(p=>{const x=apport(p);const mm=mentalMult(p,c);A+=x.a*mm*(pilier&&p.poste==='Coureur'?1.1:1);D+=x.d*mm;F+=eff(p,'f')*({Pilier:1.9,Cogneur:1.4}[pj(p)]||.6)*(p.espece&&ESPECES[p.espece].fx.cast||1)});
+  let A=0,D=0,F=0,A0=0,D0=0,Am=0,Dm=0;P.forEach(p=>{const x=apport(p);const mm=mentalMult(p,c);const pc=(pilier&&p.poste==='Coureur'?1.1:1);A+=x.a*mm*pc;D+=x.d*mm;F+=eff(p,'f')*({Pilier:1.9,Cogneur:1.4}[pj(p)]||.6)*(p.espece&&ESPECES[p.espece].fx.cast||1);
+    if(rec){const sv=[p.forme,p._jour,p._marque];p._marque=1;const z=apport(p);p.forme=100;p._jour=1;const y=apport(p);p.forme=sv[0];p._jour=sv[1];p._marque=sv[2];A0+=y.a*mm*pc;D0+=y.d*mm;Am+=z.a*mm*pc;Dm+=z.d*mm}});
+  if(rec){rec._talent={a:A0/NB_TIT*1.40,d:D0/NB_TIT};X('forme',Am/(A0||1),Dm/(D0||1));X('marque',A/(Am||1),D/(Dm||1))}
   const comp=n<NB_TIT?Math.pow(NB_TIT/n,.35):1;
   /* face à un Pack ou à un Bloc, l'avantage du plan de jeu fond */
   const plan=c.adv&&c.adv.antiplan&&c.plan>1?1+(c.plan-1)*(1-c.adv.antiplan):c.plan;
   let att=A/NB_TIT*1.40*comp*c.mAtt*plan*c.marqueur,def=D/NB_TIT*comp*c.mDef*plan;
+  X('effectif',comp,comp);X('etats',c.mAtt,c.mDef);X('strat',plan,plan);X('marquage',c.marqueur,1);
   const tc=TACTIQUES[c.tactique]||TACTIQUES.equilibre;const cp=compterPostes(P);const actif=!tc.cond||tc.cond(cp);
-  if(actif){att*=tc.att||1;def*=tc.def||1}
-  att*=c.tacMult;def*=c.tacMult;
+  if(actif){att*=tc.att||1;def*=tc.def||1;X('plan',tc.att||1,tc.def||1)}
+  att*=c.tacMult;def*=c.tacMult;X('duel',c.tacMult,c.tacMult);
   if(c.effondre){att*=.93;def*=.93} /* le pilier est sorti : tout le monde recule */
   /* la particularité du mastodonte en jeu, et la peur que fait la gargouille d'en face */
   /* LABO : les styles se tiennent en respect, comme pierre-feuille-ciseaux.
      Les cogneurs attrapent les coureurs, les coureurs débordent les passeurs, les passeurs font tourner les cogneurs en bourrique. */
-  if(c.fam&&c.adv&&c.adv.fam){if(BAT[c.fam]===c.adv.fam){const k=BAT_K[c.fam][c.famN-1];att*=k;def*=k}else if(BAT[c.adv.fam]===c.fam){const k=BAT_K[c.adv.fam][c.adv.famN-1];att/=k;def/=k}}
+  if(c.fam&&c.adv&&c.adv.fam){if(BAT[c.fam]===c.adv.fam){const k=BAT_K[c.fam][c.famN-1];att*=k;def*=k;X('styles',k,k)}else if(BAT[c.adv.fam]===c.fam){const k=BAT_K[c.adv.fam][c.adv.famN-1];att/=k;def/=k;X('styles',1/k,1/k)}}
+  const a1=att,d1=def;
   const fx=fxPilier(P);att*=(fx.att||1)*(fx.domAtt&&c.dom?fx.domAtt:1);def*=fx.def||1;if(c.adv&&c.adv.peur)att*=c.adv.peur;
   const nb=r=>Math.min(3,P.filter(p=>p.race===r).length);
   def*=1+.02*nb('nain');att*=1+.015*nb('orque');def*=1+.015*nb('orque');att*=1+.012*nb('humain');def*=1+.012*nb('humain');
   const nL=P.filter(p=>p.leg).length;if(nL){att*=1+.02*nL;def*=1+.02*nL} /* une légende inspire toute l'équipe */
   if(aPouvoir(P,'rempart'))def*=1.10;if(aPouvoir(P,'eclair'))att*=1.08;if(aPouvoir(P,'capitaine')){att*=1.05;def*=1.05}
   if(aPouvoir(P,'sangfroid')&&(c.phase||0)>=5)att*=1.15;if(c.adv&&aPouvoir(c.adv.terrain,'terreur'))att*=.93;
-  if(c.dom){att*=1.05;def*=1.05}
-  if(c.consigne==='prudent'){att*=.94;def*=1.07}
-  if(c.consigne==='brutal'){def*=.97}
-  att*=1-.03*P.filter(p=>p.trait==='maladroit').length;
+  X('atouts',att/a1,def/d1);
+  if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
+  if(c.consigne==='prudent'){att*=.94;def*=1.07;X('consigne',.94,1.07)}
+  if(c.consigne==='brutal'){def*=.97;X('consigne',1,.97)}
+  const mal=1-.03*P.filter(p=>p.trait==='maladroit').length;att*=mal;X('atouts',mal,1);
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
-  if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id)def*=1.06;
+  if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id){def*=1.06;X('casque',1,1.06)}
   return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(L0==='sang'?1.25:1)};
 }
+let EXPL_OFF=false;
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
   const ev=[],pre=[],perf={};
@@ -750,7 +758,8 @@ function simMatch(S,TA,TB,opts){_S=S;
   /* duel de plans de jeu */
   const duel=[0,0];
   C.forEach((c,i)=>{const o=C[1-i];if(TACTIQUES[c.tactique].bat===o.tactique){c.tacMult=CONTRE_BONUS;duel[i]=1}});
-  const n0=[notes(C[0]),notes(C[1])];
+  const rec0=EXPL_OFF?null:[{},{}];
+  const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
   const rapport=[n0[0].att/n0[1].def,n0[1].att/n0[0].def];
   const minutes=[];for(let i=0;i<8;i++)minutes.push(ri(i*10+1,i*10+10));
   const penaltyPhase=[C[0].pot&&R()<.35?ri(0,7):-1,C[1].pot&&R()<.35?ri(0,7):-1];
@@ -900,7 +909,81 @@ function simMatch(S,TA,TB,opts){_S=S;
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
     st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],duel,
-    marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
+    facteurs:rec0,styles:[C[0].fam,C[1].fam],marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
+}
+
+/* ---------- LABO : l'explication d'après-match ----------
+   Au coup d'envoi, notes() a noté chaque multiplicateur par famille (talent, forme, plan de jeu…).
+   On compare les deux camps famille par famille, on traduit chaque écart en points de chances de victoire
+   (courbe mesurée sur 6 660 matchs simulés), puis on ajoute ce qui s'est passé pendant le match et une leçon. */
+const sigm=x=>1/(1+Math.exp(-x));
+const chancesZ=z=>{const v=sigm(-.47+6.2*z),d=sigm(-.47-6.2*z);return{v,d,n:Math.max(0,1-v-d)}};
+const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
+const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
+  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',consigne:'La consigne',casque:'Le Casque de Krom'};
+function expliquerMatch(S,res,i){
+  const F=res.facteurs;if(!F)return null;const o=1-i;
+  const lg=x=>x?.5*(Math.log(x.a)+Math.log(x.d)):0;
+  const cles=new Set(['talent']);[0,1].forEach(k=>Object.keys(F[k]).forEach(c=>{if(c!=='_talent')cles.add(c)}));
+  const val=(k,c)=>c==='talent'?lg(F[k]._talent):lg(F[k][c]);
+  const contrib={};let z=0;cles.forEach(c=>{contrib[c]=val(i,c)-val(o,c);z+=contrib[c]});
+  const ch=chancesZ(z);
+  const st=res.st[i],so=res.st[o];const TA=S.teams[i===0?res.dom:res.ext],TB=S.teams[i===0?res.ext:res.dom];
+  const F2={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};
+  const fort=x=>Math.abs(x)>=.12?'nettement ':Math.abs(x)>=.05?'':'un peu ';
+  const texte=(c,x)=>{const pour=x>0;
+    switch(c){
+      case'talent':return pour?'Joueur pour joueur, vos titulaires étaient '+fort(x)+'plus forts que les leurs.':'Joueur pour joueur, leurs titulaires étaient '+fort(x)+'plus forts que les vôtres.';
+      case'forme':{const plusFrais=st.formeMoy>so.formeMoy+2,moinsFrais=st.formeMoy<so.formeMoy-2;return'Forme moyenne au coup d\'envoi : '+st.formeMoy+' chez vous, '+so.formeMoy+' chez eux. '+(pour?(moinsFrais?'Mais vos joueurs étaient dans un grand jour, eux moins.':'Vos jambes étaient plus fraîches.'):(plusFrais?'Mais vos joueurs n\'étaient pas dans un grand jour.':'Vos joueurs étaient plus fatigués.'))}
+      case'marque':{const L=res.marques.map(m=>m.c===i?'vous avez marqué '+m.nom:'votre joueur '+m.nom+' était marqué par eux');return(L.length?L.join(', ').replace(/^./,x=>x.toUpperCase())+'. ':'')+(pour?'Le marquage a tourné à votre avantage.':'Le marquage vous a plutôt coûté.')}
+      case'effectif':return pour?'Ils ont dû aligner '+pl(res.stag[o],'stagiaire')+' faute de joueurs valides.':'Vous avez dû aligner '+pl(res.stag[i],'stagiaire')+' faute de joueurs valides.';
+      case'etats':return pour?(res.etats[i].length?'Votre composition vous donnait : '+res.etats[i].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+res.etatsMal[o].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+res.etatsMal[i].join(', ')+'.':'Leur composition leur donnait : '+res.etats[o].join(', ')+'.');
+      case'strat':return pour?'Votre stratège avait vu juste sur leur consigne, et vous l\'avez suivi.':'Leur stratège avait vu juste sur votre consigne.';
+      case'plan':{const t=TACTIQUES[res.tactique[i]],u=TACTIQUES[res.tactique[o]];return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
+      case'duel':{const t=TACTIQUES[res.tactique[i]].nom.toLowerCase(),u=TACTIQUES[res.tactique[o]].nom.toLowerCase();return pour?'Votre '+t+' contrait leur '+u+' : +7 % pour vous.':'Leur '+u+' contrait votre '+t+' : +7 % pour eux.'}
+      case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
+      case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
+      case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
+      case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
+      case'casque':return pour?'Vous portiez le Casque de Krom : +6 % en défense.':'Ils portaient le Casque de Krom : +6 % en défense.';
+    }return''};
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x)}})
+    .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
+  /* pendant le match */
+  const pend=[];
+  const sortis=k=>res.ev.filter(e=>(e.c!==k&&['blesse','grave','mort'].includes(e.k))||(e.c===k&&e.k==='armeBoum')).length;
+  const rouges=k=>res.ev.filter(e=>e.c===k&&(e.k==='rouge'||e.k==='rouge2')).length;
+  const bi=sortis(i),bo=sortis(o),ri_=rouges(i),ro=rouges(o);
+  if(bi||bo)pend.push({s:bo-bi,t:'Sortis sur blessure : '+bi+' chez vous, '+bo+' chez eux.'+(bi>bo+1?' Votre équipe a fini le match affaiblie.':bo>bi+1?' Ils ont fini le match affaiblis.':'')});
+  if(ri_||ro)pend.push({s:ro-ri_,t:'Expulsions : '+ri_+' chez vous, '+ro+' chez eux.'});
+  const vol=k=>res.ev.filter(e=>e.c===k&&(e.k==='penalty'||e.k==='douce')).length;
+  if(res.pot[i]&&!st.scandale)pend.push({s:vol(i)+st.aveugle*.3,t:st.aveugle?'L\'arbitre acheté a fermé les yeux '+pl(st.aveugle,'fois','fois')+(vol(i)?', dont '+pl(vol(i),'but litigieux','buts litigieux'):'')+'.':'Votre pot-de-vin n\'a servi à rien : l\'arbitre n\'a rien eu à ignorer.'});
+  if(st.scandale)pend.push({s:-1,t:'Votre pot-de-vin a été découvert : pas d\'arbitre complice ce jour-là.'});
+  if(res.pot[o]&&so.aveugle&&!so.scandale)pend.push({s:-vol(o)-so.aveugle*.3,t:'L\'arbitre semblait très ami avec eux : '+pl(so.aveugle,'faute oubliée','fautes oubliées')+'.'});
+  /* le verdict : logique, ou coup du sort ? */
+  const nous=res.score[i],eux=res.score[o];const r=nous>eux?'v':nous<eux?'d':'n';
+  const pRes=r==='v'?ch.v:r==='d'?ch.d:ch.n;
+  const fin=k=>{const s=res.st[k];return s.occ?res.score[k]/s.occ:0};
+  let verdict;
+  if(pRes>=.5)verdict='Un résultat logique : c\'était l\'issue la plus probable.';
+  else if(pRes>=.3)verdict='Un résultat dans l\'ordre des choses, sans être écrit d\'avance.';
+  else if(pRes>=.18)verdict=r==='v'?'Une victoire arrachée : vous n\'étiez pas favoris.':r==='d'?'Une défaite contre le cours des choses : vous étiez favoris.':'Un nul surprenant.';
+  else verdict=r==='v'?'Un exploit : sur le papier, vous gagniez ce match moins d\'une fois sur cinq.':r==='d'?'Un vrai coup du sort : sur le papier, vous perdiez ce match moins d\'une fois sur cinq.':'Un nul très inattendu.';
+  if(pRes<.3&&st.occ+so.occ>0){const fi=fin(i),fo=fin(o);if(r==='d'&&fo>fi+.25)verdict+=' Ils ont été bien plus réalistes devant le but ('+res.score[o]+' buts sur '+pl(so.occ,'occasion')+').';else if(r==='v'&&fi>fo+.25)verdict+=' Vous avez été bien plus réalistes devant le but ('+nous+' buts sur '+pl(st.occ,'occasion')+').'}
+  /* la leçon : le levier le plus coûteux que l'entraîneur pouvait toucher */
+  const LECON={forme:'Faites souffler vos titulaires fatigués : repos à l\'entraînement, ou un remplaçant frais.',
+    duel:'Changez de plan de jeu : votre stratège peut deviner le leur, et « Qui bat qui ? » dit lequel le contre.',
+    plan:'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
+    etats:res.etatsMal[i].length?'Revoyez la composition : « '+res.etatsMal[i][0]+' » vous a coûté cher (onglet Équipe).':'Leurs états d\'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).',
+    effectif:'Il vous manquait des joueurs : recrutez, ou empruntez un joueur (prêt d\'urgence) avant le match.',
+    styles:'Votre style tombait mal contre le leur : mélangez davantage les postes, ou choisissez le style qui bat le leur.',
+    consigne:'Une autre consigne aurait mieux équilibré votre jeu ; la barre « Vos chances » le montre avant le match.',
+    marque:res.marques.some(m=>m.c===o)?'Ils ont muselé un de vos meilleurs joueurs : marquez le leur à votre tour, le duel s\'équilibre.':'Votre marquage a coûté plus qu\'il n\'a rapporté : essayez sans, ou marquez un autre joueur.',
+    strat:'Un stratège plus fin aurait pu deviner leur consigne.',
+    talent:'L\'écart de talent se comble au marché et à l\'entraînement : visez les points forts du poste.'};
+  const ok=c=>c==='forme'?st.formeMoy<so.formeMoy-3||st.formeMoy<60:c==='talent'?contrib[c]<-.06:c==='consigne'?contrib[c]<-.02:true;
+  const neg=[...cles].map(c=>({c,x:contrib[c]})).filter(f=>f.x<-.015&&LECON[f.c]&&ok(f.c)).sort((a,b)=>a.x-b.x)[0];
+  return{v:Math.round(ch.v*100),n:Math.round(ch.n*100),d:Math.round(ch.d*100),fac,pend,verdict,lecon:neg?LECON[neg.c]:null,r};
 }
 
 /* ---------- LABO : le temps de jeu ----------
@@ -1803,7 +1886,7 @@ function pronostic(S,choix,N,modif,M){
   const gelMoi=JSON.stringify(moi),gelAdv=JSON.stringify(adv),rap=G(S,moi).rapport;
   const potOk=moi.or>=coutPot()&&!huissiers(S,moi);
   let v=0,n=0,d=0,bp=0,bc=0,bl=0;
-  const vraiR=R;
+  const vraiR=R;EXPL_OFF=true;
   try{for(let k=0;k<N;k++){
     R=graine(7919*k+13); /* mêmes tirages d'un réglage à l'autre : on compare à hasard égal */
     const A=JSON.parse(gelMoi),B=JSON.parse(gelAdv);
@@ -1816,7 +1899,7 @@ function pronostic(S,choix,N,modif,M){
     const a=dom?r.score[0]:r.score[1],b=dom?r.score[1]:r.score[0];
     bp+=a;bc+=b;if(a>b)v++;else if(a<b)d++;else n++;
     bl+=r.st[dom?0:1].blSubies;
-  }}finally{R=vraiR}
+  }}finally{R=vraiR;EXPL_OFF=false}
   return{v:v/N,n:n/N,d:d/N,bp:bp/N,bc:bc/N,bl:bl/N,N};
 }
 /* Rapport de forces : attaque et défense moyennes de chaque camp, avec et sans bonus */

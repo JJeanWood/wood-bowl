@@ -204,3 +204,16 @@ Solo seulement (la ligue entre amis a sa propre logique).
 - **Nouvelle dynastie** : après un titre de D1, bouton au musée : nouvelle partie en D4 avec un nouveau club ; le musée, les records et les numéros retirés suivent, le meilleur joueur devient préparateur (niveau 3), +40 po. L'ancienne partie reste sauvegardée.
 
 Tests : 12 parties de 5 saisons en D1 avec un club dominant (7 titres, mises, ennemis jurés, mécènes, coupes des Contrées) sans erreur ; contrôle d'écran (mise, ambition, musée).
+
+## L'explication d'après-match et le filtre de cadre (30/11/2026, soir)
+
+- **Page « Pourquoi ? »** dans la gazette, juste après la une (solo et ligue) :
+  - les chances au coup d'envoi (victoire / nul / défaite), calculées avec les vrais choix des deux camps ;
+  - un verdict : résultat logique, surprise, exploit ou coup du sort (et le réalisme devant le but quand il a fait la différence) ;
+  - « Ce qui a pesé » : les 3 ou 4 facteurs qui ont le plus compté, chacun avec son poids en points de chances de victoire sur 100 (talent, fraîcheur, marquages, composition, plan de jeu, duel des plans, duel des styles, stratège, peuples-piliers-légendes, terrain, consigne, Casque de Krom, stagiaires) ;
+  - « Pendant le match » : sortis sur blessure, expulsions, arbitre acheté ;
+  - « La leçon » : le levier le plus coûteux que l'entraîneur pouvait toucher.
+- Calcul : `notes(c,rec)` note chaque multiplicateur par famille au coup d'envoi ; `expliquerMatch(S,res,i)` compare les deux camps. Courbe des chances mesurée sur 6 660 matchs simulés. Les stats cachées restent cachées (le mental est compté dans le talent, la régularité dans la fraîcheur : « pas dans un grand jour »).
+- Le moteur ne change pas : mêmes graines, mêmes résultats (test de non-régression identique, hors nouvelle page).
+- **Marché** : troisième filtre « Cadre » à côté de Poste et Peuple : Tous, Fer +, Bronze +, Argent +, Or +, Mythril, Légendes. Les légendes passent tous les filtres. Le cadre est celui que voit votre chineur. Aussi dans le mercato de la ligue.
+- Remarque : `test_ecrans.py` (ligue) échouait déjà sur le Labo avant ce changement, comme `test_ligue.js` ; à réparer au passage dans l'appli.

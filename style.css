@@ -974,3 +974,18 @@ html.theme-programme .barre-ch i.d,html.theme-carte .barre-ch i.d{color:#fff}
 .rapport .barre-conf i{display:block;height:100%;background:var(--or)}
 .rapport ul.raisons{margin:3px 0 0;padding-left:18px;font-size:13.5px;color:var(--creme-sourde)}
 .rapport ul.raisons b{color:var(--creme)}
+/* LABO : l'explication d'après-match (page « Pourquoi ? » de la gazette) */
+.pq-intro{margin:6px 0 8px}
+.pq-barre{display:flex;height:24px;border:2px solid var(--encre);font:700 12px var(--texte)}
+.pq-barre i{display:flex;align-items:center;justify-content:center;font-style:normal;overflow:hidden;white-space:nowrap}
+.pq-barre .v{background:#2f6b3a;color:#fff}.pq-barre .n{background:#b9ad8f;color:var(--encre)}.pq-barre .d{background:#8c2b22;color:#fff}
+.pq-leg{display:flex;justify-content:space-between;font:12px var(--texte);color:var(--encre-sourde);margin-top:3px}
+.pq-verdict{font-weight:700;font-size:17px;margin:12px 0 4px}
+ul.pq-fac{list-style:none;padding:0;margin:6px 0}
+ul.pq-fac li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dotted var(--encre-sourde)}
+.pq-pts{flex:none;min-width:42px;text-align:center;font:800 15px var(--texte);padding:3px 4px;border:2px solid currentColor;border-radius:3px}
+ul.pq-fac li.pour .pq-pts{color:#2f6b3a}ul.pq-fac li.contre .pq-pts{color:#8c2b22}
+ul.pq-fac b{font-family:var(--texte);display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.pq-lecon p{margin:4px 0 0}
+.filtres.trois{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.filtres.trois select{font-size:13px;padding-left:6px;padding-right:4px}
