@@ -118,3 +118,10 @@ Reste à faire côté serveur : notifications push ; légendes sur mesure des pr
    Comptes : connexion anonyme Supabase (« Allow anonymous sign-ins » activé) ; le code secret est haché côté appareil et rangé dans la table privée `comptes` ; `retrouver` réunit l'ancien compte et le nouvel appareil.
 5. Notifications.
 6. Ligue d'essai Juju + un compte de test, puis invitation des amis.
+
+
+## Passé du Labo à l'appli (30/11/2026)
+- Commissaire : loi de la saison (`loi`), « Qui est prêt ? » (`suivi`, sans montants ni ordres), corriger une caisse (`caisse`, annoncé dans les nouvelles de la Ligue).
+- Onglet « Guide » (mode d'emploi), conseiller de draft avec repère de prix, notifications dans l'appli (en haut de l'onglet Ligue, et nombre sur l'icône).
+- Notes cachées : une dévoilée par saison.
+- À faire : notifications quand l'appli est fermée (web push).

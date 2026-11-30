@@ -20,7 +20,7 @@ Matchs simulés, gazette « L'Écho du Gourdin », portraits façon cartes de ba
 - `ligue-ui.js` : écrans de la ligue entre amis (écran « multi » de l'écran titre). Boutons en `data-l`, traités dans ce fichier. « Mon club » en ligue = les écrans du solo : `construireSolo()` fabrique un état de forme solo (mon club en n° 0, `S.enLigue`), `window.LigueSolo` intercepte dans `jeu.js` les actions qui doivent passer par le serveur, remplace le marché par les enchères et envoie les ordres à chaque changement. Toute nouveauté du solo arrive donc d'office en ligue ; si elle modifie la caisse ou l'effectif, lui ajouter un cas dans `LigueSolo.action` et un geste dans `appliquerAction` (ligue.js). Seul l'objet `API` parle à Supabase ; les tests le remplacent (`window.__API_LIGUE`). Test : `python3 multijoueur/test_ecrans.py` (navigateur, faux serveur dans la page).
 - `legendes.js` : 36 joueurs légendaires et leurs pouvoirs.
 - `carriere.js` : divisions (4 → 1), âge, déclin, retraite, parrainage, profil caché (mental, régularité, robustesse), cadres de portrait, Coupe du Gourdin.
-- `gazette.js`, `gazette2.js` : textes de la gazette.
+- `gazette.js`, `gazette2.js` : textes de la gazette. Page « Pourquoi ? » (`expliquerMatch` dans moteur.js, à partir des facteurs notés par `notes(c,rec)` au coup d'envoi) et page « Coulisses » (`coulisses` dans gazette2.js, avec sa propre graine pour ne pas changer les matchs).
 - `son.js` : musiques (mus/*.mp3 avec 1 s de marge en boucle) et bruitages synthétisés.
 - `jeu.js`, `style.css` : interface. La sauvegarde est en localStorage (plusieurs parties, export/import).
 - Les anciennes sauvegardes doivent toujours se charger : toute nouvelle donnée passe par `migrer()`.
@@ -33,7 +33,7 @@ Décisions prises avec Juju :
 - matchs lancés automatiquement à heure fixe par le serveur, plus un bouton « Lancer la journée » et « Pause » pour le commissaire (Juju) ;
 - pilote automatique pour les absents ; notifications web push ;
 - échanges entre amis, courrier des lecteurs dans la gazette.
-Pas de légendes au départ (elles arrivent plus tard, par surprise) ; stats cachées toujours cachées en multi ; une seule division ; formats ligue / tournoi éclair / grand événement (chacun avec son club, renforts « de passage » qui repartent à la fin).
+Notes cachées en ligue : une dévoilée par saison (camaraderie, mental, régularité, robustesse ; `revele` dans carriere.js, `vuePour` n'envoie que celles-là). Pas de légendes au départ (elles arrivent plus tard, par surprise) ; stats cachées toujours cachées en multi ; une seule division ; formats ligue / tournoi éclair / grand événement (chacun avec son club, renforts « de passage » qui repartent à la fin).
 Taille : 6 à 8 amis au départ, 10 au maximum (ligue de 6 à 10 clubs, l'ordinateur complète si impair). Rythme de départ proposé : voir MULTIJOUEUR.md.
 
 Plan détaillé, base de données et suivi du chantier : `multijoueur/MULTIJOUEUR.md` et `multijoueur/supabase.sql`.

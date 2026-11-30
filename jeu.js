@@ -732,7 +732,7 @@ function happeningsHTML(){
 /* LABO : la vie du vestiaire */
 function vestiaireHTML(){
   let h='';const moi=moiT();
-  if(!S.enLigue&&!vestActif(S))h+='<p class="note" style="margin:6px 0">Labo : les happenings (vestiaire, lois, artefact, marché de minuit, Vieilles Gloires…) commencent à la saison 2. <button class="mini" data-act="laboHapp">Les essayer dès maintenant</button></p>';
+  if(window.LABO&&!S.enLigue&&!vestActif(S))h+='<p class="note" style="margin:6px 0">Labo : les happenings (vestiaire, lois, artefact, marché de minuit, Vieilles Gloires…) commencent à la saison 2. <button class="mini" data-act="laboHapp">Les essayer dès maintenant</button></p>';
   h+=happeningsHTML();
   if(S.vestEcho&&S.vestEcho.length)h+='<section class="bloc"><h2>Nouvelles du vestiaire</h2><div class="panneau"><ul class="raisons">'+S.vestEcho.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div></section>';
   const e=S.vest;if(!e)return h;
