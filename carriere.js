@@ -105,7 +105,7 @@ function vieillir(S){
       if(p.mort)return;assurerCarriere(p);
       /* ceux qui avaient annoncé leur dernière saison s'en vont */
       delete p.vendetta;delete p.malpays;delete p.offreS;
-      if(p.retraite){partent.push(p);return}
+      if(p.retraite){if(estH(T)&&!S.multi&&((p.saisons||0)>=5||p.tab||p.leg)){(S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,leg:!!p.leg,club:T.court,s:S.saison})}partent.push(p);return}
       p.age++;
       const a=p.age,rob=(p.h&&p.h.c)||57;
       if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],99)});if(estH(T))bilanDe(T).croissances.push(p.nom)}
@@ -210,11 +210,13 @@ function nouvelleCoupe(S){
     inv=[];for(let k=0;k<taille-n;k++){const m=modeles[k%modeles.length];inv.push(equipeInvitee(S,101+k,m[1],m[0]))}
   }else inv=[equipeInvitee(S,101,dHaut),equipeInvitee(S,102,dBas===d?dHaut:dBas)];
   /* LABO : à partir de la saison 2, les Vieilles Gloires prennent la place d'un invité */
+  /* LABO : après un titre de première division, la coupe devient la Coupe des Contrées lointaines : des clubs d'autres contrées, bien plus forts */
+  const royaumes=!S.multi&&(S.titresD1||0)>=1;if(royaumes)inv=inv.map((T,k)=>equipeRoyaume(S,T.id,k+S.saison));
   if(happActif(S)&&inv.length){const k=inv.length-1;inv[k]=equipeGloires(S,inv[k].id)}
   /* l'invité ne doit pas porter le nom d'un club de la ligue */
   inv.forEach(T=>{if(S.teams.some(x=>x.court===T.court)){T.nom+=' (réserve)'}});
   const ids=S.teams.map(T=>T.id).concat(inv.map(T=>T.id)).sort(()=>R()-.5);
-  S.coupe={invites:inv,tableau:[ids],tours:[],vivant:true,vainqueur:null};
+  S.coupe={invites:inv,tableau:[ids],tours:[],vivant:true,vainqueur:null,royaumes};
   if(S.multi)S.coupe.plan=planCoupe(ids.length,S.calendrier.length);
   inv.forEach(T=>varierTetes(T));
 }
@@ -277,7 +279,7 @@ function jouerCoupe(S,jour,mes){
         buts:res.ev.filter(e=>(e.k==='but'||e.k==='penalty'||e.k==='douce')&&e.c===i0).map(e=>e.j),
         blesses:res.ev.filter(e=>(e.k==='blesse'||e.k==='grave'||e.k==='mort')&&e.c!==i0).map(e=>e.v+(e.k==='mort'?' (mort)':e.k==='grave'?' (gravement)':'')),
         rot:!!G(S,T).choix.coupeRot});
-      par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent):0};
+      par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent*(S.coupe.royaumes?2:1)):0};
     });
   }
   rots.forEach(({moi,rot,sauve})=>{if(rot)moi.joueurs.forEach((p,i)=>{p.titulaire=sauve[i]})});

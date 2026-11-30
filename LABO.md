@@ -189,3 +189,18 @@ Tests : 30 parties de 3 saisons avec tout actif, aucune erreur ; contrôle d'éc
 - **Rattrapage** : pas de mécanisme dédié ; les meilleurs joueurs coûtent cher et les leaders sont ciblés par les autres.
 - **À faire** : explication d'après-match (très important) ; gazette beaucoup plus variée ; notifications dans l'appli ; outils de commissaire ; mode d'emploi court et pédagogique + draft guidée pour la première ligue ; peuple×poste à développer ; club ennemi juré et équipes de plus en plus fortes au sommet ; les systèmes cachés (camaraderie, etc.) se dévoilent au fil des saisons et des divisions.
 - **Labo → appli** avant la première ligue.
+
+## Le haut niveau (30/11/2026, soir) — tout ce que Juju a retenu
+
+Solo seulement (la ligue entre amis a sa propre logique).
+
+- **Ennemi juré** (`S.nemesis`) : dès qu'on finit dans les deux premiers, le meilleur autre club vous prend en grippe. Il joue toujours « brutal » contre vous, avec le plan qui contre votre dernier plan, marque automatiquement votre star ; il se renforce à chaque intersaison ; il fait la plupart des « offres du siècle » pour vos joueurs (à 2 × la valeur). S'il quitte votre division, un autre club reprend le flambeau.
+- **Mécènes** : en première division, chaque saison, des clubs de l'ordinateur remplacent leurs deux plus faibles par deux recrues de grande classe (d'autant plus fortes que vous avez de titres). 1 club dès la 2e saison en D1, +1 après un titre, ×2 avec la mise « Rivaux fortunés ».
+- **Ambitions** (`AMBITIONS`) : en début de saison (dès la saison 2), trois défis tirés, on en choisit un ; réussi : 30 po et une ligne au musée. Sur le podium, Pas de cercueil, Feu à volonté (20 buts), La relève (deux joueurs de 21 ans ou moins à 5 matchs), Le Casque à la maison, La coupe aux lèvres, Mains propres.
+- **Mises** (`MISES`, `S.mises`, `S.prestige`) : après chaque titre de D1, on peut ajouter une difficulté permanente : Caisse maigre (−30 po par saison), Arbitres incorruptibles (plus de pot-de-vin), Vestiaire exigeant (salaires +15 %), Rivaux fortunés (mécènes ×2). Chaque mise = une étoile de prestige = +5 % de billetterie.
+- **Coupe des Contrées lointaines** (« Royaumes » était déjà le nom de la D2) : après un titre de D1, les invités de la coupe deviennent des clubs étrangers bien plus forts ; primes de coupe ×2.
+- **Musée du club** (onglet Stade du Club) : chaque saison (rang, titre, coupe, ambition), records (buteur, points, buts), numéros retirés (joueurs partis à la retraite après 5 saisons, ou passés au mur, ou légendes).
+- **Bâtir le club** : un 5e niveau pour chaque bâtiment (Colisée des Royaumes 320 po, Grande Taverne des Légendes 280, Temple des guérisseurs 300, Académie royale 340).
+- **Nouvelle dynastie** : après un titre de D1, bouton au musée : nouvelle partie en D4 avec un nouveau club ; le musée, les records et les numéros retirés suivent, le meilleur joueur devient préparateur (niveau 3), +40 po. L'ancienne partie reste sauvegardée.
+
+Tests : 12 parties de 5 saisons en D1 avec un club dominant (7 titres, mises, ennemis jurés, mécènes, coupes des Contrées) sans erreur ; contrôle d'écran (mise, ambition, musée).
