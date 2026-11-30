@@ -642,7 +642,7 @@ function vueTitre(){
     +'<div class="menu">'
     +(r?'<button class="gros" data-act="ouvrir" data-v="'+r.id+'">Continuer<small>'+esc(r.nom)+' · '+etatPartie(r)+'</small></button>':'<button class="gros" data-act="ecran" data-v="nouvelle">Fonder mon premier club</button>')
     +'<button class="menu-btn" data-act="ecran" data-v="solo"><b>Partie solo</b><small>'+(L.length?pl(L.length,'équipe enregistrée','équipes enregistrées')+' · nouvelle équipe':'Votre club contre 5 clubs de l\'ordinateur')+'</small></button>'
-    +'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur <span class="bientot">dans l\'appli</span></b><small>Le Labo ne se joue qu\'en solo</small></button>'
+    +(window.LABO?'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur <span class="bientot">dans l\'appli</span></b><small>Le Labo ne se joue qu\'en solo</small></button>':'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur</b><small>Une ligue entre amis : créer, rejoindre, draft</small></button>')
     +'<button class="menu-btn" data-act="ecran" data-v="reglages"><b>Réglages</b><small>Son, apparence, tutoriel</small></button>'
     +'</div><p class="pied">Jeu privé entre amis · aucune publicité · sauvegardes gardées sur cet appareil</p></section>';
 }
