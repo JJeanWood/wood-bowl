@@ -180,3 +180,12 @@ Choix de Juju : tout, sauf les lois « Or dévalué » et « Ballon de plomb ».
 Tests : 30 parties de 3 saisons avec tout actif, aucune erreur ; contrôle d'écran (lois, nouvelles de la Ligue, marché de minuit).
 - 30/11/2026 : effectif maximum ramené à **10 joueurs** (6 sur le terrain, 4 remplaçants), à la demande de Juju (`MAX_EFFECTIF=10`). Une partie en cours à 11 ou 12 joueurs reste valable, mais on ne peut plus recruter avant d'être repassé sous 10.
 - 30/11/2026 : **panne du Labo sur le téléphone de Juju** (boutons qui font « clic » sans rien faire). Cause probable : une ancienne partie gardait des traces du trois-quarts (style d'un club de l'ordinateur, joueurs de la coupe…), et l'affichage plantait en silence. `migrerLabo` fouille maintenant toute la sauvegarde ; et si un écran ou un bouton plante, un bandeau rouge l'affiche (`signalerPanne`) au lieu de rester bloqué.
+
+## Décisions de Juju (30/11/2026, soir)
+
+- **Rythme de la ligue** : match à 20 h ; le lendemain à 20 h, clôture des enchères du marché (chacun reçoit ses joueurs) ; puis 24 h pour préparer la stratégie avant le match suivant (donc un match tous les deux jours). Environ 10 amis.
+- **Légendes des amis** : après le lancement, une par joueur ; équilibrage plus tard.
+- **Loi de la saison en ligue** : choisie par Juju (commissaire) parmi plusieurs proposées.
+- **Rattrapage** : pas de mécanisme dédié ; les meilleurs joueurs coûtent cher et les leaders sont ciblés par les autres.
+- **À faire** : explication d'après-match (très important) ; gazette beaucoup plus variée ; notifications dans l'appli ; outils de commissaire ; mode d'emploi court et pédagogique + draft guidée pour la première ligue ; peuple×poste à développer ; club ennemi juré et équipes de plus en plus fortes au sommet ; les systèmes cachés (camaraderie, etc.) se dévoilent au fil des saisons et des divisions.
+- **Labo → appli** avant la première ligue.
