@@ -152,3 +152,15 @@ Dix dilemmes de joueurs retenus par Juju (pas le vieux casque ni l'interview). J
 - **La relève** : le fils ou la fille d'un ancien du club (mur des légendes, jubilé ou mort au combat) se présente : 18 ans, même nom de famille, potentiel +6, gratuit, 1 po par match.
 
 Ligue : geste `vestiaire {v}` (ligue.js) et relais `vest` dans `LigueSolo`. À noter pour le passage dans l'appli : `node multijoueur/test_ligue.js` échoue déjà sur le Labo (cas d'une ligue à un seul ami, vivier de draft), avant ce chantier.
+
+## Légendes sur mesure des amis (30/11/2026)
+
+Portraits dans `img/amis/` (pas encore branchés dans le jeu). Pouvoirs à équilibrer avec les autres légendes pendant la phase d'ajustement.
+
+| Légende | Peuple, poste | Devise / caractère | Pouvoir retenu |
+|---|---|---|---|
+| **Hugo Délire** (`hugo_delire.jpg`) | humain, cogneur | « Une mort certaine ? De faibles chances de survie ? Qu'attendons-nous ?! » — grand, solide, cheveux noirs frisés, petite moustache, lunettes | à choisir entre « Qu'attendons-nous ?! » (+10 % attaque et défense quand l'équipe part perdante ou est menée, +15 % si les deux, il charge deux fois plus) et « Le Dernier Carré » (+4 % par coéquipier sorti sur civière, jusqu'à +16 %, et lui ne sort jamais) |
+| **La Jambe** (`la_jambe.jpg`) | humain, passeur | le personnage de Juju : leader, toujours un plan en tête, redoutable, rapide et insaisissable, difficile à blesser | « Le Maître du jeu » : insaisissable (les charges contre lui ratent une fois sur deux, blessure moins grave d'un cran) + un coup d'avance (menée à la mi-temps, l'équipe passe au plan qui contre l'adversaire). Notes : vitesse et adresse très hautes, force moyenne |
+| **Toy Toy** (`toy_toy.jpg`) | orque, cogneur | « Le pressing brutal est dans notre sang ! » — grand et robuste | « Dans le sang » : avec le plan Pressing, pas de fatigue du pressing, +25 % de charges pour toute l'équipe, +5 % en attaque |
+
+Génération des images : lancer **une image à la fois** sur ComfyUI (les lots de 3-4 images restaient bloqués longtemps).
