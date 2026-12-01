@@ -216,7 +216,9 @@ function appliquerOrdres(S,T,o){
   if(o.entr&&typeof o.entr==='object')T.joueurs.forEach(p=>{const e=o.entr[p.id];if(e&&ENTR[e])p.entr=(e!=='repos'&&p[e]>=p.cap[e])?conseilEntr(p):e});
   const c=g.choix;
   if(['prudent','normal','brutal'].includes(o.consigne))c.consigne=o.consigne;
-  if(o.tactique&&TACTIQUES[o.tactique])c.tactique=o.tactique;
+  if(o.tactique&&TACTIQUES[o.tactique]&&tacPermise(T,o.tactique))c.tactique=o.tactique;
+  /* LABO : le plan de mi-temps */
+  c.mt=null;if(o.mt&&typeof o.mt==='object'){const m={};['devant','egal','mene'].forEach(k=>{const t=o.mt[k];if(typeof t==='string'&&TACTIQUES[t]&&tacPermise(T,t))m[k]=t});if(Object.keys(m).length)c.mt=m}
   c.pot=!!o.pot&&T.or>=COUT_POT&&!huissiers(S,T);
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
@@ -312,6 +314,11 @@ function vuePour(S,id){
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv; /* srv contient la graine du hasard : elle ne sort pas du serveur */
+  /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
+  const moiT=V.teams.find(T=>T.id===id);
+  (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
+  V.teams.forEach(T=>{if(T.id!==id)delete T.strat});
+  if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>{delete T.strat});
   V.teams.forEach(T=>{
     T.joueurs.forEach(cacher);
     if(T.humain&&T.id!==id){

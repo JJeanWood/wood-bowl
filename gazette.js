@@ -65,7 +65,7 @@ const BREVES=["Petites annonces : échange bouclier peu servi contre béquilles.
 /* ---------- Construction d'un numéro ---------- */
 function phraseEvt(S,res,e,prev){
   const A=S.teams[res.dom],B=S.teams[res.ext];const eq=e.c===0?A:B,ad=e.c===0?B:A;
-  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e'};
+  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':(e.nt||'').toLowerCase()};
   let cat=e.k;if(e.k==='but')cat=e.p?'butPasse':e.poste==='Cogneur'?'butCogneur':'but';
   if(e.jambe)cat=e.feu>=3?'jambeFeu':'jambe';
   let t=ph(S,cat,o);
@@ -143,7 +143,7 @@ function analyse(S,res,x){
   else if(c==='prudent')L.push('Consigne prudente : '+pl(st.blSubies,'blessé')+' dans vos rangs, au prix d\'une attaque plus timide.');
   else if(st.jaunes||st.expuls)L.push('Discipline : '+cart+' contre vous.');
   // plan de jeu
-  if(res.tactique){const tn=TACTIQUES[res.tactique[i]].nom.toLowerCase(),to=TACTIQUES[res.tactique[o]].nom.toLowerCase();
+  if(res.tactique){const vw=S.teams[x.moi||0],tn=nomTacPour(vw,res.tactique[i]).toLowerCase(),to=nomTacPour(vw,res.tactique[o]).toLowerCase();
     if(res.duel[i])L.push(choisir(S,'tacG',["Votre {a} a pris le dessus sur leur {b} : bonus de 7 % pour vous.","Bien vu : votre {a} a désarmé leur {b}.","Leur {b} n'avait pas de réponse à votre {a}."]).replace('{a}',tn).replace('{b}',to));
     else if(res.duel[o])L.push(choisir(S,'tacP',["Leur {b} a contré votre {a} : avantage pour eux.","Votre {a} est tombé pile sur leur {b}, son pire ennemi.","Mauvaise pioche : leur {b} était taillé pour battre votre {a}."]).replace('{a}',tn).replace('{b}',to));
     else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push('Plans de jeu : '+tn+' pour vous, '+to+' pour eux. Aucun des deux n\'a pris l\'ascendant.');}
@@ -233,5 +233,7 @@ Object.assign(GAB,{
   jambeRate:["{j} est touché, mais se relève en souriant. « C'est tout ? »","{f} touche enfin {j}… qui se relève aussitôt, époussette son maillot et réclame la balle.","{j} encaisse le coup de {f}, puis lui demande l'heure. Personne ne sait s'il plaisante."],
   coupAvance:["À la pause, {j} griffonne quelque chose sur un bout de parchemin. {e} revient avec un tout autre plan.","{j} réunit ses coéquipiers à la mi-temps. Quand ils ressortent, plus rien n'est pareil.","« J'avais prévu ça », glisse {j} à la pause. {e} change tout."],
   carapace:["{f} vise un coéquipier, mais {j} se met en travers. La charge rebondit sur la carapace.","{j} s'interpose. {f} a l'impression d'avoir chargé une montagne.","Le coup de {f} s'écrase sur la carapace de {j}, qui ne bronche même pas."],
+  miTemps:["À la pause, {e} change de plan : place à {t}.","{e} revient des vestiaires avec un nouveau plan : {t}.","Mi-temps : l'entraîneur de {e} griffonne au charbon sur le mur du vestiaire. Ce sera {t}."],
+  ballet:["À la pause, les elfes de {e} échangent un regard. Sans un mot, ils passent à {t}.","{e} a lu le jeu de {a} pendant quarante minutes. Ils reviennent en {t}, comme une évidence.","À la reprise, {e} danse sur un autre air : {t}."],
   marionnette:["Avant le coup d'envoi, {j} murmure deux mots à son entraîneur. {e} change de plan au dernier moment.","{j} a lu dans le jeu d'en face comme dans un livre ouvert. Le plan de {e} change juste avant le match."]
 });

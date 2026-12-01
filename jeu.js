@@ -271,7 +271,7 @@ const CONSIGNES={prudent:'On protège ses joueurs : moins de blessés et de cart
 const NOM_CONSIGNE={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const CITATIONS=[["« J'ai rêvé de ce match cette nuit. Faites-moi confiance. »","« Mon petit doigt me dit des choses. Il se trompe parfois. »"],["« J'ai jeté un œil à leurs derniers matchs, entre deux chopes. »","« Rien de sûr, mais je sens quelque chose. »"],["« J'ai mes informateurs à la buvette adverse. »","« Le vent tourne, et je sais dans quel sens. »"],["« J'ai lu leurs carnets d'entraînement. Ne me demandez pas comment. »","« Tout est écrit. Il suffit de savoir lire les bleus. »"],["« Je connais ce match. Je l'ai déjà gagné trois fois dans ma tête. »","« Ils ne le savent pas encore, mais ils ont déjà perdu. »"]];
 /* ce qui fait dire au stratège ce qu'il dit */
-const DIT_TAC=t=>TACTIQUES[t].nom.toLowerCase();
+const DIT_TAC=t=>nomTacPour(moiT(),t).toLowerCase();
 function raisonsHTML(r){
   const L=[];
   if(r.vide)L.push('Aucun match à étudier : il se fie à leur réputation.');
@@ -288,7 +288,7 @@ function rapportHTML(adv){
     +'<li>Ils devraient jouer de façon <b>'+NOM_CONSIGNE[r.prediction]+'</b>.</li>'
     +(r.pot!==null?'<li>Pot-de-vin adverse : <b>'+(r.pot?'probable':'peu probable')+'</b>.</li>':'')
     +(men?'<li>Homme à surveiller : <b>'+esc(men.nom)+'</b> ('+men.poste.toLowerCase()+', '+pl(men.sb,'but')+' cette saison).</li>':'')
-    +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+TACTIQUES[r.tacPrediction].nom.toLowerCase()+'</b>.</li>':'')
+    +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+(r.inconnue?'une formation inconnue'+(r.genre?', plutôt '+r.genre:''):nomTacPour(moi,r.tacPrediction).toLowerCase())+'</b>'+(r.devine?' (il l\'a reconnue : un schéma secret, notez-le dans votre carnet)':'')+(r.inconnue?(r.tacConseil?'. Il a une idée de la parade':'. Il ne sait pas comment la contrer'):'')+(r.maitAdv?'. C\'est leur signature : ils la jouent les yeux fermés':'')+'.</li>':'')
     +'<li>Conseil : consigne <b>'+NOM_CONSIGNE[r.conseil]+'</b>'+(r.tacConseil?', plan <b>'+TACTIQUES[r.tacConseil].nom.toLowerCase()+'</b>':'')+(men?', marquer '+esc(men.nom):'')+'.</li></ul>'
     +raisonsHTML(r)
     +'<div class="confiance"><div class="barre-conf"><i style="width:'+Math.round((r.conf||0)*100)+'%"></i></div><span>Confiance : <b>'+Math.round((r.conf||0)*100)+' %</b> <small>(au mieux '+Math.round(K.fiab[st.niv+1]*100)+' % pour ce stratège)</small></span></div>'
@@ -360,7 +360,7 @@ function vueVestiaireAncien(){
     const cible=onzeDe(adv).tit;
     h+='<section class="bloc"><h2>Vos ordres</h2><div class="panneau choix">'+blocChances()
       +'<div><span class="t">Consigne de match</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+(r&&r.conseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+(r?' ★ = conseil du stratège.':'')+'</p></div>'
-      +'<div><span class="t">Plan de jeu</span><div class="seg tactiques">'+TACTIQUE_IDS.map(k=>'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+((c.tactique||'equilibre')===k)+'" title="'+esc(TACTIQUES[k].desc)+'">'+TACTIQUES[k].court+(r&&r.tacConseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+esc(TACTIQUES[c.tactique||'equilibre'].desc)+(TACTIQUES[c.tactique||'equilibre'].bat?' Contre le '+TACTIQUES[TACTIQUES[c.tactique||'equilibre'].bat].nom.toLowerCase()+', mais se fait contrer par le '+TACTIQUES[contreDe(c.tactique||'equilibre')].nom.toLowerCase()+'.':'')+'</p>'
+      +'<div><span class="t">Plan de jeu</span>'+blocTactiques(c,r)
         +'<details class="regles"><summary>Qui bat qui ?</summary><p class="note" style="margin:6px 0 0">Chaque plan en contre un autre, et celui qui contre gagne +7 % en attaque et en défense. Le cycle : Jeu au sol → bat la Contre-attaque → qui bat le Pressing → qui bat le Jeu aérien → qui bat le Mur défensif → qui bat le Jeu au sol. « Équilibré » ne gagne ni ne perd ce duel. Votre stratège peut deviner le plan adverse.</p></details></div>'
       +'<div><span class="t">Marquage individuel</span><select data-act="marque" aria-label="Joueur adverse à marquer"><option value="">Personne</option>'+adv.joueurs.filter(p=>dispo(p)&&!p.temp).sort((a,b)=>puissance(b)-puissance(a)).map(p=>'<option value="'+p.id+'"'+(c.marque===p.id?' selected':'')+'>'+esc(p.nom)+' · '+p.poste.toLowerCase()+' · '+pl(p.sb,'but')+(r&&r.menace===p.id?' ★':'')+'</option>').join('')+'</select><p class="effet">'+(c.marque?'Le joueur marqué perd environ '+Math.round((1-kk(moi,'strat','marquage'))*100)+' % d\'efficacité ; votre attaque perd 3 %.':'Collez un joueur aux basques du meilleur adversaire. Plus votre stratège est bon, plus le marquage est serré.')+'</p></div>'
       +'<div><span class="t">Arbitre</span><div class="seg"><button data-act="pot" data-v="0" aria-pressed="'+(!c.pot)+'">Honnête</button><button data-act="pot" data-v="1" aria-pressed="'+(!!c.pot)+'" '+(potOk?'':'disabled')+'>Pot-de-vin ('+COUT_POT+' po)</button></div><p class="effet">'+(c.pot?"L'arbitre gardera ses cartons en poche, et sifflera peut-être en votre faveur. Petit risque de scandale.":potOk?'Vos fautes seront jugées normalement.':huissiers(S)?'Les huissiers surveillent votre caisse : pas de pot-de-vin.':'Caisse trop maigre pour corrompre qui que ce soit.')+'</p></div>'
@@ -754,7 +754,7 @@ function themeActuel(){try{return localStorage.getItem('woodbowl-theme')||'stade
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}const c=document.documentElement.classList;[...c].filter(x=>x.startsWith('theme-')).forEach(x=>c.remove(x));if(k!=='stade')c.add('theme-'+k)}
 
 /* ================= ERGONOMIE : sous-onglets, lignes compactes, guide ================= */
-let sous={vestiaire:null,club:'finances',ligue:'classement'},guide=false;
+let sous={vestiaire:null,club:'finances',ligue:'classement'},guide=false,carnetVu=false;
 function barreSous(v,items){return'<div class="sous" role="tablist">'+items.map(([k,l,b])=>'<button role="tab" data-act="sous" data-v="'+v+':'+k+'" aria-selected="'+(sous[v]===k)+'">'+l+(b?'<i>'+b+'</i>':'')+'</button>').join('')+'</div>'}
 function sections(html,garder){
   const parts=html.split('<section class="bloc">');let out=parts[0];
@@ -863,7 +863,7 @@ function ongletMatch(){const moi=moiT();let h=encartCoupe();const{adv,dom}=proch
     +'<div><span class="t">Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+(r&&r.conseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+'</p></div>'
     +'</div></section>'
     +'<section class="bloc"><details class="tac-avancee"'+(tacOuverte(c)?' open':'')+' ontoggle="try{localStorage.setItem(\'wb-tac\',this.open?\'1\':\'0\')}catch(e){}"><summary>Tactique avancée <small>'+esc(tc.nom.toLowerCase())+(c.marque?' · marquage':'')+(c.pot?' · arbitre payé':'')+(Object.keys(ordresValides(S)).length?' · ordres aux joueurs':'')+' · facultatif</small></summary><div class="panneau choix">'
-    +'<div><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span><div class="seg tactiques">'+TACTIQUE_IDS.map(k=>'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+((c.tactique||'equilibre')===k)+'" title="'+esc(TACTIQUES[k].desc)+'">'+TACTIQUES[k].court+(r&&r.tacConseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+esc(tc.desc)+(tc.bat?' Bat le '+TACTIQUES[tc.bat].nom.toLowerCase()+', perd contre le '+TACTIQUES[contreDe(c.tactique||'equilibre')].nom.toLowerCase()+'.':'')+'</p></div>'
+    +'<div><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'+blocTactiques(c,r)+'</div>'
     +'<details class="avance"'+(c.marque||c.pot?' open':'')+'><summary>Ordres avancés <small>marquage : '+(c.marque?esc((cible.find(p=>p.id===c.marque)||{nom:'?'}).nom):'personne')+' · arbitre : '+(c.pot?'payé':'honnête')+'</small></summary>'
     +'<div><span class="t">Marquage individuel</span><select data-act="marque" aria-label="Joueur adverse à marquer"><option value="">Personne</option>'+adv.joueurs.filter(p=>dispo(p)&&!p.temp).sort((a,b)=>puissance(b)-puissance(a)).map(p=>'<option value="'+p.id+'"'+(c.marque===p.id?' selected':'')+'>'+esc(p.nom)+' · '+p.poste.toLowerCase()+' · '+pl(p.sb,'but')+(r&&r.menace===p.id?' ★':'')+'</option>').join('')+'</select><p class="effet">'+(c.marque?'Le joueur marqué perd environ '+Math.round((1-kk(moi,'strat','marquage'))*100)+' % d\'efficacité ; votre attaque perd 3 %.':'Un de vos joueurs colle l\'adversaire choisi : il perd en efficacité, vous perdez un peu en attaque. Vous pouvez viser n\'importe quel joueur valide : s\'il ne joue pas, le marquage tombe à l\'eau.')+'</p></div>'
     +'<div><span class="t">Arbitre</span><div class="seg"><button data-act="pot" data-v="0" aria-pressed="'+(!c.pot)+'">Honnête</button><button data-act="pot" data-v="1" aria-pressed="'+(!!c.pot)+'" '+(potOk?'':'disabled')+'>Payé ('+COUT_POT+' po)</button></div><p class="effet">'+(c.pot?"Il gardera ses cartons en poche et accordera peut-être une pénalité pour vous. Petit risque de scandale.":potOk?'Vos fautes seront jugées normalement.':huissiers(S)?'Les huissiers surveillent votre caisse : pas de pot-de-vin.':'Caisse trop maigre pour corrompre qui que ce soit.')+'</p></div></details>'
@@ -1027,6 +1027,48 @@ function bandeauDivision(){
   const d=S.div||4,D=divDe(S);
   return'<div class="div-bandeau d'+d+'"><span class="div-n">Échelon '+(5-d)+' sur 4</span><b>'+D.nom+'</b><span>'+(d>1?'Les 2 premiers montent'+(d<4?', le dernier descend':''):'L\'élite. Le dernier descend.')+'</span></div>';
 }
+/* LABO : plan de jeu, schémas secrets découverts, maîtrise et plan de mi-temps */
+const NIV_MARQ=['','I','II','III'];
+function tacDispo(){const moi=moiT(),pm=prochainMatch(S,moi);const P=onzeDe(moi).tit.filter(p=>!p.temp);
+  return TACTIQUE_IDS.concat(schemasPossibles(moi,P,{dom:pm?pm.dom:true}))}
+function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
+  let d=t.desc;
+  if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'')}
+  else if(t.bat)d+=' Contre le '+TACTIQUES[t.bat].nom.toLowerCase()+', mais se fait contrer par le '+TACTIQUES[contreDe(k)].nom.toLowerCase()+'.';
+  const xp=((T.strat&&T.strat.xp)||{})[k]||0,suiv=MAIT_SEUILS[n];
+  d+=' Maîtrise : '+MAIT_NOMS[n]+(n?' (+'+n+' %)':'')+(n<3?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match')+' (plus vite en gagnant)':'')+'.';
+  if(n>=3&&SIGNATURE[k])d+=' Signature : '+SIGNATURE[k];
+  return d}
+function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
+  if(!L.includes(cur))cur='equilibre';
+  const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+TACTIQUES[k].court+(n?'<sup class="niv">'+NIV_MARQ[n]+'</sup>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
+  let h='<div class="seg tactiques">'+L.map(bt).join('')+'</div>';
+  if(L.length>TACTIQUE_IDS.length)h+='<p class="note" style="margin:4px 0 0">Les boutons dorés sont vos schémas secrets : vos titulaires du jour les permettent.</p>';
+  h+='<p class="effet">'+esc(descTac(moi,cur))+'</p>';
+  const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
+  const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
+  h+='<details class="avance mi-temps"'+(nbMt?' open':'')+'><summary>Plan de mi-temps <small>'+(nbMt?pl(nbMt,'consigne'):'aucun')+'</small></summary><p class="note" style="margin:4px 0 6px">Ce que votre équipe fera à la pause, selon le score. Une stratégie jouée une seule mi-temps compte pour un demi-match de maîtrise.</p>'
+    +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')+'</details>';
+  const st=moi.strat||{carnet:[]},nb=(st.carnet||[]).length,tot=SCHEMA_IDS.length+SECRET_IDS.length;
+  h+='<p style="margin:8px 0 0"><button class="discret or" data-act="carnet">Carnet des schémas ('+nb+' / '+tot+')</button></p>';
+  return h}
+/* le carnet des schémas : des cases vides pour tout ce qui reste à découvrir */
+function vueCarnet(){const moi=moiT(),st=moi.strat||{carnet:[],vus:[],xp:{},rum:[]};
+  const carte=(nom,txt,cl,niv)=>'<div class="carnet-case '+cl+'"><b>'+esc(nom)+(niv?' <sup class="niv">'+NIV_MARQ[niv]+'</sup>':'')+'</b>'+(txt?'<span>'+txt+'</span>':'')+'</div>';
+  const vide='<div class="carnet-case vide"><b>?</b><span>Pas encore découvert</span></div>';
+  let h='<div class="voile haut" data-act="voile"><div class="fiche guide carnet" role="dialog" aria-label="Carnet des schémas"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Carnet des schémas</h2>'
+    +'<p class="note">Un schéma ou un état secret se découvre en jouant un match officiel avec la bonne composition (ou dans la bonne situation). Les rumeurs du vestiaire donnent des pistes.</p>';
+  h+='<h3>Plans de jeu classiques</h3><div class="carnet-grille">'+TACTIQUE_IDS.map(k=>{const n=maitrise(moi,k);return carte(TACTIQUES[k].nom,'Maîtrise : '+MAIT_NOMS[n]+(n>=3&&SIGNATURE[k]?'. '+esc(SIGNATURE[k]):''),'connu',n)}).join('')+'</div>';
+  h+='<h3>Schémas secrets <small>(à choisir comme plan de jeu)</small></h3><div class="carnet-grille">'+SCHEMA_IDS.map(k=>{const t=SCHEMAS[k],n=maitrise(moi,k);
+    if(st.carnet.includes(k))return carte(t.nom,'<i>'+esc(t.cond)+'.</i> '+esc(descTac(moi,k)),'connu',n);
+    if((st.vus||[]).includes(k))return carte(t.nom,'Vu chez un adversaire, percé par votre stratège : '+esc(t.desc)+' <i>Composition encore inconnue.</i>','vu',0);
+    if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(t.rumeur)+'</span></div>';
+    return vide}).join('')+'</div>';
+  h+='<h3>États secrets <small>(ils jouent tout seuls)</small></h3><div class="carnet-grille">'+SECRET_IDS.map(k=>{const e=ETATS_SECRETS[k];
+    if(st.carnet.includes(k))return carte(e.nom,'<i>'+esc(e.cond)+'.</i> '+esc(e.effet)+'.','connu',0);
+    if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(e.rumeur)+'</span></div>';
+    return vide}).join('')+'</div></div></div>';
+  return h}
 /* volumes de la musique et des bruitages */
 function curseursSon(){const c=(k,l)=>'<label class="vol">'+l+' <input type="range" min="0" max="100" step="5" data-vol="'+k+'" value="'+(Son.reg[k]??100)+'" aria-label="Volume : '+l.toLowerCase()+'"><output>'+(Son.reg[k]??100)+' %</output></label>';
   return'<div class="vols">'+c('volM','Musique')+c('volS','Bruitages')+'</div>'}
@@ -1252,7 +1294,7 @@ function rendre0(){cacherBulle();
   let v={vestiaire:vueVestiaire,gazette:vueGazette,ligue:vueLigue,legendes:vueLegendes,marche:EL?LigueSolo.marche:vueMarche,club:vueClub}[vue]();
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   $app.innerHTML=entete()+v+'<nav class="onglets" aria-label="Onglets"><div>'+ONGLETS.map(o=>'<button data-act="vue" data-v="'+o[0]+'" '+(vue===o[0]?'aria-current="page"':'')+'>'+svg(o[0])+o[1]+'</button>').join('')+'</div></nav>'
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():'');
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():'');
   tombe=false;
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
   const sel=document.querySelector('.sommaire [aria-selected="true"]');if(sel){const so=sel.parentNode;so.scrollLeft=sel.offsetLeft-so.clientWidth/2+sel.offsetWidth/2}
@@ -1277,8 +1319,8 @@ function action0(b,ev){
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
   if(act.startsWith('defi-')){actionDefi(act);return true}
   switch(act){
-    case'fermer-x':if(guide)guide=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
-    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(guide)guide=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'fermer-x':if(guide)guide=false;else if(carnetVu)carnetVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(guide)guide=false;else if(carnetVu)carnetVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
     case'peuple':accueil.nom=document.getElementById('club').value;accueil.race=v;break;
@@ -1286,6 +1328,7 @@ function action0(b,ev){
     case'vue':vue=v;numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;break;
     case'tactique':S.choix.tactique=v;break;
+    case'carnet':carnetVu=true;break;
     case'pot':S.choix.pot=v==='1';if(S.choix.pot)Son.jouer('piece');break;
     case'titulaire':{const p=moi.joueurs.find(p=>p.id===id);if(!p||!dispo(p))break;
       if(p.titulaire){/* le retirer : il passe au banc, sa place reste libre jusqu'à ce que vous choisissiez */
@@ -1403,6 +1446,7 @@ document.addEventListener('change',ev=>{
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
   if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else O[id]={k:b.value[0]==='c'?'cible':'garde',id:Number(b.value.slice(2))};Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauver();rendre();return}
   if(b.dataset.act!=='marque'||!S)return;
   S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();
 });
@@ -1416,7 +1460,7 @@ document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.cl
 document.addEventListener('touchend',e=>{if(!glisse||!S||vue!=='gazette')return;const c=e.changedTouches[0],dx=c.clientX-glisse.x,dy=c.clientY-glisse.y;const g0=glisse;glisse=null;
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-g0.t<700)tournerPage(pageG+(dx<0?1:-1),true)},{passive:true});
 document.addEventListener('keydown',e=>{if(!S||vue!=='gazette'||tuto>=0||guide||prono||fiche!==null||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')tournerPage(pageG+1,true);else if(e.key==='ArrowLeft')tournerPage(pageG-1,true)});
-document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(guide)guide=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else return;rendre()});
+document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else return;rendre()});
 
 /* Le geste « retour » du téléphone ne fait plus sortir de l'appli : il ferme ce qui est ouvert (fiche, message, écran de menu), sinon il ne fait rien. */
 function retourArriere(){

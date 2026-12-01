@@ -270,8 +270,8 @@ function jouerCoupe(S,jour,mes){
   for(let i=0;i<paires.length;i+=2){
     const A=equipeCoupe(S,paires[i]),B=equipeCoupe(S,paires[i+1]);
     [A,B].forEach(T=>{if(!estH(T))choisirTitulaires(T)});
-    const oA=optsDe(A),oB=optsDe(B);
-    let res=simMatch(S,A,B,[oA,oB]);let tab=null;
+    const oA=Object.assign(optsDe(A),{coupe:true}),oB=Object.assign(optsDe(B),{coupe:true});
+    let res=simMatch(S,A,B,[oA,oB]);apresStrat(S,res,id=>equipeCoupe(S,id));let tab=null;
     let g=res.score[0]>res.score[1]?0:res.score[0]<res.score[1]?1:-1;
     if(g<0){/* séance de tirs au but : la balle et le mental décident */
       const tir=T=>{const{tit}=onzeDe(T);return tit.reduce((s,p)=>s+p.t*(.7+.6*((p.h&&p.h.m)||57)/95),0)};

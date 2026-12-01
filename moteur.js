@@ -238,7 +238,68 @@ const TACTIQUES={
 };
 const TACTIQUE_IDS=Object.keys(TACTIQUES);
 const CONTRE_BONUS=1.07;
-const contreDe=t=>TACTIQUE_IDS.find(k=>TACTIQUES[k].bat===t)||'equilibre';
+const contreDe=t=>TACTIQUES[t]&&TACTIQUES[t].secret?((TACTIQUES[t].faible||[])[0]||'equilibre'):(TACTIQUE_IDS.find(k=>TACTIQUES[k].bat===t)||'equilibre');
+/* ---------- LABO : schémas secrets, états secrets et maîtrise des stratégies ---------- */
+/* Un schéma se choisit à la place du plan de jeu, mais seulement si les titulaires le permettent,
+   et seulement une fois découvert (il suffit d'avoir joué un match officiel avec la bonne composition).
+   bats : les plans qu'il contre ; faible : les plans qui le contrent. */
+const nbR=(P,r)=>P.filter(p=>!p.temp&&p.race===r).length,nbP=(P,po)=>P.filter(p=>!p.temp&&p.poste===po).length;
+const SCHEMAS={
+  tortue:{nom:'La Tortue',court:'Tortue',cond:'3 nains et un pilier titulaires',desc:'Les boucliers se referment : +15 % en défense, −7 % en attaque. Le pressing s\'y casse les dents, mais les ballons aériens passent par-dessus.',att:.93,def:1.15,bats:['pressing','sol'],faible:['aerien'],genre:'défensive',test:P=>nbR(P,'nain')>=3&&nbP(P,'Pilier')>=1,rumeur:'On raconte qu\'à Barbefer, trois nains et un pilier se sont un jour serrés si fort qu\'aucun coureur n\'est passé de tout le match.'},
+  nuee:{nom:'La Nuée',court:'Nuée',cond:'3 gobelins titulaires',desc:'Des gobelins partout : deux fois plus de buts en douce, +3 % en attaque, mais bien plus de cartons.',att:1.03,fx:{douce:2,cartons:1.4},bats:['mur'],faible:['contre'],genre:'fourbe',test:P=>nbR(P,'gobelin')>=3,rumeur:'Un arbitre de Trouvase jure avoir compté onze gobelins sur le terrain. Ils n\'étaient que trois.'},
+  ballet:{nom:'Le Ballet',court:'Ballet',cond:'4 elfes titulaires',desc:'À la pause, les elfes lisent le jeu adverse et passent d\'eux-mêmes au plan qui le contre. +2 % en attaque.',att:1.02,fx:{ballet:1},bats:[],faible:['pressing'],genre:'rusée',test:P=>nbR(P,'elfe')>=4,rumeur:'À Sylvebrune, on dit que quatre elfes ensemble n\'ont pas besoin d\'entraîneur : ils changent de plan à la mi-temps, sans un mot.'},
+  curee:{nom:'La Curée',court:'Curée',cond:'4 orques titulaires',desc:'Chaque adversaire sorti sur civière rend la meute plus féroce : +6 % en attaque, puis +4 % par blessé (jusqu\'à 4). Plus de charges.',att:1.06,fx:{curee:1},cast:1.1,bats:['aerien'],faible:['contre'],genre:'brutale',test:P=>nbR(P,'orque')>=4,rumeur:'Les anciens de Groslard parlent d\'une meute de quatre orques qui devenait plus forte à chaque civière.'},
+  ombres:{nom:'Les Ombres',court:'Ombres',cond:'3 elfes noirs titulaires',desc:'Les cibles désignées sont touchées bien plus souvent, et l\'arbitre ne voit pas grand-chose. +5 % en attaque.',att:1.05,fx:{ombres:1},bats:['contre','equilibre'],faible:['mur'],genre:'fourbe',test:P=>nbR(P,'elfenoir')>=3,rumeur:'Trois elfes noirs, dit-on, peuvent faire disparaître n\'importe quel joueur sans que l\'arbitre ne lève les yeux.'},
+  milice:{nom:'La Milice',court:'Milice',cond:'4 humains titulaires',desc:'Discipline avant tout : aucun malus d\'état d\'équipe, +2 % en attaque et en défense. Ne contre rien, n\'est contrée par rien.',att:1.02,def:1.02,fx:{milice:1},bats:[],faible:[],genre:'disciplinée',test:P=>nbR(P,'humain')>=4,rumeur:'Quatre humains bien alignés, comme à la caserne : plus rien ne les déstabilise, paraît-il.'},
+  troupeau:{nom:'Le Troupeau',court:'Troupeau',cond:'2 mastodontes titulaires',desc:'La charge d\'ouverture désorganise l\'adversaire : son plan de jeu ne compte pas pendant les 20 premières minutes. +7 % en défense.',def:1.07,fx:{troupeau:1},bats:['pressing'],faible:['sol'],genre:'brutale',test:P=>nbR(P,'mastodonte')>=2,rumeur:'Quand deux mastodontes chargent ensemble au coup d\'envoi, raconte-t-on, l\'adversaire en oublie ses consignes.'},
+  belier:{nom:'Le Bélier',court:'Bélier',cond:'2 piliers et 2 cogneurs titulaires',desc:'Tout dans le premier quart d\'heure : +18 % en attaque au début, −8 % en fin de match. Les deux piliers ne se gênent plus.',fx:{belier:1},bats:['mur'],faible:['contre'],genre:'brutale',test:P=>nbP(P,'Pilier')>=2&&nbP(P,'Cogneur')>=2,rumeur:'Deux piliers et deux cogneurs qui foncent ensemble, ça enfonce n\'importe quel mur. Les quinze premières minutes, en tout cas.'},
+  orchestre:{nom:'Le Chef d\'orchestre',court:'Orchestre',cond:'un seul passeur et 3 coureurs titulaires',desc:'Toutes les balles passent par le passeur : +4 % en attaque, et chaque passe décisive donne +4 % de plus pour la suite (jusqu\'à 3 fois).',att:1.04,fx:{orchestre:1},bats:['mur'],faible:['pressing'],genre:'offensive',test:P=>nbP(P,'Passeur')===1&&nbP(P,'Coureur')>=3,rumeur:'Un seul passeur et trois coureurs, et le jeu devient une partition : chaque passe réussie appelle la suivante.'},
+  cerveaux:{nom:'Les Deux Cerveaux',court:'Cerveaux',cond:'2 passeurs titulaires ou plus',desc:'Deux têtes pensantes sur le terrain : le bonus de votre stratège est doublé quand il voit juste. +7 % en attaque.',att:1.07,fx:{cerveaux:1},bats:[],faible:['sol'],genre:'rusée',test:P=>nbP(P,'Passeur')>=2,rumeur:'On murmure que deux passeurs sur le terrain valent un stratège de plus sur le banc.'},
+  leurre:{nom:'Le Leurre',court:'Leurre',cond:'2 passeurs titulaires, dont un elfe noir',desc:'Tout le monde croit voir un jeu aérien : les stratèges adverses s\'y trompent et conseillent le pressing… que le Leurre attend. +4 % en attaque.',att:1.04,fx:{leurre:1},bats:['pressing'],faible:['sol'],genre:'rusée',test:P=>nbP(P,'Passeur')>=2&&P.some(p=>!p.temp&&p.poste==='Passeur'&&p.race==='elfenoir'),rumeur:'Un elfe noir parmi les passeurs, et voilà les stratèges adverses qui voient des ballons aériens partout.'},
+  pacte:{nom:'Le Pacte Sale',court:'Pacte',cond:'uniquement des orques et des gobelins titulaires (au moins un de chaque)',desc:'Entre canailles, on sait graisser la patte : avec un pot-de-vin, bien moins de risque de scandale et plus de pénalités. Et +5 % en attaque.',att:1.05,fx:{pacte:1},bats:[],faible:['mur'],genre:'fourbe',test:P=>{const Q=P.filter(p=>!p.temp);return Q.length>=NB_TIT&&Q.every(p=>p.race==='orque'||p.race==='gobelin')&&nbR(P,'orque')>=1&&nbR(P,'gobelin')>=1},rumeur:'Une équipe entière d\'orques et de gobelins connaît tous les arbitres de la région. Et leurs prix.'},
+  gamins:{nom:'Les Gamins',court:'Gamins',cond:'4 titulaires de 21 ans ou moins',desc:'Ils courent partout sans jamais se fatiguer : +3 % en attaque et en défense, sans la fatigue du pressing.',att:1.03,def:1.03,bats:['aerien'],faible:['contre'],genre:'offensive',test:P=>P.filter(p=>!p.temp&&(p.age||25)<=21).length>=4,rumeur:'Une bande de gamins de vingt ans courait encore à la dernière minute. Personne n\'a compris d\'où sortait tout ce souffle.'},
+  lune:{nom:'La Pleine Lune',court:'Lune',cond:'2 elfes noirs et 2 gobelins titulaires, à l\'extérieur',desc:'Loin de chez soi, on joue comme la nuit : plus de buts en douce, assassinats deux fois plus fréquents, +4 % en attaque.',att:1.04,fx:{douce:1.6,lune:1},bats:['equilibre','mur'],faible:['pressing'],genre:'fourbe',test:(P,x)=>!(x&&x.dom)&&nbR(P,'elfenoir')>=2&&nbR(P,'gobelin')>=2,rumeur:'Elfes noirs et gobelins, en déplacement, jouent paraît-il comme dans une ruelle sans lanterne.'},
+  commando:{nom:'Le Commando',court:'Commando',cond:'aucun pilier et 3 coureurs titulaires',desc:'Léger et rapide : +8 % en attaque, −3 % en défense, un peu plus de ballons. Mais chaque blessé chez vous coûte cher (−4 % partout).',att:1.08,def:.97,poss:.02,fx:{commando:1},bats:['contre'],faible:['mur'],genre:'offensive',test:P=>nbP(P,'Pilier')===0&&nbP(P,'Coureur')>=3,rumeur:'Sans pilier et avec trois coureurs, une équipe a marqué quatre buts avant la pause. Puis elle a perdu deux joueurs, et tout s\'est écroulé.'}
+};
+Object.keys(SCHEMAS).forEach(k=>{TACTIQUES[k]=Object.assign({secret:true},SCHEMAS[k])});
+const SCHEMA_IDS=Object.keys(SCHEMAS);
+/* qui bat qui, schémas compris */
+const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)};
+/* les états secrets : passifs, ils s'activent tout seuls et se découvrent en jouant */
+const ETATS_SECRETS={
+  briscards:{nom:'Les Briscards',cond:'4 vétérans titulaires',effet:'+3 % en défense, et +8 % partout dans le dernier quart d\'heure : ils savent finir un match',def:1.03,rumeur:'Les vieux briscards, dit-on, ne valent rien pendant une heure. Puis le dernier quart d\'heure arrive.'},
+  sage:{nom:'Le Vieux Sage et les Mômes',cond:'un vétéran et 3 titulaires de 21 ans ou moins',effet:'+2 % en défense, et les jeunes progressent après le match',def:1.02,rumeur:'Mettez un vieux de la vieille au milieu de trois gamins : ils apprennent plus en un match qu\'en un mois d\'entraînement.'},
+  balafres:{nom:'Les Balafrés',cond:'2 titulaires marqués par une blessure grave',effet:'+5 % en défense, −2 % en attaque : ils jouent avec la peur au ventre',att:.98,def:1.05,rumeur:'Deux joueurs couturés de cicatrices sur le terrain, et toute l\'équipe recule d\'un pas. Ce n\'est pas toujours un mal.'},
+  chaudron:{nom:'Le Chaudron',cond:'à domicile, avec une popularité de 75 ou plus',effet:'le public étouffe l\'adversaire : −5 % pour son attaque',rumeur:'Il paraît que certains stades deviennent de vrais chaudrons quand le club est adoré de son public.'},
+  revanche:{nom:'La Revanche',cond:'contre le dernier club qui vous a battus',effet:'+5 % en attaque',att:1.05,rumeur:'Les joueurs n\'oublient jamais qui les a battus la dernière fois. Et ils jouent autrement contre eux.'},
+  derniere:{nom:'La Dernière Chance',cond:'dernière journée de la saison, dans les deux derniers du classement',effet:'+8 % en attaque et en défense, et beaucoup plus de charges',att:1.08,def:1.08,cast:1.3,rumeur:'Une équipe au bord du gouffre, le dernier jour de la saison, peut soulever des montagnes. Ou les jeter sur ses adversaires.'},
+  silence:{nom:'Le Grand Silence',cond:'aucun carton reçu lors des 6 derniers matchs officiels',effet:'l\'arbitre vous adore : une pénalité en votre faveur une fois sur quatre',rumeur:'Les arbitres ont la mémoire longue : une équipe qui ne prend plus de cartons finit par être récompensée.'},
+  immortels:{nom:'Les Immortels',cond:'3 légendes titulaires',effet:'+5 % en attaque et en défense',att:1.05,def:1.05,rumeur:'Trois légendes sur le même terrain, raconte-t-on, ça ne s\'était plus vu depuis l\'âge d\'or.'}
+};
+const SECRET_IDS=Object.keys(ETATS_SECRETS);
+function testSecret(id,T,P,x){const Q=P.filter(p=>!p.temp);
+  switch(id){
+    case'briscards':return Q.filter(p=>p.veteran).length>=4;
+    case'sage':return Q.some(p=>p.veteran)&&Q.filter(p=>(p.age||25)<=21).length>=3;
+    case'balafres':return Q.filter(p=>(p.cicatrices||0)>=1).length>=2;
+    case'chaudron':return !!x.dom&&(T.pop||0)>=75;
+    case'revanche':{if(!x.S||!x.adv)return false;const d=(x.S.hist||[]).filter(h=>(h.d===T.id||h.e===T.id)&&(()=>{const k=h.d===T.id?0:1;return h.sc[k]<h.sc[1-k]})()).pop();return !!d&&(d.d===T.id?d.e:d.d)===x.adv.id}
+    case'derniere':{const S=x.S;if(!S||x.coupe||!S.calendrier||S.jour!==S.calendrier.length-1)return false;return rangActuel(S,T)>=S.teams.length-1}
+    case'silence':return((T.strat&&T.strat.silence)||0)>=6;
+    case'immortels':return Q.filter(p=>p.leg).length>=3}
+  return false}
+/* la maîtrise d'une stratégie : 0 brouillon, 1 rodée (4 matchs), 2 maîtrisée (10), 3 signature (20) */
+const MAIT_SEUILS=[4,10,20],MAIT_NOMS=['Brouillon','Rodée','Maîtrisée','Signature'];
+const nivMait=xp=>xp>=MAIT_SEUILS[2]?3:xp>=MAIT_SEUILS[1]?2:xp>=MAIT_SEUILS[0]?1:0;
+const stratDe=T=>T.strat||(T.strat={xp:{},max:{},carnet:[],vus:[],dec:{},silence:0});
+const maitrise=(T,k)=>nivMait(((T&&T.strat&&T.strat.xp)||{})[k]||0);
+const SIGNATURE={equilibre:'Insondable : les stratèges adverses lisent mal votre jeu.',mur:'Le malus d\'attaque du mur est divisé par deux.',pressing:'Plus de fatigue après le pressing.',contre:'Contre-attaque affûtée : +5 % en défense, plus de malus d\'attaque.',sol:'+7 % en attaque au lieu de +5 %.',aerien:'+7 % en attaque au lieu de +5 %, et encore plus de passes décisives.'};
+/* les schémas qu'un club a découverts et que ses titulaires permettent */
+function schemasPossibles(T,P,x){const S0=T.strat;if(!S0)return[];return SCHEMA_IDS.filter(k=>S0.carnet.includes(k)&&SCHEMAS[k].test(P,x||{}))}
+function tacPermise(T,k,P,x){if(!TACTIQUES[k])return false;if(!TACTIQUES[k].secret)return true;return !!(T.strat&&T.strat.carnet.includes(k))&&(!P||SCHEMAS[k].test(P,x||{}))}
+/* le nom d'une stratégie, vu par un club : les schémas qu'il ne connaît pas restent des « formations inconnues » */
+function connaitTac(T,k){const t=TACTIQUES[k];if(!t)return false;if(!t.secret)return true;const s=T&&T.strat;return !!s&&(s.carnet.includes(k)||s.vus.includes(k))}
+function nomTacPour(T,k){const t=TACTIQUES[k];if(!t)return'une formation inconnue';return connaitTac(T,k)?t.nom:'une formation inconnue'}
 
 /* ---------- États d'équipe ---------- */
 const ETATS=[
@@ -586,7 +647,12 @@ function coachDe(S,T){
   return T.coach;
 }
 function rangActuel(S,T){const cl=S.teams.slice().sort((a,b)=>(b.pts||0)-(a.pts||0)||(b.bp-b.bc)-(a.bp-a.bc));return cl.indexOf(T)+1}
-function optsIA(S,id,advId){
+/* LABO : l'ordinateur sort parfois un schéma qu'il a découvert, et prévoit parfois un plan de mi-temps */
+function optsIA(S,id,advId){const o=optsIA0(S,id,advId),T=S.teams[id];
+  if(T&&T.strat&&T.strat.carnet.length){const m=(S.calendrier[S.jour]||[]).find(x=>x.includes(id));const P=onzeDe(T).tit.filter(p=>!p.temp);const L=schemasPossibles(T,P,{dom:m?m[0]===id:true});if(L.length&&R()<.4)o.tactique=pick(L)}
+  if(R()<.3)o.mt={mene:pick(['pressing','sol','aerien']),devant:'mur'};
+  return o}
+function optsIA0(S,id,advId){
   const T=S.teams[id];const ia=T.ia||IA_NEUTRE;const c=coachDe(S,T);
   if(advId===undefined){const m=(S.calendrier[S.jour]||[]).find(x=>x.includes(id));if(m)advId=m[0]===id?m[1]:m[0]}
   const A=advId!=null?S.teams[advId]:null;const g=A?profilClub(A).genre:'equilibre';
@@ -643,6 +709,17 @@ function enquete(S,T,adv,n){
   const appuis=traces.filter(x=>x.o.t===t.k||x.o.c===c.k).slice(0,2);
   return{consigne:c.k,tactique:t.k,pot:p?p.k==='true':null,conf:Math.round(conf*100)/100,traces:allerTxt?[]:appuis,humeur:allerTxt||humeur,nb:L.length};
 }
+/* LABO : le stratège face aux schémas secrets et à la maîtrise adverse */
+function lireSchema(S,T,adv,r,n){const t=r.tacPrediction;if(!t)return;
+  const nm=maitrise(adv,t);if(nm>=2)r.conf=Math.min(K.fiab[n+1],Math.round((r.conf+.1)*100)/100); /* une stratégie maîtrisée se lit mieux */
+  if(t==='equilibre'&&nm>=3)r.conf=Math.round(r.conf*.7*100)/100; /* signature « insondable » */
+  r.maitAdv=nm>=3?3:null;
+  if(t==='leurre'&&n<4){r.tacPrediction='aerien';r.tacConseil='pressing';r.leurre=true;return} /* le Leurre trompe tous les stratèges, sauf un légendaire */
+  if(!TACTIQUES[t].secret)return;
+  const st=stratDe(T);
+  if(!connaitTac(T,t)&&n>=3){st.vus.push(t);r.devine=true}
+  if(!connaitTac(T,t)){r.inconnue=true;r.genre=TACTIQUES[t].genre;r.tacConseil=n>=2?contreDe(t):null;r.tacPrediction='?'}
+}
 /* le rapport du stratège d'un club humain sur son prochain adversaire */
 function preparerRapport(S,T){
   const g=G(S,T);
@@ -654,6 +731,7 @@ function preparerRapport(S,T){
     humain:!o,tacPrediction:E.tactique,tacConseil:E.tactique?contreDe(E.tactique):null,traces:E.traces.map(x=>({c:x.o.c,t:x.o.t,moi:x.contreMoi,club:x.club,genre:x.genre,j:x.j,s:x.s})),humeur:E.humeur,vide:!!E.vide,nb:E.nb||0};
   /* LABO : le Marionnettiste devine toujours le plan d'un adversaire de l'ordinateur */
   if(o&&T.joueurs.some(p=>p.pv==='marionnette'&&dispo(p))){g.rapport.tacPrediction=o.tactique;g.rapport.tacConseil=contreDe(o.tactique);g.rapport.marionnette=true}
+  lireSchema(S,T,adv,g.rapport,n);
 }
 
 /* ---------- Match ---------- */
@@ -702,10 +780,15 @@ function camp(T,opt,dom){
   const{tit,reste}=onzeDe(T);
   tit.concat(reste).forEach(p=>{p._jour=formeDuJour(p);if(p.levePied&&!EXPL_OFF&&_S&&p.levePied===_S.saison*100+_S.jour)p._jour*=.6});
   let stag=0;while(tit.length<NB_TIT){tit.push(stagiaire());stag++}
-  const et=etatsDe(T,tit);
+  /* LABO : un schéma secret n'est joué que s'il est découvert et que les titulaires le permettent */
+  const P0=tit.filter(p=>!p.temp),ctx={dom};
+  let tac=TACTIQUES[opt.tactique]?opt.tactique:'equilibre';
+  if(TACTIQUES[tac].secret&&!tacPermise(T,tac,P0,ctx))tac='equilibre';
+  const fx=TACTIQUES[tac].fx||{};
+  let et=etatsDe(T,tit);
+  if(fx.milice)et=et.filter(e=>!e.mal);if(fx.belier)et=et.filter(e=>e.id!=='bouchon');
   const m=k=>et.reduce((x,e)=>x*(e[k]||1),1);
-  const tac=TACTIQUES[opt.tactique]?opt.tactique:'equilibre';
-  return{T,dom,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),fam:(et.find(e=>e.fam)||{}).fam||null,famN:(et.find(e=>e.fam)||{}).style||0,poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
+  return{T,dom,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tac0:tac,mt:opt.mt||null,coupe:!!opt.coupe,schOk:schemasPossibles(T,P0,ctx),schVus:SCHEMA_IDS.filter(k=>SCHEMAS[k].test(P0,ctx)),maitN:maitrise(T,tac),tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),fam:(et.find(e=>e.fam)||{}).fam||null,famN:(et.find(e=>e.fam)||{}).style||0,poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
     etats:et.map(e=>e.nom),etatsMal:et.filter(e=>e.mal).map(e=>e.nom),mAtt:m('att'),mDef:m('def'),mCast:m('cast'),depart:tit.map(p=>p.id).sort((a,b)=>a-b).join(','),
     st:{occ:0,tirs:0,coups:0,blInfl:0,blSubies:0,expuls:0,jaunes:0,aveugle:0,scandale:false,penalty:0,formeMoy:Math.round(tit.reduce((s,p)=>s+p.forme,0)/NB_TIT),postes:compterPostes(tit)}};
 }
@@ -721,11 +804,22 @@ function notes(c,rec){
   if(rec){rec._talent={a:A0/NB_TIT*1.40,d:D0/NB_TIT};X('forme',Am/(A0||1),Dm/(D0||1));X('marque',A/(Am||1),D/(Dm||1))}
   const comp=n<NB_TIT?Math.pow(NB_TIT/n,.35):1;
   /* face à un Pack ou à un Bloc, l'avantage du plan de jeu fond */
-  const plan=c.adv&&c.adv.antiplan&&c.plan>1?1+(c.plan-1)*(1-c.adv.antiplan):c.plan;
+  let plan=c.adv&&c.adv.antiplan&&c.plan>1?1+(c.plan-1)*(1-c.adv.antiplan):c.plan;
+  if(plan>1&&((TACTIQUES[c.tactique]||{}).fx||{}).cerveaux)plan=1+2*(plan-1);
   let att=A/NB_TIT*1.40*comp*c.mAtt*plan*c.marqueur,def=D/NB_TIT*comp*c.mDef*plan;
   X('effectif',comp,comp);X('etats',c.mAtt,c.mDef);X('strat',plan,plan);X('marquage',c.marqueur,1);
-  const tc=TACTIQUES[c.tactique]||TACTIQUES.equilibre;const cp=compterPostes(P);const actif=!tc.cond||tc.cond(cp);
-  if(actif){att*=tc.att||1;def*=tc.def||1;X('plan',tc.att||1,tc.def||1)}
+  const tc=TACTIQUES[c.tactique]||TACTIQUES.equilibre;const cp=compterPostes(P);const actif=(typeof tc.cond!=='function'||tc.cond(cp))&&!((c.planOff||0)>(c.phase||0));
+  if(actif){let ta=tc.att||1,td=tc.def||1;const N=c.maitN||0,fx=tc.fx||{},ph=c.phase||0;
+    /* LABO : la signature d'une tactique de base */
+    if(N>=3){if(c.tactique==='mur')ta=.96;else if(c.tactique==='contre'){ta=1;td=1.05}else if(c.tactique==='sol'||c.tactique==='aerien')ta=1.07}
+    /* LABO : les effets des schémas secrets */
+    if(fx.belier)ta*=ph<=1?1.18:ph>=6?.92:1;
+    if(fx.curee&&c.st)ta*=1+.04*Math.min(4,c.st.blInfl);
+    if(fx.orchestre)ta*=1+.04*Math.min(3,c.pdec||0);
+    if(fx.commando&&c.st){const k=Math.pow(.96,c.st.blSubies);ta*=k;td*=k}
+    const mk=1+.01*N;ta*=mk;td*=mk; /* la maîtrise : +1 % par niveau */
+    att*=ta;def*=td;X('plan',ta,td)}
+  if(c.secrets&&c.secrets.includes('briscards')&&(c.phase||0)>=6){att*=1.08;def*=1.08;X('etats',1.08,1.08)}
   att*=c.tacMult;def*=c.tacMult;X('duel',c.tacMult,c.tacMult);
   if(c.effondre){att*=.93;def*=.93} /* le pilier est sorti : tout le monde recule */
   /* la particularité du mastodonte en jeu, et la peur que fait la gargouille d'en face */
@@ -755,7 +849,7 @@ function notes(c,rec){
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
   if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id){def*=1.06;X('casque',1,1.06)}
-  return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1)};
+  return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(TACTIQUES[c.tactique].cast||1)*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1)};
 }
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
@@ -763,6 +857,13 @@ const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
+  /* LABO : les états secrets (passifs) et les effets d'avant-match des schémas */
+  C.forEach((c,i)=>{const o=C[1-i],P0=c.terrain.filter(p=>!p.temp);
+    c.secrets=SECRET_IDS.filter(k=>testSecret(k,c.T,P0,{S,dom:c.dom,adv:o.T,coupe:c.coupe}));
+    c.secrets.forEach(k=>{const e=ETATS_SECRETS[k];c.mAtt*=e.att||1;c.mDef*=e.def||1;c.mCast*=e.cast||1;c.etats.push(e.nom)});
+    c.poss+=TACTIQUES[c.tactique].poss||0});
+  C.forEach((c,i)=>{const o=C[1-i];if(c.secrets.includes('chaudron'))o.mAtt*=.95;if((TACTIQUES[c.tactique].fx||{}).troupeau)o.planOff=2});
+  const fxDe=c=>TACTIQUES[c.tactique].fx||{};
   const ev=[],pre=[],perf={};
   const P=p=>{if(p.temp)return{};return perf[p.id]||(perf[p.id]={b:0,pd:0,occ:0,sort:0,cj:0,cr:0,bl:0,mort:0})};
   // marquages
@@ -783,19 +884,20 @@ function simMatch(S,TA,TB,opts){_S=S;
   });
   C.forEach((c,i)=>{
     c.terrain.forEach(p=>{if(p.trait==='fetard'&&R()<.3){p.forme=clamp(p.forme-16,5,100);pre.push({k:'fetard',c:i,j:p.nom})}});
-    if(c.pot&&R()<.12){c.pot=false;c.st.scandale=true;pre.push({k:'scandale',c:i})}
+    if(c.pot&&R()<(fxDe(c).pacte?.05:.12)){c.pot=false;c.st.scandale=true;pre.push({k:'scandale',c:i})}
   });
   /* duel de plans de jeu */
   const duel=[0,0];
   /* LABO : le Marionnettiste corrige le plan à la volée, une fois sur trois */
-  C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&TACTIQUES[c.tactique].bat!==o.tactique&&R()<LEG_K.marioSwitch){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
-  C.forEach((c,i)=>{const o=C[1-i];if(TACTIQUES[c.tactique].bat===o.tactique){c.tacMult=CONTRE_BONUS;duel[i]=1}});
+  C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&!batT(c.tactique,o.tactique)&&R()<LEG_K.marioSwitch){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
+  C.forEach((c,i)=>{const o=C[1-i];if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}}); /* contrer une signature rapporte un peu plus */
   const rec0=EXPL_OFF?null:[{},{}];
   const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
   C.forEach((c,i)=>{c.outsider=n0[i].att+n0[i].def<(n0[1-i].att+n0[1-i].def)*.97;c.chapPh=aPouvoir(c.terrain,'chapardage')?ri(0,7):9});
   const rapport=[n0[0].att/n0[1].def,n0[1].att/n0[0].def];
   const minutes=[];for(let i=0;i<8;i++)minutes.push(ri(i*10+1,i*10+10));
-  const penaltyPhase=[C[0].pot&&R()<.35?ri(0,7):-1,C[1].pot&&R()<.35?ri(0,7):-1];
+  const penaltyPhase=C.map(c=>c.pot&&R()<(fxDe(c).pacte?.55:.35)?ri(0,7):-1);
+  C.forEach((c,i)=>{if(penaltyPhase[i]<0&&c.secrets.includes('silence')&&R()<.25)penaltyPhase[i]=ri(0,7)});
   const sc=()=>[C[0].score,C[1].score];
   const sortir=(c,p)=>{c.terrain=c.terrain.filter(x=>x!==p);if(p.poste==='Pilier'&&!c.terrain.some(x=>x.poste==='Pilier'))c.effondre=true};
   const remplacer=c=>{if(c.banc.length){const r=c.banc.shift();c.terrain.push(r);c.joue.add(r);return r.nom}return null};
@@ -822,12 +924,18 @@ function simMatch(S,TA,TB,opts){_S=S;
     const c=C[i];c.score++;c.st.occ++;P(p).b++;if(!p.temp){p.buts++;p.sb++}
     const e=Object.assign({m,k,c:i,j:p.nom,poste:p.poste,s:sc()},extra||{});
     if(k==='but'){const pas=c.terrain.filter(x=>x!==p&&pj(x)==='Passeur'&&!x.temp);
-      if(pas.length&&R()<(c.tactique==='aerien'?.8:.6)){const q=wpick(pas,x=>x.t);e.p=q.nom;P(q).pd++;q.pd++;q.spd++}}
+      if(pas.length&&R()<(c.tactique==='aerien'?(c.maitN>=3?.9:.8):.6)){const q=wpick(pas,x=>x.t);e.p=q.nom;P(q).pd++;q.pd++;q.spd++;c.pdec=(c.pdec||0)+1}}
     ev.push(e);
   };
   for(let ph=0;ph<8;ph++){
     const m=minutes[ph];C[0].phase=C[1].phase=ph;
-    if(ph===4)C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'maitre')&&((c.score||0)<(o.score||0)||((c.score||0)===(o.score||0)&&R()<LEG_K.maitreNul))&&TACTIQUES[c.tactique].bat!==o.tactique){c.tactique=contreDe(o.tactique);c.tacMult=CONTRE_BONUS;o.tacMult=1;duel[i]=1;duel[1-i]=0;ev.push({m:m-1,k:'coupAvance',c:i,j:c.terrain.find(p=>p.pv==='maitre').nom})}});
+    if(ph===4)C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'maitre')&&((c.score||0)<(o.score||0)||((c.score||0)===(o.score||0)&&R()<LEG_K.maitreNul))&&!batT(c.tactique,o.tactique)){c.tactique=contreDe(o.tactique);c.maitN=maitrise(c.T,c.tactique);c.tacMult=CONTRE_BONUS;o.tacMult=1;duel[i]=1;duel[1-i]=0;ev.push({m:m-1,k:'coupAvance',c:i,j:c.terrain.find(p=>p.pv==='maitre').nom})}});
+    if(ph===4){let chg=false;
+      C.forEach((c,i)=>{const o=C[1-i];let t=null,qui='miTemps';
+        if(c.mt){const d=(c.score||0)-(o.score||0);t=c.mt[d>0?'devant':d<0?'mene':'egal']||null;if(t&&(t===c.tactique||!TACTIQUES[t]||(TACTIQUES[t].secret&&!c.schOk.includes(t))))t=null}
+        if(!t&&fxDe(c).ballet&&!batT(c.tactique,o.tactique)){t=contreDe(o.tactique);qui='ballet';if(t===c.tactique)t=null}
+        if(t){c.tactique=t;c.maitN=maitrise(c.T,t);chg=true;ev.push({m:m-1,k:qui,c:i,t,secret:!!TACTIQUES[t].secret,nt:TACTIQUES[t].nom})}});
+      if(chg){duel[0]=duel[1]=0;C.forEach((c,i)=>{const o=C[1-i];c.tacMult=1;if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}})}}
     const N=[notes(C[0]),notes(C[1])];
     const pA=clamp((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss+possAmis(C[0].terrain)-possAmis(C[1].terrain),.05,.95);
     const a=R()<pA?0:1,d=1-a;
@@ -850,7 +958,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       const o=1-h;if(!C[h].terrain.length||!C[o].terrain.length)continue;
       const base={prudent:.08,normal:.16,brutal:.3}[C[h].consigne]+(aPouvoir(C[h].terrain,'boucher')?.10:0);
       /* spécialité elfe noir : l'assassinat */
-      let asn=null;C[h].terrain.forEach(p=>{if(!asn&&!p.temp&&p.race==='elfenoir'&&(p.sp||0)>=20&&R()<p.sp/3000)asn=p});
+      let asn=null;C[h].terrain.forEach(p=>{if(!asn&&!p.temp&&p.race==='elfenoir'&&(p.sp||0)>=20&&R()<p.sp/3000*(fxDe(C[h]).lune?2:1))asn=p});
       if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<.11)asn=o}
       const force1=ph===0&&aPouvoir(C[h].terrain,'quartier');
       if(asn||force1||R()<base*Math.pow(notes(C[h]).cast/45,.8)){
@@ -859,7 +967,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         let vi=(asn||fr.race==='elfenoir')?wpick(C[o].terrain,p=>Math.pow(puissance(p)/100,3)):pick(C[o].terrain);
         let vise=false,garde=false;
         const oc=C[h].ordres[fr.id];
-        if(oc&&oc.k==='cible'){const t=C[o].terrain.find(p=>p.id===oc.id);if(t&&(asn||R()<.65)){vi=t;vise=true}}
+        if(oc&&oc.k==='cible'){const t=C[o].terrain.find(p=>p.id===oc.id);if(t&&(asn||R()<(fxDe(C[h]).ombres?.85:.65))){vi=t;vise=true}}
         if(!vise&&fr.pv==='quartier'&&C[o].touches){const t=C[o].terrain.filter(p=>C[o].touches.has(p.id));if(t.length&&R()<.7){vi=pick(t);vise=true}}
         /* LABO : le serment de vengeance */
         if(!vise&&fr.vendetta&&fr.vendetta.club===C[o].T.id){const t=C[o].terrain.find(p=>p.id===fr.vendetta.cible);if(t&&R()<.8){vi=t;vise=true}}
@@ -911,7 +1019,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         let vu={prudent:.07,normal:.15,brutal:.28}[C[h].consigne]+(fr.trait==='brute'?.08:0)+(sev&&sev!=='sonne'?.1:0)+(fr.race==='elfenoir'?.04:0)+(fr.race==='orque'?.03+(fr.sp||0)/700:0);
         if(asn)vu=.25-asn.sp/800;
         if(fr.pv==='charmeur')vu=0;else if(fr.don==='discipline')vu*=.5;else if(fr.pv==='punk')vu=Math.min(.9,vu*1.5);
-        const vu2=C[h].discret?vu*.8:vu;
+        const vu2=(C[h].discret?vu*.8:vu)*(fxDe(C[h]).ombres?.6:1)*(fxDe(C[h]).cartons||1);
         if(sev&&R()<vu2){
           if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:fr.nom})}
           else if(sev==='mort'||(grave&&R()<.5)||R()<.06)rouge(C[h],h,fr,m,'rouge');
@@ -937,7 +1045,8 @@ function simMatch(S,TA,TB,opts){_S=S;
       const rb=C[i].terrain.find(p=>p.pv==='roublard');
       if(rb&&R()<.06){if(C[i].pot||R()<.5){if(C[i].pot)C[i].st.aveugle++;butDe(i,rb,m+2,'douce')}else ev.push({m:m+2,k:'douceAnnule',c:i,j:rb.nom});continue}
       const F=C[i].terrain.filter(p=>p.trait==='fourbe'||(p.race==='gobelin'&&R()<.25+(p.sp||0)/400));
-      if(F.length&&R()<Math.min(.07,.025*F.length)){
+      const dz=fxDe(C[i]).douce||1;
+      if(F.length&&R()<Math.min(.07*dz,.025*F.length*dz)){
         const p=pick(F);
         if(C[i].pot||R()<.5){if(C[i].pot)C[i].st.aveugle++;butDe(i,p,m+2,'douce')}
         else{ev.push({m:m+2,k:'douceAnnule',c:i,j:p.nom});jaune(C[i],i,p,m+2)}
@@ -958,10 +1067,10 @@ function simMatch(S,TA,TB,opts){_S=S;
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?11:16)+(c.tactique==='pressing'&&!aPouvoir([...c.joue],'sang')?8:0))*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?11:16)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0))*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
-    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],duel,
+    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,
     facteurs:rec0,styles:[C[0].fam,C[1].fam],marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
 }
 
@@ -992,8 +1101,8 @@ function expliquerMatch(S,res,i){
       case'effectif':return pour?'Ils ont dû aligner '+pl(res.stag[o],'stagiaire')+' faute de joueurs valides.':'Vous avez dû aligner '+pl(res.stag[i],'stagiaire')+' faute de joueurs valides.';
       case'etats':return pour?(res.etats[i].length?'Votre composition vous donnait : '+res.etats[i].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+res.etatsMal[o].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+res.etatsMal[i].join(', ')+'.':'Leur composition leur donnait : '+res.etats[o].join(', ')+'.');
       case'strat':return pour?'Votre stratège avait vu juste sur leur consigne, et vous l\'avez suivi.':'Leur stratège avait vu juste sur votre consigne.';
-      case'plan':{const t=TACTIQUES[res.tactique[i]],u=TACTIQUES[res.tactique[o]];return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
-      case'duel':{const t=TACTIQUES[res.tactique[i]].nom.toLowerCase(),u=TACTIQUES[res.tactique[o]].nom.toLowerCase();return pour?'Votre '+t+' contrait leur '+u+' : +7 % pour vous.':'Leur '+u+' contrait votre '+t+' : +7 % pour eux.'}
+      case'plan':{const vw=S.teams[i===0?res.dom:res.ext],t={nom:nomTacPour(vw,res.tactique[i])},u={nom:nomTacPour(vw,res.tactique[o])};return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
+      case'duel':{const vw=S.teams[i===0?res.dom:res.ext],t=nomTacPour(vw,res.tactique[i]).toLowerCase(),u=nomTacPour(vw,res.tactique[o]).toLowerCase();return pour?'Votre '+t+' contrait leur '+u+' : +7 % pour vous.':'Leur '+u+' contrait votre '+t+' : +7 % pour eux.'}
       case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
@@ -1117,7 +1226,7 @@ function ordresValides(S,M){
 /* les réglages de match d'un club humain, tels qu'il les a choisis */
 function optsHumain(S,T,pr){
   const g=G(S,T),rap=g.rapport;
-  const o={consigne:g.choix.consigne,pot:g.choix.pot&&T.or>=coutPot(),marque:g.choix.marque,plan:1,tactique:g.choix.tactique||'equilibre',pression:pr,ordres:ordresValides(S,T)};
+  const o={consigne:g.choix.consigne,pot:g.choix.pot&&T.or>=coutPot(),marque:g.choix.marque,plan:1,tactique:g.choix.tactique||'equilibre',mt:g.choix.mt||null,pression:pr,ordres:ordresValides(S,T)};
   /* le bonus du stratège : il a vu juste sur la consigne adverse, et vous suivez son conseil */
   if(rap&&rap.humain&&S.teams[rap.adv]&&estH(S.teams[rap.adv]))rap.fiable=G(S,S.teams[rap.adv]).choix.consigne===rap.prediction;
   if(rap&&rap.fiable&&g.choix.consigne===rap.conseil)o.plan=1+K.plan[rap.niv+1]/100;
@@ -1154,6 +1263,7 @@ function jouerJournee(S,ordres){
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
   suitesVestiaire(S,resultats,jour);if(happActif(S))suitesArtefact(S,resultats);
+  resultats.forEach(res=>apresStrat(S,res,id=>S.teams[id]));rumeurs(S);
   const matchDe={};
   resultats.forEach(res=>{
     const A=S.teams[res.dom],B=S.teams[res.ext];const[a,b]=res.score;
@@ -1688,6 +1798,37 @@ function resoudreVestiaire(S,v,M){
   }
   return null;
 }
+/* LABO : après un match officiel, la maîtrise progresse, les schémas et états secrets se découvrent,
+   et on perce peu à peu les formations adverses */
+function apresStrat(S,res,eqDe){
+  [res.dom,res.ext].forEach((id,k)=>{const T=eqDe(id);if(!T||!res.tac0)return;const st=stratDe(T),o=1-k;
+    const sc=res.score[k],so=res.score[o],gain=sc>so?1.5:sc===so?1:.5;
+    const t0=res.tac0[k],t1=res.tactique[k];
+    const avant={};[t0,t1].forEach(t=>{avant[t]=nivMait(st.xp[t]||0)});
+    const add=(t,x)=>{st.xp[t]=Math.round(((st.xp[t]||0)+x)*1000)/1000;st.max[t]=Math.max(st.max[t]||0,st.xp[t])};
+    if(t0===t1)add(t0,gain);else{add(t0,gain/2);add(t1,gain/2)}
+    /* l'oubli : une stratégie délaissée perd un point tous les trois matchs, sans redescendre sous « rodée » une fois atteint */
+    Object.keys(st.xp).forEach(t=>{if(t===t0||t===t1)return;const pl=(st.max[t]||0)>=MAIT_SEUILS[0]?MAIT_SEUILS[0]:0;st.xp[t]=Math.max(pl,Math.round((st.xp[t]-1/3)*1000)/1000)});
+    const cart=res.st[k].jaunes+res.st[k].expuls;st.silence=cart?0:(st.silence||0)+1;
+    const nouveaux=[];
+    (res.schVus[k]||[]).concat(res.secrets[k]||[]).forEach(x=>{if(!st.carnet.includes(x)){st.carnet.push(x);nouveaux.push(x)}});
+    const dec=[];
+    [res.tac0[o],res.tactique[o]].forEach(t=>{if(!TACTIQUES[t]||!TACTIQUES[t].secret||st.carnet.includes(t)||st.vus.includes(t)||dec.includes(t))return;
+      st.dec[t]=(st.dec[t]||0)+1;const nS=T.staff&&T.staff.strat?niv(T,'strat'):-1;if(st.dec[t]>=3||nS>=3){st.vus.push(t);dec.push(t)}});
+    if((res.secrets[k]||[]).includes('sage'))T.joueurs.filter(p=>(p.age||25)<=21&&res.joueurs[k].some(j=>j.id===p.id)).forEach(p=>{if(R()<.5){const s=pick(STATS);if(p[s]<p.cap[s])p[s]++}});
+    if(!estH(T)||!S.teams.includes(T))return;
+    const g=G(S,T);
+    nouveaux.forEach(x=>{if(SCHEMAS[x])echo(g,'Découverte ! Vos titulaires ont formé « '+SCHEMAS[x].nom+' » ('+SCHEMAS[x].cond+'). Le schéma rejoint votre carnet : vous pourrez le choisir comme plan de jeu quand la composition le permet.');
+      else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
+    [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=nivMait(st.xp[t]||0);if(n>avant[t]){const nom=TACTIQUES[t].nom;
+      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'+3 % quand vous le jouez.')+' Mais tout le monde en parle : qui le contre gagnera un peu plus.':'Maîtrise de « '+nom+' » : niveau « '+MAIT_NOMS[n]+' » atteint, +'+n+' % quand vous le jouez.')}});
+    dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));
+  });
+}
+/* des rumeurs courent sur les schémas que vous n'avez pas encore découverts */
+function rumeurs(S){humains(S).forEach(T=>{const st=stratDe(T);st.rum=st.rum||[];if(R()>=.3)return;
+  const L=SCHEMA_IDS.concat(SECRET_IDS).filter(k=>!st.carnet.includes(k)&&!st.rum.includes(k)&&(SCHEMAS[k]||ETATS_SECRETS[k]).rumeur);if(!L.length)return;
+  const k=pick(L);st.rum.push(k);echo(G(S,T),'Rumeur : '+(SCHEMAS[k]||ETATS_SECRETS[k]).rumeur)})}
 /* les suites, après chaque match */
 function suitesVestiaire(S,resultats,jour){
   const der=jour===S.calendrier.length-1;
