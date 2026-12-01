@@ -1838,8 +1838,13 @@ function apresStrat(S,res,eqDe){
     const avant={};[t0,t1].forEach(t=>{avant[t]=nivMait(st.xp[t]||0)});
     const add=(t,x)=>{st.xp[t]=Math.round(((st.xp[t]||0)+x)*1000)/1000;st.max[t]=Math.max(st.max[t]||0,st.xp[t])};
     if(t0===t1)add(t0,gain);else{add(t0,gain/2);add(t1,gain/2)}
-    /* l'oubli : une stratégie délaissée perd un point tous les trois matchs, sans redescendre sous « rodée » une fois atteint */
-    Object.keys(st.xp).forEach(t=>{if(t===t0||t===t1)return;const pl=(st.max[t]||0)>=MAIT_SEUILS[0]?MAIT_SEUILS[0]:0;st.xp[t]=Math.max(pl,Math.round((st.xp[t]-1/3)*1000)/1000)});
+    /* l'oubli : une stratégie qu'on ne joue plus pendant toute une saison (d'une journée à la même journée de la saison suivante) perd un niveau,
+       puis un autre après une nouvelle saison sans elle ; jamais sous « rodée » une fois ce niveau atteint */
+    const quand=(S.saison||1)*100+(S.jour||0);st.der=st.der||{};[t0,t1].forEach(t=>{st.der[t]=quand});
+    Object.keys(st.xp).forEach(t=>{if(t===t0||t===t1)return;if(st.der[t]===undefined)st.der[t]=quand;
+      const nv=nivMait(st.xp[t]);if(nv<=1||quand-st.der[t]<100)return; /* 100 = une saison complète, à la même journée */
+      st.xp[t]=MAIT_SEUILS[nv-2];st.der[t]=quand;
+      if(estH(T)&&S.teams.includes(T))echo(G(S,T),'Faute d\'avoir été joué depuis une saison, « '+TACTIQUES[t].nom+' » redescend au niveau « '+MAIT_NOMS[nv-1]+' ».')});
     const cart=res.st[k].jaunes+res.st[k].expuls;st.silence=cart?0:(st.silence||0)+1;
     const nouveaux=[];
     (res.schVus[k]||[]).concat(res.secrets[k]||[]).forEach(x=>{if(!st.carnet.includes(x)){st.carnet.push(x);nouveaux.push(x)}});
