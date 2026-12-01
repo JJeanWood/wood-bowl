@@ -294,7 +294,7 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 | Ami | Légende | Pouvoir rééquilibré |
 |---|---|---|
 | Hugo | Hugo Délire | « Qu'attendons-nous ?! » : menée au score ou outsider, +10 % attaque et défense ; il charge deux fois plus |
-| Juju | La Jambe | « Le Maître du jeu » : coups contre lui ratés 1 fois sur 3 (au lieu de 1 sur 2, blessure moins grave retirée) ; menée à la mi-temps, l'équipe passe au plan qui contre l'adversaire |
+| Juju | La Jambe | « Toujours un coup d'avance » — POUVOIR SECRET (les autres voient « ??? » et « La Jambe a toujours un plan », jusque dans le serveur : `vuePour` ne l'envoie qu'à Juju ; la gazette raconte les effets sans nommer le pouvoir). Toujours : menée à la mi-temps, l'équipe passe au plan qui contre l'adversaire. Contre l'acharnement, quand un adversaire le vise (ordre de cible, assassinat, vendetta) : 1 coup visé sur 2 esquivé (assassinat compris) ; l'attaquant qui le rate prend un jaune 1 fois sur 2 ; tant qu'au moins un adversaire le cible, son équipe a +6 % en attaque (la diversion). Sans acharnement, pouvoir modeste : il ne vaut que ce qu'on lui oppose |
 | Toy Toy | Toy Toy | « Dans le sang » : avec le Pressing, pas de fatigue du pressing, +20 % de charges (au lieu de +25), +5 % en attaque |
 | Greg's | Grexouille la Fripouille | « Passes folles » : +8 % attaque, −3 points de possession (inchangé) |
 | Thomas | Thorgrim Frappe-d'Abord | « Pas de quartier » : 1er temps fort, charge assurée ; ses coups +30 % (au lieu de +40) ; cible en priorité un adversaire déjà touché ; jamais garde du corps |
