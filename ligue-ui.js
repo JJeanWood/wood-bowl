@@ -218,6 +218,12 @@ function carteEnchere(p,moi){
     +'<button class="discret or" data-l="miser" data-id="'+p.id+'">'+(mise!==undefined?'Modifier':'Miser')+'</button>'+(mise!==undefined?'<button class="discret" data-l="retirer" data-id="'+p.id+'">Retirer</button>':'')+'</div></div>';
 }
 const carteDraft=carteEnchere;
+/* un joueur déjà dans votre club, vu pendant la draft (notes exactes, sans mise) */
+function carteMienne(p){
+  return'<div class="carte lg-carte mien">'+vignette(p,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
+    +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span>'+(p.brume?'<span class="puce"'+aide(CADRES_SPE.brume.desc)+'>Pierre de brume</span>':'')+'</div>'
+    +jaugesJoueur(p)+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+(p.sal||salaire(p))+' po par match'+(function(){const v=((LG.L.etat.draft||{}).ventes||[]).find(x=>x.id===p.id);return v?' · acheté '+v.prix+' po au tour '+v.tour:''})()+'</div></div></div>';
+}
 function vueDraft(){
   const L=LG.L,D=L.etat.draft,moi=LG.vue&&LG.vue.club;const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
   let h='<div class="panneau lg-etat"><b>Draft · '+(D.tour===1?'premier tour':'second tour')+'</b><p class="note">Clôture : '+(L.phase==='pause'?'en pause':quand(L.echeance))+'</p>';
@@ -225,7 +231,11 @@ function vueDraft(){
   h+='<p class="note">Enchères secrètes : personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant, qui paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul). Les joueurs les plus disputés sont attribués d\'abord ; une mise ne compte que si la somme est encore dans votre caisse à ce moment-là. Vous pouvez donc miser sur plus de joueurs que vous n\'en voulez.</p></div>';
   if(!moi)return h+'<div class="panneau">Vous n\'avez pas de club dans cette ligue.</div>';
   h+=conseillerDraft(D,moi);
-  if(moi.joueurs.length)h+='<div class="panneau"><b>Déjà dans votre club</b><p class="note" style="margin-top:4px">'+moi.joueurs.map(p=>esc(p.nom)+' ('+POSTES[p.poste].court+')').join(' · ')+'</p></div>';
+  /* votre club en détail : indispensable entre les deux tours pour savoir ce qui manque */
+  if(moi.joueurs.length){const ordre=POSTE_IDS;const J=moi.joueurs.slice().sort((a,b)=>ordre.indexOf(a.poste)-ordre.indexOf(b.poste)||valeur(b)-valeur(a));
+    const masse=J.reduce((t,p)=>t+(p.sal||salaire(p)),0);
+    h+='<details class="panneau lg-monclub"'+(D.tour===2||LG.voirClub?' open':'')+'><summary><b>Votre club : '+pl(J.length,'joueur')+'</b> <small>· salaires : '+masse+' po par match · caisse : '+moi.or+' po</small></summary>'
+      +'<div class="effectif">'+J.map(carteMienne).join('')+'</div></details>'}
   const F=[['tous','Tous'],['Cogneur','Cogneurs'],['Coureur','Coureurs'],['Passeur','Passeurs'],['Pilier','Piliers'],['mises','Mes mises']];
   h+='<div class="seg lg-filtres">'+F.map(([k,l])=>'<button data-l="filtre" data-v="'+k+'" aria-pressed="'+(LG.filtre===k)+'">'+l+'</button>').join('')+'</div>';
   const liste=D.vivier.filter(p=>LG.filtre==='tous'||(LG.filtre==='mises'?LG.mises[p.id]!==undefined:p.poste===LG.filtre)).sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id);
