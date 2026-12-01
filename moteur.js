@@ -125,7 +125,7 @@ const somme3=p=>p.f+p.v+p.t;
 const marge=p=>Math.max(0,Math.round(STATS.reduce((s,k)=>s+(p.cap[k]-p[k]),0)/STATS.length));
 const valeurBase=p=>somme3(p)/5+(p.sp||0)/15+(p.trait==='vedette'?4:0)+3*(p.etoiles||0)-2*(p.cicatrices||0);
 const valeur=p=>Math.max(5,Math.round(valeurBase(p)+marge(p)/3));
-const salaire=p=>Math.max(1,Math.round(valeurBase(p)/9*.72*(p.trait==='vedette'?1.4:1)*(p.poste==='Pilier'?1.6:1)));
+const salaire=p=>Math.max(1,Math.round(valeurBase(p)/9*.72*(p.trait==='vedette'?1.4:1)*(p.poste==='Pilier'?1.3:1)));
 const etoilesPot=m=>m<=3?1:m<=7?2:m<=12?3:m<=17?4:5;
 
 /* tous les noms déjà portés dans la partie : deux joueurs ne doivent jamais s'appeler pareil.
@@ -747,7 +747,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       if(x.k==='cible'&&o.terrain.some(q=>q.id===x.id))c.ordres[p.id]=x;
       if(x.k==='garde'&&p.poste==='Cogneur'&&c.terrain.some(q=>q.id===x.id&&q!==p))c.ordres[p.id]=x});
     else if(!estH(c.T)||op.ordresAuto){/* l'ordinateur donne parfois des ordres à ses cogneurs */
-      const star=o.terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0],maStar=c.terrain.filter(q=>!q.temp&&q.poste!=='Cogneur').sort((a,b)=>puissance(b)-puissance(a))[0];
+      const star=o.terrain.filter(q=>!q.temp&&q.poste!=='Pilier').sort((a,b)=>puissance(b)-puissance(a))[0],maStar=c.terrain.filter(q=>!q.temp&&q.poste!=='Cogneur').sort((a,b)=>puissance(b)-puissance(a))[0];
       c.terrain.filter(p=>!p.temp&&(p.poste==='Cogneur'||(p.race==='elfenoir'&&(p.sp||0)>=20))).forEach(p=>{const r=R();
         if(star&&r<.22)c.ordres[p.id]={k:'cible',id:star.id};else if(maStar&&p.poste==='Cogneur'&&r<.36)c.ordres[p.id]={k:'garde',id:maStar.id}})}
   });
@@ -829,7 +829,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         const g=C[o].terrain.find(p=>p!==vi&&C[o].ordres[p.id]&&C[o].ordres[p.id].k==='garde'&&C[o].ordres[p.id].id===vi.id);
         if(g&&R()<(asn?.25:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});vi=g;garde=true}
         /* le pilier encaisse les coups destinés à ses passeurs */
-        if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
+        if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))&&R()<.6){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
         C[h].st.coups++;
         /* spécialité elfe : le pas de danse */
         if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
@@ -843,7 +843,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         mult*=clamp(eff(fr,'f')/Math.max(15,eff(vi,'f')),.6,1.6);
         mult*=robMult(vi);
         /* LABO : le cuir épais des mastodontes (le golem est de pierre, le cerf reste fragile) */
-        if(vi.espece&&!vi.temp)mult*=vi.espece==='golem'?.3:vi.espece==='cerf'?.8:.45;
+        if(vi.espece&&!vi.temp)mult*=vi.espece==='golem'?.25:vi.espece==='cerf'?.6:.35;
         const x=R()/mult;
         let sev=x<.008?'mort':x<.03?'grave':x<.11?'blesse':x<.5?'sonne':null;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
