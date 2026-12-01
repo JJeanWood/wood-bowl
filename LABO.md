@@ -288,3 +288,19 @@ Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les sy
 - Écarts : adversaires à +4/+8 (Comtés), +12/+16 (Royaumes), +20/+24 (Grand Bol) au lieu de +2/+6, +8/+12, +14/+18 (`DIVS` dans carriere.js). La ligue entre amis (division 4) ne change pas.
 - Cadors : 2 clubs de l'ordinateur par division (`T.cador`), effectif plus fort (+2 à +5 au-dessus du haut de la fourchette), staff d'un cran au-dessus ; chaque été hors Tavernes, ils remplacent leur titulaire le plus faible (`renforcerCadors`). Anciennes parties : les 2 clubs les plus forts deviennent cadors (`marquerCadors`).
 - Ordinateur plus malin contre vous : 25 % (Comtés), 45 % (Royaumes), 65 % (Grand Bol), +15 % pour un cador, il contre votre dernier plan, marque votre meilleur joueur et paie l'arbitre une fois sur deux quand l'enjeu est gros (`optsIA`).
+
+## Légendes des amis : noms proposés et rééquilibrage (01/12/2026, soir) — proposition, à valider
+Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart, Éclair) ou +5/+5 (Capitaine) ; un pouvoir conditionnel peut être un peu plus fort, un pouvoir individuel se mesure à son effet sur l'équipe.
+| Ami | Légende | Pouvoir rééquilibré |
+|---|---|---|
+| Hugo | Hugo Délire | « Qu'attendons-nous ?! » : menée au score ou outsider, +10 % attaque et défense ; il charge deux fois plus |
+| Juju | La Jambe | « Le Maître du jeu » : coups contre lui ratés 1 fois sur 3 (au lieu de 1 sur 2, blessure moins grave retirée) ; menée à la mi-temps, l'équipe passe au plan qui contre l'adversaire |
+| Toy Toy | Toy Toy | « Dans le sang » : avec le Pressing, pas de fatigue du pressing, +20 % de charges (au lieu de +25), +5 % en attaque |
+| Greg's | Grexouille la Fripouille | « Passes folles » : +8 % attaque, −3 points de possession (inchangé) |
+| Thomas | Thorgrim Frappe-d'Abord | « Pas de quartier » : 1er temps fort, charge assurée ; ses coups +30 % (au lieu de +40) ; cible en priorité un adversaire déjà touché ; jamais garde du corps |
+| Nathan | Boucles d'Or | « Chapardage » : +3 points de possession ; une tentative de but en douce par match, réussie 1 fois sur 2, vue par l'arbitre 1 fois sur 3 (remonté, jugé trop faible) |
+| Adrien | Adrakor l'Inébranlable | « Carapace de Jade » : +8 % défense ; intercepte 1 coup sur 4 destiné à un coéquipier (au lieu de 1 sur 3), jamais blessé en interceptant ; moitié de fatigue |
+| Citybird | Corbak la Crête | « Le Punk » : coups +30 % ; chaque carton reçu, +6 % attaque jusqu'à la fin (max +12 %) ; deux fois plus de cartons |
+| Albert | Albéran Plume-d'Argent | « L'Envol » : une fois par match, tentative qui ignore 25 % de la défense ; coups contre lui ratés 1 fois sur 4 ; un quart de fatigue en moins |
+| V2M | Vaelmorn le Marionnettiste | « Le Marionnettiste » : devine toujours le plan adverse ; +4 % quand l'équipe le contre (au lieu de +5) |
+Équilibrage final à mesurer en simulation une fois les pouvoirs codés.
