@@ -1054,3 +1054,11 @@ sup.niv{font-size:9px;font-weight:800;margin-left:2px;letter-spacing:.05em;opaci
 
 /* bilan de casse sous la une */
 .chapo .casse{font-size:.78em;opacity:.7;white-space:nowrap}
+
+/* LABO : joueurs adverses notés dangereux */
+.cranes{color:#e0503a;font-size:.85em;letter-spacing:-.05em;white-space:nowrap}
+button.nom-danger{all:unset;cursor:pointer;border-bottom:1px dotted currentColor;font:inherit;color:inherit}
+button.nom-danger:focus-visible{outline:2px solid var(--or)}
+.danger-mini{margin-left:6px;background:none;border:1px solid var(--trait);border-radius:4px;color:#e0503a;font-size:12px;padding:0 5px;cursor:pointer}
+.danger-mini small{color:var(--creme-sourde);font-size:10px}
+.danger-bulle .seg button{font-size:18px;color:#e0503a}

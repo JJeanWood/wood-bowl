@@ -333,3 +333,8 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 - **Carnet des schémas** (bouton sous le plan de jeu) : cases vides pour ce qui reste à découvrir, rumeurs du vestiaire.
 - L'ordinateur découvre et utilise aussi ses schémas, et prévoit parfois un plan de mi-temps.
 - **Schémas de légende** (26) : un par pouvoir de légende (Citadelle, Cri de guerre, Fusée, Dernier Geste, Métronome, Serment, Abattoir, Montagne, Glace, Marathon, Ferveur, Feu Follet, Séduction, Nuit Noire, Tour de Passe-Passe, Feu d'Artifice) et un par légende des amis (Charge Folle, Coup de Jambe, Sang Chaud, Chaos Total, Hit First, Doigts de Fée, Carapace Totale, Pogo, Grand Envol, Fils Invisibles). Condition : la légende titulaire avec les bons partenaires. Équilibrés autour de +0,15 à +0,20 point par match (un peu plus que les autres schémas : ils sont rares). Section à part dans le carnet.
+
+## Joueurs adverses dangereux (01/12/2026, nuit) — dans le Labo
+- Dans la gazette, les noms des joueurs adverses sont soulignés en pointillé : un tap ouvre une petite bulle pour noter leur dangerosité (☠, ☠☠ ou ☠☠☠), la retirer, ou voir leur fiche. Aussi depuis la fiche d'un joueur adverse et la fiche du club adverse (bouton ☠ à côté de chaque nom).
+- Les crânes s'affichent : sous l'affiche du prochain match (« Dans votre viseur »), dans le menu du marquage et des ordres « cibler » (les plus dangereux en tête), sur la fiche du club adverse, au marché.
+- Pense-bête personnel, sans effet sur les règles. En solo dans la sauvegarde ; en ligue avec les ordres de votre club (privé, suit d'un appareil à l'autre). 80 joueurs au plus.

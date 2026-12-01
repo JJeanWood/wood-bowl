@@ -225,6 +225,8 @@ function appliquerOrdres(S,T,o){
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
   c.coupeRot=!!o.coupeRot;
+  /* LABO : le pense-bête des joueurs adverses dangereux (privé) */
+  if(o.danger&&typeof o.danger==='object'){const d={};Object.entries(o.danger).slice(0,80).forEach(([k,v])=>{v=Math.round(Number(v));if(/^\d+$/.test(k)&&v>=1&&v<=3)d[k]=v});g.danger=d}
   return{auto:false};
 }
 
