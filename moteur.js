@@ -737,7 +737,8 @@ function notes(c,rec){
   if(aPouvoir(P,'folie'))att*=LEG_K.folieAtt;
   if(aPouvoir(P,'carapace'))def*=LEG_K.carapaceDef;
   if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
-  if(c.adv&&P.some(p=>p.pv==='maitre'&&!p.temp&&(Object.values(c.adv.ordres||{}).some(x=>x.k==='cible'&&x.id===p.id)||c.adv.terrain.some(q=>q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===p.id))))att*=LEG_K.maitreAtt;
+  /* La Jambe : plus on s'acharne sur lui (adversaires sur le terrain qui le ciblent), plus son équipe en profite */
+  if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||(q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===J.id)).length;if(n){const k=1+LEG_K.maitreAtt*n;att*=k;def*=k}}}
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
   if(c.consigne==='prudent'){att*=.94;def*=1.07;X('consigne',.94,1.07)}
@@ -750,7 +751,7 @@ function notes(c,rec){
 }
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
-const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:1.02,maitreEsq:.5,maitreNul:.5,marioSwitch:.48};
+const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.015,maitreEsq:.5,maitreNul:1,marioSwitch:.52};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
@@ -884,6 +885,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
         if(inter&&sev)sev='sonne';
         if(jambe&&sev)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev];
+        if(jambe&&sev==='sonne'){ev.push({m,k:'jambeRate',c:h,j:vi.nom,f:fr.nom});sev=null}
         if(vi.pv==='maitre'&&sev==='mort')sev='grave';
         if(sev)(C[o].touches||(C[o].touches=new Set())).add(vi.id);
         /* LABO : les soins au bord du terrain : le préparateur remet sur pied un joueur qui semblait blessé */

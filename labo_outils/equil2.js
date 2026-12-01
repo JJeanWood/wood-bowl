@@ -15,8 +15,9 @@ function serie(L,avecPv,mode,N){let pts=0,inf=0,bl=0;
     const oa={consigne:['prudent','normal','brutal'][k%3],pot:false,marque:null,plan:1,tactique:tacAdv,pression:false};
     let tac='equilibre';if(L.pv==='sang')tac='pressing';
     if(mode==='devin')tac=(avecPv||(k%2===0))?E.contreDe(tacAdv):'equilibre';
+    if(mode==='sansCible')oa.ordres={};
     const mo={consigne:'normal',pot:false,marque:null,plan:1,tactique:tac,pression:false,ordres:{}};
-    if(mode==='acharnement'){oa.ordres={};A.joueurs.forEach(x=>{if(x.titulaire&&(x.poste==='Cogneur'||x.race==='elfenoir'))oa.ordres[x.id]={k:'cible',id:p.id}});oa.consigne='brutal'}
+    if(mode&&mode.startsWith('acharnement')){const nmax=mode==='acharnement1'?1:mode==='acharnement2'?2:9;let n=0;oa.ordres={};A.joueurs.forEach(x=>{if(n<nmax&&x.titulaire&&(x.poste==='Cogneur'||x.race==='elfenoir')){oa.ordres[x.id]={k:'cible',id:p.id};n++}});if(nmax===9)oa.consigne='brutal'}
     const dom=k%2===0;const r=dom?E.simMatch(B.S,T,A,[mo,oa]):E.simMatch(B.S,A,T,[oa,mo]);
     const a=dom?r.score[0]:r.score[1],b=dom?r.score[1]:r.score[0];pts+=a>b?3:a===b?1:0;inf+=r.st[dom?0:1].blInfl;if(p.blesse>0||p.mort)bl++}
   const M=N*BASES.length;return{pts:pts/M,inf:inf/M,bl:bl/M}}

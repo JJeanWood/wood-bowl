@@ -62,7 +62,7 @@ const LEGENDES=[
    Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
 Object.assign(POUVOIRS,{
   delire:{nom:"Qu'attendons-nous ?!",desc:"Quand son équipe est menée ou part outsider : +15 % en attaque et en défense. Il charge deux fois plus souvent."},
-  maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Menée à la mi-temps (ou à égalité, une fois sur deux), son équipe passe au plan qui contre l'adversaire. Quand on s'acharne sur lui (ordre de cible, assassinat, vengeance) : il esquive un coup visé sur deux, l'agresseur raté prend un jaune une fois sur deux, un coup visé qui le touche est d'un cran moins grave, il ne meurt jamais, et tant qu'on le cible son équipe a +2 % en attaque."},
+  maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Menée ou à égalité à la mi-temps, son équipe passe au plan qui contre l'adversaire. Plus on s'acharne sur lui, plus il est dangereux : il esquive un coup visé sur deux (l'agresseur raté prend un jaune une fois sur deux), un coup visé qui le touche est d'un cran moins grave, il ne meurt jamais, et chaque adversaire qui le cible donne +1,5 % en attaque et en défense à son équipe."},
   sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +8 % en attaque."},
   folie:{nom:'Passes folles',desc:"+10 % en attaque, mais −2 points de possession : ça part dans tous les sens."},
   quartier:{nom:'Pas de quartier',desc:"Son équipe charge un peu plus souvent (+12 %) et à coup sûr au premier temps fort. Ses coups sont presque deux fois plus violents, et il achève en priorité un adversaire déjà touché. Jamais garde du corps."},
