@@ -157,10 +157,11 @@ function blocStage(p,moi){if(p.temp||p.pret)return'';
   const fait=p.stageS===S.saison,ks=stagesPossibles(S,moi,p);
   const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.talent?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+x.cout+' po</button>'};
   return'<details class="avance stage"><summary>Envoyer en stage <small>'+(fait?'déjà parti cette saison':'payant, un par saison')+'</small></summary>'
-    +'<p class="note" style="margin:4px 0 8px">Un stage coûte cher et fatigue le joueur (−30 de forme), mais peut le faire progresser d\'un coup. <b>Notes</b> (30 po) : souvent un gros progrès. <b>Talent</b> (60 po) : une capacité surprise, adaptée à son poste, pour toujours… et parfois une super capacité.</p>'
+    +'<p class="note" style="margin:4px 0 8px">Un stage coûte cher et le joueur manque des matchs (1 pour un stage de note, 2 pour un stage de talent), mais il peut progresser d\'un coup. <b>Notes</b> (30 po) : souvent un gros progrès. <b>Talent</b> (60 po) : une capacité surprise, adaptée à son poste, pour toujours… et parfois une super capacité.</p>'
     +'<div class="actions">'+ks.filter(k=>STAGES[k].note).map(bt).join('')+ks.filter(k=>STAGES[k].talent).map(bt).join('')+'</div>'
     +((p.don||p.pvStage)&&!ks.includes('talent')?'<p class="note">Plus rien à apprendre en stage de talent.</p>':'')+'</details>'}
 function aidePuce(k,p){
+  if(k==='conge')return p.enStage?'En stage : il manque encore '+pl(p.conge,'match')+', puis il revient avec ses progrès.':'Absent : il manque encore '+pl(p.conge,'match')+'.';
   if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt.';
   if(k==='susp')return'Suspendu : il purge un match de suspension (carton rouge, ou 3 jaunes accumulés). Il revient au match suivant.';
   if(k==='jaune')return pl(p.sj%3,'carton jaune')+' accumulé'+(p.sj%3>1?'s':'')+' cette saison. Au 3e, il est suspendu un match. Le compteur repart à zéro à chaque nouvelle saison.';
@@ -202,6 +203,7 @@ function puces(p,opt){
   if(p.mercenaire)h+=P('alerte','mercenaire','Mercenaire');
   if(p.sj%3)h+=P('jaune','jaune','🟨 '+pl(p.sj%3,'jaune'));
   if(p.blesse>0)h+=P('alerte','blesse','✚ Blessé · '+(p.blesse>1?'absent '+p.blesse+' matchs':'absent 1 match'));
+  if(p.conge>0)h+=P('alerte','conge',(p.enStage?'En stage':'Absent')+' · '+(p.conge>1?p.conge+' matchs':'1 match'));
   if(p.suspendu)h+=P('alerte','susp','Suspendu 1 match');
   if(opt&&opt.gain&&p.gain&&p.gain.n)h+=P('gain','gain','+'+p.gain.n+' '+ENTR[p.gain.k].court);if(opt&&opt.gain&&p.gain&&p.gain.max)h+=P('maxi','max',ENTR[p.gain.max.de].court+' au max');
   if(p.age)h+='<span class="puce"'+aide(etapeAge(p.age)[1]+' : '+etapeAge(p.age)[2]+'.')+'>'+p.age+' ans</span>';
@@ -886,6 +888,7 @@ function blocOrdresJoueurs(moi,cible){
 function pucesC(p){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';let h='';
   if(p.blesse>0)h+=P('alerte','blesse','✚ '+(p.blesse>1?p.blesse+' matchs':'1 match'));
+  if(p.conge>0)h+=P('alerte','conge',(p.enStage?'En stage ':'Absent ')+(p.conge>1?p.conge+' matchs':'1 match'));
   if(p.suspendu)h+=P('alerte','susp','Suspendu');
   if(p.sj%3)h+=P('jaune','jaune','🟨 '+p.sj%3);
   if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match.')+'>Prêté</span>';if(p.veteran)h+=P('trait','veteran','Vétéran');if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');if(p.mercenaire)h+=P('alerte','mercenaire','Mercenaire');
@@ -1304,7 +1307,7 @@ function action0(b,ev){
     case'non':confirmation=null;break;
     case'ok':message=null;break;
     case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}(S.fame||[]).forEach(e=>{if(e.pid===p.id||(e.pid==null&&e.nom===p.nom&&e.tete===p.tete))e.nom=n.slice(0,28)});p.nom=n.slice(0,28)}fiche=null;break}
-    case'stage-go':{const p=moi.joueurs.find(p=>p.id===fiche),x=STAGES[v];if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Un seul stage par saison, et il reviendra fatigué.','Payer '+x.cout+' po',()=>{const r=envoyerEnStage(S,v,p.id);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{Son.jouer('piece');informer('Retour de stage',esc(r.msg))}});break}
+    case'stage-go':{const p=moi.joueurs.find(p=>p.id===fiche),x=STAGES[v];if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Il manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'. Un seul stage par saison.','Payer '+x.cout+' po',()=>{const r=envoyerEnStage(S,v,p.id);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{Son.jouer('piece');informer('Retour de stage',esc(r.msg))}});break}
     case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN){moi.or-=COUT_SOIN;p.blesse--;Son.jouer('piece')}});break}
     case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const m=decisionDepart(S,p,v==='filer'?'filer':v);if(v!=='promettre')fiche=null;informer('Décision prise',m)};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?(gratuitDe(p)?'Venu gratuitement, il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Arrivé depuis moins de '+MATCHS_AVANT_REVENTE+' matchs (encore '+(MATCHS_AVANT_REVENTE-p.arr)+'), son départ ne rapporte rien. Vous économisez '):'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){moi.or+=indemnite(p);moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null}});break}
