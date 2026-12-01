@@ -163,6 +163,8 @@ Portraits dans `img/amis/` (pas encore branchés dans le jeu). Pouvoirs à équi
 | **La Jambe** (`la_jambe.jpg`) | humain, passeur | le personnage de Juju : leader, toujours un plan en tête, redoutable, rapide et insaisissable, difficile à blesser | « Le Maître du jeu » : insaisissable (les charges contre lui ratent une fois sur deux, blessure moins grave d'un cran) + un coup d'avance (menée à la mi-temps, l'équipe passe au plan qui contre l'adversaire). Notes : vitesse et adresse très hautes, force moyenne |
 | **Toy Toy** (`toy_toy.jpg`) | orque, cogneur | « Le pressing brutal est dans notre sang ! » — grand et robuste | « Dans le sang » : avec le plan Pressing, pas de fatigue du pressing, +25 % de charges pour toute l'équipe, +5 % en attaque |
 | **Grexouille la Fripouille** (légende de Greg's, `greg_chaos.jpg`) | Chaos (peuple qui n'existe dans le jeu que par lui), passeur | le chaos : il veut être chaotique, mais aime jouer sa stratégie | « Passes folles » : +8 % en attaque, −3 % de possession. Seul de son peuple : jamais de sang pur ni de clan, compte comme un peuple pour « bric et broc ». Notes de passeur dans la moyenne des légendes passeurs. Clin d'œil possible : « mal du pays » avec texte spécial (l'appel des dieux sombres) |
+| **Légende de Thomas** (nom à choisir, `thomas_nain.jpg`) | nain, cogneur | « Hit first, hit hard, no mercy » — bourru | à choisir |
+| **Légende de Nathan** (nom à choisir, `nathan_gobelin.jpg`) | gobelin, coureur (à confirmer) | espiègle, jeune, boucles blondes ; devise à venir | à choisir |
 
 Génération des images : lancer **une image à la fois** sur ComfyUI (les lots de 3-4 images restaient bloqués longtemps).
 
