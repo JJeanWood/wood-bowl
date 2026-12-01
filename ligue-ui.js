@@ -224,6 +224,13 @@ function carteEnchere(p,moi){
     +'<button class="discret or" data-l="miser" data-id="'+p.id+'">'+(mise!==undefined?'Modifier':'Miser')+'</button>'+(mise!==undefined?'<button class="discret" data-l="retirer" data-id="'+p.id+'">Retirer</button>':'')+'</div></div>';
 }
 const carteDraft=carteEnchere;
+/* LABO : une offre privée, achetable tout de suite au prix affiché */
+function carteOffre(p,moi){const vu=p.vu||null,b=vu?kk(moi,'chin','bruit'):0;
+  const q=vu?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;const peut=moi.or>=p.prixP&&moi.joueurs.length<MAX_EFFECTIF;
+  return'<div class="carte lg-carte">'+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
+    +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span></div>'
+    +(vu?jaugesJoueur(q,vu,b):jaugesJoueur(q))+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu?vu.m:0))+(b?' (estimé)':'')+' · environ '+salaire(q)+' po par match</div></div>'
+    +'<div class="achat"><div style="font-size:12px;color:var(--creme-sourde);text-align:center">prix</div><div class="prix-po num">'+p.prixP+' po</div><button class="discret or" data-l="prive" data-id="'+p.id+'"'+(peut&&!LG.occupe?'':' disabled')+'>Acheter</button></div></div>'}
 /* un joueur déjà dans votre club, vu pendant la draft (notes exactes, sans mise) */
 function carteMienne(p){
   return'<div class="carte lg-carte mien">'+vignette(p,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
@@ -276,6 +283,9 @@ function vueMercato(){
     +(ouvert?'<p class="note">Mêmes règles qu\'à la draft : mises secrètes, le plus offrant paie la deuxième offre + 1 po. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.</p>':'')+'</div>';
   if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
   if(ouvert)h+='<div class="effectif lg-vivier">'+lot.filter(p=>typeof passeFiltres!=='function'||passeFiltres(p)).slice().sort((a,b)=>(b.plancher||0)-(a.plancher||0)).map(p=>carteEnchere(p,moi)).join('')+'</div>';
+  const priv=(moi.gest&&moi.gest.marcheP)||[];
+  h+='<div class="panneau" style="margin-top:12px"><b>Vos offres privées</b><p class="note">Des joueurs que votre chineur et la réputation de votre club vous ont trouvés, à vous seul. Achat immédiat au prix affiché, sans enchère. Plus votre chineur est bon et votre club attractif, plus il y en a. Elles se renouvellent après chaque match.</p></div>'
+    +(priv.length?'<div class="effectif lg-vivier">'+priv.map(p=>carteOffre(p,moi)).join('')+'</div>':'<div class="panneau">Plus d\'offre privée pour l\'instant.</div>');
   const M=E.mercato;
   if(M&&(M.ventes.length||M.jeunes.length))h+='<div class="panneau" style="margin-top:12px"><b>Dernier mercato</b><p class="note" style="margin-top:4px">'+M.ventes.map(v=>esc(v.nom)+' ('+POSTES[v.poste].court+') → '+esc(v.clubNom)+' pour '+v.prix+' po'+(v.second?' <small>(devant '+esc(v.second.clubNom)+')</small>':'')).concat(M.jeunes.map(j=>esc(j.nom)+' rejoint '+esc((E.teams[j.club]||{}).court||'')+' (centre de formation)')).join('<br>')+'</p></div>';
   else if(!ouvert)h+='<div class="panneau">Aucune recrue au dernier mercato.</div>';
@@ -565,7 +575,9 @@ function vueCreateur(){
   let h='<div class="panneau lg-createur"><b>Créateur : envoyer un happening</b><p class="note">Réservé à vous. Le club choisi reçoit une proposition dans son onglet « Mon club » et décide d\'accepter ou non. Personne d\'autre n\'est prévenu.</p>'
     +'<label class="lg-mini large">Pour quel club'+sel('hap:club',T.map(t=>[t.id,t.nom+(t.pseudo?' ('+t.pseudo+')':'')]),f.club)+'</label>'
     +'<label class="lg-mini large">Quoi'+sel('hap:k',TYPES,f.k)+'</label>';
-  if(f.k==='legende'){if(!f.leg)f.leg=LEG_AMIS[0].id;h+='<label class="lg-mini large">Quelle légende'+sel('hap:leg',LEG_AMIS.map(l=>[l.id,l.nom+' (pour '+l.ami+') · '+l.poste.toLowerCase()]),f.leg)+'</label>'+nb('prime','Prime à payer (po)',0,500)+ch('titre','Titre',80,'Une légende frappe à la porte')+ch('texte','Votre texte',600,'Il a entendu parler de votre club et veut en être.')}
+  if(f.k==='legende'){if(!f.leg)f.leg=LEG_AMIS[0].id;if(f.dans===undefined){const E=L.etat;f.dans=String(Math.max(0,Math.ceil((E.calendrier||[]).length/2)-(E.jour||0)))}h+='<label class="lg-mini large">Quelle légende'+sel('hap:leg',LEG_AMIS.map(l=>[l.id,l.nom+' (pour '+l.ami+') · '+l.poste.toLowerCase()]),f.leg)+'</label>'+nb('prime','Prime à payer (po)',0,500)+nb('dans','Dans combien de matchs (0 = tout de suite)',0,60)+ch('titre','Titre',80,'Une légende frappe à la porte')+ch('texte','Votre texte',600,'Il a entendu parler de votre club et veut en être.')
+    +'<p class="note">Par défaut, elle arrive au milieu de la saison en cours. L\'ami la découvrira juste avant le match prévu.</p>'
+}
   if(f.k==='don')h+=nb('po','Montant (po)',1,500)+ch('titre','Titre',80,'Un cadeau tombé du ciel')+ch('texte','Votre texte',600,'Merci pour tes retours sur le jeu !');
   if(f.k==='joueur')h+=ch('nom','Nom du joueur',40,'Hugo le Terrible')+'<div class="lg-grille">'
     +'<label class="lg-mini">Joueur ou joueuse'+sel('hap:sexe',[['m','Joueur'],['f','Joueuse']],f.sexe)+'</label><label class="lg-mini">Peuple'+sel('hap:race',RACE_IDS.map(k=>[k,RACES[k].nom]),f.race)+'</label><label class="lg-mini">Poste'+sel('hap:poste',POSTE_IDS.map(k=>[k,k]),f.poste)+'</label>'
@@ -636,6 +648,8 @@ document.addEventListener('click',ev=>{
     case'adjoint':faire({action:'adjoint',ligue:L.id,club:id,oui:v==='1'});return;
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
+    case'prive':{const moi=monEquipe();const p=moi&&((moi.gest&&moi.gest.marcheP)||[]).find(x=>x.id===id);if(!p)break;
+      demander('Recruter '+p.nom+' ?','Prix : <b>'+p.prixP+' po</b>, tout de suite, sans enchère. Salaire d\'environ '+salaire(p)+' po par match.','Payer '+p.prixP+' po',()=>{geste({k:'prive',id},(r,ok)=>{if(ok){Son.jouer('piece');informer('Recrue',esc(r.msg||''))}})});break}
     case'miser':{const lot=L.etat.draft?L.etat.draft.vivier:(LG.vue&&LG.vue.marche)||[];const p=lot.find(x=>x.id===id),moi=LG.vue&&LG.vue.club,m=Math.floor(Number(LG.saisie[id]!==undefined?LG.saisie[id]:LG.mises[id]));if(!p||!moi)break;
       const min=p.plancher||1;
       if(!(m>=min)){informer('Mise trop basse','La mise minimale pour '+p.nom+' est de '+min+' po.');break}
@@ -648,9 +662,9 @@ document.addEventListener('click',ev=>{
     case'happening':{const f=LG.hap;let hp;
       if(f.k==='don')hp={k:'don',po:Number(f.po),titre:f.titre,texte:f.texte};
       else if(f.k==='joueur'){if(!f.nom.trim()){informer('Il manque le nom du joueur','');break}hp={k:'joueur',titre:f.titre,texte:f.texte,joueur:{nom:f.nom.trim(),sexe:f.sexe,race:f.race,poste:f.poste,f:Number(f.f),v:Number(f.v),t:Number(f.t),sp:Number(f.sp),prime:Number(f.prime)}}}
-      else if(f.k==='legende')hp={k:'legende',id:f.leg,prime:Number(f.prime)||0,titre:f.titre,texte:f.texte};
+      else if(f.k==='legende')hp={k:'legende',id:f.leg,prime:Number(f.prime)||0,dans:Number(f.dans)||0,titre:f.titre,texte:f.texte};
       else hp={k:f.k};
-      faire({action:'happening',ligue:L.id,club:Number(f.club),happening:hp},async()=>{informer('Happening envoyé','Le club le découvrira dans son onglet « Mon club ».')});return}
+      faire({action:'happening',ligue:L.id,club:Number(f.club),happening:hp},async()=>{informer('Happening envoyé',hp.dans>0?'La légende frappera à sa porte dans '+pl(hp.dans,'match')+'. Personne n\'est prévenu, pas même lui.':'Le club le découvrira dans son onglet « Mon club ».')});return}
     case'retirer':{const moi=LG.vue&&LG.vue.club;if(!moi)break;API.retirer(L.id,moi.id,L.etat.encheres.tour,id).then(r=>{if(r.erreur)informer('Impossible',r.erreur);else{delete LG.mises[id];delete LG.saisie[id]}redessiner()});return}
   }
   rendre();
