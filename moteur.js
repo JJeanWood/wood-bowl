@@ -385,7 +385,7 @@ function legendeIA(S){
 }
 /* un club de l'ordinateur démarre avec 9 joueurs : ses 7 peuples d'origine, placés pour que ses peuples favoris tiennent leurs postes de prédilection */
 function racesDepart(c){const r=c.races;return[r[0],r[1],r[5%r.length],r[2],r[3],r[4],r[6%r.length],r[0]]}
-function nouvellePartie(nomClub,race){
+function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
   const S={v:3,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
     choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null};
   S._noms=new Set();
