@@ -561,10 +561,11 @@ function vueCreateur(){
   const L=LG.L,f=LG.hap,T=L.etat.teams.filter(t=>t.humain);if(!f.club&&T.length)f.club=String(T[0].id);
   const ch=(k,lab,max,ph)=>'<label for="lg-hap-'+k+'">'+lab+'</label><input type="text" id="lg-hap-'+k+'" data-hap="'+k+'" maxlength="'+max+'" placeholder="'+esc(ph||'')+'" value="'+esc(f[k]||'')+'" autocomplete="off">';
   const nb=(k,lab,a,b)=>'<label class="lg-mini">'+lab+'<input type="number" inputmode="numeric" data-hap="'+k+'" min="'+a+'" max="'+b+'" value="'+esc(f[k])+'"></label>';
-  const TYPES=[['don','Un cadeau en po, avec votre texte'],['joueur','Un joueur sur mesure frappe à la porte'],['veteran','Rebondissement : un vétéran propose ses services'],['mercenaire','Rebondissement : un mercenaire pour un match'],['collecte','Rebondissement : les supporters font la quête'],['guerisseur','Rebondissement : le guérisseur'],['transfuge','Rebondissement : un transfuge'],['mecene','Rebondissement : le mécène aux chapeaux à plumes'],['banquier','Rebondissement : le banquier']];
+  const TYPES=[['legende','Une légende des amis frappe à la porte'],['don','Un cadeau en po, avec votre texte'],['joueur','Un joueur sur mesure frappe à la porte'],['veteran','Rebondissement : un vétéran propose ses services'],['mercenaire','Rebondissement : un mercenaire pour un match'],['collecte','Rebondissement : les supporters font la quête'],['guerisseur','Rebondissement : le guérisseur'],['transfuge','Rebondissement : un transfuge'],['mecene','Rebondissement : le mécène aux chapeaux à plumes'],['banquier','Rebondissement : le banquier']];
   let h='<div class="panneau lg-createur"><b>Créateur : envoyer un happening</b><p class="note">Réservé à vous. Le club choisi reçoit une proposition dans son onglet « Mon club » et décide d\'accepter ou non. Personne d\'autre n\'est prévenu.</p>'
     +'<label class="lg-mini large">Pour quel club'+sel('hap:club',T.map(t=>[t.id,t.nom+(t.pseudo?' ('+t.pseudo+')':'')]),f.club)+'</label>'
     +'<label class="lg-mini large">Quoi'+sel('hap:k',TYPES,f.k)+'</label>';
+  if(f.k==='legende'){if(!f.leg)f.leg=LEG_AMIS[0].id;h+='<label class="lg-mini large">Quelle légende'+sel('hap:leg',LEG_AMIS.map(l=>[l.id,l.nom+' (pour '+l.ami+') · '+l.poste.toLowerCase()]),f.leg)+'</label>'+nb('prime','Prime à payer (po)',0,500)+ch('titre','Titre',80,'Une légende frappe à la porte')+ch('texte','Votre texte',600,'Il a entendu parler de votre club et veut en être.')}
   if(f.k==='don')h+=nb('po','Montant (po)',1,500)+ch('titre','Titre',80,'Un cadeau tombé du ciel')+ch('texte','Votre texte',600,'Merci pour tes retours sur le jeu !');
   if(f.k==='joueur')h+=ch('nom','Nom du joueur',40,'Hugo le Terrible')+'<div class="lg-grille">'
     +'<label class="lg-mini">Joueur ou joueuse'+sel('hap:sexe',[['m','Joueur'],['f','Joueuse']],f.sexe)+'</label><label class="lg-mini">Peuple'+sel('hap:race',RACE_IDS.map(k=>[k,RACES[k].nom]),f.race)+'</label><label class="lg-mini">Poste'+sel('hap:poste',POSTE_IDS.map(k=>[k,k]),f.poste)+'</label>'
@@ -647,6 +648,7 @@ document.addEventListener('click',ev=>{
     case'happening':{const f=LG.hap;let hp;
       if(f.k==='don')hp={k:'don',po:Number(f.po),titre:f.titre,texte:f.texte};
       else if(f.k==='joueur'){if(!f.nom.trim()){informer('Il manque le nom du joueur','');break}hp={k:'joueur',titre:f.titre,texte:f.texte,joueur:{nom:f.nom.trim(),sexe:f.sexe,race:f.race,poste:f.poste,f:Number(f.f),v:Number(f.v),t:Number(f.t),sp:Number(f.sp),prime:Number(f.prime)}}}
+      else if(f.k==='legende')hp={k:'legende',id:f.leg,prime:Number(f.prime)||0,titre:f.titre,texte:f.texte};
       else hp={k:f.k};
       faire({action:'happening',ligue:L.id,club:Number(f.club),happening:hp},async()=>{informer('Happening envoyé','Le club le découvrira dans son onglet « Mon club ».')});return}
     case'retirer':{const moi=LG.vue&&LG.vue.club;if(!moi)break;API.retirer(L.id,moi.id,L.etat.encheres.tour,id).then(r=>{if(r.erreur)informer('Impossible',r.erreur);else{delete LG.mises[id];delete LG.saisie[id]}redessiner()});return}

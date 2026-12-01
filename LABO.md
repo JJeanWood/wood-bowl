@@ -304,3 +304,9 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 | Albert | Albéran Plume-d'Argent | « L'Envol » : une fois par match, tentative qui ignore 25 % de la défense ; coups contre lui ratés 1 fois sur 4 ; un quart de fatigue en moins |
 | V2M | Vaelmorn le Marionnettiste | « Le Marionnettiste » : devine toujours le plan adverse ; +4 % quand l'équipe le contre (au lieu de +5) |
 Équilibrage final à mesurer en simulation une fois les pouvoirs codés.
+
+## Légendes des amis codées et équilibrées (01/12/2026, soir) — dans le Labo
+- Données : `LEG_AMIS` et pouvoirs dans `legendes.js` (A01 à A10), jamais tirées au hasard. Arrivée : happening du créateur « Une légende des amis frappe à la porte » (ligue) ; dans le Labo, Club › Options › « Labo : légendes des amis ».
+- Nouveautés moteur : peuple `chaos` (Grexouille, hors tirage), espèce `tortue` (Adrakor, hors tirage), crochets dans `notes`, `simMatch` (charges, interception, esquives, cartons, mi-temps, fatigue), `preparerRapport` (Marionnettiste).
+- Pouvoir secret de La Jambe : `secret:true`, affiché « ??? » aux autres (`pvVu` dans jeu.js). Le code étant public sur GitHub, un ami qui lit le code pourrait le trouver.
+- Mesure : `/tmp/labo/equil.js` (4000 matchs avec / sans le pouvoir, même légende). Repères des légendes existantes : pouvoirs de match +0,06 à +0,18 point par match ; pouvoirs de coups +0,21 à +0,55 blessure infligée par match.

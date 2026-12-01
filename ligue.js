@@ -361,6 +361,10 @@ function happening(S,T,h){
     if(Number.isFinite(j.age))p.age=clamp(Math.round(j.age),16,40);if(typeof j.tete==='string')p.tete=j.tete;
     p.perso=true;p.sal=salaire(p);const prime=clamp(Math.floor(Number(j.prime)||0),0,500);
     g.evt={k:'invite',titre:String(h.titre||'On frappe à la porte du club').slice(0,80),p,cout:prime,texte:String(h.texte||(p.nom+' veut jouer pour vous.')).slice(0,600),oui:prime?'Signer pour '+prime+' po':'L\'accueillir',non:'Refuser',perso:true};return null}
+  if(h.k==='legende'){const L=(typeof LEG_AMIS!=='undefined'?LEG_AMIS:[]).find(x=>x.id===h.id);if(!L)return'Légende inconnue.';
+    if(S.teams.some(t=>t.joueurs.some(p=>p.leg===L.id&&!p.mort)))return'Cette légende joue déjà dans la ligue.';
+    const p=creerLegende(S,L);p.perso=true;const prime=clamp(Math.floor(Number(h.prime)||0),0,500);
+    g.evt={k:'invite',titre:String(h.titre||'Une légende frappe à la porte').slice(0,80),p,cout:prime,texte:String(h.texte||(p.nom+' a entendu parler de votre club. '+L.bio)).slice(0,600),oui:prime?'Signer pour '+prime+' po':'L\'accueillir',non:'Refuser',perso:true};return null}
   if(!EVTS[h.k])return'Happening inconnu.';
   const e=EVTS[h.k].cree(S,T);if(!e)return'Ce happening n\'a pas de sens pour ce club en ce moment.';
   g.evt=Object.assign({k:h.k,titre:EVTS[h.k].titre},e);return null;

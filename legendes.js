@@ -58,19 +58,46 @@ const LEGENDES=[
  {id:'L35',nom:"Grotz l'Inventeur",sexe:'m',race:'gobelin',poste:'Passeur',b:[8,12,22],pv:'artificier',bio:"Son sac à dos fume, siffle et lance des ballons tout seul. Il prétend le contrôler."},
  {id:'L36',nom:"Pipka Bouche-d'Or",sexe:'f',race:'gobelin',poste:'Passeur',b:[10,14,20],pv:'idole',bio:"Sa dent en or brille sous les projecteurs. La foule chante son nom à chaque passe."}
 ];
-const legendeDe=id=>LEGENDES.find(l=>l.id===id);
+/* LABO : les légendes des amis. Elles ne sont jamais tirées au hasard : elles arrivent par un happening du créateur.
+   Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
+Object.assign(POUVOIRS,{
+  delire:{nom:"Qu'attendons-nous ?!",desc:"Quand son équipe est menée ou part outsider : +12 % en attaque et en défense. Il charge deux fois plus souvent."},
+  maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Menée à la mi-temps, son équipe passe au plan qui contre l'adversaire. Quand on s'acharne sur lui (ordre de cible, assassinat, vengeance) : il esquive un coup visé sur deux, l'agresseur raté prend un jaune une fois sur deux, un coup visé qui le touche est d'un cran moins grave, il ne meurt jamais, et tant qu'on le cible son équipe a +6 % en attaque."},
+  sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +5 % en attaque."},
+  folie:{nom:'Passes folles',desc:"+10 % en attaque, mais −2 points de possession : ça part dans tous les sens."},
+  quartier:{nom:'Pas de quartier',desc:"Son équipe charge à coup sûr au premier temps fort. Son équipe charge un peu plus souvent (+12 %), ses coups font 60 % plus mal, et il achève en priorité un adversaire déjà touché. Jamais garde du corps."},
+  chapardage:{nom:'Chapardage',desc:"+2 points de possession. Une fois par match, il tente un but en douce : réussi une fois sur deux, repéré par l'arbitre une fois sur trois."},
+  carapace:{nom:'Carapace de Jade',desc:"+8 % en défense. Il intercepte un coup sur quatre destiné à un coéquipier, sans jamais être blessé en interceptant. Il se fatigue deux fois moins."},
+  punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups font 60 % plus mal. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent."},
+  envol:{nom:"L'Envol",desc:"Une fois par match, sa tentative ignore 35 % de la défense. Les coups contre lui ratent une fois sur quatre. Il se fatigue un quart de moins."},
+  marionnette:{nom:'Le Marionnettiste',desc:"Avec un stratège, il devine toujours le plan d'un adversaire de l'ordinateur. En match, une fois sur trois, il corrige le plan de son équipe pour contrer celui d'en face."}
+});
+const LEG_AMIS=[
+ {id:'A01',ami:'Hugo',nom:'Hugo Délire',sexe:'m',race:'humain',poste:'Cogneur',b:[22,10,12],pv:'delire',img:'amis/hugo_delire',bio:"« Une mort certaine ? De faibles chances de survie ? Qu'attendons-nous ?! »"},
+ {id:'A02',ami:'Juju',nom:'La Jambe',sexe:'m',race:'humain',poste:'Passeur',b:[8,20,22],pv:'maitre',img:'amis/la_jambe',bio:"Il a toujours un plan. Personne ne sait lequel."},
+ {id:'A03',ami:'Toy Toy',nom:'Toy Toy',sexe:'m',race:'orque',poste:'Cogneur',b:[24,10,8],pv:'sang',img:'amis/toy_toy',bio:"« Le pressing brutal est dans notre sang ! »"},
+ {id:'A04',ami:"Greg's",nom:'Grexouille la Fripouille',sexe:'m',race:'chaos',poste:'Passeur',b:[10,14,20],pv:'folie',img:'amis/greg_chaos',bio:"Il veut le chaos. Il a aussi un plan. Les deux se disputent souvent."},
+ {id:'A05',ami:'Thomas',nom:"Thorgrim Frappe-d'Abord",sexe:'m',race:'nain',poste:'Cogneur',b:[24,8,12],pv:'quartier',img:'amis/thomas_nain',bio:"« Hit first, hit hard, no mercy. »"},
+ {id:'A06',ami:'Nathan',nom:"Boucles d'Or",sexe:'m',race:'gobelin',poste:'Coureur',b:[8,24,14],pv:'chapardage',img:'amis/nathan_gobelin',bio:"Ses boucles blondes dépassent du casque. Le ballon, lui, dépasse de son maillot."},
+ {id:'A07',ami:'Adrien',nom:"Adrakor l'Inébranlable",sexe:'m',race:'mastodonte',espece:'tortue',poste:'Pilier',b:[22,6,10],pv:'carapace',img:'amis/adrien_tortue',bio:"Il a vu naître le Wood Bowl. Il compte bien le voir mourir."},
+ {id:'A08',ami:'Citybird',nom:'Corbak la Crête',sexe:'m',race:'orque',poste:'Cogneur',b:[24,12,6],pv:'punk',img:'amis/citybird_orque',bio:"L'arbitre ? Connais pas."},
+ {id:'A09',ami:'Albert',nom:"Albéran Plume-d'Argent",sexe:'m',race:'elfe',poste:'Coureur',b:[10,24,14],pv:'envol',img:'amis/albert_elfe',bio:"Il ne court pas : il plane. Il reste toujours une plume derrière lui."},
+ {id:'A10',ami:'V2M',nom:'Vaelmorn le Marionnettiste',sexe:'m',race:'elfenoir',poste:'Passeur',b:[10,14,24],pv:'marionnette',img:'amis/v2m_elfenoir',bio:"Vous croyez jouer votre plan. Vous jouez le sien."}
+];
+const legendeDe=id=>LEGENDES.find(l=>l.id===id)||LEG_AMIS.find(l=>l.id===id);
 function legendesLibres(S){const pris=new Set();(S.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.leg&&!p.mort)pris.add(p.leg)}));(S.marche||[]).forEach(p=>{if(p.leg)pris.add(p.leg)});
   (S.fame||[]).concat(S.morts||[]).forEach(f=>{if(f.leg)pris.add(f.leg)});const inters=S.multi?S.teams.map(T=>T.gest&&T.gest.inter):[S.inter];inters.forEach(I=>{if(I&&I.arrivees)I.arrivees.forEach(a=>{if(a.p&&a.p.leg)pris.add(a.p.leg)})});if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(p=>{if(p.leg)pris.add(p.leg)});
   return LEGENDES.filter(l=>!pris.has(l.id))}
 function vueLegende(S,id){S.legVues=S.legVues||[];if(!S.legVues.includes(id))S.legVues.push(id)}
 function creerLegende(S,L){
   const b=RACES[L.race].base,m=POSTES[L.poste].mod;
-  const st=(k,i)=>clamp(Math.round(b[k]+m[k]+(typeof i==='number'?L.b[i]:0)+(L.poste==='Cogneur'&&k==='f'?5:0)),40,97);
-  const p={id:S.nextId++,sexe:L.sexe,nom:L.nom,race:L.race,poste:L.poste,f:st('f',0),v:st('v',1),t:st('t',2),forme:ri(80,95),trait:'aucun',tete:'leg/'+L.id,
+  const st=(k,i)=>clamp(Math.round((L.espece?b[k]+ESPECES[L.espece][k]:b[k])+m[k]+(typeof i==='number'?L.b[i]:0)+(L.poste==='Cogneur'&&k==='f'?5:0)),40,97);
+  const p={id:S.nextId++,sexe:L.sexe,nom:L.nom,race:L.race,poste:L.poste,f:st('f',0),v:st('v',1),t:st('t',2),forme:ri(80,95),trait:'aucun',tete:L.img||('leg/'+L.id),
     blesse:0,suspendu:0,mort:false,cicatrices:0,etoiles:0,titulaire:false,entr:'repos',gain:null,saisons:3,
     buts:0,victimes:0,matchs:0,pd:0,cj:0,cr:0,sb:0,sv:0,sm:0,sj:0,spd:0,sn:0,snb:0,leg:L.id,pv:L.pv};
   p.cap={};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+ri(2,5),p[k],99)});
   p.sp=ri(70,85);p.cap.sp=clamp(p.sp+ri(5,10),p.sp,99);
+  if(L.espece)p.espece=L.espece;if(L.ami)p.ami=true;
   p.sal=Math.round(salaire(p)*1.5);
   (S._sexe||(S._sexe={}))[p.nom]=p.sexe;S._noms&&S._noms.add(p.nom);
   vueLegende(S,L.id);
