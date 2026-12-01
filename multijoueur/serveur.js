@@ -7,7 +7,7 @@
    - ligues.etat : ce que tout membre peut voir ; - vues_club.vue : ce que seul le propriétaire du club peut voir.
    S.srv = {phase, etape, echeance (ms), version, graine, n, pause} : où en est la ligue, côté serveur. */
 
-const RYTHME={draftH:48,draft2H:12,jours:[1,3,5],heure:21,minute:0,mercatoAvantH:24,interJ:3,rythmeMin:0,fuseau:'Europe/Paris'};
+const RYTHME={draftH:48,draft2H:12,jours:[1,3,5],heure:21,minute:0,mercatoAvantH:24,interJ:3,rythmeMin:0,fuseau:'Europe/Paris',mode:'fixe',delaiH:24,nuit:true};
 const HEURE=3600000;
 
 /* ---------- Le calendrier réel (heure de Paris, changements d'heure compris) ---------- */
@@ -32,10 +32,15 @@ function prochainCreneau(apres,reg){
   }
   return apres+48*HEURE;
 }
+/* LABO : mode « dès que tout le monde a validé » : chaque étape dure au plus delaiH heures, et un délai qui tombe la nuit attend 8 h */
+function sansNuit(t,reg){if(!reg.nuit)return t;const tz=reg.fuseau||'Europe/Paris';const p=partiesLocales(t,tz);
+  if(p.h>=23)return instantLocal(p.y,p.m,p.d+1,8,0,tz);if(p.h<8)return instantLocal(p.y,p.m,p.d,8,0,tz);return t}
+const delaiEtape=(now,reg)=>sansNuit(now+Math.max(1,reg.delaiH)*HEURE,reg);
 /* fixe la clôture du mercato et l'heure du prochain match */
 function planifier(S,now){
   const reg=Object.assign({},RYTHME,S.reglages||{});let mercato,match;
-  if(reg.rythmeMin>0){match=now+reg.rythmeMin*60000;mercato=now+Math.round(reg.rythmeMin*30000)}
+  if(reg.mode==='valid'&&!(reg.rythmeMin>0)){mercato=delaiEtape(now,reg);match=delaiEtape(mercato,reg)}
+  else if(reg.rythmeMin>0){match=now+reg.rythmeMin*60000;mercato=now+Math.round(reg.rythmeMin*30000)}
   else{const avant=Math.max(0,reg.mercatoAvantH)*HEURE;match=prochainCreneau(now+avant+HEURE,reg);mercato=match-avant}
   S.horaires={mercato:new Date(mercato).toISOString(),match:new Date(match).toISOString()};
   return{mercato,match};
@@ -70,6 +75,7 @@ async function avancer(db,id,now,force){
       bilan.tour='mercato-'+(s.version+1);bilan.quoi='mercato';
       const r=depouillerMercato(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;
       s.etape='preparation';s.echeance=Math.max(now,Date.parse((S.horaires||{}).match)||now);S.encheres=null;
+      if(reg.mode==='valid'&&!(reg.rythmeMin>0)){s.echeance=delaiEtape(now,reg);S.horaires=Object.assign({},S.horaires,{match:iso(s.echeance)})}
     }else if(S.phase==='saison'){
       bilan.quoi='journee';
       const out=jouerJournee(S,await db.ordres(id,s.version+1));s.version++;
@@ -84,6 +90,7 @@ async function avancer(db,id,now,force){
       nouvelleSaison(S);
       const h=planifier(S,now);s.phase='saison';s.etape='mercato';s.echeance=h.mercato;S.encheres={tour:'mercato-'+(s.version+1)};
     }else return{rien:true};
+    s.valides=[];
     if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
     await publier(db,id,S);
@@ -107,7 +114,7 @@ function codeAleatoire(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=
 function reglagesPropres(src,avantDepart){
   const o={},r=src||{};
   const ent=(k,a,b)=>{if(r[k]!==undefined&&Number.isFinite(+r[k]))o[k]=clamp(Math.round(+r[k]),a,b)};
-  ent('draftH',0,240);ent('draft2H',0,120);ent('heure',0,23);ent('minute',0,59);ent('mercatoAvantH',0,72);ent('interJ',0,21);ent('rythmeMin',0,240);
+  ent('draftH',0,240);ent('delaiH',1,72);if(r.mode==='valid'||r.mode==='fixe')o.mode=r.mode;if(r.nuit!==undefined)o.nuit=!!r.nuit;ent('draft2H',0,120);ent('heure',0,23);ent('minute',0,59);ent('mercatoAvantH',0,72);ent('interJ',0,21);ent('rythmeMin',0,240);
   if(Array.isArray(r.jours)){const j=[...new Set(r.jours.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))];if(j.length)o.jours=j}
   if(r.allerSimple!==undefined)o.allerSimple=!!r.allerSimple;
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
@@ -190,6 +197,15 @@ async function demande(db,uid,q,now){
       if(!q.oui){await db.majEchange(e.id,{statut:'refusee'});return{ok:true}}
       const r=await modifier(db,L.id,S=>{const m=appliquerEchange(S,{de:e.de_club,vers:e.vers_club,donne:e.donne,recoit:e.recoit});return m?{erreur:m}:{ok:true}});
       if(r.erreur)return r;await db.majEchange(e.id,{statut:'appliquee'});return r}
+    case'valider':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours||L.phase==='draft')return ko('Rien à valider pour l\'instant.');
+      const r=await modifier(db,L.id,S=>{const s=S.srv;if(s.pause)return{erreur:'La ligue est en pause.'};
+        const cle=(s.phase==='inter'?'inter':s.etape)+'-'+s.version;if(q.etape&&q.etape!==s.etape&&!(q.etape==='inter'&&s.phase==='inter'))return{erreur:'Cette étape est déjà passée.'};
+        s.valides=(s.valides||[]).filter(x=>x.cle===cle);if(!s.valides.some(x=>x.club===moi.club_index))s.valides.push({cle,club:moi.club_index});G(S,S.teams[moi.club_index]).valide=cle;
+        const H=humains(S).map(T=>T.id);return{ok:true,tous:H.every(id=>s.valides.some(x=>x.club===id))}});
+      if(r.erreur)return r;
+      const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
+      if(r.tous&&reg.mode==='valid'){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
+      return r}
     case'supprimer':{if(!chef)return ko('Seul le créateur de la ligue peut la supprimer.');if(String(q.nom||'').trim()!==String(L.nom||'').trim())return ko('Le nom tapé ne correspond pas au nom de la ligue.');
       await db.supprimerLigue(L.id);return{ok:true}}
     case'quitter':{if(!moi)return ko('Vous n\'avez pas de club.');if(chef)return ko('Le commissaire ne peut pas quitter sa ligue.');
@@ -254,7 +270,7 @@ async function demande(db,uid,q,now){
       const{etat:S}=await db.etat(L.id);if(!S)return ko('La partie n\'a pas encore commencé.');
       const tour=S.encheres&&S.encheres.tour;const mises=tour?await db.encheres(L.id,tour):[];
       const ord=S.phase==='saison'?await db.ordres(L.id,S.srv.version+1):{};
-      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,vu:c.dernier_passage||null}))}}
+      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,valide:(S.srv.valides||[]).some(x=>x.club===c.club_index),vu:c.dernier_passage||null})),mode:(S.reglages&&S.reglages.mode)||'fixe'}}
     case'happening':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
       return modifier(db,L.id,S=>{const m=happening(S,S.teams[q.club],q.happening);return m?{erreur:m}:{ok:true}})}
   }

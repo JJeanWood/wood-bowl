@@ -16,7 +16,7 @@ const H=3600000;
   verifier(J.prochainCreneau(P(2026,11,27,21),J.RYTHME)===P(2026,11,30,21),'vendredi 21 h -> lundi 21 h');
   verifier(J.prochainCreneau(P(2027,3,26,22),J.RYTHME)===P(2027,3,29,21),'passage à l\'heure d\'été : lundi 21 h heure de Paris');
 
-  const db=fausseBase(),B=db.B;let now=ven;
+  const db=fausseBase(),B=db.B;let now=ven;const HEURE_T=3600000;
   const D=(uid,q)=>J.demande(db,uid,q,now);
   /* --- inscriptions --- */
   verifier((await D(null,{action:'creer'})).erreur,'sans connexion : refus');
@@ -144,6 +144,22 @@ const H=3600000;
   verifier((await D('u0',{action:'supprimer',ligue:L9,nom:'Essai'})).erreur,'il faut retaper le nom exact');
   verifier((await D('u0',{action:'supprimer',ligue:L9,nom:'Essai à jeter'})).ok&&!B.ligues.some(x=>x.id===L9)&&!B.clubs.some(x=>x.ligue_id===L9),'ligue supprimée avec ses clubs');
   verifier(B.ligues.some(x=>x.id===L),'les autres ligues ne bougent pas');
+  /* LABO : mode « dès que tout le monde a validé » */
+  {const cv=await D('u0',{action:'creer',nom:'Ligue rapide',pseudo:'Juju',club:{nom:'Les Pressés',peuple:'humain',couleur:'#aa00aa'},reglages:{mode:'valid',delaiH:12,nuit:true,draftH:1,draft2H:1,amical:false,taille:6}});const LV=cv.ligue;
+    await D('u1',{action:'rejoindre',code:cv.code,pseudo:'Hugo',club:{nom:'Les Vifs',peuple:'elfe',couleur:'#00aaaa'}});
+    verifier((await D('u0',{action:'demarrer',ligue:LV})).ok,'départ de la ligue rapide');
+    for(let k=0;k<2;k++)await D('u0',{action:'lancer',ligue:LV});
+    const sv=()=>B.etats[LV].etat.srv;verifier(sv().phase==='saison'&&sv().etape==='mercato','après la draft : mercato');
+    const h=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}).format(new Date(sv().echeance)),10);
+    verifier(+h>=8&&+h<23,'le délai ne tombe pas la nuit ('+h+' h)');
+    verifier(sv().echeance<=now+20*HEURE_T,'le mercato dure au plus le délai (12 h, ou jusqu\'à 8 h)');
+    verifier((await D('u1',{action:'valider',ligue:LV,etape:'mercato'})).ok&&sv().etape==='mercato','un seul a validé : on attend');
+    const r2=await D('u0',{action:'valider',ligue:LV,etape:'mercato'});verifier(r2.avance&&sv().etape==='preparation','tout le monde a validé : le mercato se clôt tout de suite');
+    verifier((await D('u0',{action:'valider',ligue:LV,etape:'mercato'})).erreur,'on ne valide pas une étape passée');
+    const v0=sv().version;await D('u0',{action:'valider',ligue:LV,etape:'preparation'});verifier(sv().version===v0,'le match attend le second');
+    const r3=await D('u1',{action:'valider',ligue:LV,etape:'preparation'});verifier(r3.avance&&sv().version===v0+1&&sv().etape==='mercato','tout le monde est prêt : le match se joue tout de suite');
+    const su=await D('u0',{action:'suivi',ligue:LV});verifier(su.mode==='valid'&&su.clubs.every(c=>c.valide===false),'le commissaire voit qui a validé (remis à zéro à chaque étape)');
+    verifier(!JSON.stringify(B.ligues.find(x=>x.id===LV).etat).includes('valides'),'la liste des validations n\'est pas publiée')}
   console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : inscriptions, draft, saison complète à heures fixes, pause, exclusion, reprise, happenings, soirée éclair.');
   process.exit(erreurs?1:0);
 })().catch(e=>{console.log('ERREUR',e.stack);process.exit(1)});
