@@ -185,6 +185,16 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran9_happening.png'); await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="reg:heure"]', '20'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.heure") == 20, 'heure du coup d\'envoi réglée à 20 h')
+        await pg.select_option('[data-sel="reg:mode"]', 'valid'); await pg.wait_for_timeout(500)
+        verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.mode") == 'valid' and 'Délai maximal' in await txt(), 'rythme « dès que tout le monde a validé »')
+        await clic('[data-l="onglet"][data-v="mercato"]'); await pg.wait_for_timeout(300)
+        if await pg.locator('[data-l="valider"][data-v="mercato"]').count():
+            await clic('[data-l="valider"][data-v="mercato"]'); await pg.wait_for_timeout(300)
+            if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]')
+            await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
+            verifier(await pg.evaluate("(__B.etats[LG.L.id].etat.srv.valides||[]).length") >= 1 or await pg.evaluate("__B.etats[LG.L.id].etat.srv.etape") != 'mercato', 'mercato validé')
+        else: verifier(False, 'bouton « J\'ai fini mon mercato »')
+        await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="reg:mode"]', 'fixe'); await pg.wait_for_timeout(400)
         # pause / reprise, puis une journée complète en deux clics
         await clic('[data-l="onglet"][data-v="commissaire"]'); await clic('[data-l="pause"]'); await pg.wait_for_timeout(400)
         verifier('Ligue en pause' in await txt(), 'pause affichée'); await clic('[data-l="reprendre"]'); await pg.wait_for_timeout(400)

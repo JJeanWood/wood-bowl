@@ -512,7 +512,7 @@ function albumLegendes(){
 }
 function vueFicheLegende(){
   const L=legendeDe(legVue);if(!L){legVue=null;return''}
-  return'<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Légende"><div class="c80 legendaire" style="--c:#c99a2e"><div class="haut"><span class="marque">✦ LÉGENDE ✦</span><span class="peuple">'+RACES[L.race].nom+'</span></div><div class="photo"><img alt="Portrait de '+esc(L.nom)+'" src="img/leg/'+L.id+'.jpg"><div class="rond">'+L.poste+'</div></div><div class="bandeau-nom"><b>'+esc(L.nom)+'</b></div><div class="club"><span>'+RACES[L.race].nom+'</span><span>'+L.id+'</span></div></div>'
+  return'<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Légende"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><div class="c80 legendaire" style="--c:#c99a2e"><div class="haut"><span class="marque">✦ LÉGENDE ✦</span><span class="peuple">'+RACES[L.race].nom+'</span></div><div class="photo"><img alt="Portrait de '+esc(L.nom)+'" src="img/leg/'+L.id+'.jpg"><div class="rond">'+L.poste+'</div></div><div class="bandeau-nom"><b>'+esc(L.nom)+'</b></div><div class="club"><span>'+RACES[L.race].nom+'</span><span>'+L.id+'</span></div></div>'
     +'<div class="dos"><div class="pouvoir"><small>Pouvoir légendaire</small><b>'+POUVOIRS[L.pv].nom+'</b> : '+POUVOIRS[L.pv].desc+'<p class="bio">'+L.bio+'</p></div></div><div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
 }
 function vueLegendes(){
@@ -650,7 +650,7 @@ function vueFiche(){
   const p=o.p,T=o.T,mien=T&&T.id===0;const c=T?T.couleur:'#7a6650';const t=tamponDe(p);
   const vu=!T?p.vu:null;const b=!T?kk(moi,'chin','bruit'):0;
   const note4=(lab,k)=>'<div class="r'+rangStat(p,k)+'">'+lab+(RANG_MARQ[rangStat(p,k)]?' '+RANG_MARQ[rangStat(p,k)]:'')+'<b>'+(vu&&b?'~'+vu[k]:p[k])+'</b>'+(mien?(p[k]>=p.cap[k]?'<small>max atteint</small>':'<small>max '+p.cap[k]+'</small>'):'')+'</div>';
-  let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Carte du joueur">'
+  let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Carte du joueur"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button>'
     +'<div class="c80'+(p.leg?' legendaire':'')+'" style="--c:'+(p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b></div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
@@ -679,7 +679,7 @@ function vueFiche(){
 function vueClubAdv(){
   const T=S.teams[clubVu];if(!T){clubVu=null;return''}
   const rang=rangDe(S,T.id);const{tit}=onzeDe(T);const et=etatsDe(T,tit);const setTit=new Set(tit);
-  let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Fiche du club"><h2><span class="pastille" style="background:'+T.couleur+'"></span>'+esc(T.nom)+(T.cador&&!S.multi&&!S.enLigue?' <small>· cador</small>':'')+'</h2>'
+  let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Fiche du club"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2><span class="pastille" style="background:'+T.couleur+'"></span>'+esc(T.nom)+(T.cador&&!S.multi&&!S.enLigue?' <small>· cador</small>':'')+'</h2>'
     +'<p class="note" style="margin:4px 0 0">'+rang+(rang===1?'er':'e')+' · '+pl(T.g,'victoire')+', '+pl(T.n,'nul')+', '+pl(T.p,'défaite')+' · '+T.bp+' buts marqués, '+T.bc+' encaissés'+(T.rep?'<br>'+T.rep:'')+'</p>'
     +'<div class="etats" style="margin-top:10px">'+(et.length?et.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état d\'équipe actif.</span>')+'</div><div style="margin-top:10px">';
   h+=T.joueurs.slice().sort((a,b)=>(setTit.has(b)-setTit.has(a))||puissance(b)-puissance(a)).map(p=>'<div class="ligne-joueur" style="--c:'+T.couleur+'"><img class="'+cad(p)+'" alt="" src="'+img(p.race,p.tete)+'"><div><button data-act="fiche" data-id="'+p.id+'">'+(p.leg?'✦ ':'')+esc(p.nom)+'</button><small>'+(p.leg?'Légende · '+POUVOIRS[p.pv].nom+' · ':'')+p.poste+' · '+nomPeuple(p)+(p.trait!=='aucun'?' · '+TRAITS[p.trait].nom:'')+' · '+(p.blesse>0?'blessé':p.suspendu?'suspendu':setTit.has(p)?'titulaire probable':'banc')+(T.liste&&T.liste.includes(p.id)&&S.phase==='inter'?' · à l\'échange':'')+'</small></div>'
@@ -689,7 +689,7 @@ function vueClubAdv(){
 function vueOffre(){
   const moi=moiT();const o=trouver(offre.cible);if(!o){offre=null;return''}
   const p=o.p,T=o.T;const mes=moi.joueurs.filter(x=>moi.liste.includes(x.id));
-  let h='<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Faire une offre"><h2>Offre pour '+esc(p.nom)+'</h2><p class="note">'+esc(T.court)+' · '+p.poste.toLowerCase()+' · '+p.age+' ans · au poste '+notePoste(p)+' · FOR '+p.f+' VIT '+p.v+' ADR '+p.t+'</p>'+chezVous(p);
+  let h='<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Faire une offre"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Offre pour '+esc(p.nom)+'</h2><p class="note">'+esc(T.court)+' · '+p.poste.toLowerCase()+' · '+p.age+' ans · au poste '+notePoste(p)+' · FOR '+p.f+' VIT '+p.v+' ADR '+p.t+'</p>'+chezVous(p);
   h+='<span class="t" style="margin-top:12px">Vous donnez</span>'+(mes.length?'<div class="cases">'+mes.map(x=>'<label><input type="checkbox" data-act="offre-donne" data-id="'+x.id+'"'+(offre.donne.includes(x.id)?' checked':'')+'> '+esc(x.nom)+' <span style="color:var(--creme-sourde);font-size:13px">· '+x.poste.toLowerCase()+' · au poste '+notePoste(x)+' · '+x.age+' ans</span></label>').join('')+'</div>':'<p class="note">Aucun joueur sur votre liste d\'échange : l\'offre se fera en pièces d\'or seulement.</p>');
   h+='<span class="t" style="margin-top:12px">Et en pièces d\'or</span><div class="seg"><button data-act="offre-po" data-v="-5">−5</button><button disabled style="opacity:1">'+offre.po+' po</button><button data-act="offre-po" data-v="5">+5</button></div>';
   if(offre.rep)h+='<p style="margin-top:12px;font-size:15px"><b>'+esc(offre.rep.club||'')+' :</b> « '+esc(offre.rep.msg)+' »</p>';
@@ -996,7 +996,7 @@ function pucesCarriere(p){
 /* le prêt d'urgence */
 function vuePret(){
   const moi=moiT(),L=offresPret(S),n=besoinPret(S);
-  return'<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Prêt d\'urgence"><h2>Prêt d\'urgence</h2>'
+  return'<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Prêt d\'urgence"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Prêt d\'urgence</h2>'
     +'<p class="note">Il vous '+(n?'manque <b>'+pl(n,'joueur valide','joueurs valides')+'</b>. ':'reste assez de joueurs. ')+'Un club voisin vous prête un joueur pour <b>un seul match</b> : il repart juste après. Moins bon qu\'un vrai titulaire, mais bien meilleur qu\'un stagiaire (26 partout). Il ne touche pas de salaire.</p>'
     +(n?L.map(p=>'<div class="carte">'+vignette(p,p.pret.couleur)+'<div style="min-width:0"><b>'+esc(p.nom)+'</b><div class="note" style="margin:2px 0">Prêté par '+esc(p.pret.clubNom)+'</div><div class="puces">'+puces(p)+'</div>'+jaugesJoueur(p)+chezVous(p)+'</div><div class="cmd"><b class="prix">'+p.prix+' po</b><button class="discret or" data-act="emprunter" data-id="'+p.id+'"'+(moi.or<p.prix?' disabled':'')+'>Emprunter</button></div></div>').join(''):'')
     +'<div class="actions"><button class="gros" data-act="fermer">Fermer</button></div></div></div>';
@@ -1112,7 +1112,7 @@ function vueLigue(){
 function vueGuide(){
   const ids=new Set(etatsDe(moiT(),onzeDe(moiT()).tit).map(e=>e.id));
   const sec=(t,body,open)=>'<details class="regles"'+(open?' open':'')+'><summary>'+t+'</summary>'+body+'</details>';
-  return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><h2>Guide de Wood Bowl</h2>'
+  return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Guide de Wood Bowl</h2>'
     +sec('Lexique : les mots du jeu',lexiqueHTML(),guide==='lexique')
     +sec('Monter au sommet : divisions, coupe, carrière','<ul>'
       +'<li><b>Quatre divisions</b><span>Ligue des Tavernes, des Comtés, des Royaumes, puis le Grand Bol de Bois. Les 2 premiers montent, le dernier descend. Plus haut : adversaires nettement plus forts et plus malins (ils lisent votre dernier plan, marquent votre meilleur joueur, paient l\'arbitre quand l\'enjeu est gros), meilleurs joueurs au marché, recettes plus grosses. Deux <b>cadors</b> par division : mieux entourés, ils se renforcent chaque été.</span></li>'
@@ -1177,7 +1177,7 @@ function vuePronostic(){
   const pm=prochainMatch(S);if(!pm)return'';
   const r=pronosticCourant(),f=rapportForces(S,S.choix),adv=pm.adv;
   const poss=Math.round((f.moi.att+f.moi.def)/(f.moi.att+f.moi.def+f.adv.att+f.adv.def)*10);
-  let h='<div class="voile haut" data-act="voile"><div class="fiche prono-fiche" role="dialog" aria-label="Pronostic"><h2>Pronostic contre '+esc(adv.court)+'</h2>'
+  let h='<div class="voile haut" data-act="voile"><div class="fiche prono-fiche" role="dialog" aria-label="Pronostic"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Pronostic contre '+esc(adv.court)+'</h2>'
     +barreChances(r,true)
     +'<p class="note">Score moyen '+fr(r.bp.toFixed(1))+' – '+fr(r.bc.toFixed(1))+' · '+fr(r.bl.toFixed(1))+' blessé'+(r.bl>=1.5?'s':'')+' par match chez vous. '+(S.rapport?'Votre stratège devine en partie les choix secrets de l\'adversaire : le pronostic en tient compte.':'Sans stratège, les choix secrets de l\'adversaire (plan de jeu, consigne, arbitre) sont tirés au hasard : le pronostic est plus flou.')+'</p>'
     +'<h3>Le rapport de forces</h3>'
@@ -1271,6 +1271,7 @@ function action0(b,ev){
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
   if(act.startsWith('defi-')){actionDefi(act);return true}
   switch(act){
+    case'fermer-x':if(guide)guide=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(guide)guide=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;

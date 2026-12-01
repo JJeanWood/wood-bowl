@@ -316,3 +316,10 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 ## Offres privées et légendes programmées (01/12/2026, soir) — dans le Labo, ligue seulement
 - Offres privées : à chaque renouvellement du marché commun, chaque club humain reçoit `G(S,T).marcheP` = 1 + (niveau du chineur + 1) + palier d'attractivité (0 à 2) joueurs, un peu meilleurs avec un bon chineur. Achat immédiat au prix affiché (valeur × 1,15, remise du chineur), geste `prive`. Visibles du seul club concerné, notes vues par son chineur.
 - Légendes des amis programmées : happening « légende » avec `dans` (nombre de matchs, par défaut jusqu'à la mi-saison en cours). File `S.legAttente`, livrée par `livrerLegAmis` dans `preparerJournee`, jamais envoyée aux clients (`vuePour`). Si un autre happening attend, elle patiente un match.
+
+## Rythme « dès que tout le monde a validé » (01/12/2026, soir) — dans le Labo, ligue seulement
+- Réglage `mode` : 'fixe' (jours et heure) ou 'valid'. En 'valid', chaque étape (mercato, préparation, intersaison) dure au plus `delaiH` heures (6, 12, 24, 48) ; si `nuit`, une échéance entre 23 h et 8 h attend 8 h (`sansNuit`, `delaiEtape`, `planifier` dans serveur.js).
+- Action `valider` {etape} : le club est noté dans `S.srv.valides` (jamais publié) et `G(S,T).valide` (pour son propre écran) ; quand tous les clubs humains ont validé, `avancer` est lancé tout de suite. Remise à zéro à chaque étape.
+- Boutons : « J'ai fini mon mercato » (Mercato), « Mon équipe est prête » (sous l'heure du coup d'envoi), « Je suis prêt pour la reprise » (intersaison). Le tableau « Qui est prêt ? » du commissaire a une colonne « Validé ».
+- Réglage « aller simple » proposé avant le départ (existait dans le moteur).
+- Croix de fermeture sur les fiches (passée directement dans l'appli).
