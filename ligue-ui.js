@@ -209,6 +209,8 @@ function vueCommissaire(){
   if(L.phase!=='inscriptions')h+=vueSuivi();
   if(estChef()&&L.phase!=='inscriptions')h+=vueLoi()+vueCaisse();
   h+=vueRythme();if(estChef()&&L.phase!=='inscriptions')h+=vueCreateur();
+  if(estChef())h+='<div class="panneau lg-danger"><b>Supprimer cette ligue</b><p class="note">Pour les ligues d\'essai. Tout disparaît pour tout le monde : clubs, gazettes, classement. C\'est définitif. Pour confirmer, tapez le nom exact de la ligue : <b>'+esc(L.nom)+'</b></p>'
+    +'<input type="text" data-sup="1" maxlength="80" autocomplete="off" placeholder="'+esc(L.nom)+'" value="'+esc(LG.supNom||'')+'"><button class="discret danger" data-l="supprimer" style="margin-top:8px"'+(LG.occupe?' disabled':'')+'>Supprimer définitivement</button></div>';
   return h;
 }
 /* une carte de joueur aux enchères (draft : notes exactes ; mercato : notes estimées par votre chineur) */
@@ -611,6 +613,7 @@ document.addEventListener('input',ev=>{
   const b=ev.target;if(!b||!b.dataset||(S&&!S.enLigue))return;
   if(b.dataset.champ)LG.form[b.dataset.champ]=b.value;
   if(b.dataset.mise)LG.saisie[b.dataset.mise]=b.value;
+  if(b.dataset.sup)LG.supNom=b.value;
   if(b.dataset.hap&&b.tagName==='INPUT')LG.hap[b.dataset.hap]=b.value;
   if(b.dataset.cs)LG.cs[b.dataset.cs]=b.value;
 });
@@ -645,6 +648,8 @@ document.addEventListener('click',ev=>{
       faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'retrouver':{const c=nettoyerCode(f.codeSecret);if(c.split('-').length<4){informer('Code incomplet','Le code secret compte quatre mots, par exemple : gourdin-orque-biere-lune.');break}
       empreinte(c).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.code=c;try{localStorage.setItem(CLE_CODE,c)}catch(e){}f.codeSecret='';LG.ligues=await API.ligues(LG.uid);informer('Clubs retrouvés','Vos clubs sont maintenant aussi sur cet appareil.')}));return}
+    case'supprimer':{if((LG.supNom||'').trim()!==String(L.nom).trim()){informer('Nom à retaper','Tapez exactement le nom de la ligue : '+esc(L.nom),'refus');break}
+      demander('Supprimer « '+esc(L.nom)+' » ?','Tout disparaît pour tous les joueurs de la ligue. C\'est définitif.','Supprimer',()=>{faire({action:'supprimer',ligue:L.id,nom:LG.supNom},async()=>{LG.supNom='';LG.id=null;LG.L=null;LG.ecran='accueil';LG.ligues=await API.ligues(LG.uid);informer('Ligue supprimée','Elle a disparu pour tout le monde.')})});break}
     case'quitter':demander('Quitter cette ligue ?','Votre inscription sera annulée.','Quitter',()=>{faire({action:'quitter',ligue:L.id},async()=>{LG.id=null;LG.L=null;LG.ecran='accueil';LG.ligues=await API.ligues(LG.uid)})});break;
     case'demarrer':demander('Lancer la draft ?','Les inscriptions seront closes et le premier tour d\'enchères commencera tout de suite pour tout le monde.','Lancer la draft',()=>{LG.onglet='ligue';faire({action:'demarrer',ligue:L.id})});break;
     case'lancer':demander('Passer à l\'étape suivante ?','Tout ce qui n\'a pas été réglé par les joueurs absents sera joué en pilote automatique. C\'est irréversible.','Oui, maintenant',()=>{faire({action:'lancer',ligue:L.id})});break;

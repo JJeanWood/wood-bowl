@@ -190,6 +190,8 @@ async function demande(db,uid,q,now){
       if(!q.oui){await db.majEchange(e.id,{statut:'refusee'});return{ok:true}}
       const r=await modifier(db,L.id,S=>{const m=appliquerEchange(S,{de:e.de_club,vers:e.vers_club,donne:e.donne,recoit:e.recoit});return m?{erreur:m}:{ok:true}});
       if(r.erreur)return r;await db.majEchange(e.id,{statut:'appliquee'});return r}
+    case'supprimer':{if(!chef)return ko('Seul le créateur de la ligue peut la supprimer.');if(String(q.nom||'').trim()!==String(L.nom||'').trim())return ko('Le nom tapé ne correspond pas au nom de la ligue.');
+      await db.supprimerLigue(L.id);return{ok:true}}
     case'quitter':{if(!moi)return ko('Vous n\'avez pas de club.');if(chef)return ko('Le commissaire ne peut pas quitter sa ligue.');
       return retirer(db,L,moi,enCours)}
     /* --- commissaire et adjoints --- */

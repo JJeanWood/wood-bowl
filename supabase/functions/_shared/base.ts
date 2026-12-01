@@ -35,6 +35,7 @@ export function base(sb: any) {
     async clubs(id: string) { return ok(await sb.from('clubs_ligue').select(CLUB).eq('ligue_id', id).order('club_index')) || []; },
     async ajouterClub(row: any) { ok(await sb.from('clubs_ligue').insert(row)); },
     async majClub(l: string, idx: number, ch: any) { ok(await sb.from('clubs_ligue').update(ch).eq('ligue_id', l).eq('club_index', idx)); },
+    async supprimerLigue(l: string) { ok(await sb.from('ligues').delete().eq('id', l)); },
     async supprimerClub(l: string, idx: number) { ok(await sb.from('clubs_ligue').delete().eq('ligue_id', l).eq('club_index', idx)); },
     async reprise(code: string) { return ok(await sb.from('reprises').select('code,ligue_id,club_index').eq('code', code).maybeSingle()); },
     async poserReprise(l: string, idx: number, code: string) { ok(await sb.from('reprises').upsert({ ligue_id: l, club_index: idx, code })); },
