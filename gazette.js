@@ -78,7 +78,7 @@ function phraseEvt(S,res,e,prev){
   }
   if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.','Il le cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
   if(e.susp)t+=" C'est son troisième jaune de la saison : suspendu au prochain match.";
-  if(e.r)t+=' '+e.r+' entre à sa place.';else if(e.r===null&&['blesse','grave','mort'].includes(e.k))t+=' Personne sur le banc pour le remplacer.';
+  if(e.r)t+=' '+remplir(choisir(S,'remplacant',REMPLACANT),{r:e.r});else if(e.r===null&&['blesse','grave','mort'].includes(e.k))t+=' '+choisir(S,'personne',PERSONNE);
   return t;
 }
 function faitsDuMatch(res){
@@ -109,13 +109,15 @@ function titreDe(S,res,f){
   else cat=f.marge===1?'m1':f.marge===2?'m2':'m3';
   return elide(remplir(typeof variante==='function'&&TITRES_COMPO[cat]?variante(S,'T'+cat,TITRES[cat],{['T'+cat]:TITRES_COMPO[cat]},.55):choisir(S,'T'+cat,TITRES[cat]),o));
 }
+const REMPLACANT=["{r} entre à sa place.","{r} quitte le banc pour le remplacer.","{r} enfile son casque et prend le relais.","On envoie {r} au charbon.","{r} entre, sans avoir eu le temps de finir sa saucisse.","{r} le remplace, un peu pâle.","Place à {r}, qui attendait son heure.","{r} saute la barrière et entre en jeu.","{r} prend la place encore tiède.","L'entraîneur fait signe à {r} : à toi de jouer."];
+const PERSONNE=["Personne sur le banc pour le remplacer.","Le banc est vide : on joue à un de moins.","Aucun remplaçant disponible. On serre les rangs.","Plus personne sur le banc : il faudra finir en infériorité.","Le banc est désert, même le porteur d'eau refuse d'entrer.","On cherche un remplaçant. On n'en trouve pas."];
 const VERDICTS={
-  victoireDomine:["Une victoire volée, et c'est très bien comme ça : vous avez subi plus que joué.","Le hold-up parfait. Votre défense a plié sans rompre, et la chance a fait le reste.","Trois points sans la manière. Les puristes grincent, la caisse sourit."],
-  victoire:["Une victoire méritée, construite match après match à l'entraînement.","Le plan a fonctionné : vous avez fait mal là où il fallait.","Rien à redire, vous étiez au-dessus."],
-  victoireLarge:["Une démonstration. Vos adversaires repartent avec un complexe d'infériorité et quelques dents en moins.","Le genre de match qu'on raconte aux petits-enfants, en exagérant à peine."],
-  nul:["Un nul qui ne dit pas grand-chose, sinon que les deux équipes se valaient ce jour-là.","Un point chacun. Personne n'est content, ce qui est souvent signe de justice.","Match équilibré : un résultat logique, un peu frustrant."],
-  defaiteDomine:["Vous avez eu le jeu, ils ont eu le score. Le brutball est injuste, c'est pour ça qu'on l'aime.","Défaite cruelle : vous méritiez mieux, mais la balle n'a pas voulu entrer."],
-  defaite:["Une défaite logique : ils étaient plus forts aujourd'hui.","Pas de honte, mais pas grand-chose à sauver non plus.","Ils ont fait le match, vous l'avez regardé."],
+  victoireDomine:["Une victoire volée, et c'est très bien comme ça : vous avez subi plus que joué.","Le hold-up parfait. Votre défense a plié sans rompre, et la chance a fait le reste.","Trois points sans la manière. Les puristes grincent, la caisse sourit.","Vous avez souffert, mais vous avez gagné. Dans cet ordre-là.","Ils ont eu le ballon, vous avez eu les points. Chacun ses priorités."],
+  victoire:["Une victoire méritée, construite match après match à l'entraînement.","Le plan a fonctionné : vous avez fait mal là où il fallait.","Rien à redire, vous étiez au-dessus.","Trois points mérités, sans trembler plus que de raison.","Une victoire propre, ou presque : c'est déjà beaucoup ici.","Vous avez fait le travail. Le reste, c'est pour la gazette."],
+  victoireLarge:["Une démonstration. Vos adversaires repartent avec un complexe d'infériorité et quelques dents en moins.","Le genre de match qu'on raconte aux petits-enfants, en exagérant à peine.","Une leçon. Vos adversaires ont pris des notes, et des coups.","Le tableau d'affichage a manqué de craie.","Une fessée, une vraie, de celles qui laissent des traces sur le classement."],
+  nul:["Un nul qui ne dit pas grand-chose, sinon que les deux équipes se valaient ce jour-là.","Un point chacun. Personne n'est content, ce qui est souvent signe de justice.","Match équilibré : un résultat logique, un peu frustrant.","Deux équipes qui se neutralisent : un point chacun, et des bleus pour tout le monde.","Ni vainqueur ni vaincu, juste beaucoup de boue sur les maillots.","Partage des points. Le genre de match qu'on oublie, sauf les genoux."],
+  defaiteDomine:["Vous avez eu le jeu, ils ont eu le score. Le Wood Bowl est injuste, c'est pour ça qu'on l'aime.","Défaite cruelle : vous méritiez mieux, mais la balle n'a pas voulu entrer.","Vous avez tout fait, sauf marquer. C'est malheureusement la partie qui compte.","Le hold-up, mais à l'envers : vous étiez la banque."],
+  defaite:["Une défaite logique : ils étaient plus forts aujourd'hui.","Pas de honte, mais pas grand-chose à sauver non plus.","Ils ont fait le match, vous l'avez regardé.","Une défaite sans appel, mais sans drame. On range les crampons et on recommence.","Ils avaient un temps d'avance, et ils l'ont gardé.","Pas votre jour. Ça arrive, même aux meilleurs, et aussi à vous."],
   defaiteLarge:["Une raclée. Il faudra revoir beaucoup de choses, à commencer par la défense.","On a vu des naufrages plus discrets. Repos général conseillé."]
 };
 function analyse(S,res,x){
@@ -137,8 +139,8 @@ function analyse(S,res,x){
   if(res.etats[o].length&&R()<.7)L.push('En face, ils jouaient avec : '+res.etats[o].join(', ')+'.');
   // forme
   if(st.formeMoy<48)L.push(choisir(S,'fat',["Vos titulaires étaient éreintés (forme moyenne {f}) : l'entraînement de la semaine les a rincés.","Jambes lourdes : forme moyenne de {f} au coup d'envoi. Un peu de repos ne ferait pas de mal."]).replace('{f}',st.formeMoy));
-  else if(st.formeMoy>=75&&R()<.6)L.push('Vos titulaires étaient frais (forme moyenne '+st.formeMoy+'), et ça s\'est vu en fin de match.');
-  if(res.stag[i])L.push('Faute de joueurs valides, vous avez aligné '+pl(res.stag[i],'stagiaire')+'. Ils ont fait ce qu\'ils ont pu, c\'est-à-dire pas grand-chose.');
+  else if(st.formeMoy>=75&&R()<.6)L.push(choisir(S,'frais',['Vos titulaires étaient frais (forme moyenne {f}), et ça s\'est vu en fin de match.','Forme moyenne de {f} au coup d\'envoi : vos joueurs couraient encore à la dernière minute.','Des titulaires reposés (forme {f}) : l\'entraînement a payé.','Avec une forme moyenne de {f}, vos joueurs avaient du jus jusqu\'au bout.']).replace('{f}',st.formeMoy));
+  if(res.stag[i])L.push('Faute de joueurs valides, vous avez aligné '+pl(res.stag[i],'stagiaire')+'. '+choisir(S,'stag',['Ils ont fait ce qu\'ils ont pu, c\'est-à-dire pas grand-chose.','Ils ont surtout appris à quoi ressemble une civière.','On leur a expliqué les règles à la mi-temps.','Ils ont couru partout, parfois dans le bon sens.','Ils garderont un souvenir ému de ce match. Et quelques bleus.']));
   // consigne
   const c=res.consigne[i];const cart=pl(st.jaunes,'jaune')+' et '+pl(st.expuls,'rouge');
   if(c==='brutal')L.push(choisir(S,'brut',["Consigne brutale : {b} hors de combat en face, pour {c} chez vous.","Vous avez joué les bouchers : {b} sorti(s) en face, {c} reçus.","La manière forte : {b} en face, et {c} pour vous."]).replace('{b}',pl(st.blInfl,'adversaire')).replace('{c}',cart));
@@ -148,7 +150,7 @@ function analyse(S,res,x){
   if(res.tactique){const vw=S.teams[x.moi||0],tn=nomTacPour(vw,res.tactique[i]).toLowerCase(),to=nomTacPour(vw,res.tactique[o]).toLowerCase();
     if(res.duel[i])L.push(choisir(S,'tacG',["Votre {a} a pris le dessus sur leur {b} : bonus de 7 % pour vous.","Bien vu : votre {a} a désarmé leur {b}.","Leur {b} n'avait pas de réponse à votre {a}."]).replace('{a}',tn).replace('{b}',to));
     else if(res.duel[o])L.push(choisir(S,'tacP',["Leur {b} a contré votre {a} : avantage pour eux.","Votre {a} est tombé pile sur leur {b}, son pire ennemi.","Mauvaise pioche : leur {b} était taillé pour battre votre {a}."]).replace('{a}',tn).replace('{b}',to));
-    else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push('Plans de jeu : '+tn+' pour vous, '+to+' pour eux. Aucun des deux n\'a pris l\'ascendant.');}
+    else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","Votre {a} contre leur {b} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni votre {a} ni leur {b} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."]).replace(/\{a\}/g,tn).replace(/\{b\}/g,to));}
   // stratège
   const r=x.rapStrat;
   if(r){
@@ -174,11 +176,12 @@ function commentaire(j){const x=j.perf||{};if(x.mort)return'Paix à son âme';if
   const n=j.note;const k=n>=9.5?10:n>=8.5?8.5:n>=7?7:n>=5.5?5.5:n>=4?4:0;return pick(COMMENTS[k])}
 function resume(S,res){
   const A=S.teams[res.dom],B=S.teams[res.ext];const f=faitsDuMatch(res);let t=A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court+'.';
-  if(f.mort)t+=' '+f.mort.v+' y a laissé la vie.';
-  else if(f.triple)t+=' Triplé de '+f.triple.nom+'.';
-  else if(f.remontada)t+=' '+(f.W===0?A:B).court+' revient de loin.';
-  else if(f.rouges>=2)t+=' '+pl(f.rouges,'carton rouge','cartons rouges')+'.';
-  else{const g=res.ev.find(e=>e.k==='grave');const b=res.ev.filter(e=>e.s).pop();if(g)t+=' '+g.v+' gravement blessé.';else if(b)t+=' '+pick(['But décisif de ','Dernier but signé ','On retiendra le but de '])+b.j+'.'}
+  const W=f.W===0?A:B;
+  if(f.mort)t+=' '+choisir(S,'rmort',['{v} y a laissé la vie.','Deuil : {v} ne s\'est pas relevé.','{v} a joué son dernier match.','Le match a coûté la vie à {v}.','On porte le deuil de {v}.']).replace('{v}',f.mort.v);
+  else if(f.triple)t+=' '+choisir(S,'rtriple',['Triplé de {j}.','{j} en a mis trois.','Trois buts pour {j}, rien que ça.','{j} s\'offre un triplé.','Récital de {j} : trois buts.']).replace('{j}',f.triple.nom);
+  else if(f.remontada)t+=' '+choisir(S,'rremo',['{c} revient de loin.','Remontada signée {c}.','{c} renverse le match.','{c} était mené, puis plus du tout.','Retournement de situation pour {c}.']).replace('{c}',W.court);
+  else if(f.rouges>=2)t+=' '+choisir(S,'rrouge',['{n}.','{n} : l\'arbitre a vidé sa poche.','Match houleux : {n}.','{n}, et des échanges peu courtois.']).replace('{n}',pl(f.rouges,'carton rouge','cartons rouges').replace(/^./,x=>x.toUpperCase()));
+  else{const g=res.ev.find(e=>e.k==='grave');const b=res.ev.filter(e=>e.s).pop();if(g)t+=' '+choisir(S,'rgrave',['{v} gravement blessé.','{v} sort sur une civière, pour longtemps.','Coup dur pour {v}, gravement touché.','{v} ne rejouera pas de sitôt.']).replace('{v}',g.v);else if(b)t+=' '+choisir(S,'rbut',['But décisif de ','Dernier but signé ','On retiendra le but de ','Le dernier mot est revenu à ','Ultime but de ','La dernière réalisation est l\'œuvre de ','Dernière banderille signée '])+b.j+'.';else t+=' '+choisir(S,'rzero',['Pas un but.','Zéro but, beaucoup de bleus.','Un match fermé à double tour.','Les poteaux n\'ont pas tremblé une seule fois.'])}
   return elide(t);
 }
 /* l'homme (ou la femme) du match, avec de quoi afficher son portrait */

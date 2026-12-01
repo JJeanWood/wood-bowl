@@ -1114,6 +1114,8 @@ const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages'
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',consigne:'La consigne',casque:'Le Casque de Krom'};
 function expliquerMatch(S,res,i){
   const F=res.facteurs;if(!F)return null;const o=1-i;
+  /* des tournures qui varient d'un match à l'autre, sans toucher au hasard des matchs */
+  const h0=(res.public||0)+res.score[0]*7+res.score[1]*13;let hk=0;const vr=L=>L[(h0+(hk++)*5)%L.length];
   const lg=x=>x?.5*(Math.log(x.a)+Math.log(x.d)):0;
   const cles=new Set(['talent']);[0,1].forEach(k=>Object.keys(F[k]).forEach(c=>{if(c!=='_talent')cles.add(c)}));
   const val=(k,c)=>c==='talent'?lg(F[k]._talent):lg(F[k][c]);
@@ -1124,8 +1126,8 @@ function expliquerMatch(S,res,i){
   const fort=x=>Math.abs(x)>=.12?'nettement ':Math.abs(x)>=.05?'':'un peu ';
   const texte=(c,x)=>{const pour=x>0;
     switch(c){
-      case'talent':return pour?'Joueur pour joueur, vos titulaires étaient '+fort(x)+'plus forts que les leurs.':'Joueur pour joueur, leurs titulaires étaient '+fort(x)+'plus forts que les vôtres.';
-      case'forme':{const plusFrais=st.formeMoy>so.formeMoy+2,moinsFrais=st.formeMoy<so.formeMoy-2;return'Forme moyenne au coup d\'envoi : '+st.formeMoy+' chez vous, '+so.formeMoy+' chez eux. '+(pour?(moinsFrais?'Mais vos joueurs étaient dans un grand jour, eux moins.':'Vos jambes étaient plus fraîches.'):(plusFrais?'Mais vos joueurs n\'étaient pas dans un grand jour.':'Vos joueurs étaient plus fatigués.'))}
+      case'talent':return pour?vr(['Joueur pour joueur, vos titulaires étaient '+fort(x)+'plus forts que les leurs.','Sur le papier, votre équipe était '+fort(x)+'meilleure que la leur.','Poste par poste, vos joueurs avaient '+(Math.abs(x)>=.12?'nettement ':'')+'l\'avantage.','Vos titulaires valaient '+(Math.abs(x)>=.12?'bien ':'un peu ')+'plus que les leurs.']):vr(['Joueur pour joueur, leurs titulaires étaient '+fort(x)+'plus forts que les vôtres.','Sur le papier, leur équipe était '+fort(x)+'meilleure que la vôtre.','Poste par poste, leurs joueurs avaient '+(Math.abs(x)>=.12?'nettement ':'')+'l\'avantage.','Leurs titulaires valaient '+(Math.abs(x)>=.12?'bien ':'un peu ')+'plus que les vôtres.']);
+      case'forme':{const plusFrais=st.formeMoy>so.formeMoy+2,moinsFrais=st.formeMoy<so.formeMoy-2;return'Forme moyenne au coup d\'envoi : '+st.formeMoy+' chez vous, '+so.formeMoy+' chez eux. '+(pour?(moinsFrais?'Mais vos joueurs étaient dans un grand jour, eux moins.':vr(['Vos jambes étaient plus fraîches.','Vos joueurs avaient plus de souffle.','Ils ont fini le match en tirant la langue, pas vous.','La fraîcheur était de votre côté.'])):(plusFrais?'Mais vos joueurs n\'étaient pas dans un grand jour.':vr(['Vos joueurs étaient plus fatigués.','Vos jambes étaient plus lourdes que les leurs.','Ils avaient plus de souffle que vous.','La fatigue a pesé dans votre camp.'])))}
       case'marque':{const L=res.marques.map(m=>m.c===i?'vous avez marqué '+m.nom:'votre joueur '+m.nom+' était marqué par eux');return(L.length?L.join(', ').replace(/^./,x=>x.toUpperCase())+'. ':'')+(pour?'Le marquage a tourné à votre avantage.':'Le marquage vous a plutôt coûté.')}
       case'effectif':return pour?'Ils ont dû aligner '+pl(res.stag[o],'stagiaire')+' faute de joueurs valides.':'Vous avez dû aligner '+pl(res.stag[i],'stagiaire')+' faute de joueurs valides.';
       case'etats':return pour?(res.etats[i].length?'Votre composition vous donnait : '+res.etats[i].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+res.etatsMal[o].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+res.etatsMal[i].join(', ')+'.':'Leur composition leur donnait : '+res.etats[o].join(', ')+'.');
@@ -1156,8 +1158,8 @@ function expliquerMatch(S,res,i){
   const pRes=r==='v'?ch.v:r==='d'?ch.d:ch.n;
   const fin=k=>{const s=res.st[k];return s.occ?res.score[k]/s.occ:0};
   let verdict;
-  if(pRes>=.5)verdict='Un résultat logique : c\'était l\'issue la plus probable.';
-  else if(pRes>=.3)verdict='Un résultat dans l\'ordre des choses, sans être écrit d\'avance.';
+  if(pRes>=.5)verdict=vr(['Un résultat logique : c\'était l\'issue la plus probable.','Pas de surprise : c\'était le résultat le plus attendu.','Le match a suivi la logique du papier.','Rien d\'étonnant : c\'est ce qui arrivait le plus souvent.']);
+  else if(pRes>=.3)verdict=vr(['Un résultat dans l\'ordre des choses, sans être écrit d\'avance.','Un résultat plausible, mais qui aurait pu tourner autrement.','Ni surprise ni évidence : une issue parmi d\'autres.']);
   else if(pRes>=.18)verdict=r==='v'?'Une victoire arrachée : vous n\'étiez pas favoris.':r==='d'?'Une défaite contre le cours des choses : vous étiez favoris.':'Un nul surprenant.';
   else verdict=r==='v'?'Un exploit : sur le papier, vous gagniez ce match moins d\'une fois sur cinq.':r==='d'?'Un vrai coup du sort : sur le papier, vous perdiez ce match moins d\'une fois sur cinq.':'Un nul très inattendu.';
   if(pRes<.3&&st.occ+so.occ>0){const fi=fin(i),fo=fin(o);if(r==='d'&&fo>fi+.25)verdict+=' Ils ont été bien plus réalistes devant le but ('+res.score[o]+' buts sur '+pl(so.occ,'occasion')+').';else if(r==='v'&&fi>fo+.25)verdict+=' Vous avez été bien plus réalistes devant le but ('+nous+' buts sur '+pl(st.occ,'occasion')+').'}
