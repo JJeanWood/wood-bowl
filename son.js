@@ -3,19 +3,21 @@
    Musiques : morceaux médiévaux composés pour le jeu (dossier mus/). Bruitages : synthétisés. */
 const Son=(()=>{
   let ctx=null,master,mus,sfx,salle,bruit=null,piste=null,bloque=false;
-  const reg={musique:true,sons:true,mode2:'lieux'};
+  const reg={musique:true,sons:true,mode2:'lieux',volM:100,volS:100};
   try{const r=JSON.parse(localStorage.getItem('woodbowl-son')||'null');if(r)Object.assign(reg,r)}catch(e){}
   const sauver=()=>{try{localStorage.setItem('woodbowl-son',JSON.stringify(reg))}catch(e){}};
   const hz=m=>440*Math.pow(2,(m-69)/12);
   const VOL_M=.55;
+  /* volumes réglables (0 à 100 %), multipliés par les niveaux d'origine */
+  const gM=()=>reg.musique?VOL_M*(reg.volM??100)/100:0,gS=()=>reg.sons?.45*(reg.volS??100)/100:0;
   function init(){
     if(ctx||bloque)return!!ctx;
     try{const C=window.AudioContext||window.webkitAudioContext;if(!C){bloque=true;return false}
       ctx=new C();
       const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(ctx.destination);
       master=ctx.createGain();master.gain.value=.9;master.connect(comp);
-      mus=ctx.createGain();mus.gain.value=reg.musique?VOL_M:0;mus.connect(master);
-      sfx=ctx.createGain();sfx.gain.value=reg.sons?.45:0;sfx.connect(master);
+      mus=ctx.createGain();mus.gain.value=gM();mus.connect(master);
+      sfx=ctx.createGain();sfx.gain.value=gS();sfx.connect(master);
       const n=ctx.sampleRate*2;bruit=ctx.createBuffer(1,n,ctx.sampleRate);const d=bruit.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
       /* réverbération de stade : réponse impulsionnelle générée */
       const L=ctx.sampleRate*2.6,ir=ctx.createBuffer(2,L,ctx.sampleRate);
@@ -131,7 +133,8 @@ const Son=(()=>{
     NOMS_M,
     morceau:()=>lecteur&&lecteur.nom,
     changerMode(m,lieu){ reg.mode2=m;sauver();piste=null;if(ctx)ambiance(lieu) },
-    basculer(cle){ reg[cle]=!reg[cle];sauver();if(ctx){mus.gain.setTargetAtTime(reg.musique?VOL_M:0,ctx.currentTime,.1);sfx.gain.setTargetAtTime(reg.sons?.45:0,ctx.currentTime,.05)} },
+    basculer(cle){ reg[cle]=!reg[cle];sauver();if(ctx){mus.gain.setTargetAtTime(gM(),ctx.currentTime,.1);sfx.gain.setTargetAtTime(gS(),ctx.currentTime,.05)} },
+    volume(cle,v){ reg[cle]=Math.max(0,Math.min(100,Math.round(Number(v)||0)));sauver();if(ctx){mus.gain.setTargetAtTime(gM(),ctx.currentTime,.05);sfx.gain.setTargetAtTime(gS(),ctx.currentTime,.05)} },
     actif:()=>!!ctx
   };
 })();

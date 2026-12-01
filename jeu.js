@@ -742,7 +742,7 @@ function vueMulti(){
 }
 function vueReglages(){
   return'<section class="ecran-menu">'+retourTitre('Réglages')
-    +'<div class="panneau reglages"><span class="t">Son</span><div class="seg"><button data-act="son" data-v="musique" aria-pressed="'+Son.reg.musique+'">Musique</button><button data-act="son" data-v="sons" aria-pressed="'+Son.reg.sons+'">Bruitages</button></div>'
+    +'<div class="panneau reglages"><span class="t">Son</span><div class="seg"><button data-act="son" data-v="musique" aria-pressed="'+Son.reg.musique+'">Musique</button><button data-act="son" data-v="sons" aria-pressed="'+Son.reg.sons+'">Bruitages</button></div>'+curseursSon()
     +'<span class="t">Musique pendant la partie</span><div class="modes-mus">'+[['lieux','Selon le lieu','L\'Hymne à l\'écran titre, la Marche des Gourdins au vestiaire, et une même musique pour tout le reste du jeu.'],['continue','Bande-son continue','Les morceaux s\'enchaînent tranquillement, sans changer quand vous changez d\'onglet.']].map(([k,n,d])=>'<button data-act="mode-mus" data-v="'+k+'" aria-pressed="'+(Son.reg.mode2===k)+'">'+n+'<small>'+d+'</small></button>').join('')+'</div><span class="petit">Ou un seul morceau en boucle :</span><div class="seg seg-mus">'+Object.keys(Son.NOMS_M).map(k=>'<button data-act="mode-mus" data-v="'+k+'" aria-pressed="'+(Son.reg.mode2===k)+'">'+Son.NOMS_M[k]+'</button>').join('')+'</div>'
     +'<span class="t">Apparence</span><div class="themes">'+THEMES.map(([k,n,d])=>'<button data-act="theme" data-v="'+k+'" aria-pressed="'+(themeActuel()===k)+'">'+n+'<small>'+d+'</small></button>').join('')+'</div>'
     +'<span class="t">Logo de l\'écran titre</span><div class="logos-choix">'+LOGOS.map(([k,n])=>'<button data-act="logo" data-v="'+k+'" aria-pressed="'+(logoActuel()===k)+'"><img alt="" src="'+srcLogo(k)+'"><small>'+n+'</small></button>').join('')+'</div>'
@@ -1027,6 +1027,11 @@ function bandeauDivision(){
   const d=S.div||4,D=divDe(S);
   return'<div class="div-bandeau d'+d+'"><span class="div-n">Échelon '+(5-d)+' sur 4</span><b>'+D.nom+'</b><span>'+(d>1?'Les 2 premiers montent'+(d<4?', le dernier descend':''):'L\'élite. Le dernier descend.')+'</span></div>';
 }
+/* volumes de la musique et des bruitages */
+function curseursSon(){const c=(k,l)=>'<label class="vol">'+l+' <input type="range" min="0" max="100" step="5" data-vol="'+k+'" value="'+(Son.reg[k]??100)+'" aria-label="Volume : '+l.toLowerCase()+'"><output>'+(Son.reg[k]??100)+' %</output></label>';
+  return'<div class="vols">'+c('volM','Musique')+c('volS','Bruitages')+'</div>'}
+document.addEventListener('input',ev=>{const b=ev.target;if(!b||!b.dataset||!b.dataset.vol)return;Son.volume(b.dataset.vol,b.value);const o=b.nextElementSibling;if(o)o.textContent=b.value+' %'});
+document.addEventListener('change',ev=>{const b=ev.target;if(b&&b.dataset&&b.dataset.vol==='volS')Son.jouer('piece')});
 function ligneJ(p,mode,rang,nb){
   const moi=moiT(),out=!dispo(p),tit=p.titulaire&&!out;
   const st=(l,k)=>{const r=rangStat(p,k);return'<span class="r'+r+'"'+aide(AIDE[l]+' Pour un '+p.poste.toLowerCase()+', c\'est la note '+RANG_NOM[r]+'. Plafond : '+p.cap[k]+'.')+'>'+l+(RANG_MARQ[r]?'<i>'+RANG_MARQ[r]+'</i>':'')+' <b>'+p[k]+'</b>'+(p[k]>=p.cap[k]?'<em>MAX</em>':'')+'</span>'};const vp='<span class="vp"'+aide(AIDE.poste)+'>POSTE <b>'+notePoste(p)+'</b></span>';
@@ -1041,7 +1046,7 @@ function ligneJ(p,mode,rang,nb){
     +'<div class="lj-c"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+pastillePlace(p,mode)+'<span class="age"'+aide(etapeAge(p.age||25)[1]+' : '+etapeAge(p.age||25)[2]+'.')+'>'+ageCourt(p)+'</span>'
     +'<div class="lj-s">'+vp+st('FOR','f')+st('VIT','v')+st('ADR','t')+'<span'+aide('Spécialité '+SPECIALITES[p.race].nom+' : '+SPECIALITES[p.race].desc)+'>SPÉ <b>'+(p.sp||0)+'</b></span><span class="fo '+(p.forme>=65?'b':p.forme>=40?'m':'f')+'"'+aide(AIDE.Forme)+'>FORME <b>'+Math.round(p.forme)+'</b></span></div>'
     +'<div class="lj-f"'+aide(AIDE.Forme)+'><i class="'+(p.forme>=65?'b':p.forme>=40?'m':'f')+'" style="width:'+Math.round(p.forme)+'%"></i></div>'
-    +'<div class="puces">'+pucesC(p)+pucesCarriere(p)+pucesCache(p)+'</div></div><div class="lj-d">'+d+'</div></div>';
+    +'<div class="puces"><span class="puce peuple"'+aide((RACES[p.race]||{}).atout||'')+'>'+esc(nomPeuple(p))+'</span>'+pucesC(p)+pucesCarriere(p)+pucesCache(p)+'</div></div><div class="lj-d">'+d+'</div></div>';
 }
 function resumeEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const n=compterPostes(T.id===0?T.joueurs.filter(p=>dispo(p)&&p.titulaire):tit);
@@ -1113,6 +1118,7 @@ function vueGuide(){
   const ids=new Set(etatsDe(moiT(),onzeDe(moiT()).tit).map(e=>e.id));
   const sec=(t,body,open)=>'<details class="regles"'+(open?' open':'')+'><summary>'+t+'</summary>'+body+'</details>';
   return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Guide de Wood Bowl</h2>'
+    +sec('Volume de la musique et des bruitages',curseursSon(),false)
     +sec('Lexique : les mots du jeu',lexiqueHTML(),guide==='lexique')
     +sec('Monter au sommet : divisions, coupe, carrière','<ul>'
       +'<li><b>Quatre divisions</b><span>Ligue des Tavernes, des Comtés, des Royaumes, puis le Grand Bol de Bois. Les 2 premiers montent, le dernier descend. Plus haut : adversaires nettement plus forts et plus malins (ils lisent votre dernier plan, marquent votre meilleur joueur, paient l\'arbitre quand l\'enjeu est gros), meilleurs joueurs au marché, recettes plus grosses. Deux <b>cadors</b> par division : mieux entourés, ils se renforcent chaque été.</span></li>'
