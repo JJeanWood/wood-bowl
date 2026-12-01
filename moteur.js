@@ -861,7 +861,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         const grave=sev==='grave'||sev==='mort';
         let vu={prudent:.07,normal:.15,brutal:.28}[C[h].consigne]+(fr.trait==='brute'?.08:0)+(sev&&sev!=='sonne'?.1:0)+(fr.race==='elfenoir'?.04:0)+(fr.race==='orque'?.03+(fr.sp||0)/700:0);
         if(asn)vu=.25-asn.sp/800;
-        if(fr.pv==='charmeur')vu=0;
+        if(fr.pv==='charmeur')vu=0;else if(fr.don==='discipline')vu*=.5;
         const vu2=C[h].discret?vu*.8:vu;
         if(sev&&R()<vu2){
           if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:fr.nom})}
@@ -905,7 +905,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-(p.race==='nain'?11:16)-(c.tactique==='pressing'?8:0)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
     st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],duel,
@@ -1164,23 +1164,26 @@ function jouerJournee(S,ordres){
 /* LABO : les stages individuels, payants (idée de Juju). Un par joueur et par saison.
    Stage de note : gros progrès dans une note et plafond relevé (souvent). Stage de talent : un don, version modeste d'un pouvoir de légende (parfois). */
 const DONS={
-  finition:{nom:'Finition',postes:['Coureur','Passeur'],desc:'Tente sa chance un peu plus souvent et conclut plus facilement ses offensives.'},
-  esquive:{nom:'Esquive',postes:null,desc:'Évite environ un coup sur cinq.'},
-  cuir:{nom:'Cuir épais',postes:null,desc:'Les coups qu\'il reçoit font 30 % moins mal.'},
-  cogne:{nom:'Gros bras',postes:['Cogneur','Pilier'],desc:'Ses coups font 30 % plus mal.'}
+  finition:{nom:'Finition',desc:'Tente sa chance un peu plus souvent et conclut plus facilement ses offensives.'},
+  esquive:{nom:'Esquive',desc:'Évite environ un coup sur cinq.'},
+  cuir:{nom:'Cuir épais',desc:'Les coups qu\'il reçoit font 30 % moins mal.'},
+  cogne:{nom:'Gros bras',desc:'Ses coups font 30 % plus mal.'},
+  increvable:{nom:'Increvable',desc:'Perd 6 points de forme de moins à chaque match.'},
+  discipline:{nom:'Discipliné',desc:'L\'arbitre le remarque deux fois moins quand il cogne.'}
 };
+/* le tirage tient compte du poste : uniquement des capacités utiles là où il joue */
+const DONS_POSTE={Coureur:['finition','esquive','cuir','increvable'],Passeur:['finition','esquive','cuir','increvable'],Cogneur:['cogne','cuir','discipline','increvable'],Pilier:['cogne','cuir','discipline','increvable']};
+const SUPER_POSTE={Coureur:['eclair','finisseur','sangfroid','esquive','roublard'],Passeur:['meneur','capitaine','souffle','sangfroid','idole'],Cogneur:['rempart','terreur','boucher','roc'],Pilier:['rempart','roc','terreur','capitaine']};
 const STAGES={
   f:{nom:'Stage de force',cout:30,note:'f',lieu:'chez les forgerons nains'},
   v:{nom:'Stage de vitesse',cout:30,note:'v',lieu:'avec les messagers elfes'},
   t:{nom:'Stage d\'adresse',cout:30,note:'t',lieu:'chez les jongleurs de la foire'},
   sp:{nom:'Stage de spécialité',cout:30,note:'sp',lieu:'chez les anciens de son peuple'},
-  finition:{nom:'Stage de finition',cout:60,don:'finition',lieu:'avec un vieux buteur à la retraite'},
-  esquive:{nom:'Stage d\'esquive',cout:60,don:'esquive',lieu:'chez les acrobates du cirque'},
-  cuir:{nom:'Stage d\'endurcissement',cout:60,don:'cuir',lieu:'dans les mines de sel'},
-  cogne:{nom:'Stage de frappe',cout:60,don:'cogne',lieu:'chez un ancien champion de bras de fer'}
+  talent:{nom:'Stage de talent',cout:60,talent:true,lieu:'chez un vieux maître dont personne ne connaît le nom'}
 };
+const posteDon=p=>DONS_POSTE[p.poste]?p.poste:'Cogneur';
 function stagesPossibles(S,T,p){
-  return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.don){const d=DONS[x.don];return!p.leg&&!p.don&&(!d.postes||d.postes.includes(p.poste))}return x.note!=='sp'||!p.espece})}
+  return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.talent)return!p.leg&&(!p.don||!p.pv);return x.note!=='sp'||!p.espece})}
 function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
@@ -1196,8 +1199,10 @@ function envoyerEnStage(S,k,id,T){
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
     if(R()<.75){const g=ri(4,7),c=ri(3,6);p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
     else{p[n]=Math.min(p.cap[n],p[n]+2);msg+=il+' a surtout découvert les tavernes du coin. +2 en '+ENTR[n].nom.toLowerCase()+' quand même.'}}
-  else{if(R()<.4){p.don=x.don;msg+='Réussite ! '+il+' gagne un don : '+DONS[x.don].nom+'. '+DONS[x.don].desc}
-    else{let m=conseilEntr(p);if(m==='repos'||!p.cap[m])m='f';p[m]=Math.min(p.cap[m],p[m]+2);msg+='Pas de don cette fois : '+il.toLowerCase()+' revient avec +2 en '+ENTR[m].nom.toLowerCase()+' et l\'envie de réessayer la saison prochaine.'}}
+  else{const t=R(),po=posteDon(p);
+    if(t<.1&&!p.pv){p.pv=pick(SUPER_POSTE[po]);p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
+    else if(t<.6&&!p.don){p.don=pick(DONS_POSTE[po]);msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
+    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';p[m]=Math.min(p.cap[m],p[m]+2);msg+='Pas de nouvelle capacité cette fois : '+il.toLowerCase()+' revient avec +2 en '+ENTR[m].nom.toLowerCase()+' et l\'envie de réessayer la saison prochaine.'}}
   return{ok:true,msg:msg+' '+il+' rentre fatigué'+e_+'.'}}
 /* LABO : le défi entre amis. Chacun exporte son équipe en code ; le match se joue sur le téléphone de celui qui colle le code.
    Sans enjeu : tout se passe sur des copies. Même paire de codes = même match (graine tirée des deux équipes). */
