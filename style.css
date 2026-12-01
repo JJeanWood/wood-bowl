@@ -1051,3 +1051,6 @@ sup.niv{font-size:9px;font-weight:800;margin-left:2px;letter-spacing:.05em;opaci
 .carnet-case.vide{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.03) 6px 12px);color:var(--creme-sourde);align-items:center;text-align:center;min-height:64px;justify-content:center}
 .carnet-case.vide b{font-size:22px;opacity:.5}
 .carnet-case.rumeur span{font-style:italic;font-size:12px}
+
+/* bilan de casse sous la une */
+.chapo .casse{font-size:.78em;opacity:.7;white-space:nowrap}
