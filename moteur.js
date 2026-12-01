@@ -144,6 +144,7 @@ function nomsUtilises(S){
   return pris;
 }
 function nouveauJoueur(S,race,bonus,opts){
+  if(race==='chaos')race='humain'; /* LABO : le Chaos n'a qu'un seul joueur, la légende de Greg's */
   opts=opts||{};
   let poste=opts.poste||wpick(POSTE_IDS,(x,i)=>AFF[race][i]);
   /* un pilier est toujours un mastodonte, d'une espèce tirée au hasard */

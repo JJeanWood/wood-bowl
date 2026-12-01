@@ -97,7 +97,10 @@ function creerLegende(S,L){
     buts:0,victimes:0,matchs:0,pd:0,cj:0,cr:0,sb:0,sv:0,sm:0,sj:0,spd:0,sn:0,snb:0,leg:L.id,pv:L.pv};
   p.cap={};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+ri(2,5),p[k],99)});
   p.sp=ri(70,85);p.cap.sp=clamp(p.sp+ri(5,10),p.sp,99);
-  if(L.espece)p.espece=L.espece;if(L.ami)p.ami=true;
+  if(L.espece)p.espece=L.espece;
+  /* LABO : les légendes des amis arrivent à 22 ans, un cran sous leur sommet, avec une vraie marge de progression */
+  if(L.ami){p.ami=true;p.age=22;const pr={Cogneur:'f',Pilier:'f',Coureur:'v',Passeur:'t'}[L.poste];
+    STATS.forEach(k=>{if(k===pr)p[k]=clamp(p[k]-5,40,97);p.cap[k]=clamp(p[k]+(k===pr?12:8),p[k],99)});p.cap.sp=clamp(p.sp+12,p.sp,99)}
   p.sal=Math.round(salaire(p)*1.5);
   (S._sexe||(S._sexe={}))[p.nom]=p.sexe;S._noms&&S._noms.add(p.nom);
   vueLegende(S,L.id);

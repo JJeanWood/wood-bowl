@@ -90,7 +90,7 @@ function assurerCarriere(p){
 function progresAge(T,p,gain,reste){
   let mentor=null;
   if(!gain)return{gain,mentor};
-  const a=p.age||25;
+  const a=(p.age||25)-(p.ami?3:0);
   if(a<=22&&R()<.4)gain++;
   else if(a>=30&&R()<.6)gain--;
   else if(a>=28&&R()<.3)gain--;
@@ -112,7 +112,7 @@ function vieillir(S){
       delete p.vendetta;delete p.malpays;delete p.offreS;
       if(p.retraite){if(estH(T)&&!S.multi&&((p.saisons||0)>=5||p.tab||p.leg)){(S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,leg:!!p.leg,club:T.court,s:S.saison})}partent.push(p);return}
       p.age++;
-      const a=p.age,rob=(p.h&&p.h.c)||57;
+      const a=p.age-(p.ami?3:0),rob=(p.h&&p.h.c)||57; /* LABO : les légendes des amis vieillissent plus lentement */
       if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],99)});if(estH(T))bilanDe(T).croissances.push(p.nom)}
       if(a>=30&&S.loi!=='veterans'){
         const perte={};let tot=0;
@@ -122,7 +122,7 @@ function vieillir(S){
         if(tot&&estH(T))bilanDe(T).declins.push({nom:p.nom,age:a,perte});
       }
       /* annonce de la dernière saison */
-      if(!p.leg||a>=34){const pr=PROBA_RETRAITE(p.leg?a-2:a);if(pr&&R()<pr){p.retraite=true;if(estH(T))bilanDe(T).annonces.push({nom:p.nom,age:a})}}
+      if(!p.leg||a>=34){const pr=PROBA_RETRAITE(p.leg?a-2:a);/* a tient compte du vieillissement lent des légendes des amis */if(pr&&R()<pr){p.retraite=true;if(estH(T))bilanDe(T).annonces.push({nom:p.nom,age:a})}}
     });
     partent.forEach(p=>{
       T.joueurs=T.joueurs.filter(x=>x!==p);
