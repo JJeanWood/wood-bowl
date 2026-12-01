@@ -399,7 +399,7 @@ function pagesGazette(g){
   let une='<div class="manchette"><div class="titre">L\'Écho du Gourdin</div><div class="devise">Le journal officiel du Wood Bowl, qui frappe avant de poser les questions</div></div>'
     +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
-  une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+'</p>';
+  une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>';
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
   P.push({id:'une',court:'La une',html:une});
   if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});

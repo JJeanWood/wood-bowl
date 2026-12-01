@@ -1037,3 +1037,6 @@ details.stage .actions{flex-wrap:wrap}
 .vols .vol{display:grid;grid-template-columns:6.5em 1fr 3.2em;align-items:center;gap:8px;font-size:14px}
 .vols input[type=range]{width:100%;accent-color:var(--or)}
 .vols output{text-align:right;font-variant-numeric:tabular-nums;color:var(--creme-sourde)}
+
+/* bilan de casse sous la une */
+.chapo .casse{font-size:.78em;opacity:.7;white-space:nowrap}
