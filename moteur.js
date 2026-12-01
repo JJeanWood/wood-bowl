@@ -296,6 +296,9 @@ function lierJoueurs(T,joue){
 }
 const dispo=p=>!p.mort&&p.blesse===0&&!p.suspendu&&!(p.conge>0);
 const puissance=p=>somme3(p)*(.8+.2*p.forme/100);
+/* un mercenaire ou un joueur prêté prend la place du titulaire le plus faible : jamais 7 titulaires */
+function ceder(T,nouveau){const t=T.joueurs.filter(p=>p!==nouveau&&dispo(p)&&p.titulaire);if(t.length<NB_TIT)return;
+  const f=t.sort((a,b)=>puissance(a)-puissance(b))[0];f.titulaire=false;f.auBanc=true;f.cedePour=nouveau.id}
 function onzeDe(T){
   const d=T.joueurs.filter(dispo);
   let tit=d.filter(p=>p.titulaire).sort((a,b)=>puissance(b)-puissance(a)).slice(0,NB_TIT);
@@ -534,7 +537,7 @@ function emprunterJoueur(S,id,M){
   if(!p)return'Ce joueur n\'est plus disponible.';
   if(!besoinPret(S,moi))return'Vous avez déjà 7 joueurs valides : pas de prêt d\'urgence.';
   if(moi.or<p.prix)return'Il vous faut '+p.prix+' po.';
-  moi.or-=p.prix;p.titulaire=true;moi.joueurs.push(p);varierTetes(moi,p);G(S,moi).prets.liste=L.filter(x=>x!==p);
+  moi.or-=p.prix;ceder(moi,p);p.titulaire=true;moi.joueurs.push(p);varierTetes(moi,p);G(S,moi).prets.liste=L.filter(x=>x!==p);
   return null;
 }
 function preparerJournee(S){
@@ -1163,6 +1166,8 @@ function jouerJournee(S,ordres){
     const infirmerie=infPar[T.id]=[];
     T.joueurs.filter(p=>p.mort).forEach(p=>{const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T)});
     T.joueurs=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.pret);
+    /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
+    T.joueurs.forEach(p=>{if(p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
     T.joueurs.forEach(p=>{
       if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if(p.espece==='troll'&&p.blesse>0)p.blesse--}
       if(p.frais2)delete p.frais2;else if(p.suspendu>0)p.suspendu--;
@@ -1722,7 +1727,7 @@ function resoudreEvenement(S,oui,M){
   const T=moiDe(S,M),g=G(S,T);
   const e=g.evt;if(!e)return null;g.evt=null;if(!oui)return null;
   if(e.k==='veteran'){if(T.joueurs.length>=MAX_EFFECTIF)return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
-  if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet.';T.or-=e.cout;e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
+  if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
   if(e.k==='collecte'||e.k==='mecene'){T.or+=e.po;if(e.k==='mecene')g.plumes=true;return'+'+e.po+' po dans la caisse.'}
   if(e.k==='guerisseur'){const p=T.joueurs.find(x=>x.id===e.cible);if(p){p.blesse=0;p.forme=Math.max(40,p.forme-10)}return p?p.nom+' est guéri (et sent la pommade).':null}
   if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
