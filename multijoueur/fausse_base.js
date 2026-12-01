@@ -11,6 +11,7 @@ function fausseBase(){
     async clubs(id){return copie(B.clubs.filter(c=>c.ligue_id===id))},
     async ajouterClub(row){B.clubs.push(Object.assign({dernier_passage:null},copie(row)))},
     async majClub(l,idx,ch){Object.assign(B.clubs.find(c=>c.ligue_id===l&&c.club_index===idx),copie(ch))},
+    async supprimerLigue(l){B.ligues=(B.ligues||[]).filter(x=>x.id!==l);B.clubs=B.clubs.filter(c=>c.ligue_id!==l);delete B.etats[l];B.reprises=B.reprises.filter(r=>r.ligue_id!==l);['ordres','encheres','gazettes','echanges','courrier'].forEach(k=>{if(Array.isArray(B[k]))B[k]=B[k].filter(x=>x.ligue_id!==l)})},
     async supprimerClub(l,idx){B.clubs=B.clubs.filter(c=>!(c.ligue_id===l&&c.club_index===idx))},
     async reprise(code){return copie(B.reprises.find(r=>r.code===code)||null)},
     async poserReprise(l,idx,code){B.reprises=B.reprises.filter(r=>!(r.ligue_id===l&&r.club_index===idx));B.reprises.push({code,ligue_id:l,club_index:idx})},

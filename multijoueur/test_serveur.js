@@ -137,6 +137,13 @@ const H=3600000;
   /* --- deux écritures en même temps : une seule passe, l'autre recommence --- */
   const rs=await Promise.all([D('u1',{action:'gestion',ligue:L,geste:{k:'stade',id:'buvette'}}),D('u30',{action:'gestion',ligue:L,geste:{k:'stade',id:'tribunes'}})]);
   const S2=priv();verifier(rs.every(r=>r.ok||r.erreur),'écritures simultanées sans casse');
+  /* suppression d'une ligue d'essai, par son créateur seulement, en retapant son nom */
+  const c9=await D('u0',{action:'creer',nom:'Essai à jeter',pseudo:'Juju',club:{nom:'Les Jetables',peuple:'nain',couleur:'#00aa00'},reglages:{}});const L9=c9.ligue;
+  await D('u1',{action:'rejoindre',code:c9.code,pseudo:'Hugo',club:{nom:'Les Autres',peuple:'elfe',couleur:'#0000aa'}});
+  verifier((await D('u1',{action:'supprimer',ligue:L9,nom:'Essai à jeter'})).erreur,'un simple joueur ne peut pas supprimer la ligue');
+  verifier((await D('u0',{action:'supprimer',ligue:L9,nom:'Essai'})).erreur,'il faut retaper le nom exact');
+  verifier((await D('u0',{action:'supprimer',ligue:L9,nom:'Essai à jeter'})).ok&&!B.ligues.some(x=>x.id===L9)&&!B.clubs.some(x=>x.ligue_id===L9),'ligue supprimée avec ses clubs');
+  verifier(B.ligues.some(x=>x.id===L),'les autres ligues ne bougent pas');
   console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : inscriptions, draft, saison complète à heures fixes, pause, exclusion, reprise, happenings, soirée éclair.');
   process.exit(erreurs?1:0);
 })().catch(e=>{console.log('ERREUR',e.stack);process.exit(1)});
