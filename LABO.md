@@ -277,3 +277,8 @@ Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les sy
   - Code : `STAGES`, `DONS`, `envoyerEnStage` (moteur.js), geste `stage` (ligue.js), `blocStage` (jeu.js).
 - **Défi entre amis** (Club › Défi) : code d'équipe compressé (`WB1.` + deflate en base64), à envoyer par message. Le match se joue sur des copies, sans enjeu ; ordre des équipes fixé par un hachage, donc les deux amis voient le même match. 100 matchs simulés en plus (moitié à domicile). Code : `equipeDefi`, `defiEntreAmis` (moteur.js), `vueDefi`, `codeDefi`, `lireDefi` (jeu.js).
 - Correctif : un happening pouvait planter dans une ligue sans club de l'ordinateur (`transfuge`, `legendeIA`).
+
+## Divisions plus dures (01/12/2026, après-midi) — dans le Labo
+- Écarts : adversaires à +4/+8 (Comtés), +12/+16 (Royaumes), +20/+24 (Grand Bol) au lieu de +2/+6, +8/+12, +14/+18 (`DIVS` dans carriere.js). La ligue entre amis (division 4) ne change pas.
+- Cadors : 2 clubs de l'ordinateur par division (`T.cador`), effectif plus fort (+2 à +5 au-dessus du haut de la fourchette), staff d'un cran au-dessus ; chaque été hors Tavernes, ils remplacent leur titulaire le plus faible (`renforcerCadors`). Anciennes parties : les 2 clubs les plus forts deviennent cadors (`marquerCadors`).
+- Ordinateur plus malin contre vous : 25 % (Comtés), 45 % (Royaumes), 65 % (Grand Bol), +15 % pour un cador, il contre votre dernier plan, marque votre meilleur joueur et paie l'arbitre une fois sur deux quand l'enjeu est gros (`optsIA`).

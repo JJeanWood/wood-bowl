@@ -399,7 +399,7 @@ function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
     racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,ri(-4,-1),{poste:postesClub(T)[k]})));
     remiseAZero(T);S.teams.push(T);
   });
-  courant(S);if(R()<.5)legendeIA(S);S.teams.forEach(T=>{varierTetes(T);choisirTitulaires(T)});
+  courant(S);if(R()<.5)legendeIA(S);S.teams.forEach(T=>{varierTetes(T);choisirTitulaires(T)});marquerCadors(S);
   S.calendrier=calendrier(6);S.div=4;S.divMax=4;
   nouvelleCoupe(S);
   S.marche=nouveauMarche(S);
@@ -587,6 +587,10 @@ function optsIA(S,id,advId){
   if(R()>c.fidele){tac=wpick(TACTIQUE_IDS,()=>1);con=pick(['prudent','normal','brutal'])}
   /* l'ennemi juré joue dur contre vous et cherche à contrer votre dernier plan */
   if(!S.multi&&S.nemesis===id&&A&&estH(A)){con='brutal';const der=(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).pop();if(der)tac=contreDe(der.o[der.d===A.id?0:1].t);return{consigne:con,pot:R()<ia.pot,marqueAuto:true,tactique:tac}}
+  /* LABO : plus on monte, plus l'ordinateur est malin contre vous (et les cadors encore plus) */
+  if(!S.multi&&A&&estH(A)){const malin=[0,.65,.45,.25,0][S.div||4]+(T.cador?.15:0);
+    if(malin>0&&R()<malin){const der=(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).pop();if(der)tac=contreDe(der.o[der.d===A.id?0:1].t);
+      const enjeu=S.jour>=S.calendrier.length-3||rangActuel(S,T)<=2;return{consigne:con,pot:R()<Math.max(ia.pot,enjeu?.5:0),marqueAuto:true,tactique:tac}}}
   return{consigne:con,pot:R()<ia.pot,marqueAuto:R()<.35,tactique:tac};
 }
 function noterMatch(S,res,prof,opts){
@@ -1777,6 +1781,7 @@ function passerIntersaison(S){
   const carriere=vieillir(S);
   if(S.multi)S.mouv=null;
   const mv=S.mouv;if(mv&&mv.vers!==(S.div||4)){S.div=mv.vers;S.divMax=Math.min(S.divMax||4,mv.vers);peuplerDivision(S,mv.vers)}
+  else if(!S.multi)renforcerCadors(S);
   H.forEach(moi=>{G(S,moi).inter={hausses:haussesDe[moi.id],partis:partisDe[moi.id],recues:[],faits:0,journal:[],carriere:S.multi?carriere.par[moi.id]:carriere,mouv:mv||null}});
   H.forEach(moi=>{const g=G(S,moi);
   g.inter.arrivees=genererArrivees(S,moi);
@@ -1950,7 +1955,13 @@ function migrerCarriere(o){if(!o.teams)return;if(!o.div){o.div=4;o.divMax=4}(o.t
 const MN_POSTE={Cogneur:0,Coureur:6,Passeur:-8},MN_RACE={humain:0,orque:2,nain:-3,elfe:-1,elfenoir:3,gobelin:6};
 /* la note Mains, essayée puis abandonnée dans le Labo : on l'efface des parties qui l'ont connue */
 function mainsDe(p){if(!p)return;delete p.mn;if(p.cap)delete p.cap.mn;if(p.vu)delete p.vu.mn;if(p.entr==='mn')p.entr='t'}
+/* LABO : chaque été, les cadors remplacent leur titulaire le plus faible par une recrue de haut niveau */
+function renforcerCadors(S){if((S.div||4)>=4)return;const D=divDe(S);S.teams.forEach(T=>{if(estH(T)||!T.cador)return;
+  const f=onzeDe(T).tit.filter(p=>!p.leg).sort((a,b)=>notePoste(a)-notePoste(b))[0];if(!f)return;
+  const p=nouveauJoueur(S,pick(archDe(T).races),ri(D.ia[1]+2,D.ia[1]+5),{poste:f.poste});p.titulaire=f.titulaire;T.joueurs=T.joueurs.map(x=>x===f?p:x);varierTetes(T,p)})}
+function marquerCadors(o){if(o&&!o.multi&&Array.isArray(o.teams)&&o.teams.length>2&&!o.teams.some(T=>T.cador)){const m=T=>T.joueurs.reduce((s,p)=>s+p.f+p.v+p.t,0)/Math.max(1,T.joueurs.length);o.teams.filter(T=>!estH(T)).sort((a,b)=>m(b)-m(a)).slice(0,2).forEach(T=>{T.cador=true})}}
 function migrerLabo(o){
+  marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
   /* on fouille toute la sauvegarde : joueurs, marché, coupe, intersaison, styles de club, filtres… */
