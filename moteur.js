@@ -1198,11 +1198,11 @@ function envoyerEnStage(S,k,id,T){
   const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
     if(R()<.75){const g=ri(4,7),c=ri(3,6);p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
-    else{p[n]=Math.min(p.cap[n],p[n]+2);msg+=il+' a surtout découvert les tavernes du coin. +2 en '+ENTR[n].nom.toLowerCase()+' quand même.'}}
+    else{p.cap[n]=Math.min(99,p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+3);msg+=il+' a surtout découvert les tavernes du coin. +3 en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}
   else{const t=R(),po=posteDon(p);
     if(t<.1&&!p.pv){p.pv=pick(SUPER_POSTE[po]);p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
     else if(t<.6&&!p.don){p.don=pick(DONS_POSTE[po]);msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
-    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';p[m]=Math.min(p.cap[m],p[m]+2);msg+='Pas de nouvelle capacité cette fois : '+il.toLowerCase()+' revient avec +2 en '+ENTR[m].nom.toLowerCase()+' et l\'envie de réessayer la saison prochaine.'}}
+    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
   return{ok:true,msg:msg+' '+il+' rentre fatigué'+e_+'.'}}
 /* LABO : le défi entre amis. Chacun exporte son équipe en code ; le match se joue sur le téléphone de celui qui colle le code.
    Sans enjeu : tout se passe sur des copies. Même paire de codes = même match (graine tirée des deux équipes). */

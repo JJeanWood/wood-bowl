@@ -152,7 +152,7 @@ async function actionDefi(act){
     catch(e){defi.err=e.message||'Code illisible.';defi.res=null}
     defi.occupe=false;rendre();setTimeout(()=>{const x=document.querySelector('.lg-recit');if(x)x.closest('section').previousElementSibling.scrollIntoView({behavior:'smooth'})},50)}}
 /* LABO : stages individuels */
-function texteStage(k){const x=STAGES[k];return x.note?'3 chances sur 4 : +4 à +7 en '+ENTR[x.note].nom.toLowerCase()+' et un plafond plus haut. Sinon, +2.':'Il revient peut-être avec une <b>capacité surprise</b>, choisie parmi celles utiles à son poste (1 chance sur 2). Parfois, une <b>super capacité</b> digne d\'une légende (1 chance sur 10). Sinon, +2 dans une note.'}
+function texteStage(k){const x=STAGES[k];return x.note?'3 chances sur 4 : +4 à +7 en '+ENTR[x.note].nom.toLowerCase()+' et un plafond plus haut. Sinon, +3 et un plafond un peu plus haut.':'Il revient peut-être avec une <b>capacité surprise</b>, choisie parmi celles utiles à son poste (1 chance sur 2). Parfois, une <b>super capacité</b> digne d\'une légende (1 chance sur 10). Sinon, le maître le fait travailler dur : +5 à +8 dans sa note principale, et un plafond plus haut.'}
 function blocStage(p,moi){if(p.temp||p.pret)return'';
   const fait=p.stageS===S.saison,ks=stagesPossibles(S,moi,p);
   const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.talent?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+x.cout+' po</button>'};
