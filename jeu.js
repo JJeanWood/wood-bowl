@@ -117,6 +117,49 @@ const LEXIQUE=[
   ['Stratège, staff','Le stratège devine le plan adverse et donne des conseils (★). Le staff coûte un salaire à chaque match.'],
 ];
 function lexiqueHTML(){return'<ul>'+LEXIQUE.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ul>'}
+/* LABO : défi entre amis (onglet Club › Défi) */
+let defi={code:'',res:null,adv:null,err:'',occupe:false};
+const b64u={de:u=>{let s='';u.forEach(x=>{s+=String.fromCharCode(x)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  vers:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);return Uint8Array.from(s,c=>c.charCodeAt(0))}};
+async function flux(octets,Cl,mode){const st=new Blob([octets]).stream().pipeThrough(new Cl(mode));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function codeDefi(){const txt=JSON.stringify(equipeDefi(S,moiT())),oct=new TextEncoder().encode(txt);
+  if(typeof CompressionStream==='function'){try{return'WB1.'+b64u.de(await flux(oct,CompressionStream,'deflate-raw'))}catch(e){}}
+  return'WB0.'+b64u.de(oct)}
+async function lireDefi(code){const m=/WB([01])\.([A-Za-z0-9_-]+)/.exec(code.replace(/\s+/g,''));if(!m)throw new Error('Ce code ne ressemble pas à un code de défi Wood Bowl.');
+  let oct=b64u.vers(m[2]);if(m[1]==='1'){if(typeof DecompressionStream!=='function')throw new Error('Votre navigateur est trop ancien pour lire ce code.');oct=await flux(oct,DecompressionStream,'deflate-raw')}
+  const d=JSON.parse(new TextDecoder().decode(oct));if(!d||!d.eq||!Array.isArray(d.eq.joueurs)||!d.choix)throw new Error('Code incomplet : demandez-le à nouveau.');return d}
+function vueDefi(){const moi=moiT();
+  let h='<section class="bloc"><h2>Défi entre amis</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Un match <b>pour le plaisir</b> contre l\'équipe d\'un ami : ni points, ni argent, ni blessures, ni fatigue. Envoyez-lui votre code (par message), il vous envoie le sien. Chacun colle le code de l\'autre : vous voyez <b>le même match</b>, et 100 matchs simulés pour comparer. Vos titulaires, votre consigne et votre plan de jeu actuels sont dans le code : changez-les et refaites un code pour essayer autre chose.</p>'
+    +'<div class="ligne-boutons"><button class="discret or" data-act="defi-code">'+(defi.code?'Refaire mon code':'Créer mon code d\'équipe')+'</button>'+(defi.code?'<button class="discret" data-act="defi-copier">Copier</button>'+(navigator.share?'<button class="discret" data-act="defi-partager">Envoyer…</button>':''):'')+'</div>'
+    +(defi.code?'<textarea class="defi-code" readonly rows="3" onclick="this.select()">'+esc(defi.code)+'</textarea>':'')
+    +'<label for="defi-in" style="display:block;margin-top:12px;font-weight:700;font-size:14px">Le code de votre ami</label><textarea id="defi-in" class="defi-code" rows="3" placeholder="Collez ici le code reçu (il commence par WB1.)"></textarea>'
+    +'<div class="ligne-boutons"><button class="gros" data-act="defi-jouer"'+(defi.occupe?' disabled':'')+'>Jouer le défi</button></div>'
+    +(defi.err?'<p class="alerte-bloc" style="margin-top:8px">'+esc(defi.err)+'</p>':'')+'</div></section>';
+  const r=defi.res;if(!r)return h;
+  const res=r.res,A=r.A,B=r.B,moiA=r.moiDom,sc=res.score,st=r.stats;const mien=moiA?sc[0]:sc[1],sien=moiA?sc[1]:sc[0];
+  h+='<section class="bloc"><h2>'+(mien>sien?'Victoire':mien<sien?'Défaite':'Match nul')+' <small>contre '+esc((moiA?B:A).nom)+'</small></h2><div class="panneau affiche"><div class="duel">'+sc[0]+' – '+sc[1]+'</div><p style="text-align:center;margin:0 0 6px"><b>'+esc(A.nom)+'</b> contre <b>'+esc(B.nom)+'</b></p>'
+    +'<p class="note">Sur '+st.N+' matchs simulés (moitié chez l\'un, moitié chez l\'autre) : <b>'+Math.round(st.v*100)+' % de victoires</b>, '+Math.round(st.n*100)+' % de nuls, '+Math.round(st.d*100)+' % de défaites. Score moyen '+st.bp.toFixed(1).replace('.',',')+' – '+st.bc.toFixed(1).replace('.',',')+'.</p>'
+    +barreChances({v:st.v,n:st.n,d:st.d})+'</div></section>';
+  if(r.art)h+='<section class="bloc"><h2>Le récit</h2><div class="panneau lg-recit">'+r.art.paras.map(p=>'<p'+(p.but?' class="but"':'')+'><b>'+esc(p.m)+'</b> '+esc(p.t)+'</p>').join('')+'</div></section>';
+  return h}
+async function actionDefi(act){
+  if(act==='defi-code'){defi.code=await codeDefi();defi.err='';rendre();return}
+  if(act==='defi-copier'){try{await navigator.clipboard.writeText(defi.code);informer('Code copié','Collez-le dans un message à votre ami.')}catch(e){informer('Copie impossible','Touchez le code pour le sélectionner, puis copiez-le.','refus')}return}
+  if(act==='defi-partager'){try{await navigator.share({title:'Défi Wood Bowl',text:'Défi Wood Bowl : colle ce code dans Club › Défi.\n'+defi.code})}catch(e){}return}
+  if(act==='defi-jouer'){const t=(document.getElementById('defi-in')||{}).value||'';if(!t.trim()){defi.err='Collez d\'abord le code de votre ami.';rendre();return}
+    defi.occupe=true;defi.err='';rendre();
+    try{const adv=await lireDefi(t);await new Promise(r=>setTimeout(r,30));const moiD=equipeDefi(S,moiT());defi.res=defiEntreAmis(S,moiD,adv);courant(S);Son.jouer('sifflet')}
+    catch(e){defi.err=e.message||'Code illisible.';defi.res=null}
+    defi.occupe=false;rendre();setTimeout(()=>{const x=document.querySelector('.lg-recit');if(x)x.closest('section').previousElementSibling.scrollIntoView({behavior:'smooth'})},50)}}
+/* LABO : stages individuels */
+function texteStage(k){const x=STAGES[k];return x.note?'3 chances sur 4 : +4 à +7 en '+ENTR[x.note].nom.toLowerCase()+' et un plafond plus haut. Sinon, +2.':'4 chances sur 10 de gagner le don <b>'+DONS[x.don].nom+'</b> : '+DONS[x.don].desc.charAt(0).toLowerCase()+DONS[x.don].desc.slice(1)+' Sinon, +2 dans une note.'}
+function blocStage(p,moi){if(p.temp||p.pret)return'';
+  const fait=p.stageS===S.saison,ks=stagesPossibles(S,moi,p);
+  const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.don?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+x.cout+' po</button>'};
+  return'<details class="avance stage"><summary>Envoyer en stage <small>'+(fait?'déjà parti cette saison':'payant, un par saison')+'</small></summary>'
+    +'<p class="note" style="margin:4px 0 8px">Un stage coûte cher et fatigue le joueur (−30 de forme), mais peut le faire progresser d\'un coup. <b>Notes</b> (30 po) : souvent un gros progrès. <b>Dons</b> (60 po) : 4 chances sur 10 d\'obtenir une capacité spéciale, pour toujours.</p>'
+    +'<div class="actions">'+ks.filter(k=>STAGES[k].note).map(bt).join('')+'</div>'
+    +(ks.some(k=>STAGES[k].don)?'<div class="actions">'+ks.filter(k=>STAGES[k].don).map(bt).join('')+'</div>':(p.don?'<p class="note">Don déjà acquis : <b>'+DONS[p.don].nom+'</b>.</p>':''))+'</details>'}
 function aidePuce(k,p){
   if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt.';
   if(k==='susp')return'Suspendu : il purge un match de suspension (carton rouge, ou 3 jaunes accumulés). Il revient au match suivant.';
@@ -617,10 +660,12 @@ function vueFiche(){
   /* LABO : le chemin vers la légende maison */
   if(!p.leg&&p.tab)h+='<p class="note revele" style="margin:6px 0 0">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>';
   if(p.legM)h+='<p class="note revele" style="margin:6px 0 0">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
+  if(p.don&&DONS[p.don])h+='<p class="note revele" style="margin:6px 0 0">Don acquis en stage : <b>'+DONS[p.don].nom+'</b>, '+DONS[p.don].desc.charAt(0).toLowerCase()+DONS[p.don].desc.slice(1)+'</p>';
   if(mien){
     h+=tjBloc(p,true);
     h+='<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
+      +'</div>'+blocStage(p,moi)+'<div class="actions">'
       +(p.blesse>0?'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>':'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
@@ -1041,10 +1086,11 @@ function blocAttractivite(T){
     +'<p class="note" style="margin:6px 0 0">Le classement n\'y compte pas. À l\'inverse, un club de la seconde moitié du tableau voit parfois se présenter un jeune prometteur qui veut du temps de jeu.</p></div></section>';
 }
 function vueClub(){
-  const tabs=[['finances','Finances'],['stade','Stade'],['staff','Staff'],['options','Options']];
+  const tabs=[['finances','Finances'],['stade','Stade'],['staff','Staff'],['defi','Défi'],['options','Options']];
   if(!tabs.some(t=>t[0]===sous.club))sous.club='finances';
   const tout=vueClubComplet();
   const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée/,staff:/Staff|Sponsor/,options:/Apparence/}[sous.club];
+  if(sous.club==='defi')return barreSous('club',tabs)+vueDefi();
   let h=barreSous('club',tabs)+sections(tout,g);
   if(sous.club==='options')h+='<section class="bloc"><h2>Partie</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="titre">Écran titre</button><button class="discret" data-act="exporter" data-v="'+partieId+'">Exporter ce club</button><button class="discret danger" data-act="suppr" data-v="'+partieId+'">Supprimer ce club</button></div><p class="note">Votre club est sauvegardé automatiquement sur cet appareil, à chaque action. L\'écran titre permet de changer d\'équipe ou d\'en fonder une nouvelle.</p></div></section>';
   return h;
@@ -1216,6 +1262,7 @@ function action0(b,ev){
   const act=b.dataset.act,v=b.dataset.v,id=Number(b.dataset.id);const moi=S&&moiT();
   /* en ligue, ce qui touche à la caisse ou à l'effectif passe par le serveur */
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
+  if(act.startsWith('defi-')){actionDefi(act);return true}
   switch(act){
     case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(guide)guide=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
@@ -1256,6 +1303,7 @@ function action0(b,ev){
     case'non':confirmation=null;break;
     case'ok':message=null;break;
     case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}(S.fame||[]).forEach(e=>{if(e.pid===p.id||(e.pid==null&&e.nom===p.nom&&e.tete===p.tete))e.nom=n.slice(0,28)});p.nom=n.slice(0,28)}fiche=null;break}
+    case'stage-go':{const p=moi.joueurs.find(p=>p.id===fiche),x=STAGES[v];if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Un seul stage par saison, et il reviendra fatigué.','Payer '+x.cout+' po',()=>{const r=envoyerEnStage(S,v,p.id);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{Son.jouer('piece');informer('Retour de stage',esc(r.msg))}});break}
     case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN){moi.or-=COUT_SOIN;p.blesse--;Son.jouer('piece')}});break}
     case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const m=decisionDepart(S,p,v==='filer'?'filer':v);if(v!=='promettre')fiche=null;informer('Décision prise',m)};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?(gratuitDe(p)?'Venu gratuitement, il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Arrivé depuis moins de '+MATCHS_AVANT_REVENTE+' matchs (encore '+(MATCHS_AVANT_REVENTE-p.arr)+'), son départ ne rapporte rien. Vous économisez '):'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){moi.or+=indemnite(p);moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null}});break}
