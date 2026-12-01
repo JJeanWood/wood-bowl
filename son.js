@@ -3,8 +3,9 @@
    Musiques : morceaux médiévaux composés pour le jeu (dossier mus/). Bruitages : synthétisés. */
 const Son=(()=>{
   let ctx=null,master,mus,sfx,salle,bruit=null,piste=null,bloque=false;
-  const reg={musique:true,sons:true,mode2:'lieux',volM:100,volS:100,clic:'curseur'};
+  const reg={musique:true,sons:true,mode2:'lieux',volM:100,volS:100,clic:'ancien'};
   try{const r=JSON.parse(localStorage.getItem('woodbowl-son')||'null');if(r)Object.assign(reg,r)}catch(e){}
+  if(!reg.clicV){reg.clic='ancien';reg.clicV=1} /* le son classique redevient celui par défaut, une fois pour toutes */
   const sauver=()=>{try{localStorage.setItem('woodbowl-son',JSON.stringify(reg))}catch(e){}};
   const hz=m=>440*Math.pow(2,(m-69)/12);
   const VOL_M=.55;
@@ -116,7 +117,7 @@ const Son=(()=>{
     ancien(t){osc('sine',700,t,.06,.35,sfx,{vers:420});souffle(t,.025,.15,sfx,'bandpass',2200,3)}
   };
   const SFX={
-    clic(t){(CLICS[reg.clic]||CLICS.curseur)(t)},
+    clic(t){(CLICS[reg.clic]||CLICS.ancien)(t)},
     bascule(t){osc('triangle',520,t,.05,.3,sfx,{vers:300});osc('triangle',780,t+.05,.06,.25,sfx,{vers:500})},
     piece(t){osc('triangle',1320,t,.09,.3,sfx);osc('triangle',1760,t+.08,.24,.3,sfx,{verb:1})},
     carte(t){souffle(t,.13,.3,sfx,'bandpass',1600,.8,{vers:3800})},
@@ -146,7 +147,7 @@ const Son=(()=>{
     changerMode(m,lieu){ reg.mode2=m;sauver();piste=null;if(ctx)ambiance(lieu) },
     basculer(cle){ reg[cle]=!reg[cle];sauver();if(ctx){mus.gain.setTargetAtTime(gM(),ctx.currentTime,.1);sfx.gain.setTargetAtTime(gS(),ctx.currentTime,.05)} },
     choisirClic(k){ if(!CLICS[k])return;reg.clic=k;sauver();if(init()){reprendre();try{CLICS[k](ctx.currentTime+.02)}catch(e){}} },
-    CLICS_NOMS:{curseur:'Curseur',curseur2:'Curseur doux',bois:'Bois',goutte:'Goutte',doux:'Doux',grelot:'Grelot',ancien:'Ancien'},
+    CLICS_NOMS:{ancien:'Classique',curseur:'Curseur',curseur2:'Curseur doux',bois:'Bois',goutte:'Goutte',doux:'Doux',grelot:'Grelot'},
     volume(cle,v){ reg[cle]=Math.max(0,Math.min(100,Math.round(Number(v)||0)));sauver();if(ctx){mus.gain.setTargetAtTime(gM(),ctx.currentTime,.05);sfx.gain.setTargetAtTime(gS(),ctx.currentTime,.05)} },
     actif:()=>!!ctx
   };
