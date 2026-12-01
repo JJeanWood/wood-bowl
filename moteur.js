@@ -378,7 +378,7 @@ function tousLesJoueurs(S){return S.teams.flatMap(T=>T.joueurs.map(p=>({p,T})))}
 /* ---------- Nouvelle partie ---------- */
 /* un club de l'ordinateur recrute une légende : elle remplace son joueur le plus faible au même poste */
 function legendeIA(S){
-  const T=pick(clubsIA(S));const p=tirerLegende(S,l=>archDe(T).races.includes(l.race));if(!p)return null;
+  const T=pick(clubsIA(S));if(!T)return null;const p=tirerLegende(S,l=>archDe(T).races.includes(l.race));if(!p)return null;
   const meme=T.joueurs.filter(x=>x.poste===p.poste&&!x.leg).sort((a,b)=>puissance(a)-puissance(b))[0];
   if(meme&&T.joueurs.length>=EFF_IA-1)T.joueurs.splice(T.joueurs.indexOf(meme),1);
   T.joueurs.push(p);return{T,p};
@@ -799,9 +799,9 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(C[a].terrain.length){
       const chance=C[a].terrain.some(p=>p.trait==='chanceux')?1.04:1;
       const xa=N[a].att*U(.55,1.45)*chance,xd=N[d].def*U(.55,1.45);
-      const tireur=wpick(C[a].terrain,p=>Math.pow((p.v+2*p.t)/3,2)*({Coureur:3,Passeur:1.4,Cogneur:.45,Pilier:.25}[pj(p)])*(p.trait==='chanceux'?1.3:1)*(C[a].tactique==='sol'&&pj(p)==='Coureur'?1.4:1)*(p._marque?p._marque*p._marque:1)*(p.pv==='finisseur'?1.8:1));
+      const tireur=wpick(C[a].terrain,p=>Math.pow((p.v+2*p.t)/3,2)*({Coureur:3,Passeur:1.4,Cogneur:.45,Pilier:.25}[pj(p)])*(p.trait==='chanceux'?1.3:1)*(C[a].tactique==='sol'&&pj(p)==='Coureur'?1.4:1)*(p._marque?p._marque*p._marque:1)*(p.pv==='finisseur'?1.8:p.don==='finition'?1.35:1));
       C[a].st.tirs++;
-      if(xa>xd*(tireur.pv==='finisseur'?1.05:1.18))butDe(a,tireur,m,'but');
+      if(xa>xd*(tireur.pv==='finisseur'?1.05:tireur.don==='finition'?1.12:1.18))butDe(a,tireur,m,'but');
       else if(xa>xd*.95){C[a].st.occ++;P(tireur).occ++;ev.push({m,k:'occasion',c:a,j:tireur.nom})}
     }
     for(const i of[0,1]){
@@ -832,9 +832,9 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))&&R()<.6){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
         C[h].st.coups++;
         /* spécialité elfe : le pas de danse */
-        if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
+        if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         let mult=1;
-        if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/160);if(fr.trait==='brute')mult*=1.2;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
+        if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/160);if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
         if(asn)mult*=1.4+asn.sp/60;
         if(garde)mult*=.75;if(vise)mult*=1.1;
         if(vi.race==='elfe')mult*=1.3;if(vi.race==='gobelin')mult*=1.15;if(vi.race==='nain')mult*=.6;if(vi.trait==='verre')mult*=1.5;if(vi.trait==='coriace')mult*=.55;
@@ -1161,6 +1161,73 @@ function jouerJournee(S,ordres){
 }
 /* LABO : le match amical de début de saison. Il se joue sur une copie de la ligue : ni points, ni blessures, ni argent, ni fatigue.
    On affronte l'adversaire de la dernière journée (pas celui de la première), avec les réglages envoyés pour ce match. */
+/* LABO : les stages individuels, payants (idée de Juju). Un par joueur et par saison.
+   Stage de note : gros progrès dans une note et plafond relevé (souvent). Stage de talent : un don, version modeste d'un pouvoir de légende (parfois). */
+const DONS={
+  finition:{nom:'Finition',postes:['Coureur','Passeur'],desc:'Tente sa chance un peu plus souvent et conclut plus facilement ses offensives.'},
+  esquive:{nom:'Esquive',postes:null,desc:'Évite environ un coup sur cinq.'},
+  cuir:{nom:'Cuir épais',postes:null,desc:'Les coups qu\'il reçoit font 30 % moins mal.'},
+  cogne:{nom:'Gros bras',postes:['Cogneur','Pilier'],desc:'Ses coups font 30 % plus mal.'}
+};
+const STAGES={
+  f:{nom:'Stage de force',cout:30,note:'f',lieu:'chez les forgerons nains'},
+  v:{nom:'Stage de vitesse',cout:30,note:'v',lieu:'avec les messagers elfes'},
+  t:{nom:'Stage d\'adresse',cout:30,note:'t',lieu:'chez les jongleurs de la foire'},
+  sp:{nom:'Stage de spécialité',cout:30,note:'sp',lieu:'chez les anciens de son peuple'},
+  finition:{nom:'Stage de finition',cout:60,don:'finition',lieu:'avec un vieux buteur à la retraite'},
+  esquive:{nom:'Stage d\'esquive',cout:60,don:'esquive',lieu:'chez les acrobates du cirque'},
+  cuir:{nom:'Stage d\'endurcissement',cout:60,don:'cuir',lieu:'dans les mines de sel'},
+  cogne:{nom:'Stage de frappe',cout:60,don:'cogne',lieu:'chez un ancien champion de bras de fer'}
+};
+function stagesPossibles(S,T,p){
+  return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.don){const d=DONS[x.don];return!p.leg&&!p.don&&(!d.postes||d.postes.includes(p.poste))}return x.note!=='sp'||!p.espece})}
+function stageRefus(S,T,p,k){
+  if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
+  if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
+  if(p.stageS===S.saison)return'Un seul stage par joueur et par saison.';
+  if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';
+  if(!stagesPossibles(S,T,p).includes(k))return'Ce stage ne lui convient pas.';
+  if(huissiers(S,T))return'Les huissiers bloquent les dépenses.';
+  if(T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
+function envoyerEnStage(S,k,id,T){
+  T=T||S.teams[0];const p=T.joueurs.find(x=>x.id===id);const e=stageRefus(S,T,p,k);if(e)return{erreur:e};
+  const x=STAGES[k];T.or-=x.cout;p.stageS=S.saison;p.forme=Math.max(25,Math.round(p.forme-30));
+  const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=p.nom+' part '+x.lieu+'. ';
+  if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
+    if(R()<.75){const g=ri(4,7),c=ri(3,6);p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
+    else{p[n]=Math.min(p.cap[n],p[n]+2);msg+=il+' a surtout découvert les tavernes du coin. +2 en '+ENTR[n].nom.toLowerCase()+' quand même.'}}
+  else{if(R()<.4){p.don=x.don;msg+='Réussite ! '+il+' gagne un don : '+DONS[x.don].nom+'. '+DONS[x.don].desc}
+    else{let m=conseilEntr(p);if(m==='repos'||!p.cap[m])m='f';p[m]=Math.min(p.cap[m],p[m]+2);msg+='Pas de don cette fois : '+il.toLowerCase()+' revient avec +2 en '+ENTR[m].nom.toLowerCase()+' et l\'envie de réessayer la saison prochaine.'}}
+  return{ok:true,msg:msg+' '+il+' rentre fatigué'+e_+'.'}}
+/* LABO : le défi entre amis. Chacun exporte son équipe en code ; le match se joue sur le téléphone de celui qui colle le code.
+   Sans enjeu : tout se passe sur des copies. Même paire de codes = même match (graine tirée des deux équipes). */
+function equipeDefi(S,T){T=T||S.teams[0];const g=G(S,T),c=g.choix||{};const x=JSON.parse(JSON.stringify(T));
+  x.joueurs=x.joueurs.filter(p=>!p.temp&&!p.pret&&!p.mort);['liste','dr','dernier'].forEach(k=>delete x[k]);
+  return{v:1,saison:S.saison||1,eq:x,choix:{consigne:c.consigne||'normal',tactique:c.tactique||'equilibre'}}}
+function hachage(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function defiEntreAmis(S,da,db,N){
+  /* ordre fixe entre les deux équipes : les deux amis voient exactement le même match */
+  if(hachage(JSON.stringify(da))>hachage(JSON.stringify(db))){const r=defiEntreAmis(S,db,da,N),t=r.stats;
+    return Object.assign(r,{moiDom:false,stats:{v:t.d,n:t.n,d:t.v,bp:t.bc,bc:t.bp,N:t.N}})}
+  N=N||100;const prep=(d,id,dec)=>{const T=JSON.parse(JSON.stringify(d.eq));T.id=id;T.humain=true;
+    if(dec)T.joueurs.forEach(p=>{p.id+=dec});T.joueurs.forEach(p=>{if(p.blesse>0||p.suspendu>0){p.blesse=0;p.suspendu=0}});
+    if(onzeDe(T).tit.length<NB_TIT)choisirTitulaires(T);return T};
+  const ids=new Set(da.eq.joueurs.map(p=>p.id)),dec=db.eq.joueurs.some(p=>ids.has(p.id))?1000000:0;
+  const A0=prep(da,0,0),B0=prep(db,1,dec);
+  const S2=Object.assign({},S,{teams:[A0,B0],memo:JSON.parse(JSON.stringify(S.memo||{})),multi:false,enLigue:false});
+  const opts=(d,T)=>({consigne:d.choix.consigne,pot:false,marque:null,plan:1,tactique:d.choix.tactique,pression:false,ordres:{}});
+  const g0=hachage(JSON.stringify([da.eq.nom,db.eq.nom,da.eq.joueurs.map(p=>[p.id,p.f,p.v,p.t]),db.eq.joueurs.map(p=>[p.id,p.f,p.v,p.t])].sort()));
+  const vraiR=R,vS=_S;let v=0,n=0,d=0,bp=0,bc=0,res=null,A=null,B=null;
+  try{EXPL_OFF=true;
+    for(let k=0;k<N;k++){R=graine(g0+7919*k);const a=JSON.parse(JSON.stringify(A0)),b=JSON.parse(JSON.stringify(B0));
+      const dom=k%2===0;const r=dom?simMatch(S2,a,b,[opts(da),opts(db)]):simMatch(S2,b,a,[opts(db),opts(da)]);
+      const x=dom?r.score[0]:r.score[1],y=dom?r.score[1]:r.score[0];bp+=x;bc+=y;if(x>y)v++;else if(x<y)d++;else n++}
+    EXPL_OFF=false;R=graine(g0);A=JSON.parse(JSON.stringify(A0));B=JSON.parse(JSON.stringify(B0));
+    res=simMatch(S2,A,B,[opts(da),opts(db)]);
+  }finally{R=vraiR;_S=vS;EXPL_OFF=false}
+  S2.teams=[A,B];
+  let art=null;try{art=articleDe(S2,res,null)}catch(e){art=null}
+  return{res,art,A,B,moiDom:true,stats:{v:v/N,n:n/N,d:d/N,bp:bp/N,bc:bc/N,N}}}
 function jouerAmical(S,ordres){
   S.amicalDu=S.saison;
   const C=JSON.parse(JSON.stringify(S));C.amicalDu=S.saison;C.calendrier[0]=C.calendrier[C.calendrier.length-1].map(x=>x.slice());
@@ -1241,7 +1308,7 @@ const EVTS={
   guerisseur:{titre:'Un guérisseur ambulant',poids:(d,S,T)=>T.joueurs.some(p=>p.blesse>0)?1.5+d*.5:0,cree(S,T){const p=T.joueurs.filter(p=>p.blesse>0).sort((a,b)=>b.blesse-a.blesse)[0];
     if(!p)return null;
     return{cible:p.id,texte:'Un vieux rebouteux de passage propose de remettre '+p.nom+' sur pied, gratuitement, pour tester une pommade « révolutionnaire ». Il pourra jouer tout de suite, un peu fatigué. Seul risque : la pommade sent très fort.',oui:'Tenter la pommade',non:'Non, trop louche'}}},
-  transfuge:{titre:'Un joueur adverse veut changer de camp',poids:(d,S,M)=>clubsIA(S).length&&M.joueurs.length<MAX_EFFECTIF?.6+d*.5:0,cree(S,M){const T=pick(clubsIA(S));const p=T.joueurs.slice().sort((a,b)=>valeur(a)-valeur(b))[ri(0,2)];if(!p)return null;
+  transfuge:{titre:'Un joueur adverse veut changer de camp',poids:(d,S,M)=>clubsIA(S).length&&M.joueurs.length<MAX_EFFECTIF?.6+d*.5:0,cree(S,M){const T=pick(clubsIA(S));if(!T)return null;const p=T.joueurs.slice().sort((a,b)=>valeur(a)-valeur(b))[ri(0,2)];if(!p)return null;
     return{p:p.id,de:T.id,texte:p.nom+' ('+p.poste.toLowerCase()+', '+T.court+") ne supporte plus son entraîneur et veut vous rejoindre. Pas d'indemnité : vous reprenez juste son contrat à "+p.sal+' po par match.',oui:"L'accueillir",non:'Refuser'}}},
   mecene:{titre:'Un mécène excentrique',poids:d=>.5+d*.6,cree(S,T){const po=ri(20,35);
     return{po,texte:'Le baron de Moisy-sur-Fange vous offre '+po+' po à une condition : que votre équipe joue le prochain match avec des chapeaux à plumes. Aucun effet sur le jeu, mais la gazette en parlera.',oui:'Accepter (et les plumes)',non:'Garder sa dignité'}}},

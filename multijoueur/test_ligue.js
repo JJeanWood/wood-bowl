@@ -6,7 +6,7 @@ const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
   '\nreturn {revele,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
-let erreurs=0,nbAmicaux=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
+let erreurs=0,nbAmicaux=0,nbStages=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 
@@ -55,6 +55,7 @@ function partie(E,seed,nH,taille,o){
         if(!g.sponsor&&g.offresSponsor.length){const r=E.appliquerAction(S,T,{k:'sponsor',id:pick(g.offresSponsor)});verifier(r.ok,'signature du sponsor');nbActions++}
         if(g.evt&&alea()<.7){E.appliquerAction(S,T,{k:'evenement',oui:alea()<.7});nbActions++}
         if(alea()<.15){E.appliquerAction(S,T,{k:'stade',id:pick(E.STADE_IDS)});nbActions++}
+        if(alea()<.08){const p=pick(T.joueurs);const r=E.appliquerAction(S,T,{k:'stage',id:p.id,v:pick(['f','v','t','esquive','cuir'])});if(r.ok)nbStages++;nbActions++}
         if(alea()<.12){E.appliquerAction(S,T,{k:'embaucher',role:pick(E.ROLE_IDS),i:ri(0,2)});nbActions++}
         if(alea()<.05){const p=pick(T.joueurs);E.appliquerAction(S,T,{k:'renvoyer',id:p.id});nbActions++}
         const bl=T.joueurs.find(p=>p.blesse>0);if(bl&&alea()<.3)E.appliquerAction(S,T,{k:'soigner',id:bl.id});

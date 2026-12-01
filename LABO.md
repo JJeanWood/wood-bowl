@@ -269,3 +269,11 @@ Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les sy
 - **Tactique avancée** repliable : plan de jeu, marquage, arbitre, ordres aux joueurs. Ouverte si on l'a ouverte (`localStorage wb-tac`) ou si un réglage n'est pas celui par défaut.
 - **Lexique** dans le Guide (`LEXIQUE`, `lexiqueHTML`), lien « Un mot inconnu ? » sur la feuille de match.
 - Onglets de la ligue sur deux lignes sur téléphone.
+
+## Stages et défi entre amis (01/12/2026, après-midi) — dans le Labo
+- **Stages individuels** (fiche du joueur › « Envoyer en stage ») : un par joueur et par saison, −30 de forme.
+  - Stages de note (30 po) : 3 chances sur 4 de +4 à +7 dans la note et +3 à +6 au plafond ; sinon +2.
+  - Stages de don (60 po), 4 chances sur 10 : Finition (coureur, passeur), Esquive (1 coup sur 5 environ), Cuir épais (−30 % aux coups reçus), Gros bras (cogneur, pilier : +30 % à ses coups). Pas pour les légendes, un seul don par joueur.
+  - Code : `STAGES`, `DONS`, `envoyerEnStage` (moteur.js), geste `stage` (ligue.js), `blocStage` (jeu.js).
+- **Défi entre amis** (Club › Défi) : code d'équipe compressé (`WB1.` + deflate en base64), à envoyer par message. Le match se joue sur des copies, sans enjeu ; ordre des équipes fixé par un hachage, donc les deux amis voient le même match. 100 matchs simulés en plus (moitié à domicile). Code : `equipeDefi`, `defiEntreAmis` (moteur.js), `vueDefi`, `codeDefi`, `lireDefi` (jeu.js).
+- Correctif : un happening pouvait planter dans une ligue sans club de l'ordinateur (`transfuge`, `legendeIA`).
