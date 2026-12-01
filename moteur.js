@@ -738,7 +738,7 @@ function notes(c,rec){
   if(aPouvoir(P,'carapace'))def*=LEG_K.carapaceDef;
   if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
   /* La Jambe : plus on s'acharne sur lui (adversaires sur le terrain qui le ciblent), plus son équipe en profite */
-  if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||(q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===J.id)).length;if(n){const k=1+LEG_K.maitreAtt*n;att*=k;def*=k}}}
+  if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||(q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===J.id)).length;const k=(1+LEG_K.maitreAtt*n)*(1+LEG_K.maitreFeu*Math.min(c.feu||0,8));att*=k;def*=k}}
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
   if(c.consigne==='prudent'){att*=.94;def*=1.07;X('consigne',.94,1.07)}
@@ -751,7 +751,7 @@ function notes(c,rec){
 }
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
-const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.015,maitreEsq:.5,maitreNul:1,maitreBase:1,marioSwitch:.52};
+const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1,maitreFeu:.04,marioSwitch:.52};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
@@ -864,8 +864,8 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(tor&&tor!==vi&&!asn&&R()<LEG_K.carapaceInter){vi=tor;inter=true;ev.push({m,k:'carapace',c:o,j:tor.nom,f:fr.nom})}
         C[h].st.coups++;
         /* LABO : La Jambe déjoue l'acharnement */
-        const jambe=vi.pv==='maitre'&&(vise||asn);
-        if(jambe&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
+        const jambe=vi.pv==='maitre'&&(vise||asn);if(jambe)C[o].feu=(C[o].feu||0)+1;
+        if(jambe&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
         if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
         if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}

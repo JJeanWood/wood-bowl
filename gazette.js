@@ -67,7 +67,7 @@ function phraseEvt(S,res,e,prev){
   const A=S.teams[res.dom],B=S.teams[res.ext];const eq=e.c===0?A:B,ad=e.c===0?B:A;
   const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e'};
   let cat=e.k;if(e.k==='but')cat=e.p?'butPasse':e.poste==='Cogneur'?'butCogneur':'but';
-  if(e.jambe)cat='jambe';
+  if(e.jambe)cat=e.feu>=3?'jambeFeu':'jambe';
   let t=ph(S,cat,o);
   if(e.s){ // contexte du score
     const[a,b]=e.s;const nous=e.c===0?a:b,eux=e.c===0?b:a;const sc=a+'-'+b;let k;
@@ -229,6 +229,7 @@ function editionCommune(S,resultats,C,jour){
 /* LABO : phrases des pouvoirs des légendes des amis (sans jamais nommer le pouvoir secret de La Jambe) */
 Object.assign(GAB,{
   jambe:["{f} fonce sur {j}… et ne trouve que du vent. {j} éclate de rire.","Encore raté ! {f} se retrouve dans le vide, sous l'œil amusé de {j}.","{f} croyait tenir {j}. {j} était déjà ailleurs, les mains dans les poches.","{j} laisse passer {f} d'un pas de côté, sans même le regarder. Les tribunes jasent.","{j} esquive {f} en riant, puis lui tapote l'épaule. On a vu {f} devenir rouge.","{f} plonge sur {j}, qui s'écarte en sifflotant. « Tu cherches quelque chose ? »","{j} évite {f} et salue la tribune adverse d'un petit geste de la main. Elle n'a pas apprécié.","{f} charge {j} de toutes ses forces. {j} recule d'un demi-pas et regarde {f} s'étaler. « Pas aujourd'hui. »","Toute l'équipe de {a} semble n'avoir qu'un but : attraper {j}. Elle n'y arrive pas, et {j} le lui fait savoir.","{j} esquive {f} et lui fait un clin d'œil. Les supporters de {a} hurlent au scandale."],
+  jambeFeu:["Plus on le frappe, plus {j} s'amuse. {f} rate encore, et toute l'équipe de {e} semble pousser un peu plus fort.","{f} est le énième à se jeter sur {j}. Le énième à finir par terre. Chez {e}, on n'a jamais aussi bien joué.","On dirait que chaque coup raté sur {j} réveille un peu plus {e}. {f} vient de leur offrir un nouveau souffle.","{j} esquive {f} pour la je-ne-sais-combientième fois, et lève les bras vers la foule. {e} est en feu.","{f} rate {j}, encore. « Continuez, ça me motive », lance {j}. Et visiblement, ça motive aussi {e}."],
   jambeRate:["{j} est touché, mais se relève en souriant. « C'est tout ? »","{f} touche enfin {j}… qui se relève aussitôt, époussette son maillot et réclame la balle.","{j} encaisse le coup de {f}, puis lui demande l'heure. Personne ne sait s'il plaisante."],
   coupAvance:["À la pause, {j} griffonne quelque chose sur un bout de parchemin. {e} revient avec un tout autre plan.","{j} réunit ses coéquipiers à la mi-temps. Quand ils ressortent, plus rien n'est pareil.","« J'avais prévu ça », glisse {j} à la pause. {e} change tout."],
   carapace:["{f} vise un coéquipier, mais {j} se met en travers. La charge rebondit sur la carapace.","{j} s'interpose. {f} a l'impression d'avoir chargé une montagne.","Le coup de {f} s'écrase sur la carapace de {j}, qui ne bronche même pas."],
