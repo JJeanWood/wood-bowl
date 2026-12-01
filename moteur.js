@@ -732,12 +732,12 @@ function notes(c,rec){
   if(aPouvoir(P,'rempart'))def*=1.10;if(aPouvoir(P,'eclair'))att*=1.08;if(aPouvoir(P,'capitaine')){att*=1.05;def*=1.05}
   if(aPouvoir(P,'sangfroid')&&(c.phase||0)>=5)att*=1.15;if(c.adv&&aPouvoir(c.adv.terrain,'terreur'))att*=.93;
   /* LABO : pouvoirs des légendes des amis */
-  if(aPouvoir(P,'delire')&&(c.outsider||(c.adv&&(c.score||0)<(c.adv.score||0)))){att*=1.12;def*=1.12}
-  if(aPouvoir(P,'sang')&&c.tactique==='pressing')att*=1.05;
-  if(aPouvoir(P,'folie'))att*=1.10;
-  if(aPouvoir(P,'carapace'))def*=1.08;
-  if(c.punk)att*=1+.08*Math.min(2,c.punk);
-  if(c.adv&&P.some(p=>p.pv==='maitre'&&!p.temp&&(Object.values(c.adv.ordres||{}).some(x=>x.k==='cible'&&x.id===p.id)||c.adv.terrain.some(q=>q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===p.id))))att*=1.06;
+  if(aPouvoir(P,'delire')&&(c.outsider||(c.adv&&(c.score||0)<(c.adv.score||0)))){att*=LEG_K.delire;def*=LEG_K.delire}
+  if(aPouvoir(P,'sang')&&c.tactique==='pressing')att*=LEG_K.sangAtt;
+  if(aPouvoir(P,'folie'))att*=LEG_K.folieAtt;
+  if(aPouvoir(P,'carapace'))def*=LEG_K.carapaceDef;
+  if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
+  if(c.adv&&P.some(p=>p.pv==='maitre'&&!p.temp&&(Object.values(c.adv.ordres||{}).some(x=>x.k==='cible'&&x.id===p.id)||c.adv.terrain.some(q=>q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===p.id))))att*=LEG_K.maitreAtt;
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
   if(c.consigne==='prudent'){att*=.94;def*=1.07;X('consigne',.94,1.07)}
@@ -746,10 +746,12 @@ function notes(c,rec){
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
   if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id){def*=1.06;X('casque',1,1.06)}
-  return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?1.2:1)*(aPouvoir(P,'punk')?1.3:1)*(aPouvoir(P,'quartier')?1.12:1)};
+  return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1)};
 }
 let EXPL_OFF=false;
-const possAmis=P=>(aPouvoir(P,'chapardage')?.02:0)-(aPouvoir(P,'folie')?.02:0);
+/* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
+const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:1.02,maitreEsq:.5,maitreNul:.5,marioSwitch:.48};
+const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
   const ev=[],pre=[],perf={};
@@ -777,7 +779,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   /* duel de plans de jeu */
   const duel=[0,0];
   /* LABO : le Marionnettiste corrige le plan à la volée, une fois sur trois */
-  C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&TACTIQUES[c.tactique].bat!==o.tactique&&R()<1/3){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
+  C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&TACTIQUES[c.tactique].bat!==o.tactique&&R()<LEG_K.marioSwitch){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
   C.forEach((c,i)=>{const o=C[1-i];if(TACTIQUES[c.tactique].bat===o.tactique){c.tacMult=CONTRE_BONUS;duel[i]=1}});
   const rec0=EXPL_OFF?null:[{},{}];
   const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
@@ -816,7 +818,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   };
   for(let ph=0;ph<8;ph++){
     const m=minutes[ph];C[0].phase=C[1].phase=ph;
-    if(ph===4)C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'maitre')&&(c.score||0)<(o.score||0)&&TACTIQUES[c.tactique].bat!==o.tactique){c.tactique=contreDe(o.tactique);c.tacMult=CONTRE_BONUS;o.tacMult=1;duel[i]=1;duel[1-i]=0;ev.push({m:m-1,k:'coupAvance',c:i,j:c.terrain.find(p=>p.pv==='maitre').nom})}});
+    if(ph===4)C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'maitre')&&((c.score||0)<(o.score||0)||((c.score||0)===(o.score||0)&&R()<LEG_K.maitreNul))&&TACTIQUES[c.tactique].bat!==o.tactique){c.tactique=contreDe(o.tactique);c.tacMult=CONTRE_BONUS;o.tacMult=1;duel[i]=1;duel[1-i]=0;ev.push({m:m-1,k:'coupAvance',c:i,j:c.terrain.find(p=>p.pv==='maitre').nom})}});
     const N=[notes(C[0]),notes(C[1])];
     const pA=clamp((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss+possAmis(C[0].terrain)-possAmis(C[1].terrain),.05,.95);
     const a=R()<pA?0:1,d=1-a;
@@ -825,7 +827,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       const xa=N[a].att*U(.55,1.45)*chance,xd=N[d].def*U(.55,1.45);
       const tireur=wpick(C[a].terrain,p=>Math.pow((p.v+2*p.t)/3,2)*({Coureur:3,Passeur:1.4,Cogneur:.45,Pilier:.25}[pj(p)])*(p.trait==='chanceux'?1.3:1)*(C[a].tactique==='sol'&&pj(p)==='Coureur'?1.4:1)*(p._marque?p._marque*p._marque:1)*(p.pv==='finisseur'?1.8:p.don==='finition'?1.35:1));
       C[a].st.tirs++;
-      let xd2=xd;if(tireur.pv==='envol'&&!C[a].envol){C[a].envol=true;xd2=xd*.65}
+      let xd2=xd;if(tireur.pv==='envol'&&!C[a].envol){C[a].envol=true;xd2=xd*LEG_K.envolDef}
       if(xa>xd2*(tireur.pv==='finisseur'?1.05:tireur.don==='finition'?1.12:1.18))butDe(a,tireur,m,'but');
       else if(xa>xd2*.95){C[a].st.occ++;P(tireur).occ++;ev.push({m,k:'occasion',c:a,j:tireur.nom})}
     }
@@ -858,16 +860,16 @@ function simMatch(S,TA,TB,opts){_S=S;
         /* le pilier encaisse les coups destinés à ses passeurs */
         if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))&&R()<.6){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
         let inter=false;const tor=C[o].terrain.find(p=>p.pv==='carapace'&&!p.temp);
-        if(tor&&tor!==vi&&!asn&&R()<.25){vi=tor;inter=true;ev.push({m,k:'carapace',c:o,j:tor.nom,f:fr.nom})}
+        if(tor&&tor!==vi&&!asn&&R()<LEG_K.carapaceInter){vi=tor;inter=true;ev.push({m,k:'carapace',c:o,j:tor.nom,f:fr.nom})}
         C[h].st.coups++;
         /* LABO : La Jambe déjoue l'acharnement */
         const jambe=vi.pv==='maitre'&&(vise||asn);
-        if(jambe&&R()<.5){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
-        if(vi.pv==='envol'&&R()<.25){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
+        if(jambe&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
+        if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
         if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         let mult=1;
-        if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/160);if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(fr.pv==='quartier')mult*=1.6;if(fr.pv==='punk')mult*=1.6;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
+        if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/160);if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(fr.pv==='quartier')mult*=LEG_K.quartierCoup;if(fr.pv==='punk')mult*=LEG_K.punkCoup;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
         if(asn)mult*=1.4+asn.sp/60;
         if(garde)mult*=.75;if(vise)mult*=1.1;
         if(vi.race==='elfe')mult*=1.3;if(vi.race==='gobelin')mult*=1.15;if(vi.race==='nain')mult*=.6;if(vi.trait==='verre')mult*=1.5;if(vi.trait==='coriace')mult*=.55;
@@ -920,7 +922,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     for(const i of[0,1]){
       const bo=C[i].terrain.find(p=>p.pv==='chapardage');
       if(bo&&!C[i].chap&&ph>=C[i].chapPh){C[i].chap=true;
-        if(R()<.5){if(!C[i].pot&&R()<1/3){ev.push({m:m+2,k:'douceAnnule',c:i,j:bo.nom});jaune(C[i],i,bo,m+2)}else{if(C[i].pot)C[i].st.aveugle++;butDe(i,bo,m+2,'douce')}}
+        if(R()<LEG_K.chapReussite){if(!C[i].pot&&R()<1/3){ev.push({m:m+2,k:'douceAnnule',c:i,j:bo.nom});jaune(C[i],i,bo,m+2)}else{if(C[i].pot)C[i].st.aveugle++;butDe(i,bo,m+2,'douce')}}
         else ev.push({m:m+2,k:'occasion',c:i,j:bo.nom})}
       const rb=C[i].terrain.find(p=>p.pv==='roublard');
       if(rb&&R()<.06){if(C[i].pot||R()<.5){if(C[i].pot)C[i].st.aveugle++;butDe(i,rb,m+2,'douce')}else ev.push({m:m+2,k:'douceAnnule',c:i,j:rb.nom});continue}

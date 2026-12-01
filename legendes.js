@@ -61,16 +61,16 @@ const LEGENDES=[
 /* LABO : les légendes des amis. Elles ne sont jamais tirées au hasard : elles arrivent par un happening du créateur.
    Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
 Object.assign(POUVOIRS,{
-  delire:{nom:"Qu'attendons-nous ?!",desc:"Quand son équipe est menée ou part outsider : +12 % en attaque et en défense. Il charge deux fois plus souvent."},
-  maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Menée à la mi-temps, son équipe passe au plan qui contre l'adversaire. Quand on s'acharne sur lui (ordre de cible, assassinat, vengeance) : il esquive un coup visé sur deux, l'agresseur raté prend un jaune une fois sur deux, un coup visé qui le touche est d'un cran moins grave, il ne meurt jamais, et tant qu'on le cible son équipe a +6 % en attaque."},
-  sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +5 % en attaque."},
+  delire:{nom:"Qu'attendons-nous ?!",desc:"Quand son équipe est menée ou part outsider : +15 % en attaque et en défense. Il charge deux fois plus souvent."},
+  maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Menée à la mi-temps (ou à égalité, une fois sur deux), son équipe passe au plan qui contre l'adversaire. Quand on s'acharne sur lui (ordre de cible, assassinat, vengeance) : il esquive un coup visé sur deux, l'agresseur raté prend un jaune une fois sur deux, un coup visé qui le touche est d'un cran moins grave, il ne meurt jamais, et tant qu'on le cible son équipe a +2 % en attaque."},
+  sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +8 % en attaque."},
   folie:{nom:'Passes folles',desc:"+10 % en attaque, mais −2 points de possession : ça part dans tous les sens."},
-  quartier:{nom:'Pas de quartier',desc:"Son équipe charge à coup sûr au premier temps fort. Son équipe charge un peu plus souvent (+12 %), ses coups font 60 % plus mal, et il achève en priorité un adversaire déjà touché. Jamais garde du corps."},
-  chapardage:{nom:'Chapardage',desc:"+2 points de possession. Une fois par match, il tente un but en douce : réussi une fois sur deux, repéré par l'arbitre une fois sur trois."},
-  carapace:{nom:'Carapace de Jade',desc:"+8 % en défense. Il intercepte un coup sur quatre destiné à un coéquipier, sans jamais être blessé en interceptant. Il se fatigue deux fois moins."},
-  punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups font 60 % plus mal. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent."},
+  quartier:{nom:'Pas de quartier',desc:"Son équipe charge un peu plus souvent (+12 %) et à coup sûr au premier temps fort. Ses coups sont presque deux fois plus violents, et il achève en priorité un adversaire déjà touché. Jamais garde du corps."},
+  chapardage:{nom:'Chapardage',desc:"+1 point de possession. Une fois par match, il tente un but en douce : réussi un peu plus d'une fois sur trois, et repéré par l'arbitre une fois sur trois."},
+  carapace:{nom:'Carapace de Jade',desc:"+7 % en défense. Il intercepte un coup sur quatre destiné à un coéquipier, sans jamais être blessé en interceptant. Il se fatigue deux fois moins."},
+  punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups sont deux fois plus violents. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent."},
   envol:{nom:"L'Envol",desc:"Une fois par match, sa tentative ignore 35 % de la défense. Les coups contre lui ratent une fois sur quatre. Il se fatigue un quart de moins."},
-  marionnette:{nom:'Le Marionnettiste',desc:"Avec un stratège, il devine toujours le plan d'un adversaire de l'ordinateur. En match, une fois sur trois, il corrige le plan de son équipe pour contrer celui d'en face."}
+  marionnette:{nom:'Le Marionnettiste',desc:"Avec un stratège, il devine toujours le plan d'un adversaire de l'ordinateur. En match, une fois sur deux, il corrige le plan de son équipe pour contrer celui d'en face."}
 });
 const LEG_AMIS=[
  {id:'A01',ami:'Hugo',nom:'Hugo Délire',sexe:'m',race:'humain',poste:'Cogneur',b:[22,10,12],pv:'delire',img:'amis/hugo_delire',bio:"« Une mort certaine ? De faibles chances de survie ? Qu'attendons-nous ?! »"},
