@@ -26,6 +26,7 @@ function nouvelleGestion(){
    Les places que les amis n'occupent pas sont prises par l'ordinateur (toujours un nombre pair de clubs, 6 au minimum). */
 function nouvelleLigue(cfg){
   cfg=cfg||{};const clubs=cfg.clubs||[];const nH=clubs.length;
+  NOMS_RECENTS.length=0; /* une nouvelle ligue ne dépend pas des parties créées avant dans le même programme */
   if(nH<1||nH>10)throw new Error('Une ligue compte de 1 à 10 clubs humains.');
   let n=Math.max(6,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
   const reg=Object.assign({},REGLAGES_LIGUE,cfg.reglages||{});
