@@ -375,7 +375,7 @@ window.LigueSolo={
       +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Intersaison · reprise '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
-    return html.replace(/<button class="gros" data-act="jouer">[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>'+(LG.L.phase==='pause'?'Ligue en pause':'Coup d\'envoi : '+quand((LG.L.etat.horaires||{}).match))+'</b><p class="note">Vos réglages sont enregistrés à chaque changement. Le match se joue tout seul à l\'heure dite, pour tout le monde en même temps.</p></div>')
+    return html.replace(/<div class="barre-jouer">(<button class="gros" data-act="jouer">[^<]*<\/button>)<\/div>/g,'$1').replace(/<button class="gros" data-act="jouer">[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>'+(LG.L.phase==='pause'?'Ligue en pause':'Coup d\'envoi : '+quand((LG.L.etat.horaires||{}).match))+'</b><p class="note">Vos réglages sont enregistrés à chaque changement. Le match se joue tout seul à l\'heure dite, pour tout le monde en même temps.</p></div>')
       .replace(/<button class="gros" data-act="lancer"[^>]*>[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>Reprise : '+quand((LG.L.etat.horaires||{}).reprise)+'</b><p class="note">La nouvelle saison démarre toute seule à cette date, pour tout le monde.</p></div>');
   },
   synchroniser:()=>synchroniser(false),
