@@ -157,9 +157,9 @@ const niveauCache=v=>v<=30?0:v<=45?1:v<=60?2:v<=75?3:4;
 /* LABO : en ligue entre amis (une seule division), on en dévoile un par saison, dans le même ordre qu'en montant les divisions */
 const CACHE_ORDRE=['k','m','r','c'];
 const enLigueC=S=>!!(S&&(S.multi||S.enLigue));
-const revele=(S,k)=>!S?true /* écrans de ligue hors club : le serveur n'a envoyé que les notes dévoilées */:enLigueC(S)?(S.saison||1)>CACHE_ORDRE.indexOf(k):(S.divMax||S.div||4)<=CACHE[k].div;
-const quandRevele=(S,k)=>!S||enLigueC(S)?'à la saison '+(CACHE_ORDRE.indexOf(k)+1):DIVS[CACHE[k].div].en;
-const nouveauCache=S=>enLigueC(S)?CACHE_ORDRE[(S.saison||1)-1]||null:null;
+const revele=(S,k)=>!S?true /* écrans de ligue hors club : le serveur n'a envoyé que les notes dévoilées */:enLigueC(S)?(S.saison||1)>CACHE_ORDRE.indexOf(k)+1 /* rien en saison 1 : camaraderie en saison 2, puis une par saison */:(S.divMax||S.div||4)<=CACHE[k].div;
+const quandRevele=(S,k)=>!S||enLigueC(S)?'à la saison '+(CACHE_ORDRE.indexOf(k)+2):DIVS[CACHE[k].div].en;
+const nouveauCache=S=>enLigueC(S)?CACHE_ORDRE[(S.saison||1)-2]||null:null;
 /* effets en match */
 function mentalMult(p,c){
   if(!p.h||p.temp)return 1;
