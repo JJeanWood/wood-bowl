@@ -3,7 +3,7 @@
    Musiques : morceaux médiévaux composés pour le jeu (dossier mus/). Bruitages : synthétisés. */
 const Son=(()=>{
   let ctx=null,master,mus,sfx,salle,bruit=null,piste=null,bloque=false;
-  const reg={musique:true,sons:true,mode2:'lieux',volM:100,volS:100,clic:'bois'};
+  const reg={musique:true,sons:true,mode2:'lieux',volM:100,volS:100,clic:'curseur'};
   try{const r=JSON.parse(localStorage.getItem('woodbowl-son')||'null');if(r)Object.assign(reg,r)}catch(e){}
   const sauver=()=>{try{localStorage.setItem('woodbowl-son',JSON.stringify(reg))}catch(e){}};
   const hz=m=>440*Math.pow(2,(m-69)/12);
@@ -106,6 +106,9 @@ const Son=(()=>{
   }
   /* le bruit des boutons, au choix dans les réglages */
   const CLICS={
+    /* le « pip » net et brillant des curseurs de menu des vieux jeux de rôle */
+    curseur(t){osc('square',1975,t,.045,.07,sfx,{lp:6000,att:.001});osc('square',2637,t+.012,.04,.045,sfx,{lp:6000,att:.001});osc('triangle',3951,t,.025,.05,sfx,{att:.001})},
+    curseur2(t){osc('square',1568,t,.05,.06,sfx,{lp:3800,att:.002});osc('triangle',2349,t+.015,.06,.08,sfx,{att:.002,verb:1})},
     bois(t){osc('triangle',330,t,.07,.32,sfx,{vers:260,lp:1400});osc('sine',660,t,.03,.12,sfx);souffle(t,.018,.07,sfx,'bandpass',900,2.5)},
     goutte(t){osc('sine',820,t,.09,.26,sfx,{vers:1350,versDur:.05,att:.003})},
     doux(t){osc('sine',560,t,.06,.18,sfx,{lp:1200,att:.004})},
@@ -113,7 +116,7 @@ const Son=(()=>{
     ancien(t){osc('sine',700,t,.06,.35,sfx,{vers:420});souffle(t,.025,.15,sfx,'bandpass',2200,3)}
   };
   const SFX={
-    clic(t){(CLICS[reg.clic]||CLICS.bois)(t)},
+    clic(t){(CLICS[reg.clic]||CLICS.curseur)(t)},
     bascule(t){osc('triangle',520,t,.05,.3,sfx,{vers:300});osc('triangle',780,t+.05,.06,.25,sfx,{vers:500})},
     piece(t){osc('triangle',1320,t,.09,.3,sfx);osc('triangle',1760,t+.08,.24,.3,sfx,{verb:1})},
     carte(t){souffle(t,.13,.3,sfx,'bandpass',1600,.8,{vers:3800})},
@@ -143,7 +146,7 @@ const Son=(()=>{
     changerMode(m,lieu){ reg.mode2=m;sauver();piste=null;if(ctx)ambiance(lieu) },
     basculer(cle){ reg[cle]=!reg[cle];sauver();if(ctx){mus.gain.setTargetAtTime(gM(),ctx.currentTime,.1);sfx.gain.setTargetAtTime(gS(),ctx.currentTime,.05)} },
     choisirClic(k){ if(!CLICS[k])return;reg.clic=k;sauver();if(init()){reprendre();try{CLICS[k](ctx.currentTime+.02)}catch(e){}} },
-    CLICS_NOMS:{bois:'Bois',goutte:'Goutte',doux:'Doux',grelot:'Grelot',ancien:'Ancien'},
+    CLICS_NOMS:{curseur:'Curseur',curseur2:'Curseur doux',bois:'Bois',goutte:'Goutte',doux:'Doux',grelot:'Grelot',ancien:'Ancien'},
     volume(cle,v){ reg[cle]=Math.max(0,Math.min(100,Math.round(Number(v)||0)));sauver();if(ctx){mus.gain.setTargetAtTime(gM(),ctx.currentTime,.05);sfx.gain.setTargetAtTime(gS(),ctx.currentTime,.05)} },
     actif:()=>!!ctx
   };

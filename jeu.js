@@ -1093,7 +1093,7 @@ function lierNomsGazette(){const art=document.querySelector('article.gazette');i
 /* volumes de la musique et des bruitages */
 function curseursSon(){const c=(k,l)=>'<label class="vol">'+l+' <input type="range" min="0" max="100" step="5" data-vol="'+k+'" value="'+(Son.reg[k]??100)+'" aria-label="Volume : '+l.toLowerCase()+'"><output>'+(Son.reg[k]??100)+' %</output></label>';
   return'<div class="vols">'+c('volM','Musique')+c('volS','Bruitages')+'</div>'
-    +'<p class="note" style="margin:10px 0 4px">Bruit des boutons (touchez pour écouter) :</p><div class="seg clics">'+Object.entries(Son.CLICS_NOMS).map(([k,l])=>'<button data-act="clicSon" data-v="'+k+'" aria-pressed="'+((Son.reg.clic||'bois')===k)+'">'+l+'</button>').join('')+'</div>'}
+    +'<p class="note" style="margin:10px 0 4px">Bruit des boutons (touchez pour écouter) :</p><div class="seg clics">'+Object.entries(Son.CLICS_NOMS).map(([k,l])=>'<button data-act="clicSon" data-v="'+k+'" aria-pressed="'+((Son.reg.clic||'curseur')===k)+'">'+l+'</button>').join('')+'</div>'}
 document.addEventListener('input',ev=>{const b=ev.target;if(!b||!b.dataset||!b.dataset.vol)return;Son.volume(b.dataset.vol,b.value);const o=b.nextElementSibling;if(o)o.textContent=b.value+' %'});
 document.addEventListener('change',ev=>{const b=ev.target;if(b&&b.dataset&&b.dataset.vol==='volS')Son.jouer('piece')});
 function ligneJ(p,mode,rang,nb){
