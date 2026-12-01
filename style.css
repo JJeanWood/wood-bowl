@@ -121,6 +121,7 @@ details.regles li span{color:var(--creme-sourde)}
 .carte .nom:hover{text-decoration:underline}
 .puces{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
 .puce{font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid var(--trait);color:var(--creme-sourde);text-transform:uppercase;letter-spacing:.04em}
+.puce.peuple{border-color:var(--creme-sourde);color:var(--creme);text-transform:none;letter-spacing:0}
 .puce.poste{border-color:var(--creme-sourde);color:var(--creme)}
 .puce.trait{border-color:var(--or);color:var(--or)}
 .puce.alerte{border-color:var(--mauvais);color:var(--mauvais)}
@@ -1030,3 +1031,9 @@ details.stage .actions{flex-wrap:wrap}
 .fiche{position:relative}
 .fermer-x{position:sticky;top:0;float:right;z-index:6;margin:-6px -6px 0 8px;width:38px;height:38px;border-radius:50%;border:1px solid var(--trait);background:rgba(0,0,0,.55);color:var(--creme);font:700 24px/34px system-ui,sans-serif;padding:0;cursor:pointer}
 .fermer-x:hover{background:var(--or);color:var(--sur-or)}
+
+/* volumes */
+.vols{display:grid;gap:6px;margin-top:10px}
+.vols .vol{display:grid;grid-template-columns:6.5em 1fr 3.2em;align-items:center;gap:8px;font-size:14px}
+.vols input[type=range]{width:100%;accent-color:var(--or)}
+.vols output{text-align:right;font-variant-numeric:tabular-nums;color:var(--creme-sourde)}

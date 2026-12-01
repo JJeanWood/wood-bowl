@@ -199,14 +199,17 @@ function effetStaff(role,n){
 
 /* ---------- Sponsors ---------- */
 const SPONSORS=[
-  {id:'chope',nom:"Brasserie de la Chope-d'Or",fixe:5,desc:"5 po par match, et 30 po en fin de saison si vous finissez dans la première moitié du classement.",fin:(r,n)=>r<=(n||6)/2?30:0},
-  {id:'forges',nom:'Forges Barbefer',fixe:3,desc:'3 po par match, et 3 po par adversaire sorti sur civière.',sorti:3},
-  {id:'pompes',nom:'Pompes funèbres Lenterre & Fils',fixe:2,desc:'2 po par match, et 20 po pour chaque mort pendant vos matchs, quel que soit le camp.',mort:20},
-  {id:'herbo',nom:'Herboristerie de la Mère Grise',fixe:7,desc:'7 po par match, mais 8 po de pénalité par carton rouge reçu.',rouge:-8},
-  {id:'gobelin',nom:'Taverne du Gobelin Ivre',fixe:2,desc:'2 po par match, et 3 po par but marqué.',but:3},
-  {id:'banque',nom:'Banque Grippesou',fixe:9,desc:'9 po par match, mais 50 po de pénalité si vous finissez dans les deux derniers.',fin:(r,n)=>r>=(n||6)-1?-50:0},
-  {id:'bardes',nom:'Guilde des Bardes',fixe:2,desc:'2 po par match, et 6 po par victoire.',victoire:6},
-  {id:'cirque',nom:'Cirque Brindezingue',fixe:3,desc:'3 po par match, et 4 po par carton reçu : le public adore les esclandres.',carton:4}
+  /* équilibrés autour de 5 à 6 po par match pour un club moyen ; chacun rapporte davantage avec un style de jeu précis */
+  {id:'chope',nom:"Brasserie de la Chope-d'Or",fixe:4,desc:"4 po par match, et 50 po en fin de saison si vous finissez dans la première moitié du classement.",fin:(r,n)=>r<=(n||6)/2?50:0},
+  {id:'forges',nom:'Forges Barbefer',fixe:4,desc:'4 po par match, et 4 po par adversaire sorti sur civière.',sorti:4},
+  {id:'pompes',nom:'Pompes funèbres Lenterre & Fils',fixe:4,desc:'4 po par match, et 40 po pour chaque mort pendant vos matchs, quel que soit le camp.',mort:40},
+  {id:'herbo',nom:'Herboristerie de la Mère Grise',fixe:6,desc:'6 po par match, mais 10 po de pénalité par carton rouge reçu.',rouge:-10},
+  {id:'gobelin',nom:'Taverne du Gobelin Ivre',fixe:1,desc:'1 po par match, et 2,5 po par but marqué (arrondi).',but:2.5},
+  {id:'banque',nom:'Banque Grippesou',fixe:7,desc:'7 po par match, mais 60 po de pénalité si vous finissez dans les deux derniers.',fin:(r,n)=>r>=(n||6)-1?-60:0},
+  {id:'bardes',nom:'Guilde des Bardes',fixe:2,desc:'2 po par match, et 9 po par victoire.',victoire:9},
+  {id:'cirque',nom:'Cirque Brindezingue',fixe:3,desc:'3 po par match, et 5 po par carton reçu : le public adore les esclandres.',carton:5},
+  {id:'notaires',nom:'Étude de Maître Taillefer, notaire',fixe:3,desc:'3 po par match, et 10 po par match sans but encaissé : on aime ce qui est bien gardé.',zero:10},
+  {id:'pousses',nom:'Pépinière des Jeunes Pousses',fixe:2,desc:'2 po par match, et 2 po par joueur de 21 ans ou moins qui a joué (4 au plus).',jeune:2}
 ];
 const sponsorDe=id=>SPONSORS.find(s=>s.id===id)||null;
 function offresSponsor(){const l=SPONSORS.slice().sort(()=>R()-.5);return l.slice(0,3).map(s=>s.id)}
@@ -1318,7 +1321,9 @@ function bilanClub(S,moi,x){
     if(sp.sorti){s+=sp.sorti*monMatch.st[i].blInfl}
     if(sp.mort){s+=sp.mort*mortsMatch}
     if(sp.rouge){s+=sp.rouge*monMatch.st[i].expuls}
-    if(sp.but){s+=sp.but*bm}
+    if(sp.but){s+=Math.round(sp.but*bm)}
+    if(sp.zero&&be===0){s+=sp.zero}
+    if(sp.jeune){s+=sp.jeune*Math.min(4,(monMatch.joueurs[i]||[]).filter(j=>{const p=moi.joueurs.find(q=>q.id===j.id);return p&&p.age<=21}).length)}
     if(sp.victoire&&bm>be){s+=sp.victoire}
     if(sp.carton){s+=sp.carton*(monMatch.st[i].jaunes+monMatch.st[i].expuls)}
     comptes.push(['Sponsor : '+sp.nom,s])}
