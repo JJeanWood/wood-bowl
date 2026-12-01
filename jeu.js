@@ -1092,7 +1092,8 @@ function lierNomsGazette(){const art=document.querySelector('article.gazette');i
     if(i<v.length)f.appendChild(document.createTextNode(v.slice(i)));t.parentNode.replaceChild(f,t)})}
 /* volumes de la musique et des bruitages */
 function curseursSon(){const c=(k,l)=>'<label class="vol">'+l+' <input type="range" min="0" max="100" step="5" data-vol="'+k+'" value="'+(Son.reg[k]??100)+'" aria-label="Volume : '+l.toLowerCase()+'"><output>'+(Son.reg[k]??100)+' %</output></label>';
-  return'<div class="vols">'+c('volM','Musique')+c('volS','Bruitages')+'</div>'}
+  return'<div class="vols">'+c('volM','Musique')+c('volS','Bruitages')+'</div>'
+    +'<p class="note" style="margin:10px 0 4px">Bruit des boutons (touchez pour écouter) :</p><div class="seg clics">'+Object.entries(Son.CLICS_NOMS).map(([k,l])=>'<button data-act="clicSon" data-v="'+k+'" aria-pressed="'+((Son.reg.clic||'bois')===k)+'">'+l+'</button>').join('')+'</div>'}
 document.addEventListener('input',ev=>{const b=ev.target;if(!b||!b.dataset||!b.dataset.vol)return;Son.volume(b.dataset.vol,b.value);const o=b.nextElementSibling;if(o)o.textContent=b.value+' %'});
 document.addEventListener('change',ev=>{const b=ev.target;if(b&&b.dataset&&b.dataset.vol==='volS')Son.jouer('piece')});
 function ligneJ(p,mode,rang,nb){
@@ -1344,6 +1345,7 @@ function action0(b,ev){
     case'fermer-x':if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
+    case'clicSon':Son.choisirClic(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
     case'peuple':accueil.nom=document.getElementById('club').value;accueil.race=v;break;
     case'creer':{const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}if(!dejaVu)setTimeout(()=>tutoAller(0),300);vue='vestiaire';Son.jouer('fanfare');break}
@@ -1460,7 +1462,7 @@ document.addEventListener('click',ev=>{
   const premier=!Son.actif();Son.toucher();
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
   const fait=action(b,ev);if(fait===false)return;
-  if(!['oui','son','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
   if(S)sauver();
   rendre();
