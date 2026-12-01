@@ -6,9 +6,9 @@
 /* ---------- 1. L'échelle des ligues ---------- */
 const DIVS={
   4:{en:'en Ligue des Tavernes',nom:'Ligue des Tavernes',court:'Tavernes',ia:[-4,-1],marche:0,argent:1,   staff:[-1,1],legIA:.5},
-  3:{en:'en Ligue des Comtés',nom:'Ligue des Comtés',  court:'Comtés',  ia:[2,6],  marche:1,argent:1.15,staff:[0,2], legIA:.6},
-  2:{en:'en Ligue des Royaumes',nom:'Ligue des Royaumes',court:'Royaumes',ia:[8,12], marche:3,argent:1.3, staff:[1,3], legIA:.75},
-  1:{en:'au Grand Bol de Bois',nom:'Le Grand Bol de Bois',court:'Grand Bol',ia:[14,18],marche:5,argent:1.5,staff:[2,3],legIA:.9}
+  3:{en:'en Ligue des Comtés',nom:'Ligue des Comtés',  court:'Comtés',  ia:[4,8],  marche:1,argent:1.15,staff:[0,2], legIA:.6},
+  2:{en:'en Ligue des Royaumes',nom:'Ligue des Royaumes',court:'Royaumes',ia:[12,16],marche:3,argent:1.3, staff:[1,3], legIA:.75},
+  1:{en:'au Grand Bol de Bois',nom:'Le Grand Bol de Bois',court:'Grand Bol',ia:[20,24],marche:5,argent:1.5,staff:[2,3],legIA:.9}
 };
 const divDe=S=>DIVS[S.div||4];
 /* chaque club de l'ordinateur garde sa personnalité (peuples, style), mais change de nom selon la division */
@@ -29,8 +29,13 @@ function peuplerDivision(S,d){
     T.nom=n.nom;T.court=n.court;T.pop=40+(4-d)*8;T.liste=[];T.dernier='';
     T.joueurs=racesDepart(c).map((r,i)=>nouveauJoueur(S,r,ri(D.ia[0],D.ia[1]),{poste:postesClub(T)[i]}));
     T.staff={};ROLE_IDS.forEach(r=>{const nv=ri(D.staff[0],D.staff[1]);if(nv>=0)T.staff[r]=nouveauStaff(r,Math.min(3,nv))});
-    remiseAZero(T);
+    remiseAZero(T);delete T.cador;
   });
+  /* LABO : deux cadors par division, plus forts, mieux entourés, et qui se renforcent chaque été */
+  if(!S.multi){const ia=S.teams.filter(T=>!estH(T));const k1=ri(0,ia.length-1);let k2=ri(0,ia.length-2);if(k2>=k1)k2++;
+    [ia[k1],ia[k2]].forEach(T=>{if(!T)return;T.cador=true;
+      T.joueurs=T.joueurs.map(p=>{const q=nouveauJoueur(S,p.race,ri(D.ia[1]+2,D.ia[1]+5),{poste:p.poste});return q});
+      ROLE_IDS.forEach(r=>{T.staff[r]=nouveauStaff(r,Math.min(3,D.staff[1]+1))})})}
   if(R()<D.legIA)legendeIA(S);
   /* les joueurs d'un club humain gardent leur visage : seuls les clubs de l'ordinateur sont revus */
   S.teams.forEach(T=>{if(!estH(T))varierTetes(T);choisirTitulaires(T)});

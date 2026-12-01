@@ -353,7 +353,7 @@ function vueVestiaireAncien(){
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
     h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
-      +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+styleClub(adv)+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
+      +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+styleClub(adv)+(adv.cador&&!S.multi&&!S.enLigue?' <b>Un cador de la division</b> : mieux entouré, il se renforce chaque été et joue plus malin.':'')+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
     const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;
     const cible=onzeDe(adv).tit;
     h+='<section class="bloc"><h2>Vos ordres</h2><div class="panneau choix">'+blocChances()
@@ -677,7 +677,7 @@ function vueFiche(){
 function vueClubAdv(){
   const T=S.teams[clubVu];if(!T){clubVu=null;return''}
   const rang=rangDe(S,T.id);const{tit}=onzeDe(T);const et=etatsDe(T,tit);const setTit=new Set(tit);
-  let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Fiche du club"><h2><span class="pastille" style="background:'+T.couleur+'"></span>'+esc(T.nom)+'</h2>'
+  let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Fiche du club"><h2><span class="pastille" style="background:'+T.couleur+'"></span>'+esc(T.nom)+(T.cador&&!S.multi&&!S.enLigue?' <small>· cador</small>':'')+'</h2>'
     +'<p class="note" style="margin:4px 0 0">'+rang+(rang===1?'er':'e')+' · '+pl(T.g,'victoire')+', '+pl(T.n,'nul')+', '+pl(T.p,'défaite')+' · '+T.bp+' buts marqués, '+T.bc+' encaissés'+(T.rep?'<br>'+T.rep:'')+'</p>'
     +'<div class="etats" style="margin-top:10px">'+(et.length?et.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état d\'équipe actif.</span>')+'</div><div style="margin-top:10px">';
   h+=T.joueurs.slice().sort((a,b)=>(setTit.has(b)-setTit.has(a))||puissance(b)-puissance(a)).map(p=>'<div class="ligne-joueur" style="--c:'+T.couleur+'"><img class="'+cad(p)+'" alt="" src="'+img(p.race,p.tete)+'"><div><button data-act="fiche" data-id="'+p.id+'">'+(p.leg?'✦ ':'')+esc(p.nom)+'</button><small>'+(p.leg?'Légende · '+POUVOIRS[p.pv].nom+' · ':'')+p.poste+' · '+nomPeuple(p)+(p.trait!=='aucun'?' · '+TRAITS[p.trait].nom:'')+' · '+(p.blesse>0?'blessé':p.suspendu?'suspendu':setTit.has(p)?'titulaire probable':'banc')+(T.liste&&T.liste.includes(p.id)&&S.phase==='inter'?' · à l\'échange':'')+'</small></div>'
@@ -853,7 +853,7 @@ function ongletMatch(){const moi=moiT();let h=encartCoupe();const{adv,dom}=proch
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages. La saison commence au match suivant.</div></section>';
   h+='<section class="bloc"><h2>'+(amicalAVenir(S)?'Match amical':'Prochain match')+' <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
-    +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+styleClub(adv)+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
+    +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+styleClub(adv)+(adv.cador&&!S.multi&&!S.enLigue?' <b>Un cador de la division</b> : mieux entouré, il se renforce chaque été et joue plus malin.':'')+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
     +(r?rapportHTML(adv):'<p class="note" style="margin:6px 0 0">Sans stratège, vous ignorez leurs plans. <button class="lien" data-act="vue-club" data-v="staff">En embaucher un</button></p>')+'</div></section>';
   h+='<section class="bloc">'+feuilleDeMatch()+'</section>';
   const tc=TACTIQUES[c.tactique||'equilibre'];
@@ -1112,7 +1112,7 @@ function vueGuide(){
   return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><h2>Guide de Wood Bowl</h2>'
     +sec('Lexique : les mots du jeu',lexiqueHTML(),guide==='lexique')
     +sec('Monter au sommet : divisions, coupe, carrière','<ul>'
-      +'<li><b>Quatre divisions</b><span>Ligue des Tavernes, des Comtés, des Royaumes, puis le Grand Bol de Bois. Les 2 premiers montent, le dernier descend. Plus haut : adversaires plus forts, meilleurs joueurs au marché, recettes plus grosses.</span></li>'
+      +'<li><b>Quatre divisions</b><span>Ligue des Tavernes, des Comtés, des Royaumes, puis le Grand Bol de Bois. Les 2 premiers montent, le dernier descend. Plus haut : adversaires nettement plus forts et plus malins (ils lisent votre dernier plan, marquent votre meilleur joueur, paient l\'arbitre quand l\'enjeu est gros), meilleurs joueurs au marché, recettes plus grosses. Deux <b>cadors</b> par division : mieux entourés, ils se renforcent chaque été.</span></li>'
       +'<li><b>La Coupe du Gourdin</b><span>À élimination directe, avec 2 invités d\'autres divisions. Les tours se jouent juste après les journées 3, 6 et 9 : vos joueurs enchaînent deux matchs. Vous pouvez faire tourner l\'effectif.</span></li>'
       +'<li><b>L\'âge</b><span>Jusqu\'à 22 ans, un joueur progresse plus vite. Vers 28 ans, moins. Dès 30 ans, il perd quelques points chaque été, surtout en vitesse. Vers 32-35 ans, il annonce sa dernière saison puis prend sa retraite, avec un jubilé.</span></li>'
       +'<li><b>Le parrainage</b><span>Un ancien (29 ans et plus) aide un jeune (22 ans et moins) du même poste : le jeune gagne souvent un point de plus à l\'entraînement.</span></li>'
