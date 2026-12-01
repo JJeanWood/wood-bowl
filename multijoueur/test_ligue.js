@@ -55,7 +55,7 @@ function partie(E,seed,nH,taille,o){
         if(!g.sponsor&&g.offresSponsor.length){const r=E.appliquerAction(S,T,{k:'sponsor',id:pick(g.offresSponsor)});verifier(r.ok,'signature du sponsor');nbActions++}
         if(g.evt&&alea()<.7){E.appliquerAction(S,T,{k:'evenement',oui:alea()<.7});nbActions++}
         if(alea()<.15){E.appliquerAction(S,T,{k:'stade',id:pick(E.STADE_IDS)});nbActions++}
-        if(alea()<.08){const p=pick(T.joueurs);const r=E.appliquerAction(S,T,{k:'stage',id:p.id,v:pick(['f','v','t','esquive','cuir'])});if(r.ok)nbStages++;nbActions++}
+        if(alea()<.08){const p=pick(T.joueurs);const r=E.appliquerAction(S,T,{k:'stage',id:p.id,v:pick(['f','v','t','talent'])});if(r.ok)nbStages++;nbActions++}
         if(alea()<.12){E.appliquerAction(S,T,{k:'embaucher',role:pick(E.ROLE_IDS),i:ri(0,2)});nbActions++}
         if(alea()<.05){const p=pick(T.joueurs);E.appliquerAction(S,T,{k:'renvoyer',id:p.id});nbActions++}
         const bl=T.joueurs.find(p=>p.blesse>0);if(bl&&alea()<.3)E.appliquerAction(S,T,{k:'soigner',id:bl.id});

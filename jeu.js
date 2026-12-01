@@ -152,14 +152,14 @@ async function actionDefi(act){
     catch(e){defi.err=e.message||'Code illisible.';defi.res=null}
     defi.occupe=false;rendre();setTimeout(()=>{const x=document.querySelector('.lg-recit');if(x)x.closest('section').previousElementSibling.scrollIntoView({behavior:'smooth'})},50)}}
 /* LABO : stages individuels */
-function texteStage(k){const x=STAGES[k];return x.note?'3 chances sur 4 : +4 à +7 en '+ENTR[x.note].nom.toLowerCase()+' et un plafond plus haut. Sinon, +2.':'4 chances sur 10 de gagner le don <b>'+DONS[x.don].nom+'</b> : '+DONS[x.don].desc.charAt(0).toLowerCase()+DONS[x.don].desc.slice(1)+' Sinon, +2 dans une note.'}
+function texteStage(k){const x=STAGES[k];return x.note?'3 chances sur 4 : +4 à +7 en '+ENTR[x.note].nom.toLowerCase()+' et un plafond plus haut. Sinon, +2.':'Il revient peut-être avec une <b>capacité surprise</b>, choisie parmi celles utiles à son poste (1 chance sur 2). Parfois, une <b>super capacité</b> digne d\'une légende (1 chance sur 10). Sinon, +2 dans une note.'}
 function blocStage(p,moi){if(p.temp||p.pret)return'';
   const fait=p.stageS===S.saison,ks=stagesPossibles(S,moi,p);
-  const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.don?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+x.cout+' po</button>'};
+  const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.talent?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+x.cout+' po</button>'};
   return'<details class="avance stage"><summary>Envoyer en stage <small>'+(fait?'déjà parti cette saison':'payant, un par saison')+'</small></summary>'
-    +'<p class="note" style="margin:4px 0 8px">Un stage coûte cher et fatigue le joueur (−30 de forme), mais peut le faire progresser d\'un coup. <b>Notes</b> (30 po) : souvent un gros progrès. <b>Dons</b> (60 po) : 4 chances sur 10 d\'obtenir une capacité spéciale, pour toujours.</p>'
-    +'<div class="actions">'+ks.filter(k=>STAGES[k].note).map(bt).join('')+'</div>'
-    +(ks.some(k=>STAGES[k].don)?'<div class="actions">'+ks.filter(k=>STAGES[k].don).map(bt).join('')+'</div>':(p.don?'<p class="note">Don déjà acquis : <b>'+DONS[p.don].nom+'</b>.</p>':''))+'</details>'}
+    +'<p class="note" style="margin:4px 0 8px">Un stage coûte cher et fatigue le joueur (−30 de forme), mais peut le faire progresser d\'un coup. <b>Notes</b> (30 po) : souvent un gros progrès. <b>Talent</b> (60 po) : une capacité surprise, adaptée à son poste, pour toujours… et parfois une super capacité.</p>'
+    +'<div class="actions">'+ks.filter(k=>STAGES[k].note).map(bt).join('')+ks.filter(k=>STAGES[k].talent).map(bt).join('')+'</div>'
+    +((p.don||p.pvStage)&&!ks.includes('talent')?'<p class="note">Plus rien à apprendre en stage de talent.</p>':'')+'</details>'}
 function aidePuce(k,p){
   if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt.';
   if(k==='susp')return'Suspendu : il purge un match de suspension (carton rouge, ou 3 jaunes accumulés). Il revient au match suivant.';
@@ -660,7 +660,8 @@ function vueFiche(){
   /* LABO : le chemin vers la légende maison */
   if(!p.leg&&p.tab)h+='<p class="note revele" style="margin:6px 0 0">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>';
   if(p.legM)h+='<p class="note revele" style="margin:6px 0 0">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
-  if(p.don&&DONS[p.don])h+='<p class="note revele" style="margin:6px 0 0">Don acquis en stage : <b>'+DONS[p.don].nom+'</b>, '+DONS[p.don].desc.charAt(0).toLowerCase()+DONS[p.don].desc.slice(1)+'</p>';
+  if(p.pvStage&&!p.leg&&POUVOIRS[p.pv])h+='<p class="note revele" style="margin:6px 0 0">Super capacité ramenée de stage : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
+  if(p.don&&DONS[p.don])h+='<p class="note revele" style="margin:6px 0 0">Capacité ramenée de stage : <b>'+DONS[p.don].nom+'</b>, '+DONS[p.don].desc.charAt(0).toLowerCase()+DONS[p.don].desc.slice(1)+'</p>';
   if(mien){
     h+=tjBloc(p,true);
     h+='<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
