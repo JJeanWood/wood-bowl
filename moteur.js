@@ -1188,13 +1188,13 @@ function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
   if(p.stageS===S.saison)return'Un seul stage par joueur et par saison.';
-  if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';
+  if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';if(p.conge>0)return'Il est déjà absent.';
   if(!stagesPossibles(S,T,p).includes(k))return'Ce stage ne lui convient pas.';
   if(huissiers(S,T))return'Les huissiers bloquent les dépenses.';
   if(T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
 function envoyerEnStage(S,k,id,T){
   T=T||S.teams[0];const p=T.joueurs.find(x=>x.id===id);const e=stageRefus(S,T,p,k);if(e)return{erreur:e};
-  const x=STAGES[k];T.or-=x.cout;p.stageS=S.saison;p.forme=Math.max(25,Math.round(p.forme-30));
+  const x=STAGES[k];T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
   const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
     if(R()<.75){const g=ri(4,7),c=ri(3,6);p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
@@ -1203,7 +1203,7 @@ function envoyerEnStage(S,k,id,T){
     if(t<.1&&!p.pv){p.pv=pick(SUPER_POSTE[po]);p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
     else if(t<.6&&!p.don){p.don=pick(DONS_POSTE[po]);msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
     else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
-  return{ok:true,msg:msg+' '+il+' rentre fatigué'+e_+'.'}}
+  return{ok:true,msg:msg+' '+il+' manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'.'}}
 /* LABO : le défi entre amis. Chacun exporte son équipe en code ; le match se joue sur le téléphone de celui qui colle le code.
    Sans enjeu : tout se passe sur des copies. Même paire de codes = même match (graine tirée des deux équipes). */
 function equipeDefi(S,T){T=T||S.teams[0];const g=G(S,T),c=g.choix||{};const x=JSON.parse(JSON.stringify(T));
@@ -1652,7 +1652,7 @@ function suitesVestiaire(S,resultats,jour){
 }
 function journeeVestiaire(S,T){
   const g=G(S,T);
-  T.joueurs.forEach(p=>{if(p.conge>0){p.conge--;if(!p.conge&&p.retourGonfle){delete p.retourGonfle;p.forme=100;camar(p,5);echo(g,p.nom+' est de retour, regonflé'+(p.sexe==='f'?'e':'')+' à bloc.')}}});
+  T.joueurs.forEach(p=>{if(p.conge>0){p.conge--;if(!p.conge&&p.enStage){delete p.enStage;echo(g,p.nom+' est rentré'+(p.sexe==='f'?'e':'')+' de stage.')}if(!p.conge&&p.retourGonfle){delete p.retourGonfle;p.forme=100;camar(p,5);echo(g,p.nom+' est de retour, regonflé'+(p.sexe==='f'?'e':'')+' à bloc.')}}});
   if(g.taverne&&S.jour>=g.taverne.j){T.or-=15;T.pop=clamp(T.pop-4,5,100);echo(g,'La gazette a eu vent de l\'affaire '+g.taverne.nom+' à la Chope Fendue : amende de 15 po.');g.taverne=null}
   /* le contrôle de la Ligue : les clubs qui arrosent trop souvent l'arbitre */
   if(happActif(S)&&S.jour>0&&!(g.controleJ!=null&&g.controleS===S.saison&&S.jour-g.controleJ<4)){const L=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-5);

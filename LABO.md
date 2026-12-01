@@ -271,7 +271,7 @@ Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les sy
 - Onglets de la ligue sur deux lignes sur téléphone.
 
 ## Stages et défi entre amis (01/12/2026, après-midi) — dans le Labo
-- **Stages individuels** (fiche du joueur › « Envoyer en stage ») : un par joueur et par saison, −30 de forme.
+- **Stages individuels** (fiche du joueur › « Envoyer en stage ») : un par joueur et par saison, absent 1 match (note) ou 2 matchs (talent) via `p.conge` et `p.enStage`.
   - Stages de note (30 po) : 3 chances sur 4 de +4 à +7 dans la note et +3 à +6 au plafond ; sinon +2.
   - Stages de don (60 po), 4 chances sur 10 : Finition (coureur, passeur), Esquive (1 coup sur 5 environ), Cuir épais (−30 % aux coups reçus), Gros bras (cogneur, pilier : +30 % à ses coups). Pas pour les légendes, un seul don par joueur.
   - Code : `STAGES`, `DONS`, `envoyerEnStage` (moteur.js), geste `stage` (ligue.js), `blocStage` (jeu.js).
