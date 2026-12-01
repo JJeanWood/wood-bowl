@@ -5,8 +5,8 @@ const fs=require('fs');
 const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn {revele,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
-let erreurs=0,nbAmicaux=0,nbStages=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
+  '\nreturn {revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
+let erreurs=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 
@@ -55,6 +55,8 @@ function partie(E,seed,nH,taille,o){
         if(!g.sponsor&&g.offresSponsor.length){const r=E.appliquerAction(S,T,{k:'sponsor',id:pick(g.offresSponsor)});verifier(r.ok,'signature du sponsor');nbActions++}
         if(g.evt&&alea()<.7){E.appliquerAction(S,T,{k:'evenement',oui:alea()<.7});nbActions++}
         if(alea()<.15){E.appliquerAction(S,T,{k:'stade',id:pick(E.STADE_IDS)});nbActions++}
+        if(!E.G(S,T).annonce&&alea()<.15){const r=E.appliquerAction(S,T,{k:'annonce',poste:pick(['Coureur','Passeur','Cogneur','Pilier']),niv:alea()<.5?1:2});if(r.ok)nbAnnonces++}
+        {const P=E.G(S,T).marcheP||[];if(P.length&&alea()<.3){const o=P[0],or0=T.or,n0=T.joueurs.length,px=o.prixP;const r=E.appliquerAction(S,T,{k:'prive',id:o.id});if(r.ok){nbPrives++;verifier(T.or===or0-px&&T.joueurs.length===n0+1,'offre privée payée et reçue')}nbActions++}}
         if(alea()<.08){const p=pick(T.joueurs);const r=E.appliquerAction(S,T,{k:'stage',id:p.id,v:pick(['f','v','t','talent'])});if(r.ok)nbStages++;nbActions++}
         if(alea()<.12){E.appliquerAction(S,T,{k:'embaucher',role:pick(E.ROLE_IDS),i:ri(0,2)});nbActions++}
         if(alea()<.05){const p=pick(T.joueurs);E.appliquerAction(S,T,{k:'renvoyer',id:p.id});nbActions++}
@@ -75,7 +77,9 @@ function partie(E,seed,nH,taille,o){
       /* les 6 titulaires choisis par un ami sont bien ceux qui jouent */
       H.forEach(T=>{const o=O[T.id];if(!o)return;const g={titulaires:o.titulaires.slice(0,6)};const c=JSON.parse(JSON.stringify(T));E.appliquerOrdres(S,c,o);const t=c.joueurs.filter(p=>p.titulaire).map(p=>p.id);const voulus=o.titulaires.filter(id=>c.joueurs.some(p=>p.id===id)).slice(0,6);verifier(voulus.every(id=>t.includes(id)),'les 6 titulaires choisis sont retenus')});
       const avantAmical=JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]));
+      if(S.saison===1&&S.jour===1&&!S._prog&&H[0]){S._prog=true;const m=E.happening(S,H[0],{k:'legende',id:E.LEG_AMIS[0].id,dans:2});verifier(m===null,'légende programmée : '+m);verifier(!JSON.stringify(E.vuePour(S,H[0].id)).includes('legAttente'),'la programmation reste secrète')}
       const out=E.jouerJournee(S,O);
+      if(S._prog&&!S._progOk){const e=E.G(S,H[0]).evt;if(e&&e.p&&e.p.leg===E.LEG_AMIS[0].id){S._progOk=true;nbLegProg++;verifier(S.jour===3,'la légende frappe au bon match (journée '+S.jour+')')}}
       verifier(out&&out.par&&out.commune,'la journée renvoie les gazettes');
       /* LABO : le match amical de début de saison ne compte pas : rien ne bouge, sauf les gazettes */
       if(out.commune.amical){nbAmicaux++;verifier(JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]))===avantAmical&&S.jour===jourAvant,'le match amical ne change rien');
@@ -127,5 +131,5 @@ CAS.forEach(([nH,taille,o],k)=>{
   const S=a&&a.S;
   console.log((erreurs===avant?'✓':'✗')+' '+nH+' amis'+(S?' dans une ligue de '+S.teams.length+' clubs, '+S.calendrier.length+' journées'+(o&&o.allerSimple?' (aller simple)':'')+' : '+a.nbVentes+' recrues au mercato, '+a.nbEchanges+' échanges, '+a.nbActions+' actions de gestion, '+a.nbAuto+' pilotages automatiques':''));
 });
-if(!nbAmicaux)verifier(false,'aucun match amical joué');console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
+if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
 process.exit(erreurs?1:0);

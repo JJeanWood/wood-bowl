@@ -141,6 +141,17 @@ async def main():
         verifier(await pg.evaluate("S.teams[0].or") < or0 and await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].or") == await pg.evaluate("S.teams[0].or"), 'amélioration du stade payée côté serveur')
         # --- mercato : l'onglet Marché du solo montre les enchères
         await clic('[data-act="vue"][data-v="marche"]'); verifier('mercato ouvert' in (await txt()).lower(), 'mercato ouvert dans l\'onglet Marché')
+        await clic('[data-l="mercOng"][data-v="prive"]'); await pg.wait_for_timeout(300)
+        verifier('Vos offres privées' in await txt() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petites annonces' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
+        await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400)}")
+        await clic('[data-l="annonce"][data-v="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
+        verifier(await pg.evaluate("!!(__B.etats[LG.L.id].etat.teams[0].gest.annonce)"), 'petite annonce passée et payée')
+        await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400);S.teams[0].or=e.or}"); n0 = await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].joueurs.length")
+        if await pg.locator('[data-l="prive"]:not([disabled])').count():
+            await pg.locator('[data-l="prive"]:not([disabled])').first.click(); await pg.wait_for_timeout(300); await clic('[data-act="oui"]'); await pg.wait_for_timeout(700); await pg.keyboard.press('Escape')
+            verifier(await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].joueurs.length") == n0 + 1, 'offre privée achetée tout de suite')
+        else: print('  (offre privée non achetable dans ce tirage : effectif plein)')
+        await pg.screenshot(path=SORTIE + '/ecran_offres.png', full_page=True); await clic('[data-l="mercOng"][data-v="ench"]')
         mid = await pg.evaluate("LG.vue.marche[0].id"); mpl = await pg.evaluate("LG.vue.marche[0].plancher")
         verifier(await pg.evaluate("LG.vue.marche.every(p=>p.f===undefined&&p.vu)"), 'au marché : seulement les notes vues par mon chineur')
         await pg.fill('[data-mise="%d"]' % mid, str(mpl + 3)); await clic('[data-l="miser"][data-id="%d"]' % mid)

@@ -543,6 +543,7 @@ function preparerJournee(S){
   if(S.fini||S.phase!=='saison')return;
   happeningsJournee(S);
   H.forEach(T=>{journeeVestiaire(S,T);tirerEvenement(S,T);tirerVestiaire(S,T)});
+  if(S.multi&&typeof livrerLegAmis==='function')livrerLegAmis(S);
   S.calendrier[S.jour].forEach(m=>m.forEach((id,i)=>{if(!estH(S.teams[id]))S.opts[id]=optsIA(S,id,m[1-i])}));
   S.teams.forEach(T=>{if(!estH(T))T.iaEntr=iaEntrainement(T)});
   H.forEach(T=>preparerRapport(S,T));
@@ -1200,7 +1201,7 @@ function jouerJournee(S,ordres){
   });
   let commune=null;
   if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true}
-  S.marche=S.multi?marcheCommun(S):nouveauMarche(S);
+  S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
   preparerJournee(S);
   if(S.multi)preparerPrets(S);
   return S.multi?{par:nums,commune}:nums[H[0].id];
@@ -1967,7 +1968,7 @@ function nouvelleSaison(S){
   H.forEach(T=>choisirTitulairesSiVide(T));
   hautNouvelleSaison(S);
   nouvelleCoupe(S);H.forEach(T=>{G(S,T).choix.coupeRot=false});
-  S.marche=S.multi?marcheCommun(S):nouveauMarche(S);
+  S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
   preparerJournee(S);
 }
 function choisirTitulairesSiVide(T){if(T.joueurs.filter(p=>p.titulaire&&dispo(p)).length<NB_TIT)choisirTitulaires(T)}
