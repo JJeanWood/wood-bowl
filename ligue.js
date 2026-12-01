@@ -196,7 +196,7 @@ function appliquerOrdres(S,T,o){
   g.auto=0;
   const ids=new Set(T.joueurs.map(p=>p.id));
   if(Array.isArray(o.titulaires)){
-    const tit=o.titulaires.filter(id=>ids.has(id)).slice(0,5);
+    const tit=o.titulaires.filter(id=>ids.has(id)).slice(0,NB_TIT);
     const banc=Array.isArray(o.banc)?o.banc.filter(id=>ids.has(id)&&!tit.includes(id)):null;
     T.joueurs.forEach(p=>{p.titulaire=tit.includes(p.id);delete p.auBanc;if(banc&&!p.titulaire&&!banc.includes(p.id))p.auBanc=true});
     if(banc){const rang=p=>p.titulaire?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
