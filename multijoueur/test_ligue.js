@@ -5,7 +5,7 @@ const fs=require('fs');
 const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn {revele,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
+  '\nreturn {revele,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
 let erreurs=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
@@ -66,11 +66,13 @@ function partie(E,seed,nH,taille,o){
       /* ordres : certains absents, certains avec des ordres farfelus */
       const O={};H.forEach(T=>{const x=alea();if(x<.2)return;nbAuto+=0;
         const d=T.joueurs.filter(E.dispo).sort(()=>alea()-.5);const pm=E.prochainMatch(S,T);
-        O[T.id]={titulaires:d.slice(0,5).map(p=>p.id).concat(x>.9?[12345,-1]:[]),banc:d.slice(5).map(p=>p.id),
+        O[T.id]={titulaires:d.slice(0,6).map(p=>p.id).concat(x>.9?[12345,-1]:[]),banc:d.slice(6).map(p=>p.id),
           entr:Object.fromEntries(T.joueurs.map(p=>[p.id,p.forme<55?'repos':pick(['f','v','t','sp',E.conseilEntr(p)])])),
           consigne:pick(['prudent','normal','brutal','nawak']),tactique:pick(E.TACTIQUE_IDS.concat(['bidon'])),pot:alea()<.15,marque:alea()<.3?pick(pm.adv.joueurs).id:null,
           ordres:alea()<.3&&d[0]?{[d[0].id]:{k:'cible',id:pick(pm.adv.joueurs).id},999:{k:'garde',id:1}}:{},coupeRot:alea()<.2}});
       const jourAvant=S.jour,ptsAvant=S.teams.reduce((s,T)=>s+T.j,0);
+      /* les 6 titulaires choisis par un ami sont bien ceux qui jouent */
+      H.forEach(T=>{const o=O[T.id];if(!o)return;const g={titulaires:o.titulaires.slice(0,6)};const c=JSON.parse(JSON.stringify(T));E.appliquerOrdres(S,c,o);const t=c.joueurs.filter(p=>p.titulaire).map(p=>p.id);const voulus=o.titulaires.filter(id=>c.joueurs.some(p=>p.id===id)).slice(0,6);verifier(voulus.every(id=>t.includes(id)),'les 6 titulaires choisis sont retenus')});
       const out=E.jouerJournee(S,O);
       verifier(out&&out.par&&out.commune,'la journée renvoie les gazettes');
       verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter','chaque club a joué un match');
