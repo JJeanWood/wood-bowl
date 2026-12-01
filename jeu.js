@@ -1059,11 +1059,13 @@ function vueCarnet(){const moi=moiT(),st=moi.strat||{carnet:[],vus:[],xp:{},rum:
   let h='<div class="voile haut" data-act="voile"><div class="fiche guide carnet" role="dialog" aria-label="Carnet des schémas"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Carnet des schémas</h2>'
     +'<p class="note">Un schéma ou un état secret se découvre en jouant un match officiel avec la bonne composition (ou dans la bonne situation). Les rumeurs du vestiaire donnent des pistes.</p>';
   h+='<h3>Plans de jeu classiques</h3><div class="carnet-grille">'+TACTIQUE_IDS.map(k=>{const n=maitrise(moi,k);return carte(TACTIQUES[k].nom,'Maîtrise : '+MAIT_NOMS[n]+(n>=3&&SIGNATURE[k]?'. '+esc(SIGNATURE[k]):''),'connu',n)}).join('')+'</div>';
-  h+='<h3>Schémas secrets <small>(à choisir comme plan de jeu)</small></h3><div class="carnet-grille">'+SCHEMA_IDS.map(k=>{const t=SCHEMAS[k],n=maitrise(moi,k);
+  const caseSch=k=>{const t=SCHEMAS[k],n=maitrise(moi,k);
     if(st.carnet.includes(k))return carte(t.nom,'<i>'+esc(t.cond)+'.</i> '+esc(descTac(moi,k)),'connu',n);
     if((st.vus||[]).includes(k))return carte(t.nom,'Vu chez un adversaire, percé par votre stratège : '+esc(t.desc)+' <i>Composition encore inconnue.</i>','vu',0);
     if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(t.rumeur)+'</span></div>';
-    return vide}).join('')+'</div>';
+    return vide};
+  h+='<h3>Schémas secrets <small>(à choisir comme plan de jeu)</small></h3><div class="carnet-grille">'+SCHEMA_IDS.filter(k=>!SCHEMAS[k].leg).map(caseSch).join('')+'</div>';
+  h+='<h3>Schémas de légende <small>(une légende et les bons partenaires)</small></h3><p class="note" style="margin:0 0 6px">Chaque pouvoir de légende cache un schéma : alignez la légende avec les bons coéquipiers pour le révéler.</p><div class="carnet-grille">'+SCHEMA_IDS.filter(k=>SCHEMAS[k].leg).map(caseSch).join('')+'</div>';
   h+='<h3>États secrets <small>(ils jouent tout seuls)</small></h3><div class="carnet-grille">'+SECRET_IDS.map(k=>{const e=ETATS_SECRETS[k];
     if(st.carnet.includes(k))return carte(e.nom,'<i>'+esc(e.cond)+'.</i> '+esc(e.effet)+'.','connu',0);
     if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(e.rumeur)+'</span></div>';
