@@ -1085,8 +1085,15 @@ function vueCoupe(S,cup,T){
 function jouerJournee(S,ordres){
   courant(S);
   if(S.fini||S.phase!=='saison')return null;
+  /* LABO : en ligue, chaque saison commence par un match amical qui ne compte pas */
+  if(S.multi&&S.jour===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false))return jouerAmical(S,ordres);
   const H=humains(S);const jour=S.jour;
-  if(S.multi)H.forEach(T=>appliquerOrdres(S,T,ordres&&ordres[T.id]));
+  /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (le pilote automatique ne prend la main qu'après deux matchs d'absence) */
+  if(S.multi)H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
+    if(o){g.derniersOrdres=o;g.absent=0;appliquerOrdres(S,T,o);return}
+    g.absent=(g.absent||0)+1;
+    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1}
+    else appliquerOrdres(S,T,null)});
   S.teams.forEach(T=>entrainer(T));
   S.teams.forEach(T=>{if(!estH(T))choisirTitulaires(T)});
   const pr=jour>=S.calendrier.length-2; /* les deux dernières journées se jouent sous pression */
@@ -1151,6 +1158,23 @@ function jouerJournee(S,ordres){
   preparerJournee(S);
   if(S.multi)preparerPrets(S);
   return S.multi?{par:nums,commune}:nums[H[0].id];
+}
+/* LABO : le match amical de début de saison. Il se joue sur une copie de la ligue : ni points, ni blessures, ni argent, ni fatigue.
+   On affronte l'adversaire de la dernière journée (pas celui de la première), avec les réglages envoyés pour ce match. */
+function jouerAmical(S,ordres){
+  S.amicalDu=S.saison;
+  const C=JSON.parse(JSON.stringify(S));C.amicalDu=S.saison;C.calendrier[0]=C.calendrier[C.calendrier.length-1].map(x=>x.slice());
+  const out=jouerJournee(C,ordres);courant(S);
+  if(!out)return null;
+  const H=humains(S);
+  H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];if(o){g.derniersOrdres=o;g.absent=0}});
+  const prochain=id=>{const m=S.calendrier[0].find(([a,b])=>a===id||b===id);return m?(m[0]===id?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===id?m[1]:m[0]].nom+'.':null};
+  Object.keys(out.par).forEach(id=>{const g=out.par[id];g.amical=true;g.jour=0;
+    ['comptes','solde','infirmerie','vente','pop','mini','coupe','deuils','vestEcho'].forEach(k=>delete g[k]);
+    if(g.coulisses)delete g.coulisses.avant;g.prochain=prochain(+id);
+    if(g.pourquoi)g.pourquoi.lecon=g.pourquoi.lecon||null});
+  out.commune.amical=true;out.commune.jour=0;delete out.commune.coupe;out.commune.classement=null;
+  return out;
 }
 /* comptes, ferveur, dettes et gazette d'un club humain après sa journée */
 function bilanClub(S,moi,x){

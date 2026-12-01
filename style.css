@@ -1010,3 +1010,14 @@ details.lg-guide.panneau{margin:8px 0;padding:10px 14px}details.lg-guide summary
 .lg-journees{display:flex;align-items:center;justify-content:space-between;gap:8px}.lg-journees b{text-align:center}
 .lg-match{padding:0;overflow:hidden}.lg-match.moi{outline:1px solid var(--or)}.lg-match-tete{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;width:100%;padding:12px 14px}.lg-match-tete span:first-child{text-align:right}.lg-match-tete b{font-size:18px}
 .lg-recit{padding:0 14px 12px;border-top:1px solid rgba(255,255,255,.08)}.lg-recit h3{margin:10px 0 6px}.lg-recit p{margin:6px 0;line-height:1.45}.lg-recit .minute{font-weight:700;color:var(--or)}
+/* LABO : carte « Prêt pour le match ? », tactique avancée repliable, onglets de ligue sur téléphone */
+.feuille .coach{width:100%;margin:2px 0 8px;padding:9px;font-size:15px}
+details.tac-avancee{border:1px solid var(--trait);border-radius:6px;padding:8px 12px;background:rgba(0,0,0,.12)}
+details.tac-avancee>summary{cursor:pointer;font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:var(--creme)}
+details.tac-avancee>summary small{text-transform:none;letter-spacing:0;font-family:var(--texte);font-weight:400;margin-left:4px;color:var(--creme-sourde)}
+details.tac-avancee[open]>summary{margin-bottom:10px}
+details.tac-avancee .panneau.choix{margin:0}
+details.tac-avancee details.ordres-j{margin-top:12px}
+.lg .sous[role=tablist]{flex-wrap:wrap;overflow-x:visible}
+.lg .sous[role=tablist] button{flex:1 1 auto}
+@media (max-width:520px){.lg .sous[role=tablist] button{padding:5px 8px;font-size:13px}}

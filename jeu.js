@@ -98,6 +98,25 @@ const AIDE={
   f:"Musculation : la force progresse, mais le joueur se fatigue.",v:"Sprints : la vitesse progresse, mais le joueur se fatigue.",t:"Ateliers ballon : l'adresse progresse, mais le joueur se fatigue.",
   titulaire:"Touchez pour faire passer le joueur de titulaire à remplaçant. Six titulaires commencent le match, chacun à son poste ; le banc entre, dans l'ordre, quand quelqu'un sort blessé ou expulsé.",
 };
+/* LABO : lexique des mots du jeu (Guide du solo et Guide de la ligue) */
+const LEXIQUE=[
+  ['FOR, VIT, ADR',"Les trois notes d'un joueur : force (cogner, encaisser), vitesse (percer, marquer), adresse (passes, réceptions)."],
+  ['SPÉ','La spécialité de son peuple (esquive elfe, coups tordus gobelins…). Elle se travaille à l\'entraînement.'],
+  ['Valeur au poste','La note qui résume ce que le joueur apporte à son poste. C\'est elle qui fixe la couleur du cadre du portrait.'],
+  ['Forme','L\'énergie du joueur, de 0 à 100. Elle baisse en jouant et en s\'entraînant, remonte au repos. Sous 55 : repos.'],
+  ['Potentiel','Les étoiles : la marge de progression qui lui reste. Un jeune à 5 étoiles peut devenir très bon.'],
+  ['Titulaires','Les 6 joueurs qui commencent le match. Les autres attendent sur le banc et entrent en cas de blessure ou d\'expulsion.'],
+  ['Postes',"Cogneur (défend et fait mal), coureur (marque), passeur (fait jouer les autres), pilier (protège les passeurs). Repère : 3 cogneurs, 2 coureurs, 1 passeur."],
+  ['Consigne','Prudent (moins de coups, moins de blessés), normal, ou brutal (plus de coups, plus de cartons). C\'est le réglage le plus simple et l\'un des plus forts.'],
+  ['Tactique avancée','Le plan de jeu (chaque plan en bat un autre), le marquage d\'un adversaire, l\'arbitre et les ordres aux cogneurs. Facultatif : « Équilibré » et rien d\'autre, ça marche très bien.'],
+  ['Pot-de-vin','Payer l\'arbitre : moins de cartons pour vous, parfois un penalty. Petit risque de scandale.'],
+  ['États d\'équipe','Des bonus ou malus selon la composition (même peuple, alliances, rivalités…). Ils s\'affichent sous « Vos chances ».'],
+  ['Cadres','La couleur du cadre du portrait dit le niveau au poste, du bois à l\'or. Doré ouvragé : une légende.'],
+  ['Pierres','Au coin du portrait : améthyste = expert de sa spécialité, émeraude = un atout, brume = un mystère encore caché.'],
+  ['Notes cachées','Mental, régularité, robustesse, camaraderie : elles comptent dès le début, mais ne se dévoilent qu\'avec le temps.'],
+  ['Stratège, staff','Le stratège devine le plan adverse et donne des conseils (★). Le staff coûte un salaire à chaque match.'],
+];
+function lexiqueHTML(){return'<ul>'+LEXIQUE.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ul>'}
 function aidePuce(k,p){
   if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt.';
   if(k==='susp')return'Suspendu : il purge un match de suspension (carton rouge, ou 3 jaunes accumulés). Il revient au match suivant.';
@@ -331,7 +350,7 @@ function pagesGazette(g){
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
   /* 1. La une */
   let une='<div class="manchette"><div class="titre">L\'Écho du Gourdin</div><div class="devise">Le journal officiel du Wood Bowl, qui frappe avant de poser les questions</div></div>'
-    +'<div class="dateline"><span>Saison '+g.saison+' · Journée '+g.jour+'</span><span>Prix : 2 sous</span></div>';
+    +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
   une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+'</p>';
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
@@ -373,12 +392,12 @@ function pagesGazette(g){
   /* LABO : les coulisses (interview et rubriques tournantes) */
   if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
   /* 5. La vie du club */
-  let cl=tete('La vie du club');
+  if(!g.amical){let cl=tete('La vie du club');
   if(g.vente)cl+='<h3>Huissiers</h3><p>Les huissiers ont vendu <b>'+esc(g.vente.nom)+'</b> pour '+g.vente.prix+' po afin de renflouer la caisse.</p>';
   if(g.infirmerie.length)cl+='<h3>Infirmerie et tribune du club</h3><ul>'+g.infirmerie.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
   cl+='<h3>Les comptes du club</h3><table class="comptes">'+g.comptes.map(c=>'<tr><td>'+esc(c[0])+'</td><td>'+(c[1]>0?'+':'')+c[1]+' po</td></tr>').join('')+(g.final&&g.final.prix?'<tr><td>Prime de fin de saison</td><td>+'+g.final.prix+' po</td></tr>':'')+(g.final&&g.final.bonusSp?'<tr><td>Sponsor, fin de saison</td><td>'+(g.final.bonusSp>0?'+':'')+g.final.bonusSp+' po</td></tr>':'')+'<tr class="total"><td>En caisse</td><td>'+g.solde+' po</td></tr></table>';
   if(g.pop)cl+='<p class="petit">Ferveur du public : '+g.pop[0]+' → <b>'+g.pop[1]+'</b> sur 100.</p>';
-  P.push({id:'club',court:'Le club',html:cl});
+  P.push({id:'club',court:'Le club',html:cl})}
   /* 6. La ligue */
   let lg=tete('La ligue')+'<h3 class="rub">Ailleurs dans la ligue</h3>'+(g.matchs?g.matchs.map(m=>'<article class="autre-match"><h4>'+esc(m.titre)+'</h4><p class="am-score"><span style="--c:'+m.cd+'">'+esc(m.dom)+'</span> '+m.score[0]+' – '+m.score[1]+' <span style="--c:'+m.ce+'">'+esc(m.ext)+'</span></p>'+(m.texte?'<p class="am-txt">'+esc(m.texte)+'</p>':'')+carteHomme(m.homme)+'</article>').join(''):'<ul>'+g.ailleurs.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>');
   if(g.mini)lg+='<h3>Le classement</h3><table class="classt">'+g.mini.map(t=>'<tr class="'+(t.moi?'moi':'')+'"><td>'+t.rang+'. '+esc(t.nom)+'</td><td>'+pl(t.pts,'pt')+'</td></tr>').join('')+'</table>';
@@ -778,24 +797,30 @@ function feuilleDeMatch(){
   else{it('calc','Le stratège cherche votre meilleur réglage…');if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{if(clePronostic()!==c){leviersCache.calcul=false;return}leviersCache={cle:c,r:leviersPronostic(S,S.choix,150),calcul:false};if(vue==='vestiaire'&&sous.vestiaire==='match')rendre()},400)}}
   if(!S.sponsor&&S.saison>=1&&S.offresSponsor&&S.offresSponsor.length)it('conseil','Aucun sponsor : il paie à chaque match, sans rien vous coûter.','<button class="discret" data-act="vue-club" data-v="staff">Signer</button>');
   if(!L.some(x=>x.startsWith('<li class="alerte')))L.unshift('<li class="ok"><span>Équipe complète et en état de jouer.</span></li>');
-  return'<div class="feuille"><span class="t">Avant le coup d\'envoi</span><ul>'+L.join('')+'</ul></div>';
+  return'<div class="feuille"><span class="t">Prêt pour le match ?</span><p class="note" style="margin:4px 0 8px">L\'essentiel tient en trois choses : <b>6 titulaires</b> en forme, l\'<b>entraînement</b> (repos sous 55 de forme) et la <b>consigne</b>. Pressé ? Le coach s\'occupe de tout.</p><button class="discret or coach" data-act="coach">Régler comme le coach</button><ul>'+L.join('')+'</ul><p class="note" style="margin:6px 0 0">Un mot inconnu ? <button class="lien petit" data-act="guide" data-v="lexique">Lexique</button></p></div>';
 }
+/* LABO : en ligue, le premier match de chaque saison est un match amical (il ne compte pas) */
+function amicalAVenir(S){return!!S&&(S.enLigue||S.multi)&&S.phase==='saison'&&(S.jour||0)===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false)}
 function ongletMatch(){const moi=moiT();let h=encartCoupe();const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
-  h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
+  if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages. La saison commence au match suivant.</div></section>';
+  h+='<section class="bloc"><h2>'+(amicalAVenir(S)?'Match amical':'Prochain match')+' <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
     +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+styleClub(adv)+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'
     +(r?rapportHTML(adv):'<p class="note" style="margin:6px 0 0">Sans stratège, vous ignorez leurs plans. <button class="lien" data-act="vue-club" data-v="staff">En embaucher un</button></p>')+'</div></section>';
   h+='<section class="bloc">'+feuilleDeMatch()+'</section>';
   const tc=TACTIQUES[c.tactique||'equilibre'];
   h+='<section class="bloc"><h2>Vos ordres</h2><div class="panneau choix">'+blocChances()
     +'<div><span class="t">Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+(r&&r.conseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+'</p></div>'
+    +'</div></section>'
+    +'<section class="bloc"><details class="tac-avancee"'+(tacOuverte(c)?' open':'')+' ontoggle="try{localStorage.setItem(\'wb-tac\',this.open?\'1\':\'0\')}catch(e){}"><summary>Tactique avancée <small>'+esc(tc.nom.toLowerCase())+(c.marque?' · marquage':'')+(c.pot?' · arbitre payé':'')+(Object.keys(ordresValides(S)).length?' · ordres aux joueurs':'')+' · facultatif</small></summary><div class="panneau choix">'
     +'<div><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span><div class="seg tactiques">'+TACTIQUE_IDS.map(k=>'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+((c.tactique||'equilibre')===k)+'" title="'+esc(TACTIQUES[k].desc)+'">'+TACTIQUES[k].court+(r&&r.tacConseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+esc(tc.desc)+(tc.bat?' Bat le '+TACTIQUES[tc.bat].nom.toLowerCase()+', perd contre le '+TACTIQUES[contreDe(c.tactique||'equilibre')].nom.toLowerCase()+'.':'')+'</p></div>'
     +'<details class="avance"'+(c.marque||c.pot?' open':'')+'><summary>Ordres avancés <small>marquage : '+(c.marque?esc((cible.find(p=>p.id===c.marque)||{nom:'?'}).nom):'personne')+' · arbitre : '+(c.pot?'payé':'honnête')+'</small></summary>'
     +'<div><span class="t">Marquage individuel</span><select data-act="marque" aria-label="Joueur adverse à marquer"><option value="">Personne</option>'+cible.map(p=>'<option value="'+p.id+'"'+(c.marque===p.id?' selected':'')+'>'+esc(p.nom)+' · '+p.poste.toLowerCase()+' · '+pl(p.sb,'but')+(r&&r.menace===p.id?' ★':'')+'</option>').join('')+'</select><p class="effet">'+(c.marque?'Le joueur marqué perd environ '+Math.round((1-kk(moi,'strat','marquage'))*100)+' % d\'efficacité ; votre attaque perd 3 %.':'Un de vos joueurs colle le meilleur adversaire : il perd en efficacité, vous perdez un peu en attaque.')+'</p></div>'
     +'<div><span class="t">Arbitre</span><div class="seg"><button data-act="pot" data-v="0" aria-pressed="'+(!c.pot)+'">Honnête</button><button data-act="pot" data-v="1" aria-pressed="'+(!!c.pot)+'" '+(potOk?'':'disabled')+'>Payé ('+COUT_POT+' po)</button></div><p class="effet">'+(c.pot?"Il gardera ses cartons en poche et sifflera peut-être un penalty pour vous. Petit risque de scandale.":potOk?'Vos fautes seront jugées normalement.':huissiers(S)?'Les huissiers surveillent votre caisse : pas de pot-de-vin.':'Caisse trop maigre pour corrompre qui que ce soit.')+'</p></div></details>'
-    +'</div></section>';
-  h+=blocOrdresJoueurs(moi,cible);
+    +'</div>'+blocOrdresJoueurs(moi,cible).replace(/^<section class="bloc">|<\/section>$/g,'')+'</details></section>';
   return h}
+function tacOuverte(c){let v=null;try{v=localStorage.getItem('wb-tac')}catch(e){}
+  if(v==='1')return true;return(c.tactique&&c.tactique!=='equilibre')||!!c.marque||!!c.pot||Object.keys(ordresValides(S)).length>0}
 /* cibler un adversaire, ou protéger un coéquipier */
 function blocOrdresJoueurs(moi,cible){
   const{tit}=onzeDe(moi);const O=S.choix.ordres||{};const valide=ordresValides(S);
@@ -1035,6 +1060,7 @@ function vueGuide(){
   const ids=new Set(etatsDe(moiT(),onzeDe(moiT()).tit).map(e=>e.id));
   const sec=(t,body,open)=>'<details class="regles"'+(open?' open':'')+'><summary>'+t+'</summary>'+body+'</details>';
   return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><h2>Guide de Wood Bowl</h2>'
+    +sec('Lexique : les mots du jeu',lexiqueHTML(),guide==='lexique')
     +sec('Monter au sommet : divisions, coupe, carrière','<ul>'
       +'<li><b>Quatre divisions</b><span>Ligue des Tavernes, des Comtés, des Royaumes, puis le Grand Bol de Bois. Les 2 premiers montent, le dernier descend. Plus haut : adversaires plus forts, meilleurs joueurs au marché, recettes plus grosses.</span></li>'
       +'<li><b>La Coupe du Gourdin</b><span>À élimination directe, avec 2 invités d\'autres divisions. Les tours se jouent juste après les journées 3, 6 et 9 : vos joueurs enchaînent deux matchs. Vous pouvez faire tourner l\'effectif.</span></li>'
@@ -1246,6 +1272,9 @@ function action0(b,ev){
     case'levier':{const l=leviersCache.r&&leviersCache.r.leviers[Number(v)];if(l&&l.app){if(l.app.compo)choisirTitulaires(moiT());else Object.assign(S.choix,l.app);if(S.choix.pot&&(moiT().or<COUT_POT||huissiers(S)))S.choix.pot=false;Son.jouer('bascule')}break}
     case'tuto':if(v==='suiv')tutoAller(tuto+1);else if(v==='prec')tutoAller(tuto-1);else if(v==='go'){guide=false;tutoAller(0)}else tutoAller(-1);return true;
     case'auto':choisirTitulaires(moi);Son.jouer('bascule');break;
+    case'coach':{choisirTitulaires(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});
+      const rc=S.rapport;Object.assign(S.choix,{consigne:(rc&&rc.conseil)||'normal',tactique:(rc&&rc.tacConseil)||'equilibre',pot:false,marque:null,ordres:{}});
+      informer('Équipe réglée par le coach','Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+'. Vous pouvez tout retoucher.','bascule');break}
     case'stade':{const B=STADE[v],n=nivStade(moi,v);demander('Construire : '+B.niv[n+1]+' ?',esc(B.effet(n+1))+'. Coût : <b>'+B.cout[n]+' po</b>, définitif.','Payer '+B.cout[n]+' po',()=>{const r=ameliorerStade(S,v);if(r)informer('Travaux impossibles',esc(r),'refus');else{Son.jouer('piece');informer('Travaux terminés',esc(B.niv[n+1])+' est prêt'+(v==='tribunes'||v==='buvette'?'e':'')+'. '+esc(B.effet(n+1))+'.','fanfare')}});break}
     case'arrivee':{const a=S.inter.arrivees[id];if(!a)break;const oui=v==='1';
       const go=()=>{const r=reponseArrivee(S,id,oui);if(r)informer(oui||a.k==='depart'?'C\'est réglé':'Refus',esc(r),oui?'piece':'refus')};
