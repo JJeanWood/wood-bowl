@@ -152,10 +152,13 @@ function demarrerSaison(S){
 /* LABO : les offres privées de chaque club. Leur nombre dépend du chineur et de l'attractivité du club.
    Achat immédiat, au prix affiché : pas d'enchère, personne d'autre ne les voit. */
 function marchePrive(S,T){
-  const n=1+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier;const out=[];const b=kk(T,'chin','bruit');
-  for(let i=0;i<n;i++){const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+Math.max(0,niv(T,'chin')),{poste:pick(POSTE_IDS),jeune:R()<.25});
+  const g=G(S,T),an=g.annonce;delete g.annonce;
+  const n=1+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier+(an?1:0);const out=[];const b=kk(T,'chin','bruit');
+  for(let i=0;i<n;i++){const vise=an&&i<2&&R()<(an.niv>1?.95:.75);
+    const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
     p.prixP=Math.max(5,Math.round(valeur(p)*1.15*(1-kk(T,'chin','remise')/100)));const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;out.push(p)}
   return out}
+const ANNONCE_PRIX={1:8,2:20};
 function renouvelerPrives(S){humains(S).forEach(T=>{G(S,T).marcheP=marchePrive(S,T)})}
 function marcheCommun(S){
   const H=humains(S);let n=clamp(H.length+3,6,12);if(S.phase==='inter')n=Math.min(16,n+Math.ceil(H.length/2));
@@ -232,9 +235,12 @@ function appliquerAction(S,T,a){
   if(!T||!estH(T)||!a)return{erreur:'Action inconnue.'};
   courant(S);const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
   switch(a.k){
+    case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
+      if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
+      T.or-=cout;G(S,T).annonce={poste:a.poste,niv};return ok('Annonce parue : les réponses arriveront avec vos prochaines offres privées.')}
     case'prive':{const L=G(S,T).marcheP||[];const p=L.find(x=>x.id===a.id);if(!p)return ko('Cette offre n\'existe plus.');
       if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(T.joueurs.length>=MAX_EFFECTIF)return ko('Effectif complet ('+MAX_EFFECTIF+' joueurs).');if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
-      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;p.titulaire=false;p.entr='repos';p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
+      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;p.titulaire=false;p.entr='repos';p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
     case'embaucher':{const c=g.candidats&&g.candidats[a.role]&&g.candidats[a.role][a.i];if(!c)return ko('Ce candidat n\'est plus disponible.');
       if(T.or<c.prime)return ko('Il vous faut '+c.prime+' po.');if(huissiers(S,T))return ko('Les huissiers bloquent les embauches.');
@@ -315,7 +321,7 @@ function vuePour(S,id){
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});
       if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);
-      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);return{id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,vu:p.vu,h:p.h}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
+      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);return{id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
   });
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>T.joueurs.forEach(cacher));
   if(V.draft&&V.draft.vivier)V.draft.vivier.forEach(cacher);

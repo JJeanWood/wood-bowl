@@ -224,13 +224,25 @@ function carteEnchere(p,moi){
     +'<button class="discret or" data-l="miser" data-id="'+p.id+'">'+(mise!==undefined?'Modifier':'Miser')+'</button>'+(mise!==undefined?'<button class="discret" data-l="retirer" data-id="'+p.id+'">Retirer</button>':'')+'</div></div>';
 }
 const carteDraft=carteEnchere;
+/* LABO : l'onglet des offres privées, et les petites annonces */
+function vueOffres(moi,priv){const g=moi.gest||{},an=g.annonce;if(!LG.annPoste)LG.annPoste='Coureur';
+  let h='<div class="panneau"><b>Vos offres privées</b><p class="note">Des joueurs que votre chineur et la réputation de votre club vous ont trouvés, à vous seul. Achat immédiat au prix affiché, sans enchère. Plus votre chineur est bon et votre club attractif, plus il y en a. Elles se renouvellent après chaque match.</p>'
+    +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+moi.joueurs.length+' / '+MAX_EFFECTIF+'</b>joueurs</span></div></div>';
+  h+=priv.length?'<div class="effectif lg-vivier">'+priv.map(p=>carteOffre(p,moi)).join('')+'</div>':'<div class="panneau">Plus d\'offre privée pour l\'instant : les prochaines arrivent après le match.</div>';
+  h+='<div class="panneau lg-annonce"><b>Les petites annonces</b>';
+  if(an)h+='<p class="note">Votre annonce est parue : <b>'+an.poste.toLowerCase()+'</b>'+(an.niv>1?', en gros titres':'')+'. Les réponses arriveront avec vos prochaines offres privées, après le match.</p></div>';
+  else h+='<p class="note">Vous cherchez un poste précis ? Passez une annonce : avec vos prochaines offres, une offre de plus, et jusqu\'à deux joueurs de ce poste. <b>Petite annonce</b> ('+ANNONCE_PRIX_UI[1]+' po) : de bonnes chances. <b>Gros titres</b> ('+ANNONCE_PRIX_UI[2]+' po) : presque sûr, et de meilleurs joueurs.</p>'
+    +'<label class="lg-mini large">Poste recherché<select data-sel="ann:poste">'+POSTE_IDS.map(k=>'<option value="'+k+'"'+(LG.annPoste===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+    +'<div class="ligne-boutons"><button class="discret" data-l="annonce" data-v="1"'+(moi.or<ANNONCE_PRIX_UI[1]||LG.occupe?' disabled':'')+'>Petite annonce · '+ANNONCE_PRIX_UI[1]+' po</button><button class="discret or" data-l="annonce" data-v="2"'+(moi.or<ANNONCE_PRIX_UI[2]||LG.occupe?' disabled':'')+'>Gros titres · '+ANNONCE_PRIX_UI[2]+' po</button></div></div>';
+  return h}
+const ANNONCE_PRIX_UI={1:8,2:20};
 /* LABO : une offre privée, achetable tout de suite au prix affiché */
 function carteOffre(p,moi){const vu=p.vu||null,b=vu?kk(moi,'chin','bruit'):0;
   const q=vu?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;const peut=moi.or>=p.prixP&&moi.joueurs.length<MAX_EFFECTIF;
   return'<div class="carte lg-carte">'+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span></div>'
     +(vu?jaugesJoueur(q,vu,b):jaugesJoueur(q))+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu?vu.m:0))+(b?' (estimé)':'')+' · environ '+salaire(q)+' po par match</div></div>'
-    +'<div class="achat"><div style="font-size:12px;color:var(--creme-sourde);text-align:center">prix</div><div class="prix-po num">'+p.prixP+' po</div><button class="discret or" data-l="prive" data-id="'+p.id+'"'+(peut&&!LG.occupe?'':' disabled')+'>Acheter</button></div></div>'}
+    +(p.annonce?'':'')+'<div class="achat">'+(p.annonce?'<div class="puce" style="margin-bottom:4px">Réponse à votre annonce</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">prix</div><div class="prix-po num">'+p.prixP+' po</div><button class="discret or" data-l="prive" data-id="'+p.id+'"'+(peut&&!LG.occupe?'':' disabled')+'>Acheter</button></div></div>'}
 /* un joueur déjà dans votre club, vu pendant la draft (notes exactes, sans mise) */
 function carteMienne(p){
   return'<div class="carte lg-carte mien">'+vignette(p,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
@@ -278,14 +290,15 @@ function vueMercato(){
   const L=LG.L,E=L.etat,moi=monEquipe();if(!moi)return'';
   const lot=(LG.vue&&LG.vue.marche)||[],ouvert=!!(E.encheres&&E.encheres.tour)&&lot.length>0;
   const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
-  let h='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):'Le marché rouvre après le prochain match, avec de nouveaux joueurs.')+'</p>'
+  const priv=(moi.gest&&moi.gest.marcheP)||[];
+  let h='<div class="sous lg-merc" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(LG.mercOng!=='prive')+'">Enchères</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(LG.mercOng==='prive')+'">Offres privées'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button></div>';
+  if(LG.mercOng==='prive')return h+vueOffres(moi,priv);
+  h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):'Le marché rouvre après le prochain match, avec de nouveaux joueurs.')+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+moi.joueurs.length+' / '+MAX_EFFECTIF+'</b>joueurs</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mêmes règles qu\'à la draft : mises secrètes, le plus offrant paie la deuxième offre + 1 po. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.</p>':'')+'</div>';
   if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
   if(ouvert)h+='<div class="effectif lg-vivier">'+lot.filter(p=>typeof passeFiltres!=='function'||passeFiltres(p)).slice().sort((a,b)=>(b.plancher||0)-(a.plancher||0)).map(p=>carteEnchere(p,moi)).join('')+'</div>';
-  const priv=(moi.gest&&moi.gest.marcheP)||[];
-  h+='<div class="panneau" style="margin-top:12px"><b>Vos offres privées</b><p class="note">Des joueurs que votre chineur et la réputation de votre club vous ont trouvés, à vous seul. Achat immédiat au prix affiché, sans enchère. Plus votre chineur est bon et votre club attractif, plus il y en a. Elles se renouvellent après chaque match.</p></div>'
-    +(priv.length?'<div class="effectif lg-vivier">'+priv.map(p=>carteOffre(p,moi)).join('')+'</div>':'<div class="panneau">Plus d\'offre privée pour l\'instant.</div>');
+
   const M=E.mercato;
   if(M&&(M.ventes.length||M.jeunes.length))h+='<div class="panneau" style="margin-top:12px"><b>Dernier mercato</b><p class="note" style="margin-top:4px">'+M.ventes.map(v=>esc(v.nom)+' ('+POSTES[v.poste].court+') → '+esc(v.clubNom)+' pour '+v.prix+' po'+(v.second?' <small>(devant '+esc(v.second.clubNom)+')</small>':'')).concat(M.jeunes.map(j=>esc(j.nom)+' rejoint '+esc((E.teams[j.club]||{}).court||'')+' (centre de formation)')).join('<br>')+'</p></div>';
   else if(!ouvert)h+='<div class="panneau">Aucune recrue au dernier mercato.</div>';
@@ -605,6 +618,7 @@ document.addEventListener('change',ev=>{
   const b=ev.target;if(!b||!b.dataset||(S&&!S.enLigue)||(!S&&ecran!=='multi'))return;
   const c=b.dataset.sel;if(!c)return;const v=b.value,L=LG.L;
   if(c.startsWith('hap:')){LG.hap[c.slice(4)]=v;rendre();return}
+  if(c==='ann:poste'){LG.annPoste=v;return}
   if(c.startsWith('cs:')){LG.cs[c.slice(3)]=v;return}
   if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'?v==='1':Number(v)}});return}
 });
@@ -648,6 +662,8 @@ document.addEventListener('click',ev=>{
     case'adjoint':faire({action:'adjoint',ligue:L.id,club:id,oui:v==='1'});return;
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
+    case'mercOng':LG.mercOng=v;break;
+    case'annonce':{const cout=ANNONCE_PRIX_UI[v>1?2:1],po=LG.annPoste||'Coureur';demander((v>1?'Gros titres':'Petite annonce')+' : '+po.toLowerCase()+' ?','Coût : <b>'+cout+' po</b>. Les réponses arriveront avec vos prochaines offres privées, après le match.','Payer '+cout+' po',()=>{geste({k:'annonce',poste:po,niv:Number(v)},(r,ok)=>{if(ok){Son.jouer('piece');informer('Annonce parue',esc(r.msg||''))}})});break}
     case'prive':{const moi=monEquipe();const p=moi&&((moi.gest&&moi.gest.marcheP)||[]).find(x=>x.id===id);if(!p)break;
       demander('Recruter '+p.nom+' ?','Prix : <b>'+p.prixP+' po</b>, tout de suite, sans enchère. Salaire d\'environ '+salaire(p)+' po par match.','Payer '+p.prixP+' po',()=>{geste({k:'prive',id},(r,ok)=>{if(ok){Son.jouer('piece');informer('Recrue',esc(r.msg||''))}})});break}
     case'miser':{const lot=L.etat.draft?L.etat.draft.vivier:(LG.vue&&LG.vue.marche)||[];const p=lot.find(x=>x.id===id),moi=LG.vue&&LG.vue.club,m=Math.floor(Number(LG.saisie[id]!==undefined?LG.saisie[id]:LG.mises[id]));if(!p||!moi)break;
