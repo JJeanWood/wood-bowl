@@ -1989,7 +1989,7 @@ function choisirTitulairesSiVide(T){if(T.joueurs.filter(p=>p.titulaire&&dispo(p)
 function convertirPortraits(o){
   /* tous les portraits connus, joueurs ET joueuses (oublier les joueuses leur faisait perdre leur visage à chaque ouverture de la partie) */
   const tous=new Set();[PORTRAITS,PORTRAITS_F].forEach(P=>Object.values(P).forEach(d=>Object.values(d).forEach(l=>l.forEach(k=>tous.add(k)))));Object.values(PORTRAITS_MASTO).forEach(l=>l.forEach(k=>tous.add(k)));
-  const conv=(race,t)=>{const k=typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));return tous.has(k)||k.startsWith('leg/')?k:race+'0'};
+  const conv=(race,t)=>{const k=typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));return tous.has(k)||k.includes('/')?k:race+'0'}; /* les légendes (leg/, amis/…) gardent toujours leur portrait */
   o.teams.forEach(T=>T.joueurs.forEach(p=>{p.tete=conv(p.race,p.tete)}));
   (o.marche||[]).forEach(p=>{p.tete=conv(p.race,p.tete)});
   (o.fame||[]).forEach(f=>{f.tete=conv(f.race,f.tete)});(o.morts||[]).forEach(f=>{if(f.race)f.tete=conv(f.race,f.tete)});
@@ -2002,6 +2002,9 @@ function convertirPortraits(o){
   const reparer=p=>{if(!p||p.leg||typeof p.tete!=='string'||!tous.has(p.tete))return;const f=p.sexe==='f';
     if(f!==estF(p.tete)&&(!f||aPortraitF(p.race,'std'))){p.tete=null;p.tete=choisirPortrait(o,p.race,p.veteran?'veteran':p.jeune&&!p.saisons?'jeune':'std',p.sexe,p.espece)}};
   o.teams.forEach(T=>T.joueurs.forEach(reparer));(o.marche||[]).forEach(reparer);
+  /* une légende retrouve toujours son portrait (réparation : celles des amis perdaient le leur à l'ouverture de la partie) */
+  const portraitLeg=p=>{if(!p||!p.leg||typeof legendeDe!=='function')return;const L=legendeDe(p.leg);if(!L)return;const t=L.img||('leg/'+L.id);if(p.tete!==t)p.tete=t};
+  o.teams.forEach(T=>T.joueurs.forEach(portraitLeg));(o.marche||[]).forEach(portraitLeg);(o.legAttente||[]).forEach(x=>portraitLeg(x&&x.p));
 }
 function vedettesV2(o){const f=p=>{if(p&&p.trait==='vedette'&&!p.vedV2&&!p.leg){p.vedV2=1;p.f=clamp(p.f+8,10,99);p.v=clamp(p.v+2,10,99);p.t=clamp(p.t+2,10,99);STATS.forEach(k=>{p.cap[k]=clamp(Math.max(p.cap[k]+8,p[k]),p[k],99)})}};(o.teams||[]).forEach(T=>T.joueurs.forEach(f));(o.marche||[]).forEach(f);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>f(a&&a.p?a.p:a))}
 function migrerCarriere(o){if(!o.teams)return;if(!o.div){o.div=4;o.divMax=4}(o.teams||[]).forEach(T=>T.joueurs.forEach(assurerCarriere));(o.marche||[]).forEach(assurerCarriere);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>assurerCarriere(a.p));if(o.coupe===undefined){if(o.phase==='saison'&&(o.jour||0)<=2)nouvelleCoupe(o);else o.coupe=null}if(o.coupe&&o.coupe.invites)o.coupe.invites.forEach(T=>T.joueurs.forEach(assurerCarriere))}
