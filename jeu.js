@@ -378,7 +378,7 @@ function vueVestiaireAncien(){
   if(ent){
     if(marques<5&&valides>=5)h+='<p class="note alerte">Vous n\'avez désigné que '+pl(marques,'titulaire')+' : les premiers du banc complètent l\'équipe.</p>';
     if(valides<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront l\'équipe. Passez au marché.</p>';
-    if(marques>NB_TIT)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 5 plus en forme débuteront.</p>';
+    if(marques>NB_TIT)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 6 meilleurs débuteront. Retirez-en un.</p>';
     h+='<p class="note">L\'entraînement de chaque joueur est gardé d\'une semaine à l\'autre. La barre claire derrière chaque note montre son plafond : plus on s\'en approche, plus les progrès ralentissent.</p>';
     h+='<button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button>';
   }
