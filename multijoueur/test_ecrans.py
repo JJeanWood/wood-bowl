@@ -183,7 +183,8 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran_matchs.png', full_page=True)
         await clic('[data-l="onglet"][data-v="ligue"]')
         verifier('Derniers résultats' in await txt(), 'résultats de la journée sur l\'accueil de la ligue')
-        await clic('[data-l="onglet"][data-v="gazette"]'); await pg.wait_for_timeout(600)
+        verifier(await pg.locator('[data-l="onglet"][data-v="gazette"]').count() == 0, 'plus d\'onglet Gazette en double')
+        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(600); await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
         verifier(await solo() and await pg.locator('article.gazette').count() == 1 and await pg.evaluate("S.gazettes.length") == 1, 'la gazette du solo, avec mon numéro de ligue')
         n = await pg.locator('.sommaire [data-act="pageG"]').count()
         for k in range(n):
