@@ -112,6 +112,7 @@ function reglagesPropres(src,avantDepart){
   if(r.allerSimple!==undefined)o.allerSimple=!!r.allerSimple;
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
+  if(r.amical!==undefined)o.amical=!!r.amical;
   if(avantDepart){ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
   return o;
 }

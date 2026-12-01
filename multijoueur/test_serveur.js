@@ -20,7 +20,7 @@ const H=3600000;
   const D=(uid,q)=>J.demande(db,uid,q,now);
   /* --- inscriptions --- */
   verifier((await D(null,{action:'creer'})).erreur,'sans connexion : refus');
-  const c=await D('u0',{action:'creer',nom:'Ligue <b>test</b>',pseudo:'Juju',club:{nom:'Les Gros Bras',peuple:'orque',couleur:'#aa0000'},reglages:{budget:300,heure:21,jours:[1,3,5],nimporte:1}});
+  const c=await D('u0',{action:'creer',nom:'Ligue <b>test</b>',pseudo:'Juju',club:{nom:'Les Gros Bras',peuple:'orque',couleur:'#aa0000'},reglages:{budget:300,heure:21,jours:[1,3,5],nimporte:1,amical:false}});
   verifier(c.ok&&/^[A-Z]{6}$/.test(c.code),'création de ligue avec code de 6 lettres');
   const L=c.ligue;verifier(!/[<>]/.test(B.ligues[0].nom),'nom nettoyé');verifier(B.ligues[0].reglages.budget===300&&B.ligues[0].reglages.nimporte===undefined,'réglages filtrés');
   const NOMS=['Hugo','Léa','Sam','Inès','Tom','Zoé','Max'];

@@ -261,3 +261,11 @@ Pas de bonus ou de malus de peuple par poste. Le peuple compte déjà par les sy
   - Le Formateur : le club qui fait le plus jouer ses 21 ans ou moins.
   - Tous les clubs y ont droit, ceux de l'ordinateur compris. Page « Le palmarès » de la gazette de fin de saison.
 - **Les ambitions aussi en ligue** (dès la saison 2) : chaque ami choisit son **défi secret** parmi trois. Personne d'autre ne le voit ; tous les défis sont révélés dans la gazette de fin de saison (réussi : 30 po).
+
+## Prise en main des nouveaux (01/12/2026) — dans le Labo, pas encore dans l'appli
+- **Match amical** en ligue : le premier match de chaque saison ne compte pas (ni points, ni argent, ni blessures, ni fatigue). Joué sur une copie de l'état (`jouerAmical` dans moteur.js), gazette marquée « Match amical ». Réglage commissaire « Match amical » (oui/non), `reglages.amical`.
+- **Absents** : sans nouveaux ordres, les derniers réglages sont repris pendant deux matchs (`g.derniersOrdres`, `g.absent`), puis pilote automatique.
+- **« Prêt pour le match ? »** : la feuille de match rappelle les trois essentiels (titulaires, entraînement, consigne) et propose **« Régler comme le coach »** (`data-act="coach"`).
+- **Tactique avancée** repliable : plan de jeu, marquage, arbitre, ordres aux joueurs. Ouverte si on l'a ouverte (`localStorage wb-tac`) ou si un réglage n'est pas celui par défaut.
+- **Lexique** dans le Guide (`LEXIQUE`, `lexiqueHTML`), lien « Un mot inconnu ? » sur la feuille de match.
+- Onglets de la ligue sur deux lignes sur téléphone.
