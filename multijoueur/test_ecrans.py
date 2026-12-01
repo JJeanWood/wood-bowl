@@ -20,6 +20,7 @@ INIT = "window.__SRC=" + json.dumps(source) + ";\n" + fausse + r"""
       let ordres=null,gaz=null,gazettes=[];if(moi){const o=B.ordres.find(x=>x.ligue_id===id&&x.club_index===moi.club_index&&x.journee===L.version+1);ordres=o?copie(o.contenu):null;
         const tri=(a,b)=>a.saison-b.saison||a.journee-b.journee;gazettes=B.gazettes.filter(g=>g.ligue_id===id&&g.club_index===moi.club_index).sort(tri).map(g=>copie(g.contenu));const c=B.gazettes.filter(g=>g.ligue_id===id&&g.club_index===-1).sort(tri).pop();gaz={commune:c?copie(c.contenu):null}}
       return{L,clubs,vue:moi?copie(B.vues[id+':'+moi.club_index]||null):null,mises,ordres,gaz,gazettes}},
+    async editions(id){const tri=(a,b)=>b.saison-a.saison||b.journee-a.journee;return B.gazettes.filter(g=>g.ligue_id===id&&g.club_index===-1).sort(tri).slice(0,40).map(g=>copie(g.contenu))},
     async envoyerOrdres(id,club,journee,contenu){B.ordres=B.ordres.filter(x=>!(x.ligue_id===id&&x.club_index===club&&x.journee===journee));B.ordres.push({ligue_id:id,club_index:club,journee,contenu:copie(contenu)});return{ok:true}},
     async miser(id,club,tour,joueur,montant){B.encheres=B.encheres.filter(e=>!(e.ligue_id===id&&e.club_index===club&&e.tour===tour&&e.joueur_id===joueur));B.encheres.push({ligue_id:id,club_index:club,tour,joueur_id:joueur,montant});return{ok:true}},
     async retirer(id,club,tour,joueur){B.encheres=B.encheres.filter(e=>!(e.ligue_id===id&&e.club_index===club&&e.tour===tour&&e.joueur_id===joueur));return{ok:true}}
@@ -175,6 +176,12 @@ async def main():
         for k in range(2):
             await clic('[data-l="lancer"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600)
         await clic('[data-l="onglet"][data-v="ligue"]'); verifier('journée 2 sur 14' in await txt(), 'une journée jouée')
+        await clic('[data-l="onglet"][data-v="matchs"]'); await pg.wait_for_timeout(500)
+        verifier('journée 1' in await txt() and await pg.locator('.lg-match').count() == 4, 'onglet « Les matchs » : les 4 matchs de la journée')
+        await clic('.lg-match-tete'); await pg.wait_for_timeout(200)
+        verifier(await pg.locator('.lg-recit p').count() >= 3 and 'du match' in await txt(), 'récit complet d\'un autre match')
+        await pg.screenshot(path=SORTIE + '/ecran_matchs.png', full_page=True)
+        await clic('[data-l="onglet"][data-v="ligue"]')
         verifier('Derniers résultats' in await txt(), 'résultats de la journée sur l\'accueil de la ligue')
         await clic('[data-l="onglet"][data-v="gazette"]'); await pg.wait_for_timeout(600)
         verifier(await solo() and await pg.locator('article.gazette').count() == 1 and await pg.evaluate("S.gazettes.length") == 1, 'la gazette du solo, avec mon numéro de ligue')
