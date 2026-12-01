@@ -155,7 +155,7 @@ Ligue : geste `vestiaire {v}` (ligue.js) et relais `vest` dans `LigueSolo`. À n
 
 ## Légendes sur mesure des amis (30/11/2026)
 
-Portraits dans `img/amis/` (pas encore branchés dans le jeu). Pouvoirs à équilibrer avec les autres légendes pendant la phase d'ajustement.
+Portraits dans `img/amis/` (pas encore branchés dans le jeu). Futures légendes piliers de l'ordinateur (aucune légende pilier pour l'instant) : `img/legendes_piliers/` (rhinocéros, yéti, saurien). Pouvoirs à équilibrer avec les autres légendes pendant la phase d'ajustement.
 
 | Légende | Peuple, poste | Devise / caractère | Pouvoir retenu |
 |---|---|---|---|
@@ -165,6 +165,7 @@ Portraits dans `img/amis/` (pas encore branchés dans le jeu). Pouvoirs à équi
 | **Grexouille la Fripouille** (légende de Greg's, `greg_chaos.jpg`) | Chaos (peuple qui n'existe dans le jeu que par lui), passeur | le chaos : il veut être chaotique, mais aime jouer sa stratégie | « Passes folles » : +8 % en attaque, −3 % de possession. Seul de son peuple : jamais de sang pur ni de clan, compte comme un peuple pour « bric et broc ». Notes de passeur dans la moyenne des légendes passeurs. Clin d'œil possible : « mal du pays » avec texte spécial (l'appel des dieux sombres) |
 | **Thorgrim Frappe-d'Abord** (légende de Thomas, `thomas_nain.jpg`) | nain, cogneur | « Hit first, hit hard, no mercy » — bourru | « Pas de quartier » : au 1er temps fort, son équipe charge à coup sûr ; ses coups font +40 % ; il cible en priorité un adversaire déjà sonné ou blessé ; jamais garde du corps |
 | **Boucles d'Or** (légende de Nathan, `nathan_gobelin.jpg`) | gobelin, coureur (à confirmer) | espiègle, jeune, boucles blondes ; devise à venir | « Chapardage », version modérée (à surveiller, Juju craint qu'il soit redoutable) : +2 points de possession (moitié du Meneur de jeu) ; une seule tentative de but en douce par match, réussie 1 fois sur 3, et l'arbitre la voit 1 fois sur 2 (but refusé, jaune) |
+| **Légende d'Adrien** (nom à choisir, `adrien_tortue.jpg`) | tortue-dragon (espèce unique), pilier | mur vivant, lent et inébranlable | « Carapace de Jade » (mélange retenu, à équilibrer) : +8 % en défense pour l'équipe tant qu'il est sur le terrain ; intercepte 1 coup sur 3 destiné à n'importe quel coéquipier (en plus de la protection normale des passeurs) et n'est jamais blessé en interceptant (sonné au pire) ; ne perd que la moitié de la forme normale à chaque match |
 
 Génération des images : lancer **une image à la fois** sur ComfyUI (les lots de 3-4 images restaient bloqués longtemps).
 
