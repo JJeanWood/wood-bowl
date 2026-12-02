@@ -8,16 +8,16 @@ const POUVOIRS={
   finisseur:{nom:'Finisseur',desc:"Ne rate rien : tente sa chance plus souvent, et il lui suffit de dépasser la défense de 5 % pour marquer (au lieu de 18 %)."},
   meneur:{nom:'Meneur de jeu',desc:"Confisque le ballon : votre équipe a la possession plus souvent (+4,5 points)."},
   capitaine:{nom:'Capitaine',desc:"Galvanise les siens : +5 % en attaque et en défense pour toute l'équipe."},
-  boucher:{nom:'Boucher',desc:"Son équipe frappe plus souvent (+10 %), et ses propres coups font bien plus mal."},
-  roc:{nom:'Roc',desc:"Presque impossible à blesser (85 % de ses blessures deviennent un simple sonné), et il couvre ses coéquipiers : les coups adverses font 30 % moins mal."},
+  boucher:{nom:'Boucher',desc:"Son équipe frappe plus souvent (+10 %), et ses propres coups font bien plus mal. Personne n'ose l'approcher : +4 % en défense."},
+  roc:{nom:'Roc',desc:"Presque impossible à blesser (85 % de ses blessures deviennent un simple sonné), et il couvre ses coéquipiers : les coups adverses font 30 % moins mal. Un roc en défense : +4 % en défense pour son équipe."},
   sangfroid:{nom:'Sang-froid',desc:"Grand dans les fins de match : +15 % en attaque pour l'équipe dans les trois derniers temps forts."},
-  souffle:{nom:'Second souffle',desc:"Ses coéquipiers se fatiguent moins : 5 points de forme en moins perdus par match."},
-  idole:{nom:'Idole des foules',desc:"Le public l'adore : +4 po à chaque match joué et la ferveur grimpe plus vite."},
-  esquive:{nom:'Insaisissable',desc:"Esquive un coup sur deux."},
-  charmeur:{nom:'Charmeur',desc:"L'arbitre ne lui met jamais de carton."},
-  ombre:{nom:"Lame dans l'ombre",desc:"À chaque temps fort, 11 % de chances d'éliminer discrètement un adversaire."},
+  souffle:{nom:'Second souffle',desc:"Ses coéquipiers se fatiguent moins : 5 points de forme en moins perdus par match. Et dans le dernier tiers du match, le second souffle : +10 % en attaque."},
+  idole:{nom:'Idole des foules',desc:"Le public l'adore : +4 po à chaque match joué et la ferveur grimpe plus vite. Le public pousse : +5 % en attaque à domicile, +2 % à l'extérieur."},
+  esquive:{nom:'Insaisissable',desc:"Esquive un coup sur deux, et on ne le rattrape pas, même balle au pied : +4 % en attaque."},
+  charmeur:{nom:'Charmeur',desc:"L'arbitre ne lui met jamais de carton, et penche un peu pour son équipe : +3 % en attaque et en défense."},
+  ombre:{nom:"Lame dans l'ombre",desc:"À chaque temps fort, 17 % de chances d'éliminer discrètement un adversaire. Le danger rôde : son équipe gagne +3 % en défense, l'adversaire n'ose plus s'avancer."},
   roublard:{nom:'Roublard',desc:"Marque en douce : 6 % de chances à chaque temps fort, et l'arbitre ne voit rien une fois sur deux."},
-  artificier:{nom:'Artificier',desc:"Arme secrète deux fois par match, et elle rate rarement."}
+  artificier:{nom:'Artificier',desc:"Arme secrète deux fois par match, et elle rate rarement. Ses explosions désorganisent l'adversaire : +4 % en attaque."}
 };
 /* bf, bv, bt : bonus de force, vitesse, balle par rapport à un joueur moyen de son peuple et de son poste */
 const LEGENDES=[
@@ -63,12 +63,12 @@ const LEGENDES=[
 Object.assign(POUVOIRS,{
   delire:{nom:"Qu'attendons-nous ?!",desc:"Quand son équipe est menée ou part outsider : +15 % en attaque et en défense. Il charge deux fois plus souvent."},
   maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Le ballon passe par lui : son équipe a un peu plus souvent le ballon et joue 1 % mieux, en attaque comme en défense. Il voit le jeu avant tout le monde : quand l'adversaire choisit le plan qui contre celui de son équipe, il n'en tire que la moitié du bonus. Et on ne l'attrape jamais : il esquive un coup sur deux, visé ou non (l'agresseur raté prend un jaune une fois sur deux) ; un coup qui le touche est d'un cran moins grave ; bombes, charges et mêlées générales passent à côté de lui ; il ne meurt jamais. Plus on s'acharne sur lui, plus son équipe en profite : chaque adversaire qui le cible donne +3 % en attaque et en défense, et chaque coup qu'on lui destine encore +4 % (jusqu'à +32 %)."},
-  sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +8 % en attaque."},
+  sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +8 % en attaque. Avec un autre plan, il harcèle quand même : +4 % en défense."},
   folie:{nom:'Passes folles',desc:"+10 % en attaque, mais −2 points de possession : ça part dans tous les sens."},
-  quartier:{nom:'Pas de quartier',desc:"Son équipe charge un peu plus souvent (+12 %) et à coup sûr au premier temps fort. Ses coups sont presque deux fois plus violents, et il achève en priorité un adversaire déjà touché. Jamais garde du corps."},
+  quartier:{nom:'Pas de quartier',desc:"Son équipe charge un peu plus souvent (+12 %) et à coup sûr au premier temps fort. Ses coups sont presque deux fois plus violents, et il achève en priorité un adversaire déjà touché. La peur qu'il inspire donne +3 % en attaque à son équipe. Jamais garde du corps."},
   chapardage:{nom:'Chapardage',desc:"+1 point de possession. Une fois par match, il tente un but en douce : réussi un peu plus d'une fois sur trois, et repéré par l'arbitre une fois sur trois."},
   carapace:{nom:'Carapace de Jade',desc:"+7 % en défense. Il intercepte un coup sur quatre destiné à un coéquipier, sans jamais être blessé en interceptant. Il se fatigue deux fois moins."},
-  punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups sont deux fois plus violents. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent."},
+  punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups sont deux fois plus violents. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent. Le spectacle galvanise son équipe : +4 % en attaque."},
   envol:{nom:"L'Envol",desc:"Une fois par match, sa tentative ignore 35 % de la défense. Les coups contre lui ratent une fois sur quatre. Il se fatigue un quart de moins."},
   marionnette:{nom:'Le Marionnettiste',desc:"Avec un stratège, il devine toujours le plan d'un adversaire de l'ordinateur. En match, une fois sur deux, il corrige le plan de son équipe pour contrer celui d'en face."}
 });

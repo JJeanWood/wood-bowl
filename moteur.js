@@ -919,6 +919,19 @@ function notes(c,rec){
   if(aPouvoir(P,'sang')&&c.tactique==='pressing')att*=LEG_K.sangAtt;
   if(aPouvoir(P,'folie'))att*=LEG_K.folieAtt;
   if(aPouvoir(P,'carapace'))def*=LEG_K.carapaceDef;
+  /* LABO : remise à niveau des pouvoirs du bas du classement (chacun dans son style) */
+  {const B=LEG_B,ph=c.phase||0;
+    if(aPouvoir(P,'esquive'))att*=B.esquive;                       /* on ne le rattrape pas, même balle au pied */
+    if(aPouvoir(P,'punk'))att*=B.punk;                             /* le spectacle galvanise */
+    if(aPouvoir(P,'charmeur')){att*=B.charmeur;def*=B.charmeur}    /* l'arbitre penche un peu pour son équipe */
+    if(aPouvoir(P,'idole'))att*=c.dom?B.idoleDom:B.idoleExt;      /* le public pousse */
+    if(aPouvoir(P,'souffle')&&ph>=5)att*=B.souffle;                /* le second souffle */
+    if(aPouvoir(P,'artificier'))att*=B.artificier;                 /* les explosions désorganisent */
+    if(aPouvoir(P,'boucher'))def*=B.boucher;                       /* personne n'ose l'approcher */
+    if(aPouvoir(P,'roc'))def*=B.roc;                               /* un roc en défense */
+    if(aPouvoir(P,'sang')&&c.tactique!=='pressing')def*=B.sang;    /* il harcèle quand même */
+    if(aPouvoir(P,'quartier'))att*=B.quartier;
+    if(aPouvoir(P,'ombre'))def*=B.ombre}                           /* le danger rôde : l'adversaire n'ose plus s'avancer */                     /* la peur qu'il inspire */
   if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
   /* La Jambe : plus on s'acharne sur lui (adversaires sur le terrain qui le ciblent), plus son équipe en profite */
   if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||(q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===J.id)).length;const k=(1+LEG_K.maitreAtt*n)*(1+LEG_K.maitreFeu*Math.min(c.feu||0,8));att*=k;def*=k}}
@@ -941,7 +954,9 @@ function notes(c,rec){
 const CUMUL={seuil:1.35,pente:.5,mesure:null};
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
-const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1.01,maitrePoss:.01,maitreFeu:.04,marioSwitch:.52};
+const LEG_OMBRE=.17;
+const LEG_B={esquive:1.04,punk:1.04,charmeur:1.03,idoleDom:1.05,idoleExt:1.02,souffle:1.10,artificier:1.04,boucher:1.04,roc:1.04,sang:1.04,quartier:1.03,ombre:1.03};
+const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1.012,maitrePoss:.01,maitreFeu:.04,marioSwitch:.52};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)+(aPouvoir(P,'maitre')?LEG_K.maitrePoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
@@ -1082,7 +1097,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       const base={prudent:.08,normal:.16,brutal:.3}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0);
       /* spécialité elfe noir : l'assassinat */
       let asn=null;if((C[h].nAsn||0)<2)C[h].terrain.forEach(p=>{const om=C[h].tactique==='ombres',spe=om?Math.max(25,p.sp||0):(p.sp||0);if(!asn&&!p.temp&&p.race==='elfenoir'&&spe>=20&&R()<spe/SPE.asn*(fxDe(C[h]).lune||(om&&C[h].sigN>=2)?2:1))asn=p});
-      if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<.11)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* au plus 2 assassinats tentés par match et par équipe */
+      if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<LEG_OMBRE)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* au plus 2 assassinats tentés par match et par équipe */
       const force1=ph===0&&(aPouvoir(C[h].terrain,'quartier')||(C[h].tactique==='belier'&&C[h].sigN>=3));
       if(asn||force1||R()<base*Math.pow(notes(C[h]).cast/45,.8)){
         const ord=p=>C[h].ordres[p.id]&&C[h].ordres[p.id].k;
