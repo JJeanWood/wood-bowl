@@ -225,9 +225,9 @@ function appliquerOrdres(S,T,o){
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
   c.coupeRot=!!o.coupeRot;
-  /* LABO : les gestes du jour de la signature (contrats des Ombres, gadgets de la Nuée, blitz du Commando) */
+  /* LABO : les gestes du jour de la signature (contrats des Ombres, gadgets de la Nuée, première charge du Bélier) */
   {const x=o.sig&&typeof o.sig==='object'?o.sig:{};const ids=v=>(Array.isArray(v)?v:[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n));
-    c.sig={contrats:ids(x.contrats),gadgets:(Array.isArray(x.gadgets)?x.gadgets:[]).filter(k=>GADGETS[k]).slice(0,2),blitz:ids(x.blitz).filter(q=>q>=1&&q<=4)}}
+    c.sig={contrats:ids(x.contrats),gadgets:(Array.isArray(x.gadgets)?x.gadgets:[]).filter(k=>GADGETS[k]).slice(0,2),charge:Number.isInteger(x.charge)?x.charge:null}}
   /* LABO : le pense-bête des joueurs adverses dangereux (privé) */
   if(o.danger&&typeof o.danger==='object'){const d={};Object.entries(o.danger).slice(0,80).forEach(([k,v])=>{v=Math.round(Number(v));if(/^\d+$/.test(k)&&v>=1&&v<=3)d[k]=v});g.danger=d}
   return{auto:false};
