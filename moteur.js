@@ -994,6 +994,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&!batT(c.tactique,o.tactique)&&R()<LEG_K.marioSwitch){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
   C.forEach((c,i)=>{const o=C[1-i];if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}}); /* contrer une signature rapporte un peu plus */
   C.forEach((c,i)=>{const o=C[1-i];if(c.tactique!=='lecture')return;const contre=!!duel[1-i];if(contre){o.tacMult=1;duel[1-i]=0}c.tacMult=Math.max(c.tacMult,c.sigN>=2?CONTRE_BONUS:1.04);duel[i]=1;sig.push({m:1,c:i,k:'lecture',retourne:contre})});
+  const coupAvance=()=>C.forEach((c,i)=>{const o=C[1-i];if(duel[i]&&c.tacMult>1&&aPouvoir(o.terrain,'maitre')){c.tacMult=1+(c.tacMult-1)/2;if(!o.coupAv){o.coupAv=1;ev.push({m:1,k:'coupAvance',c:1-i,j:o.terrain.find(p=>p.pv==='maitre').nom})}}});coupAvance(); /* La Jambe : l'adversaire qui le contre n'en tire que la moitié */
   const rec0=EXPL_OFF?null:[{},{}];
   const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
   C.forEach((c,i)=>{c.outsider=n0[i].att+n0[i].def<(n0[1-i].att+n0[1-i].def)*.97;c.chapPh=aPouvoir(c.terrain,'chapardage')?ri(0,7):9});
@@ -1040,24 +1041,24 @@ function simMatch(S,TA,TB,opts){_S=S;
     const m=minutes[ph];C[0].phase=C[1].phase=ph;
     /* LABO : les moments des signatures */
     C.forEach((c,i)=>{const o=C[1-i],oi=1-i;
-      const frappe=(fr,k)=>{const vis=o.terrain.filter(q=>!q.temp);if(!vis.length||!fr)return;const vi=pick(vis);const e={m,k:'blesse',c:i,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste};infliger(i,oi,fr,vi,'blesse',e);ev.push(e);sig.push({m,c:i,k,j:fr.nom,v:vi.nom})};
+      const frappe=(fr,k)=>{const vis=o.terrain.filter(q=>!q.temp&&q.pv!=='maitre');if(!vis.length||!fr)return;const vi=pick(vis);const e={m,k:'blesse',c:i,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste};infliger(i,oi,fr,vi,'blesse',e);ev.push(e);sig.push({m,c:i,k,j:fr.nom,v:vi.nom})};
       if(ph===0&&c.tactique==='troupeau'&&c.sigN>=3&&R()<1/3)frappe(c.terrain.find(p=>p.race==='mastodonte')||c.terrain[0],'troupeauCharge');
       if(ph===3&&c.bombe&&!c.bombeFaite){c.bombeFaite=true;const g=c.terrain.find(p=>p.race==='gobelin')||c.terrain[0];if(R()<c.bombe)frappe(g,'bombe');else sig.push({m,c:i,k:'bombeRate',j:g&&g.nom})}
       if(c.tactique==='chaos'&&R()<.2){const pour=R()<(c.sigN>=3?.7:c.sigN>=2?.6:.5),cible=pour?i:oi,autre=1-cible,x=R();
         if(x<.4&&C[cible].terrain.length){const p=pick(C[cible].terrain);butDe(cible,p,m,'but');sig.push({m,c:i,k:'chaosBut',j:p.nom,pour})}
-        else if(x<.7){const vis=C[autre].terrain.filter(q=>!q.temp),fr=C[cible].terrain[0];if(vis.length&&fr){const vi=pick(vis);const e={m,k:'blesse',c:cible,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste};infliger(cible,autre,fr,vi,'blesse',e);ev.push(e);sig.push({m,c:i,k:'chaosMelee',v:vi.nom,pour})}}
+        else if(x<.7){const vis=C[autre].terrain.filter(q=>!q.temp&&q.pv!=='maitre'),fr=C[cible].terrain[0];if(vis.length&&fr){const vi=pick(vis);const e={m,k:'blesse',c:cible,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste};infliger(cible,autre,fr,vi,'blesse',e);ev.push(e);sig.push({m,c:i,k:'chaosMelee',v:vi.nom,pour})}}
         else{C[cible].mAtt*=1.06;C[autre].mAtt*=.95;sig.push({m,c:i,k:'chaosTour',pour})}}
       if(ph===2&&c.tactique==='belier'&&c.sigN>=2&&!c.belierFait&&(c.score||0)>(o.score||0)){c.belierFait=true;o.mAtt*=.93;o.mDef*=.93;sig.push({m,c:i,k:'belier'})}
       if(c.tactique==='curee'&&c.sigN>=2&&!c.peurFaite&&c.st.blInfl>=2&&o.consigne!=='prudent'){c.peurFaite=true;o.consigne='prudent';sig.push({m,c:i,k:'cureePeur'})}
     });
     if(ph===5)C.forEach((c,i)=>{const o=C[1-i];if(c.balletN>=2&&!c.ballet2&&batT(o.tactique,c.tactique)){const t=contreDe(o.tactique);if(t&&t!==c.tactique){c.ballet2=true;c.tactique=t;c.maitN=maitrise(c.T,t);ev.push({m:m-1,k:'ballet',c:i,t,secret:!!TACTIQUES[t].secret,nt:TACTIQUES[t].nom});C.forEach((x,j)=>{const y=C[1-j];x.tacMult=1;duel[j]=0;if(batT(x.tactique,y.tactique)){x.tacMult=CONTRE_BONUS;duel[j]=1}})}}});
-    if(ph===4)C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'maitre')&&((c.score||0)<(o.score||0)||((c.score||0)===(o.score||0)&&R()<LEG_K.maitreNul))&&!batT(c.tactique,o.tactique)){c.tactique=contreDe(o.tactique);c.maitN=maitrise(c.T,c.tactique);c.tacMult=CONTRE_BONUS;o.tacMult=1;duel[i]=1;duel[1-i]=0;ev.push({m:m-1,k:'coupAvance',c:i,j:c.terrain.find(p=>p.pv==='maitre').nom})}});
+    /* LABO : La Jambe ne change plus le plan à la pause (il écraserait une signature) : il a désormais « toujours un coup d'avance » sur le pierre-feuille-ciseaux (voir plus haut) */
     if(ph===4){let chg=false;
       C.forEach((c,i)=>{const o=C[1-i];let t=null,qui='miTemps';
         if(c.mt){const d=(c.score||0)-(o.score||0);t=c.mt[d>0?'devant':d<0?'mene':'egal']||null;if(t&&(t===c.tactique||!TACTIQUES[t]||(TACTIQUES[t].secret&&!c.schOk.includes(t))))t=null}
         if(!t&&fxDe(c).ballet&&!batT(c.tactique,o.tactique)){c.balletN=c.sigN;t=contreDe(o.tactique);qui='ballet';if(t===c.tactique)t=null}
         if(t){c.tactique=t;c.maitN=maitrise(c.T,t);chg=true;ev.push({m:m-1,k:qui,c:i,t,secret:!!TACTIQUES[t].secret,nt:TACTIQUES[t].nom})}});
-      if(chg){duel[0]=duel[1]=0;C.forEach((c,i)=>{const o=C[1-i];c.tacMult=1;if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}})}}
+      if(chg){duel[0]=duel[1]=0;C.forEach((c,i)=>{const o=C[1-i];c.tacMult=1;if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}});coupAvance()}}
     const N=[notes(C[0]),notes(C[1])];
     const pA=clamp((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss+possAmis(C[0].terrain)-possAmis(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
     const a=R()<pA?0:1,d=1-a;
@@ -1103,7 +1104,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         C[h].st.coups++;
         /* LABO : La Jambe déjoue l'acharnement */
         const jambe=vi.pv==='maitre'&&(vise||asn);if(jambe)C[o].feu=(C[o].feu||0)+1;
-        if(jambe&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
+        if(vi.pv==='maitre'&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
         if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
         if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/SPE.esquive)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
@@ -1122,8 +1123,8 @@ function simMatch(S,TA,TB,opts){_S=S;
         let sev=x<SPE.mort?'mort':x<SPE.grave?'grave':x<SPE.blesse?'blesse':x<.5?'sonne':null;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
         if(inter&&sev)sev='sonne';
-        if(jambe&&sev)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev];
-        if(jambe&&sev==='sonne'){ev.push({m,k:'jambeRate',c:h,j:vi.nom,f:fr.nom});sev=null}
+        if(vi.pv==='maitre'&&sev)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev];
+        if(vi.pv==='maitre'&&sev==='sonne'){ev.push({m,k:'jambeRate',c:h,j:vi.nom,f:fr.nom});sev=null}
         if(vi.pv==='maitre'&&sev==='mort')sev='grave';
         if(sev)(C[o].touches||(C[o].touches=new Set())).add(vi.id);
         /* LABO : les soins au bord du terrain : le préparateur remet sur pied un joueur qui semblait blessé */
