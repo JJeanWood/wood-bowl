@@ -1121,12 +1121,12 @@ function blocChoixMode(){const s=modeSimple();return'<div class="seg mode-jeu"><
 /* LABO : petites astuces qui s'affichent une seule fois */
 function astuce(cle,texte){try{if(localStorage.getItem('wb-astuce-'+cle))return''}catch(e){return''}return'<div class="astuce" role="note"><span>'+svg('ampoule')+' '+texte+'</span><button class="discret" data-act="astuceOk" data-v="'+cle+'">Compris</button></div>'}
 /* LABO : la composition sur un petit terrain (attaque en haut, défense en bas) */
-function terrainCompo(T,tit){const L=tit.slice(0,NB_TIT);const rangs=[['Coureur'],['Passeur'],['Cogneur','Pilier']];
+function terrainCompo(T,tit){const L=tit.slice(0,NB_TIT);const manque=Math.max(0,NB_TIT-L.length);const rangs=[['Coureur'],['Passeur'],['Cogneur','Pilier']];
   const lignes=rangs.map(R=>L.filter(p=>R.includes(p.temp?'Coureur':p.poste)));
   const ys=[20,50,80];let h='<div class="terrain" role="img" aria-label="Vos titulaires sur le terrain"><div class="terrain-lignes"></div>';
   lignes.forEach((G,k)=>G.forEach((p,i)=>{const x=(i+1)*100/(G.length+1);const fo=p.forme>=65?'b':p.forme>=40?'m':'f';
     h+='<button class="pion '+fo+'" style="left:'+x+'%;top:'+ys[k]+'%;--c:'+T.couleur+'" '+(p.temp?'disabled':'data-act="fiche" data-id="'+p.id+'"')+' aria-label="'+esc(p.nom)+'"><img alt="" src="'+(p.temp?img('humain',0):img(p.race,p.tete))+'"><span>'+esc(p.temp?'Stagiaire':p.nom.split(' ')[0])+'</span><i>'+(POSTES[p.temp?'Coureur':p.poste]||{court:'?'}).court+'</i></button>'}));
-  return h+'<p class="terrain-legende">Attaque ↑ · Défense ↓ · le contour indique la forme</p></div>'}
+  return h+'<p class="terrain-legende">'+(manque?'<b>'+pl(manque,'place libre','places libres')+'</b> : choisissez vos titulaires ci-dessous':'Attaque ↑ · Défense ↓ · le contour indique la forme')+'</p></div>'}
 /* LABO : les offres d'autres clubs, en début de saison (carrière d'entraîneur, solo) */
 function blocOffresClub(){const O=S.offresClub;if(!O||O.saison!==S.saison||S.jour>0||S.enLigue)return'';
   return'<section class="bloc"><div class="panneau offres-club"><span class="t">Le téléphone sonne</span><p class="note" style="margin:4px 0 8px">D\'autres présidents veulent de vous. Vous partiriez avec votre staff, votre carnet de schémas, votre maîtrise et votre palmarès ; le club garde ses joueurs et sa caisse. Offres valables jusqu\'au premier match.</p>'
@@ -1166,7 +1166,7 @@ function resumeEtats(T){
 function ongletEquipe(){
   const moi=moiT();const{tit,reste}=onzeDe(moi);const out=moi.joueurs.filter(p=>!dispo(p));
   const marques=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).length,valides=moi.joueurs.filter(dispo).length;
-  let h='<section class="bloc">'+terrainCompo(moi,tit)+'<div class="panneau compact">'+resumeEtats(moi)+'<div class="ligne-boutons"><button class="discret or" data-act="auto">Composition auto</button><button class="discret" data-act="guide" data-v="compo">Synergies et conseils</button></div></div>';
+  let h='<section class="bloc">'+terrainCompo(moi,moi.joueurs.filter(p=>dispo(p)&&p.titulaire))+'<div class="panneau compact">'+resumeEtats(moi)+'<div class="ligne-boutons"><button class="discret or" data-act="auto">Composition auto</button><button class="discret" data-act="guide" data-v="compo">Synergies et conseils</button></div></div>';
   const choisis=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste));
   const autos=tit.filter(p=>!p.titulaire);const banc=autos.concat(reste);
   h+='<p class="soustitre">Titulaires · '+choisis.length+' sur '+NB_TIT+'</p>'+choisis.map(p=>ligneJ(p,'equipe',0)).join('');
