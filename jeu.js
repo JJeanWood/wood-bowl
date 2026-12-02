@@ -1221,8 +1221,8 @@ function terrainCompo(T,tit,autos,sel){const L=tit.slice(0,NB_TIT).concat((autos
   return h+'<p class="terrain-legende">'+(manque?'<b>'+pl(manque,'place libre','places libres')+'</b> : en pointillé, qui entrera si vous ne choisissez personne':'Attaque ↑ · Défense ↓ · contour = forme · × = sur le banc')+'</p></div>'}
 /* LABO : composer son équipe au toucher : un joueur, puis un autre, et ils s'échangent */
 let selJ=null;
-function pionBanc(p,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>=40?'m':'f';
-  return'<button class="pion banc-p '+fo+(out?' out':'')+(selJ===p.id?' choisi':'')+(flashJ.includes(p.id)?' bouge':'')+'" data-act="selJ" data-id="'+p.id+'" aria-label="Choisir '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"><span>'+esc(p.nom.split(' ')[0])+'</span><small>'+(out?(p.blesse>0?'Soins':'Tribune'):notePoste(p))+'</small><i>'+(out?'✚':rang?'#'+rang:'')+'</i></button>'}
+function pionBanc(p,rang,enJeu){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>=40?'m':'f';
+  return'<button class="pion banc-p '+fo+(out?' out':'')+(enJeu?' en-jeu':'')+(selJ===p.id?' choisi':'')+(flashJ.includes(p.id)?' bouge':'')+'" data-act="selJ" data-id="'+p.id+'" aria-label="Choisir '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"><span>'+esc(p.nom.split(' ')[0])+'</span><small>'+(out?(p.blesse>0?'Soins':'Tribune'):notePoste(p))+'</small><i>'+(out?'✚':enJeu?'▶':rang?'#'+rang:'')+'</i></button>'}
 function echangerJ(T,a,b){/* a et b : deux joueurs disponibles ; on échange leurs rôles (titulaire ou place sur le banc) */
   const ia=T.joueurs.indexOf(a),ib=T.joueurs.indexOf(b);
   const ra={t:a.titulaire,b:a.auBanc},rb={t:b.titulaire,b:b.auBanc};
@@ -1278,15 +1278,18 @@ function resumeEtats(T){
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun bonus d\'équipe actif.</span>')+'</div>';
 }
 function ongletEquipe(){
-  const moi=moiT();const{tit,reste}=onzeDe(moi);const out=moi.joueurs.filter(p=>!dispo(p));
+  const moi=moiT();
+  /* ce qui est sur le terrain, ce sont les 6 qui jouent : plus de joueurs « en pointillé » */
+  onzeDe(moi).tit.forEach(p=>{if(!p.temp&&!p.titulaire){p.titulaire=true;delete p.auBanc}});
+  const{tit,reste}=onzeDe(moi);const out=moi.joueurs.filter(p=>!dispo(p));
   const valides=moi.joueurs.filter(dispo).length;const choisis=moi.joueurs.filter(p=>dispo(p)&&p.titulaire);
   const autos=tit.filter(p=>!p.titulaire&&!p.temp);const banc=reste;
   if(selJ!==null&&!moi.joueurs.some(p=>p.id===selJ))selJ=null;
   const sp=selJ!==null&&moi.joueurs.find(p=>p.id===selJ);
   let h='<section class="bloc"><div class="compo-barre"><button class="discret or" data-act="auto">Compo du coach</button>'+(annulCompo?'<button class="discret" data-act="annulCompo" title="Annuler le dernier changement">↶ Annuler</button>':'')+'<button class="discret" data-act="guide" data-v="compo">Conseils</button></div>';
   h+='<div class="compo-sel">'+terrainCompo(moi,choisis,autos,true);
-  h+='<p class="compo-aide">'+(compoMsg?'<b class="alerte-txt">'+compoMsg+'</b>':sp?(dispo(sp)?'Touchez un autre joueur pour l\'échanger avec <b>'+esc(sp.nom.split(' ')[0])+'</b>, ou retouchez-le pour annuler.':'<b>'+esc(sp.nom.split(' ')[0])+'</b> est indisponible : il ne peut pas jouer.'):(choisis.length<NB_TIT&&autos.length?'<b>'+pl(NB_TIT-choisis.length,'place libre','places libres')+'</b> (le joueur en pointillé la prendra). ':'')+'Glissez un joueur vers le banc, ou sur un coéquipier pour échanger. Touchez-le pour voir sa fiche.')+'</p>';compoMsg='';
-  h+='<div class="banc-titre">Banc <small>dans l\'ordre d\'entrée</small></div><div class="banc-rang">'+(banc.length||out.length?banc.map((p,i)=>pionBanc(p,i+1)).join('')+out.map(p=>pionBanc(p,0)).join(''):'<span class="note" style="margin:0">Personne sur le banc.</span>')+'</div>';
+  h+='<p class="compo-aide">'+(compoMsg?'<b class="alerte-txt">'+compoMsg+'</b>':sp?(dispo(sp)?'Touchez un autre joueur pour l\'échanger avec <b>'+esc(sp.nom.split(' ')[0])+'</b>, ou retouchez-le pour annuler.':'<b>'+esc(sp.nom.split(' ')[0])+'</b> est indisponible : il ne peut pas jouer.'):(!banc.length?'Tous vos joueurs valides sont en jeu. ':'')+'Glissez un joueur vers le banc, ou sur un coéquipier pour échanger. Touchez-le pour voir sa fiche.')+'</p>';compoMsg='';
+  h+='<div class="banc-titre">Effectif <small>'+moi.joueurs.filter(p=>!p.temp).length+' joueurs · <span class="lg-banc">#</span> banc, dans l\'ordre d\'entrée · <span class="lg-jeu">▶</span> en jeu'+(out.length?' · <span class="lg-out">✚</span> indisponible':'')+'</small></div><div class="banc-rang">'+banc.map((p,i)=>pionBanc(p,i+1)).join('')+tit.filter(p=>!p.temp).map(p=>pionBanc(p,0,true)).join('')+out.map(p=>pionBanc(p,0)).join('')+'</div>';
   if(sp)h+='<div class="fiche-sel" role="dialog" aria-label="Fiche de '+esc(sp.nom)+'"><button class="fs-x" data-act="ferFiche" aria-label="Fermer">×</button>'+ligneJ(sp,'sel')+'</div>';
   h+='</div>';
   h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';
@@ -1597,10 +1600,10 @@ function action0(b,ev){
     case'dangerFiche':dangerVu=null;fiche=id;break;
     case'pot':S.choix.pot=v==='1';if(S.choix.pot)Son.jouer('piece');break;
     case'titulaire':{const p=moi.joueurs.find(p=>p.id===id);if(!p||!dispo(p))break;
-      if(p.titulaire){/* le retirer : il passe au banc, sa place reste libre jusqu'à ce que vous choisissiez */
-        p.titulaire=false;p.auBanc=true}
+      if(p.titulaire){/* le retirer : il passe au banc et le premier remplaçant prend sa place */
+        if(!versBanc(moi,p)){informer('Pas de remplaçant',compoMsg);compoMsg='';break}selJ=null}
       else{const choisis=moi.joueurs.filter(x=>dispo(x)&&x.titulaire);
-        if(choisis.length>=NB_TIT){informer('Déjà 6 titulaires','Retirez d\'abord un titulaire (touchez son bouton « Titulaire »), puis choisissez qui le remplace.');break}
+        if(choisis.length>=NB_TIT){informer('Déjà 6 titulaires','Faites glisser ce joueur sur le titulaire qu\'il doit remplacer : ils échangent leur place.');break}
         p.titulaire=true;delete p.auBanc}
       Son.jouer('bascule');break}
     case'annulCompo':annulerCompo();Son.jouer('bascule');break;
@@ -1705,11 +1708,11 @@ function suivreCompo(avant){const apres=photoCompo();if(!avant||JSON.stringify(a
 function annulerCompo(){const m=moiT(),A=annulCompo;if(!A)return;annulCompo=null;const byId=Object.fromEntries(m.joueurs.map(p=>[p.id,p]));
   const L=A.map(([id,t,b])=>{const p=byId[id];if(!p)return null;p.titulaire=t;if(b)p.auBanc=true;else delete p.auBanc;return p}).filter(Boolean);
   m.joueurs.forEach(p=>{if(!L.includes(p))L.push(p)});m.joueurs.length=0;L.forEach(p=>m.joueurs.push(p));selJ=null}
-function versBanc(T,p){if(!p||!dispo(p))return false;const{tit}=onzeDe(T);if(!tit.includes(p))return false;p.titulaire=false;p.auBanc=true;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
+function versBanc(T,p){if(!p||!dispo(p))return false;const{tit,reste}=onzeDe(T);if(!tit.includes(p))return false;if(!reste.length){compoMsg='Personne en état de le remplacer : il faut 6 joueurs valides sur le terrain.';return false}p.titulaire=false;p.auBanc=true;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function versTerrain(T,p){if(!p||!dispo(p))return false;const{tit}=onzeDe(T);if(tit.includes(p)&&p.titulaire)return false;
   if(T.joueurs.filter(x=>dispo(x)&&x.titulaire).length>=NB_TIT){compoMsg='Le terrain est complet : lâchez-le sur un titulaire pour qu\'ils échangent leur place.';return false}
   p.titulaire=true;delete p.auBanc;return true}
-function cibleSous(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const pi=el.closest('[data-act="selJ"]');if(pi)return{type:'pion',el:pi.closest('.pion')||pi,id:+pi.dataset.id};
+function cibleSous(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const pi=el.closest('[data-act="selJ"]');if(pi&&pi.classList.contains('out'))return{type:'banc',el:document.querySelector('.banc-rang')};if(pi)return{type:'pion',el:pi.closest('.pion')||pi,id:+pi.dataset.id};
   if(el.closest('.banc-rang,.banc-titre'))return{type:'banc',el:document.querySelector('.banc-rang')};if(el.closest('.terrain'))return{type:'terrain',el:document.querySelector('.compo-sel .terrain')};return null}
 document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.compo-sel [data-act="selJ"]');if(!b||ev.button>0)return;
   drag={id:+b.dataset.id,x0:ev.clientX,y0:ev.clientY,src:b.closest('.pion')||b,actif:false,pid:ev.pointerId,banc:!!b.closest('.banc-rang')}});
