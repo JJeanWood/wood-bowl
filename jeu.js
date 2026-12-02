@@ -1557,11 +1557,11 @@ function vueDecouverte(){const k=decouvertes[0],sc=SCHEMAS[k],e=ETATS_SECRETS[k]
   return'<div class="voile haut"><div class="fiche decouverte" role="dialog" aria-label="Découverte"><div class="carte-flip"><div class="cf-dos">?</div><div class="cf-face'+(sc&&sc.leg?' leg':'')+'"><span class="cf-type">'+(sc?(sc.leg?'Schéma de légende':'Schéma secret'):'État secret')+'</span><b>'+esc((sc||e).nom)+'</b><i>'+esc((sc||e).cond)+'</i><p>'+esc(sc?sc.desc:e.effet+'.')+'</p></div></div>'
     +'<p class="note" style="text-align:center">'+(sc?'Il rejoint votre carnet : choisissez-le comme plan de jeu quand vos titulaires le permettent.':'Il jouera tout seul, chaque fois que la situation se présentera.')+'</p><div class="actions"><button class="gros" data-act="decouvOk">'+(decouvertes.length>1?'Suivante ('+(decouvertes.length-1)+')':'Au carnet !')+'</button></div></div></div>'}
 function directActif(){try{return localStorage.getItem('wb-direct')!=='0'}catch(e){return true}}
-function lancerDirect(g,apres){if(!directActif()||!g||!g.article||!S)return false;
+function lancerDirect(g,apres,manques){if(!directActif()||!g||!g.article||!S)return false;
   const sc=g.article.score||'',m=sc.match(/^(.*) (\d+) – (\d+) (.*)$/);if(!m)return false;
   const moi=moiT().court,dom=m[1]===moi;const L=(g.article.paras||[]).filter(x=>x&&x.t);
   clearInterval((direct||{}).tic);
-  direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical};
+  direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0};
   direct.tic=setInterval(()=>{if(!direct)return;if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');rendre();return}
     const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule')}direct.i++;rendre();
     const f=document.querySelector('.direct-fil');if(f)f.scrollTop=f.scrollHeight},Math.max(550,Math.min(1300,Math.round(11000/Math.max(1,L.length)))));
@@ -1569,7 +1569,7 @@ function lancerDirect(g,apres){if(!directActif()||!g||!g.article||!S)return fals
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);const a=direct.apres;direct=null;if(a)a();rendre()}
 function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;const der=!d.fini&&vus[vus.length-1],but=der&&der.but;
   const pct=d.fini?100:Math.round(100*d.i/Math.max(1,d.L.length+1));
-  return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'
+  return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')
     +'<div class="direct-score'+(but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
     +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
     +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+'" aria-live="polite"><b>'+(der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')

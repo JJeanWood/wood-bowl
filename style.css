@@ -1307,3 +1307,4 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 @container compo (min-width:470px){.bandeau-bl{font-size:8.5px;line-height:12px}}
 .rj .rj-img{position:relative!important;overflow:hidden!important;isolation:isolate}
 .bandeau-bl.susp{font-size:6.5px;letter-spacing:0}
+.direct-manques{font-size:12.5px;margin:4px 0 8px;padding:6px 8px;border-radius:6px;background:rgba(242,184,28,.12);color:var(--creme,#f3e6c8)}

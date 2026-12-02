@@ -217,7 +217,15 @@ async def main():
         await clic('[data-l="onglet"][data-v="matchs"]')
         verifier('Prochain match' in await txt() and 'Aller à mon club' in await txt(), 'l\'étape en cours en tête de « Les matchs »')
         verifier(await pg.locator('[data-l="onglet"][data-v="gazette"]').count() == 0, 'plus d\'onglet Gazette en double')
-        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(600); await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
+        await pg.evaluate("localStorage.setItem('wb-direct','1')"); await pg.evaluate("vue='vestiaire'")
+        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(600)
+        verifier(await pg.locator('.direct-voile').count() == 1, 'le dernier match pas encore vu se rejoue en direct à l\'ouverture du club')
+        txt_d = await pg.locator('.direct-voile').inner_text(); print('   (direct :', 'manqué' in txt_d and 'journées manquées annoncées' or 'une seule journée', ')')
+        n_cl = 0
+        while await pg.locator('[data-act="finDirect"]').count() and n_cl < 3: await pg.locator('[data-act="finDirect"]').first.click(); await pg.wait_for_timeout(400); n_cl += 1
+        verifier(await pg.locator('.direct-voile').count() == 0 and await pg.evaluate("vue") == 'gazette' and await pg.evaluate("pageG") == 0, 'après le direct, on arrive sur la gazette du match, à la une')
+        await pg.evaluate("localStorage.setItem('wb-direct','0')")
+        await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
         verifier(await solo() and await pg.locator('article.gazette').count() == 1 and await pg.evaluate("S.gazettes.length") == 2 and await pg.evaluate("!!S.gazettes.find(g=>g.amical)"), 'la gazette du solo (amical + journée 1)')
         n = await pg.locator('.sommaire [data-act="pageG"]').count()
         for k in range(n):

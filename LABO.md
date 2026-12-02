@@ -397,3 +397,4 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
   - humain : la SPÉ compte enfin en match (+SPÉ/50 % en attaque et défense, 3 humains au plus), en plus du bonus d'entraînement ;
   - la fiche de chaque joueur dit ce que fait sa spécialité à son niveau, en chiffres.
 - **Cérémonie (02/12)** : un titre en première division affichait « Descente » ; il affiche maintenant « Sacrés ! » (et la montée, la descente disent clairement où l'on jouera).
+- **Direct en ligue (02/12, soir)** : à la fin du direct (ou si on le passe), on arrive sur la gazette du match, à la une ; si plusieurs journées ont été manquées, le direct l'annonce (« Vous avez manqué 3 journées : voici la dernière… ») ; correction : un ami qui ouvrait son club avant le tout premier match ne voyait jamais son premier direct.

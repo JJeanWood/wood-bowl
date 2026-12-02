@@ -402,9 +402,16 @@ function reconstruire(){
   S=courant(E);partieId=null;
   const apresG=S.gazettes?S.gazettes.length+':'+JSON.stringify((S.gazettes[S.gazettes.length-1]||{}).jour):null;
   if(avantG!==null&&avantG!==apresG&&typeof pageG!=='undefined'){numero=-1;pageG=0}
-  /* LABO : le dernier match pas encore vu se rejoue en direct à l'ouverture du club */
-  try{const g=S.gazettes&&S.gazettes[S.gazettes.length-1];if(g&&typeof lancerDirect==='function'){const k='wb-direct-vu-'+LG.id,cle=g.saison+'-'+g.jour+(g.amical?'a':'');
-    if(localStorage.getItem(k)!==cle){localStorage.setItem(k,cle);if(localStorage.getItem(k+'-init'))lancerDirect(g,null);else localStorage.setItem(k+'-init','1')}}}catch(e){}
+  /* LABO : le dernier match pas encore vu se rejoue en direct à l'ouverture du club.
+     La première ouverture sur un appareil ne rejoue rien (on ne tombe pas dans un vieux match) ; ensuite, chaque nouveau match est montré une fois. */
+  try{if(typeof lancerDirect==='function'){const k='wb-direct-vu-'+LG.id,g=S.gazettes&&S.gazettes[S.gazettes.length-1],cle=g?g.saison+'-'+g.jour+(g.amical?'a':''):'aucun';
+    const avant=localStorage.getItem(k);
+    if(!localStorage.getItem(k+'-init')){localStorage.setItem(k+'-init','1');localStorage.setItem(k,cle)}
+    else if(g&&avant!==cle){localStorage.setItem(k,cle);
+      /* combien de matchs depuis le dernier vu sur cet appareil */
+      const cles=S.gazettes.map(x=>x.saison+'-'+x.jour+(x.amical?'a':''));const i=cles.indexOf(avant);const manques=i>=0?S.gazettes.slice(i+1).filter(x=>x.article).length:avant==='aucun'?S.gazettes.filter(x=>x.article).length:0;
+      /* à la fin du direct (ou si on le passe), on arrive sur la gazette de ce match, à la une */
+      lancerDirect(g,()=>{vue='gazette';numero=-1;pageG=0;window.scrollTo(0,0)},manques)}}}catch(e){}
   if(deuil&&!(S.deuils||[]).some(d=>!d.vu))deuil=null;
   if(!deuil&&(S.deuils||[]).some(d=>!d.vu))deuilSuivant();
   if(LG.L.phase==='saison'&&!LG.ordres)synchroniser(true); /* ouvrir son club vaut présence : sinon, pilote automatique complet */
