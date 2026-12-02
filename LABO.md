@@ -379,3 +379,4 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
   - **Taille du texte** (Normal, Grand, Très grand) dans Réglages et Club › Options ; retour visuel au toucher ; repère clavier ;
   - **Sauvegardes compressées** (5 fois plus petites) ; les anciennes se lisent toujours ;
   - transitions douces entre les onglets ; **blasons** des clubs (classement, affiche du prochain match).
+- **Onglet Équipe au toucher (02/12, après-midi)** : un seul écran. Le terrain (portraits, note au poste, contour de forme), le banc en rangée dessous (ordre d'entrée, blessés grisés), et la fiche courte du joueur touché. Touchez un joueur, puis un autre : ils s'échangent (titulaire ↔ remplaçant, ou ordre du banc). Retouchez pour annuler. L'ancienne vue reste dans « Liste détaillée », repliée en bas.

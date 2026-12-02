@@ -1213,12 +1213,31 @@ function blocChoixMode(){const s=modeSimple();return'<div class="seg mode-jeu"><
 /* LABO : petites astuces qui s'affichent une seule fois */
 function astuce(cle,texte){try{if(localStorage.getItem('wb-astuce-'+cle))return''}catch(e){return''}return'<div class="astuce" role="note"><span>'+svg('ampoule')+' '+texte+'</span><button class="discret" data-act="astuceOk" data-v="'+cle+'">Compris</button></div>'}
 /* LABO : la composition sur un petit terrain (attaque en haut, défense en bas) */
-function terrainCompo(T,tit,autos){const L=tit.slice(0,NB_TIT).concat((autos||[]).slice(0,Math.max(0,NB_TIT-tit.length)));const manque=Math.max(0,NB_TIT-tit.length);const rangs=[['Coureur'],['Passeur'],['Cogneur','Pilier']];
+function terrainCompo(T,tit,autos,sel){const L=tit.slice(0,NB_TIT).concat((autos||[]).slice(0,Math.max(0,NB_TIT-tit.length)));const manque=Math.max(0,NB_TIT-tit.length);const rangs=[['Coureur'],['Passeur'],['Cogneur','Pilier']];
   const lignes=rangs.map(R=>L.filter(p=>R.includes(p.temp?'Coureur':p.poste)));
   const ys=[20,50,80];let h='<div class="terrain" role="img" aria-label="Vos titulaires sur le terrain"><div class="terrain-lignes"></div>';
   lignes.forEach((G,k)=>G.forEach((p,i)=>{const x=(i+1)*100/(G.length+1);const fo=p.forme>=65?'b':p.forme>=40?'m':'f';
-    const au=!p.titulaire&&!p.temp;h+='<div class="pion '+fo+(au?' auto':'')+'" style="left:'+x+'%;top:'+ys[k]+'%;--c:'+T.couleur+'"><button class="pion-f" '+(p.temp?'disabled':'data-act="fiche" data-id="'+p.id+'"')+' aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+(p.temp?img('humain',0):img(p.race,p.tete))+'"><span>'+esc(p.temp?'Stagiaire':p.nom.split(' ')[0])+'</span><i>'+(POSTES[p.temp?'Coureur':p.poste]||{court:'?'}).court+'</i></button>'+(p.temp||au?'':'<button class="pion-x" data-act="titulaire" data-id="'+p.id+'" aria-label="Mettre '+esc(p.nom)+' sur le banc" title="Sur le banc">×</button>')+'</div>'}));
+    const au=!p.titulaire&&!p.temp;h+='<div class="pion '+fo+(au?' auto':'')+(sel&&selJ===p.id?' choisi':'')+'" style="left:'+x+'%;top:'+ys[k]+'%;--c:'+T.couleur+'"><button class="pion-f" '+(p.temp?'disabled':'data-act="'+(sel?'selJ':'fiche')+'" data-id="'+p.id+'"')+' aria-label="'+(sel?'Choisir ':'Fiche de ')+esc(p.nom)+'"><img alt="" src="'+(p.temp?img('humain',0):img(p.race,p.tete))+'"><span>'+esc(p.temp?'Stagiaire':p.nom.split(' ')[0])+'</span>'+(sel&&!p.temp?'<small>'+notePoste(p)+'</small>':'')+'<i>'+(POSTES[p.temp?'Coureur':p.poste]||{court:'?'}).court+'</i></button>'+(p.temp||au||sel?'':'<button class="pion-x" data-act="titulaire" data-id="'+p.id+'" aria-label="Mettre '+esc(p.nom)+' sur le banc" title="Sur le banc">×</button>')+'</div>'}));
   return h+'<p class="terrain-legende">'+(manque?'<b>'+pl(manque,'place libre','places libres')+'</b> : en pointillé, qui entrera si vous ne choisissez personne':'Attaque ↑ · Défense ↓ · contour = forme · × = sur le banc')+'</p></div>'}
+/* LABO : composer son équipe au toucher : un joueur, puis un autre, et ils s'échangent */
+let selJ=null;
+function pionBanc(p,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>=40?'m':'f';
+  return'<button class="pion banc-p '+fo+(out?' out':'')+(selJ===p.id?' choisi':'')+'" data-act="selJ" data-id="'+p.id+'" aria-label="Choisir '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"><span>'+esc(p.nom.split(' ')[0])+'</span><small>'+(out?(p.blesse>0?'Soins':'Tribune'):notePoste(p))+'</small><i>'+(out?'✚':rang?'#'+rang:'')+'</i></button>'}
+function echangerJ(T,a,b){/* a et b : deux joueurs disponibles ; on échange leurs rôles (titulaire ou place sur le banc) */
+  const ia=T.joueurs.indexOf(a),ib=T.joueurs.indexOf(b);
+  const ra={t:a.titulaire,b:a.auBanc},rb={t:b.titulaire,b:b.auBanc};
+  a.titulaire=!!rb.t;b.titulaire=!!ra.t;if(rb.b)a.auBanc=true;else delete a.auBanc;if(ra.b)b.auBanc=true;else delete b.auBanc;
+  if(a.titulaire)delete a.auBanc;if(b.titulaire)delete b.auBanc;
+  [T.joueurs[ia],T.joueurs[ib]]=[T.joueurs[ib],T.joueurs[ia]]}
+function choisirJ(id){const moi=moiT(),p=moi.joueurs.find(x=>x.id===id);if(!p)return;
+  if(selJ===null||selJ===id){selJ=selJ===id?null:id;Son.jouer('bascule');return}
+  const a=moi.joueurs.find(x=>x.id===selJ);if(!a){selJ=id;return}
+  if(!dispo(a)||!dispo(p)){selJ=id;return}
+  const{tit}=onzeDe(moi);const surT=x=>tit.includes(x);
+  if(surT(a)&&surT(p)&&a.titulaire&&p.titulaire){selJ=id;return}/* deux titulaires : rien à échanger, on change juste de joueur */
+  /* un remplaçant automatique (en pointillé) compte comme un joueur du banc qui entrerait */
+  if(surT(a)&&!a.titulaire)a.titulaire=true;if(surT(p)&&!p.titulaire)p.titulaire=true;
+  echangerJ(moi,a,p);selJ=null;Son.jouer('confirme')}
 /* LABO : les offres d'autres clubs, en début de saison (carrière d'entraîneur, solo) */
 function blocOffresClub(){const O=S.offresClub;if(!O||O.saison!==S.saison||S.jour>0||S.enLigue)return'';
   return'<section class="bloc"><div class="panneau offres-club"><span class="t">Le téléphone sonne</span><p class="note" style="margin:4px 0 8px">D\'autres présidents veulent de vous. Vous partiriez avec votre encadrement, votre carnet de schémas, votre maîtrise et votre palmarès ; le club garde ses joueurs et sa caisse. Offres valables jusqu\'au premier match.</p>'
@@ -1238,6 +1257,9 @@ function ligneJ(p,mode,rang,nb){
   if(mode==='equipe'){
     d='<button class="mini'+(tit?' on':'')+'" data-act="titulaire" data-id="'+p.id+'" aria-pressed="'+tit+'" '+(out?'disabled':'')+' title="'+esc(AIDE.titulaire)+'">'+(out?(p.blesse>0?'Soins':'Tribune'):tit?'Titulaire':rang===0?'Auto':'Banc '+rang)+'</button>';
     if(!out&&!tit&&rang>0)d+='<div class="ordre"><button data-act="monter" data-id="'+p.id+'" aria-label="Plus tôt" '+(rang<=1?'disabled':'')+'>▲</button><button data-act="descendre" data-id="'+p.id+'" aria-label="Plus tard" '+(rang>=nb?'disabled':'')+'>▼</button></div>';
+  }else if(mode==='sel'){
+    d=out?'<span class="note" style="margin:0">'+(p.blesse>0?'Aux soins':'En tribune')+'</span>':'<button class="mini'+(tit?' on':'')+'" data-act="titulaire" data-id="'+p.id+'" aria-pressed="'+tit+'">'+(tit?'Au banc':'Titulaire')+'</button>';
+    d+='<button class="mini" data-act="fiche" data-id="'+p.id+'">Fiche</button>';
   }else if(mode==='entr'){
     d=p.blesse>0?'<span class="note" style="margin:0">Aux soins</span>':'<div class="entr-mini">'+Object.keys(ENTR).map(k=>'<button data-act="entr" data-id="'+p.id+'" data-v="'+k+'" aria-pressed="'+(p.entr===k)+'"'+(k===conseilEntr(p)?' class="conseil"':'')+' title="'+esc((k===conseilEntr(p)?'Conseillé. ':'')+AIDE[k]+(k!=='repos'&&p[k]>=p.cap[k]?' Plafond atteint.':''))+'"'+(k!=='repos'&&p[k]>=p.cap[k]?' disabled data-max="1"':'')+'>'+(k==='repos'?'Rep.':ENTR[k].court)+(k!=='repos'&&p[k]>=p.cap[k]?'<small>MAX</small>':'')+'</button>').join('')+'</div>';
   }
@@ -1257,20 +1279,24 @@ function resumeEtats(T){
 }
 function ongletEquipe(){
   const moi=moiT();const{tit,reste}=onzeDe(moi);const out=moi.joueurs.filter(p=>!dispo(p));
-  const marques=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).length,valides=moi.joueurs.filter(dispo).length;
-  let h='<section class="bloc">'+terrainCompo(moi,moi.joueurs.filter(p=>dispo(p)&&p.titulaire),tit.filter(p=>!p.titulaire&&!p.temp))+'<div class="panneau compact">'+resumeEtats(moi)+'<div class="ligne-boutons"><button class="discret or" data-act="auto">Composition auto</button><button class="discret" data-act="guide" data-v="compo">Synergies et conseils</button></div></div>';
-  const choisis=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste));
-  const autos=tit.filter(p=>!p.titulaire);const banc=autos.concat(reste);
-  /* LABO : le terrain montre déjà les titulaires ; leur détail se replie quand l'équipe est complète */
-  if(choisis.length>=NB_TIT)h+='<details class="tit-detail"><summary class="soustitre">Titulaires · '+choisis.length+' sur '+NB_TIT+' <small>voir le détail</small></summary>'+choisis.map(p=>ligneJ(p,'equipe',0)).join('')+'</details>';
-  else h+='<p class="soustitre">Titulaires · '+choisis.length+' sur '+NB_TIT+'</p>'+choisis.map(p=>ligneJ(p,'equipe',0)).join('');
-  for(let k=choisis.length;k<NB_TIT;k++){const a=autos[k-choisis.length];h+='<div class="place-libre"><b>Place libre</b><span>'+(a?'Si vous ne choisissez personne, <b>'+esc(a.nom)+'</b> ('+a.poste.toLowerCase()+') entrera. Touchez « Titulaire » sur un joueur du banc.':'Plus personne de disponible : un stagiaire très faible jouera. <button class="lien" data-act="pret">Emprunter un joueur pour ce match</button>')+'</span></div>'}
-  if(banc.length)h+='<p class="soustitre">Banc, dans l\'ordre d\'entrée</p>'+banc.map((p,i)=>ligneJ(p,'equipe',i+1,banc.length)).join('');
-  if(out.length)h+='<p class="soustitre">Indisponibles</p>'+out.map(p=>ligneJ(p,'equipe',0,0)).join('');
-  if(S.phase==='saison'){
-    if(valides<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
-
-  }
+  const valides=moi.joueurs.filter(dispo).length;const choisis=moi.joueurs.filter(p=>dispo(p)&&p.titulaire);
+  const autos=tit.filter(p=>!p.titulaire&&!p.temp);const banc=reste;
+  if(selJ!==null&&!moi.joueurs.some(p=>p.id===selJ))selJ=null;
+  const sp=selJ!==null&&moi.joueurs.find(p=>p.id===selJ);
+  let h='<section class="bloc"><div class="compo-barre"><button class="discret or" data-act="auto">Composition du coach</button><button class="discret" data-act="guide" data-v="compo">Conseils</button></div>';
+  h+='<div class="compo-sel">'+terrainCompo(moi,choisis,autos,true);
+  h+='<p class="compo-aide">'+(sp?(dispo(sp)?'Touchez un autre joueur pour l\'échanger avec <b>'+esc(sp.nom.split(' ')[0])+'</b>, ou retouchez-le pour annuler.':'<b>'+esc(sp.nom.split(' ')[0])+'</b> est indisponible : il ne peut pas jouer.'):(choisis.length<NB_TIT&&autos.length?'<b>'+pl(NB_TIT-choisis.length,'place libre','places libres')+'</b> : les joueurs en pointillé entreront si vous ne choisissez personne. ':'')+'Touchez un joueur pour voir sa fiche, puis un autre pour les échanger.')+'</p>';
+  h+='<div class="banc-titre">Banc <small>dans l\'ordre d\'entrée</small></div><div class="banc-rang">'+(banc.length||out.length?banc.map((p,i)=>pionBanc(p,i+1)).join('')+out.map(p=>pionBanc(p,0)).join(''):'<span class="note" style="margin:0">Personne sur le banc.</span>')+'</div>';
+  if(sp)h+='<div class="fiche-sel">'+ligneJ(sp,'sel')+'</div>';
+  h+='</div>';
+  h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';
+  if(S.phase==='saison'&&valides<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
+  /* l'ancienne vue, pour ceux qui aiment les listes */
+  const ch=choisis.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste));const bl=autos.concat(banc.filter(p=>!autos.includes(p)));
+  h+='<details class="liste-det"><summary class="soustitre">Liste détaillée <small>tous les joueurs, avec leurs notes</small></summary>'
+    +'<p class="soustitre">Titulaires · '+ch.length+' sur '+NB_TIT+'</p>'+ch.map(p=>ligneJ(p,'equipe',0)).join('')
+    +(bl.length?'<p class="soustitre">Banc</p>'+bl.map((p,i)=>ligneJ(p,'equipe',i+1,bl.length)).join(''):'')
+    +(out.length?'<p class="soustitre">Indisponibles</p>'+out.map(p=>ligneJ(p,'equipe',0,0)).join(''):'')+'</details>';
   return h+'</section>';
 }
 function ongletEntr(){
@@ -1576,6 +1602,7 @@ function action0(b,ev){
         if(choisis.length>=NB_TIT){informer('Déjà 6 titulaires','Retirez d\'abord un titulaire (touchez son bouton « Titulaire »), puis choisissez qui le remplace.');break}
         p.titulaire=true;delete p.auBanc}
       Son.jouer('bascule');break}
+    case'selJ':choisirJ(id);if(selJ!==null)setTimeout(()=>{const f=document.querySelector('.fiche-sel');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'})},30);break;
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
     case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(p)p.entr=v;break}
@@ -1674,7 +1701,7 @@ document.addEventListener('click',ev=>{
   const premier=!Son.actif();Son.toucher();
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
   const fait=action(b,ev);if(fait===false)return;
-  if(!['oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
   if(S)sauver();
   rendre();

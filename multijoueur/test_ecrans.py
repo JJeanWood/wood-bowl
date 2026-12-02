@@ -119,7 +119,7 @@ async def main():
         verifier(await pg.locator('[data-act="jouer"]').count() == 0 and 'coup d\'envoi' in t, 'le bouton « Jouer la journée » est remplacé par l\'heure du match')
         verifier(await pg.evaluate("__B.ordres.length") == 1, 'ouvrir son club vaut présence : des ordres sont déposés')
         await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]'); verifier(await pg.locator('details.tac-avancee:not([open])').count() == 1, 'tactique avancée repliée pour un débutant'); await pg.evaluate("document.querySelector('details.tac-avancee').open=true"); await pg.wait_for_timeout(200); await trouver_et_cliquer('[data-act="tactique"][data-v="mur"]')
-        tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire).map(p=>p.id)"); await trouver_et_cliquer('[data-act="titulaire"][data-id="%d"]' % tit[0])
+        tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire).map(p=>p.id)"); await trouver_et_cliquer('.terrain [data-act="selJ"][data-id="%d"]' % tit[0]); await trouver_et_cliquer('.fiche-sel [data-act="titulaire"][data-id="%d"]' % tit[0])
         premier = await pg.evaluate("S.teams[0].joueurs[0].id"); await trouver_et_cliquer('[data-act="entr"][data-id="%d"][data-v="repos"]' % premier); await pg.wait_for_timeout(700)
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and len(o['titulaires']) == len(tit) - 1 and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}))

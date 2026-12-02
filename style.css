@@ -1212,3 +1212,22 @@ html.texte-grand body{zoom:1.12}html.texte-tresgrand body{zoom:1.25}
 button:not(:disabled):active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .blason{vertical-align:-4px;flex:none}.classement .blason{margin-right:4px}.duel-blasons{display:flex;justify-content:center;align-items:center;gap:18px;margin:2px 0 8px}
+
+/* LABO : composition au toucher (terrain + banc + fiche courte) */
+.compo-sel .terrain{height:270px;margin-bottom:6px}
+.pion.choisi img{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--or),0 0 16px rgba(242,184,28,.8)}
+.pion.choisi{z-index:3}
+.pion-f small,.banc-p small{font-size:10.5px;font-weight:800;color:var(--or);text-shadow:0 1px 2px #000;line-height:1}
+.compo-aide{font-size:13px;margin:0 0 8px;min-height:2.6em;color:var(--creme-sourde)}
+.banc-titre{font-family:var(--etroit);text-transform:uppercase;font-weight:800;font-size:14px;margin:0 0 4px}.banc-titre small{font-family:inherit;text-transform:none;font-weight:400;opacity:.75}
+.banc-rang{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 10px;margin:0 -4px;scroll-snap-type:x proximity}
+.pion.banc-p{position:relative;transform:none;flex:none;width:64px;scroll-snap-align:start}
+.pion.banc-p img{width:46px;height:46px}
+.pion.banc-p span{color:var(--creme,#f3e6c8);max-width:64px}
+.pion.banc-p i{top:34px;right:2px}
+.pion.banc-p.out{opacity:.45}.pion.banc-p.out img{filter:grayscale(1)}
+.fiche-sel{margin-top:4px;animation:apparait .25s ease}.fiche-sel .lj{border:2px solid var(--or)}
+.liste-det{margin-top:12px}
+.compo-barre{display:flex;gap:6px;margin:0 0 8px}.compo-barre button{flex:1;padding:7px 8px;font-size:13px}
+.compo-sel .terrain{height:240px}.compo-sel .terrain-legende{font-size:11px}
+.compo-sel .terrain-legende{display:none}.fiche-sel{scroll-margin-bottom:150px}
