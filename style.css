@@ -1435,3 +1435,8 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 .pm.et{color:#ffd77a}
 .pm.age{background:transparent;border-color:#ffffff30;color:#cfc4a8;font-weight:500}
 @container compo (max-width:469px){.pm{font-size:8.5px;line-height:12px;padding:0 4px}}
+
+/* LABO : le cadre des joueurs dans la liste compacte du marché */
+.ligne-marche .lm-img{position:relative;display:block;flex:none;padding:3px;border-radius:7px;background:var(--cad,#0006);box-shadow:0 1px 3px #0008}
+.ligne-marche .lm-img img{width:40px;height:40px;border-radius:5px;object-fit:cover;display:block}
+.ligne-marche .lm-img.pierre::before{top:-6px;left:-6px;width:15px;height:15px;font-size:9px}
