@@ -1246,3 +1246,13 @@ body.en-glisse .banc-rang{outline:2px dashed var(--creme-sourde);outline-offset:
 .alerte-txt{color:#e8a040}
 .pion.bouge img{animation:bouge .45s ease}@keyframes bouge{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.pion.bouge img{animation:none}}
+/* tous les joueurs visibles : le banc passe à la ligne au lieu de défiler, et se glisse dans tous les sens */
+.banc-rang{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;justify-content:flex-start;margin:0;padding:6px 0 8px}
+.banc-p{touch-action:none}
+/* fiche du joueur touché : un volet en bas de l'écran, au-dessus des onglets */
+.fiche-sel{position:fixed;left:8px;right:8px;bottom:68px;z-index:6;max-height:46vh;overflow:auto;background:var(--fond);border-radius:12px;box-shadow:0 -6px 24px rgba(0,0,0,.6);animation:volet .22s ease;margin:0}
+.fiche-sel .lj{margin:0}
+.fs-x{position:absolute;top:4px;right:6px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+@keyframes volet{0%{transform:translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@media (min-width:700px){.fiche-sel{left:50%;right:auto;width:560px;transform:translateX(-50%);animation:none}}
+.compo-barre button{flex:1 1 auto;white-space:nowrap;padding:7px 6px}
