@@ -365,7 +365,7 @@ function vueVestiaireAncien(){
   if(S.phase==='inter')h+=blocInter();
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
-    h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
+    h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel-blasons">'+(dom?blason(moi,40)+'<b>VS</b>'+blason(adv,40):blason(adv,40)+'<b>VS</b>'+blason(moi,40))+'</div><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
       +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la ligue. '+adv.rep+styleClub(adv)+(adv.cador&&!S.multi&&!S.enLigue?' <b>Un cador de la division</b> : mieux entouré, il se renforce chaque été et joue plus malin.':'')+'</p><button class="discret" data-act="club" data-id="'+adv.id+'" style="margin-top:8px">Observer cette équipe</button>'+rapportHTML(adv)+'</div></section>';
     const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;
     const cible=onzeDe(adv).tit;
@@ -566,7 +566,7 @@ function vueLigueComplet(){
   const fige=S.phase==='inter'&&S.classFinal;const cl=fige?S.classFinal:classement(S);const d=S.div||4;const nT=cl.length;
   const zone=i=>{if(fige&&S.inter&&S.inter.mouv){const dd=S.inter.mouv.de;return i<MONTEES&&dd>1?' monte':i===nT-1&&dd<4?' descend':''}return i<MONTEES&&d>1?' monte':i===nT-1&&d<4?' descend':''};
   let h='<section class="bloc"><h2>Classement <small>'+(fige?'final · '+esc(S.classFinalDiv||''):'touchez un club pour l\'observer')+'</small></h2>'+(fige?'':bandeauDivision())+'<div class="panneau" style="padding:6px 10px"><table class="classement"><thead><tr><th></th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead><tbody>'
-    +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td><span class="pastille" style="background:'+T.couleur+'"></span>'+(fige?esc(T.court):'<button class="lien" data-act="club" data-id="'+T.id+'">'+esc(T.court)+'</button>')+'<span class="forme" aria-label="Forme récente">'+formeClub(T)+'</span></td><td>'+T.j+'</td><td>'+T.g+'</td><td>'+T.n+'</td><td>'+T.p+'</td><td>'+(T.bp-T.bc>0?'+':'')+(T.bp-T.bc)+'</td><td class="pts">'+T.pts+'</td></tr>').join('')+'</tbody></table></div></section>';
+    +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td>'+blason(T,16)+' '+(fige?esc(T.court):'<button class="lien" data-act="club" data-id="'+T.id+'">'+esc(T.court)+'</button>')+'<span class="forme" aria-label="Forme récente">'+formeClub(T)+'</span></td><td>'+T.j+'</td><td>'+T.g+'</td><td>'+T.n+'</td><td>'+T.p+'</td><td>'+(T.bp-T.bc>0?'+':'')+(T.bp-T.bc)+'</td><td class="pts">'+T.pts+'</td></tr>').join('')+'</tbody></table></div></section>';
   h+='<section class="bloc"><h2>De qui se méfier <small>cette saison</small></h2><div class="panneau palmares">'
     +podium('Meilleures notes',p=>p.snb?Math.round(p.sn/p.snb*10)/10:0,x=>fr(x)+' de moyenne',3)
     +podium('Buteurs',p=>p.sb,x=>pl(x,'but'))+podium('Passeurs décisifs',p=>p.spd,x=>pl(x,'passe','passes'))
@@ -955,7 +955,7 @@ function blocMission(){if(S.enLigue||S.multi||S.saison!==1||(S.jour||0)>0)return
 function ongletMatch(){const moi=moiT();let h=blocMission()+(S.saison===1&&!(S.jour||0)?blocPhilo():'')+blocOffresClub()+encartCoupe();const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages. La saison commence au match suivant.</div></section>';
-  h+='<section class="bloc"><h2>'+(amicalAVenir(S)?'Match amical':'Prochain match')+' <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
+  h+='<section class="bloc"><h2>'+(amicalAVenir(S)?'Match amical':'Prochain match')+' <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel-blasons">'+(dom?blason(moi,40)+'<b>VS</b>'+blason(adv,40):blason(adv,40)+'<b>VS</b>'+blason(moi,40))+'</div><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
     +'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+styleClub(adv)+(adv.cador&&!S.multi&&!S.enLigue?' <b>Un cador de la division</b> : mieux entouré, il se renforce chaque été et joue plus malin.':'')+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'+(()=>{const D=adv.joueurs.filter(p=>dangerDe(p.id)).sort((x,y)=>dangerDe(y.id)-dangerDe(x.id));return D.length?'<p class="note" style="margin:4px 0 0">Dans votre viseur : '+D.map(p=>'<button class="lien" data-act="danger" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+cranes(p.id)+(dispo(p)?'':' <small>(absent)</small>')).join(', ')+'</p>':''})()
     +(r?rapportHTML(adv):'<p class="note" style="margin:6px 0 0">Sans stratège, vous ignorez leurs plans. <button class="lien" data-act="vue-club" data-v="staff">En embaucher un</button></p>')+'</div></section>';
   h+='<section class="bloc">'+feuilleDeMatch()+'</section>';
@@ -1315,6 +1315,10 @@ function vueClub(){
 }
 function formeClub(T){const H=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-4);
   return H.map(h=>{const a=h.d===T.id?h.sc[0]:h.sc[1],b=h.d===T.id?h.sc[1]:h.sc[0];const k=a>b?'v':a<b?'d':'n';return'<i class="f-'+k+'" title="'+(k==='v'?'Victoire':k==='d'?'Défaite':'Nul')+' '+a+'–'+b+'"></i>'}).join('')}
+/* LABO : un petit blason par club (couleur du club, motif tiré de son nom, initiale) */
+function blason(T,t){t=t||18;const c=T.couleur||'#888',n=(T.court||T.nom||'?').replace(/^(Les|La|Le|L')\s*/i,'');let h=0;for(const ch of (T.nom||n))h=(h*31+ch.charCodeAt(0))>>>0;const m=h%4;
+  const motif=m===0?'<path d="M2 9h20" stroke="#0006" stroke-width="3"/>':m===1?'<path d="M12 2v22" stroke="#0006" stroke-width="3"/>':m===2?'<path d="M3 3l18 18" stroke="#0006" stroke-width="3"/>':'<path d="M2 2h10v11H2z" fill="#0005"/>';
+  return'<svg class="blason" width="'+t+'" height="'+Math.round(t*1.15)+'" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v11c0 7-5 11-10 13C7 24 2 20 2 13z" fill="'+c+'" stroke="#f3e6c8" stroke-width="1.6"/>'+motif+'<text x="12" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#0008" stroke-width=".6" font-family="sans-serif">'+esc(n.charAt(0).toUpperCase())+'</text></svg>'}
 function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Adversaires'],['calendrier','Calendrier']];
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';

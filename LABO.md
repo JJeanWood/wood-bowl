@@ -378,4 +378,4 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
   - **Forme récente** (4 pastilles) sous chaque club au classement ;
   - **Taille du texte** (Normal, Grand, Très grand) dans Réglages et Club › Options ; retour visuel au toucher ; repère clavier ;
   - **Sauvegardes compressées** (5 fois plus petites) ; les anciennes se lisent toujours ;
-  - transitions douces entre les onglets.
+  - transitions douces entre les onglets ; **blasons** des clubs (classement, affiche du prochain match).
