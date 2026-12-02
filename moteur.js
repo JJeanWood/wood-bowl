@@ -918,7 +918,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   /* ordres spéciaux : cibler un adversaire, ou protéger un coéquipier (garde du corps) */
   C.forEach((c,i)=>{const op=opts[i]||{},o=C[1-i];
     if(op.ordres)Object.entries(op.ordres).forEach(([id,x])=>{const p=c.terrain.find(q=>q.id===+id);if(!p||!x)return;
-      if(x.k==='cible'&&o.terrain.some(q=>q.id===x.id))c.ordres[p.id]=x;
+      if(x.k==='cible'&&(o.terrain.some(q=>q.id===x.id)||(o.banc||[]).some(q=>q.id===x.id)))c.ordres[p.id]=x;/* un remplaçant visé ne l'est que s'il entre en jeu */
       if(x.k==='garde'&&p.poste==='Cogneur'&&p.pv!=='quartier'&&c.terrain.some(q=>q.id===x.id&&q!==p))c.ordres[p.id]=x});
     else if(!estH(c.T)||op.ordresAuto){/* l'ordinateur donne parfois des ordres à ses cogneurs */
       const star=o.terrain.filter(q=>!q.temp&&q.poste!=='Pilier').sort((a,b)=>puissance(b)-puissance(a))[0],maStar=c.terrain.filter(q=>!q.temp&&q.poste!=='Cogneur').sort((a,b)=>puissance(b)-puissance(a))[0];
