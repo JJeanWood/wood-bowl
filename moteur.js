@@ -1887,7 +1887,7 @@ function equipeRoyaume(S,id,k){
    De temps en temps, un joueur vient voir l'entraîneur avec un dilemme. Aucun choix n'est gratuit, et le jeu s'en souvient :
    les suites arrivent quelques journées plus tard dans « Nouvelles du vestiaire ».
    Jamais pendant la première saison (elle reste standard), sauf si l'on active l'essai du Labo. */
-const PACTE_PART=5,VEST_PROBA=.3,VEST_POIDS={offre:.7,bookmaker:.6,malpays:.7,mentor:1.6,cygne:2.5,releve:.8};
+const PACTE_PART=5,VEST_PROBA=.3,VEST_POIDS={offre:.7,bookmaker:.6,malpays:.7,mentor:1.6,cygne:2.5,releve:.8,entraineur:.9,formation:.6};
 const vestActif=S=>S.saison>=2||!!S.laboHapp;
 const jVest=T=>T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.mercenaire&&!p.pret);
 const ieV=(p,M,f)=>p.sexe==='f'?f:M;
@@ -1904,6 +1904,18 @@ const VEST={
     const p=jVest(T).filter(p=>p.blesse>=1&&p.blesse<=2).sort((a,b)=>valeur(b)-valeur(a))[0];
     return{pid:p.id,texte:p.nom+' serre les dents : « Je peux jouer, coach. Je VEUX jouer. » '+ieV(p,'Il','Elle')+' galvaniserait toute l\'équipe, mais un coup mal placé, et la blessure s\'aggrave (environ une fois sur trois).',
       choix:[['oui','Le laisser jouer'],['non','Repos forcé']]}}},
+  /* LABO : le vieux briscard qui raccroche pour devenir entraîneur du club */
+  entraineur:{titre:'Le vieux briscard raccroche',cond:(S,T)=>T.staffAncien!==S.saison&&jVest(T).some(p=>p.age>=32&&!p.leg&&!p.mercenaire)&&jVest(T).length>NB_TIT,cree(S,T){
+    const p=jVest(T).filter(x=>x.age>=32&&!x.leg&&!x.mercenaire).sort((a,b)=>b.age-a.age)[0];
+    const role=p.poste==='Passeur'||p.poste==='Coureur'?'strat':'prep',n=clamp(Math.round(puissance(p)/25),1,3),act=niv(T,role);
+    return{pid:p.id,role,niv:n,texte:p.nom+' ('+p.age+' ans) sent que ses jambes ne '+ieV(p,'le','la')+' portent plus. '+ieV(p,'Il','Elle')+' propose de raccrocher dès maintenant pour devenir '+ROLES[role].nom.toLowerCase()+' du club, gratuitement cette saison (niveau '+NIV[n].toLowerCase()+(act>=0?', à la place de votre '+ROLES[role].court.toLowerCase()+' actuel, niveau '+NIV[act].toLowerCase():', un poste aujourd\'hui vacant')+').',
+      choix:[['oui','Accepter : '+ieV(p,'il','elle')+' raccroche'],['non','Lui demander de continuer à jouer']]}}},
+  /* LABO : le centre de formation (un gamin du coin frappe à la porte) */
+  formation:{titre:'Le centre de formation',cond:(S,T)=>T.joueurs.length<MAX_EFFECTIF&&(S.jour||0)>=2,cree(S,T){
+    const races={};jVest(T).forEach(p=>{if(RACES[p.race]&&p.race!=='mastodonte')races[p.race]=(races[p.race]||0)+1});const race=Object.keys(races).sort((a,b)=>races[b]-races[a])[0]||'humain';
+    const p=nouveauJoueur(S,race,divDe(S).marche-3,{jeune:true});p.age=17;STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+8,p[k],95));p.sal=1;p.duCru=true;
+    return{p,texte:ieV(p,'Un gamin','Une gamine')+' du coin traîne depuis des semaines autour de l\'entraînement : '+p.nom+', 17 ans, '+p.poste.toLowerCase()+'. Encore tendre, mais les anciens lui trouvent un sacré potentiel. '+ieV(p,'Il','Elle')+' ne demande qu\'un repas chaud : 1 po par match.',
+      choix:[['oui','Le prendre au centre de formation'],['non','Lui dire de revenir l\'an prochain']]}}},
   mentor:{titre:'Le mentor',cond:(S,T)=>jVest(T).some(p=>p.age>=29&&!p.exige)&&jVest(T).some(p=>p.age<=21&&!p.mentore),cree(S,T){
     const v=pick(jVest(T).filter(p=>p.age>=29&&!p.exige)),j=pick(jVest(T).filter(p=>p.age<=21&&!p.mentore));
     return{pid:v.id,jid:j.id,texte:v.nom+' ('+v.age+' ans) propose de prendre '+j.nom+' sous son aile : le jeune progresserait bien plus vite pendant huit journées. En échange, '+v.nom+' exige de jouer : chaque match sur le banc le vexera.',
@@ -1991,6 +2003,11 @@ function resoudreVestiaire(S,v,M){
       return p.nom+' hausse les épaules : '+ieV(p,'il','elle')+' reste, et c\'est très bien comme ça.'}
     case'blesse':if(v==='oui'){p.douleur=p.blesse;p.blesse=0;p.forme=Math.min(p.forme,65);g.galva=true;return p.nom+' jouera. Le vestiaire est en feu (+3 % au prochain match).'}
       camar(p,-2);return p.nom+' râle, mais reste au chaud.';
+    case'entraineur':{if(v!=='oui'){camar(p,2);return p.nom+' rempile, touché'+(p.sexe==='f'?'e':'')+' qu\'on compte encore sur '+ieV(p,'lui','elle')+'.'}
+      T.joueurs=T.joueurs.filter(x=>x!==p);const s=nouveauStaff(e.role,e.niv);s.nom=p.nom;s.sal=0;s.ancien=true;T.staff[e.role]=s;T.staffAncien=S.saison;
+      (S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,club:T.nom});
+      return p.nom+' raccroche les crampons sous les applaudissements et devient '+ROLES[e.role].nom.toLowerCase()+' du club. Sans salaire cette saison : '+ieV(p,'il','elle')+' fait ça pour le maillot.'}
+    case'formation':if(v==='oui'){if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet : '+ieV(e.p,'le gamin','la gamine')+' reviendra.';e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le centre de formation. Les anciens lui ont déjà trouvé un surnom.'}return e.p.nom+' repart en promettant de revenir.';
     case'mentor':{const j=T.joueurs.find(x=>x.id===e.jid);if(v==='oui'&&j){j.mentore=8;j.mentorNom=p.nom;p.exige=8;return j.nom+' suit '+p.nom+' comme son ombre. Progrès ×1,5 pendant huit journées.'}
       camar(p,-2);return p.nom+' est un peu vexé'+(p.sexe==='f'?'e':'')+'.'}
     case'places':{const b=T.joueurs.find(x=>x.id===e.bid);if(!b)return null;
@@ -2340,6 +2357,8 @@ function accepterOffre(S,k,M){
 function nouvelleSaison(S){
   const H=humains(S);
   S.saison++;S.jour=0;S.fini=false;S.phase='saison';
+  /* LABO : l'ancien joueur devenu entraîneur touche son salaire à partir de sa deuxième saison */
+  S.teams.forEach(T=>ROLE_IDS.forEach(r=>{const s=T.staff&&T.staff[r];if(s&&s.ancien&&!s.sal)s.sal=STAFF_SAL[s.niv]}));
   /* LABO : la loi de la saison (choisie à l'intersaison, sinon tirée au sort) */
   S.loi=null;if(happActif(S)){S.loi=S.loiProchaine||(S.loisChoix&&pick(S.loisChoix))||pick(Object.keys(LOIS))}S.loiProchaine=null;S.loisChoix=null;S.calendrier=S.multi?calendrierSaison(S):calendrier(6);H.forEach(T=>{G(S,T).inter=null});S.mouv=null;S.classFinal=null;
   S.teams.forEach(T=>{remiseAZero(T);T.dernier='';T.liste=[];T.joueurs.forEach(p=>{p.forme=clamp(p.forme+40,5,90);p.sb=0;p.sv=0;p.sm=0;p.sj=0;p.spd=0;p.sn=0;p.snb=0;p.suspendu=0})});
