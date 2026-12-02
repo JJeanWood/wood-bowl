@@ -1349,14 +1349,25 @@ function resumeEtats(T){
 }
 /* LABO : composition en deux listes, « En jeu » et « Banc » ; chaque joueur sur une ligne avec toutes ses notes ;
    on le fait passer d'une liste à l'autre d'une touche (flèche) ou en le glissant par sa poignée ⠿ */
+/* LABO : les pastilles de ce qui rend un joueur spécial (pouvoir, trait, spécialité, capacité…), en petit sous son nom */
+const ICO_SPE={orque:'✊',gobelin:'💣',elfe:'💨',elfenoir:'🗡',nain:'⛨',humain:'⚑',mastodonte:'⛰',chaos:'✺'};
+function pucesMini(p){const Q=(cl,txt,t)=>'<span class="pm '+cl+'" title="'+esc(t)+'">'+txt+'</span>';let h='';
+  if(p.leg){const L=(legendeDe(p.leg)||legMaison(p)),v=pvVu(L.pv,p);h+=Q('leg','✦ '+esc(v.nom),'Légende. '+v.nom+' : '+v.desc)}
+  else if(p.etoiles)h+=Q('et','★'.repeat(p.etoiles),'Étoiles de carrière');
+  if(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait])h+=Q('tr',esc(TRAITS[p.trait].nom),TRAITS[p.trait].nom+' : '+(TRAITS[p.trait].desc||''));
+  if((p.sp||0)>=25&&SPECIALITES[p.race])h+=Q('sp',(ICO_SPE[p.race]||'◆')+' '+esc(SPECIALITES[p.race].nom),SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc);
+  if(p.don&&DONS[p.don])h+=Q('don','✚ '+esc(DONS[p.don].nom),DONS[p.don].nom+' : '+DONS[p.don].desc);
+  if(p.sj%3)h+=Q('ja','🟨 '+p.sj%3,'Cartons jaunes : suspendu au troisième');
+  if(p.veteran)h+=Q('tr','Vétéran','Vétéran sorti de sa retraite');if(p.mercenaire)h+=Q('al','Mercenaire','Ne joue qu\'un match');if(p.pret)h+=Q('al','Prêté','Prêté pour un seul match');if(p.jeune&&!p.saisons)h+=Q('ga','Recrue','Jeune recrue');
+  return h?'<span class="rj-puces">'+h+'</span>':''}
 function ligneCompo(p,zone,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>=40?'m':'f';
   const c=(k,v)=>'<span class="rc-s r'+rangStat(p,k)+'">'+v+'</span>';
   return'<div class="rj'+(out?' out':'')+(flashJ.includes(p.id)?' bouge':'')+'" data-id="'+p.id+'" data-zone="'+zone+'">'
     +(out?'<span class="poignee vide"></span>':'<span class="poignee" data-id="'+p.id+'" aria-label="Glisser '+esc(p.nom)+'">⠿</span>')
-    +'<button class="rj-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'">'+(out?'<span class="bandeau-bl'+(p.blesse>0?'':' susp')+'">'+(p.blesse>0?'Blessé':'Suspendu')+'</span>':'')+'</button>'
+    +'<button class="rj-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"><span class="rj-clip"><img alt="" src="'+img(p.race,p.tete)+'">'+(out?'<span class="bandeau-bl'+(p.blesse>0?'':' susp')+'">'+(p.blesse>0?'Blessé':'Suspendu')+'</span>':'')+'</span></button>'
     +'<button class="rj-nom" data-act="fiche" data-id="'+p.id+'"><b>'+esc(p.nom.split(' ')[0])+'</b><small>'+(rang&&!out?'<em class="rj-rang">#'+rang+'</em> ':'')+'<span class="rj-pc">'+POSTES[p.poste].court+' · </span>'+(out?(p.blesse>0?'soins '+p.blesse+' j':'tribune'):(new Set(moiT().joueurs.map(x=>x.race)).size>1?'<span class="rj-peuple">'+esc(nomPeuple(p))+'</span>':p.age+' ans'))+'</small></button>'
     +'<span class="rj-poste p-'+p.poste.toLowerCase()+'">'+p.poste+'</span><span class="rc-s rc-p">'+notePoste(p)+'</span>'+c('f',p.f)+c('v',p.v)+c('t',p.t)+'<span class="rc-s">'+(p.sp||0)+'</span><span class="rc-s rc-fo '+fo+'">'+p.forme+'</span>'
-    +(out?'<span class="rj-b"></span>':'<button class="rj-b" data-act="basculeJ" data-id="'+p.id+'" aria-label="'+(zone==='jeu'?'Mettre au banc':'Faire entrer')+'">'+(zone==='jeu'?'▼':'▲')+'</button>')+'</div>'}
+    +(out?'<span class="rj-b"></span>':'<button class="rj-b" data-act="basculeJ" data-id="'+p.id+'" aria-label="'+(zone==='jeu'?'Mettre au banc':'Faire entrer')+'">'+(zone==='jeu'?'▼':'▲')+'</button>')+pucesMini(p)+'</div>'}
 const enteteCompo='<div class="rj rj-tete" aria-hidden="true"><span></span><span></span><span></span><span class="rj-poste"></span><span class="rc-s">Poste</span><span class="rc-s">FOR</span><span class="rc-s">VIT</span><span class="rc-s">ADR</span><span class="rc-s">SPÉ</span><span class="rc-s">Forme</span><span></span></div>';
 function ongletEquipe(){
   const moi=moiT();const vrais=moi.joueurs.filter(p=>!p.temp);
