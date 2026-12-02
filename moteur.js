@@ -941,7 +941,7 @@ function notes(c,rec){
 const CUMUL={seuil:1.35,pente:.5,mesure:null};
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
-const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1.02,maitrePoss:.015,maitreFeu:.04,marioSwitch:.52};
+const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1.01,maitrePoss:.01,maitreFeu:.04,marioSwitch:.52};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)+(aPouvoir(P,'maitre')?LEG_K.maitrePoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
