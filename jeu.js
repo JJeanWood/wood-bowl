@@ -1283,7 +1283,7 @@ function ligneCompo(p,zone,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>
   const c=(k,v)=>'<span class="rc-s r'+rangStat(p,k)+'">'+v+'</span>';
   return'<div class="rj'+(out?' out':'')+(flashJ.includes(p.id)?' bouge':'')+'" data-id="'+p.id+'" data-zone="'+zone+'">'
     +(out?'<span class="poignee vide"></span>':'<span class="poignee" data-id="'+p.id+'" aria-label="Glisser '+esc(p.nom)+'">⠿</span>')
-    +'<button class="rj-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"></button>'
+    +'<button class="rj-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'">'+(out?'<span class="bandeau-bl'+(p.blesse>0?'':' susp')+'">'+(p.blesse>0?'Blessé':'Suspendu')+'</span>':'')+'</button>'
     +'<button class="rj-nom" data-act="fiche" data-id="'+p.id+'"><b>'+esc(p.nom.split(' ')[0])+'</b><small>'+(rang&&!out?'<em class="rj-rang">#'+rang+'</em> ':'')+'<span class="rj-pc">'+POSTES[p.poste].court+' · </span>'+(out?(p.blesse>0?'soins '+p.blesse+' j':'tribune'):(new Set(moiT().joueurs.map(x=>x.race)).size>1?'<span class="rj-peuple">'+esc(nomPeuple(p))+'</span>':p.age+' ans'))+'</small></button>'
     +'<span class="rj-poste p-'+p.poste.toLowerCase()+'">'+p.poste+'</span><span class="rc-s rc-p">'+notePoste(p)+'</span>'+c('f',p.f)+c('v',p.v)+c('t',p.t)+'<span class="rc-s">'+(p.sp||0)+'</span><span class="rc-s rc-fo '+fo+'">'+p.forme+'</span>'
     +(out?'<span class="rj-b"></span>':'<button class="rj-b" data-act="basculeJ" data-id="'+p.id+'" aria-label="'+(zone==='jeu'?'Mettre au banc':'Faire entrer')+'">'+(zone==='jeu'?'▼':'▲')+'</button>')+'</div>'}

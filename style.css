@@ -1300,3 +1300,10 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 }
 .compo-liste{container:compo/inline-size}
 }
+.rj-img{position:relative;overflow:hidden}
+.bandeau-bl{position:absolute;left:-12px;right:-12px;top:50%;transform:translateY(-50%) rotate(-28deg);background:#c8281e;color:#fff;font-size:7.5px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:11px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.bandeau-bl.susp{background:#6a6a6a}
+.rj.out{opacity:1}.rj.out>*:not(.rj-img){opacity:.45}.rj.out img{filter:grayscale(.6)}
+@container compo (min-width:470px){.bandeau-bl{font-size:8.5px;line-height:12px}}
+.rj .rj-img{position:relative!important;overflow:hidden!important;isolation:isolate}
+.bandeau-bl.susp{font-size:6.5px;letter-spacing:0}
