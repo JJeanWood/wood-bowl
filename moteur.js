@@ -1062,6 +1062,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     ev.push(e);
   };
   const infliger=(h,o,fr,vi,sev,e)=>{
+    e.vid=vi.id;
     fr.victimes++;if(!fr.temp)fr.sv++;P(fr).sort++;P(vi).bl++;if(sev==='mort')P(vi).mort=1;C[h].st.blInfl++;C[o].st.blSubies++;
     if(!vi.temp){
       if(vi.espece==='golem'&&sev!=='mort'&&R()<.4)sev='blesse';if(vi.espece==='cerf'&&sev==='blesse'&&R()<.3)sev='grave';
@@ -1149,6 +1150,8 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(!vise&&fr.vendetta&&fr.vendetta.club===C[o].T.id){const t=C[o].terrain.find(p=>p.id===fr.vendetta.cible);if(t&&R()<.8){vi=t;vise=true}}
         /* LABO : le Bélier envoie sa première charge sur l'adversaire choisi */
         if(C[h].tactique==='belier'&&!C[h].chargeFaite&&ph<=1&&C[h].cibleCharge){const t=C[o].terrain.find(p=>p.id===C[h].cibleCharge);C[h].chargeFaite=true;if(t){vi=t;vise=true;sig.push({m,c:h,k:'charge',j:fr.nom,v:t.nom})}}
+        /* LABO : la tête mise à prix attire les coups */
+        if(!vise&&!asn){const pr=(S.primes||[]).find(x=>C[o].terrain.some(q=>q.id===x.cible));if(pr&&R()<.35){vi=C[o].terrain.find(q=>q.id===pr.cible);vise=true}}
         /* LABO : la Curée se rabat sur un joueur sans protection */
         if(!vise&&!asn&&C[h].tactique==='curee'){const L=C[o].terrain.filter(p=>!C[o].terrain.some(g=>g!==p&&C[o].ordres[g.id]&&C[o].ordres[g.id].k==='garde'&&C[o].ordres[g.id].id===p.id));if(L.length)vi=pick(L)}
         /* le garde du corps s'interpose */
@@ -1449,7 +1452,7 @@ function jouerJournee(S,ordres){
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
-  suitesVestiaire(S,resultats,jour);if(happActif(S))suitesArtefact(S,resultats);
+  suitesVestiaire(S,resultats,jour);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);
   resultats.forEach(res=>apresStrat(S,res,id=>S.teams[id]));rumeurs(S);
   const matchDe={};
   resultats.forEach(res=>{
@@ -1990,6 +1993,33 @@ function tirerVestiaire(S,M){
   const k=wpick(ids,x=>VEST_POIDS[x]||1);const e=VEST[k].cree(S,T);if(!e)return;
   g.vest=Object.assign({k,titre:VEST[k].titre},e);g.vestDernier=k;
 }
+/* ---------- LABO : la tête mise à prix ----------
+   Un club met une prime (10, 20 ou 30 po, payée tout de suite) sur un joueur adverse. Pendant trois journées, tous les cogneurs du championnat le visent plus souvent.
+   Le club qui le blesse touche la prime (une fois et demie s'il meurt, le commanditaire paie le reste s'il le peut ; la Guilde double la mise pour les Ombres).
+   Sans résultat après trois journées, la prime revient au commanditaire, moins 20 % de frais. Une seule prime active par club. L'avis est public, le commanditaire reste secret. */
+const PRIMES=[10,20,30],PRIME_DUREE=3,PRIME_FRAIS=.2;
+const primeDe=(S,T)=>(S.primes||[]).find(x=>x.par===T.id);
+function trouverJ(S,id){for(const T of S.teams){const p=T.joueurs.find(q=>q.id===id);if(p)return{p,T}}return null}
+function annoncer(S,t){humains(S).forEach(H=>echo(G(S,H),t))}
+function poserPrime(S,M,cible,montant){const T=moiDe(S,M);montant=+montant;
+  if(!PRIMES.includes(montant))return'Montant impossible.';if(primeDe(S,T))return'Vous avez déjà une prime en cours.';if(estH(T)&&T.or<montant)return'Il vous faut '+montant+' po.';
+  const x=trouverJ(S,cible);if(!x||x.T===T)return'Ce joueur n\'est pas un adversaire.';if((S.primes||[]).some(y=>y.cible===cible))return'Sa tête est déjà mise à prix.';
+  if(estH(T))T.or-=montant;(S.primes=S.primes||[]).push({par:T.id,cible,club:x.T.id,nom:x.p.nom,montant,fin:(S.jour||0)+PRIME_DUREE,saison:S.saison});
+  annoncer(S,'AVIS DE RECHERCHE : '+montant+' po pour qui blessera '+x.p.nom+' ('+x.T.court+'). Le commanditaire reste dans l\'ombre.');
+  return null}
+function primesApres(S,resultats){if(!S.primes||!S.primes.length)return;
+  const reste=[];
+  S.primes.forEach(pr=>{let fait=null;
+    resultats.forEach(res=>{if(fait)return;(res.ev||[]).forEach(e=>{if(!fait&&e.vid===pr.cible&&['blesse','grave','mort'].includes(e.k)){const id=e.c===0?res.dom:res.ext;fait={T:S.teams[id],mort:e.k==='mort'||e.sev==='mort',ombres:(res.tactique&&res.tactique[e.c]==='ombres')||(res.tac0&&res.tac0[e.c]==='ombres'),j:e.j}}})});
+    const P=S.teams[pr.par];
+    if(fait){let gain=pr.montant;if(fait.mort){const sup=estH(P)?Math.min(Math.round(pr.montant/2),Math.max(0,P.or)):Math.round(pr.montant/2);if(estH(P))P.or-=sup;gain+=sup}if(fait.ombres)gain*=2;
+      if(estH(fait.T))fait.T.or+=gain;annoncer(S,'Prime touchée : '+pr.nom+(fait.mort?' ne se relèvera pas':' sort sur une civière')+', et '+fait.T.court+' encaisse '+gain+' po'+(fait.ombres?' (la Guilde des Ombres double la mise)':'')+'.');
+      if(estH(P)&&P!==fait.T)echo(G(S,P),'Votre prime sur '+pr.nom+' a été réclamée par '+fait.T.court+'.');return}
+    if((S.jour||0)+1>=pr.fin||pr.saison!==S.saison||!trouverJ(S,pr.cible)){const r=Math.floor(pr.montant*(1-PRIME_FRAIS));if(estH(P))P.or+=r;if(estH(P))echo(G(S,P),'Personne n\'a eu la peau de '+pr.nom+' : votre prime vous revient, moins les frais ('+r+' po).');return}
+    reste.push(pr)});
+  S.primes=reste;
+  /* l'ordinateur pose parfois des primes sur les vedettes des clubs humains */
+  clubsIA(S).forEach(T=>{if(primeDe(S,T)||R()>.03)return;const H=humains(S);if(!H.length)return;const cible=pick(H).joueurs.filter(p=>!p.temp&&!p.mort).sort((a,b)=>puissance(b)-puissance(a))[0];if(cible&&!(S.primes||[]).some(y=>y.cible===cible.id))poserPrime(S,T,cible.id,pick([10,20]))})}
 function resoudreVestiaire(S,v,M){
   const T=moiDe(S,M),g=G(S,T);const e=g.vest;if(!e)return null;
   const p=e.pid!=null?T.joueurs.find(x=>x.id===e.pid):null;

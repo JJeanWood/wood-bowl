@@ -731,6 +731,7 @@ function vueFiche(){
       +(p.blesse>0?'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>':'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
+  if(!mien)h+=blocPrime(p);
   if(!mien)h+='<div class="actions"><button class="discret" data-act="danger" data-id="'+p.id+'">'+(dangerDe(p.id)?'Dangerosité notée : '+cranesSvg(dangerDe(p.id))+' · changer':cranesSvg(1)+' Noter comme dangereux')+'</button></div>';
   return h+'<div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
 }
@@ -1244,6 +1245,12 @@ function blocSignature(){const moi=moiT(),st=stratDe(moi);
       +'<span class="sig-pal">'+MAIT_NOMS[n]+' · '+(MOMENTS[t.moment]||'')+'</span>'+(suiv?'<span class="sig-barre"><i style="width:'+Math.max(4,Math.min(100,pct))+'%"></i></span><small>Encore '+Math.max(1,Math.ceil(suiv-xp))+' match'+(Math.ceil(suiv-xp)>1?'s':'')+' environ avant « '+MAIT_NOMS[n+1]+' » (plus vite en gagnant)</small>':'')
       +(joue?'<span class="sig-etat ok">En jeu cette journée</span>':'<button class="discret or" data-act="tactique" data-v="'+k+'">La jouer cette journée</button>')+'</div>'
       +geste+'<details class="sig-det"><summary>Ce qu\'elle fait</summary><p>'+esc(t.desc)+'</p>'+paliersHTML(moi,k)+'<p class="prix"><b>Le revers :</b> '+esc(t.prix)+'</p>'+(t.parade?'<p class="prix"><b>La parade adverse :</b> '+esc(t.parade)+'</p>':'')+'</details></div>'}).join('')+'</section>'}
+/* LABO : la tête mise à prix, depuis la fiche d'un joueur adverse */
+function blocPrime(p){if(!S||!S.teams.some(T=>T!==moiT()&&T.joueurs.includes(p)))return'';const L=S.primes||[],sur=L.find(x=>x.cible===p.id),moi=moiT(),mienne=L.find(x=>x.par===moi.id);
+  if(sur)return'<div class="avis-recherche"><b>AVIS DE RECHERCHE</b><span>'+sur.montant+' po pour qui blessera '+esc(p.nom)+' · encore '+pl(Math.max(1,sur.fin-(S.jour||0)),'journée')+(sur.par===moi.id?' · votre prime':'')+'</span></div>';
+  if(mienne)return'<p class="note">Vous avez déjà une prime en cours, sur '+esc(mienne.nom)+'.</p>';
+  if(S.phase!=='saison')return'';
+  return'<div class="prime-choix"><span>Mettre sa tête à prix :</span>'+PRIMES.map(v=>'<button class="discret'+(moi.or<v?' gris':'')+'" data-act="prime" data-id="'+p.id+'" data-v="'+v+'">'+v+' po</button>').join('')+'</div>'}
 /* LABO : les joueurs adverses que vous jugez dangereux (pense-bête personnel, de 1 à 3 crânes) */
 const dangerDe=id=>(S&&S.danger&&S.danger[id])||0;
 const CRANE='\u2620\uFE0E'; /* le crâne en caractère (menus déroulants), sans la version emoji des téléphones */
@@ -1753,6 +1760,7 @@ function action0(b,ev){
     case'coach':{choisirTitulaires(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});
       const rc=S.rapport;Object.assign(S.choix,{consigne:(rc&&rc.conseil)||'normal',tactique:(rc&&rc.tacConseil)||'equilibre',pot:false,marque:null,ordres:{}});
       informer('Équipe réglée par le coach','Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+'. Vous pouvez tout retoucher.','bascule');break}
+    case'prime':{const x=trouver(id);demander('Mettre sa tête à prix ?',(x?esc(x.p.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>{const r=poserPrime(S,null,id,+v);if(r)informer('Impossible',esc(r),'refus');else{Son.jouer('piece');sauver();rendre()}});break}
     case'stade':{const B=STADE[v],n=nivStade(moi,v);demander('Construire : '+B.niv[n+1]+' ?',esc(B.effet(n+1))+'. Coût : <b>'+B.cout[n]+' po</b>, définitif.','Payer '+B.cout[n]+' po',()=>{const r=ameliorerStade(S,v);if(r)informer('Travaux impossibles',esc(r),'refus');else{Son.jouer('piece');informer('Travaux terminés',esc(B.niv[n+1])+' est prêt'+(v==='tribunes'||v==='buvette'?'e':'')+'. '+esc(B.effet(n+1))+'.','fanfare')}});break}
     case'arrivee':{const a=S.inter.arrivees[id];if(!a)break;const oui=v==='1';
       const go=()=>{const r=reponseArrivee(S,id,oui);if(r)informer(oui||a.k==='depart'?'C\'est réglé':'Refus',esc(r),oui?'piece':'refus')};

@@ -471,6 +471,7 @@ window.LigueSolo={
       case'adopter':geste({k:'adopter',id:v},(r,ok)=>{if(ok)Son.jouer('fanfare')});return true;
       case'delaisser':geste({k:'delaisser',id:v});return true;
       case'sponsor':geste({k:'sponsor',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
+      case'prime':{const x=(window.S&&S.teams||[]).map(T=>T.joueurs.find(p=>p.id===id)).find(Boolean);demander('Mettre sa tête à prix ?',(x?esc(x.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>geste({k:'prime',cible:id,montant:+v},(r,ok)=>{if(ok)Son.jouer('piece')}));return true}
       case'stade':geste({k:'stade',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'embaucher':geste({k:'embaucher',role:v,i:id},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'licencier':{const c=moi.staff[v];if(c)demander('Remercier '+c.nom+' ?','Le poste sera vacant. La prime versée n\'est pas rendue.','Remercier',()=>{geste({k:'licencier',role:v})});return true}

@@ -260,6 +260,7 @@ function appliquerAction(S,T,a){
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}
     case'evenement':{if(!g.evt)return ko('Rien à décider pour l\'instant.');const m=resoudreEvenement(S,!!a.oui,T);return ok(m)}
     case'ambition':{const m=choisirAmbition(S,String(a.v),T);return m?ok(m):ko('Ce défi n\'est plus proposé.')}
+    case'prime':{const e=poserPrime(S,T,+a.cible,+a.montant);return e?ko(e):ok()}
     case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}
     case'stage':{const r=envoyerEnStage(S,String(a.v),a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;return ok()}
@@ -325,6 +326,8 @@ function vuePour(S,id){
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
   V.teams.forEach(T=>{if(T.id!==id)delete T.strat});
+  /* LABO : le commanditaire d'une prime reste secret, sauf pour lui-même */
+  (V.primes||[]).forEach(x=>{if(x.par!==id)delete x.par});
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>{delete T.strat});
   V.teams.forEach(T=>{
     T.joueurs.forEach(cacher);

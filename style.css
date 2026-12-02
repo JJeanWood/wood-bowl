@@ -1440,3 +1440,9 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 .ligne-marche .lm-img{position:relative;display:block;flex:none;padding:3px;border-radius:7px;background:var(--cad,#0006);box-shadow:0 1px 3px #0008}
 .ligne-marche .lm-img img{width:40px;height:40px;border-radius:5px;object-fit:cover;display:block}
 .ligne-marche .lm-img.pierre::before{top:-6px;left:-6px;width:15px;height:15px;font-size:9px}
+
+/* LABO : la tête mise à prix */
+.avis-recherche{margin:8px 0;padding:8px 10px;border:2px dashed #8a5a20;border-radius:6px;background:repeating-linear-gradient(0deg,#f3e4c0,#f3e4c0 22px,#ead7ab 23px);color:#3a2410;display:flex;flex-direction:column;gap:2px;font-family:var(--etroit,inherit)}
+.avis-recherche b{letter-spacing:.12em;font-size:13px;color:#8a1a10}
+.avis-recherche span{font-size:12.5px}
+.prime-choix{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.prime-choix span{font-size:13px;opacity:.85}
