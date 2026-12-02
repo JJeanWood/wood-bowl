@@ -225,6 +225,9 @@ function appliquerOrdres(S,T,o){
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
   c.coupeRot=!!o.coupeRot;
+  /* LABO : les gestes du jour de la signature (contrats des Ombres, gadgets de la Nuée, blitz du Commando) */
+  {const x=o.sig&&typeof o.sig==='object'?o.sig:{};const ids=v=>(Array.isArray(v)?v:[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n));
+    c.sig={contrats:ids(x.contrats),gadgets:(Array.isArray(x.gadgets)?x.gadgets:[]).filter(k=>GADGETS[k]).slice(0,2),blitz:ids(x.blitz).filter(q=>q>=1&&q<=4)}}
   /* LABO : le pense-bête des joueurs adverses dangereux (privé) */
   if(o.danger&&typeof o.danger==='object'){const d={};Object.entries(o.danger).slice(0,80).forEach(([k,v])=>{v=Math.round(Number(v));if(/^\d+$/.test(k)&&v>=1&&v<=3)d[k]=v});g.danger=d}
   return{auto:false};
@@ -245,6 +248,8 @@ function appliquerAction(S,T,a){
     case'prive':{const L=G(S,T).marcheP||[];const p=L.find(x=>x.id===a.id);if(!p)return ko('Cette offre n\'existe plus.');
       if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(T.joueurs.length>=MAX_EFFECTIF)return ko('Effectif complet ('+MAX_EFFECTIF+' joueurs).');if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
       T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;p.titulaire=false;p.entr='repos';p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
+    case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
+    case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
     case'embaucher':{const c=g.candidats&&g.candidats[a.role]&&g.candidats[a.role][a.i];if(!c)return ko('Ce candidat n\'est plus disponible.');
       if(T.or<c.prime)return ko('Il vous faut '+c.prime+' po.');if(huissiers(S,T))return ko('Les huissiers bloquent les embauches.');

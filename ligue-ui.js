@@ -394,7 +394,7 @@ function construireSolo(){
 function contenuDepuisSolo(){
   const moi=S.teams[0],c=S.choix,entr={};moi.joueurs.forEach(p=>{entr[p.id]=p.entr});
   return{titulaires:moi.joueurs.filter(p=>p.titulaire).map(p=>p.id),banc:moi.joueurs.filter(p=>!p.titulaire&&!p.auBanc).map(p=>p.id),entr,
-    consigne:c.consigne,tactique:c.tactique||'equilibre',pot:!!c.pot,marque:c.marque||null,ordres:c.ordres||{},coupeRot:!!c.coupeRot,mt:c.mt||null,danger:S.danger||{}};
+    consigne:c.consigne,tactique:c.tactique||'equilibre',pot:!!c.pot,marque:c.marque||null,ordres:c.ordres||{},coupeRot:!!c.coupeRot,mt:c.mt||null,danger:S.danger||{},sig:c.sig||{}};
 }
 function reconstruire(){
   const E=construireSolo();if(!E){if(enClub())sortirClub();return}
@@ -467,6 +467,9 @@ window.LigueSolo={
       case'evt':geste({k:'evenement',oui:v==='1'},(r,ok)=>{if(ok&&r.msg)informer('Rebondissement',esc(r.msg))});return true;
       case'ambition':geste({k:'ambition',v},(r,ok)=>{if(ok&&r.msg)informer('Votre défi secret',esc(r.msg)+' Les autres ne le découvriront qu\'à la fin de la saison.')});return true;
       case'vest':geste({k:'vestiaire',v},(r,ok)=>{if(ok&&r.msg)informer('Dans le vestiaire',esc(r.msg))});return true;
+      case'adopterDecouv':if(typeof decouvertes!=='undefined')decouvertes.shift();geste({k:'adopter',id:v},(r,ok)=>{if(ok)Son.jouer('fanfare')});return true;
+      case'adopter':geste({k:'adopter',id:v},(r,ok)=>{if(ok)Son.jouer('fanfare')});return true;
+      case'delaisser':geste({k:'delaisser',id:v});return true;
       case'sponsor':geste({k:'sponsor',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'stade':geste({k:'stade',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'embaucher':geste({k:'embaucher',role:v,i:id},(r,ok)=>{if(ok)Son.jouer('piece')});return true;

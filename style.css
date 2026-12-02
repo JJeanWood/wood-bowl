@@ -1308,3 +1308,57 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 .rj .rj-img{position:relative!important;overflow:hidden!important;isolation:isolate}
 .bandeau-bl.susp{font-size:6.5px;letter-spacing:0}
 .direct-manques{font-size:12.5px;margin:4px 0 8px;padding:6px 8px;border-radius:6px;background:rgba(242,184,28,.12);color:var(--creme,#f3e6c8)}
+/* LABO : l'album des signatures (cartes façon années 80) */
+.album .note{margin-top:0}
+.album-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.sigc{position:relative;display:flex;flex-direction:column;border-radius:10px;background:linear-gradient(160deg,#f3e6c8,#dcc79c);color:#2a1d10;border:3px solid var(--sc,#8a6a2a);box-shadow:0 4px 10px rgba(0,0,0,.4);overflow:hidden}
+.sigc::before{content:'';height:6px;background:var(--sc,#8a6a2a)}
+.sigc.adoptee{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--sc),0 6px 16px rgba(0,0,0,.5)}
+.sigc.possible:not(.adoptee){border-color:var(--or)}
+.sigc-btn{border:0;background:none;color:inherit;padding:0;text-align:center;cursor:pointer;flex:1;display:flex}
+.sigc-face,.sigc-dos{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 6px;min-height:210px}
+.sigc-btn .sigc-face,.sigc-btn .sigc-dos{animation:apparait .3s ease}
+.sigc .embleme{color:var(--sc);margin-top:2px}
+.sigc b{font-family:var(--etroit);text-transform:uppercase;font-size:15px;line-height:1.05}
+.sigc i{font-size:11px;color:#5a4530;font-style:normal;background:rgba(0,0,0,.06);border-radius:4px;padding:1px 5px}
+.sigc span{font-size:12px;line-height:1.3}
+.sigc-niv{display:flex;align-items:center;gap:3px;margin-top:auto}.sigc-niv em{width:14px;height:5px;border-radius:2px;background:rgba(0,0,0,.18)}.sigc-niv em.on{background:var(--sc)}.sigc-niv small{font-size:10.5px;font-weight:800;margin-left:4px;text-transform:uppercase}
+.badge-ado,.badge-poss{font-size:10px!important;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;padding:1px 6px}
+.badge-ado{background:var(--sc);color:#fff}.badge-poss{background:#f2b81c;color:#2a1d10}
+.sigc-dos{text-align:left;align-items:stretch}.sigc-dos b{text-align:center}
+.paliers{list-style:none;margin:2px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.paliers li{font-size:11.5px;line-height:1.3;opacity:.45;padding-left:8px;border-left:3px solid rgba(0,0,0,.2)}
+.paliers li.on{opacity:1;border-left-color:var(--sc)}.paliers li b{font-size:10.5px;display:block;text-align:left!important}
+.sigc .prix{font-size:11px;margin:auto 0 0;color:#7a3a1a}
+.sigc-act{display:flex;justify-content:center;padding:0 6px 8px}.sigc-act button{padding:4px 10px;font-size:12px}
+.sigc.cachee{background:repeating-linear-gradient(45deg,#3a2c1a 0 10px,#2c2113 10px 20px);color:#d8c8a8;border-color:#5a4a30}
+.sigc.cachee::before{background:#5a4a30}.sigc.cachee.vue{background:#3a3222}
+.sigc-q{font-size:54px!important;font-weight:900;color:#7a6a4a;margin:auto}
+.sigc .rum{font-style:italic;font-size:11.5px!important;opacity:.9}
+.carnet-plus{margin-top:12px}
+/* la signature en tête de l'onglet Match */
+.sig-bandeau{position:relative;display:grid;grid-template-columns:52px 1fr;gap:6px 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,color-mix(in srgb,var(--sc) 28%,#1c140c),#1c140c 70%);border:2px solid var(--sc);margin-bottom:10px}
+.sig-bandeau .embleme{color:var(--sc);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--sc) 60%,transparent))}
+.sig-bandeau.joue{box-shadow:0 0 18px color-mix(in srgb,var(--sc) 45%,transparent)}
+.sig-bandeau.gris{filter:grayscale(.7);opacity:.85}
+.sig-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sig-k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme-sourde)}
+.sig-txt b{font-family:var(--etroit);text-transform:uppercase;font-size:20px;line-height:1}
+.sig-pal{font-weight:800;color:var(--sc);font-size:13px}.sig-pal em{font-style:normal;font-weight:400;color:var(--creme-sourde);font-size:12px}
+.sig-barre{height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.sig-barre i{display:block;height:100%;border-radius:3px;background:var(--sc)}
+.sig-txt small{font-size:11.5px;opacity:.8}
+.sig-etat{font-size:12.5px;color:var(--creme-sourde)}.sig-etat.ok{color:#7fcf7f;font-weight:800}
+.sig-txt button{align-self:flex-start;margin-top:2px}
+.sig-geste,.sig-det{grid-column:1/-1}
+.sig-geste .t{font-weight:800;font-size:13px;display:block;margin-bottom:4px}
+.sig-choix{display:flex;flex-wrap:wrap;gap:6px}
+.sig-choix button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;border-radius:8px;border:2px solid transparent;background:rgba(0,0,0,.3);color:inherit;min-width:56px}
+.sig-choix button[aria-pressed="true"]{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 25%,transparent)}
+.sig-choix img{width:36px;height:36px;border-radius:50%;object-fit:cover}.sig-choix span{font-size:11.5px}.sig-choix small{font-size:9.5px;opacity:.75}
+.sig-choix.gadgets button{flex:1 1 45%;align-items:flex-start;text-align:left}.sig-choix.gadgets b{font-size:12.5px}
+.sig-det summary{cursor:pointer;font-size:12.5px;color:var(--creme-sourde)}
+.sig-det .paliers li{opacity:.5;border-left-color:rgba(255,255,255,.2)}.sig-det .paliers li.on{opacity:1;border-left-color:var(--sc)}
+.sig-det .prix{font-size:12px;margin:4px 0 0;color:#e8a080}
+.sig-invite{border:2px dashed var(--or)}
+.cf-face.sig{border-color:var(--sc)}.cf-face.sig .embleme{color:var(--sc)}
+.sig-p{font-style:italic}.sig-m{color:#b0702a;font-style:normal}
