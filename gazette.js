@@ -72,10 +72,12 @@ function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext
   else if(res.tactique&&res.tactique[i]!=='equilibre'&&!res.duel[i]&&!res.duel[o])L.push(['·','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') n\'a croisé ni parade ni proie : effet normal.']);
   const st=res.st[i],so=res.st[o];
   if(res.consigne&&res.consigne[i]==='brutal')L.push([st.blInfl>st.jaunes+st.expuls?'+':st.blInfl+st.jaunes+st.expuls?'−':'·','Consigne brutale : '+pl(st.blInfl,'adversaire sorti','adversaires sortis')+', '+pl(st.jaunes+st.expuls,'carton')+' pour vous.']);
+  else if(res.consigne&&res.consigne[i]==='normal'&&(st.blInfl||st.jaunes||st.expuls))L.push(['·','Consigne normale : '+pl(st.blInfl,'adversaire sorti','adversaires sortis')+', '+pl(st.jaunes+st.expuls,'carton')+' pour vous.']);
   else if(res.consigne&&res.consigne[i]==='prudent')L.push([st.blSubies?'·':'+','Consigne prudente : '+(st.blSubies?pl(st.blSubies,'blessé')+' quand même chez vous.':'aucun blessé chez vous.')]);
   if(res.etats&&res.etats[i]){const mal=(res.etatsMal&&res.etatsMal[i])||[],bons=res.etats[i].filter(e=>!mal.includes(e));
     if(bons.length)L.push(['+','Votre composition : '+bons.slice(0,3).join(', ')+'.']);if(mal.length)L.push(['−','Point faible de la composition : '+mal.slice(0,2).join(', ')+'.'])}
-  return L.slice(0,5)}
+  if(st.formeMoy!=null){const f=st.formeMoy;L.push([f>=70?'+':f<50?'−':'·','Forme de vos titulaires : '+f+(f>=70?', l\'entraînement et le repos ont payé.':f<50?', ils étaient fatigués (pensez au repos).':'.')])}
+  return L.slice(0,6)}
 /* le bilan de casse du match, glissé discrètement sous la une */
 function bilanCasse(res){const morts=res.ev.filter(e=>e.k==='mort'||e.sev==='mort').length;const bl=Math.max(0,(res.st[0].blSubies||0)+(res.st[1].blSubies||0)-morts);return{bl,morts}}
 const CHAPOS=["Devant {n} spectateurs et autant de chopes, le match {A} – {B} a tenu ses promesses de violence.","{n} personnes s'étaient déplacées pour {A} – {B}. Certaines sont même restées jusqu'au bout.","Temps boueux, public nerveux, {n} spectateurs : tout était réuni pour {A} – {B}.","Sous une pluie de navets et devant {n} curieux, {A} recevait {B}.","Le vent soufflait de l'est, les paris de l'ouest : {n} spectateurs pour {A} – {B}.","On annonçait un choc, {n} spectateurs sont venus voir {A} – {B} de près.","{n} supporters, trois bardes et un ours dressé ont assisté à {A} – {B}.","Il faisait si froid que l'arbitre portait deux sifflets. {n} braves pour {A} – {B}."];

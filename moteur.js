@@ -515,7 +515,7 @@ function jeuneDuPays(S,race){
 }
 /* ---------- LABO : l'attractivité du club ----------
    Elle ne dépend pas du classement : elle vient du stade, de la ferveur, de la fidélité (garder ses joueurs) et d'un jeu qui a du caractère.
-   Elle donne du CHOIX (plus de candidats au marché et au staff), jamais de meilleurs candidats. */
+   Elle donne du CHOIX (plus de candidats au marché et à l\'encadrement), jamais de meilleurs candidats. */
 function attractivite(S,T){
   const stade=Math.min(35,STADE_IDS.reduce((s,k)=>s+nivStade(T,k),0)*5);
   const ferveur=Math.round((T.pop||0)*.25);
@@ -1486,7 +1486,7 @@ function bilanClub(S,moi,x){
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
   comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
   if(moi.pret&&moi.pret.reste>0){comptes.push(['Remboursement du prêt ('+moi.pret.reste+' restants)',-PRET.parMatch]);moi.pret.reste--;if(!moi.pret.reste)moi.pret=null}
-  const cs=coutStaff(moi);if(cs)comptes.push(['Salaires du staff',-cs]);
+  const cs=coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   if(x.potPaye)comptes.push(['Pot-de-vin',-coutPot()]);
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
   const exp=monMatch.st[i].expuls;if(exp)comptes.push(['Amendes pour carton rouge',-5*exp]);
@@ -1640,7 +1640,9 @@ function matchDesLegendes(S,T){try{
    Atteint : prime et popularité. Manqué de loin : le public gronde. */
 function forceClub(T){return onzeDe(T).tit.filter(p=>!p.temp).reduce((s,p)=>s+puissance(p),0)}
 function fixerObjectif(S,T){const g=G(S,T);if(g.objPres&&g.objPres.s===S.saison)return;
-  const L=S.teams.slice().sort((a,b)=>forceClub(b)-forceClub(a)||a.id-b.id);const attendu=L.indexOf(T)+1,n=S.teams.length;
+  const L=S.teams.slice().sort((a,b)=>forceClub(b)-forceClub(a)||a.id-b.id);let attendu=L.indexOf(T)+1;const n=S.teams.length;
+  /* on tient aussi compte du classement de la saison passée (même division) : 2/3 la force de l'effectif, 1/3 le passé */
+  const prec=(S.classFinal||[]).findIndex(x=>x.id===T.id);if(prec>=0&&S.classFinalDiv===divDe(S).nom)attendu=Math.ceil((2*attendu+(prec+1))/3);
   const rang=Math.max(1,Math.min(n-1,attendu));
   const txt=rang===1?'Le titre, rien d\'autre.':rang<=2&&!S.multi&&(S.div||4)>1?'Monter : finir dans les deux premiers.':'Finir '+rang+(rang===1?'er':'e')+' ou mieux.';
   g.objPres={s:S.saison,rang,txt,attendu}}
@@ -2200,7 +2202,7 @@ function nouvelleSaison(S){
 }
 /* LABO : la carrière d'entraîneur (solo). À chaque nouvelle saison, d'autres clubs de la division peuvent vous faire une offre :
    un club plus fort si votre dernier objectif est atteint, un club en détresse (mission sauvetage, avec prime) de temps en temps.
-   Le coach part avec son staff, son carnet, sa maîtrise, son mur des légendes et son palmarès ; le club garde ses joueurs et sa caisse. */
+   Le coach part avec son encadrement, son carnet, sa maîtrise, son mur des légendes et son palmarès ; le club garde ses joueurs et sa caisse. */
 function offresDeClubs(S){const moi=S.teams[0],o=S.objDernier;S.offresClub=null;if(S.saison<2)return;
   const autres=S.teams.filter(T=>T!==moi).sort((a,b)=>forceClub(b)-forceClub(a));if(!autres.length)return;const L=[];
   if(o&&o.ok&&forceClub(autres[0])>forceClub(moi))L.push({id:autres[0].id,type:'ambition'});
