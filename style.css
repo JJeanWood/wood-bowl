@@ -1071,3 +1071,39 @@ button.nom-danger:focus-visible{outline:2px solid var(--or)}
 
 .cranes svg,.astuce svg{width:1.05em;height:1.05em;vertical-align:-.18em;display:inline-block}
 .cranes svg+svg{margin-left:-1px}
+
+/* LABO : terrain de composition */
+.terrain{position:relative;height:250px;margin:0 0 10px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(0deg,#2f6b34 0 25px,#2a6230 25px 50px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.terrain-lignes{position:absolute;inset:8px;border:2px solid rgba(255,255,255,.35);border-radius:6px}
+.terrain-lignes::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.3)}
+.terrain-lignes::after{content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border:2px solid rgba(255,255,255,.3);border-radius:50%}
+.pion{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:#fff;font:inherit}
+.pion img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--bon,#5fbf5f);box-shadow:0 0 0 2px var(--c),0 2px 6px rgba(0,0,0,.5);background:#222}
+.pion.m img{border-color:#e8c24a}.pion.f img{border-color:#e0503a}
+.pion span{font-size:11.5px;font-weight:700;text-shadow:0 1px 2px #000;margin-top:2px;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pion i{position:absolute;top:30px;right:-6px;font-style:normal;font-size:9px;font-weight:800;background:rgba(0,0,0,.75);border-radius:3px;padding:0 3px}
+.terrain-legende{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:10.5px;color:rgba(255,255,255,.75);margin:0}
+
+/* LABO : match en direct */
+.direct{max-width:520px}
+.direct-tete{display:flex;align-items:center;gap:8px}
+.direct-live{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#c8402c;border-radius:3px;padding:2px 7px;animation:clignote 1.4s infinite}
+@keyframes clignote{50%{opacity:.55}}
+.direct-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:12px 0;text-align:center}
+.direct-score b{font-family:var(--etroit);font-size:18px;text-transform:uppercase}
+.direct-score .num{font-size:34px;font-weight:800;color:var(--or)}
+.direct-fil{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.direct-fil p{margin:0;padding:6px 8px;border-radius:5px;background:rgba(255,255,255,.04);font-size:14.5px;animation:apparait .35s ease}
+.direct-fil p.nous{border-left:3px solid var(--or)}.direct-fil p.eux{border-left:3px solid var(--creme-sourde)}
+.direct-fil p.but{background:rgba(232,180,60,.15);font-weight:600}
+.direct-fil .m{font-weight:800;color:var(--or);margin-right:4px}
+.direct-fil .sifflet{text-align:center;font-weight:800;border:0;background:none}
+@keyframes apparait{from{opacity:0;transform:translateY(6px)}}
+
+/* LABO : vos choix ont compté (une de la gazette) */
+.choix-comptes{margin:10px 0 4px;padding:8px 10px;border:1px solid rgba(0,0,0,.25);border-radius:4px;background:rgba(0,0,0,.04)}
+.choix-comptes .t{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;margin-bottom:4px}
+.choix-comptes p{margin:2px 0;font-size:14px;line-height:1.35}
+.choix-comptes b{display:inline-block;width:1.1em;text-align:center}
+.choix-comptes .pos b{color:#2d7a3a}.choix-comptes .neg b{color:#b03a2a}
+.carnet-case.vu.mal{border-color:rgba(224,80,58,.5)}

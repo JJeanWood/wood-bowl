@@ -635,6 +635,7 @@ function preparerJournee(S){
   const H=humains(S);
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
   if(S.fini||S.phase!=='saison')return;
+  if(S.jour===0)H.forEach(T=>fixerObjectif(S,T));
   happeningsJournee(S);
   H.forEach(T=>{journeeVestiaire(S,T);tirerEvenement(S,T);tirerVestiaire(S,T)});
   if(S.multi&&typeof livrerLegAmis==='function')livrerLegAmis(S);
@@ -878,8 +879,13 @@ function notes(c,rec){
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
   if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id){def*=1.06;X('casque',1,1.06)}
+  /* LABO : les bonus se cumulent de façon dégressive au-delà de +35 % (seuil mesuré : 9 matchs sur 10 restent en dessous ; une équipe qui empile tout reste forte, sans devenir injouable) */
+  {const a0=A/NB_TIT*1.40*comp,d0=D/NB_TIT*comp,cap=x=>x>CUMUL.seuil?CUMUL.seuil+(x-CUMUL.seuil)*CUMUL.pente:x;
+    if(a0>0){const ka=att/a0;if(typeof CUMUL.mesure==='function')CUMUL.mesure(ka,'a');const ca=cap(ka);if(ca!==ka){att=a0*ca;X('cumul',ca/ka,1)}}
+    if(d0>0){const kd=def/d0;if(typeof CUMUL.mesure==='function')CUMUL.mesure(kd,'d');const cd=cap(kd);if(cd!==kd){def=d0*cd;X('cumul',1,cd/kd)}}}
   return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(TACTIQUES[c.tactique].cast||1)*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1)};
 }
+const CUMUL={seuil:1.35,pente:.5,mesure:null};
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
 const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1,maitreFeu:.04,marioSwitch:.52};
@@ -1135,6 +1141,7 @@ function expliquerMatch(S,res,i){
       case'plan':{const vw=S.teams[i===0?res.dom:res.ext],t={nom:nomTacPour(vw,res.tactique[i])},u={nom:nomTacPour(vw,res.tactique[o])};return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
       case'duel':{const vw=S.teams[i===0?res.dom:res.ext],t=nomTacPour(vw,res.tactique[i]).toLowerCase(),u=nomTacPour(vw,res.tactique[o]).toLowerCase();return pour?'Votre '+t+' contrait leur '+u+' : +7 % pour vous.':'Leur '+u+' contrait votre '+t+' : +7 % pour eux.'}
       case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
+      case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
       case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
@@ -1287,6 +1294,7 @@ function jouerJournee(S,ordres){
     g.absent=(g.absent||0)+1;
     if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1}
     else appliquerOrdres(S,T,null)});
+  if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   S.teams.forEach(T=>entrainer(T));
   S.teams.forEach(T=>{if(!estH(T))choisirTitulaires(T)});
   const pr=jour>=S.calendrier.length-2; /* les deux dernières journées se jouent sous pression */
@@ -1336,9 +1344,10 @@ function jouerJournee(S,ordres){
       /* en ligue entre amis : une seule division, personne ne monte ni ne descend */
       const mouv=S.multi?{k:rang===1?'sacre':'reste',de:S.div||4,vers:S.div||4}:bilanDivision(S,rang);let primeMontee=0;if(mouv.k==='monte'){primeMontee=Math.round(30*DIVS[mouv.vers].argent);T.or+=primeMontee}
       const bonusSp=sp&&sp.fin?sp.fin(rang,nT):0;T.or+=bonusSp;
+      const objPres=solderObjectif(S,T,rang,AR);
       if(rang===1)g.titres=(g.titres||0)+1;
       if(!tro)tro=trophees(S);if(!cote)cote=tropheesCote(S);
-      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T)};num.solde=T.or;
+      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T),objPres};num.solde=T.or;
     });
     passerIntersaison(S);
   }
@@ -1469,6 +1478,8 @@ function bilanClub(S,moi,x){
     if(sp.carton){s+=sp.carton*(monMatch.st[i].jaunes+monMatch.st[i].expuls)}
     comptes.push(['Sponsor : '+sp.nom,s])}
   comptes.push(['Droits de retransmission (tous les clubs)',Math.round(DROITS_TV*AR)]);
+  /* LABO : le fonds de soutien de la ligue, pour les clubs du dernier tiers (à partir de la 3e journée) : les petits ne décrochent pas */
+  {const cl=classement(S),r=cl.findIndex(T=>T.id===moi.id)+1,n=cl.length;if((S.jour||0)>=2&&r>n-Math.max(1,Math.floor(n/3)))comptes.push(['Fonds de soutien de la ligue (bas de tableau)',Math.round(6*AR)])}
   if(cup&&cup.gain)comptes.push([cup.libelle,cup.gain]);
   if(nivStade(moi,'buvette'))comptes.push(['Buvette',[0,1,2,4,6][nivStade(moi,'buvette')]]);
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
@@ -1611,6 +1622,20 @@ function tropheesCote(S){
   out.forEach(c=>{if(S.multi||estH(S.teams[c.id]))ligueNews(S,c.nom+' ('+c.desc+') : '+c.club+', '+c.detail+'. +'+COTE_PRIME+' po.')});
   return out;
 }
+/* LABO : l'objectif du président, fixé en début de saison d'après la force de l'effectif.
+   Atteint : prime et popularité. Manqué de loin : le public gronde. */
+function forceClub(T){return onzeDe(T).tit.filter(p=>!p.temp).reduce((s,p)=>s+puissance(p),0)}
+function fixerObjectif(S,T){const g=G(S,T);if(g.objPres&&g.objPres.s===S.saison)return;
+  const L=S.teams.slice().sort((a,b)=>forceClub(b)-forceClub(a)||a.id-b.id);const attendu=L.indexOf(T)+1,n=S.teams.length;
+  const rang=Math.max(1,Math.min(n-1,attendu));
+  const txt=rang===1?'Le titre, rien d\'autre.':rang<=2&&!S.multi&&(S.div||4)>1?'Monter : finir dans les deux premiers.':'Finir '+rang+(rang===1?'er':'e')+' ou mieux.';
+  g.objPres={s:S.saison,rang,txt,attendu}}
+function solderObjectif(S,T,rangFinal,AR){const g=G(S,T),o=g.objPres;if(!o||o.s!==S.saison||o.fait)return null;o.fait=true;
+  const prime=Math.round(40*(AR||1));let res;
+  if(rangFinal<=o.rang){T.or+=prime;T.pop=clamp((T.pop||50)+5,5,100);res={ok:true,txt:o.txt,rang:rangFinal,prime}}
+  else if(rangFinal>o.rang+2){T.pop=clamp((T.pop||50)-5,5,100);res={ok:false,txt:o.txt,rang:rangFinal,furieux:true}}
+  else res={ok:false,txt:o.txt,rang:rangFinal};
+  return res}
 /* l'ambition d'un club humain : en solo, celle de S ; en ligue, celle de chaque ami (secrète) */
 function ambitionReussie(S,T,k){
   const cl=S.classFinal||classement(S),r=cl.findIndex(x=>x.id===T.id)+1,bp=(cl.find(x=>x.id===T.id)||{}).bp||0;

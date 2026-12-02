@@ -288,7 +288,15 @@ function etatSaison(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv();
     +(E.phase==='inter'?'Reprise : '+quand(hq.reprise)+'<br>Le marché d\'intersaison est ouvert (Mon club › Marché).'
       :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
     +(pa?'<p style="margin:8px 0 0"><b>'+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')
-    +'<button class="discret or" data-l="onglet" data-v="club" style="margin-top:8px">Aller à mon club</button></div>'}
+    +'<div class="ligne-boutons" style="margin-top:8px"><button class="discret or" data-l="onglet" data-v="club">Aller à mon club</button>'+(hq.match&&Date.parse(hq.match)>Date.now()?'<button class="discret" data-l="agenda">Ajouter à mon agenda</button>':'')+'</div></div>'}
+/* LABO : le prochain match (et la clôture du mercato) dans l'agenda du téléphone, en fichier .ics : à défaut de notifications, l'agenda fait la sonnerie */
+function fichierAgenda(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv();const f=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=(id,quandIso,titre,desc,rappelMin)=>['BEGIN:VEVENT','UID:wb-'+L.id+'-'+id+'@wood-bowl','DTSTAMP:'+f(Date.now()),'DTSTART:'+f(quandIso),'DTEND:'+f(Date.parse(quandIso)+30*60000),'SUMMARY:'+titre,'DESCRIPTION:'+desc,'BEGIN:VALARM','TRIGGER:-PT'+rappelMin+'M','ACTION:DISPLAY','DESCRIPTION:'+titre,'END:VALARM','END:VEVENT'];
+  let V=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wood Bowl//Ligue//FR'];
+  if(hq.match)V=V.concat(ev('m'+E.saison+'-'+E.jour,hq.match,'Wood Bowl : match'+(pa?' contre '+pa.adv.court:''),'Pensez à régler votre équipe dans l\'appli Wood Bowl.',120));
+  if(L.etape==='mercato'&&hq.mercato)V=V.concat(ev('c'+E.saison+'-'+E.jour,hq.mercato,'Wood Bowl : clôture du mercato','Dernières mises avant la clôture.',60));
+  V.push('END:VCALENDAR');
+  const b=new Blob([V.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wood-bowl-match.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function vueSaison(){
   const L=LG.L,E=L.etat,moi=monEquipe(),hq=E.horaires||{},pa=prochainAdv();
   let h='<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Intersaison':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+E.calendrier.length)+'</b><p class="note">'
@@ -351,7 +359,7 @@ function construireSolo(){
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
-  E.histOr=g.histOr||[];E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
+  E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
   const vus=deuilsVus();E.deuils=(g.deuils||[]).map(d=>Object.assign({},d,{vu:d.vu||d.fun||vus.includes(cleDeuil(d))}));
   E.inter=g.inter?JSON.parse(JSON.stringify(g.inter)):null;
   if(E.inter){(E.inter.recues||[]).forEach(x=>{if(x.de!==undefined)x.de=perm(x.de)});(E.inter.arrivees||[]).forEach(a=>{if(a.de!==undefined)a.de=perm(a.de)});if(LG.ecoute)E.inter.ecoute=true}
@@ -381,6 +389,9 @@ function reconstruire(){
   S=courant(E);partieId=null;
   const apresG=S.gazettes?S.gazettes.length+':'+JSON.stringify((S.gazettes[S.gazettes.length-1]||{}).jour):null;
   if(avantG!==null&&avantG!==apresG&&typeof pageG!=='undefined'){numero=-1;pageG=0}
+  /* LABO : le dernier match pas encore vu se rejoue en direct à l'ouverture du club */
+  try{const g=S.gazettes&&S.gazettes[S.gazettes.length-1];if(g&&typeof lancerDirect==='function'){const k='wb-direct-vu-'+LG.id,cle=g.saison+'-'+g.jour+(g.amical?'a':'');
+    if(localStorage.getItem(k)!==cle){localStorage.setItem(k,cle);if(localStorage.getItem(k+'-init'))lancerDirect(g,null);else localStorage.setItem(k+'-init','1')}}}catch(e){}
   if(deuil&&!(S.deuils||[]).some(d=>!d.vu))deuil=null;
   if(!deuil&&(S.deuils||[]).some(d=>!d.vu))deuilSuivant();
   if(LG.L.phase==='saison'&&!LG.ordres)synchroniser(true); /* ouvrir son club vaut présence : sinon, pilote automatique complet */
@@ -692,6 +703,7 @@ document.addEventListener('click',ev=>{
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;break;
+    case'agenda':try{fichierAgenda()}catch(e){informer('Impossible','Le fichier d\'agenda n\'a pas pu être créé.')}return;
     case'valider':{const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?'Le mercato est clos : voyez vos recrues et réglez votre équipe.':'La nouvelle saison commence.');else Son.jouer('piece')});
       if(v==='mercato'){
         /* montants tapés sans appuyer sur « Miser » : on les place avant de valider */
