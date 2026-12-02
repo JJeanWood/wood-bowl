@@ -840,6 +840,8 @@ const MEDAILLES=[
   ['carnet3','Fin stratège','Découvrir 3 signatures ou états secrets.',S=>((moiT().strat||{}).carnet||[]).length>=3],
   ['carnet10','Le grimoire','Découvrir 10 signatures ou états secrets.',S=>((moiT().strat||{}).carnet||[]).length>=10],
   ['maitre','Maître tacticien','Porter un plan de jeu au plus haut niveau de maîtrise.',S=>Object.values(((moiT().strat||{}).xp)||{}).some(x=>nivMait(x)>=3)],
+  ['visages2','Deux visages','Porter deux signatures adoptées au niveau « Maîtrisée ».',S=>((moiT().strat||{}).adopt||[]).filter(k=>maitrise(moiT(),k)>=2).length>=2],
+  ['visages3','Trois visages','Porter trois signatures adoptées au niveau « Signature ».',S=>((moiT().strat||{}).adopt||[]).filter(k=>maitrise(moiT(),k)>=3).length>=3],
   ['legende','Faiseur de légendes','Voir un de vos joueurs entrer dans la légende.',S=>moiT().joueurs.some(p=>p.legM)],
   ['peuples','Melting-pot','Aligner 4 peuples différents parmi vos titulaires.',S=>new Set(onzeDe(moiT()).tit.filter(p=>!p.temp).map(p=>p.race)).size>=4],
   ['fidele','Les vieux de la vieille','Entamer une 5e saison avec le même club.',S=>(S.saison||1)>=5],
@@ -1145,11 +1147,20 @@ function bandeauDivision(){
 const NIV_MARQ=['','I','II','III'];
 function tacDispo(){const moi=moiT(),pm=prochainMatch(S,moi);const P=onzeDe(moi).tit.filter(p=>!p.temp);
   return TACTIQUE_IDS.concat(schemasPossibles(moi,P,{dom:pm?pm.dom:true}))}
+/* LABO : le style du club, trois places de signature. Une au départ ; chaque signature adoptée qui atteint « Maîtrisée » en ouvre une autre */
+function styleClub(T){const st=stratDe(T),ad=st.adopt||[],pl=placesSig(T);
+  const titre=[ad.length?'Un style en rodage':'Un club en quête de style','Un style affirmé','Deux visages','Trois visages'][Math.min(3,ad.filter(k=>maitrise(T,k)>=2).length)]
+    ,cases=[0,1,2].map(i=>{const k=ad[i];
+    if(k){const t=SCHEMAS[k],n=maitrise(T,k),s=seuilsDe(k),xp=(st.xp||{})[k]||0,av=n?s[n-1]:0,suiv=s[n],pct=suiv?Math.round(100*(xp-av)/(suiv-av)):100;
+      return'<div class="style-case" style="--sc:'+t.couleur+'">'+embleme(k,26)+'<b>'+esc(t.court||t.nom)+'</b><small>'+MAIT_NOMS[n]+'</small><span class="style-barre"><i style="width:'+pct+'%"></i></span></div>'}
+    if(i<pl)return'<div class="style-case libre"><span class="style-vide">+</span><b>Place libre</b><small>adoptez une signature découverte</small></div>';
+    return'<div class="style-case fermee"><span class="style-vide">🔒</span><b>Place fermée</b><small>'+(i===1?'s\'ouvre quand votre première signature atteint « Maîtrisée »':'s\'ouvre quand une deuxième signature atteint « Maîtrisée »')+'</small></div>'}).join('');
+  return'<div class="style-club"><div class="style-titre">Le style du club : <b>'+titre+'</b></div><div class="style-cases">'+cases+'</div><p class="note">Rodée en 3 matchs, Maîtrisée en une demi-saison, Signature en une saison entière (plus vite en gagnant). Une signature oubliée une saison entière perd un niveau ; portée au sommet, elle ne retombe jamais sous « Maîtrisée ».</p></div>'}
 function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
   let d=t.desc;
   if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'')}
   else if(t.bat)d+=' Contre le '+TACTIQUES[t.bat].nom.toLowerCase()+', mais se fait contrer par le '+TACTIQUES[contreDe(k)].nom.toLowerCase()+'.';
-  const xp=((T.strat&&T.strat.xp)||{})[k]||0,suiv=MAIT_SEUILS[n];
+  const xp=((T.strat&&T.strat.xp)||{})[k]||0,suiv=seuilsDe(k)[n];
   d+=' Maîtrise : '+MAIT_NOMS[n]+(n?' (+'+n+' %)':'')+(n<3?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match')+' (plus vite en gagnant)':'')+'.';
   if(n>=3&&SIGNATURE[k])d+=' Signature : '+SIGNATURE[k];
   return d}
@@ -1194,7 +1205,7 @@ function profilHTML(t){const p=t.profil||{};return'<div class="sig-prof"><span c
 function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];const P=onzeDe(moi).tit,pm=prochainMatch(S,moi),ctx={dom:pm?pm.dom:true};
   const nbSig=SCHEMA_IDS.filter(k=>st.carnet.includes(k)).length;
   let h='<div class="voile haut" data-act="voile"><div class="fiche guide carnet album" role="dialog" aria-label="Album des signatures"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Album des signatures <small>'+nbSig+' / '+SCHEMA_IDS.length+'</small></h2>'
-    +'<p class="note">Chaque signature est un style de club. Elle se découvre en jouant un match officiel avec la bonne composition ; adoptez-la pour la jouer ('+st.adopt.length+' / '+placesSig(moi)+' place'+(placesSig(moi)>1?'s':'')+'). Touchez une carte pour la retourner.</p>';
+    +'<p class="note">Chaque signature est un style de club. Elle se découvre en jouant un match officiel avec la bonne composition ; adoptez-la pour la jouer. Touchez une carte pour la retourner.</p>'+styleClub(moi);
   h+='<div class="album-grille">'+SCHEMA_IDS.map(k=>{const t=SCHEMAS[k],dec=st.carnet.includes(k),ado=st.adopt.includes(k),poss=dec&&t.test(P.filter(p=>!p.temp),ctx),n=maitrise(moi,k),ret=sigRet.has(k);
     const art='<div class="sigc-art" style="background-image:url(img/sig/'+k+'.jpg),linear-gradient(160deg,color-mix(in srgb,'+t.couleur+' 55%,#fff),'+t.couleur+')">'+embleme(k,30)+'</div>';
     if(!dec){const vu=(st.vus||[]).includes(k),rum=(st.rum||[]).includes(k);
@@ -1218,8 +1229,8 @@ function blocSignature(){const moi=moiT(),st=moi.strat;if(!st)return'';const ad=
   if(!ad.length){if(!dec.length)return'';
     return'<section class="bloc"><div class="panneau sig-invite"><b>Vous avez découvert '+(dec.length>1?dec.length+' signatures':'« '+esc(SCHEMAS[dec[0]].nom)+' »')+'.</b> Adoptez-en une : elle deviendra le style de votre club et gagnera des pouvoirs en la jouant. <button class="discret or" data-act="carnet">Ouvrir l\'album</button></div></section>'}
   const pm=prochainMatch(S,moi),adv=pm&&pm.adv,P=onzeDe(moi).tit.filter(p=>!p.temp),c=S.choix,sg=c.sig||(c.sig={});
-  return'<section class="bloc">'+ad.map(k=>{const t=SCHEMAS[k],n=maitrise(moi,k),eff=sigNiv(moi,k,P),xp=(st.xp||{})[k]||0,suiv=MAIT_SEUILS[n],ok=t.test(P,{dom:pm?pm.dom:true}),joue=c.tactique===k;
-    const avant=n?MAIT_SEUILS[n-1]:0,pct=suiv?Math.round(100*(xp-avant)/(suiv-avant)):100;
+  return'<section class="bloc">'+ad.map(k=>{const t=SCHEMAS[k],n=maitrise(moi,k),eff=sigNiv(moi,k,P),xp=(st.xp||{})[k]||0,suiv=seuilsDe(k)[n],ok=t.test(P,{dom:pm?pm.dom:true}),joue=c.tactique===k;
+    const avant=n?seuilsDe(k)[n-1]:0,pct=suiv?Math.round(100*(xp-avant)/(suiv-avant)):100;
     let geste='';
     if(joue&&t.geste==='contrat'&&adv){const L=onzeDe(adv).tit.concat(onzeDe(adv).reste).filter(q=>!q.temp),nb=eff>=2?2:1;sg.contrats=(sg.contrats||[]).filter(id=>L.some(q=>q.id===id)).slice(0,nb);
       geste='<div class="sig-geste"><span class="t">Le contrat'+(nb>1?'s (deux)':'')+' : qui doit sortir ?</span><div class="sig-choix">'+L.slice(0,8).map(q=>'<button data-act="sigContrat" data-id="'+q.id+'" aria-pressed="'+sg.contrats.includes(q.id)+'"><img alt="" src="'+img(q.race,q.tete)+'"><span>'+esc(q.nom.split(' ')[0])+'</span><small>'+q.poste.slice(0,3).toUpperCase()+(dangerDe(q.id)?' '+svg('crane'):'')+'</small></button>').join('')+'</div>'+(sg.contrats.length?'':'<p class="note">Sans choix, vos tueurs visent leur meilleur joueur.</p>')+'</div>'}
@@ -1647,7 +1658,7 @@ function action0(b,ev){
     case'sigFlip':if(sigRet.has(v))sigRet.delete(v);else sigRet.add(v);Son.jouer('carte');break;
     case'adopterDecouv':adopter(moi,v);decouvertes.shift();Son.jouer('fanfare');break;
     case'adopter':{const st=stratDe(moi);st.adopt=st.adopt||[];const go=()=>{adopter(moi,v);Son.jouer('fanfare');rendre()};
-      if(st.adopt.length>=placesSig(moi)){demander('Changer de signature ?','Adopter « '+esc(SCHEMAS[v].nom)+' » remplace « '+esc(SCHEMAS[st.adopt[0]].nom)+' », dont la maîtrise retombe à zéro.','Adopter',go);return false}
+      if(st.adopt.length>=placesSig(moi)){demander('Changer de signature ?','Adopter « '+esc(SCHEMAS[v].nom)+' » remplace « '+esc(SCHEMAS[sigARemplacer(moi)].nom)+' », dont la maîtrise retombe à zéro.','Adopter',go);return false}
       go();return false}
     case'delaisser':demander('Délaisser cette signature ?','« '+esc(SCHEMAS[v].nom)+' » reste dans l\'album, mais sa maîtrise retombe à zéro.','Délaisser',()=>{delaisser(moi,v);if(S.choix.tactique===v)S.choix.tactique='equilibre';rendre()});return false;
     case'sigContrat':{const sg=S.choix.sig||(S.choix.sig={});const L=sg.contrats||(sg.contrats=[]);const nb=sigNiv(moi,'ombres',onzeDe(moi).tit)>=2?2:1;if(L.includes(id))sg.contrats=L.filter(x=>x!==id);else{L.push(id);if(L.length>nb)L.shift()}Son.jouer('bascule');break}

@@ -321,11 +321,14 @@ const GADGETS={bombe:{nom:'La bombe',desc:'blesse un adversaire (7 fois sur 10)'
 /* palier effectif d'une signature : la maîtrise, plus un cran si une légende qui la renforce est titulaire */
 function sigNiv(T,k,P){const t=SCHEMAS[k];if(!t)return 0;const n=maitrise(T,k);return Math.min(3,n+((P||[]).some(p=>!p.temp&&(t.renforts||[]).includes(p.pv))?1:0))}
 /* combien de signatures un club peut porter : une, deux dès que l'une est Maîtrisée */
-function placesSig(T){const st=T&&T.strat;if(!st)return 1;return (st.adopt||[]).some(k=>maitrise(T,k)>=2)?2:1}
+/* LABO : le style du club. Une place au départ, une de plus pour chaque signature adoptée qui a atteint « Maîtrisée » (au moins une fois), trois au plus */
+function placesSig(T){const st=T&&T.strat;if(!st)return 1;return Math.min(3,1+(st.adopt||[]).filter(k=>nivMait((st.max||{})[k]||0,k)>=2).length)}
 function adopter(T,k){const st=stratDe(T);if(!SCHEMAS[k]||!st.carnet.includes(k))return false;st.adopt=st.adopt||[];if(st.adopt.includes(k))return true;
-  while(st.adopt.length>=placesSig(T)&&st.adopt.length){const old=st.adopt.shift();st.xp[old]=0}
+  if(st.adopt.length>=placesSig(T)){const old=sigARemplacer(T);st.adopt=st.adopt.filter(x=>x!==old);st.xp[old]=0;if(st.max)st.max[old]=0}
   st.adopt.push(k);return true}
-function delaisser(T,k){const st=stratDe(T);st.adopt=(st.adopt||[]).filter(x=>x!==k);if(st.xp)st.xp[k]=0}
+/* quand toutes les places sont prises, la nouvelle signature remplace la moins avancée */
+function sigARemplacer(T){const st=stratDe(T);return (st.adopt||[]).slice().sort((a,b)=>((st.xp||{})[a]||0)-((st.xp||{})[b]||0))[0]}
+function delaisser(T,k){const st=stratDe(T);st.adopt=(st.adopt||[]).filter(x=>x!==k);if(st.xp)st.xp[k]=0;if(st.max)st.max[k]=0}
 /* qui bat qui, schémas compris */
 const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)};
 /* les états secrets : passifs, ils s'activent tout seuls et se découvrent en jouant */
@@ -351,9 +354,12 @@ function testSecret(id,T,P,x){const Q=P.filter(p=>!p.temp);
   return false}
 /* la maîtrise d'une stratégie : 0 brouillon, 1 rodée (4 matchs), 2 maîtrisée (10), 3 signature (20) */
 const MAIT_SEUILS=[4,10,20],MAIT_NOMS=['Brouillon','Rodée','Maîtrisée','Signature'];
-const nivMait=xp=>xp>=MAIT_SEUILS[2]?3:xp>=MAIT_SEUILS[1]?2:xp>=MAIT_SEUILS[0]?1:0;
+/* LABO : les signatures se maîtrisent plus vite que les plans classiques : Rodée en 3 matchs, Maîtrisée en une demi-saison, Signature en une saison entière (victoire 1,5 ; nul 1 ; défaite 0,5) */
+const SIG_SEUILS=[3,6,10];
+const seuilsDe=k=>k&&typeof SCHEMAS!=='undefined'&&SCHEMAS[k]?SIG_SEUILS:MAIT_SEUILS;
+const nivMait=(xp,k)=>{const s=seuilsDe(k);return xp>=s[2]?3:xp>=s[1]?2:xp>=s[0]?1:0};
 const stratDe=T=>T.strat||(T.strat={xp:{},max:{},carnet:[],vus:[],dec:{},silence:0});
-const maitrise=(T,k)=>nivMait(((T&&T.strat&&T.strat.xp)||{})[k]||0);
+const maitrise=(T,k)=>nivMait(((T&&T.strat&&T.strat.xp)||{})[k]||0,k);
 const SIGNATURE={equilibre:'Insondable : les stratèges adverses lisent mal votre jeu.',mur:'Le malus d\'attaque du mur est divisé par deux.',pressing:'Plus de fatigue après le pressing.',contre:'Contre-attaque affûtée : +5 % en défense, plus de malus d\'attaque.',sol:'+7 % en attaque au lieu de +5 %.',aerien:'+7 % en attaque au lieu de +5 %, et encore plus de passes décisives.'};
 /* les schémas qu'un club a découverts et que ses titulaires permettent */
 function schemasPossibles(T,P,x){const S0=T.strat;if(!S0)return[];return SCHEMA_IDS.filter(k=>S0.carnet.includes(k)&&(S0.adopt||[]).includes(k)&&SCHEMAS[k].test(P,x||{}))}
@@ -1961,15 +1967,16 @@ function apresStrat(S,res,eqDe){
   [res.dom,res.ext].forEach((id,k)=>{const T=eqDe(id);if(!T||!res.tac0)return;const st=stratDe(T),o=1-k;
     const sc=res.score[k],so=res.score[o],gain=sc>so?1.5:sc===so?1:.5;
     const t0=res.tac0[k],t1=res.tactique[k];
-    const avant={};[t0,t1].forEach(t=>{avant[t]=nivMait(st.xp[t]||0)});
+    const avant={};[t0,t1].forEach(t=>{avant[t]=nivMait(st.xp[t]||0,t)});
     const add=(t,x)=>{st.xp[t]=Math.round(((st.xp[t]||0)+x)*1000)/1000;st.max[t]=Math.max(st.max[t]||0,st.xp[t])};
-    if(t0===t1)add(t0,gain);else{add(t0,gain/2);add(t1,gain/2)}
+    if(t0===t1||SCHEMAS[t0])add(t0,gain);else{add(t0,gain/2);add(t1,gain/2)} /* une signature garde tout le crédit, même quand elle change de plan en cours de match (Ballet) */
     /* l'oubli : une stratégie qu'on ne joue plus pendant toute une saison (d'une journée à la même journée de la saison suivante) perd un niveau,
        puis un autre après une nouvelle saison sans elle ; jamais sous « rodée » une fois ce niveau atteint */
     const quand=(S.saison||1)*100+(S.jour||0);st.der=st.der||{};[t0,t1].forEach(t=>{st.der[t]=quand});
     Object.keys(st.xp).forEach(t=>{if(t===t0||t===t1)return;if(st.der[t]===undefined)st.der[t]=quand;
-      const nv=nivMait(st.xp[t]);if(nv<=1||quand-st.der[t]<100)return; /* 100 = une saison complète, à la même journée */
-      st.xp[t]=MAIT_SEUILS[nv-2];st.der[t]=quand;
+      const nv=nivMait(st.xp[t],t);if(nv<=1||quand-st.der[t]<100)return; /* 100 = une saison complète, à la même journée */
+      if(SCHEMAS[t]&&nv===2&&nivMait(st.max[t]||0,t)>=3)return; /* une signature portée au sommet ne retombe jamais sous « Maîtrisée » */
+      st.xp[t]=seuilsDe(t)[nv-2];st.der[t]=quand;
       if(estH(T)&&S.teams.includes(T))echo(G(S,T),'Faute d\'avoir été joué depuis une saison, « '+TACTIQUES[t].nom+' » redescend au niveau « '+MAIT_NOMS[nv-1]+' ».')});
     const cart=res.st[k].jaunes+res.st[k].expuls;st.silence=cart?0:(st.silence||0)+1;
     const nouveaux=[];
@@ -1981,12 +1988,12 @@ function apresStrat(S,res,eqDe){
     /* LABO : l'Académie fait grandir ses jeunes titulaires */
     if(t0==='academie')T.joueurs.filter(p=>(p.age||25)<=21&&res.joueurs[k].some(j=>j.id===p.id)).forEach(p=>{const L=STATS.filter(x=>p[x]<p.cap[x]);if(L.length)p[pick(L)]++;if((res.sigN||[])[k]>=3&&R()<.2){const x=pick(STATS);p.cap[x]=Math.min(99,p.cap[x]+1)}});
     /* l'ordinateur adopte la première signature qu'il découvre */
-    if(!estH(T)&&!(st.adopt||[]).length){const n=st.carnet.find(x=>SCHEMAS[x]);if(n)adopter(T,n)}
+    if(!estH(T)&&(st.adopt||[]).length<placesSig(T)){const n=st.carnet.find(x=>SCHEMAS[x]&&!(st.adopt||[]).includes(x));if(n)adopter(T,n)} /* l'ordinateur remplit ses places libres */
     if(!estH(T)||!S.teams.includes(T))return;
     const g=G(S,T);
     nouveaux.forEach(x=>{if(SCHEMAS[x])echo(g,'Découverte ! Vos titulaires ont formé « '+SCHEMAS[x].nom+' » ('+SCHEMAS[x].cond+'). La signature rejoint votre album : adoptez-la pour en faire le style de votre club.');
       else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
-    [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=nivMait(st.xp[t]||0);if(n>avant[t]){const nom=TACTIQUES[t].nom;
+    [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=nivMait(st.xp[t]||0,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
       echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'+3 % quand vous le jouez.')+' Mais tout le monde en parle : qui le contre gagnera un peu plus.':'Maîtrise de « '+nom+' » : niveau « '+MAIT_NOMS[n]+' » atteint, +'+n+' % quand vous le jouez.')}});
     dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));
   });

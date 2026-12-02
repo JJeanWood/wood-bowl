@@ -1403,3 +1403,15 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 .sigc-nom{min-height:34px}
 .sigc-nom b{font-size:13.5px!important;line-height:1.05}
 @media (max-width:380px){.album-grille{gap:8px}.sigc-corps>span{font-size:11px}}
+
+/* LABO : le style du club (places de signature) */
+.style-club{margin:4px 0 12px;padding:10px;border-radius:12px;background:linear-gradient(160deg,#2a2014,#1a140c);border:1px solid #6b5530}
+.style-titre{font-size:13px;color:#e8d8b0;margin-bottom:8px}.style-titre b{color:#ffd77a;font-family:inherit}
+.style-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.style-case{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 5px;border-radius:10px;text-align:center;background:color-mix(in srgb,var(--sc,#888) 22%,#f1e6cc);border:2px solid var(--sc,#888);color:#2a1d10;min-height:96px}
+.style-case b{font-size:12px;line-height:1.1}.style-case small{font-size:10px;line-height:1.2;opacity:.85}
+.style-case.libre{background:#efe3c6;border:2px dashed #9a8458;--sc:#9a8458}
+.style-case.fermee{background:#3a2e1e;border:2px dashed #5a4a30;color:#b8a680}
+.style-vide{font-size:22px;line-height:26px;height:26px}
+.style-barre{width:80%;height:5px;border-radius:3px;background:rgba(0,0,0,.15);overflow:hidden}.style-barre i{display:block;height:100%;background:var(--sc)}
+.style-club .note{margin:8px 0 0;color:#cdbb92;font-size:11px}
