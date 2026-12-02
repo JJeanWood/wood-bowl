@@ -1231,3 +1231,18 @@ button:not(:disabled):active{transform:scale(.97)}
 .compo-barre{display:flex;gap:6px;margin:0 0 8px}.compo-barre button{flex:1;padding:7px 8px;font-size:13px}
 .compo-sel .terrain{height:240px}.compo-sel .terrain-legende{font-size:11px}
 .compo-sel .terrain-legende{display:none}.fiche-sel{scroll-margin-bottom:150px}
+
+/* LABO : glisser-déposer */
+.compo-sel .terrain .pion-f,.banc-p{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.banc-p{touch-action:pan-x}
+.compo-sel img{-webkit-user-drag:none;pointer-events:none}
+.fantome{position:fixed;left:0;top:0;z-index:100;pointer-events:none;width:60px;height:60px}
+.fantome img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--or);box-shadow:0 10px 24px rgba(0,0,0,.6);transform:scale(1.08)}
+.pion.glisse{opacity:.3}
+body.en-glisse .compo-sel .terrain{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+body.en-glisse .banc-rang{outline:2px dashed var(--creme-sourde);outline-offset:-2px;border-radius:10px;min-height:84px}
+.terrain.cible{box-shadow:inset 0 0 0 4px var(--or)!important}.banc-rang.cible{outline:3px solid var(--or)!important;background:rgba(242,184,28,.1)}
+.pion.cible img{box-shadow:0 0 0 4px var(--or),0 0 18px rgba(242,184,28,.9)}
+.alerte-txt{color:#e8a040}
+.pion.bouge img{animation:bouge .45s ease}@keyframes bouge{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pion.bouge img{animation:none}}
