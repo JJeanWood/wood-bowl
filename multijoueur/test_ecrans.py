@@ -36,7 +36,7 @@ async def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await pg.add_init_script(INIT)
-        await pg.goto('file://' + RACINE + '/index.html'); await pg.wait_for_timeout(600)
+        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-direct','0')"); await pg.wait_for_timeout(600)
         # le Labo ne charge pas les écrans de ligue (il ne se joue qu'en solo) : on les ajoute pour le test
         if not await pg.evaluate("typeof vueLigueAmis==='function'"):
             await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)

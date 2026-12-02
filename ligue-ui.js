@@ -208,10 +208,21 @@ function vueCommissaire(){
   if(L.phase!=='inscriptions')h+=vueSuivi();
   if(estChef()&&L.phase!=='inscriptions')h+=vueLoi()+vueCaisse();
   h+=vueRythme();if(estChef()&&L.phase!=='inscriptions')h+=vueCreateur();
+  if(estChef()&&L.etat&&L.etat.teams&&(L.etat.hist||[]).length)h+=vueEquilibre();
   if(estChef())h+='<div class="panneau lg-danger"><b>Supprimer cette ligue</b><p class="note">Pour les ligues d\'essai. Tout disparaît pour tout le monde : clubs, gazettes, classement. C\'est définitif. Pour confirmer, tapez le nom exact de la ligue : <b>'+esc(L.nom)+'</b></p>'
     +'<input type="text" data-sup="1" maxlength="80" autocomplete="off" placeholder="'+esc(L.nom)+'" value="'+esc(LG.supNom||'')+'"><button class="discret danger" data-l="supprimer" style="margin-top:8px"'+(LG.occupe?' disabled':'')+'>Supprimer définitivement</button></div>';
   return h;
 }
+/* LABO : l'équilibre de la saison, pour le commissaire (corriger à froid ce qui domine) */
+function vueEquilibre(){const E=LG.L.etat,H=(E.hist||[]).filter(h=>h.s===E.saison);if(!H.length)return'';
+  const st={};const plans={};
+  H.forEach(h=>[0,1].forEach(k=>{const id=k?h.e:h.d,me=h.sc[k],eux=h.sc[1-k];const x=st[id]||(st[id]={v:0,n:0,d:0,bp:0});x.bp+=me;if(me>eux)x.v++;else if(me<eux)x.d++;else x.n++;
+    const t=h.o[k].t,nom=t==='?'?'Schéma secret':TACTIQUES[t]?(TACTIQUES[t].secret?'Schéma secret':TACTIQUES[t].nom):t;const P=plans[nom]||(plans[nom]={m:0,v:0});P.m++;if(me>eux)P.v++}));
+  const peuple=T=>{const c={};onzeDe(T).tit.forEach(p=>{if(!p.temp)c[p.race]=(c[p.race]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k&&RACES[k]?RACES[k].pl:'—'};
+  const lignes=E.teams.filter(T=>st[T.id]).sort((a,b)=>(st[b.id].v*3+st[b.id].n)-(st[a.id].v*3+st[a.id].n)).map(T=>{const x=st[T.id];return'<tr><td>'+esc(T.court)+'</td><td>'+peuple(T)+'</td><td>'+x.v+'-'+x.n+'-'+x.d+'</td><td>'+x.bp+'</td></tr>'}).join('');
+  const pl2=Object.entries(plans).sort((a,b)=>b[1].m-a[1].m).map(([n,P])=>'<tr><td>'+esc(n)+'</td><td>'+P.m+'</td><td>'+Math.round(P.v/P.m*100)+' %</td></tr>').join('');
+  return'<details class="panneau"><summary><b>Équilibre de la saison</b> <small>pour repérer ce qui domine</small></summary><table class="comptes lg-class"><tr><th>Club</th><th>Peuple dominant</th><th>V-N-D</th><th>Buts</th></tr>'+lignes+'</table>'
+    +'<table class="comptes lg-class" style="margin-top:8px"><tr><th>Plan de jeu</th><th>Matchs</th><th>Victoires</th></tr>'+pl2+'</table><p class="note">Les schémas secrets restent anonymes, même pour le commissaire. Si un plan gagne nettement plus de la moitié de ses matchs sur une saison entière, il mérite un rééquilibrage.</p></details>'}
 /* une carte de joueur aux enchères (draft : notes exactes ; mercato : notes estimées par votre chineur) */
 function carteEnchere(p,moi){
   const mise=LG.mises[p.id],min=p.plancher||1,val=LG.saisie[p.id]!==undefined?LG.saisie[p.id]:(mise!==undefined?mise:'');

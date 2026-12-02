@@ -338,3 +338,19 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 - Dans la gazette, les noms des joueurs adverses sont soulignés en pointillé : un tap ouvre une petite bulle pour noter leur dangerosité (☠, ☠☠ ou ☠☠☠), la retirer, ou voir leur fiche. Aussi depuis la fiche d'un joueur adverse et la fiche du club adverse (bouton ☠ à côté de chaque nom).
 - Les crânes s'affichent : sous l'affiche du prochain match (« Dans votre viseur »), dans le menu du marquage et des ordres « cibler » (les plus dangereux en tête), sur la fiche du club adverse, au marché.
 - Pense-bête personnel, sans effet sur les règles. En solo dans la sauvegarde ; en ligue avec les ordres de votre club (privé, suit d'un appareil à l'autre). 80 joueurs au plus.
+
+## Grand chantier « tout à 10 » (02/12/2026, nuit) — dans le Labo
+- **Mode simple / expert** (réglage de l'appareil, dans Réglages et Club › Options) : en simple, l'onglet Match ne garde que titulaires, consigne et plan de jeu ; marquage, ordres, pot-de-vin, plan de mi-temps, stages et carnet sont cachés. Les nouveaux joueurs démarrent en simple ; les autres restent en expert. Un message propose le mode expert une fois les bases acquises.
+- **Astuces** affichées une seule fois (gazette : noms cliquables). **Lexique** : consigne / plan / ordres, schéma secret, maîtrise. « Tactique avancée » devient « Plan de jeu et ordres ».
+- **Crânes dessinés** (plus d'emoji qui change selon le téléphone) ; caractère texte dans les menus déroulants.
+- **Terrain de composition** en haut de l'onglet Équipe : vos 6 titulaires placés (attaque en haut, défense en bas), contour selon la forme, tap = fiche.
+- **Match en direct** : après « Jouer la journée », le récit de votre match défile minute par minute avec le score (désactivable dans Réglages). En ligue, le dernier match pas encore vu se rejoue à l'ouverture du club.
+- **« Vos choix ont compté »** sur la une : plan contré ou contrant, plan de mi-temps, marquage, ordres suivis, garde du corps, stratège, pot-de-vin, consigne, composition (+ / − / ·).
+- **Objectif du président** fixé en début de saison d'après la force de l'effectif (visible dans « Prêt pour le match ? ») ; atteint : prime de 40 po et +5 popularité ; manqué de loin : −5 popularité. Bilan au palmarès.
+- **Cumuls dégressifs** : au-delà de +35 % de bonus (seuil mesuré : 9 matchs sur 10 restent en dessous), chaque bonus compte moitié. Page « Pourquoi ? » l'explique.
+- **Fonds de soutien** : les clubs du dernier tiers touchent 6 po par match (à partir de la 3e journée).
+- **Hasard mesuré** (pas modifié) : à force égale, l'équipe à domicile gagne 50 % ; avec 10 à 15 % de force en plus, 60 % de victoires et 22 % de défaites ; au-delà de 15 %, environ 70 %.
+- **Agenda** : en ligue, bouton « Ajouter à mon agenda » (fichier .ics avec rappel 2 h avant le match et 1 h avant la clôture du mercato).
+- **Copie de secours** en solo toutes les 3 journées, restaurable depuis la liste des équipes (bouton « Secours »).
+- **Carnet** : les 29 états d'équipe visibles y figurent aussi (en doré, ceux de vos titulaires actuels).
+- **Commissaire** : tableau « Équilibre de la saison » (clubs, peuple dominant, bilan, plans les plus joués et leur taux de victoire ; schémas anonymes).
