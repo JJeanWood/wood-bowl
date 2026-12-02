@@ -5,6 +5,9 @@ let HERITAGE=null,filtreR='tous',filtreC='tous',S=null,vue='vestiaire',numero=-1
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- Sauvegardes : plusieurs équipes, chacune dans son emplacement ---------- */
+/* LABO : sauvegardes compressées (environ 6 fois plus petites) ; les anciennes, en clair, se lisent toujours */
+function lsLire(k){const t=localStorage.getItem(k);if(t&&t.startsWith('LZ1')&&window.LZString){const d=LZString.decompressFromUTF16(t.slice(3));return d==null?null:d}return t}
+function lsEcrire(k,t){if(window.LZString&&t&&t.length>2000){const z=LZString.compressToUTF16(t);if(z&&LZString.decompressFromUTF16(z)===t){localStorage.setItem(k,'LZ1'+z);return}}localStorage.setItem(k,t)}
 const INDEX='woodbowl-parties',PFX='woodbowl-p-',DERN='woodbowl-derniere';
 let partieId=null,ecran='titre',importErreur='';
 function lireIndex(){try{const L=JSON.parse(localStorage.getItem(INDEX)||'null');return Array.isArray(L)?L:null}catch(e){return null}}
@@ -14,16 +17,16 @@ function peupleDe(T){const n={};T.joueurs.forEach(p=>{if(!p.mort)n[p.race]=(n[p.
 function resumePartie(id,X){const T=X.teams[0];const vedette=T.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.f+b.v+b.t)-(a.f+a.v+a.t))[0];
   return{id,nom:T.nom,couleur:T.couleur,peuple:peupleDe(T),saison:X.saison,jour:X.jour,nbJours:X.calendrier?X.calendrier.length:10,phase:X.phase,fini:!!X.fini,rang:rangDe(X,0),or:T.or,
     titres:X.titres||0,div:X.div||4,coupes:X.coupes||0,tete:vedette?[vedette.race,vedette.tete]:null,maj:Date.now()}}
-function sauver(){if(S&&S.enLigue){if(window.LigueSolo)LigueSolo.synchroniser();return}if(!S||!partieId)return;try{const J=JSON.stringify(S);localStorage.setItem(PFX+partieId,J);copieSecours(partieId,J);const L=lireIndex()||[];const r=resumePartie(partieId,S);const i=L.findIndex(x=>x.id===partieId);if(i>=0)L[i]=r;else L.push(r);ecrireIndex(L);localStorage.setItem(DERN,partieId)}catch(e){}programmerEnvoi(partieId)}
+function sauver(){if(S&&S.enLigue){if(window.LigueSolo)LigueSolo.synchroniser();return}if(!S||!partieId)return;try{const J=JSON.stringify(S);lsEcrire(PFX+partieId,J);copieSecours(partieId,J);const L=lireIndex()||[];const r=resumePartie(partieId,S);const i=L.findIndex(x=>x.id===partieId);if(i>=0)L[i]=r;else L.push(r);ecrireIndex(L);localStorage.setItem(DERN,partieId)}catch(e){}programmerEnvoi(partieId)}
 function preparerSauvegardes(){ /* l'ancienne partie unique devient le premier emplacement */
   if(lireIndex())return;const L=[];const old=charger();
-  if(old){const id=nouvelId();try{localStorage.setItem(PFX+id,JSON.stringify(old));localStorage.setItem(DERN,id)}catch(e){}courant(old);L.push(resumePartie(id,old))}
+  if(old){const id=nouvelId();try{lsEcrire(PFX+id,JSON.stringify(old));localStorage.setItem(DERN,id)}catch(e){}courant(old);L.push(resumePartie(id,old))}
   ecrireIndex(L);
 }
-function ouvrirPartie(id){try{const t=localStorage.getItem(PFX+id);if(!t)return false;const o=migrer(JSON.parse(t));if(!o)return false;S=courant(o);partieId=id;vue='vestiaire';numero=-1;fiche=null;clubVu=null;offre=null;pageG=0;prono=false;guide=false;localStorage.setItem(DERN,id);return true}catch(e){return false}}
+function ouvrirPartie(id){try{const t=lsLire(PFX+id);if(!t)return false;const o=migrer(JSON.parse(t));if(!o)return false;S=courant(o);partieId=id;vue='vestiaire';numero=-1;fiche=null;clubVu=null;offre=null;pageG=0;prono=false;guide=false;localStorage.setItem(DERN,id);return true}catch(e){return false}}
 function quitterPartie(){sauver();S=null;partieId=null;ecran='titre';vue='vestiaire';fiche=null;clubVu=null;offre=null;prono=false;guide=false;tuto=-1}
 function supprimerPartie(id){if(NUAGE){aEnvoyer.delete(id);NUAGE.doc('p-'+id).delete().catch(()=>{})}try{localStorage.removeItem(PFX+id);localStorage.removeItem(PFX+id+'~secours');localStorage.removeItem(PFX+id+'~secours-info');if(localStorage.getItem(DERN)===id)localStorage.removeItem(DERN)}catch(e){}ecrireIndex((lireIndex()||[]).filter(x=>x.id!==id))}
-async function exporterPartie(id){try{const t=localStorage.getItem(PFX+id);const r=(lireIndex()||[]).find(x=>x.id===id);if(!t||!r)return;
+async function exporterPartie(id){try{const t=lsLire(PFX+id);const r=(lireIndex()||[]).find(x=>x.id===id);if(!t||!r)return;
   const nom='WoodBowl - '+r.nom.replace(/[\\/:*?"<>|]/g,'')+' - S'+r.saison+'J'+(r.jour+1)+'.json',data=JSON.stringify({jeu:'Wood Bowl',format:1,partie:JSON.parse(t)});
   let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
   if(dl){try{await dl.save({filename:nom,data});return}catch(e){}}
@@ -37,7 +40,7 @@ async function brancherNuage(){
     const snap=await Promise.race([col.get(),new Promise((_,ko)=>setTimeout(()=>ko('lent'),10000))]);
     NUAGE=col;nuageEtat='nuage';const L=lireIndex()||[];
     snap.docs.forEach(d=>{const b=d.data();if(!b||!b.resume||typeof b.partie!=='string'||!d.id.startsWith('p-'))return;const id=d.id.slice(2);const loc=L.find(x=>x.id===id);
-      if(!loc||(b.resume.maj||0)>(loc.maj||0)){try{localStorage.setItem(PFX+id,b.partie)}catch(e){}if(loc)Object.assign(loc,b.resume);else L.push(Object.assign({},b.resume,{id}))}});
+      if(!loc||(b.resume.maj||0)>(loc.maj||0)){try{lsEcrire(PFX+id,b.partie)}catch(e){}if(loc)Object.assign(loc,b.resume);else L.push(Object.assign({},b.resume,{id}))}});
     ecrireIndex(L);
     const distants=new Set(snap.docs.map(d=>d.id));L.forEach(r=>{const d=snap.docs.find(x=>x.id==='p-'+r.id);if(!distants.has('p-'+r.id)||(d&&(d.data().resume.maj||0)<(r.maj||0)))aEnvoyer.add(r.id)});
     envoyer();if(!S)rendre();
@@ -46,17 +49,17 @@ async function brancherNuage(){
 /* LABO : une copie de secours de chaque club, refaite toutes les trois journées (si la sauvegarde principale s'abîme, on repart de là) */
 const secoursFait={};
 function copieSecours(id,J){if(!S||S.phase!=='saison'&&S.phase!=='inter')return;const k=(S.saison||1)*100+(S.jour||0);if(k%3!==0&&S.phase==='saison')return;if(secoursFait[id]===k)return;secoursFait[id]=k;
-  try{localStorage.setItem(PFX+id+'~secours',J);localStorage.setItem(PFX+id+'~secours-info',JSON.stringify({saison:S.saison,jour:S.jour,phase:S.phase,maj:Date.now()}))}catch(e){}}
+  try{lsEcrire(PFX+id+'~secours',J);localStorage.setItem(PFX+id+'~secours-info',JSON.stringify({saison:S.saison,jour:S.jour,phase:S.phase,maj:Date.now()}))}catch(e){}}
 function infoSecours(id){try{return JSON.parse(localStorage.getItem(PFX+id+'~secours-info')||'null')}catch(e){return null}}
 function programmerEnvoi(id){if(!NUAGE)return;aEnvoyer.add(id);clearTimeout(envoi);envoi=setTimeout(envoyer,1500)}
 let envoiEnCours=false;
 async function envoyer(){if(!NUAGE||envoiEnCours)return;envoiEnCours=true;
-  try{for(const id of[...aEnvoyer]){aEnvoyer.delete(id);const t=localStorage.getItem(PFX+id);const r=(lireIndex()||[]).find(x=>x.id===id);if(!t||!r)continue;
+  try{for(const id of[...aEnvoyer]){aEnvoyer.delete(id);const t=lsLire(PFX+id);const r=(lireIndex()||[]).find(x=>x.id===id);if(!t||!r)continue;
       if(t.length>250000)continue;
       try{await NUAGE.doc('p-'+id).set({resume:r,partie:t})}catch(e){if(e&&e.code==='unavailable'){aEnvoyer.add(id);setTimeout(envoyer,4000)}else if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted')){NUAGE=null;nuageEtat='local'}}}}
   finally{envoiEnCours=false}}
 function importerFichier(f){const lr=new FileReader();lr.onload=()=>{try{let o=JSON.parse(lr.result);if(o&&o.partie)o=o.partie;o=migrer(o);if(!o||!o.teams)throw 0;
-    const id=nouvelId();localStorage.setItem(PFX+id,JSON.stringify(o));courant(o);const L=lireIndex()||[];L.push(resumePartie(id,o));ecrireIndex(L);programmerEnvoi(id);importErreur='';S=null;informer('Équipe importée',esc(o.teams[0].nom)+' a rejoint vos sauvegardes.','fanfare')}
+    const id=nouvelId();lsEcrire(PFX+id,JSON.stringify(o));courant(o);const L=lireIndex()||[];L.push(resumePartie(id,o));ecrireIndex(L);programmerEnvoi(id);importErreur='';S=null;informer('Équipe importée',esc(o.teams[0].nom)+' a rejoint vos sauvegardes.','fanfare')}
   catch(e){importErreur='Ce fichier n\'est pas une sauvegarde de Wood Bowl.';Son.jouer('refus')}rendre()};lr.readAsText(f)}
 function charger(){
   try{let t=localStorage.getItem(CLE);if(t)return migrer(JSON.parse(t));t=localStorage.getItem(ANCIENNE);if(t){const o=migrer(JSON.parse(t));if(o)localStorage.setItem(CLE,JSON.stringify(o));return o}}catch(e){}
@@ -399,6 +402,18 @@ function carteHomme(h){
   return'<div class="homme-carte'+(h.moi?' moi':'')+'"><div class="hc-photo" style="--c:'+(h.couleur||'#333')+'">'+(h.tete||h.race?'<img alt="" src="'+img(h.race,h.tete)+'">':'')+'</div>'
     +'<div class="hc-txt"><small>'+(h.f?'Femme':'Homme')+' du match</small><b>'+esc(h.nom)+'</b><span>'+(h.poste?h.poste.toLowerCase()+' · ':'')+esc(h.club)+'</span><span class="hc-note">'+fr(h.note)+' / 10'+(faits.length?' · '+faits.join(', '):'')+'</span></div></div>';
 }
+/* LABO : ce qui est en jeu la semaine prochaine (pour donner envie de rejouer) */
+function semaineProchaine(){const pm=S&&prochainMatch(S,moiT());if(!pm)return'';const moi=moiT(),A=pm.adv,cl=classement(S),r=rangDe(S,moi.id),ra=rangDe(S,A.id);
+  const L=[];const ecart=A.pts-moi.pts;
+  if(ra===1&&r!==1)L.push('Vous recevez le chef : '+(ecart<=3?'une victoire vous met à sa hauteur.':'l\'occasion de le freiner.'));
+  else if(r===1)L.push(ecart>=-3?'Vous êtes premier, mais '+esc(A.court)+' n\'est qu\'à '+pl(-ecart,'point')+'.':'Premier, vous devez tenir votre rang face à un '+ra+'e.');
+  else if(Math.abs(ecart)<=3)L.push('Un concurrent direct : '+pl(Math.abs(ecart),'point')+' d\'écart au classement.');
+  else L.push(ecart>0?'Un gros morceau : '+pl(ecart,'point')+' d\'avance sur vous.':'Sur le papier, un match à votre portée.');
+  const H=(S.hist||[]).filter(h=>(h.d===moi.id&&h.e===A.id)||(h.d===A.id&&h.e===moi.id));const dh=H[H.length-1];
+  if(dh){const nous=dh.d===moi.id?dh.sc[0]:dh.sc[1],eux=dh.d===moi.id?dh.sc[1]:dh.sc[0];L.push(nous<eux?'Ils vous avaient battus '+eux+'–'+nous+' : revanche à prendre.':nous>eux?'Vous les aviez battus '+nous+'–'+eux+'.':'Dernier match : '+nous+'–'+eux+'.')}
+  const o=S.objPres;if(o&&o.s===S.saison&&!o.fait)L.push('Objectif du président : '+esc(o.txt)+' Vous êtes '+r+(r===1?'er':'e')+'.');
+  const rest=S.calendrier.length-S.jour;if(rest<=3)L.push(rest===1?'Dernière journée de la saison !':'Plus que '+rest+' journées.');
+  return'<div class="encadre semaine"><h3>La semaine prochaine</h3><p class="sp-aff"><b>'+esc(moi.court)+'</b> '+(pm.dom?'reçoit':'va chez')+' <b style="color:'+A.couleur+'">'+esc(A.nom)+'</b> ('+ra+(ra===1?'er':'e')+')</p><ul>'+L.map(l=>'<li>'+l+'</li>').join('')+'</ul><button class="gros" data-act="preparer">Préparer le match</button></div>'}
 function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
@@ -461,6 +476,7 @@ function pagesGazette(g){
   else if(g.prochain)lg+='<p class="petit"><b>Prochain match :</b> '+esc(g.prochain)+'</p>';
 
   lg+='<p class="breve">'+esc(g.breve)+'</p>';
+  if(g===S.gazettes[S.gazettes.length-1])lg+=semaineProchaine();
   P.push({id:'ligue',court:'La ligue',html:lg});
   return P;
 }
@@ -642,7 +658,7 @@ function vueClubComplet(){
   h+='<section class="bloc"><h2>Le stade <small>investissements durables</small></h2><div class="panneau stade">'+STADE_IDS.map(k=>{const B=STADE[k],n=nivStade(moi,k);
     return'<div class="batiment"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div><b>'+B.nom+'</b> <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span><p>'+esc(B.effet(n))+'</p>'+(n<3?'<p class="note" style="margin:2px 0 0">Prochain niveau, '+esc(B.niv[n+1])+' : '+esc(B.effet(n+1))+'</p>':'<p class="note" style="margin:2px 0 0">Niveau maximum.</p>')+'</div>'
       +(n<B.niv.length-1?'<button class="discret or" data-act="stade" data-v="'+k+'"'+(moi.or<B.cout[n]||huissiers(S)?' disabled':'')+'>'+B.cout[n]+' po</button>':'')+'</div>'}).join('')+'<p class="note" style="margin:6px 0 0">Les travaux sont définitifs et ne coûtent rien à l\'entretien : c\'est là que va l\'argent des bonnes saisons.</p></div></section>';
-  h+=museeHTML();
+  h+=museeHTML()+medaillesHTML();
   h+='<section class="bloc"><h2>Ferveur du public <small>'+moi.pop+' sur 100</small></h2><div class="panneau"><div class="ferveur"><i style="width:'+moi.pop+'%"></i></div><p class="note" style="margin:0">Monte avec les victoires (+3), les gros scores, les adversaires sortis sur civière et les drames ; baisse avec les défaites (−2) et les scandales. Chaque point rapporte environ 0,3 po par match à domicile.</p></div></section>';
   h+=blocAttractivite(moi);
   h+='<section class="bloc"><h2>Sponsor <small>'+(sp?'sous contrat':'à choisir')+'</small></h2><div class="panneau"><div class="sponsors">';
@@ -745,10 +761,12 @@ function vueSolo(){
     +'<label class="discret fichier">Importer une sauvegarde<input type="file" accept=".json,application/json" data-act="importer"></label>'+(importErreur?'<p class="note alerte">'+importErreur+'</p>':'')+'</div>';
   return h+'</section>';
 }
+const DIFFS=[['tranquille','Tranquille','Président patient, 60 po de plus au départ, adversaires moins rusés.'],['normal','Normale','Le jeu tel qu\'il est pensé.'],['coriace','Coriace','Président exigeant, 30 po de moins, l\'ordinateur cherche à vous contrer dès le début.']];
 function vueAccueil(){
   return'<section class="accueil">'+retourTitre('Nouveau club')
     +'<label for="club">Nom de votre club</label><input type="text" id="club" maxlength="26" placeholder="Les Gros Bras de Varoque" value="'+esc(accueil.nom)+'">'
     +'<span class="lab">Peuple dominant de votre effectif de départ</span><div class="peuples">'+RACE_IDS.map(k=>'<button data-act="peuple" data-v="'+k+'" aria-pressed="'+(accueil.race===k)+'"><img alt="" src="'+img(k,0)+'"><span><b>'+RACES[k].pl+'</b><small>'+RACES[k].atout+'</small></span></button>').join('')+'</div>'
+    +'<span class="lab">Difficulté</span><div class="choix-diff">'+DIFFS.map(([k,n,d])=>'<button data-act="diff" data-v="'+k+'" aria-pressed="'+((accueil.diff||'normal')===k)+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>'
     +'<button class="gros" data-act="creer">Fonder le club</button><p class="note">Vous recevez 6 joueurs de ce peuple et 2 d\'ailleurs : 3 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. Une saison compte 10 journées face à 5 clubs dirigés par l\'ordinateur. Votre club est sauvegardé automatiquement.</p></section>';
 }
 function vueMulti(){
@@ -781,6 +799,37 @@ function sections(html,garder){
 }
 const nomCoupe=()=>S&&S.coupe&&S.coupe.royaumes?'Coupe des Contrées lointaines':'Coupe du Gourdin';
 /* LABO : le musée du club */
+/* LABO : médailles de manager, gagnées une fois pour toutes sur cet appareil (toutes parties confondues) */
+const MEDAILLES=[
+  ['premiere','Premier pas','Gagner un premier match.',S=>moiT().g>=1],
+  ['serie3','Sur sa lancée','Gagner 3 matchs de suite.',S=>serieV(S)>=3],
+  ['serie5','Inarrêtable','Gagner 5 matchs de suite.',S=>serieV(S)>=5],
+  ['carton','Le carton','Gagner un match avec 4 buts d\'écart ou plus.',S=>dernierEcart(S)>=4],
+  ['podium','Sur la boîte','Finir une saison sur le podium.',S=>fin(S)&&fin(S).rang<=3],
+  ['montee','L\'ascenseur','Monter de division.',S=>fin(S)&&fin(S).mouv&&fin(S).mouv.k==='monte'],
+  ['titre','Champion !','Finir premier d\'une saison.',S=>fin(S)&&fin(S).rang===1],
+  ['rois','La Ligue des Rois','Atteindre la première division.',S=>(S.div||4)===1],
+  ['president','Le chouchou','Réussir l\'objectif du président.',S=>fin(S)&&fin(S).objPres&&fin(S).objPres.ok],
+  ['riche','Coffre plein','Avoir 600 po en caisse.',S=>moiT().or>=600],
+  ['carnet3','Fin stratège','Découvrir 3 schémas ou états secrets.',S=>((moiT().strat||{}).carnet||[]).length>=3],
+  ['carnet10','Le grimoire','Découvrir 10 schémas ou états secrets.',S=>((moiT().strat||{}).carnet||[]).length>=10],
+  ['maitre','Maître tacticien','Porter un plan de jeu au plus haut niveau de maîtrise.',S=>Object.values(((moiT().strat||{}).xp)||{}).some(x=>nivMait(x)>=3)],
+  ['legende','Faiseur de légendes','Voir un de vos joueurs entrer dans la légende.',S=>moiT().joueurs.some(p=>p.legM)],
+  ['peuples','Melting-pot','Aligner 4 peuples différents parmi vos titulaires.',S=>new Set(onzeDe(moiT()).tit.filter(p=>!p.temp).map(p=>p.race)).size>=4],
+  ['fidele','Les vieux de la vieille','Entamer une 5e saison avec le même club.',S=>(S.saison||1)>=5],
+  ['legendes','Le gala','Battre la sélection des légendes.',S=>fin(S)&&fin(S).legendes&&fin(S).legendes.victoire]];
+const fin=S=>{const g=S.gazettes[S.gazettes.length-1];return g&&g.final};
+function serieV(S){const id=moiT().id;let n=0;for(let i=(S.hist||[]).length-1;i>=0;i--){const h=S.hist[i];if(h.d!==id&&h.e!==id)continue;const a=h.d===id?h.sc[0]:h.sc[1],b=h.d===id?h.sc[1]:h.sc[0];if(a>b)n++;else break}return n}
+function dernierEcart(S){const id=moiT().id;for(let i=(S.hist||[]).length-1;i>=0;i--){const h=S.hist[i];if(h.d!==id&&h.e!==id)continue;return(h.d===id?h.sc[0]:h.sc[1])-(h.d===id?h.sc[1]:h.sc[0])}return 0}
+function medaillesGagnees(){try{return JSON.parse(localStorage.getItem('wb-medailles')||'{}')||{}}catch(e){return{}}}
+let medNouv=[];
+function verifierMedailles(){if(!S||S.multi)return;const M=medaillesGagnees();let n=0;
+  MEDAILLES.forEach(([k,,,f])=>{if(M[k])return;let ok=false;try{ok=!!f(S)}catch(e){}if(ok){M[k]=Date.now();medNouv.push(k);n++}});
+  if(n)try{localStorage.setItem('wb-medailles',JSON.stringify(M))}catch(e){}}
+function medaillesHTML(){const M=medaillesGagnees(),n=MEDAILLES.filter(m=>M[m[0]]).length;
+  return'<section class="bloc"><h2>Médailles de manager <small>'+n+' / '+MEDAILLES.length+'</small></h2><div class="panneau"><p class="note" style="margin-top:0">Gagnées pour de bon, toutes parties confondues.</p><div class="medailles">'+MEDAILLES.map(([k,t,d])=>'<div class="medaille'+(M[k]?' oui':'')+'"><span class="med-ico">'+(M[k]?'🏅':'🔒')+'</span><b>'+t+'</b><small>'+d+'</small></div>').join('')+'</div></div></section>'}
+function vueMedaille(){const m=MEDAILLES.find(x=>x[0]===medNouv[0]);if(!m){medNouv.shift();return''}
+  return'<div class="toast-med" role="status"><span class="med-ico">🏅</span><span><small>Médaille de manager</small><b>'+m[1]+'</b><i>'+m[2]+'</i></span><button class="discret" data-act="medOk">OK</button></div>'}
 function museeHTML(){
   if(S.enLigue)return'';
   const M=S.musee||[],R0=S.records||{},RT=S.retires||[];
@@ -872,7 +921,16 @@ function feuilleDeMatch(){
 }
 /* LABO : en ligue, le premier match de chaque saison est un match amical (il ne compte pas) */
 function amicalAVenir(S){return!!S&&(S.enLigue||S.multi)&&S.phase==='saison'&&(S.jour||0)===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false)}
-function ongletMatch(){const moi=moiT();let h=blocOffresClub()+encartCoupe();const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
+/* LABO : la mission du premier match, trois gestes cochés un à un */
+const mission={equipe:false,plan:false,chances:false};
+function blocMission(){if(S.enLigue||S.multi||S.saison!==1||(S.jour||0)>0)return'';try{if(localStorage.getItem('wb-mission')==='ok')return''}catch(e){}
+  const E=[['equipe','Jetez un œil à votre <b>équipe</b> : les titulaires sur le terrain, les plus en forme.','<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>'],
+    ['plan','Choisissez un <b>plan de jeu</b> plus bas : chaque plan en bat un autre.',''],
+    ['chances','Ouvrez <b>« Comprendre et améliorer mes chances »</b> : le stratège rejoue le match 200 fois.','<button class="discret" data-act="prono">Ouvrir</button>']];
+  const n=E.filter(e=>mission[e[0]]).length;
+  return'<section class="bloc"><div class="panneau mission"><h3>Votre premier match <small>'+n+' / 3</small></h3><ol>'+E.map(([k,t,b])=>'<li class="'+(mission[k]?'fait':'')+'"><span>'+(mission[k]?'✔':'○')+'</span><span>'+t+'</span>'+(mission[k]?'':b)+'</li>').join('')+'</ol>'
+    +(n===3?'<p class="ok">Parfait ! Lancez la journée tout en bas : le match se jouera sous vos yeux.</p>':'<p class="note">Ensuite, lancez la journée tout en bas. Vous pouvez aussi lancer tout de suite : rien n\'est obligatoire.</p>')+'</div></section>'}
+function ongletMatch(){const moi=moiT();let h=blocMission()+blocOffresClub()+encartCoupe();const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages. La saison commence au match suivant.</div></section>';
   h+='<section class="bloc"><h2>'+(amicalAVenir(S)?'Match amical':'Prochain match')+' <small>'+(dom?'à domicile (+5 %)':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
@@ -1220,7 +1278,7 @@ function vueClub(){
   const tabs=[['finances','Finances'],['stade','Stade'],['staff','Encadrement'],['defi','Défi'],['options','Options']];
   if(!tabs.some(t=>t[0]===sous.club))sous.club='finances';
   const tout=vueClubComplet();
-  const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée/,staff:/Staff|Encadrement|Sponsor/,options:/Apparence/}[sous.club];
+  const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée|Médailles/,staff:/Staff|Encadrement|Sponsor/,options:/Apparence/}[sous.club];
   if(sous.club==='defi')return barreSous('club',tabs)+vueDefi();
   let h=barreSous('club',tabs)+sections(tout,g);
   if(sous.club==='options'&&window.LABO&&typeof LEG_AMIS!=='undefined')h+='<section class="bloc"><h2>Labo : légendes des amis</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : la légende frappe à la porte de votre club (rebondissement dans le Vestiaire).</p><div class="ligne-boutons">'+LEG_AMIS.map(l=>'<button class="discret or" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join('')+'</div></div></section>';
@@ -1374,7 +1432,7 @@ function rendre0(){cacherBulle();
   let v={vestiaire:vueVestiaire,gazette:vueGazette,ligue:vueLigue,legendes:vueLegendes,marche:EL?LigueSolo.marche:vueMarche,club:vueClub}[vue]();
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   $app.innerHTML=entete()+v+'<nav class="onglets" aria-label="Onglets"><div>'+ONGLETS.map(o=>'<button data-act="vue" data-v="'+o[0]+'" '+(vue===o[0]?'aria-current="page"':'')+'>'+svg(o[0])+o[1]+'</button>').join('')+'</div></nav>'
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(vue==='gazette'&&decouvertes.length?vueDecouverte():''))+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():'');
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(vue==='gazette'&&decouvertes.length?vueDecouverte():''))+(!direct&&!ceremonie&&!decouvertes.length&&medNouv.length?vueMedaille():'')+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():'');
   tombe=false;
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
@@ -1390,9 +1448,11 @@ function deplacer(T,id,sens){const banc=onzeDe(T).reste;const i=banc.findIndex(p
 function lancerJournee(){
   Son.jouer('tambour');setTimeout(()=>Son.jouer('sifflet'),700);
   const carnetAvant=((moiT().strat||{}).carnet||[]).slice();
+  if(S.saison===1&&!(S.jour||0))try{localStorage.setItem('wb-mission','ok')}catch(e){}
   const g=jouerJournee(S);vue='gazette';numero=-1;pageG=0;tombe=true;window.scrollTo(0,0);Son.ambiance('gazette');
   decouvertes=((moiT().strat||{}).carnet||[]).filter(k=>!carnetAvant.includes(k));
   {const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.final){const E=etapesCeremonie(gz.final);if(E.length)ceremonie={E,i:0,s:gz.saison||S.saison}}}
+  verifierMedailles();
   const apres=()=>{if(decouvertes.length)setTimeout(()=>{Son.jouer('fanfare');rendre()},900);if((S.deuils||[]).some(d=>!d.vu))setTimeout(()=>{deuilSuivant();rendre()},600);
     clearTimeout(finJournee);finJournee=setTimeout(()=>{Son.jouer('journal');setTimeout(()=>Son.jouer(g&&g.victoire>0?'fanfare':g&&g.victoire<0?'triste':'foule'),350)},300)};
   if(!lancerDirect(S.gazettes[S.gazettes.length-1],apres)){setTimeout(()=>Son.jouer('foule'),1200);setTimeout(apres,2000)}
@@ -1425,9 +1485,12 @@ function lancerDirect(g,apres){if(!directActif()||!g||!g.article||!S)return fals
     const f=document.querySelector('.direct-fil');if(f)f.scrollTop=f.scrollHeight},Math.max(550,Math.min(1300,Math.round(11000/Math.max(1,L.length)))));
   return true}
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);const a=direct.apres;direct=null;if(a)a();rendre()}
-function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;
+function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;const der=!d.fini&&vus[vus.length-1],but=der&&der.but;
+  const pct=d.fini?100:Math.round(100*d.i/Math.max(1,d.L.length+1));
   return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'
-    +'<div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
+    +'<div class="direct-score'+(but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
+    +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+    +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+'" aria-live="polite"><b>'+(der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
     +'<div class="direct-fil">'+(vus.length?'':'<p class="note">Coup d\'envoi…</p>')+vus.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+(d.fini?'<p class="sifflet">Coup de sifflet final !</p>':'')+'</div>'
     +'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?'Lire la gazette':'Passer au résultat')+'</button></div></div></div>'}
 
@@ -1444,17 +1507,20 @@ function action0(b,ev){
     case'clicSon':Son.choisirClic(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
     case'peuple':accueil.nom=document.getElementById('club').value;accueil.race=v;break;
-    case'creer':{try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode','simple')}catch(e){}const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}if(!dejaVu)setTimeout(()=>tutoAller(0),300);vue='vestiaire';Son.jouer('fanfare');break}
+    case'diff':accueil.nom=document.getElementById('club').value;accueil.diff=v;break;
+    case'creer':{try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode','simple')}catch(e){}const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(accueil.diff&&accueil.diff!=='normal'){S.diff=accueil.diff;S.teams[0].or+=accueil.diff==='tranquille'?60:-30;delete S.objPres;S.teams[0].objPres&&delete S.teams[0].objPres;fixerObjectif(S,S.teams[0])}if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}if(!dejaVu)setTimeout(()=>tutoAller(0),300);vue='vestiaire';Son.jouer('fanfare');break}
+    case'preparer':vue='vestiaire';sous.vestiaire='match';window.scrollTo(0,0);Son.ambiance(AMB.vestiaire);break;
     case'vue':vue=v;numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;break;
-    case'tactique':S.choix.tactique=v;break;
+    case'tactique':S.choix.tactique=v;mission.plan=true;break;
     case'carnet':carnetVu=true;break;
     case'ouvrirMarche':marcheOuvert=id;break;
     case'vueMarche':try{localStorage.setItem('wb-marche-det',v==='1'?'0':'1')}catch(e){}marcheOuvert=null;break;
     case'offreClub':{const T=S.teams.find(x=>x.id===id);if(!T)break;demander('Signer chez '+T.nom+' ?','Vous laissez '+moiT().nom+' et ses joueurs derrière vous. C\'est définitif.','Signer',()=>{if(accepterClub(S,id)){sauver();informer('Bienvenue chez '+moiT().nom,'Nouveau club, nouveaux joueurs, nouvel objectif du président. Votre palmarès vous suit.')}});break}
     case'resterClub':S.offresClub=null;sauver();break;
-    case'restaurer':{const i=infoSecours(v);if(!i)break;demander('Revenir à la copie de secours ?','Copie faite '+(i.phase==='inter'?'à l\'intersaison de la saison '+i.saison:'à la saison '+i.saison+', journée '+((i.jour||0)+1))+'. Tout ce qui a été joué depuis sera perdu. À n\'utiliser que si la sauvegarde principale pose problème.','Restaurer',()=>{try{const J=localStorage.getItem(PFX+v+'~secours');if(J&&JSON.parse(J)){localStorage.setItem(PFX+v,J);informer('Copie de secours restaurée','Vous pouvez reprendre la partie.')}}catch(e){informer('Impossible','La copie de secours est illisible.','refus')}});break}
+    case'restaurer':{const i=infoSecours(v);if(!i)break;demander('Revenir à la copie de secours ?','Copie faite '+(i.phase==='inter'?'à l\'intersaison de la saison '+i.saison:'à la saison '+i.saison+', journée '+((i.jour||0)+1))+'. Tout ce qui a été joué depuis sera perdu. À n\'utiliser que si la sauvegarde principale pose problème.','Restaurer',()=>{try{const J=lsLire(PFX+v+'~secours');if(J&&JSON.parse(J)){lsEcrire(PFX+v,J);informer('Copie de secours restaurée','Vous pouvez reprendre la partie.')}}catch(e){informer('Impossible','La copie de secours est illisible.','refus')}});break}
     case'finDirect':finirDirect();return true;
+    case'medOk':medNouv.shift();break;
     case'cerSuiv':if(ceremonie){ceremonie.i++;if(ceremonie.i>=ceremonie.E.length)ceremonie=null;else Son.jouer(ceremonie.i===1?'fanfare':'piece')}break;
     case'cerFin':ceremonie=null;break;
     case'decouvOk':decouvertes.shift();Son.jouer(decouvertes.length?'fanfare':'piece');break;
@@ -1505,10 +1571,10 @@ function action0(b,ev){
         if((!prix||moi.or>=prix)&&moi.joueurs.length<MAX_EFFECTIF&&(p.gratuit||!huissiers(S))){moi.or-=prix;delete p.vu;delete p.coeur;delete p.flou;delete p.demande;delete p.club;delete p.libre;delete p.promesse;delete p.pepite;p.titulaire=false;if(!p.gratuit)p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,prix);moi.joueurs.push(p);varierTetes(moi,p);Son.jouer('piece');
           informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
     case'filtre':filtre=v;break;
-    case'sous':{const[a,b2]=v.split(':');sous[a]=b2;window.scrollTo(0,0);break}
+    case'sous':{const[a,b2]=v.split(':');sous[a]=b2;if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
     case'guide':guide=v||true;Son.jouer('carte');break;
     case'fermer-guide':guide=false;break;
-    case'prono':prono=true;guide=false;Son.jouer('carte');break;
+    case'prono':prono=true;mission.chances=true;guide=false;Son.jouer('carte');break;
     case'fermer-prono':prono=false;break;
     case'levier':{const l=leviersCache.r&&leviersCache.r.leviers[Number(v)];if(l&&l.app){if(l.app.compo)choisirTitulaires(moiT());else Object.assign(S.choix,l.app);if(S.choix.pot&&(moiT().or<COUT_POT||huissiers(S)))S.choix.pot=false;Son.jouer('bascule')}break}
     case'tuto':if(v==='suiv')tutoAller(tuto+1);else if(v==='prec')tutoAller(tuto-1);else if(v==='go'){guide=false;tutoAller(0)}else tutoAller(-1);return true;

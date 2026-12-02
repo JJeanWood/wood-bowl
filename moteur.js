@@ -695,7 +695,7 @@ function optsIA0(S,id,advId){
   /* l'ennemi juré joue dur contre vous et cherche à contrer votre dernier plan */
   if(!S.multi&&S.nemesis===id&&A&&estH(A)){con='brutal';const der=(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).pop();if(der)tac=contreDe(der.o[der.d===A.id?0:1].t);return{consigne:con,pot:R()<ia.pot,marqueAuto:true,tactique:tac}}
   /* LABO : plus on monte, plus l'ordinateur est malin contre vous (et les cadors encore plus) */
-  if(!S.multi&&A&&estH(A)){const malin=[0,.65,.45,.25,0][S.div||4]+(T.cador?.15:0);
+  if(!S.multi&&A&&estH(A)){const malin=S.diff==='tranquille'?0:Math.max(S.diff==='coriace'?.35:0,[0,.65,.45,.25,0][S.div||4]+(T.cador?.15:0)+(S.diff==='coriace'?.1:0));
     if(malin>0&&R()<malin){const der=(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).pop();if(der)tac=contreDe(der.o[der.d===A.id?0:1].t);
       const enjeu=S.jour>=S.calendrier.length-3||rangActuel(S,T)<=2;return{consigne:con,pot:R()<Math.max(ia.pot,enjeu?.5:0),marqueAuto:true,tactique:tac}}}
   return{consigne:con,pot:R()<ia.pot,marqueAuto:R()<.35,tactique:tac};
@@ -1643,7 +1643,7 @@ function fixerObjectif(S,T){const g=G(S,T);if(g.objPres&&g.objPres.s===S.saison)
   const L=S.teams.slice().sort((a,b)=>forceClub(b)-forceClub(a)||a.id-b.id);let attendu=L.indexOf(T)+1;const n=S.teams.length;
   /* on tient aussi compte du classement de la saison passée (même division) : 2/3 la force de l'effectif, 1/3 le passé */
   const prec=(S.classFinal||[]).findIndex(x=>x.id===T.id);if(prec>=0&&S.classFinalDiv===divDe(S).nom)attendu=Math.ceil((2*attendu+(prec+1))/3);
-  const rang=Math.max(1,Math.min(n-1,attendu));
+  const rang=Math.max(1,Math.min(n-1,attendu+(S.diff==='tranquille'?1:S.diff==='coriace'?-1:0)));
   const txt=rang===1?'Le titre, rien d\'autre.':rang<=2&&!S.multi&&(S.div||4)>1?'Monter : finir dans les deux premiers.':'Finir '+rang+(rang===1?'er':'e')+' ou mieux.';
   g.objPres={s:S.saison,rang,txt,attendu}}
 function solderObjectif(S,T,rangFinal,AR){const g=G(S,T),o=g.objPres;if(!o||o.s!==S.saison||o.fait)return null;o.fait=true;

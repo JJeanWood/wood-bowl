@@ -1168,3 +1168,29 @@ button.nom-danger:focus-visible{outline:2px solid var(--or)}
 .histo-duel{font-size:13px;font-style:italic;margin:6px 0 0;opacity:.8}
 .effectif-photo{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}.effectif-photo button{border:0;padding:0;background:none;cursor:pointer}.effectif-photo img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--or)}
 .choix-comptes{margin-bottom:70px}
+
+/* LABO : animation de but dans le direct */
+.direct{position:relative;overflow:hidden}
+.direct-temps{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin:-4px 0 10px}.direct-temps i{display:block;height:100%;background:var(--or);border-radius:2px;transition:width .5s}
+.direct-score.pulse .num{animation:pulse .7s ease}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.direct-but{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;animation:butIn 1.1s ease forwards}
+.direct-but b{display:inline-block;font-family:var(--etroit);font-size:46px;font-weight:900;font-style:italic;color:var(--or);text-shadow:0 3px 0 #1a1208,0 0 24px rgba(242,184,28,.6);transform:rotate(-6deg)}
+.direct-but.eux b{font-size:28px;color:var(--creme-sourde);text-shadow:0 2px 0 #000}
+@keyframes butIn{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.confettis{position:absolute;inset:-60px 0 0}.confettis i{position:absolute;top:0;left:var(--x);width:7px;height:11px;background:var(--c);animation:confetti 1s var(--d) ease-in forwards;opacity:0}
+@keyframes confetti{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(160px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.direct-but,.confettis i,.direct-score.pulse .num,.carte-flip>div{animation:none!important}.direct-but{display:none}.cf-dos{display:none}.cf-face{transform:none}}
+.encadre.semaine{border:2px solid var(--or);margin-top:14px}.encadre.semaine ul{margin:6px 0 10px;padding-left:18px}.sp-aff{margin:4px 0}
+.mission{border:2px dashed var(--or)}.mission h3{margin:0 0 6px}.mission ol{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-direction:column;gap:6px}
+.mission li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center}.mission li.fait{opacity:.6}.mission li.fait span:first-child{color:#5fbf5f;font-weight:900}.mission .ok{color:#5fbf5f;font-weight:700;margin:0}
+
+/* LABO : médailles */
+.medailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.medaille{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:8px;background:rgba(0,0,0,.25);opacity:.55}
+.medaille.oui{opacity:1;background:rgba(242,184,28,.12);border:1px solid var(--or)}.medaille .med-ico{font-size:26px}.medaille small{font-size:11.5px;line-height:1.25}
+.toast-med{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:92vw;background:#2a1d10;border:2px solid var(--or);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:medIn .5s ease}
+.toast-med .med-ico{font-size:30px}.toast-med span:nth-child(2){display:flex;flex-direction:column}.toast-med small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--or)}.toast-med i{font-size:12.5px;opacity:.85}
+@keyframes medIn{0%{opacity:0;transform:translate(-50%,-30px)}100%{opacity:1;transform:translate(-50%,0)}}
+.choix-diff{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 14px}.choix-diff button{display:flex;flex-direction:column;gap:2px;padding:8px 6px;text-align:left;background:rgba(0,0,0,.25);border:2px solid transparent;border-radius:8px;color:inherit}.choix-diff button[aria-pressed="true"]{border-color:var(--or);background:rgba(242,184,28,.12)}.choix-diff small{font-size:11.5px;line-height:1.25;opacity:.85}
+.direct-but{top:96px;padding:10px 0;background:linear-gradient(90deg,transparent,rgba(10,8,4,.85) 15%,rgba(10,8,4,.85) 85%,transparent)}
