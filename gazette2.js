@@ -48,7 +48,7 @@ const TITRES_COMPO={
 const TITRES_PLUS={
   mort:["Le stade pleure {v}","{v} rejoint la grande tribune céleste","Adieu {v}, briseur de lignes","Larmes et chopes levées pour {v}","La ligue en deuil après la chute de {v}","Un dernier plaquage pour {v}"],
   remontada:["{W} revient de l'enfer face {aL}","Le grand retournement {dW}","Mené, {W} renverse tout","{L} se fait remonter, {W} jubile","Personne n'y croyait, sauf {W}","Remontada à la sauce {W}"],
-  triple:["{j} signe un triplé","Trois buts pour {j}, la ligue à ses pieds","{j} franchit la ligne trois fois","Le récital de {j}","Hat-trick et chopes offertes : {j} régale"],
+  triple:["{j} signe un triplé","Trois buts pour {j}, la ligue à ses pieds","{j} franchit la ligne trois fois","Le récital de {j}","Coup du chapeau et chopes offertes : {j} régale"],
   tardif:["{W} arrache tout au bout du temps","Coup de massue final pour {L}","Le but de la dernière chance pour {W}","{W} y a cru jusqu'au bout","Au bout du suspense, {W}"],
   surprise:["Séisme : {W} fait tomber {L}","Petit poucet, grand cœur : {W} bat {L}","L'exploit {dW}","{L} glisse sur une peau de banane nommée {W}","Personne ne l'avait vu venir : {W} gagne"],
   rouges:["Les cartons pleuvent, {W} s'en sort","Un arbitre, des cartons, une victoire pour {W}","{W} gagne un match d'expulsions","Le rouge est mis, {W} l'emporte"],
