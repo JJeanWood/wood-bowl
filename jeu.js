@@ -1544,7 +1544,10 @@ function etapesCeremonie(f){const E=[];
   const j=(f.trophees||[]).find(x=>x.grand);if(j)E.push({t:j.titre,h:'<div class="cer-portrait"><img alt="" src="'+img(j.race,j.tete)+'"></div><p><b>'+esc(j.nom)+'</b> ('+esc(j.club)+')<br><small>'+esc(j.detail||'')+'</small></p>'+(j.moi?'<p class="cer-or">C\'est l\'un des vôtres !</p>':'')});
   const nos=(f.trophees||[]).filter(x=>x.moi&&!x.grand);if(nos.length)E.push({t:'Vos trophées',h:'<ul class="cer-liste">'+nos.map(x=>'<li><b>'+esc(x.titre)+'</b> : '+esc(x.nom)+' <small>'+esc(x.detail||'')+'</small></li>').join('')+'</ul>'});
   if(f.objPres){const o=f.objPres;E.push({t:'Le président',h:'<p>« '+esc(o.txt)+' »</p><p class="cer-verdict '+(o.ok?'ok':o.furieux?'ko':'')+'">'+(o.ok?'Objectif atteint ! +'+o.prime+' po.':o.furieux?'Objectif manqué de loin. Le président est furieux.':'Objectif manqué de peu.')+'</p>'})}
-  if(f.mouv&&f.mouv.k!=='reste')E.push({t:f.mouv.k==='monte'?'Montée !':'Descente',h:'<p class="cer-verdict '+(f.mouv.k==='monte'?'ok':'ko')+'">'+(f.mouv.k==='monte'?'Votre club monte en '+esc(f.vers)+' !':'Votre club descend en '+esc(f.vers)+'.')+'</p>'});
+  {const k=f.mouv&&f.mouv.k;
+   if(k==='sacre')E.push({t:'Sacrés !',h:'<p class="cer-score">🏆</p><p class="cer-verdict ok">Champions de '+esc(f.division||f.vers)+', la plus haute division du royaume !</p><p>Votre nom est gravé pour toujours au palmarès.</p>'});
+   else if(k==='monte')E.push({t:'Montée !',h:'<p class="cer-verdict ok">Votre club monte !</p><p>La saison prochaine, vous jouerez dans : <b>'+esc(f.vers)+'</b>.</p>'});
+   else if(k==='descend')E.push({t:'Descente',h:'<p class="cer-verdict ko">Votre club descend.</p><p>La saison prochaine, vous jouerez dans : <b>'+esc(f.vers)+'</b>.</p>'})}
   if(f.legendes)E.push({t:'Le Match des Légendes',h:'<p class="cer-score">'+f.legendes.score[0]+' – '+f.legendes.score[1]+'</p><p>'+(f.legendes.victoire?'Victoire historique contre les légendes !':f.legendes.nul?'Un nul face aux légendes.':'Les légendes ont gagné, cette fois.')+'</p>'});
   return E}
 function vueCeremonie(){const E=ceremonie.E,i=ceremonie.i,e=E[i];

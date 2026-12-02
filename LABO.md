@@ -396,3 +396,4 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
   - nain : « tête de pioche » plafonnée à 75 % (avant : invulnérable à 90) ;
   - humain : la SPÉ compte enfin en match (+SPÉ/50 % en attaque et défense, 3 humains au plus), en plus du bonus d'entraînement ;
   - la fiche de chaque joueur dit ce que fait sa spécialité à son niveau, en chiffres.
+- **Cérémonie (02/12)** : un titre en première division affichait « Descente » ; il affiche maintenant « Sacrés ! » (et la montée, la descente disent clairement où l'on jouera).
