@@ -19,6 +19,8 @@ const pl=(n,mot,mots)=>n+' '+(Math.abs(n)>1?(mots||mot+'s'):mot);
 function wpick(arr,w){let t=0;const ws=arr.map((x,i)=>{const k=Math.max(.0001,w(x,i));t+=k;return k});let r=R()*t;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
 
 /* ---------- Peuples, postes, traits ---------- */
+/* LABO : réglages des spécialités de peuple et de la fréquence des blessures (voir LABO.md, « tour des pouvoirs ») */
+const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,esquive:200,nainMax:.75,humain:5000};
 const RACES={
   humain:{nom:'Humain',pl:'Humains',base:{f:50,v:50,t:50},atout:"Bosseurs : progressent plus vite à l'entraînement.",faible:"Aucun don particulier : ni très forts, ni très rapides.",pouvoir:"Polyvalents : chaque humain titulaire renforce un peu l'attaque et la défense. Médiateurs : un humain apaise les rivalités entre peuples.",allies:['nain','elfe'],rivaux:[]},
   orque:{nom:'Orque',pl:'Orques',base:{f:70,v:44,t:36},atout:'Cogneurs nés : leurs charges blessent plus souvent, et chaque orque titulaire intimide l\'adversaire.',faible:"Indisciplinés : l'arbitre les remarque plus souvent.",pouvoir:'',allies:['gobelin'],rivaux:['nain']},
@@ -56,7 +58,7 @@ const SPECIALITES={
   orque:{nom:'Grosse brute',desc:"Charge plus souvent et frappe plus fort. Revers : l'arbitre le repère plus facilement."},
   nain:{nom:'Tête de pioche',desc:"Peut encaisser une blessure comme si de rien n'était : il se relève, s'époussette et continue."},
   elfe:{nom:'Pas de danse',desc:"Peut esquiver complètement une charge adverse, d'une pirouette. Compense sa fragilité."},
-  elfenoir:{nom:'Assassinat',desc:"Peut frapper en douce le meilleur joueur adverse, avec des coups bien plus graves. Rare, discret, et parfois mortel."},
+  elfenoir:{nom:'Assassinat',desc:"À partir de 20, peut frapper en douce le meilleur joueur adverse (ou sa cible), avec des coups bien plus graves. De plus en plus souvent à mesure que la spécialité monte, et parfois mortel."},
   gobelin:{nom:'Arme secrète',desc:"Une fois par match, peut sortir un engin de sa fabrication : ça blesse un adversaire, ça fait pschitt, ou ça lui explose au nez. Aide aussi les buts en douce."}
 };
 const NIV_SPE=sp=>sp>=75?'Maître':sp>=50?'Expert':sp>=25?'Confirmé':'Novice';
@@ -865,7 +867,7 @@ function notes(c,rec){
   const a1=att,d1=def;
   const fx=fxPilier(P);att*=(fx.att||1)*(fx.domAtt&&c.dom?fx.domAtt:1);def*=fx.def||1;if(c.adv&&c.adv.peur)att*=c.adv.peur;
   const nb=r=>Math.min(3,P.filter(p=>p.race===r).length);
-  def*=1+.02*nb('nain');att*=1+.015*nb('orque');def*=1+.015*nb('orque');att*=1+.012*nb('humain');def*=1+.012*nb('humain');
+  def*=1+.02*nb('nain');att*=1+.015*nb('orque');def*=1+.015*nb('orque');{const hs=P.filter(p=>p.race==='humain'&&!p.temp).sort((a,b)=>(b.sp||0)-(a.sp||0)).slice(0,3).reduce((a,p)=>a+.012+(p.sp||0)/SPE.humain,0);att*=1+hs;def*=1+hs}
   const nL=P.filter(p=>p.leg).length;if(nL){att*=1+.02*nL;def*=1+.02*nL} /* une légende inspire toute l'équipe */
   if(aPouvoir(P,'rempart'))def*=1.10;if(aPouvoir(P,'eclair'))att*=1.08;if(aPouvoir(P,'capitaine')){att*=1.05;def*=1.05}
   if(aPouvoir(P,'sangfroid')&&(c.phase||0)>=5)att*=1.15;if(c.adv&&aPouvoir(c.adv.terrain,'terreur'))att*=.93;
@@ -999,14 +1001,14 @@ function simMatch(S,TA,TB,opts){_S=S;
     }
     for(const h of[0,1]){
       const o=1-h;if(!C[h].terrain.length||!C[o].terrain.length)continue;
-      const base={prudent:.08,normal:.16,brutal:.3}[C[h].consigne]+(aPouvoir(C[h].terrain,'boucher')?.10:0);
+      const base={prudent:.08,normal:.16,brutal:.3}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0);
       /* spécialité elfe noir : l'assassinat */
-      let asn=null;C[h].terrain.forEach(p=>{if(!asn&&!p.temp&&p.race==='elfenoir'&&(p.sp||0)>=20&&R()<p.sp/3000*(fxDe(C[h]).lune?2:1))asn=p});
-      if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<.11)asn=o}
+      let asn=null;if((C[h].nAsn||0)<2)C[h].terrain.forEach(p=>{if(!asn&&!p.temp&&p.race==='elfenoir'&&(p.sp||0)>=20&&R()<p.sp/SPE.asn*(fxDe(C[h]).lune?2:1))asn=p});
+      if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<.11)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* au plus 2 assassinats tentés par match et par équipe */
       const force1=ph===0&&aPouvoir(C[h].terrain,'quartier');
       if(asn||force1||R()<base*Math.pow(notes(C[h]).cast/45,.8)){
         const ord=p=>C[h].ordres[p.id]&&C[h].ordres[p.id].k;
-        const fr=asn||wpick(C[h].terrain,p=>p.f*({Pilier:2.8,Cogneur:2.2}[pj(p)]||.7)*(p.trait==='brute'?2:1)*(p.race==='orque'?1+(p.sp||0)/100:1)*(p.pv==='boucher'?2.5:p.pv==='delire'?2:p.pv==='quartier'&&force1?50:1)*(ord(p)==='garde'?.5:ord(p)==='cible'?1.25:1)*(p.vendetta&&p.vendetta.club===C[o].T.id?4:1));
+        const fr=asn||wpick(C[h].terrain,p=>p.f*({Pilier:2.8,Cogneur:2.2}[pj(p)]||.7)*(p.trait==='brute'?2:1)*(p.race==='orque'?1+(p.sp||0)/SPE.orque:1)*(p.pv==='boucher'?2.5:p.pv==='delire'?2:p.pv==='quartier'&&force1?50:1)*(ord(p)==='garde'?.5:ord(p)==='cible'?1.25:1)*(p.vendetta&&p.vendetta.club===C[o].T.id?4:1));
         let vi=(asn||fr.race==='elfenoir')?wpick(C[o].terrain,p=>Math.pow(puissance(p)/100,3)):pick(C[o].terrain);
         let vise=false,garde=false;
         const oc=C[h].ordres[fr.id];
@@ -1027,9 +1029,9 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(jambe&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
         if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
-        if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/260)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
+        if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/SPE.esquive)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         let mult=1;
-        if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/160);if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(fr.pv==='quartier')mult*=LEG_K.quartierCoup;if(fr.pv==='punk')mult*=LEG_K.punkCoup;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
+        if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/SPE.orque);if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(fr.pv==='quartier')mult*=LEG_K.quartierCoup;if(fr.pv==='punk')mult*=LEG_K.punkCoup;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
         if(asn)mult*=1.4+asn.sp/60;
         if(garde)mult*=.75;if(vise)mult*=1.1;
         if(vi.race==='elfe')mult*=1.3;if(vi.race==='gobelin')mult*=1.15;if(vi.race==='nain')mult*=.6;if(vi.trait==='verre')mult*=1.5;if(vi.trait==='coriace')mult*=.55;
@@ -1040,7 +1042,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         /* LABO : le cuir épais des mastodontes (le golem est de pierre, le cerf reste fragile) */
         if(vi.espece&&!vi.temp)mult*=vi.espece==='golem'?.25:vi.espece==='cerf'?.6:.35;
         const x=R()/mult;
-        let sev=x<.008?'mort':x<.03?'grave':x<.11?'blesse':x<.5?'sonne':null;
+        let sev=x<SPE.mort?'mort':x<SPE.grave?'grave':x<SPE.blesse?'blesse':x<.5?'sonne':null;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
         if(inter&&sev)sev='sonne';
         if(jambe&&sev)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev];
@@ -1050,7 +1052,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         /* LABO : les soins au bord du terrain : le préparateur remet sur pied un joueur qui semblait blessé */
         if(sev==='blesse'&&!vi.temp&&C[o].T.staff&&R()<kk(C[o].T,'prep','bord'))sev='sonne';
         /* spécialité nain : tête de pioche */
-        if(sev&&sev!=='sonne'&&((vi.race==='nain'&&!vi.temp&&R()<(vi.sp||0)/90)||(vi.pv==='roc'&&R()<.85))){ev.push({m,k:'increvable',c:o,j:vi.nom,f:fr.nom});sev=null}
+        if(sev&&sev!=='sonne'&&((vi.race==='nain'&&!vi.temp&&R()<Math.min(SPE.nainMax,(vi.sp||0)/90))||(vi.pv==='roc'&&R()<.85))){ev.push({m,k:'increvable',c:o,j:vi.nom,f:fr.nom});sev=null}
         if(sev&&sev!=='sonne'&&vi.trait==='chanceux'&&R()<.45){sev='sonne';ev.push({m,k:'miracle',c:o,j:vi.nom,f:fr.nom})}
         else if(sev){
           const e={m,k:sev,c:h,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste,asn:!!asn,vise};
@@ -1073,7 +1075,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     /* spécialité gobelin : l'arme secrète, une fois par match */
     for(const i of[0,1]){
       const o=1-i;const art=C[i].terrain.find(p=>p.pv==='artificier');if((C[i].arme||0)>=(art?2:1)||!C[o].terrain.length)continue;
-      const g=(art&&R()<.14)?art:C[i].terrain.find(p=>!p.temp&&p.race==='gobelin'&&(p.sp||0)>=20&&R()<p.sp/2600);if(!g)continue;
+      const g=(art&&R()<.14)?art:C[i].terrain.find(p=>!p.temp&&p.race==='gobelin'&&(p.sp||0)>=20&&R()<p.sp/SPE.arme);if(!g)continue;
       C[i].arme=(C[i].arme||0)+1;const r=g.pv==='artificier'?R()*.85:R();
       if(r<.5){const vi=pick(C[o].terrain);const sev=R()<.22?'grave':'blesse';const e={m:m+1,k:'armeOk',c:i,j:g.nom,v:vi.nom,vposte:vi.poste};infliger(i,o,g,vi,sev,e);ev.push(e);
         if(R()<.35){if(C[i].pot){C[i].st.aveugle++;ev.push({m:m+1,k:'aveugle',c:i,j:g.nom})}else jaune(C[i],i,g,m+1)}}

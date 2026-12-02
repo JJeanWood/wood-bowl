@@ -387,3 +387,12 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 - **Équipe et crânes (02/12, fin d'après-midi)** : portrait de chaque ligne cerclé de la couleur de son cadre ; sur grand écran, le poste écrit en toutes lettres et en couleur entre le nom et les notes (le téléphone garde l'abréviation) ; nouveau symbole « joueur dangereux » : une **tête de mort casquée** (casque à bande, grille de protection), dessinée en vectoriel pour rester nette en tout petit.
   - Blessés et suspendus : portrait barré d'un bandeau en biais (rouge « Blessé », gris « Suspendu »).
 - **Cibler un remplaçant adverse (02/12)** : la liste « Cibler » propose aussi les joueurs de leur banc (groupe « Sur leur banc ») ; l'ordre ne joue que si le joueur entre en jeu (sur blessure d'un titulaire). Avant, seuls les 6 titulaires probables étaient ciblables.
+- **Tour des spécialités de peuple (02/12)** : mesures sur des milliers de matchs simulés, puis réglages (constantes `SPE` en tête de moteur.js) :
+  - blessures : environ 0,4 par équipe et par match (avant 0,23) ; clubs à court de joueurs 16 % des matchs (avant 11 %) ;
+  - elfe noir : assassinat bien plus fréquent (chance par phase SPÉ/450 au lieu de SPÉ/3000) : un elfe noir à 50 réussit un assassinat environ tous les 5 matchs (avant : tous les 40) ; au plus 2 tentatives par équipe et par match ;
+  - gobelin : arme secrète deux fois plus fréquente (SPÉ/1200) ;
+  - orque : charges plus dangereuses quand la SPÉ monte (÷90 au lieu de ÷160) ;
+  - elfe : esquive SPÉ/200 (avant /260) ;
+  - nain : « tête de pioche » plafonnée à 75 % (avant : invulnérable à 90) ;
+  - humain : la SPÉ compte enfin en match (+SPÉ/50 % en attaque et défense, 3 humains au plus), en plus du bonus d'entraînement ;
+  - la fiche de chaque joueur dit ce que fait sa spécialité à son niveau, en chiffres.
