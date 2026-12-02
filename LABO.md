@@ -360,3 +360,10 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 - **Sauvegardes de la ligue** côté serveur : copie après chaque étape jouée (10 dernières), liste et retour en arrière pour le créateur (Commissaire › Sauvegardes). Demande la table `sauvegardes` (supabase.sql) au moment du passage dans l'appli ; sans elle, le serveur continue sans sauvegarder.
 - **Nouveaux portraits** de Hugo Délire, Toy Toy et Grexouille (même style que les autres légendes des amis), à valider avant l'appli.
 - **Finitions (02/12, matin)** : marché en liste compacte (une ligne par joueur, toucher = carte complète ; choix Liste / Cartes) ; en mode simple, « Vos chances » tient en une ligne et « Prêt pour le match ? » ne garde que les alertes ; terrain : × pour mettre un joueur sur le banc, remplaçants automatiques en pointillé ; détail des titulaires replié quand l'équipe est complète ; bandeau Labo refermable ; carnet accessible en mode simple ; « Vos choix ont compté » ajoute consigne normale et forme ; « staff » devient « encadrement » ; match en direct plus rapide quand il y a beaucoup d'actions ; objectif du président = 2/3 force de l'effectif + 1/3 classement de la saison passée (même division).
+- **Finitions (02/12, après-midi)** :
+  - intersaison allégée (plus de doublon loi/nouvelles, « Nouvelles de la Ligue », « Poids des ans » et « Contrats revus » repliés) et photo de l'effectif en haut ;
+  - bouton « Mon équipe » devenu une petite pastille ronde, et marge sous « Vos choix ont compté » pour que la barre de pages ne la cache plus ;
+  - découvertes : une ligne dans le vestiaire (avec « Voir »), et après le match une **carte qui se retourne** avec fanfare ;
+  - **cérémonie de fin de saison** écran par écran : podium, joueur de la saison, vos trophées, verdict du président, montée/descente, Match des Légendes (bouton « Passer ») ;
+  - **historique des confrontations** sous chaque article de la une (« 3e confrontation : … ») ;
+  - poids : logos en WebP (6,7 Mo → 1,3 Mo), pronostic sur 200 matchs au lieu de 300 (un tiers plus rapide).
