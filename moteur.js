@@ -918,7 +918,7 @@ function notes(c,rec){
   if(aPouvoir(P,'delire')&&(c.outsider||(c.adv&&(c.score||0)<(c.adv.score||0)))){att*=LEG_K.delire;def*=LEG_K.delire}
   if(aPouvoir(P,'sang')&&c.tactique==='pressing')att*=LEG_K.sangAtt;
   if(aPouvoir(P,'folie'))att*=LEG_K.folieAtt;
-  if(aPouvoir(P,'carapace'))def*=LEG_K.carapaceDef;
+  if(aPouvoir(P,'carapace')){def*=LEG_K.carapaceDef;att*=LEG_K.carapaceAtt}
   /* LABO : remise à niveau des pouvoirs du bas du classement (chacun dans son style) */
   {const B=LEG_B,ph=c.phase||0;
     if(aPouvoir(P,'esquive'))att*=B.esquive;                       /* on ne le rattrape pas, même balle au pied */
@@ -929,7 +929,7 @@ function notes(c,rec){
     if(aPouvoir(P,'artificier'))att*=B.artificier;                 /* les explosions désorganisent */
     if(aPouvoir(P,'boucher'))def*=B.boucher;                       /* personne n'ose l'approcher */
     if(aPouvoir(P,'roc'))def*=B.roc;                               /* un roc en défense */
-    if(aPouvoir(P,'sang')&&c.tactique!=='pressing')def*=B.sang;    /* il harcèle quand même */
+    if(aPouvoir(P,'sang')&&c.tactique!=='pressing'){def*=B.sang;att*=B.sangAtt2}    /* il harcèle quand même */
     if(aPouvoir(P,'quartier'))att*=B.quartier;
     if(aPouvoir(P,'ombre'))def*=B.ombre}                           /* le danger rôde : l'adversaire n'ose plus s'avancer */                     /* la peur qu'il inspire */
   if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
@@ -955,8 +955,8 @@ const CUMUL={seuil:1.35,pente:.5,mesure:null};
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
 const LEG_OMBRE=.17;
-const LEG_B={esquive:1.04,punk:1.04,charmeur:1.03,idoleDom:1.05,idoleExt:1.02,souffle:1.10,artificier:1.04,boucher:1.04,roc:1.04,sang:1.04,quartier:1.03,ombre:1.03};
-const LEG_K={delire:1.155,sangAtt:1.08,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.074,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.01,chapReussite:.38,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1.012,maitrePoss:.01,maitreFeu:.04,marioSwitch:.52};
+const LEG_B={esquive:1.04,punk:1.04,charmeur:1.03,idoleDom:1.05,idoleExt:1.02,souffle:1.10,artificier:1.04,boucher:1.04,roc:1.04,sang:1.07,sangAtt2:1.04,quartier:1.03,ombre:1.03};
+const LEG_K={delire:1.155,sangAtt:1.10,sangCast:1.2,folieAtt:1.105,foliePoss:.02,carapaceDef:1.16,carapaceAtt:1.03,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.005,chapReussite:.22,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1.012,maitrePoss:.01,maitreFeu:.04,marioSwitch:.52};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)+(aPouvoir(P,'maitre')?LEG_K.maitrePoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
