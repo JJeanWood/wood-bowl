@@ -367,3 +367,15 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
   - **cérémonie de fin de saison** écran par écran : podium, joueur de la saison, vos trophées, verdict du président, montée/descente, Match des Légendes (bouton « Passer ») ;
   - **historique des confrontations** sous chaque article de la une (« 3e confrontation : … ») ;
   - poids : logos en WebP (6,7 Mo → 1,3 Mo), pronostic sur 200 matchs au lieu de 300 (un tiers plus rapide).
+- **Boucle d'améliorations (02/12, fin de matinée)** :
+  - **Mission du premier match** (3 gestes cochés : équipe, plan, chances), en plus de la visite guidée ;
+  - **Le conseil de la semaine** en dernière page de gazette pendant la première saison (une notion par journée, avec un bouton qui y mène) ;
+  - **La semaine prochaine** : adversaire, enjeu au classement, revanche à prendre, objectif du président, bouton « Préparer le match » ;
+  - **Médailles de manager** (17, gagnées pour de bon sur l'appareil) : Club › Stade, avec une annonce à l'obtention ;
+  - **Animation de but** dans le direct (BUT !, confettis, score qui bondit, barre du temps de jeu) ;
+  - **Difficulté** à la création du club : Tranquille, Normale, Coriace (président, caisse de départ, ruse de l'ordinateur) ;
+  - **Philosophie du club** (solo) : Centre de formation, Vitrine, Forteresse, chacune avec un avantage et un prix ; choisie avant le premier match puis à chaque intersaison ; expliquée dans « Pourquoi ? » ;
+  - **Forme récente** (4 pastilles) sous chaque club au classement ;
+  - **Taille du texte** (Normal, Grand, Très grand) dans Réglages et Club › Options ; retour visuel au toucher ; repère clavier ;
+  - **Sauvegardes compressées** (5 fois plus petites) ; les anciennes se lisent toujours ;
+  - transitions douces entre les onglets.

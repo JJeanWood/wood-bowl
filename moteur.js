@@ -576,6 +576,7 @@ function entrainer(T){
     if(p.espece!=='golem')p.forme=clamp(p.forme-fat,5,100);
     const reste=p.cap[e]-p[e];
     let gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
+    {const ph=philoDe(T);if(gain&&ph==='formation'&&p.age&&p.age<=22)gain=Math.round(gain*1.35+.3);else if(gain&&ph==='vitrine')gain=Math.max(1,Math.round(gain*.75))}
     if(gain&&p.trait==='vedette')gain=Math.round(gain*1.25+(R()<.25?1:0));
     if(gain&&p.race==='humain'&&R()<.5)gain++;
     if(gain&&p.mentore>0)gain=Math.round(gain*1.5+(R()<.5?1:0));
@@ -822,6 +823,11 @@ function camp(T,opt,dom){
 }
 const BAT={Cogneur:'Passeur',Passeur:'Coureur',Coureur:'Cogneur'},BAT_K={Cogneur:[1,.97],Coureur:[1.03,1.05],Passeur:[1.02,.95]};
 /* rec (facultatif) : on note chaque multiplicateur par famille, pour l'explication d'après-match */
+/* LABO : philosophie du club, choisie à l'intersaison (solo seulement) */
+const PHILOS={formation:{nom:'Centre de formation',effet:'Les joueurs de 22 ans ou moins progressent 35 % plus vite.',prix:'Billetterie −15 %.'},
+  vitrine:{nom:'La vitrine',effet:'Billetterie +20 % : le public vient voir les vedettes.',prix:'Les joueurs progressent 25 % moins vite.'},
+  forteresse:{nom:'La forteresse',effet:'+4 % en attaque et en défense à domicile.',prix:'−4 % à l\'extérieur.'}};
+function philoDe(T){return T&&_S&&!_S.multi&&estH(T)&&PHILOS[_S.philo]?_S.philo:null}
 function notes(c,rec){
   const P=c.terrain,n=P.length;if(!n)return{att:1,def:1,cast:1};
   const X=(k,ma,md)=>{if(rec){const r=rec[k]||(rec[k]={a:1,d:1});r.a*=ma;r.d*=md}};
@@ -873,6 +879,8 @@ function notes(c,rec){
   if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||(q.vendetta&&q.vendetta.club===c.T.id&&q.vendetta.cible===J.id)).length;const k=(1+LEG_K.maitreAtt*n)*(1+LEG_K.maitreFeu*Math.min(c.feu||0,8));att*=k;def*=k}}
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
+  /* LABO : la philosophie du club (solo) */
+  {const ph=philoDe(c.T);if(ph==='forteresse'){const k=c.dom?1.04:.96;att*=k;def*=k;X('philo',k,k)}}
   if(c.consigne==='prudent'){att*=.94;def*=1.07;X('consigne',.94,1.07)}
   if(c.consigne==='brutal'){def*=.97;X('consigne',1,.97)}
   const mal=1-.03*P.filter(p=>p.trait==='maladroit').length;att*=mal;X('atouts',mal,1);
@@ -1117,7 +1125,7 @@ const sigm=x=>1/(1+Math.exp(-x));
 const chancesZ=z=>{const v=sigm(-.47+6.2*z),d=sigm(-.47-6.2*z);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
-  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',consigne:'La consigne',casque:'Le Casque de Krom'};
+  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',philo:'La philosophie du club',consigne:'La consigne',casque:'Le Casque de Krom'};
 function expliquerMatch(S,res,i){
   const F=res.facteurs;if(!F)return null;const o=1-i;
   /* des tournures qui varient d'un match à l'autre, sans toucher au hasard des matchs */
@@ -1143,6 +1151,7 @@ function expliquerMatch(S,res,i){
       case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
+      case'philo':return pour?'Votre philosophie de forteresse : +4 % devant votre public.':'Votre philosophie de forteresse : −4 % loin de chez vous.';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
       case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
       case'casque':return pour?'Vous portiez le Casque de Krom : +6 % en défense.':'Ils portaient le Casque de Krom : +6 % en défense.';
@@ -1238,7 +1247,7 @@ const STADE={
 const STADE_IDS=Object.keys(STADE);
 const nivStade=(T,k)=>(T.stade&&T.stade[k])||0;
 function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=3)return'Niveau maximum atteint.';const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
-function billetterie(T,dom,buts){const L0=loiAct(),k=(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0));return Math.round((dom?12+T.pop*.3+[0,3,7,12,18][nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
+function billetterie(T,dom,buts){const L0=loiAct(),ph=philoDe(T),k=(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0));return Math.round((dom?12+T.pop*.3+[0,3,7,12,18][nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
 function masseSalariale(T){return T.joueurs.filter(p=>!p.mort).reduce((s,p)=>s+p.sal,0)}
 function coutStaff(T){return ROLE_IDS.reduce((s,r)=>s+(T.staff[r]?T.staff[r].sal:0),0)}
 function previsionParMatch(S,M){
