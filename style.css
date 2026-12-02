@@ -1288,3 +1288,15 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 @media (max-width:360px){.rj{grid-template-columns:18px 34px minmax(0,1fr) repeat(6,26px) 28px}.rj-img img{width:32px;height:32px}.rc-s{font-size:12.5px}}
 .rj-rang{font-style:normal;font-weight:800;color:var(--creme,#f3e6c8);background:#0006;border-radius:3px;padding:0 3px}
 .danger-mini[data-vide]{border-style:dashed;opacity:.45;color:var(--creme-sourde)}.danger-vide{font-size:11px;white-space:nowrap}.danger-vide svg{filter:grayscale(1)}
+/* portrait cerclé de la couleur de son cadre ; poste écrit en toutes lettres sur grand écran */
+.rj-img{background:var(--cad,#0006);padding:3px;border-radius:50%;width:40px;height:40px}.rj-img img{width:34px;height:34px;border:0}
+.rj-poste{display:none}
+@container compo (min-width:470px){
+  .rj{grid-template-columns:20px 44px minmax(90px,1fr) 88px repeat(6,33px) 32px;gap:3px}
+  .rj-img{width:44px;height:44px}.rj-img img{width:38px;height:38px}
+  .rj-poste{display:block;font-family:var(--etroit);text-transform:uppercase;font-weight:800;font-size:14px;letter-spacing:.03em}
+  .rj-pc{display:none}.rc-s{font-size:15px}.rj-tete .rc-s{font-size:10px}.rj-nom b{font-size:15px}.rj-nom small{font-size:11.5px}
+  .p-cogneur{color:#e0705a}.p-coureur{color:#7fcf7f}.p-passeur{color:#7fb8e8}.p-pilier{color:#e8c040}
+}
+.compo-liste{container:compo/inline-size}
+}
