@@ -277,11 +277,11 @@ const SCHEMAS={
     paliers:['Un gadget : bombe (blesse un adversaire), pot de colle (moins de ballons pour lui), filet (annule son premier but une fois sur deux) ou fumigène (buts en douce ×2).','Deux gadgets par match.','Les gadgets ne ratent presque plus.'],
     prix:'Les gobelins bricolent au lieu de défendre : −5 % en défense.',parade:'La consigne prudente fait rater plus de gadgets.',def:.95,fx:{douce:1.2},bats:['pressing'],faible:['sol'],
     surnom:'la Nuée',test:P=>nbR(P,'gobelin')>=3,rumeur:'Un arbitre de Trouvase jure avoir vu une bombe, un filet et un pot de colle dans le même match. Trois gobelins sur le terrain.'},
-  belier:{profil:{style:'Brute',puiss:3,diff:2,hasard:3},moment:'ouverture',nom:'Le Bélier',court:'Bélier',cond:'2 piliers titulaires',genre:'brutale',embleme:'belier',couleur:'#b07a2a',geste:'charge',
+  belier:{profil:{style:'Brute',puiss:3,diff:2,hasard:3},moment:'ouverture',nom:'Le Bélier',court:'Bélier',cond:'3 cogneurs et un pilier titulaires',genre:'brutale',embleme:'belier',couleur:'#b07a2a',geste:'charge',
     desc:'Tout dans le premier quart d\'heure.',
-    paliers:['+14 % en attaque pendant le premier quart d\'heure, et vous choisissez l\'adversaire qui prend la première charge.','Si vous menez à la 20e minute, l\'adversaire s\'effondre : −7 % pour lui.','La première charge du match est assurée.'],
-    prix:'Essoufflés en fin de match : −10 % en attaque.',parade:'Tenir le premier quart d\'heure, puis attaquer.',fx:{belier:1},bats:['mur'],faible:['contre'],
-    surnom:'les Béliers',test:P=>nbP(P,'Pilier')>=2,rumeur:'Deux piliers qui foncent ensemble, ça enfonce n\'importe quel mur. Au début, du moins.'},
+    paliers:['+16 % en attaque pendant le premier quart d\'heure, et vous choisissez l\'adversaire qui prend la première charge.','Si vous menez à la 20e minute, l\'adversaire s\'effondre : −7 % pour lui.','La première charge du match est assurée.'],
+    prix:'Essoufflés en fin de match : −12 % en attaque.',parade:'Tenir le premier quart d\'heure, puis attaquer.',fx:{belier:1},bats:['mur'],faible:['contre'],
+    surnom:'les Béliers',test:P=>nbP(P,'Cogneur')>=3&&nbP(P,'Pilier')>=1,rumeur:'Trois cogneurs derrière un pilier qui fonce : ça enfonce n\'importe quel mur. Au début, du moins.'},
   commando:{profil:{style:'Flambeur',puiss:3,diff:2,hasard:4},moment:'tout',nom:'Le Commando',court:'Commando',cond:'aucun pilier et 3 coureurs titulaires',genre:'offensive',embleme:'commando',couleur:'#d07a2a',
     desc:'La riposte éclair : chaque but encaissé déclenche un blitz.',
     paliers:['Chaque but encaissé : +35 % en attaque pendant 10 minutes.','Le blitz dure 20 minutes.','Le blitz donne aussi plus de ballons.'],
@@ -317,11 +317,11 @@ const SCHEMAS={
     paliers:['Une chance sur cinq par temps fort : ballon fou (un but pour un camp), mêlée générale (un blessé), retournement (l\'élan change de camp). Pile ou face pour savoir qui en profite. Le Chaos échappe au pierre-feuille-ciseaux.','Les coups de folie tournent en votre faveur 6 fois sur 10.','7 fois sur 10.'],
     prix:'L\'imprévisible joue aussi contre vous.',parade:'Une avance de deux buts protège.',fx:{chaos:1},bats:[],faible:[],
     surnom:'le Grand Bazar',test:P=>nbR(P,'chaos')>=2||new Set(P.filter(p=>!p.temp).map(p=>p.race)).size>=4,rumeur:'Quatre peuples sur un même terrain : on dit que même l\'entraîneur ne sait pas comment ils vont jouer.'},
-  orchestre:{profil:{style:'Tacticien',puiss:4,diff:4,hasard:2},moment:'tout',nom:'L\'Orchestre',court:'Orchestre',cond:'un seul passeur, d\'au moins 70 dans sa meilleure qualité, et 3 coureurs titulaires',genre:'offensive',embleme:'orchestre',couleur:'#d9a520',
+  orchestre:{profil:{style:'Tacticien',puiss:4,diff:4,hasard:2},moment:'tout',nom:'L\'Orchestre',court:'Orchestre',cond:'un seul vrai passeur (note de poste 60 ou plus) et 3 coureurs titulaires',genre:'offensive',embleme:'orchestre',couleur:'#d9a520',
     desc:'Le crescendo : toutes les balles passent par le passeur.',
     paliers:['+4 % en attaque, et +7 % de plus à chaque passe décisive (jusqu\'à 4 fois).','Chaque passe décisive donne aussi plus de ballons.','Votre passeur ne peut plus être marqué ni ciblé.'],
     prix:'Si le passeur sort, −15 %.',parade:'Marquer le passeur, ou le cibler.',fx:{orchestre:1},bats:['contre'],faible:['pressing'],
-    surnom:'l\'Orchestre',test:P=>{const Q=P.filter(p=>!p.temp&&p.poste==='Passeur');return Q.length===1&&Math.max(Q[0].f,Q[0].v,Q[0].t)>=70&&nbP(P,'Coureur')>=3},rumeur:'Un seul grand passeur et trois coureurs : on dit que plus le match avance, plus la musique s\'accélère.'},
+    surnom:'l\'Orchestre',test:P=>{const Q=P.filter(p=>!p.temp&&p.poste==='Passeur');return Q.length===1&&notePoste(Q[0])>=60&&nbP(P,'Coureur')>=3},rumeur:'Un seul grand passeur et trois coureurs : on dit que plus le match avance, plus la musique s\'accélère.'},
   cousins:{profil:{style:'Fourbe',puiss:4,diff:5,hasard:3},moment:'tout',nom:'Les Cousins Ennemis',court:'Cousins',cond:'2 elfes et 2 elfes noirs titulaires',genre:'fourbe',embleme:'cousins',couleur:'#5a7ab0',
     desc:'La surenchère : chacun veut faire mieux que l\'autre.',
     paliers:['Chaque but d\'un elfe rend les elfes noirs plus dangereux (+5 % de charges et d\'assassinats) ; chaque victime des elfes noirs fait accélérer les elfes (+4 % en attaque). Jusqu\'à 3 fois.','Jusqu\'à 4 fois.','La surenchère commence dès le coup d\'envoi.'],
@@ -905,7 +905,7 @@ function notes(c,rec){
     /* LABO : les effets des schémas secrets */
     const dSc=c.adv?(c.score||0)-(c.adv.score||0):0,sn=c.sigN||0;
     if(fx.ballet)ta*=1+.02*(c.lectures||0);
-    if(fx.belier)ta*=ph<=1?1.12:ph>=6?.88:1;
+    if(fx.belier)ta*=ph<=1?1.16:ph>=6?.88:1;
     if(fx.curee&&c.st){const v=Math.min(4,c.st.blInfl);ta*=1+(sn>=2?.08:.07)*v;td*=.97}
     if(fx.orchestre){ta*=1.04*(1+.07*Math.min(4,c.pdec||0));if(!P.some(p=>pj(p)==='Passeur'))ta*=.85}
     if(fx.verrou&&c.adv){if(dSc>0||(dSc===0&&ph>=6&&sn>=2))ta*=.7;else td*=1.03}
