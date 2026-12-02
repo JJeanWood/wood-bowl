@@ -1107,3 +1107,8 @@ button.nom-danger:focus-visible{outline:2px solid var(--or)}
 .choix-comptes b{display:inline-block;width:1.1em;text-align:center}
 .choix-comptes .pos b{color:#2d7a3a}.choix-comptes .neg b{color:#b03a2a}
 .carnet-case.vu.mal{border-color:rgba(224,80,58,.5)}
+
+/* LABO : offres de clubs */
+.offre-club{border-left:4px solid var(--c);padding:6px 10px;margin:0 0 8px;background:rgba(255,255,255,.03);border-radius:4px}
+.offre-club b{display:block}
+.offre-club span{display:block;font-size:13.5px;color:var(--creme-sourde);margin:2px 0 6px}

@@ -93,6 +93,8 @@ async function avancer(db,id,now,force){
     s.valides=[];
     if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
+    /* LABO : une sauvegarde de la ligue après chaque étape jouée (les 10 dernières sont gardées) ; sans la table, on continue sans */
+    if(bilan.quoi&&db.sauvegarder)try{await db.sauvegarder(id,'s'+S.saison+'-j'+S.jour+'-'+bilan.quoi,S)}catch(e){}
     await publier(db,id,S);
     if(bilan.tour)await db.viderEncheres(id,bilan.tour);
     if(bilan.courrier)await db.viderCourrier(id);
@@ -206,6 +208,10 @@ async function demande(db,uid,q,now){
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
       if(r.tous&&reg.mode==='valid'){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
       return r}
+    case'sauvegardes':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!db.sauvegardes)return{liste:[]};try{return{liste:await db.sauvegardes(L.id)}}catch(e){return{liste:[]}}}
+    case'restaurer':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!db.sauvegarde)return ko('Pas de sauvegarde disponible.');
+      const x=await db.sauvegarde(L.id,String(q.cle||''));if(!x)return ko('Sauvegarde introuvable.');const cur=await db.etat(L.id);if(!cur||!cur.etat)return ko('Ligue introuvable.');
+      if(!(await db.sauverEtat(L.id,x,cur.rev)))return ko('La ligue a bougé entre-temps : réessayez.');await publier(db,L.id,x);return{ok:true}}
     case'supprimer':{if(!chef)return ko('Seul le créateur de la ligue peut la supprimer.');if(String(q.nom||'').trim()!==String(L.nom||'').trim())return ko('Le nom tapé ne correspond pas au nom de la ligue.');
       await db.supprimerLigue(L.id);return{ok:true}}
     case'quitter':{if(!moi)return ko('Vous n\'avez pas de club.');if(chef)return ko('Le commissaire ne peut pas quitter sa ligue.');

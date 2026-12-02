@@ -209,6 +209,8 @@ function vueCommissaire(){
   if(estChef()&&L.phase!=='inscriptions')h+=vueLoi()+vueCaisse();
   h+=vueRythme();if(estChef()&&L.phase!=='inscriptions')h+=vueCreateur();
   if(estChef()&&L.etat&&L.etat.teams&&(L.etat.hist||[]).length)h+=vueEquilibre();
+  if(estChef()&&L.phase!=='inscriptions')h+='<details class="panneau"><summary><b>Sauvegardes de la ligue</b> <small>les 10 dernières étapes</small></summary><p class="note">Après chaque étape jouée, le serveur garde une copie de toute la ligue. En cas de pépin, vous pouvez revenir en arrière : tout ce qui s\'est passé depuis est perdu pour tout le monde.</p>'
+    +(LG.sauv?(LG.sauv.length?LG.sauv.map(x=>'<div class="ligne-boutons"><span>'+esc(x.cle.replace(/^s(\d+)-j(\d+)-(.*)$/,(m,a,b,c)=>'Saison '+a+', journée '+(+b+1)+' · '+c))+' <small>('+new Date(x.cree).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+')</small></span><button class="discret danger" data-l="restaurer" data-v="'+esc(x.cle)+'">Revenir ici</button></div>').join(''):'<p class="note">Aucune sauvegarde pour l\'instant.</p>'):'<button class="discret" data-l="voirSauv">Voir les sauvegardes</button>')+'</details>';
   if(estChef())h+='<div class="panneau lg-danger"><b>Supprimer cette ligue</b><p class="note">Pour les ligues d\'essai. Tout disparaît pour tout le monde : clubs, gazettes, classement. C\'est définitif. Pour confirmer, tapez le nom exact de la ligue : <b>'+esc(L.nom)+'</b></p>'
     +'<input type="text" data-sup="1" maxlength="80" autocomplete="off" placeholder="'+esc(L.nom)+'" value="'+esc(LG.supNom||'')+'"><button class="discret danger" data-l="supprimer" style="margin-top:8px"'+(LG.occupe?' disabled':'')+'>Supprimer définitivement</button></div>';
   return h;
@@ -706,6 +708,8 @@ document.addEventListener('click',ev=>{
     case'avis':{const k=b.dataset.k;if(k&&k[0]==='g')marquerVu(k);if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break}
     case'pause':faire({action:'pause',ligue:L.id});return;
     case'suivi':faire({action:'suivi',ligue:L.id},async r=>{LG.suivi=r});return;
+    case'voirSauv':faire({action:'sauvegardes',ligue:L.id},async r=>{LG.sauv=r.liste||[]});return;
+    case'restaurer':demander('Revenir à cette sauvegarde ?','Toute la ligue revient à ce moment-là, pour tout le monde. Ce qui s\'est passé depuis est perdu.','Revenir ici',()=>faire({action:'restaurer',ligue:L.id,cle:v},async()=>{LG.sauv=null;await recharger()}));return;
     case'loi':faire({action:'loi',ligue:L.id,loi:v},async r=>{if(r.msg)informer('Loi de la saison',esc(r.msg))});return;
     case'caisse':{const f=LG.cs,po=Math.round(Number(f.po)),T=(L.etat.teams||[])[Number(f.club)];if(!po||Math.abs(po)>300){informer('Montant invalide','Entre −300 et +300 po, différent de 0.');break}
       demander((po>0?'Verser '+po+' po à ':'Retirer '+(-po)+' po à ')+(T?T.nom:'ce club')+' ?','Tous les amis en seront informés'+(f.motif.trim()?', avec le motif.':'.'),'Appliquer',()=>{faire({action:'caisse',ligue:L.id,club:Number(f.club),po,motif:f.motif},async()=>{f.motif='';informer('Caisse corrigée','C\'est fait.')})});break}

@@ -354,3 +354,8 @@ Repère : un pouvoir de légende vaut environ +8 à 10 % sur un côté (Rempart,
 - **Copie de secours** en solo toutes les 3 journées, restaurable depuis la liste des équipes (bouton « Secours »).
 - **Carnet** : les 29 états d'équipe visibles y figurent aussi (en doré, ceux de vos titulaires actuels).
 - **Commissaire** : tableau « Équilibre de la saison » (clubs, peuple dominant, bilan, plans les plus joués et leur taux de victoire ; schémas anonymes).
+- **Carrière d'entraîneur** (solo) : à chaque nouvelle saison, d'autres présidents peuvent appeler : un club plus fort si votre dernier objectif est atteint, un club en détresse (mission sauvetage, prime de 60 po) une fois sur deux. On part avec staff, carnet, maîtrise, palmarès et mur des légendes ; le club garde ses joueurs et sa caisse. Offres valables jusqu'au premier match.
+- **Match des Légendes** : champion de la Ligue des Rois, votre club affronte une sélection de légendes en match de gala (sans blessure réelle). Victoire : 80 po et +5 popularité. Raconté au palmarès.
+- **Stages au même endroit que l'entraînement** (mode expert) : liste des joueurs disponibles dans l'onglet Entraînement.
+- **Sauvegardes de la ligue** côté serveur : copie après chaque étape jouée (10 dernières), liste et retour en arrière pour le créateur (Commissaire › Sauvegardes). Demande la table `sauvegardes` (supabase.sql) au moment du passage dans l'appli ; sans elle, le serveur continue sans sauvegarder.
+- **Nouveaux portraits** de Hugo Délire, Toy Toy et Grexouille (même style que les autres légendes des amis), à valider avant l'appli.

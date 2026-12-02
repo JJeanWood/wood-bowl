@@ -94,6 +94,16 @@ create table if not exists public.abonnements_push (
   primary key (user_id, endpoint)
 );
 
+-- LABO : sauvegardes de la ligue (les 10 dernières étapes), réservées au serveur
+create table if not exists public.sauvegardes (
+  ligue_id      uuid not null references public.ligues(id) on delete cascade,
+  cle           text not null,
+  etat          jsonb not null,
+  cree_le       timestamptz not null default now(),
+  primary key (ligue_id, cle)
+);
+alter table public.sauvegardes enable row level security;
+
 -- =====================================================================
 -- Sécurité : chacun ne voit que ce qu'il a le droit de voir.
 -- Le serveur (fonctions Edge avec la clé service_role) passe outre ces règles.

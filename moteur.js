@@ -1347,7 +1347,8 @@ function jouerJournee(S,ordres){
       const objPres=solderObjectif(S,T,rang,AR);
       if(rang===1)g.titres=(g.titres||0)+1;
       if(!tro)tro=trophees(S);if(!cote)cote=tropheesCote(S);
-      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T),objPres};num.solde=T.or;
+      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T),objPres};
+      if(!S.multi&&rang===1&&(S.div||4)===1&&T===S.teams[0])num.final.legendes=matchDesLegendes(S,T);num.solde=T.or;
     });
     passerIntersaison(S);
   }
@@ -1622,6 +1623,19 @@ function tropheesCote(S){
   out.forEach(c=>{if(S.multi||estH(S.teams[c.id]))ligueNews(S,c.nom+' ('+c.desc+') : '+c.club+', '+c.detail+'. +'+COTE_PRIME+' po.')});
   return out;
 }
+/* LABO : le Match des Légendes. Champion de la Ligue des Rois, votre club affronte une sélection de légendes, en match de gala
+   (sur une copie : personne ne se blesse pour de vrai). Victoire : 80 po, +5 popularité et une ligne au palmarès. */
+function matchDesLegendes(S,T){try{
+  const L=equipeInvitee(S,999,1);L.nom='La Sélection des Légendes';L.court='Légendes';L.couleur='#c9a227';
+  const dispoL=LEGENDES.filter(x=>!T.joueurs.some(p=>p.leg===x.id));const choix=[];const pool=dispoL.slice();
+  while(choix.length<8&&pool.length)choix.push(pool.splice(ri(0,pool.length-1),1)[0]);
+  const sauvId=S.nextId;L.joueurs=choix.map(x=>creerLegende(S,x));S.nextId=sauvId+choix.length;remiseAZero(L);choisirTitulaires(L);
+  const M=JSON.parse(JSON.stringify(T));M.joueurs.forEach(p=>{p.forme=90});
+  const o={consigne:'normal',pot:false,marque:null,plan:1,tactique:(S.choix&&S.choix.tactique)||'equilibre',pression:false,ordres:{}};
+  const res=simMatch(S,M,L,[o,{consigne:'normal',pot:false,marque:null,plan:1,tactique:pick(TACTIQUE_IDS),pression:false}]);
+  const buts=res.ev.filter(e=>e.s).map(e=>({j:e.j,nous:e.c===0}));const v=res.score[0]>res.score[1];
+  if(v){T.or+=80;T.pop=clamp((T.pop||50)+5,5,100)}
+  return{score:res.score,buts,victoire:v,nul:res.score[0]===res.score[1],adv:choix.slice(0,4).map(x=>x.nom)}}catch(e){return null}}
 /* LABO : l'objectif du président, fixé en début de saison d'après la force de l'effectif.
    Atteint : prime et popularité. Manqué de loin : le public gronde. */
 function forceClub(T){return onzeDe(T).tit.filter(p=>!p.temp).reduce((s,p)=>s+puissance(p),0)}
@@ -1635,7 +1649,7 @@ function solderObjectif(S,T,rangFinal,AR){const g=G(S,T),o=g.objPres;if(!o||o.s!
   if(rangFinal<=o.rang){T.or+=prime;T.pop=clamp((T.pop||50)+5,5,100);res={ok:true,txt:o.txt,rang:rangFinal,prime}}
   else if(rangFinal>o.rang+2){T.pop=clamp((T.pop||50)-5,5,100);res={ok:false,txt:o.txt,rang:rangFinal,furieux:true}}
   else res={ok:false,txt:o.txt,rang:rangFinal};
-  return res}
+  g.objDernier=res;return res}
 /* l'ambition d'un club humain : en solo, celle de S ; en ligue, celle de chaque ami (secrète) */
 function ambitionReussie(S,T,k){
   const cl=S.classFinal||classement(S),r=cl.findIndex(x=>x.id===T.id)+1,bp=(cl.find(x=>x.id===T.id)||{}).bp||0;
@@ -2181,8 +2195,25 @@ function nouvelleSaison(S){
   hautNouvelleSaison(S);
   nouvelleCoupe(S);H.forEach(T=>{G(S,T).choix.coupeRot=false});
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
+  if(!S.multi)offresDeClubs(S);
   preparerJournee(S);
 }
+/* LABO : la carrière d'entraîneur (solo). À chaque nouvelle saison, d'autres clubs de la division peuvent vous faire une offre :
+   un club plus fort si votre dernier objectif est atteint, un club en détresse (mission sauvetage, avec prime) de temps en temps.
+   Le coach part avec son staff, son carnet, sa maîtrise, son mur des légendes et son palmarès ; le club garde ses joueurs et sa caisse. */
+function offresDeClubs(S){const moi=S.teams[0],o=S.objDernier;S.offresClub=null;if(S.saison<2)return;
+  const autres=S.teams.filter(T=>T!==moi).sort((a,b)=>forceClub(b)-forceClub(a));if(!autres.length)return;const L=[];
+  if(o&&o.ok&&forceClub(autres[0])>forceClub(moi))L.push({id:autres[0].id,type:'ambition'});
+  if(R()<.5){const f=autres[autres.length-1];if(!L.some(x=>x.id===f.id))L.push({id:f.id,type:'sauvetage',prime:Math.round(60*(DIVS[S.div||4].argent||1))})}
+  if(L.length)S.offresClub={saison:S.saison,liste:L}}
+function accepterClub(S,id){const k=S.teams.findIndex(T=>T.id===id);if(k<1||!S.offresClub)return false;const off=S.offresClub.liste.find(x=>x.id===id);if(!off)return false;
+  const A=S.teams[0],B=S.teams[k];const champs=['nom','court','couleur','or','pop','joueurs','liens','dr','liste','dernier'];
+  champs.forEach(c=>{const t=A[c];A[c]=B[c];B[c]=t});
+  A.joueurs.forEach(p=>{p.titulaire=false;delete p.temp});B.joueurs.forEach(p=>{p.titulaire=false});choisirTitulaires(A);choisirTitulaires(B);
+  if(off.prime)A.or+=off.prime;
+  S.coachCarriere=S.coachCarriere||[];S.coachCarriere.push({saison:S.saison,de:B.nom,vers:A.nom,type:off.type});
+  S.offresClub=null;S.objPres=null;humains(S).forEach(T=>fixerObjectif(S,T));
+  S.calendrier[S.jour].forEach(m=>m.forEach((id,i)=>{if(!estH(S.teams[id]))S.opts[id]=optsIA(S,id,m[1-i])}));humains(S).forEach(T=>preparerRapport(S,T));return true}
 function choisirTitulairesSiVide(T){if(T.joueurs.filter(p=>p.titulaire&&dispo(p)).length<NB_TIT)choisirTitulaires(T)}
 
 /* ---------- Ancienne sauvegarde (Brutball) ---------- */
