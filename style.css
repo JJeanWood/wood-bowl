@@ -1362,3 +1362,44 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 .sig-invite{border:2px dashed var(--or)}
 .cf-face.sig{border-color:var(--sc)}.cf-face.sig .embleme{color:var(--sc)}
 .sig-p{font-style:italic}.sig-m{color:#b0702a;font-style:normal}
+/* LABO : album des signatures, version illustrée */
+.album-grille{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.sigc{border:0;border-radius:12px;padding:5px;background:linear-gradient(145deg,var(--sc),color-mix(in srgb,var(--sc) 55%,#1a1208));box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.sigc::before{display:none}
+.sigc-face,.sigc-dos{padding:0;gap:0;min-height:0;border-radius:8px;overflow:hidden;background:#f4e8cc;position:relative}
+.sigc-art{position:relative;aspect-ratio:4/3;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 70%,#fff),var(--sc));background-size:cover;background-position:center;border-bottom:3px solid #1a1208}
+.sigc-art .embleme{position:absolute;left:6px;bottom:-16px;width:34px;height:34px;padding:5px;border-radius:50%;background:var(--sc);color:#fff;border:3px solid #f4e8cc;box-shadow:0 2px 4px rgba(0,0,0,.4);z-index:2}
+.sigc-art.ombre{background:repeating-linear-gradient(45deg,#3a2c1a 0 10px,#2c2113 10px 20px);display:flex;align-items:center;justify-content:center}
+.sigc-nom{background:#1a1208;color:#fff;padding:5px 8px 5px 46px;text-align:left;min-height:30px;display:flex;align-items:center;gap:4px}
+.sigc-nom b{font-family:var(--etroit);font-size:15px!important;letter-spacing:.02em;color:#fff}
+.sigc-nom sup{font-size:10px;font-weight:900;color:var(--sc);background:#f4e8cc;border-radius:3px;padding:0 3px}
+.sigc-dos .sigc-nom{padding-left:8px;justify-content:center;background:var(--sc)}
+.sigc-corps{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 8px;text-align:center}
+.sigc-dos .sigc-corps{align-items:stretch;text-align:left}
+.sigc-corps i{font-size:10.5px}
+.sigc-corps>span{font-size:11.5px;line-height:1.3}
+.sig-prof{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin-top:2px}
+.sig-style{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:var(--st);border-radius:3px;padding:1px 7px}
+.sig-jauges{display:grid;grid-template-columns:auto auto;gap:1px 6px;align-items:center;font-size:10px!important;color:#5a4530}
+.sig-jauges>span{font-size:10px!important;text-align:right}
+.pips{display:inline-flex;gap:2px}.pips i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.15)}
+.pips i.on{background:#c0901a}.pips.diff i.on{background:#7a5a3a}.pips.has i.on{background:#a04a9a}
+.sigc .badge-ado,.sigc .badge-poss{position:absolute;top:6px;right:6px;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sigc.adoptee{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--sc),0 0 22px color-mix(in srgb,var(--sc) 70%,transparent)}
+.sigc.adoptee .sigc-face::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:250% 100%;animation:foil 4s linear infinite}
+@keyframes foil{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sigc.adoptee .sigc-face::after{animation:none}}
+.sigc.cachee{background:linear-gradient(145deg,#4a3a24,#2a1d10);padding:5px}
+.sigc.cachee .sigc-face{background:#d8c8a8;color:#3a2c1a}
+.sigc .rum{font-style:italic;font-size:11px!important;color:#5a4530}
+.sigc-dos .rum{margin:2px 0 0;opacity:.8}
+.sigc-act{padding:6px 0 1px}
+.sig-bandeau .embleme{border-radius:50%}
+.sig-bandeau{background-size:cover}
+.album-grille{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.album .sigc-face,.album .sigc-dos{align-items:stretch;justify-content:flex-start}
+.sigc-btn{display:block;width:100%}
+.sigc-art{width:100%}
+.sigc-nom{min-height:34px}
+.sigc-nom b{font-size:13.5px!important;line-height:1.05}
+@media (max-width:380px){.album-grille{gap:8px}.sigc-corps>span{font-size:11px}}

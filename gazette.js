@@ -222,6 +222,9 @@ function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j
     case'cureePeur':return choisir(S,'speur',['Deux civières déjà : la meute de {c} fait peur, l\'adversaire recule.','L\'odeur du sang : face à {c}, plus personne n\'ose charger.']).replace('{c}',c);
     case'contrat':return x.mort?'Contrat rempli, définitivement : '+v+' ne se relèvera pas. '+c+' encaisse sa prime.':choisir(S,'scontr',['Contrat rempli : {v} sort sur une civière, et {c} encaisse 15 po.','Les Ombres de {c} ont tenu parole : {v} est hors de combat.']).replace('{v}',v).replace('{c}',c);
     case'filet':return choisir(S,'sfilet',['Le filet de {c} ! Le but de {j} n\'est pas accordé.','{j} croit marquer, mais un filet gobelin s\'abat sur le ballon.']).replace('{c}',c).replace('{j}',j);
+    case'chaosBut':return x.pour?choisir(S,'scb+',['Coup de folie du Chaos : le ballon rebondit n\'importe comment et {j} le pousse au fond !','Personne ne comprend rien, mais {j} marque.']).replace('{j}',j):choisir(S,'scb-',['Le Chaos se retourne contre {c} : le ballon fou finit dans le mauvais but.','Le grand bazar de {c} offre un but à l\'adversaire.']).replace('{c}',c);
+    case'chaosMelee':return choisir(S,'scm',['Mêlée générale provoquée par le grand bazar de {c} : {v} en sort sur une civière.','Tout le monde se tape dessus, sans savoir pourquoi : {v} reste au sol.']).replace('{c}',c).replace('{v}',v);
+    case'chaosTour':return x.pour?'Retournement : le bazar de '+c+' déboussole l\'adversaire.':'Retournement : le bazar de '+c+' se retourne contre lui.';
     case'verrouTient':return choisir(S,'sverr',['{j} est touché, mais le verrou tient : rien de grave.','Le verrou de {c} protège {j} : plus de peur que de mal.']).replace('{j}',j).replace('{c}',c);
     default:return''}}
 /* l'homme (ou la femme) du match, avec de quoi afficher son portrait */

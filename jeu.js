@@ -1186,18 +1186,23 @@ const embleme=(k,t)=>'<svg class="embleme" width="'+(t||28)+'" height="'+(t||28)
 let sigRet=new Set();
 function paliersHTML(T,k,court){const t=SCHEMAS[k],n=maitrise(T,k),P=onzeDe(T).tit,eff=sigNiv(T,k,P);
   return'<ol class="paliers">'+t.paliers.map((x,i)=>{const seuil=[1,2,3][i],ok=eff>=Math.max(0,seuil-1)&&(i===0||eff>=seuil);return'<li class="'+(ok?'on':'')+'"><b>'+['Rodée','Maîtrisée','Signature'][i]+'</b> '+(court&&!ok?'':esc(x))+'</li>'}).join('')+'</ol>'}
-/* le carnet devient un album de cartes */
+/* le carnet devient un album de cartes : illustration, bandeau du nom, profil (style, puissance, difficulté, hasard) */
+const STYLE_SIG={Tacticien:'#4a8acf',Brute:'#c0503a',Fourbe:'#7a4aa0',Défensif:'#5a6a7a',Flambeur:'#d07a2a',Bâtisseur:'#4a9a4a'};
+const pips=(n,cl)=>'<span class="pips '+(cl||'')+'">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>';
+function profilHTML(t){const p=t.profil||{};return'<div class="sig-prof"><span class="sig-style" style="--st:'+(STYLE_SIG[p.style]||'#888')+'">'+esc(p.style||'')+'</span>'
+  +'<div class="sig-jauges"><span>Puissance</span>'+pips(p.puiss)+'<span>Difficulté</span>'+pips(p.diff,'diff')+'<span>Hasard</span>'+pips(p.hasard,'has')+'</div></div>'}
 function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];const P=onzeDe(moi).tit,pm=prochainMatch(S,moi),ctx={dom:pm?pm.dom:true};
   const nbSig=SCHEMA_IDS.filter(k=>st.carnet.includes(k)).length;
   let h='<div class="voile haut" data-act="voile"><div class="fiche guide carnet album" role="dialog" aria-label="Album des signatures"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Album des signatures <small>'+nbSig+' / '+SCHEMA_IDS.length+'</small></h2>'
-    +'<p class="note">Une signature se découvre en jouant un match officiel avec la bonne composition. Adoptez-la pour la jouer : un club n\'en porte qu\'une, une deuxième dès que la première est Maîtrisée ('+st.adopt.length+' / '+placesSig(moi)+' aujourd\'hui). Touchez une carte pour la retourner.</p>';
+    +'<p class="note">Chaque signature est un style de club. Elle se découvre en jouant un match officiel avec la bonne composition ; adoptez-la pour la jouer ('+st.adopt.length+' / '+placesSig(moi)+' place'+(placesSig(moi)>1?'s':'')+'). Touchez une carte pour la retourner.</p>';
   h+='<div class="album-grille">'+SCHEMA_IDS.map(k=>{const t=SCHEMAS[k],dec=st.carnet.includes(k),ado=st.adopt.includes(k),poss=dec&&t.test(P.filter(p=>!p.temp),ctx),n=maitrise(moi,k),ret=sigRet.has(k);
+    const art='<div class="sigc-art" style="background-image:url(img/sig/'+k+'.jpg),linear-gradient(160deg,color-mix(in srgb,'+t.couleur+' 55%,#fff),'+t.couleur+')">'+embleme(k,30)+'</div>';
     if(!dec){const vu=(st.vus||[]).includes(k),rum=(st.rum||[]).includes(k);
-      return'<div class="sigc cachee'+(vu?' vue':'')+'" style="--sc:'+t.couleur+'"><div class="sigc-face">'+(vu?embleme(k,40)+'<b>'+esc(t.nom)+'</b><i>Vue chez un adversaire</i><span>'+esc(t.desc)+'</span>':'<span class="sigc-q">?</span>'+(rum?'<span class="rum">« '+esc(t.rumeur)+' »</span>':'<span>Pas encore découverte</span>'))+'</div></div>'}
-    const face='<div class="sigc-face">'+embleme(k,44)+'<b>'+esc(t.nom)+'</b><i>'+esc(t.cond)+'</i><span>'+esc(t.desc)+'</span>'
-      +'<div class="sigc-niv">'+[0,1,2].map(i=>'<em class="'+(n>i?'on':'')+'"></em>').join('')+'<small>'+MAIT_NOMS[n]+'</small></div>'
-      +(ado?'<span class="badge-ado">Adoptée</span>':'')+(poss?'<span class="badge-poss">Possible avec vos titulaires</span>':'')+'</div>';
-    const dos='<div class="sigc-dos"><b>'+esc(t.nom)+'</b>'+paliersHTML(moi,k)+'<p class="prix"><b>Le prix :</b> '+esc(t.prix)+'</p></div>';
+      return'<div class="sigc cachee'+(vu?' vue':'')+'" style="--sc:'+t.couleur+'"><div class="sigc-face">'+(vu?art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><i>Vue chez un adversaire</i><span>'+esc(t.desc)+'</span></div>':'<div class="sigc-art ombre"><span class="sigc-q">?</span></div><div class="sigc-nom"><b>???</b></div><div class="sigc-corps">'+(rum?'<span class="rum">« '+esc(t.rumeur)+' »</span>':'<span>Pas encore découverte.</span>')+'</div>')+'</div></div>'}
+    const face='<div class="sigc-face">'+art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b>'+(n?'<sup>'+NIV_MARQ[n]+'</sup>':'')+'</div><div class="sigc-corps"><i>'+esc(t.cond)+'</i><span>'+esc(t.desc)+'</span>'+profilHTML(t)
+      +'<div class="sigc-niv">'+[0,1,2].map(i=>'<em class="'+(n>i?'on':'')+'"></em>').join('')+'<small>'+MAIT_NOMS[n]+'</small></div></div>'
+      +(ado?'<span class="badge-ado">Adoptée</span>':poss?'<span class="badge-poss">Possible avec vos titulaires</span>':'')+'</div>';
+    const dos='<div class="sigc-dos"><div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps">'+paliersHTML(moi,k)+'<p class="prix"><b>Le prix :</b> '+esc(t.prix)+'</p><p class="rum">« '+esc(t.rumeur)+' »</p></div></div>';
     return'<div class="sigc'+(ado?' adoptee':'')+(poss?' possible':'')+(ret?' ret':'')+'" style="--sc:'+t.couleur+'"><button class="sigc-btn" data-act="sigFlip" data-v="'+k+'" aria-label="Retourner la carte '+esc(t.nom)+'">'+(ret?dos:face)+'</button>'
       +'<div class="sigc-act">'+(ado?'<button class="discret" data-act="delaisser" data-v="'+k+'">Délaisser</button>':'<button class="discret or" data-act="adopter" data-v="'+k+'">Adopter</button>')+'</div></div>'}).join('')+'</div>';
   h+='<h3>États secrets <small>(ils jouent tout seuls, dans la bonne situation)</small></h3><div class="carnet-grille">'+SECRET_IDS.map(k=>{const e=ETATS_SECRETS[k];
