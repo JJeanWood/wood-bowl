@@ -1062,3 +1062,12 @@ button.nom-danger:focus-visible{outline:2px solid var(--or)}
 .danger-mini{margin-left:6px;background:none;border:1px solid var(--trait);border-radius:4px;color:#e0503a;font-size:12px;padding:0 5px;cursor:pointer}
 .danger-mini small{color:var(--creme-sourde);font-size:10px}
 .danger-bulle .seg button{font-size:18px;color:#e0503a}
+
+/* LABO : mode simple et astuces */
+.astuce{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--or);border-radius:6px;font-size:14px;background:rgba(232,180,60,.07)}
+.astuce button{flex:none}
+.mode-simple .t{display:block}
+.seg.mode-jeu{margin-top:6px}
+
+.cranes svg,.astuce svg{width:1.05em;height:1.05em;vertical-align:-.18em;display:inline-block}
+.cranes svg+svg{margin-left:-1px}
