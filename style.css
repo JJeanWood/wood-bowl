@@ -1690,3 +1690,5 @@ html.theme-torches button.gros{background:radial-gradient(120% 140% at 50% 120%,
 html.theme-torches nav.onglets{background:linear-gradient(180deg,#43291a,#2a190f);border-top:2px solid #1d120a}
 html.theme-torches nav.onglets button{color:#a8957a;font-family:'Big Shoulders Display',sans-serif;font-weight:800}
 html.theme-torches nav.onglets button[aria-current="page"]{color:#e8862a;border-top-color:#e8862a}
+/* la barre « Jouer la journée » + les onglets ne doivent jamais recouvrir le bas de la page */
+#app:has(.barre-jouer){padding-bottom:calc(200px + env(safe-area-inset-bottom))}
