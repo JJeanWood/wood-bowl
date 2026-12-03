@@ -1557,3 +1557,13 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 @keyframes np-arrive{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 .prochain-palier{border-left:3px solid var(--or);padding-left:8px}
 .barre-jouer .alertes-jouer{display:block;margin:0 auto 6px;max-width:512px;width:100%;background:#7a1f12;color:#ffe3d6;border:1px solid #c0503a;border-radius:20px;padding:5px 12px;font-family:var(--etroit);font-weight:700;font-size:14px;letter-spacing:.03em;cursor:pointer}
+/* le tournant du match */
+.tournant{margin:12px 0;padding:10px 12px 10px 14px;border:2px solid #1c120a;border-left:8px solid var(--bon,#3d7a1f);border-radius:4px;background:#f6ecd2;color:#1c120a;box-shadow:3px 3px 0 #1c120a;transform:rotate(-.4deg)}
+.tournant.contre{border-left-color:#b0402a}
+.tournant .tq-tag{display:inline-block;font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px;background:#1c120a;color:#ffd84a;padding:2px 8px;border-radius:2px}
+.tournant .tq-t{font-family:var(--titre);font-size:19px;line-height:1.25;margin:6px 0 4px;color:#1c120a}
+.tournant .tq-pts{margin:0;font-size:13px;font-weight:700;color:#3d7a1f}
+.tournant.contre .tq-pts{color:#b0402a}
+.tournant .tq-lecon{margin:6px 0 0;font-size:14px;border-top:1px dashed #8a7a5a;padding-top:6px}
+.direct .tournant{transform:none}
+.gz-nav .points button.pt{min-width:0;flex:0 0 auto}

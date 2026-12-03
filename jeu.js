@@ -441,6 +441,7 @@ function semaineProchaine(){const pm=S&&prochainMatch(S,moiT());if(!pm)return'';
   const o=S.objPres;if(o&&o.s===S.saison&&!o.fait)L.push('Objectif du président : '+esc(o.txt)+' Vous êtes '+r+(r===1?'er':'e')+'.');
   const rest=S.calendrier.length-S.jour;if(rest<=3)L.push(rest===1?'Dernière journée de la saison !':'Plus que '+rest+' journées.');
   return'<div class="encadre semaine"><h3>La semaine prochaine</h3><p class="sp-aff"><b>'+esc(moi.court)+'</b> '+(pm.dom?'reçoit':'va chez')+' <b style="color:'+A.couleur+'">'+esc(A.nom)+'</b> ('+ra+(ra===1?'er':'e')+')</p><ul>'+L.map(l=>'<li>'+l+'</li>').join('')+'</ul><button class="gros" data-act="preparer">Préparer le match</button></div>'}
+function tournantHTML(x){if(!x||!x.t)return'';return'<div class="tournant '+(x.pour?'pour':'contre')+'"><span class="tq-tag">Le tournant du match</span><p class="tq-t">'+esc(x.t)+'</p><p class="tq-pts">'+esc(x.tag)+'</p>'+(x.lecon?'<p class="tq-lecon"><b>La prochaine fois :</b> '+esc(x.lecon)+'</p>':'')+'</div>'}
 function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
@@ -450,6 +451,7 @@ function pagesGazette(g){
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
   une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
+  if(g.tournant)une+=tournantHTML(g.tournant);
   P.push({id:'une',court:'La une',html:une});
   if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});
   /* 2. Fin de saison */
@@ -1700,7 +1702,7 @@ function lancerDirect(g,apres,manques){if(!directActif()||!g||!g.article||!S)ret
   const sc=g.article.score||'',m=sc.match(/^(.*) (\d+) – (\d+) (.*)$/);if(!m)return false;
   const moi=moiT().court,dom=m[1]===moi;const L=(g.article.paras||[]).filter(x=>x&&x.t);
   clearInterval((direct||{}).tic);
-  direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0};
+  direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null};
   direct.tic=setInterval(()=>{if(!direct)return;if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');rendre();return}
     const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule')}direct.i++;rendre();
     const f=document.querySelector('.direct-fil');if(f)f.scrollTop=f.scrollHeight},Math.max(550,Math.min(1300,Math.round(11000/Math.max(1,L.length)))));
@@ -1713,7 +1715,7 @@ function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;co
     +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
     +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+'" aria-live="polite"><b>'+(der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
     +'<div class="direct-fil">'+(vus.length?'':'<p class="note">Coup d\'envoi…</p>')+vus.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+(d.fini?'<p class="sifflet">Coup de sifflet final !</p>':'')+'</div>'
-    +'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?'Lire la gazette':'Passer au résultat')+'</button></div></div></div>'}
+    +(d.fini&&d.tq?tournantHTML(d.tq):'')+'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?'Lire la gazette':'Passer au résultat')+'</button></div></div></div>'}
 
 function action(b,ev){try{return action0(b,ev)}catch(e){console.error(e);signalerPanne(e,'bouton '+(b&&b.dataset&&b.dataset.act||''))}}
 function action0(b,ev){

@@ -453,3 +453,8 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - Bouton du bas : « ⚠ 2 points à régler » au-dessus de « Jouer la journée » s'il y a un problème (ouvre la feuille de match).
 - Anciennes parties : tout reste débloqué (migrer).
 - Équilibre des bonus de la taverne (2 000 matchs × 4 peuples, gain sur le match joué) : supporter fou +0,16 pt, tonneau +0,08, sorcier +0,02 → renforcé à +0,05 (il réussit 6 fois sur 10 et ne se retourne contre vous qu'1 fois sur 10). Aucun n'est indispensable.
+
+## Le tournant du match (03/12)
+- Après chaque match, une carte « Le tournant du match » (fin du direct et une de la gazette) : le choix de l'entraîneur qui a le plus pesé (plan, duel des plans, consigne, fraîcheur, marquage, composition, bonus…), avec « +11 chances de victoire sur 100 ». À défaut, la signature jouée (la vôtre ou la leur), sinon le verdict. Après une défaite : « La prochaine fois : … ».
+- Sa propre graine et sa propre mémoire de tournures : matchs, classements et joueurs identiques (test sur 6 parties de 3 saisons).
+- Gazette : les points de pages tenaient sur une colonne (largeur minimale des boutons) : corrigé. Les états d'équipe ne s'affichent plus en double dans « Pourquoi ? ».

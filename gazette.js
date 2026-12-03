@@ -215,6 +215,19 @@ function resume(S,res){
   return elide(t);
 }
 /* LABO : les moments des signatures, racontés */
+/* LABO : le tournant du match, une phrase sur ce qui a fait la différence (choix de l'entraîneur d'abord, puis signatures) */
+const TOURNANT_CHOIX=['duel','plan','consigne','forme','marque','etats','strat','bonus','effectif','philo','styles'];
+function tournantDe(S,res,i,pq){if(!pq)return null;
+  const poids=f=>Math.abs(f.pts)*(f.c==='etats'?.6:1);const best=(pq.fac||[]).filter(f=>TOURNANT_CHOIX.includes(f.c)).sort((a,b)=>poids(b)-poids(a))[0];
+  const SG=(res.sig||[]).filter(x=>!['gadgets','bombeRate','chamaille'].includes(x.k)),mien=SG.filter(x=>x.c===i),leur=SG.filter(x=>x.c!==i);
+  const ph=x=>{const R0=R,M0=S.memo?JSON.stringify(S.memo):null,MC0=S.memoC?JSON.stringify(S.memoC):null;R=graine((res.score[0]*31+res.score[1]*7+(x.m||0)*13+S.jour*101+S.saison*1009)>>>0);try{return phraseSig(S,res,x)}catch(e){return''}finally{R=R0;if(M0!==null)S.memo=JSON.parse(M0);else delete S.memo;if(MC0!==null)S.memoC=JSON.parse(MC0);else delete S.memoC}};
+  let t,tag,pour;
+  if(best&&poids(best)>=8){t=best.t;pour=best.pts>0;tag=(pour?'+':'−')+Math.abs(best.pts)+' chances de victoire sur 100 · '+best.nom.toLowerCase()}
+  else if(mien.length&&ph(mien[mien.length-1])){t=ph(mien[mien.length-1]);pour=true;tag='Votre signature'}
+  else if(leur.length&&ph(leur[leur.length-1])){t=ph(leur[leur.length-1]);pour=false;tag='Leur signature'}
+  else if(best){t=best.t;pour=best.pts>0;tag=(pour?'+':'−')+Math.abs(best.pts)+' chances de victoire sur 100 · '+best.nom.toLowerCase()}
+  else return{t:pq.verdict,tag:'Le verdict',pour:pq.r!=='d',verdict:null,lecon:pq.r==='d'&&pq.lecon&&!/^L'écart de talent/.test(pq.lecon)?pq.lecon:null};
+  const lec=pq.r==='d'&&pq.lecon&&!/^L'écart de talent/.test(pq.lecon)?pq.lecon:null;return{t,tag,pour,verdict:pq.verdict,lecon:lec}}
 function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j=x.j||'',v=x.v||'';
   switch(x.k){
     case'gadgets':return choisir(S,'sgad',['{c} ouvre sa boîte à malices : {t}.','Dans le sac de {c}, ce soir : {t}.','{c} a apporté ses jouets : {t}.']).replace('{c}',c).replace('{t}',x.t.toLowerCase());
@@ -279,8 +292,9 @@ function gazette(S,res,ailleurs,x){
   const prochain=S.jour+1<S.calendrier.length?(()=>{const m=S.calendrier[S.jour+1].find(([h,a])=>h===moi||a===moi);return(m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===moi?m[1]:m[0]].nom+'.'})():null;
   const titreM=r=>memo('t'+r.dom,()=>titreDe(S,r,faitsDuMatch(r)));
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
+  const pq0=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null;
   return{saison:S.saison,jour:x.jour,article:{titre:C?titreM(res):titreDe(S,res,f),score:A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court,chapo,paras,bilan:bilanCasse(res),choix:choixComptes(S,res,i),histo:histoDuel(S,A,B)},
-    analyse:analyse(S,res,x),pourquoi:typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null,coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,notes,homme:hommeDe(S,res,moi),
+    analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
     breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0};
