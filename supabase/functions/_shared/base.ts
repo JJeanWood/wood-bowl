@@ -59,6 +59,14 @@ export function base(sb: any) {
     },
     async viderEncheres(l: string, tour: string) { ok(await sb.from('encheres').delete().eq('ligue_id', l).eq('tour', tour)); },
 
+    async sauvegarder(l: string, cle: string, etat: any) {
+      ok(await sb.from('sauvegardes').upsert({ ligue_id: l, cle, etat, cree_le: new Date().toISOString() }));
+      const r = ok(await sb.from('sauvegardes').select('cle').eq('ligue_id', l).order('cree_le', { ascending: false }));
+      const vieilles = (r || []).slice(10).map((x: any) => x.cle);
+      if (vieilles.length) ok(await sb.from('sauvegardes').delete().eq('ligue_id', l).in('cle', vieilles));
+    },
+    async sauvegardes(l: string) { return ok(await sb.from('sauvegardes').select('cle,cree_le').eq('ligue_id', l).order('cree_le', { ascending: false })).map((x: any) => ({ cle: x.cle, cree: x.cree_le })); },
+    async sauvegarde(l: string, cle: string) { const r = ok(await sb.from('sauvegardes').select('etat').eq('ligue_id', l).eq('cle', cle).maybeSingle()); return r ? r.etat : null; },
     async publierGazettes(l: string, rows: any[]) { ok(await sb.from('gazettes').upsert(rows.map((r) => ({ ligue_id: l, ...r })))); },
     async majVues(l: string, rows: any[]) { if (rows.length) ok(await sb.from('vues_club').upsert(rows.map((r) => ({ ligue_id: l, club_index: r.club_index, vue: r.vue, maj: new Date().toISOString() })))); },
 

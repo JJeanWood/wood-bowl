@@ -159,7 +159,12 @@ const H=3600000;
     const v0=sv().version;await D('u0',{action:'valider',ligue:LV,etape:'preparation'});verifier(sv().version===v0,'le match attend le second');
     const r3=await D('u1',{action:'valider',ligue:LV,etape:'preparation'});verifier(r3.avance&&sv().version===v0+1&&sv().etape==='mercato','tout le monde est prêt : le match se joue tout de suite');
     const su=await D('u0',{action:'suivi',ligue:LV});verifier(su.mode==='valid'&&su.clubs.every(c=>c.valide===false),'le commissaire voit qui a validé (remis à zéro à chaque étape)');
-    verifier(!JSON.stringify(B.ligues.find(x=>x.id===LV).etat).includes('valides'),'la liste des validations n\'est pas publiée')}
+    verifier(!JSON.stringify(B.ligues.find(x=>x.id===LV).etat).includes('valides'),'la liste des validations n\'est pas publiée')
+  /* LABO : sauvegardes de la ligue après chaque étape, liste et restauration réservées au créateur */
+  {const ls=await D('u0',{action:'sauvegardes',ligue:LV});verifier(ls.liste&&ls.liste.length>=1&&ls.liste.length<=10,'des sauvegardes de la ligue existent ('+(ls.liste||[]).length+')');
+    verifier((await D('u1',{action:'sauvegardes',ligue:LV})).erreur,'un simple joueur ne voit pas les sauvegardes');
+    const avant=B.etats[LV].etat.srv.version;const rr=await D('u0',{action:'restaurer',ligue:LV,cle:ls.liste[ls.liste.length-1].cle});verifier(rr.ok&&B.etats[LV].etat.srv.version<=avant,'restauration d\'une ancienne sauvegarde')}}
   console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : inscriptions, draft, saison complète à heures fixes, pause, exclusion, reprise, happenings, soirée éclair.');
   process.exit(erreurs?1:0);
 })().catch(e=>{console.log('ERREUR',e.stack);process.exit(1)});
+

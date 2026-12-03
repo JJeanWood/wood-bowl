@@ -43,12 +43,12 @@ const TITRES_COMPO={
   m1:[["Courte victoire {dW}","{W} s'impose d'un rien","{W} gagne sur le fil","{W} passe de justesse","Victoire étriquée {dW}","{W} l'emporte d'un souffle","Un but d'écart, et la joie {dW}","{W} gagne à l'économie"],[" face {aL}"," contre {L}"," devant {L}",""]],
   m2:[["Nette victoire {dW}","{W} s'impose sans trembler","Succès solide {dW}","{W} fait le travail","{W} maîtrise son sujet","Victoire propre {dW}"],[" face {aL}"," contre {L}",", {L} sans réponse",""]],
   m3:[["Démonstration {dW}","{W} sans pitié","Correction en règle","{W} roule sur tout le monde","Leçon de jeu {dW}","{W} déroule","Carnage signé {W}"],[" : {L} en charrette"," face {aL}",", {L} humilié"," : {L} rentre à pied",""]],
-  nul:[["{A} et {B} dos à dos","Partage des points","Ni vainqueur ni vaincu","Statu quo","Match nul"],[" entre {A} et {B}",", {s}"," : seuls les guérisseurs ont gagné",""]]
+  nul:[["Dos à dos","Partage des points","Ni vainqueur ni vaincu","Statu quo","Match nul"],[" entre {A} et {B}",", {s}"," : seuls les guérisseurs ont gagné",""]]
 };
 const TITRES_PLUS={
   mort:["Le stade pleure {v}","{v} rejoint la grande tribune céleste","Adieu {v}, briseur de lignes","Larmes et chopes levées pour {v}","La ligue en deuil après la chute de {v}","Un dernier plaquage pour {v}"],
   remontada:["{W} revient de l'enfer face {aL}","Le grand retournement {dW}","Mené, {W} renverse tout","{L} se fait remonter, {W} jubile","Personne n'y croyait, sauf {W}","Remontada à la sauce {W}"],
-  triple:["{j} signe un triplé","Trois buts pour {j}, la ligue à ses pieds","{j} franchit la ligne trois fois","Le récital de {j}","Hat-trick et chopes offertes : {j} régale"],
+  triple:["{j} signe un triplé","Trois buts pour {j}, la ligue à ses pieds","{j} franchit la ligne trois fois","Le récital de {j}","Coup du chapeau et chopes offertes : {j} régale"],
   tardif:["{W} arrache tout au bout du temps","Coup de massue final pour {L}","Le but de la dernière chance pour {W}","{W} y a cru jusqu'au bout","Au bout du suspense, {W}"],
   surprise:["Séisme : {W} fait tomber {L}","Petit poucet, grand cœur : {W} bat {L}","L'exploit {dW}","{L} glisse sur une peau de banane nommée {W}","Personne ne l'avait vu venir : {W} gagne"],
   rouges:["Les cartons pleuvent, {W} s'en sort","Un arbitre, des cartons, une victoire pour {W}","{W} gagne un match d'expulsions","Le rouge est mis, {W} l'emporte"],
@@ -311,6 +311,16 @@ function coulisses(S,res,x,i){
       if(ab&&ab.sb)L.push('Leur danger numéro un : '+ab.nom+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
       if(aller){const k=aller.d===moi?0:1;L.push('Au match aller : '+(aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul')+' '+aller.sc[k]+' – '+aller.sc[1-k]+(aller.sc[k]<aller.sc[1-k]?'. '+pk(['Ils s\'en souviennent, vous aussi.','Une revanche à prendre.','Vous avez encore la défaite en travers de la gorge.','L\'heure de la revanche a sonné.']):aller.sc[k]>aller.sc[1-k]?'. '+pk(['Ils voudront se venger.','Ils n\'ont pas digéré.','Attention, ils ont la rancune tenace.']):'.'))}
       if(!S.multi&&S.nemesis===adv.id)L.push('Attention : c\'est votre ennemi juré. Il jouera dur.');
+      if(typeof comptesARegler==='function')comptesARegler(S,S.teams.find(T=>T.id===moi),adv).slice(0,3).forEach(x=>L.push(x.t));
       avant={club:adv.nom,lignes:L}}}
   return{itw,rub:garde,avant};
 }
+
+/* LABO (03/12/2026) : les bonus à usage unique */
+Object.assign(GAB,{
+  sorcier:["Avant le coup d'envoi, un sorcier en robe mitée, payé par {e}, lève son bâton : la foudre tombe sur {v}, qui quitte le terrain en fumant des bottes.","Un éclair dans un ciel sans nuage : {v} ({a}) est foudroyé avant même le coup d'envoi. Le sorcier engagé par {e} salue la foule.","Le sorcier de passage, réglé rubis sur l'ongle par {e}, marmonne trois mots. {v} s'effondre, les cheveux dressés sur la tête. Il ne jouera pas."],
+  sorcierRate:["Le sorcier engagé par {e} lève son bâton… et foudroie un pigeon. {v} n'a rien senti.","Le sorcier de {e} rate son sort : l'éclair frappe la buvette. La bière est chaude, {v} est intact.","Le sorcier payé par {e} éternue en plein sort. Il ne se passe rien, sauf une odeur de soufre."],
+  sorcierRetour:["Catastrophe : l'éclair du sorcier engagé par {e} revient en boomerang sur {v}, son propre joueur, qui ne jouera pas.","Le sorcier de {e} se trompe de cible : {v}, de son propre camp, est foudroyé à l'échauffement. Le sorcier a déjà filé avec l'argent."],
+  supporter:["{m} : un supporter de {e}, torse nu et peint aux couleurs du club, envahit le terrain avec une chèvre. L'arbitre, débordé, siffle la fin du match.","{m} : un énergumène de {e} saute la barrière, s'empare du ballon et refuse de le rendre. Match arrêté !","{m} : invasion de terrain ! Un supporter de {e} se suspend à la barre transversale en chantant. L'arbitre renonce et rentre chez lui."],
+  supporterRate:["Le supporter fou de {e} attendait son heure en tribune. Elle n'est jamais venue : il est rentré bredouille.","En tribune, le supporter fou de {e} est resté sagement assis tout le match. Pas l'occasion."]
+});

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('woodbowl-theme');if(t&&t!=='stade')document.documentElement.className='theme-'+t}catch(e){}</script>
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('woodbowl-theme');if(t&&t!=='stade')document.documentElement.className='theme-'+t;var z=localStorage.getItem('wb-texte');if(z==='grand'||z==='tresgrand')document.documentElement.classList.add('texte-'+z)}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b161d">
@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Bowlby+One&family=Pirata+One&family=New+Rocker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@500;600;700&family=Cinzel:wght@700;900&family=UnifrakturMaguntia&family=Spectral:ital,wght@0,400;0,600;1,400&family=Zilla+Slab:ital,wght@0,500;0,700;1,500&family=Graduate&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Big+Shoulders+Display:wght@700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,6 +27,7 @@
 <script src="gazette.js"></script>
 <script src="gazette2.js"></script>
 <script src="son.js"></script>
+<script src="lz-string.js"></script>
 <script src="jeu.js"></script>
 <script src="multijoueur/config.js"></script>
 <script src="ligue-ui.js"></script>

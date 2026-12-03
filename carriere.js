@@ -270,8 +270,8 @@ function jouerCoupe(S,jour,mes){
   for(let i=0;i<paires.length;i+=2){
     const A=equipeCoupe(S,paires[i]),B=equipeCoupe(S,paires[i+1]);
     [A,B].forEach(T=>{if(!estH(T))choisirTitulaires(T)});
-    const oA=optsDe(A),oB=optsDe(B);
-    let res=simMatch(S,A,B,[oA,oB]);let tab=null;
+    const oA=Object.assign(optsDe(A),{coupe:true}),oB=Object.assign(optsDe(B),{coupe:true});
+    let res=simMatch(S,A,B,[oA,oB]);apresStrat(S,res,id=>equipeCoupe(S,id));let tab=null;
     let g=res.score[0]>res.score[1]?0:res.score[0]<res.score[1]?1:-1;
     if(g<0){/* séance de tirs au but : la balle et le mental décident */
       const tir=T=>{const{tit}=onzeDe(T);return tit.reduce((s,p)=>s+p.t*(.7+.6*((p.h&&p.h.m)||57)/95),0)};
@@ -290,6 +290,7 @@ function jouerCoupe(S,jour,mes){
         blesses:res.ev.filter(e=>(e.k==='blesse'||e.k==='grave'||e.k==='mort')&&e.c!==i0).map(e=>e.v+(e.k==='mort'?' (mort)':e.k==='grave'?' (gravement)':'')),
         rot:!!G(S,T).choix.coupeRot});
       par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent*(S.coupe.royaumes?2:1)):0};
+      if(W===T&&typeof donnerBonus==='function')donnerBonus(S,T,null,'Qualifié en coupe');
     });
   }
   rots.forEach(({moi,rot,sauve})=>{if(rot)moi.joueurs.forEach((p,i)=>{p.titulaire=sauve[i]})});
