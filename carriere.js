@@ -290,6 +290,7 @@ function jouerCoupe(S,jour,mes){
         blesses:res.ev.filter(e=>(e.k==='blesse'||e.k==='grave'||e.k==='mort')&&e.c!==i0).map(e=>e.v+(e.k==='mort'?' (mort)':e.k==='grave'?' (gravement)':'')),
         rot:!!G(S,T).choix.coupeRot});
       par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent*(S.coupe.royaumes?2:1)):0};
+      if(W===T&&typeof donnerBonus==='function')donnerBonus(S,T,null,'Qualifié en coupe');
     });
   }
   rots.forEach(({moi,rot,sauve})=>{if(rot)moi.joueurs.forEach((p,i)=>{p.titulaire=sauve[i]})});

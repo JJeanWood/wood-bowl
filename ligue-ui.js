@@ -466,6 +466,7 @@ window.LigueSolo={
       case'acheter':return true;
       case'evt':geste({k:'evenement',oui:v==='1'},(r,ok)=>{if(ok&&r.msg)informer('Rebondissement',esc(r.msg))});return true;
       case'ambition':geste({k:'ambition',v},(r,ok)=>{if(ok&&r.msg)informer('Votre défi secret',esc(r.msg)+' Les autres ne le découvriront qu\'à la fin de la saison.')});return true;
+      case'bonus':geste({k:'bonus',v},(r,ok)=>{if(ok&&r.msg)informer('Le sac de bonus',esc(r.msg))});return true;
       case'vest':geste({k:'vestiaire',v},(r,ok)=>{if(ok&&r.msg)informer('Dans le vestiaire',esc(r.msg))});return true;
       case'adopterDecouv':if(typeof decouvertes!=='undefined')decouvertes.shift();geste({k:'adopter',id:v},(r,ok)=>{if(ok)Son.jouer('fanfare')});return true;
       case'adopter':geste({k:'adopter',id:v},(r,ok)=>{if(ok)Son.jouer('fanfare')});return true;

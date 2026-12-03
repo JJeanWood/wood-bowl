@@ -68,6 +68,10 @@ function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext
   if(res.duel){if(res.duel[i])L.push(['+','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') a contré le leur : +7 %.']);else if(res.duel[o])L.push(['−','Leur plan a contré le vôtre ('+nt(res.tactique[i]).toLowerCase()+').'])}
   (res.ev||[]).filter(e=>(e.k==='miTemps'||e.k==='ballet')&&e.c===i).forEach(e=>L.push(['·',(e.k==='ballet'?'Le Ballet a changé de figure':'Votre plan de mi-temps est entré en jeu')+' : '+nt(e.t).toLowerCase()+'.']));
   (res.marques||[]).filter(m=>m.c===i).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
+  /* LABO : le bonus à usage unique joué */
+  {const k=res.bonus&&res.bonus[i];if(k&&typeof BONUS!=='undefined'&&BONUS[k]){const pr=(res.pre||[]).concat(res.ev||[]),x=pr.find(e=>e.c===i&&/^(sorcier|supporter)/.test(e.k));
+    const ok=k==='sorcier'?(x&&x.k==='sorcier'?'+':'−'):k==='supporter'?(x&&x.k==='supporter'?'+':'−'):'+';
+    L.push([ok,BONUS[k].nom+' : '+(k==='sorcier'?(x&&x.k==='sorcier'?x.v+' foudroyé avant le match.':x&&x.k==='sorcierRetour'?'l\'éclair est revenu sur '+x.v+'.':'raté.'):k==='supporter'?(x&&x.k==='supporter'?'match arrêté alors que vous meniez.':'il n\'a jamais trouvé le bon moment.'):'+12 % en attaque, −6 % en défense.')])}}
   const vises=(res.ev||[]).filter(e=>e.vise&&e.c===i&&['blesse','grave','mort'].includes(e.k));if(vises.length)L.push(['+','Vos ordres ont été suivis : '+vises.map(e=>e.v).join(', ')+' sorti'+(vises.length>1?'s':'')+'.']);
   (res.ev||[]).filter(e=>e.k==='garde'&&e.c===i).slice(0,1).forEach(e=>L.push(['+','Votre garde du corps '+e.j+' a protégé '+e.v+'.']));
   if(res.plan&&res.plan[i]>1)L.push(['+','Votre stratège avait vu juste, et vous l\'avez suivi : +'+Math.round((res.plan[i]-1)*100)+' %.']);
@@ -101,6 +105,9 @@ function phraseEvt(S,res,e,prev){
   }
   if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.','Il le cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
   if(e.susp)t+=" C'est son troisième jaune de la saison : suspendu au prochain match.";
+  /* LABO : les rancunes et le supporter fou */
+  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?pick(['Il n\'avait pas oublié : '+e.v+' l\'avait envoyé à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.']):pick(['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.']));
+  if(e.k==='supporter'&&e.sup)t+=' Le score en reste là : '+e.sup[0]+' – '+e.sup[1]+'.';
   if(e.r)t+=' '+remplir(choisir(S,'remplacant',REMPLACANT),{r:e.r});else if(e.r===null&&['blesse','grave','mort'].includes(e.k))t+=' '+choisir(S,'personne',PERSONNE);
   return t;
 }

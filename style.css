@@ -1523,3 +1523,22 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 .voile.haut .fiche{border:2px solid #4a2e16;box-shadow:inset 0 0 0 4px rgba(0,0,0,.2),inset 0 0 0 5px rgba(217,178,106,.3),0 20px 40px rgba(0,0,0,.6)}
 .fiche>h2:first-child,.fiche>h3:first-child{font-family:var(--titre);color:#ffd84a;text-shadow:2px 2px 0 #1c120a}
 .sig-btn img,.seg.tactiques img{filter:drop-shadow(0 0 0 #1c120a) drop-shadow(1px 1px 0 #1c120a)}
+/* LABO (03/12/2026) : essais de la taverne, sac de bonus, rancunes */
+.essais{display:grid;gap:10px;margin-top:10px}
+.carte.essai{align-items:flex-start}
+.carte.essai .btn{margin-top:6px;width:100%}
+.rumeur{font-style:italic;margin:6px 0 2px;color:var(--creme)}
+.mystere{font-size:1.15em;color:var(--or);letter-spacing:.1em}
+.sac-bonus{display:grid;gap:10px}
+.bonus-l{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--trait);border-radius:6px}
+.bonus-l .effet{margin:3px 0 0}
+.bonus-l .btn{flex:0 0 auto;max-width:44%}
+.bonus-l.arme{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+.rancunes ul{margin:6px 0 0}
+.rancunes li.eux{color:var(--txt-mal,#e0806a)}
+.rancunes li.nous{color:var(--txt-bon,#9fd27a)}
+.rancunes.riv1{border-color:#b5652d}
+.rancunes.riv2{border-color:#a3261b;box-shadow:0 0 0 1px #a3261b inset}
+@media (max-width:520px){.bonus-l{flex-direction:column;align-items:stretch}.bonus-l .btn{max-width:none}}
+.carte.essai .btn,.bonus-l .btn{background:rgba(0,0,0,.18);border:1px solid var(--trait);border-radius:4px;padding:9px 10px;font-weight:700;font-size:14px}
+.bonus-l .btn.or,.bonus-l .btn[aria-pressed="true"]{background:var(--or);color:var(--sur-or,#1d140c);border-color:var(--or)}

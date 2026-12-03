@@ -311,6 +311,16 @@ function coulisses(S,res,x,i){
       if(ab&&ab.sb)L.push('Leur danger numéro un : '+ab.nom+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
       if(aller){const k=aller.d===moi?0:1;L.push('Au match aller : '+(aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul')+' '+aller.sc[k]+' – '+aller.sc[1-k]+(aller.sc[k]<aller.sc[1-k]?'. '+pk(['Ils s\'en souviennent, vous aussi.','Une revanche à prendre.','Vous avez encore la défaite en travers de la gorge.','L\'heure de la revanche a sonné.']):aller.sc[k]>aller.sc[1-k]?'. '+pk(['Ils voudront se venger.','Ils n\'ont pas digéré.','Attention, ils ont la rancune tenace.']):'.'))}
       if(!S.multi&&S.nemesis===adv.id)L.push('Attention : c\'est votre ennemi juré. Il jouera dur.');
+      if(typeof comptesARegler==='function')comptesARegler(S,S.teams.find(T=>T.id===moi),adv).slice(0,3).forEach(x=>L.push(x.t));
       avant={club:adv.nom,lignes:L}}}
   return{itw,rub:garde,avant};
 }
+
+/* LABO (03/12/2026) : les bonus à usage unique */
+Object.assign(GAB,{
+  sorcier:["Avant le coup d'envoi, un sorcier en robe mitée, payé par {e}, lève son bâton : la foudre tombe sur {v}, qui quitte le terrain en fumant des bottes.","Un éclair dans un ciel sans nuage : {v} ({a}) est foudroyé avant même le coup d'envoi. Le sorcier engagé par {e} salue la foule.","Le sorcier de passage, réglé rubis sur l'ongle par {e}, marmonne trois mots. {v} s'effondre, les cheveux dressés sur la tête. Il ne jouera pas."],
+  sorcierRate:["Le sorcier engagé par {e} lève son bâton… et foudroie un pigeon. {v} n'a rien senti.","Le sorcier de {e} rate son sort : l'éclair frappe la buvette. La bière est chaude, {v} est intact.","Le sorcier payé par {e} éternue en plein sort. Il ne se passe rien, sauf une odeur de soufre."],
+  sorcierRetour:["Catastrophe : l'éclair du sorcier engagé par {e} revient en boomerang sur {v}, son propre joueur, qui ne jouera pas.","Le sorcier de {e} se trompe de cible : {v}, de son propre camp, est foudroyé à l'échauffement. Le sorcier a déjà filé avec l'argent."],
+  supporter:["{m} : un supporter de {e}, torse nu et peint aux couleurs du club, envahit le terrain avec une chèvre. L'arbitre, débordé, siffle la fin du match.","{m} : un énergumène de {e} saute la barrière, s'empare du ballon et refuse de le rendre. Match arrêté !","{m} : invasion de terrain ! Un supporter de {e} se suspend à la barre transversale en chantant. L'arbitre renonce et rentre chez lui."],
+  supporterRate:["Le supporter fou de {e} attendait son heure en tribune. Elle n'est jamais venue : il est rentré bredouille.","En tribune, le supporter fou de {e} est resté sagement assis tout le match. Pas l'occasion."]
+});
