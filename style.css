@@ -1546,3 +1546,14 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 .embleme.embl-img{display:inline-block;object-fit:contain;border-radius:50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));vertical-align:middle;flex:0 0 auto}
 .sigc-art .embleme.embl-img{padding:0;background:none;border:0;width:44px;height:44px;bottom:-20px;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 .sig-bandeau .embleme.embl-img{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--sc) 70%,transparent))}
+/* saison découverte */
+.choix-decouv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.choix-decouv button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;gap:2px}
+.choix-decouv small{font-size:12px;opacity:.85;font-weight:400;text-transform:none;letter-spacing:0}
+.nouveau-palier{border:2px solid var(--or)!important;background:linear-gradient(180deg,#3a2a12,#2a1e0e)!important;box-shadow:0 0 0 3px rgba(245,197,24,.15),0 4px 14px rgba(0,0,0,.4)!important}
+.nouveau-palier .np-tag{display:inline-block;font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px;background:var(--or);color:#1c120a;padding:2px 8px;border-radius:3px;transform:rotate(-2deg)}
+.nouveau-palier h3{font-family:var(--titre);font-size:24px;color:#ffd84a;text-shadow:2px 2px 0 #1c120a;margin:8px 0 6px}
+.nouveau-palier p{margin:0 0 10px}
+@keyframes np-arrive{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.prochain-palier{border-left:3px solid var(--or);padding-left:8px}
+.barre-jouer .alertes-jouer{display:block;margin:0 auto 6px;max-width:512px;width:100%;background:#7a1f12;color:#ffe3d6;border:1px solid #c0503a;border-radius:20px;padding:5px 12px;font-family:var(--etroit);font-weight:700;font-size:14px;letter-spacing:.03em;cursor:pointer}

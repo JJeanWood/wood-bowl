@@ -444,3 +444,12 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - **Les rancunes** (`rancuneDe`, `suitesRancunes`, `p.rancunes`, `T.ennemis`) : un joueur blessé garde une rancune contre son agresseur (toujours après une blessure grave, 1 fois sur 2 sinon), deux saisons au plus. Un joueur qui tue un des vôtres devient l'ennemi de tous vos cogneurs, piliers et elfes noirs. Sur le terrain : le rancunier charge 4 fois plus souvent et vise sa cible 3 fois sur 4 (1 fois sur 2 pour un ennemi de club), coups +25 %. Mesuré : un tiers des occasions se soldent par une dette réglée (souvent suivie d'une rancune en retour). Gazette : récit (« Une vieille dette… »), vie du club, avant-match ; onglet Match : « Des comptes à régler » ; fiche : « Rancunes ».
 - **Rivalités de clubs** (`S.rivalites`, clé = noms des deux clubs, `RIV`) : casse (1, grave 2, mort 4), cartons rouges, matchs serrés et dettes réglées s'accumulent ; −35 % à chaque nouvelle saison. 10 points : Rivalité (charges +12 %, recette du derby +3 po), 20 : Haine féroce (+22 %, +6 po). Annoncé dans les nouvelles et la gazette. Mesuré : environ 2,5 rivalités et 0,4 haine par division à la fin d'une saison.
 - Tests : 12 parties de 4 saisons sans erreur ; `test_ligue.js` et `test_ecrans.py` passent ; contrôle d'écran (essais, sac, rancunes, fiche).
+
+## Saison découverte (03/12)
+- À la création d'un club : « Découverte » (par défaut) ou « Tout de suite ». Pas de découverte pour un club héritier ni en ligue.
+- Journée 1 : équipe, consigne, plan de jeu de base. Journée 3 (après la 2e) : les signatures. Journée 5 : ordres aux joueurs, marquage, mi-temps, stages. Journée 7 : arbitre, tête mise à prix, sac de bonus, colporteur, rancunes. Saison 2 : tout.
+- Chaque nouveauté arrive avec un panneau « Nouveau cette semaine ». « Bientôt : … » annonce la suivante. Bouton « Je connais : tout débloquer ».
+- Philosophie du club proposée à la première intersaison seulement. Tutoriel de départ : 14 étapes au lieu de 18 (les autres arrivent avec leur palier).
+- Bouton du bas : « ⚠ 2 points à régler » au-dessus de « Jouer la journée » s'il y a un problème (ouvre la feuille de match).
+- Anciennes parties : tout reste débloqué (migrer).
+- Équilibre des bonus de la taverne (2 000 matchs × 4 peuples, gain sur le match joué) : supporter fou +0,16 pt, tonneau +0,08, sorcier +0,02 → renforcé à +0,05 (il réussit 6 fois sur 10 et ne se retourne contre vous qu'1 fois sur 10). Aucun n'est indispensable.

@@ -1026,7 +1026,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   /* LABO : le sorcier de passage (bonus à usage unique) foudroie le meilleur adversaire avant le coup d'envoi */
   C.forEach((c,i)=>{if(c.bonus!=='sorcier')return;const o=C[1-i];const zap=(cc,p)=>{cc.terrain=cc.terrain.filter(x=>x!==p);if(cc.banc.length){const r=cc.banc.shift();cc.terrain.push(r);cc.joue.add(r)}};
     const t=o.terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0],x=R();
-    if(t&&x<.5){zap(o,t);pre.push({k:'sorcier',c:i,v:t.nom})}else if(x<.8||!c.terrain.length)pre.push({k:'sorcierRate',c:i,v:t?t.nom:''});else{const p=pick(c.terrain.filter(q=>!q.temp))||c.terrain[0];zap(c,p);pre.push({k:'sorcierRetour',c:i,v:p.nom})}});
+    if(t&&x<.6){zap(o,t);pre.push({k:'sorcier',c:i,v:t.nom})}else if(x<.9||!c.terrain.length)pre.push({k:'sorcierRate',c:i,v:t?t.nom:''});else{const p=pick(c.terrain.filter(q=>!q.temp))||c.terrain[0];zap(c,p);pre.push({k:'sorcierRetour',c:i,v:p.nom})}});
   C.forEach((c,i)=>{
     c.terrain.forEach(p=>{if(p.trait==='fetard'&&R()<.3){p.forme=clamp(p.forme-16,5,100);pre.push({k:'fetard',c:i,j:p.nom})}});
     if(c.pot&&R()<.12){c.pot=false;c.st.scandale=true;pre.push({k:'scandale',c:i})}
@@ -2516,6 +2516,8 @@ function migrerLabo(o){migrerSig(o);
 }
 function migrer(o){
   if(!o)return null;courant(o);
+  /* saison découverte : les anciennes parties ont déjà tout le jeu */
+  if(o.decouverte===undefined){o.decouverte=false;o.decAnn=9}
   /* un joueur venu gratuitement avant les garde-fous ne doit rien rapporter à son renvoi */
   (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
   o.v=3;o.phase='saison';o.vus=[];o.histOr=[];o.inter=null;o.sponsor=null;o.offresSponsor=offresSponsor();o.candidats=candidatsStaff();
@@ -2695,13 +2697,13 @@ function partirAilleurs(S,T,L){const A=clubsIA(S).filter(X=>X.joueurs.length<EFF
    Le pari : quand les jouer. Trois au plus dans le sac. */
 const BONUS={
   tonneau:{nom:'Tonneau de bière naine',quand:'match',desc:'Vos joueurs entrent sur le terrain en feu : +12 % en attaque, mais −6 % en défense.'},
-  sorcier:{nom:'Sorcier de passage',quand:'match',desc:'Avant le coup d\'envoi, il foudroie le meilleur joueur adverse, qui manque le match (une fois sur deux). Trois fois sur dix il rate, et deux fois sur dix l\'éclair revient sur un des vôtres.'},
+  sorcier:{nom:'Sorcier de passage',quand:'match',desc:'Avant le coup d\'envoi, il foudroie le meilleur joueur adverse, qui manque le match (six fois sur dix). Trois fois sur dix il rate, et une fois sur dix l\'éclair revient sur un des vôtres.'},
   supporter:{nom:'Supporter fou',quand:'match',desc:'Dès que vous menez à partir de la 60e minute, il envahit le terrain : le match est arrêté, le score figé. Si vous ne menez jamais, il reste en tribune et le bonus est perdu.'},
   mercenaire:{nom:'Mercenaire d\'un soir',quand:'tout',desc:'Un solide cogneur rejoint l\'équipe pour le prochain match de championnat, puis repart. Gratuit.'},
   onguent:{nom:'Onguent du rebouteux',quand:'tout',desc:'Tout l\'effectif reprend 15 points de forme, et les blessés d\'un seul match sont remis sur pied.'}
 };
 const BONUS_IDS=Object.keys(BONUS),BONUS_MAX=3,PRIX_COLPORTEUR=25;
-function donnerBonus(S,T,k,pourquoi){const g=G(S,T);g.bonus=g.bonus||[];g.bonusN=(g.bonusN||0)+1;
+function donnerBonus(S,T,k,pourquoi){const g=G(S,T);if(!S.multi&&!S.enLigue&&S.decouverte&&S.saison===1&&(S.jour||0)<6)return null;/* saison découverte : le sac arrive avec les coups bas */g.bonus=g.bonus||[];g.bonusN=(g.bonusN||0)+1;
   k=k||BONUS_IDS[Math.floor(hz('bonusK',T.id,S.saison,S.jour,g.bonusN)*BONUS_IDS.length)];
   if(g.bonus.length>=BONUS_MAX){T.or+=8;const t=pourquoi+' : '+BONUS[k].nom+'. Votre sac est plein ('+BONUS_MAX+' bonus) : revendu 8 po.';echo(g,t);gaz(g,t);return null}
   g.bonus.push(k);g.bonusVu=true;const t=pourquoi+' : '+BONUS[k].nom+' rejoint votre sac de bonus (onglet Match).';echo(g,t);gaz(g,t);return k}
