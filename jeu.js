@@ -177,7 +177,7 @@ function blocStage(p,moi){if(p.temp||p.pret||modeSimple())return'';
 function pvVu(pv,p){const P=POUVOIRS[pv]||{nom:'?',desc:''};if(P.secret&&!(S&&moiT()&&moiT().joueurs.some(x=>x.id===p.id)))return{nom:'???',desc:'Un pouvoir secret. Il a toujours un plan.'};return P}
 function aidePuce(k,p){
   if(k==='conge')return p.enStage?'En stage : il manque encore '+pl(p.conge,'match')+', puis il revient avec ses progrès.':'Absent : il manque encore '+pl(p.conge,'match')+'.';
-  if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt.';
+  if(k==='blesse')return'Blessé : il manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). Il ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut le faire revenir un match plus tôt, une fois entre deux matchs.';
   if(k==='susp')return'Suspendu : il purge un match de suspension (carton rouge, ou 3 jaunes accumulés). Il revient au match suivant.';
   if(k==='jaune')return pl(p.sj%3,'carton jaune')+' accumulé'+(p.sj%3>1?'s':'')+' cette saison. Au 3e, il est suspendu un match. Le compteur repart à zéro à chaque nouvelle saison.';
   if(k==='legende')return'Élu '+pl(p.etoiles,'fois')+' joueur de la saison. Chaque titre lui a donné +3 dans toutes les notes. Il demande un salaire de vedette.';
@@ -734,7 +734,7 @@ function vueFiche(){
     h+='<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
       +'</div>'+blocStage(p,moi)+'<div class="actions">'
-      +(p.blesse>0?'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>':'')
+      +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
   if(!mien)h+=blocPrime(p);
@@ -1453,13 +1453,13 @@ function ongletEquipe(){
   let h='<section class="bloc"><div class="compo-barre"><button class="discret or" data-act="auto">Compo du coach</button>'+(annulCompo?'<button class="discret" data-act="annulCompo">↶ Annuler</button>':'')+'<button class="discret" data-act="guide" data-v="compo">Conseils</button></div>';
   h+='<div class="compo-liste">';
   h+='<div class="zone zone-jeu"><div class="zone-t">En jeu <b class="'+(jeu.length===NB_TIT?'ok':'')+'">'+jeu.length+' / '+NB_TIT+'</b></div>'+enteteCompo
-    +(jeu.length?jeu.sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)).map(p=>ligneCompo(p,'jeu',0)).join(''):'<p class="zone-vide">Personne : glissez des joueurs ici, ou touchez ▲.</p>')+'</div>';
+    +(jeu.length?(moi.ordreLibre?jeu:jeu.sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste))).map(p=>ligneCompo(p,'jeu',0)).join(''):'<p class="zone-vide">Personne : glissez des joueurs ici, ou touchez ▲.</p>')+'</div>';
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';
   else if(jeu.length<NB_TIT&&S.phase!=='inter')h+='<p class="compo-msg doux">'+pl(NB_TIT-jeu.length,'place vide','places vides')+' : au coup d\'envoi, '+(banc.length?'les premiers du banc compléteront.':'des stagiaires compléteront.')+'</p>';
   compoMsg='';
   h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée</small></div>'
     +(banc.length||out.length?banc.map((p,i)=>ligneCompo(p,'banc',i+1)).join('')+out.map(p=>ligneCompo(p,'banc',0)).join(''):'<p class="zone-vide">Personne sur le banc.</p>')+'</div>';
-  h+='</div><p class="note">Touchez ▲ ou ▼ pour faire entrer ou sortir un joueur, ou glissez-le par sa poignée ⠿ (aussi pour changer l\'ordre du banc). Touchez son portrait pour sa fiche complète.</p>';
+  h+='</div><p class="note">Touchez ▲ ou ▼ pour faire entrer ou sortir un joueur, ou glissez-le par sa poignée ⠿ (aussi pour changer l\'ordre des joueurs, en jeu comme au banc). Touchez son portrait pour sa fiche complète.</p>';
   if(S.phase==='saison'&&moi.joueurs.filter(dispo).length<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
   h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';
   return h+'</section>';
@@ -1831,7 +1831,7 @@ function action0(b,ev){
     case'ok':message=null;break;
     case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}(S.fame||[]).forEach(e=>{if(e.pid===p.id||(e.pid==null&&e.nom===p.nom&&e.tete===p.tete))e.nom=n.slice(0,28)});p.nom=n.slice(0,28)}fiche=null;break}
     case'stage-go':{const pid=stageVu!==null?stageVu:fiche;const p=moi.joueurs.find(p=>p.id===pid),x=STAGES[v];stageVu=null;if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Il manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'. Un seul stage par saison.','Payer '+x.cout+' po',()=>{const r=envoyerEnStage(S,v,p.id);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{Son.jouer('piece');informer('Retour de stage',esc(r.msg))}});break}
-    case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN){moi.or-=COUT_SOIN;p.blesse--;Son.jouer('piece')}});break}
+    case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN&&!dejaSoigne(S,p)){moi.or-=COUT_SOIN;p.blesse--;p.soinJ=cleSoin(S);Son.jouer('piece')}});break}
     case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const m=decisionDepart(S,p,v==='filer'?'filer':v);if(v!=='promettre')fiche=null;informer('Décision prise',m)};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?(gratuitDe(p)?'Venu gratuitement, il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Arrivé depuis moins de '+MATCHS_AVANT_REVENTE+' matchs (encore '+(MATCHS_AVANT_REVENTE-p.arr)+'), son départ ne rapporte rien. Vous économisez '):'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){const g=indemnite(p);moi.or+=g;moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null;animDepart(p,g)}});break}
     case'acheter':{const p=S.marche.find(p=>p.id===id);if(!p)break;const prix=prixMarche(S,p);
@@ -1848,7 +1848,7 @@ function action0(b,ev){
     case'tuto':if(v==='suiv')tutoAller(tuto+1);else if(v==='prec')tutoAller(tuto-1);else if(v==='go'){guide=false;tutoAller(0)}else tutoAller(-1);return true;
     case'labo-leg':{const L=LEG_AMIS.find(x=>x.id===v);if(!L)break;if(S.teams.some(t=>t.joueurs.some(p=>p.leg===L.id&&!p.mort))){informer('Déjà là',esc(L.nom)+' joue déjà dans la ligue.','refus');break}
       const p=creerLegende(S,L);p.perso=true;S.evt={k:'invite',titre:'Une légende frappe à la porte',p,cout:0,texte:p.nom+' a entendu parler de votre club. '+L.bio,oui:"L'accueillir",non:'Refuser',perso:true};vue='vestiaire';sous.vestiaire='match';informer('Rebondissement envoyé','Allez voir le Vestiaire.');break}
-    case'auto':choisirTitulaires(moi);Son.jouer('bascule');break;
+    case'auto':choisirTitulaires(moi);moi.ordreLibre=false;Son.jouer('bascule');break;
     case'coach':{choisirTitulaires(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});
       const rc=S.rapport;Object.assign(S.choix,{consigne:(rc&&rc.conseil)||'normal',tactique:(rc&&rc.tacConseil&&tacDispo().includes(rc.tacConseil)&&rc.tacConseil)||'equilibre',pot:false,marque:null,ordres:{}});
       informer('Équipe réglée par le coach','Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+'. Vous pouvez tout retoucher.','bascule');break}
@@ -1927,7 +1927,19 @@ document.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.pid)r
   ev.preventDefault();drag.g.style.transform='translate('+drag.gx+'px,'+(ev.clientY-drag.dy)+'px)';
   /* défilement automatique près des bords */
   if(ev.clientY<70&&dy<0)window.scrollBy(0,-8);else if(ev.clientY>innerHeight-140&&dy>0)window.scrollBy(0,8);
-  const c=cibleSous(ev.clientX,ev.clientY);document.querySelectorAll('.cible').forEach(e=>e.classList.remove('cible'));if(c&&!(c.type==='ligne'&&c.id===drag.id))c.el.classList.add('cible')},{passive:false});
+  const c=cibleSous(ev.clientX,ev.clientY);document.querySelectorAll('.cible').forEach(e=>e.classList.remove('cible'));
+  /* même liste : les autres joueurs s'écartent en direct pour lui faire de la place */
+  if(c&&c.type==='ligne'&&c.zone===drag.zone&&c.id!==drag.id){const R=c.el.getBoundingClientRect(),apres=ev.clientY>R.top+R.height/2;
+    const deja=apres?c.el.nextElementSibling===drag.src:c.el.previousElementSibling===drag.src;if(!deja){glisserDOM(drag.src,c.el,apres);drag.reord=true}return}
+  if(c&&!(c.type==='ligne'&&c.id===drag.id))c.el.classList.add('cible')},{passive:false});
+/* déplace la ligne dans la page et fait glisser les voisines vers leur nouvelle place */
+function glisserDOM(src,cible,apres){const z=src.parentNode,L=[...z.querySelectorAll('.rj[data-id]')].filter(e=>e!==src),av=new Map(L.map(e=>[e,e.getBoundingClientRect().top]));
+  if(apres)cible.after(src);else cible.before(src);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  L.forEach(e=>{const d=av.get(e)-e.getBoundingClientRect().top;if(!d)return;e.style.transition='none';e.style.transform='translateY('+d+'px)';e.offsetHeight;e.style.transition='transform .18s ease';e.style.transform=''})}
+/* nouvel ordre d'une liste, lu dans la page : les joueurs reprennent les mêmes cases du club, dans ce nouvel ordre */
+function ordreDepuisDOM(T,src){const ids=[...src.parentNode.querySelectorAll('.rj[data-id]:not(.out)')].map(e=>+e.dataset.id),P=ids.map(id=>T.joueurs.find(p=>p.id===id)).filter(Boolean);
+  const pos=P.map(p=>T.joueurs.indexOf(p)).sort((a,b)=>a-b);pos.forEach((i,k)=>{T.joueurs[i]=P[k]});return P.length>1}
 function deposer(id,zone,c){const moi=moiT(),p=moi.joueurs.find(x=>x.id===id);if(!p||!c)return false;
   if(c.type==='ligne'){const q=moi.joueurs.find(x=>x.id===c.id);if(!q||q===p)return false;
     if(c.zone!==zone){echangerJ(moi,p,q);return true}
@@ -1936,7 +1948,9 @@ function deposer(id,zone,c){const moi=moiT(),p=moi.joueurs.find(x=>x.id===id);if
   if(c.type==='jeu'&&zone==='banc')return mettreJeu(moi,p);return false}
 function finGlisse(ev){if(!drag||ev.pointerId!==drag.pid)return;const d=drag;drag=null;if(!d.actif)return;
   d.g.remove();document.body.classList.remove('en-glisse');dragFini=Date.now();const avant=photoCompo();
-  const c=ev.type==='pointerup'?cibleSous(ev.clientX,ev.clientY):null;const ok=deposer(d.id,d.zone,c);
+  const c=ev.type==='pointerup'?cibleSous(ev.clientX,ev.clientY):null;let ok;
+  if(d.reord&&ev.type==='pointerup'&&(!c||c.type==='ligne'&&c.zone===d.zone||c.type===(d.zone==='jeu'?'jeu':'banc'))){const m=moiT();ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu')m.ordreLibre=true}
+  else ok=deposer(d.id,d.zone,c);
   if(ok)Son.jouer('confirme');suivreCompo(avant);if(S)sauver();rendre()}
 document.addEventListener('pointerup',finGlisse);document.addEventListener('pointercancel',finGlisse);
 document.addEventListener('click',ev=>{if(Date.now()-dragFini<150){dragFini=0;ev.stopPropagation();ev.preventDefault()}},true);

@@ -379,9 +379,9 @@ function construireSolo(){
   const moi=E.teams[0];delete moi.gest;moi.liste=moi.liste||[];
   /* mes ordres déjà envoyés pour cette journée : composition, ordre du banc, entraînement */
   if(o&&Array.isArray(o.titulaires)){
-    const banc=Array.isArray(o.banc)?o.banc:[];const rang=p=>o.titulaires.includes(p.id)?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
+    const banc=Array.isArray(o.banc)?o.banc:[];const rang=p=>o.titulaires.includes(p.id)?o.titulaires.indexOf(p.id)-100:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
     moi.joueurs.forEach(p=>{p.titulaire=o.titulaires.includes(p.id);delete p.auBanc;if(!p.titulaire&&!banc.includes(p.id))p.auBanc=true;if(o.entr&&o.entr[p.id]&&ENTR[o.entr[p.id]])p.entr=o.entr[p.id]});
-    moi.joueurs=moi.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0]);
+    moi.joueurs=moi.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0]);moi.ordreLibre=!!o.libre;
   }
   E.gazettes=(LG.gazettes||[]).slice();E.marche=[];E.opts={};E.multi=false;E.enLigue=true;E.monIndex=k;E.div=4;E.divMax=4;E.v=3;
   E.vus=E.vus||[];E.morts=E.morts||[];E.fame=E.fame||[];
@@ -393,7 +393,7 @@ function construireSolo(){
 }
 function contenuDepuisSolo(){
   const moi=S.teams[0],c=S.choix,entr={};moi.joueurs.forEach(p=>{entr[p.id]=p.entr});
-  return{titulaires:moi.joueurs.filter(p=>p.titulaire).map(p=>p.id),banc:moi.joueurs.filter(p=>!p.titulaire&&!p.auBanc).map(p=>p.id),entr,
+  return{libre:!!moi.ordreLibre,titulaires:moi.joueurs.filter(p=>p.titulaire).map(p=>p.id),banc:moi.joueurs.filter(p=>!p.titulaire&&!p.auBanc).map(p=>p.id),entr,
     consigne:c.consigne,tactique:c.tactique||'equilibre',pot:!!c.pot,marque:c.marque||null,ordres:c.ordres||{},coupeRot:!!c.coupeRot,mt:c.mt||null,danger:S.danger||{},sig:c.sig||{}};
 }
 function reconstruire(){

@@ -1385,6 +1385,8 @@ function decisionDepart(S,p,choix,M){
 }
 
 /* ---------- Une journée ---------- */
+/* guérisseur : une seule visite par joueur entre deux matchs */
+const cleSoin=S=>(S.saison||0)+'-'+(S.jour||0),dejaSoigne=(S,p)=>p.soinJ===cleSoin(S);
 const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=10,MIN_EFFECTIF=6,MAX_ECHANGES=3;
 const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
