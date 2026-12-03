@@ -1777,3 +1777,28 @@ details.avance>summary small,details.tac-avancee>summary small{color:var(--creme
 .roue5 .rc-f path{stroke:var(--creme-sourde)}.roue5 .rc-pt{fill:var(--creme-sourde)}
 html.theme-collection .panneau{--repere:#8a241a}
 html.theme-collection .panneau .lien,html.theme-collection .panneau button.lien{color:#8a241a}
+/* LABO : les nouvelles de la Ligue en dépêches */
+.repli-nv>summary{list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.repli-nv>summary::-webkit-details-marker{display:none}
+.repli-nv>summary::before{content:'▸';color:var(--repere);transition:transform .15s}.repli-nv[open]>summary::before{transform:rotate(90deg)}
+.nv-titre{font-family:var(--titre);font-size:18px;letter-spacing:.01em;color:var(--creme)}
+.depeches{list-style:none;margin:10px 0 0;padding:0}
+.depeche{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--trait)}
+.depeche:first-child{border-top:0;padding-top:2px}
+.dp-ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--repere);color:var(--planche,#1c140c);font-size:15px;font-weight:800;line-height:1}
+.dp-rub{display:block;font-family:var(--etroit);font-weight:700;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--repere);margin-bottom:1px}
+.dp-txt{display:block;font-size:15px;line-height:1.42;color:var(--creme)}
+.dp-txt b{color:var(--creme)}
+/* LABO : le sac de bonus, des objets */
+.bonus-corps{display:flex;gap:11px;align-items:flex-start}
+.bonus-ico{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#5c3b22,#2a1a0e);border:2px solid var(--repere);color:var(--repere)}
+.bonus-nom{display:block;font-family:var(--etroit);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--repere);line-height:1.1}
+.bonus-tag{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--creme-sourde)}
+.bonus-l .effet{font-size:14.5px;color:var(--creme);line-height:1.4}
+.eff-p{color:var(--txt-bon,#97c459)}.eff-m{color:var(--txt-mal,#f09595)}
+html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .bonus-ico,html.theme-collection .bonus-ico{background:#f4ead0}
+/* LABO : rumeurs, en mot griffonné */
+.rumeur,.carnet-case.rumeur span{font-family:var(--article);font-style:italic}
+.rumeur{font-size:15px;padding:6px 10px 6px 12px;border-left:3px solid var(--repere);background:rgba(255,255,255,.04);border-radius:0}
+.carnet-case.rumeur span{font-size:13px;line-height:1.35;color:var(--creme)}
+.nw{white-space:nowrap}

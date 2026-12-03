@@ -2859,4 +2859,4 @@ const LIVRE=[
 function suiteTitres(S){let n=0,b=0;(S.musee||[]).forEach(m=>{n=m.titre?n+1:0;b=Math.max(b,n)});return b}
 function majLivre(S){if(S.multi||S.enLigue)return[];const T=humains(S)[0];if(!T)return[];const L=S.livre=S.livre||{},nv=[];
   LIVRE.forEach(x=>{if(L[x.k])return;let ok=false;try{ok=!!x.test(S,T)}catch(e){}if(ok){L[x.k]=S.saison;nv.push(x);T.pop=clamp((T.pop||50)+3,5,100)}});
-  nv.forEach(x=>ligueNews(S,'Livre d\'Or : '+T.court+' signe l\'exploit « '+x.nom+' ».'));return nv}
+  nv.forEach(x=>ligueNews(S,'Livre d\'Or : exploit « '+x.nom+' » pour '+T.court+'.'));return nv}

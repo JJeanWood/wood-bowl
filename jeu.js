@@ -936,7 +936,7 @@ function happeningsHTML(){
     else if(pm&&A.club===moi.id)info.push('<b>Attention : si vous perdez contre '+esc(pm.adv.court)+', il vous prend le '+esc(X.nom)+'.</b>')}
   if(S.minuitOuvert===S.saison*100+S.jour)info.push('<b>Le marché de minuit est ouvert cette nuit !</b> Trois raretés au marché, parties à l\'aube.');
   if(S.colporteur&&S.colporteur.j===S.saison*100+S.jour&&!S.enLigue&&ouvert('coups')){const b=BONUS[S.colporteur.k];info.push('<b>Le colporteur de minuit</b> vend un bonus à usage unique : <b>'+esc(b.nom)+'</b>, '+S.colporteur.prix+' po. '+esc(b.desc)+' <button class="lien" data-act="acheterBonus">L\'acheter</button>')}
-  if(info.length)h+='<section class="bloc"><details class="panneau repli-nv"'+(S.phase==='inter'?'':' open')+'><summary><b>Les nouvelles de la Ligue</b> <small>'+info.length+'</small></summary><ul class="raisons">'+info.map(t=>'<li>'+t+'</li>').join('')+'</ul></details></section>';
+  if(info.length)h+='<section class="bloc"><details class="panneau repli-nv"'+(S.phase==='inter'?'':' open')+'><summary><span class="nv-titre">Les nouvelles de la Ligue</span> <small>'+pl(info.length,'dépêche')+'</small></summary><ul class="depeches">'+info.map(depeche).join('')+'</ul></details></section>';
   return h;
 }
 /* LABO : la vie du vestiaire */
@@ -963,10 +963,19 @@ function essaisHTML(e){
     +'<p class="note" style="margin-top:8px">Le gamin choisi coûte 1 po par match. Son vrai potentiel se dévoile après quelques matchs joués. Les rumeurs du village ne sont pas toujours fiables… et un gamin peut aussi avoir un déclic, ou plafonner tôt.</p></div></section>';
 }
 const etoilesFourchette=([a,b])=>a===b?etoiles(a):'<span class="etoiles">'+'★'.repeat(a)+'<span style="opacity:.55">'+'★'.repeat(b-a)+'</span><span style="opacity:.2">'+'★'.repeat(5-b)+'</span></span> <small>('+a+' à '+b+')</small>';
+/* LABO : les nouvelles de la Ligue en dépêches : une rubrique en capitales, un pictogramme, le texte */
+const RUBRIQUES=[[/^<b>Nouveau cette saison/,'Nouveauté','✦'],[/^<b>(Ambition|Votre défi)/,'Ambition','⚑'],[/^<b>Prestige/,'Prestige','★'],[/^<b>Ennemi juré/,'Ennemi juré','⚔'],
+  [/^Livre d(?:'|&#39;)Or : /,'Livre d\'Or','✪'],[/il file chez|lâche .* po/,'Mercato','⇄'],[/^<b>Loi de la saison|^Loi choisie/,'La loi','⚖'],[/⛑|casque/i,'Le Casque','⛨'],[/marché de minuit/i,'Minuit','☾'],[/colporteur/i,'Colporteur','◆']];
+function depeche(t){let r=['Dépêche','✎'];for(const[x,n,i]of RUBRIQUES)if(x.test(t)){r=[n,i];break}
+  return'<li class="depeche"><span class="dp-ico" aria-hidden="true">'+r[1]+'</span><div><span class="dp-rub">'+r[0]+'</span><span class="dp-txt">'+t.replace(/^Livre d(?:'|&#39;)Or : /,'').replace(/^<b>(?:Ambition de la saison|Votre défi secret) : /,'<b>')+'</span></div></li>'}
 /* LABO : le sac de bonus à usage unique (onglet Match) */
+const ICO_BONUS={tonneau:'<path d="M7 4h10c1.5 3 1.5 13 0 16H7C5.5 17 5.5 7 7 4z"/><path d="M6.2 9h11.6M6.2 15h11.6"/>',sorcier:'<path d="M13 2L6 13h5l-1 9 7-11h-5z"/>',
+  supporter:'<path d="M3 10v4l11 5V5z"/><path d="M14 8c2 1 2 7 0 8M17 6c3 2 3 10 0 12"/>',mercenaire:'<path d="M14 3l7 7-3 1-7 7-4 1 1-4 7-7z"/><path d="M5 19l-2 2"/>',onguent:'<path d="M9 2h6v4l3 4v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V10l3-4z"/><path d="M9 14h6M12 11v6"/>'};
+const icoBonus=k=>'<span class="bonus-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICO_BONUS[k]||'<circle cx="12" cy="12" r="8"/>')+'</svg></span>';
+const effetsColores=t=>esc(t).replace(/(\+\d+(?:[,.]\d+)?\s?%)/g,'<b class="eff-p nw">$1</b>').replace(/([−-]\d+(?:[,.]\d+)?\s?%)/g,'<b class="eff-m nw">$1</b>');
 function blocBonus(){const L=S.bonus||[];if(!L.length||!ouvert('coups'))return'';const pris=new Set();
   return'<section class="bloc"><h2>Le sac de bonus <small>'+L.length+' sur '+BONUS_MAX+'</small></h2><div class="panneau sac-bonus">'+L.map(k=>{const b=BONUS[k];const arme=S.choix.bonus===k&&!pris.has(k);pris.add(k);
-    return'<div class="bonus-l'+(arme?' arme':'')+'"><div><b>'+esc(b.nom)+'</b><p class="effet">'+esc(b.desc)+'</p></div><button class="btn'+(arme?' or':'')+'" data-act="bonus" data-v="'+k+'" aria-pressed="'+arme+'">'+(b.quand==='match'?(arme?'Prévu pour ce match ✓':'Le jouer au prochain match'):'L\'utiliser maintenant')+'</button></div>'}).join('')
+    return'<div class="bonus-l'+(arme?' arme':'')+'"><div class="bonus-corps">'+icoBonus(k)+'<div><b class="bonus-nom">'+esc(b.nom)+'</b><span class="bonus-tag">'+(b.quand==='match'?'pour un match':'effet immédiat')+'</span><p class="effet">'+effetsColores(b.desc)+'</p></div></div><button class="btn'+(arme?' or':'')+'" data-act="bonus" data-v="'+k+'" aria-pressed="'+arme+'">'+(b.quand==='match'?(arme?'Prévu pour ce match ✓':'Le jouer au prochain match'):'L\'utiliser maintenant')+'</button></div>'}).join('')
     +'<p class="note" style="margin:6px 0 0">Un bonus de match ne sert qu\'une fois, au prochain match de championnat (pas en coupe), qu\'il marche ou non. Un seul à la fois.</p></div></section>'}
 /* LABO : rivalités et comptes à régler avant le match */
 function blocRancunes(moi,adv){if(!ouvert('coups'))return'';const L=comptesARegler(S,moi,adv);if(!L.length)return'';const niv=rivNiv(S,moi.id,adv.id);
