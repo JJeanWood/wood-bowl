@@ -129,6 +129,7 @@ const Son=(()=>{
     journal(t){souffle(t,.08,.5,sfx,'lowpass',500,1);souffle(t+.03,.35,.25,sfx,'highpass',3000,.7,{att:.05})},
     fanfare(t){[62,66,69,74].forEach((m,i)=>[-8,8].forEach(d=>osc('sawtooth',hz(m),t+i*.14,i===3?.9:.18,.09,sfx,{det:d,lp:2400,att:.02,verb:1})));osc('sine',60,t+.42,.6,.4,sfx,{vers:40})},
     triste(t){[65,64,62].forEach((m,i)=>osc('sawtooth',hz(m-12),t+i*.4,.38,.13,sfx,{lp:800,vib:5,vibA:4,verb:1}));osc('sawtooth',hz(49),t+1.2,1.2,.16,sfx,{lp:700,vib:5,vibA:8,verb:1})},
+    porte(t){osc('sine',70,t,.35,.9,sfx,{vers:38,versDur:.25});souffle(t,.18,.6,sfx,'lowpass',380,1);souffle(t+.02,.5,.18,sfx,'bandpass',900,.8,{att:.05,verb:1});osc('triangle',190,t+.05,.12,.15,sfx,{vers:120})},
     tambour(t){for(let i=0;i<12;i++)souffle(t+i*.055,.07,.12+i*.03,sfx,'lowpass',420,1);osc('sine',85,t+.68,.7,.7,sfx,{vers:40,versDur:.3,verb:1})}
   };
   /* Quand on quitte l'appli (autre appli, écran d'accueil, écran verrouillé, onglet caché), tout le son se tait.
