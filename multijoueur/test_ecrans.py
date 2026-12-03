@@ -113,12 +113,13 @@ async def main():
                     if await pg.locator('[data-act="sous"][data-v="%s"]' % v).count():
                         await pg.locator('[data-act="sous"][data-v="%s"]' % v).first.click(); await pg.wait_for_timeout(200)
                     if await pg.locator(sel).count(): break
+            await pg.evaluate("document.querySelectorAll('details.feuille').forEach(d=>d.open=true)")
             await pg.locator(sel).first.click(); await pg.wait_for_timeout(500)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(700); t = (await txt()).lower()
         verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
         verifier(await pg.locator('[data-act="jouer"]').count() == 0 and 'coup d\'envoi' in t, 'le bouton « Jouer la journée » est remplacé par l\'heure du match')
         verifier(await pg.evaluate("__B.ordres.length") == 1, 'ouvrir son club vaut présence : des ordres sont déposés')
-        await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]'); verifier(await pg.locator('details.tac-avancee:not([open])').count() == 1, 'tactique avancée repliée pour un débutant'); await pg.evaluate("document.querySelector('details.tac-avancee').open=true"); await pg.wait_for_timeout(200); await trouver_et_cliquer('[data-act="tactique"][data-v="mur"]')
+        await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]'); verifier(await pg.locator('.tac-avancee [data-act="tactique"]').count() >= 6, 'plan de jeu visible directement'); await trouver_et_cliquer('[data-act="tactique"][data-v="mur"]')
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
@@ -126,7 +127,7 @@ async def main():
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and tit[0] not in o['titulaires'] and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}))
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)
-        await trouver_et_cliquer('[data-act="coach"]'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
+        await pg.evaluate("document.querySelectorAll('details.feuille').forEach(d=>d.open=true)"); await trouver_et_cliquer('[data-act="coach"]'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(len(o['titulaires']) == 6 and o['consigne'] in ('prudent','normal','brutal') and not o.get('pot'), '« Régler comme le coach » : 6 titulaires et ordres envoyés au serveur')
         await pg.evaluate("localStorage.removeItem('wb-tac')")
@@ -222,7 +223,10 @@ async def main():
         verifier(await pg.locator('.direct-voile').count() == 1, 'le dernier match pas encore vu se rejoue en direct à l\'ouverture du club')
         txt_d = await pg.locator('.direct-voile').inner_text(); print('   (direct :', 'manqué' in txt_d and 'journées manquées annoncées' or 'une seule journée', ')')
         n_cl = 0
-        while await pg.locator('[data-act="finDirect"]').count() and n_cl < 3: await pg.locator('[data-act="finDirect"]').first.click(); await pg.wait_for_timeout(400); n_cl += 1
+        while await pg.locator('[data-act="deuil-ok"]').count(): await pg.locator('[data-act="deuil-ok"]').first.click(); await pg.wait_for_timeout(300)
+        while await pg.locator('[data-act="finDirect"]').count() and n_cl < 3:
+            while await pg.locator('[data-act="deuil-ok"]').count(): await pg.locator('[data-act="deuil-ok"]').first.click(); await pg.wait_for_timeout(300)
+            await pg.locator('[data-act="finDirect"]').first.click(); await pg.wait_for_timeout(400); n_cl += 1
         verifier(await pg.locator('.direct-voile').count() == 0 and await pg.evaluate("vue") == 'gazette' and await pg.evaluate("pageG") == 0, 'après le direct, on arrive sur la gazette du match, à la une')
         await pg.evaluate("localStorage.setItem('wb-direct','0')")
         await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
