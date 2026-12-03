@@ -1747,3 +1747,18 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .pc-cond{margin:3px 0;font-size:12.5px;opacity:.9}
 .chip-v,.chip-r,.chip-g{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;margin:4px 4px 0 0}
 .chip-v{background:#27500a;color:#c0dd97}.chip-r{background:#791f1f;color:#f7c1c1}.chip-g{background:#444441;color:#d3d1c7}
+/* LABO : la roue des cinq couleurs */
+.roue5{display:block;width:100%;max-width:360px;margin:0 auto;touch-action:manipulation}
+.roue5 text{text-anchor:middle;font-family:var(--texte,inherit)}
+.roue5 .rc-p{cursor:pointer}.roue5 .rc-p:hover rect{fill:rgba(242,184,28,.18)}.roue5 .rc-p.on:hover rect{fill:#f2b81c}
+.roue5 .rc-f path{fill:none;stroke:#d8c9a6;stroke-width:2.5}
+.roue5 .rc-m{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.rc-cons{margin:2px 0 8px;font-size:15px;line-height:1.45;border-left:4px solid var(--or);padding:4px 0 4px 10px;border-radius:0}
+.rc-cons .rc-ev{color:#f09595}
+.rc-leg{text-align:center;font-size:12.5px;opacity:.8;margin:2px 0 0}
+.past-c{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;border:1.5px solid;vertical-align:1px}
+.past-c.neutre{background:#2c2c2a;border-color:#888780;color:#d3d1c7}
+.pc-sig{margin:4px 0 0;font-size:13px}.pc-sig .jouable{font-weight:800;color:var(--or)}.pc-sig .inconnue{opacity:.6}
+.past-c{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;border:1.5px solid;vertical-align:1px}
+.past-c.neutre{background:#2c2c2a;border-color:#888780;color:#d3d1c7}
+.pc-sig{margin:4px 0 0;font-size:13px}.pc-sig .jouable{font-weight:800;color:var(--or)}.pc-sig .inconnue{opacity:.6}

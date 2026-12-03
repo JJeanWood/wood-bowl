@@ -328,6 +328,11 @@ const SCHEMAS={
     prix:'Un match sur six, ils se chamaillent : −5 % pendant le premier quart d\'heure.',parade:'Un mur en début de match, pour les empêcher de lancer la surenchère.',fx:{cousins:1},bats:['sol'],faible:['pressing'],
     surnom:'les Cousins',test:P=>nbR(P,'elfe')>=2&&nbR(P,'elfenoir')>=2,rumeur:'Deux elfes et deux elfes noirs dans la même équipe ? On dit qu\'ils se détestent. Et qu\'ils n\'ont jamais si bien joué.'}
 };
+/* LABO : la roue des cinq couleurs. Chaque signature prend la couleur d'un plan de base : elle bat et craint exactement ce qu'il bat et craint.
+   Le Chaos et la Lecture restent neutres, comme Équilibré. */
+const FAMILLE={septieme:'sol',commando:'sol',orchestre:'sol',nuee:'contre',ballet:'contre',academie:'contre',curee:'pressing',vieillegarde:'pressing',ombres:'aerien',belier:'aerien',troupeau:'aerien',verrou:'mur',pacte:'mur',cousins:'mur'};
+Object.keys(SCHEMAS).forEach(k=>{const f=FAMILLE[k];if(f){SCHEMAS[k].bats=[TACTIQUES[f].bat];SCHEMAS[k].faible=[Object.keys(TACTIQUES).find(x=>TACTIQUES[x].bat===f)]}else{SCHEMAS[k].bats=[];SCHEMAS[k].faible=[]}});
+Object.assign(SCHEMAS.ballet,{parade:'Jouer Équilibré (rien à contrer) ou le Jeu au sol.'});
 Object.keys(SCHEMAS).forEach(k=>{TACTIQUES[k]=Object.assign({secret:true},SCHEMAS[k])});
 const SCHEMA_IDS=Object.keys(SCHEMAS);
 /* LABO : les anciens schémas (et schémas de légende) fondus dans les 13 signatures */
@@ -346,8 +351,9 @@ function sigARemplacer(T){const st=stratDe(T);return (st.adopt||[]).slice().sort
 function delaisser(T,k){const st=stratDe(T);st.adopt=(st.adopt||[]).filter(x=>x!==k);if(st.xp)st.xp[k]=0;if(st.max)st.max[k]=0}
 /* qui bat qui, schémas compris */
 /* LABO : entre signatures, l'ordre des genres (même boucle que les stratégies de base ; le Chaos, imprévisible, reste au centre) */
-const GENRE_BAT={brutale:'rusée',rusée:'fourbe',fourbe:'défensive',défensive:'offensive',offensive:'brutale'};
-const genreBat=(a,b)=>{const A=SCHEMAS[a],B=SCHEMAS[b];return!!(A&&B&&GENRE_BAT[A.genre]===B.genre)};
+/* la couleur d'un plan : lui-même pour un plan de base, sa famille pour une signature (null : neutre) */
+const couleurPlan=k=>FAMILLE[k]||(TACTIQUES[k]&&!TACTIQUES[k].secret&&k!=='equilibre'?k:null);
+const genreBat=(a,b)=>{const A=couleurPlan(a),B=couleurPlan(b);return!!(SCHEMAS[a]&&SCHEMAS[b]&&A&&B&&TACTIQUES[A].bat===B)};
 const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)||genreBat(a,b)};
 /* les états secrets : passifs, ils s'activent tout seuls et se découvrent en jouant */
 const ETATS_SECRETS={

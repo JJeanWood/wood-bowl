@@ -1237,67 +1237,65 @@ function styleSigs(T){const st=stratDe(T),top=SCHEMA_IDS.filter(k=>((st.xp||{})[
   return'<div class="style-club"><div class="style-titre">Le style du club : <b>'+titre+'</b></div><div class="style-cases">'+cases+'</div><p class="note">Rodée en 3 matchs, Maîtrisée en une demi-saison, Signature en une saison.</p></div>'}
 function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
   let d=t.desc;
-  if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'');const g=(SCHEMAS[k]||{}).genre;if(GENRE_BAT[g]){const pr=Object.keys(GENRE_BAT).find(x=>GENRE_BAT[x]===g);d+=' Signature '+g+' : elle bat les signatures '+GENRE_BAT[g]+'s et craint les '+pr+'s.'}else if(g==='imprévisible')d+=' Imprévisible : aucune signature ne la contre, elle n\'en contre aucune.'}
+  if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'');const cf=couleurPlan(k);if(cf)d+=' Couleur : '+COUL[cf].nom+', comme le '+TACTIQUES[cf].nom.toLowerCase()+'.';else d+=' Neutre : elle ne contre rien et rien ne la contre.'}
   else if(t.bat)d+=' Contre le '+TACTIQUES[t.bat].nom.toLowerCase()+', mais se fait contrer par le '+TACTIQUES[contreDe(k)].nom.toLowerCase()+'.';
   const xp=((T.strat&&T.strat.xp)||{})[k]||0,suiv=seuilsDe(k)[n];
   d+=' Maîtrise : '+MAIT_NOMS[n]+(n?' (+'+n+' %)':'')+(n<3?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match')+' (plus vite en gagnant)':'')+'.';
   if(n>=3&&SIGNATURE[k])d+=' Signature : '+SIGNATURE[k];
   return d}
+/* LABO : la roue des cinq couleurs. Chaque plan (base ou signature) a la couleur de sa famille ; chaque couleur bat la suivante.
+   La roue sert aussi à choisir : on touche le nom du plan. */
+const COUL={sol:{nom:'vert',c:'#97c459',f:'#2f5a14',t:'#eaf3de',s:'#c0dd97'},contre:{nom:'bleu',c:'#85b7eb',f:'#183f66',t:'#e6f1fb',s:'#b5d4f4'},pressing:{nom:'rouge',c:'#f09595',f:'#6e1c1c',t:'#fcebeb',s:'#f7c1c1'},aerien:{nom:'jaune',c:'#fac775',f:'#6b4a08',t:'#faeeda',s:'#fac775'},mur:{nom:'gris',c:'#b4b2a9',f:'#3a3a38',t:'#f1efe8',s:'#d3d1c7'}};
+const ROUE5=['sol','contre','pressing','aerien','mur'];
+function roueCouleurs(moi,L,cur,r){const pred=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null,adv=r&&S.teams[r.adv];
+  const cp=pred?couleurPlan(pred):null,jouer=cp?ROUE5.find(x=>TACTIQUES[x].bat===cp):null,eviter=cp?TACTIQUES[cp].bat:null;
+  const pos=[[170,6],[282,108],[246,236],[94,236],[58,108]];let H=0;
+  const ligne=(k,x,y,big,coul)=>{const on=cur===k;return'<g class="rc-p'+(on?' on':'')+'" data-act="tactique" data-v="'+k+'" role="button" aria-pressed="'+on+'"><rect x="'+(x-50)+'" y="'+(y-13)+'" width="100" height="18" rx="5" fill="'+(on?'#f2b81c':'transparent')+'"/><text x="'+x+'" y="'+y+'" fill="'+(on?'#2a1d10':big?coul.t:coul.s)+'" font-size="'+(big?14:12)+'"'+(big||on?' font-weight="800"':'')+'>'+(on?'✓ ':'')+esc(nomCourt(k))+(maitrise(moi,k)?' '+'★'.repeat(maitrise(moi,k)):'')+'</text></g>'};
+  const boites=ROUE5.map((f,i)=>{const C=COUL[f],[x,y]=pos[i],sig=L.filter(k=>SCHEMAS[k]&&couleurPlan(k)===f),h=30+18*sig.length;H=Math.max(H,y+h);
+    const mark=f===cp?'eux':f===jouer?'à jouer':f===eviter?'à éviter':'';
+    return'<g class="rc-b'+(f===jouer?' jouer':f===cp?' eux':'')+'"><rect x="'+(x-56)+'" y="'+y+'" width="112" height="'+h+'" rx="10" fill="'+C.f+'" stroke="'+C.c+'" stroke-width="'+(f===jouer?4:2)+'"'+(f===cp?' stroke-dasharray="6 4"':'')+'/>'
+      +(mark?'<text class="rc-m" x="'+(x+50)+'" y="'+(y-3)+'" text-anchor="end" fill="'+(f===jouer?'#f2b81c':f===eviter?'#f09595':C.c)+'">'+mark+'</text>':'')
+      +ligne(f,x,y+20,true,C)+sig.map((k,j)=>ligne(k,x,y+38+18*j,false,C)).join('')+'</g>'});
+  const neutres=L.filter(k=>!couleurPlan(k));H=Math.max(H,320);
+  const cen='<circle cx="170" cy="170" r="'+(34+6*neutres.length)+'" fill="#2c2c2a" stroke="#888780" stroke-width="1.5"/><text x="170" y="'+(150+(3-neutres.length)*6)+'" fill="#b4b2a9" font-size="11">neutres</text>'+neutres.map((k,j)=>ligne(k,170,170+(3-neutres.length)*6+18*j,false,{t:'#f1efe8',s:'#d3d1c7'})).join('');
+  const fl='<g class="rc-f" marker-end="url(#rcf)"><path d="M228 40 Q268 60 280 102"/><path d="M296 184 Q296 214 280 232"/><path d="M188 270 L152 270"/><path d="M58 232 Q44 214 44 184"/><path d="M60 102 Q72 60 112 40"/></g>';
+  let conseil;
+  if(cp)conseil='<p class="rc-cons">'+esc(adv?adv.court:'L\'adversaire')+' devrait jouer <b>'+esc(nomCourt(pred))+'</b> ('+COUL[cp].nom+(r.conf?', sûr à '+Math.round(r.conf*100)+' %':'')+').<br>Jouez <b style="color:'+COUL[jouer].c+'">'+COUL[jouer].nom+'</b> : '+L.filter(k=>couleurPlan(k)===jouer).map(k=>esc(nomCourt(k))).join(' ou ')+' (+'+PCT_CONTRE+' %). <span class="rc-ev">Évitez le '+COUL[eviter].nom+'.</span></p>';
+  else if(pred)conseil='<p class="rc-cons">'+esc(adv?adv.court:'L\'adversaire')+' devrait jouer <b>'+esc(nomCourt(pred))+'</b> : un plan neutre, rien ne le contre. Jouez ce que vous maîtrisez le mieux.</p>';
+  else if(r&&r.inconnue)conseil='<p class="rc-cons">Votre stratège attend une formation inconnue : impossible de dire quelle couleur jouer.</p>';
+  else conseil='<p class="rc-cons">'+(niv(moi,'strat')<0?'Sans stratège, impossible de deviner la couleur d\'en face. Embauchez-en un (onglet Club).':'Votre stratège n\'a pas encore lu le plan adverse.')+'</p>';
+  return conseil+'<svg class="roue5" viewBox="0 -16 340 '+(H+22)+'" role="group" aria-label="Roue des couleurs : chaque couleur bat celle vers laquelle pointe sa flèche"><defs><marker id="rcf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d8c9a6"/></marker></defs>'+fl+cen+boites.join('')+'</svg><p class="rc-leg">Chaque couleur bat celle vers laquelle pointe sa flèche. Touchez un plan pour le choisir.</p>'}
 /* LABO : choisir son plan. « Le duel du jour » : chaque plan coloré face au plan que votre stratège attend d'en face ;
    puis la fiche du plan choisi (ce qu'il bat, ce qu'il craint, en vrais noms, et la maîtrise). Le détail de toutes les règles : cartesPlans(), dans « qui bat qui ? ». */
 const PCT_CONTRE=Math.round((CONTRE_BONUS-1)*100);
-/* les plans qu'on peut nommer : ceux de base, et les signatures connues (on ne dévoile pas celles qu'on n'a jamais vues) */
 function sigsJouables(T){if(!ouvert('sig'))return[];const pm=prochainMatch(S,T);return schemasPossibles(T,onzeDe(T).tit.filter(p=>!p.temp),{dom:pm?pm.dom:true}).filter(k=>SCHEMAS[k])}
 const plansConnus=T=>{const J=sigsJouables(T);return TACTIQUE_IDS.concat(SCHEMA_IDS.filter(k=>J.includes(k)||connaitTac(T,k)||(T.strat&&(T.strat.carnet||[]).includes(k))))};
-const cachesBat=(T,k,sens)=>{const C=new Set(plansConnus(T));return SCHEMA_IDS.filter(x=>!C.has(x)&&(sens?batT(k,x):batT(x,k))).length};
-function batListe(T,k){return plansConnus(T).filter(x=>batT(k,x))}
-function craintListe(T,k){return plansConnus(T).filter(x=>batT(x,k))}
 const nomCourt=k=>(TACTIQUES[k].court||TACTIQUES[k].nom);
-function etoilesM(T,k){const n=maitrise(T,k);return n?'<span class="pm-et">'+'★'.repeat(n)+'</span>':''}
-function duelPlans(moi,L,cur,r){const pred=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null,adv=r&&S.teams[r.adv];
-  let tete;
-  if(pred)tete='Votre stratège : '+esc(adv?adv.court:'l\'adversaire')+' devrait jouer <b>'+esc(TACTIQUES[pred].nom)+'</b>'+(r.conf?' <small>(sûr à '+Math.round(r.conf*100)+' %)</small>':'')+'.';
-  else if(r&&r.inconnue)tete='Votre stratège attend une formation inconnue'+(r.genre?', plutôt '+esc(r.genre):'')+'. Impossible de dire quel plan la contre.';
-  else if(niv(moi,'strat')<0)tete='Sans stratège, impossible de deviner le plan adverse. Embauchez-en un (onglet Club) pour savoir quoi jouer.';
-  else tete='Votre stratège n\'a pas encore lu le plan adverse.';
-  const carte=k=>{const v=pred&&batT(k,pred),ro=pred&&batT(pred,k),ch=k==='chaos'||pred==='chaos';
-    const etat=!pred?'':ch?'imprévisible':v?'le contre : +'+PCT_CONTRE+' %':ro?'contré : −'+PCT_CONTRE+' %':k==='equilibre'?'sans risque':'neutre';
-    return'<button class="plan-c'+(v&&!ch?' v':ro&&!ch?' r':'')+(TACTIQUES[k].secret?' sig':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+'>'
-      +'<span class="plan-n">'+(SCHEMAS[k]?embleme(k,16):'')+esc(nomCourt(k))+etoilesM(moi,k)+(r&&r.tacConseil===k?' <span class="plan-cons" title="Conseil du stratège">conseil</span>':'')+'</span>'
-      +(etat?'<small>'+etat+'</small>':'<small>'+(TACTIQUES[k].secret?'signature':k==='equilibre'?'sans risque':'&nbsp;')+'</small>')+'</button>'};
-  /* l'ordre : ceux qui contrent d'abord, les contrés à la fin */
-  const rang=k=>!pred?0:batT(k,pred)?0:batT(pred,k)?2:1;
-  const tri=L.slice().sort((a,b)=>rang(a)-rang(b));
-  return'<p class="duel-t">'+tete+'</p><div class="plan-grille">'+tri.map(carte).join('')+'</div>'}
-function fichePlan(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k),st=T.strat||{},xp=(st.xp||{})[k]||0,s=seuilsDe(k),av=n?s[n-1]:0,suiv=s[n];
-  const b=batListe(T,k),c=craintListe(T,k),g=(SCHEMAS[k]||{}).genre;
-  const noms=(L,sens)=>{const n=cachesBat(T,k,sens);return L.map(x=>esc(nomCourt(x))).join(', ')+(n?' et '+pl(n,'signature encore inconnue','signatures encore inconnues'):'')};
-  let h='<div class="fiche-plan"><b>'+esc(t.nom)+'</b>'+(g?' <small>· signature '+esc(g)+'</small>':'')+'<p>'+esc(t.desc)+'</p>';
-  if(k==='equilibre')h+='<p class="fp-l">Ne bat rien, ne craint rien.</p>';
-  else if(k==='chaos')h+='<p class="fp-l">Imprévisible : personne ne le contre, il ne contre personne.</p>';
-  else h+=(b.length?'<p class="fp-l"><span class="fp-v">Bat :</span> '+noms(b,1)+'.</p>':'')+(c.length?'<p class="fp-l"><span class="fp-r">Craint :</span> '+noms(c,0)+'.</p>':'');
+const pastC=f=>'<span class="past-c" style="background:'+COUL[f].f+';border-color:'+COUL[f].c+';color:'+COUL[f].t+'">'+COUL[f].nom+'</span>';
+function fichePlan(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k),st=T.strat||{},xp=(st.xp||{})[k]||0,s=seuilsDe(k),av=n?s[n-1]:0,suiv=s[n],f=couleurPlan(k);
+  let h='<div class="fiche-plan"><b>'+esc(t.nom)+'</b> '+(f?pastC(f):'<span class="past-c neutre">neutre</span>')+'<p>'+esc(t.desc)+'</p>';
+  if(f)h+='<p class="fp-l"><span class="fp-v">Bat</span> le '+pastC(TACTIQUES[f].bat)+' · <span class="fp-r">craint</span> le '+pastC(ROUE5.find(x=>TACTIQUES[x].bat===f))+'</p>';
+  else h+='<p class="fp-l">Neutre : ne bat rien, ne craint rien.</p>';
   if(t.prix)h+='<p class="fp-l"><span class="fp-p">Le prix :</span> '+esc(t.prix)+'</p>';
   if(!SCHEMAS[k])h+='<p class="fp-m">Maîtrise : <b>'+MAIT_NOMS[n]+'</b>'+(n?' (+'+n+' %)':'')+(n<3&&suiv?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match')+' (plus vite en gagnant)':'')+'</p>'
     +(n<3&&suiv?'<div class="fp-barre"><i style="width:'+Math.max(4,Math.min(100,Math.round(100*(xp-av)/(suiv-av))))+'%"></i></div>':'')
     +(n>=3&&SIGNATURE[k]?'<p class="fp-l">Signature : '+esc(SIGNATURE[k])+'</p>':'');
   return h+'</div>'}
 /* le guide « qui bat qui ? » : une carte par plan, avec de vrais noms ; les signatures pas encore jouables, grisées avec ce qu'il faut */
-function cartesPlans(){const moi=S&&moiT();if(!moi)return'';const P=onzeDe(moi).tit.filter(p=>!p.temp),pm=prochainMatch(S,moi);
-  const possibles=new Set(TACTIQUE_IDS.concat(sigsJouables(moi)));
-  const carte=k=>{const t=TACTIQUES[k],ok=possibles.has(k),b=batListe(moi,k),c=craintListe(moi,k);
-    return'<div class="plan-carte'+(ok?'':' off')+'"><div class="pc-t"><b>'+(SCHEMAS[k]?embleme(k,16)+' ':'')+esc(t.nom)+'</b><small>'+(maitrise(moi,k)?'★'.repeat(maitrise(moi,k))+' '+MAIT_NOMS[maitrise(moi,k)]:ok?'':'pas jouable')+((SCHEMAS[k]||{}).genre?' · '+esc(SCHEMAS[k].genre):'')+'</small></div>'
-      +(ok||!SCHEMAS[k]?'':'<p class="pc-cond">Il faut : '+esc(SCHEMAS[k].cond)+'.</p>')
-      +'<div>'+(k==='equilibre'?'<span class="chip-g">ne bat rien, ne craint rien</span>':k==='chaos'?'<span class="chip-g">imprévisible</span>':b.map(x=>'<span class="chip-v">bat '+esc(nomCourt(x))+'</span>').join('')+c.map(x=>'<span class="chip-r">craint '+esc(nomCourt(x))+'</span>').join(''))+'</div></div>'};
-  const sigs=plansConnus(moi).filter(k=>SCHEMAS[k]),inconnues=SCHEMA_IDS.length-sigs.length;
-  return'<p class="note" style="margin:0 0 6px">Celui qui contre le plan adverse gagne +'+PCT_CONTRE+' % en attaque et en défense. Les plans de base tournent en boucle : Au sol bat Contre, qui bat Pressing, qui bat Aérien, qui bat Mur, qui bat Au sol.</p>'
-    +TACTIQUE_IDS.map(carte).join('')
-    +(sigs.length?'<p class="note" style="margin:10px 0 6px"><b>Les signatures</b> contrent un plan de base, et aussi les signatures d\'un autre genre : les brutales battent les rusées, qui battent les fourbes, qui battent les défensives, qui battent les offensives, qui battent les brutales.</p>'+sigs.map(carte).join(''):'')
-    +(inconnues>0?'<p class="note" style="margin:8px 0 0">'+pl(inconnues,'signature reste','signatures restent')+' à découvrir.</p>':'')}
+function cartesPlans(){const moi=S&&moiT();if(!moi)return'';const J=new Set(sigsJouables(moi)),C=new Set(plansConnus(moi));
+  const nomSig=k=>C.has(k)?'<span class="'+(J.has(k)?'jouable':'')+'">'+esc(nomCourt(k))+'</span>':'<span class="inconnue">?</span>';
+  const rang=f=>{const sig=SCHEMA_IDS.filter(k=>FAMILLE[k]===f);return'<div class="plan-carte" style="border-color:'+COUL[f].c+'"><div class="pc-t"><b>'+pastC(f)+' '+esc(TACTIQUES[f].nom)+'</b><small><span class="fp-v">bat</span> le '+COUL[TACTIQUES[f].bat].nom+' · <span class="fp-r">craint</span> le '+COUL[ROUE5.find(x=>TACTIQUES[x].bat===f)].nom+'</small></div>'
+    +'<p class="pc-sig">Signatures de cette couleur : '+sig.map(nomSig).join(', ')+'</p></div>'};
+  const neutres=SCHEMA_IDS.filter(k=>!FAMILLE[k]);
+  return'<p class="note" style="margin:0 0 6px">Une seule règle : <b>chaque couleur bat la suivante</b>. Vert bat bleu, bleu bat rouge, rouge bat jaune, jaune bat gris, gris bat vert. Une signature a la couleur d\'un plan de base. Celui qui contre gagne +'+PCT_CONTRE+' % en attaque et en défense.</p>'
+    +ROUE5.map(rang).join('')
+    +'<div class="plan-carte"><div class="pc-t"><b><span class="past-c neutre">neutres</span> Équilibré</b><small>ne bat rien, ne craint rien</small></div><p class="pc-sig">Aussi neutres : '+neutres.map(nomSig).join(', ')+'</p></div>'
+    +'<p class="note" style="margin:6px 0 0">En jaune : les signatures que vos titulaires permettent ce soir. « ? » : pas encore découverte.</p>'}
 function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
   if(!L.includes(cur))cur='equilibre';
   const neuf=k=>SCHEMAS[k]&&!((moi.strat||{}).carnet||[]).includes(k);
   const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<span class="ecusson">'+galons(n)+'</span>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
-  let h=duelPlans(moi,L,cur,r)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'');
+  let h=roueCouleurs(moi,L,cur,r)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'');
   const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
   h+='<details class="avance mi-temps"'+(nbMt?' open':'')+'><summary>Plan de mi-temps <small>'+(nbMt?pl(nbMt,'consigne'):'aucun')+'</small></summary><p class="note" style="margin:4px 0 6px">Ce que votre équipe fera à la pause, selon le score. Une stratégie jouée une seule mi-temps compte pour un demi-match de maîtrise. Une stratégie délaissée pendant toute une saison perd un niveau (jamais sous « Rodée »).</p>'
