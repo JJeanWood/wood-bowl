@@ -1030,6 +1030,12 @@ function blocOrdresJoueurs(moi,cible,adv){
   const{tit}=onzeDe(moi);const O=S.choix.ordres||{};const valide=ordresValides(S);
   const elig=tit.filter(p=>!p.temp&&(p.poste==='Cogneur'||(p.race==='elfenoir'&&(p.sp||0)>=20)));
   if(!elig.length)return'';
+  /* les Ombres : le contrat remplace le ciblage des cogneurs et des elfes noirs (sauf garde du corps), comme au coup d'envoi */
+  const ombres=S.choix.tactique==='ombres';let chasse={};
+  if(ombres){const L2=adv?onzeDe(adv).tit.concat(onzeDe(adv).reste).filter(q=>!q.temp):cible;let ct=((S.choix.sig||{}).contrats||[]).filter(id=>L2.some(q=>q.id===id));
+    if(!ct.length)ct=cible.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a)).slice(0,2).map(q=>q.id);
+    ct=ct.slice(0,sigNiv(moi,'ombres',tit)>=2?2:1);let k=0;
+    if(ct.length)tit.filter(p=>!p.temp&&(p.poste==='Cogneur'||p.race==='elfenoir')).forEach(p=>{const o=valide[p.id];if(!o||o.k!=='garde'){const q=L2.find(z=>z.id===ct[k%ct.length]);chasse[p.id]=q?q.nom:'';k++}})}
   const lignes=elig.map(p=>{const x=valide[p.id];const v=x?(x.k==='cible'?'c:':'g:')+x.id:'';
     const assassin=p.race==='elfenoir'&&(p.sp||0)>=20;
     const protegeables=tit.filter(q=>q!==p&&!q.temp);
@@ -1038,9 +1044,9 @@ function blocOrdresJoueurs(moi,cible,adv){
       +(()=>{const bancAdv=(adv?adv.joueurs:[]).filter(q=>dispo(q)&&!q.temp&&!cible.includes(q)).sort((a,b)=>dangerDe(b.id)-dangerDe(a.id));return bancAdv.length?'<optgroup label="Sur leur banc (visé seulement s\'il entre en jeu)">'+bancAdv.map(q=>'<option value="c:'+q.id+'"'+(v==='c:'+q.id?' selected':'')+'>🎯 '+(dangerDe(q.id)?CRANE.repeat(dangerDe(q.id))+' ':'')+esc(q.nom)+' · '+q.poste.toLowerCase()+' · banc</option>').join('')+'</optgroup>':''})()
       +(p.poste==='Cogneur'?'<optgroup label="Protéger un coéquipier">'+protegeables.map(q=>'<option value="g:'+q.id+'"'+(v==='g:'+q.id?' selected':'')+'>🛡 '+esc(q.nom)+' · '+q.poste.toLowerCase()+'</option>').join('')+'</optgroup>':'')+'</select>';
     const eff=!x?'Il cogne au hasard des mêlées.':x.k==='cible'?(assassin?'S\'il tente un assassinat, ce sera sur sa cible. ':'')+'Ses coups visent surtout sa cible (2 fois sur 3), un peu plus fort. Il cogne aussi un peu plus souvent.':'Quand on frappe son protégé, il s\'interpose souvent (environ une fois sur deux, plus s\'il est fort) et encaisse à sa place, en amortissant. En échange, il cogne deux fois moins.';
-    return'<div class="ordre-j"><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><div><b>'+esc(p.nom)+'</b><small>'+p.poste.toLowerCase()+(assassin?' · assassin':'')+' · FOR '+p.f+'</small>'+sel+'<p class="effet">'+eff+'</p></div></div>'}).join('');
+    return'<div class="ordre-j"><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><div><b>'+esc(p.nom)+'</b><small>'+p.poste.toLowerCase()+(assassin?' · assassin':'')+' · FOR '+p.f+'</small>'+sel+(chasse[p.id]!==undefined?'<p class="effet contrat-ombres"><b>Remplacé par le contrat des Ombres</b> : au coup d\'envoi, il chasse '+(chasse[p.id]?esc(chasse[p.id]):'la victime du contrat')+(x&&x.k==='cible'?' au lieu de sa cible.':'.')+' Seul l\'ordre de protéger reste prioritaire.</p>':'<p class="effet">'+eff+'</p>')+'</div></div>'}).join('');
   const nb=Object.keys(valide).length;
-  return'<section class="bloc"><details class="avance ordres-j"'+(nb?' open':'')+'><summary>Ordres aux joueurs <small>'+(nb?pl(nb,'ordre donné','ordres donnés'):'cibler ou protéger')+'</small></summary><p class="note" style="margin:6px 0 8px">Vos cogneurs peuvent <b>cibler</b> un adversaire pour lui faire mal, ou <b>protéger</b> un coéquipier en garde du corps. Vos elfes noirs assassins peuvent choisir leur victime. Les ordres restent valables tant que la cible est là.</p>'+lignes+'</details></section>';
+  return'<section class="bloc"><details class="avance ordres-j"'+(nb?' open':'')+'><summary>Ordres aux joueurs <small>'+(nb?pl(nb,'ordre donné','ordres donnés'):'cibler ou protéger')+'</small></summary><p class="note" style="margin:6px 0 8px">Vos cogneurs peuvent <b>cibler</b> un adversaire pour lui faire mal, ou <b>protéger</b> un coéquipier en garde du corps. Vos elfes noirs assassins peuvent choisir leur victime. Les ordres restent valables tant que la cible est là.</p>'+(ombres&&Object.keys(chasse).length?'<p class="note contrat-ombres" style="margin:0 0 8px">Vous jouez <b>les Ombres</b> : vos cogneurs et vos elfes noirs chassent la victime du contrat, quel que soit leur ciblage. Pour viser quelqu\'un d\'autre, passez par un joueur qui n\'est ni cogneur ni elfe noir.</p>':'')+lignes+'</details></section>';
 }
 function pucesC(p){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';let h='';
