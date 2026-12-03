@@ -49,7 +49,7 @@ const TITRES={
   tripleNul:["Triplé de {j}, mais pas de victoire","{j} marque trois fois pour un match nul"],
   triplePerdu:["{j} marque trois fois, et perd quand même","Triplé inutile pour {j}"],
   tardif:["{W} arrache la victoire au bout du suspense","À la dernière minute, {W} crucifie {L}","{L} craque dans les derniers instants","Coup de théâtre tardif : {W} l'emporte"],
-  surprise:["Énorme surprise : {W} fait tomber {L}","Le petit {W} mange le gros {L}","Personne n'y croyait : {W} bat {L}"],
+  surprise:["Énorme surprise : {W} fait tomber {L}","David contre Goliath : {W} terrasse {L}","Personne n'y croyait : {W} bat {L}"],
   rouges:["Festival de cartons : {W} s'impose dans le chaos","{n} cartons rouges et une victoire pour {W}","L'arbitre perd la tête, {W} garde la sienne"],
   boucherie:["Boucherie au stade : {W} survit à {L}","Les civières ont chauffé, {W} l'emporte","Bataille rangée : {W} reste debout"],
   m1:["Courte victoire {dW} face {aL}","{W} s'impose d'un rien face {aL}","Victoire à l'arraché {dW}","{W} passe de justesse","Sur le fil, {W} dompte {L}","{W} sauve l'essentiel face {aL}"],

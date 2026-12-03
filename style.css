@@ -1542,3 +1542,7 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 @media (max-width:520px){.bonus-l{flex-direction:column;align-items:stretch}.bonus-l .btn{max-width:none}}
 .carte.essai .btn,.bonus-l .btn{background:rgba(0,0,0,.18);border:1px solid var(--trait);border-radius:4px;padding:9px 10px;font-weight:700;font-size:14px}
 .bonus-l .btn.or,.bonus-l .btn[aria-pressed="true"]{background:var(--or);color:var(--sur-or,#1d140c);border-color:var(--or)}
+/* emblèmes encrés (médaillons) */
+.embleme.embl-img{display:inline-block;object-fit:contain;border-radius:50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));vertical-align:middle;flex:0 0 auto}
+.sigc-art .embleme.embl-img{padding:0;background:none;border:0;width:44px;height:44px;bottom:-20px;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.sig-bandeau .embleme.embl-img{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--sc) 70%,transparent))}

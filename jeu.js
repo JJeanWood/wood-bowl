@@ -74,8 +74,8 @@ const moiT=()=>S.teams[0];
 const fr=x=>String(x).replace('.',',');
 
 /* ---------- Dessins ---------- */
-const LOGOS=[['enseigne','L\'enseigne'],['patine','Nuit patinée'],['nuit','Nuit de match'],['affiche','Vieille affiche'],['cuir','Cuir et clous'],['1','Le nain casqué']];
-function logoActuel(){let v=null;try{if(!localStorage.getItem('woodbowl-logo-v3')){localStorage.setItem('woodbowl-logo','enseigne');localStorage.setItem('woodbowl-logo-v3','1')}v=localStorage.getItem('woodbowl-logo')}catch(e){}return LOGOS.some(l=>l[0]===v)?v:'enseigne'}
+const LOGOS=[['encre','L\'encre (nouveau)'],['enseigne','L\'enseigne'],['patine','Nuit patinée'],['nuit','Nuit de match'],['affiche','Vieille affiche'],['cuir','Cuir et clous'],['1','Le nain casqué']];
+function logoActuel(){let v=null;try{if(!localStorage.getItem('woodbowl-logo-v4')){localStorage.setItem('woodbowl-logo','encre');localStorage.setItem('woodbowl-logo-v4','1')}v=localStorage.getItem('woodbowl-logo')}catch(e){}return LOGOS.some(l=>l[0]===v)?v:'encre'}
 const srcLogo=k=>k==='1'?'img/logo1.webp':'img/logo_'+k+'.webp';
 function logo(cls){return cls==='grand'?'<img class="logo-img grand" alt="Wood Bowl" src="'+srcLogo(logoActuel())+'">':'<img class="logo-img" alt="Wood Bowl" src="img/titre.png">'}
 const ICO={crane:'<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1.8C6.9 1.8 3 5.4 3 10.1v.6h18v-.6c0-4.7-3.9-8.3-9-8.3zM11.1 2.9h1.8v6.6h-1.8z"/><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5.3 11.6h13.4c0 2.6-.6 4.3-1.9 5.3v3.3c0 .6-.4 1-1 1H8.2c-.6 0-1-.4-1-1v-3.3C5.9 15.9 5.3 14.2 5.3 11.6zM6.9 12.7a2.1 2.1 0 1 0 4.2 0zM12.9 12.7a2.1 2.1 0 1 0 4.2 0zM12 14.9l-1.1 1.9h2.2zM9.6 18.6h1v2h-1zM11.5 18.6h1v2h-1zM13.4 18.6h1v2h-1z"/><path stroke-width="1.3" d="M3.6 10.6v4.6c0 1.3 1 2.3 2.3 2.3h12.2c1.3 0 2.3-1 2.3-2.3v-4.6"/>',ampoule:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2V16h5v-.1c0-.8.3-1.5 1-2A6 6 0 0 0 12 3z"/>',
@@ -1230,7 +1230,9 @@ const EMBLEMES={
   vieillegarde:'<path d="M6 4h12l-1 7a5 5 0 0 1-10 0z"/><path d="M9 20h6M12 16v4"/>',
   cousins:'<path d="M7 4l3 8-3 8M17 4l-3 8 3 8"/>',
   chaos:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
-const embleme=(k,t)=>'<svg class="embleme" width="'+(t||28)+'" height="'+(t||28)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EMBLEMES[k]||'')+'</svg>';
+const EMBL_IMG=new Set(['ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins']);
+const embleme=(k,t)=>EMBL_IMG.has(k)?'<img class="embleme embl-img" width="'+(t||28)+'" height="'+(t||28)+'" src="img/embl/'+k+'.webp" alt="" aria-hidden="true" loading="lazy">':embSvg(k,t);
+const embSvg=(k,t)=>'<svg class="embleme" width="'+(t||28)+'" height="'+(t||28)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EMBLEMES[k]||'')+'</svg>';
 let albumF='tout';
 let sigRet=new Set();
 function paliersHTML(T,k,court){const t=SCHEMAS[k],n=maitrise(T,k),P=onzeDe(T).tit,eff=sigNiv(T,k,P);
