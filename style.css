@@ -1717,30 +1717,33 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .stage-btn.en{background:var(--or);border-color:var(--or);color:var(--sur-or,#1c120a);cursor:default}
 .contrat-ombres{border-left:3px solid #8a5ab8;padding-left:8px;color:var(--creme)}
 .contrat-ombres b{color:#c9a2f0}
-/* LABO : la roue des plans */
-.roue-bloc{margin:6px 0 4px}
-.roue{display:block;width:100%;max-width:330px;margin:0 auto;touch-action:manipulation}
-.roue .rf{stroke:#6b5a3e;stroke-width:2.2}.roue .rf.v{stroke:#97c459;stroke-width:4}.roue .rf.r{stroke:#f09595;stroke-width:4}
-.roue .rm.n path{fill:#6b5a3e}.roue .rm.v path{fill:#97c459}.roue .rm.r path{fill:#f09595}
-.roue .rn circle{fill:#3a2a18;stroke:#8a6a3a;stroke-width:2}
-.roue .rn text{fill:var(--creme,#f3e6c8);font-size:13px;font-weight:700;text-anchor:middle;pointer-events:none}
-.roue .rn text.et{fill:var(--or,#f2b81c);font-size:10px;letter-spacing:1px}
-.roue .rn[data-act]{cursor:pointer}
-.roue .rn circle.cons{stroke:var(--or,#f2b81c);stroke-dasharray:4 3}
-.roue .rn.cen circle{fill:#2c2c2a;stroke:#888780}.roue .rn.cen text{font-size:11.5px}
-.roue .rn.sel circle{fill:var(--or,#f2b81c);stroke:var(--or,#f2b81c)}.roue .rn.sel text{fill:#2a1d10}
-.roue .rn.v circle{fill:#27500a;stroke:#97c459}.roue .rn.v text{fill:#c0dd97}
-.roue .rn.r circle{fill:#791f1f;stroke:#f09595}.roue .rn.r text{fill:#f7c1c1}
-.roue .rn.off{opacity:.45}
-.roue .rn[data-act]:focus-visible circle{stroke:#fff;stroke-width:3}
-.roue-leg{text-align:center;font-size:12px;margin:2px 0 0;opacity:.85}.roue-leg .v{color:#97c459}.roue-leg .r{color:#f09595;margin-left:10px}
-.roue-t{text-align:center;font-size:13px;font-weight:700;color:var(--or);margin:10px 0 0}
-.roue-bloc.genres .roue{max-width:280px}
-.roue-bloc.genres .rn text{font-size:11.5px}
-.seg.tactiques.sigs-roue{margin-top:6px}
 /* LABO : le Livre d'Or */
 .livre-grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .exploit{border:1px dashed #5a4630;border-radius:8px;padding:7px 8px;opacity:.7}
 .exploit b{display:block;font-size:13.5px}.exploit small{display:block;font-size:11.5px;color:var(--creme-sourde);line-height:1.35}
 .exploit.ok{border:1px solid var(--or);opacity:1;background:rgba(242,184,28,.08)}.exploit.ok b{color:var(--or)}
 .panneau.chine .carte{margin-bottom:6px}
+
+/* LABO : le duel du jour et la fiche du plan */
+.duel-t{margin:2px 0 8px;font-size:14px;line-height:1.4}.duel-t small{opacity:.75}
+.plan-grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.plan-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1.5px solid #6b5a3e;border-radius:9px;background:#2a1d10;color:var(--creme);min-height:52px}
+.plan-c .plan-n{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14.5px;flex-wrap:wrap}
+.plan-c small{font-size:12px;opacity:.85}
+.plan-c.sig{border-color:var(--sc,#8a5ab8)}
+.plan-c.v{border-color:#97c459;background:#1f3008}.plan-c.v small{color:#c0dd97;opacity:1}
+.plan-c.r{border-color:#f09595;background:#3a1212}.plan-c.r small{color:#f7c1c1;opacity:1}
+.plan-c[aria-pressed="true"]{outline:3px solid var(--or);outline-offset:1px}
+.plan-c[aria-pressed="true"] .plan-n::after{content:"✓";margin-left:auto;color:var(--or)}
+.pm-et{color:var(--or);font-size:11px;letter-spacing:1px}
+.plan-cons{font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--or);color:#1a1208;text-transform:uppercase}
+.fiche-plan{margin-top:10px;border:1px solid #4a3620;border-radius:9px;padding:9px 11px}
+.fiche-plan>b{font-size:15px}.fiche-plan>small{opacity:.75}
+.fiche-plan p{margin:5px 0 0;font-size:13.5px;line-height:1.4}
+.fp-v{color:#97c459;font-weight:800}.fp-r{color:#f09595;font-weight:800}.fp-p{color:var(--or);font-weight:800}
+.fp-m{opacity:.9}.fp-barre{height:6px;background:#3a2a18;border-radius:3px;margin-top:5px}.fp-barre i{display:block;height:6px;border-radius:3px;background:var(--or)}
+.plan-carte{border:1px solid #4a3620;border-radius:8px;padding:7px 9px;margin-bottom:6px}.plan-carte.off{opacity:.55}
+.pc-t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pc-t small{opacity:.8;font-size:12px;white-space:nowrap}
+.pc-cond{margin:3px 0;font-size:12.5px;opacity:.9}
+.chip-v,.chip-r,.chip-g{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;margin:4px 4px 0 0}
+.chip-v{background:#27500a;color:#c0dd97}.chip-r{background:#791f1f;color:#f7c1c1}.chip-g{background:#444441;color:#d3d1c7}
