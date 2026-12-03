@@ -255,7 +255,7 @@ const SCHEMAS={
   curee:{profil:{style:'Brute',puiss:2,diff:2,hasard:2},moment:'tout',nom:'La Curée',court:'Curée',cond:'3 orques titulaires',genre:'brutale',embleme:'curee',couleur:'#c0503a',
     desc:'La chasse : chaque adversaire sorti rend la meute plus féroce.',
     paliers:['Les cogneurs chargent plus souvent et plus fort, toujours vers un joueur sans protection. Chaque adversaire sorti : +7 % en attaque (jusqu\'à 4 fois).','+8 % par victime.','Après deux victimes, l\'adversaire prend peur et joue prudent.'],
-    prix:'La meute charge au lieu de défendre : −3 % en défense.',parade:'Un garde du corps sur votre joueur clé, ou la consigne prudente : les deux ont un prix.',cast:1.25,fx:{curee:1},bats:['aerien'],faible:['contre'],
+    prix:'La meute charge au lieu de défendre (−3 % en défense), et l\'arbitre la surveille de près : 50 % de cartons en plus.',parade:'Un garde du corps sur votre joueur clé, ou la consigne prudente : les deux ont un prix.',cast:1.25,fx:{curee:1,cartons:1.5},bats:['aerien'],faible:['contre'],
     surnom:'les Bouchers',test:P=>nbR(P,'orque')>=3,rumeur:'Les anciens de Groslard parlent d\'une meute d\'orques qui devenait plus forte à chaque civière.'},
   verrou:{profil:{style:'Défensif',puiss:2,diff:2,hasard:1},moment:'fin',nom:'Le Verrou',court:'Verrou',cond:'3 nains titulaires',genre:'défensive',embleme:'verrou',couleur:'#5a6a7a',
     desc:'Avant de mener, la patience. Dès qu\'on mène, on ferme tout.',

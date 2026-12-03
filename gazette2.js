@@ -43,7 +43,7 @@ const TITRES_COMPO={
   m1:[["Courte victoire {dW}","{W} s'impose d'un rien","{W} gagne sur le fil","{W} passe de justesse","Victoire étriquée {dW}","{W} l'emporte d'un souffle","Un but d'écart, et la joie {dW}","{W} gagne à l'économie"],[" face {aL}"," contre {L}"," devant {L}",""]],
   m2:[["Nette victoire {dW}","{W} s'impose sans trembler","Succès solide {dW}","{W} fait le travail","{W} maîtrise son sujet","Victoire propre {dW}"],[" face {aL}"," contre {L}",", {L} sans réponse",""]],
   m3:[["Démonstration {dW}","{W} sans pitié","Correction en règle","{W} roule sur tout le monde","Leçon de jeu {dW}","{W} déroule","Carnage signé {W}"],[" : {L} en charrette"," face {aL}",", {L} humilié"," : {L} rentre à pied",""]],
-  nul:[["{A} et {B} dos à dos","Partage des points","Ni vainqueur ni vaincu","Statu quo","Match nul"],[" entre {A} et {B}",", {s}"," : seuls les guérisseurs ont gagné",""]]
+  nul:[["Dos à dos","Partage des points","Ni vainqueur ni vaincu","Statu quo","Match nul"],[" entre {A} et {B}",", {s}"," : seuls les guérisseurs ont gagné",""]]
 };
 const TITRES_PLUS={
   mort:["Le stade pleure {v}","{v} rejoint la grande tribune céleste","Adieu {v}, briseur de lignes","Larmes et chopes levées pour {v}","La ligue en deuil après la chute de {v}","Un dernier plaquage pour {v}"],
