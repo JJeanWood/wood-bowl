@@ -151,7 +151,7 @@ function vueDefi(){const moi=moiT();
   h+='<section class="bloc"><h2>'+(mien>sien?'Victoire':mien<sien?'Défaite':'Match nul')+' <small>contre '+esc((moiA?B:A).nom)+'</small></h2><div class="panneau affiche"><div class="duel">'+sc[0]+' – '+sc[1]+'</div><p style="text-align:center;margin:0 0 6px"><b>'+esc(A.nom)+'</b> contre <b>'+esc(B.nom)+'</b></p>'
     +'<p class="note">Sur '+st.N+' matchs simulés (moitié chez l\'un, moitié chez l\'autre) : <b>'+Math.round(st.v*100)+' % de victoires</b>, '+Math.round(st.n*100)+' % de nuls, '+Math.round(st.d*100)+' % de défaites. Score moyen '+st.bp.toFixed(1).replace('.',',')+' – '+st.bc.toFixed(1).replace('.',',')+'.</p>'
     +barreChances({v:st.v,n:st.n,d:st.d})+'</div></section>';
-  if(r.art)h+='<section class="bloc"><h2>Le récit</h2><div class="panneau lg-recit">'+r.art.paras.map(p=>'<p'+(p.but?' class="but"':'')+'><b>'+esc(p.m)+'</b> '+esc(p.t)+'</p>').join('')+'</div></section>';
+  if(r.art)h+='<section class="bloc"><h2>Le récit</h2><div class="panneau lg-recit">'+r.art.paras.map(p=>'<p'+(p.but?' class="but"':p.bl?' class="bl"':'')+'><b>'+esc(p.m)+'</b> '+esc(p.t)+'</p>').join('')+'</div></section>';
   return h}
 async function actionDefi(act){
   if(act==='defi-code'){defi.code=await codeDefi();defi.err='';rendre();return}
@@ -470,7 +470,7 @@ function pagesGazette(g){
     if(c.gain)h+='<p class="petit">Prime de coupe : +'+c.gain+' po.</p>';
     P.push({id:'coupe',court:'La coupe',html:h})}
   /* 3. Le récit, coupé en deux mi-temps s'il est long */
-  const para=p=>'<p class="'+(p.but?'but':'')+(p.sig?' sig-p':'')+'">'+(p.m?'<span class="min">'+p.m+'</span>':'')+(p.sig?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>';
+  const para=p=>'<p class="'+(p.but?'but':'')+(p.bl?' bl'+(p.bl>1?' mort':''):'')+(p.sig?' sig-p':'')+'">'+(p.m?'<span class="min">'+p.m+'</span>':'')+(p.sig?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>';
   /* récit long : coupé en deux pages de longueur voisine */
   const ps=a.paras,tot=ps.reduce((x,p)=>x+p.t.length,0);let coupe=-1;
   if(tot>900&&ps.length>3){let c=0;coupe=ps.findIndex(p=>(c+=p.t.length)>=tot/2);coupe=Math.min(ps.length-1,Math.max(1,coupe+1))}
@@ -542,7 +542,7 @@ function vueGazette(){
     +'<div class="folio">— '+(pageG+1)+' / '+P.length+' —</div></article>';
   const der=pageG===P.length-1;
   h+='<div class="gz-nav"><button class="discret" data-act="pageG" data-v="'+(pageG-1)+'" '+(pageG?'':'disabled')+' aria-label="Page précédente">‹ Préc.</button>'
-    +'<div class="points" aria-hidden="true">'+P.map((x,i)=>'<i class="'+(i===pageG?'on':'')+'"></i>').join('')+'</div>'
+    +'<div class="points">'+P.map((x,i)=>'<button class="pt'+(i===pageG?' on':'')+'" data-act="pageG" data-v="'+i+'" aria-label="Page '+(i+1)+'"'+(x.titre?' title="'+esc(x.titre)+'"':'')+'></button>').join('')+'</div>'
     +(der&&S.phase==='saison'&&!S.fini&&idx===S.gazettes.length-1?'<button class="discret or" data-act="vue" data-v="vestiaire">Au vestiaire ›</button>':'<button class="discret or" data-act="pageG" data-v="'+(pageG+1)+'" '+(der?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button>')+'</div>';
   sensG=0;
   return h;

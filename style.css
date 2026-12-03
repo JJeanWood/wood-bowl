@@ -1464,3 +1464,11 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 .affiche .duel-blasons{margin:2px 0}
 
 .album-filtres{flex-wrap:wrap;margin:6px 0 10px}.album-filtres button{font-size:12px}.album-filtres small{opacity:.7}
+
+/* LABO : gazette — blessures et morts en gras, points de pages cliquables */
+.gazette p.bl,.lg-recit p.bl{font-weight:700}
+.gazette p.bl.mort{font-weight:800}
+.gz-nav .points button.pt{width:14px;height:14px;padding:0;margin:0 2px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.gz-nav .points button.pt::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--trait);transition:transform .15s,opacity .15s}
+.gz-nav .points button.pt.on::after{background:var(--or);transform:scale(1.3)}
+.gz-nav .points button.pt:hover::after{background:var(--or)}
