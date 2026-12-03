@@ -458,3 +458,7 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - Après chaque match, une carte « Le tournant du match » (fin du direct et une de la gazette) : le choix de l'entraîneur qui a le plus pesé (plan, duel des plans, consigne, fraîcheur, marquage, composition, bonus…), avec « +11 chances de victoire sur 100 ». À défaut, la signature jouée (la vôtre ou la leur), sinon le verdict. Après une défaite : « La prochaine fois : … ».
 - Sa propre graine et sa propre mémoire de tournures : matchs, classements et joueurs identiques (test sur 6 parties de 3 saisons).
 - Gazette : les points de pages tenaient sur une colonne (largeur minimale des boutons) : corrigé. Les états d'équipe ne s'affichent plus en double dans « Pourquoi ? ».
+
+## Tutoriel incarné (03/12)
+- Le tutoriel est présenté par Barnabus Crâne-Fêlé, vieux nain, ancien pilier devenu intendant du club (portrait ComfyUI `wb_guide_barnabus`, même style que les légendes des amis). Ses 18 étapes sont réécrites dans sa voix, avec les mêmes règles et les mêmes chiffres.
+- Une flèche jaune encrée fait des allers-retours entre la bulle et la partie de l'écran dont il parle. La bulle ne recouvre plus la cible : la page défile si besoin, et pour une très grande cible seul le haut est éclairé.
