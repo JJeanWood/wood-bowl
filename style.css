@@ -1690,5 +1690,24 @@ html.theme-torches button.gros{background:radial-gradient(120% 140% at 50% 120%,
 html.theme-torches nav.onglets{background:linear-gradient(180deg,#43291a,#2a190f);border-top:2px solid #1d120a}
 html.theme-torches nav.onglets button{color:#a8957a;font-family:'Big Shoulders Display',sans-serif;font-weight:800}
 html.theme-torches nav.onglets button[aria-current="page"]{color:#e8862a;border-top-color:#e8862a}
+/* III bis · Le Stade aux torches, version fer et sang */
+html.theme-torchesfer{--fond:#100d0c;--planche:#1c1816;--planche-haut:#2c2621;--trait:#0a0807;--creme:#efe3c8;--creme-sourde:#a89a82;--or:#d4a537;--rouge:#a3180f}
+html.theme-torchesfer body{background-color:#100d0c;background-image:radial-gradient(60% 30% at 0% 0%,rgba(163,24,15,.3),transparent 70%),radial-gradient(60% 30% at 100% 0%,rgba(163,24,15,.3),transparent 70%),radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.5px);background-size:100% 100%,100% 100%,6px 6px;background-attachment:fixed;font-family:'Crimson Pro',serif}
+html.theme-torchesfer .panneau,html.theme-torchesfer .carte,html.theme-torchesfer .fiche{background:linear-gradient(180deg,#2c2621,#1c1816);border:2px solid #0a0807;border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.08)}
+html.theme-torchesfer .bloc>h2{font-family:'Big Shoulders Stencil Display',sans-serif;font-style:normal;font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:.06em;color:#d4a537}
+html.theme-torchesfer .bloc>h2::before{background:#a3180f;width:80px}
+html.theme-torchesfer .panneau>h3:first-child,html.theme-torchesfer .panneau>h3.rub{background:#151210;border:1px solid #000;box-shadow:inset 0 2px 3px rgba(0,0,0,.8);transform:none;color:#efe3c8;text-shadow:none;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:800;font-size:17px;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:2px}
+html.theme-torchesfer .entete::after{background:linear-gradient(90deg,transparent,#a3180f 30%,#e8bf55 50%,#a3180f 70%,transparent);height:2px}
+html.theme-torchesfer .affiche{background:linear-gradient(180deg,#2c2621,#1c1816);border-top:2px solid #d4a537}
+html.theme-torchesfer .affiche .duel{background:none;border:0;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:900;font-style:normal;letter-spacing:.06em;color:#efe3c8;text-shadow:0 2px 0 #000}
+html.theme-torchesfer .seg button,html.theme-torchesfer .discret,html.theme-torchesfer .icone{background:#151210;color:#efe3c8;border:1px solid #000;border-radius:2px;box-shadow:inset 0 -2px 0 rgba(255,255,255,.06),inset 0 2px 3px rgba(0,0,0,.8);font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+html.theme-torchesfer .seg button[aria-pressed="true"]{background:#a3180f;color:#efe3c8;box-shadow:0 0 14px rgba(163,24,15,.6)}
+html.theme-torchesfer button.gros{background:radial-gradient(120% 140% at 50% 120%,#e8bf55,#a3180f 45%,#5a0a06);color:#efe3c8;border:2px solid #0a0807;border-radius:3px;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:900;font-style:normal;text-transform:uppercase;font-size:21px;letter-spacing:.08em;box-shadow:0 0 22px rgba(163,24,15,.5),0 4px 0 #0a0807}
+html.theme-torchesfer nav.onglets{background:linear-gradient(180deg,#1c1816,#0b0908);border-top:2px solid #0a0807}
+html.theme-torchesfer nav.onglets button{color:#8f826d;font-family:'Big Shoulders Display',sans-serif;font-weight:800}
+html.theme-torchesfer nav.onglets button[aria-current="page"]{color:#d4a537;border-top-color:#a3180f}
+html.theme-torchesfer .entete::after{background:linear-gradient(90deg,transparent,#d4a537 20%,#a3180f 50%,#d4a537 80%,transparent)}
+html.theme-torchesfer .seg button[aria-pressed="true"]{border-color:#d4a537;color:#efe3c8}
+html.theme-torchesfer button.gros{border-color:#d4a537}
 /* la barre « Jouer la journée » + les onglets ne doivent jamais recouvrir le bas de la page */
 #app:has(.barre-jouer){padding-bottom:calc(200px + env(safe-area-inset-bottom))}
