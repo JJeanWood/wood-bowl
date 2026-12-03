@@ -1446,3 +1446,21 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
 .avis-recherche b{letter-spacing:.12em;font-size:13px;color:#8a1a10}
 .avis-recherche span{font-size:12.5px}
 .prime-choix{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}.prime-choix span{font-size:13px;opacity:.85}
+/* LABO : onglet Match resserré */
+details.feuille>summary,details.rap-det>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+details.feuille>summary::-webkit-details-marker,details.rap-det>summary::-webkit-details-marker{display:none}
+details.feuille>summary::before,details.rap-det>summary::before{content:'▸';opacity:.7}
+details.feuille[open]>summary::before,details.rap-det[open]>summary::before{content:'▾'}
+details.feuille>summary small,details.rap-det>summary small{opacity:.75;font-size:12px}
+details.rap-det{margin-top:8px;border-top:1px dashed #ffffff22;padding-top:6px}
+details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
+.seg.tactiques button.secret{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-color:var(--sc,#d9a520)}
+.seg.tactiques button.secret svg{flex:none}
+.seg.tactiques .neuf{position:absolute;top:-8px;right:-4px;font-size:9px;font-weight:800;padding:1px 5px;border-radius:7px;background:#e8453c;color:#fff;letter-spacing:.02em}
+.sig-joue .sig-bandeau{margin:8px 0 0}
+
+.vos-chances .lien.petit{display:block;margin:6px auto 0}
+.vos-chances .legende-ch{display:none}
+.affiche .duel-blasons{margin:2px 0}
+
+.album-filtres{flex-wrap:wrap;margin:6px 0 10px}.album-filtres button{font-size:12px}.album-filtres small{opacity:.7}
