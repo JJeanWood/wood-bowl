@@ -1711,3 +1711,7 @@ html.theme-torchesfer .seg button[aria-pressed="true"]{border-color:#d4a537;colo
 html.theme-torchesfer button.gros{border-color:#d4a537}
 /* la barre « Jouer la journée » + les onglets ne doivent jamais recouvrir le bas de la page */
 #app:has(.barre-jouer){padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+/* bouton « + stage » (une action) bien distinct de l'étiquette « En stage » (un état) */
+.stage-btn:not(.en):not(.fait){border:1px dashed var(--creme-sourde);color:var(--creme-sourde);text-transform:none;font-weight:700;opacity:.8}
+.stage-btn:not(.en):not(.fait):hover{border-style:solid;border-color:var(--or);color:var(--or);opacity:1}
+.stage-btn.en{background:var(--or);border-color:var(--or);color:var(--sur-or,#1c120a);cursor:default}
