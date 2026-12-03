@@ -1184,6 +1184,12 @@ function bandeauDivision(){
 }
 /* LABO : plan de jeu, schémas secrets découverts, maîtrise et plan de mi-temps */
 const NIV_MARQ=['','I','II','III'];
+/* LABO : la maîtrise en galons (un chevron doré par niveau, une étoile au niveau Signature) */
+function galons(n,cl){let h='';for(let i=0;i<3;i++){const y=27-i*7,d='M3 '+y+' L11 '+(y-5)+' L19 '+y,on=i<n;
+    h+=on?'<path d="'+d+'" fill="none" stroke="#1c120a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#f5c22a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 '+(y-.6)+' L11 '+(y-4.4)+'" stroke="#fff3b0" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>'
+      :'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>'}
+  if(n>=3)h+='<path d="M11 0.8 L12.6 4.2 L16.3 4.6 L13.5 7 L14.3 10.6 L11 8.8 L7.7 10.6 L8.5 7 L5.7 4.6 L9.4 4.2 Z" fill="#f5c22a" stroke="#1c120a" stroke-width="1.3" stroke-linejoin="round"/>';
+  return'<svg class="galons '+(cl||'')+'" viewBox="0 0 22 31" aria-label="'+MAIT_NOMS[n]+'" role="img">'+h+'</svg>'}
 function tacDispo(){const moi=moiT(),pm=prochainMatch(S,moi);const P=onzeDe(moi).tit.filter(p=>!p.temp);
   return TACTIQUE_IDS.concat(ouvert('sig')?schemasPossibles(moi,P,{dom:pm?pm.dom:true}):[])}
 /* LABO : le style du club, ses trois signatures les plus maîtrisées */
@@ -1191,7 +1197,7 @@ function styleSigs(T){const st=stratDe(T),top=SCHEMA_IDS.filter(k=>((st.xp||{})[
   const nM=top.filter(k=>maitrise(T,k)>=2).length,titre=[top.length?'Un style en rodage':'Un club en quête de style','Un style affirmé','Deux visages','Trois visages'][nM];
   const cases=[0,1,2].map(i=>{const k=top[i];
     if(k){const t=SCHEMAS[k],n=maitrise(T,k),s=seuilsDe(k),xp=(st.xp||{})[k]||0,av=n?s[n-1]:0,suiv=s[n],pct=suiv?Math.round(100*(xp-av)/(suiv-av)):100;
-      return'<div class="style-case" style="--sc:'+t.couleur+'">'+embleme(k,26)+'<b>'+esc(t.court||t.nom)+'</b><small>'+MAIT_NOMS[n]+'</small><span class="style-barre"><i style="width:'+pct+'%"></i></span></div>'}
+      return'<div class="style-case" style="--sc:'+t.couleur+'">'+embleme(k,26)+'<b>'+esc(t.court||t.nom)+'</b><small>'+galons(n,'en-ligne')+MAIT_NOMS[n]+'</small><span class="style-barre"><i style="width:'+pct+'%"></i></span></div>'}
     return'<div class="style-case libre"><span class="style-vide">?</span><b>À écrire</b><small>jouez une signature pour la faire progresser</small></div>'}).join('');
   return'<div class="style-club"><div class="style-titre">Le style du club : <b>'+titre+'</b></div><div class="style-cases">'+cases+'</div><p class="note">Rodée en 3 matchs, Maîtrisée en une demi-saison, Signature en une saison.</p></div>'}
 function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
@@ -1205,7 +1211,7 @@ function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
 function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
   if(!L.includes(cur))cur='equilibre';
   const neuf=k=>SCHEMAS[k]&&!((moi.strat||{}).carnet||[]).includes(k);
-  const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<sup class="niv">'+NIV_MARQ[n]+'</sup>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
+  const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<span class="ecusson">'+galons(n)+'</span>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
   let h='<div class="seg tactiques">'+L.map(bt).join('')+'</div>';
   h+='<p class="effet">'+esc(descTac(moi,cur))+'</p>'+(SCHEMAS[cur]?blocSignature():'');
   const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
@@ -1262,8 +1268,8 @@ function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];cons
     if(!dec){const vu=(st.vus||[]).includes(k),rum=(st.rum||[]).includes(k);
       if(poss)return'<div class="sigc cachee possible" style="--sc:'+t.couleur+'"><div class="sigc-face">'+art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><i>'+esc(t.cond)+'</i>'+momentHTML(t)+'</div><span class="badge-poss">Nouveau ! Jouable avec vos titulaires</span></div></div>';
       return'<div class="sigc cachee'+(vu?' vue':'')+'" style="--sc:'+t.couleur+'"><div class="sigc-face">'+(vu?art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><i>Vue chez un adversaire</i><span>'+esc(t.desc)+'</span></div>':'<div class="sigc-art ombre"><span class="sigc-q">?</span></div><div class="sigc-nom"><b>???</b></div><div class="sigc-corps">'+(rum?'<span class="rum">« '+esc(t.rumeur)+' »</span>':'<span>Pas encore découverte.</span>')+'</div>')+'</div></div>'}
-    const face='<div class="sigc-face">'+art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b>'+(n?'<sup>'+NIV_MARQ[n]+'</sup>':'')+'</div><div class="sigc-corps"><i>'+esc(t.cond)+'</i>'+momentHTML(t)
-      +'<div class="sigc-niv">'+[0,1,2].map(i=>'<em class="'+(n>i?'on':'')+'"></em>').join('')+'<small>'+MAIT_NOMS[n]+'</small></div></div>'
+    const face='<div class="sigc-face">'+art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><i>'+esc(t.cond)+'</i>'+momentHTML(t)
+      +'<div class="sigc-niv">'+galons(n)+'<small>'+MAIT_NOMS[n]+'</small></div></div>'
       +(poss?'<span class="badge-poss">Jouable avec vos titulaires</span>':'')+'</div>';
     const dos='<div class="sigc-dos"><div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><span>'+esc(t.desc)+'</span>'+profilHTML(t)+paliersHTML(moi,k)+'<p class="prix"><b>Le revers :</b> '+esc(t.prix)+'</p>'+(t.parade?'<p class="prix"><b>La parade :</b> '+esc(t.parade)+'</p>':'')+'<p class="rum">« '+esc(t.rumeur)+' »</p></div></div>';
     return'<div class="sigc'+(ado?' adoptee':'')+(poss?' possible':'')+(ret?' ret':'')+'" style="--sc:'+t.couleur+'"><button class="sigc-btn" data-act="sigFlip" data-v="'+k+'" aria-label="Retourner la carte '+esc(t.nom)+'">'+(ret?dos:face)+'</button>'+'</div>'}).join('')+'</div>';
@@ -1272,7 +1278,7 @@ function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];cons
     if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(e.rumeur)+'</span></div>';
     return'<div class="carnet-case vide"><b>?</b><span>Pas encore découvert</span></div>'}).join('')+'</div></details>';
   {const act=new Set(etatsDe(moi,onzeDe(moi).tit).map(e=>e.id));h+='<details class="carnet-plus"><summary class="soustitre">États d\'équipe et plans classiques</summary><div class="carnet-grille">'+ETATS.map(e=>'<div class="carnet-case '+(act.has(e.id)?'connu':(e.mal?'vu mal':'vu'))+'"><b>'+esc(e.nom)+'</b><span><i>'+esc(e.cond)+'.</i> '+esc(e.effet||'')+'.</span></div>').join('')+'</div>'
-    +'<div class="carnet-grille" style="margin-top:8px">'+TACTIQUE_IDS.map(k=>{const n=maitrise(moi,k);return'<div class="carnet-case connu"><b>'+esc(TACTIQUES[k].nom)+(n?' <sup class="niv">'+NIV_MARQ[n]+'</sup>':'')+'</b><span>Maîtrise : '+MAIT_NOMS[n]+(n>=3&&SIGNATURE[k]?'. '+esc(SIGNATURE[k]):'')+'</span></div>'}).join('')+'</div></details>'}
+    +'<div class="carnet-grille" style="margin-top:8px">'+TACTIQUE_IDS.map(k=>{const n=maitrise(moi,k);return'<div class="carnet-case connu"><b>'+esc(TACTIQUES[k].nom)+(n?galons(n,'en-ligne'):'')+'</b><span>Maîtrise : '+MAIT_NOMS[n]+(n>=3&&SIGNATURE[k]?'. '+esc(SIGNATURE[k]):'')+'</span></div>'}).join('')+'</div></details>'}
   return h+'</div></div>'}
 /* les signatures que vos titulaires permettent, en tête de l'onglet Match, avec le geste du jour */
 function blocSignature(){const moi=moiT(),st=stratDe(moi);
@@ -1288,7 +1294,7 @@ function blocSignature(){const moi=moiT(),st=stratDe(moi);
     if(joue&&t.geste==='gadget'){const nb=eff>=2?2:1;sg.gadgets=(sg.gadgets||[]).filter(x=>GADGETS[x]).slice(0,nb);
       geste='<div class="sig-geste"><span class="t">La boîte à malices'+(nb>1?' (deux gadgets)':'')+'</span><div class="sig-choix gadgets">'+Object.keys(GADGETS).map(g=>'<button data-act="sigGadget" data-v="'+g+'" aria-pressed="'+sg.gadgets.includes(g)+'"><b>'+GADGETS[g].nom+'</b><small>'+GADGETS[g].desc+'</small></button>').join('')+'</div>'+(sg.gadgets.length?'':'<small class="sig-def">Sans choix, les gobelins piochent au hasard.</small>')+'</div>'}
     return'<div class="sig-bandeau'+(joue?' joue':'')+'" style="--sc:'+t.couleur+'">'+embleme(k,46)+'<div class="sig-txt"><span class="sig-k">'+(neuf?'Nouvelle signature':'Votre signature')+'</span><b>'+esc(t.nom)+'</b>'
-      +'<span class="sig-pal">'+MAIT_NOMS[n]+' · '+(MOMENTS[t.moment]||'')+'</span>'+(suiv?'<span class="sig-barre"><i style="width:'+Math.max(4,Math.min(100,pct))+'%"></i></span><small>Encore '+Math.max(1,Math.ceil(suiv-xp))+' match'+(Math.ceil(suiv-xp)>1?'s':'')+' environ avant « '+MAIT_NOMS[n+1]+' » (plus vite en gagnant)</small>':'')
+      +'<span class="sig-pal">'+galons(n,'en-ligne')+MAIT_NOMS[n]+' · '+(MOMENTS[t.moment]||'')+'</span>'+(suiv?'<span class="sig-barre"><i style="width:'+Math.max(4,Math.min(100,pct))+'%"></i></span><small>Encore '+Math.max(1,Math.ceil(suiv-xp))+' match'+(Math.ceil(suiv-xp)>1?'s':'')+' environ avant « '+MAIT_NOMS[n+1]+' » (plus vite en gagnant)</small>':'')
       +'</div>'
       +geste+'<details class="sig-det"><summary>Ce qu\'elle fait</summary><p>'+esc(t.desc)+'</p>'+paliersHTML(moi,k)+'<p class="prix"><b>Le revers :</b> '+esc(t.prix)+'</p>'+(t.parade?'<p class="prix"><b>La parade adverse :</b> '+esc(t.parade)+'</p>':'')+'</details></div>'}).join('')+'</div>'}
 /* LABO : la tête mise à prix, depuis la fiche d'un joueur adverse */

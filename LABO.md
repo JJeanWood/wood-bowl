@@ -462,3 +462,7 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 ## Tutoriel incarné (03/12)
 - Le tutoriel est présenté par Barnabus Crâne-Fêlé, vieux nain, ancien pilier devenu intendant du club (portrait ComfyUI `wb_guide_barnabus`, même style que les légendes des amis). Ses 18 étapes sont réécrites dans sa voix, avec les mêmes règles et les mêmes chiffres.
 - Une flèche jaune encrée fait des allers-retours entre la bulle et la partie de l'écran dont il parle. La bulle ne recouvre plus la cible : la page défile si besoin, et pour une très grande cible seul le haut est éclairé.
+
+## Maîtrise en galons (03/12)
+- Un chevron doré cerné d'encre par niveau (Rodée, Maîtrisée), trois chevrons et une étoile pour « Signature ». Ils remplacent le « I / II / III » encadré et les traits gris.
+- Plans de jeu : écusson cousu sur le bord du bouton. Signature jouée, album, carnet, style du club : galons devant le nom du niveau. Barres de progression dorées.
