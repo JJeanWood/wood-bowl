@@ -1715,3 +1715,5 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .stage-btn:not(.en):not(.fait){border:1px dashed var(--creme-sourde);color:var(--creme-sourde);text-transform:none;font-weight:700;opacity:.8}
 .stage-btn:not(.en):not(.fait):hover{border-style:solid;border-color:var(--or);color:var(--or);opacity:1}
 .stage-btn.en{background:var(--or);border-color:var(--or);color:var(--sur-or,#1c120a);cursor:default}
+.contrat-ombres{border-left:3px solid #8a5ab8;padding-left:8px;color:var(--creme)}
+.contrat-ombres b{color:#c9a2f0}
