@@ -1073,7 +1073,7 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
   if(S.decouverte&&!modeSimple()&&prochainPalier())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p>';
   const fin=()=>'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe();
   if(modeSimple())return h+blocModeSimple(c,r)+fin();
-  h+='<section class="bloc m-plan"><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button> <button class="lien petit" data-act="carnet">album</button></span>'+planDeJeu(moi,c,r)+'</section>';
+  h+='<section class="bloc m-plan"><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'+planDeJeu(moi,c,r)+'</section>';
   /* les ordres, en étiquettes */
   const nbO=Object.keys(ordresValides(S)).length,mt=c.mt||{},nbMt=['devant','egal','mene'].filter(k=>mt[k]).length,oj=blocOrdresJoueurs(moi,cible,adv);
   const E=[['marque','cible','Marquage',c.marque?esc((adv.joueurs.find(p=>p.id===c.marque)||{nom:'?'}).nom.split(' ')[0]):'personne']];
@@ -1098,7 +1098,11 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
   const rang=k=>!pred?0:batT(k,pred)?0:batT(pred,k)?2:1;
   const tri=L.slice().sort((a,b)=>rang(a)-rang(b));
   return'<p class="m-eux">'+eux+'</p><div class="seg m-plans">'+tri.map(k=>{const e=etat(k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span class="m-pl-t">'+esc(nomCourt(k))+'<small class="'+e[0]+'">'+e[1]+'</small></span></button>'}).join('')+'</div>'
-    +fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'')}
+    +autresSignatures(moi,L)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'')}
+/* les signatures déjà découvertes mais pas jouables avec les titulaires de ce soir, et ce qu'il leur faut */
+function autresSignatures(moi,L){const st=moi.strat||{},A=SCHEMA_IDS.filter(k=>(st.carnet||[]).includes(k)&&!L.includes(k)),n=(st.carnet||[]).length,tot=SCHEMA_IDS.length+SECRET_IDS.length;
+  return'<div class="m-autres">'+(A.length?'<span class="m-autres-t">Vos autres signatures, pas jouables ce soir :</span>'+A.map(k=>'<span class="m-sig-off">'+pointCoul(k)+'<b>'+esc(nomCourt(k))+'</b><small>il faut '+esc(SCHEMAS[k].cond)+'</small></span>').join(''):'')
+    +'<button class="m-et" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+n+' / '+tot+'</b></span></button></div>'}
 /* la roue des couleurs, en simple dessin (pour « qui bat qui ? ») */
 function roueStatique(){const pos=[[170,6],[282,108],[246,236],[94,236],[58,108]];
   return'<svg class="roue5" viewBox="0 -4 340 290" role="img" aria-label="Chaque couleur bat celle vers laquelle pointe sa flèche"><defs><marker id="rcs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="rc-pt" d="M0,0L10,5L0,10z"/></marker></defs>'

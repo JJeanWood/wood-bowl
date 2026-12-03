@@ -1870,3 +1870,10 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .e-cons{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--or)}
 .seg.e-btns button[aria-pressed="true"] .e-cons{background:var(--fond)}
 .e-out{font-size:13px;color:var(--creme-sourde)}
+/* les pastilles passent à la ligne au lieu de sortir de l'écran */
+.m-pas{flex-wrap:wrap;overflow:visible}
+.m-autres{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.m-autres-t{font-size:13px;color:var(--creme-sourde)}
+.m-sig-off{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:5px 9px;border:1px dashed var(--trait);border-radius:8px;opacity:.75}
+.m-sig-off b{font-family:var(--etroit);text-transform:uppercase;letter-spacing:.03em}.m-sig-off small{color:var(--creme-sourde);font-size:12px}
+.m-autres .m-et{align-self:flex-start;margin-top:2px}
