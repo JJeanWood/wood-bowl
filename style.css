@@ -1738,3 +1738,9 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .roue-bloc.genres .roue{max-width:280px}
 .roue-bloc.genres .rn text{font-size:11.5px}
 .seg.tactiques.sigs-roue{margin-top:6px}
+/* LABO : le Livre d'Or */
+.livre-grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.exploit{border:1px dashed #5a4630;border-radius:8px;padding:7px 8px;opacity:.7}
+.exploit b{display:block;font-size:13.5px}.exploit small{display:block;font-size:11.5px;color:var(--creme-sourde);line-height:1.35}
+.exploit.ok{border:1px solid var(--or);opacity:1;background:rgba(242,184,28,.08)}.exploit.ok b{color:var(--or)}
+.panneau.chine .carte{margin-bottom:6px}

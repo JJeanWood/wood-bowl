@@ -629,9 +629,32 @@ function filtresMarche(){
     +'<label>Peuple '+sel('race',filtreR,[['tous','Tous']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])))+'</label>'
     +'<label>Cadre '+sel('cadre',filtreC,FILTRE_CADRE)+'</label></div>';
 }
+/* LABO : la mission du chineur */
+let chineP='Cogneur',chineR='';
+function blocChine(moi){if(S.multi||S.enLigue||!ouvert('coups'))return'';const g=G(S,moi),c=g.chine;
+  let h='<section class="bloc"><h2>Mission du chineur <small>un joueur sur mesure</small></h2><div class="panneau chine">';
+  if(!chineDispo(S,moi))return h+'<p class="note" style="margin:0">Embauchez un chineur (onglet Club) : il pourra partir chercher pour vous un joueur précis, au niveau de votre équipe.</p></div></section>';
+  if(c&&c.trouves){h+='<p style="margin:0 0 8px">'+esc(moi.staff.chin.nom)+' est rentré avec deux candidats '+(c.race?esc(RACES[c.race].pl.toLowerCase())+' ':'')+'au poste de '+c.poste.toLowerCase()+'. Ses notes sont sûres : il les a vus jouer.</p><div class="effectif">'
+      +c.trouves.map(p=>'<div class="carte">'+vignette(p,'#c9a227')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><div style="font-size:13px;color:var(--creme-sourde)">'+p.poste+' '+esc(nomPeuple(p).toLowerCase())+' · note '+notePoste(p)+' · FOR '+p.f+' · VIT '+p.v+' · ADR '+p.t+'</div><div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+ageCourt(p)+'</div></div>'
+        +'<div class="achat"><div class="prix-po num">'+prixChine(p)+' po</div><button class="discret or" data-act="chine-signer" data-id="'+p.id+'"'+(moi.or<prixChine(p)||moi.joueurs.length>=MAX_EFFECTIF?' disabled':'')+'>Signer</button></div></div>').join('')
+      +'</div><p class="note">Vous ne pouvez en signer qu\'un. <button class="lien" data-act="chine-renoncer">Renoncer aux deux</button></p>';
+    return h+'</div></section>'}
+  if(c){const rest=Math.max(1,c.fin-(S.saison*100+(S.jour||0)));return h+'<p style="margin:0">'+esc(moi.staff.chin.nom)+' est parti chercher '+(c.race?'un '+c.poste.toLowerCase()+' '+esc(RACES[c.race].nom.toLowerCase()):'un '+c.poste.toLowerCase())+'. Retour dans '+pl(rest,'journée')+'.</p></div></section>'}
+  const cout=coutChine(S,moi);
+  h+='<p style="margin:0 0 8px">Votre chineur part chercher <b>exactement</b> le joueur qu\'il vous faut, au niveau de votre équipe (note '+niveauEquipe(moi)+'), parfois mieux. Il revient au bout de '+pl(delaiChine(moi),'journée')+' avec deux candidats, à signer au prix du marché.</p>'
+    +'<div class="ligne-boutons"><label class="lg-mini">Poste <select data-act="chine-p">'+POSTE_IDS.map(k=>'<option'+(k===chineP?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+    +'<label class="lg-mini">Peuple <select data-act="chine-r"'+(chineP==='Pilier'?' disabled':'')+'><option value="">Peu importe</option>'+RACE_IDS.map(k=>'<option value="'+k+'"'+(k===chineR?' selected':'')+'>'+esc(RACES[k].nom)+'</option>').join('')+'</select></label></div>'
+    +'<button class="discret or" data-act="chine-go" style="margin-top:8px"'+(moi.or<cout?' disabled':'')+'>Envoyer en mission ('+cout+' po)</button>';
+  return h+'</div></section>'}
+/* LABO : acheter chez un rival */
+function blocRival(p,T){const moi=moiT(),e=achatRivalPossible(S,moi,T,p),prix=prixRival(S,T,p);
+  if(e&&/légende|passage|amis/.test(e))return'';
+  return'<div class="panneau compact rival-achat" style="margin-top:10px"><b>L\'acheter à '+esc(T.court)+'</b><p class="note" style="margin:4px 0 8px">Une offre qu\'on ne refuse pas : '+prix+' po. '+esc(T.court)+' recrutera un remplaçant et vous en gardera rancune. '+RIVAUX_MAX+' achats de ce genre par saison au plus.</p>'
+    +(e?'<p class="note alerte" style="margin:0">'+esc(e)+'</p>':'<button class="discret or" data-act="rival-acheter" data-id="'+p.id+'"'+(moi.or<prix?' disabled':'')+'>Acheter pour '+prix+' po</button>')+'</div>'}
 function vueMarche(){
   const moi=moiT();let h=boutonTiroir();
   if(S.phase==='inter')h+=vueEchanges();
+  h+=blocChine(moi);
   const manque=postesManquants(moi);const n=niv(moi,'chin');
   h+='<section class="bloc"><h2>Agents libres <small>renouvelés à chaque journée</small></h2>';
   h+='<div class="panneau" style="margin-bottom:10px"><p style="margin:0;font-size:14.5px">'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b> (repère : 3 cogneurs, 2 coureurs, 1 passeur).':'Votre effectif couvre tous les postes.')+'</p>'
@@ -706,7 +729,7 @@ function vueClubComplet(){
 }
 function rancunesFiche(p){const L=(p.rancunes||[]).filter(rancuneActive);if(!L.length)return'';
   return'<div class="savoir"><small>Rancunes</small>'+L.map(r=>'Contre <b>'+esc(r.nom)+'</b> ('+esc(r.club)+'), qui l\'a '+(r.sev==='grave'?'gravement blessé':'blessé')+(p.sexe==='f'?'e':'')+' en saison '+r.s+'.').join('<br>')+'<br><span class="note">Quand ils se retrouvent sur le terrain, '+ilElleP(p,'il','elle')+' le cherche.</span></div>'}
-function trouver(id){for(const T of S.teams){const p=T.joueurs.find(p=>p.id===id);if(p)return{p,T}}const p=S.marche.find(p=>p.id===id);return p?{p,T:null}:null}
+function trouver(id){for(const T of S.teams){const p=T.joueurs.find(p=>p.id===id);if(p)return{p,T}}const p=S.marche.find(p=>p.id===id);if(p)return{p,T:null};const c=S.teams[0]&&!S.multi?(G(S,S.teams[0]).chine||{}).trouves:null;const q=c&&c.find(x=>x.id===id);return q?{p:q,T:null}:null}
 function vueFiche(){
   const moi=moiT();const o=trouver(fiche);if(!o){fiche=null;return''}
   const p=o.p,T=o.T,mien=T&&T.id===0;const c=T?T.couleur:'#7a6650';const t=tamponDe(p);
@@ -737,7 +760,7 @@ function vueFiche(){
       +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
-  if(!mien)h+=blocPrime(p);
+  if(!mien)h+=blocPrime(p)+(T&&!S.multi&&!S.enLigue&&!estH(T)?blocRival(p,T):'');
   if(!mien)h+='<div class="actions"><button class="discret" data-act="danger" data-id="'+p.id+'">'+(dangerDe(p.id)?'Dangerosité notée : '+cranesSvg(dangerDe(p.id))+' · changer':cranesSvg(1)+' Noter comme dangereux')+'</button></div>';
   return h+'<div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
 }
@@ -872,6 +895,12 @@ function medaillesHTML(){const M=medaillesGagnees(),n=MEDAILLES.filter(m=>M[m[0]
   return'<section class="bloc"><h2>Médailles de manager <small>'+n+' / '+MEDAILLES.length+'</small></h2><div class="panneau"><p class="note" style="margin-top:0">Gagnées pour de bon, toutes parties confondues.</p><div class="medailles">'+MEDAILLES.map(([k,t,d])=>'<div class="medaille'+(M[k]?' oui':'')+'"><span class="med-ico">'+(M[k]?'🏅':'🔒')+'</span><b>'+t+'</b><small>'+d+'</small></div>').join('')+'</div></div></section>'}
 function vueMedaille(){const m=MEDAILLES.find(x=>x[0]===medNouv[0]);if(!m){medNouv.shift();return''}
   return'<div class="toast-med" role="status"><span class="med-ico">🏅</span><span><small>Médaille de manager</small><b>'+m[1]+'</b><i>'+m[2]+'</i></span><button class="discret" data-act="medOk">OK</button></div>'}
+/* LABO : le Livre d'Or, les grands exploits d'une carrière */
+function livreHTML(){if(S.multi||S.enLigue)return'';majLivre(S);const L=S.livre||{},moi=moiT(),n=LIVRE.filter(x=>L[x.k]).length;
+  return'<section class="bloc"><h2>Le Livre d\'Or <small>'+n+' / '+LIVRE.length+' exploits</small></h2><div class="panneau livre">'
+    +'<p class="note" style="margin:0 0 8px">Les grands exploits d\'une carrière. Chacun rapporte de la popularité, et la gazette en parle.</p><div class="livre-grille">'
+    +LIVRE.map(x=>{const ok=L[x.k];return'<div class="exploit'+(ok?' ok':'')+'"><b>'+(ok?'🏆 ':'')+esc(x.nom)+'</b><small>'+esc(x.desc)+(ok?' · saison '+ok:x.prog?' · '+x.prog(S,moi):'')+'</small></div>'}).join('')
+    +'</div></div></section>'}
 function museeHTML(){
   if(S.enLigue)return'';
   const M=S.musee||[],R0=S.records||{},RT=S.retires||[];
@@ -1522,7 +1551,7 @@ function vueClub(){
   if(!tabs.some(t=>t[0]===sous.club))sous.club='finances';
   const tout=vueClubComplet();
   const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée|Médailles/,staff:/Staff|Encadrement|Sponsor/,options:/Apparence/}[sous.club];
-  if(sous.club==='defi')return barreSous('club',tabs)+vueDefi();
+  if(sous.club==='defi')return barreSous('club',tabs)+vueDefi()+livreHTML();
   let h=barreSous('club',tabs)+sections(tout,g);
   if(sous.club==='options'&&window.LABO&&typeof LEG_AMIS!=='undefined')h+='<section class="bloc"><h2>Labo : légendes des amis</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : la légende frappe à la porte de votre club (rebondissement dans le Vestiaire).</p><div class="ligne-boutons">'+LEG_AMIS.map(l=>'<button class="discret or" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join('')+'</div></div></section>';
   if(sous.club==='options')h+='<section class="bloc"><h2>Taille du texte</h2><div class="panneau">'+blocTexte()+'</div></section>';
@@ -1857,6 +1886,10 @@ function action0(b,ev){
     case'ok':message=null;break;
     case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}(S.fame||[]).forEach(e=>{if(e.pid===p.id||(e.pid==null&&e.nom===p.nom&&e.tete===p.tete))e.nom=n.slice(0,28)});p.nom=n.slice(0,28)}fiche=null;break}
     case'stage-go':{const pid=stageVu!==null?stageVu:fiche;const p=moi.joueurs.find(p=>p.id===pid),x=STAGES[v];stageVu=null;if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Il manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'. Un seul stage par saison.','Payer '+x.cout+' po',()=>{const r=envoyerEnStage(S,v,p.id);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{Son.jouer('piece');informer('Retour de stage',esc(r.msg))}});break}
+    case'chine-go':{const cout=coutChine(S,moi);demander('Envoyer le chineur en mission ?','Il part chercher un '+chineP.toLowerCase()+(chineR?' '+RACES[chineR].nom.toLowerCase():'')+' au niveau de votre équipe. Coût : <b>'+cout+' po</b>, non remboursables. Retour dans '+pl(delaiChine(moi),'journée')+'.','Payer '+cout+' po',()=>{const e=lancerChine(S,moi,chineP,chineR);if(e)informer('Mission impossible',esc(e));else{Son.jouer('piece');sauver();rendre()}});break}
+    case'chine-signer':{const p=((G(S,moi).chine||{}).trouves||[]).find(x=>x.id===id);if(!p)break;demander('Signer '+p.nom+' ?','Prix : <b>'+prixChine(p)+' po</b>, puis '+salaire(p)+' po par match. L\'autre candidat repart.','Signer pour '+prixChine(p)+' po',()=>{const e=signerChine(S,moi,id);if(e)informer('Impossible',esc(e));else{fiche=null;Son.jouer('piece');informer('Bienvenue au club',esc(p.nom)+' arrive tout de suite et s\'entraîne avant le prochain match.','piece')}sauver();rendre()});break}
+    case'chine-renoncer':demander('Renoncer aux deux candidats ?','Le chineur sera libre pour une nouvelle mission. La somme versée n\'est pas rendue.','Renoncer',()=>{G(S,moi).chine=null;sauver();rendre()});break;
+    case'rival-acheter':{const o=trouver(id);if(!o||!o.T)break;const V=o.T,p=o.p,prix=prixRival(S,V,p);demander('Acheter '+p.nom+' ?',esc(V.court)+' le lâche pour <b>'+prix+' po</b>. Il vous coûtera ensuite '+salaire(p)+' po par match.','Payer '+prix+' po',()=>{const e=acheterRival(S,moi,V,id);if(e)informer('Pas de vente',esc(e));else{fiche=null;Son.jouer('piece');informer('Coup de tonnerre au mercato',esc(p.nom)+' quitte '+esc(V.court)+' pour vous rejoindre. Là-bas, on ne l\'oubliera pas.','piece')}sauver();rendre()});break}
     case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{if(p.blesse>0&&moi.or>=COUT_SOIN&&!dejaSoigne(S,p)){moi.or-=COUT_SOIN;p.blesse--;p.soinJ=cleSoin(S);Son.jouer('piece')}});break}
     case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const m=decisionDepart(S,p,v==='filer'?'filer':v);if(v!=='promettre')fiche=null;informer('Décision prise',m)};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?(gratuitDe(p)?'Venu gratuitement, il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Arrivé depuis moins de '+MATCHS_AVANT_REVENTE+' matchs (encore '+(MATCHS_AVANT_REVENTE-p.arr)+'), son départ ne rapporte rien. Vous économisez '):'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){const g=indemnite(p);moi.or+=g;moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null;animDepart(p,g)}});break}
@@ -2000,6 +2033,8 @@ document.addEventListener('change',ev=>{
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
   if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else O[id]={k:b.value[0]==='c'?'cible':'garde',id:Number(b.value.slice(2))};Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='chine-p'){chineP=b.value;if(chineP==='Pilier')chineR='';Son.toucher();rendre();return}
+  if(b.dataset.act==='chine-r'){chineR=b.value;Son.toucher();return}
   if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauver();rendre();return}
   if(b.dataset.act!=='marque'||!S)return;
   S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();

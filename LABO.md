@@ -469,3 +469,10 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 
 ## Quatre identités en thème (03/12)
 - Réglages › Apparence : quatre nouveaux thèmes tirés des maquettes : « La Gazette du Royaume » (parchemin, gothique, tickets), « Programme du tournoi » (encre d'or sur pierre noire), « La Carte » (cartes crème sur la pelouse de nuit), « Le Stade aux torches » (bois, tuiles au pochoir, flamme). Maquettes : canevas « Wood Bowl : maquettes d'ambiance ».
+
+## Roue des plans et fin de partie (03/12, soir) — dans le Labo
+- **Roue des plans** : les 5 plans en boucle (Au sol → Contre → Pressing → Aérien → Mur → Au sol), Équilibré au centre. En vert ce que votre plan bat, en rouge ce qui le bat.
+- **Ordre entre signatures** : une deuxième roue, celle des genres (Brutales → Rusées → Fourbes → Défensives → Offensives → Brutales), le Chaos au centre. Une signature contre celles du genre suivant (même bonus que les plans de base : environ +0,3 point par match). Les genres sans signature possible sont grisés.
+- **Mission du chineur** (Marché, solo, avec un chineur embauché) : on choisit poste et peuple, on paie (40 po + 2,5 po par point de niveau d'équipe au-dessus de 50), il revient en 2 journées (1 au niveau Excellent) avec deux candidats au niveau de l'équipe, notes sûres, à signer au prix du marché + 10 %.
+- **Acheter chez les rivaux** (fiche d'un joueur d'un club de l'ordinateur) : 2 à 3 fois sa valeur, 2 achats par saison au plus, pas les légendes. Le vendeur touche 80 %, recrute un remplaçant et garde rancune.
+- **Le Livre d'Or** (Club › Défi) : 12 grands exploits de carrière (titres, doublé, trois de suite, invaincu, champion avec deux mises, Maestro, Tour du monde, Centurion, Fidèle, Grand Train…). +3 de popularité chacun, et la gazette en parle.
