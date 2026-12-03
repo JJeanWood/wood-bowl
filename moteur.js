@@ -345,7 +345,10 @@ function adopter(T,k){const st=stratDe(T);if(!SCHEMAS[k]||!st.carnet.includes(k)
 function sigARemplacer(T){const st=stratDe(T);return (st.adopt||[]).slice().sort((a,b)=>((st.xp||{})[a]||0)-((st.xp||{})[b]||0))[0]}
 function delaisser(T,k){const st=stratDe(T);st.adopt=(st.adopt||[]).filter(x=>x!==k);if(st.xp)st.xp[k]=0;if(st.max)st.max[k]=0}
 /* qui bat qui, schémas compris */
-const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)};
+/* LABO : entre signatures, l'ordre des genres (même boucle que les stratégies de base ; le Chaos, imprévisible, reste au centre) */
+const GENRE_BAT={brutale:'rusée',rusée:'fourbe',fourbe:'défensive',défensive:'offensive',offensive:'brutale'};
+const genreBat=(a,b)=>{const A=SCHEMAS[a],B=SCHEMAS[b];return!!(A&&B&&GENRE_BAT[A.genre]===B.genre)};
+const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)||genreBat(a,b)};
 /* les états secrets : passifs, ils s'activent tout seuls et se découvrent en jouant */
 const ETATS_SECRETS={
   briscards:{nom:'Les Briscards',cond:'4 vétérans titulaires',effet:'+3 % en défense, et +8 % partout dans le dernier quart d\'heure : ils savent finir un match',def:1.03,rumeur:'Les vieux briscards, dit-on, ne valent rien pendant une heure. Puis le dernier quart d\'heure arrive.'},

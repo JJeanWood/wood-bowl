@@ -1717,3 +1717,24 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .stage-btn.en{background:var(--or);border-color:var(--or);color:var(--sur-or,#1c120a);cursor:default}
 .contrat-ombres{border-left:3px solid #8a5ab8;padding-left:8px;color:var(--creme)}
 .contrat-ombres b{color:#c9a2f0}
+/* LABO : la roue des plans */
+.roue-bloc{margin:6px 0 4px}
+.roue{display:block;width:100%;max-width:330px;margin:0 auto;touch-action:manipulation}
+.roue .rf{stroke:#6b5a3e;stroke-width:2.2}.roue .rf.v{stroke:#97c459;stroke-width:4}.roue .rf.r{stroke:#f09595;stroke-width:4}
+.roue .rm.n path{fill:#6b5a3e}.roue .rm.v path{fill:#97c459}.roue .rm.r path{fill:#f09595}
+.roue .rn circle{fill:#3a2a18;stroke:#8a6a3a;stroke-width:2}
+.roue .rn text{fill:var(--creme,#f3e6c8);font-size:13px;font-weight:700;text-anchor:middle;pointer-events:none}
+.roue .rn text.et{fill:var(--or,#f2b81c);font-size:10px;letter-spacing:1px}
+.roue .rn[data-act]{cursor:pointer}
+.roue .rn circle.cons{stroke:var(--or,#f2b81c);stroke-dasharray:4 3}
+.roue .rn.cen circle{fill:#2c2c2a;stroke:#888780}.roue .rn.cen text{font-size:11.5px}
+.roue .rn.sel circle{fill:var(--or,#f2b81c);stroke:var(--or,#f2b81c)}.roue .rn.sel text{fill:#2a1d10}
+.roue .rn.v circle{fill:#27500a;stroke:#97c459}.roue .rn.v text{fill:#c0dd97}
+.roue .rn.r circle{fill:#791f1f;stroke:#f09595}.roue .rn.r text{fill:#f7c1c1}
+.roue .rn.off{opacity:.45}
+.roue .rn[data-act]:focus-visible circle{stroke:#fff;stroke-width:3}
+.roue-leg{text-align:center;font-size:12px;margin:2px 0 0;opacity:.85}.roue-leg .v{color:#97c459}.roue-leg .r{color:#f09595;margin-left:10px}
+.roue-t{text-align:center;font-size:13px;font-weight:700;color:var(--or);margin:10px 0 0}
+.roue-bloc.genres .roue{max-width:280px}
+.roue-bloc.genres .rn text{font-size:11.5px}
+.seg.tactiques.sigs-roue{margin-top:6px}

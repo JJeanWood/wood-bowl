@@ -1208,17 +1208,43 @@ function styleSigs(T){const st=stratDe(T),top=SCHEMA_IDS.filter(k=>((st.xp||{})[
   return'<div class="style-club"><div class="style-titre">Le style du club : <b>'+titre+'</b></div><div class="style-cases">'+cases+'</div><p class="note">Rodée en 3 matchs, Maîtrisée en une demi-saison, Signature en une saison.</p></div>'}
 function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
   let d=t.desc;
-  if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'')}
+  if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'');const g=(SCHEMAS[k]||{}).genre;if(GENRE_BAT[g]){const pr=Object.keys(GENRE_BAT).find(x=>GENRE_BAT[x]===g);d+=' Signature '+g+' : elle bat les signatures '+GENRE_BAT[g]+'s et craint les '+pr+'s.'}else if(g==='imprévisible')d+=' Imprévisible : aucune signature ne la contre, elle n\'en contre aucune.'}
   else if(t.bat)d+=' Contre le '+TACTIQUES[t.bat].nom.toLowerCase()+', mais se fait contrer par le '+TACTIQUES[contreDe(k)].nom.toLowerCase()+'.';
   const xp=((T.strat&&T.strat.xp)||{})[k]||0,suiv=seuilsDe(k)[n];
   d+=' Maîtrise : '+MAIT_NOMS[n]+(n?' (+'+n+' %)':'')+(n<3?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match')+' (plus vite en gagnant)':'')+'.';
   if(n>=3&&SIGNATURE[k])d+=' Signature : '+SIGNATURE[k];
   return d}
+/* LABO : la roue des plans. Chaque plan bat celui vers lequel pointe sa flèche ; Équilibré au centre ne bat rien et ne craint rien.
+   Les signatures possibles ont leur propre roue, celle des genres (le Chaos au centre). */
+const ROUE_BASE=['sol','contre','pressing','aerien','mur'],ROUE_GENRES=['brutale','rusée','fourbe','défensive','offensive'];
+const NOM_GENRE={brutale:'Brutales',rusée:'Rusées',fourbe:'Fourbes',défensive:'Défensives',offensive:'Offensives',imprévisible:'Chaos'};
+function roueSVG(o){/* o : {noeuds:[{k,l,act,v,etoiles,conseil}], centre:{…}, sel:index|-1|null, vert:[i], rouge:[i], titre} */
+  const P=[[150,40],[247,111],[210,225],[90,225],[53,111]],C=[150,146],r=33,ok=new Set(o.vert||[]),ko=new Set(o.rouge||[]);
+  let fl='';P.forEach((a,i)=>{const b=P[(i+1)%5],d=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/d,uy=(b[1]-a[1])/d;
+    const actif=o.sel===i&&ok.has((i+1)%5)?'v':ko.has(i)&&o.sel===(i+1)%5?'r':'';
+    fl+='<line class="rf '+actif+'" x1="'+(a[0]+ux*(r+2)).toFixed(1)+'" y1="'+(a[1]+uy*(r+2)).toFixed(1)+'" x2="'+(b[0]-ux*(r+7)).toFixed(1)+'" y2="'+(b[1]-uy*(r+7)).toFixed(1)+'" marker-end="url(#rp'+(actif||'n')+')"/>'});
+  const nd=(n,x,y,i,cen)=>{const cl=o.sel===i?'sel':ok.has(i)?'v':ko.has(i)?'r':'';const txt=n.l.length>9?n.l.split(' '):[n.l];
+    return'<g class="rn '+cl+(cen?' cen':'')+(n.off?' off':'')+'"'+(n.act?' data-act="'+n.act+'" data-v="'+n.v+'" role="button" tabindex="0" aria-pressed="'+(o.sel===i)+'"':'')+'><title>'+esc(n.titre||n.l)+'</title>'
+      +'<circle cx="'+x+'" cy="'+y+'" r="'+(cen?29:r)+'"'+(n.conseil?' class="cons"':'')+'/>'
+      +txt.map((t,j)=>'<text x="'+x+'" y="'+(y+4+(j-(txt.length-1)/2)*13-(n.etoiles?5:0))+'">'+esc(t)+'</text>').join('')
+      +(n.etoiles?'<text class="et" x="'+x+'" y="'+(y+14)+'">'+'★'.repeat(n.etoiles)+'</text>':'')+'</g>'};
+  return'<svg class="roue" viewBox="0 0 300 268" role="group" aria-label="'+esc(o.titre)+'"><defs>'+['n','v','r'].map(c=>'<marker id="rp'+c+'" class="rm '+c+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z"/></marker>').join('')+'</defs>'
+    +fl+o.noeuds.map((n,i)=>nd(n,P[i][0],P[i][1],i)).join('')+(o.centre?nd(o.centre,C[0],C[1],-1,true):'')+'</svg>'}
+function roueBase(moi,cur,r){const T=TACTIQUES[cur]||{},i=ROUE_BASE.indexOf(cur);let vert=[],rouge=[];
+  if(i>=0){vert=[(i+1)%5];rouge=[(i+4)%5]}else if(T.secret){vert=(T.bats||[]).map(k=>ROUE_BASE.indexOf(k));rouge=(T.faible||[]).map(k=>ROUE_BASE.indexOf(k))}
+  const n=k=>({k,l:TACTIQUES[k].court,act:'tactique',v:k,etoiles:maitrise(moi,k),conseil:r&&r.tacConseil===k,titre:TACTIQUES[k].nom+' : '+TACTIQUES[k].desc});
+  return'<div class="roue-bloc">'+roueSVG({titre:'Roue des plans',noeuds:ROUE_BASE.map(n),centre:n('equilibre'),sel:cur==='equilibre'?-1:i>=0?i:null,vert,rouge})
+    +'<p class="roue-leg"><span class="v">● ce que votre plan bat</span> <span class="r">● ce qui le bat</span></p></div>'}
+function roueGenres(cur,sigs){const t=SCHEMAS[cur],g=t&&t.genre,i=ROUE_GENRES.indexOf(g);
+  const dispo=new Set(sigs.map(k=>(SCHEMAS[k]||{}).genre));
+  const n=g2=>({k:g2,l:NOM_GENRE[g2],off:!dispo.has(g2),titre:NOM_GENRE[g2]+' : '+sigs.filter(k=>(SCHEMAS[k]||{}).genre===g2).map(k=>TACTIQUES[k].court).join(', ')});
+  return'<div class="roue-bloc genres"><p class="roue-t">Entre signatures, l\'ordre des genres</p>'+roueSVG({titre:'Roue des genres de signatures',noeuds:ROUE_GENRES.map(n),centre:n('imprévisible'),sel:i>=0?i:g==='imprévisible'?-1:null,vert:i>=0?[(i+1)%5]:[],rouge:i>=0?[(i+4)%5]:[]})+'</div>'}
 function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
   if(!L.includes(cur))cur='equilibre';
   const neuf=k=>SCHEMAS[k]&&!((moi.strat||{}).carnet||[]).includes(k);
   const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<span class="ecusson">'+galons(n)+'</span>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
-  let h='<div class="seg tactiques">'+L.map(bt).join('')+'</div>';
+  const sigs=L.filter(k=>TACTIQUES[k].secret);
+  let h=roueBase(moi,cur,r)+(sigs.length?roueGenres(cur,sigs)+'<div class="seg tactiques sigs-roue">'+sigs.map(bt).join('')+'</div>':'');
   h+='<p class="effet">'+esc(descTac(moi,cur))+'</p>'+(SCHEMAS[cur]?blocSignature():'');
   const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
