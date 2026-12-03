@@ -825,7 +825,7 @@ function vueReglages(){
     +'<span class="t">Tutoriel</span><button class="discret" data-act="tuto-raz">'+(tutoVu()?'Revoir la visite guidée au prochain club':'La visite guidée se lancera au prochain club')+'</button></div></section>';
 }
 const tutoVu=()=>{try{return localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){return false}};
-const THEMES=[['stade','Stade de nuit','Projecteurs et pelouse'],['carte','Carte à collectionner','Carton crème, encre noire'],['tele','Retransmission télé','Plateau bleu des années 80'],['programme','Programme de match','Papier journal et encre rouge'],['fer','Fer et sang','Pierre noire et or gothique']];
+const THEMES=[['stade','Stade de nuit','Projecteurs et pelouse'],['carte','Carte à collectionner','Carton crème, encre noire'],['tele','Retransmission télé','Plateau bleu des années 80'],['programme','Programme de match','Papier journal et encre rouge'],['fer','Fer et sang','Pierre noire et or gothique'],['royaume','La Gazette du Royaume','Parchemin, gothique et sceaux'],['tournoi','Programme du tournoi','Encre d\'or sur pierre noire'],['collection','La Carte','Cartes sur la pelouse de nuit'],['torches','Le Stade aux torches','Tableau de bois et flammes']];
 function themeActuel(){try{return localStorage.getItem('woodbowl-theme')||'stade'}catch(e){return'stade'}}
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}const c=document.documentElement.classList;[...c].filter(x=>x.startsWith('theme-')).forEach(x=>c.remove(x));if(k!=='stade')c.add('theme-'+k)}
 

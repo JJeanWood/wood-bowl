@@ -1620,3 +1620,73 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 .direct-fil{max-height:40dvh}
 #app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .direct-score .num{white-space:nowrap}
+/* ===== LABO : quatre identités au choix (maquettes D, E, I, III) ===== */
+/* D · La Gazette du Royaume : parchemin vieilli, gothique, tickets cachetés */
+html.theme-royaume{color-scheme:light;--txt-bon:#1f5a32;--txt-mal:#7a1a14;--txt-niv0:#6b5a40;--txt-niv1:#3a2a18;--txt-niv3:#1d3f7a;--sur-or:#f1e3c2;--fond:#cfc0a0;--planche:#e2d3b0;--planche-haut:#e8dcbd;--trait:#1f160c;--creme:#1f160c;--creme-sourde:#5a4a32;--or:#7a1a14;--rouge:#7a1a14;--bon:#2f5a3a;--moyen:#9c6a18;--mauvais:#7a1a14}
+html.theme-royaume body{background:#cfc0a0;background-image:radial-gradient(rgba(40,25,10,.1) .8px,transparent 1.1px),radial-gradient(130% 90% at 50% 30%,rgba(255,245,220,.35),rgba(90,60,25,.3));background-size:4px 4px,100% 100%;background-attachment:fixed;font-family:'Spectral',serif}
+html.theme-royaume .panneau,html.theme-royaume .carte,html.theme-royaume .fiche{background:#e8dcbd;border:0;border-top:4px double #1f160c;border-bottom:1.5px solid #1f160c;border-radius:0;box-shadow:none}
+html.theme-royaume .bloc>h2{font-family:'UnifrakturMaguntia',serif;font-style:normal;text-transform:none;font-size:30px;font-weight:400;color:#1f160c;border-bottom:3px double #1f160c;letter-spacing:0}
+html.theme-royaume .bloc>h2::before{display:none}
+html.theme-royaume .panneau>h3:first-child,html.theme-royaume .panneau>h3.rub{background:none;border:0;box-shadow:none;transform:none;color:#7a1a14;text-shadow:none;font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;letter-spacing:.2em;text-transform:uppercase;padding:0;margin:0 0 8px}
+html.theme-royaume .entete::after{background:#1f160c;height:3px}
+html.theme-royaume .affiche{background:#e8dcbd;border-top:6px double #1f160c}
+html.theme-royaume .affiche::before,html.theme-royaume .affiche::after,html.theme-tournoi .affiche::before,html.theme-tournoi .affiche::after,html.theme-torches .affiche::before,html.theme-torches .affiche::after{display:none}
+html.theme-royaume .affiche .duel{background:none;border:0;color:#1f160c;text-shadow:none;font-family:'Abril Fatface',serif;font-style:normal;font-size:30px;padding:0;text-transform:none}
+html.theme-royaume .seg button,html.theme-tournoi .seg button{font-family:'Oswald',sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:.08em;border-radius:0;-webkit-mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+html.theme-royaume .seg button,html.theme-royaume .discret,html.theme-royaume .icone{background:#e8dcbd;border:1.5px solid #1f160c;color:#1f160c}
+html.theme-royaume .seg button[aria-pressed="true"]{background:#7a1a14;color:#f1e3c2;border-color:#1f160c}
+html.theme-royaume button.gros{background:#7a1a14;color:#f1e3c2;border:0;outline:1.5px solid #1f160c;outline-offset:3px;border-radius:0;box-shadow:none;font-family:'Abril Fatface',serif;font-style:normal;text-transform:none;font-size:24px;letter-spacing:0}
+html.theme-royaume nav.onglets{background:#e2d3b0;border-top:4px double #1f160c}
+html.theme-royaume nav.onglets button{color:#1f160c;font-family:'Oswald',sans-serif}
+html.theme-royaume nav.onglets button[aria-current="page"]{color:#7a1a14;border-top-color:#7a1a14}
+html.theme-royaume select,html.theme-royaume input[type=text]{background:#e8dcbd;color:#1f160c;border:1px solid #1f160c}
+html.theme-royaume .jauge,html.theme-collection .jauge{background:rgba(0,0,0,.14)}
+/* E · Le programme du tournoi : encre d'or et crème sur pierre noire */
+html.theme-tournoi{--fond:#1b1916;--planche:#24211c;--planche-haut:#2c2822;--trait:#8a6420;--creme:#e8dcbd;--creme-sourde:#9a8f78;--or:#d8b864;--rouge:#a3271c}
+html.theme-tournoi body{background:#1b1916;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px),linear-gradient(180deg,#24211c,#141210);background-size:6px 6px,100% 100%;background-attachment:fixed;font-family:'Spectral',serif}
+html.theme-tournoi .panneau,html.theme-tournoi .carte,html.theme-tournoi .fiche{background:#201d19;border:0;border-top:1px solid #8a6420;border-bottom:1px solid #4a4236;box-shadow:0 -3px 0 -2px #8a6420;border-radius:0}
+html.theme-tournoi .bloc>h2{font-family:'Abril Fatface',serif;font-style:normal;text-transform:none;font-size:28px;font-weight:400;color:#d8b864;border-bottom:1px solid #8a6420;letter-spacing:0}
+html.theme-tournoi .bloc>h2::before{display:none}
+html.theme-tournoi .panneau>h3:first-child,html.theme-tournoi .panneau>h3.rub{background:none;border:0;box-shadow:none;transform:none;color:#d8b864;text-shadow:none;font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;letter-spacing:.2em;text-transform:uppercase;padding:0;margin:0 0 8px}
+html.theme-tournoi .entete::after{background:linear-gradient(90deg,transparent,#8a6420 15%,#d8b864 50%,#8a6420 85%,transparent);height:2px}
+html.theme-tournoi .affiche{background:#201d19;border-top:1px solid #d8b864}
+html.theme-tournoi .affiche .duel{background:none;border:0;color:#e8dcbd;text-shadow:none;font-family:'Abril Fatface',serif;font-style:normal;font-size:30px;padding:0;text-transform:none}
+html.theme-tournoi .seg button,html.theme-tournoi .discret,html.theme-tournoi .icone{background:#3a352d;border:0;color:#d6c9a8}
+html.theme-tournoi .seg button[aria-pressed="true"]{background:#e8dcbd;color:#1f160c}
+html.theme-tournoi button.gros{background:linear-gradient(180deg,#7a1a14,#4a0d09);color:#f1d48a;border:1px solid #d8b864;outline:1px solid #8a6420;outline-offset:3px;border-radius:0;box-shadow:none;font-family:'Abril Fatface',serif;font-style:normal;text-transform:none;font-size:24px;letter-spacing:0}
+html.theme-tournoi nav.onglets{background:#141210;border-top:1px solid #8a6420}
+html.theme-tournoi nav.onglets button{color:#9a8f78;font-family:'Oswald',sans-serif}
+html.theme-tournoi nav.onglets button[aria-current="page"]{color:#d8b864;border-top-color:#d8b864}
+/* I · La Carte : cartes crème aux coins ronds sur la pelouse de nuit */
+html.theme-collection{--fond:#14281b;--planche:#e4d3ab;--planche-haut:#efe2c2;--trait:#1a120a;--creme:#efe2c2;--creme-sourde:#a8b8a8;--or:#d6a94a;--rouge:#8a241a;--bon:#2c6a3c}
+html.theme-collection body{background-color:#18301f;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 44px),radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.5px),linear-gradient(180deg,#1d3a26,#11241a);background-size:auto,5px 5px,auto;background-attachment:fixed;font-family:'Source Sans 3','Alegreya Sans',sans-serif}
+html.theme-collection .panneau,html.theme-collection .carte,html.theme-collection .fiche{background:#efe2c2;color:#1a120a;border:2px solid #1a120a;border-radius:8px;box-shadow:0 0 0 5px #e4d3ab,0 6px 12px 5px rgba(0,0,0,.45);--creme:#1a120a;--creme-sourde:#5a4a32;--txt-bon:#1f5a32;--txt-mal:#8a241a;--txt-niv1:#3a2a18;--txt-niv0:#6b5a40;--txt-niv3:#1d3f7a}
+html.theme-collection .panneau,html.theme-collection .carte{margin:5px}
+html.theme-collection .bloc>h2{font-family:'Zilla Slab',serif;font-style:normal;text-transform:none;font-size:28px;font-weight:700;color:#efe2c2;letter-spacing:0}
+html.theme-collection .bloc>h2::before{background:#d6a94a}
+html.theme-collection .panneau>h3:first-child,html.theme-collection .panneau>h3.rub{background:#8a241a;border:0;box-shadow:none;transform:none;color:#efe2c2;text-shadow:none;font-family:'Oswald',sans-serif;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:3px 16px 3px 10px;margin:-2px 0 10px -14px;border-radius:0;clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%)}
+html.theme-collection .entete::after{background:#d6a94a;height:2px}
+html.theme-collection .affiche .duel{font-family:'Zilla Slab',serif;font-style:normal;text-transform:none;font-weight:700}
+html.theme-collection .seg button,html.theme-collection .discret,html.theme-collection .icone{background:#efe2c2;color:#1a120a;border:2px solid #1a120a;border-radius:6px;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+html.theme-collection .seg button[aria-pressed="true"]{background:#1a120a;color:#d6a94a}
+html.theme-collection button.gros{background:#8a241a;color:#efe2c2;border:2px solid #1a120a;border-radius:8px;font-family:'Zilla Slab',serif;font-style:normal;font-weight:700;text-transform:none;font-size:24px;letter-spacing:0;box-shadow:0 4px 0 #0a1410}
+html.theme-collection nav.onglets{background:rgba(10,20,14,.92);border-top:1px solid rgba(214,169,74,.5)}
+html.theme-collection nav.onglets button{color:#a8b8a8;font-family:'Oswald',sans-serif}
+html.theme-collection nav.onglets button[aria-current="page"]{color:#d6a94a;border-top-color:#d6a94a}
+html.theme-collection select,html.theme-collection input[type=text]{background:#efe2c2;color:#1a120a;border:2px solid #1a120a}
+/* III · Le Stade aux torches : bois, tuiles peintes au pochoir, flamme */
+html.theme-torches{--fond:#120d0a;--planche:#43291a;--planche-haut:#5c3b22;--trait:#1d120a;--creme:#efe3c4;--creme-sourde:#c9b48e;--or:#e8862a;--rouge:#8a241a}
+html.theme-torches body{background-color:#120d0a;background-image:radial-gradient(60% 30% at 0% 0%,rgba(232,134,42,.26),transparent 70%),radial-gradient(60% 30% at 100% 0%,rgba(232,134,42,.26),transparent 70%),radial-gradient(rgba(255,255,255,.03) 1px,transparent 1.5px);background-size:100% 100%,100% 100%,6px 6px;background-attachment:fixed;font-family:'Crimson Pro',serif}
+html.theme-torches .panneau,html.theme-torches .carte,html.theme-torches .fiche{background:linear-gradient(180deg,#5c3b22,#43291a);border:2px solid #1d120a;border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,170,.15)}
+html.theme-torches .bloc>h2{font-family:'Big Shoulders Stencil Display',sans-serif;font-style:normal;font-weight:900;text-transform:uppercase;font-size:28px;letter-spacing:.06em;color:#e8862a}
+html.theme-torches .bloc>h2::before{background:#e8862a}
+html.theme-torches .panneau>h3:first-child,html.theme-torches .panneau>h3.rub{background:#151210;border:1px solid #000;box-shadow:inset 0 2px 3px rgba(0,0,0,.8);transform:none;color:#efe3c4;text-shadow:none;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:800;font-size:17px;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:2px}
+html.theme-torches .entete::after{background:linear-gradient(90deg,transparent,#e8862a 30%,#ffb45a 50%,#e8862a 70%,transparent);height:2px}
+html.theme-torches .affiche{background:linear-gradient(180deg,#5c3b22,#43291a);border-top:2px solid #e8862a}
+html.theme-torches .affiche .duel{background:none;border:0;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:900;font-style:normal;letter-spacing:.06em;color:#efe3c4;text-shadow:0 2px 0 #000}
+html.theme-torches .seg button,html.theme-torches .discret,html.theme-torches .icone{background:#151210;color:#efe3c4;border:1px solid #000;border-radius:2px;box-shadow:inset 0 -2px 0 rgba(255,255,255,.06),inset 0 2px 3px rgba(0,0,0,.8);font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+html.theme-torches .seg button[aria-pressed="true"]{background:#e8862a;color:#140c06;box-shadow:0 0 14px rgba(232,134,42,.55)}
+html.theme-torches button.gros{background:radial-gradient(120% 140% at 50% 120%,#ffb45a,#e8862a 45%,#a8501a);color:#140c06;border:2px solid #1d120a;border-radius:3px;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:900;font-style:normal;text-transform:uppercase;font-size:21px;letter-spacing:.08em;box-shadow:0 0 22px rgba(232,134,42,.45),0 4px 0 #1d120a}
+html.theme-torches nav.onglets{background:linear-gradient(180deg,#43291a,#2a190f);border-top:2px solid #1d120a}
+html.theme-torches nav.onglets button{color:#a8957a;font-family:'Big Shoulders Display',sans-serif;font-weight:800}
+html.theme-torches nav.onglets button[aria-current="page"]{color:#e8862a;border-top-color:#e8862a}

@@ -466,3 +466,6 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 ## Maîtrise en galons (03/12)
 - Un chevron doré cerné d'encre par niveau (Rodée, Maîtrisée), trois chevrons et une étoile pour « Signature ». Ils remplacent le « I / II / III » encadré et les traits gris.
 - Plans de jeu : écusson cousu sur le bord du bouton. Signature jouée, album, carnet, style du club : galons devant le nom du niveau. Barres de progression dorées.
+
+## Quatre identités en thème (03/12)
+- Réglages › Apparence : quatre nouveaux thèmes tirés des maquettes : « La Gazette du Royaume » (parchemin, gothique, tickets), « Programme du tournoi » (encre d'or sur pierre noire), « La Carte » (cartes crème sur la pelouse de nuit), « Le Stade aux torches » (bois, tuiles au pochoir, flamme). Maquettes : canevas « Wood Bowl : maquettes d'ambiance ».
