@@ -1762,3 +1762,18 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .past-c{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;border:1.5px solid;vertical-align:1px}
 .past-c.neutre{background:#2c2c2a;border-color:#888780;color:#d3d1c7}
 .pc-sig{margin:4px 0 0;font-size:13px}.pc-sig .jouable{font-weight:800;color:var(--or)}.pc-sig .inconnue{opacity:.6}
+/* LABO : hiérarchie des textes. Les intertitres dans les panneaux (« Consigne », « Plan de jeu »…) et les volets dépliables
+   se voient et se distinguent : couleur de repère, taille, petite barre ; les volets ont une flèche qui tourne. */
+:root{--repere:var(--or)}
+html.theme-carte{--repere:#2b5fa8}html.theme-programme{--repere:#b3261e}html.theme-royaume{--repere:#7a1a14}
+.t{color:var(--repere);font-size:15.5px;letter-spacing:.06em;font-weight:800;border-left:3px solid var(--repere);padding-left:8px;line-height:1.25;border-radius:0}
+.t .lien,.t button.lien{letter-spacing:0;text-transform:none}
+details.avance>summary,details.tac-avancee>summary,details.regles>summary{list-style:none;color:var(--creme);font-size:15px;padding:9px 0 7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+details.avance>summary::-webkit-details-marker,details.tac-avancee>summary::-webkit-details-marker,details.regles>summary::-webkit-details-marker{display:none}
+details.avance>summary::before,details.tac-avancee>summary::before,details.regles>summary::before{content:'▸';color:var(--repere);font-size:16px;display:inline-block;transition:transform .15s;flex:none}
+details[open].avance>summary::before,details[open].tac-avancee>summary::before,details[open].regles>summary::before{transform:rotate(90deg)}
+details.avance>summary small,details.tac-avancee>summary small{color:var(--creme-sourde)}
+.note{line-height:1.45}
+.roue5 .rc-f path{stroke:var(--creme-sourde)}.roue5 .rc-pt{fill:var(--creme-sourde)}
+html.theme-collection .panneau{--repere:#8a241a}
+html.theme-collection .panneau .lien,html.theme-collection .panneau button.lien{color:#8a241a}
