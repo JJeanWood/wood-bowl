@@ -1112,6 +1112,8 @@ function roueMatch(cur,pred){const mf=couleurPlan(cur),ef=pred?couleurPlan(pred)
 /* ce que donne un plan face au plan supposé d'en face */
 function etatContre(k,pred){if(!pred||!couleurPlan(k)||!couleurPlan(pred)||k==='chaos'||pred==='chaos')return null;if(batT(k,pred))return'v';if(batT(pred,k))return'r';return null}
 /* la maîtrise du plan choisi, en une ligne */
+/* le compte de l'album, partout le même : les signatures sur 16, et les états secrets à part */
+function compteAlbum(T){const c=(T&&T.strat&&T.strat.carnet)||[],n=SECRET_IDS.filter(k=>c.includes(k)).length;return SCHEMA_IDS.filter(k=>c.includes(k)).length+' / '+SCHEMA_IDS.length+(n?' · '+pl(n,'état secret','états secrets'):'')}
 function maitriseLigne(T,k){if(SCHEMAS[k]||!TACTIQUES[k]||k==='equilibre')return'';const n=maitrise(T,k),xp=((T.strat||{}).xp||{})[k]||0,sd=seuilsDe(k),suiv=sd[n];
   return'<p class="m-mait">Maîtrise : <b>'+MAIT_NOMS[n]+'</b>'+(n?' (+'+n+' %)':'')+(n<3&&suiv?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match'):'')+'</p>'}
 function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
@@ -1129,7 +1131,7 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
     +(ouvert('sig')?'<span class="m-sous">Vos signatures jouables ce soir</span>'+(sigs.length?'<div class="m-sigs">'+sigs.map(chip).join('')+'</div>':'<p class="note" style="margin:2px 0 6px">Aucune avec les titulaires de ce soir.</p>')
       +(autres.length?'<button class="lien m-autres-b" data-act="mAutres" aria-expanded="'+!!mUI.autres+'">'+(mUI.autres?'Masquer vos autres signatures':'Vos autres signatures ('+autres.length+') ›')+'</button>'
         +(mUI.autres?'<div class="m-autres">'+autres.map(k=>'<div class="m-off">'+pointCoul(k)+'<span><b>'+esc(nomCourt(k))+'</b> : il faut '+esc((SCHEMAS[k]||TACTIQUES[k]).cond||'une autre composition')+'.</span></div>').join('')+'</div>':''):'')
-      +'<button class="m-et m-album" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+carnet.length+' / '+(SCHEMA_IDS.length+SECRET_IDS.length)+'</b></span></button>':'')
+      +'<button class="m-et m-album" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+compteAlbum(moi)+'</b></span></button>':'')
     +(SCHEMAS[cur]?blocSignature():'')}
 /* les signatures déjà découvertes mais pas jouables avec les titulaires de ce soir, et ce qu'il leur faut */
 function autresSignatures(moi,L){const st=moi.strat||{},A=SCHEMA_IDS.filter(k=>(st.carnet||[]).includes(k)&&!L.includes(k)),n=(st.carnet||[]).length,tot=SCHEMA_IDS.length+SECRET_IDS.length;
@@ -1394,8 +1396,7 @@ function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'e
   const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
   h+='<details class="avance mi-temps"'+(nbMt?' open':'')+'><summary>Plan de mi-temps <small>'+(nbMt?pl(nbMt,'consigne'):'aucun')+'</small></summary><p class="note" style="margin:4px 0 6px">Ce que votre équipe fera à la pause, selon le score. Une stratégie jouée une seule mi-temps compte pour un demi-match de maîtrise. Une stratégie délaissée pendant toute une saison perd un niveau (jamais sous « Rodée »).</p>'
     +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')+'</details>';
-  const st=moi.strat||{carnet:[]},nb=(st.carnet||[]).length,tot=SCHEMA_IDS.length+SECRET_IDS.length;
-  h+='<p style="margin:8px 0 0"><button class="discret or" data-act="carnet">Album des signatures ('+nb+' / '+tot+')</button></p>';
+  h+='<p style="margin:8px 0 0"><button class="discret or" data-act="carnet">Album des signatures ('+compteAlbum(moi)+')</button></p>';
   return h}
 /* le carnet des schémas : des cases vides pour tout ce qui reste à découvrir */
 /* LABO : les emblèmes des 13 signatures (dessins simples, nets en petit comme en grand) */
@@ -1449,7 +1450,7 @@ function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];cons
       +(poss?'<span class="badge-poss">Jouable avec vos titulaires</span>':'')+'</div>';
     const dos='<div class="sigc-dos"><div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><span>'+esc(t.desc)+'</span>'+profilHTML(t)+paliersHTML(moi,k)+'<p class="prix"><b>Le revers :</b> '+esc(t.prix)+'</p>'+(t.parade?'<p class="prix"><b>La parade :</b> '+esc(t.parade)+'</p>':'')+'<p class="rum">« '+esc(t.rumeur)+' »</p></div></div>';
     return'<div class="sigc'+(ado?' adoptee':'')+(poss?' possible':'')+(ret?' ret':'')+'" style="--sc:'+t.couleur+'"><button class="sigc-btn" data-act="sigFlip" data-v="'+k+'" aria-label="Retourner la carte '+esc(t.nom)+'">'+(ret?dos:face)+'</button>'+'</div>'}).join('')+'</div>';
-  h+='<details class="carnet-plus"><summary class="soustitre">États secrets <small>(ils jouent tout seuls, dans la bonne situation)</small></summary><div class="carnet-grille">'+SECRET_IDS.map(k=>{const e=ETATS_SECRETS[k];
+  h+='<details class="carnet-plus"'+(SECRET_IDS.some(k=>st.carnet.includes(k))?' open':'')+'><summary class="soustitre">États secrets <small>'+SECRET_IDS.filter(k=>st.carnet.includes(k)).length+' / '+SECRET_IDS.length+' · ils jouent tout seuls, dans la bonne situation</small></summary><div class="carnet-grille">'+SECRET_IDS.map(k=>{const e=ETATS_SECRETS[k];
     if(st.carnet.includes(k))return'<div class="carnet-case connu"><b>'+esc(e.nom)+'</b><span><i>'+esc(e.cond)+'.</i> '+esc(e.effet)+'.</span></div>';
     if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(e.rumeur)+'</span></div>';
     return'<div class="carnet-case vide"><b>?</b><span>Pas encore découvert</span></div>'}).join('')+'</div></details>';
@@ -1518,7 +1519,7 @@ function choisirMode(m){try{localStorage.setItem('wb-mode',m)}catch(e){}}
 function blocModeSimple(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   return'<section class="bloc"><div class="panneau choix mode-simple"><div><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span><div class="seg tactiques">'+L.map(k=>'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret"':'')+'>'+TACTIQUES[k].court+(r&&r.tacConseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+esc(TACTIQUES[cur].desc)+'</p></div>'
     +'<p class="note" style="margin:8px 0">Mode simple : le marquage, les ordres aux joueurs, le pot-de-vin et le plan de mi-temps sont cachés, votre équipe joue sans.</p>'
-    +(moi.strat&&moi.strat.carnet&&moi.strat.carnet.length?'<p style="margin:0 0 8px"><button class="discret or" data-act="carnet">Album des signatures ('+moi.strat.carnet.length+' / '+(SCHEMA_IDS.length+SECRET_IDS.length)+')</button></p>':'')
+    +(moi.strat&&moi.strat.carnet&&moi.strat.carnet.length?'<p style="margin:0 0 8px"><button class="discret or" data-act="carnet">Album des signatures ('+compteAlbum(moi)+')</button></p>':'')
     +(S.decouverte&&prochainPalier()?'<p class="note prochain-palier" style="margin:0 0 8px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p><button class="discret" data-act="modeJeu" data-v="expert">Je connais : tout débloquer</button>'
       :((S.saison>1||S.jour>=6)?'<p class="note" style="margin:0 0 8px"><b>Vous maîtrisez les bases.</b> Le mode expert ajoute de quoi viser un joueur adverse, prévoir la mi-temps et adopter une signature.</p>':'')+'<button class="discret or" data-act="modeJeu" data-v="expert">Passer en mode expert</button>')+'</div></section>'}
 /* LABO : taille du texte (accessibilité) */
