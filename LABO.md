@@ -497,6 +497,14 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - Sous la roue, la phrase : « Votre plan est vert · il bat le bleu · il craint le gris » (le mot double la couleur).
 - Les plans neutres (Équilibré, Lecture, Chaos) ont une pastille vide en pointillés : le gris ne désigne plus que le Mur.
 
+## Onglet Match en trois étapes (04/12 soir) — dans le Labo
+- En haut, sous l'affiche : une ligne « ⚠ 1 point à régler · 3 conseils » (touchez-la pour ouvrir le détail) et le bouton « Régler comme le coach ».
+- Étapes numérotées : 1 Consigne, 2 Plan de jeu, 3 Ordres ; « Vos chances » juste avant la feuille de match et le bouton Jouer.
+- **La roue sert de sélecteur** (remplace la liste de boutons) : on touche une couleur pour jouer ce plan de base, le centre pour Équilibré. NOUS / EUX, flèches verte et rouge, pointillés verts autour des couleurs qui contreraient le plan d'en face, rouges autour de celles qui seraient contrées.
+- Sous la roue : la phrase (« Pressing est rouge · bat le jaune · craint le bleu », et « Face à leur Mur : vous êtes contré (−7 %) ») et la maîtrise en une ligne. La fiche du plan disparaît (le détail reste dans « qui bat qui ? »).
+- **Les signatures à part** : « Vos signatures jouables ce soir » en pastilles (étiquette « nouvelle » si pas encore dans l'album) ; « Vos autres signatures (n) › » les liste avec ce qu'il leur faut ; puis l'album.
+- La visite guidée pointe sur la roue et les signatures.
+
 ## Idées en attente (04/12, fin de la discussion)
 - **Album du club** (validé le 04/12, à faire) : chaque joueur qui a porté le maillot, avec sa carte, ses matchs joués, son plus beau match et son sort final (vendu, retraité, mort).
 - **Carte brillante** (validé le 04/12, à faire) : quand un joueur fait un 10/10, sa carte devient brillante pour toujours (reflet animé), gardée dans l'album.

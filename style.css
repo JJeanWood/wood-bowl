@@ -1877,6 +1877,30 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .m-sig-off{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:5px 9px;border:1px dashed var(--trait);border-radius:8px;opacity:.75}
 .m-sig-off b{font-family:var(--etroit);text-transform:uppercase;letter-spacing:.03em}.m-sig-off small{color:var(--creme-sourde);font-size:12px}
 .m-autres .m-et{align-self:flex-start;margin-top:2px}
+/* LABO : onglet Match en trois étapes, la roue sert de sélecteur */
+.m-num{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--or,#e9b949);color:#21180a;font-size:12px;margin-right:7px;vertical-align:1px;font-family:var(--texte)}
+.m-pret{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.m-pret-t{font-size:14px;text-decoration:none;text-align:left;padding:6px 0}.m-pret .coach{margin:0}
+.m-roue{width:100%;max-width:270px;height:auto;display:block;margin:2px auto 0}
+.m-roue .mr-f{stroke-width:2.5}.m-roue .mr-f.n{stroke:#6b5a48}.m-roue .mr-f.v{stroke:#9fd36b;stroke-width:4.5}.m-roue .mr-f.r{stroke:#f09595;stroke-width:4.5}
+.m-roue .mr-n{cursor:pointer;outline:none}.m-roue .mr-n:hover .mr-c,.m-roue .mr-n:focus-visible .mr-c{stroke:#fff3e6}
+.m-roue .mr-c{stroke:#1b1512;stroke-width:2}.m-roue .moi .mr-c{stroke:var(--or,#e9b949);stroke-width:4}
+.m-roue .mr-vs{fill:none;stroke-width:2.2;stroke-dasharray:4 3}.m-roue .mr-vs.v{stroke:#9fd36b}.m-roue .mr-vs.r{stroke:#f09595}
+.m-roue text{text-anchor:middle;font-size:11px;font-weight:800;fill:#21180a;font-family:var(--titre,inherit);pointer-events:none}
+.m-roue text.mr-s{font-size:9px}
+.m-roue .mr-centre circle{fill:#100c0a;stroke:#8a8378;stroke-width:2;stroke-dasharray:3 3}.m-roue .mr-centre text{fill:var(--creme-sourde,#cbbfa9)}
+.m-roue .mr-centre.moi circle{fill:var(--or,#d9a520);stroke:#f2cf6b;stroke-dasharray:none;stroke-width:3}.m-roue .mr-centre.moi text{fill:#21180a}
+.m-roue-p{font-size:14px;line-height:1.45;margin:4px 0 2px;text-align:center;color:var(--creme-sourde)}.m-roue-p b{color:var(--creme,#efe6d6)}
+.m-mait{font-size:12px;text-align:center;color:var(--creme-sourde);margin:0 0 8px}
+.m-sous{display:block;font-size:12px;color:var(--creme-sourde);margin:10px 0 6px}
+.m-sigs{display:flex;flex-wrap:wrap;gap:6px}
+.m-sig{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:9px;background:#100c0a;border:1px solid var(--trait,#5a4a3a);color:var(--creme,#efe6d6);font-size:14px;text-align:left;cursor:pointer}
+.m-sig span{display:flex;flex-direction:column;line-height:1.15}.m-sig small{font-size:11px;font-weight:700}.m-sig small.v{color:#9fd36b}.m-sig small.r{color:#f09595}
+.m-sig.on{background:var(--or,#d9a520);border-color:#f2cf6b;color:#21180a}.m-sig.on small{color:#21180a}
+.m-neuf{font-style:normal;font-size:10px;background:#c8432b;color:#fff3e6;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.m-autres-b{display:block;margin:8px 0 2px;font-size:14px}
+.m-off{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--creme-sourde);padding:6px 0;border-top:1px solid var(--trait,#3a2e24)}.m-off .m-dot{margin-top:2px}.m-off b{color:var(--creme,#efe6d6)}
+.m-album{margin-top:10px}
 /* LABO : la roue à gauche des plans de jeu */
 .m-plan-g{display:grid;grid-template-columns:minmax(120px,150px) minmax(0,1fr);gap:12px;align-items:start}
 .m-plan-g .seg.m-plans{grid-template-columns:1fr}
@@ -1890,3 +1914,5 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .m-roue-p{font-size:13px;line-height:1.4;margin:6px 0 0;text-align:center;color:var(--creme-sourde)}
 .m-dot.neutre{background:transparent;border:2px dashed #8a8378;box-shadow:none;width:13px;height:13px;box-sizing:border-box}
 @media (min-width:700px){.m-plan-g{grid-template-columns:190px minmax(0,1fr)}}
+.m-sig-n{font-weight:400;display:inline-flex;align-items:center;gap:5px}.m-sig.on .m-sig-n{font-weight:700}.m-neuf{margin-left:0}
+.m-roue .mr-centre text{font-size:9.5px}.m-roue .mr-centre text.mr-s{font-size:8.5px}
