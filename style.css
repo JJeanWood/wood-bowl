@@ -1877,3 +1877,16 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .m-sig-off{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:5px 9px;border:1px dashed var(--trait);border-radius:8px;opacity:.75}
 .m-sig-off b{font-family:var(--etroit);text-transform:uppercase;letter-spacing:.03em}.m-sig-off small{color:var(--creme-sourde);font-size:12px}
 .m-autres .m-et{align-self:flex-start;margin-top:2px}
+/* LABO : la roue à gauche des plans de jeu */
+.m-plan-g{display:grid;grid-template-columns:minmax(120px,150px) minmax(0,1fr);gap:12px;align-items:start}
+.m-plan-g .seg.m-plans{grid-template-columns:1fr}
+.m-roue-col{position:sticky;top:8px}
+.m-roue{width:100%;height:auto;display:block}
+.m-roue .mr-f{stroke-width:2.5}.m-roue .mr-f.n{stroke:#6b5a48}.m-roue .mr-f.v{stroke:#9fd36b;stroke-width:4.5}.m-roue .mr-f.r{stroke:#f09595;stroke-width:4.5}
+.m-roue circle{stroke:#1b1512;stroke-width:2}.m-roue circle.moi{stroke:var(--or,#e9b949);stroke-width:4}
+.m-roue .pale{opacity:.4}
+.m-roue text{text-anchor:middle;font-size:11px;font-weight:800;fill:#21180a;font-family:var(--titre,inherit);letter-spacing:.02em}
+.m-roue .mr-neutre{fill:none;stroke:#8a8378;stroke-width:2;stroke-dasharray:3 3}.m-roue text.mr-nt{fill:var(--creme-sourde,#a99d8a);font-weight:600}
+.m-roue-p{font-size:13px;line-height:1.4;margin:6px 0 0;text-align:center;color:var(--creme-sourde)}
+.m-dot.neutre{background:transparent;border:2px dashed #8a8378;box-shadow:none;width:13px;height:13px;box-sizing:border-box}
+@media (min-width:700px){.m-plan-g{grid-template-columns:190px minmax(0,1fr)}}

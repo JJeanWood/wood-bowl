@@ -1086,7 +1086,22 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
     +(mUI.ord?'<div class="m-ord-p">'+panneauO[mUI.ord]()+'</div>':'')+'</section>';
   return h+fin()}
 /* LABO : le plan de jeu, en boutons tous pareils ; chacun a sa pastille de couleur et dit ce qu'il donne face au plan attendu d'en face */
-const pointCoul=k=>{const f=couleurPlan(k);return'<span class="m-dot" style="background:'+(f?COUL[f].c:'#888780')+'"></span>'};
+const pointCoul=k=>{const f=couleurPlan(k);return f?'<span class="m-dot" style="background:'+COUL[f].c+'"></span>':'<span class="m-dot neutre" title="neutre"></span>'};
+/* LABO : la petite roue de l'onglet Match. Ma couleur (NOUS) et celle d'en face (EUX) ; flèche verte vers ce que je bats, rouge depuis ce qui me bat ; le reste s'estompe. */
+function roueMatch(cur,pred){const mf=couleurPlan(cur),ef=pred?couleurPlan(pred):null,nxt=f=>TACTIQUES[f].bat,prv=f=>ROUE5.find(x=>TACTIQUES[x].bat===f);
+  const pos=ROUE5.map((f,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[100+72*Math.cos(a),100+72*Math.sin(a)]});
+  let h='<svg class="m-roue" viewBox="0 0 200 200" role="img" aria-label="Roue des couleurs : chaque couleur bat celle vers laquelle pointe sa flèche">'
+    +'<defs>'+[['n','#6b5a48'],['v','#9fd36b'],['r','#f09595']].map(([k,c])=>'<marker id="mr'+k+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>').join('')+'</defs>';
+  ROUE5.forEach((f,i)=>{const[a,b]=pos[i],[c,d]=pos[(i+1)%5],L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L;
+    const k=mf&&f===mf?'v':mf&&nxt(f)===mf?'r':'n';
+    h+='<line x1="'+(a+ux*23).toFixed(1)+'" y1="'+(b+uy*23).toFixed(1)+'" x2="'+(c-ux*25).toFixed(1)+'" y2="'+(d-uy*25).toFixed(1)+'" class="mr-f '+k+'" marker-end="url(#mr'+k+')"/>'});
+  ROUE5.forEach((f,i)=>{const[x,y]=pos[i],moi=f===mf,lui=f===ef,pale=mf&&!moi&&!lui&&f!==nxt(mf)&&f!==prv(mf);
+    h+='<g class="mr-n'+(pale?' pale':'')+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(moi?21:18)+'" fill="'+COUL[f].c+'" class="'+(moi?'moi':'')+'"/>'
+      +(moi||lui?'<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'">'+(moi?'NOUS':'EUX')+'</text>':'')+'</g>'});
+  h+='<circle cx="100" cy="100" r="19" class="mr-neutre"/><text x="100" y="104" class="mr-nt">neutre</text></svg>';
+  const phrase=mf?'Votre plan est <b style="color:'+COUL[mf].c+'">'+COUL[mf].nom+'</b> · <span class="fp-v">il bat le '+COUL[nxt(mf)].nom+'</span> · <span class="fp-r">il craint le '+COUL[prv(mf)].nom+'</span>'
+    :'Votre plan est <b>neutre</b> : ni contre, ni contré.';
+  return'<div class="m-roue-col">'+h+'<p class="m-roue-p">'+phrase+'</p></div>'}
 function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const pred=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null,adv=r&&S.teams[r.adv];
   let eux;if(pred)eux='<span class="m-eux-l">Eux :</span>'+pointCoul(pred)+'<b>'+esc(nomCourt(pred))+'</b>'+(r.conf?' <small>sûr à '+Math.round(r.conf*100)+' %</small>':'');
@@ -1097,7 +1112,7 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
     if(batT(k,pred))return['v','le contre +'+PCT_CONTRE+' %'];if(batT(pred,k))return['r','contré −'+PCT_CONTRE+' %'];return['','neutre']};
   const rang=k=>!pred?0:batT(k,pred)?0:batT(pred,k)?2:1;
   const tri=L.slice().sort((a,b)=>rang(a)-rang(b));
-  return'<p class="m-eux">'+eux+'</p><div class="seg m-plans">'+tri.map(k=>{const e=etat(k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span class="m-pl-t">'+esc(nomCourt(k))+'<small class="'+e[0]+'">'+e[1]+'</small></span></button>'}).join('')+'</div>'
+  return'<p class="m-eux">'+eux+'</p><div class="m-plan-g">'+roueMatch(cur,pred)+'<div class="seg m-plans">'+tri.map(k=>{const e=etat(k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span class="m-pl-t">'+esc(nomCourt(k))+'<small class="'+e[0]+'">'+e[1]+'</small></span></button>'}).join('')+'</div></div>'
     +autresSignatures(moi,L)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'')}
 /* les signatures déjà découvertes mais pas jouables avec les titulaires de ce soir, et ce qu'il leur faut */
 function autresSignatures(moi,L){const st=moi.strat||{},A=SCHEMA_IDS.filter(k=>(st.carnet||[]).includes(k)&&!L.includes(k)),n=(st.carnet||[]).length,tot=SCHEMA_IDS.length+SECRET_IDS.length;

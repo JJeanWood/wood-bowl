@@ -491,6 +491,12 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - Pas changé : les entrées en cours de match (blessé, expulsé) suivent toujours l'ordre du banc.
 - Mesures (24 parties de 3 saisons, composition jamais retouchée) : rivalités créées alors qu'on pouvait l'éviter 15 → 0 ; même poste que l'absent dans 21 % des remplacements (souvent le banc n'en a pas). Matchs identiques quand la composition est refaite chaque journée. `test_ligue.js`, `test_serveur.js`, `test_ecrans.py` passent.
 
+## Roue à gauche du plan de jeu (04/12, choix A + phrase de B) — dans le Labo
+- Onglet Match › Plan de jeu : la petite roue des cinq couleurs à gauche (`roueMatch` dans jeu.js), les plans en une colonne à droite, triés du meilleur au pire face au plan supposé d'en face.
+- Sur la roue : ma couleur marquée « NOUS » (cerclée d'or), celle d'en face « EUX » ; flèche verte vers la couleur que je bats, rouge depuis celle qui me bat ; les deux autres s'estompent. Au centre, un cercle en pointillés « neutre ».
+- Sous la roue, la phrase : « Votre plan est vert · il bat le bleu · il craint le gris » (le mot double la couleur).
+- Les plans neutres (Équilibré, Lecture, Chaos) ont une pastille vide en pointillés : le gris ne désigne plus que le Mur.
+
 ## Idées en attente (04/12, fin de la discussion)
 - **Album du club** (validé le 04/12, à faire) : chaque joueur qui a porté le maillot, avec sa carte, ses matchs joués, son plus beau match et son sort final (vendu, retraité, mort).
 - **Carte brillante** (validé le 04/12, à faire) : quand un joueur fait un 10/10, sa carte devient brillante pour toujours (reflet animé), gardée dans l'album.
