@@ -459,12 +459,23 @@ function onzeDe(T){
   const d=T.joueurs.filter(dispo);
   let tit=d.filter(p=>p.titulaire).sort((a,b)=>puissance(b)-puissance(a)).slice(0,NB_TIT);
   let reste=d.filter(p=>!tit.includes(p));
-  if(!estH(T))reste.sort((a,b)=>puissance(b)-puissance(a));
-  /* on complète d'abord avec ceux qu'on n'a pas volontairement mis au banc */
-  else reste.sort((a,b)=>(a.auBanc?1:0)-(b.auBanc?1:0));
-  while(tit.length<NB_TIT&&reste.length)tit.push(reste.shift());
+  if(!estH(T)){reste.sort((a,b)=>puissance(b)-puissance(a));while(tit.length<NB_TIT&&reste.length)tit.push(reste.shift());return{tit,reste}}
+  /* LABO : remplaçant automatique plus malin (club humain), place par place */
+  const voulus=T.joueurs.filter(p=>(p.titulaire||p.etaitTit)&&!dispo(p)&&!p.mort).map(p=>p.poste);
+  while(tit.length<NB_TIT&&reste.length){const q=meilleurRemplacant(tit,reste,voulus);
+    const k=voulus.indexOf(q.poste);if(k>=0)voulus.splice(k,1);reste.splice(reste.indexOf(q),1);tit.push(q)}
   return{tit,reste};
 }
+/* Ordre de préférence : 1. ne crée pas de rivalité entre peuples avec les titulaires (elfe / elfe noir, nain / orque, nain / gobelin) ;
+   2. pas de second pilier ; 3. même poste qu'un titulaire absent ; 4. pas mis au banc exprès ; 5. ordre du banc.
+   Si personne n'évite la rivalité, on prend quand même quelqu'un : mieux vaut un malus qu'une place vide. */
+function creeRivalite(p,tit){if(p.temp)return false;const rv=(RACES[p.race]||{}).rivaux||[];
+  return tit.some(q=>!q.temp&&rv.includes(q.race))&&!tit.some(q=>!q.temp&&q.race===p.race)}
+function cleRemplacant(p,tit,voulus,i){return[creeRivalite(p,tit)?1:0,p.poste==='Pilier'&&tit.some(q=>q.poste==='Pilier')?1:0,voulus.includes(p.poste)?0:1,p.auBanc?1:0,i]}
+function meilleurRemplacant(tit,reste,voulus){let best=null,bk=null;
+  const avant=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]<b[j];return false};
+  reste.forEach((p,i)=>{const k=cleRemplacant(p,tit,voulus,i);if(!bk||avant(k,bk)){best=p;bk=k}});
+  return best}
 function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordinateur : les meilleurs, en gardant au moins un joueur de chaque poste si possible
   const d=T.joueurs.filter(dispo).sort((a,b)=>puissance(b)-puissance(a));
   T.joueurs.forEach(p=>p.titulaire=false);
@@ -1502,6 +1513,7 @@ function jouerJournee(S,ordres){
     });
     if(!estH(T)){while(T.joueurs.length<EFF_IA-1){const manque=postesManquants(T);const n=jeuneDuPays(S,pick(archDe(T).races));if(manque.length){n.poste=manque[0]}T.joueurs.push(n);varierTetes(T,n)}}
     else T.joueurs.forEach(p=>{
+      if(dispo(p))delete p.etaitTit;else if(p.titulaire)p.etaitTit=1; /* LABO : on se souvient du poste à remplacer */
       if(p.blesse>0){p.titulaire=false;infirmerie.push(p.nom+' : blessé, encore '+pl(p.blesse,'match'))}
       else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
     });

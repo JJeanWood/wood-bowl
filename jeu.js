@@ -106,7 +106,7 @@ const AIDE={
   repos:"Repos : pas de progrès, mais la forme remonte nettement. Idéal pour un joueur fatigué (forme sous 60) ou avant un gros match.",
   sp:'Entraînement de la spécialité de peuple (voir la jauge SPÉ). Fatigue comme les autres entraînements.',
   f:"Musculation : la force progresse, mais le joueur se fatigue.",v:"Sprints : la vitesse progresse, mais le joueur se fatigue.",t:"Ateliers ballon : l'adresse progresse, mais le joueur se fatigue.",
-  titulaire:"Touchez pour faire passer le joueur de titulaire à remplaçant. Six titulaires commencent le match, chacun à son poste ; le banc entre, dans l'ordre, quand quelqu'un sort blessé ou expulsé.",
+  titulaire:"Touchez pour faire passer le joueur de titulaire à remplaçant. Six titulaires commencent le match, chacun à son poste ; le banc entre, dans l'ordre, quand quelqu'un sort blessé ou expulsé. Si un titulaire manque au coup d'envoi, on prend un remplaçant du même poste, et jamais un rival de vos titulaires (elfe et elfe noir, nain et orque, nain et gobelin) quand on peut l'éviter.",
 };
 /* LABO : lexique des mots du jeu (Guide du solo et Guide de la ligue) */
 const LEXIQUE=[
@@ -1502,7 +1502,7 @@ function terrainCompo(T,tit,autos,sel){const L=tit.slice(0,NB_TIT).concat((autos
   const ys=[20,50,80];let h='<div class="terrain" role="img" aria-label="Vos titulaires sur le terrain"><div class="terrain-lignes"></div>';
   lignes.forEach((G,k)=>G.forEach((p,i)=>{const x=(i+1)*100/(G.length+1);const fo=p.forme>=65?'b':p.forme>=40?'m':'f';
     const au=!p.titulaire&&!p.temp;h+='<div class="pion '+fo+(au?' auto':'')+(sel&&selJ===p.id?' choisi':'')+(sel&&flashJ.includes(p.id)?' bouge':'')+'" style="left:'+x+'%;top:'+ys[k]+'%;--c:'+T.couleur+'"><button class="pion-f" '+(p.temp?'disabled':'data-act="'+(sel?'selJ':'fiche')+'" data-id="'+p.id+'"')+' aria-label="'+(sel?'Choisir ':'Fiche de ')+esc(p.nom)+'"><img alt="" src="'+(p.temp?img('humain',0):img(p.race,p.tete))+'"><span>'+esc(p.temp?'Stagiaire':p.nom.split(' ')[0])+'</span>'+(sel&&!p.temp?'<small>'+notePoste(p)+'</small>':'')+'<i>'+(POSTES[p.temp?'Coureur':p.poste]||{court:'?'}).court+'</i></button>'+(p.temp||au||sel?'':'<button class="pion-x" data-act="titulaire" data-id="'+p.id+'" aria-label="Mettre '+esc(p.nom)+' sur le banc" title="Sur le banc">×</button>')+'</div>'}));
-  return h+'<p class="terrain-legende">'+(manque?'<b>'+pl(manque,'place libre','places libres')+'</b> : en pointillé, qui entrera si vous ne choisissez personne':'Attaque ↑ · Défense ↓ · contour = forme · × = sur le banc')+'</p></div>'}
+  return h+'<p class="terrain-legende">'+(manque?'<b>'+pl(manque,'place libre','places libres')+'</b> : en pointillé, qui entrera si vous ne choisissez personne (même poste que l\'absent, jamais un rival si on peut l\'éviter)':'Attaque ↑ · Défense ↓ · contour = forme · × = sur le banc')+'</p></div>'}
 /* LABO : composer son équipe au toucher : un joueur, puis un autre, et ils s'échangent */
 let selJ=null;
 function pionBanc(p,rang,enJeu){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>=40?'m':'f';
@@ -1593,7 +1593,7 @@ function ongletEquipe(){
   h+='<div class="zone zone-jeu"><div class="zone-t">En jeu <b class="'+(jeu.length===NB_TIT?'ok':'')+'">'+jeu.length+' / '+NB_TIT+'</b></div>'+enteteCompo
     +(jeu.length?(moi.ordreLibre?jeu:jeu.sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste))).map(p=>ligneCompo(p,'jeu',0)).join(''):'<p class="zone-vide">Personne : glissez des joueurs ici, ou touchez ▲.</p>')+'</div>';
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';
-  else if(jeu.length<NB_TIT&&S.phase!=='inter')h+='<p class="compo-msg doux">'+pl(NB_TIT-jeu.length,'place vide','places vides')+' : au coup d\'envoi, '+(banc.length?'les premiers du banc compléteront.':'des stagiaires compléteront.')+'</p>';
+  else if(jeu.length<NB_TIT&&S.phase!=='inter')h+='<p class="compo-msg doux">'+pl(NB_TIT-jeu.length,'place vide','places vides')+' : au coup d\'envoi, '+(banc.length?entrantsAuto(moi):'des stagiaires compléteront.')+'</p>';
   compoMsg='';
   h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée</small></div>'
     +(banc.length||out.length?banc.map((p,i)=>ligneCompo(p,'banc',i+1)).join('')+out.map(p=>ligneCompo(p,'banc',0)).join(''):'<p class="zone-vide">Personne sur le banc.</p>')+'</div>';
@@ -1602,6 +1602,10 @@ function ongletEquipe(){
   h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';
   return h+'</section>';
 }
+/* LABO : qui entrera tout seul au coup d'envoi (même poste que l'absent, jamais un rival si on peut l'éviter) */
+function entrantsAuto(T){const A=onzeDe(T).tit.filter(p=>!p.titulaire&&!p.temp);if(!A.length)return'les premiers du banc compléteront.';
+  const N=A.map(p=>'<b>'+esc(p.nom.split(' ')[0])+'</b> ('+p.poste.toLowerCase()+')');
+  return(N.length>1?N.slice(0,-1).join(', ')+' et '+N[N.length-1]+' entreront':N[0]+' entrera')+' : même poste que l\'absent si possible, et jamais un rival de vos titulaires quand on peut l\'éviter.'}
 /* LABO : l'entraînement compact. Deux lignes par joueur : portrait, nom, forme, stage ; puis cinq boutons qui montrent la note travaillée. */
 let entrAide=false;
 function ongletEntr(){
