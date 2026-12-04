@@ -22,7 +22,7 @@ function fausseBase(){
     async ordres(l,j){const o={};B.ordres.filter(x=>x.ligue_id===l&&x.journee===j).forEach(x=>{o[x.club_index]=copie(x.contenu)});return o},
     async encheres(l,tour){return B.encheres.filter(x=>x.ligue_id===l&&x.tour===tour).map(x=>({club:x.club_index,joueur:x.joueur_id,montant:x.montant}))},
     async viderEncheres(l,tour){B.encheres=B.encheres.filter(x=>!(x.ligue_id===l&&x.tour===tour))},
-    async sauvegarder(l,cle,etat){B.sauv=B.sauv||[];B.sauv=B.sauv.filter(x=>!(x.l===l&&x.cle===cle));B.sauv.push({l,cle,etat:copie(etat),cree:Date.now()+B.sauv.length});const m=B.sauv.filter(x=>x.l===l).sort((a,b)=>b.cree-a.cree);m.slice(10).forEach(x=>{B.sauv.splice(B.sauv.indexOf(x),1)})},
+    async sauvegarder(l,cle,etat){B.sauv=B.sauv||[];B.sauv=B.sauv.filter(x=>!(x.l===l&&x.cle===cle));B.sauv.push({l,cle,etat:copie(etat),cree:Date.now()+B.sauv.length});const m=B.sauv.filter(x=>x.l===l).sort((a,b)=>b.cree-a.cree);m.filter(x=>!x.cle.startsWith('jour-')).slice(10).concat(m.filter(x=>x.cle.startsWith('jour-')).slice(30)).forEach(x=>{B.sauv.splice(B.sauv.indexOf(x),1)})},
     async sauvegardes(l){return(B.sauv||[]).filter(x=>x.l===l).sort((a,b)=>b.cree-a.cree).map(x=>({cle:x.cle,cree:new Date(x.cree).toISOString()}))},
     async sauvegarde(l,cle){const x=(B.sauv||[]).find(x=>x.l===l&&x.cle===cle);return x?copie(x.etat):null},
     async publierGazettes(l,rows){rows.forEach(r=>B.gazettes.push(Object.assign({ligue_id:l},copie(r))))},

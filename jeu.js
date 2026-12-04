@@ -1471,11 +1471,19 @@ function ongletEntr(){
   h+=moi.joueurs.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)).map(p=>ligneJ(p,'entr')).join('');
   return h+'</section>';
 }
+/* En ligue : le carnet de Barnabus, quand il a géré le club pendant votre absence. « Merci Barnabus » le range (sur cet appareil). */
+function signCarnet(){const B=S.barnabus||[];return B.length+':'+(B[B.length-1]||'').length}
+function carnetBarnabusHTML(){const B=S.enLigue&&S.barnabus;if(!B||!B.length)return'';
+  try{if(localStorage.getItem('wb-carnet')===signCarnet())return''}catch(e){}
+  return'<section class="bloc"><div class="panneau carnet-barnabus"><div class="tuto-qui"><img src="img/guide_barnabus.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div>'
+    +'<p>Content de vous revoir, patron ! Vous n\'étiez pas là, alors je me suis occupé du club :</p><ul class="raisons">'+B.slice(-12).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
+    +'<p class="note">Reprenez la main quand vous voulez : dès que vous préparez un match vous-même, je retourne à mes fûts.</p>'
+    +'<div class="ligne-boutons"><button class="discret or" data-act="carnetLu">Merci Barnabus</button></div></div></section>'}
 function vueVestiaire(){
   const inter=S.phase==='inter';
-  const tabs=inter?[['inter','Intersaison',(S.inter&&S.inter.arrivees&&S.inter.arrivees.length)||''],['equipe','Équipe']]:[['match','Match',S.evt?'!':''],['equipe','Équipe'],['entr','Entraînement']];
+  const tabs=inter?[['inter',S.enLigue?'Fin de saison':'Intersaison',(S.inter&&S.inter.arrivees&&S.inter.arrivees.length)||''],['equipe','Équipe']]:[['match','Match',S.evt?'!':''],['equipe','Équipe'],['entr','Entraînement']];
   if(!tabs.some(t=>t[0]===sous.vestiaire))sous.vestiaire=tabs[0][0];
-  let h=barreSous('vestiaire',tabs);
+  let h=barreSous('vestiaire',tabs)+carnetBarnabusHTML();
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
   else if(sous.vestiaire==='match')h+=alertesVestiaire()+ongletMatch();
   else if(sous.vestiaire==='equipe')h+=ongletEquipe();
@@ -1874,6 +1882,7 @@ function action0(b,ev){
     case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
     case'theme':appliquerTheme(v);break;
     case'sponsor':{const s=sponsorDe(v);demander('Signer avec '+s.nom+' ?',esc(s.desc)+' Le contrat court jusqu\'à la fin de la saison, sans retour possible.','Signer',()=>{S.sponsor=v;Son.jouer('piece')});break}
+    case'carnetLu':try{localStorage.setItem('wb-carnet',signCarnet())}catch(e){}break;
     case'embaucher':{const c=S.candidats[v][id];if(!c)break;const cur=moi.staff[v];
       demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' Il remplace '+esc(cur.nom)+', qui part sans indemnité.':''),'Embaucher pour '+c.prime+' po',()=>{
         if(moi.or>=c.prime&&!huissiers(S)){moi.or-=c.prime;moi.staff[v]=c;S.candidats[v]=S.candidats[v].filter(x=>x!==c);if(v==='chin')S.marche=nouveauMarche(S);preparerJournee(S);Son.jouer('piece')}});break}

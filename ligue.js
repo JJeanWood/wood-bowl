@@ -194,7 +194,10 @@ function marcheCommun(S){
 function depouillerMercato(S,mises){
   if(S.phase!=='saison'&&S.phase!=='inter')return null;
   courant(S);
-  const r=depouiller(S,S.marche||[],mises);r.jeunes=[];
+  mises=(mises||[]).slice();const parB=misesBarnabus(S,mises);
+  const r=depouiller(S,S.marche||[],mises);r.jeunes=[];r.barnabus=parB;
+  parB.forEach(b=>{const T=S.teams[b.club],gagne=r.ventes.some(v=>v.club===b.club&&v.id===b.joueur);
+    carnetBarnabus(G(S,T),'Mercato : j\'ai misé '+b.montant+' po sur '+b.nom+' ('+b.poste.toLowerCase()+')'+(gagne?(b.f?' et elle a signé. Bienvenue à elle !':' et il a signé. Bienvenue à lui !'):', mais un autre club a mis plus.'))});
   humains(S).forEach(T=>{
     if(T.joueurs.filter(p=>!p.mort).length<SEUIL_JEUNE){
       const y=jeuneDuPays(S,T.peuple);const manque=postesManquants(T);if(manque.length)y.poste=manque[0];
@@ -208,13 +211,31 @@ function depouillerMercato(S,mises){
 }
 
 /* ---------- Ordres d'avant-match ---------- */
-/* Absent : composition automatique, entraînement conseillé, consigne normale. */
+/* Absent : c'est Barnabus Crâne-Fêlé, l'intendant du club, qui s'en occupe. Composition automatique, entraînement conseillé, consigne normale ;
+   s'il n'y a pas de kiné, il en embauche un (prix raisonnable) ; au mercato, il recrute si la caisse déborde ou si l'effectif fond.
+   Il note tout dans son carnet (g.barnabus) : le joueur le lit à son retour ; le carnet est vidé au premier match qu'il prépare lui-même. Sans hasard. */
+function carnetBarnabus(g,t){(g.barnabus=g.barnabus||[]).push(t);if(g.barnabus.length>30)g.barnabus.splice(0,g.barnabus.length-30)}
+const prenomJ=p=>String(p.nom||'').split(' ')[0];
 function piloteAuto(S,T){
   const g=G(S,T);choisirTitulaires(T);
-  T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});
+  const repos=[];T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p);if(p.entr==='repos'&&!p.mort&&!p.blesse)repos.push(prenomJ(p))});
   Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,ordres:{},coupeRot:false});
   g.auto=(g.auto||0)+1;
+  let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne normale.';
+  if(!T.staff.prep&&!huissiers(S,T)){const C=(g.candidats&&g.candidats.prep)||[];let best=null;
+    C.forEach(c=>{if(c.prime<=Math.min(20,T.or-30)&&(!best||c.niv>best.niv))best=c});
+    if(best){T.or-=best.prime;T.staff.prep=best;g.candidats.prep=C.filter(x=>x!==best);t+=' J\'ai embauché un kiné '+NIV[best.niv].toLowerCase()+', '+best.nom+' ('+best.prime+' po) : sans kiné, les joueurs progressent mal et se fatiguent vite.'}}
+  carnetBarnabus(g,t);
 }
+/* Au mercato : une mise de Barnabus pour un club qu'il gère déjà (trois matchs sans réglages), s'il n'a rien misé lui-même. */
+function misesBarnabus(S,mises){const out=[];
+  humains(S).forEach(T=>{const g=G(S,T);if((g.absent||0)<3||mises.some(m=>m&&m.club===T.id)||huissiers(S,T))return;
+    const vivants=T.joueurs.filter(p=>!p.mort).length;if(vivants>=MAX_EFFECTIF||!(vivants<8&&T.or>120||T.or>220))return;
+    const manque=postesManquants(T),lot=(S.marche||[]).filter(p=>p.poste!=='Pilier'||!T.joueurs.some(q=>q.poste==='Pilier'))
+      .sort((a,b)=>((manque.includes(b.poste)?1:0)-(manque.includes(a.poste)?1:0))||valeur(b)-valeur(a)||a.id-b.id);
+    const p=lot.find(p=>Math.round(plancherDe(p)*1.2)<=T.or-80);if(!p)return;
+    const m=Math.round(plancherDe(p)*1.2);mises.push({club:T.id,joueur:p.id,montant:m});out.push({club:T.id,joueur:p.id,nom:p.nom,poste:p.poste,montant:m,f:p.sexe==='f'})});
+  return out}
 /* o = {titulaires:[ids], banc:[ids dans l'ordre d'entrée], entr:{id:'f'|'v'|'t'|'sp'|'repos'}, consigne, tactique, pot, marque,
         ordres:{id du joueur:{k:'cible'|'garde', id}}, coupeRot}
    Tout est vérifié : un ordre impossible est ignoré, jamais bloquant. Sans ordres du tout : pilote automatique. */

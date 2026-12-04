@@ -46,6 +46,10 @@ function planifier(S,now){
   return{mercato,match};
 }
 const iso=ms=>ms===null||ms===undefined?null:new Date(ms).toISOString();
+/* date du jour dans le fuseau de la ligue, au format 2026-12-04 */
+function jourLocal(ms,tz){try{return new Intl.DateTimeFormat('fr-CA',{timeZone:tz||'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))}catch(e){return new Date(ms).toISOString().slice(0,10)}}
+/* un fichier de sauvegarde est-il une vraie ligue de Wood Bowl ? */
+function etatValide(x){return!!(x&&typeof x==='object'&&Array.isArray(x.teams)&&x.teams.length>=2&&x.srv&&typeof x.srv==='object'&&x.phase)}
 function semer(S){const s=S.srv;R=graine((s.graine+(s.n++)*7919)|0)}
 
 /* ---------- Publication : ce que les joueurs peuvent lire ---------- */
@@ -94,7 +98,9 @@ async function avancer(db,id,now,force){
     if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
     /* LABO : une sauvegarde de la ligue après chaque étape jouée (les 10 dernières sont gardées) ; sans la table, on continue sans */
-    if(bilan.quoi&&db.sauvegarder)try{await db.sauvegarder(id,'s'+S.saison+'-j'+S.jour+'-'+bilan.quoi,S)}catch(e){}
+    if(bilan.quoi&&db.sauvegarder)try{await db.sauvegarder(id,'s'+S.saison+'-j'+S.jour+'-'+bilan.quoi,S);
+      /* et une copie par jour (la dernière de la journée), gardée 30 jours : pour revenir loin en arrière si un pépin passe inaperçu */
+      await db.sauvegarder(id,'jour-'+jourLocal(now,reg.fuseau),S)}catch(e){}
     await publier(db,id,S);
     if(bilan.tour)await db.viderEncheres(id,bilan.tour);
     if(bilan.courrier)await db.viderCourrier(id);
@@ -211,7 +217,17 @@ async function demande(db,uid,q,now){
     case'sauvegardes':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!db.sauvegardes)return{liste:[]};try{return{liste:await db.sauvegardes(L.id)}}catch(e){return{liste:[]}}}
     case'restaurer':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!db.sauvegarde)return ko('Pas de sauvegarde disponible.');
       const x=await db.sauvegarde(L.id,String(q.cle||''));if(!x)return ko('Sauvegarde introuvable.');const cur=await db.etat(L.id);if(!cur||!cur.etat)return ko('Ligue introuvable.');
+      try{await db.sauvegarder(L.id,'avant-retour-'+now,cur.etat)}catch(e){} /* on peut toujours annuler un retour en arrière */
       if(!(await db.sauverEtat(L.id,x,cur.rev)))return ko('La ligue a bougé entre-temps : réessayez.');await publier(db,L.id,x);return{ok:true}}
+    /* la ligue entière dans un fichier, chez le créateur : une copie hors de Supabase */
+    case'exporter':{if(!chef)return ko('Réservé au créateur de la ligue.');const cur=await db.etat(L.id);if(!cur||!cur.etat)return ko('La partie n\'a pas encore commencé.');
+      return{ok:true,fichier:{format:'wood-bowl-ligue',version:1,ligue:L.id,nom:L.nom,date:iso(now),etat:cur.etat}}}
+    case'restaurerFichier':{if(!chef)return ko('Réservé au créateur de la ligue.');const f=q.fichier||{};
+      if(f.format!=='wood-bowl-ligue'||!etatValide(f.etat))return ko('Ce fichier n\'est pas une sauvegarde de ligue Wood Bowl.');
+      if(f.ligue!==L.id)return ko('Ce fichier vient d\'une autre ligue ('+String(f.nom||'?')+').');
+      const cur=await db.etat(L.id);if(!cur||!cur.etat)return ko('Ligue introuvable.');
+      try{if(db.sauvegarder)await db.sauvegarder(L.id,'avant-retour-'+now,cur.etat)}catch(e){}
+      if(!(await db.sauverEtat(L.id,f.etat,cur.rev)))return ko('La ligue a bougé entre-temps : réessayez.');await publier(db,L.id,f.etat);return{ok:true}}
     case'supprimer':{if(!chef)return ko('Seul le créateur de la ligue peut la supprimer.');if(String(q.nom||'').trim()!==String(L.nom||'').trim())return ko('Le nom tapé ne correspond pas au nom de la ligue.');
       await db.supprimerLigue(L.id);return{ok:true}}
     case'quitter':{if(!moi)return ko('Vous n\'avez pas de club.');if(chef)return ko('Le commissaire ne peut pas quitter sa ligue.');
@@ -246,7 +262,8 @@ async function demande(db,uid,q,now){
         /* une échéance précise peut aussi être imposée (« le match de ce soir est repoussé à demain 21 h ») */
         if(q.echeance){const t=Date.parse(q.echeance);if(!t||t<now-60000)return{erreur:'Échéance invalide.'};const s=S.srv;const decal=t-(s.echeance||now);
           if(s.pause)s.pause.reste=Math.max(0,t-now);else s.echeance=t;
-          if(S.horaires&&S.phase==='saison'){if(s.etape==='mercato'){S.horaires.mercato=iso(t);const m=Date.parse(S.horaires.match);if(m)S.horaires.match=iso(Math.max(t,m+decal))}else S.horaires.match=iso(t)}}
+          if(S.horaires&&S.phase==='saison'){if(s.etape==='mercato'){S.horaires.mercato=iso(t);const m=Date.parse(S.horaires.match);if(m)S.horaires.match=iso(Math.max(t,m+decal))}else S.horaires.match=iso(t)}
+          else if(S.phase==='inter')S.horaires=Object.assign({},S.horaires,{reprise:iso(t)})}
         return{ok:true,reglages:S.reglages}})}
     /* --- commissaire seul --- */
     case'adjoint':{if(!chef)return ko('Réservé au commissaire.');const x=clubs.find(c=>c.club_index===q.club);if(!x||!x.user_id)return ko('Club introuvable.');

@@ -238,9 +238,27 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
         await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances').count() == 1, 'vestiaire de la journée suivante')
         await clic('[data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
+        # le carnet de Barnabus (club géré pendant l'absence), rangé par « Merci Barnabus »
+        await pg.evaluate("()=>{S.barnabus=['Journée 3 : j\\'ai composé l\\'équipe et réglé l\\'entraînement, consigne normale.'];sous.vestiaire='match';rendre()}"); await pg.wait_for_timeout(200)
+        verifier(await pg.locator('.carnet-barnabus').count() == 1 and 'Content de vous revoir' in await txt(), 'carnet de Barnabus affiché au retour')
+        await pg.screenshot(path=SORTIE + '/ecran_barnabus.png')
+        await clic('[data-act="carnetLu"]'); await pg.wait_for_timeout(200); verifier(await pg.locator('.carnet-barnabus').count() == 0, 'carnet rangé après « Merci Barnabus »')
         await clic('[data-act="guide"]'); await pg.wait_for_timeout(200); await pg.locator('summary:has-text("Volume")').click(); await pg.fill('[data-vol="volM"]', '40'); await pg.wait_for_timeout(100); verifier(await pg.evaluate("Son.reg.volM") == 40, 'volume de la musique réglable'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-act="vue"][data-v="ligue"]'); await clic('[data-act="vue"][data-v="marche"]'); await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="matchs"]')
+        # sauvegardes : liste, fichier téléchargé puis restauré
+        await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.locator('summary:has-text("Sauvegardes de la ligue")').click(); await clic('[data-l="voirSauv"]'); await pg.wait_for_timeout(400)
+        verifier('Copie du jour' in await txt() and 'Dernières étapes' in await txt(), 'sauvegardes : étapes et copie du jour listées')
+        async with pg.expect_download() as tele:
+            await clic('[data-l="exporter"]')
+        dl = await tele.value; chemin = SORTIE + '/ligue.json'; await dl.save_as(chemin)
+        verifier(dl.suggested_filename.startswith('wood-bowl-') and dl.suggested_filename.endswith('.json'), 'fichier de la ligue téléchargé (' + dl.suggested_filename + ')')
+        await pg.set_input_files('[data-fichier="ligue"]', chemin); await pg.wait_for_timeout(400)
+        verifier('Restaurer ce fichier' in await txt(), 'confirmation avant de restaurer le fichier'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(700)
+        verifier('restaurée depuis le fichier' in await txt(), 'ligue restaurée depuis le fichier')
+        await pg.screenshot(path=SORTIE + '/ecran_sauvegardes.png', full_page=True)
+        ok = await pg.query_selector('[data-act="ok"]')
+        if ok: await ok.click()
         # exclusion puis code de reprise
         await clic('[data-l="onglet"][data-v="membres"]'); await clic('[data-l="exclure"][data-id="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(500)
         verifier('Club sans propriétaire' in await txt(), 'Léa exclue : club sans propriétaire'); await clic('[data-l="confier"][data-id="2"]'); await pg.wait_for_timeout(400)

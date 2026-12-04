@@ -1720,3 +1720,6 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 .lg-bandeau.lg-alerte{border-color:#e8735c;box-shadow:0 0 0 1px #e8735c inset}
 .lg-filtres button{min-width:0;padding-left:4px;padding-right:4px;font-size:13px;overflow-wrap:anywhere}
 .lg-filtres{grid-template-columns:repeat(3,1fr)}
+label.bouton-fichier{display:inline-flex;align-items:center;cursor:pointer;color:inherit}
+.lg-decaler{grid-template-columns:repeat(4,1fr)}.lg-decaler button{padding-left:2px;padding-right:2px}
+.carnet-barnabus{border-color:var(--or)}.carnet-barnabus .tuto-qui{border-bottom-color:var(--trait)}.carnet-barnabus .tuto-qui b{color:var(--or)}.carnet-barnabus .tuto-qui small{color:var(--creme-sourde)}
