@@ -119,11 +119,28 @@ function depouiller(S,lot,mises){
   return{ventes,invendus:restants.map(p=>p.id)};
 }
 
+/* Pilote automatique de la draft : un club humain qui n'a rien misé à la clôture d'un tour mise comme le conseiller de draft
+   (les postes qui manquent d'abord, les meilleurs joueurs abordables, un peu au-dessus du prix plancher, en gardant de quoi payer les salaires).
+   Sans hasard : la draft reste rejouable à l'identique. Renvoie la liste des clubs concernés. */
+let r0auto=[];
+function misesAuto(S,D,mises){const out=[];
+  humains(S).forEach(T=>{if(mises.some(m=>m&&m.club===T.id))return;out.push(T.id);
+    const vise={Cogneur:3,Coureur:2,Passeur:1};T.joueurs.forEach(p=>{if(vise[p.poste])vise[p.poste]--});
+    const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,cible-T.joueurs.length)+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
+    const lot=D.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id),pris=new Set();
+    const miser=p=>{const m=Math.min(max,budget,Math.round(plancherDe(p)*(D.tour===1?1.3:1)));if(m<plancherDe(p))return false;mises.push({club:T.id,joueur:p.id,montant:m});pris.add(p.id);budget-=m;place--;return true};
+    Object.keys(vise).forEach(po=>{for(const p of lot){if(vise[po]<=0||place<=0)break;if(p.poste===po&&!pris.has(p.id)&&miser(p))vise[po]--}});
+    for(const p of lot){if(place<=0)break;if(!pris.has(p.id)&&p.poste!=='Pilier')miser(p)}
+  });
+  return out}
 /* Clôture d'un tour de draft. Après le 2e tour : les clubs trop courts reçoivent des jeunes du pays, puis la saison démarre. */
 function depouillerDraft(S,mises){
   if(S.phase!=='draft'||!S.draft)return null;
   courant(S);const D=S.draft;
-  const r=depouiller(S,D.vivier,mises);r.tour=D.tour;
+  mises=(mises||[]).slice();r0auto=misesAuto(S,D,mises);
+  const r=depouiller(S,D.vivier,mises);r.tour=D.tour;r.auto=r0auto;
+  r0auto.forEach(id=>{const T=S.teams[id];const n=r.ventes.filter(v=>v.club===id).length;
+    echo(G(S,T),'Draft, '+(D.tour===1?'premier':'deuxième')+' tour : vous n\'aviez rien misé, le pilote automatique a misé pour vous'+(n?' et recruté '+n+' joueur'+(n>1?'s':''):'')+'. Vous pourrez renforcer l\'équipe au mercato.')});
   D.vivier=D.vivier.filter(p=>r.invendus.includes(p.id));
   D.ventes=D.ventes.concat(r.ventes.map(v=>({id:v.id,nom:v.nom,club:v.club,prix:v.prix,tour:D.tour})));
   if(D.tour===1){D.tour=2;r.fin=false;return r}

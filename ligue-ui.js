@@ -120,12 +120,31 @@ function choixClub(){
     +'<p class="note">Tous les joueurs se recrutent aux enchères, parmi tous les peuples. Votre peuple ne sert qu\'aux jeunes que votre centre de formation vous envoie quand l\'effectif est trop court.</p>';
 }
 
+/* ---------- Deux rappels pour ne jamais perdre son club ----------
+   1. Le code secret : c'est la seule clé du club (ni e-mail ni mot de passe). On demande de le noter une fois.
+   2. L'installation : ouvert dans le navigateur de WhatsApp ou de Facebook, le jeu oublie tout en fermant la page ;
+      sur iPhone, Safari efface les données d'un site qu'on n'a pas ouvert depuis 7 jours, sauf s'il est installé sur l'écran d'accueil. */
+const lsOk=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return true}};
+function contexteAppareil(){const ua=navigator.userAgent||'';
+  const installe=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const integre=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|Line\//i.test(ua)||/; wv\)/.test(ua);
+  return{installe,ios,integre,android:/Android/i.test(ua)}}
+function rappelsSurete(code){let h='';const c=contexteAppareil();
+  if(c.integre)h+='<div class="panneau lg-bandeau lg-alerte"><b>Ouvrez le jeu dans votre vrai navigateur.</b> Ici (WhatsApp, Facebook…), il risque d\'oublier votre club en fermant la page. Touchez les trois points ou l\'icône de partage en haut, puis « Ouvrir dans '+(c.ios?'Safari':'Chrome')+' ».</div>';
+  if(!h&&code!==false&&LG.code&&!lsOk('wb-code-note'))return '<div class="panneau lg-bandeau"><b>Notez votre code secret.</b> C\'est la seule clé de votre club : sans lui, impossible de le retrouver sur un autre téléphone (ou si celui-ci perd ses données). Faites une capture d\'écran, ou envoyez-le-vous par message.'
+    +'<p class="lg-code" style="margin:8px 0">'+esc(LG.code)+'</p><div class="ligne-boutons"><button class="discret" data-l="copier" data-v="'+esc(LG.code)+'">Copier</button><button class="discret or" data-l="rappelVu" data-v="wb-code-note">Je l\'ai noté</button></div></div>';
+  if(!h&&!c.installe&&!lsOk('wb-install-vu'))h+='<div class="panneau lg-bandeau"><b>Installez le jeu sur votre téléphone</b> : il s\'ouvre comme une appli et '+(c.ios?'Safari n\'effacera plus votre club au bout de 7 jours sans visite':'garde votre club bien au chaud')+'.<br>'
+    +(c.ios?'Dans Safari : bouton <b>Partager</b> (le carré avec une flèche), puis <b>Sur l\'écran d\'accueil</b>.':c.android?'Dans Chrome : menu <b>⋮</b> en haut à droite, puis <b>Installer l\'application</b> (ou « Ajouter à l\'écran d\'accueil »).':'Dans la barre d\'adresse, l\'icône d\'installation à droite, ou le menu du navigateur.')
+    +'<div class="ligne-boutons" style="margin-top:8px"><button class="discret" data-l="rappelVu" data-v="wb-install-vu">C\'est fait</button></div></div>';
+  return h}
+
 /* ---------- Écrans hors ligue ---------- */
 function vueAccueilLigue(){
   let h='<section class="ecran-menu">'+retourTitre('Ligue entre amis');
   if(LG.etat==='debut'||LG.etat==='connexion')return h+'<div class="panneau"><p style="margin:0">Connexion au serveur de la ligue…</p></div></section>';
   if(LG.etat==='erreur')return h+'<div class="panneau"><p style="margin:0 0 10px">'+esc(LG.erreur)+'</p><button class="discret or" data-l="reessayer">Réessayer</button></div></section>';
-  const L=LG.ligues||[];
+  const L=LG.ligues||[];h+=rappelsSurete(L.length>0);
   if(L.length){h+='<h3 class="soustitre">Vos ligues</h3>'+L.map(x=>'<button class="menu-btn lg-ligue" data-l="ouvrir" data-v="'+x.L.id+'" style="--c:'+esc(x.club.couleur||'#7a6650')+'"><b>'+esc(x.L.nom)+'</b><small>'+esc(x.club.nom_club)+' · '+(PHASES[x.L.phase]||'')+(x.L.echeance?' · prochaine étape '+quand(x.L.echeance):'')+'</small></button>').join('')}
   else h+='<div class="panneau"><p style="margin:0">Vous n\'êtes dans aucune ligue pour l\'instant. Créez-en une et invitez vos amis, ou rejoignez celle d\'un ami avec son code.</p></div>';
   h+='<button class="gros" data-l="aller" data-v="rejoindre">Rejoindre une ligue avec un code</button>'
@@ -158,6 +177,7 @@ function vueLigueOuverte(){
     +'<div class="sous" role="tablist">'+onglets.map(([k,l])=>'<button role="tab" data-l="onglet" data-v="'+k+'" aria-selected="'+(LG.onglet===k)+'">'+l+'</button>').join('')+'</div>';
   if(L.phase==='pause')h+='<div class="panneau lg-bandeau"><b>Ligue en pause.</b> Le commissaire reprendra quand tout le monde sera prêt.</div>';
   if(LG.onglet==='ligue'||(LG.onglet==='matchs'&&!onglets.some(o=>o[0]==='ligue')))h+=blocAvis().replace(/<div class="avis info"><span>La ligue est en pause[^]*?<\/div>/,'');
+  h+=rappelsSurete();
   if(LG.onglet!=='guide'&&!guideLu())h+='<div class="panneau lg-bandeau lg-guide-pub"><b>Première ligue ?</b> Le guide explique tout en deux minutes.<button class="discret or" data-l="onglet" data-v="guide">Lire le guide</button><button class="discret" data-l="guideLu">Déjà lu</button></div>';
   if(LG.onglet==='guide'){h+=vueGuideLigue();marquerGuide()}
   else if(LG.onglet==='matchs')h+=(onglets.some(o=>o[0]==='ligue')?'':etatSaison())+vueMatchs();
@@ -275,7 +295,7 @@ function vueDraft(){
   const L=LG.L,D=L.etat.draft,moi=LG.vue&&LG.vue.club;const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
   let h='<div class="panneau lg-etat"><b>Draft · '+(D.tour===1?'premier tour':'second tour')+'</b><p class="note">Clôture : '+(L.phase==='pause'?'en pause':quand(L.echeance))+'</p>';
   if(moi)h+='<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+moi.joueurs.length+' / '+MAX_EFFECTIF+'</b>joueurs</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>';
-  h+='<p class="note">Enchères secrètes : personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant, qui paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul). Les joueurs les plus disputés sont attribués d\'abord ; une mise ne compte que si la somme est encore dans votre caisse à ce moment-là. Vous pouvez donc miser sur plus de joueurs que vous n\'en voulez.</p></div>';
+  h+='<p class="note">Enchères secrètes : personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant, qui paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul). Les joueurs les plus disputés sont attribués d\'abord ; une mise ne compte que si la somme est encore dans votre caisse à ce moment-là. Vous pouvez donc miser sur plus de joueurs que vous n\'en voulez. Pas le temps ? Si vous ne misez rien du tout, le pilote automatique misera pour vous à la clôture (sans se battre pour les vedettes).</p></div>';
   if(!moi)return h+'<div class="panneau">Vous n\'avez pas de club dans cette ligue.</div>';
   h+=conseillerDraft(D,moi);
   /* votre club en détail : indispensable entre les deux tours pour savoir ce qui manque */
@@ -420,6 +440,9 @@ function entrerClub(v){
   LG.ecoute=false;reconstruire();if(!enClub())return;
   vue=v||'vestiaire';numero=-1;pageG=0;fiche=null;clubVu=null;offre=null;prono=false;guide=false;tuto=-1;tiroir=false;pretVu=false;legVue=null;
   window.scrollTo(0,0);try{Son.ambiance(AMB[vue])}catch(e){}
+  /* première fois dans son club en ligue : le mode simple par défaut, et la visite guidée de Barnabus */
+  try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode','simple')}catch(e){}
+  if(typeof tutoVu==='function'&&!tutoVu()&&typeof tutoAller==='function'){tutoAller(0);return}
   rendre();
 }
 function sortirClub(){S=null;partieId=null;ecran='multi';LG.ecran='ligue';LG.onglet='matchs';fiche=null;clubVu=null;offre=null;prono=false;guide=false;deuil=null;tiroir=false;pretVu=false;legVue=null;window.scrollTo(0,0)}
@@ -700,6 +723,7 @@ document.addEventListener('click',ev=>{
     case'peuple':f.peuple=v;break;
     case'filtre':LG.filtre=v;break;
     case'montrer':LG.montrerCode=!LG.montrerCode;break;
+    case'rappelVu':try{localStorage.setItem(v,'1')}catch(e){}break;
     case'copier':if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{informer('Copié','Le code est dans le presse-papiers.');redessiner()},()=>{});return;
     case'ouvrir':ouvrir(v);return;
     case'creer':if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}

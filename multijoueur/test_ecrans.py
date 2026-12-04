@@ -36,7 +36,7 @@ async def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await pg.add_init_script(INIT)
-        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-direct','0')"); await pg.wait_for_timeout(600)
+        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')"); await pg.wait_for_timeout(600)
         # le Labo ne charge pas les écrans de ligue (il ne se joue qu'en solo) : on les ajoute pour le test
         if not await pg.evaluate("typeof vueLigueAmis==='function'"):
             await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)
@@ -228,7 +228,7 @@ async def main():
             while await pg.locator('[data-act="deuil-ok"]').count(): await pg.locator('[data-act="deuil-ok"]').first.click(); await pg.wait_for_timeout(300)
             await pg.locator('[data-act="finDirect"]').first.click(); await pg.wait_for_timeout(400); n_cl += 1
         verifier(await pg.locator('.direct-voile').count() == 0 and await pg.evaluate("vue") == 'gazette' and await pg.evaluate("pageG") == 0, 'après le direct, on arrive sur la gazette du match, à la une')
-        await pg.evaluate("localStorage.setItem('wb-direct','0')")
+        await pg.evaluate("localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')")
         await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
         verifier(await solo() and await pg.locator('article.gazette').count() == 1 and await pg.evaluate("S.gazettes.length") == 2 and await pg.evaluate("!!S.gazettes.find(g=>g.amical)"), 'la gazette du solo (amical + journée 1)')
         n = await pg.locator('.sommaire [data-act="pageG"]').count()

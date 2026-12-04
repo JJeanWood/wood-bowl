@@ -125,3 +125,9 @@ Reste à faire côté serveur : notifications push ; légendes sur mesure des pr
 - Onglet « Guide » (mode d'emploi), conseiller de draft avec repère de prix, notifications dans l'appli (en haut de l'onglet Ligue, et nombre sur l'icône).
 - Notes cachées : une dévoilée par saison.
 - À faire : notifications quand l'appli est fermée (web push).
+
+## Préparation du lancement (04/12/2026) — branche `lancement`, pas encore sur `main`
+- **Pilote automatique de la draft** (`misesAuto` dans ligue.js) : un club humain qui n'a rien misé à la clôture d'un tour mise comme le conseiller (postes manquants d'abord, meilleurs joueurs abordables, 1,3 × le prix plancher au 1er tour, 35 po gardés). Sans hasard. Le club est prévenu dans ses nouvelles. Mesuré sur 40 ligues de 8 clubs (absent toute la saison) : dernier 27 fois sur 40 avant, 10 fois sur 40 après. Test : `node multijoueur/test_draft_auto.js` (ajouté au déploiement).
+- **Visite guidée de Barnabus en ligue** : elle se lance à la première entrée dans « Mon club » (si elle n'a jamais été vue sur l'appareil) ; nombre de journées réel ; l'étape du marché parle des enchères. Mode simple par défaut pour un appareil qui n'a jamais choisi.
+- **Rappels de sûreté** (un seul à la fois) : ouvert dans le navigateur de WhatsApp/Facebook → ouvrir dans Safari/Chrome ; noter son code secret (une fois) ; installer sur l'écran d'accueil (sur iPhone, Safari efface les données d'un site non installé au bout de 7 jours sans visite).
+- Draft : boutons de filtre sur trois colonnes (« Cogneurs » ne déborde plus).

@@ -34,6 +34,7 @@ jobs:
         run: |
           node multijoueur/test_ligue.js
           node multijoueur/test_serveur.js --module
+          node multijoueur/test_draft_auto.js
       - uses: supabase/setup-cli@v1
         with:
           version: latest
