@@ -215,7 +215,7 @@ function puces(p,opt){
   if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match. Il repart juste après.')+'>Prêté · 1 match</span>';
   if(p.veteran)h+=P('trait','veteran','Vétéran');
   if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');
-  if(p.mercenaire)h+=P('alerte','mercenaire','Mercenaire');
+  if(p.mercenaire)h+=p.mythe?'<span class="puce or" title="Joueur mythique : un match, et personne ne meurt sous sa garde">Mythique</span>':P('alerte','mercenaire','Mercenaire');
   if(p.sj%3)h+=P('jaune','jaune','🟨 '+pl(p.sj%3,'jaune'));
   if(p.blesse>0)h+=P('alerte','blesse','✚ Blessé · '+(p.blesse>1?'absent '+p.blesse+' matchs':'absent 1 match'));
   if(p.conge>0)h+=P('alerte','conge',(p.enStage?'En stage':'Absent')+' · '+(p.conge>1?p.conge+' matchs':'1 match'));
@@ -269,7 +269,7 @@ function tjBloc(p,mien){
 function hierarchie(p){return ORDRE_POSTE[p.poste].map(k=>{const r=rangStat(p,k);return NOM_STAT[k]+(r===1?' ▲▲ (principale)':r===2?' ▲ (secondaire)':r===3?' (compte peu)':' (ne sert pas)')}).join(' · ')}
 function texteConseil(p){const k=conseilEntr(p);if(p.mystere&&(k==='repos'||k==='sp'))return'travaillez sa note principale : son plafond reste un mystère.';if(k==='repos')return'toutes ses notes sont au plafond : du repos lui suffit.';if(k==='sp')return'ses notes utiles sont presque au plafond : travaillez sa spécialité.';const r=rangStat(p,k);return'travaillez la '+NOM_STAT[k].toLowerCase()+' (note '+RANG_NOM[r]+(p.mystere?', jusqu\'où ? personne ne le sait encore).':', encore '+(p.cap[k]-p[k])+' points à gagner).')}
 const tamponDe=p=>p.blesse>0?'Blessé':p.suspendu?'Suspendu':'';
-function vignette(p,couleur){const t=tamponDe(p);return'<div class="vignette '+cad(p,p.vu)+(t?' gris':'')+(p.leg?' leg':'')+'" style="--c:'+couleur+'"><img alt="" src="'+img(p.race,p.tete)+'"><span class="pp">'+POSTES[p.poste].court+'</span>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'}
+function vignette(p,couleur){const t=tamponDe(p);return'<div class="vignette '+cad(p,p.vu)+(t?' gris':'')+(p.leg||p.mythe?' leg':'')+'" style="--c:'+couleur+'"><img alt="" src="'+img(p.race,p.tete)+'"><span class="pp">'+POSTES[p.poste].court+'</span>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'}
 function carteJoueur(p,T,rang,nb,entrainement){
   const out=!dispo(p);const tit=p.titulaire&&!out;
   let cmd='<button class="poste-btn" data-act="titulaire" data-id="'+p.id+'" aria-pressed="'+tit+'" title="'+esc(AIDE.titulaire)+'" '+(out?'disabled':'')+'>'+(out?(p.blesse>0?'Infirmerie':'Tribune'):tit?'Titulaire':rang===0?'Titulaire (auto)':'Banc '+rang)+'</button>';
@@ -629,6 +629,54 @@ function filtresMarche(){
     +'<label>Peuple '+sel('race',filtreR,[['tous','Tous']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])))+'</label>'
     +'<label>Cadre '+sel('cadre',filtreC,FILTRE_CADRE)+'</label></div>';
 }
+/* LABO : les conseils de Barnabus. Trois conseils avant la première journée de chaque saison (onglet Match), et, en mode simple,
+   une bulle d'aide en haut de chaque onglet. Calculés à partir de l'état du club, sans rien changer au jeu. */
+function conseilsBarnabus(){const moi=moiT(),{tit}=onzeDe(moi),C=[],pr=p=>esc(String(p.nom).split(' ')[0]);
+  const add=(t,b)=>{if(C.length<6)C.push({t,b:b||''})};
+  const bEq='<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>',bStaff='<button class="discret" data-act="vue-club" data-v="staff">Encadrement</button>';
+  if(besoinPret(S))add('Il nous manque des joueurs valides : empruntez-en un, sinon des stagiaires très faibles joueront.','<button class="discret or" data-act="pret">Prêt d\'urgence</button>');
+  const cpF=compterPostes(tit);POSTES_BASE.filter(po=>!tit.some(p=>p.poste===po&&!p.temp)).slice(0,1).forEach(po=>{if(Math.max(...POSTES_BASE.map(x=>cpF[x]))<5)add('Pas de '+po.toLowerCase()+' titulaire : on le paiera cher. Mettez-en un dans l\'équipe.',bEq)});
+  const las=tit.filter(p=>!p.temp&&p.forme<50);if(las.length)add('<b>'+las.map(pr).join(', ')+'</b> '+(las.length>1?'sont épuisés':'est épuisé')+' : mieux vaut '+(las.length>1?'les':'le')+' laisser sur le banc.',bEq);
+  if(!moi.staff.prep)add('Pas de kiné : les joueurs progressent mal et se fatiguent vite. C\'est la première embauche à faire.',bStaff);
+  etatsDe(moi,tit).filter(e=>e.rival).slice(0,1).forEach(e=>add('Attention, <b>'+esc(e.nom)+'</b> sur le terrain : ces peuples-là ne se supportent pas. Changez un titulaire si vous pouvez.',bEq));
+  const sigs=tacDispo().filter(k=>!TACTIQUE_IDS.includes(k)&&k!==S.choix.tactique);if(sigs.length)add('Avec vos titulaires, la signature <b>'+esc(nomCourt(sigs[0]))+'</b> est jouable : touchez-la sous la roue du plan de jeu.');
+  if(!moi.staff.strat)add('Sans stratège, on joue à l\'aveugle : il lit le plan d\'en face et vous dit quelle couleur le bat.',bStaff);
+  const surm=moi.joueurs.filter(p=>dispo(p)&&p.forme<55&&p.entr&&p.entr!=='repos');if(surm.length)add(pl(surm.length,'joueur fatigué','joueurs fatigués')+' s\'entraîne'+(surm.length>1?'nt':'')+' encore : un peu de repos leur rendra des jambes.','<button class="discret" data-act="repos-fatigues">Les reposer</button>');
+  add('Si vous ne savez pas quoi jouer : <b>Équilibré</b>, au centre de la roue. Ni contre, ni contré.');
+  add('Pas le temps ? « Régler comme le coach » fait la composition, l\'entraînement et le plan en un geste.','<button class="discret or" data-act="coach">Régler comme le coach</button>');
+  return C}
+const bulleBarnabus=(txt,btn,cl)=>'<div class="bulle-barn'+(cl?' '+cl:'')+'"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Barnabus</b><p>'+txt+'</p>'+(btn?'<div class="ligne-boutons">'+btn+'</div>':'')+'</div></div>';
+function cleConseils(){return'wb-conseils:'+(S.enLigue?'L':partieId||'')+':'+moiT().nom+':'+S.saison}
+function conseilsAvantJ1(){if(S.phase!=='saison'||(S.jour||0)!==0)return'';try{if(localStorage.getItem(cleConseils()))return''}catch(e){}
+  const C=conseilsBarnabus().slice(0,3);
+  return'<section class="bloc"><div class="panneau carnet-barnabus"><div class="tuto-qui"><img src="img/guide_barnabus.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>trois conseils avant le coup d\'envoi</small></div></div>'
+    +'<ol class="raisons conseils-barn">'+C.map(c=>'<li>'+c.t+(c.b?'<div class="ligne-boutons">'+c.b+'</div>':'')+'</li>').join('')+'</ol>'
+    +'<div class="ligne-boutons"><button class="discret or" data-act="conseilsLu">Merci Barnabus</button></div></div></section>'}
+const BULLES_SIMPLES={equipe:'Les <b>titulaires</b> jouent, le <b>banc</b> entre dans l\'ordre si quelqu\'un se blesse. Touchez un joueur pour voir sa fiche.',
+  entr:'Chaque joueur travaille une note, ou se repose. Sous 55 de forme, <b>repos</b> : un joueur épuisé joue mal et se blesse.',
+  marche:'Regardez les pastilles : une recrue qui <b>s\'entend avec la bande</b> vaut mieux qu\'une vedette qui se dispute avec tout le monde.'};
+function bulleSimple(onglet){if(!modeSimple())return'';if(onglet==='match'){const c=conseilsBarnabus()[0];return c?bulleBarnabus(c.t,c.b):''}return BULLES_SIMPLES[onglet]?bulleBarnabus(BULLES_SIMPLES[onglet]):''}
+/* LABO : l'album du club — tous ceux qui ont porté le maillot */
+const SORT_ALB={parti:'Parti',libere:'Libéré',retraite:'Retraité',mort:'Mort au combat'};
+function albumDe(T){const g=G(S,T),A=Object.assign({},g.album||{});
+  T.joueurs.forEach(p=>{if(p.temp||p.pret)return;const a=Object.assign({},A[p.id]||{id:p.id,s0:S.saison},{nom:p.nom,race:p.race,tete:p.tete,poste:p.poste,sexe:p.sexe,leg:p.leg||null,espece:p.espece||null,m:p.matchs||0,b:p.buts||0,ici:true});delete a.sort;A[p.id]=a});
+  return Object.values(A)}
+function carteAlbum(a){const peuple=a.espece&&ESPECES[a.espece]?ESPECES[a.espece].nom:(RACES[a.race]||{nom:''}).nom,ans=a.ici?'depuis la saison '+a.s0:'saison'+(a.fin>a.s0?'s '+a.s0+' à '+a.fin:' '+a.s0);
+  const sort=a.ici?'':'<span class="alb-sort '+a.sort+'">'+(a.sort==='mort'?'✝ ':'')+SORT_ALB[a.sort]+(a.sort==='parti'&&a.chez?' chez '+esc(a.chez):'')+'</span>';
+  return'<div class="alb-carte'+(a.ici?'':' passe')+(a.leg?' leg':'')+'"><div class="alb-img"><img alt="" loading="lazy" src="'+img(a.race,a.tete)+'">'+sort+'</div>'
+    +'<b>'+esc(a.nom)+'</b><small>'+esc(a.poste||'')+' · '+esc(peuple)+'</small><small>'+ans+'</small>'
+    +'<small>'+pl(a.m||0,'match')+' · '+pl(a.b||0,'but')+'</small>'
+    +(a.top?'<small class="alb-top">★ '+a.top.n+'/10 contre '+esc(a.top.adv)+' ('+a.top.sc+', saison '+a.top.s+')</small>':'')+'</div>'}
+function vueAlbum(){const moi=moiT(),L=albumDe(moi),ici=L.filter(a=>a.ici),passes=L.filter(a=>!a.ici);
+  const F={tous:L,ici,passes,top:L.filter(a=>a.top&&a.top.n>=8)};const V=(F[albF]||L).slice().sort((x,y)=>(y.ici?1:0)-(x.ici?1:0)||(y.fin||99)-(x.fin||99)||(y.m||0)-(x.m||0));
+  const best=L.filter(a=>a.top).sort((x,y)=>y.top.n-x.top.n||(y.m||0)-(x.m||0))[0],morts=passes.filter(a=>a.sort==='mort').length;
+  let h='<div class="voile haut" data-act="voile"><div class="fiche guide album alb" role="dialog" aria-label="Album du club"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button>'
+    +'<h2>Album du club</h2><p class="alb-sous">'+pl(L.length,'joueur a porté','joueurs ont porté')+' le maillot</p>'
+    +'<p class="note" style="margin-top:0">'+pl(ici.length,'dans l\'effectif','dans l\'effectif')+' · '+pl(passes.length,'ancien','anciens')+(morts?' · '+morts+' tombé'+(morts>1?'s':'')+' au combat':'')+(best?' · plus beau match du club : <b>'+esc(best.nom)+'</b>, '+best.top.n+'/10':'')+'</p>'
+    +'<div class="seg alb-f">'+[['tous','Tous'],['ici','Effectif'],['passes','Anciens'],['top','8/10 et plus']].map(([k,t])=>'<button data-act="albF" data-v="'+k+'" aria-pressed="'+(albF===k)+'">'+t+'</button>').join('')+'</div>'
+    +(V.length?'<div class="alb-grille">'+V.map(carteAlbum).join('')+'</div>':'<p class="note">Personne pour l\'instant.</p>')
+    +'<p class="note">L\'album se remplit tout seul : chaque joueur qui porte le maillot y entre et y reste, même après son départ. Son plus beau match est retenu après chaque journée.</p></div></div>';
+  return h}
 /* LABO : la mission du chineur */
 let chineP='Cogneur',chineR='';
 function blocChine(moi){if(S.multi||S.enLigue||!ouvert('coups'))return'';const g=G(S,moi),c=g.chine;
@@ -652,7 +700,7 @@ function blocRival(p,T){const moi=moiT(),e=achatRivalPossible(S,moi,T,p),prix=pr
   return'<div class="panneau compact rival-achat" style="margin-top:10px"><b>L\'acheter à '+esc(T.court)+'</b><p class="note" style="margin:4px 0 8px">Une offre qu\'on ne refuse pas : '+prix+' po. '+esc(T.court)+' recrutera un remplaçant et vous en gardera rancune. '+RIVAUX_MAX+' achats de ce genre par saison au plus.</p>'
     +(e?'<p class="note alerte" style="margin:0">'+esc(e)+'</p>':'<button class="discret or" data-act="rival-acheter" data-id="'+p.id+'"'+(moi.or<prix?' disabled':'')+'>Acheter pour '+prix+' po</button>')+'</div>'}
 function vueMarche(){
-  const moi=moiT();let h=boutonTiroir();
+  const moi=moiT();let h=boutonTiroir()+bulleSimple('marche');
   if(S.phase==='inter')h+=vueEchanges();
   h+=blocChine(moi);
   const manque=postesManquants(moi);const n=niv(moi,'chin');
@@ -853,7 +901,7 @@ function themeActuel(){try{return localStorage.getItem('woodbowl-theme')||'stade
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}const c=document.documentElement.classList;[...c].filter(x=>x.startsWith('theme-')).forEach(x=>c.remove(x));if(k!=='stade')c.add('theme-'+k)}
 
 /* ================= ERGONOMIE : sous-onglets, lignes compactes, guide ================= */
-let sous={vestiaire:null,club:'finances',ligue:'classement'},guide=false,carnetVu=false;
+let sous={vestiaire:null,club:'finances',ligue:'classement'},guide=false,carnetVu=false,albumVu=false,albF='tous';
 function barreSous(v,items){return'<div class="sous" role="tablist">'+items.map(([k,l,b])=>'<button role="tab" data-act="sous" data-v="'+v+':'+k+'" aria-selected="'+(sous[v]===k)+'">'+l+(b?'<i>'+b+'</i>':'')+'</button>').join('')+'</div>'}
 function sections(html,garder){
   const parts=html.split('<section class="bloc">');let out=parts[0];
@@ -1202,7 +1250,7 @@ function pucesC(p){
   if(p.conge>0)h+=P('alerte','conge',(p.enStage?'En stage ':'Absent ')+(p.conge>1?p.conge+' matchs':'1 match'));
   if(p.suspendu)h+=P('alerte','susp','Suspendu');
   if(p.sj%3)h+=P('jaune','jaune','🟨 '+p.sj%3);
-  if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match.')+'>Prêté</span>';if(p.veteran)h+=P('trait','veteran','Vétéran');if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');if(p.mercenaire)h+=P('alerte','mercenaire','Mercenaire');
+  if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match.')+'>Prêté</span>';if(p.veteran)h+=P('trait','veteran','Vétéran');if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');if(p.mercenaire)h+=p.mythe?'<span class="puce or">Mythique</span>':P('alerte','mercenaire','Mercenaire');
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles));
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
@@ -1630,7 +1678,7 @@ function pucesMini(p){const Q=(cl,txt,t)=>'<span class="pm '+cl+'" title="'+esc(
   if((p.sp||0)>=25&&SPECIALITES[p.race])h+=Q('sp',(ICO_SPE[p.race]||'◆')+' '+esc(SPECIALITES[p.race].nom),SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc);
   if(p.don&&DONS[p.don])h+=Q('don','✚ '+esc(DONS[p.don].nom),DONS[p.don].nom+' : '+DONS[p.don].desc);
   if(p.sj%3)h+=Q('ja','🟨 '+p.sj%3,'Cartons jaunes : suspendu au troisième');
-  if(p.veteran)h+=Q('tr','Vétéran','Vétéran sorti de sa retraite');if(p.mercenaire)h+=Q('al','Mercenaire','Ne joue qu\'un match');if(p.pret)h+=Q('al','Prêté','Prêté pour un seul match');if(p.jeune&&!p.saisons)h+=Q('ga','Recrue','Jeune recrue');
+  if(p.veteran)h+=Q('tr','Vétéran','Vétéran sorti de sa retraite');if(p.mercenaire)h+=p.mythe?Q('ga','Mythique','Joueur mythique : un seul match, et personne ne meurt sous sa garde'):Q('al','Mercenaire','Ne joue qu\'un match');if(p.pret)h+=Q('al','Prêté','Prêté pour un seul match');if(p.jeune&&!p.saisons)h+=Q('ga','Recrue','Jeune recrue');
   return h?'<span class="rj-puces">'+h+'</span>':''}
 function ligneCompo(p,zone,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>=40?'m':'f';
   const c=(k,v)=>'<span class="rc-s r'+rangStat(p,k)+'">'+v+'</span>';
@@ -1692,9 +1740,9 @@ function vueVestiaire(){
   if(!tabs.some(t=>t[0]===sous.vestiaire))sous.vestiaire=tabs[0][0];
   let h=barreSous('vestiaire',tabs)+carnetBarnabusHTML();
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
-  else if(sous.vestiaire==='match')h+=ongletMatch();
-  else if(sous.vestiaire==='equipe')h+=ongletEquipe();
-  else h+=ongletEntr();
+  else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1();h+=cj+(cj?'':bulleSimple('match'))+ongletMatch()}
+  else if(sous.vestiaire==='equipe')h+=bulleSimple('equipe')+ongletEquipe();
+  else h+=bulleSimple('entr')+ongletEntr();
   if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(nA?'<button class="alertes-jouer" data-act="voirFeuille">⚠ '+pl(nA,'point à régler','points à régler')+'</button>':'')+'<button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button></div>'}
   return h;
 }
@@ -1713,6 +1761,8 @@ function vueClub(){
   const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée|Médailles/,staff:/Staff|Encadrement|Sponsor/,options:/Apparence/}[sous.club];
   if(sous.club==='defi')return barreSous('club',tabs)+vueDefi()+livreHTML();
   let h=barreSous('club',tabs)+sections(tout,g);
+  if(sous.club==='stade'){const n=albumDe(moiT()).length;h+='<section class="bloc"><h2>Album du club <small>'+pl(n,'joueur','joueurs')+'</small></h2><div class="panneau"><p class="note" style="margin:0 0 8px">Tous ceux qui ont porté votre maillot, avec leur plus beau match et leur destin.</p><button class="discret or" data-act="album">Ouvrir l\'album</button></div></section>'}
+  if(sous.club==='options'&&window.LABO)h+='<section class="bloc"><h2>Labo : Barnabus, joueur mythique</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : Barnabus propose de jouer le prochain match au poste de pilier (rebondissement dans le Vestiaire). Sous sa garde, personne ne meurt.</p><button class="discret or" data-act="labo-barnabus">Faire venir Barnabus</button></div></section>';
   if(sous.club==='options'&&window.LABO&&typeof LEG_AMIS!=='undefined')h+='<section class="bloc"><h2>Labo : légendes des amis</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : la légende frappe à la porte de votre club (rebondissement dans le Vestiaire).</p><div class="ligne-boutons">'+LEG_AMIS.map(l=>'<button class="discret or" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join('')+'</div></div></section>';
   if(sous.club==='options')h+='<section class="bloc"><h2>Taille du texte</h2><div class="panneau">'+blocTexte()+'</div></section>';
   if(sous.club==='options')h+='<section class="bloc"><h2>Niveau de détail</h2><div class="panneau">'+blocChoixMode()+'</div></section>';
@@ -1894,7 +1944,7 @@ function rendre0(){cacherBulle();
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
   $app.innerHTML=entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div><nav class="onglets" aria-label="Onglets"><div>'+ONGLETS.map(o=>'<button data-act="vue" data-v="'+o[0]+'" '+(vue===o[0]?'aria-current="page"':'')+'>'+svg(o[0])+o[1]+'</button>').join('')+'</div></nav>'
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(vue==='gazette'&&decouvertes.length?vueDecouverte():''))+(!direct&&!ceremonie&&!decouvertes.length&&medNouv.length?vueMedaille():'')+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():'');
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(vue==='gazette'&&decouvertes.length?vueDecouverte():''))+(!direct&&!ceremonie&&!decouvertes.length&&medNouv.length?vueMedaille():'')+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():'');
   tombe=false;
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
@@ -1968,8 +2018,8 @@ function action0(b,ev){
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
   if(act.startsWith('defi-')){actionDefi(act);return true}
   switch(act){
-    case'fermer-x':if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
-    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'fermer-x':if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
     case'clicSon':Son.choisirClic(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
@@ -1990,6 +2040,8 @@ function action0(b,ev){
     case'mOrd':mUI.ord=mUI.ord===v?null:v;break;
     case'mAutres':mUI.autres=!mUI.autres;break;
     case'carnet':carnetVu=true;break;
+    case'album':albumVu=true;albF='tous';break;
+    case'albF':albF=v;break;
     case'sigFlip':if(sigRet.has(v))sigRet.delete(v);else sigRet.add(v);Son.jouer('carte');break;
     case'adopterDecouv':adopter(moi,v);decouvertes.shift();Son.jouer('fanfare');break;
     case'adopter':{const st=stratDe(moi);st.adopt=st.adopt||[];const go=()=>{adopter(moi,v);Son.jouer('fanfare');rendre()};
@@ -2075,6 +2127,7 @@ function action0(b,ev){
     case'fermer-prono':prono=false;break;
     case'levier':{const l=leviersCache.r&&leviersCache.r.leviers[Number(v)];if(l&&l.app){if(l.app.compo)choisirTitulaires(moiT());else Object.assign(S.choix,l.app);if(S.choix.pot&&(moiT().or<COUT_POT||huissiers(S)))S.choix.pot=false;Son.jouer('bascule')}break}
     case'tuto':if(v==='suiv')tutoAller(tuto+1);else if(v==='prec')tutoAller(tuto-1);else if(v==='go'){guide=false;tutoAller(0)}else tutoAller(-1);return true;
+    case'labo-barnabus':{const moi=moiT(),e=EVTS.barnabus.cree(S,moi);if(!e){informer('Déjà là','Barnabus joue déjà.','refus');break}G(S,moi).evt=Object.assign({k:'barnabus',titre:EVTS.barnabus.titre},e);sauver();informer('Barnabus arrive','Sa proposition vous attend dans le Vestiaire.');break}
     case'labo-leg':{const L=LEG_AMIS.find(x=>x.id===v);if(!L)break;if(S.teams.some(t=>t.joueurs.some(p=>p.leg===L.id&&!p.mort))){informer('Déjà là',esc(L.nom)+' joue déjà dans la ligue.','refus');break}
       const p=creerLegende(S,L);p.perso=true;S.evt={k:'invite',titre:'Une légende frappe à la porte',p,cout:0,texte:p.nom+' a entendu parler de votre club. '+L.bio,oui:"L'accueillir",non:'Refuser',perso:true};vue='vestiaire';sous.vestiaire='match';informer('Rebondissement envoyé','Allez voir le Vestiaire.');break}
     case'auto':choisirTitulaires(moi);moi.ordreLibre=false;Son.jouer('bascule');break;
@@ -2099,6 +2152,7 @@ function action0(b,ev){
     case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
     case'theme':appliquerTheme(v);break;
     case'sponsor':{const s=sponsorDe(v);demander('Signer avec '+s.nom+' ?',esc(s.desc)+' Le contrat court jusqu\'à la fin de la saison, sans retour possible.','Signer',()=>{S.sponsor=v;Son.jouer('piece')});break}
+    case'conseilsLu':try{localStorage.setItem(cleConseils(),'1')}catch(e){}break;
     case'carnetLu':try{localStorage.setItem('wb-carnet',signCarnet())}catch(e){}break;
     case'embaucher':{const c=S.candidats[v][id];if(!c)break;const cur=moi.staff[v];
       demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' Il remplace '+esc(cur.nom)+', qui part sans indemnité.':''),'Embaucher pour '+c.prime+' po',()=>{
