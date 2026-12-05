@@ -510,6 +510,9 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - Textes remis d'accord avec la règle : plus d'« adopter » une signature (lexique, mode simple) ; « 16 en tout ».
 - L'album compte partout « 2 / 16 · 1 état secret » (avant : 3 / 22, signatures et états secrets mélangés).
 
+## Passé dans l'appli le 05/12/2026 (commit 354fcc6 sur main)
+Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match en trois étapes (roue sélecteur, signatures jouables avec leur preuve), entraînement compact, remplaçant automatique plus malin, mission du chineur, achat chez les rivaux, Livre d'Or, dépêches, thèmes, album 2 / 16 + états secrets. Avec la branche `lancement` (draft automatique, Barnabus au pilote automatique, visite guidée en ligue, rappels, sauvegardes, délais du commissaire, mercato de fin de saison). Ce qui reste propre au Labo (badge, happenings à essayer dès la saison 1, légendes des amis à faire venir) reste derrière `window.LABO`.
+
 ## Idées en attente (04/12, fin de la discussion)
 - **Album du club** (validé le 04/12, à faire) : chaque joueur qui a porté le maillot, avec sa carte, ses matchs joués, son plus beau match et son sort final (vendu, retraité, mort).
 - **Carte brillante** (validé le 04/12, à faire) : quand un joueur fait un 10/10, sa carte devient brillante pour toujours (reflet animé), gardée dans l'album.
