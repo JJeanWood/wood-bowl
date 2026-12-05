@@ -328,6 +328,11 @@ const SCHEMAS={
     prix:'Un match sur six, ils se chamaillent : −5 % pendant le premier quart d\'heure.',parade:'Un mur en début de match, pour les empêcher de lancer la surenchère.',fx:{cousins:1},bats:['sol'],faible:['pressing'],
     surnom:'les Cousins',test:P=>nbR(P,'elfe')>=2&&nbR(P,'elfenoir')>=2,rumeur:'Deux elfes et deux elfes noirs dans la même équipe ? On dit qu\'ils se détestent. Et qu\'ils n\'ont jamais si bien joué.'}
 };
+/* LABO : la roue des cinq couleurs. Chaque signature prend la couleur d'un plan de base : elle bat et craint exactement ce qu'il bat et craint.
+   Le Chaos et la Lecture restent neutres, comme Équilibré. */
+const FAMILLE={septieme:'sol',commando:'sol',orchestre:'sol',nuee:'contre',ballet:'contre',academie:'contre',curee:'pressing',vieillegarde:'pressing',ombres:'aerien',belier:'aerien',troupeau:'aerien',verrou:'mur',pacte:'mur',cousins:'mur'};
+Object.keys(SCHEMAS).forEach(k=>{const f=FAMILLE[k];if(f){SCHEMAS[k].bats=[TACTIQUES[f].bat];SCHEMAS[k].faible=[Object.keys(TACTIQUES).find(x=>TACTIQUES[x].bat===f)]}else{SCHEMAS[k].bats=[];SCHEMAS[k].faible=[]}});
+Object.assign(SCHEMAS.ballet,{parade:'Jouer Équilibré (rien à contrer) ou le Jeu au sol.'});
 Object.keys(SCHEMAS).forEach(k=>{TACTIQUES[k]=Object.assign({secret:true},SCHEMAS[k])});
 const SCHEMA_IDS=Object.keys(SCHEMAS);
 /* LABO : les anciens schémas (et schémas de légende) fondus dans les 13 signatures */
@@ -345,7 +350,11 @@ function adopter(T,k){const st=stratDe(T);if(!SCHEMAS[k]||!st.carnet.includes(k)
 function sigARemplacer(T){const st=stratDe(T);return (st.adopt||[]).slice().sort((a,b)=>((st.xp||{})[a]||0)-((st.xp||{})[b]||0))[0]}
 function delaisser(T,k){const st=stratDe(T);st.adopt=(st.adopt||[]).filter(x=>x!==k);if(st.xp)st.xp[k]=0;if(st.max)st.max[k]=0}
 /* qui bat qui, schémas compris */
-const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)};
+/* LABO : entre signatures, l'ordre des genres (même boucle que les stratégies de base ; le Chaos, imprévisible, reste au centre) */
+/* la couleur d'un plan : lui-même pour un plan de base, sa famille pour une signature (null : neutre) */
+const couleurPlan=k=>FAMILLE[k]||(TACTIQUES[k]&&!TACTIQUES[k].secret&&k!=='equilibre'?k:null);
+const genreBat=(a,b)=>{const A=couleurPlan(a),B=couleurPlan(b);return!!(SCHEMAS[a]&&SCHEMAS[b]&&A&&B&&TACTIQUES[A].bat===B)};
+const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)||genreBat(a,b)};
 /* les états secrets : passifs, ils s'activent tout seuls et se découvrent en jouant */
 const ETATS_SECRETS={
   briscards:{nom:'Les Briscards',cond:'4 vétérans titulaires',effet:'+3 % en défense, et +8 % partout dans le dernier quart d\'heure : ils savent finir un match',def:1.03,rumeur:'Les vieux briscards, dit-on, ne valent rien pendant une heure. Puis le dernier quart d\'heure arrive.'},
@@ -450,12 +459,23 @@ function onzeDe(T){
   const d=T.joueurs.filter(dispo);
   let tit=d.filter(p=>p.titulaire).sort((a,b)=>puissance(b)-puissance(a)).slice(0,NB_TIT);
   let reste=d.filter(p=>!tit.includes(p));
-  if(!estH(T))reste.sort((a,b)=>puissance(b)-puissance(a));
-  /* on complète d'abord avec ceux qu'on n'a pas volontairement mis au banc */
-  else reste.sort((a,b)=>(a.auBanc?1:0)-(b.auBanc?1:0));
-  while(tit.length<NB_TIT&&reste.length)tit.push(reste.shift());
+  if(!estH(T)){reste.sort((a,b)=>puissance(b)-puissance(a));while(tit.length<NB_TIT&&reste.length)tit.push(reste.shift());return{tit,reste}}
+  /* LABO : remplaçant automatique plus malin (club humain), place par place */
+  const voulus=T.joueurs.filter(p=>(p.titulaire||p.etaitTit)&&!dispo(p)&&!p.mort).map(p=>p.poste);
+  while(tit.length<NB_TIT&&reste.length){const q=meilleurRemplacant(tit,reste,voulus);
+    const k=voulus.indexOf(q.poste);if(k>=0)voulus.splice(k,1);reste.splice(reste.indexOf(q),1);tit.push(q)}
   return{tit,reste};
 }
+/* Ordre de préférence : 1. ne crée pas de rivalité entre peuples avec les titulaires (elfe / elfe noir, nain / orque, nain / gobelin) ;
+   2. pas de second pilier ; 3. même poste qu'un titulaire absent ; 4. pas mis au banc exprès ; 5. ordre du banc.
+   Si personne n'évite la rivalité, on prend quand même quelqu'un : mieux vaut un malus qu'une place vide. */
+function creeRivalite(p,tit){if(p.temp)return false;const rv=(RACES[p.race]||{}).rivaux||[];
+  return tit.some(q=>!q.temp&&rv.includes(q.race))&&!tit.some(q=>!q.temp&&q.race===p.race)}
+function cleRemplacant(p,tit,voulus,i){return[creeRivalite(p,tit)?1:0,p.poste==='Pilier'&&tit.some(q=>q.poste==='Pilier')?1:0,voulus.includes(p.poste)?0:1,p.auBanc?1:0,i]}
+function meilleurRemplacant(tit,reste,voulus){let best=null,bk=null;
+  const avant=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]<b[j];return false};
+  reste.forEach((p,i)=>{const k=cleRemplacant(p,tit,voulus,i);if(!bk||avant(k,bk)){best=p;bk=k}});
+  return best}
 function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordinateur : les meilleurs, en gardant au moins un joueur de chaque poste si possible
   const d=T.joueurs.filter(dispo).sort((a,b)=>puissance(b)-puissance(a));
   T.joueurs.forEach(p=>p.titulaire=false);
@@ -1494,6 +1514,7 @@ function jouerJournee(S,ordres){
     });
     if(!estH(T)){while(T.joueurs.length<EFF_IA-1){const manque=postesManquants(T);const n=jeuneDuPays(S,pick(archDe(T).races));if(manque.length){n.poste=manque[0]}T.joueurs.push(n);varierTetes(T,n)}}
     else T.joueurs.forEach(p=>{
+      if(dispo(p))delete p.etaitTit;else if(p.titulaire)p.etaitTit=1; /* LABO : on se souvient du poste à remplacer */
       if(p.blesse>0){p.titulaire=false;infirmerie.push(p.nom+' : blessé, encore '+pl(p.blesse,'match'))}
       else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
     });
@@ -1528,6 +1549,7 @@ function jouerJournee(S,ordres){
   let commune=null;
   if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true}
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
+  avancerChine(S);majLivre(S);
   preparerJournee(S);
   if(S.multi)preparerPrets(S);
   return S.multi?{par:nums,commune}:nums[H[0].id];
@@ -1870,12 +1892,13 @@ function hautIntersaison(S){
   const pts=(S.classFinal.find(x=>x.id===moi.id)||{}).pts||0;if(pts>((rec.pts&&rec.pts.v)||0))rec.pts={v:pts,s:S.saison};
   if(scoreBp>((rec.bp&&rec.bp.v)||0))rec.bp={v:scoreBp,s:S.saison};
   const titreD1=r===1&&d===1;
-  (S.musee=S.musee||[]).push({s:S.saison,club:moi.court,div:DIVS[d].nom,rang:r,coupe:!!(S.coupe&&S.coupe.vainqueur===moi.id),royaumes:!!(S.coupe&&S.coupe.royaumes),amb,titre:titreD1,cote:(S.cote&&S.cote.s===S.saison?S.cote.L.filter(c=>c.id===moi.id).map(c=>c.nom):[])});
+  (S.musee=S.musee||[]).push({invaincu:d===1&&((S.classFinal.find(x=>x.id===moi.id)||{}).p===0),mises:(S.mises||[]).length,s:S.saison,club:moi.court,div:DIVS[d].nom,rang:r,coupe:!!(S.coupe&&S.coupe.vainqueur===moi.id),royaumes:!!(S.coupe&&S.coupe.royaumes),amb,titre:titreD1,cote:(S.cote&&S.cote.s===S.saison?S.cote.L.filter(c=>c.id===moi.id).map(c=>c.nom):[])});
   if(titreD1){S.titresD1=(S.titresD1||0)+1;S.misesChoix=Object.keys(MISES).filter(k=>!aMise(S,k))}
   /* l'ennemi juré : quand vous dominez, un club vous prend en grippe */
   if(r<=2&&!S.nemesis){const N=S.classFinal.find(x=>x.id!==moi.id);if(N){S.nemesis=N.id;ligueNews(S,N.court+' vous a juré une haine éternelle. Il recrutera pour vous battre, ciblera vos stars et voudra vous les acheter.')}}
   if(S.nemesis!=null){const N=S.teams[S.nemesis];if(N&&!estH(N)){/* il se renforce contre vous */
     const f=N.joueurs.slice().sort((a,b)=>valeur(a)-valeur(b))[0];if(f){const p=nouveauJoueur(S,pick(archDe(N).races),divDe(S).ia[1]+2,{poste:f.poste});N.joueurs=N.joueurs.map(x=>x===f?p:x);varierTetes(N,p)}}}
+  majLivre(S);
 }
 function choisirMise(S,k){if(!S.misesChoix)return null;S.misesChoix=null;if(!k||!MISES[k])return'Pas de mise cette fois.';(S.mises=S.mises||[]).push(k);S.prestige=(S.prestige||0)+1;return'Mise relevée : '+MISES[k].nom+'. Prestige : '+'★'.repeat(S.prestige)+'.'}
 function choisirAmbition(S,k,T){const g=T?G(S,T):S;if(!g.ambChoix||!g.ambChoix.includes(k))return null;g.ambition=k;g.ambChoix=null;return'Ambition de la saison : '+AMBITIONS[k].nom+' ('+AMBITIONS[k].but.toLowerCase()+' Prime : '+AMB_PRIME+' po.)'}
@@ -2790,3 +2813,63 @@ function suitesLabo3(S,resultats,mes){
     else if(!riv&&r<(res.score[i]-res.score[1-i]>=3?.15:.06))donnerBonus(S,T,null,'Un supporter reconnaissant vous offre un cadeau');
   });
 }
+
+/* ===== LABO : fin de partie — la mission du chineur, les achats chez les rivaux, le Livre d'Or ===== */
+/* La mission du chineur (solo) : contre une somme, votre chineur part chercher un joueur précis (poste, peuple),
+   au niveau de VOTRE équipe. Il revient au bout de quelques journées avec deux candidats, à signer au prix du marché.
+   Tirages sur une graine à part : les matchs ne changent pas. */
+function niveauEquipe(T){const t=onzeDe(T).tit.filter(p=>!p.temp).map(p=>notePoste(p)).sort((a,b)=>b-a).slice(0,6);return t.length?Math.round(t.reduce((a,b)=>a+b,0)/t.length):50}
+const chineDispo=(S,T)=>!S.multi&&!S.enLigue&&niv(T,'chin')>=0;
+const delaiChine=T=>niv(T,'chin')>=3?1:2;
+function coutChine(S,T){return 40+Math.round(Math.max(0,niveauEquipe(T)-50)*2.5)}
+function lancerChine(S,T,poste,race){const g=G(S,T);if(!chineDispo(S,T))return'Il vous faut un chineur (onglet Club).';
+  if(g.chine)return'Votre chineur est déjà en mission.';if(!POSTES[poste])return'Poste inconnu.';if(race&&!RACE_IDS.includes(race))race=null;
+  if(poste==='Pilier')race=null;const c=coutChine(S,T);if(T.or<c)return'Il vous faut '+c+' po.';
+  T.or-=c;g.chine={poste,race:race||null,fin:S.saison*100+(S.jour||0)+delaiChine(T),cout:c};g.depense=(g.depense||0)+c;return null}
+function joueurSurMesure(S,T,poste,race,cible,sd){const R0=R,id0=S.nextId;let b=cible-55,p=null;
+  const jeune=hz('chineJ',sd)<.3;try{for(let i=0;i<5;i++){R=graine(sd);S.nextId=id0;p=nouveauJoueur(S,race||pick(RACE_IDS),b,{poste,jeune});const d=cible-notePoste(p);if(Math.abs(d)<=1)break;b+=d}}
+  finally{R=R0}S.nextId=id0+1;return p}
+function avancerChine(S){if(S.multi)return;humains(S).forEach(T=>{const g=G(S,T),c=g.chine;if(!c||c.trouves)return;if(S.saison*100+(S.jour||0)<c.fin)return;
+  const n=niv(T,'chin'),base=niveauEquipe(T),sd=(S.nextId||7)*31+S.saison*1009+(S.jour||0)*17;
+  const L=[0,1].map(k=>{const h=hz('chine'+k,S.saison,S.jour||0);const p=joueurSurMesure(S,T,c.poste,c.race,base-2+Math.round(h*6)+n,sd+k*101);p.chine=true;return p});
+  c.trouves=L;c.s=S.saison})}
+const prixChine=p=>Math.round(valeur(p)*1.1);
+function signerChine(S,T,id){const g=G(S,T),c=g.chine;if(!c||!c.trouves)return'Aucun candidat.';const p=c.trouves.find(x=>x.id===id);if(!p)return'Candidat introuvable.';
+  if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet ('+MAX_EFFECTIF+' joueurs).';const prix=prixChine(p);if(T.or<prix)return'Il vous faut '+prix+' po.';
+  T.or-=prix;g.depense=(g.depense||0)+prix;delete p.chine;p.titulaire=false;p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);g.chine=null;return null}
+
+/* Acheter chez les rivaux (solo) : une offre qu'on ne refuse pas, mais chère, deux fois par saison au plus.
+   Le club vendeur encaisse et recrute aussitôt un remplaçant ; il vous en garde rancune. */
+const RIVAUX_MAX=2;
+function prixRival(S,V,p){const top=V.joueurs.filter(x=>!x.temp).sort((a,b)=>puissance(b)-puissance(a)).slice(0,3).includes(p);
+  const rg=(S.classFinal||classement(S)).findIndex(x=>x.id===V.id);return Math.round(valeur(p)*(2+(top?.6:0)+(rg>=0&&rg<3?.4:0)))+5*(p.etoiles||0)}
+function achatRivalPossible(S,T,V,p){if(S.multi||S.enLigue)return'Pas en ligue entre amis.';if(!V||estH(V)||V===T)return'Ce joueur n\'est pas à vendre.';
+  if(p.leg)return'Une légende ne se vend pas.';if(p.temp||p.pret)return'Il n\'est que de passage.';if(S.phase!=='saison'&&S.phase!=='inter')return'Le marché est fermé.';
+  const g=G(S,T);if(((g.rivaux||{})[S.saison]||0)>=RIVAUX_MAX)return'Déjà '+RIVAUX_MAX+' achats chez les rivaux cette saison.';
+  if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet ('+MAX_EFFECTIF+' joueurs).';return null}
+function acheterRival(S,T,V,id){const p=V&&V.joueurs.find(x=>x.id===id);if(!p)return'Joueur introuvable.';const e=achatRivalPossible(S,T,V,p);if(e)return e;
+  const prix=prixRival(S,V,p);if(T.or<prix)return'Il vous faut '+prix+' po.';const g=G(S,T);
+  T.or-=prix;V.or=(V.or||0)+Math.round(prix*.8);g.depense=(g.depense||0)+prix;(g.rivaux=g.rivaux||{})[S.saison]=((g.rivaux||{})[S.saison]||0)+1;
+  V.joueurs=V.joueurs.filter(x=>x!==p);const R0=R;let q;try{R=graine((S.nextId||7)*13+p.id*7+S.saison);q=nouveauJoueur(S,pick(archDe(V).races),divDe(S).ia[1],{poste:p.poste})}finally{R=R0}
+  q.titulaire=p.titulaire;V.joueurs.push(q);varierTetes(V,q);
+  p.titulaire=false;delete p.auBanc;p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);
+  (V.rancune=V.rancune||{})[T.id]=S.saison;ligueNews(S,V.court+' lâche '+p.nom+' pour '+prix+' po : il file chez '+T.court+'. À '+V.court+', on ne pardonnera pas.');return null}
+
+/* Le Livre d'Or : les grands exploits d'une carrière de coach, pour viser plus haut une fois tout gagné. */
+const LIVRE=[
+  {k:'roi',nom:'Le Roi',desc:'Gagner la Ligue des Rois.',test:S=>(S.titresD1||0)>=1},
+  {k:'double',nom:'Le Doublé',desc:'Ligue des Rois et Coupe du Gourdin la même saison.',test:S=>(S.musee||[]).some(m=>m.titre&&m.coupe)},
+  {k:'triple',nom:'Trois de suite',desc:'Trois titres de la Ligue des Rois d\'affilée.',test:S=>suiteTitres(S)>=3},
+  {k:'cinq',nom:'La Main pleine',desc:'Cinq titres de la Ligue des Rois.',test:S=>(S.titresD1||0)>=5},
+  {k:'dix',nom:'Le Siècle d\'or',desc:'Dix titres de la Ligue des Rois.',test:S=>(S.titresD1||0)>=10},
+  {k:'invaincu',nom:'L\'Invaincu',desc:'Une saison de Ligue des Rois sans une seule défaite.',test:S=>(S.musee||[]).some(m=>m.invaincu)},
+  {k:'handicap',nom:'Contre vents et marées',desc:'Champion de la Ligue des Rois avec au moins deux mises en jeu.',test:S=>(S.musee||[]).some(m=>m.titre&&(m.mises||0)>=2)},
+  {k:'maestro',nom:'Le Maestro',desc:'Trois signatures au niveau « Signature ».',test:(S,T)=>SCHEMA_IDS.filter(k=>maitrise(T,k)>=3).length>=3},
+  {k:'monde',nom:'Le Tour du monde',desc:'Six peuples différents dans l\'effectif.',test:(S,T)=>new Set(T.joueurs.filter(p=>!p.temp).map(p=>p.race)).size>=6},
+  {k:'centurion',nom:'Le Centurion',desc:'Un joueur à 100 buts en carrière.',test:(S,T)=>T.joueurs.some(p=>(p.buts||0)>=100)},
+  {k:'fidele',nom:'Le Fidèle',desc:'Un joueur dix saisons au club.',test:(S,T)=>T.joueurs.some(p=>(p.saisons||0)>=10)},
+  {k:'mecene',nom:'Le Grand Train',desc:'2 000 po dépensées en missions du chineur et en achats chez les rivaux.',test:(S,T)=>(G(S,T).depense||0)>=2000,prog:(S,T)=>Math.min(2000,G(S,T).depense||0)+' / 2 000 po'}];
+function suiteTitres(S){let n=0,b=0;(S.musee||[]).forEach(m=>{n=m.titre?n+1:0;b=Math.max(b,n)});return b}
+function majLivre(S){if(S.multi||S.enLigue)return[];const T=humains(S)[0];if(!T)return[];const L=S.livre=S.livre||{},nv=[];
+  LIVRE.forEach(x=>{if(L[x.k])return;let ok=false;try{ok=!!x.test(S,T)}catch(e){}if(ok){L[x.k]=S.saison;nv.push(x);T.pop=clamp((T.pop||50)+3,5,100)}});
+  nv.forEach(x=>ligueNews(S,'Livre d\'Or : exploit « '+x.nom+' » pour '+T.court+'.'));return nv}

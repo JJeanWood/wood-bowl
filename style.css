@@ -1723,3 +1723,208 @@ html.theme-torchesfer button.gros{border-color:#d4a537}
 label.bouton-fichier{display:inline-flex;align-items:center;cursor:pointer;color:inherit}
 .lg-decaler{grid-template-columns:repeat(4,1fr)}.lg-decaler button{padding-left:2px;padding-right:2px}
 .carnet-barnabus{border-color:var(--or)}.carnet-barnabus .tuto-qui{border-bottom-color:var(--trait)}.carnet-barnabus .tuto-qui b{color:var(--or)}.carnet-barnabus .tuto-qui small{color:var(--creme-sourde)}
+/* LABO : le Livre d'Or */
+.livre-grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.exploit{border:1px dashed #5a4630;border-radius:8px;padding:7px 8px;opacity:.7}
+.exploit b{display:block;font-size:13.5px}.exploit small{display:block;font-size:11.5px;color:var(--creme-sourde);line-height:1.35}
+.exploit.ok{border:1px solid var(--or);opacity:1;background:rgba(242,184,28,.08)}.exploit.ok b{color:var(--or)}
+.panneau.chine .carte{margin-bottom:6px}
+
+/* LABO : le duel du jour et la fiche du plan */
+.duel-t{margin:2px 0 8px;font-size:14px;line-height:1.4}.duel-t small{opacity:.75}
+.plan-grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.plan-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1.5px solid #6b5a3e;border-radius:9px;background:#2a1d10;color:var(--creme);min-height:52px}
+.plan-c .plan-n{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14.5px;flex-wrap:wrap}
+.plan-c small{font-size:12px;opacity:.85}
+.plan-c.sig{border-color:var(--sc,#8a5ab8)}
+.plan-c.v{border-color:#97c459;background:#1f3008}.plan-c.v small{color:#c0dd97;opacity:1}
+.plan-c.r{border-color:#f09595;background:#3a1212}.plan-c.r small{color:#f7c1c1;opacity:1}
+.plan-c[aria-pressed="true"]{outline:3px solid var(--or);outline-offset:1px}
+.plan-c[aria-pressed="true"] .plan-n::after{content:"✓";margin-left:auto;color:var(--or)}
+.pm-et{color:var(--or);font-size:11px;letter-spacing:1px}
+.plan-cons{font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--or);color:#1a1208;text-transform:uppercase}
+.fiche-plan{margin-top:10px;border:1px solid #4a3620;border-radius:9px;padding:9px 11px}
+.fiche-plan>b{font-size:15px}.fiche-plan>small{opacity:.75}
+.fiche-plan p{margin:5px 0 0;font-size:13.5px;line-height:1.4}
+.fp-v{color:#97c459;font-weight:800}.fp-r{color:#f09595;font-weight:800}.fp-p{color:var(--or);font-weight:800}
+.fp-m{opacity:.9}.fp-barre{height:6px;background:#3a2a18;border-radius:3px;margin-top:5px}.fp-barre i{display:block;height:6px;border-radius:3px;background:var(--or)}
+.plan-carte{border:1px solid #4a3620;border-radius:8px;padding:7px 9px;margin-bottom:6px}.plan-carte.off{opacity:.55}
+.pc-t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pc-t small{opacity:.8;font-size:12px;white-space:nowrap}
+.pc-cond{margin:3px 0;font-size:12.5px;opacity:.9}
+.chip-v,.chip-r,.chip-g{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;margin:4px 4px 0 0}
+.chip-v{background:#27500a;color:#c0dd97}.chip-r{background:#791f1f;color:#f7c1c1}.chip-g{background:#444441;color:#d3d1c7}
+/* LABO : la roue des cinq couleurs */
+.roue5{display:block;width:100%;max-width:360px;margin:0 auto;touch-action:manipulation}
+.roue5 text{text-anchor:middle;font-family:var(--texte,inherit)}
+.roue5 .rc-p{cursor:pointer}.roue5 .rc-p:hover rect{fill:rgba(242,184,28,.18)}.roue5 .rc-p.on:hover rect{fill:#f2b81c}
+.roue5 .rc-f path{fill:none;stroke:#d8c9a6;stroke-width:2.5}
+.roue5 .rc-m{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.rc-cons{margin:2px 0 8px;font-size:15px;line-height:1.45;border-left:4px solid var(--or);padding:4px 0 4px 10px;border-radius:0}
+.rc-cons .rc-ev{color:#f09595}
+.rc-leg{text-align:center;font-size:12.5px;opacity:.8;margin:2px 0 0}
+.past-c{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;border:1.5px solid;vertical-align:1px}
+.past-c.neutre{background:#2c2c2a;border-color:#888780;color:#d3d1c7}
+.pc-sig{margin:4px 0 0;font-size:13px}.pc-sig .jouable{font-weight:800;color:var(--or)}.pc-sig .inconnue{opacity:.6}
+.past-c{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:6px;border:1.5px solid;vertical-align:1px}
+.past-c.neutre{background:#2c2c2a;border-color:#888780;color:#d3d1c7}
+.pc-sig{margin:4px 0 0;font-size:13px}.pc-sig .jouable{font-weight:800;color:var(--or)}.pc-sig .inconnue{opacity:.6}
+/* LABO : hiérarchie des textes. Les intertitres dans les panneaux (« Consigne », « Plan de jeu »…) et les volets dépliables
+   se voient et se distinguent : couleur de repère, taille, petite barre ; les volets ont une flèche qui tourne. */
+:root{--repere:var(--or)}
+html.theme-carte{--repere:#2b5fa8}html.theme-programme{--repere:#b3261e}html.theme-royaume{--repere:#7a1a14}
+.t{color:var(--repere);font-size:15.5px;letter-spacing:.06em;font-weight:800;border-left:3px solid var(--repere);padding-left:8px;line-height:1.25;border-radius:0}
+.t .lien,.t button.lien{letter-spacing:0;text-transform:none}
+details.avance>summary,details.tac-avancee>summary,details.regles>summary{list-style:none;color:var(--creme);font-size:15px;padding:9px 0 7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+details.avance>summary::-webkit-details-marker,details.tac-avancee>summary::-webkit-details-marker,details.regles>summary::-webkit-details-marker{display:none}
+details.avance>summary::before,details.tac-avancee>summary::before,details.regles>summary::before{content:'▸';color:var(--repere);font-size:16px;display:inline-block;transition:transform .15s;flex:none}
+details[open].avance>summary::before,details[open].tac-avancee>summary::before,details[open].regles>summary::before{transform:rotate(90deg)}
+details.avance>summary small,details.tac-avancee>summary small{color:var(--creme-sourde)}
+.note{line-height:1.45}
+.roue5 .rc-f path{stroke:var(--creme-sourde)}.roue5 .rc-pt{fill:var(--creme-sourde)}
+html.theme-collection .panneau{--repere:#8a241a}
+html.theme-collection .panneau .lien,html.theme-collection .panneau button.lien{color:#8a241a}
+/* LABO : les nouvelles de la Ligue en dépêches */
+.repli-nv>summary{list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.repli-nv>summary::-webkit-details-marker{display:none}
+.repli-nv>summary::before{content:'▸';color:var(--repere);transition:transform .15s}.repli-nv[open]>summary::before{transform:rotate(90deg)}
+.nv-titre{font-family:var(--titre);font-size:18px;letter-spacing:.01em;color:var(--creme)}
+.depeches{list-style:none;margin:10px 0 0;padding:0}
+.depeche{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--trait)}
+.depeche:first-child{border-top:0;padding-top:2px}
+.dp-ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--repere);color:var(--planche,#1c140c);font-size:15px;font-weight:800;line-height:1}
+.dp-rub{display:block;font-family:var(--etroit);font-weight:700;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--repere);margin-bottom:1px}
+.dp-txt{display:block;font-size:15px;line-height:1.42;color:var(--creme)}
+.dp-txt b{color:var(--creme)}
+/* LABO : le sac de bonus, des objets */
+.bonus-corps{display:flex;gap:11px;align-items:flex-start}
+.bonus-ico{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#5c3b22,#2a1a0e);border:2px solid var(--repere);color:var(--repere)}
+.bonus-nom{display:block;font-family:var(--etroit);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--repere);line-height:1.1}
+.bonus-tag{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--creme-sourde)}
+.bonus-l .effet{font-size:14.5px;color:var(--creme);line-height:1.4}
+.eff-p{color:var(--txt-bon,#97c459)}.eff-m{color:var(--txt-mal,#f09595)}
+html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .bonus-ico,html.theme-collection .bonus-ico{background:#f4ead0}
+/* LABO : rumeurs, en mot griffonné */
+.rumeur,.carnet-case.rumeur span{font-family:var(--article);font-style:italic}
+.rumeur{font-size:15px;padding:6px 10px 6px 12px;border-left:3px solid var(--repere);background:rgba(255,255,255,.04);border-radius:0}
+.carnet-case.rumeur span{font-size:13px;line-height:1.35;color:var(--creme)}
+.nw{white-space:nowrap}
+/* ===== LABO : onglet Match compact ===== */
+.m-tete{margin-bottom:6px}
+.m-affiche{display:flex;gap:8px;align-items:stretch}
+.m-aff{flex:1;display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--planche-haut);border:1px solid var(--trait);border-radius:10px;color:var(--creme);text-align:left;min-width:0}
+.m-aff-t{flex:1;min-width:0;line-height:1.2}.m-aff-t b{font-family:var(--titre);font-size:17px;font-weight:400}
+.m-aff-t small{color:var(--creme-sourde);font-size:12.5px}.m-aff-s{display:block;margin-top:2px}
+.m-chev{color:var(--repere);font-size:14px}
+.m-aff-det{margin-top:6px}
+.m-sac{position:relative;flex:none;width:54px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#6b4a2a,#2e1d10);border:2px solid var(--repere);color:var(--repere)}
+.m-sac.on{background:var(--repere);color:var(--planche)}
+.m-sac b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e8453c;color:#fff;font-size:12px;display:grid;place-items:center;border:2px solid var(--fond)}
+.m-tete .sac-bonus{margin-top:6px}
+.m-nv{margin-bottom:6px}
+.m-pas{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 6px;scrollbar-width:none}
+.m-pa{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--planche-haut);border:2px solid var(--trait);color:var(--creme)}
+.m-pa.act{border-color:#e8453c}
+.m-pa.on{background:var(--repere);border-color:var(--repere);color:var(--planche)}
+.m-pt{position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#e8453c;border:2px solid var(--fond)}
+.m-pas-c{background:var(--planche-haut);border:1px solid var(--trait);border-radius:10px;padding:8px 11px;line-height:1.4}
+.m-rub{display:block;font-family:var(--etroit);font-weight:700;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--repere)}
+.pas-ligne{margin:2px 0 0;font-size:14.5px}
+.m-pas-c .bloc{margin:4px 0 0;padding:0}.m-pas-c .bloc>h2{font-size:16px;margin:2px 0 6px;border:0;padding:0}.m-pas-c .bloc>h2::before{display:none}
+.m-pas-c .panneau{background:none;border:0;box-shadow:none;padding:0;margin:0}
+.m-ch .vos-chances{margin:0}
+.m-cons .effet,.m-plan .effet{margin-top:6px}
+.m-conseil{color:var(--repere);font-weight:700}
+.m-eux{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 8px;font-size:15px}.m-eux small{color:var(--creme-sourde)}.m-eux-l{color:var(--creme-sourde)}
+.m-dot{flex:none;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.seg.m-plans{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.seg.m-plans button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px}
+.m-pl-t{display:flex;flex-direction:column;line-height:1.15}
+.m-pl-t small{font-family:var(--texte);text-transform:none;letter-spacing:0;font-size:12px;font-weight:700;opacity:.85}
+.m-pl-t small.v{color:var(--txt-bon,#97c459);opacity:1}.m-pl-t small.r{color:var(--txt-mal,#f09595);opacity:1}
+.seg.m-plans button[aria-pressed="true"] small{color:inherit}
+.m-plan .fiche-plan{margin-top:8px}
+.m-etiq{display:flex;gap:6px;flex-wrap:wrap}
+.m-et{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:18px;background:var(--planche-haut);border:1px solid var(--trait);color:var(--creme);font-size:13.5px}
+.m-et svg{color:var(--repere)}.m-et b{font-weight:800}
+.m-et.on{background:var(--repere);border-color:var(--repere);color:var(--planche)}.m-et.on svg{color:inherit}
+.m-ord-p{margin-top:8px;padding:8px 10px;border:1px solid var(--trait);border-radius:10px;background:var(--planche-haut)}
+.m-ord-p .t{border:0;padding:0}
+.m-pas-c .bloc>h2{display:none}
+/* ===== LABO : entraînement compact ===== */
+.e-tous{display:flex;align-items:center;gap:10px}.e-tous .t{margin:0;flex:none}.e-tous .seg{flex:1}
+.e-tous .seg button{padding:7px 2px;font-size:14px}
+.e-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.e-aide{margin:8px 0 0}
+.e-liste{display:flex;flex-direction:column}
+.e-j{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--trait)}
+.e-j:first-child{border-top:0}
+.e-j.out{opacity:.6}
+.e-img{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;padding:0;border:2px solid var(--trait);background:var(--planche-haut)}
+.e-img img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.e-c{flex:1;min-width:0}
+.e-l1{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.e-nom{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}
+.e-po{font-family:var(--etroit);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--creme-sourde)}
+.e-fo{flex:1;height:7px;border-radius:4px;background:rgba(0,0,0,.3);overflow:hidden;min-width:30px}
+.e-fo i{display:block;height:100%;border-radius:4px}.e-fo i.b{background:#639922}.e-fo i.m{background:#ba7517}.e-fo i.f{background:#d85a30}
+.e-fon{font-weight:800;font-size:13px;min-width:20px;text-align:right}.e-fon.f{color:var(--txt-mal,#f09595)}
+.e-l1 .stage-btn{flex:none;margin:0}
+.seg.e-btns{gap:4px}
+.seg.e-btns button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 1px;line-height:1.05;min-height:40px}
+.seg.e-btns button span{font-size:12px}.seg.e-btns button b{font-size:15px}
+.seg.e-btns button:disabled{opacity:.45}
+.e-cons{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--or)}
+.seg.e-btns button[aria-pressed="true"] .e-cons{background:var(--fond)}
+.e-out{font-size:13px;color:var(--creme-sourde)}
+/* les pastilles passent à la ligne au lieu de sortir de l'écran */
+.m-pas{flex-wrap:wrap;overflow:visible}
+.m-autres{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.m-autres-t{font-size:13px;color:var(--creme-sourde)}
+.m-sig-off{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:5px 9px;border:1px dashed var(--trait);border-radius:8px;opacity:.75}
+.m-sig-off b{font-family:var(--etroit);text-transform:uppercase;letter-spacing:.03em}.m-sig-off small{color:var(--creme-sourde);font-size:12px}
+.m-autres .m-et{align-self:flex-start;margin-top:2px}
+/* LABO : onglet Match en trois étapes, la roue sert de sélecteur */
+.m-num{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--or,#e9b949);color:#21180a;font-size:12px;margin-right:7px;vertical-align:1px;font-family:var(--texte)}
+.m-pret{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.m-pret-t{font-size:14px;text-decoration:none;text-align:left;padding:6px 0}.m-pret .coach{margin:0}
+.m-roue{width:100%;max-width:270px;height:auto;display:block;margin:2px auto 0}
+.m-roue .mr-f{stroke-width:2.5}.m-roue .mr-f.n{stroke:#6b5a48}.m-roue .mr-f.v{stroke:#9fd36b;stroke-width:4.5}.m-roue .mr-f.r{stroke:#f09595;stroke-width:4.5}
+.m-roue .mr-n{cursor:pointer;outline:none}.m-roue .mr-n:hover .mr-c,.m-roue .mr-n:focus-visible .mr-c{stroke:#fff3e6}
+.m-roue .mr-c{stroke:#1b1512;stroke-width:2}.m-roue .moi .mr-c{stroke:var(--or,#e9b949);stroke-width:4}
+.m-roue .mr-vs{fill:none;stroke-width:2.2;stroke-dasharray:4 3}.m-roue .mr-vs.v{stroke:#9fd36b}.m-roue .mr-vs.r{stroke:#f09595}
+.m-roue text{text-anchor:middle;font-size:11px;font-weight:800;fill:#21180a;font-family:var(--titre,inherit);pointer-events:none}
+.m-roue text.mr-s{font-size:9px}
+.m-roue .mr-centre circle{fill:#100c0a;stroke:#8a8378;stroke-width:2;stroke-dasharray:3 3}.m-roue .mr-centre text{fill:var(--creme-sourde,#cbbfa9)}
+.m-roue .mr-centre.moi circle{fill:var(--or,#d9a520);stroke:#f2cf6b;stroke-dasharray:none;stroke-width:3}.m-roue .mr-centre.moi text{fill:#21180a}
+.m-roue-p{font-size:14px;line-height:1.45;margin:4px 0 2px;text-align:center;color:var(--creme-sourde)}.m-roue-p b{color:var(--creme,#efe6d6)}
+.m-mait{font-size:12px;text-align:center;color:var(--creme-sourde);margin:0 0 8px}
+.m-sous{display:block;font-size:12px;color:var(--creme-sourde);margin:10px 0 6px}
+.m-sigs{display:flex;flex-wrap:wrap;gap:6px}
+.m-sig{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:9px;background:#100c0a;border:1px solid var(--trait,#5a4a3a);color:var(--creme,#efe6d6);font-size:14px;text-align:left;cursor:pointer}
+.m-sig span{display:flex;flex-direction:column;line-height:1.15}.m-sig small{font-size:11px;font-weight:700}.m-sig small.v{color:#9fd36b}.m-sig small.r{color:#f09595}
+.m-sig.on{background:var(--or,#d9a520);border-color:#f2cf6b;color:#21180a}.m-sig.on small{color:#21180a}
+.m-neuf{font-style:normal;font-size:10px;background:#c8432b;color:#fff3e6;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.m-autres-b{display:block;margin:8px 0 2px;font-size:14px}
+.m-off{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--creme-sourde);padding:6px 0;border-top:1px solid var(--trait,#3a2e24)}.m-off .m-dot{margin-top:2px}.m-off b{color:var(--creme,#efe6d6)}
+.m-album{margin-top:10px}
+/* LABO : la roue à gauche des plans de jeu */
+.m-plan-g{display:grid;grid-template-columns:minmax(120px,150px) minmax(0,1fr);gap:12px;align-items:start}
+.m-plan-g .seg.m-plans{grid-template-columns:1fr}
+.m-roue-col{position:sticky;top:8px}
+.m-roue{width:100%;height:auto;display:block}
+.m-roue .mr-f{stroke-width:2.5}.m-roue .mr-f.n{stroke:#6b5a48}.m-roue .mr-f.v{stroke:#9fd36b;stroke-width:4.5}.m-roue .mr-f.r{stroke:#f09595;stroke-width:4.5}
+.m-roue circle{stroke:#1b1512;stroke-width:2}.m-roue circle.moi{stroke:var(--or,#e9b949);stroke-width:4}
+.m-roue .pale{opacity:.4}
+.m-roue text{text-anchor:middle;font-size:11px;font-weight:800;fill:#21180a;font-family:var(--titre,inherit);letter-spacing:.02em}
+.m-roue .mr-neutre{fill:none;stroke:#8a8378;stroke-width:2;stroke-dasharray:3 3}.m-roue text.mr-nt{fill:var(--creme-sourde,#a99d8a);font-weight:600}
+.m-roue-p{font-size:13px;line-height:1.4;margin:6px 0 0;text-align:center;color:var(--creme-sourde)}
+.m-dot.neutre{background:transparent;border:2px dashed #8a8378;box-shadow:none;width:13px;height:13px;box-sizing:border-box}
+@media (min-width:700px){.m-plan-g{grid-template-columns:190px minmax(0,1fr)}}
+.m-sig-n{font-weight:400;display:inline-flex;align-items:center;gap:5px}.m-sig.on .m-sig-n{font-weight:700}.m-neuf{margin-left:0}
+.m-roue .mr-centre text{font-size:9.5px}.m-roue .mr-centre text.mr-s{font-size:8.5px}
+.m-sigs{flex-direction:column;align-items:stretch}.m-sig{width:100%}
+.m-sig-n small{margin-left:6px}
+.m-preuve{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin-top:3px;line-height:1.3}
+.m-preuve .ok{color:#9fd36b}.m-preuve .ko{color:#f09595}
+.m-sig.on .m-preuve .ok,.m-sig.on .m-preuve .ko{color:#21180a}
+.m-off .m-preuve{margin-top:2px}
