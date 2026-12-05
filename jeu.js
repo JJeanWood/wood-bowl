@@ -120,7 +120,7 @@ const LEXIQUE=[
   ['Consigne','Prudent (moins de coups, moins de blessés), normal, ou brutal (plus de coups, plus de cartons). C\'est le réglage le plus simple et l\'un des plus forts.'],
   ['Tactique avancée','Le plan de jeu (chaque plan en bat un autre), le marquage d\'un adversaire, l\'arbitre et les ordres aux cogneurs. Facultatif : « Équilibré » et rien d\'autre, ça marche très bien.'],
   ['Consigne, plan, ordres','Les trois niveaux de réglage du match. La consigne dit à quel point on cogne (prudent, normal, brutal). Le plan de jeu dit comment on joue (une tactique classique ou votre signature). Les ordres visent des joueurs précis (marquage, cibler, garde du corps).'],
-  ['Signature','Le style de jeu d\'un club (13 en tout), qu\'on découvre en jouant un match officiel avec la bonne composition. On l\'adopte dans l\'album des signatures, puis on la choisit comme plan de jeu. Elle change une règle du match et gagne un pouvoir à chaque palier de maîtrise.'],
+  ['Signature','Un plan de jeu spécial (16 en tout), jouable dès que vos titulaires le permettent : il apparaît alors sous la roue de l\'onglet Match, avec ce qu\'il demande. La première fois qu\'on le joue en match officiel, il entre dans l\'album des signatures. Il change une règle du match et gagne un pouvoir à chaque palier de maîtrise.'],
   ['Maîtrise','Plus vous jouez un plan, plus il devient efficace : Brouillon, Rodée (4 matchs), Maîtrisée (10), Signature (20). Un plan délaissé toute une saison perd un niveau.'],
   ['Pot-de-vin','Payer l\'arbitre : moins de cartons pour vous, parfois une pénalité entre les poteaux. Petit risque de scandale. Ne vaut que pour le match de championnat : l\'arbitre de la Coupe du Gourdin reste honnête.'],
   ['États d\'équipe','Des bonus ou malus selon la composition (même peuple, alliances, rivalités…). Ils s\'affichent sous « Vos chances ».'],
@@ -1114,6 +1114,28 @@ function etatContre(k,pred){if(!pred||!couleurPlan(k)||!couleurPlan(pred)||k==='
 /* la maîtrise du plan choisi, en une ligne */
 /* le compte de l'album, partout le même : les signatures sur 16, et les états secrets à part */
 function compteAlbum(T){const c=(T&&T.strat&&T.strat.carnet)||[],n=SECRET_IDS.filter(k=>c.includes(k)).length;return SCHEMA_IDS.filter(k=>c.includes(k)).length+' / '+SCHEMA_IDS.length+(n?' · '+pl(n,'état secret','états secrets'):'')}
+/* LABO : la preuve qu'une signature est jouable (ou ce qui lui manque), condition par condition, avec les titulaires du soir */
+function preuveSig(k,P0){const P=P0.filter(p=>!p.temp),nR=r=>P.filter(p=>p.race===r).length,nPo=po=>P.filter(p=>p.poste===po).length,pr=p=>esc(String(p.nom).split(' ')[0]);
+  const c=(n,b,mot,mots)=>[n>=b,(n>=b?'':n+' sur ')+b+' '+(b>1?mots:mot)];
+  const R3={ballet:['elfe','elfes'],curee:['orque','orques'],verrou:['nain','nains'],septieme:['humain','humains'],ombres:['elfe noir','elfes noirs'],nuee:['gobelin','gobelins']},RID={ballet:'elfe',curee:'orque',verrou:'nain',septieme:'humain',ombres:'elfenoir',nuee:'gobelin'};
+  if(R3[k])return[c(nR(RID[k]),3,...R3[k])];
+  switch(k){
+    case'belier':return[c(nPo('Cogneur'),3,'cogneur','cogneurs'),c(nPo('Pilier'),1,'pilier','piliers')];
+    case'commando':{const pi=nPo('Pilier');return[[pi===0,pi?pi+' pilier'+(pi>1?'s':'')+' : il n\'en faut aucun':'aucun pilier'],c(nPo('Coureur'),3,'coureur','coureurs')]}
+    case'academie':return[c(P.filter(p=>(p.age||25)<=21).length,4,'titulaire de 21 ans ou moins','titulaires de 21 ans ou moins')];
+    case'lecture':return[c(nPo('Passeur'),2,'passeur','passeurs')];
+    case'vieillegarde':return[c(P.filter(p=>(p.age||25)>=30).length,3,'titulaire de 30 ans ou plus','titulaires de 30 ans ou plus')];
+    case'pacte':{const autres=P.filter(p=>p.race!=='orque'&&p.race!=='gobelin').length;return[[P.length>=NB_TIT&&!autres,autres?autres+' titulaire'+(autres>1?'s':'')+' ni orque ni gobelin':'que des orques et des gobelins'],[nR('orque')>0,'au moins un orque'],[nR('gobelin')>0,'au moins un gobelin']]}
+    case'troupeau':return[c(nR('mastodonte'),2,'mastodonte','mastodontes')];
+    case'chaos':{const np=new Set(P.map(p=>p.race)).size,nc=nR('chaos');return nc>=2?[[true,'2 joueurs du Chaos']]:[c(np,4,'peuple différent','peuples différents')].concat(nc?[[false,'ou '+nc+' joueur du Chaos sur 2']]:[])}
+    case'orchestre':{const Q=P.filter(p=>p.poste==='Passeur'),out=[];
+      if(Q.length===1){const n=notePoste(Q[0]);out.push([true,'un seul passeur : '+pr(Q[0])]);out.push([n>=60,'sa note de poste : '+n+(n>=60?'':', il faut 60')])}
+      else out.push([false,Q.length?Q.length+' passeurs : il en faut un seul':'aucun passeur : il en faut un']);
+      out.push(c(nPo('Coureur'),3,'coureur','coureurs'));return out}
+    case'cousins':return[c(nR('elfe'),2,'elfe','elfes'),c(nR('elfenoir'),2,'elfe noir','elfes noirs')];
+  }
+  return[[!!(SCHEMAS[k]&&SCHEMAS[k].test(P0,{})),(SCHEMAS[k]||{}).cond||'']]}
+const preuveHTML=L=>'<span class="m-preuve">'+L.map(([ok,t])=>'<span class="'+(ok?'ok':'ko')+'">'+(ok?'✓':'✗')+' '+t+'</span>').join('')+'</span>';
 function maitriseLigne(T,k){if(SCHEMAS[k]||!TACTIQUES[k]||k==='equilibre')return'';const n=maitrise(T,k),xp=((T.strat||{}).xp||{})[k]||0,sd=seuilsDe(k),suiv=sd[n];
   return'<p class="m-mait">Maîtrise : <b>'+MAIT_NOMS[n]+'</b>'+(n?' (+'+n+' %)':'')+(n<3&&suiv?' · niveau suivant dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match'):'')+'</p>'}
 function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
@@ -1126,11 +1148,12 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
       :'<b>'+esc(nomCourt(cur))+'</b> : ni contre, ni contré.'+(cur==='equilibre'?' Le choix sûr si vous ne savez pas.':''))
     +(ec==='v'?'<br><span class="fp-v">Face à leur '+esc(nomCourt(pred))+' : vous les contrez (+'+PCT_CONTRE+' %).</span>':ec==='r'?'<br><span class="fp-r">Face à leur '+esc(nomCourt(pred))+' : vous êtes contré (−'+PCT_CONTRE+' %).</span>':'');
   const st=moi.strat||{},carnet=st.carnet||[],sigs=L.filter(k=>!TACTIQUE_IDS.includes(k)),autres=SCHEMA_IDS.concat(SECRET_IDS||[]).filter(k=>carnet.includes(k)&&!L.includes(k)&&TACTIQUES[k]);
-  const chip=k=>{const e=etatContre(k,pred),neuf=!carnet.includes(k);return'<button class="m-sig'+(cur===k?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span><b class="m-sig-n">'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+'</b>'+(e?'<small class="'+e+'">'+(e==='v'?'les contre':'contré')+'</small>':'')+'</span></button>'};
+  const P0=onzeDe(moi).tit;
+  const chip=k=>{const e=etatContre(k,pred),neuf=!carnet.includes(k);return'<button class="m-sig'+(cur===k?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span><b class="m-sig-n">'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(e?'<small class="'+e+'">'+(e==='v'?'les contre':'contré')+'</small>':'')+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></button>'};
   return'<p class="m-eux">'+eux+'</p>'+roueMatch(cur,pred)+'<p class="m-roue-p">'+phrase+'</p>'+maitriseLigne(moi,cur)
     +(ouvert('sig')?'<span class="m-sous">Vos signatures jouables ce soir</span>'+(sigs.length?'<div class="m-sigs">'+sigs.map(chip).join('')+'</div>':'<p class="note" style="margin:2px 0 6px">Aucune avec les titulaires de ce soir.</p>')
       +(autres.length?'<button class="lien m-autres-b" data-act="mAutres" aria-expanded="'+!!mUI.autres+'">'+(mUI.autres?'Masquer vos autres signatures':'Vos autres signatures ('+autres.length+') ›')+'</button>'
-        +(mUI.autres?'<div class="m-autres">'+autres.map(k=>'<div class="m-off">'+pointCoul(k)+'<span><b>'+esc(nomCourt(k))+'</b> : il faut '+esc((SCHEMAS[k]||TACTIQUES[k]).cond||'une autre composition')+'.</span></div>').join('')+'</div>':''):'')
+        +(mUI.autres?'<div class="m-autres">'+autres.map(k=>'<div class="m-off">'+pointCoul(k)+'<span><b>'+esc(nomCourt(k))+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></div>').join('')+'</div>':''):'')
       +'<button class="m-et m-album" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+compteAlbum(moi)+'</b></span></button>':'')
     +(SCHEMAS[cur]?blocSignature():'')}
 /* les signatures déjà découvertes mais pas jouables avec les titulaires de ce soir, et ce qu'il leur faut */
@@ -1521,7 +1544,7 @@ function blocModeSimple(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'
     +'<p class="note" style="margin:8px 0">Mode simple : le marquage, les ordres aux joueurs, le pot-de-vin et le plan de mi-temps sont cachés, votre équipe joue sans.</p>'
     +(moi.strat&&moi.strat.carnet&&moi.strat.carnet.length?'<p style="margin:0 0 8px"><button class="discret or" data-act="carnet">Album des signatures ('+compteAlbum(moi)+')</button></p>':'')
     +(S.decouverte&&prochainPalier()?'<p class="note prochain-palier" style="margin:0 0 8px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p><button class="discret" data-act="modeJeu" data-v="expert">Je connais : tout débloquer</button>'
-      :((S.saison>1||S.jour>=6)?'<p class="note" style="margin:0 0 8px"><b>Vous maîtrisez les bases.</b> Le mode expert ajoute de quoi viser un joueur adverse, prévoir la mi-temps et adopter une signature.</p>':'')+'<button class="discret or" data-act="modeJeu" data-v="expert">Passer en mode expert</button>')+'</div></section>'}
+      :((S.saison>1||S.jour>=6)?'<p class="note" style="margin:0 0 8px"><b>Vous maîtrisez les bases.</b> Le mode expert ajoute de quoi viser un joueur adverse, prévoir la mi-temps et choisir une signature.</p>':'')+'<button class="discret or" data-act="modeJeu" data-v="expert">Passer en mode expert</button>')+'</div></section>'}
 /* LABO : taille du texte (accessibilité) */
 function texteActuel(){try{return localStorage.getItem('wb-texte')||'normal'}catch(e){return'normal'}}
 function appliquerTexte(k){const c=document.documentElement.classList;c.remove('texte-grand','texte-tresgrand');if(k==='grand')c.add('texte-grand');if(k==='tresgrand')c.add('texte-tresgrand')}

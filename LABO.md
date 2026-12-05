@@ -505,6 +505,11 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 - **Les signatures à part** : « Vos signatures jouables ce soir » en pastilles (étiquette « nouvelle » si pas encore dans l'album) ; « Vos autres signatures (n) › » les liste avec ce qu'il leur faut ; puis l'album.
 - La visite guidée pointe sur la roue et les signatures.
 
+## Preuve sous chaque signature (05/12) — dans le Labo
+- Sous chaque signature jouable, ce qui la rend jouable (« ✓ 3 elfes », « ✓ un seul passeur : Sylvaëlle · ✓ sa note de poste : 64 · ✓ 3 coureurs ») ; dans « Vos autres signatures », ce qui manque en rouge (« ✗ sa note de poste : 54, il faut 60 · ✗ 2 sur 3 coureurs »). `preuveSig` dans jeu.js, vérifiée contre la vraie règle (`SCHEMAS[k].test`) sur 23 040 compositions : aucun désaccord.
+- Textes remis d'accord avec la règle : plus d'« adopter » une signature (lexique, mode simple) ; « 16 en tout ».
+- L'album compte partout « 2 / 16 · 1 état secret » (avant : 3 / 22, signatures et états secrets mélangés).
+
 ## Idées en attente (04/12, fin de la discussion)
 - **Album du club** (validé le 04/12, à faire) : chaque joueur qui a porté le maillot, avec sa carte, ses matchs joués, son plus beau match et son sort final (vendu, retraité, mort).
 - **Carte brillante** (validé le 04/12, à faire) : quand un joueur fait un 10/10, sa carte devient brillante pour toujours (reflet animé), gardée dans l'album.
