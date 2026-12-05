@@ -107,7 +107,7 @@ Où sont les données : `etats_prives.etat` = état complet (serveur seul) ; `li
 
 Demandes à la fonction `ligue` (`{action, ligue, …}`) : `creer`, `rejoindre` (code d'invitation ou code de reprise), `gestion` (`geste` = action de `appliquerAction`), `echange` (`id`, `oui`), `quitter` ; commissaire et adjoints : `demarrer`, `lancer`, `pause`, `reprendre`, `reglages` (+ `echeance` pour repousser) ; commissaire seul : `adjoint`, `exclure`, `confier` (donne un code de reprise), `happening` (`don`, `joueur` sur mesure, ou un rebondissement du jeu).
 
-Reste à faire côté serveur : notifications push ; légendes sur mesure des premiers testeurs (le happening `joueur` existe, il manque leurs fiches et leurs portraits).
+Notifications push : faites (LABO, `multijoueur/webpush.js`, `supabase3.sql`, `test_push.js`). Reste à faire côté serveur : légendes sur mesure des premiers testeurs (le happening `joueur` existe, il manque leurs fiches et leurs portraits).
 
 ## Ordre de travail
 1. Supabase : création du projet par Juju (pas à pas), collage de `supabase.sql`, réglages Auth (« Confirm email » désactivé dans Authentication › Sign In / Providers › bloc User Signups).
@@ -124,7 +124,7 @@ Reste à faire côté serveur : notifications push ; légendes sur mesure des pr
 - Commissaire : loi de la saison (`loi`), « Qui est prêt ? » (`suivi`, sans montants ni ordres), corriger une caisse (`caisse`, annoncé dans les nouvelles de la Ligue).
 - Onglet « Guide » (mode d'emploi), conseiller de draft avec repère de prix, notifications dans l'appli (en haut de l'onglet Ligue, et nombre sur l'icône).
 - Notes cachées : une dévoilée par saison.
-- À faire : notifications quand l'appli est fermée (web push).
+- Notifications quand l'appli est fermée (web push) : dans le Labo (branche labo), clés VAPID fabriquées par le serveur (table config_serveur), rappels dédoublonnés (table notifs_envoyees).
 
 ## Préparation du lancement (04/12/2026) — branche `lancement`, pas encore sur `main`
 - **Pilote automatique de la draft** (`misesAuto` dans ligue.js) : un club humain qui n'a rien misé à la clôture d'un tour mise comme le conseiller (postes manquants d'abord, meilleurs joueurs abordables, 1,3 × le prix plancher au 1er tour, 35 po gardés). Sans hasard. Le club est prévenu dans ses nouvelles. Mesuré sur 40 ligues de 8 clubs (absent toute la saison) : dernier 27 fois sur 40 avant, 10 fois sur 40 après. Test : `node multijoueur/test_draft_auto.js` (ajouté au déploiement).

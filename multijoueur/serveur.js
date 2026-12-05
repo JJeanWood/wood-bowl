@@ -69,20 +69,21 @@ async function avancer(db,id,now,force){
     if(!force&&(s.echeance===null||s.echeance>now)){await publier(db,id,S);return{republie:true}}
     courant(S);semer(S);
     const reg=Object.assign({},RYTHME,S.reglages||{});
-    const bilan={quoi:null,gazettes:null,tour:null,courrier:false};
+    const avantPush=photoPush(S);
+    const bilan={quoi:null,gazettes:null,tour:null,courrier:false};let out_=null,ventes_=null;
     if(S.phase==='draft'){
       bilan.tour='draft-'+S.draft.tour;bilan.quoi=bilan.tour;
-      const r=depouillerDraft(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;
+      const r=depouillerDraft(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;ventes_=r.ventes;bilan.finDraft=!!r.fin;
       if(r.fin){const h=planifier(S,now);s.phase='saison';s.etape='mercato';s.echeance=h.mercato;S.encheres={tour:'mercato-'+(s.version+1)}}
       else{s.echeance=now+reg.draft2H*HEURE;S.encheres={tour:'draft-2'}}
     }else if(S.phase==='saison'&&s.etape==='mercato'){
       bilan.tour='mercato-'+(s.version+1);bilan.quoi='mercato';
-      const r=depouillerMercato(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;
+      const r=depouillerMercato(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;ventes_=r.ventes;
       s.etape='preparation';s.echeance=Math.max(now,Date.parse((S.horaires||{}).match)||now);S.encheres=null;
       if(reg.mode==='valid'&&!(reg.rythmeMin>0)){s.echeance=delaiEtape(now,reg);S.horaires=Object.assign({},S.horaires,{match:iso(s.echeance)})}
     }else if(S.phase==='saison'){
       bilan.quoi='journee';
-      const out=jouerJournee(S,await db.ordres(id,s.version+1));s.version++;
+      const out=jouerJournee(S,await db.ordres(id,s.version+1));s.version++;out_=out;
       const lettres=await db.courrier(id);if(lettres.length){out.commune.courrier=lettres.slice(0,12);bilan.courrier=true}
       bilan.gazettes=Object.keys(out.par).map(k=>({saison:out.par[k].saison,journee:out.par[k].jour,club_index:+k,contenu:out.par[k]}))
         .concat([{saison:out.commune.saison,journee:out.commune.jour,club_index:-1,contenu:out.commune}]);
@@ -102,6 +103,8 @@ async function avancer(db,id,now,force){
       /* et une copie par jour (la dernière de la journée), gardée 30 jours : pour revenir loin en arrière si un pépin passe inaperçu */
       await db.sauvegarder(id,'jour-'+jourLocal(now,reg.fuseau),S)}catch(e){}
     await publier(db,id,S);
+    /* notifications sur téléphone : jamais bloquantes (sans abonnés ni table, rien ne se passe) */
+    try{bilan.ventesListe=ventes_;bilan.now=now;await notifier(db,id,messagesEtape(S,bilan,avantPush,out_,reg))}catch(e){}
     if(bilan.tour)await db.viderEncheres(id,bilan.tour);
     if(bilan.courrier)await db.viderCourrier(id);
     return{fait:bilan.quoi,ventes:bilan.ventes||0,phase:s.phase,etape:s.etape,echeance:iso(s.echeance)};
@@ -112,7 +115,97 @@ async function avancer(db,id,now,force){
 async function tick(db,now){
   const dues=await db.liguesDues(iso(now));const out=[];
   for(const L of dues){try{out.push(Object.assign({ligue:L.id},await avancer(db,L.id,now,false)))}catch(e){out.push({ligue:L.id,erreur:String(e&&e.message||e)})}}
+  try{await rappels(db,now)}catch(e){}
   return out;
+}
+
+/* ---------- Notifications sur téléphone (web push) ----------
+   Les clés du serveur sont fabriquées à la première demande et rangées dans la table config_serveur (personne n'a de secret à recopier).
+   Chaque téléphone abonné choisit ses types : match (1 h avant), mercato (2 h avant la clôture, et ses signatures), gazette (son résultat),
+   happening (une décision l'attend), barnabus (Barnabus a tenu le club en son absence). Rien en soirée éclair (tout le monde est déjà là). */
+const TYPES_PUSH=['match','mercato','gazette','happening','barnabus'];
+const CONTACT_PUSH='https://jjeanwood.github.io/wood-bowl/';
+const SERVICES_PUSH=/^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|android\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//i;
+let VAPID=null;
+async function clesVapid(db){
+  if(VAPID)return VAPID;if(!db.config)return null;
+  let c=await db.config('vapid');
+  if(!c||!c.jwk||!c.publique){const n=await Webpush.genererCles();if(!(await db.poserConfig('vapid',n)))c=await db.config('vapid');else c=n} /* deux serveurs en même temps : on garde celle rangée la première */
+  return VAPID=c&&c.jwk?c:null;
+}
+const aboDe=a=>({endpoint:a.endpoint,p256dh:(a.cles||{}).p256dh,auth:(a.cles||{}).auth});
+const veutPush=(a,type)=>!(a.cles&&a.cles.types&&a.cles.types[type]===false);
+function heureLocale(ms,tz,now){try{const f=new Intl.DateTimeFormat('fr-FR',{timeZone:tz||'Europe/Paris',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));
+  const o={};f.forEach(p=>{o[p.type]=p.value});const auj=jourLocal(ms,tz)===jourLocal(now||Date.now(),tz);return(auj?'':o.weekday+' ')+'à '+(+o.hour)+' h'+(o.minute!=='00'?' '+o.minute:'')}catch(e){return new Date(ms).toISOString().slice(11,16)}}
+/* ce qu'on note avant une étape, pour savoir ensuite ce qui est nouveau */
+function photoPush(S){const o={};try{humains(S).forEach(T=>{const g=G(S,T)||{};o[T.id]={b:(g.barnabus||[]).length,evt:g.evt?(g.evt.k+'|'+g.evt.titre):null}})}catch(e){}return o}
+/* les messages d'une étape qui vient d'être jouée : [{club, type, titre, corps}] */
+function messagesEtape(S,bilan,av,out,reg){
+  if(reg.rythmeMin>0)return[];const L=[];const H=humains(S);
+  const quand=k=>{const t=Date.parse((S.horaires||{})[k]);return t?heureLocale(t,reg.fuseau,bilan.now):''};
+  if(bilan.quoi==='journee'&&out&&out.commune){const c=out.commune,fin=S.phase==='inter';
+    const titre=(c.amical?'Match amical':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
+    H.forEach(T=>{const m=(c.matchs||[]).find(x=>x.dom===T.id||x.ext===T.id);let corps='La gazette vous attend.';
+      if(m&&m.score){const d=m.dom===T.id,a=m.score[d?0:1],b=m.score[d?1:0],adv=d?m.nomExt:m.nomDom;
+        corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(d?' contre ':' chez ')+adv+(m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')}
+      if(fin)corps+=' · La saison est terminée !';
+      L.push({club:T.id,type:'gazette',titre,corps})})}
+  if(bilan.tour&&/^(draft|mercato)/.test(bilan.tour)){const draft=bilan.tour.startsWith('draft'),v=bilan.ventesListe||[];
+    H.forEach(T=>{const miens=v.filter(x=>x.club===T.id);if(!draft&&!miens.length)return;
+      const noms=miens.slice(0,4).map(x=>x.nom).join(', ')+(miens.length>4?'…':'');
+      const titre=draft?(bilan.finDraft?'La draft est terminée':'Draft : premier tour dépouillé'):'Mercato : signature !';
+      let corps=miens.length?(miens.length>1?miens.length+' joueurs signent chez vous : ':'Signe chez vous : ')+noms:'Personne ne signe chez vous ce tour-ci.';
+      if(draft&&!bilan.finDraft)corps+=' · Deuxième tour ouvert.';else corps+=quand('match')?' · Coup d\'envoi '+quand('match')+'.':'';
+      L.push({club:T.id,type:'mercato',titre,corps})})}
+  if(bilan.quoi==='reprise')H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'La saison '+S.saison+' commence !',corps:'Le mercato est ouvert'+(quand('mercato')?', clôture '+quand('mercato'):'')+'.'}));
+  H.forEach(T=>{const g=G(S,T)||{},a=av[T.id]||{b:0,evt:null};
+    if(g.evt&&(g.evt.k+'|'+g.evt.titre)!==a.evt)L.push({club:T.id,type:'happening',titre:String(g.evt.titre||'Un happening').slice(0,60),corps:'Une décision vous attend dans votre club.'});
+    const b=g.barnabus||[];if(b.length>a.b)L.push({club:T.id,type:'barnabus',titre:'Barnabus a tenu votre club',corps:String(b[b.length-1]).slice(0,160)})});
+  return L;
+}
+/* envoie les messages aux téléphones des propriétaires des clubs */
+async function notifier(db,id,items){
+  if(!items||!items.length||!db.abonnements)return 0;
+  const clubs=await db.clubs(id),par={};
+  items.forEach(it=>{const c=clubs.find(x=>x.club_index===it.club);if(c&&c.user_id)(par[c.user_id]=par[c.user_id]||[]).push(it)});
+  const uids=Object.keys(par);if(!uids.length)return 0;
+  const abos=await db.abonnements(uids);if(!abos||!abos.length)return 0;
+  const cles=await clesVapid(db);if(!cles)return 0;
+  const L=await db.ligue(id);let n=0;
+  await Promise.all(abos.map(async a=>{for(const it of par[a.user_id]||[]){if(!veutPush(a,it.type))continue;
+    const r=await Webpush.envoyer(aboDe(a),{titre:it.titre,corps:it.corps,ligue:L?L.nom:'',tag:id+'-'+it.type,url:'./'},cles,CONTACT_PUSH);
+    if(r.ok)n++;else if(r.perime){try{await db.oterAbonnement(a.user_id,a.endpoint)}catch(e){}break}}}));
+  return n;
+}
+/* appelé chaque minute : le rappel « dans 1 h » avant un match et « dans 2 h » avant la clôture d'un mercato ou d'un tour de draft (une seule fois par échéance) */
+async function rappels(db,now){
+  if(!db.liguesProches||!db.marquerEnvoi||!db.abonnements)return 0;let n=0;
+  for(const[type,h]of[['match',1],['mercato',2]]){
+    const ls=await db.liguesProches(iso(now+h*HEURE-10*60000),iso(now+h*HEURE));
+    for(const L of ls||[]){const reg=Object.assign({},RYTHME,L.reglages||{});if(reg.rythmeMin>0)continue;
+      const bon=type==='match'?(L.phase==='saison'&&L.etape==='preparation'):(L.phase==='draft'||L.phase==='inter'||(L.phase==='saison'&&L.etape==='mercato'));
+      if(!bon||!(await db.marquerEnvoi(L.id+':'+type+':'+L.echeance)))continue;
+      const q=heureLocale(Date.parse(L.echeance),reg.fuseau,now);
+      const it=type==='match'?{titre:'Coup d\'envoi '+q,corps:'Dernière heure pour vérifier votre composition et vos ordres.'}
+        :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:'Plus que deux heures pour placer vos mises.'};
+      const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>Object.assign({club:c.club_index,type},it)))}}
+  return n;
+}
+/* les demandes d'un téléphone : clé du serveur, abonnement (avec ses types), désabonnement, message d'essai */
+async function demandePush(db,uid,q){const ko=m=>({erreur:m});
+  const pret=async()=>{try{return await clesVapid(db)}catch(e){return null}};
+  if(q.action==='push-cle'){const c=await pret();return c?{cle:c.publique}:ko('Les notifications ne sont pas encore installées sur le serveur.')}
+  if(q.action==='push-abonner'){const a=q.abo||{},k=a.keys||{},ep=String(a.endpoint||'').slice(0,800);
+    if(!SERVICES_PUSH.test(ep)||!/^[A-Za-z0-9_-]{40,200}$/.test(k.p256dh||'')||!/^[A-Za-z0-9_-]{8,60}$/.test(k.auth||''))return ko('Abonnement invalide.');
+    const types={};TYPES_PUSH.forEach(t=>{types[t]=!(q.types&&q.types[t]===false)});
+    await db.poserAbonnement(uid,ep,{p256dh:k.p256dh,auth:k.auth,types});return{ok:true,types}}
+  if(q.action==='push-desabonner'){await db.oterAbonnement(uid,String(q.endpoint||'').slice(0,800));return{ok:true}}
+  if(q.action==='push-essai'){const c=await pret();if(!c)return ko('Les notifications ne sont pas encore installées sur le serveur.');
+    const abos=(await db.abonnements([uid])).filter(a=>!q.endpoint||a.endpoint===q.endpoint);if(!abos.length)return ko('Ce téléphone n\'est pas abonné.');
+    let n=0;for(const a of abos){const r=await Webpush.envoyer(aboDe(a),{titre:'Barnabus vous salue !',corps:'Les notifications de Wood Bowl marchent sur ce téléphone.',tag:'essai',url:'./'},c,CONTACT_PUSH);
+      if(r.ok)n++;else if(r.perime)try{await db.oterAbonnement(uid,a.endpoint)}catch(e){}}
+    return n?{ok:true,n}:ko('Le message n\'est pas parti. Désactivez puis réactivez les notifications.')}
+  return null;
 }
 
 /* ---------- Demandes des joueurs et du commissaire ---------- */
@@ -154,6 +247,7 @@ async function demande(db,uid,q,now){
     if(ancien===uid)return{ok:true,deja:true};
     if(!(await db.transfererCompte(ancien,uid)))return ko('Impossible de réunir les deux comptes : cet appareil a déjà un club dans une des mêmes ligues.');
     return{ok:true}}
+  if(/^push-/.test(q.action||'')){const r=await demandePush(db,uid,q);if(r)return r}
   /* --- sans ligue : créer ou rejoindre --- */
   if(q.action==='creer'){
     const nom=propre(q.nom,40)||'Ligue des copains',pseudo=propre(q.pseudo,20),c=q.club||{};

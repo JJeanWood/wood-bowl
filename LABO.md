@@ -519,6 +519,12 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - **Barnabus, joueur mythique** : pilier (93 / 52 / 68, spécialité 82), un seul match. Sous sa garde (tant qu'il est sur le terrain), une mort devient une blessure grave, une blessure grave une simple blessure, et lui ne tombe pas. Rebondissement `barnabus` (jamais tiré au hasard) : happening du créateur en ligue (« Barnabus, joueur mythique, joue un match pour ce club »), et bouton d'essai dans Club › Options du Labo. Mesuré : 450 matchs avec lui, 3 morts (quand il n'était plus sur le terrain) contre 11 sans. Portrait `img/mythe/barnabus.jpg` (version A ; B et C à venir).
 - Portraits en cours sur ComfyUI (réglages dans output/_reglages_woodbowl) : 6 mythiques × 3 versions, Barnabus pilier × 3, 3 halfelins.
 
+## Notifications sur téléphone (05/12 soir) — sur la branche labo, pas testables dans le Labo (il n'y a pas de serveur)
+- Écran « Mes ligues » : panneau « Notifications sur ce téléphone » (Activer, puis cinq cases : match dans 1 h, mercato ou draft qui ferme dans 2 h et ses signatures, gazette avec son résultat, happening à décider, Barnabus a tenu le club ; « M'envoyer un essai », « Désactiver »). Dans la ligue, un bandeau propose une fois d'activer.
+- iPhone : seulement avec le jeu installé sur l'écran d'accueil (iOS 16.4+), le panneau l'explique. Refus : le panneau dit où changer d'avis.
+- Serveur : les clés sont fabriquées par le serveur et rangées dans la base (personne n'a de secret à recopier). Rappels une seule fois par échéance ; rien en soirée éclair ; un téléphone désinstallé est oublié au premier envoi refusé ; une signature de mercato n'est notifiée que si on a signé quelqu'un.
+- Pour la mise en ligne : coller `multijoueur/supabase3.sql` dans Supabase (SQL Editor) AVANT le passage dans l'appli. Test : `node multijoueur/test_push.js`.
+
 ## Idées en attente (04/12, fin de la discussion)
 - **Album du club** (validé le 04/12, à faire) : chaque joueur qui a porté le maillot, avec sa carte, ses matchs joués, son plus beau match et son sort final (vendu, retraité, mort).
 - **Carte brillante** (validé le 04/12, à faire) : quand un joueur fait un 10/10, sa carte devient brillante pour toujours (reflet animé), gardée dans l'album.

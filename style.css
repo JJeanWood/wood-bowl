@@ -1947,3 +1947,10 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .conseils-barn li{margin-bottom:8px}.conseils-barn .ligne-boutons{margin-top:4px}
 .alb-sous{margin:-4px 0 4px;color:var(--creme-sourde);font-size:14px}
 .puce.or{background:rgba(233,185,73,.18);color:var(--or,#e9b949);border-color:var(--or,#e9b949)}
+/* Notifications sur ce téléphone */
+.lg-notifs .note{margin:6px 0 10px}
+.lg-types-push{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.lg-type-push{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(242,194,48,.35);background:rgba(0,0,0,.25);font:inherit;color:inherit;cursor:pointer}
+.lg-type-push .coche{flex:none;width:22px;height:22px;border-radius:5px;border:2px solid currentColor;display:grid;place-items:center;font-weight:700;line-height:1}
+.lg-type-push[aria-pressed="false"]{opacity:.55;border-color:rgba(255,255,255,.15)}
+.lg-type-push[aria-pressed="true"] .coche{background:#c08a1e;border-color:#c08a1e;color:#fff}
