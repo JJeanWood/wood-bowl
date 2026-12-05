@@ -62,7 +62,9 @@ export function base(sb: any) {
     async sauvegarder(l: string, cle: string, etat: any) {
       ok(await sb.from('sauvegardes').upsert({ ligue_id: l, cle, etat, cree_le: new Date().toISOString() }));
       const r = ok(await sb.from('sauvegardes').select('cle').eq('ligue_id', l).order('cree_le', { ascending: false }));
-      const vieilles = (r || []).slice(10).map((x: any) => x.cle);
+      /* les 10 dernières étapes, et les 30 dernières copies du jour */
+      const toutes = (r || []).map((x: any) => x.cle);
+      const vieilles = toutes.filter((c: string) => !c.startsWith('jour-')).slice(10).concat(toutes.filter((c: string) => c.startsWith('jour-')).slice(30));
       if (vieilles.length) ok(await sb.from('sauvegardes').delete().eq('ligue_id', l).in('cle', vieilles));
     },
     async sauvegardes(l: string) { return ok(await sb.from('sauvegardes').select('cle,cree_le').eq('ligue_id', l).order('cree_le', { ascending: false })).map((x: any) => ({ cle: x.cle, cree: x.cree_le })); },

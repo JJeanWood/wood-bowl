@@ -119,11 +119,28 @@ function depouiller(S,lot,mises){
   return{ventes,invendus:restants.map(p=>p.id)};
 }
 
+/* Pilote automatique de la draft : un club humain qui n'a rien misé à la clôture d'un tour mise comme le conseiller de draft
+   (les postes qui manquent d'abord, les meilleurs joueurs abordables, un peu au-dessus du prix plancher, en gardant de quoi payer les salaires).
+   Sans hasard : la draft reste rejouable à l'identique. Renvoie la liste des clubs concernés. */
+let r0auto=[];
+function misesAuto(S,D,mises){const out=[];
+  humains(S).forEach(T=>{if(mises.some(m=>m&&m.club===T.id))return;out.push(T.id);
+    const vise={Cogneur:3,Coureur:2,Passeur:1};T.joueurs.forEach(p=>{if(vise[p.poste])vise[p.poste]--});
+    const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,cible-T.joueurs.length)+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
+    const lot=D.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id),pris=new Set();
+    const miser=p=>{const m=Math.min(max,budget,Math.round(plancherDe(p)*(D.tour===1?1.3:1)));if(m<plancherDe(p))return false;mises.push({club:T.id,joueur:p.id,montant:m});pris.add(p.id);budget-=m;place--;return true};
+    Object.keys(vise).forEach(po=>{for(const p of lot){if(vise[po]<=0||place<=0)break;if(p.poste===po&&!pris.has(p.id)&&miser(p))vise[po]--}});
+    for(const p of lot){if(place<=0)break;if(!pris.has(p.id)&&p.poste!=='Pilier')miser(p)}
+  });
+  return out}
 /* Clôture d'un tour de draft. Après le 2e tour : les clubs trop courts reçoivent des jeunes du pays, puis la saison démarre. */
 function depouillerDraft(S,mises){
   if(S.phase!=='draft'||!S.draft)return null;
   courant(S);const D=S.draft;
-  const r=depouiller(S,D.vivier,mises);r.tour=D.tour;
+  mises=(mises||[]).slice();r0auto=misesAuto(S,D,mises);
+  const r=depouiller(S,D.vivier,mises);r.tour=D.tour;r.auto=r0auto;
+  r0auto.forEach(id=>{const T=S.teams[id];const n=r.ventes.filter(v=>v.club===id).length;
+    echo(G(S,T),'Draft, '+(D.tour===1?'premier':'deuxième')+' tour : vous n\'aviez rien misé, le pilote automatique a misé pour vous'+(n?' et recruté '+n+' joueur'+(n>1?'s':''):'')+'. Vous pourrez renforcer l\'équipe au mercato.')});
   D.vivier=D.vivier.filter(p=>r.invendus.includes(p.id));
   D.ventes=D.ventes.concat(r.ventes.map(v=>({id:v.id,nom:v.nom,club:v.club,prix:v.prix,tour:D.tour})));
   if(D.tour===1){D.tour=2;r.fin=false;return r}
@@ -177,7 +194,10 @@ function marcheCommun(S){
 function depouillerMercato(S,mises){
   if(S.phase!=='saison'&&S.phase!=='inter')return null;
   courant(S);
-  const r=depouiller(S,S.marche||[],mises);r.jeunes=[];
+  mises=(mises||[]).slice();const parB=misesBarnabus(S,mises);
+  const r=depouiller(S,S.marche||[],mises);r.jeunes=[];r.barnabus=parB;
+  parB.forEach(b=>{const T=S.teams[b.club],gagne=r.ventes.some(v=>v.club===b.club&&v.id===b.joueur);
+    carnetBarnabus(G(S,T),'Mercato : j\'ai misé '+b.montant+' po sur '+b.nom+' ('+b.poste.toLowerCase()+')'+(gagne?(b.f?' et elle a signé. Bienvenue à elle !':' et il a signé. Bienvenue à lui !'):', mais un autre club a mis plus.'))});
   humains(S).forEach(T=>{
     if(T.joueurs.filter(p=>!p.mort).length<SEUIL_JEUNE){
       const y=jeuneDuPays(S,T.peuple);const manque=postesManquants(T);if(manque.length)y.poste=manque[0];
@@ -191,13 +211,31 @@ function depouillerMercato(S,mises){
 }
 
 /* ---------- Ordres d'avant-match ---------- */
-/* Absent : composition automatique, entraînement conseillé, consigne normale. */
+/* Absent : c'est Barnabus Crâne-Fêlé, l'intendant du club, qui s'en occupe. Composition automatique, entraînement conseillé, consigne normale ;
+   s'il n'y a pas de kiné, il en embauche un (prix raisonnable) ; au mercato, il recrute si la caisse déborde ou si l'effectif fond.
+   Il note tout dans son carnet (g.barnabus) : le joueur le lit à son retour ; le carnet est vidé au premier match qu'il prépare lui-même. Sans hasard. */
+function carnetBarnabus(g,t){(g.barnabus=g.barnabus||[]).push(t);if(g.barnabus.length>30)g.barnabus.splice(0,g.barnabus.length-30)}
+const prenomJ=p=>String(p.nom||'').split(' ')[0];
 function piloteAuto(S,T){
   const g=G(S,T);choisirTitulaires(T);
-  T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});
+  const repos=[];T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p);if(p.entr==='repos'&&!p.mort&&!p.blesse)repos.push(prenomJ(p))});
   Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,ordres:{},coupeRot:false});
   g.auto=(g.auto||0)+1;
+  let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne normale.';
+  if(!T.staff.prep&&!huissiers(S,T)){const C=(g.candidats&&g.candidats.prep)||[];let best=null;
+    C.forEach(c=>{if(c.prime<=Math.min(20,T.or-30)&&(!best||c.niv>best.niv))best=c});
+    if(best){T.or-=best.prime;T.staff.prep=best;g.candidats.prep=C.filter(x=>x!==best);t+=' J\'ai embauché un kiné '+NIV[best.niv].toLowerCase()+', '+best.nom+' ('+best.prime+' po) : sans kiné, les joueurs progressent mal et se fatiguent vite.'}}
+  carnetBarnabus(g,t);
 }
+/* Au mercato : une mise de Barnabus pour un club qu'il gère déjà (trois matchs sans réglages), s'il n'a rien misé lui-même. */
+function misesBarnabus(S,mises){const out=[];
+  humains(S).forEach(T=>{const g=G(S,T);if((g.absent||0)<3||mises.some(m=>m&&m.club===T.id)||huissiers(S,T))return;
+    const vivants=T.joueurs.filter(p=>!p.mort).length;if(vivants>=MAX_EFFECTIF||!(vivants<8&&T.or>120||T.or>220))return;
+    const manque=postesManquants(T),lot=(S.marche||[]).filter(p=>p.poste!=='Pilier'||!T.joueurs.some(q=>q.poste==='Pilier'))
+      .sort((a,b)=>((manque.includes(b.poste)?1:0)-(manque.includes(a.poste)?1:0))||valeur(b)-valeur(a)||a.id-b.id);
+    const p=lot.find(p=>Math.round(plancherDe(p)*1.2)<=T.or-80);if(!p)return;
+    const m=Math.round(plancherDe(p)*1.2);mises.push({club:T.id,joueur:p.id,montant:m});out.push({club:T.id,joueur:p.id,nom:p.nom,poste:p.poste,montant:m,f:p.sexe==='f'})});
+  return out}
 /* o = {titulaires:[ids], banc:[ids dans l'ordre d'entrée], entr:{id:'f'|'v'|'t'|'sp'|'repos'}, consigne, tactique, pot, marque,
         ordres:{id du joueur:{k:'cible'|'garde', id}}, coupeRot}
    Tout est vérifié : un ordre impossible est ignoré, jamais bloquant. Sans ordres du tout : pilote automatique. */

@@ -1476,9 +1476,10 @@ function jouerJournee(S,ordres){
   const H=humains(S);const jour=S.jour;
   /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (le pilote automatique ne prend la main qu'après deux matchs d'absence) */
   if(S.multi)H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
-    if(o){g.derniersOrdres=o;g.absent=0;appliquerOrdres(S,T,o);return}
+    if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
     g.absent=(g.absent||0)+1;
-    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1}
+    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
+      (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).')}
     else appliquerOrdres(S,T,null)});
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   S.teams.forEach(T=>entrainer(T));

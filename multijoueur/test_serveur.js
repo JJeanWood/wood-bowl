@@ -107,6 +107,14 @@ const H=3600000;
   }
   verifier(journees===nJ&&pub().phase==='inter','saison complète de '+nJ+' journées, puis intersaison');
   verifier(new Date(pub().echeance).getTime()-now===3*24*H,'intersaison de 3 jours');
+  /* le commissaire déplace la prochaine étape : un mercato de fin de saison allongé, puis une date précise */
+  {const e0=new Date(pub().echeance).getTime();
+    verifier((await D('u2',{action:'reglages',ligue:L,reglages:{},echeance:new Date(e0+24*H).toISOString()})).erreur,'un simple joueur ne déplace pas les étapes');
+    verifier((await D('u0',{action:'reglages',ligue:L,reglages:{interJ:14},echeance:new Date(e0+24*H).toISOString()})).ok&&new Date(pub().echeance).getTime()===e0+24*H,'fin de saison repoussée d\'un jour');
+    verifier(priv().horaires.reprise===new Date(e0+24*H).toISOString(),'la date de la nouvelle saison suit');
+    verifier((await D('u0',{action:'reglages',ligue:L,reglages:{},echeance:new Date(now-2*H).toISOString()})).erreur,'une date passée est refusée');
+    const cible=now+30*60000;verifier((await D('u0',{action:'reglages',ligue:L,reglages:{},echeance:new Date(cible).toISOString()})).ok&&new Date(pub().echeance).getTime()===cible,'date précise fixée (dans 30 min)');
+    await D('u0',{action:'reglages',ligue:L,reglages:{interJ:3},echeance:new Date(e0).toISOString()})}
   /* --- LABO : outils du commissaire --- */
   const lois=priv().loisChoix||[];verifier(lois.length===3,'trois lois proposées à l\'intersaison');
   verifier((await D('u2',{action:'loi',ligue:L,loi:lois[0]})).erreur,'seul le commissaire choisit la loi');
@@ -161,9 +169,19 @@ const H=3600000;
     const su=await D('u0',{action:'suivi',ligue:LV});verifier(su.mode==='valid'&&su.clubs.every(c=>c.valide===false),'le commissaire voit qui a validé (remis à zéro à chaque étape)');
     verifier(!JSON.stringify(B.ligues.find(x=>x.id===LV).etat).includes('valides'),'la liste des validations n\'est pas publiée')
   /* LABO : sauvegardes de la ligue après chaque étape, liste et restauration réservées au créateur */
-  {const ls=await D('u0',{action:'sauvegardes',ligue:LV});verifier(ls.liste&&ls.liste.length>=1&&ls.liste.length<=10,'des sauvegardes de la ligue existent ('+(ls.liste||[]).length+')');
+  {const ls=await D('u0',{action:'sauvegardes',ligue:LV});verifier(ls.liste&&ls.liste.length>=1&&ls.liste.filter(x=>!x.cle.startsWith('jour-')).length<=10,'des sauvegardes de la ligue existent ('+(ls.liste||[]).length+')');
     verifier((await D('u1',{action:'sauvegardes',ligue:LV})).erreur,'un simple joueur ne voit pas les sauvegardes');
-    const avant=B.etats[LV].etat.srv.version;const rr=await D('u0',{action:'restaurer',ligue:LV,cle:ls.liste[ls.liste.length-1].cle});verifier(rr.ok&&B.etats[LV].etat.srv.version<=avant,'restauration d\'une ancienne sauvegarde')}}
+    const avant=B.etats[LV].etat.srv.version;const rr=await D('u0',{action:'restaurer',ligue:LV,cle:ls.liste[ls.liste.length-1].cle});verifier(rr.ok&&B.etats[LV].etat.srv.version<=avant,'restauration d\'une ancienne sauvegarde');
+    verifier(ls.liste.some(x=>/^jour-\d{4}-\d\d-\d\d$/.test(x.cle)),'une copie du jour existe');
+    const l2=await D('u0',{action:'sauvegardes',ligue:LV});verifier(l2.liste.some(x=>x.cle.startsWith('avant-retour-')),'le retour en arrière garde une copie de l\'état d\'avant');
+    /* le fichier : export, refus aux autres, restauration, fichiers piégés refusés */
+    verifier((await D('u1',{action:'exporter',ligue:LV})).erreur,'un simple joueur ne peut pas exporter');
+    const ex=await D('u0',{action:'exporter',ligue:LV});verifier(ex.ok&&ex.fichier&&ex.fichier.etat&&ex.fichier.ligue===LV,'export de la ligue en fichier');
+    const fichier=JSON.parse(JSON.stringify(ex.fichier));const vEx=fichier.etat.srv.version;
+    verifier((await D('u0',{action:'restaurerFichier',ligue:LV,fichier:{format:'autre',etat:{}}})).erreur,'un fichier qui n\'est pas une ligue est refusé');
+    verifier((await D('u0',{action:'restaurerFichier',ligue:LV,fichier:Object.assign({},fichier,{ligue:'une-autre'})})).erreur,'le fichier d\'une autre ligue est refusé');
+    verifier((await D('u1',{action:'restaurerFichier',ligue:LV,fichier})).erreur,'un simple joueur ne peut pas restaurer');
+    const rf=await D('u0',{action:'restaurerFichier',ligue:LV,fichier});verifier(rf.ok&&B.etats[LV].etat.srv.version===vEx,'restauration depuis le fichier')}}
   console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : inscriptions, draft, saison complète à heures fixes, pause, exclusion, reprise, happenings, soirée éclair.');
   process.exit(erreurs?1:0);
 })().catch(e=>{console.log('ERREUR',e.stack);process.exit(1)});

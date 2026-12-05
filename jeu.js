@@ -1678,11 +1678,19 @@ function ligneEntr(p){const out=p.blesse>0,fo=Math.round(p.forme),fc=fo>=65?'b':
   return'<div class="e-j'+(out?' out':'')+'"><button class="e-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"></button>'
     +'<div class="e-c"><div class="e-l1"><b class="e-nom">'+esc(p.nom.split(' ')[0])+'</b><span class="e-po">'+POSTES[p.poste].court+'</span><span class="e-fo"><i class="'+fc+'" style="width:'+fo+'%"></i></span><span class="e-fon '+fc+'">'+fo+'</span>'+stg+'</div>'
     +(out?'<div class="e-out">Aux soins encore '+pl(p.blesse,'match')+'</div>':'<div class="seg e-btns">'+Object.keys(ENTR).map(btn).join('')+'</div>')+'</div></div>'}
+/* En ligue : le carnet de Barnabus, quand il a géré le club pendant votre absence. « Merci Barnabus » le range (sur cet appareil). */
+function signCarnet(){const B=S.barnabus||[];return B.length+':'+(B[B.length-1]||'').length}
+function carnetBarnabusHTML(){const B=S.enLigue&&S.barnabus;if(!B||!B.length)return'';
+  try{if(localStorage.getItem('wb-carnet')===signCarnet())return''}catch(e){}
+  return'<section class="bloc"><div class="panneau carnet-barnabus"><div class="tuto-qui"><img src="img/guide_barnabus.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div>'
+    +'<p>Content de vous revoir, patron ! Vous n\'étiez pas là, alors je me suis occupé du club :</p><ul class="raisons">'+B.slice(-12).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
+    +'<p class="note">Reprenez la main quand vous voulez : dès que vous préparez un match vous-même, je retourne à mes fûts.</p>'
+    +'<div class="ligne-boutons"><button class="discret or" data-act="carnetLu">Merci Barnabus</button></div></div></section>'}
 function vueVestiaire(){
   const inter=S.phase==='inter';
-  const tabs=inter?[['inter','Intersaison',(S.inter&&S.inter.arrivees&&S.inter.arrivees.length)||''],['equipe','Équipe']]:[['match','Match',S.evt?'!':''],['equipe','Équipe'],['entr','Entraînement']];
+  const tabs=inter?[['inter',S.enLigue?'Fin de saison':'Intersaison',(S.inter&&S.inter.arrivees&&S.inter.arrivees.length)||''],['equipe','Équipe']]:[['match','Match',S.evt?'!':''],['equipe','Équipe'],['entr','Entraînement']];
   if(!tabs.some(t=>t[0]===sous.vestiaire))sous.vestiaire=tabs[0][0];
-  let h=barreSous('vestiaire',tabs);
+  let h=barreSous('vestiaire',tabs)+carnetBarnabusHTML();
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
   else if(sous.vestiaire==='match')h+=ongletMatch();
   else if(sous.vestiaire==='equipe')h+=ongletEquipe();
@@ -1838,6 +1846,10 @@ const TUTO_ALL=[
   {ch:'Clé n° 3 : le club',vue:'club',sous:['club','finances'],cible:'.caisse',n:3,titre:'La caisse',texte:"Salaires et encadrement se paient <b>à chaque match</b>. Billetterie, droits télé et sponsor remplissent la caisse. Dans le rouge, les huissiers débarquent et bloquent les achats (je les ai vus emporter un vestiaire entier).<br>Onglet Club : signez un <b>sponsor</b>, embauchez un <b>stratège</b> (conseils, pronostic plus précis), un <b>préparateur</b> (progrès, récupération) ou un <b>chineur</b> (meilleures affaires)."},
   {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Votre semaine, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les fatigués.</li><li><b>Équipe</b> : six titulaires en forme.</li><li><b>Ordres</b> : consigne et plan, l'œil sur la boule de cristal.</li><li><b>Améliorer</b> : essayez les meilleurs leviers.</li><li><b>Jouez</b>, puis lisez la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>. Allez, patron : au boulot, et pas de quartier !"},
 ];
+/* le texte d'une étape, ajusté à la partie (nombre de journées ; en ligue, le marché se fait aux enchères) */
+function texteTuto(t){let x=t.texte;const nJ=S&&S.calendrier&&S.calendrier.length;if(nJ)x=x.replace('au bout des 10 journées','au bout des '+nJ+' journées');
+  if(S&&S.enLigue&&t.cible&&String(t.cible).includes('marche'))x="Pour recruter, en ligue : des <b>enchères secrètes</b>. Personne ne voit vos mises ; à la clôture, le plus offrant emporte le joueur et paie la deuxième offre + 1 po. Les notes sont estimées par votre <b>chineur</b> : sans lui, elles sont floues. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité).";
+  return x}
 const tutoListe=()=>TUTO_ALL.filter(t=>!t.n||decouv()>=t.n);
 let tuto=-1,feuilleOuverte=false;
 function tutoAller(i){
@@ -1866,7 +1878,7 @@ function animDepart(p,gain){try{const d=document.createElement('div');d.classNam
   document.body.appendChild(d);Son.jouer('carte');setTimeout(()=>Son.jouer('porte'),520);if(gain)setTimeout(()=>Son.jouer('piece'),900);
   const fin=()=>{d.classList.add('fin');setTimeout(()=>d.remove(),400)};d.addEventListener('click',fin);setTimeout(fin,2300)}catch(e){}}
 function vueTuto(){const t=tutoListe()[tuto];
-  return'<div class="tuto-voile"></div><div class="tuto-halo"></div><div class="tuto-fleche" aria-hidden="true"><svg viewBox="0 0 40 56" width="34" height="48"><path d="M20 2 L38 24 L27 24 L27 54 L13 54 L13 24 L2 24 Z" fill="#ffd84a" stroke="#1c120a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9 L31 22" stroke="#fff6c8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg></div><div class="tuto-bulle" role="dialog" aria-label="Tutoriel"><div class="tuto-qui'+(tuto===0?' grand':'')+'"><img src="img/guide_barnabus'+(tuto===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(tuto+1)+' / '+tutoListe().length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((tuto+1)/tutoListe().length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+t.texte+'</div>'
+  return'<div class="tuto-voile"></div><div class="tuto-halo"></div><div class="tuto-fleche" aria-hidden="true"><svg viewBox="0 0 40 56" width="34" height="48"><path d="M20 2 L38 24 L27 24 L27 54 L13 54 L13 24 L2 24 Z" fill="#ffd84a" stroke="#1c120a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9 L31 22" stroke="#fff6c8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg></div><div class="tuto-bulle" role="dialog" aria-label="Tutoriel"><div class="tuto-qui'+(tuto===0?' grand':'')+'"><img src="img/guide_barnabus'+(tuto===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(tuto+1)+' / '+tutoListe().length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((tuto+1)/tutoListe().length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+texteTuto(t)+'</div>'
     +'<div class="tuto-btns"><button class="discret" data-act="tuto" data-v="fin">Passer</button>'+(tuto>0?'<button class="discret" data-act="tuto" data-v="prec">Précédent</button>':'')+'<button class="discret or" data-act="tuto" data-v="suiv">'+(tuto===tutoListe().length-1?'C\'est parti !':'Suivant')+'</button></div></div>';
 }
 
@@ -2087,6 +2099,7 @@ function action0(b,ev){
     case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
     case'theme':appliquerTheme(v);break;
     case'sponsor':{const s=sponsorDe(v);demander('Signer avec '+s.nom+' ?',esc(s.desc)+' Le contrat court jusqu\'à la fin de la saison, sans retour possible.','Signer',()=>{S.sponsor=v;Son.jouer('piece')});break}
+    case'carnetLu':try{localStorage.setItem('wb-carnet',signCarnet())}catch(e){}break;
     case'embaucher':{const c=S.candidats[v][id];if(!c)break;const cur=moi.staff[v];
       demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' Il remplace '+esc(cur.nom)+', qui part sans indemnité.':''),'Embaucher pour '+c.prime+' po',()=>{
         if(moi.or>=c.prime&&!huissiers(S)){moi.or-=c.prime;moi.staff[v]=c;S.candidats[v]=S.candidats[v].filter(x=>x!==c);if(v==='chin')S.marche=nouveauMarche(S);preparerJournee(S);Son.jouer('piece')}});break}
