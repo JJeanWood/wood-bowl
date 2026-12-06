@@ -159,7 +159,52 @@ function rappelsSurete(code){let h='';const c=contexteAppareil();
   if(!h&&!c.installe&&!lsOk('wb-install-vu'))h+='<div class="panneau lg-bandeau"><b>Installez le jeu sur votre téléphone</b> : il s\'ouvre comme une appli et '+(c.ios?'Safari n\'effacera plus votre club au bout de 7 jours sans visite':'garde votre club bien au chaud')+'.<br>'
     +(c.ios?'Dans Safari : bouton <b>Partager</b> (le carré avec une flèche), puis <b>Sur l\'écran d\'accueil</b>.':c.android?'Dans Chrome : menu <b>⋮</b> en haut à droite, puis <b>Installer l\'application</b> (ou « Ajouter à l\'écran d\'accueil »).':'Dans la barre d\'adresse, l\'icône d\'installation à droite, ou le menu du navigateur.')
     +'<div class="ligne-boutons" style="margin-top:8px"><button class="discret" data-l="rappelVu" data-v="wb-install-vu">C\'est fait</button></div></div>';
+  if(!h&&LG.push&&LG.push.etat===null)lirePush();
+  if(!h&&LG.ecran!=='accueil'&&LG.push&&LG.push.etat==='off'&&!lsOk('wb-push-vu'))h+='<div class="panneau lg-bandeau"><b>Être prévenu sur ce téléphone ?</b> Une notification une heure avant chaque match, deux heures avant la fin du mercato, et quand la gazette sort (vous choisirez lesquelles).'
+    +'<div class="ligne-boutons" style="margin-top:8px"><button class="discret or" data-l="pushOn">Activer</button><button class="discret" data-l="rappelVu" data-v="wb-push-vu">Plus tard</button></div></div>';
   return h}
+
+/* ---------- Notifications sur ce téléphone (web push) ----------
+   L'abonnement est propre à chaque téléphone ; il vaut pour toutes les ligues du joueur. Les types choisis sont gardés ici et envoyés au serveur. */
+const TYPES_PUSH=[['match','Le match commence dans 1 heure'],['mercato','Le mercato (ou la draft) ferme dans 2 heures, et vos signatures'],['gazette','La gazette est sortie, avec votre résultat'],['happening','Un happening attend votre réponse'],['barnabus','Barnabus a tenu votre club pendant votre absence']];
+LG.push={etat:null,types:(()=>{let t={};try{t=JSON.parse(localStorage.getItem('wb-push-types')||'{}')||{}}catch(e){}return t})()};
+const swPret=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,ko)=>setTimeout(()=>ko(new Error('sw')),4000))]);
+function versOctets(b){const s=b.replace(/-/g,'+').replace(/_/g,'/'),p=s+'==='.slice((s.length+3)%4),bin=atob(p),o=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i);return o}
+async function lirePush(){if(LG.push.lecture)return;LG.push.lecture=true;const c=contexteAppareil();let e;
+  try{if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))e=c.ios&&!c.installe?'ios':'non';
+    else if(Notification.permission==='denied')e='refuse';
+    else{const reg=await swPret(),s=await reg.pushManager.getSubscription();e=s?'on':'off'}}catch(x){e=c.ios&&!c.installe?'ios':'non'}
+  LG.push.lecture=false;if(LG.push.etat!==e){LG.push.etat=e;redessiner()}}
+async function activerPush(){
+  if(LG.occupe)return;LG.occupe=true;redessiner();let err=null;
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){LG.push.etat=perm==='denied'?'refuse':'off';err=perm==='denied'?null:'Il faut répondre « Autoriser » quand le téléphone le demande.'}
+    else{const k=await API.demande({action:'push-cle'});if(!k||k.erreur)throw new Error(k&&k.erreur||'Le serveur ne répond pas.');
+      const reg=await swPret();let s=await reg.pushManager.getSubscription();
+      const opts={userVisibleOnly:true,applicationServerKey:versOctets(k.cle)};
+      try{if(!s)s=await reg.pushManager.subscribe(opts)}catch(x){const v=await reg.pushManager.getSubscription();if(v)await v.unsubscribe();s=await reg.pushManager.subscribe(opts)}
+      const r=await API.demande({action:'push-abonner',abo:s.toJSON(),types:LG.push.types});if(!r||r.erreur)throw new Error(r&&r.erreur||'Le serveur ne répond pas.');
+      LG.push.etat='on';try{localStorage.setItem('wb-push-vu','1')}catch(x){}
+      API.demande({action:'push-essai',endpoint:s.endpoint}).catch(()=>{})}}
+  catch(x){err=String(x&&x.message||x)}
+  LG.occupe=false;if(err)informer('Notifications',err);redessiner()}
+async function desactiverPush(){if(LG.occupe)return;LG.occupe=true;redessiner();
+  try{const reg=await swPret(),s=await reg.pushManager.getSubscription();if(s){await API.demande({action:'push-desabonner',endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}LG.push.etat='off'}
+  catch(x){informer('Notifications','Impossible de les couper maintenant. Réessayez.')}
+  LG.occupe=false;redessiner()}
+async function typePush(k){LG.push.types[k]=LG.push.types[k]===false;try{localStorage.setItem('wb-push-types',JSON.stringify(LG.push.types))}catch(e){}redessiner();
+  try{const reg=await swPret(),s=await reg.pushManager.getSubscription();if(s)await API.demande({action:'push-abonner',abo:s.toJSON(),types:LG.push.types})}catch(e){}}
+async function essaiPush(){try{const reg=await swPret(),s=await reg.pushManager.getSubscription();faire({action:'push-essai',endpoint:s&&s.endpoint},()=>informer('Message envoyé','Il devrait arriver sur ce téléphone dans quelques secondes.'))}catch(e){informer('Notifications','Ce téléphone n\'est pas abonné.')}}
+function blocNotifs(){const P=LG.push,c=contexteAppareil();if(P.etat===null)lirePush();
+  let h='<div class="panneau lg-notifs"><b>Notifications sur ce téléphone</b>';
+  if(P.etat===null)h+='<p class="note">Vérification…</p>';
+  else if(P.etat==='non')h+='<p class="note">Ce navigateur ne sait pas recevoir de notifications. '+(c.integre?'Ouvrez le jeu dans votre vrai navigateur.':'Essayez avec Chrome (Android) ou Safari (iPhone).')+'</p>';
+  else if(P.etat==='ios')h+='<p class="note">Sur iPhone, les notifications ne marchent qu\'avec le jeu <b>installé sur l\'écran d\'accueil</b> : dans Safari, bouton <b>Partager</b>, puis <b>Sur l\'écran d\'accueil</b>. Ouvrez ensuite le jeu depuis sa nouvelle icône et revenez ici. (iOS 16.4 ou plus récent.)</p>';
+  else if(P.etat==='refuse')h+='<p class="note">Les notifications ont été refusées pour le jeu. Pour changer d\'avis : '+(c.ios?'Réglages de l\'iPhone › Notifications › Wood Bowl › Autoriser.':'appui long sur l\'icône du jeu › Infos sur l\'appli › Notifications (ou, dans Chrome : cadenas à gauche de l\'adresse › Autorisations).')+' Revenez ensuite ici.</p>';
+  else if(P.etat==='off')h+='<p class="note">Soyez prévenu même appli fermée : une heure avant chaque match, deux heures avant la fin du mercato, et quand la gazette sort.</p><button class="discret or" data-l="pushOn"'+(LG.occupe?' disabled':'')+'>Activer les notifications</button>';
+  else h+='<p class="note">Activées. Choisissez ce qui vous intéresse :</p><div class="lg-types-push">'+TYPES_PUSH.map(([k,l])=>'<button class="lg-type-push" data-l="pushType" data-v="'+k+'" aria-pressed="'+(P.types[k]!==false)+'"><span class="coche">'+(P.types[k]!==false?'✓':'')+'</span>'+l+'</button>').join('')+'</div>'
+    +'<div class="ligne-boutons"><button class="discret" data-l="pushEssai">M\'envoyer un essai</button><button class="discret" data-l="pushOff"'+(LG.occupe?' disabled':'')+'>Désactiver</button></div>';
+  return h+'</div>'}
 
 /* ---------- Écrans hors ligue ---------- */
 function vueAccueilLigue(){
@@ -169,6 +214,7 @@ function vueAccueilLigue(){
   const L=LG.ligues||[];h+=rappelsSurete(L.length>0);
   if(L.length){h+='<h3 class="soustitre">Vos ligues</h3>'+L.map(x=>'<button class="menu-btn lg-ligue" data-l="ouvrir" data-v="'+x.L.id+'" style="--c:'+esc(x.club.couleur||'#7a6650')+'"><b>'+esc(x.L.nom)+'</b><small>'+esc(x.club.nom_club)+' · '+(PHASES[x.L.phase]||'')+(x.L.echeance?' · prochaine étape '+quand(x.L.echeance):'')+'</small></button>').join('')}
   else h+='<div class="panneau"><p style="margin:0">Vous n\'êtes dans aucune ligue pour l\'instant. Créez-en une et invitez vos amis, ou rejoignez celle d\'un ami avec son code.</p></div>';
+  if(L.length)h+=blocNotifs();
   h+='<button class="gros" data-l="aller" data-v="rejoindre">Rejoindre une ligue avec un code</button>'
     +'<button class="menu-btn" data-l="aller" data-v="creer" style="margin-top:12px"><b>Créer une ligue</b><small>Vous en serez le commissaire : vous invitez, vous réglez le rythme, vous lancez les matchs</small></button>'
     +'<div class="panneau lg-compte"><b>Votre code secret</b><p class="note">Il n\'y a ni e-mail ni mot de passe. Ce code de quatre mots est la clé de vos clubs : notez-le, il permet de les retrouver sur un autre téléphone ou un ordinateur. Ne le donnez à personne.</p>'
@@ -411,7 +457,7 @@ function construireSolo(){
   E.danger=Object.assign({},(o&&o.danger)||g.danger||{});
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
-  E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
+  E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
   E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
   const vus=deuilsVus();E.deuils=(g.deuils||[]).map(d=>Object.assign({},d,{vu:d.vu||d.fun||vus.includes(cleDeuil(d))}));
@@ -694,7 +740,7 @@ function vueCreateur(){
   const L=LG.L,f=LG.hap,T=L.etat.teams.filter(t=>t.humain);if(!f.club&&T.length)f.club=String(T[0].id);
   const ch=(k,lab,max,ph)=>'<label for="lg-hap-'+k+'">'+lab+'</label><input type="text" id="lg-hap-'+k+'" data-hap="'+k+'" maxlength="'+max+'" placeholder="'+esc(ph||'')+'" value="'+esc(f[k]||'')+'" autocomplete="off">';
   const nb=(k,lab,a,b)=>'<label class="lg-mini">'+lab+'<input type="number" inputmode="numeric" data-hap="'+k+'" min="'+a+'" max="'+b+'" value="'+esc(f[k])+'"></label>';
-  const TYPES=[['legende','Une légende des amis frappe à la porte'],['don','Un cadeau en po, avec votre texte'],['joueur','Un joueur sur mesure frappe à la porte'],['veteran','Rebondissement : un vétéran propose ses services'],['mercenaire','Rebondissement : un mercenaire pour un match'],['collecte','Rebondissement : les supporters font la quête'],['guerisseur','Rebondissement : le guérisseur'],['transfuge','Rebondissement : un transfuge'],['mecene','Rebondissement : le mécène aux chapeaux à plumes'],['banquier','Rebondissement : le banquier']];
+  const TYPES=[['legende','Une légende des amis frappe à la porte'],['barnabus','Barnabus, joueur mythique, joue un match pour ce club'],['don','Un cadeau en po, avec votre texte'],['joueur','Un joueur sur mesure frappe à la porte'],['veteran','Rebondissement : un vétéran propose ses services'],['mercenaire','Rebondissement : un mercenaire pour un match'],['collecte','Rebondissement : les supporters font la quête'],['guerisseur','Rebondissement : le guérisseur'],['transfuge','Rebondissement : un transfuge'],['mecene','Rebondissement : le mécène aux chapeaux à plumes'],['banquier','Rebondissement : le banquier']];
   let h='<div class="panneau lg-createur"><b>Créateur : envoyer un happening</b><p class="note">Réservé à vous. Le club choisi reçoit une proposition dans son onglet « Mon club » et décide d\'accepter ou non. Personne d\'autre n\'est prévenu.</p>'
     +'<label class="lg-mini large">Pour quel club'+sel('hap:club',T.map(t=>[t.id,t.nom+(t.pseudo?' ('+t.pseudo+')':'')]),f.club)+'</label>'
     +'<label class="lg-mini large">Quoi'+sel('hap:k',TYPES,f.k)+'</label>';
@@ -754,6 +800,10 @@ document.addEventListener('click',ev=>{
     case'filtre':LG.filtre=v;break;
     case'montrer':LG.montrerCode=!LG.montrerCode;break;
     case'rappelVu':try{localStorage.setItem(v,'1')}catch(e){}break;
+    case'pushOn':activerPush();return;
+    case'pushOff':desactiverPush();return;
+    case'pushType':typePush(v);return;
+    case'pushEssai':essaiPush();return;
     case'copier':if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{informer('Copié','Le code est dans le presse-papiers.');redessiner()},()=>{});return;
     case'ouvrir':ouvrir(v);return;
     case'creer':if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}

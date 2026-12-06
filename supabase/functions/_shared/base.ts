@@ -79,6 +79,19 @@ export function base(sb: any) {
     },
     async viderCourrier(l: string) { ok(await sb.from('courrier').delete().eq('ligue_id', l)); },
 
+    /* notifications sur téléphone */
+    async config(cle: string) { const r = ok(await sb.from('config_serveur').select('valeur').eq('cle', cle).maybeSingle()); return r ? r.valeur : null; },
+    async poserConfig(cle: string, valeur: any) { const r = await sb.from('config_serveur').insert({ cle, valeur }); if (doublon(r)) return false; ok(r); return true; },
+    async abonnements(uids: string[]) { if (!uids.length) return []; return ok(await sb.from('abonnements_push').select('user_id,endpoint,cles').in('user_id', uids)) || []; },
+    async poserAbonnement(uid: string, endpoint: string, cles: any) { ok(await sb.from('abonnements_push').upsert({ user_id: uid, endpoint, cles })); },
+    async oterAbonnement(uid: string, endpoint: string) { ok(await sb.from('abonnements_push').delete().eq('user_id', uid).eq('endpoint', endpoint)); },
+    async liguesProches(de: string, a: string) { return ok(await sb.from('ligues').select('id,nom,phase,etape,echeance,reglages').gt('echeance', de).lte('echeance', a).in('phase', ['draft', 'saison', 'inter'])) || []; },
+    async marquerEnvoi(cle: string) {
+      const r = await sb.from('notifs_envoyees').insert({ cle }); if (doublon(r)) return false; ok(r);
+      await sb.from('notifs_envoyees').delete().lt('cree_le', new Date(Date.now() - 14 * 86400000).toISOString());
+      return true;
+    },
+
     async compteParHash(h: string) { const r = ok(await sb.from('comptes').select('user_id').eq('code_hash', h).maybeSingle()); return r ? r.user_id : null; },
     async poserCompte(uid: string, h: string) { ok(await sb.from('comptes').upsert({ user_id: uid, code_hash: h })); },
     async transfererCompte(ancien: string, nouveau: string) { return !!ok(await sb.rpc('transferer_compte', { ancien, nouveau })); },

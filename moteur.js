@@ -32,6 +32,7 @@ const RACES={
 /* LABO : les mastodontes. Ce ne sont pas un peuple : ils n'occupent que le poste de pilier, chacun d'une espèce à part. */
 RACES.mastodonte={nom:'Mastodonte',pl:'Mastodontes',base:{f:66,v:44,t:40},atout:"Énormes : chacun est d'une espèce à part, avec sa particularité.",faible:"Ils ne comptent pour aucun peuple : ni sang pur, ni clan, ni alliés.",pouvoir:'',allies:[],rivaux:[]};
 const ESPECES={
+  briscard:{nom:'Vieux briscard',f:0,v:0,t:0,effet:"Barnabus Crâne-Fêlé, joueur mythique : personne ne meurt sous sa garde.",fx:{},unique:true},
   ogre:{nom:'Ogre',f:6,v:-2,t:-4,effet:"Frappe le plus fort de tous : ses charges blessent plus souvent.",fx:{cast:1.12}},
   sanglier:{nom:'Sanglier-garou',f:2,v:6,t:-6,effet:"Charge tout droit : il ouvre encore plus les côtés à ses coureurs.",fx:{att:1.03}},
   troll:{nom:'Troll',f:4,v:0,t:-6,effet:"Se régénère : ses blessures guérissent deux fois plus vite.",fx:{regen:true}},
@@ -1093,6 +1094,8 @@ function simMatch(S,TA,TB,opts){_S=S;
     e.vid=vi.id;
     fr.victimes++;if(!fr.temp)fr.sv++;P(fr).sort++;P(vi).bl++;if(sev==='mort')P(vi).mort=1;C[h].st.blInfl++;C[o].st.blSubies++;
     if(!vi.temp){
+      /* LABO : Barnabus, joueur mythique — sous sa garde, une mort devient une blessure grave, une blessure grave une simple blessure ; lui-même ne tombe pas */
+      if(vi.mythe==='barnabus'||[...C[o].joue].some(q=>q.mythe==='barnabus')){if(vi.mythe==='barnabus'||sev==='grave')sev='blesse';else if(sev==='mort')sev='grave';e.barnabus=true}
       if(vi.espece==='golem'&&sev!=='mort'&&R()<.4)sev='blesse';if(vi.espece==='cerf'&&sev==='blesse'&&R()<.3)sev='grave';
       if(sev==='blesse'){vi.blesse=ri(1,2)}
       else if(sev==='grave'){vi.blesse=ri(3,4);vi.cicatrices++;const k=pick(STATS);vi[k]=Math.max(10,vi[k]-ri(3,6));vi.cap[k]=Math.max(vi[k],vi.cap[k]-ri(2,5))}
@@ -1488,6 +1491,8 @@ function jouerJournee(S,ordres){
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
+  /* LABO : l'album du club (clubs humains) — la meilleure note de chaque joueur, sans toucher au hasard */
+  resultats.forEach(r=>[0,1].forEach(i=>{const T=S.teams[i?r.ext:r.dom];if(T&&estH(T))try{albumMatch(S,T,r,i,jour)}catch(e){}}));
   suitesVestiaire(S,resultats,jour);suitesLabo3(S,resultats,mes);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);
   resultats.forEach(res=>apresStrat(S,res,id=>S.teams[id]));rumeurs(S);
   const matchDe={};
@@ -1709,6 +1714,8 @@ const EVTS={
     return{p,texte:p.nom+", "+(p.sexe==='f'?'ancienne gloire des tavernes, s\'ennuie à la retraite. Elle':'ancienne gloire des tavernes, s\'ennuie à la retraite. Il')+" jouera pour vous jusqu'à la fin de la saison pour 2 po par match, sans prime d'arrivée. "+(p.sexe==='f'?'Elle':'Il')+" ne progressera plus et raccrochera à l'intersaison.",oui:'Signer le vétéran',non:'Non merci'}}},
   mercenaire:{titre:'Un mercenaire à louer',poids:(d,S,T)=>T.joueurs.length>=MAX_EFFECTIF?0:d>=1?1+d:.4,cree(S,T){const p=nouveauJoueur(S,pick(['orque','humain','nain']),6,{poste:'Cogneur'});p.sal=0;p.mercenaire=true;
     return{p,cout:8,texte:p.nom+" propose ses poings pour le prochain match seulement : 8 po, payés d'avance. "+(p.sexe==='f'?'Elle':'Il')+" repart ensuite vers d'autres bagarres.",oui:'Louer pour 8 po',non:'Pas besoin'}}},
+  barnabus:{titre:'Barnabus remet les épaulières',poids:()=>0,cree(S,T){if(S.teams.some(U=>U.joueurs.some(p=>p.mythe==='barnabus')))return null;const p=joueurBarnabus(S);
+    return{p,cout:0,texte:"L'intendant du club descend de sa réserve, les épaulières sur le dos. « J'ai été pilier avant vous tous, patron. Un match, un seul, et personne ne mourra sous ma garde. » Joueur mythique : il joue le prochain match, puis retourne à ses fûts.",oui:'Faire entrer Barnabus',non:'Le laisser à ses fûts'}}},
   collecte:{titre:'Les supporters font la quête',poids:d=>d>=1?2+d:0,cree(S,T){const po=10+Math.round(T.pop/4)+ri(0,8);
     return{po,texte:'Émus par vos malheurs, vos supporters ont fait passer le casque à la buvette. Ils vous offrent '+po+" po, en échange d'une tournée générale de remerciements.",oui:'Accepter les '+po+' po',non:'Refuser par fierté'}}},
   guerisseur:{titre:'Un guérisseur ambulant',poids:(d,S,T)=>T.joueurs.some(p=>p.blesse>0)?1.5+d*.5:0,cree(S,T){const p=T.joueurs.filter(p=>p.blesse>0).sort((a,b)=>b.blesse-a.blesse)[0];
@@ -2193,6 +2200,7 @@ function resoudreEvenement(S,oui,M){
   const e=g.evt;if(!e)return null;g.evt=null;if(!oui)return null;
   if(e.k==='veteran'){if(T.joueurs.length>=MAX_EFFECTIF)return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
   if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
+  if(e.k==='barnabus'){if(T.joueurs.some(p=>p.mythe==='barnabus'))return'Il est déjà là.';ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);return'Barnabus Crâne-Fêlé jouera le prochain match au poste de pilier, puis retournera à ses fûts.'}
   if(e.k==='collecte'||e.k==='mecene'){T.or+=e.po;if(e.k==='mecene')g.plumes=true;return'+'+e.po+' po dans la caisse.'}
   if(e.k==='guerisseur'){const p=T.joueurs.find(x=>x.id===e.cible);if(p){p.blesse=0;p.forme=Math.max(40,p.forme-10)}return p?p.nom+' est guéri (et sent la pommade).':null}
   if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
@@ -2426,7 +2434,7 @@ function accepterOffre(S,k,M){
   I.journal.push(p.nom+' part à '+T.court+(q?' contre '+q.nom:'')+(o.po?(q?' et ':' contre ')+o.po+' po':''));
   return null;
 }
-function nouvelleSaison(S){
+function nouvelleSaison(S){try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}catch(e){} /* LABO : l'album constate les départs de l'intersaison */
   const H=humains(S);
   S.saison++;S.jour=0;S.fini=false;S.phase='saison';
   /* LABO : l'ancien joueur devenu entraîneur touche son salaire à partir de sa deuxième saison */
@@ -2873,3 +2881,26 @@ function suiteTitres(S){let n=0,b=0;(S.musee||[]).forEach(m=>{n=m.titre?n+1:0;b=
 function majLivre(S){if(S.multi||S.enLigue)return[];const T=humains(S)[0];if(!T)return[];const L=S.livre=S.livre||{},nv=[];
   LIVRE.forEach(x=>{if(L[x.k])return;let ok=false;try{ok=!!x.test(S,T)}catch(e){}if(ok){L[x.k]=S.saison;nv.push(x);T.pop=clamp((T.pop||50)+3,5,100)}});
   nv.forEach(x=>ligueNews(S,'Livre d\'Or : exploit « '+x.nom+' » pour '+T.court+'.'));return nv}
+
+/* ===== LABO : l'album du club =====
+   Chaque joueur qui a porté le maillot d'un club humain : sa carte, ses saisons, ses matchs et buts, son plus beau match, et son sort
+   (toujours là, vendu ou parti, libéré, retraité, mort). Tenu dans G(S,T).album (en ligue : la gestion du club), mis à jour après chaque
+   journée ; un départ est constaté à la journée suivante. Ne tire aucun nombre au hasard. */
+function ficheAlbum(p,S){return{id:p.id,nom:p.nom,race:p.race,tete:p.tete,poste:p.poste,sexe:p.sexe,leg:p.leg||null,espece:p.espece||null,s0:S.saison,m:0,b:0}}
+function majAlbum(S,T){const g=G(S,T),A=g.album||(g.album={}),ici=new Set();
+  T.joueurs.forEach(p=>{if(p.temp||p.pret)return;ici.add(String(p.id));const a=A[p.id]||(A[p.id]=ficheAlbum(p,S));
+    Object.assign(a,{nom:p.nom,tete:p.tete,poste:p.poste,m:Math.max(a.m||0,p.matchs||0),b:Math.max(a.b||0,p.buts||0),sais:p.saisons||0,et:p.etoiles||0,tab:p.tab||0});delete a.fin;delete a.sort;delete a.chez});
+  Object.values(A).forEach(a=>{if(ici.has(String(a.id))||a.fin)return;a.fin=S.saison;
+    const mort=(S.morts||[]).find(m=>m.nom===a.nom&&(m.club===T.court||m.moi));
+    const ret=(S.retires||[]).find(x=>x.nom===a.nom&&x.club===T.nom);
+    const ailleurs=S.teams.find(U=>U!==T&&U.joueurs.some(q=>q.id===a.id));
+    if(mort){a.sort='mort';if(mort.par)a.par=mort.par}else if(ret)a.sort='retraite';else if(ailleurs){a.sort='parti';a.chez=ailleurs.court}else a.sort='libere'});
+  return A}
+function albumMatch(S,T,r,i,jour){const A=majAlbum(S,T),adv=S.teams[i?r.dom:r.ext],sc=r.score||[0,0],moi=i?sc[1]:sc[0],eux=i?sc[0]:sc[1];
+  (r.joueurs&&r.joueurs[i]||[]).forEach(j=>{const a=A[j.id];if(!a||typeof j.note!=='number')return;
+    if(!a.top||j.note>a.top.n)a.top={n:j.note,s:S.saison,j:jour+1,adv:adv?adv.court:'?',sc:moi+'-'+eux}})}
+
+/* LABO : Barnabus Crâne-Fêlé, joueur mythique (pilier, un match). Notes fixées, sans hasard ajouté au-delà de la création du joueur. */
+function joueurBarnabus(S){const p=nouveauJoueur(S,'mastodonte',20,{poste:'Pilier',espece:'briscard',sexe:'m'});
+  Object.assign(p,{nom:'Barnabus Crâne-Fêlé',f:93,v:52,t:68,sp:Math.max(p.sp||0,82),age:63,tete:'mythe/barnabus',mythe:'barnabus',mercenaire:true,sal:0,trait:'aucun',forme:100});
+  if(p.cap){p.cap.f=93;p.cap.v=52;p.cap.t=68;p.cap.sp=Math.max(p.cap.sp||0,p.sp)}return p}
