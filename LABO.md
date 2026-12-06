@@ -519,6 +519,8 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - **Barnabus, joueur mythique** : pilier (93 / 52 / 68, spécialité 82), un seul match. Sous sa garde (tant qu'il est sur le terrain), une mort devient une blessure grave, une blessure grave une simple blessure, et lui ne tombe pas. Rebondissement `barnabus` (jamais tiré au hasard) : happening du créateur en ligue (« Barnabus, joueur mythique, joue un match pour ce club »), et bouton d'essai dans Club › Options du Labo. Mesuré : 450 matchs avec lui, 3 morts (quand il n'était plus sur le terrain) contre 11 sans. Portrait `img/mythe/barnabus.jpg` (version A ; B et C à venir).
 - Portraits en cours sur ComfyUI (réglages dans output/_reglages_woodbowl) : 6 mythiques × 3 versions, Barnabus pilier × 3, 3 halfelins.
 
+## Passé dans l'appli le 06/12 : album du club, conseils de Barnabus, Barnabus mythique, notifications sur téléphone (main e28aee0). Reste : coller supabase3.sql dans Supabase, essai sur un vrai téléphone.
+
 ## Notifications sur téléphone (05/12 soir) — sur la branche labo, pas testables dans le Labo (il n'y a pas de serveur)
 - Écran « Mes ligues » : panneau « Notifications sur ce téléphone » (Activer, puis cinq cases : match dans 1 h, mercato ou draft qui ferme dans 2 h et ses signatures, gazette avec son résultat, happening à décider, Barnabus a tenu le club ; « M'envoyer un essai », « Désactiver »). Dans la ligue, un bandeau propose une fois d'activer.
 - iPhone : seulement avec le jeu installé sur l'écran d'accueil (iOS 16.4+), le panneau l'explique. Refus : le panneau dit où changer d'avis.
