@@ -17,7 +17,7 @@ const REGLAGES_LIGUE={budget:BUDGET_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSim
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
 function nouvelleGestion(){
-  return{choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),
+  return{missions:{},choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),
     inter:null,rapport:null,evt:null,histOr:[],deuils:[],dep:0,auto:0};
 }
 
@@ -365,7 +365,7 @@ function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
-  delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv; /* srv contient la graine du hasard : elle ne sort pas du serveur */
+  delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
@@ -442,6 +442,7 @@ function installerCopie(S,T,c,reg){
     const y=jeuneDuPays(S,T.peuple);const manque=postesManquants(T);if(manque.length)y.poste=manque[0];delete y.gratuit;y.titulaire=false;arriver(y,0);T.joueurs.push(y);varierTetes(T,y);
     notes.push(y.nom+' arrive du centre de formation pour compléter l\'effectif.')}
   choisirTitulaires(T);
+  delete g.missions; /* un club du vestiaire n'est pas un débutant */
   const o=c.origine||{};T.vestiaire={ligue:String(o.ligue||'').slice(0,40),saison:o.saison||1};
   echo(g,'Votre club sort du vestiaire'+(o.ligue?' (venu de la ligue « '+String(o.ligue).slice(0,40)+' », saison '+(o.saison||1)+')':'')+' : '+T.joueurs.length+' joueurs, et '+T.or+' po en caisse, comme tous les clubs venus du vestiaire.'+(notes.length?' '+notes.join(' '):''));
   return notes;

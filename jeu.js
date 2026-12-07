@@ -269,7 +269,9 @@ function tjBloc(p,mien){
 function hierarchie(p){return ORDRE_POSTE[p.poste].map(k=>{const r=rangStat(p,k);return NOM_STAT[k]+(r===1?' ▲▲ (principale)':r===2?' ▲ (secondaire)':r===3?' (compte peu)':' (ne sert pas)')}).join(' · ')}
 function texteConseil(p){const k=conseilEntr(p);if(p.mystere&&(k==='repos'||k==='sp'))return'travaillez sa note principale : son plafond reste un mystère.';if(k==='repos')return'toutes ses notes sont au plafond : du repos lui suffit.';if(k==='sp')return'ses notes utiles sont presque au plafond : travaillez sa spécialité.';const r=rangStat(p,k);return'travaillez la '+NOM_STAT[k].toLowerCase()+' (note '+RANG_NOM[r]+(p.mystere?', jusqu\'où ? personne ne le sait encore).':', encore '+(p.cap[k]-p[k])+' points à gagner).')}
 const tamponDe=p=>p.blesse>0?'Blessé':p.suspendu?'Suspendu':'';
-function vignette(p,couleur){const t=tamponDe(p);return'<div class="vignette '+cad(p,p.vu)+(t?' gris':'')+(p.leg||p.mythe?' leg':'')+'" style="--c:'+couleur+'"><img alt="" src="'+img(p.race,p.tete)+'"><span class="pp">'+POSTES[p.poste].court+'</span>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'}
+/* LABO : la carte brillante. Un joueur qui a fait un 10/10 sous votre maillot garde une carte qui brille, pour toujours (album compris) */
+function brille(p){try{const T=moiT(),a=T&&(G(S,T).album||{})[p.id];return!!(a&&a.top&&a.top.n>=10&&T.joueurs.some(x=>x.id===p.id))}catch(e){return false}}
+function vignette(p,couleur){const t=tamponDe(p);return'<div class="vignette '+cad(p,p.vu)+(t?' gris':'')+(p.leg||p.mythe?' leg':'')+(S&&brille(p)?' brille':'')+'" style="--c:'+couleur+'"><img alt="" src="'+img(p.race,p.tete)+'"><span class="pp">'+POSTES[p.poste].court+'</span>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'}
 function carteJoueur(p,T,rang,nb,entrainement){
   const out=!dispo(p);const tit=p.titulaire&&!out;
   let cmd='<button class="poste-btn" data-act="titulaire" data-id="'+p.id+'" aria-pressed="'+tit+'" title="'+esc(AIDE.titulaire)+'" '+(out?'disabled':'')+'>'+(out?(p.blesse>0?'Infirmerie':'Tribune'):tit?'Titulaire':rang===0?'Titulaire (auto)':'Banc '+rang)+'</button>';
@@ -456,7 +458,7 @@ function pagesGazette(g){
   if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});
   /* 2. Fin de saison */
   if(g.final){let h=tete('Le palmarès')+'<h2>Le Bol de Bois pour '+esc(g.final.champion)+'</h2><p class="chapo">Le rideau tombe sur la saison. Podium : '+g.final.podium.map(esc).join(', ')+'. Votre club termine à la '+g.final.rang+(g.final.rang===1?'re':'e')+' place'+(g.final.prix?' et empoche '+g.final.prix+' po de prime.':'.')+(g.final.bonusSp?' Le sponsor '+(g.final.bonusSp>0?'verse '+g.final.bonusSp:'réclame '+(-g.final.bonusSp))+' po.':'')+'</p>';
-    if(g.final.trophees&&g.final.trophees.length)h+='<h3>Les trophées de la saison</h3><ul>'+g.final.trophees.map(t=>'<li><b>'+esc(t.titre)+'</b> : '+esc(t.nom)+' ('+esc(t.club)+'), '+esc(t.detail)+'.</li>').join('')+'</ul><p class="petit">Les lauréats entrent au mur des légendes.</p>';
+    if(g.final.trophees&&g.final.trophees.length)h+='<h3>Les trophées de la saison</h3><ul>'+g.final.trophees.map(t=>'<li><b>'+esc(t.titre)+'</b> : '+esc(t.nom)+' ('+esc(t.club)+'), '+esc(t.detail)+'.</li>').join('')+'</ul><p class="petit">Les lauréats entrent au mur des légendes (sauf la révélation, qui a toute la vie devant elle).</p>';
     if(g.final.cote&&g.final.cote.length)h+='<h3>Les trophées d\'à-côté</h3><ul>'+g.final.cote.map(c=>'<li'+(c.moi?' style="font-weight:700"':'')+'><b>'+esc(c.nom)+'</b> ('+esc(c.desc)+') : '+esc(c.club)+', '+esc(c.detail)+'.'+(c.moi?' +'+COTE_PRIME+' po pour vous !':'')+'</li>').join('')+'</ul>';
     if(g.final.legendes){const m=g.final.legendes;h+='<h3>Le Match des Légendes</h3><p>Champion de la Ligue des Rois, votre club affronte une sélection de légendes ('+m.adv.map(esc).join(', ')+'…) en match de gala : <b>'+m.score[0]+' – '+m.score[1]+'</b>. '+(m.victoire?'Victoire historique ! 80 po et la reconnaissance éternelle du public.':m.nul?'Un nul face aux légendes : on en parlera longtemps.':'Défaite honorable : on ne bat pas les légendes si facilement.')+(m.buts.length?' Buts : '+m.buts.map(b=>esc(b.j)+(b.nous?'':' (légendes)')).join(', ')+'.':'')+'</p>'}
     if(g.final.objPres){const o=g.final.objPres;h+='<h3>L\'objectif du président</h3><p>« '+esc(o.txt)+' » '+(o.ok?'<b>Atteint</b> ('+o.rang+(o.rang===1?'er':'e')+') : +'+o.prime+' po et le public vous adore.':o.furieux?'<b>Manqué de loin</b> ('+o.rang+'e) : le président est furieux, la popularité baisse.':'<b>Manqué de peu</b> ('+o.rang+'e). Le président fronce les sourcils, sans plus.')+'</p>'}
@@ -621,8 +623,14 @@ function passeFiltres(p){
 /* LABO : le marché en liste compacte (une ligne par joueur) ; toucher une ligne déplie sa carte complète */
 let marcheOuvert=null;
 function vueCompacte(){try{return localStorage.getItem('wb-marche-det')!=='1'}catch(e){return true}}
+/* LABO : au marché, d'un coup d'œil : mieux ou moins bien que mon meilleur joueur au même poste */
+function flecheCompare(p,vu){const moi=moiT();if(!moi)return'';const v=notePoste(p,vu||null);
+  const L=moi.joueurs.filter(x=>x.id!==p.id&&x.poste===p.poste&&!x.mort&&!x.pret&&!x.temp);
+  if(!L.length)return'<span class="cmp neuf" title="Vous n\'avez aucun joueur à ce poste">✚ poste vide chez vous</span>';
+  const b=L.reduce((a,x)=>notePoste(x)>notePoste(a)?x:a),d=v-notePoste(b);
+  return'<span class="cmp '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="Comparé à '+esc(b.nom)+', votre meilleur '+p.poste.toLowerCase()+' ('+notePoste(b)+')">'+(d>=3?'↑ +'+d+' sur ':d<=-3?'↓ '+d+' sur ':'≈ ')+esc(String(b.nom).split(' ')[0])+'</span>'}
 function ligneMarche(p){const prix=prixMarche(S,p),v=p.vu||p;
-  return'<button class="ligne-marche'+(p.leg||p.espece?' leg':'')+'" data-act="ouvrirMarche" data-id="'+p.id+'"><span class="lm-img '+cad(p,p.vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b>'+cranes(p.id)+'<small>'+p.poste+' · '+nomPeuple(p)+' · '+ageCourt(p)+(p.coeur?' · coup de cœur':'')+'</small></span><span class="lm-n"><b>'+notePoste(p,v)+'</b><small>poste</small></span><span class="lm-p">'+(prix?prix+' po':'Gratuit')+'</span></button>'}
+  return'<button class="ligne-marche'+(p.leg||p.espece?' leg':'')+'" data-act="ouvrirMarche" data-id="'+p.id+'"><span class="lm-img '+cad(p,p.vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b>'+cranes(p.id)+'<small>'+p.poste+' · '+nomPeuple(p)+' · '+ageCourt(p)+(p.coeur?' · coup de cœur':'')+(p.rumeur?' · <span style="color:var(--or)">la rumeur disait vrai</span>':'')+'</small>'+flecheCompare(p,p.vu)+'</span><span class="lm-n"><b>'+notePoste(p,v)+'</b><small>poste</small></span><span class="lm-p">'+(prix?prix+' po':'Gratuit')+'</span></button>'}
 function filtresMarche(){
   const sel=(v,cur,L)=>'<select data-act="filtreSel" data-v="'+v+'">'+L.map(([k,l])=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   return'<div class="filtres trois"><label>Poste '+sel('poste',filtre,[['tous','Tous']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])))+'</label>'
@@ -661,9 +669,22 @@ const SORT_ALB={parti:'Parti',libere:'Libéré',retraite:'Retraité',mort:'Mort 
 function albumDe(T){const g=G(S,T),A=Object.assign({},g.album||{});
   T.joueurs.forEach(p=>{if(p.temp||p.pret)return;const a=Object.assign({},A[p.id]||{id:p.id,s0:S.saison},{nom:p.nom,race:p.race,tete:p.tete,poste:p.poste,sexe:p.sexe,leg:p.leg||null,espece:p.espece||null,m:p.matchs||0,b:p.buts||0,ici:true});delete a.sort;A[p.id]=a});
   return Object.values(A)}
+/* LABO : les vignettes de l'album, façon Panini. Des emplacements à remplir avec les joueurs qui ont porté le maillot. */
+const saisonsClub=a=>((a.ici?S.saison:(a.fin||a.s0||1))-(a.s0||1)+1);
+function VIGNETTES(){return RACE_IDS.map(r=>({k:'r-'+r,t:'Un'+(RACES[r].f?'e':'')+' '+String(RACES[r].nom).toLowerCase(),f:a=>a.race===r&&!a.espece}))
+  .concat([{k:'masto',t:'Un mastodonte',f:a=>!!a.espece},{k:'leg',t:'Une légende',f:a=>!!a.leg},{k:'joueuse',t:'Une joueuse',f:a=>a.sexe==='f'},
+    {k:'n9',t:'Un match à 9/10',f:a=>!!(a.top&&a.top.n>=9)},{k:'n10',t:'Un 10/10 : carte brillante',f:a=>!!(a.top&&a.top.n>=10),brille:true},
+    {k:'fidele',t:'Trois saisons au club',f:a=>saisonsClub(a)>=3},{k:'buteur',t:'10 buts',f:a=>(a.b||0)>=10},{k:'m50',t:'50 matchs',f:a=>(a.m||0)>=50},
+    {k:'retraite',t:'Une retraite chez nous',f:a=>a.sort==='retraite'},{k:'mort',t:'Tombé au combat',f:a=>a.sort==='mort'}])}
+function vignettesAlbum(L){return VIGNETTES().map(v=>{const x=L.filter(v.f).sort((a,b)=>(b.top?b.top.n:0)-(a.top?a.top.n:0)||(b.m||0)-(a.m||0))[0];return Object.assign({a:x||null},v)})}
+function pageVignettes(L){const V=vignettesAlbum(L),n=V.filter(v=>v.a).length;
+  return'<div class="vig-page"><h3>Les vignettes <small>'+n+' / '+V.length+'</small></h3><div class="vig-grille">'+V.map(v=>v.a
+    ?'<div class="vig on'+(v.brille?' brille':'')+(v.a.sort==='mort'?' sepia':'')+'" title="'+esc(v.a.nom)+'"><img alt="" loading="lazy" src="'+img(v.a.race,v.a.tete)+'"><span>'+esc(v.t)+'</span><b>'+esc(String(v.a.nom).split(' ')[0])+'</b></div>'
+    :'<div class="vig vide"><i>?</i><span>'+esc(v.t)+'</span></div>').join('')+'</div>'
+    +(n===V.length?'<p class="ok" style="margin:6px 0 0">Page complète ! Votre album est un collector.</p>':'<p class="note" style="margin:6px 0 0">Chaque joueur qui porte le maillot peut remplir une case, même après son départ.</p>')+'</div>'}
 function carteAlbum(a){const peuple=a.espece&&ESPECES[a.espece]?ESPECES[a.espece].nom:(RACES[a.race]||{nom:''}).nom,ans=a.ici?'depuis la saison '+a.s0:'saison'+(a.fin>a.s0?'s '+a.s0+' à '+a.fin:' '+a.s0);
   const sort=a.ici?'':'<span class="alb-sort '+a.sort+'">'+(a.sort==='mort'?'✝ ':'')+SORT_ALB[a.sort]+(a.sort==='parti'&&a.chez?' chez '+esc(a.chez):'')+'</span>';
-  return'<div class="alb-carte'+(a.ici?'':' passe')+(a.leg?' leg':'')+'"><div class="alb-img"><img alt="" loading="lazy" src="'+img(a.race,a.tete)+'">'+sort+'</div>'
+  return'<div class="alb-carte'+(a.ici?'':' passe')+(a.leg?' leg':'')+(a.top&&a.top.n>=10?' brille':'')+'"><div class="alb-img"><img alt="" loading="lazy" src="'+img(a.race,a.tete)+'">'+sort+'</div>'
     +'<b>'+esc(a.nom)+'</b><small>'+esc(a.poste||'')+' · '+esc(peuple)+'</small><small>'+ans+'</small>'
     +'<small>'+pl(a.m||0,'match')+' · '+pl(a.b||0,'but')+'</small>'
     +(a.top?'<small class="alb-top">★ '+a.top.n+'/10 contre '+esc(a.top.adv)+' ('+a.top.sc+', saison '+a.top.s+')</small>':'')+'</div>'}
@@ -673,6 +694,7 @@ function vueAlbum(){const moi=moiT(),L=albumDe(moi),ici=L.filter(a=>a.ici),passe
   let h='<div class="voile haut" data-act="voile"><div class="fiche guide album alb" role="dialog" aria-label="Album du club"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button>'
     +'<h2>Album du club</h2><p class="alb-sous">'+pl(L.length,'joueur a porté','joueurs ont porté')+' le maillot</p>'
     +'<p class="note" style="margin-top:0">'+pl(ici.length,'dans l\'effectif','dans l\'effectif')+' · '+pl(passes.length,'ancien','anciens')+(morts?' · '+morts+' tombé'+(morts>1?'s':'')+' au combat':'')+(best?' · plus beau match du club : <b>'+esc(best.nom)+'</b>, '+best.top.n+'/10':'')+'</p>'
+    +pageVignettes(L)
     +'<div class="seg alb-f">'+[['tous','Tous'],['ici','Effectif'],['passes','Anciens'],['top','8/10 et plus']].map(([k,t])=>'<button data-act="albF" data-v="'+k+'" aria-pressed="'+(albF===k)+'">'+t+'</button>').join('')+'</div>'
     +(V.length?'<div class="alb-grille">'+V.map(carteAlbum).join('')+'</div>':'<p class="note">Personne pour l\'instant.</p>')
     +'<p class="note">L\'album se remplit tout seul : chaque joueur qui porte le maillot y entre et y reste, même après son départ. Son plus beau match est retenu après chaque journée.</p></div></div>';
@@ -1099,6 +1121,23 @@ function blocMission(){if(S.enLigue||S.multi||S.saison!==1||(S.jour||0)>0)return
   const n=E.filter(e=>mission[e[0]]).length;
   return'<section class="bloc"><div class="panneau mission"><h3>Votre premier match <small>'+n+' / 3</small></h3><ol>'+E.map(([k,t,b])=>'<li class="'+(mission[k]?'fait':'')+'"><span>'+(mission[k]?'✔':'○')+'</span><span>'+t+'</span>'+(mission[k]?'':b)+'</li>').join('')+'</ol>'
     +(n===3?'<p class="ok">Parfait ! Lancez la journée tout en bas : le match se jouera sous vos yeux.</p>':'<p class="note">Ensuite, lancez la journée tout en bas. Vous pouvez aussi lancer tout de suite : rien n\'est obligatoire.</p>')+'</div></section>'}
+/* LABO : la carte « Aujourd'hui » : en haut de l'onglet Match, la seule chose à faire maintenant, avec son bouton.
+   Dessous, la ligne « Prêt pour le match » (coches) et « Régler comme le coach ». */
+/* LABO : les missions d'apprentissage (clubs neufs) : la première pas encore faite, avec le bouton qui y mène */
+const BTN_MISSION={kine:'<button class="discret or" data-act="vue-club" data-v="staff">Encadrement</button>',sponsor:'<button class="discret or" data-act="vue-club" data-v="staff">Sponsors</button>',contre:'<button class="discret" data-act="guide" data-v="plans">Qui bat qui ?</button>'};
+function missionAFaire(){try{const T=moiT(),g=G(S,T);if(!g||!g.missions||typeof MISSIONS==='undefined'||(S.saison===1&&!(S.jour||0)))return null;
+  const n=MISSIONS.filter(m=>g.missions[m.k]).length;const m=MISSIONS.find(m=>!g.missions[m.k]&&(m.k==='contre'||!m.ok(S,T)));
+  return m?{t:'('+(n+1)+' / '+MISSIONS.length+') '+m.t,po:m.po,b:BTN_MISSION[m.k]}:null}catch(e){return null}}
+function carteAujourdhui(F,nA,nC){let k='ok',titre,texte='',btn='';
+  const al=F.match(/<li class="alerte"><span>([\s\S]*?)<\/span>([\s\S]*?)<\/li>/);const mi=typeof missionAFaire==='function'?missionAFaire():null;
+  if(S.evt&&!S.evt.fait){k='evt';titre='Une décision vous attend';texte=esc(S.evt.titre||'Rebondissement');btn='<button class="discret or" data-act="aujVoir" data-v="evt">Voir</button>'}
+  else if(al){k='alerte';titre='À régler avant le match';texte=al[1];btn=al[2]}
+  else if(mi){k='mission';titre='Mission d\'apprentissage';texte=mi.t+' <small>(+'+mi.po+' po)</small>';btn=mi.b||''}
+  else{const c=!modeSimple()&&conseilsBarnabus()[0];
+    if(c){k='conseil';titre='Le conseil de Barnabus';texte=c.t;btn=c.b||''}
+    else{titre='Tout est prêt';texte=S.enLigue?'Le match se jouera à l\'heure prévue, avec ces réglages.':'Il ne reste qu\'à jouer la journée '+(S.jour+1)+', tout en bas.'}}
+  return'<section class="bloc m-auj"><div class="auj '+k+'"><span class="auj-k">Aujourd\'hui</span><b>'+titre+'</b>'+(texte?'<p>'+texte+'</p>':'')+(btn?'<div class="auj-b">'+btn+'</div>':'')
+    +'<div class="auj-pied"><button class="lien m-pret-t" data-act="voirFeuille">'+(nA?'<span class="fp-r">⚠ '+pl(nA,'point')+' à régler</span>':'<span class="fp-v">✓ Prêt pour le match</span>')+(nC?' · '+pl(nC,'conseil'):'')+'</button><button class="discret or coach" data-act="coach">Régler comme le coach</button></div></div></section>'}
 function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.saison===1&&!(S.jour||0)&&!S.decouverte?blocPhilo():'')+blocOffresClub()+'';const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   /* LABO : onglet Match compact. Les nouvelles, rebondissements et décisions deviennent des pastilles ; une seule s'affiche à la fois. */
@@ -1116,8 +1155,6 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
   if(P.length){const neuve=P.find(x=>x.action&&!pasConnus.has(x.k));P.forEach(x=>pasConnus.add(x.k));if(neuve)mUI.pas=neuve.k;else if(!P.some(x=>x.k===mUI.pas))mUI.pas=(P.find(x=>x.action)||P[0]).k;const sel=P.find(x=>x.k===mUI.pas);
     h+='<section class="bloc m-nv"><div class="m-pas" role="tablist">'+P.map(x=>'<button class="m-pa'+(x.k===mUI.pas?' on':'')+(x.action?' act':'')+'" role="tab" aria-selected="'+(x.k===mUI.pas)+'" data-act="mPas" data-v="'+esc(x.k)+'" title="'+esc(x.rub)+'">'+picto(x.ico,19)+((x.action||!pasVus.has(x.k))&&x.k!==mUI.pas?'<span class="m-pt"></span>':'')+'</button>').join('')+'</div>'
       +'<div class="m-pas-c"><span class="m-rub">'+esc(sel.rub)+'</span>'+sel.html+'</div></section>';pasVus.add(sel.k)}
-  {const F=feuilleDeMatch(),nA=(F.match(/<li class="alerte/g)||[]).length,nC=(F.match(/<li class="conseil/g)||[]).length;
-    h+='<section class="bloc m-pret"><button class="lien m-pret-t" data-act="voirFeuille">'+(nA?'<span class="fp-r">⚠ '+pl(nA,'point')+' à régler</span>':'<span class="fp-v">✓ Prêt</span>')+(nC?' · '+pl(nC,'conseil'):'')+'</button><button class="discret or coach" data-act="coach">Régler comme le coach</button></section>'}
   const num=n=>'<i class="m-num">'+n+'</i>';
   h+='<section class="bloc m-cons"><span class="t">'+num(1)+'Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+(r&&r.conseil&&r.conseil!==c.consigne?' <span class="m-conseil">Votre stratège conseille : '+r.conseil+'.</span>':'')+'</p></section>';
   if(S.decouverte&&!modeSimple()&&prochainPalier())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p>';
@@ -1684,7 +1721,7 @@ function ligneCompo(p,zone,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>
   const c=(k,v)=>'<span class="rc-s r'+rangStat(p,k)+'">'+v+'</span>';
   return'<div class="rj'+(out?' out':'')+(flashJ.includes(p.id)?' bouge':'')+'" data-id="'+p.id+'" data-zone="'+zone+'">'
     +(out?'<span class="poignee vide"></span>':'<span class="poignee" data-id="'+p.id+'" aria-label="Glisser '+esc(p.nom)+'">⠿</span>')
-    +'<button class="rj-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"'+(p.blesse>0?' title="Blessé : encore '+pl(p.blesse,'match')+'"':p.suspendu>0?' title="Suspendu : encore '+pl(p.suspendu,'match')+'"':'')+'><span class="rj-clip"><img alt="" src="'+img(p.race,p.tete)+'">'+(out?'<span class="bandeau-bl'+(p.blesse>0?'':' susp')+'">'+(p.blesse>0?'Blessé':'Suspendu')+'</span>':'')+'</span></button>'
+    +'<button class="rj-img '+cad(p)+(brille(p)?' brille':'')+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"'+(p.blesse>0?' title="Blessé : encore '+pl(p.blesse,'match')+'"':p.suspendu>0?' title="Suspendu : encore '+pl(p.suspendu,'match')+'"':'')+'><span class="rj-clip"><img alt="" src="'+img(p.race,p.tete)+'">'+(out?'<span class="bandeau-bl'+(p.blesse>0?'':' susp')+'">'+(p.blesse>0?'Blessé':'Suspendu')+'</span>':'')+'</span></button>'
     +'<button class="rj-nom" data-act="fiche" data-id="'+p.id+'"><b>'+esc(p.nom.split(' ')[0])+'</b><small>'+(rang&&!out?'<em class="rj-rang">#'+rang+'</em> ':'')+'<span class="rj-pc">'+POSTES[p.poste].court+' · </span>'+(out?(p.blesse>0?'soins '+p.blesse+' j':'tribune'):'<span class="rj-peuple">'+esc(nomPeuple(p))+'</span>')+'</small></button>'
     +'<span class="rj-poste p-'+p.poste.toLowerCase()+'">'+p.poste+'</span><span class="rc-s rc-p">'+notePoste(p)+'</span>'+c('f',p.f)+c('v',p.v)+c('t',p.t)+'<span class="rc-s">'+(p.sp||0)+'</span><span class="rc-s rc-fo '+fo+'">'+p.forme+'</span>'
     +(out?'<span class="rj-b"></span>':'<button class="rj-b" data-act="basculeJ" data-id="'+p.id+'" aria-label="'+(zone==='jeu'?'Mettre au banc':'Faire entrer')+'">'+(zone==='jeu'?'▼':'▲')+'</button>')+pucesMini(p)+'</div>'}
@@ -1740,7 +1777,7 @@ function vueVestiaire(){
   if(!tabs.some(t=>t[0]===sous.vestiaire))sous.vestiaire=tabs[0][0];
   let h=barreSous('vestiaire',tabs)+carnetBarnabusHTML();
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
-  else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1();h+=cj+(cj?'':bulleSimple('match'))+ongletMatch()}
+  else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1(),F=feuilleDeMatch();h+=carteAujourdhui(F,(F.match(/<li class="alerte/g)||[]).length,(F.match(/<li class="conseil/g)||[]).length)+cj+(cj?'':bulleSimple('match'))+ongletMatch()}
   else if(sous.vestiaire==='equipe')h+=bulleSimple('equipe')+ongletEquipe();
   else h+=bulleSimple('entr')+ongletEntr();
   if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(nA?'<button class="alertes-jouer" data-act="voirFeuille">⚠ '+pl(nA,'point à régler','points à régler')+'</button>':'')+'<button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button></div>'}
@@ -1761,7 +1798,7 @@ function vueClub(){
   const g={finances:/Trésorerie|Ferveur|Attractivité/,stade:/stade|musée|Médailles/,staff:/Staff|Encadrement|Sponsor/,options:/Apparence/}[sous.club];
   if(sous.club==='defi')return barreSous('club',tabs)+vueDefi()+livreHTML();
   let h=barreSous('club',tabs)+sections(tout,g);
-  if(sous.club==='stade'){const n=albumDe(moiT()).length;h+='<section class="bloc"><h2>Album du club <small>'+pl(n,'joueur','joueurs')+'</small></h2><div class="panneau"><p class="note" style="margin:0 0 8px">Tous ceux qui ont porté votre maillot, avec leur plus beau match et leur destin.</p><button class="discret or" data-act="album">Ouvrir l\'album</button></div></section>'}
+  if(sous.club==='stade'){const AL=albumDe(moiT()),n=AL.length,VG=vignettesAlbum(AL);h+='<section class="bloc"><h2>Album du club <small>'+pl(n,'joueur','joueurs')+' · vignettes '+VG.filter(v=>v.a).length+' / '+VG.length+'</small></h2><div class="panneau"><p class="note" style="margin:0 0 8px">Tous ceux qui ont porté votre maillot, avec leur plus beau match et leur destin.</p><button class="discret or" data-act="album">Ouvrir l\'album</button></div></section>'}
   if(sous.club==='options'&&window.LABO)h+='<section class="bloc"><h2>Labo : Barnabus, joueur mythique</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : Barnabus propose de jouer le prochain match au poste de pilier (rebondissement dans le Vestiaire). Sous sa garde, personne ne meurt.</p><button class="discret or" data-act="labo-barnabus">Faire venir Barnabus</button></div></section>';
   if(sous.club==='options'&&window.LABO&&typeof LEG_AMIS!=='undefined')h+='<section class="bloc"><h2>Labo : légendes des amis</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : la légende frappe à la porte de votre club (rebondissement dans le Vestiaire).</p><div class="ligne-boutons">'+LEG_AMIS.map(l=>'<button class="discret or" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join('')+'</div></div></section>';
   if(sous.club==='options')h+='<section class="bloc"><h2>Taille du texte</h2><div class="panneau">'+blocTexte()+'</div></section>';
@@ -1976,7 +2013,7 @@ let derniereVue='',direct=null,decouvertes=[],ceremonie=null;
 function etapesCeremonie(f){const E=[];
   E.push({t:'Le podium',h:'<ol class="podium">'+(f.podium||[]).map((n,i)=>'<li class="p'+(i+1)+'"><span>'+(i+1)+'</span><b>'+esc(n)+'</b></li>').join('')+'</ol><p>Vous finissez <b>'+f.rang+(f.rang===1?'er':'e')+'</b>'+(f.prix?' : '+f.prix+' po de prime de classement.':'.')+'</p>'});
   const j=(f.trophees||[]).find(x=>x.grand);if(j)E.push({t:j.titre,h:'<div class="cer-portrait"><img alt="" src="'+img(j.race,j.tete)+'"></div><p><b>'+esc(j.nom)+'</b> ('+esc(j.club)+')<br><small>'+esc(j.detail||'')+'</small></p>'+(j.moi?'<p class="cer-or">C\'est l\'un des vôtres !</p>':'')});
-  const nos=(f.trophees||[]).filter(x=>x.moi&&!x.grand);if(nos.length)E.push({t:'Vos trophées',h:'<ul class="cer-liste">'+nos.map(x=>'<li><b>'+esc(x.titre)+'</b> : '+esc(x.nom)+' <small>'+esc(x.detail||'')+'</small></li>').join('')+'</ul>'});
+  {const T2=(f.trophees||[]).filter(x=>!x.grand&&x.titre);if(T2.length)E.push({t:'La remise des prix',h:'<div class="cer-prix">'+T2.map(x=>'<div class="'+(x.moi?'moi':'')+'"><img alt="" src="'+img(x.race,x.tete)+'"><span><b>'+esc(x.titre)+'</b>'+esc(x.nom)+' <small>'+esc(x.club)+' · '+esc(x.detail||'')+'</small></span></div>').join('')+'</div>'+(T2.some(x=>x.moi)?'<p class="cer-or">Des vôtres sur l\'estrade !</p>':'')})}
   if(f.objPres){const o=f.objPres;E.push({t:'Le président',h:'<p>« '+esc(o.txt)+' »</p><p class="cer-verdict '+(o.ok?'ok':o.furieux?'ko':'')+'">'+(o.ok?'Objectif atteint ! +'+o.prime+' po.':o.furieux?'Objectif manqué de loin. Le président est furieux.':'Objectif manqué de peu.')+'</p>'})}
   {const k=f.mouv&&f.mouv.k;
    if(k==='sacre')E.push({t:'Sacrés !',h:'<p class="cer-score">🏆</p><p class="cer-verdict ok">Champions de '+esc(f.division||f.vers)+', la plus haute division du royaume !</p><p>Votre nom est gravé pour toujours au palmarès.</p>'});
@@ -1992,18 +2029,22 @@ function vueDecouverte(){const k=decouvertes[0],sc=SCHEMAS[k],e=ETATS_SECRETS[k]
     +'<p class="note" style="text-align:center">'+(sc?'Elle entre dans l\'album. Rejouez-la pour la maîtriser : elle gagne un pouvoir à « Maîtrisée » et à « Signature ».':'Il jouera tout seul, chaque fois que la situation se présentera.')+'</p><div class="actions">'
     +'<button class="gros" data-act="decouvOk">'+(decouvertes.length>1?'Suivante ('+(decouvertes.length-1)+')':'À l\'album !')+'</button></div></div></div>'}
 function directActif(){try{return localStorage.getItem('wb-direct')!=='0'}catch(e){return true}}
-function lancerDirect(g,apres,manques){if(!directActif()||!g||!g.article||!S)return false;
+function lancerDirect(g,apres,manques,live){if(!directActif()||!g||!g.article||!S)return false;
   const sc=g.article.score||'',m=sc.match(/^(.*) (\d+) – (\d+) (.*)$/);if(!m)return false;
   const moi=moiT().court,dom=m[1]===moi;const L=(g.article.paras||[]).filter(x=>x&&x.t);
   clearInterval((direct||{}).tic);
-  direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null};
-  direct.tic=setInterval(()=>{if(!direct)return;if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');rendre();return}
+  direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0};
+  /* LABO : en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
+  const tic0=()=>setInterval(()=>{if(!direct)return;if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');rendre();return}
     const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule')}direct.i++;rendre();
     const f=document.querySelector('.direct-fil');if(f)f.scrollTop=f.scrollHeight},Math.max(550,Math.min(1300,Math.round(11000/Math.max(1,L.length)))));
+  if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');direct.tic=tic0()}else Son.jouer('clic');rendre()},1000)}
+  else direct.tic=tic0();
   return true}
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);const a=direct.apres;direct=null;if(a)a();rendre()}
 function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;const der=!d.fini&&vus[vus.length-1],but=der&&der.but;
   const pct=d.fini?100:Math.round(100*d.i/Math.max(1,d.L.length+1));
+  if(d.compte>0)return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">En direct</span></div><div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">–</span><b>'+esc(d.eux)+'</b></div><p class="direct-compte">Coup d\'envoi dans <b>'+d.compte+'</b></p><div class="actions"><button class="discret" data-act="finDirect">Passer au résultat</button></div></div></div>';
   return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')
     +'<div class="direct-score'+(but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
     +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
@@ -2037,6 +2078,7 @@ function action0(b,ev){
     case'mAff':mUI.aff=!mUI.aff;break;
     case'mSac':mUI.sac=!mUI.sac;break;
     case'mPas':mUI.pas=v;break;
+    case'aujVoir':mUI.pas=v;rendre();setTimeout(()=>{const e=document.querySelector('.m-nv');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return;
     case'mOrd':mUI.ord=mUI.ord===v?null:v;break;
     case'mAutres':mUI.autres=!mUI.autres;break;
     case'carnet':carnetVu=true;break;

@@ -564,7 +564,7 @@ function legendeIA(S){
 function racesDepart(c){const r=c.races;return[r[0],r[1],r[5%r.length],r[2],r[3],r[4],r[6%r.length],r[0]]}
 function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
   const S={v:3,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
-    choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null};
+    choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null,missions:{}};
   S._noms=new Set();
   const moi={id:0,nom:nomClub,court:nomClub,couleur:'#2f5fa8',or:50,pop:35,joueurs:[],dernier:'',staff:{},liste:[]};
   const autres=RACE_IDS.filter(r=>r!==race);
@@ -1527,6 +1527,7 @@ function jouerJournee(S,ordres){
   const cup=jouerCoupe(S,jour,mes);
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
+  H.forEach(T=>{const res=matchDe[T.id];if(res)missionsApres(S,T,res,mes[T.id],optsDe(res.dom===T.id?res.ext:res.dom),res.dom===T.id?0:1)});
   S.jour++;H.forEach(T=>{const g=G(S,T);g.choix.pot=false;g.choix.marque=null});
   if(S.jour>=S.calendrier.length){
     S.fini=true;const cl=classement(S);const nT=S.teams.length;const AR=divDe(S).argent;let tro=null,cote=null;
@@ -1554,6 +1555,7 @@ function jouerJournee(S,ordres){
   let commune=null;
   if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true}
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
+  rumeurMarche(S);
   avancerChine(S);majLivre(S);
   preparerJournee(S);
   if(S.multi)preparerPrets(S);
@@ -2152,6 +2154,33 @@ function apresStrat(S,res,eqDe){
   });
 }
 /* des rumeurs courent sur les schémas que vous n'avez pas encore découverts */
+/* ---------- LABO : les missions d'apprentissage ----------
+   Pour un club neuf (g.missions existe) : trois petites choses à faire, quelques po chacune, versées après le match qui suit. Sans hasard. */
+const MISSIONS=[
+  {k:'kine',t:'Embaucher un kiné : les joueurs progressent mieux et récupèrent plus vite.',po:10,ok:(S,T)=>!!(T.staff&&T.staff.prep)},
+  {k:'sponsor',t:'Signer un sponsor : il paie à chaque match, sans rien vous coûter.',po:10,ok:(S,T)=>!!G(S,T).sponsor},
+  {k:'contre',t:'Gagner un match avec un plan de jeu qui bat celui de l\'adversaire (la roue des couleurs).',po:15,ok:()=>false}
+];
+function missionsApres(S,T,res,moi,eux,k){const g=G(S,T);if(!g||!g.missions||res.amical)return;
+  const gagne=res.score[k]>res.score[1-k],contre=!!(moi&&eux&&batT(moi.tactique,eux.tactique));
+  MISSIONS.forEach(m=>{if(g.missions[m.k])return;const ok=m.k==='contre'?gagne&&contre:m.ok(S,T);if(!ok)return;
+    g.missions[m.k]=1;T.or+=m.po;echo(g,'Mission accomplie : '+m.t.split(' :')[0].replace(/\.$/,'')+'. +'+m.po+' po.'+(MISSIONS.every(x=>g.missions[x.k])?' Les trois missions sont faites : vous connaissez l\'essentiel !':''))})}
+/* ---------- LABO : la rumeur de la veille ----------
+   Une fois sur quatre environ, la gazette annonce qu'un joueur de grand talent se présentera au prochain marché, sans dire lequel (seulement son poste et son peuple).
+   Il arrive au marché suivant, notes sûres (tout le monde l'a vu jouer). Tiré avec son propre hasard : les matchs ne changent pas. */
+function rumeurMarche(S){
+  if(S.rumeurP){const p=S.rumeurP;delete S.rumeurP;p.rumeur=true;
+    if(S.phase==='saison'||S.phase==='inter'){
+      if(S.multi){p.plancher=plancherDe(p);p.vuPar={};humains(S).forEach(T=>{const v={};STATS.forEach(k=>{v[k]=p[k]});v.m=marge(p);p.vuPar[T.id]=v})}
+      else{p.vu={m:marge(p)};STATS.forEach(k=>{p.vu[k]=p[k]})}
+      S.marche.unshift(p)}}
+  if(S.fini||S.phase!=='saison'||S.jour>=S.calendrier.length-1)return;
+  const R0=R;R=graine(((S.saison*977+S.jour*131+(S.nextId%1009))*7919)|0);
+  try{if(R()<.25){const poste=wpick(POSTE_IDS,x=>DEMANDE[x]);
+    const p=nouveauJoueur(S,pick(RACE_IDS),ri(6,9)+divDe(S).marche,{poste});S.rumeurP=p;
+    const peuple=p.espece&&ESPECES[p.espece]?ESPECES[p.espece].nom:RACES[p.race].nom;
+    const t='On murmure dans les tavernes qu\'un grand talent cherchera un club au prochain '+(S.multi?'mercato':'marché')+' : '+String(poste).toLowerCase()+', '+String(peuple).toLowerCase()+'. Gardez de quoi '+(S.multi?'miser':'signer')+' !';
+    ligueNews(S,t);humains(S).forEach(T=>echo(G(S,T),'Rumeur : '+t))}}finally{R=R0}}
 function rumeurs(S){humains(S).forEach(T=>{const st=stratDe(T);st.rum=st.rum||[];if(R()>=.3)return;
   const L=SCHEMA_IDS.concat(SECRET_IDS).filter(k=>!st.carnet.includes(k)&&!st.rum.includes(k)&&(SCHEMAS[k]||ETATS_SECRETS[k]).rumeur);if(!L.length)return;
   const k=pick(L);st.rum.push(k);echo(G(S,T),'Rumeur : '+(SCHEMAS[k]||ETATS_SECRETS[k]).rumeur)})}
@@ -2264,6 +2293,9 @@ function trophees(S){
     /* LABO : chaque titre compte pour devenir une légende maison */
     o.p.tab=(o.p.tab||0)+1;(o.p.titres=o.p.titres||[]).push(k);
   });
+  /* LABO : la révélation de la saison (21 ans ou moins, au moins 5 matchs) : un prix de la remise des prix, sans place au mur des légendes */
+  {const J=tous.filter(o=>(o.p.age||30)<=21&&o.p.snb>=5&&!out.some(e=>e.pid===o.p.id&&e.grand)).sort((a,b)=>moy(b.p)-moy(a.p)||a.p.id-b.p.id)[0];
+    if(J){const e={titre:'Révélation de la saison',revel:true,pid:J.p.id,nom:J.p.nom,race:J.p.race,tete:J.p.tete,poste:J.p.poste,club:J.T.court,couleur:J.T.couleur,moi:estH(J.T),saison:S.saison,detail:J.p.age+' ans, moyenne '+moy(J.p).toFixed(1).replace('.',',')};if(S.multi)e.cid=J.T.id;out.push(e)}}
   /* deux tableaux, la même saison ou pas : le joueur entre dans la légende */
   const vus=new Set();
   tous.forEach(o=>{const p=o.p;if(vus.has(p)||p.leg||p.mort||(p.tab||0)<LEG_SEUIL)return;vus.add(p);
