@@ -304,14 +304,17 @@ async function demande(db,uid,q,now){
       if(!q.oui){await db.majEchange(e.id,{statut:'refusee'});return{ok:true}}
       const r=await modifier(db,L.id,S=>{const m=appliquerEchange(S,{de:e.de_club,vers:e.vers_club,donne:e.donne,recoit:e.recoit});return m?{erreur:m}:{ok:true}});
       if(r.erreur)return r;await db.majEchange(e.id,{statut:'appliquee'});return r}
-    case'valider':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours||L.phase==='draft')return ko('Rien à valider pour l\'instant.');
+    case'valider':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours)return ko('Rien à valider pour l\'instant.');
       const r=await modifier(db,L.id,S=>{const s=S.srv;if(s.pause)return{erreur:'La ligue est en pause.'};
-        const cle=(s.phase==='inter'?'inter':s.etape)+'-'+s.version;if(q.etape&&q.etape!==s.etape&&!(q.etape==='inter'&&s.phase==='inter'))return{erreur:'Cette étape est déjà passée.'};
+        /* draft : « J'ai fini mes mises », valable pour le tour en cours seulement */
+        if(s.phase==='draft'){if(!S.draft||q.etape!=='draft-'+S.draft.tour)return{erreur:'Ce tour de draft est déjà clos.'}}
+        else if(q.etape&&q.etape!==s.etape&&!(q.etape==='inter'&&s.phase==='inter'))return{erreur:'Cette étape est déjà passée.'};
+        const cle=(s.phase==='draft'?'draft-'+S.draft.tour:s.phase==='inter'?'inter':s.etape)+'-'+s.version;
         s.valides=(s.valides||[]).filter(x=>x.cle===cle);if(!s.valides.some(x=>x.club===moi.club_index))s.valides.push({cle,club:moi.club_index});G(S,S.teams[moi.club_index]).valide=cle;
-        const H=humains(S).map(T=>T.id);return{ok:true,tous:H.every(id=>s.valides.some(x=>x.club===id))}});
+        const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id);return{ok:true,draft:s.phase==='draft',tous:H.every(id=>s.valides.some(x=>x.club===id))}});
       if(r.erreur)return r;
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
-      if(r.tous&&reg.mode==='valid'){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
+      if(r.tous&&(reg.mode==='valid'||r.draft)){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
       return r}
     /* LABO : ranger une copie de son club dans son vestiaire (une seule copie par club d'origine : la nouvelle remplace l'ancienne) */
     case'ranger':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours)return ko('La partie n\'a pas encore commencé.');if(!db.rangerVestiaire)return ko('Le vestiaire n\'est pas encore installé sur le serveur.');

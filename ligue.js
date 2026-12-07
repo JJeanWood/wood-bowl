@@ -129,7 +129,7 @@ function depouiller(S,lot,mises){
    Sans hasard : la draft reste rejouable à l'identique. Renvoie la liste des clubs concernés. */
 let r0auto=[];
 function misesAuto(S,D,mises){const out=[];
-  humains(S).forEach(T=>{if(T.vestiaire||mises.some(m=>m&&m.club===T.id))return;out.push(T.id);
+  humains(S).forEach(T=>{if(T.vestiaire||mises.some(m=>m&&m.club===T.id)||String(G(S,T).valide||'').startsWith('draft-'+D.tour+'-'))return;out.push(T.id); /* « j'ai fini » sans miser : on respecte ce choix */
     const vise={Cogneur:3,Coureur:2,Passeur:1};T.joueurs.forEach(p=>{if(vise[p.poste])vise[p.poste]--});
     const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,cible-T.joueurs.length)+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
     const lot=D.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id),pris=new Set();

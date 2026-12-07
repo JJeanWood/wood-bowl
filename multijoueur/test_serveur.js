@@ -193,8 +193,12 @@ const H=3600000;
   {const cv=await D('u0',{action:'creer',nom:'Ligue rapide',pseudo:'Juju',club:{nom:'Les Pressés',peuple:'humain',couleur:'#aa00aa'},reglages:{mode:'valid',delaiH:12,nuit:true,draftH:1,draft2H:1,amical:false,taille:6}});const LV=cv.ligue;
     await D('u1',{action:'rejoindre',code:cv.code,pseudo:'Hugo',club:{nom:'Les Vifs',peuple:'elfe',couleur:'#00aaaa'}});
     verifier((await D('u0',{action:'demarrer',ligue:LV})).ok,'départ de la ligue rapide');
-    for(let k=0;k<2;k++)await D('u0',{action:'lancer',ligue:LV});
-    const sv=()=>B.etats[LV].etat.srv;verifier(sv().phase==='saison'&&sv().etape==='mercato','après la draft : mercato');
+    const sv=()=>B.etats[LV].etat.srv;
+    /* draft : « J'ai fini mes mises » */
+    verifier((await D('u1',{action:'valider',ligue:LV,etape:'draft-1'})).ok&&B.etats[LV].etat.draft.tour===1,'draft : un seul a fini, on attend');
+    const vd=await D('u0',{action:'valider',ligue:LV,etape:'draft-1'});verifier(vd.avance&&B.etats[LV].etat.draft&&B.etats[LV].etat.draft.tour===2,'draft : tout le monde a fini, le 2e tour s\'ouvre tout de suite');
+    verifier((await D('u0',{action:'valider',ligue:LV,etape:'draft-1'})).erreur,'draft : on ne valide pas un tour clos');
+    await D('u0',{action:'lancer',ligue:LV});verifier(sv().phase==='saison'&&sv().etape==='mercato','après la draft : mercato');
     const h=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}).format(new Date(sv().echeance)),10);
     verifier(+h>=8&&+h<23,'le délai ne tombe pas la nuit ('+h+' h)');
     verifier(sv().echeance<=now+20*HEURE_T,'le mercato dure au plus le délai (12 h, ou jusqu\'à 8 h)');

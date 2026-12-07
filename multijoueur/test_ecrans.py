@@ -82,6 +82,7 @@ async def main():
         verifier('Lancer la draft ?' in await txt(), 'confirmation avant de lancer')
         await clic('[data-act="oui"]'); await pg.wait_for_timeout(600)
         verifier('Draft · premier tour' in await txt(), 'écran de draft affiché')
+        verifier("j'ai fini mes mises" in (await txt()).lower(), 'bouton « J\'ai fini mes mises » en draft')
         verifier(await pg.evaluate("LG.L.etat.teams.length") == 8, 'ligue de 8 clubs choisie par le commissaire')
         verifier('Le conseiller de draft' in await txt() and 'repère ~' in await txt(), 'conseiller de draft et repères de prix')
         await pg.screenshot(path=SORTIE + '/ecran_draft_conseil.png', full_page=False)
