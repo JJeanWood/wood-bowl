@@ -510,6 +510,11 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 3. Halfelins (futur peuple) : 3 portraits d'essai (A, B, C) dans `apercus`, à choisir ; oreilles rondes ou pointues à décider.
 4. Idées déjà validées, pas encore faites : carte brillante (match à 10/10), remise des prix de fin de saison dans la gazette, nouveaux peuples.
 
+## Correctifs (07/12, 15 h 30) — dans le Labo
+- Fonder un club : l'écran s'ouvrait au milieu de la page (il gardait le défilement du formulaire), la présentation de Barnabus commençait coupée. Il s'ouvre maintenant en haut de l'onglet Match, avec les fenêtres d'un ancien club refermées.
+- Visite guidée, étape « La forme, le piège n° 1 » : la flèche ne trouvait plus sa cible (`.entr-mini` n'existe plus) ; elle montre la liste d'entraînement (`.e-liste`).
+- Ces deux défauts existent aussi dans l'appli : à reporter au prochain « passe-le dans l'appli ».
+
 ## Rendre les progrès visibles (07/12, fin d'après-midi) — dans le Labo
 Choisi par Juju : tout, sauf « le joueur à suivre ».
 - **Révélation d'une signature** retravaillée : écran sombre teinté de sa couleur, l'emblème jaillit (rayons qui tournent, étincelles), la carte se retourne avec un « clac », le nom s'écrit lettre par lettre, puis le texte et le bouton. Ne se rejoue pas si l'écran se redessine (`decouvJouee`). Respecte « réduire les animations ».
