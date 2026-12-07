@@ -22,7 +22,7 @@ export function admin(): any {
 const ok = (r: any) => { if (r.error) throw new Error(r.error.message || String(r.error)); return r.data; };
 const doublon = (r: any) => r.error && r.error.code === '23505';
 const LIGUE = 'id,code,nom,commissaire,reglages,phase,etape,version,echeance';
-const CLUB = 'ligue_id,club_index,user_id,pseudo,nom_club,couleur,peuple,adjoint';
+const CLUB = 'ligue_id,club_index,user_id,pseudo,nom_club,couleur,peuple,adjoint,vestiaire';
 
 export function base(sb: any) {
   return {
@@ -91,6 +91,12 @@ export function base(sb: any) {
       await sb.from('notifs_envoyees').delete().lt('cree_le', new Date(Date.now() - 14 * 86400000).toISOString());
       return true;
     },
+
+    /* LABO : le vestiaire (copies de clubs, une ligne par club d'origine) */
+    async vestiaire(uid: string) { return (ok(await sb.from('vestiaire').select('id,nom,resume,maj').eq('user_id', uid).order('maj', { ascending: false })) || []); },
+    async copieVestiaire(uid: string, id: string) { const r = ok(await sb.from('vestiaire').select('club').eq('user_id', uid).eq('id', id).maybeSingle()); return r ? r.club : null; },
+    async rangerVestiaire(uid: string, id: string, row: any) { ok(await sb.from('vestiaire').upsert({ user_id: uid, id, nom: row.nom, resume: row.resume, club: row.club, maj: new Date().toISOString() })); },
+    async oterVestiaire(uid: string, id: string) { ok(await sb.from('vestiaire').delete().eq('user_id', uid).eq('id', id)); },
 
     async compteParHash(h: string) { const r = ok(await sb.from('comptes').select('user_id').eq('code_hash', h).maybeSingle()); return r ? r.user_id : null; },
     async poserCompte(uid: string, h: string) { ok(await sb.from('comptes').upsert({ user_id: uid, code_hash: h })); },

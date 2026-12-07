@@ -1954,3 +1954,6 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .lg-type-push .coche{flex:none;width:22px;height:22px;border-radius:5px;border:2px solid currentColor;display:grid;place-items:center;font-weight:700;line-height:1}
 .lg-type-push[aria-pressed="false"]{opacity:.55;border-color:rgba(255,255,255,.15)}
 .lg-type-push[aria-pressed="true"] .coche{background:#c08a1e;border-color:#c08a1e;color:#fff}
+/* LABO : le vestiaire */
+.lg-vest-tetes{display:flex;gap:4px;margin-top:6px}.lg-vest-tetes img{width:34px;height:42px;object-fit:cover;border-radius:4px;border:1px solid var(--trait)}
+.lg-choisi{font-weight:700;color:var(--or,#d8b04a);font-size:14px}

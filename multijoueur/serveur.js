@@ -209,6 +209,7 @@ async function demandePush(db,uid,q){const ko=m=>({erreur:m});
 }
 
 /* ---------- Demandes des joueurs et du commissaire ---------- */
+const VESTIAIRE_MAX=6;
 const propre=(x,n)=>String(x===undefined||x===null?'':x).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
 const couleurOk=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#2f5fa8';
 function codeAleatoire(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
@@ -221,7 +222,8 @@ function reglagesPropres(src,avantDepart){
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
   if(r.amical!==undefined)o.amical=!!r.amical;
-  if(avantDepart){ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
+  if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;
+  if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
   return o;
 }
 /* modifie l'état d'une ligue en cours, en recommençant si quelqu'un d'autre a écrit entre-temps */
@@ -248,6 +250,9 @@ async function demande(db,uid,q,now){
     if(!(await db.transfererCompte(ancien,uid)))return ko('Impossible de réunir les deux comptes : cet appareil a déjà un club dans une des mêmes ligues.');
     return{ok:true}}
   if(/^push-/.test(q.action||'')){const r=await demandePush(db,uid,q);if(r)return r}
+  /* --- LABO : le vestiaire (les copies de clubs de ce compte) --- */
+  if(q.action==='vestiaire'){if(!db.vestiaire)return{liste:[]};return{liste:await db.vestiaire(uid)}}
+  if(q.action==='vestiaire-oter'){if(!db.oterVestiaire)return ko('Le vestiaire n\'est pas encore installé sur le serveur.');await db.oterVestiaire(uid,propre(q.id,80));return{ok:true}}
   /* --- sans ligue : créer ou rejoindre --- */
   if(q.action==='creer'){
     const nom=propre(q.nom,40)||'Ligue des copains',pseudo=propre(q.pseudo,20),c=q.club||{};
@@ -308,6 +313,23 @@ async function demande(db,uid,q,now){
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
       if(r.tous&&reg.mode==='valid'){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
       return r}
+    /* LABO : ranger une copie de son club dans son vestiaire (une seule copie par club d'origine : la nouvelle remplace l'ancienne) */
+    case'ranger':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours)return ko('La partie n\'a pas encore commencé.');if(!db.rangerVestiaire)return ko('Le vestiaire n\'est pas encore installé sur le serveur.');
+      const{etat:S}=await db.etat(L.id);if(!S||S.phase==='draft')return ko('Attendez la fin de la draft : votre club n\'est pas encore complet.');
+      const T=S.teams[moi.club_index];if(!T||!estH(T))return ko('Club introuvable.');
+      const id=L.id+':'+moi.club_index,deja=await db.vestiaire(uid);
+      if(!deja.some(x=>x.id===id)&&deja.length>=VESTIAIRE_MAX)return ko('Votre vestiaire est plein ('+VESTIAIRE_MAX+' clubs) : retirez-en un depuis « Mes ligues » avant d\'en ranger un autre.');
+      courant(S);const c=copieClub(S,T);await db.rangerVestiaire(uid,id,{nom:T.nom,resume:resumeCopie(c),club:c});
+      return{ok:true,remplace:deja.some(x=>x.id===id),resume:resumeCopie(c)}}
+    /* LABO : dans une ligue « chacun vient avec son club », choisir la copie avec laquelle on vient (ou aucune : nouveau club, par la draft) */
+    case'choisirVestiaire':{if(!moi)return ko('Vous n\'avez pas de club.');if(enCours)return ko('La ligue a déjà commencé.');
+      if((L.reglages||{}).depart!=='vestiaire')return ko('Cette ligue commence par une draft classique.');
+      if(!q.id){await db.majClub(L.id,moi.club_index,{vestiaire:null});return{ok:true}}
+      const x=(db.vestiaire?await db.vestiaire(uid):[]).find(v=>v.id===q.id);if(!x)return ko('Ce club n\'est plus dans votre vestiaire.');
+      const ch={vestiaire:x.id};const r=x.resume||{};
+      const nom=propre(x.nom,28);if(nom&&!clubs.some(c=>c!==moi&&c.nom_club.toLowerCase()===nom.toLowerCase()))ch.nom_club=nom;
+      if(r.couleur)ch.couleur=couleurOk(r.couleur);if(RACES[r.peuple])ch.peuple=r.peuple;
+      await db.majClub(L.id,moi.club_index,ch);return{ok:true}}
     case'sauvegardes':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!db.sauvegardes)return{liste:[]};try{return{liste:await db.sauvegardes(L.id)}}catch(e){return{liste:[]}}}
     case'restaurer':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!db.sauvegarde)return ko('Pas de sauvegarde disponible.');
       const x=await db.sauvegarde(L.id,String(q.cle||''));if(!x)return ko('Sauvegarde introuvable.');const cur=await db.etat(L.id);if(!cur||!cur.etat)return ko('Ligue introuvable.');
@@ -332,9 +354,12 @@ async function demande(db,uid,q,now){
       for(let k=0;k<rangs.length;k++)if(rangs[k].club_index!==k){await db.majClub(L.id,rangs[k].club_index,{club_index:k});rangs[k].club_index=k}
       const reg=Object.assign({},RYTHME,REGLAGES_LIGUE,L.reglages||{});
       const g0=Math.floor(Math.random()*2147483647);R=graine(g0);
-      const S=nouvelleLigue({nom:L.nom,taille:reg.taille,reglages:reg,clubs:rangs.map(x=>({nom:x.nom_club,couleur:x.couleur,peuple:x.peuple,pseudo:x.pseudo}))});
+      /* LABO : les clubs qui viennent du vestiaire (on lit la copie au moment du départ : la plus récente) */
+      const copies={};if(reg.depart==='vestiaire'&&db.copieVestiaire)for(const x of rangs)if(x.vestiaire&&x.user_id){try{copies[x.club_index]=await db.copieVestiaire(x.user_id,x.vestiaire)}catch(e){}}
+      const S=nouvelleLigue({nom:L.nom,taille:reg.taille,reglages:reg,clubs:rangs.map(x=>({nom:x.nom_club,couleur:x.couleur,peuple:x.peuple,pseudo:x.pseudo,copie:copies[x.club_index]||null}))});
       delete S._noms;
-      S.srv={phase:'draft',etape:null,echeance:now+reg.draftH*HEURE,version:0,graine:g0,n:1,pause:null};S.encheres={tour:'draft-1'};
+      if(S.phase==='saison'){const h=planifier(S,now);S.srv={phase:'saison',etape:'mercato',echeance:h.mercato,version:0,graine:g0,n:1,pause:null};S.encheres={tour:'mercato-1'}}
+      else{S.srv={phase:'draft',etape:null,echeance:now+reg.draftH*HEURE,version:0,graine:g0,n:1,pause:null};S.encheres={tour:'draft-1'}}
       if(!(await db.creerEtat(L.id,S)))return ko('La partie a déjà commencé.');
       for(const x of rangs){const T=S.teams[x.club_index];if(T.nom!==x.nom_club)await db.majClub(L.id,x.club_index,{nom_club:T.nom})}
       await publier(db,L.id,S);return{ok:true,echeance:iso(S.srv.echeance)}}

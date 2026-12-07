@@ -38,11 +38,15 @@ function fausseBase(){
     async majEchange(id,ch){Object.assign(B.echanges.find(e=>e.id===id),ch)},
     async courrier(l){return B.courrier.filter(c=>c.ligue_id===l).map(c=>({club:c.club_index,texte:c.texte}))},
     async viderCourrier(l){B.courrier=B.courrier.filter(c=>c.ligue_id!==l)},
+    async vestiaire(uid){return copie((B.vest||[]).filter(v=>v.user_id===uid).sort((a,b)=>b.maj-a.maj).map(v=>({id:v.id,nom:v.nom,resume:v.resume,maj:new Date(v.maj).toISOString()})))},
+    async copieVestiaire(uid,id){const v=(B.vest||[]).find(v=>v.user_id===uid&&v.id===id);return v?copie(v.club):null},
+    async rangerVestiaire(uid,id,row){B.vest=(B.vest||[]).filter(v=>!(v.user_id===uid&&v.id===id));B.vest.push(Object.assign({user_id:uid,id,maj:Date.now()+B.vest.length},copie(row)))},
+    async oterVestiaire(uid,id){B.vest=(B.vest||[]).filter(v=>!(v.user_id===uid&&v.id===id))},
     async compteParHash(h){const c=B.comptes.find(x=>x.hash===h);return c?c.uid:null},
     async poserCompte(uid,h){B.comptes=B.comptes.filter(x=>x.uid!==uid);B.comptes.push({uid,hash:h})},
     async transfererCompte(ancien,nouveau){
       const mes=B.clubs.filter(c=>c.user_id===nouveau).map(c=>c.ligue_id);if(B.clubs.some(c=>c.user_id===ancien&&mes.includes(c.ligue_id)))return false;
-      B.clubs.forEach(c=>{if(c.user_id===ancien)c.user_id=nouveau});B.ligues.forEach(l=>{if(l.commissaire===ancien)l.commissaire=nouveau});
+      B.clubs.forEach(c=>{if(c.user_id===ancien)c.user_id=nouveau});(B.vest||[]).forEach(v=>{if(v.user_id===ancien)v.user_id=nouveau});B.ligues.forEach(l=>{if(l.commissaire===ancien)l.commissaire=nouveau});
       B.comptes=B.comptes.filter(x=>x.uid!==nouveau);B.comptes.forEach(x=>{if(x.uid===ancien)x.uid=nouveau});return true},
   };
   return db;
