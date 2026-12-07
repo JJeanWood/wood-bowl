@@ -510,6 +510,14 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 3. Halfelins (futur peuple) : 3 portraits d'essai (A, B, C) dans `apercus`, à choisir ; oreilles rondes ou pointues à décider.
 4. Idées déjà validées, pas encore faites : carte brillante (match à 10/10), remise des prix de fin de saison dans la gazette, nouveaux peuples.
 
+## La roue rangée (07/12, 17 h) — dans le Labo
+Idée de Juju : ranger les stratégies dans les ronds de la roue, et y préparer aussi celles de l'adversaire.
+- Chaque **rond de couleur contient un plan** : le plan de base, ou une signature de cette couleur (son emblème remplace la pastille, son nom dessous). Le **centre** range les plans neutres : Équilibré, la Lecture du jeu, le Chaos.
+- **Un toucher** sur un rond joue le plan qui y est rangé (s'il n'est pas jouable ce soir, le rond est pâle et c'est le plan de base qui joue). **Un deuxième toucher** sur le rond choisi (petit ▾) ouvre son **éventail** : le plan de base et les signatures connues (ou jouables ce soir) de cette couleur, avec ce qu'il leur faut (✓ / ✗) ; en choisir une la range dans le rond (et la joue si elle est jouable). « Encore n signatures de cette couleur à découvrir ».
+- **Côté adversaire** : un badge rouge sur les couleurs où ses titulaires permettent une signature (son nom seulement si on la connaît) ; dans l'éventail, « Eux, dans cette couleur » : toucher un plan le note comme **mon pronostic** (« EUX ? » sur la roue, flèches et cercles en pointillés qui montrent qui contre qui, phrase « vous les contrez / vous êtes contré »). Le pronostic passe avant la lecture du stratège (qui reste affichée à côté) et vaut pour ce match seulement.
+- Les rangements et pronostics sont gardés sur l'appareil (localStorage `wb-roue:` et `wb-pron:`), ils ne changent rien aux règles.
+- La liste « Vos signatures jouables ce soir » sous la roue disparaît (environ deux fois moins de place). La visite guidée (« Les bottes secrètes ») explique la nouvelle roue.
+
 ## Correctifs (07/12, 15 h 30) — dans le Labo
 - Fonder un club : l'écran s'ouvrait au milieu de la page (il gardait le défilement du formulaire), la présentation de Barnabus commençait coupée. Il s'ouvre maintenant en haut de l'onglet Match, avec les fenêtres d'un ancien club refermées.
 - Visite guidée, étape « La forme, le piège n° 1 » : la flèche ne trouvait plus sa cible (`.entr-mini` n'existe plus) ; elle montre la liste d'entraînement (`.e-liste`).

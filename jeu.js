@@ -1187,22 +1187,67 @@ const pointCoul=k=>{const f=couleurPlan(k);return f?'<span class="m-dot" style="
 /* LABO : la roue de l'onglet Match, qui sert aussi à choisir : on touche une couleur pour jouer ce plan de base, le centre pour Équilibré.
    Ma couleur « NOUS » (cerclée d'or), celle d'en face « EUX » ; flèche verte vers ce que je bats, rouge depuis ce qui me bat ;
    en pointillés verts les couleurs qui contreraient le plan d'en face, en rouge celles qui se feraient contrer. */
-function roueMatch(cur,pred){const mf=couleurPlan(cur),ef=pred?couleurPlan(pred):null,nxt=f=>TACTIQUES[f].bat,prv=f=>ROUE5.find(x=>TACTIQUES[x].bat===f);
-  const cx=120,cy=114,pos=ROUE5.map((f,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+84*Math.cos(a),cy+84*Math.sin(a)]}),n=v=>v.toFixed(1);
-  let h='<svg class="m-roue" viewBox="0 0 240 232" role="group" aria-label="Roue des couleurs : touchez une couleur pour choisir ce plan ; chaque couleur bat celle vers laquelle pointe sa flèche">'
-    +'<defs>'+[['n','#6b5a48'],['v','#9fd36b'],['r','#f09595']].map(([k,c])=>'<marker id="mr'+k+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>').join('')+'</defs>';
+/* LABO (07/12) : la roue rangée. Chaque rond de couleur contient le plan qu'on y a installé (le plan de base, ou une signature de cette couleur) ;
+   le centre range les plans neutres (Équilibré, la Lecture du jeu, le Chaos). Un toucher choisit le rond, un deuxième ouvre son éventail.
+   Côté adversaire : un petit badge rouge sur les couleurs où ses titulaires permettent une signature, « EUX » sur le plan lu par le stratège,
+   ou « EUX ? » sur votre propre pronostic. */
+const FAM_K=k=>couleurPlan(k)||'centre';
+function roueCle(){return(S.enLigue?'L':partieId||'')+':'+moiT().nom}
+function presets(){try{return JSON.parse(localStorage.getItem('wb-roue:'+roueCle())||'{}')||{}}catch(e){return{}}}
+function setPreset(f,k){const P=presets();P[f]=k;try{localStorage.setItem('wb-roue:'+roueCle(),JSON.stringify(P))}catch(e){}}
+function pronoCle(adv){return'wb-pron:'+roueCle()+':'+adv.nom+':'+S.saison+':'+(S.jour||0)}
+function pronoEux(adv){try{const k=adv&&localStorage.getItem(pronoCle(adv));return k&&TACTIQUES[k]?k:null}catch(e){return null}}
+/* ce qui se range dans un rond, pour moi : le plan de base, les signatures connues (ou jouables ce soir), le nombre qui reste à découvrir */
+function rangement(f){const moi=moiT(),pm=prochainMatch(S,moi),P0=onzeDe(moi).tit.filter(p=>!p.temp);
+  const carnet=(moi.strat||{}).carnet||[],poss=ouvert('sig')?schemasPossibles(moi,P0,{dom:pm?pm.dom:true}):[];
+  const sch=SCHEMA_IDS.filter(k=>FAM_K(k)===f&&TACTIQUES[k]),connus=ouvert('sig')?sch.filter(k=>carnet.includes(k)||poss.includes(k)):[];
+  return{base:f==='centre'?'equilibre':f,connus,inconnus:ouvert('sig')?sch.length-connus.length:0,poss,P0}}
+function presetDe(f){const R=rangement(f),k=presets()[f];return k&&(k===R.base||R.connus.includes(k))?k:R.base}
+const jouable=(k,R)=>!SCHEMAS[k]||R.poss.includes(k);
+/* les signatures que les titulaires adverses permettent, rangées par couleur (le nom n'apparaît que si on la connaît) */
+function sigsAdverses(){const moi=moiT(),pm=prochainMatch(S,moi);if(!pm||!ouvert('sig'))return{};const A=pm.adv,P=onzeDe(A).tit.filter(p=>!p.temp),o={};
+  schemasPossibles(A,P,{dom:!pm.dom}).forEach(k=>{(o[FAM_K(k)]=o[FAM_K(k)]||[]).push(k)});return o}
+function roueMatch(cur,pred,devine){const mf=couleurPlan(cur),mk=FAM_K(cur),ef=pred?couleurPlan(pred):null,nxt=f=>TACTIQUES[f].bat;
+  const cx=120,cy=118,pos=ROUE5.map((f,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+84*Math.cos(a),cy+84*Math.sin(a)]}),n=v=>v.toFixed(1),adv=sigsAdverses(),moi=moiT();
+  let h='<svg class="m-roue rangee" viewBox="0 -10 240 262" role="group" aria-label="Roue des couleurs : touchez une couleur pour jouer le plan qui y est rangé, touchez-la encore pour changer ce plan ; chaque couleur bat celle vers laquelle pointe sa flèche">'
+    +'<defs>'+[['n','#6b5a48'],['v','#9fd36b'],['r','#f09595']].map(([k,c])=>'<marker id="mr'+k+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>').join('')
+    +'<clipPath id="mrclip"><circle cx="0" cy="0" r="21"/></clipPath></defs>';
   ROUE5.forEach((f,i)=>{const[a,b]=pos[i],[c,d]=pos[(i+1)%5],L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,k=mf&&f===mf?'v':mf&&nxt(f)===mf?'r':'n';
     h+='<line x1="'+n(a+ux*29)+'" y1="'+n(b+uy*29)+'" x2="'+n(c-ux*31)+'" y2="'+n(d-uy*31)+'" class="mr-f '+k+'" marker-end="url(#mr'+k+')"/>'});
-  ROUE5.forEach((f,i)=>{const[x,y]=pos[i],moi=f===mf,lui=f===ef,vs=!ef?'':nxt(f)===ef?'v':nxt(ef)===f?'r':'';
-    h+='<g class="mr-n'+(moi?' moi':'')+'" data-act="tactique" data-v="'+f+'" role="button" tabindex="0" aria-pressed="'+(cur===f)+'" aria-label="'+esc(TACTIQUES[f].nom)+' ('+COUL[f].nom+')">'
-      +(vs?'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="28" class="mr-vs '+vs+'"/>':'')
-      +'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(moi?25:23)+'" fill="'+COUL[f].c+'" class="mr-c"/>'
-      +'<text x="'+n(x)+'" y="'+n(y+(moi||lui?-1:4))+'">'+esc(nomCourt(f))+'</text>'
-      +(moi||lui?'<text x="'+n(x)+'" y="'+n(y+11)+'" class="mr-s">'+(moi?'NOUS':'EUX')+'</text>':'')+'</g>'});
-  const ctr=!mf;
-  h+='<g class="mr-n mr-centre'+(ctr?' moi':'')+'" data-act="tactique" data-v="equilibre" role="button" tabindex="0" aria-pressed="'+(cur==='equilibre')+'" aria-label="Équilibré (neutre)"><circle cx="'+cx+'" cy="'+cy+'" r="26"/>'
-    +'<text x="'+cx+'" y="'+(cy-1)+'">Équilibré</text><text x="'+cx+'" y="'+(cy+11)+'" class="mr-s">'+(ctr?'NOUS':'neutre')+'</text></g></svg>';
-  return h}
+  const noeud=(f,x,y)=>{const pk=presetDe(f),R=rangement(f),ok=jouable(pk,R),moiIci=mk===f,lui=(f==='centre'?pred&&!ef:f===ef),vs=!ef||f==='centre'?'':nxt(f)===ef?'v':nxt(ef)===f?'r':'';
+    const sig=!!SCHEMAS[pk],nomR=f==='centre'?'Neutre':COUL[f].nom,ouvre=mUI.fan===f;
+    let g='<g class="mr-n'+(f==='centre'?' mr-centre':'')+(moiIci?' moi':'')+(ouvre?' ouvre':'')+(ok?'':' pale')+'" data-act="roueC" data-v="'+f+'" role="button" tabindex="0" aria-pressed="'+moiIci+'" aria-label="'+esc(nomR)+' : '+esc(nomCourt(pk))+(moiIci?' (choisi, touchez encore pour changer)':'')+'">'
+      +(vs?'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="29" class="mr-vs '+vs+'"/>':'')
+      +'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(moiIci?25:23)+'" '+(f==='centre'?'class="mr-c mr-cc"':'fill="'+COUL[f].c+'" class="mr-c"')+'/>';
+    if(sig)g+='<g transform="translate('+n(x)+' '+n(y)+')"><image href="img/embl/'+pk+'.webp" x="-21" y="-21" width="42" height="42" clip-path="url(#mrclip)" preserveAspectRatio="xMidYMid slice"/></g>'
+      +'<text x="'+n(x)+'" y="'+n(y+36)+'" class="mr-l">'+esc(nomCourt(pk))+'</text>';
+    else g+='<text x="'+n(x)+'" y="'+n(y+4)+'">'+esc(nomCourt(pk))+'</text>';
+    if(moiIci||lui)g+='<text x="'+n(x)+'" y="'+n(y-30)+'" class="mr-tag '+(moiIci?'nous':'eux')+'">'+(moiIci&&lui?(devine?'NOUS · EUX ?':'NOUS · EUX'):moiIci?'NOUS':devine?'EUX ?':'EUX')+'</text>';
+    if(moiIci&&(R.connus.length||R.inconnus))g+='<text x="'+n(x+19)+'" y="'+n(y+22)+'" class="mr-ch">▾</text>';
+    const na=(adv[f]||[]).length;if(na)g+='<g class="mr-adv"><circle cx="'+n(x-19)+'" cy="'+n(y-17)+'" r="8"/><text x="'+n(x-19)+'" y="'+n(y-14)+'">'+na+'</text></g>';
+    return g+'</g>'};
+  ROUE5.forEach((f,i)=>{h+=noeud(f,...pos[i])});h+=noeud('centre',cx,cy);
+  return h+'</svg>'}
+/* l'éventail d'un rond : mes plans de cette couleur, puis ceux de l'adversaire et mon pronostic */
+function eventail(f,pred){const R=rangement(f),moi=moiT(),pm=prochainMatch(S,moi),pk=presetDe(f),carnet=(moi.strat||{}).carnet||[],cur=S.choix.tactique||'equilibre';
+  const coul=f==='centre'?'#8a8378':COUL[f].c,nomR=f==='centre'?'Le centre (plans neutres)':'Le '+COUL[f].nom;
+  const tete=f==='centre'?'Ni contre, ni contré : ces plans échappent à la roue.':'Bat le <b>'+COUL[TACTIQUES[f].bat].nom+'</b>, craint le <b>'+COUL[ROUE5.find(x=>TACTIQUES[x].bat===f)].nom+'</b>.';
+  const opt=k=>{const ok=jouable(k,R),neuf=SCHEMAS[k]&&!carnet.includes(k),e=etatContre(k,pred);
+    return'<button class="fan-o'+(k===pk?' range':'')+(cur===k?' on':'')+(ok?'':' off')+'" data-act="roueMet" data-v="'+f+'|'+k+'">'
+      +(SCHEMAS[k]?embleme(k,40):'<span class="fan-rond" style="background:'+coul+'"></span>')
+      +'<span class="fan-tx"><b>'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(k===pk?'<i class="fan-ici">dans le rond</i>':'')+'</b>'
+      +(SCHEMAS[k]?preuveHTML(preuveSig(k,R.P0)):'<small>'+(k==='equilibre'?'Aucun risque, aucun bonus.':esc(TACTIQUES[k].desc||''))+'</small>')
+      +(e?'<small class="'+e+'">'+(e==='v'?'contre leur plan prévu':'contré par leur plan prévu')+'</small>':'')+'</span></button>'};
+  let h='<div class="m-fan" style="--c:'+coul+'"><div class="fan-t"><b>'+nomR+'</b><button class="fermer-x" data-act="roueFerme" aria-label="Fermer">×</button></div><p class="fan-s">'+tete+'</p>'
+    +'<div class="fan-l">'+[R.base].concat(R.connus).map(opt).join('')+'</div>'
+    +(R.inconnus?'<p class="note fan-n">Encore '+pl(R.inconnus,'signature','signatures')+(f==='centre'?(R.inconnus>1?' neutres':' neutre'):' de cette couleur')+' à découvrir.</p>':'');
+  /* côté adversaire */
+  if(pm){const A=pm.adv,eux=(sigsAdverses()[f]||[]),pr=pronoEux(A),cands=(f==='centre'?['equilibre']:[f]).concat(eux);
+    h+='<div class="fan-eux"><span class="fan-e-t">Eux ('+esc(A.court)+'), dans cette couleur :</span><div class="fan-e-l">'
+      +cands.map(k=>{const connu=connaitTac(moi,k);return'<button class="fan-e'+(pr===k?' on':'')+'" data-act="roueEux" data-v="'+k+'">'+(SCHEMAS[k]?(connu?embleme(k,26):'<span class="fan-q">?</span>'):'<span class="fan-rond petit" style="background:'+coul+'"></span>')
+        +'<span>'+esc(connu?nomCourt(k):'Une formation inconnue')+(SCHEMAS[k]?'<small>leurs titulaires la permettent</small>':'')+'</span>'+(pr===k?'<em>mon pronostic</em>':'')+'</button>'}).join('')
+      +'</div><p class="note" style="margin:4px 0 0">Touchez ce que vous pensez qu\'ils joueront : la roue montre alors qui contre qui'+(pred&&!pr?' (votre stratège a déjà sa lecture)':'')+'.</p></div>'}
+  return h+'</div>'}
 /* ce que donne un plan face au plan supposé d'en face */
 function etatContre(k,pred){if(!pred||!couleurPlan(k)||!couleurPlan(pred)||k==='chaos'||pred==='chaos')return null;if(batT(k,pred))return'v';if(batT(pred,k))return'r';return null}
 /* la maîtrise du plan choisi, en une ligne */
@@ -1236,8 +1281,10 @@ function maitriseLigne(T,k){if(SCHEMAS[k]||!TACTIQUES[k]||k==='equilibre')return
   return'<div class="m-mait"><div class="mm-t"><span>Maîtrise : <b>'+MAIT_NOMS[n]+'</b>'+(n?' (+'+n+' %)':'')+'</span><small>'+(n<3&&suiv?'« '+MAIT_NOMS[n+1]+' » dans environ '+pl(Math.max(1,Math.ceil(suiv-xp)),'match'):'au sommet')+'</small></div>'
     +'<div class="mm-barre n'+n+'" style="--c:'+coulHex(k)+'"><i style="width:'+pct+'%"></i>'+[1,2,3].map(x=>'<em class="'+(n>=x?'ok':'')+'"></em>').join('')+'</div></div>'}
 function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
-  const pred=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null;
-  let eux;if(pred)eux='<span class="m-eux-l">Eux :</span>'+pointCoul(pred)+'<b>'+esc(nomCourt(pred))+'</b>'+(r.conf?' <small>sûr à '+Math.round(r.conf*100)+' %</small>':'');
+  const lu=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null,pmx=prochainMatch(S,moi),prono=pmx?pronoEux(pmx.adv):null;
+  const pred=prono||lu,devine=!!prono;
+  let eux;if(prono)eux='<span class="m-eux-l">Eux, selon vous :</span>'+pointCoul(prono)+'<b>'+esc(connaitTac(moi,prono)?nomCourt(prono):'une formation inconnue')+'</b>'+(lu&&lu!==prono?' <small>(le stratège lit '+esc(nomCourt(lu))+')</small>':'');
+  else if(pred)eux='<span class="m-eux-l">Eux :</span>'+pointCoul(pred)+'<b>'+esc(nomCourt(pred))+'</b>'+(r.conf?' <small>sûr à '+Math.round(r.conf*100)+' %</small>':'');
   else if(r&&r.inconnue)eux='<span class="m-eux-l">Eux :</span> une formation inconnue'+(r.genre?', plutôt '+esc(r.genre):'');
   else eux='<span class="m-eux-l">Eux :</span> '+(niv(moi,'strat')<0?'inconnu (sans stratège)':'pas encore lu');
   const mf=couleurPlan(cur),nxt=f=>TACTIQUES[f].bat,prv=f=>ROUE5.find(x=>TACTIQUES[x].bat===f),ec=etatContre(cur,pred);
@@ -1247,9 +1294,11 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
   const st=moi.strat||{},carnet=st.carnet||[],sigs=L.filter(k=>!TACTIQUE_IDS.includes(k)),autres=SCHEMA_IDS.concat(SECRET_IDS||[]).filter(k=>carnet.includes(k)&&!L.includes(k)&&TACTIQUES[k]);
   const P0=onzeDe(moi).tit;
   const chip=k=>{const e=etatContre(k,pred),neuf=!carnet.includes(k);return'<button class="m-sig'+(cur===k?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span><b class="m-sig-n">'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(e?'<small class="'+e+'">'+(e==='v'?'les contre':'contré')+'</small>':'')+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></button>'};
-  return'<p class="m-eux">'+eux+'</p>'+roueMatch(cur,pred)+'<p class="m-roue-p">'+phrase+'</p>'+maitriseLigne(moi,cur)
-    +(ouvert('sig')?'<span class="m-sous">Vos signatures jouables ce soir</span>'+(sigs.length?'<div class="m-sigs">'+sigs.map(chip).join('')+'</div>':'<p class="note" style="margin:2px 0 6px">Aucune avec les titulaires de ce soir.</p>')
-      +(autres.length?'<button class="lien m-autres-b" data-act="mAutres" aria-expanded="'+!!mUI.autres+'">'+(mUI.autres?'Masquer vos autres signatures':'Vos autres signatures ('+autres.length+') ›')+'</button>'
+  const nSig=sigs.length;
+  return'<p class="m-eux">'+eux+'</p>'+roueMatch(cur,pred,devine)
+    +(mUI.fan?eventail(mUI.fan,pred):'<p class="m-roue-aide">'+(ouvert('sig')?'Touchez un rond pour jouer le plan rangé dedans, touchez-le encore pour en ranger un autre.'+(nSig?' <b>'+pl(nSig,'signature jouable','signatures jouables')+'</b> ce soir.':''):'Touchez une couleur pour la jouer, le centre pour Équilibré.')+'</p>')
+    +'<p class="m-roue-p">'+phrase+'</p>'+maitriseLigne(moi,cur)
+    +(ouvert('sig')?(autres.length&&false?'<button class="lien m-autres-b" data-act="mAutres" aria-expanded="'+!!mUI.autres+'">'+(mUI.autres?'Masquer vos autres signatures':'Vos autres signatures ('+autres.length+') ›')+'</button>'
         +(mUI.autres?'<div class="m-autres">'+autres.map(k=>'<div class="m-off">'+pointCoul(k)+'<span><b>'+esc(nomCourt(k))+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></div>').join('')+'</div>':''):'')
       +'<button class="m-et m-album" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+compteAlbum(moi)+'</b></span></button>':'')
     +(SCHEMAS[cur]?blocSignature():'')}
@@ -1264,7 +1313,7 @@ function roueStatique(){const pos=[[170,6],[282,108],[246,236],[94,236],[58,108]
     +'<circle cx="170" cy="150" r="34" fill="#2c2c2a" stroke="#888780"/><text x="170" y="154" fill="#d3d1c7" font-size="12">Équilibré</text>'
     +ROUE5.map((f,i)=>{const C=COUL[f],[x,y]=pos[i];return'<rect x="'+(x-56)+'" y="'+y+'" width="112" height="32" rx="9" fill="'+C.f+'" stroke="'+C.c+'" stroke-width="2"/><text x="'+x+'" y="'+(y+21)+'" fill="'+C.t+'" font-size="14" font-weight="800">'+esc(nomCourt(f))+'</text>'}).join('')+'</svg>'}
 /* LABO : l'état des volets de l'onglet Match (affiche, sac, pastille choisie, ordre ouvert) */
-const mUI={aff:false,sac:false,pas:null,ord:null,autres:false};const pasVus=new Set(),pasConnus=new Set();
+const mUI={aff:false,sac:false,pas:null,ord:null,autres:false,fan:null};const pasVus=new Set(),pasConnus=new Set();
 function blocMiTemps(c){const L=tacDispo(),mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   return'<p class="note" style="margin:0 0 6px">Ce que votre équipe fera à la pause, selon le score. Une stratégie jouée une seule mi-temps compte pour un demi-match de maîtrise.</p>'
     +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')}
@@ -1932,7 +1981,7 @@ const TUTO_ALL=[
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.vos-chances',titre:'Ma boule de cristal',texte:"Mon outil préféré. Le jeu <b>rejoue le match 300 fois</b> en cachette : <b style=\"color:#3d7a1f\">vert</b> victoire, <b style=\"color:#9a7a00\">jaune</b> nul, <b style=\"color:#b3261e\">rouge</b> défaite.<br>Changez un ordre et <b>la barre bouge aussitôt</b> : tâtonnez, regardez-la grimper. Le bouton en dessous classe tous vos réglages, du meilleur au pire."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-cons .seg, .choix .seg',titre:'Ce qu\'on crie au vestiaire',texte:"<b>Prudent</b> : moins de bosses et de cartons chez nous, mais −6 % en attaque.<br><b>Normal</b> : on joue proprement… enfin, presque.<br><b>Brutal</b> : on cogne fort, l'adversaire perd des joueurs… et l'arbitre sort ses cartons.<br>Conseil d'ancien : brutal pour les équipes de cogneurs, prudent pour les fragiles (les elfes pleurent vite)."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',titre:'Le plan de jeu',texte:"La roue des couleurs : <b>chaque couleur bat celle vers laquelle pointe sa flèche</b>. Touchez une couleur pour jouer ce plan, le centre pour Équilibré. Si le vôtre contre le leur : <b>+7 %</b> en attaque et en défense.<br>Certains plans demandent des postes : le Jeu au sol veut 2 coureurs, le Jeu aérien un passeur. Pas de stratège pour deviner leur plan ? « Équilibré » ne vous trahira jamais."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-sigs, .m-sous, .seg.tactiques',n:2,titre:'Les bottes secrètes',texte:"Avec certains titulaires (trois orques, trois nains, deux mastodontes…), une <b>signature</b> apparaît sous la roue, avec l'étiquette <b>nouvelle</b>. Elle a la couleur d'un plan de base. Ça, c'est du vrai jeu : la Curée chasse, le Verrou ferme tout, le Chaos… sème le chaos. Plus vous la jouez, plus elle <b>progresse</b> : Rodée, Maîtrisée, Signature. L'<b>album</b> les montre toutes."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',n:2,titre:'Les bottes secrètes',texte:"Avec certains titulaires (trois orques, trois nains, deux mastodontes…), une <b>signature</b> devient jouable. Elle se range dans le <b>rond de sa couleur</b> : touchez un rond une fois pour le jouer, une deuxième fois pour ouvrir son éventail et choisir le plan rangé dedans. Les plans neutres (comme la Lecture du jeu) sont au centre. Le petit badge rouge montre les signatures que les titulaires d'en face leur permettent, et dans l'éventail, vous pouvez noter ce que vous pensez qu'ils joueront."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.feuille',titre:'Pressé ? Laissez faire le vieux',texte:"« <b>Prêt pour le match ?</b> » vérifie tout et s'ouvre tout seul s'il manque quelque chose. Et si vous avez un ragoût sur le feu : <b>Régler comme le coach</b>, et je choisis titulaires, repos et consigne à votre place. Pas parfait, mais jamais idiot."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste',titre:'Six sur le terrain',texte:"Six joueurs jouent. Le grand classique : <b>3 cogneurs, 2 coureurs, 1 passeur</b>, ou un pilier à la place d'un cogneur (comme moi dans le temps). Sans cogneur, coureur ou passeur : −8 à −10 %.<br>Vous pouvez aussi n'en faire qu'à votre tête : 5 cogneurs, 4 coureurs… l'équipe prend alors un <b>style</b>, avec un point fort et un point faible.<br>Pastilles <b>dorées</b> : ils s'entendent (même peuple, alliances). <b>Rouges</b> : ils se détestent. « Composition auto » fait un choix sûr."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste .rj',titre:'Lire un joueur',texte:"Chaque poste a sa note qui compte :<ul><li><b>Cogneur</b> : la force, pour défendre et cogner ;</li><li><b>Coureur</b> : la vitesse, pour marquer ;</li><li><b>Passeur</b> : l'adresse, pour attaquer et passer ;</li><li><b>Pilier</b> : la force. Facultatif, mais il protège vos passeurs et ouvre la route à vos coureurs.</li></ul>Touchez le portrait pour la carte complète, et une pastille pour son explication."},
@@ -2150,6 +2199,12 @@ function action0(b,ev){
     case'aujVoir':mUI.pas=v;rendre();setTimeout(()=>{const e=document.querySelector('.m-nv');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return;
     case'mOrd':mUI.ord=mUI.ord===v?null:v;break;
     case'mAutres':mUI.autres=!mUI.autres;break;
+    case'roueC':{const R=rangement(v),pk=presetDe(v),k=jouable(pk,R)?pk:R.base,cur=S.choix.tactique||'equilibre';
+      if(FAM_K(cur)===v&&(cur===k||cur===pk||mUI.fan===v)){mUI.fan=mUI.fan===v?null:v;Son.jouer(mUI.fan?'carte':'clic')}
+      else{S.choix.tactique=k;mission.plan=true;mUI.fan=null;Son.jouer('clic')}break}
+    case'roueMet':{const[f,k]=v.split('|');setPreset(f,k);const R=rangement(f);if(jouable(k,R)){S.choix.tactique=k;mission.plan=true}Son.jouer('carte');break}
+    case'roueEux':{const pm=prochainMatch(S,moiT());if(pm){const c=pronoCle(pm.adv);try{if(localStorage.getItem(c)===v)localStorage.removeItem(c);else localStorage.setItem(c,v)}catch(e){}}Son.jouer('clic');break}
+    case'roueFerme':mUI.fan=null;break;
     case'carnet':carnetVu=true;break;
     case'album':albumVu=true;albF='tous';break;
     case'albF':albF=v;break;
