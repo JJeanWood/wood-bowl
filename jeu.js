@@ -1228,6 +1228,13 @@ function roueMatch(cur,pred,devine){const mf=couleurPlan(cur),mk=FAM_K(cur),ef=p
     return g+'</g>'};
   ROUE5.forEach((f,i)=>{h+=noeud(f,...pos[i])});h+=noeud('centre',cx,cy);
   return h+'</svg>'}
+/* LABO : « Où sont mes signatures ? » : une petite ligne sous la roue, chaque signature connue avec le rond où elle se range ; la toucher ouvre ce rond */
+function indexSigs(moi){if(!ouvert('sig'))return'';const carnet=(moi.strat||{}).carnet||[],poss=rangement('centre').poss;
+  const L=SCHEMA_IDS.filter(k=>TACTIQUES[k]&&(carnet.includes(k)||poss.includes(k)));if(!L.length)return'';
+  const ord=ROUE5.concat(['centre']);L.sort((a,b)=>ord.indexOf(FAM_K(a))-ord.indexOf(FAM_K(b)));
+  return'<div class="m-index" aria-label="Où sont rangées vos signatures"><span class="mi-t">Où sont mes signatures ?</span><div class="mi-l">'+L.map(k=>{const f=FAM_K(k),ok=poss.includes(k);
+    return'<button class="mi-s'+(ok?'':' off')+'" data-act="roueOuvre" data-v="'+f+'" title="'+esc(nomCourt(k))+' : '+(f==='centre'?'au centre (neutre)':'dans le '+COUL[f].nom)+(ok?'':' · pas jouable ce soir')+'">'
+      +'<span class="mi-e" style="--c:'+(f==='centre'?'#8a8378':COUL[f].c)+'"'+(f==='centre'?' data-centre="1"':'')+'>'+embleme(k,22)+'</span><span class="mi-n">'+esc(nomCourt(k))+'<small>'+(f==='centre'?'centre':COUL[f].nom)+'</small></span></button>'}).join('')+'</div></div>'}
 /* l'éventail d'un rond : mes plans de cette couleur, puis ceux de l'adversaire et mon pronostic */
 function eventail(f,pred){const R=rangement(f),moi=moiT(),pm=prochainMatch(S,moi),pk=presetDe(f),carnet=(moi.strat||{}).carnet||[],cur=S.choix.tactique||'equilibre';
   const coul=f==='centre'?'#8a8378':COUL[f].c,nomR=f==='centre'?'Le centre (plans neutres)':'Le '+COUL[f].nom;
@@ -1296,6 +1303,7 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
   const chip=k=>{const e=etatContre(k,pred),neuf=!carnet.includes(k);return'<button class="m-sig'+(cur===k?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span><b class="m-sig-n">'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(e?'<small class="'+e+'">'+(e==='v'?'les contre':'contré')+'</small>':'')+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></button>'};
   const nSig=sigs.length;
   return'<p class="m-eux">'+eux+'</p>'+roueMatch(cur,pred,devine)
+    +indexSigs(moi)
     +(mUI.fan?eventail(mUI.fan,pred):'<p class="m-roue-aide">'+(ouvert('sig')?'Touchez un rond pour jouer le plan rangé dedans, touchez-le encore pour en ranger un autre.'+(nSig?' <b>'+pl(nSig,'signature jouable','signatures jouables')+'</b> ce soir.':''):'Touchez une couleur pour la jouer, le centre pour Équilibré.')+'</p>')
     +'<p class="m-roue-p">'+phrase+'</p>'+maitriseLigne(moi,cur)
     +(ouvert('sig')?(autres.length&&false?'<button class="lien m-autres-b" data-act="mAutres" aria-expanded="'+!!mUI.autres+'">'+(mUI.autres?'Masquer vos autres signatures':'Vos autres signatures ('+autres.length+') ›')+'</button>'
@@ -2205,6 +2213,7 @@ function action0(b,ev){
     case'roueMet':{const[f,k]=v.split('|');setPreset(f,k);const R=rangement(f);if(jouable(k,R)){S.choix.tactique=k;mission.plan=true}Son.jouer('carte');break}
     case'roueEux':{const pm=prochainMatch(S,moiT());if(pm){const c=pronoCle(pm.adv);try{if(localStorage.getItem(c)===v)localStorage.removeItem(c);else localStorage.setItem(c,v)}catch(e){}}Son.jouer('clic');break}
     case'roueFerme':mUI.fan=null;break;
+    case'roueOuvre':mUI.fan=mUI.fan===v?null:v;Son.jouer('carte');setTimeout(()=>{const e=document.querySelector('.m-fan');if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'})},60);break;
     case'carnet':carnetVu=true;break;
     case'album':albumVu=true;albF='tous';break;
     case'albF':albF=v;break;
