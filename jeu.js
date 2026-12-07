@@ -1330,7 +1330,7 @@ function roueStatique(){const pos=[[170,6],[282,108],[246,236],[94,236],[58,108]
 /* LABO : l'état des volets de l'onglet Match (affiche, sac, pastille choisie, ordre ouvert) */
 const mUI={aff:false,sac:false,pas:null,ord:null,autres:false,fan:null};const pasVus=new Set(),pasConnus=new Set();
 function blocMiTemps(c){const L=tacDispo(),mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
-  return'<p class="note" style="margin:0 0 6px">Ce que votre équipe fera à la pause, selon le score. Chaque plan joué, au coup d'envoi comme après la pause, gagne autant de maîtrise qu'un match entier.</p>'
+  return'<p class="note" style="margin:0 0 6px">Ce que votre équipe fera à la pause, selon le score. Chaque plan joué, au coup d\'envoi comme après la pause, gagne autant de maîtrise qu\'un match entier.</p>'
     +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')}
 function tacOuverte(c){return true;let v=null;try{v=localStorage.getItem('wb-tac')}catch(e){}
   if(v==='1')return true;return(c.tactique&&c.tactique!=='equilibre')||!!c.marque||!!c.pot||Object.keys(ordresValides(S)).length>0}
@@ -1578,7 +1578,7 @@ function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'e
   let h=roueCouleurs(moi,L,cur,r)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'');
   const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
-  h+='<details class="avance mi-temps"'+(nbMt?' open':'')+'><summary>Plan de mi-temps <small>'+(nbMt?pl(nbMt,'consigne'):'aucun')+'</small></summary><p class="note" style="margin:4px 0 6px">Ce que votre équipe fera à la pause, selon le score. Chaque plan joué, au coup d'envoi comme après la pause, gagne autant de maîtrise qu'un match entier. Une stratégie délaissée pendant toute une saison perd un niveau (jamais sous « Rodée »).</p>'
+  h+='<details class="avance mi-temps"'+(nbMt?' open':'')+'><summary>Plan de mi-temps <small>'+(nbMt?pl(nbMt,'consigne'):'aucun')+'</small></summary><p class="note" style="margin:4px 0 6px">Ce que votre équipe fera à la pause, selon le score. Chaque plan joué, au coup d\'envoi comme après la pause, gagne autant de maîtrise qu\'un match entier. Une stratégie délaissée pendant toute une saison perd un niveau (jamais sous « Rodée »).</p>'
     +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')+'</details>';
   h+='<p style="margin:8px 0 0"><button class="discret or" data-act="carnet">Album des signatures ('+compteAlbum(moi)+')</button></p>';
   return h}
