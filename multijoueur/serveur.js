@@ -67,7 +67,7 @@ async function avancer(db,id,now,force){
     const s=S.srv;
     if(s.pause)return{pause:true};
     if(!force&&(s.echeance===null||s.echeance>now)){await publier(db,id,S);return{republie:true}}
-    courant(S);semer(S);
+    courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);
     const reg=Object.assign({},RYTHME,S.reglages||{});
     const avantPush=photoPush(S);
     const bilan={quoi:null,gazettes:null,tour:null,courrier:false};let out_=null,ventes_=null;
@@ -230,7 +230,7 @@ function reglagesPropres(src,avantDepart){
 async function modifier(db,id,fn){
   for(let essai=0;essai<3;essai++){
     const{etat:S,rev}=await db.etat(id);if(!S)return{erreur:'La partie n\'a pas encore commencé.'};
-    courant(S);semer(S);
+    courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);
     const r=await fn(S);if(r&&r.erreur)return r;
     if(await db.sauverEtat(id,S,rev)){await publier(db,id,S);return r||{ok:true}}
   }

@@ -90,6 +90,16 @@ function legendesLibres(S){const pris=new Set();(S.teams||[]).forEach(T=>T.joueu
   return LEGENDES.filter(l=>!pris.has(l.id))}
 function vueLegende(S,id){S.legVues=S.legVues||[];if(!S.legVues.includes(id))S.legVues.push(id)}
 const LEG_BOOST=[10,6];
+/* LABO (07/12) : des légendes vraiment au-dessus du lot, partout. Chaque note monte selon son poids pour le poste
+   (un cogneur gagne en force et en vitesse, un passeur en adresse, vitesse et force) : LEG_BOOST[0] points sur la note la plus utile,
+   plus LEG_BOOST[1] par division au-dessus de la 4e. Plafonds relevés d'autant, notes jusqu'à 99. Une seule fois par légende (p.legB). */
+function boostLegende(p,S){if(!p||!p.leg||p.legB||!POIDS_POSTE[p.poste])return false;
+  const w=POIDS_POSTE[p.poste],wm=Math.max(...STATS.map(k=>w[k])),dv=Math.max(0,4-((S&&S.div)||4)),B=LEG_BOOST[0]+LEG_BOOST[1]*dv;
+  p.cap=p.cap||{};STATS.forEach(k=>{const b=Math.round(B*w[k]/wm);p[k]=clamp(p[k]+b,40,99);p.cap[k]=clamp((p.cap[k]||p[k])+b,p[k],99)});p.legB=1;return true}
+/* les légendes déjà en jeu (anciennes sauvegardes, ligue en cours) reçoivent le même renfort, une seule fois */
+function remonterLegendes(S){if(!S||!S.teams)return 0;let n=0;const L=[];S.teams.forEach(T=>(T.joueurs||[]).forEach(p=>L.push(p)));(S.marche||[]).forEach(p=>L.push(p));
+  if(S.inter&&S.inter.arrivees)S.inter.arrivees.forEach(a=>a&&L.push(a.p));(S.teams||[]).forEach(T=>{const g=T.gest;if(g&&g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>a&&L.push(a.p))});
+  L.forEach(p=>{if(boostLegende(p,S))n++});return n}
 function creerLegende(S,L){
   const b=RACES[L.race].base,m=POSTES[L.poste].mod;
   const st=(k,i)=>clamp(Math.round((L.espece?b[k]+ESPECES[L.espece][k]:b[k])+m[k]+(typeof i==='number'?L.b[i]:0)+(L.poste==='Cogneur'&&k==='f'?5:0)),40,97);
@@ -102,11 +112,7 @@ function creerLegende(S,L){
   /* LABO : les légendes des amis arrivent à 22 ans, un cran sous leur sommet, avec une vraie marge de progression */
   if(L.ami){p.ami=true;p.age=22;const pr={Cogneur:'f',Pilier:'f',Coureur:'v',Passeur:'t'}[L.poste];
     STATS.forEach(k=>{if(k===pr)p[k]=clamp(p[k]-5,40,97);p.cap[k]=clamp(p[k]+(k===pr?12:8),p[k],99)});p.cap.sp=clamp(p.sp+12,p.sp,99)}
-  /* LABO (07/12) : des légendes vraiment au-dessus du lot, partout. Chaque note monte selon son poids pour le poste
-     (un cogneur gagne en force et en vitesse, un passeur en adresse, vitesse et force) : LEG_BOOST[0] points sur la note la plus utile,
-     plus LEG_BOOST[1] par division au-dessus de la 4e. Plafonds relevés d'autant. */
-  {const w=POIDS_POSTE[L.poste],wm=Math.max(...STATS.map(k=>w[k])),dv=Math.max(0,4-((S&&S.div)||4)),B=LEG_BOOST[0]+LEG_BOOST[1]*dv;
-    STATS.forEach(k=>{const b=Math.round(B*w[k]/wm);p[k]=clamp(p[k]+b,40,99);p.cap[k]=clamp(p.cap[k]+b,p[k],99)})}
+  boostLegende(p,S);
   p.sal=Math.round(salaire(p)*1.5);
   (S._sexe||(S._sexe={}))[p.nom]=p.sexe;S._noms&&S._noms.add(p.nom);
   vueLegende(S,L.id);

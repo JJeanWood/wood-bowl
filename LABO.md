@@ -515,7 +515,7 @@ Juju trouvait les légendes « pas folles ». Mesure : à l'arrivée, note de po
 - Désormais, à la création d'une légende, chaque note monte selon son poids pour le poste (`POIDS_POSTE`) : 10 points sur la note la plus utile, plus 6 par division au-dessus de la 4e ; plafonds relevés d'autant ; notes jusqu'à 99. `LEG_BOOST=[10,6]` (legendes.js).
 - Résultat (note de poste médiane des 36 légendes, contre le top 10 % des titulaires de la division) : 4e : 79 (contre 64) ; 3e : 83 (74) ; 2e : 86 (83) ; 1re : 87 (86), max 94. La légende médiane est partout dans le top 10 %.
 - Légendes des amis (en ligue, division unique) : de 72 à 86, l'écart entre elles ne change pas. Salaires presque inchangés (6 po, jusqu'à 8 en 1re division).
-- Seules les nouvelles légendes en profitent : celles déjà dans un club ne changent pas.
+- **Les légendes déjà en jeu** reçoivent le même renfort, une seule fois (`remonterLegendes`, marque `p.legB`) : au chargement d'une sauvegarde solo (`migrerLabo`), et côté serveur à chaque chargement de l'état d'une ligue (quand ce sera passé dans l'appli). Le renfort dépend de la division où l'on est au moment de la mise à jour.
 
 ## La roue rangée (07/12, 17 h) — dans le Labo
 Idée de Juju : ranger les stratégies dans les ronds de la roue, et y préparer aussi celles de l'adversaire.
