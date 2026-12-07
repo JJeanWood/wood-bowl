@@ -44,7 +44,13 @@ async def main():
         async def changer(uid):
             await pg.evaluate("(u)=>{window.__uid=u;try{localStorage.removeItem('woodbowl-code')}catch(e){};Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,code:null,onglet:'ligue',mises:{},saisie:{}});ecran='multi';rendre()}", uid)
             await pg.wait_for_timeout(300)
-        async def clic(sel): await pg.click(sel); await pg.wait_for_timeout(250)
+        async def clic(sel):
+            # LABO : l'après-match (niveau supérieur, bilan d'entraînement) peut s'ouvrir par-dessus : on le referme
+            for _ in range(4):
+                b = await pg.query_selector('[data-act="suiteOk"]')
+                if not b: break
+                await b.click(); await pg.wait_for_timeout(150)
+            await pg.click(sel); await pg.wait_for_timeout(250)
         # --- u0 crée la ligue
         await clic('[data-act="ecran"][data-v="multi"]')
         verifier('Vous n\'êtes dans aucune ligue' in await txt(), 'accueil de la ligue affiché')
@@ -119,7 +125,7 @@ async def main():
         verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
         verifier(await pg.locator('[data-act="jouer"]').count() == 0 and 'coup d\'envoi' in t, 'le bouton « Jouer la journée » est remplacé par l\'heure du match')
         verifier(await pg.evaluate("__B.ordres.length") == 1, 'ouvrir son club vaut présence : des ordres sont déposés')
-        await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]'); verifier(await pg.locator('.m-plan [data-act="tactique"]').count() >= 6, 'plan de jeu visible directement'); await trouver_et_cliquer('[data-act="tactique"][data-v="mur"]')
+        await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]'); verifier(await pg.locator('.m-plan [data-act="roueC"]').count() >= 6, 'plan de jeu visible directement (roue rangée)'); await trouver_et_cliquer('[data-act="roueC"][data-v="mur"]')
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
@@ -263,8 +269,29 @@ async def main():
         await clic('[data-l="onglet"][data-v="membres"]'); await clic('[data-l="exclure"][data-id="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(500)
         verifier('Club sans propriétaire' in await txt(), 'Léa exclue : club sans propriétaire'); await clic('[data-l="confier"][data-id="2"]'); await pg.wait_for_timeout(400)
         verifier('Code de reprise' in await txt(), 'code de reprise affiché')
+        # LABO : le vestiaire. Ranger son club, le retrouver dans « Mes ligues », venir avec dans une nouvelle ligue
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        await clic('[data-l="ranger"]'); verifier('Ranger une copie de votre club' in await txt(), 'confirmation avant de ranger le club'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(500)
+        verifier('Rangé dans votre vestiaire' in await txt(), 'club rangé dans le vestiaire')
+        ok = await pg.query_selector('[data-act="ok"]')
+        if ok: await ok.click()
+        await clic('[data-l="aller"][data-v="accueil"]'); await pg.wait_for_timeout(500)
+        t0 = (await txt()).lower(); verifier('mon vestiaire' in t0 and 'les gros bras' in t0 and 'ligue de test' in t0, 'le club est dans « Mon vestiaire »')
+        await pg.screenshot(path=SORTIE + '/ecran_vestiaire.png', full_page=True)
+        await clic('[data-l="aller"][data-v="creer"]'); await pg.fill('#lg-nomLigue', 'Ligue du vestiaire'); await pg.fill('#lg-pseudo', 'Juju'); await pg.fill('#lg-club', 'Provisoire')
+        await clic('[data-l="creer"]'); await pg.wait_for_timeout(400)
+        await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="reg:depart"]', 'vestiaire'); await pg.wait_for_timeout(500)
+        verifier(await pg.locator('[data-sel="reg:caisseVestiaire"]').count() == 1 and 'Lancer la draft' in await txt(), 'réglage « chacun vient avec son club » : caisse et légendes réglables')
+        await clic('[data-l="onglet"][data-v="ligue"]'); verifier('votre club pour cette ligue' in (await txt()).lower(), 'choix du club dans la salle d\'attente')
+        await clic('[data-l="choisirVest"]'); await pg.wait_for_timeout(400); verifier('Vous venez avec ce club' in await txt(), 'Juju vient avec son club du vestiaire')
+        await pg.screenshot(path=SORTIE + '/ecran_choix_vestiaire.png', full_page=True)
+        await clic('[data-l="onglet"][data-v="commissaire"]'); verifier('Lancer la saison' in await txt(), 'sans nouveau club : « Lancer la saison » (pas de draft)')
+        await clic('[data-l="demarrer"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(700); await pg.screenshot(path=SORTIE + '/ecran_vest_depart.png', full_page=True)
+        verifier(await pg.evaluate("LG.L.phase") == 'saison' and await pg.locator('[data-l="onglet"][data-v="club"]').count() >= 1, 'la saison commence directement, « Mon club » ouvert')
+        await clic('[data-l="aller"][data-v="accueil"]'); await pg.wait_for_timeout(300)
+        await clic('[data-l="ouvrir"]:has-text("Ligue de test")'); await pg.wait_for_timeout(400); await clic('[data-l="onglet"][data-v="membres"]')
         # retour à l'accueil : la ligue est listée ; le solo marche toujours
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.screenshot(path=SORTIE + '/ecran6_fin.png'); await clic('[data-l="aller"][data-v="accueil"]'); await pg.wait_for_timeout(300); verifier('ligue de test' in (await txt()).lower(), 'la ligue est dans « Vos ligues »')
+        await pg.screenshot(path=SORTIE + '/ecran6_fin.png'); await clic('[data-l="aller"][data-v="accueil"]'); await pg.wait_for_timeout(300); verifier('ligue de test' in (await txt()).lower(), 'la ligue est dans « Vos ligues »')
         await clic('[data-act="ecran"][data-v="titre"]'); verifier('partie solo' in (await txt()).lower(), 'retour à l\'écran titre')
         await b.close()
         verifier(not errs, 'aucune erreur de page : ' + ' | '.join(errs))

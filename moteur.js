@@ -547,7 +547,7 @@ function calendrier(n){
 }
 /* en ligue, le commissaire peut choisir une saison en matchs aller simples */
 function calendrierSaison(S){const c=calendrier(S.teams.length);return S.multi&&S.reglages&&S.reglages.allerSimple?c.slice(0,S.teams.length-1):c}
-function remiseAZero(T){Object.assign(T,{pts:0,j:0,g:0,n:0,p:0,bp:0,bc:0,sst:{}})}
+function remiseAZero(T){Object.assign(T,{pts:0,j:0,g:0,n:0,p:0,bp:0,bc:0,sst:{},serie:0})}
 function classement(S){return S.teams.slice().sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp||a.id-b.id)}
 const rangDe=(S,id)=>classement(S).findIndex(T=>T.id===id)+1;
 function tousLesJoueurs(S){return S.teams.flatMap(T=>T.joueurs.map(p=>({p,T})))}
@@ -564,7 +564,7 @@ function legendeIA(S){
 function racesDepart(c){const r=c.races;return[r[0],r[1],r[5%r.length],r[2],r[3],r[4],r[6%r.length],r[0]]}
 function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
   const S={v:3,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
-    choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null};
+    choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null,missions:{}};
   S._noms=new Set();
   const moi={id:0,nom:nomClub,court:nomClub,couleur:'#2f5fa8',or:50,pop:35,joueurs:[],dernier:'',staff:{},liste:[]};
   const autres=RACE_IDS.filter(r=>r!==race);
@@ -893,6 +893,7 @@ function camp(T,opt,dom){
   const fx=TACTIQUES[tac].fx||{};
   let et=etatsDe(T,tit);
   if(fx.milice)et=et.filter(e=>!e.mal);if(fx.belier)et=et.filter(e=>e.id!=='bouchon');
+  if((T.serie||0)>=SERIE_FEU&&!opt.coupe)et=et.concat([{id:'feu',nom:'En feu ('+T.serie+' victoires de suite)',att:1.03,def:1.03}]);
   const m=k=>et.reduce((x,e)=>x*(e[k]||1),1);
   return{T,dom,bonus:opt.bonus||null,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tac0:tac,mt:opt.mt||null,coupe:!!opt.coupe,schOk:schemasPossibles(T,P0,ctx),schVus:SCHEMA_IDS.filter(k=>SCHEMAS[k].test(P0,ctx)),maitN:maitrise(T,tac),tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),fam:(et.find(e=>e.fam)||{}).fam||null,famN:(et.find(e=>e.fam)||{}).style||0,poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
     etats:et.map(e=>e.nom),etatsMal:et.filter(e=>e.mal).map(e=>e.nom),mAtt:m('att'),mDef:m('def'),mCast:m('cast'),depart:tit.map(p=>p.id).sort((a,b)=>a-b).join(','),
@@ -1142,7 +1143,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(ph===4){let chg=false;
       C.forEach((c,i)=>{const o=C[1-i];let t=null,qui='miTemps';
         if(c.mt){const d=(c.score||0)-(o.score||0);t=c.mt[d>0?'devant':d<0?'mene':'egal']||null;if(t&&(t===c.tactique||!TACTIQUES[t]||(TACTIQUES[t].secret&&!c.schOk.includes(t))))t=null}
-        if(t){c.tactique=t;c.maitN=maitrise(c.T,t);c.chgPh=4;majSig(c);chg=true;ev.push({m:m-1,k:qui,c:i,t,secret:!!TACTIQUES[t].secret,nt:TACTIQUES[t].nom})}});
+        if(t){c.tactique=t;c.mtT=t;c.maitN=maitrise(c.T,t);c.chgPh=4;majSig(c);chg=true;ev.push({m:m-1,k:qui,c:i,t,secret:!!TACTIQUES[t].secret,nt:TACTIQUES[t].nom})}});
     }
     duelPh(ph);
     const N=[notes(C[0]),notes(C[1])];
@@ -1291,7 +1292,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?11:16)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{bonus:[C[0].bonus||null,C[1].bonus||null],rival:C[0].rival||0,sig,sigN:[C[0].sigN||0,C[1].sigN||0],dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
-    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,
+    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],mtT:[C[0].mtT||null,C[1].mtT||null],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,
     facteurs:rec0,styles:[C[0].fam,C[1].fam],marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
 }
 
@@ -1503,6 +1504,8 @@ function jouerJournee(S,ordres){
     [A,B].forEach((T,k)=>{const x=T.sst||(T.sst={}),st=res.st[k];x.sortis=(x.sortis||0)+st.blInfl;x.cartons=(x.cartons||0)+st.jaunes+2*st.expuls;x.buts=(x.buts||0)+a+b;
       if(res.pot[k]&&!st.scandale)x.pots=(x.pots||0)+1;x.jeunes=(x.jeunes||0)+res.joueurs[k].filter(j=>{const p=T.joueurs.find(q=>q.id===j.id);return p&&p.age<=21}).length});
     if(a>b){A.g++;A.pts+=3;B.p++}else if(a<b){B.g++;B.pts+=3;A.p++}else{A.n++;B.n++;A.pts++;B.pts++}
+    /* LABO : la série. 3 victoires de suite ou plus : l'équipe est « en feu » (+3 % au match suivant) ; elle s'éteint au premier faux pas */
+    A.serie=a>b?(A.serie||0)+1:0;B.serie=b>a?(B.serie||0)+1:0;
     matchDe[res.dom]=res;matchDe[res.ext]=res;
   });
   const infPar={};
@@ -1527,6 +1530,7 @@ function jouerJournee(S,ordres){
   const cup=jouerCoupe(S,jour,mes);
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
+  H.forEach(T=>{const res=matchDe[T.id];if(res)missionsApres(S,T,res,mes[T.id],optsDe(res.dom===T.id?res.ext:res.dom),res.dom===T.id?0:1)});
   S.jour++;H.forEach(T=>{const g=G(S,T);g.choix.pot=false;g.choix.marque=null});
   if(S.jour>=S.calendrier.length){
     S.fini=true;const cl=classement(S);const nT=S.teams.length;const AR=divDe(S).argent;let tro=null,cote=null;
@@ -1554,6 +1558,7 @@ function jouerJournee(S,ordres){
   let commune=null;
   if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true}
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
+  rumeurMarche(S);
   avancerChine(S);majLivre(S);
   preparerJournee(S);
   if(S.multi)preparerPrets(S);
@@ -2122,7 +2127,10 @@ function apresStrat(S,res,eqDe){
     const t0=res.tac0[k],t1=res.tactique[k];
     const avant={};[t0,t1].forEach(t=>{avant[t]=nivMait(st.xp[t]||0,t)});
     const add=(t,x)=>{st.xp[t]=Math.round(((st.xp[t]||0)+x)*1000)/1000;st.max[t]=Math.max(st.max[t]||0,st.xp[t])};
-    if(t0===t1||SCHEMAS[t0])add(t0,gain);else{add(t0,gain/2);add(t1,gain/2)} /* une signature garde tout le crédit, même quand elle change de plan en cours de match (Ballet) */
+    /* LABO (07/12, demande de Juju) : le plan de mi-temps gagne autant d'expérience que celui du coup d'envoi (avant : un demi-match chacun).
+       Une signature qui change de plan d'elle-même (le Ballet) garde tout le crédit. */
+    const mt=res.mtT&&res.mtT[k];
+    if(mt&&mt!==t0){add(t0,gain);add(mt,gain)}else if(t0===t1||SCHEMAS[t0])add(t0,gain);else{add(t0,gain/2);add(t1,gain/2)}
     /* l'oubli : une stratégie qu'on ne joue plus pendant toute une saison (d'une journée à la même journée de la saison suivante) perd un niveau,
        puis un autre après une nouvelle saison sans elle ; jamais sous « rodée » une fois ce niveau atteint */
     const quand=(S.saison||1)*100+(S.jour||0);st.der=st.der||{};[t0,t1].forEach(t=>{st.der[t]=quand});
@@ -2152,6 +2160,49 @@ function apresStrat(S,res,eqDe){
   });
 }
 /* des rumeurs courent sur les schémas que vous n'avez pas encore découverts */
+/* ---------- LABO : les missions d'apprentissage ----------
+   Pour un club neuf (g.missions existe) : trois petites choses à faire, quelques po chacune, versées après le match qui suit. Sans hasard. */
+const MISSIONS=[
+  {k:'kine',t:'Embaucher un kiné : les joueurs progressent mieux et récupèrent plus vite.',po:10,ok:(S,T)=>!!(T.staff&&T.staff.prep)},
+  {k:'sponsor',t:'Signer un sponsor : il paie à chaque match, sans rien vous coûter.',po:10,ok:(S,T)=>!!G(S,T).sponsor},
+  {k:'contre',t:'Gagner un match avec un plan de jeu qui bat celui de l\'adversaire (la roue des couleurs).',po:15,ok:()=>false}
+];
+const SERIE_FEU=3;
+/* ---------- LABO : les défis du sponsor ----------
+   Un club sous contrat reçoit un défi (choisi sans hasard), valable 4 matchs, avec une prime. Réussi ou expiré : un autre arrive. */
+const DEFIS=[
+  {k:'deux',t:'Gagner deux matchs de suite',prime:20,ok:(T,x)=>(T.serie||0)>=2},
+  {k:'quatre',t:'Marquer 4 buts dans un match',prime:20,ok:(T,x)=>x.pour>=4},
+  {k:'serre',t:'Gagner en encaissant un but au plus',prime:15,ok:(T,x)=>x.pour>x.contre&&x.contre<=1},
+  {k:'maison',t:'Gagner à domicile',prime:12,ok:(T,x)=>x.dom&&x.pour>x.contre},
+  {k:'large',t:'Gagner avec 3 buts d\'écart',prime:25,ok:(T,x)=>x.pour-x.contre>=3},
+  {k:'invaincu',t:'Ne pas perdre pendant 3 matchs',prime:20,ok:(T,x,d)=>(d.inv||0)>=3}];
+function nouveauDefi(S,T){const D=DEFIS[((S.saison||1)*7+(S.jour||0)*3+T.id*5)%DEFIS.length];return{k:D.k,fin:(S.jour||0)+4,inv:0}}
+function defiSponsor(S,T,res,k){const g=G(S,T);if(!g||!g.sponsor||res.amical)return;if(!g.defi){g.defi=nouveauDefi(S,T);return}
+  const d=g.defi,D=DEFIS.find(x=>x.k===d.k);if(!D){delete g.defi;return}
+  const x={pour:res.score[k],contre:res.score[1-k],dom:k===0};d.inv=x.pour>=x.contre?(d.inv||0)+1:0;
+  if(D.ok(T,x,d)){T.or+=D.prime;g.defisReussis=(g.defisReussis||0)+1;echo(g,'Défi du sponsor réussi : '+D.t.toLowerCase()+'. Prime : +'+D.prime+' po.');g.defi=Object.assign(nouveauDefi(S,T),{fin:(S.jour||0)+5});g.defiOk={t:D.t,prime:D.prime,j:S.jour};return}
+  if((S.jour||0)+1>=d.fin)g.defi=Object.assign(nouveauDefi(S,T),{fin:(S.jour||0)+5})}
+function missionsApres(S,T,res,moi,eux,k){defiSponsor(S,T,res,k);const g=G(S,T);if(!g||!g.missions||res.amical)return;
+  const gagne=res.score[k]>res.score[1-k],contre=!!(moi&&eux&&batT(moi.tactique,eux.tactique));
+  MISSIONS.forEach(m=>{if(g.missions[m.k])return;const ok=m.k==='contre'?gagne&&contre:m.ok(S,T);if(!ok)return;
+    g.missions[m.k]=1;T.or+=m.po;echo(g,'Mission accomplie : '+m.t.split(' :')[0].replace(/\.$/,'')+'. +'+m.po+' po.'+(MISSIONS.every(x=>g.missions[x.k])?' Les trois missions sont faites : vous connaissez l\'essentiel !':''))})}
+/* ---------- LABO : la rumeur de la veille ----------
+   Une fois sur quatre environ, la gazette annonce qu'un joueur de grand talent se présentera au prochain marché, sans dire lequel (seulement son poste et son peuple).
+   Il arrive au marché suivant, notes sûres (tout le monde l'a vu jouer). Tiré avec son propre hasard : les matchs ne changent pas. */
+function rumeurMarche(S){
+  if(S.rumeurP){const p=S.rumeurP;delete S.rumeurP;p.rumeur=true;
+    if(S.phase==='saison'||S.phase==='inter'){
+      if(S.multi){p.plancher=plancherDe(p);p.vuPar={};humains(S).forEach(T=>{const v={};STATS.forEach(k=>{v[k]=p[k]});v.m=marge(p);p.vuPar[T.id]=v})}
+      else{p.vu={m:marge(p)};STATS.forEach(k=>{p.vu[k]=p[k]})}
+      S.marche.unshift(p)}}
+  if(S.fini||S.phase!=='saison'||S.jour>=S.calendrier.length-1)return;
+  const R0=R;R=graine(((S.saison*977+S.jour*131+(S.nextId%1009))*7919)|0);
+  try{if(R()<.25){const poste=wpick(POSTE_IDS,x=>DEMANDE[x]);
+    const p=nouveauJoueur(S,pick(RACE_IDS),ri(6,9)+divDe(S).marche,{poste});S.rumeurP=p;
+    const peuple=p.espece&&ESPECES[p.espece]?ESPECES[p.espece].nom:RACES[p.race].nom;
+    const t='On murmure dans les tavernes qu\'un grand talent cherchera un club au prochain '+(S.multi?'mercato':'marché')+' : '+String(poste).toLowerCase()+', '+String(peuple).toLowerCase()+'. Gardez de quoi '+(S.multi?'miser':'signer')+' !';
+    ligueNews(S,t);humains(S).forEach(T=>echo(G(S,T),'Rumeur : '+t))}}finally{R=R0}}
 function rumeurs(S){humains(S).forEach(T=>{const st=stratDe(T);st.rum=st.rum||[];if(R()>=.3)return;
   const L=SCHEMA_IDS.concat(SECRET_IDS).filter(k=>!st.carnet.includes(k)&&!st.rum.includes(k)&&(SCHEMAS[k]||ETATS_SECRETS[k]).rumeur);if(!L.length)return;
   const k=pick(L);st.rum.push(k);echo(G(S,T),'Rumeur : '+(SCHEMAS[k]||ETATS_SECRETS[k]).rumeur)})}
@@ -2264,6 +2315,9 @@ function trophees(S){
     /* LABO : chaque titre compte pour devenir une légende maison */
     o.p.tab=(o.p.tab||0)+1;(o.p.titres=o.p.titres||[]).push(k);
   });
+  /* LABO : la révélation de la saison (21 ans ou moins, au moins 5 matchs) : un prix de la remise des prix, sans place au mur des légendes */
+  {const J=tous.filter(o=>(o.p.age||30)<=21&&o.p.snb>=5&&!out.some(e=>e.pid===o.p.id&&e.grand)).sort((a,b)=>moy(b.p)-moy(a.p)||a.p.id-b.p.id)[0];
+    if(J){const e={titre:'Révélation de la saison',revel:true,pid:J.p.id,nom:J.p.nom,race:J.p.race,tete:J.p.tete,poste:J.p.poste,club:J.T.court,couleur:J.T.couleur,moi:estH(J.T),saison:S.saison,detail:J.p.age+' ans, moyenne '+moy(J.p).toFixed(1).replace('.',',')};if(S.multi)e.cid=J.T.id;out.push(e)}}
   /* deux tableaux, la même saison ou pas : le joueur entre dans la légende */
   const vus=new Set();
   tous.forEach(o=>{const p=o.p;if(vus.has(p)||p.leg||p.mort||(p.tab||0)<LEG_SEUIL)return;vus.add(p);
@@ -2306,7 +2360,7 @@ function passerIntersaison(S){
   H.forEach(moi=>{G(S,moi).inter={hausses:haussesDe[moi.id],partis:partisDe[moi.id],recues:[],faits:0,journal:[],carriere:S.multi?carriere.par[moi.id]:carriere,mouv:mv||null}});
   H.forEach(moi=>{const g=G(S,moi);
   g.inter.arrivees=genererArrivees(S,moi);
-  g.sponsor=null;g.offresSponsor=offresSponsor();
+  g.sponsor=null;g.offresSponsor=offresSponsor();delete g.defi;delete g.defiOk;g.defisReussis=0;
   g.candidats=candidatsStaff(3+attractivite(S,moi).palier);
   g.rapport=null;if(S.multi)g.dep=0});
   S.opts={};
@@ -2515,7 +2569,7 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
   const fixe=c=>{if(!c)return;if(c.tactique)c.tactique=vrai(conv(c.tactique))?conv(c.tactique):'equilibre';if(c.mt)Object.keys(c.mt).forEach(k=>{const t=conv(c.mt[k]);c.mt[k]=vrai(t)?t:null});if(!c.sig)c.sig={}};
   fixe(o.choix);(o.teams||[]).forEach(T=>{if(T.gest)fixe(T.gest.choix)});
   (o.hist||[]).forEach(h=>(h.o||[]).forEach(x=>{if(x&&x.t){const t=conv(x.t);x.t=vrai(t)?t:'equilibre'}}))}
-function migrerLabo(o){migrerSig(o);
+function migrerLabo(o){migrerSig(o);if(typeof remonterLegendes==='function')remonterLegendes(o);
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */

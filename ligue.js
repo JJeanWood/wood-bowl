@@ -17,7 +17,7 @@ const REGLAGES_LIGUE={budget:BUDGET_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSim
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
 function nouvelleGestion(){
-  return{choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),
+  return{missions:{},choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),
     inter:null,rapport:null,evt:null,histOr:[],deuils:[],dep:0,auto:0};
 }
 
@@ -42,6 +42,9 @@ function nouvelleLigue(cfg){
       or:reg.budget,pop:35,joueurs:[],dernier:'',staff:{},liste:[],gest:nouvelleGestion()};
     remiseAZero(T);S.teams.push(T);
   });
+  /* LABO : le vestiaire. Un ami qui vient avec un club rangé le retrouve tel quel (sauf la caisse, la même pour tous) et ne passe pas par la draft. */
+  if(reg.depart==='vestiaire')clubs.forEach((c,i)=>{if(c.copie&&c.copie.joueurs)installerCopie(S,S.teams[i],c.copie,reg)});
+  const nNeufs=humains(S).filter(T=>!T.vestiaire).length;
   const modeles=[0,1,2,3,4].sort(()=>R()-.5);
   for(let i=nH;i<n;i++){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
@@ -51,7 +54,8 @@ function nouvelleLigue(cfg){
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
-  S.draft={tour:1,vivier:vivierDraft(S,nH,reg.vivierParClub),ventes:[]};
+  if(!nNeufs){S.draft=null;demarrerSaison(S);return S} /* tout le monde vient avec son club : la saison commence directement par un mercato */
+  S.draft={tour:1,vivier:vivierDraft(S,nNeufs,reg.vivierParClub),ventes:[]};
   return S;
 }
 
@@ -80,6 +84,7 @@ function miseValide(S,T,joueurId,montant){
   if(!Number.isInteger(montant)||montant<0)return'La mise doit être un nombre entier de po.';
   if(montant<plancherDe(p))return'Mise minimale pour ce joueur : '+plancherDe(p)+' po.';
   if(montant>T.or)return'Vous ne pouvez pas miser plus que votre caisse ('+T.or+' po).';
+  if(S.phase==='draft'&&T.vestiaire)return'Vous venez avec votre club du vestiaire : la draft est réservée aux nouveaux clubs. Vous recruterez au mercato.';
   if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet ('+MAX_EFFECTIF+' joueurs) : libérez une place d\'abord.';
   if(S.phase!=='draft'&&huissiers(S,T))return'Les huissiers bloquent vos recrutements.';
   return null;
@@ -124,7 +129,7 @@ function depouiller(S,lot,mises){
    Sans hasard : la draft reste rejouable à l'identique. Renvoie la liste des clubs concernés. */
 let r0auto=[];
 function misesAuto(S,D,mises){const out=[];
-  humains(S).forEach(T=>{if(mises.some(m=>m&&m.club===T.id))return;out.push(T.id);
+  humains(S).forEach(T=>{if(T.vestiaire||mises.some(m=>m&&m.club===T.id))return;out.push(T.id);
     const vise={Cogneur:3,Coureur:2,Passeur:1};T.joueurs.forEach(p=>{if(vise[p.poste])vise[p.poste]--});
     const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,cible-T.joueurs.length)+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
     const lot=D.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id),pris=new Set();
@@ -137,7 +142,7 @@ function misesAuto(S,D,mises){const out=[];
 function depouillerDraft(S,mises){
   if(S.phase!=='draft'||!S.draft)return null;
   courant(S);const D=S.draft;
-  mises=(mises||[]).slice();r0auto=misesAuto(S,D,mises);
+  mises=(mises||[]).filter(m=>!(m&&S.teams[m.club]&&S.teams[m.club].vestiaire));r0auto=misesAuto(S,D,mises);
   const r=depouiller(S,D.vivier,mises);r.tour=D.tour;r.auto=r0auto;
   r0auto.forEach(id=>{const T=S.teams[id];const n=r.ventes.filter(v=>v.club===id).length;
     echo(G(S,T),'Draft, '+(D.tour===1?'premier':'deuxième')+' tour : vous n\'aviez rien misé, le pilote automatique a misé pour vous'+(n?' et recruté '+n+' joueur'+(n>1?'s':''):'')+'. Vous pourrez renforcer l\'équipe au mercato.')});
@@ -360,7 +365,7 @@ function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
-  delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv; /* srv contient la graine du hasard : elle ne sort pas du serveur */
+  delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
@@ -395,6 +400,53 @@ function vuePour(S,id){
 
 /* ce que le serveur range pour un club : sa propre équipe (avec sa gestion) et le marché vu par son chineur */
 function vueClub(S,id){const V=vuePour(S,id);return{club:V.teams[id]||null,marche:V.marche}}
+
+/* ---------- LABO : le vestiaire ----------
+   Chacun peut ranger une COPIE de son club (le club continue sa vie dans sa ligue) pour venir avec dans une autre ligue.
+   On range : nom, couleurs, peuple, ferveur, stade, staff, maîtrise des plans, liens du vestiaire, album, joueurs (ni morts, ni prêtés, ni joueurs de passage).
+   À l'arrivée : la caisse est la même pour tous (réglage caisseVestiaire), les blessures et suspensions sont oubliées,
+   les légendes et mythiques suivent le club sauf si la ligue l'interdit (vestLegendes:false). Une légende ne joue que dans un seul club. */
+const CAISSE_VESTIAIRE=100;
+const dupl=x=>JSON.parse(JSON.stringify(x===undefined?null:x));
+function copieClub(S,T){
+  const g=G(S,T)||{};
+  const joueurs=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.temp&&!p.mercenaire&&!p.mythe).map(dupl);
+  return{v:1,nom:T.nom,court:T.court,couleur:T.couleur,peuple:T.peuple,pop:T.pop,stade:dupl(T.stade||null),staff:dupl(T.staff||{}),strat:dupl(T.strat||null),
+    liens:dupl(T.liens||[]),album:dupl(g.album||{}),joueurs,origine:{ligue:S.nom,saison:S.saison,jour:S.jour}};
+}
+/* ce que l'appli affiche d'une copie, sans l'ouvrir */
+function resumeCopie(c){const J=(c&&c.joueurs)||[];
+  return{nom:c.nom,couleur:c.couleur,peuple:c.peuple,n:J.length,leg:J.filter(p=>p.leg).map(p=>p.nom).slice(0,6),
+    meilleurs:J.slice().sort((a,b)=>valeur(b)-valeur(a)).slice(0,3).map(p=>({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,sexe:p.sexe})),
+    album:Object.keys(c.album||{}).length,origine:c.origine||{}}}
+function installerCopie(S,T,c,reg){
+  reg=reg||{};const notes=[];const g=G(S,T);
+  let J=(c.joueurs||[]).map(dupl).filter(p=>p&&RACES[p.race]&&POSTES[p.poste]&&!p.mort);
+  if(reg.vestLegendes===false){const x=J.filter(p=>p.leg||p.mythe);if(x.length)notes.push(x.map(p=>p.nom).join(', ')+' reste'+(x.length>1?'nt':'')+' au vestiaire : les légendes ne sont pas admises dans cette ligue.');J=J.filter(p=>!p.leg&&!p.mythe)}
+  J=J.filter(p=>{if(!p.leg)return true;const deja=S.teams.some(U=>U!==T&&U.joueurs.some(q=>q.leg===p.leg));if(deja)notes.push(p.nom+' joue déjà dans un autre club de cette ligue : '+(p.sexe==='f'?'elle':'il')+' reste au vestiaire.');return!deja});
+  if(J.length>MAX_EFFECTIF){J.sort((a,b)=>valeur(b)-valeur(a));const x=J.splice(MAX_EFFECTIF);notes.push(x.map(p=>p.nom).join(', ')+' reste'+(x.length>1?'nt':'')+' au vestiaire (effectif limité à '+MAX_EFFECTIF+').')}
+  const ids={},noms=S._noms||new Set();
+  J.forEach(p=>{ids[p.id]=S.nextId;p.id=S.nextId++;
+    if(noms.has(p.nom)){const R2=['II','III','IV','V','VI'];let k=0;while(k<4&&noms.has(p.nom+' '+R2[k]))k++;p.nom=p.nom+' '+R2[k]} /* jamais deux joueurs du même nom dans une ligue */
+    noms.add(p.nom);(S._sexe||(S._sexe={}))[p.nom]=p.sexe;
+    ['vuPar','plancher','vu','coeur','rancunes','gain','prixP','annonce','auBanc','pret','temp','mercenaire'].forEach(k=>{delete p[k]});
+    Object.assign(p,{blesse:0,suspendu:0,forme:100,titulaire:false,entr:'repos'})});
+  Object.assign(T,{couleur:/^#[0-9a-fA-F]{6}$/.test(c.couleur||'')?c.couleur:T.couleur,peuple:RACES[c.peuple]?c.peuple:T.peuple,pop:Number.isFinite(c.pop)?clamp(c.pop,10,99):T.pop,
+    joueurs:J,staff:dupl(c.staff||{}),or:Number.isFinite(reg.caisseVestiaire)?reg.caisseVestiaire:CAISSE_VESTIAIRE});
+  if(c.stade)T.stade=dupl(c.stade);if(c.strat)T.strat=dupl(c.strat);
+  T.liens=(c.liens||[]).filter(L=>ids[L.a]&&ids[L.b]).map(L=>Object.assign({},L,{a:ids[L.a],b:ids[L.b]}));
+  /* l'album suit, avec de nouveaux numéros (pour ne jamais se mélanger avec les joueurs de cette ligue) */
+  const A={};Object.values(c.album||{}).forEach(a=>{if(!a||a.id===undefined)return;const nid=ids[a.id]||S.nextId++;A[nid]=Object.assign({},a,{id:nid})});g.album=A;
+  /* trop court (légendes laissées au vestiaire…) : le centre de formation complète */
+  let garde=0;while((T.joueurs.length<EFFECTIF_MIN_DRAFT||postesManquants(T).length)&&T.joueurs.length<MAX_EFFECTIF&&garde++<8){
+    const y=jeuneDuPays(S,T.peuple);const manque=postesManquants(T);if(manque.length)y.poste=manque[0];delete y.gratuit;y.titulaire=false;arriver(y,0);T.joueurs.push(y);varierTetes(T,y);
+    notes.push(y.nom+' arrive du centre de formation pour compléter l\'effectif.')}
+  choisirTitulaires(T);
+  delete g.missions; /* un club du vestiaire n'est pas un débutant */
+  const o=c.origine||{};T.vestiaire={ligue:String(o.ligue||'').slice(0,40),saison:o.saison||1};
+  echo(g,'Votre club sort du vestiaire'+(o.ligue?' (venu de la ligue « '+String(o.ligue).slice(0,40)+' », saison '+(o.saison||1)+')':'')+' : '+T.joueurs.length+' joueurs, et '+T.or+' po en caisse, comme tous les clubs venus du vestiaire.'+(notes.length?' '+notes.join(' '):''));
+  return notes;
+}
 
 /* ---------- Vie de la ligue : départs, reprises, happenings ---------- */
 /* un ami quitte la ligue (ou en est exclu) : son club continue, dirigé par l'ordinateur */

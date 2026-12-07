@@ -134,6 +134,42 @@ const H=3600000;
   const t0=now;let m=0;for(let k=0;k<8;k++){now=new Date(pub().echeance).getTime()+1000;await J.tick(db,now);if(pub().etape==='mercato')m++}
   verifier(m>=3&&now-t0<4*24*H,'les journées s\'enchaînent');
   const d1=new Date(pub().echeance).getTime()-now;verifier(d1>0&&d1<=12*60000,'prochaine étape dans moins de 12 minutes');
+  /* --- LABO : le vestiaire (une copie du club, réutilisée dans une autre ligue) --- */
+  {verifier((await D('u0',{action:'vestiaire'})).liste.length===0,'vestiaire vide au départ');
+    const r0=await D('u0',{action:'ranger',ligue:L});verifier(r0.ok&&r0.resume&&r0.resume.n>=6&&!r0.remplace,'Juju range une copie de son club : '+(r0.erreur||''));
+    verifier((await D('u0',{action:'ranger',ligue:L})).remplace,'ranger à nouveau le même club remplace la copie');
+    verifier((await D('u2',{action:'ranger',ligue:L})).ok,'Léa range la sienne');
+    verifier((await D('u9',{action:'ranger',ligue:L})).erreur,'un inconnu ne range rien');
+    const v0=(await D('u0',{action:'vestiaire'})).liste;verifier(v0.length===1&&v0[0].resume&&!v0[0].club,'une seule copie par club d\'origine, la liste n\'envoie pas la copie entière');
+    const etat0=JSON.stringify(priv().teams[0].joueurs.map(p=>p.id));
+    const cv=await D('u0',{action:'creer',nom:'Ligue du vestiaire',pseudo:'Juju',club:{nom:'Provisoire',peuple:'nain'},reglages:{depart:'vestiaire',caisseVestiaire:150,amical:false,taille:6}});const LX=cv.ligue;
+    verifier(B.ligues.find(x=>x.id===LX).reglages.depart==='vestiaire','réglage de départ « vestiaire »');
+    await D('u2',{action:'rejoindre',code:cv.code,pseudo:'Léa',club:{nom:'Temporaire'}});
+    await D('u4',{action:'rejoindre',code:cv.code,pseudo:'Inès',club:{nom:'Les Neufs',peuple:'orque'}});
+    verifier((await D('u0',{action:'choisirVestiaire',ligue:LX,id:'nimporte'})).erreur,'une copie inconnue est refusée');
+    verifier((await D('u0',{action:'choisirVestiaire',ligue:LX,id:v0[0].id})).ok,'Juju vient avec son club');
+    const cJ=B.clubs.find(x=>x.ligue_id===LX&&x.user_id==='u0');verifier(cJ.vestiaire===v0[0].id&&cJ.nom_club===priv().teams[0].nom,'le club prend le nom de la copie : '+cJ.nom_club);
+    const v2=(await D('u2',{action:'vestiaire'})).liste;await D('u2',{action:'choisirVestiaire',ligue:LX,id:v2[0].id});
+    await D('u2',{action:'choisirVestiaire',ligue:LX,id:null});verifier(!B.clubs.find(x=>x.ligue_id===LX&&x.user_id==='u2').vestiaire,'on peut changer d\'avis (nouveau club)');
+    await D('u2',{action:'choisirVestiaire',ligue:LX,id:v2[0].id});
+    const dx=await D('u0',{action:'demarrer',ligue:LX});verifier(dx.ok,'départ de la ligue du vestiaire');
+    const SX=B.etats[LX].etat,X0=SX.teams[0],X1=SX.teams[1],X2=SX.teams[2];
+    verifier(SX.phase==='draft'&&SX.draft.vivier.length===12,'draft pour le seul nouveau club (vivier de 12)');
+    verifier(X0.or===150&&X1.or===150&&X2.or===260,'même caisse pour les clubs du vestiaire (150), budget de draft pour le nouveau (260) : '+[X0.or,X1.or,X2.or]);
+    verifier(X0.joueurs.length>=6&&X0.vestiaire&&!X2.vestiaire,'le club de Juju est arrivé avec ses joueurs');
+    verifier(JSON.stringify(priv().teams[0].joueurs.map(p=>p.id))===etat0,'le club d\'origine continue sa vie, intact');
+    verifier(B.vues[LX+':0']&&B.vues[LX+':0'].club.joueurs.length===X0.joueurs.length,'vue privée du club venu du vestiaire');
+    B.encheres.push({ligue_id:LX,club_index:0,tour:'draft-1',joueur_id:SX.draft.vivier[0].id,montant:100});
+    for(let k=0;k<2;k++)await D('u0',{action:'lancer',ligue:LX});
+    const SY=B.etats[LX].etat;verifier(SY.phase==='saison'&&SY.teams[0].or===150&&SY.teams[0].joueurs.length===X0.joueurs.length,'les clubs du vestiaire ne misent pas à la draft');
+    verifier(SY.teams[2].joueurs.length>=6,'le nouveau club a fait sa draft');
+    const cw=await D('u0',{action:'creer',nom:'Ligue sans draft',pseudo:'Juju',club:{nom:'P'},reglages:{depart:'vestiaire',amical:false}});
+    await D('u0',{action:'choisirVestiaire',ligue:cw.ligue,id:v0[0].id});
+    verifier((await D('u0',{action:'demarrer',ligue:cw.ligue})).ok&&B.ligues.find(x=>x.id===cw.ligue).phase==='saison'&&B.ligues.find(x=>x.id===cw.ligue).etape==='mercato','sans nouveau club, la saison commence directement par un mercato');
+    now=new Date(B.ligues.find(x=>x.id===cw.ligue).echeance).getTime()+1000;await J.tick(db,now);now=new Date(B.ligues.find(x=>x.id===cw.ligue).echeance).getTime()+1000;await J.tick(db,now);
+    verifier(B.ligues.find(x=>x.id===cw.ligue).version===1,'première journée jouée dans la ligue sans draft');
+    verifier((await D('u0',{action:'choisirVestiaire',ligue:L,id:v0[0].id})).erreur,'pas de choix de vestiaire dans une ligue déjà lancée');
+    verifier((await D('u0',{action:'vestiaire-oter',id:v0[0].id})).ok&&(await D('u0',{action:'vestiaire'})).liste.length===0,'retirer une copie du vestiaire');}
   /* --- code secret : retrouver ses clubs sur un autre appareil --- */
   const h1='a'.repeat(64);verifier((await D('u2',{action:'code',hash:h1})).ok,'code secret enregistré');
   verifier((await D('u5',{action:'code',hash:h1})).erreur,'un code déjà pris est refusé');
@@ -141,6 +177,7 @@ const H=3600000;
   const idx2=B.clubs.find(x=>x.user_id==='u2').club_index;
   verifier((await D('u30',{action:'retrouver',hash:h1})).ok&&B.clubs.find(x=>x.club_index===idx2).user_id==='u30'&&!B.clubs.some(x=>x.user_id==='u2'),'le nouvel appareil récupère le club');
   verifier((await D('u30',{action:'gestion',ligue:L,geste:{k:'stade',id:'buvette'}})).erreur!=='Vous ne faites pas partie de cette ligue.','et peut le diriger');
+  verifier((await D('u30',{action:'vestiaire'})).liste.length===1&&(await D('u2',{action:'vestiaire'})).liste.length===0,'le vestiaire suit le code secret');
   verifier((await D('u1',{action:'retrouver',hash:h1})).erreur,'pas de fusion si l\'appareil a déjà un club dans la même ligue');
   /* --- deux écritures en même temps : une seule passe, l'autre recommence --- */
   const rs=await Promise.all([D('u1',{action:'gestion',ligue:L,geste:{k:'stade',id:'buvette'}}),D('u30',{action:'gestion',ligue:L,geste:{k:'stade',id:'tribunes'}})]);
