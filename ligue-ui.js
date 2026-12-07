@@ -381,11 +381,12 @@ function vueOffres(moi,priv){const g=moi.gest||{},an=g.annonce;if(!LG.annPoste)L
   return h}
 const ANNONCE_PRIX_UI={1:8,2:20};
 /* LABO : une offre privée, achetable tout de suite au prix affiché */
-function carteOffre(p,moi){const vu=p.vu||null,b=vu?kk(moi,'chin','bruit'):0;
+function carteOffre(p,moi){const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;
   const q=vu?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;const peut=moi.or>=p.prixP&&moi.joueurs.length<MAX_EFFECTIF;
-  return'<div class="carte lg-carte">'+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
+  /* LABO (07/12) : une légende qui frappe à votre porte, à vous seul */
+  return'<div class="carte lg-carte'+(p.leg?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Une légende frappe à votre porte, rien que pour vous ✦</div>':'')+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span></div>'
-    +(vu?jaugesJoueur(q,vu,b):jaugesJoueur(q))+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu?vu.m:0))+(b?' (estimé)':'')+' · environ '+salaire(q)+' po par match</div></div>'
+    +(vu?jaugesJoueur(q,vu,b):jaugesJoueur(q))+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu?vu.m:0))+(b?' (estimé)':'')+' · environ '+(p.leg?Math.round(salaire(q)*1.5):salaire(q))+' po par match</div></div>'
     +(p.annonce?'':'')+'<div class="achat">'+(p.annonce?'<div class="puce" style="margin-bottom:4px">Réponse à votre annonce</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">prix</div><div class="prix-po num">'+p.prixP+' po</div><button class="discret or" data-l="prive" data-id="'+p.id+'"'+(peut&&!LG.occupe?'':' disabled')+'>Acheter</button></div></div>'}
 /* un joueur déjà dans votre club, vu pendant la draft (notes exactes, sans mise) */
 function carteMienne(p){

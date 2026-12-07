@@ -179,7 +179,14 @@ function marchePrive(S,T){
   for(let i=0;i<n;i++){const vise=an&&i<2&&R()<(an.niv>1?.95:.75);
     const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
     p.prixP=Math.max(5,Math.round(valeur(p)*1.15*(1-kk(T,'chin','remise')/100)));const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;out.push(p)}
+  /* LABO (07/12) : une légende peut frapper à la porte d'un seul club, en offre privée (pas d'enchère : les plus riches ne les raflent pas toutes).
+     Pas avant la mi-saison de la première année. Chance de base 2,5 % par journée et par club ; ×1,5 pour un club de la moitié basse du classement ;
+     divisée par deux pour chaque légende déjà au club (sans compter les légendes des amis). Prix fixe (sa valeur, +10 %), notes sûres. */
+  {const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
+    if(S.reglages&&S.reglages.legendes!==false&&tard){const nL=T.joueurs.filter(q=>q.leg&&!q.mort&&!q.ami).length /* les légendes des amis (ajoutées par le commissaire) ne comptent pas */,bas=rangDe(S,T.id)>S.teams.length/2;
+      const ch=LEG_PRIVEE*(bas?1.5:1)/Math.pow(2,nL);if(R()<ch){const L=tirerLegende(S);if(L){L.prixP=Math.max(20,Math.round(valeur(L)*1.1));const v={};STATS.forEach(k=>{v[k]=L[k]});v.m=marge(L);L.vu=v;L.privee=true;out.unshift(L)}}}}
   return out}
+const LEG_PRIVEE=.025;
 const ANNONCE_PRIX={1:8,2:20};
 function renouvelerPrives(S){humains(S).forEach(T=>{G(S,T).marcheP=marchePrive(S,T)})}
 function marcheCommun(S){
@@ -290,7 +297,7 @@ function appliquerAction(S,T,a){
       T.or-=cout;G(S,T).annonce={poste:a.poste,niv};return ok('Annonce parue : les réponses arriveront avec vos prochaines offres privées.')}
     case'prive':{const L=G(S,T).marcheP||[];const p=L.find(x=>x.id===a.id);if(!p)return ko('Cette offre n\'existe plus.');
       if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(T.joueurs.length>=MAX_EFFECTIF)return ko('Effectif complet ('+MAX_EFFECTIF+' joueurs).');if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
-      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;p.titulaire=false;p.entr='repos';p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
+      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
     case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
     case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
@@ -382,7 +389,7 @@ function vuePour(S,id){
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});
       if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);
-      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);return{id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
+      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);return{id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h,leg:p.leg,pv:p.leg?p.pv:undefined,espece:p.espece,privee:p.privee}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
   });
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>T.joueurs.forEach(cacher));
   if(V.draft&&V.draft.vivier)V.draft.vivier.forEach(cacher);
