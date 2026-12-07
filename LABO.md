@@ -510,6 +510,13 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 3. Halfelins (futur peuple) : 3 portraits d'essai (A, B, C) dans `apercus`, à choisir ; oreilles rondes ou pointues à décider.
 4. Idées déjà validées, pas encore faites : carte brillante (match à 10/10), remise des prix de fin de saison dans la gazette, nouveaux peuples.
 
+## Légendes en offre privée (07/12, 19 h 15) — branche labo (ligue seulement)
+Juju veut que chacun puisse recruter régulièrement seul, et que les légendes ne soient pas toujours dans le pot commun (où les plus riches les raflent).
+- Vérifié : chaque club reçoit après chaque match environ 1,1 offre privée en moyenne sans chineur (1 + niveau du chineur + palier d'attractivité, +1 avec une petite annonce), achat immédiat au prix affiché.
+- Nouveau : à partir de la mi-saison de la première année, une **légende peut frapper à la porte d'un seul club**, en offre privée : 2,5 % par journée et par club (`LEG_PRIVEE`), ×1,5 pour un club de la moitié basse du classement, divisé par deux pour chaque légende déjà au club. Prix fixe : sa valeur +10 % (environ 50-60 po), notes sûres, bandeau « Une légende frappe à votre porte, rien que pour vous ». Elle garde son salaire de légende.
+- Une légende proposée à un club n'est proposée nulle part ailleurs (`legendesLibres` regarde aussi les offres privées).
+- Simulation (8 clubs, 10 ligues × 2 saisons) : environ 2,6 légendes en offre privée par saison, plus 0,4 au marché commun.
+
 ## Passé dans l'appli (07/12, 18 h 35)
 Tout ce qui est noté ci-dessous jusqu'au vestiaire inclus (vestiaire, carte « Aujourd'hui », flèche au marché, missions, vignettes, carte brillante, remise des prix, rumeur, compte à rebours, révélation de signature, niveau supérieur, bilan d'entraînement, série en feu, défis du sponsor, roue rangée, « Où sont mes signatures ? », légendes plus fortes, plan de mi-temps, correctifs de la visite guidée) est sur `main` (commit 0546fcf). Juju a collé `supabase4.sql` dans Supabase avant. Serveur et site redéployés avec succès.
 
