@@ -181,9 +181,9 @@ function marchePrive(S,T){
     p.prixP=Math.max(5,Math.round(valeur(p)*1.15*(1-kk(T,'chin','remise')/100)));const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;out.push(p)}
   /* LABO (07/12) : une légende peut frapper à la porte d'un seul club, en offre privée (pas d'enchère : les plus riches ne les raflent pas toutes).
      Pas avant la mi-saison de la première année. Chance de base 2,5 % par journée et par club ; ×1,5 pour un club de la moitié basse du classement ;
-     divisée par deux pour chaque légende déjà au club. Prix fixe (sa valeur, +10 %), notes sûres. */
+     divisée par deux pour chaque légende déjà au club (sans compter les légendes des amis). Prix fixe (sa valeur, +10 %), notes sûres. */
   {const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
-    if(S.reglages&&S.reglages.legendes!==false&&tard){const nL=T.joueurs.filter(q=>q.leg&&!q.mort).length,bas=rangDe(S,T.id)>S.teams.length/2;
+    if(S.reglages&&S.reglages.legendes!==false&&tard){const nL=T.joueurs.filter(q=>q.leg&&!q.mort&&!q.ami).length /* les légendes des amis (ajoutées par le commissaire) ne comptent pas */,bas=rangDe(S,T.id)>S.teams.length/2;
       const ch=LEG_PRIVEE*(bas?1.5:1)/Math.pow(2,nL);if(R()<ch){const L=tirerLegende(S);if(L){L.prixP=Math.max(20,Math.round(valeur(L)*1.1));const v={};STATS.forEach(k=>{v[k]=L[k]});v.m=marge(L);L.vu=v;L.privee=true;out.unshift(L)}}}}
   return out}
 const LEG_PRIVEE=.025;

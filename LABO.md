@@ -513,7 +513,7 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 ## Légendes en offre privée (07/12, 19 h 15) — branche labo (ligue seulement)
 Juju veut que chacun puisse recruter régulièrement seul, et que les légendes ne soient pas toujours dans le pot commun (où les plus riches les raflent).
 - Vérifié : chaque club reçoit après chaque match environ 1,1 offre privée en moyenne sans chineur (1 + niveau du chineur + palier d'attractivité, +1 avec une petite annonce), achat immédiat au prix affiché.
-- Nouveau : à partir de la mi-saison de la première année, une **légende peut frapper à la porte d'un seul club**, en offre privée : 2,5 % par journée et par club (`LEG_PRIVEE`), ×1,5 pour un club de la moitié basse du classement, divisé par deux pour chaque légende déjà au club. Prix fixe : sa valeur +10 % (environ 50-60 po), notes sûres, bandeau « Une légende frappe à votre porte, rien que pour vous ». Elle garde son salaire de légende.
+- Nouveau : à partir de la mi-saison de la première année, une **légende peut frapper à la porte d'un seul club**, en offre privée : 2,5 % par journée et par club (`LEG_PRIVEE`), ×1,5 pour un club de la moitié basse du classement, divisé par deux pour chaque légende déjà au club (les légendes des amis ne comptent pas, à la demande de Juju). Prix fixe : sa valeur +10 % (environ 50-60 po), notes sûres, bandeau « Une légende frappe à votre porte, rien que pour vous ». Elle garde son salaire de légende.
 - Une légende proposée à un club n'est proposée nulle part ailleurs (`legendesLibres` regarde aussi les offres privées).
 - Simulation (8 clubs, 10 ligues × 2 saisons) : environ 2,6 légendes en offre privée par saison, plus 0,4 au marché commun.
 
