@@ -2096,3 +2096,21 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .mi-s.off{opacity:.55}
 .mi-e{display:flex;border-radius:50%;padding:2px;box-shadow:0 0 0 2.5px var(--c)}.mi-e[data-centre]{box-shadow:none;outline:2px dashed var(--c);outline-offset:1px}
 .mi-n{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;line-height:1.1;text-align:left}.mi-n small{font-weight:400;font-size:10.5px;color:var(--creme-sourde)}
+/* LABO : le plan choisi bien marqué, et la maîtrise visible sur chaque rond */
+.m-roue.rangee .mr-n{transition:opacity .2s}
+.m-roue.rangee .mr-n:not(.moi):not(.ouvre){opacity:.82}.m-roue.rangee .mr-n.pale:not(.moi){opacity:.4}
+.m-roue.rangee .moi .mr-c{stroke:#ffe08a;stroke-width:4.5;filter:drop-shadow(0 0 6px #f2c94c)}
+.m-roue.rangee .mr-halo{fill:none;stroke:#f2c94c;stroke-width:3;opacity:.7;transform-box:fill-box;transform-origin:center;animation:mrHalo 1.8s ease-in-out infinite}
+@keyframes mrHalo{0%,100%{opacity:.25;transform:scale(.92)}50%{opacity:.85;transform:scale(1.04)}}
+.m-roue.rangee text.mr-big{font-size:12.5px}
+.m-roue.rangee .mr-tag rect{fill:var(--or,#e9b949)}.m-roue.rangee .mr-tag text{font-size:8.5px;fill:#21180a;stroke:none;letter-spacing:.06em}
+.m-roue.rangee .mr-tag.eux rect{fill:#c0392b}.m-roue.rangee .mr-tag.eux text{fill:#fff}
+.m-roue.rangee .mr-adv rect{fill:#b3261e;stroke:#100c0a;stroke-width:1.5}.m-roue.rangee .mr-adv text{font-size:8px;fill:#fff;font-weight:800}
+.m-roue.rangee .mr-mt{fill:none}
+.m-roue.rangee .mr-mt.mt1{stroke:#cfd8df;stroke-width:2.5}
+.m-roue.rangee .mr-mt.mt2{stroke:#f2c94c;stroke-width:3;filter:drop-shadow(0 0 4px #f2c94c)}
+.m-roue.rangee .mr-mt.mt3{stroke:#ffe08a;stroke-width:3.5;filter:drop-shadow(0 0 6px #ffcf40)}
+.m-roue.rangee .mr-cour{fill:none;stroke:#f2c94c;stroke-width:2;stroke-dasharray:2 5;transform-box:fill-box;transform-origin:center;animation:tourne 9s linear infinite}
+.m-roue.rangee text.mr-et{font-size:10px;fill:#ffe08a;stroke:none;animation:mrEt 2.4s ease-in-out infinite}
+@keyframes mrEt{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.m-roue.rangee .mr-halo,.m-roue.rangee .mr-cour,.m-roue.rangee text.mr-et{animation:none}}

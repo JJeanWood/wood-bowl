@@ -1209,22 +1209,29 @@ function sigsAdverses(){const moi=moiT(),pm=prochainMatch(S,moi);if(!pm||!ouvert
   schemasPossibles(A,P,{dom:!pm.dom}).forEach(k=>{(o[FAM_K(k)]=o[FAM_K(k)]||[]).push(k)});return o}
 function roueMatch(cur,pred,devine){const mf=couleurPlan(cur),mk=FAM_K(cur),ef=pred?couleurPlan(pred):null,nxt=f=>TACTIQUES[f].bat;
   const cx=120,cy=118,pos=ROUE5.map((f,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+84*Math.cos(a),cy+84*Math.sin(a)]}),n=v=>v.toFixed(1),adv=sigsAdverses(),moi=moiT();
-  let h='<svg class="m-roue rangee" viewBox="0 -10 240 262" role="group" aria-label="Roue des couleurs : touchez une couleur pour jouer le plan qui y est rangé, touchez-la encore pour changer ce plan ; chaque couleur bat celle vers laquelle pointe sa flèche">'
+  let h='<svg class="m-roue rangee" viewBox="-6 -16 252 276" role="group" aria-label="Roue des couleurs : touchez une couleur pour jouer le plan qui y est rangé, touchez-la encore pour changer ce plan ; chaque couleur bat celle vers laquelle pointe sa flèche">'
     +'<defs>'+[['n','#6b5a48'],['v','#9fd36b'],['r','#f09595']].map(([k,c])=>'<marker id="mr'+k+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>').join('')
-    +'<clipPath id="mrclip"><circle cx="0" cy="0" r="21"/></clipPath></defs>';
+    +'<clipPath id="mrclip"><circle cx="0" cy="0" r="21"/></clipPath><clipPath id="mrclipg"><circle cx="0" cy="0" r="25"/></clipPath></defs>';
   ROUE5.forEach((f,i)=>{const[a,b]=pos[i],[c,d]=pos[(i+1)%5],L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,k=mf&&f===mf?'v':mf&&nxt(f)===mf?'r':'n';
     h+='<line x1="'+n(a+ux*29)+'" y1="'+n(b+uy*29)+'" x2="'+n(c-ux*31)+'" y2="'+n(d-uy*31)+'" class="mr-f '+k+'" marker-end="url(#mr'+k+')"/>'});
+  /* LABO : le plan choisi se voit de loin (plus gros, halo d'or qui respire, étiquette « NOUS ») ; la maîtrise se lit sur chaque rond :
+     Rodée = anneau d'argent, Maîtrisée = anneau d'or qui brille, Signature = double anneau d'or, couronne qui tourne et étoiles. */
   const noeud=(f,x,y)=>{const pk=presetDe(f),R=rangement(f),ok=jouable(pk,R),moiIci=mk===f,lui=(f==='centre'?pred&&!ef:f===ef),vs=!ef||f==='centre'?'':nxt(f)===ef?'v':nxt(ef)===f?'r':'';
-    const sig=!!SCHEMAS[pk],nomR=f==='centre'?'Neutre':COUL[f].nom,ouvre=mUI.fan===f;
-    let g='<g class="mr-n'+(f==='centre'?' mr-centre':'')+(moiIci?' moi':'')+(ouvre?' ouvre':'')+(ok?'':' pale')+'" data-act="roueC" data-v="'+f+'" role="button" tabindex="0" aria-pressed="'+moiIci+'" aria-label="'+esc(nomR)+' : '+esc(nomCourt(pk))+(moiIci?' (choisi, touchez encore pour changer)':'')+'">'
-      +(vs?'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="29" class="mr-vs '+vs+'"/>':'')
-      +'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(moiIci?25:23)+'" '+(f==='centre'?'class="mr-c mr-cc"':'fill="'+COUL[f].c+'" class="mr-c"')+'/>';
-    if(sig)g+='<g transform="translate('+n(x)+' '+n(y)+')"><image href="img/embl/'+pk+'.webp" x="-21" y="-21" width="42" height="42" clip-path="url(#mrclip)" preserveAspectRatio="xMidYMid slice"/></g>'
-      +'<text x="'+n(x)+'" y="'+n(y+36)+'" class="mr-l">'+esc(nomCourt(pk))+'</text>';
-    else g+='<text x="'+n(x)+'" y="'+n(y+4)+'">'+esc(nomCourt(pk))+'</text>';
-    if(moiIci||lui)g+='<text x="'+n(x)+'" y="'+n(y-30)+'" class="mr-tag '+(moiIci?'nous':'eux')+'">'+(moiIci&&lui?(devine?'NOUS · EUX ?':'NOUS · EUX'):moiIci?'NOUS':devine?'EUX ?':'EUX')+'</text>';
-    if(moiIci&&(R.connus.length||R.inconnus))g+='<text x="'+n(x+19)+'" y="'+n(y+22)+'" class="mr-ch">▾</text>';
-    const na=(adv[f]||[]).length;if(na)g+='<g class="mr-adv"><circle cx="'+n(x-19)+'" cy="'+n(y-17)+'" r="8"/><text x="'+n(x-19)+'" y="'+n(y-14)+'">'+na+'</text></g>';
+    const sig=!!SCHEMAS[pk],nomR=f==='centre'?'Neutre':COUL[f].nom,ouvre=mUI.fan===f,mt=maitrise(moi,pk),rr=moiIci?27:23;
+    let g='<g class="mr-n'+(f==='centre'?' mr-centre':'')+(moiIci?' moi':'')+(ouvre?' ouvre':'')+(ok?'':' pale')+' mt'+mt+'" data-act="roueC" data-v="'+f+'" role="button" tabindex="0" aria-pressed="'+moiIci+'" aria-label="'+esc(nomR)+' : '+esc(nomCourt(pk))+', maîtrise '+MAIT_NOMS[mt]+(moiIci?' (choisi, touchez encore pour changer)':'')+'">';
+    if(moiIci)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+9)+'" class="mr-halo"/>';
+    if(vs)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+6)+'" class="mr-vs '+vs+'"/>';
+    if(mt>=3)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+6)+'" class="mr-cour"/>';
+    if(mt>=1)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+3)+'" class="mr-mt mt'+mt+'"/>';
+    g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+rr+'" '+(f==='centre'?'class="mr-c mr-cc"':'fill="'+COUL[f].c+'" class="mr-c"')+'/>';
+    if(sig)g+='<g transform="translate('+n(x)+' '+n(y)+')"><image href="img/embl/'+pk+'.webp" x="-'+(rr-2)+'" y="-'+(rr-2)+'" width="'+(2*rr-4)+'" height="'+(2*rr-4)+'" clip-path="url(#mrclip'+(moiIci?'g':'')+')" preserveAspectRatio="xMidYMid slice"/></g>'
+      +'<text x="'+n(x)+'" y="'+n(y+rr+13)+'" class="mr-l">'+esc(nomCourt(pk))+'</text>';
+    else g+='<text x="'+n(x)+'" y="'+n(y+4)+'"'+(moiIci?' class="mr-big"':'')+'>'+esc(nomCourt(pk))+'</text>';
+    if(mt>=3)[0,1,2].forEach(a=>{const an=-Math.PI/2+a*2*Math.PI/3+.5;g+='<text x="'+n(x+(rr+7)*Math.cos(an))+'" y="'+n(y+(rr+7)*Math.sin(an)+4)+'" class="mr-et">✦</text>'});
+    if(moiIci||lui){const t=moiIci&&lui?(devine?'NOUS · EUX ?':'NOUS · EUX'):moiIci?'NOUS':devine?'EUX ?':'EUX',w=t.length*6+12;
+      g+='<g class="mr-tag '+(moiIci?'nous':'eux')+'"><rect x="'+n(x-w/2)+'" y="'+n(y-rr-19)+'" width="'+w+'" height="13" rx="6.5"/><text x="'+n(x)+'" y="'+n(y-rr-9.5)+'">'+t+'</text></g>'}
+    if(moiIci&&(R.connus.length||R.inconnus))g+='<text x="'+n(x+rr-3)+'" y="'+n(y+rr-1)+'" class="mr-ch">▾</text>';
+    const na=(adv[f]||[]).length;if(na){const ax=x+rr-2,ay=y-rr+4;g+='<g class="mr-adv"><title>'+pl(na,'signature','signatures')+' que leurs titulaires permettent dans cette couleur</title><rect x="'+n(ax-12)+'" y="'+n(ay-7)+'" width="24" height="13" rx="6.5"/><text x="'+n(ax)+'" y="'+n(ay+3)+'">eux'+(na>1?' '+na:'')+'</text></g>'}
     return g+'</g>'};
   ROUE5.forEach((f,i)=>{h+=noeud(f,...pos[i])});h+=noeud('centre',cx,cy);
   return h+'</svg>'}

@@ -517,6 +517,9 @@ Idée de Juju : ranger les stratégies dans les ronds de la roue, et y préparer
 - **Côté adversaire** : un badge rouge sur les couleurs où ses titulaires permettent une signature (son nom seulement si on la connaît) ; dans l'éventail, « Eux, dans cette couleur » : toucher un plan le note comme **mon pronostic** (« EUX ? » sur la roue, flèches et cercles en pointillés qui montrent qui contre qui, phrase « vous les contrez / vous êtes contré »). Le pronostic passe avant la lecture du stratège (qui reste affichée à côté) et vaut pour ce match seulement.
 - Les rangements et pronostics sont gardés sur l'appareil (localStorage `wb-roue:` et `wb-pron:`), ils ne changent rien aux règles.
 - **« Où sont mes signatures ? »** (demandé par Juju, qui ne retrouvait plus la Lecture du jeu) : sous la roue, une ligne de petites pastilles, chaque signature connue avec la couleur de son rond (cerclée de sa couleur, ou en pointillés gris pour le centre) ; pâle si pas jouable ce soir ; la toucher ouvre l'éventail de ce rond. `indexSigs`.
+- **Le plan choisi se voit de loin** (demande de Juju) : rond plus gros, contour doré lumineux, halo d'or qui respire, étiquette « NOUS » en pastille ; les autres ronds légèrement atténués.
+- **La maîtrise se lit sur chaque rond** (pour le plan rangé dedans) : Brouillon = rien ; Rodée = anneau d'argent ; Maîtrisée = anneau d'or qui brille ; Signature = anneau d'or éclatant, couronne pointillée qui tourne et trois étoiles qui scintillent.
+- Le badge adverse (avant : un « 1 » rouge qu'on prenait pour un niveau) devient une pastille rouge « eux » (« eux 2 » s'il y en a plusieurs).
 - La liste « Vos signatures jouables ce soir » sous la roue disparaît (environ deux fois moins de place). La visite guidée (« Les bottes secrètes ») explique la nouvelle roue.
 
 ## Correctifs (07/12, 15 h 30) — dans le Labo
