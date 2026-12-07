@@ -962,7 +962,7 @@ function notes(c,rec){
   if(aPouvoir(P,'carapace')){def*=LEG_K.carapaceDef;att*=LEG_K.carapaceAtt}
   /* LABO : remise à niveau des pouvoirs du bas du classement (chacun dans son style) */
   {const B=LEG_B,ph=c.phase||0;
-    if(aPouvoir(P,'esquive'))att*=B.esquive;                       /* on ne le rattrape pas, même balle au pied */
+    if(aPouvoir(P,'esquive'))att*=B.esquive;                       /* on ne le rattrape pas, même ballon sous le bras */
     if(aPouvoir(P,'punk'))att*=B.punk;                             /* le spectacle galvanise */
     if(aPouvoir(P,'charmeur')){att*=B.charmeur;def*=B.charmeur}    /* l'arbitre penche un peu pour son équipe */
     if(aPouvoir(P,'idole'))att*=c.dom?B.idoleDom:B.idoleExt;      /* le public pousse */

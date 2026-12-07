@@ -363,6 +363,10 @@ const carteDraft=carteEnchere;
 /* LABO : le mode « dès que tout le monde a validé » */
 const modeValid=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{});return r.mode==='valid'&&!(r.rythmeMin>0)};
 const cleEtape=()=>{const L=LG.L;return(L.phase==='inter'?'inter':L.etape)+'-'+L.version};
+/* draft : « J'ai fini mes mises » (toujours proposé, quel que soit le rythme) ; quand tous les clubs ont fini, le tour se clôt tout de suite */
+function blocValiderDraft(D,moi){if(LG.L.phase==='pause'||!moi)return'';const etape='draft-'+D.tour,ok=moi.gest&&moi.gest.valide===etape+'-'+LG.L.version;
+  return'<div class="panneau lg-valider">'+(ok?'<b>✓ C\'est noté, vous avez fini.</b><p class="note">On attend les autres. Vous pouvez encore changer vos mises jusqu\'à la clôture du tour.</p>'
+    :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>J\'ai fini mes mises</button><p class="note">Quand tout le monde a fini, le tour se clôt tout de suite, sans attendre l\'heure limite.</p>')+'</div>'}
 function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';
   const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape();
   const lab={mercato:"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
@@ -411,6 +415,7 @@ function vueDraft(){
   h+='<label class="lg-mini large">Peuple'+sel('draft:race',[['tous','Tous les peuples']].concat(RACE_IDS.concat(['mastodonte']).map(k=>[k,RACES[k].pl])),LG.filtreR||'tous')+'</label>';
   const liste=D.vivier.filter(p=>LG.filtre==='tous'||(LG.filtre==='mises'?LG.mises[p.id]!==undefined:p.poste===LG.filtre)).filter(p=>!LG.filtreR||LG.filtreR==='tous'||p.race===LG.filtreR).sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id);
   h+='<div class="effectif lg-vivier">'+(liste.length?liste.map(p=>carteDraft(p,moi)).join(''):'<div class="panneau">'+(LG.filtre==='mises'?'Vous n\'avez encore misé sur personne.':'Personne ne correspond à ces filtres.')+'</div>')+'</div>';
+  h+=blocValiderDraft(D,moi);
   if(D.ventes&&D.ventes.length)h+='<div class="panneau" style="margin-top:12px"><b>Résultats du premier tour</b><p class="note" style="margin-top:4px">'+D.ventes.map(v=>esc(v.nom)+' → '+esc((L.etat.teams[v.club]||{}).court||'?')+' ('+v.prix+' po)').join('<br>')+'</p></div>';
   return h;
 }
@@ -882,14 +887,14 @@ document.addEventListener('click',ev=>{
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;break;
     case'agenda':try{fichierAgenda()}catch(e){informer('Impossible','Le fichier d\'agenda n\'a pas pu être créé.')}return;
-    case'valider':{const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?'Le mercato est clos : voyez vos recrues et réglez votre équipe.':'La nouvelle saison commence.');else Son.jouer('piece')});
-      if(v==='mercato'){
+    case'valider':{const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?'Le mercato est clos : voyez vos recrues et réglez votre équipe.':v.startsWith('draft-')?'Le tour de draft est clos : voyez vos recrues.':'La nouvelle saison commence.');else Son.jouer('piece')});
+      if(v==='mercato'||v.startsWith('draft-')){
         /* montants tapés sans appuyer sur « Miser » : on les place avant de valider */
-        const lot=(LG.vue&&LG.vue.marche)||[],moi=LG.vue&&LG.vue.club,tour=L.etat.encheres&&L.etat.encheres.tour;
+        const lot=(L.etat.draft?L.etat.draft.vivier:(LG.vue&&LG.vue.marche))||[],moi=LG.vue&&LG.vue.club,tour=L.etat.encheres&&L.etat.encheres.tour;
         const enAttente=Object.keys(LG.saisie).map(Number).map(k=>({p:lot.find(x=>x.id===k),m:Math.floor(Number(LG.saisie[k]))})).filter(x=>x.p&&x.m>0&&x.m!==LG.mises[x.p.id]);
         if(enAttente.length&&moi&&tour){
           const ok=enAttente.filter(x=>x.m>=(x.p.plancher||1)&&x.m<=moi.or),ko=enAttente.filter(x=>!ok.includes(x));
-          demander('Placer vos mises ?','Vous avez tapé '+(enAttente.length>1?'des montants':'un montant')+' sans appuyer sur « Miser » :<br>'+enAttente.map(x=>'• '+esc(x.p.nom)+' : '+x.m+' po'+(ko.includes(x)?' <i>(impossible : minimum '+(x.p.plancher||1)+' po, caisse '+moi.or+' po)</i>':'')).join('<br>')+(ok.length?'<br>Elles seront placées, puis votre mercato validé.':''),ok.length?'Placer et valider':'Valider quand même',
+          demander('Placer vos mises ?','Vous avez tapé '+(enAttente.length>1?'des montants':'un montant')+' sans appuyer sur « Miser » :<br>'+enAttente.map(x=>'• '+esc(x.p.nom)+' : '+x.m+' po'+(ko.includes(x)?' <i>(impossible : minimum '+(x.p.plancher||1)+' po, caisse '+moi.or+' po)</i>':'')).join('<br>')+(ok.length?'<br>Elles seront placées, puis votre choix validé.':''),ok.length?'Placer et valider':'Valider quand même',
             async()=>{for(const x of ok){const r=await API.miser(L.id,moi.id,tour,x.p.id,x.m);if(!r.erreur){LG.mises[x.p.id]=x.m;delete LG.saisie[x.p.id]}}tout()});break}
         if(!Object.keys(LG.mises).length){demander('Valider sans miser ?','Vous n\'avez misé sur personne. Si vous vouliez miser, tapez le montant puis appuyez sur « Miser » avant de valider.','Valider sans miser',tout);break}
       }
