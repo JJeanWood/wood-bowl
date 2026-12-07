@@ -630,3 +630,4 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - Écran de draft : bouton « J'ai fini mes mises » (toujours proposé, quel que soit le rythme de la ligue). Quand tous les clubs humains ont fini, le tour se clôt tout de suite.
 - Serveur : `valider` accepte l'étape `draft-1` / `draft-2` (refusée si le tour est déjà clos) ; le pilote automatique ne mise pas à la place d'un club qui a dit « j'ai fini » sans miser.
 - Tests : test_serveur (+3 vérifications), test_ecrans (bouton visible), test_ligue.
+- Texte du pouvoir Insaisissable corrigé : « même ballon sous le bras » (au lieu de « balle au pied », on joue au football américain).
