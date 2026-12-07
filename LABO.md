@@ -631,3 +631,4 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - Serveur : `valider` accepte l'étape `draft-1` / `draft-2` (refusée si le tour est déjà clos) ; le pilote automatique ne mise pas à la place d'un club qui a dit « j'ai fini » sans miser.
 - Tests : test_serveur (+3 vérifications), test_ecrans (bouton visible), test_ligue.
 - Texte du pouvoir Insaisissable corrigé : « même ballon sous le bras » (au lieu de « balle au pied », on joue au football américain).
+- Le réglage « Second tour de draft » reste modifiable pendant le premier tour (choix jusqu'à 48 h) ; passé dans l'appli le 07/12 au soir.
