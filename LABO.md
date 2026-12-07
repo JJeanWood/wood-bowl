@@ -510,6 +510,9 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 3. Halfelins (futur peuple) : 3 portraits d'essai (A, B, C) dans `apercus`, à choisir ; oreilles rondes ou pointues à décider.
 4. Idées déjà validées, pas encore faites : carte brillante (match à 10/10), remise des prix de fin de saison dans la gazette, nouveaux peuples.
 
+## Passé dans l'appli (07/12, 18 h 35)
+Tout ce qui est noté ci-dessous jusqu'au vestiaire inclus (vestiaire, carte « Aujourd'hui », flèche au marché, missions, vignettes, carte brillante, remise des prix, rumeur, compte à rebours, révélation de signature, niveau supérieur, bilan d'entraînement, série en feu, défis du sponsor, roue rangée, « Où sont mes signatures ? », légendes plus fortes, plan de mi-temps, correctifs de la visite guidée) est sur `main` (commit 0546fcf). Juju a collé `supabase4.sql` dans Supabase avant. Serveur et site redéployés avec succès.
+
 ## Maîtrise et plan de mi-temps (07/12, 18 h 20) — dans le Labo
 - Demande de Juju : le plan joué après la pause (plan de mi-temps) gagne autant de maîtrise que celui du coup d'envoi (avant : un demi-match chacun). Victoire 1,5, nul 1, défaite 0,5, pour chacun des deux plans. Une signature qui change de plan d'elle-même (le Ballet) garde tout le crédit, comme avant. `c.mtT`, `res.mtT`, `apresStrat` (moteur.js).
 
