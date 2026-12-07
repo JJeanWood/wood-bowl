@@ -632,3 +632,7 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - Tests : test_serveur (+3 vérifications), test_ecrans (bouton visible), test_ligue.
 - Texte du pouvoir Insaisissable corrigé : « même ballon sous le bras » (au lieu de « balle au pied », on joue au football américain).
 - Le réglage « Second tour de draft » reste modifiable pendant le premier tour (choix jusqu'à 48 h) ; passé dans l'appli le 07/12 au soir.
+
+## Renvoi d'un joueur : la moitié de sa valeur (08/12, nuit), sur la branche labo
+- Demande de Juju : même un joueur venu gratuitement doit valoir quelque chose ; un renvoi rapporte la moitié de la valeur actuelle du joueur (avant : 40 % de la valeur, plafonné à 40 % du prix payé).
+- Garde-fou conservé : rien avant 5 matchs du club (1 match joué pour un joueur gratuit). La moitié de la valeur d'un joueur de draft ≈ son prix de départ : on ne gagne de l'argent que si le joueur a progressé.

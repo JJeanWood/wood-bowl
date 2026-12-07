@@ -2448,16 +2448,16 @@ function executerEchange(S,cibleId,donneIds,po,M){
   I.faits++;I.journal.push(cible.nom+' arrive de '+T.court+(donnes.length?' contre '+donnes.map(p=>p.nom).join(' et '):'')+(po>0?(donnes.length?' et ':' contre ')+po+' po':po<0?', avec '+(-po)+' po en plus':''));
 }
 /* ---------- Garde-fous : pas d'argent facile ----------
-   On note ce qu'un joueur a coûté et quand il est arrivé. Un renvoi ne rapporte jamais plus que 40 % de ce prix
-   et rien du tout avant 5 matchs du club (qu'il les ait joués ou non). Un joueur venu gratuitement rapporte comme les autres
-   (40 % de sa valeur) dès qu'il a joué un match pour le club, et rien avant.
+   On note ce qu'un joueur a coûté et quand il est arrivé. Un renvoi rapporte la moitié de la valeur actuelle du joueur
+   (07/12, demande de Juju : même un joueur venu gratuitement doit valoir quelque chose), mais rien du tout avant 5 matchs
+   du club (qu'il les ait joués ou non) ; un joueur venu gratuitement, dès qu'il a joué un match pour le club.
    Un joueur arrivé depuis moins de 5 matchs ne peut pas non plus être mis sur la liste des transferts. */
 const MATCHS_AVANT_REVENTE=5;
 function arriver(p,cout){p.arr=0;p.jc=0;p.cout=Math.max(0,Math.round(cout||0));return p}
 /* un joueur venu gratuitement : il suffit qu'il ait joué un match pour le club ; les autres attendent 5 matchs du club */
 const gratuitDe=p=>!!p&&p.cout===0;
 const tropRecent=p=>!!p&&(gratuitDe(p)?!(p.jc>=1):typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE);
-function indemnite(p){if(tropRecent(p))return 0;const v=Math.round(valeur(p)*.4);return typeof p.cout==='number'&&!gratuitDe(p)?Math.min(v,Math.round(p.cout*.4)):v}
+function indemnite(p){if(tropRecent(p))return 0;return Math.round(valeur(p)*.5)}
 function offresRecues(S,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter;const out=[];
   /* chaque joueur n'est proposé qu'une fois aux autres clubs par intersaison : réécouter ne retire pas de nouvelles offres */
