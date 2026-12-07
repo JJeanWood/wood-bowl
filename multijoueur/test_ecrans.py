@@ -44,7 +44,13 @@ async def main():
         async def changer(uid):
             await pg.evaluate("(u)=>{window.__uid=u;try{localStorage.removeItem('woodbowl-code')}catch(e){};Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,code:null,onglet:'ligue',mises:{},saisie:{}});ecran='multi';rendre()}", uid)
             await pg.wait_for_timeout(300)
-        async def clic(sel): await pg.click(sel); await pg.wait_for_timeout(250)
+        async def clic(sel):
+            # LABO : l'après-match (niveau supérieur, bilan d'entraînement) peut s'ouvrir par-dessus : on le referme
+            for _ in range(4):
+                b = await pg.query_selector('[data-act="suiteOk"]')
+                if not b: break
+                await b.click(); await pg.wait_for_timeout(150)
+            await pg.click(sel); await pg.wait_for_timeout(250)
         # --- u0 crée la ligue
         await clic('[data-act="ecran"][data-v="multi"]')
         verifier('Vous n\'êtes dans aucune ligue' in await txt(), 'accueil de la ligue affiché')

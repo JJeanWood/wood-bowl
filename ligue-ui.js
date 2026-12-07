@@ -530,6 +530,8 @@ function reconstruire(){
     const avant=localStorage.getItem(k);
     if(!localStorage.getItem(k+'-init')){localStorage.setItem(k+'-init','1');localStorage.setItem(k,cle)}
     else if(g&&avant!==cle){localStorage.setItem(k,cle);
+      /* LABO : l'après-match (niveau de maîtrise gagné, bilan d'entraînement), par rapport à ce que cet appareil avait vu la dernière fois */
+      try{const o=JSON.parse(localStorage.getItem('wb-snap-'+LG.id)||'null');if(o&&typeof apresMatch==='function')apresMatch(o)}catch(e){}
       /* combien de matchs depuis le dernier vu sur cet appareil */
       const cles=S.gazettes.map(x=>x.saison+'-'+x.jour+(x.amical?'a':''));const i=cles.indexOf(avant);const manques=i>=0?S.gazettes.slice(i+1).filter(x=>x.article).length:avant==='aucun'?S.gazettes.filter(x=>x.article).length:0;
       /* à la fin du direct (ou si on le passe), on arrive sur la gazette de ce match, à la une */
@@ -539,6 +541,7 @@ function reconstruire(){
   if(deuil&&!(S.deuils||[]).some(d=>!d.vu))deuil=null;
   if(!deuil&&(S.deuils||[]).some(d=>!d.vu))deuilSuivant();
   if(LG.L.phase==='saison'&&!LG.ordres)synchroniser(true); /* ouvrir son club vaut présence : sinon, pilote automatique complet */
+  try{if(typeof instantane==='function')localStorage.setItem('wb-snap-'+LG.id,JSON.stringify(instantane()))}catch(e){}
 }
 function entrerClub(v){
   LG.ecoute=false;reconstruire();if(!enClub())return;

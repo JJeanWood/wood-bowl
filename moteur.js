@@ -547,7 +547,7 @@ function calendrier(n){
 }
 /* en ligue, le commissaire peut choisir une saison en matchs aller simples */
 function calendrierSaison(S){const c=calendrier(S.teams.length);return S.multi&&S.reglages&&S.reglages.allerSimple?c.slice(0,S.teams.length-1):c}
-function remiseAZero(T){Object.assign(T,{pts:0,j:0,g:0,n:0,p:0,bp:0,bc:0,sst:{}})}
+function remiseAZero(T){Object.assign(T,{pts:0,j:0,g:0,n:0,p:0,bp:0,bc:0,sst:{},serie:0})}
 function classement(S){return S.teams.slice().sort((a,b)=>b.pts-a.pts||(b.bp-b.bc)-(a.bp-a.bc)||b.bp-a.bp||a.id-b.id)}
 const rangDe=(S,id)=>classement(S).findIndex(T=>T.id===id)+1;
 function tousLesJoueurs(S){return S.teams.flatMap(T=>T.joueurs.map(p=>({p,T})))}
@@ -893,6 +893,7 @@ function camp(T,opt,dom){
   const fx=TACTIQUES[tac].fx||{};
   let et=etatsDe(T,tit);
   if(fx.milice)et=et.filter(e=>!e.mal);if(fx.belier)et=et.filter(e=>e.id!=='bouchon');
+  if((T.serie||0)>=SERIE_FEU&&!opt.coupe)et=et.concat([{id:'feu',nom:'En feu ('+T.serie+' victoires de suite)',att:1.03,def:1.03}]);
   const m=k=>et.reduce((x,e)=>x*(e[k]||1),1);
   return{T,dom,bonus:opt.bonus||null,ordres:{},libres:[],pression:!!opt.pression,tactique:tac,tac0:tac,mt:opt.mt||null,coupe:!!opt.coupe,schOk:schemasPossibles(T,P0,ctx),schVus:SCHEMA_IDS.filter(k=>SCHEMAS[k].test(P0,ctx)),maitN:maitrise(T,tac),tacMult:1,consigne:opt.consigne,pot:opt.pot,plan:opt.plan||1,discret:et.some(e=>e.discret),fam:(et.find(e=>e.fam)||{}).fam||null,famN:(et.find(e=>e.fam)||{}).style||0,poss:et.reduce((s,e)=>s+(e.poss||0),0)+(fxPilier(tit).poss||0),peur:fxPilier(tit).peur||0,antiplan:Math.max(0,...et.map(e=>e.antiplan||0)),marqueur:opt.marque?.97:1,terrain:tit,banc:reste,joue:new Set(tit),avertis:new Set(),score:0,stag,
     etats:et.map(e=>e.nom),etatsMal:et.filter(e=>e.mal).map(e=>e.nom),mAtt:m('att'),mDef:m('def'),mCast:m('cast'),depart:tit.map(p=>p.id).sort((a,b)=>a-b).join(','),
@@ -1503,6 +1504,8 @@ function jouerJournee(S,ordres){
     [A,B].forEach((T,k)=>{const x=T.sst||(T.sst={}),st=res.st[k];x.sortis=(x.sortis||0)+st.blInfl;x.cartons=(x.cartons||0)+st.jaunes+2*st.expuls;x.buts=(x.buts||0)+a+b;
       if(res.pot[k]&&!st.scandale)x.pots=(x.pots||0)+1;x.jeunes=(x.jeunes||0)+res.joueurs[k].filter(j=>{const p=T.joueurs.find(q=>q.id===j.id);return p&&p.age<=21}).length});
     if(a>b){A.g++;A.pts+=3;B.p++}else if(a<b){B.g++;B.pts+=3;A.p++}else{A.n++;B.n++;A.pts++;B.pts++}
+    /* LABO : la série. 3 victoires de suite ou plus : l'équipe est « en feu » (+3 % au match suivant) ; elle s'éteint au premier faux pas */
+    A.serie=a>b?(A.serie||0)+1:0;B.serie=b>a?(B.serie||0)+1:0;
     matchDe[res.dom]=res;matchDe[res.ext]=res;
   });
   const infPar={};
@@ -2161,7 +2164,23 @@ const MISSIONS=[
   {k:'sponsor',t:'Signer un sponsor : il paie à chaque match, sans rien vous coûter.',po:10,ok:(S,T)=>!!G(S,T).sponsor},
   {k:'contre',t:'Gagner un match avec un plan de jeu qui bat celui de l\'adversaire (la roue des couleurs).',po:15,ok:()=>false}
 ];
-function missionsApres(S,T,res,moi,eux,k){const g=G(S,T);if(!g||!g.missions||res.amical)return;
+const SERIE_FEU=3;
+/* ---------- LABO : les défis du sponsor ----------
+   Un club sous contrat reçoit un défi (choisi sans hasard), valable 4 matchs, avec une prime. Réussi ou expiré : un autre arrive. */
+const DEFIS=[
+  {k:'deux',t:'Gagner deux matchs de suite',prime:20,ok:(T,x)=>(T.serie||0)>=2},
+  {k:'quatre',t:'Marquer 4 buts dans un match',prime:20,ok:(T,x)=>x.pour>=4},
+  {k:'serre',t:'Gagner en encaissant un but au plus',prime:15,ok:(T,x)=>x.pour>x.contre&&x.contre<=1},
+  {k:'maison',t:'Gagner à domicile',prime:12,ok:(T,x)=>x.dom&&x.pour>x.contre},
+  {k:'large',t:'Gagner avec 3 buts d\'écart',prime:25,ok:(T,x)=>x.pour-x.contre>=3},
+  {k:'invaincu',t:'Ne pas perdre pendant 3 matchs',prime:20,ok:(T,x,d)=>(d.inv||0)>=3}];
+function nouveauDefi(S,T){const D=DEFIS[((S.saison||1)*7+(S.jour||0)*3+T.id*5)%DEFIS.length];return{k:D.k,fin:(S.jour||0)+4,inv:0}}
+function defiSponsor(S,T,res,k){const g=G(S,T);if(!g||!g.sponsor||res.amical)return;if(!g.defi){g.defi=nouveauDefi(S,T);return}
+  const d=g.defi,D=DEFIS.find(x=>x.k===d.k);if(!D){delete g.defi;return}
+  const x={pour:res.score[k],contre:res.score[1-k],dom:k===0};d.inv=x.pour>=x.contre?(d.inv||0)+1:0;
+  if(D.ok(T,x,d)){T.or+=D.prime;g.defisReussis=(g.defisReussis||0)+1;echo(g,'Défi du sponsor réussi : '+D.t.toLowerCase()+'. Prime : +'+D.prime+' po.');g.defi=Object.assign(nouveauDefi(S,T),{fin:(S.jour||0)+5});g.defiOk={t:D.t,prime:D.prime,j:S.jour};return}
+  if((S.jour||0)+1>=d.fin)g.defi=Object.assign(nouveauDefi(S,T),{fin:(S.jour||0)+5})}
+function missionsApres(S,T,res,moi,eux,k){defiSponsor(S,T,res,k);const g=G(S,T);if(!g||!g.missions||res.amical)return;
   const gagne=res.score[k]>res.score[1-k],contre=!!(moi&&eux&&batT(moi.tactique,eux.tactique));
   MISSIONS.forEach(m=>{if(g.missions[m.k])return;const ok=m.k==='contre'?gagne&&contre:m.ok(S,T);if(!ok)return;
     g.missions[m.k]=1;T.or+=m.po;echo(g,'Mission accomplie : '+m.t.split(' :')[0].replace(/\.$/,'')+'. +'+m.po+' po.'+(MISSIONS.every(x=>g.missions[x.k])?' Les trois missions sont faites : vous connaissez l\'essentiel !':''))})}
@@ -2338,7 +2357,7 @@ function passerIntersaison(S){
   H.forEach(moi=>{G(S,moi).inter={hausses:haussesDe[moi.id],partis:partisDe[moi.id],recues:[],faits:0,journal:[],carriere:S.multi?carriere.par[moi.id]:carriere,mouv:mv||null}});
   H.forEach(moi=>{const g=G(S,moi);
   g.inter.arrivees=genererArrivees(S,moi);
-  g.sponsor=null;g.offresSponsor=offresSponsor();
+  g.sponsor=null;g.offresSponsor=offresSponsor();delete g.defi;delete g.defiOk;g.defisReussis=0;
   g.candidats=candidatsStaff(3+attractivite(S,moi).palier);
   g.rapport=null;if(S.multi)g.dep=0});
   S.opts={};

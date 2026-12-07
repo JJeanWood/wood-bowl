@@ -510,6 +510,18 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 3. Halfelins (futur peuple) : 3 portraits d'essai (A, B, C) dans `apercus`, à choisir ; oreilles rondes ou pointues à décider.
 4. Idées déjà validées, pas encore faites : carte brillante (match à 10/10), remise des prix de fin de saison dans la gazette, nouveaux peuples.
 
+## Rendre les progrès visibles (07/12, fin d'après-midi) — dans le Labo
+Choisi par Juju : tout, sauf « le joueur à suivre ».
+- **Révélation d'une signature** retravaillée : écran sombre teinté de sa couleur, l'emblème jaillit (rayons qui tournent, étincelles), la carte se retourne avec un « clac », le nom s'écrit lettre par lettre, puis le texte et le bouton. Ne se rejoue pas si l'écran se redessine (`decouvJouee`). Respecte « réduire les animations ».
+- **« Niveau supérieur ! »** après le match quand un plan gagne un palier de maîtrise : emblème (ou pastille de couleur du plan) dans les rayons, barre qui se remplit, « Brouillon → Rodée », le nouveau pouvoir (palier de signature, pouvoir de « Signature » des plans classiques, ou +n %).
+- **Barre de maîtrise** sous la roue (onglet Match), avec ses trois crans et « « Rodée » dans environ 3 matchs » ; dorée et brillante au sommet.
+- **Bilan de la semaine d'entraînement** après le match : jusqu'à 8 joueurs, « +2 VIT » qui pulse, « ★ note de poste 60 » (dizaine franchie à partir de 50), « plafond atteint », et les **paliers de carrière** (10, 25, 50, 100, 150, 200, 300 matchs ; premier but, 10, 25, 50, 100, 150 buts). Plusieurs journées sans ouvrir la gazette : les bilans se cumulent en un seul. En ligue : comparé à ce que l'appareil avait vu la dernière fois (`wb-snap-<ligue>`).
+- **Badges de carrière** sur la carte du joueur (🏅 25 matchs, ⚽ 10 buts).
+- **Chiffres qui roulent** : la caisse défile vers sa nouvelle valeur (vert si ça monte, rouge si ça baisse), avec un petit bruit de pièce. **Tampons** « Blessé » / « Suspendu » qui claquent sur la carte la première fois qu'on les voit. (Les transitions entre onglets existaient déjà.)
+- **La série (gameplay)** : 3 victoires de suite ou plus en championnat → l'équipe est « en feu » (🔥3 au classement et sur l'affiche) : +3 % en attaque et en défense, expliqué dans « Pourquoi ? » (composition). S'éteint au premier nul ou à la première défaite ; remise à zéro chaque saison. Vaut aussi pour les clubs de l'ordinateur.
+- **Défis du sponsor (gameplay)** : un club sous contrat reçoit un défi valable 4 matchs, choisi sans hasard (gagner 2 de suite, marquer 4 buts, gagner en encaissant 1 but au plus, gagner à domicile, gagner de 3 buts, ne pas perdre 3 fois de suite), prime 12 à 25 po. Réussi ou expiré, un autre arrive. Affiché dans la carte « Aujourd'hui » et dans Club › Sponsor. Environ 1,5 défi réussi par saison.
+- Non-régression du solo : les parties diffèrent seulement par la série et les défis (vérifié en les désactivant : identique).
+
 ## Ergonomie et envie de revenir (07/12, après-midi) — dans le Labo
 Choisi par Juju parmi les pistes proposées (tout sauf le face-à-face entre amis). Le match en accéléré reste tel quel.
 - **Carte « Aujourd'hui »** en tête de l'onglet Match : la seule chose à faire maintenant, avec son bouton (décision en attente › point à régler › mission d'apprentissage › conseil de Barnabus › « Tout est prêt »). Dessous : « ✓ Prêt pour le match » / « ⚠ n points à régler » (ouvre la feuille de match) et « Régler comme le coach ». `carteAujourdhui` (jeu.js).
