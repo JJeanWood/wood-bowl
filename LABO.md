@@ -510,6 +510,13 @@ Tiré de l'analyse « ce qui marche dans Football Manager, Blood Bowl, MPG et Ha
 3. Halfelins (futur peuple) : 3 portraits d'essai (A, B, C) dans `apercus`, à choisir ; oreilles rondes ou pointues à décider.
 4. Idées déjà validées, pas encore faites : carte brillante (match à 10/10), remise des prix de fin de saison dans la gazette, nouveaux peuples.
 
+## Des légendes plus fortes (07/12, 18 h) — dans le Labo
+Juju trouvait les légendes « pas folles ». Mesure : à l'arrivée, note de poste médiane 71 (65 à 85), soit le haut d'une 4e division mais un joueur ordinaire dès la 3e (titulaires : médiane 64, top 10 % 74, meilleur 80 ; en 1re : médiane 78, top 10 % 86-88).
+- Désormais, à la création d'une légende, chaque note monte selon son poids pour le poste (`POIDS_POSTE`) : 10 points sur la note la plus utile, plus 6 par division au-dessus de la 4e ; plafonds relevés d'autant ; notes jusqu'à 99. `LEG_BOOST=[10,6]` (legendes.js).
+- Résultat (note de poste médiane des 36 légendes, contre le top 10 % des titulaires de la division) : 4e : 79 (contre 64) ; 3e : 83 (74) ; 2e : 86 (83) ; 1re : 87 (86), max 94. La légende médiane est partout dans le top 10 %.
+- Légendes des amis (en ligue, division unique) : de 72 à 86, l'écart entre elles ne change pas. Salaires presque inchangés (6 po, jusqu'à 8 en 1re division).
+- Seules les nouvelles légendes en profitent : celles déjà dans un club ne changent pas.
+
 ## La roue rangée (07/12, 17 h) — dans le Labo
 Idée de Juju : ranger les stratégies dans les ronds de la roue, et y préparer aussi celles de l'adversaire.
 - Chaque **rond de couleur contient un plan** : le plan de base, ou une signature de cette couleur (son emblème remplace la pastille, son nom dessous). Le **centre** range les plans neutres : Équilibré, la Lecture du jeu, le Chaos.
