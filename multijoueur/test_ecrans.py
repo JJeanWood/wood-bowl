@@ -201,6 +201,7 @@ async def main():
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.mode") == 'valid' and 'Délai maximal' in await txt(), 'rythme « dès que tout le monde a validé »')
         verifier(await pg.locator('[data-l="onglet"][data-v="mercato"]').count() == 0 and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0, 'plus d\'onglets Ligue et Mercato en double'); await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(400); await clic('nav [data-act="vue"][data-v="marche"]'); await pg.wait_for_timeout(300)
         if await pg.locator('[data-l="valider"][data-v="mercato"]').count():
+            await pg.wait_for_timeout(1600)  # un appui dans la 1re seconde et demie après l'apparition de l'étape est ignoré (double appui)
             await clic('[data-l="valider"][data-v="mercato"]'); await pg.wait_for_timeout(300)
             if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]')
             await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')

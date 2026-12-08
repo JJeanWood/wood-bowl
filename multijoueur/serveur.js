@@ -221,6 +221,7 @@ function reglagesPropres(src,avantDepart){
   if(r.allerSimple!==undefined)o.allerSimple=!!r.allerSimple;
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
+  if(r.iaFairplay!==undefined)o.iaFairplay=!!r.iaFairplay; /* clubs de l'ordinateur fair-play : Prudent, sans ciblage */
   if(r.amical!==undefined)o.amical=!!r.amical;
   if(r.playoffs!==undefined)o.playoffs=!!r.playoffs; /* LABO : la Semaine du Gourdin (playoffs), activée par défaut */
   if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;

@@ -64,7 +64,7 @@ function histoDuel(S,A,B){const H=(S.hist||[]).filter(h=>(h.d===A.id&&h.e===B.id
   let a=0,b=0,n=0;H.forEach(h=>{const sa=h.d===A.id?h.sc[0]:h.sc[1],sb=h.d===A.id?h.sc[1]:h.sc[0];if(sa>sb)a++;else if(sb>sa)b++;else n++});
   if(!a&&!b)return H.length+'e confrontation : que des nuls jusqu\'ici ('+H.length+').';const v=x=>x?pl(x,'victoire'):'aucune victoire';return H.length+'e confrontation : '+A.court+' '+v(a)+', '+B.court+' '+v(b)+(n?', '+pl(n,'nul')+'':'')+'.'}
 /* LABO : ce que les choix de l'entraîneur ont changé pendant le match (une ligne par choix, + ou −) */
-function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext]||null;const nt=k=>typeof nomTacPour==='function'?nomTacPour(vw,k):(TACTIQUES[k]||{}).nom||k;
+function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext]||null;const nt=k=>S.amicalMasque?'un plan tenu secret':typeof nomTacPour==='function'?nomTacPour(vw,k):(TACTIQUES[k]||{}).nom||k;
   if(res.duel){if(res.duel[i])L.push(['+','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') a contré le leur : +7 %.']);else if(res.duel[o])L.push(['−','Leur plan a contré le vôtre ('+nt(res.tactique[i]).toLowerCase()+').'])}
   (res.ev||[]).filter(e=>(e.k==='miTemps'||e.k==='ballet')&&e.c===i).forEach(e=>L.push(['·',(e.k==='ballet'?'Le Ballet a changé de figure':'Votre plan de mi-temps est entré en jeu')+' : '+nt(e.t).toLowerCase()+'.']));
   (res.marques||[]).filter(m=>m.c===i).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
@@ -94,7 +94,7 @@ const BREVES=["Petites annonces : échange bouclier peu servi contre béquilles.
 /* ---------- Construction d'un numéro ---------- */
 function phraseEvt(S,res,e,prev){
   const A=S.teams[res.dom],B=S.teams[res.ext];const eq=e.c===0?A:B,ad=e.c===0?B:A;
-  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':(e.nt||'').toLowerCase()};
+  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':S.amicalMasque?'un autre plan, tenu secret':(e.nt||'').toLowerCase()};
   let cat=e.k;if(e.k==='but')cat=e.p?'butPasse':e.poste==='Cogneur'?'butCogneur':'but';
   if(e.jambe)cat=e.feu>=3?'jambeFeu':'jambe';
   let t=ph(S,cat,o);
@@ -177,7 +177,7 @@ function analyse(S,res,x){
   else if(c==='prudent')L.push('Consigne prudente : '+pl(st.blSubies,'blessé')+' dans vos rangs, au prix d\'une attaque plus timide.');
   else if(st.jaunes||st.expuls)L.push('Discipline : '+cart+' contre vous.');
   // plan de jeu
-  if(res.tactique){const vw=S.teams[x.moi||0],tn=nomTacPour(vw,res.tactique[i]).toLowerCase(),to=nomTacPour(vw,res.tactique[o]).toLowerCase();
+  if(res.tactique){const vw=S.teams[x.moi||0],tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),to=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase();
     if(res.duel[i])L.push(choisir(S,'tacG',["Votre {a} a pris le dessus sur leur {b} : bonus de 7 % pour vous.","Bien vu : votre {a} a désarmé leur {b}.","Leur {b} n'avait pas de réponse à votre {a}."]).replace('{a}',tn).replace('{b}',to));
     else if(res.duel[o])L.push(choisir(S,'tacP',["Leur {b} a contré votre {a} : avantage pour eux.","Votre {a} est tombé pile sur leur {b}, son pire ennemi.","Mauvaise pioche : leur {b} était taillé pour battre votre {a}."]).replace('{a}',tn).replace('{b}',to));
     else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","Votre {a} contre leur {b} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni votre {a} ni leur {b} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."]).replace(/\{a\}/g,tn).replace(/\{b\}/g,to));}
@@ -268,9 +268,10 @@ function articleDe(S,res,C){
   const paras=[];let prev={nous:0,eux:0};
   res.pre.forEach(e=>paras.push({m:'Avant-match',t:phraseEvt(S,res,e,prev)}));
   /* LABO : les signatures entrent en scène */
-  [0,1].forEach(k=>{const t=(res.tac0||[])[k];if(!t||!SCHEMAS[t])return;const T=k===0?A:B,n=(res.sigN||[])[k]||0;
+  /* match amical : on ne dévoile ni les plans ni les signatures */
+  if(!S.amicalMasque)[0,1].forEach(k=>{const t=(res.tac0||[])[k];if(!t||!SCHEMAS[t])return;const T=k===0?A:B,n=(res.sigN||[])[k]||0;
     paras.push({m:'Avant-match',sig:true,c:k,t:n>=3?SCHEMAS[t].surnom.charAt(0).toUpperCase()+SCHEMAS[t].surnom.slice(1)+' de '+T.court+' sont de sortie : « '+SCHEMAS[t].nom+' », leur signature.':T.court+' joue « '+SCHEMAS[t].nom+' »'+(n>=2?', une signature maîtrisée.':'.')})});
-  const SG=(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
+  const SG=S.amicalMasque?[]:(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);
   res.ev.forEach(e=>{while(restes.length&&restes[0].m<=e.m){const x=restes.shift();paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)})}
     const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0});if(e.s)sc=[e.s[0],e.s[1]]});
