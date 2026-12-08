@@ -537,10 +537,11 @@ PORTRAITS.halfelin={std:['halfelin_m1','halfelin_m3'],jeune:['halfelin_m2'],vete
 PORTRAITS_F.halfelin={std:['halfelin_f1','halfelin_f2'],jeune:['halfelin_f2'],veteran:['halfelin_f3']};
 function aPortraitF(race,type){const R0=PORTRAITS_F[race];return!!(R0&&((R0[type]&&R0[type].length)||(type==='std'&&R0.std.length)))}
 /* LABO (08/12) : portraits des magiciens (un jeu par peuple et par sexe) */
-const PORTRAITS_MAGE={humain:{m:['mage/humain_m'],f:['mage/humain_f']},orque:{m:['mage/orque_m'],f:['mage/orque_f']},nain:{m:['mage/nain_m'],f:['mage/nain_f']},elfe:{m:['mage/elfe_m'],f:['mage/elfe_f']},elfenoir:{m:['mage/elfenoir_m'],f:['mage/elfenoir_f']},gobelin:{m:['mage/gobelin_m'],f:['mage/gobelin_f']},halfelin:{m:['mage/halfelin_m'],f:['mage/halfelin_f']}};
+const PORTRAITS_MAGE={elfe:{m:['mage/elfe_m'],f:['mage/elfe_f']},elfenoir:{m:['mage/elfenoir_m'],f:['mage/elfenoir_f']}}; /* les autres peuples arrivent avec le lot d'images suivant ; en attendant, portrait ordinaire */
 const typePortrait=p=>p.poste==='Magicien'?'mage':p.veteran?'veteran':p.jeune&&!p.saisons?'jeune':'std';
 function choisirPortrait(S,race,type,sexe,espece){
-  if(type==='mage'){const M=PORTRAITS_MAGE[race]||PORTRAITS_MAGE.humain;const pool=(M[sexe]&&M[sexe].length)?M[sexe]:M.m;const{actifs}=portraitsPris(S);const mn=Math.min(...pool.map(k=>actifs[k]||0));return pick(pool.filter(k=>(actifs[k]||0)===mn))}
+  if(type==='mage'&&!PORTRAITS_MAGE[race])type='std';
+  if(type==='mage'){const M=PORTRAITS_MAGE[race];const pool=(M[sexe]&&M[sexe].length)?M[sexe]:M.m;const{actifs}=portraitsPris(S);const mn=Math.min(...pool.map(k=>actifs[k]||0));return pick(pool.filter(k=>(actifs[k]||0)===mn))}
   if(race==='mastodonte'){const pool=PORTRAITS_MASTO[espece]||[].concat(...Object.values(PORTRAITS_MASTO));const{actifs}=portraitsPris(S);const m=Math.min(...pool.map(k=>actifs[k]||0));return pick(pool.filter(k=>(actifs[k]||0)===m))}
   const R0=(sexe==='f'&&PORTRAITS_F[race]&&PORTRAITS_F[race].std.length?PORTRAITS_F[race]:PORTRAITS[race])||PORTRAITS.humain;let pool=(R0[type]&&R0[type].length)?R0[type]:R0.std;
   const{actifs,anciens,miens}=portraitsPris(S);
