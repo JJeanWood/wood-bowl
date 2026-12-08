@@ -760,6 +760,7 @@ function rangActuel(S,T){const cl=S.teams.slice().sort((a,b)=>(b.pts||0)-(a.pts|
 function optsIA(S,id,advId){const o=optsIA0(S,id,advId),T=S.teams[id];
   if(T&&T.strat&&T.strat.carnet.length){const m=(calJour(S)||[]).find(x=>x.includes(id));const P=onzeDe(T).tit.filter(p=>!p.temp);const L=schemasPossibles(T,P,{dom:m?m[0]===id:true});if(L.length&&R()<.7)o.tactique=pick(L)}
   if(R()<.3)o.mt={mene:pick(['pressing','sol','aerien']),devant:'mur'};
+  if(S.multi&&S.reglages&&S.reglages.iaFairplay){o.consigne='prudent';o.ordres={};o.marque=null} /* ligue : clubs de l'ordinateur fair-play */
   return o}
 function optsIA0(S,id,advId){
   const T=S.teams[id];const ia=T.ia||IA_NEUTRE;const c=coachDe(S,T);
@@ -1328,8 +1329,8 @@ function expliquerMatch(S,res,i){
       case'effectif':return pour?'Ils ont dû aligner '+pl(res.stag[o],'stagiaire')+' faute de joueurs valides.':'Vous avez dû aligner '+pl(res.stag[i],'stagiaire')+' faute de joueurs valides.';
       case'etats':return pour?(res.etats[i].length?'Votre composition vous donnait : '+[...new Set(res.etats[i])].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+[...new Set(res.etatsMal[o])].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+[...new Set(res.etatsMal[i])].join(', ')+'.':'Leur composition leur donnait : '+[...new Set(res.etats[o])].join(', ')+'.');
       case'strat':return pour?'Votre stratège avait vu juste sur leur consigne, et vous l\'avez suivi.':'Leur stratège avait vu juste sur votre consigne.';
-      case'plan':{const vw=S.teams[i===0?res.dom:res.ext],t={nom:nomTacPour(vw,res.tactique[i])},u={nom:nomTacPour(vw,res.tactique[o])};return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
-      case'duel':{const vw=S.teams[i===0?res.dom:res.ext],t=nomTacPour(vw,res.tactique[i]).toLowerCase(),u=nomTacPour(vw,res.tactique[o]).toLowerCase();return pour?'Votre '+t+' contrait leur '+u+' : +7 % pour vous.':'Leur '+u+' contrait votre '+t+' : +7 % pour eux.'}
+      case'plan':{const vw=S.teams[i===0?res.dom:res.ext],t={nom:S.amicalMasque?'tenu secret':nomTacPour(vw,res.tactique[i])},u={nom:S.amicalMasque?'tenu secret':nomTacPour(vw,res.tactique[o])};return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
+      case'duel':{const vw=S.teams[i===0?res.dom:res.ext],t=(S.amicalMasque?'plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),u=(S.amicalMasque?'plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase();return pour?'Votre '+t+' contrait leur '+u+' : +7 % pour vous.':'Leur '+u+' contrait votre '+t+' : +7 % pour eux.'}
       case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
@@ -1643,7 +1644,7 @@ function defiEntreAmis(S,da,db,N){
   return{res,art,A,B,moiDom:true,stats:{v:v/N,n:n/N,d:d/N,bp:bp/N,bc:bc/N,N}}}
 function jouerAmical(S,ordres){
   S.amicalDu=S.saison;
-  const C=JSON.parse(JSON.stringify(S));C.amicalDu=S.saison;C.calendrier[0]=C.calendrier[C.calendrier.length-1].map(x=>x.slice());
+  const C=JSON.parse(JSON.stringify(S));C.amicalDu=S.saison;C.amicalMasque=true; /* la gazette de l'amical ne nomme ni plans ni signatures */C.calendrier[0]=C.calendrier[C.calendrier.length-1].map(x=>x.slice());
   const out=jouerJournee(C,ordres);courant(S);
   if(!out)return null;
   const H=humains(S);

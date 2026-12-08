@@ -364,10 +364,12 @@ const carteDraft=carteEnchere;
 const modeValid=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{});return r.mode==='valid'&&!(r.rythmeMin>0)};
 const cleEtape=()=>{const L=LG.L;return(L.phase==='inter'?'inter':L.etape)+'-'+L.version};
 /* draft : « J'ai fini mes mises » (toujours proposé, quel que soit le rythme) ; quand tous les clubs ont fini, le tour se clôt tout de suite */
-function blocValiderDraft(D,moi){if(LG.L.phase==='pause'||!moi)return'';const etape='draft-'+D.tour,ok=moi.gest&&moi.gest.valide===etape+'-'+LG.L.version;
+function blocValiderDraft(D,moi){if(LG.L.phase==='pause'||!moi)return'';noterEtape('draft-'+D.tour+'-'+LG.L.version);const etape='draft-'+D.tour,ok=moi.gest&&moi.gest.valide===etape+'-'+LG.L.version;
   return'<div class="panneau lg-valider">'+(ok?'<b>✓ C\'est noté, vous avez fini.</b><p class="note">On attend les autres. Vous pouvez encore changer vos mises jusqu\'à la clôture du tour.</p>'
     :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>J\'ai fini mes mises</button><p class="note">Quand tout le monde a fini, le tour se clôt tout de suite, sans attendre l\'heure limite.</p>')+'</div>'}
-function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';
+/* un double appui ne doit pas valider l'étape qui vient de s'ouvrir : on note quand chaque étape apparaît à l'écran */
+function noterEtape(cle){if(LG.etapeCle!==cle){LG.etapeCle=cle;LG.etapeDepuis=Date.now()}}
+function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';noterEtape(etape+'-'+L.version);
   const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape();
   const lab={mercato:"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
   return'<div class="panneau lg-valider">'+(ok?'<b>✓ C\'est validé.</b><p class="note">On attend les autres. Vous pouvez encore tout modifier jusqu\'à la fin de l\'étape.</p>'
@@ -770,6 +772,7 @@ function vueRythme(){
     +(r.mode==='valid'?'<label class="lg-mini large">Délai maximal par étape'+sel('reg:delaiH',[[6,'6 h'],[12,'12 h'],[24,'24 h'],[48,'48 h']],r.delaiH||24)+'</label><label class="lg-mini large">La nuit (23 h à 8 h)'+sel('reg:nuit',[[1,'on attend 8 h'],[0,'on ne s\'arrête pas']],r.nuit===false?0:1)+'</label><p class="note">Chaque étape (mercato, préparation du match) se termine dès que tous les amis ont validé, sinon au bout du délai. Si tout le monde a validé, ça part tout de suite, même la nuit. Les jours et l\'heure ci-dessous ne servent plus.</p>':'')
     +'<label class="lg-mini large">Heure du coup d\'envoi'+sel('reg:heure',Array.from({length:24},(_,i)=>[i,i+' h']),r.heure)+'</label>'
     +'<label class="lg-mini large">Clôture du mercato'+sel('reg:mercatoAvantH',[[0,'au coup d\'envoi'],[2,'2 h avant le match'],[6,'6 h avant'],[12,'12 h avant'],[24,'la veille (24 h avant)'],[48,'48 h avant']],r.mercatoAvantH)+'</label>'
+    +'<label class="lg-mini large">Clubs de l\'ordinateur'+sel('reg:iaFairplay',[[0,'jouent comme ils veulent'],[1,'fair-play (Prudent, ne ciblent personne)']],r.iaFairplay?1:0)+'</label>'
     +'<label class="lg-mini large">Mercato de fin de saison (la pause entre deux saisons)'+sel('reg:interJ',[[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[5,'5 jours'],[7,'1 semaine'],[10,'10 jours'],[14,'2 semaines'],[21,'3 semaines']],r.interJ)+'</label>';
   if(L.phase==='inscriptions'){const nH=(LG.clubs||[]).filter(c=>c.user_id).length||1;h+='<label class="lg-mini large">Nombre de clubs'+sel('reg:taille',[[6,'6 clubs'],[8,'8 clubs'],[10,'10 clubs']],r.taille||6)+'</label><p class="note">Pour l\'instant '+nH+' ami'+(nH>1?'s':'')+' inscrit'+(nH>1?'s':'')+' : l\'ordinateur dirigera les autres clubs. S\'il y a plus d\'amis que de places, la ligue s\'agrandit d\'elle-même.</p>'}
   if(L.phase==='inscriptions')h+='<label class="lg-mini large">Matchs'+sel('reg:allerSimple',[[0,'aller et retour'],[1,'aller simple (saison deux fois plus courte)']],r.allerSimple?1:0)+'</label>';
@@ -833,7 +836,7 @@ document.addEventListener('change',ev=>{
   if(c==='ann:poste'){LG.annPoste=v;return}
   if(c==='draft:race'){LG.filtreR=v;rendre();return}
   if(c.startsWith('cs:')){LG.cs[c.slice(3)]=v;return}
-  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
+  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
 });
 function clubSaisi(){const f=LG.form;return{nom:f.club.trim(),couleur:f.couleur,peuple:f.peuple}}
 async function ouvrir(id){LG.id=id;LG.L=null;LG.clubs=[];LG.vue=null;LG.mises={};LG.saisie={};LG.signature='';LG.ordres=null;LG.gaz=null;LG.gazettes=[];LG.dernierEnvoi='';LG.ecran='ligue';LG.onglet='ligue';redessiner();await recharger(false)}
@@ -892,7 +895,8 @@ document.addEventListener('click',ev=>{
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;break;
     case'agenda':try{fichierAgenda()}catch(e){informer('Impossible','Le fichier d\'agenda n\'a pas pu être créé.')}return;
-    case'valider':{const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?'Le mercato est clos : voyez vos recrues et réglez votre équipe.':v.startsWith('draft-')?'Le tour de draft est clos : voyez vos recrues.':'La nouvelle saison commence.');else Son.jouer('piece')});
+    case'valider':{if(Date.now()-(LG.etapeDepuis||0)<1500)break; /* étape apparue il y a moins d'1,5 s : sans doute un double appui */
+      const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?'Le mercato est clos : voyez vos recrues et réglez votre équipe.':v.startsWith('draft-')?'Le tour de draft est clos : voyez vos recrues.':'La nouvelle saison commence.');else Son.jouer('piece')});
       if(v==='mercato'||v.startsWith('draft-')){
         /* montants tapés sans appuyer sur « Miser » : on les place avant de valider */
         const lot=(L.etat.draft?L.etat.draft.vivier:(LG.vue&&LG.vue.marche))||[],moi=LG.vue&&LG.vue.club,tour=L.etat.encheres&&L.etat.encheres.tour;
@@ -903,6 +907,7 @@ document.addEventListener('click',ev=>{
             async()=>{for(const x of ok){const r=await API.miser(L.id,moi.id,tour,x.p.id,x.m);if(!r.erreur){LG.mises[x.p.id]=x.m;delete LG.saisie[x.p.id]}}tout()});break}
         if(!Object.keys(LG.mises).length){demander('Valider sans miser ?','Vous n\'avez misé sur personne. Si vous vouliez miser, tapez le montant puis appuyez sur « Miser » avant de valider.','Valider sans miser',tout);break}
       }
+      if(v==='preparation'){demander('Votre équipe est prête ?','Le match se jouera dès que tous les clubs auront validé. D\'ici là, vous pouvez encore changer vos réglages.','Je suis prêt',tout);break}
       tout();break}
     case'annonce':{const cout=ANNONCE_PRIX_UI[v>1?2:1],po=LG.annPoste||'Coureur';demander((v>1?'Gros titres':'Petite annonce')+' : '+po.toLowerCase()+' ?','Coût : <b>'+cout+' po</b>. Les réponses arriveront avec vos prochaines offres privées, après le match.','Payer '+cout+' po',()=>{geste({k:'annonce',poste:po,niv:Number(v)},(r,ok)=>{if(ok){Son.jouer('piece');informer('Annonce parue',esc(r.msg||''))}})});break}
     case'prive':{const moi=monEquipe();const p=moi&&((moi.gest&&moi.gest.marcheP)||[]).find(x=>x.id===id);if(!p)break;

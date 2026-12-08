@@ -221,6 +221,7 @@ function reglagesPropres(src,avantDepart){
   if(r.allerSimple!==undefined)o.allerSimple=!!r.allerSimple;
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
+  if(r.iaFairplay!==undefined)o.iaFairplay=!!r.iaFairplay; /* clubs de l'ordinateur fair-play : Prudent, sans ciblage */
   if(r.amical!==undefined)o.amical=!!r.amical;
   if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;
   if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
