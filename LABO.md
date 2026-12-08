@@ -665,3 +665,9 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
   - « Éléphant rose » : l'adversaire attaque −5 % (espèce, `fx.peur`), −7 % s'il joue Brutal.
 - Mesuré (1 500 matchs, équipe Lecture) : 2,40 points par match au premier match contre un club, 2,50 au retour, 2,57 contre un club rancunier ; Adrakor 2,48, Toy Toy 2,52, Hugo Délire 2,56. Il monte en puissance au fil de la saison (matchs retour, Semaine du Gourdin).
 - Album des légendes : rubrique « Mastodontes ». La non-régression du solo change uniquement parce que la réserve de légendes compte une légende de plus (vérifié : identique sans L37).
+
+## Petits conforts de la ligue (08/12 soir), passés dans l'appli le soir même (main 1f79c12)
+- Match amical sans fuite : la copie de l'amical porte `amicalMasque` ; gazette (articles, comptes rendus) et page « Pourquoi ? » ne nomment ni plans ni signatures (« un plan tenu secret »), les paragraphes de signatures sont retirés.
+- Double appui : un appui sur un bouton de validation dans la seconde et demie qui suit l'apparition de l'étape est ignoré (`noterEtape`) ; « Mon équipe est prête » demande une confirmation.
+- Clubs de l'ordinateur fair-play : réglage du commissaire (Rythme de la ligue › Clubs de l'ordinateur) ; `S.reglages.iaFairplay` → consigne Prudent, aucun ordre, aucun marquage (`optsIA`).
+- Reporté : un code pour plusieurs appareils (il faut changer les règles d'accès de la base Supabase, à faire à tête reposée).
