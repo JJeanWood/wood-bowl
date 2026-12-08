@@ -636,3 +636,7 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 ## Renvoi d'un joueur : la moitié de sa valeur (08/12, nuit), sur la branche labo
 - Demande de Juju : même un joueur venu gratuitement doit valoir quelque chose ; un renvoi rapporte la moitié de la valeur actuelle du joueur (avant : 40 % de la valeur, plafonné à 40 % du prix payé).
 - Garde-fou conservé : rien avant 5 matchs du club (1 match joué pour un joueur gratuit). La moitié de la valeur d'un joueur de draft ≈ son prix de départ : on ne gagne de l'argent que si le joueur a progressé.
+
+## Ligue : « Prêt pour le match » renommé (08/12 matin), sur la branche labo
+- Juju croyait être annoncé « prêt » sans avoir validé : c'était la ligne de vérification de l'équipe (« ✓ Prêt pour le match » = aucun problème de composition), pas une validation.
+- En ligue, la ligne s'appelle « Vérification de l'équipe » et affiche « ✓ Rien à corriger ». Solo inchangé.
