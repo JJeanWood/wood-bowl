@@ -1004,6 +1004,8 @@ const LEG_K={delire:1.155,sangAtt:1.10,sangCast:1.2,folieAtt:1.15,foliePoss:.005
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)+(aPouvoir(P,'maitre')?LEG_K.maitrePoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
+  /* LABO : l'esprit de revanche de la Lanterne rouge, pour son premier match de la saison suivante contre le premier de la ligue */
+  C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
   /* LABO : la rivalité entre les deux clubs (plus de coups) */
   {const rv=rivNiv(S,TA.id,TB.id);C[0].rival=C[1].rival=rv}
   /* LABO : les états secrets (passifs) et les effets d'avant-match des schémas */
@@ -1478,6 +1480,7 @@ function jouerJournee(S,ordres){
   /* LABO : en ligue, chaque saison commence par un match amical qui ne compte pas */
   if(S.multi&&S.jour===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false))return jouerAmical(S,ordres);
   const H=humains(S);const jour=S.jour;
+  const po=!!(S.po&&jour>=S.po.debut); /* LABO : un tour de la Semaine du Gourdin (playoffs) */
   /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (le pilote automatique ne prend la main qu'après deux matchs d'absence) */
   if(S.multi)H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
     if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
@@ -1488,7 +1491,7 @@ function jouerJournee(S,ordres){
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   S.teams.forEach(T=>entrainer(T));
   S.teams.forEach(T=>{if(!estH(T))choisirTitulaires(T)});
-  const pr=jour>=S.calendrier.length-2; /* les deux dernières journées se jouent sous pression */
+  const pr=po||jour>=S.calendrier.length-2; /* les deux dernières journées (et les playoffs) se jouent sous pression */
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
@@ -1499,6 +1502,8 @@ function jouerJournee(S,ordres){
   const matchDe={};
   resultats.forEach(res=>{
     const A=S.teams[res.dom],B=S.teams[res.ext];const[a,b]=res.score;
+    matchDe[res.dom]=res;matchDe[res.ext]=res;
+    if(po)return; /* LABO : les playoffs ne touchent pas au classement de la saison */
     A.j++;B.j++;A.bp+=a;A.bc+=b;B.bp+=b;B.bc+=a;
     /* LABO : les à-côtés de la saison (trophées de fin de saison sans rapport avec le classement) */
     [A,B].forEach((T,k)=>{const x=T.sst||(T.sst={}),st=res.st[k];x.sortis=(x.sortis||0)+st.blInfl;x.cartons=(x.cartons||0)+st.jaunes+2*st.expuls;x.buts=(x.buts||0)+a+b;
@@ -1506,7 +1511,6 @@ function jouerJournee(S,ordres){
     if(a>b){A.g++;A.pts+=3;B.p++}else if(a<b){B.g++;B.pts+=3;A.p++}else{A.n++;B.n++;A.pts++;B.pts++}
     /* LABO : la série. 3 victoires de suite ou plus : l'équipe est « en feu » (+3 % au match suivant) ; elle s'éteint au premier faux pas */
     A.serie=a>b?(A.serie||0)+1:0;B.serie=b>a?(B.serie||0)+1:0;
-    matchDe[res.dom]=res;matchDe[res.ext]=res;
   });
   const infPar={};
   S.teams.forEach(T=>{
@@ -1527,13 +1531,15 @@ function jouerJournee(S,ordres){
       else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
     });
   });
-  const cup=jouerCoupe(S,jour,mes);
+  const cup=po?null:jouerCoupe(S,jour,mes);
+  if(S.lanterne)revancheFaite(S,resultats);
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
   H.forEach(T=>{const res=matchDe[T.id];if(res)missionsApres(S,T,res,mes[T.id],optsDe(res.dom===T.id?res.ext:res.dom),res.dom===T.id?0:1)});
   S.jour++;H.forEach(T=>{const g=G(S,T);g.choix.pot=false;g.choix.marque=null});
-  if(S.jour>=S.calendrier.length){
-    S.fini=true;const cl=classement(S);const nT=S.teams.length;const AR=divDe(S).argent;let tro=null,cote=null;
+  if(po){const fin=suitePO(S,resultats);H.forEach(T=>{nums[T.id].po=vuePO(S,T,jour);if(fin)nums[T.id].poFin=vuePOFin(S,T)});if(fin){S.fini=true;passerIntersaison(S);pepiteLanterne(S,nums)}H.forEach(T=>{nums[T.id].solde=T.or})}
+  else if(S.jour>=S.calendrier.length){
+    const avecPO=poActif(S);if(!avecPO)S.fini=true;const cl=classement(S);const nT=S.teams.length;const AR=divDe(S).argent;let tro=null,cote=null;
     H.forEach(T=>{
       const g=G(S,T),num=nums[T.id];const sp=sponsorDe(g.sponsor);
       const rang=cl.indexOf(T)+1;
@@ -1547,7 +1553,7 @@ function jouerJournee(S,ordres){
       num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T),objPres};
       if(!S.multi&&rang===1&&(S.div||4)===1&&T===S.teams[0])num.final.legendes=matchDesLegendes(S,T);num.solde=T.or;
     });
-    passerIntersaison(S);
+    if(avecPO){lancerPO(S,cl);H.forEach(T=>{nums[T.id].final.po=vuePO(S,T,null)})}else passerIntersaison(S);
   }
   H.forEach(T=>{
     const g=G(S,T),num=nums[T.id];
@@ -1556,7 +1562,8 @@ function jouerJournee(S,ordres){
     if(!S.multi){S.gazettes.push(num);if(S.gazettes.length>14)S.gazettes.shift()}
   });
   let commune=null;
-  if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true}
+  if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true;
+    if(S.po&&(po||S.po.tour===1&&!po)){commune.po=vuePO(S,{id:-1},po?jour:null);if(po&&S.po.fin)commune.poFin=vuePOFin(S,{id:-1})}}
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
   rumeurMarche(S);
   avancerChine(S);majLivre(S);
@@ -1564,6 +1571,75 @@ function jouerJournee(S,ordres){
   if(S.multi)preparerPrets(S);
   return S.multi?{par:nums,commune}:nums[H[0].id];
 }
+/* ---------- LABO (08/12, idée de Juju) : la Semaine du Gourdin, les playoffs de fin de saison en ligue ----------
+   Le classement de la saison ne bouge pas : le premier reste premier de la ligue (Bol de Bois, prime, Casque de Krom la 1re saison, +5 de ferveur).
+   Ensuite, deux tours en match simple (le mieux classé reçoit ; nul : prolongation, légèrement à l'avantage du mieux classé) :
+   - tableau d'honneur, les 4 premiers : demi-finales 1-4 et 2-3, puis finale et match pour la 3e place. Le vainqueur est « champion de la Semaine du Gourdin ».
+   - tableau du bas, la Coupe de la Cuillère : les 4 derniers à 8 ou 10 clubs (demi-finales puis finale) ; à 6 clubs, le 5e et le 6e en aller-retour.
+     À 10 clubs, le 5e et le 6e jouent un match de classement en aller-retour.
+   - le dernier de la saison reçoit la Lanterne rouge : un trophée pour rire, une pépite (jeune à 5 étoiles, gratuit), la priorité aux égalités
+     d'enchères jusqu'à la 1re journée suivante, et l'esprit de revanche (+5 %) pour son premier match contre le premier de la ligue. */
+const poActif=S=>!!S.multi&&!(S.reglages&&S.reglages.playoffs===false)&&S.teams.length>=4;
+const PO_PRIME={champion:30,cuillere:10};
+function palmares(S,T,t){if(!T||!estH(T))return;const g=G(S,T);(g.palmares=g.palmares||[]).push({t,saison:S.saison})}
+function lancerPO(S,cl){
+  const ids=cl.map(T=>T.id),haut=ids.slice(0,4),reste=ids.slice(4),bas=reste.length>=4?reste.slice(-4):[],milieu=reste.length>=4?reste.slice(0,reste.length-4):reste;
+  const M=[{k:'demi',lab:'Demi-finale',dom:haut[0],ext:haut[3]},{k:'demi',lab:'Demi-finale',dom:haut[1],ext:haut[2]}];
+  if(bas.length)M.push({k:'cdemi',lab:'Coupe de la Cuillère · demi-finale',dom:bas[0],ext:bas[3]},{k:'cdemi',lab:'Coupe de la Cuillère · demi-finale',dom:bas[1],ext:bas[2]});
+  if(milieu.length===2)M.push(bas.length?{k:'classA',lab:'Match de classement (aller)',dom:milieu[0],ext:milieu[1]}:{k:'cfinA',lab:'Coupe de la Cuillère · finale aller',dom:milieu[0],ext:milieu[1]});
+  S.po={debut:S.calendrier.length,tour:1,cl:ids,matchs:M,res:[],fin:null};S.calendrier.push(M.map(m=>[m.dom,m.ext]));
+  /* le premier de la ligue et la Lanterne rouge */
+  const prem=S.teams[ids[0]],der=S.teams[ids[ids.length-1]];
+  prem.pop=Math.min(100,(prem.pop||0)+5);palmares(S,prem,'Premier de la ligue (Bol de Bois)');
+  palmares(S,der,'Lanterne rouge');S.lanterne={club:der.id,champion:prem.id,saison:S.saison,revanche:false,pepite:false};
+}
+const rangPO=(S,id)=>S.po.cl.indexOf(id);
+/* qui passe ? (aller-retour : on additionne les buts du match aller) */
+function issuePO(S,m,score,aller){
+  let a=score[0],b=score[1];if(aller){a+=aller[1];b+=aller[0]} /* au retour, les rôles sont inversés */
+  if(a!==b)return{v:a>b?m.dom:m.ext,pen:false};
+  const meilleur=rangPO(S,m.dom)<rangPO(S,m.ext)?m.dom:m.ext,autre=meilleur===m.dom?m.ext:m.dom;
+  return{v:R()<.55?meilleur:autre,pen:true};
+}
+function suitePO(S,resultats){
+  const P=S.po,M=P.matchs;const out=M.map((m,i)=>{const r=resultats[i];const x=Object.assign({},m,{score:r.score.slice(),tour:P.tour});
+    if(m.k==='classA'||m.k==='cfinA'){x.aller=true;P.res.push(x);return x}
+    const is=issuePO(S,m,r.score,m.allerScore);x.v=is.v;x.pen=is.pen;x.p=x.v===m.dom?m.ext:m.dom;P.res.push(x);return x});
+  if(P.tour===1){
+    const dm=out.filter(x=>x.k==='demi'),cd=out.filter(x=>x.k==='cdemi');const tri=(a,b)=>rangPO(S,a)<rangPO(S,b)?[a,b]:[b,a];
+    const M2=[];{const[w1,w2]=tri(dm[0].v,dm[1].v),[l1,l2]=tri(dm[0].p,dm[1].p);M2.push({k:'finale',lab:'Finale de la Semaine du Gourdin',dom:w1,ext:w2},{k:'petite',lab:'Match pour la 3e place',dom:l1,ext:l2})}
+    if(cd.length){const[w1,w2]=tri(cd[0].v,cd[1].v),[l1,l2]=tri(cd[0].p,cd[1].p);M2.push({k:'cfinale',lab:'Coupe de la Cuillère · finale',dom:w1,ext:w2},{k:'cpetite',lab:'Coupe de la Cuillère · petite finale',dom:l1,ext:l2})}
+    out.filter(x=>x.aller).forEach(x=>M2.push({k:x.k==='classA'?'classR':'cfinR',lab:x.k==='classA'?'Match de classement (retour)':'Coupe de la Cuillère · finale retour',dom:x.ext,ext:x.dom,allerScore:x.score}));
+    P.tour=2;P.matchs=M2;S.calendrier.push(M2.map(m=>[m.dom,m.ext]));return false}
+  /* fin de la Semaine du Gourdin */
+  const AR=divDe(S).argent,f=out.find(x=>x.k==='finale'),c=out.find(x=>x.k==='cfinale'||x.k==='cfinR');
+  P.fin={champion:f.v,finaliste:f.p,cuillere:c?c.v:null};P.tour=3;P.matchs=[];
+  const Ch=S.teams[f.v];Ch.or+=Math.round(PO_PRIME.champion*AR);Ch.pop=Math.min(100,(Ch.pop||0)+3);palmares(S,Ch,'Champion de la Semaine du Gourdin');
+  if(c){const Cu=S.teams[c.v];Cu.or+=Math.round(PO_PRIME.cuillere*AR);palmares(S,Cu,'Coupe de la Cuillère')}
+  return true;
+}
+const nomC=(S,id)=>S.teams[id]?S.teams[id].court:'?';
+function vuePO(S,T,jour){const P=S.po;if(!P)return null;
+  const res=P.res.map(x=>({lab:x.lab,dom:nomC(S,x.dom),ext:nomC(S,x.ext),score:x.score,v:x.v!=null?nomC(S,x.v):null,pen:!!x.pen,aller:!!x.aller,moi:x.dom===T.id||x.ext===T.id,tour:x.tour}));
+  const prochain=(P.matchs||[]).map(m=>({lab:m.lab,dom:nomC(S,m.dom),ext:nomC(S,m.ext),moi:m.dom===T.id||m.ext===T.id}));
+  const dernier=jour==null?null:res.filter(x=>x.moi&&x.tour===P.tour-(P.fin?0:1)).pop()||null;
+  return{tour:jour==null?0:(P.fin?2:P.tour-1),res,prochain,dernier,lanterne:S.lanterne&&S.lanterne.saison===S.saison?nomC(S,S.lanterne.club):null,premier:nomC(S,P.cl[0])};
+}
+function vuePOFin(S,T){const f=S.po&&S.po.fin;if(!f)return null;
+  return{champion:nomC(S,f.champion),finaliste:nomC(S,f.finaliste),cuillere:f.cuillere!=null?nomC(S,f.cuillere):null,premier:nomC(S,S.po.cl[0]),lanterne:S.lanterne?nomC(S,S.lanterne.club):null,
+    moi:{champion:f.champion===T.id,cuillere:f.cuillere===T.id,premier:S.po.cl[0]===T.id,lanterne:!!(S.lanterne&&S.lanterne.club===T.id)},
+    primes:{champion:Math.round(PO_PRIME.champion*divDe(S).argent),cuillere:Math.round(PO_PRIME.cuillere*divDe(S).argent)}};
+}
+/* la pépite de la Lanterne rouge : un jeune à 5 étoiles de potentiel, gratuit, qui arrive à l'intersaison */
+function pepiteLanterne(S,nums){const L=S.lanterne;if(!L||L.pepite)return;L.pepite=true;const T=S.teams[L.club];if(!T)return;
+  const p=jeuneDuPays(S,pick(RACE_IDS));STATS.forEach(k=>{p.cap[k]=clamp(p[k]+22,p[k],95)});p.pepite=true;arriver(p,0);
+  let txt;if(T.joueurs.length<MAX_EFFECTIF){T.joueurs.push(p);varierTetes(T,p);txt=p.nom+', une jeune pépite ('+p.poste.toLowerCase()+', '+p.age+' ans, 5 étoiles de potentiel), rejoint votre club gratuitement. On croit en vous.'}
+  else{T.or+=20;txt='Une jeune pépite voulait vous rejoindre, mais votre effectif est complet : son club formateur vous verse 20 po de dédommagement.'}
+  L.pepiteTxt=txt;if(nums&&nums[T.id]&&nums[T.id].poFin)nums[T.id].poFin.pepite=txt}
+/* priorité aux égalités d'enchères pour la Lanterne rouge, jusqu'à la 1re journée de la saison suivante */
+const prioLanterne=(S,T)=>!!(S.lanterne&&T&&S.lanterne.club===T.id&&(S.saison===S.lanterne.saison||(S.saison===S.lanterne.saison+1&&S.jour<1)));
+const revancheDue=(S,a,b)=>!!(S&&S.lanterne&&!S.lanterne.revanche&&S.saison===S.lanterne.saison+1&&S.phase==='saison'&&S.lanterne.club===a&&S.lanterne.champion===b);
+function revancheFaite(S,resultats){const L=S.lanterne;if(!L||L.revanche||S.saison!==L.saison+1)return;if(resultats.some(r=>(r.dom===L.club&&r.ext===L.champion)||(r.ext===L.club&&r.dom===L.champion)))L.revanche=true}
 /* LABO : le match amical de début de saison. Il se joue sur une copie de la ligue : ni points, ni blessures, ni argent, ni fatigue.
    On affronte l'adversaire de la dernière journée (pas celui de la première), avec les réglages envoyés pour ce match. */
 /* LABO : les stages individuels, payants (idée de Juju). Un par joueur et par saison.
@@ -2490,7 +2566,7 @@ function accepterOffre(S,k,M){
 }
 function nouvelleSaison(S){try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}catch(e){} /* LABO : l'album constate les départs de l'intersaison */
   const H=humains(S);
-  S.saison++;S.jour=0;S.fini=false;S.phase='saison';
+  S.saison++;S.jour=0;S.fini=false;S.phase='saison';delete S.po;
   /* LABO : l'ancien joueur devenu entraîneur touche son salaire à partir de sa deuxième saison */
   S.teams.forEach(T=>ROLE_IDS.forEach(r=>{const s=T.staff&&T.staff[r];if(s&&s.ancien&&!s.sal)s.sal=STAFF_SAL[s.niv]}));
   /* LABO : la loi de la saison (choisie à l'intersaison, sinon tirée au sort) */

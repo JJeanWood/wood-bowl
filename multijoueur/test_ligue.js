@@ -6,7 +6,7 @@ const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
   '\nreturn {revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
-let erreurs=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
+let erreurs=0,nbPO=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 
@@ -85,7 +85,7 @@ function partie(E,seed,nH,taille,o){
       if(out.commune.amical){nbAmicaux++;verifier(JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]))===avantAmical&&S.jour===jourAvant,'le match amical ne change rien');
         H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.amical&&g.jour===0&&g.article.paras.length&&!g.comptes,'gazette du match amical pour '+T.nom)});
         verifier(out.commune.matchs.length===nT/2,'tous les clubs jouent le match amical');continue}
-      verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter','chaque club a joué un match');
+      verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter'||!!(S.po&&S.jour-1>=S.po.debut),'chaque club a joué un match');
       H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.article&&g.article.paras.length&&g.analyse.length&&Array.isArray(g.comptes),'gazette complète pour '+T.nom);
         verifier(Number.isFinite(T.or)&&Number.isFinite(T.pop),'caisse et ferveur valides');
         /* LABO : les suites du vestiaire (amendes, pacte…) tombent juste après la gazette, et sont annoncées au vestiaire */
@@ -100,6 +100,14 @@ function partie(E,seed,nH,taille,o){
       verifier(S.phase!=='saison'||S.jour===jourAvant+1,'la journée avance');
     }
     verifier(S.phase==='inter','intersaison atteinte');
+    /* LABO : la Semaine du Gourdin (playoffs) */
+    {const cl=E.classement(S).map(T=>T.id),P=S.po;nbPO++;
+      verifier(P&&P.fin&&cl.slice(0,4).includes(P.fin.champion)&&cl.slice(0,4).includes(P.fin.finaliste),'playoffs : champion et finaliste parmi les 4 premiers');
+      verifier(P&&P.res.length===(nT>=8?8:6)+(nT===10?2:0),'playoffs : nombre de matchs ('+(P&&P.res.length)+')');
+      verifier(P&&P.fin.cuillere!=null&&!cl.slice(0,4).includes(P.fin.cuillere),'playoffs : Coupe de la Cuillère gagnée par un club du bas');
+      verifier(S.calendrier.length===P.debut+2,'playoffs : deux tours');
+      verifier(S.lanterne&&S.lanterne.club===cl[cl.length-1]&&S.lanterne.champion===cl[0],'Lanterne rouge au dernier');
+      H.forEach(T=>{const g=E.G(S,T);if(T.id===cl[0])verifier((g.palmares||[]).some(x=>/Premier/.test(x.t)),'palmarès du premier')})}
     H.forEach(T=>{const I=E.G(S,T).inter;verifier(I&&Array.isArray(I.arrivees)&&I.carriere&&Array.isArray(I.carriere.retraites),'intersaison prête pour '+T.nom);
       for(let k=0;k<3&&I.arrivees.length;k++)E.appliquerAction(S,T,{k:'arrivee',i:0,oui:alea()<.5});
       if(T.joueurs.length>5){E.appliquerAction(S,T,{k:'lister',id:T.joueurs[T.joueurs.length-1].id});E.appliquerAction(S,T,{k:'offres'});if(I.recues.length&&alea()<.5)E.appliquerAction(S,T,{k:'offre',i:0})}

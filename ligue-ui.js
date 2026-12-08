@@ -425,7 +425,7 @@ function prochainAdv(){const E=LG.L.etat,moi=monEquipe();if(!moi||E.phase!=='sai
   const m=E.calendrier[E.jour].find(x=>x.includes(moi.id));if(!m)return null;return{adv:E.teams[m[0]===moi.id?m[1]:m[0]],dom:m[0]===moi.id}}
 /* l'étape en cours et le prochain adversaire (en tête de « Les matchs ») */
 function etatSaison(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv();
-  return'<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+E.calendrier.length)+'</b><p class="note">'
+  return'<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':(E.po&&E.jour>=E.po.debut?'Saison '+E.saison+' · Semaine du Gourdin':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+(E.po?E.po.debut:E.calendrier.length)))+'</b><p class="note">'
     +(E.phase==='inter'?'Nouvelle saison : '+quand(hq.reprise)+'<br>Le mercato de fin de saison est ouvert (Mon club › Marché) : le temps d\'échanger, de recruter, de souffler.'
       :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
     +(pa?'<p style="margin:8px 0 0"><b>'+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')
@@ -440,14 +440,15 @@ function fichierAgenda(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv(
   const b=new Blob([V.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wood-bowl-match.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function vueSaison(){
   const L=LG.L,E=L.etat,moi=monEquipe(),hq=E.horaires||{},pa=prochainAdv();
-  let h='<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+E.calendrier.length)+'</b><p class="note">'
+  let h='<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':(E.po&&E.jour>=E.po.debut?'Saison '+E.saison+' · Semaine du Gourdin':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+(E.po?E.po.debut:E.calendrier.length)))+'</b><p class="note">'
     +(E.phase==='inter'?'Nouvelle saison : '+quand(hq.reprise)+'<br>Le mercato de fin de saison est ouvert (Mon club › Marché) et chacun choisit son sponsor.'
       :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
     +(pa?'<p style="margin:8px 0 0"><b>'+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')+'</div>';
   const cl=classement(E);
   h+='<div class="panneau"><b>Classement</b><table class="comptes lg-class">'+cl.map((T,k)=>'<tr'+(moi&&T.id===moi.id?' class="moi"':'')+'><td>'+(k+1)+'. '+esc(T.court)+(T.humain?'':' <small>(ordinateur)</small>')+'</td><td>'+T.j+' j · '+T.g+' v '+T.n+' n '+T.p+' d · '+T.bp+'–'+T.bc+'</td><td><b>'+T.pts+' pts</b></td></tr>').join('')+'</table></div>';
   const C=LG.gaz&&LG.gaz.commune;
-  if(C)h+='<div class="panneau"><b>'+(C.amical?'Match amical (il ne comptait pas)':'Derniers résultats (journée '+C.jour+')')+'</b><table class="comptes lg-class">'+C.matchs.map(m=>'<tr'+(moi&&(m.dom===moi.id||m.ext===moi.id)?' class="moi"':'')+'><td>'+esc(m.nomDom)+'</td><td><b>'+m.score[0]+' – '+m.score[1]+'</b></td><td>'+esc(m.nomExt)+'</td></tr>').join('')+'</table><button class="discret or" data-l="onglet" data-v="matchs">Lire le récit de tous les matchs</button></div>';
+  if(E.po&&!E.fini&&E.po.tour<3){const P=E.po,nm=id=>E.teams[id]?E.teams[id].court:'?';h+='<div class="panneau"><b>La Semaine du Gourdin · '+(P.tour===1?'premier tour':'dernier tour')+'</b><p class="note" style="margin-top:4px">'+(P.matchs||[]).map(m=>'<small>'+esc(m.lab)+'</small> : '+esc(nm(m.dom))+' – '+esc(nm(m.ext))).join('<br>')+'</p><p class="note">Le classement de la saison ne bouge plus : le premier garde le Bol de Bois. Ici, on joue le titre de champion de la Semaine du Gourdin, et la Coupe de la Cuillère.</p></div>'}
+  if(C)h+='<div class="panneau"><b>'+(C.amical?'Match amical (il ne comptait pas)':C.po&&C.jour>E.po?.debut?'Semaine du Gourdin (derniers résultats)':'Derniers résultats (journée '+C.jour+')')+'</b><table class="comptes lg-class">'+C.matchs.map(m=>'<tr'+(moi&&(m.dom===moi.id||m.ext===moi.id)?' class="moi"':'')+'><td>'+esc(m.nomDom)+'</td><td><b>'+m.score[0]+' – '+m.score[1]+'</b></td><td>'+esc(m.nomExt)+'</td></tr>').join('')+'</table><button class="discret or" data-l="onglet" data-v="matchs">Lire le récit de tous les matchs</button></div>';
   if(E.coupe&&E.coupe.tours&&E.coupe.tours.length){const t=E.coupe.tours[E.coupe.tours.length-1];h+='<div class="panneau"><b>Coupe du Gourdin · '+esc(t.nom)+'</b><p class="note" style="margin-top:4px">'+t.matchs.map(m=>esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (t.a.b. '+m.tab[0]+'–'+m.tab[1]+')':'')).join('<br>')+(E.coupe.vainqueurNom?'<br><b>Vainqueur : '+esc(E.coupe.vainqueurNom)+'</b>':'')+'</p></div>'}
   return h;
 }
@@ -650,7 +651,7 @@ function avisLigue(){
   if(E.draft&&moi){const r=dans(L.echeance);if(!nbMises&&r>0&&r<12*H)A.push({k:'draft',t:'La draft se termine dans '+duree(r)+' et vous n\'avez misé sur personne.',n:'urgent'})}
   if(!E.draft&&moi){
     const g=(LG.gazettes||[])[LG.gazettes.length-1];
-    if(g&&!vu['g'+g.saison+'-'+g.jour])A.push({k:'g'+g.saison+'-'+g.jour,t:(g.amical?'Match amical joué : ':'Journée '+g.jour+' jouée : ')+(g.article?g.article.score:'')+'. La gazette est sortie.',n:g.victoire>0?'bon':g.victoire<0?'mal':'info',b:['gazette','Lire']});
+    if(g&&!vu['g'+g.saison+'-'+g.jour])A.push({k:'g'+g.saison+'-'+g.jour,t:(g.amical?'Match amical joué : ':g.po&&g.po.tour?'Semaine du Gourdin, match joué : ':'Journée '+g.jour+' jouée : ')+(g.article?g.article.score:'')+'. La gazette est sortie.',n:g.victoire>0?'bon':g.victoire<0?'mal':'info',b:['gazette','Lire']});
     const M=E.mercato;if(M&&M.ventes){const mes=M.ventes.filter(v=>v.club===moi.id),k='m'+M.saison+'-'+M.jour;
       if(mes.length&&!vu[k])A.push({k,t:'Mercato : vous avez remporté '+mes.map(v=>v.nom+' ('+v.prix+' po)').join(', ')+'.',n:'bon',ok:1});
       const perdus=M.ventes.filter(v=>v.second&&v.second.club===moi.id);if(perdus.length&&!vu[k+'p'])A.push({k:k+'p',t:'Mercato : '+perdus.map(v=>v.nom+' est parti chez '+v.clubNom).join(', ')+', de peu.',n:'info',ok:1})}

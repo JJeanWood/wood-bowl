@@ -144,7 +144,7 @@ function messagesEtape(S,bilan,av,out,reg){
   if(reg.rythmeMin>0)return[];const L=[];const H=humains(S);
   const quand=k=>{const t=Date.parse((S.horaires||{})[k]);return t?heureLocale(t,reg.fuseau,bilan.now):''};
   if(bilan.quoi==='journee'&&out&&out.commune){const c=out.commune,fin=S.phase==='inter';
-    const titre=(c.amical?'Match amical':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
+    const titre=(c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
     H.forEach(T=>{const m=(c.matchs||[]).find(x=>x.dom===T.id||x.ext===T.id);let corps='La gazette vous attend.';
       if(m&&m.score){const d=m.dom===T.id,a=m.score[d?0:1],b=m.score[d?1:0],adv=d?m.nomExt:m.nomDom;
         corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(d?' contre ':' chez ')+adv+(m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')}
@@ -222,6 +222,7 @@ function reglagesPropres(src,avantDepart){
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
   if(r.amical!==undefined)o.amical=!!r.amical;
+  if(r.playoffs!==undefined)o.playoffs=!!r.playoffs; /* LABO : la Semaine du Gourdin (playoffs), activée par défaut */
   if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;
   if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
   return o;

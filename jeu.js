@@ -287,7 +287,7 @@ function carteJoueur(p,T,rang,nb,entrainement){
 }
 function entete(){
   const moi=moiT();const rang=rangDe(S,0);
-  const etat=S.phase==='inter'?'Intersaison':'Journée '+(S.jour+1)+' sur '+S.calendrier.length;
+  const etat=S.phase==='inter'?'Intersaison':S.po&&S.jour>=S.po.debut?'Semaine du Gourdin':'Journée '+(S.jour+1)+' sur '+(S.po?S.po.debut:S.calendrier.length);
   return'<header class="entete"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre">'+logo()+'</button><div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b><small>dans la caisse</small></div>'
     +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button><button class="icone" data-act="son" data-v="musique" aria-label="Musique" aria-pressed="'+Son.reg.musique+'">'+svg('musique')+'</button><button class="icone" data-act="son" data-v="sons" aria-label="Bruitages" aria-pressed="'+Son.reg.sons+'">'+svg('sons')+'</button></div></div>'
     +'<div><h1>'+esc(moi.nom)+'</h1><div class="sous">Saison '+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+' · '+divDe(S).court+'</div></div></header>';
@@ -441,21 +441,35 @@ function semaineProchaine(){const pm=S&&prochainMatch(S,moiT());if(!pm)return'';
   const H=(S.hist||[]).filter(h=>(h.d===moi.id&&h.e===A.id)||(h.d===A.id&&h.e===moi.id));const dh=H[H.length-1];
   if(dh){const nous=dh.d===moi.id?dh.sc[0]:dh.sc[1],eux=dh.d===moi.id?dh.sc[1]:dh.sc[0];L.push(nous<eux?'Ils vous avaient battus '+eux+'–'+nous+' : revanche à prendre.':nous>eux?'Vous les aviez battus '+nous+'–'+eux+'.':'Dernier match : '+nous+'–'+eux+'.')}
   const o=S.objPres;if(o&&o.s===S.saison&&!o.fait)L.push('Objectif du président : '+esc(o.txt)+' Vous êtes '+r+(r===1?'er':'e')+'.');
-  const rest=S.calendrier.length-S.jour;if(rest<=3)L.push(rest===1?'Dernière journée de la saison !':'Plus que '+rest+' journées.');
+  const rest=(S.po?S.po.debut:S.calendrier.length)-S.jour;if(rest>=1&&rest<=3)L.push(rest===1?'Dernière journée de la saison !':'Plus que '+rest+' journées.');
   return'<div class="encadre semaine"><h3>La semaine prochaine</h3><p class="sp-aff"><b>'+esc(moi.court)+'</b> '+(pm.dom?'reçoit':'va chez')+' <b style="color:'+A.couleur+'">'+esc(A.nom)+'</b> ('+ra+(ra===1?'er':'e')+')</p><ul>'+L.map(l=>'<li>'+l+'</li>').join('')+'</ul><button class="gros" data-act="preparer">Préparer le match</button></div>'}
 function tournantHTML(x){if(!x||!x.t)return'';return'<div class="tournant '+(x.pour?'pour':'contre')+'"><span class="tq-tag">Le tournant du match</span><p class="tq-t">'+esc(x.t)+'</p><p class="tq-pts">'+esc(x.tag)+'</p>'+(x.lecon?'<p class="tq-lecon"><b>La prochaine fois :</b> '+esc(x.lecon)+'</p>':'')+'</div>'}
+/* LABO : la page des playoffs (tableau, résultats, palmarès final) */
+function semaineGourdinHTML(po,fin){let h='';
+  if(!po.tour)h+='<h2>Place à la Semaine du Gourdin !</h2><p class="chapo">La saison régulière est finie et '+esc(po.premier)+' repart avec le Bol de Bois. Mais rien n\'est fini : les quatre premiers se disputent le titre de champion de la Semaine du Gourdin, et les autres la Coupe de la Cuillère.'+(po.lanterne?' '+esc(po.lanterne)+' hérite de la Lanterne rouge, et de quoi repartir de plus belle.':'')+'</p>';
+  const ligne=x=>'<li'+(x.moi?' style="font-weight:700"':'')+'><small>'+esc(x.lab)+'</small><br>'+esc(x.dom)+(x.score?' <b>'+x.score[0]+' – '+x.score[1]+'</b> ':' contre ')+esc(x.ext)+(x.v?' → <b>'+esc(x.v)+'</b>'+(x.pen?' (après prolongation)':''):'')+'</li>';
+  if(po.res&&po.res.length)h+='<h3>Résultats</h3><ul class="po-liste">'+po.res.map(ligne).join('')+'</ul>';
+  if(po.prochain&&po.prochain.length)h+='<h3>'+(po.tour?'Le dernier tour':'Le premier tour')+'</h3><ul class="po-liste">'+po.prochain.map(ligne).join('')+'</ul>';
+  if(fin){h+='<h2>'+esc(fin.champion)+', champion de la Semaine du Gourdin !</h2><p class="chapo">Vainqueur en finale contre '+esc(fin.finaliste)+'. '+esc(fin.premier)+' garde son titre de premier de la ligue et le Bol de Bois.'+(fin.cuillere?' La Coupe de la Cuillère revient à '+esc(fin.cuillere)+'.':'')+(fin.lanterne?' Et '+esc(fin.lanterne)+', Lanterne rouge, repartira avec l\'esprit de revanche.':'')+'</p>';
+    const m=fin.moi,L=[];if(m.champion)L.push('Champions de la Semaine du Gourdin : +'+fin.primes.champion+' po et +3 de ferveur.');if(m.premier)L.push('Premier de la ligue : le Bol de Bois et +5 de ferveur.');if(m.cuillere)L.push('La Coupe de la Cuillère est à vous : +'+fin.primes.cuillere+' po.');
+    if(m.lanterne)L.push('La Lanterne rouge : un trophée pour rire, une pépite, la priorité aux égalités d\'enchères jusqu\'à la 1re journée, et +5 % lors de votre premier match contre le premier de la ligue.');
+    if(fin.pepite)L.push(fin.pepite);if(L.length)h+='<h3>Pour vous</h3><ul>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+  return h}
 function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
   /* 1. La une */
   let une='<div class="manchette"><div class="titre">L\'Écho du Gourdin</div><div class="devise">Le journal officiel du Wood Bowl, qui frappe avant de poser les questions</div></div>'
-    +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
+    +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':g.po&&g.po.tour?'Semaine du Gourdin · '+(g.po.tour===1?'premier tour':'dernier tour'):'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
+  if(g.po&&g.po.dernier){const d=g.po.dernier;une+='<p class="surtitre">'+esc(d.lab)+(d.v?' · '+esc(d.v)+(d.pen?' passe en prolongation':' passe'):' · match aller')+'</p>'}
   une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
   if(g.tournant)une+=tournantHTML(g.tournant);
   P.push({id:'une',court:'La une',html:une});
   if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});
+  /* LABO : la Semaine du Gourdin (playoffs) */
+  {const po=g.po||(g.final&&g.final.po);if(po)P.push({id:'gourdin',court:'Semaine du Gourdin',html:tete('La Semaine du Gourdin')+semaineGourdinHTML(po,g.poFin)})}
   /* 2. Fin de saison */
   if(g.final){let h=tete('Le palmarès')+'<h2>Le Bol de Bois pour '+esc(g.final.champion)+'</h2><p class="chapo">Le rideau tombe sur la saison. Podium : '+g.final.podium.map(esc).join(', ')+'. Votre club termine à la '+g.final.rang+(g.final.rang===1?'re':'e')+' place'+(g.final.prix?' et empoche '+g.final.prix+' po de prime.':'.')+(g.final.bonusSp?' Le sponsor '+(g.final.bonusSp>0?'verse '+g.final.bonusSp:'réclame '+(-g.final.bonusSp))+' po.':'')+'</p>';
     if(g.final.trophees&&g.final.trophees.length)h+='<h3>Les trophées de la saison</h3><ul>'+g.final.trophees.map(t=>'<li><b>'+esc(t.titre)+'</b> : '+esc(t.nom)+' ('+esc(t.club)+'), '+esc(t.detail)+'.</li>').join('')+'</ul><p class="petit">Les lauréats entrent au mur des légendes (sauf la révélation, qui a toute la vie devant elle).</p>';

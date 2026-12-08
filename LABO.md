@@ -640,3 +640,15 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 ## Ligue : « Prêt pour le match » renommé (08/12 matin), sur la branche labo
 - Juju croyait être annoncé « prêt » sans avoir validé : c'était la ligne de vérification de l'équipe (« ✓ Prêt pour le match » = aucun problème de composition), pas une validation.
 - En ligue, la ligne s'appelle « Vérification de l'équipe » et affiche « ✓ Rien à corriger ». Solo inchangé.
+
+## La Semaine du Gourdin : playoffs de fin de saison en ligue (08/12), sur la branche labo
+- Idée de Juju : que le dernier ait une note sucrée et de quoi repartir, et un dernier acte à la saison sans changer le classement.
+- Le classement de la saison ne bouge pas : le premier de la ligue garde le Bol de Bois (prime, Casque de Krom la 1re saison) et gagne +5 de ferveur et une ligne au palmarès.
+- Deux tours en match simple après la dernière journée (le mieux classé reçoit ; nul = prolongation, 55 % pour le mieux classé) :
+  - tableau d'honneur (4 premiers) : demi-finales 1-4 et 2-3, puis finale et match pour la 3e place ; le vainqueur est « champion de la Semaine du Gourdin » (+30 po, +3 de ferveur, palmarès) ;
+  - Coupe de la Cuillère : les 4 derniers à 8 ou 10 clubs (demi-finales, finale, petite finale) ; à 6 clubs, 5e contre 6e en aller-retour ; à 10 clubs, 5e et 6e jouent un match de classement en aller-retour. Vainqueur : +10 po, palmarès.
+- Le dernier reçoit la Lanterne rouge (le nom « Bol de Bois » est déjà le trophée du champion) : palmarès, une pépite (jeune à 5 étoiles, gratuit, ou 20 po si l'effectif est plein), la priorité aux égalités d'enchères jusqu'à la 1re journée suivante, et l'esprit de revanche (+5 % attaque et défense) pour son premier match de la saison suivante contre le premier de la ligue.
+- Les matchs des playoffs sont de vrais matchs (blessures, recettes, salaires, expérience des stratégies) mais ne touchent pas au classement.
+- Gazette : page « Semaine du Gourdin » (tableau, résultats, palmarès final, ce que vous gagnez) ; écran de la ligue : bandeau du tour en cours.
+- Réglage serveur `playoffs` (activé par défaut). Code : `lancerPO`, `suitePO`, `vuePO`, `vuePOFin`, `pepiteLanterne`, `prioLanterne`, `revancheDue` dans moteur.js.
+- Tests : test_ligue (playoffs à 6, 8 et 10 clubs, Lanterne, palmarès), test_serveur (saison + 2 tours), test_ecrans, non-régression du solo identique.

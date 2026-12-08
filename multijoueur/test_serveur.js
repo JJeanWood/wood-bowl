@@ -107,7 +107,7 @@ const H=3600000;
       if(journees===2)verifier(gz.find(g=>g.club_index===-1).contenu.courrier&&!B.courrier.length,'courrier des lecteurs publié dans l\'édition commune');
       verifier(pub().version===journees,'version de la ligue = journées jouées')}
   }
-  verifier(journees===nJ&&pub().phase==='inter','saison complète de '+nJ+' journées, puis intersaison');
+  verifier(journees===nJ+2&&pub().phase==='inter','saison complète de '+nJ+' journées et 2 tours de playoffs, puis intersaison');
   verifier(new Date(pub().echeance).getTime()-now===3*24*H,'intersaison de 3 jours');
   /* le commissaire déplace la prochaine étape : un mercato de fin de saison allongé, puis une date précise */
   {const e0=new Date(pub().echeance).getTime();

@@ -94,7 +94,7 @@ function miseValide(S,T,joueurId,montant){
    - On attribue d'abord le joueur le plus disputé (la plus haute mise), puis le suivant, etc.
    - Une mise ne compte que si, à ce moment-là, le club a encore la somme en caisse et une place dans l'effectif.
    - Le gagnant paie la 2e meilleure offre + 1 po (jamais plus que sa propre mise) ; s'il est seul, le prix plancher.
-   - Égalité : le club qui a le moins dépensé l'emporte, puis tirage au sort. */
+   - Égalité : la Lanterne rouge de la saison passée (jusqu'à la 1re journée), puis le club qui a le moins dépensé, puis tirage au sort. */
 function depouiller(S,lot,mises){
   const offres={};
   (mises||[]).forEach(m=>{
@@ -111,7 +111,7 @@ function depouiller(S,lot,mises){
       if(!best||top>best.top||(top===best.top&&(valeur(p)>valeur(best.p)||(valeur(p)===valeur(best.p)&&p.id<best.p.id))))best={p,v,top}});
     if(!best)break;
     const p=best.p;
-    const ordre=best.v.map(o=>Object.assign(o,{dep:G(S,o.T).dep||0,sort:R()})).sort((a,b)=>b.montant-a.montant||a.dep-b.dep||a.sort-b.sort);
+    const ordre=best.v.map(o=>Object.assign(o,{dep:G(S,o.T).dep||0,sort:R()})).sort((a,b)=>b.montant-a.montant||(prioLanterne(S,b.T)-prioLanterne(S,a.T))||a.dep-b.dep||a.sort-b.sort); /* LABO : la Lanterne rouge passe devant aux égalités */
     const g=ordre[0],second=ordre[1]||null;
     let prix=Math.min(g.montant,second?second.montant+1:plancherDe(p));
     const remise=kk(g.T,'chin','remise');if(remise&&prix>1)prix=Math.max(1,Math.round(prix*(1-remise/100)));
