@@ -422,19 +422,22 @@ function vueDraft(){
 /* ---------- La saison ---------- */
 const monEquipe=()=>(LG.vue&&LG.vue.club)||null;
 function prochainAdv(){const E=LG.L.etat,moi=monEquipe();if(!moi||E.phase!=='saison'||E.fini||!E.calendrier[E.jour])return null;
-  const m=E.calendrier[E.jour].find(x=>x.includes(moi.id));if(!m)return null;return{adv:E.teams[m[0]===moi.id?m[1]:m[0]],dom:m[0]===moi.id}}
+  /* avant la 1re journée : d'abord le match amical, contre l'adversaire de la dernière journée */
+  const amical=typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length>1;
+  const j=amical?E.calendrier[E.calendrier.length-1]:E.calendrier[E.jour];
+  const m=j.find(x=>x.includes(moi.id));if(!m)return null;return{adv:E.teams[m[0]===moi.id?m[1]:m[0]],dom:m[0]===moi.id,amical}}
 /* l'étape en cours et le prochain adversaire (en tête de « Les matchs ») */
 function etatSaison(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv();
   return'<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+E.calendrier.length)+'</b><p class="note">'
     +(E.phase==='inter'?'Nouvelle saison : '+quand(hq.reprise)+'<br>Le mercato de fin de saison est ouvert (Mon club › Marché) : le temps d\'échanger, de recruter, de souffler.'
       :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
-    +(pa?'<p style="margin:8px 0 0"><b>'+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')
+    +(pa?'<p style="margin:8px 0 0"><b>'+(pa.amical?'Match amical : ':'')+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')
     +'<div class="ligne-boutons" style="margin-top:8px"><button class="discret or" data-l="onglet" data-v="club">Aller à mon club</button>'+(hq.match&&Date.parse(hq.match)>Date.now()?'<button class="discret" data-l="agenda">Ajouter à mon agenda</button>':'')+'</div></div>'}
 /* LABO : le prochain match (et la clôture du mercato) dans l'agenda du téléphone, en fichier .ics : à défaut de notifications, l'agenda fait la sonnerie */
 function fichierAgenda(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv();const f=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const ev=(id,quandIso,titre,desc,rappelMin)=>['BEGIN:VEVENT','UID:wb-'+L.id+'-'+id+'@wood-bowl','DTSTAMP:'+f(Date.now()),'DTSTART:'+f(quandIso),'DTEND:'+f(Date.parse(quandIso)+30*60000),'SUMMARY:'+titre,'DESCRIPTION:'+desc,'BEGIN:VALARM','TRIGGER:-PT'+rappelMin+'M','ACTION:DISPLAY','DESCRIPTION:'+titre,'END:VALARM','END:VEVENT'];
   let V=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wood Bowl//Ligue//FR'];
-  if(hq.match)V=V.concat(ev('m'+E.saison+'-'+E.jour,hq.match,'Wood Bowl : match'+(pa?' contre '+pa.adv.court:''),'Pensez à régler votre équipe dans l\'appli Wood Bowl.',120));
+  if(hq.match)V=V.concat(ev('m'+E.saison+'-'+E.jour,hq.match,'Wood Bowl : '+(pa&&pa.amical?'match amical':'match')+(pa?' contre '+pa.adv.court:''),'Pensez à régler votre équipe dans l\'appli Wood Bowl.',120));
   if(L.etape==='mercato'&&hq.mercato)V=V.concat(ev('c'+E.saison+'-'+E.jour,hq.mercato,'Wood Bowl : clôture du mercato','Dernières mises avant la clôture.',60));
   V.push('END:VCALENDAR');
   const b=new Blob([V.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wood-bowl-match.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -443,7 +446,7 @@ function vueSaison(){
   let h='<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+E.calendrier.length)+'</b><p class="note">'
     +(E.phase==='inter'?'Nouvelle saison : '+quand(hq.reprise)+'<br>Le mercato de fin de saison est ouvert (Mon club › Marché) et chacun choisit son sponsor.'
       :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
-    +(pa?'<p style="margin:8px 0 0"><b>'+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')+'</div>';
+    +(pa?'<p style="margin:8px 0 0"><b>'+(pa.amical?'Match amical : ':'')+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':' (ordinateur)')+'</p>':'')+'</div>';
   const cl=classement(E);
   h+='<div class="panneau"><b>Classement</b><table class="comptes lg-class">'+cl.map((T,k)=>'<tr'+(moi&&T.id===moi.id?' class="moi"':'')+'><td>'+(k+1)+'. '+esc(T.court)+(T.humain?'':' <small>(ordinateur)</small>')+'</td><td>'+T.j+' j · '+T.g+' v '+T.n+' n '+T.p+' d · '+T.bp+'–'+T.bc+'</td><td><b>'+T.pts+' pts</b></td></tr>').join('')+'</table></div>';
   const C=LG.gaz&&LG.gaz.commune;
@@ -488,7 +491,7 @@ function construireSolo(){
   E.teams.forEach(T=>{if(T.id!==k){T.enLigueHumain=!!T.humain;if(T.humain)T.rep='Le club de '+(T.pseudo||'un ami')+'.';T.humain=false;if(!T.ia)T.ia={brutal:.2,prudent:.2,pot:.1,focus:'v'};if(T.or===undefined)T.or=0;if(!T.rep)T.rep='';T.joueurs.forEach(p=>{if(p.titulaire===undefined)p.titulaire=false})}});
   const t0=E.teams[0];E.teams[0]=E.teams[k];E.teams[k]=t0;E.teams.forEach((T,i)=>{T.id=i});
   E.calendrier=(E.calendrier||[]).map(j=>j.map(m=>m.map(perm)));
-  if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.calendrier[0]=E.calendrier[E.calendrier.length-1].map(m=>m.slice());
+  if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */
   if(E.classFinal)E.classFinal=E.classFinal.map(perm);
   if(E.coupe){E.coupe.tableau=E.coupe.tableau.map(t=>t.map(perm));E.coupe.tours.forEach(t=>t.matchs.forEach(m=>{m.ida=perm(m.ida);m.idb=perm(m.idb);m.v=perm(m.v);m.moi=m.ida===0||m.idb===0}))}
   (E.fame||[]).forEach(f=>{if(f.cid!==undefined)f.moi=f.cid===k});(E.morts||[]).forEach(m=>{if(m.cid!==undefined)m.moi=m.cid===k});
