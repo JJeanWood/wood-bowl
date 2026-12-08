@@ -670,10 +670,13 @@ function iaEntrPour(p){const r=R();const k=r<.5?STAT_POSTE[p.poste]:r<.75?'sp':p
 function iaEntrainement(T){const r=R();return r<.5?T.ia.focus:r<.75?'sp':pick(STATS)}
 
 /* ---------- Préparation d'une journée : intentions adverses et rapport du stratège ---------- */
+/* les matchs du jour vus depuis l'écran d'un ami en ligue : avant la 1re journée, c'est le match amical (S.amicalCal, posé par ligue-ui) ;
+   le vrai calendrier n'est jamais modifié (bug du 08/12 : l'amical remplaçait la journée 1 dans le calendrier affiché) */
+const calJour=S=>(S.enLigue&&S.amicalCal&&(S.jour||0)===0&&S.amicalDu!==S.saison)?S.amicalCal:S.calendrier[S.jour];
 function prochainMatch(S,T){
   if(S.fini||S.phase!=='saison')return null;
   const id=T?T.id:0;
-  const m=S.calendrier[S.jour].find(([h,a])=>h===id||a===id);const dom=m[0]===id;
+  const m=calJour(S).find(([h,a])=>h===id||a===id);const dom=m[0]===id;
   return{adv:S.teams[dom?m[1]:m[0]],dom};
 }
 function menaceDe(T){const{tit}=onzeDe(T);return tit.filter(p=>p.poste!=='Cogneur').sort((a,b)=>(b.v+2*b.t)-(a.v+2*a.t))[0]||tit[0]||null}
@@ -755,12 +758,12 @@ function coachDe(S,T){
 function rangActuel(S,T){const cl=S.teams.slice().sort((a,b)=>(b.pts||0)-(a.pts||0)||(b.bp-b.bc)-(a.bp-a.bc));return cl.indexOf(T)+1}
 /* LABO : l'ordinateur sort parfois un schéma qu'il a découvert, et prévoit parfois un plan de mi-temps */
 function optsIA(S,id,advId){const o=optsIA0(S,id,advId),T=S.teams[id];
-  if(T&&T.strat&&T.strat.carnet.length){const m=(S.calendrier[S.jour]||[]).find(x=>x.includes(id));const P=onzeDe(T).tit.filter(p=>!p.temp);const L=schemasPossibles(T,P,{dom:m?m[0]===id:true});if(L.length&&R()<.7)o.tactique=pick(L)}
+  if(T&&T.strat&&T.strat.carnet.length){const m=(calJour(S)||[]).find(x=>x.includes(id));const P=onzeDe(T).tit.filter(p=>!p.temp);const L=schemasPossibles(T,P,{dom:m?m[0]===id:true});if(L.length&&R()<.7)o.tactique=pick(L)}
   if(R()<.3)o.mt={mene:pick(['pressing','sol','aerien']),devant:'mur'};
   return o}
 function optsIA0(S,id,advId){
   const T=S.teams[id];const ia=T.ia||IA_NEUTRE;const c=coachDe(S,T);
-  if(advId===undefined){const m=(S.calendrier[S.jour]||[]).find(x=>x.includes(id));if(m)advId=m[0]===id?m[1]:m[0]}
+  if(advId===undefined){const m=(calJour(S)||[]).find(x=>x.includes(id));if(m)advId=m[0]===id?m[1]:m[0]}
   const A=advId!=null?S.teams[advId]:null;const g=A?profilClub(A).genre:'equilibre';
   let tac=c.regles[g].t,con=c.regles[g].c;
   /* le match aller : on garde ce qui a marché, on change ce qui a perdu */

@@ -652,3 +652,7 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - Gazette : page « Semaine du Gourdin » (tableau, résultats, palmarès final, ce que vous gagnez) ; écran de la ligue : bandeau du tour en cours.
 - Réglage serveur `playoffs` (activé par défaut). Code : `lancerPO`, `suitePO`, `vuePO`, `vuePOFin`, `pepiteLanterne`, `prioLanterne`, `revancheDue` dans moteur.js.
 - Tests : test_ligue (playoffs à 6, 8 et 10 clubs, Lanterne, palmarès), test_serveur (saison + 2 tours), test_ecrans, non-régression du solo identique.
+
+## Bug corrigé (08/12 soir) : l'amical remplaçait la journée 1 dans le calendrier affiché
+- En ligue, l'écran du club (construireSolo) recopiait la dernière journée à la place de la journée 1 pour montrer l'adversaire de l'amical : le calendrier et le classement affichaient alors l'adversaire de l'amical en journée 1 (le vrai match restait bon côté serveur).
+- Désormais le vrai calendrier n'est plus touché : l'adversaire de l'amical passe par `S.amicalCal` et `calJour(S)` (moteur.js) ; le bandeau de la ligue annonce « Match amical : vous recevez… » avant la 1re journée.
