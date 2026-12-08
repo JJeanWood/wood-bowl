@@ -56,7 +56,9 @@ const LEGENDES=[
  {id:'L33',nom:'Zip le Fusé',sexe:'m',race:'gobelin',poste:'Coureur',b:[8,26,10],pv:'eclair',bio:"Attaché à une fusée de feu d'artifice. Il sait démarrer, pas encore s'arrêter."},
  {id:'L34',nom:'Nakka Doigts-Collants',sexe:'f',race:'gobelin',poste:'Coureur',b:[10,22,14],pv:'roublard',bio:"Le ballon colle à ses gants. Les montres des spectateurs aussi."},
  {id:'L35',nom:"Grotz l'Inventeur",sexe:'m',race:'gobelin',poste:'Passeur',b:[8,12,22],pv:'artificier',bio:"Son sac à dos fume, siffle et lance des ballons tout seul. Il prétend le contrôler."},
- {id:'L36',nom:"Pipka Bouche-d'Or",sexe:'f',race:'gobelin',poste:'Passeur',b:[10,14,20],pv:'idole',bio:"Sa dent en or brille sous les projecteurs. La foule chante son nom à chaque passe."}
+ {id:'L36',nom:"Pipka Bouche-d'Or",sexe:'f',race:'gobelin',poste:'Passeur',b:[10,14,20],pv:'idole',bio:"Sa dent en or brille sous les projecteurs. La foule chante son nom à chaque passe."},
+ /* LABO (08/12) : la légende demandée par Juju, un pilier éléphant rose */
+ {id:'L37',nom:"Barrigou l'Éléphant rose",sexe:'m',race:'mastodonte',espece:'elephant',poste:'Pilier',b:[22,6,10],pv:'memoire',bio:"Personne ne sait d'où il vient. Ceux qui l'ont vu jouer jurent qu'ils n'avaient rien bu."}
 ];
 /* LABO : les légendes des amis. Elles ne sont jamais tirées au hasard : elles arrivent par un happening du créateur.
    Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
@@ -67,6 +69,7 @@ Object.assign(POUVOIRS,{
   folie:{nom:'Passes folles',desc:"+15 % en attaque, mais un demi-point de possession en moins : ça part dans tous les sens."},
   quartier:{nom:'Pas de quartier',desc:"Son équipe charge un peu plus souvent (+12 %) et à coup sûr au premier temps fort. Ses coups sont presque deux fois plus violents, et il achève en priorité un adversaire déjà touché. La peur qu'il inspire donne +5 % en attaque à son équipe. Jamais garde du corps."},
   chapardage:{nom:'Chapardage',desc:"Une fois par match, il tente un but en douce : réussi un peu moins d'une fois sur six, et repéré par l'arbitre une fois sur trois."},
+  memoire:{nom:"Mémoire d'éléphant",desc:"Il n'oublie rien : +4 % en attaque et en défense contre un club déjà affronté cette saison, +3 % de plus contre un club qui a blessé un de ses coéquipiers. Ça trompe énormément : la Lecture adverse met 20 minutes de plus. Et les adversaires voient des éléphants roses : −5 % en attaque, −7 % s'ils jouent Brutal."},
   carapace:{nom:'Carapace de Jade',desc:"+16 % en défense, et +2,5 % en attaque : la carapace avance. Il intercepte un coup sur quatre destiné à un coéquipier, sans jamais être blessé en interceptant. Il se fatigue deux fois moins."},
   punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups sont deux fois plus violents. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent. Le spectacle galvanise son équipe : +11 % en attaque."},
   envol:{nom:"L'Envol",desc:"Une fois par match, sa tentative ignore 35 % de la défense. Les coups contre lui ratent une fois sur quatre. Il se fatigue un quart de moins."},

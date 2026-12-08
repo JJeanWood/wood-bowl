@@ -656,3 +656,12 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 ## Bug corrigé (08/12 soir) : l'amical remplaçait la journée 1 dans le calendrier affiché
 - En ligue, l'écran du club (construireSolo) recopiait la dernière journée à la place de la journée 1 pour montrer l'adversaire de l'amical : le calendrier et le classement affichaient alors l'adversaire de l'amical en journée 1 (le vrai match restait bon côté serveur).
 - Désormais le vrai calendrier n'est plus touché : l'adversaire de l'amical passe par `S.amicalCal` et `calJour(S)` (moteur.js) ; le bandeau de la ligue annonce « Match amical : vous recevez… » avant la 1re journée.
+
+## Barrigou l'Éléphant rose, légende pilier (08/12 soir), sur la branche labo
+- Demande de Juju : un pilier légendaire éléphant rose, avec un pouvoir bien à lui (portrait A choisi : `img/leg/L37.jpg`, réglages ComfyUI `wb_leg_elephant_A.json`).
+- `L37` dans `LEGENDES` (mastodonte, espèce unique `elephant`, b:[22,6,10]), pouvoir `memoire` « Mémoire d'éléphant », qui réunit les trois idées :
+  - mémoire : +4 % attaque et défense contre un club déjà affronté cette saison, +3 % de plus contre un club qui a blessé un de ses coéquipiers (`p.mem` = {saison, vus, rancune}, tenu à jour dans `jouerJournee`) ;
+  - « Ça trompe énormément » : la Lecture adverse met 20 minutes de plus (`LEG_K.memoireTrompe`) ;
+  - « Éléphant rose » : l'adversaire attaque −5 % (espèce, `fx.peur`), −7 % s'il joue Brutal.
+- Mesuré (1 500 matchs, équipe Lecture) : 2,40 points par match au premier match contre un club, 2,50 au retour, 2,57 contre un club rancunier ; Adrakor 2,48, Toy Toy 2,52, Hugo Délire 2,56. Il monte en puissance au fil de la saison (matchs retour, Semaine du Gourdin).
+- Album des légendes : rubrique « Mastodontes ». La non-régression du solo change uniquement parce que la réserve de légendes compte une légende de plus (vérifié : identique sans L37).

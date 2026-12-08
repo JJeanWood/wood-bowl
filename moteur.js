@@ -46,6 +46,8 @@ const ESPECES={
   gargouille:{nom:'Gargouille',f:3,v:2,t:-4,effet:"Terrorise : l'adversaire attaque un peu moins bien.",fx:{peur:.97}}
 };
 /* LABO : espèce unique de la légende d'Adrien (jamais tirée au hasard) */
+/* LABO (08/12) : l'éléphant rose, espèce unique de la légende Barrigou (jamais tiré au hasard) */
+ESPECES.elephant={nom:'Éléphant rose',f:6,v:-6,t:-2,effet:"Les adversaires croient avoir trop bu : ils voient des éléphants roses et attaquent moins bien.",fx:{peur:.945},unique:true};
 ESPECES.tortue={nom:'Tortue-dragon',f:7,v:-10,t:-2,effet:"Carapace de pierre : rien ne la traverse.",fx:{def:1.02},unique:true};
 const ESPECE_IDS=Object.keys(ESPECES).filter(k=>!ESPECES[k].unique);
 const fxPilier=P=>{const p=P.find(x=>x.poste==='Pilier'&&!x.temp&&x.espece);return p?ESPECES[p.espece].fx:{}};
@@ -1003,11 +1005,17 @@ let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
 const LEG_OMBRE=.17;
 const LEG_B={esquive:1.04,punk:1.11,charmeur:1.03,idoleDom:1.05,idoleExt:1.02,souffle:1.10,artificier:1.04,boucher:1.04,roc:1.04,sang:1.07,sangAtt2:1.04,quartier:1.05,ombre:1.03,mario:1.03};
-const LEG_K={delire:1.155,sangAtt:1.10,sangCast:1.2,folieAtt:1.15,foliePoss:.005,carapaceDef:1.16,carapaceAtt:1.025,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:0,chapReussite:.15,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1,maitrePoss:0,maitreSerein:.005,maitreSereinMax:6,maitreFeu:.04,marioSwitch:.7};
+const LEG_K={memoireVu:1.04,memoireRancune:1.03,memoireBrutal:.98,memoireTrompe:2,delire:1.155,sangAtt:1.10,sangCast:1.2,folieAtt:1.15,foliePoss:.005,carapaceDef:1.16,carapaceAtt:1.025,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:0,chapReussite:.15,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1,maitrePoss:0,maitreSerein:.005,maitreSereinMax:6,maitreFeu:.04,marioSwitch:.7};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)+(aPouvoir(P,'maitre')?LEG_K.maitrePoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
   /* LABO : l'esprit de revanche de la Lanterne rouge, pour son premier match de la saison suivante contre le premier de la ligue */
+  /* LABO : Barrigou, l'éléphant rose (pouvoir « memoire ») : mémoire d'éléphant, rancune, et les adversaires brutaux voient encore plus d'éléphants roses */
+  C.forEach((c,i)=>{const e=c.terrain.find(p=>p.pv==='memoire'&&!p.temp);if(!e)return;const o=C[1-i];
+    if(o.consigne==='brutal')c.peur=(c.peur||1)*LEG_K.memoireBrutal;
+    const M=e.mem;if(!M||M.saison!==S.saison)return;
+    if(M.vus.includes(o.T.id)){c.mAtt*=LEG_K.memoireVu;c.mDef*=LEG_K.memoireVu;c.etats=c.etats.concat(["Mémoire d'éléphant"])}
+    if(M.rancune.includes(o.T.id)){c.mAtt*=LEG_K.memoireRancune;c.mDef*=LEG_K.memoireRancune;c.etats=c.etats.concat(["Rancune d'éléphant"])}});
   C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
   /* LABO : la rivalité entre les deux clubs (plus de coups) */
   {const rv=rivNiv(S,TA.id,TB.id);C[0].rival=C[1].rival=rv}
@@ -1073,6 +1081,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       if(c.tactique==='lecture'){
         if(o.tactique==='equilibre'||o.tactique==='chaos'){c.luPh=99;return}
         c.luPh=Math.max((c.sigN||0)>=2?1:2,(c.sigN||0)>=3?-9:chg+2);
+        if(o.terrain.some(p=>p.pv==='memoire'&&!p.temp))c.luPh+=LEG_K.memoireTrompe; /* « Ça trompe énormément » : la Lecture adverse met 20 minutes de plus */
         if(ph>=c.luPh){const ret=!!duel[1-i];if(ret){o.tacMult=1;duel[1-i]=0}c.tacMult=Math.max(c.tacMult,CONTRE_BONUS);duel[i]=1;if(c.luFait!==chg){c.luFait=chg;sig.push({m:ph*10+3,c:i,k:'lecture',retourne:ret})}}}});
     coupAvance()};
   duelPh(0);
@@ -1498,6 +1507,10 @@ function jouerJournee(S,ordres){
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
+  /* LABO : la mémoire de Barrigou (clubs déjà affrontés cette saison, et ceux qui ont blessé un de ses coéquipiers) */
+  resultats.forEach(r=>[0,1].forEach(s=>{const T=S.teams[s?r.ext:r.dom],adv=s?r.dom:r.ext;const e=T.joueurs.find(p=>p.pv==='memoire'&&!p.mort);if(!e)return;
+    if(!e.mem||e.mem.saison!==S.saison)e.mem={saison:S.saison,vus:[],rancune:[]};if(!e.mem.vus.includes(adv))e.mem.vus.push(adv);
+    if((r.ev||[]).some(x=>x.k==='blesse'&&x.c===1-s)&&!e.mem.rancune.includes(adv))e.mem.rancune.push(adv)}));
   /* LABO : l'album du club (clubs humains) — la meilleure note de chaque joueur, sans toucher au hasard */
   resultats.forEach(r=>[0,1].forEach(i=>{const T=S.teams[i?r.ext:r.dom];if(T&&estH(T))try{albumMatch(S,T,r,i,jour)}catch(e){}}));
   suitesVestiaire(S,resultats,jour);suitesLabo3(S,resultats,mes);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);

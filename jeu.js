@@ -574,8 +574,8 @@ function podium(titre,f,unite,min){
 }
 function albumLegendes(){
   const vus=new Set(S.legVues||[]);const ou={};S.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.leg)ou[p.leg]=T}));
-  let h='<section class="bloc"><h2>Les légendes du Wood Bowl <small>'+vus.size+' sur '+LEGENDES.length+' rencontrées</small></h2><p class="note" style="margin-top:0">Trente-six joueurs et joueuses de légende, uniques, chacun avec son pouvoir. On les croise au marché, à l\'intersaison ou chez un adversaire. Chacun n\'existe qu\'une fois par partie.</p><div class="album">';
-  RACE_IDS.forEach(r=>{h+='<h3 class="album-r">'+RACES[r].pl+'</h3><div class="album-l">'+LEGENDES.filter(l=>l.race===r).map(L=>{
+  let h='<section class="bloc"><h2>Les légendes du Wood Bowl <small>'+vus.size+' sur '+LEGENDES.length+' rencontrées</small></h2><p class="note" style="margin-top:0">Des joueurs et joueuses de légende, uniques, chacun avec son pouvoir. On les croise au marché, à l\'intersaison ou chez un adversaire. Chacun n\'existe qu\'une fois par partie.</p><div class="album">';
+  RACE_IDS.concat(LEGENDES.some(l=>l.race==='mastodonte')?['mastodonte']:[]).forEach(r=>{h+='<h3 class="album-r">'+(r==='mastodonte'?'Mastodontes':RACES[r].pl)+'</h3><div class="album-l">'+LEGENDES.filter(l=>l.race===r).map(L=>{
     if(!vus.has(L.id))return'<div class="leg-carte cachee"><div class="sil">?</div><b>???</b><small>'+L.poste+'</small></div>';
     const T=ou[L.id];return'<button class="leg-carte" data-act="legende" data-v="'+L.id+'"><img alt="" src="img/leg/'+L.id+'.jpg"><b>'+esc(L.nom)+'</b><small>'+L.poste+' · '+POUVOIRS[L.pv].nom+'</small><small class="ou">'+(T?(T.id===0?'Dans votre club':esc(T.court)):'Libre')+'</small></button>'}).join('')+'</div>'});
   return h+'</div></section>';
