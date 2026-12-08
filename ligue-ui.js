@@ -412,7 +412,7 @@ function vueDraft(){
     const masse=J.reduce((t,p)=>t+(p.sal||salaire(p)),0);
     h+='<details class="panneau lg-monclub"'+(D.tour===2||LG.voirClub?' open':'')+'><summary><b>Votre club : '+pl(J.length,'joueur')+'</b> <small>· salaires : '+masse+' po par match · caisse : '+moi.or+' po</small></summary>'
       +'<div class="effectif">'+J.map(carteMienne).join('')+'</div></details>'}
-  const F=[['tous','Tous'],['Cogneur','Cogneurs'],['Coureur','Coureurs'],['Passeur','Passeurs'],['Pilier','Piliers'],['mises','Mes mises']];
+  const F=[['tous','Tous'],['Cogneur','Cogneurs'],['Coureur','Coureurs'],['Passeur','Passeurs'],['Pilier','Piliers'],['Magicien','Magiciens'],['mises','Mes mises']];
   h+='<div class="seg lg-filtres">'+F.map(([k,l])=>'<button data-l="filtre" data-v="'+k+'" aria-pressed="'+(LG.filtre===k)+'">'+l+'</button>').join('')+'</div>';
   h+='<label class="lg-mini large">Peuple'+sel('draft:race',[['tous','Tous les peuples']].concat(RACE_IDS.concat(['mastodonte']).map(k=>[k,RACES[k].pl])),LG.filtreR||'tous')+'</label>';
   const liste=D.vivier.filter(p=>LG.filtre==='tous'||(LG.filtre==='mises'?LG.mises[p.id]!==undefined:p.poste===LG.filtre)).filter(p=>!LG.filtreR||LG.filtreR==='tous'||p.race===LG.filtreR).sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id);

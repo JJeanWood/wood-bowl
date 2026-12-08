@@ -58,7 +58,12 @@ const LEGENDES=[
  {id:'L35',nom:"Grotz l'Inventeur",sexe:'m',race:'gobelin',poste:'Passeur',b:[8,12,22],pv:'artificier',bio:"Son sac à dos fume, siffle et lance des ballons tout seul. Il prétend le contrôler."},
  {id:'L36',nom:"Pipka Bouche-d'Or",sexe:'f',race:'gobelin',poste:'Passeur',b:[10,14,20],pv:'idole',bio:"Sa dent en or brille sous les projecteurs. La foule chante son nom à chaque passe."},
  /* LABO (08/12) : la légende demandée par Juju, un pilier éléphant rose */
- {id:'L37',nom:"Barrigou l'Éléphant rose",sexe:'m',race:'mastodonte',espece:'elephant',poste:'Pilier',b:[22,6,10],pv:'memoire',bio:"Personne ne sait d'où il vient. Ceux qui l'ont vu jouer jurent qu'ils n'avaient rien bu."}
+ {id:'L37',nom:"Barrigou l'Éléphant rose",sexe:'m',race:'mastodonte',espece:'elephant',poste:'Pilier',b:[22,6,10],pv:'memoire',bio:"Personne ne sait d'où il vient. Ceux qui l'ont vu jouer jurent qu'ils n'avaient rien bu."},
+ /* LABO (08/12) : halfelins et magiciens légendaires */
+ {id:'L38',nom:'Mère Tartine',sexe:'f',race:'halfelin',poste:'Passeur',b:[8,12,20],pv:'festin',bio:"Ses tartes ont réconcilié deux clubs ennemis et un dragon. Elle joue passeuse entre deux fournées."},
+ {id:'L39',nom:'Filou Pied-Velu',sexe:'m',race:'halfelin',poste:'Coureur',b:[8,22,14],pv:'filou',bio:"Personne ne l'a jamais plaqué. Certains jurent qu'il passe entre les jambes des trolls sans se baisser."},
+ {id:'L40',nom:'Grand Mage Albéric',sexe:'m',race:'humain',poste:'Magicien',b:[6,6,18],pv:'archimage',age:68,bio:"Doyen de l'Académie des Arcanes, il a rejoint le Wood Bowl « pour la recherche ». On le soupçonne surtout d'aimer la bagarre."},
+ {id:'L41',nom:'Grand-Mère Ourgha',sexe:'f',race:'orque',poste:'Magicien',b:[12,6,12],pv:'loup',age:61,bio:"Chamane de la tribu des Crocs-Gris. Son loup l'accompagne partout, y compris dans les vestiaires."}
 ];
 /* LABO : les légendes des amis. Elles ne sont jamais tirées au hasard : elles arrivent par un happening du créateur.
    Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
@@ -69,6 +74,10 @@ Object.assign(POUVOIRS,{
   folie:{nom:'Passes folles',desc:"+15 % en attaque, mais un demi-point de possession en moins : ça part dans tous les sens."},
   quartier:{nom:'Pas de quartier',desc:"Son équipe charge un peu plus souvent (+12 %) et à coup sûr au premier temps fort. Ses coups sont presque deux fois plus violents, et il achève en priorité un adversaire déjà touché. La peur qu'il inspire donne +5 % en attaque à son équipe. Jamais garde du corps."},
   chapardage:{nom:'Chapardage',desc:"Une fois par match, il tente un but en douce : réussi un peu moins d'une fois sur six, et repéré par l'arbitre une fois sur trois."},
+  festin:{nom:'Pause goûter',desc:"À la mi-temps, elle sert ses tartes (sur le terrain ou depuis le banc) : ses coéquipiers reprennent 8 points de forme et jouent mieux en 2e mi-temps (+3 %). Après le match, son festin rend 8 points de forme à toute l'équipe. Une fois sur vingt, la tarte est trop lourde (−3 % en attaque)."},
+  filou:{nom:'Entre les jambes',desc:"Une fois par mi-temps, il file entre les jambes d'un adversaire et tente un but presque sans défense (un peu moins d'une fois sur trois). Les ordres de ciblage contre lui échouent toujours. Rarement, un gros lui marche dessus."},
+  archimage:{nom:'Archimagie',desc:"Lance deux sorts par match, même depuis le banc et à pleine puissance (boule de feu, bourrasque ou rune), et l'arbitre ne le voit jamais. Il contre le premier sort d'un magicien adverse. Une fois sur vingt, il se change en crapaud."},
+  loup:{nom:"L'Esprit du loup",desc:"En plus de son cri de guerre, au premier blessé de son camp, son loup mord le fautif (6 fois sur 10) et toute l'équipe attaque plus fort jusqu'à la fin du match (+8 %). Rarement, le loup se trompe de cible."},
   memoire:{nom:"Mémoire d'éléphant",desc:"Il n'oublie rien : +4 % en attaque et en défense contre un club déjà affronté cette saison, +3 % de plus contre un club qui a blessé un de ses coéquipiers. Ça trompe énormément : la Lecture adverse met 20 minutes de plus. Et les adversaires voient des éléphants roses : −5 % en attaque, −7 % s'ils jouent Brutal."},
   carapace:{nom:'Carapace de Jade',desc:"+16 % en défense, et +2,5 % en attaque : la carapace avance. Il intercepte un coup sur quatre destiné à un coéquipier, sans jamais être blessé en interceptant. Il se fatigue deux fois moins."},
   punk:{nom:'Le Punk',desc:"Son équipe charge plus souvent (+30 %) et ses coups sont deux fois plus violents. Chaque carton qu'il prend enflamme son équipe : +8 % en attaque jusqu'à la fin du match (au plus +16 %). L'arbitre le repère une fois et demie plus souvent. Le spectacle galvanise son équipe : +11 % en attaque."},
@@ -120,6 +129,7 @@ function creerLegende(S,L){
   (S._sexe||(S._sexe={}))[p.nom]=p.sexe;S._noms&&S._noms.add(p.nom);
   vueLegende(S,L.id);
   completerJoueur(p,{leg:true});
+  if(L.age)p.age=L.age; /* LABO : les vieux magiciens légendaires */
   return p;
 }
 /* une légende libre, au hasard (on peut filtrer par peuple ou par poste) */

@@ -671,3 +671,14 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - Double appui : un appui sur un bouton de validation dans la seconde et demie qui suit l'apparition de l'étape est ignoré (`noterEtape`) ; « Mon équipe est prête » demande une confirmation.
 - Clubs de l'ordinateur fair-play : réglage du commissaire (Rythme de la ligue › Clubs de l'ordinateur) ; `S.reglages.iaFairplay` → consigne Prudent, aucun ordre, aucun marquage (`optsIA`).
 - Reporté : un code pour plusieurs appareils (il faut changer les règles d'accès de la base Supabase, à faire à tête reposée).
+
+## Halfelins, magiciens et 4 légendes (09/12, nuit), sur la branche labo
+- **Halfelins** (peuple « bon ») : F 30 / V 52 / T 57, petits donc moins visés par les coups (moitié moins souvent choisis comme victimes). Spécialité Cuisine : les halfelins du banc préparent le casse-croûte d'après-match, la forme des joueurs remonte un peu. Bonne entente avec tout le monde (sauf chaos et mastodontes, qui ne s'en soucient pas).
+- **Magicien** : nouveau poste pour tous les peuples. Faible en force et vitesse ; sa magie (spécialité) grandit avec l'âge (jusqu'à +40 % à 50 ans).
+  - Sur le terrain : deux sorts (2e et 6e phase), pleine puissance, mais fragile.
+  - Sur le banc : un sort à 60 %, et 1 chance sur 6 que l'arbitre le voie (pénalité, sort annulé).
+  - Retour de flamme : environ 1 fois sur 10 (moins avec l'expérience, plus chez les gobelins).
+  - Sorts par peuple : humain boule de feu (blesse), orque rage (coups plus durs), nain rune (bouclier, absorbe une blessure), elfe vent (but), elfe noir malédiction (l'adversaire s'affaiblit), gobelin potion (au hasard : vitesse, crapaud… ou explosion), halfelin tisane (soigne un blessé léger ou requinque l'équipe).
+  - Tout est raconté dans la gazette (sort réussi, esquive, raté, sort qui touche un coéquipier, arbitre).
+- **Légendes** : L38 Mère Tartine (halfelin, goûter à la mi-temps), L39 Filou Pied-Velu (halfelin, chipe le ballon, insaisissable aux ordres), L40 Grand Mage Albéric (humain, trois écoles de magie, contre le premier sort adverse, transforme parfois en crapaud), L41 Grand-Mère Ourgha (orque, rage + esprit du loup qui venge un blessé ou chasse le meilleur adversaire).
+- Équilibrage (800 matchs par cas, équipe de référence 2,12 pts/match) : un mage de 45 ans à magie 50 sur le terrain à la place d'un coureur donne 1,9 à 2,2 ; sur le banc 2,2 à 2,35. Légendes : Mère Tartine 2,42, Filou 2,55, Albéric 2,42 (2,49 du banc), Ourgha 2,37 (les autres légendes sont vers 2,48–2,56).

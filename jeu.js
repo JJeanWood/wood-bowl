@@ -227,7 +227,9 @@ function puces(p,opt){
 }
 /* LABO : ce que la spécialité fait concrètement, au niveau actuel du joueur (estimations mesurées sur des milliers de matchs simulés) */
 function effetSpe(p){const sp=p.sp||0,tous=n=>n<=1?'chaque match':'environ un match sur '+n;
+  if(p.poste==='Magicien'&&typeof puissanceMage==='function'){const S0=SORTS[p.pv==='archimage'?'humain':p.race]||SORTS.humain;return'Sa magie : '+(p.pv==='archimage'?'deux sorts au choix':'« '+S0.nom+' »')+', à '+Math.round(puissanceMage(p)*100)+' % de puissance (elle grandit avec la spécialité et avec l\'âge). Un sort à chaque mi-temps sur le terrain, un seul depuis le banc (60 %, et l\'arbitre peut le voir). Risque de fiasco : '+Math.round(fiascoMage(p)*100)+' %.'}
   switch(p.race){
+    case'halfelin':return'Depuis le banc, ses titulaires récupèrent '+(3+Math.floor(sp/25))+' points de forme de plus après le match. Les coups au hasard le visent deux fois moins.';
     case'humain':return'À chaque séance de spécialité, '+Math.round(35+sp/2)+' % de chances de gagner un point en FOR, en VIT et en ADR. En match : +'+(1.2+sp/50).toFixed(1)+' % en attaque et en défense (3 humains au plus comptent).';
     case'orque':return'Ses charges blessent environ '+(1.25*(1+sp/SPE.orque)).toFixed(1).replace('.',',')+' fois plus que celles d\'un joueur ordinaire, et il charge plus souvent. L\'arbitre le voit un peu plus.';
     case'nain':return'Il se relève d\'une blessure '+Math.round(100*Math.min(SPE.nainMax,sp/90))+' fois sur 100'+(sp/90>=SPE.nainMax?' (le maximum)':'')+'.';
@@ -321,7 +323,7 @@ function rapportHTML(adv){
 }
 function blocEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const ids=new Set(actifs.map(e=>e.id));const n=compterPostes(tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||actifs.some(e=>e.fam)?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||po==='Magicien'||actifs.some(e=>e.fam)?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état actif avec ces titulaires.</span>')+'</div>'
     +(()=>{const st=actifs.find(e=>e.fam);if(!st)return'';const F={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};const bat=BAT[st.fam],craint=Object.keys(BAT).find(k=>BAT[k]===st.fam);return'<p class="note" style="margin:6px 0 0">Style '+F[st.fam]+' : avantage face à une équipe de '+F[bat]+', difficultés face à une équipe de '+F[craint]+'.</p>'})()
     +'<details class="regles"><summary>Tous les états d\'équipe et leurs conditions</summary><ul>'+ETATS.map(e=>'<li class="'+(ids.has(e.id)?'actif':'')+'"><b>'+e.nom+(ids.has(e.id)?' · actif':'')+'</b><span>'+e.cond+' : '+e.effet+'.</span></li>').join('')+'</ul></details>'
@@ -1789,13 +1791,13 @@ function ligneJ(p,mode,rang,nb){
 }
 function resumeEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const n=compterPostes(T.id===0?T.joueurs.filter(p=>dispo(p)&&p.titulaire):tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||n.Cogneur>=5||n.Coureur>=4||n.Passeur>=4?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||po==='Magicien'||n.Cogneur>=5||n.Coureur>=4||n.Passeur>=4?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun bonus d\'équipe actif.</span>')+'</div>';
 }
 /* LABO : composition en deux listes, « En jeu » et « Banc » ; chaque joueur sur une ligne avec toutes ses notes ;
    on le fait passer d'une liste à l'autre d'une touche (flèche) ou en le glissant par sa poignée ⠿ */
 /* LABO : les pastilles de ce qui rend un joueur spécial (pouvoir, trait, spécialité, capacité…), en petit sous son nom */
-const ICO_SPE={orque:'✊',gobelin:'💣',elfe:'💨',elfenoir:'🗡',nain:'⛨',humain:'⚑',mastodonte:'⛰',chaos:'✺'};
+const ICO_SPE={halfelin:'🥧',orque:'✊',gobelin:'💣',elfe:'💨',elfenoir:'🗡',nain:'⛨',humain:'⚑',mastodonte:'⛰',chaos:'✺'};
 function pucesMini(p){const Q=(cl,txt,t)=>'<span class="pm '+cl+'" title="'+esc(t)+'">'+txt+'</span>';let h='';
   if(p.blesse>0)h+=Q('al','✚ '+pl(p.blesse,'match'),'Blessé : encore '+pl(p.blesse,'match')+' sans jouer');if(p.suspendu>0)h+=Q('al','Suspendu '+pl(p.suspendu,'match'),'Suspendu : encore '+pl(p.suspendu,'match'));if(p.conge>0)h+=Q('al','Absent '+pl(p.conge,'match'),(p.enStage?'En stage':'Absent')+' : encore '+pl(p.conge,'match'));
   if(p.age)h+=Q('age',p.age+' ans',p.age>=30?'Vétéran : il déclinera bientôt':p.age<=21?'Jeune : il progresse encore':'Âge');
