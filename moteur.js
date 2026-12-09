@@ -1824,6 +1824,7 @@ function jouerAmical(S,ordres){
   const C=JSON.parse(JSON.stringify(S));C.amicalDu=S.saison;C.amicalMasque=true; /* la gazette de l'amical ne nomme ni plans ni signatures */C.calendrier[0]=C.calendrier[C.calendrier.length-1].map(x=>x.slice());
   const out=jouerJournee(C,ordres);courant(S);
   if(!out)return null;
+  if(S.multi&&typeof marcheCommun==='function'){S.marche=marcheCommun(S);if(typeof renouvelerPrives==='function')renouvelerPrives(S)} /* le mercato de la journée 1 rouvre après l'amical */
   const H=humains(S);
   H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];if(o){g.derniersOrdres=o;g.absent=0}});
   const prochain=id=>{const m=S.calendrier[0].find(([a,b])=>a===id||b===id);return m?(m[0]===id?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===id?m[1]:m[0]].nom+'.':null};

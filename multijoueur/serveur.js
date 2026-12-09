@@ -233,6 +233,7 @@ async function modifier(db,id,fn){
   for(let essai=0;essai<3;essai++){
     const{etat:S,rev}=await db.etat(id);if(!S)return{erreur:'La partie n\'a pas encore commencé.'};
     courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);
+    if(S.phase==='saison'&&S.srv&&S.srv.etape==='mercato'&&!(S.marche&&S.marche.length)){S.marche=marcheCommun(S);renouvelerPrives(S)} /* réparation : un mercato ouvert ne doit jamais être vide (bug de l'amical, 09/12) */
     const r=await fn(S);if(r&&r.erreur)return r;
     if(await db.sauverEtat(id,S,rev)){await publier(db,id,S);return r||{ok:true}}
   }

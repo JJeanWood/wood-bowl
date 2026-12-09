@@ -124,7 +124,7 @@ const COMPO_CHAPO=[
   const base=choisir;
   choisir=function(S,cat,pool){
     if(cat==='breve'&&R()<.55)return COMPO_BREVE.map((p,k)=>base(S,'Cbr'+k+'_',p)).join('');
-    if(cat==='chapo'&&R()<.55)return COMPO_CHAPO.map((p,k)=>base(S,'Cch'+k+'_',p)).join('');
+    if(cat==='chapo'&&R()<.55)return COMPO_CHAPO.map((p,k)=>base(S,'Cch'+k+'_',p)).join('').replace(/ à le /g,' au ').replace(/ à les /g,' aux ');
     const extra=ANA[cat];return base(S,cat,extra?pool.concat(extra):pool);
   };
 })();
