@@ -178,9 +178,13 @@ function analyse(S,res,x){
   else if(st.jaunes||st.expuls)L.push('Discipline : '+cart+' contre vous.');
   // plan de jeu
   if(res.tactique){const vw=S.teams[x.moi||0],tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),to=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase();
-    if(res.duel[i])L.push(choisir(S,'tacG',["Votre {a} a pris le dessus sur leur {b} : bonus de 7 % pour vous.","Bien vu : votre {a} a désarmé leur {b}.","Leur {b} n'avait pas de réponse à votre {a}."]).replace('{a}',tn).replace('{b}',to));
-    else if(res.duel[o])L.push(choisir(S,'tacP',["Leur {b} a contré votre {a} : avantage pour eux.","Votre {a} est tombé pile sur leur {b}, son pire ennemi.","Mauvaise pioche : leur {b} était taillé pour battre votre {a}."]).replace('{a}',tn).replace('{b}',to));
-    else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","Votre {a} contre leur {b} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni votre {a} ni leur {b} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."]).replace(/\{a\}/g,tn).replace(/\{b\}/g,to));}
+    /* noms des plans avec le bon déterminant : « votre lecture du jeu », « leur chaos », « vos cousins ennemis »… */
+    const poss=(n,mien)=>{const v=mien?'votre':'leur',m=n.match(/^(le|la|un|une) (.*)$/)||n.match(/^(l')(.*)$/);if(n==='équilibré')return v+' plan équilibré';if(/^les /.test(n))return v+' plan des '+n.slice(4);return v+' '+(m?m[2]:n)};
+    const va=poss(tn,true),lb=poss(to,false),maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    const rem=t=>maj(t.replace(/\{va\}/g,va).replace(/\{lb\}/g,lb).replace(/\{a\}/g,tn).replace(/\{b\}/g,to));
+    if(res.duel[i])L.push(rem(choisir(S,'tacG',["{va} a pris le dessus sur {lb} : bonus de 7 % pour vous.","Bien vu : {va} a désarmé {lb}.","Pas de réponse en face : {lb} n'a rien pu contre {va}."])));
+    else if(res.duel[o])L.push(rem(choisir(S,'tacP',["{lb} a contré {va} : avantage pour eux.","Pas de chance : {va} a croisé {lb}, son pire ennemi.","Mauvaise pioche : {lb} avait tout pour battre {va}."])));
+    else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(rem(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","{va} contre {lb} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni {va} ni {lb} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."])));}
   // stratège
   const r=x.rapStrat;
   if(r){
