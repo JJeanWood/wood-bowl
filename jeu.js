@@ -605,10 +605,17 @@ function vueLigueComplet(){
     +podium('Bouchers',p=>p.sv,x=>pl(x,'adversaire sorti','adversaires sortis'))+podium('Abonnés aux cartons',p=>p.sj,x=>pl(x,'jaune'))+'</div></section>';
   h+=blocCoupe();
   if(S.phase==='saison')h+='<section class="bloc"><h2>Votre calendrier</h2><div class="panneau calendrier">'+S.calendrier.map((m,j)=>{const x=m.find(([a,b])=>a===0||b===0);const adv=S.teams[x[0]===0?x[1]:x[0]];
-    return'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+(x[0]===0?'Domicile':'Extérieur')+' · '+adv.nom+(j<S.jour?' (joué)':'')+'</span></div>'}).join('')+'</div></section>';
+    return'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+(x[0]===0?'Domicile':'Extérieur')+' · '+adv.nom+(j<S.jour?' (joué)':'')+'</span></div>'}).join('')+'</div></section>'+calendrierComplet();
   
   return h;
 }
+/* toutes les journées de la saison, avec les scores des matchs déjà joués (utile en ligue pour prévoir) */
+function calendrierComplet(){if(!S.calendrier||!S.calendrier.length)return'';const H=S.histCal||S.hist||[];
+  const nom=id=>{const T=S.teams[id];return T?esc(T.court||T.nom):'?'};
+  return'<section class="bloc"><details class="cal-tout"'+(S.multi||S.enLigue?' open':'')+'><summary><h2 style="display:inline">Toutes les journées</h2> <small>qui joue contre qui</small></summary><div class="panneau calendrier">'
+    +S.calendrier.map((J,j)=>'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+J.map(([a,b])=>{
+      const h=j<S.jour?H.find(x=>x.s===S.saison&&x.j===j&&x.d===a&&x.e===b):null;const mien=a===0||b===0;
+      return'<span style="display:block'+(mien?';font-weight:700':'')+'">'+nom(a)+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b> ':' – ')+nom(b)+'</span>'}).join('')+'</span></div>').join('')+'</div></details></section>'}
 function relationMarche(p){const moi=moiT();const races=new Set(onzeDe(moi).tit.map(x=>x.race));let h='';
   const al=RACES[p.race].allies.filter(r=>races.has(r)),ri2=RACES[p.race].rivaux.filter(r=>races.has(r));
   if(al.length)h+='<span class="puce gain"'+aide('Ce joueur est l\'allié de vos titulaires '+listeP(al)+' : le titulariser avec eux active un bonus d\'équipe.')+'>Allié de vos '+listeP(al)+'</span>';
