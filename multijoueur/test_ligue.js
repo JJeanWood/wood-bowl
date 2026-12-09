@@ -84,7 +84,7 @@ function partie(E,seed,nH,taille,o){
       /* LABO : le match amical de début de saison ne compte pas : rien ne bouge, sauf les gazettes */
       if(out.commune.amical){nbAmicaux++;verifier(JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]))===avantAmical&&S.jour===jourAvant,'le match amical ne change rien');
         H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.amical&&g.jour===0&&g.article.paras.length&&!g.comptes,'gazette du match amical pour '+T.nom)});
-        verifier(out.commune.matchs.length===nT/2,'tous les clubs jouent le match amical');continue}
+        verifier(out.commune.matchs.length===nT/2,'tous les clubs jouent le match amical');verifier(S.marche&&S.marche.length>0,'le mercato rouvre après l\'amical');continue}
       verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter','chaque club a joué un match');
       H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.article&&g.article.paras.length&&g.analyse.length&&Array.isArray(g.comptes),'gazette complète pour '+T.nom);
         verifier(Number.isFinite(T.or)&&Number.isFinite(T.pop),'caisse et ferveur valides');
