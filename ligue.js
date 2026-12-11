@@ -372,6 +372,8 @@ function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
+  /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */
+  try{const s=S.srv;if(s&&s.phase!=='draft'){const cle=(s.phase==='inter'?'inter':s.etape)+'-'+s.version,H=humains(S);V.nbPrets={n:H.filter(T=>(s.valides||[]).some(x=>x.cle===cle&&x.club===T.id)).length,tot:H.length}}}catch(e){}
   delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);
