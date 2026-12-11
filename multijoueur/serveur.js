@@ -191,6 +191,17 @@ async function rappels(db,now){
       const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>Object.assign({club:c.club_index,type},it)))}}
   return n;
 }
+/* les derniers à valider reçoivent un rappel gentil, dans le ton de la gazette */
+async function rappelRetardataires(db,id,r){
+  if(!db.marquerEnvoi||!db.abonnements)return 0;
+  const match=r.etape==='preparation'&&r.phase==='saison',type=match?'match':'mercato',seul=r.reste.length===1;
+  const quand=r.phase==='draft'?'Quand vos mises sont faites':r.phase==='inter'?'Quand vous êtes prêt pour la reprise':match?'Quand votre équipe est prête':'Quand votre mercato est bouclé';
+  const bouton=r.phase==='draft'?'« J\'ai fini mes mises »':r.phase==='inter'?'« Je suis prêt pour la reprise »':match?'« Mon équipe est prête »':'« J\'ai fini mon mercato »';
+  const titres=seul?['On n\'attend plus que vous !','Dernier coach attendu au vestiaire']:['Plus que deux coachs à valider','Le Gourdin s\'impatiente'];
+  const it={type,titre:titres[(r.tot+r.reste[0])%2],corps:(seul?'Tous les autres coachs ont validé. ':'Les autres coachs ont validé. ')+quand+', touchez '+bouton+' et la suite se lance.'};
+  const L=[];for(const c of r.reste)if(await db.marquerEnvoi(id+':reste:'+r.cle+':'+c))L.push(Object.assign({club:c},it));
+  return L.length?notifier(db,id,L):0;
+}
 /* les demandes d'un téléphone : clé du serveur, abonnement (avec ses types), désabonnement, message d'essai */
 async function demandePush(db,uid,q){const ko=m=>({erreur:m});
   const pret=async()=>{try{return await clesVapid(db)}catch(e){return null}};
@@ -314,11 +325,13 @@ async function demande(db,uid,q,now){
         else if(q.etape&&q.etape!==s.etape&&!(q.etape==='inter'&&s.phase==='inter'))return{erreur:'Cette étape est déjà passée.'};
         const cle=(s.phase==='draft'?'draft-'+S.draft.tour:s.phase==='inter'?'inter':s.etape)+'-'+s.version;
         s.valides=(s.valides||[]).filter(x=>x.cle===cle);if(!s.valides.some(x=>x.club===moi.club_index))s.valides.push({cle,club:moi.club_index});G(S,S.teams[moi.club_index]).valide=cle;
-        const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id);return{ok:true,draft:s.phase==='draft',tous:H.every(id=>s.valides.some(x=>x.club===id))}});
+        const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id),reste=H.filter(id=>!s.valides.some(x=>x.club===id));return{ok:true,draft:s.phase==='draft',tous:!reste.length,reste,tot:H.length,cle,phase:s.phase,etape:s.etape}});
       if(r.erreur)return r;
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
       if(r.tous&&(reg.mode==='valid'||r.draft)){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
-      return r}
+      /* plus que 1 ou 2 coachs à valider : un petit rappel sur leur téléphone (une seule fois par étape et par club) */
+      if((reg.mode==='valid'||r.draft)&&r.reste&&r.reste.length&&r.reste.length<=2&&r.tot>2)try{await rappelRetardataires(db,L.id,r)}catch(e){}
+      return{ok:true,tous:r.tous,draft:r.draft,reste:r.reste.length,tot:r.tot}}
     /* LABO : ranger une copie de son club dans son vestiaire (une seule copie par club d'origine : la nouvelle remplace l'ancienne) */
     case'ranger':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours)return ko('La partie n\'a pas encore commencé.');if(!db.rangerVestiaire)return ko('Le vestiaire n\'est pas encore installé sur le serveur.');
       const{etat:S}=await db.etat(L.id);if(!S||S.phase==='draft')return ko('Attendez la fin de la draft : votre club n\'est pas encore complet.');
