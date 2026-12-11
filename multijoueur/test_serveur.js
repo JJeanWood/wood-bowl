@@ -181,6 +181,9 @@ const H=3600000;
   verifier((await D('u30',{action:'gestion',ligue:L,geste:{k:'stade',id:'buvette'}})).erreur!=='Vous ne faites pas partie de cette ligue.','et peut le diriger');
   verifier((await D('u30',{action:'vestiaire'})).liste.length===1&&(await D('u2',{action:'vestiaire'})).liste.length===0,'le vestiaire suit le code secret');
   verifier((await D('u1',{action:'retrouver',hash:h1})).erreur,'pas de fusion si l\'appareil a déjà un club dans la même ligue');
+  verifier((await D('u2',{action:'ailleurs',hash:h1})).ailleurs===true&&(await D('u30',{action:'ailleurs',hash:h1})).ailleurs===false,'l\'ancien appareil sait que ses clubs sont ailleurs');
+  verifier((await D('u2',{action:'retrouver',hash:h1})).ok&&B.clubs.find(x=>x.club_index===idx2).user_id==='u2'&&(await D('u2',{action:'ailleurs',hash:h1})).ailleurs===false,'et peut les ramener d\'un appui (aller-retour entre deux appareils)');
+  verifier((await D('u30',{action:'retrouver',hash:h1})).ok&&B.clubs.find(x=>x.club_index===idx2).user_id==='u30','puis les renvoyer sur l\'autre');
   /* --- deux écritures en même temps : une seule passe, l'autre recommence --- */
   const rs=await Promise.all([D('u1',{action:'gestion',ligue:L,geste:{k:'stade',id:'buvette'}}),D('u30',{action:'gestion',ligue:L,geste:{k:'stade',id:'tribunes'}})]);
   const S2=priv();verifier(rs.every(r=>r.ok||r.erreur),'écritures simultanées sans casse');
