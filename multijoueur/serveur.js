@@ -263,6 +263,8 @@ async function demande(db,uid,q,now){
     if(ancien===uid)return{ok:true,deja:true};
     if(!(await db.transfererCompte(ancien,uid)))return ko('Impossible de réunir les deux comptes : cet appareil a déjà un club dans une des mêmes ligues.');
     return{ok:true}}
+  /* mes clubs sont-ils sur un autre appareil ? (même code secret, autre compte) */
+  if(q.action==='ailleurs'){const h=propre(q.hash,64);if(!/^[0-9a-f]{64}$/.test(h))return{ailleurs:false};const a=await db.compteParHash(h);return{ailleurs:!!a&&a!==uid}}
   if(/^push-/.test(q.action||'')){const r=await demandePush(db,uid,q);if(r)return r}
   /* --- LABO : le vestiaire (les copies de clubs de ce compte) --- */
   if(q.action==='vestiaire'){if(!db.vestiaire)return{liste:[]};return{liste:await db.vestiaire(uid)}}

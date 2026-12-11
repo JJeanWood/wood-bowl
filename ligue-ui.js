@@ -71,7 +71,9 @@ async function connecter(){
     LG.uid=await API.init();
     try{LG.code=localStorage.getItem(CLE_CODE)}catch(e){}
     if(!LG.code){const c=nouveauCode();const r=await API.demande({action:'code',hash:await empreinte(c)});if(r&&r.ok){LG.code=c;try{localStorage.setItem(CLE_CODE,c)}catch(e){}}}
-    LG.ligues=await API.ligues(LG.uid);LG.etat='pret';
+    LG.ligues=await API.ligues(LG.uid);LG.ailleurs=false;
+    if(!LG.ligues.length&&LG.code)try{const r=await API.demande({action:'ailleurs',hash:await empreinte(LG.code)});LG.ailleurs=!!(r&&r.ailleurs)}catch(e){} /* clubs passés sur un autre appareil */
+    LG.etat='pret';
   }catch(e){LG.etat='erreur';LG.erreur='Impossible de joindre le serveur de la ligue. Vérifiez votre connexion, puis réessayez.'}
   redessiner();
 }
@@ -228,6 +230,7 @@ function vueAccueilLigue(){
   if(LG.etat==='erreur')return h+'<div class="panneau"><p style="margin:0 0 10px">'+esc(LG.erreur)+'</p><button class="discret or" data-l="reessayer">Réessayer</button></div></section>';
   const L=LG.ligues||[];h+=rappelsSurete(L.length>0);
   if(L.length){h+='<h3 class="soustitre">Vos ligues</h3>'+L.map(x=>'<button class="menu-btn lg-ligue" data-l="ouvrir" data-v="'+x.L.id+'" style="--c:'+esc(x.club.couleur||'#7a6650')+'"><b>'+esc(x.L.nom)+'</b><small>'+esc(x.club.nom_club)+' · '+(PHASES[x.L.phase]||'')+(x.L.echeance?' · prochaine étape '+quand(x.L.echeance):'')+'</small></button>').join('')}
+  else if(LG.ailleurs)h+='<div class="panneau lg-bandeau"><b>Vos clubs sont sur un autre appareil.</b><p class="note">Vous avez joué ailleurs avec votre code secret. Un appui suffit pour les ramener ici (ils quitteront alors l\'autre appareil, qui pourra les reprendre de la même façon).</p><button class="gros" data-l="ramener">Ramener mes clubs ici</button></div>';
   else h+='<div class="panneau"><p style="margin:0">Vous n\'êtes dans aucune ligue pour l\'instant. Créez-en une et invitez vos amis, ou rejoignez celle d\'un ami avec son code.</p></div>';
   if(L.length)h+=blocNotifs();
   h+=blocVestiaire();
@@ -867,8 +870,9 @@ document.addEventListener('click',ev=>{
       faire({action:'creer',nom:f.nomLigue,pseudo:f.pseudo,club:clubSaisi()},async r=>{LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'rejoindre':if(!f.code.trim()){informer('Il manque le code','Demandez le code d\'invitation à votre ami.');break}if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
       faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
+    case'ramener':if(!LG.code)break;empreinte(LG.code).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.ailleurs=false;LG.ligues=await API.ligues(LG.uid);informer('Clubs ramenés','Vos clubs sont de nouveau sur cet appareil. Pensez à réactiver les notifications ici si vous les voulez.')}));return
     case'retrouver':{const c=nettoyerCode(f.codeSecret);if(c.split('-').length<4){informer('Code incomplet','Le code secret compte quatre mots, par exemple : gourdin-orque-biere-lune.');break}
-      empreinte(c).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.code=c;try{localStorage.setItem(CLE_CODE,c)}catch(e){}f.codeSecret='';LG.ligues=await API.ligues(LG.uid);informer('Clubs retrouvés','Vos clubs sont maintenant aussi sur cet appareil.')}));return}
+      empreinte(c).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.code=c;try{localStorage.setItem(CLE_CODE,c)}catch(e){}f.codeSecret='';LG.ligues=await API.ligues(LG.uid);informer('Clubs retrouvés','Vos clubs sont maintenant sur cet appareil. Pour rejouer sur l\'autre, ouvrez-y la ligue : un bouton « Ramener mes clubs ici » les y renverra.')}));return}
     case'supprimer':{if((LG.supNom||'').trim()!==String(L.nom).trim()){informer('Nom à retaper','Tapez exactement le nom de la ligue : '+esc(L.nom),'refus');break}
       demander('Supprimer « '+esc(L.nom)+' » ?','Tout disparaît pour tous les joueurs de la ligue. C\'est définitif.','Supprimer',()=>{faire({action:'supprimer',ligue:L.id,nom:LG.supNom},async()=>{LG.supNom='';LG.id=null;LG.L=null;LG.ecran='accueil';LG.ligues=await API.ligues(LG.uid);informer('Ligue supprimée','Elle a disparu pour tout le monde.')})});break}
     case'quitter':demander('Quitter cette ligue ?','Votre inscription sera annulée.','Quitter',()=>{faire({action:'quitter',ligue:L.id},async()=>{LG.id=null;LG.L=null;LG.ecran='accueil';LG.ligues=await API.ligues(LG.uid)})});break;
