@@ -682,3 +682,19 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
   - Tout est raconté dans la gazette (sort réussi, esquive, raté, sort qui touche un coéquipier, arbitre).
 - **Légendes** : L38 Mère Tartine (halfelin, goûter à la mi-temps), L39 Filou Pied-Velu (halfelin, chipe le ballon, insaisissable aux ordres), L40 Grand Mage Albéric (humain, trois écoles de magie, contre le premier sort adverse, transforme parfois en crapaud), L41 Grand-Mère Ourgha (orque, rage + esprit du loup qui venge un blessé ou chasse le meilleur adversaire).
 - Équilibrage (800 matchs par cas, équipe de référence 2,12 pts/match) : un mage de 45 ans à magie 50 sur le terrain à la place d'un coureur donne 1,9 à 2,2 ; sur le banc 2,2 à 2,35. Légendes : Mère Tartine 2,42, Filou 2,55, Albéric 2,42 (2,49 du banc), Ourgha 2,37 (les autres légendes sont vers 2,48–2,56).
+
+## Le Chaos, nouveau peuple (12/12, nuit), sur la branche labo
+- **Un peuple, cinq créatures.** Chaque joueur du Chaos naît avec une mutation tirée selon son poste, qui retouche ses notes et lui donne un pouvoir en match :
+  - **Démon à cornes** : charge plus souvent, ses coups blessent 40 % plus fort (plus avec la spécialité), l'arbitre le voit un peu plus ;
+  - **Tentacules** : arrache le ballon au moment où l'adversaire va marquer (une fois par match, environ 1 chance sur 5) ;
+  - **Tête de bouc** : une fois par match (3e temps fort), fonce tête baissée sur un adversaire, même un pilier ou un joueur protégé : il le blesse, ou le sonne (−4 % pour l'adversaire un moment) ; risque de carton ;
+  - **Troisième œil** : esquive environ un coup sur quatre ;
+  - **Corps instable** : au coup d'envoi, toutes ses notes montent ou baissent de 6 à 16 %.
+- **Spécialité « Mutation »** : +1 % de pouvoir par point, et des mutations plus fréquentes.
+- **Mutations après le match** (environ 5 % par match joué) : une nouvelle capacité, un trait (maladroit, en verre, brute, coriace), ou une note qui monte ou baisse. La gazette raconte tout.
+- **Le revers** : camaraderie −8 (on se méfie d'eux), alliés seulement des orques et des gobelins.
+- **Légendes** : L42 Vorgath Trois-Cornes (démon cogneur, « Fournaise »), L43 Mère Tentacule (passeuse, « Mille Bras » : deux ballons arrachés par match au plus), L44 Le Grand Muté (« Métamorphose » : une créature différente à chaque match, toujours dans un bon jour).
+- La légende de Greg's (Grexouille) garde exactement ses notes malgré la nouvelle base du Chaos.
+- **Équilibrage** (600 matchs par cas, équipe de référence 2,12) : un joueur du Chaos à la place d'un joueur ordinaire donne 1,93 à 2,07 (l'orque ou l'humain équivalent : 2,07 à 2,14) ; une équipe 100 % Chaos 1,95 en Lecture (100 % orque : 1,70) ; légendes 2,32 à 2,37 (repères : 2,17 à 2,52).
+- Portraits : 20 visages répartis par créature, plus les 3 légendes (fond rayonnant). Les visages suivent toujours la créature.
+- Les magiciens se reconnaissent : cadre violet étoilé, baguette 🪄, nom du sort ; portraits avec chapeau pointu étoilé.

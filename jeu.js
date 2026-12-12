@@ -209,6 +209,7 @@ const etoiles=n=>'<span class="etoiles" aria-label="'+n+' sur 5"'+aide(AIDE.pote
 function puces(p,opt){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';
   let h=P('poste'+(p.poste==='Magicien'?' mage':''),'poste',(p.poste==='Magicien'?'🪄 ':'')+p.poste)+P('','race',nomPeuple(p))+(p.poste==='Magicien'&&typeof SORTS!=='undefined'&&SORTS[p.race]?'<span class="puce spe mage"'+aide('Sort du magicien : '+SORTS[p.race].nom+'. Sa puissance suit sa magie (spécialité) et grandit avec l\'âge.')+'>✨ '+SORTS[p.race].nom+((p.sp||0)>=25?' · '+NIV_SPE(p.sp):'')+'</span>':(p.sp||0)>=25?'<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+' · '+NIV_SPE(p.sp)+'</span>':'');
+  if(p.mut&&typeof MUTS!=='undefined'&&MUTS[p.mut])h+='<span class="puce mut"'+aide('Créature du Chaos : '+MUTS[p.mut].nom+'. '+MUTS[p.mut].desc)+'>✺ '+MUTS[p.mut].nom+'</span>';
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles)+' Légende');
@@ -229,6 +230,7 @@ function puces(p,opt){
 function effetSpe(p){const sp=p.sp||0,tous=n=>n<=1?'chaque match':'environ un match sur '+n;
   if(p.poste==='Magicien'&&typeof puissanceMage==='function'){const S0=SORTS[p.pv==='archimage'?'humain':p.race]||SORTS.humain;return'Sa magie : '+(p.pv==='archimage'?'deux sorts au choix':'« '+S0.nom+' »')+', à '+Math.round(puissanceMage(p)*100)+' % de puissance (elle grandit avec la spécialité et avec l\'âge). Un sort à chaque mi-temps sur le terrain, un seul depuis le banc (60 %, et l\'arbitre peut le voir). Risque de fiasco : '+Math.round(fiascoMage(p)*100)+' %.'}
   switch(p.race){
+    case'chaos':return p.mut&&MUTS[p.mut]?'Créature : '+MUTS[p.mut].nom+'. '+MUTS[p.mut].desc+' Sa spécialité renforce ce pouvoir de '+sp+' % et le fait muter '+(sp>=50?'souvent':'parfois')+' après les matchs.':'Personne ne sait ce que fait cette note. Lui non plus.';
     case'halfelin':return'Depuis le banc, ses titulaires récupèrent '+(3+Math.floor(sp/25))+' points de forme de plus après le match. Les coups au hasard le visent deux fois moins.';
     case'humain':return'À chaque séance de spécialité, '+Math.round(35+sp/2)+' % de chances de gagner un point en FOR, en VIT et en ADR. En match : +'+(1.2+sp/50).toFixed(1)+' % en attaque et en défense (3 humains au plus comptent).';
     case'orque':return'Ses charges blessent environ '+(1.25*(1+sp/SPE.orque)).toFixed(1).replace('.',',')+' fois plus que celles d\'un joueur ordinaire, et il charge plus souvent. L\'arbitre le voit un peu plus.';

@@ -2124,3 +2124,6 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .cad-mage::after{content:'✦ ✧ ✦';position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;letter-spacing:3px;color:#ffe48a;text-shadow:0 0 3px #3a1d66;pointer-events:none}
 .puce.poste.mage{background:#5a2f8f;color:#fff3c4}
 .pm.mage{background:#5a2f8f;color:#fff3c4}
+
+/* LABO (12/12) : la créature d'un joueur du Chaos */
+.puce.mut{background:#7a1f4f;color:#ffd6ec}
