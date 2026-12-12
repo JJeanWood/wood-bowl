@@ -463,6 +463,52 @@ function semaineGourdinHTML(po,fin){let h='';
     if(m.lanterne)L.push('La Lanterne rouge : un trophée pour rire, une pépite, la priorité aux égalités d\'enchères jusqu\'à la 1re journée, et +5 % lors de votre premier match contre le premier de la ligue.');
     if(fin.pepite)L.push(fin.pepite);if(L.length)h+='<h3>Pour vous</h3><ul>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
   return h}
+/* LABO : la une de la gazette en image, à partager sur le groupe (1080 × 1350, le format des réseaux) */
+function uneCanvas(g){return new Promise(ok=>{
+  const a=g.article||{},W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const cs=getComputedStyle(document.documentElement),v=(k,d)=>(cs.getPropertyValue(k)||d).trim(),FG=v('--gazette','Georgia'),FT=v('--article','Georgia'),FE=v('--etroit','Arial Narrow'),FX=v('--article','Georgia');
+  const encre='#231a10',papier='#efe2c4',rouge='#9a2b1c';
+  const lignes=(t,max,font)=>{x.font=font;const mots=String(t||'').split(/\s+/),L=[];let l='';mots.forEach(m=>{const e=l?l+' '+m:m;if(x.measureText(e).width>max&&l){L.push(l);l=m}else l=e});if(l)L.push(l);return L};
+  const dessiner=photo=>{
+    x.fillStyle=papier;x.fillRect(0,0,W,H);
+    /* grain du papier */
+    const r=hasardDe('une',g.saison,g.jour);for(let i=0;i<2600;i++){x.fillStyle='rgba(80,55,20,'+(r()*.07)+')';x.fillRect(r()*W,r()*H,1+r()*2,1+r()*2)}
+    x.fillStyle=encre;x.textAlign='center';x.textBaseline='alphabetic';
+    x.font='400 120px '+FG;x.fillText('L\'Écho du Gourdin',W/2,152,W-80);
+    x.font='italic 30px '+FX;x.fillText('Le journal officiel du Wood Bowl, qui frappe avant de poser les questions',W/2,200,W-100);
+    x.fillRect(50,226,W-100,6);x.fillRect(50,240,W-100,2);
+    x.font='600 30px '+FE;x.textAlign='left';x.fillText(('SAISON '+g.saison+' · '+(g.amical?'MATCH AMICAL':g.po&&g.po.tour?'SEMAINE DU GOURDIN':'JOURNÉE '+g.jour)).toUpperCase(),56,282);
+    x.textAlign='right';x.fillText('PRIX : 2 SOUS',W-56,282);x.fillRect(50,300,W-100,2);
+    /* le titre */
+    x.textAlign='center';let y=385;const TL=lignes(a.titre,W-120,'700 68px '+FT).slice(0,3);TL.forEach(l=>{x.font='700 68px '+FT;x.fillText(l,W/2,y,W-100);y+=78});
+    /* le score */
+    y+=6;x.fillStyle=rouge;x.font='800 58px '+FE;x.fillText(String(a.score||'').toUpperCase(),W/2,y,W-100);x.fillStyle=encre;y+=34;
+    x.fillRect(W/2-120,y,240,3);y+=30;
+    /* la photo de l'homme du match, et le chapeau à côté */
+    const h=g.homme,top=y,col=photo?370:0;
+    if(photo){const px=60,pw=330,ph=390;x.fillStyle='#fff8e6';x.fillRect(px-10,top-10,pw+20,ph+80);x.save();x.filter='grayscale(1) sepia(.55) contrast(1.15)';x.drawImage(photo,px,top,pw,ph);x.restore();
+      x.strokeStyle=encre;x.lineWidth=3;x.strokeRect(px,top,pw,ph);x.fillStyle=encre;x.textAlign='center';x.font='italic 26px '+FX;
+      x.fillText((h.f?'Femme':'Homme')+' du match : '+h.nom,px+pw/2,top+ph+34,pw+10);x.font='24px '+FX;x.fillText(h.club+' · '+String(h.note).replace('.',',')+' / 10',px+pw/2,top+ph+62,pw)}
+    x.textAlign='left';x.fillStyle=encre;const cx=60+col,cw=W-60-cx;let yy=top+26;
+    /* le chapeau en italique, puis le début du récit, jusqu'en bas de la photo */
+    const fond=top+(photo?470:300);
+    lignes(a.chapo,cw,'italic 31px '+FX).forEach(l=>{if(yy>fond)return;x.font='italic 31px '+FX;x.fillText(l,cx,yy);yy+=40});
+    yy+=10;const recit=(a.paras||[]).map(q=>q&&q.t).filter(Boolean).join(' ');
+    if(recit&&yy<fond){const RL=lignes(recit,cw,'28px '+FX);let k=0;while(k<RL.length&&yy<=fond){x.font='28px '+FX;x.fillText(k<RL.length-1&&yy+38>fond?RL[k]+'…':RL[k],cx,yy);yy+=38;k++}}
+    /* les autres matchs de la journée */
+    let yb=Math.max(yy,top+(photo?480:0))+34;const M=(g.matchs||[]).slice(0,4);
+    if(M.length&&yb<H-200){x.fillRect(50,yb-26,W-100,2);x.font='600 30px '+FE;x.textAlign='center';x.fillText('AILLEURS DANS LA LIGUE',W/2,yb+12);yb+=58;
+      M.forEach(m=>{if(yb>H-104)return;x.font='30px '+FX;x.textAlign='right';x.fillText(m.dom||m.nomDom,W/2-60,yb);x.textAlign='left';x.fillText(m.ext||m.nomExt,W/2+60,yb);x.textAlign='center';x.font='700 32px '+FE;x.fillText(m.score[0]+' – '+m.score[1],W/2,yb);yb+=44})}
+    x.fillStyle=encre;x.fillRect(50,H-86,W-100,2);x.font='600 26px '+FE;x.textAlign='center';x.fillText('WOOD BOWL · LE TEAM MANAGER QUI COGNE · JJEANWOOD.GITHUB.IO/WOOD-BOWL',W/2,H-48,W-100);
+    ok(cv)};
+  const h=g.homme;if(h&&(h.tete||h.race)){const im=new Image();im.onload=()=>dessiner(im);im.onerror=()=>dessiner(null);im.src=img(h.race,h.tete)}else dessiner(null)})}
+async function partagerUne(g){
+  try{if(document.fonts){const cs=getComputedStyle(document.documentElement);await Promise.all(['--gazette','--article','--etroit'].map(k=>document.fonts.load('40px '+cs.getPropertyValue(k).trim()).catch(()=>0)).concat(document.fonts.load('italic 40px '+cs.getPropertyValue('--article').trim()).catch(()=>0)));await document.fonts.ready}}catch(e){}
+  const cv=await uneCanvas(g),nom='Echo du Gourdin - saison '+g.saison+' journee '+g.jour+'.jpg';
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob){informer('La une','Impossible de fabriquer l\'image sur cet appareil.');return}
+  const f=typeof File==='function'?new File([blob],nom,{type:'image/jpeg'}):null;
+  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'L\'Écho du Gourdin',text:(g.article&&g.article.titre)||''});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nom;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);informer('La une est prête','Image enregistrée dans vos téléchargements : envoyez-la sur le groupe !')}
 function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
@@ -474,6 +520,7 @@ function pagesGazette(g){
   une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
   if(g.tournant)une+=tournantHTML(g.tournant);
+  une+='<div class="ligne-boutons partage-une"><button class="discret or" data-act="partageUne">Partager la une en image</button></div>';
   P.push({id:'une',court:'La une',html:une});
   if(g.pourquoi)P.push({id:'pourquoi',court:'Pourquoi ?',html:tete('Pourquoi ?')+pourquoiHTML(g.pourquoi)});
   /* LABO : la Semaine du Gourdin (playoffs) */
@@ -2331,6 +2378,7 @@ function action0(b,ev){
     case'jouer':lancerJournee();return true;
     case'numero':numero=Number(v);pageG=0;Son.jouer('journal');break;
     case'pageG':tournerPage(Number(v));break;
+    case'partageUne':{const g=S.gazettes[numero<0||numero>=S.gazettes.length?S.gazettes.length-1:numero];if(g&&g.article)partagerUne(g);break}
     case'lancer':demander('Lancer la saison '+(S.saison+1)+' ?','Les échanges se ferment et les nouveaux contrats prennent effet.'+(S.sponsor?'':' <b>Vous n\'avez pas choisi de sponsor</b> : vous jouerez la saison sans.'),'Lancer la saison',()=>{nouvelleSaison(S);vue='vestiaire';Son.jouer('fanfare')});break;
     case'fiche':fiche=id;Son.jouer('carte');break;
     case'club':clubVu=id;fiche=null;Son.jouer('carte');break;
