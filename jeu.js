@@ -1239,7 +1239,7 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   /* LABO : onglet Match compact. Les nouvelles, rebondissements et décisions deviennent des pastilles ; une seule s'affiche à la fois. */
   PASTILLES=[];let alertes='';try{alertes=alertesVestiaire();pas('rancune','rancune','Comptes à régler',false,blocRancunes(moi,adv))}finally{}const P=PASTILLES;PASTILLES=null;
-  h+=alertes;
+  h+=alertes+proposerModeSimple();
   if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div></section>';
   /* l'affiche en une ligne, et le sac de bonus */
   const sac=(S.bonus||[]).length&&ouvert('coups');
@@ -1794,6 +1794,9 @@ function blocNouveau(){if(!S||!S.decouverte||S.multi||S.enLigue)return'';const n
   const p=DEC_PALIERS.filter(x=>x.n<=n&&x.n>vu).pop();if(!p)return'';
   return'<section class="bloc"><div class="panneau nouveau-palier"><span class="np-tag">Nouveau cette semaine</span><h3>'+p.titre+'</h3><p>'+p.texte+'</p><button class="discret or" data-act="decOk" data-v="'+p.n+'">Compris</button></div></section>'}
 function prochainPalier(){if(decouv()>=9)return null;return DEC_PALIERS.find(p=>p.n>decouv())||null}
+/* LABO : en ligue, les amis qui n'ont jamais choisi se voient proposer une fois le mode simple (rien ne change tant qu'ils ne répondent pas) */
+function proposerModeSimple(){if(!S||!(S.enLigue||S.multi)||modeSimple())return'';try{if(localStorage.getItem('wb-mode')||localStorage.getItem('wb-astuce-modeSimple'))return''}catch(e){return''}
+  return'<section class="bloc"><div class="astuce" role="note"><span><b>Trop de boutons ?</b> Le mode simple ne garde que l\'essentiel : titulaires, entraînement, consigne et plan de jeu. Vous pourrez revenir au mode expert à tout moment.</span><span class="ligne-boutons"><button class="discret or" data-act="modeJeu" data-v="simple">Passer en simple</button><button class="discret" data-act="astuceOk" data-v="modeSimple">Garder tout</button></span></div></section>'}
 function modeSimple(){if(S&&S.decouverte&&!S.multi&&!S.enLigue&&S.saison===1)return!ouvert('ordres');try{return localStorage.getItem('wb-mode')==='simple'}catch(e){return false}}
 function choisirMode(m){try{localStorage.setItem('wb-mode',m)}catch(e){}}
 function blocModeSimple(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
