@@ -311,6 +311,7 @@ function raisonsHTML(r){
   if(!L.length)return'';
   return'<p class="note" style="margin:4px 0 0"><b>Ce qui le fait dire</b> (il '+FOUILLE[r.niv]+') :</p><ul class="raisons">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 }
+const listeEt=L=>L.length>1?L.slice(0,-1).join(', ')+' et '+L[L.length-1]:(L[0]||'');
 function rapportHTML(adv){
   const r=S.rapport;const moi=moiT();
   if(!r)return'<div class="rapport"><span class="qui">Aucun stratège</span><p class="note" style="margin-top:4px">Embauchez un stratège dans l\'onglet Club pour connaître les intentions adverses et recevoir des conseils.</p></div>';
@@ -320,6 +321,7 @@ function rapportHTML(adv){
     +(r.pot!==null?'<li>Pot-de-vin adverse : <b>'+(r.pot?'probable':'peu probable')+'</b>.</li>':'')
     +(men?'<li>Homme à surveiller : <b>'+esc(men.nom)+'</b> ('+men.poste.toLowerCase()+', '+pl(men.sb,'but')+' cette saison).</li>':'')
     +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+(r.inconnue?'une formation inconnue'+(r.genre?', plutôt '+r.genre:''):nomTacPour(moi,r.tacPrediction).toLowerCase())+'</b>'+(r.devine?' (il l\'a reconnue : un schéma secret, notez-le dans votre carnet)':'')+(r.inconnue?(r.tacConseil?'. Il a une idée de la parade':'. Il ne sait pas comment la contrer'):'')+(r.maitAdv?'. C\'est leur signature : ils la jouent les yeux fermés':'')+'.</li>':'')
+    +((r.froids||[]).map(id=>moi.joueurs.find(p=>p.id===id)).filter(Boolean).length?'<li>Dans le vestiaire : <b>'+listeEt((r.froids||[]).map(id=>moi.joueurs.find(p=>p.id===id)).filter(Boolean).map(p=>esc(p.nom)))+'</b> '+((r.froids||[]).length>1?'ne s\'entendent':'ne s\'entend')+' avec personne. Trop de joueurs comme ça parmi les titulaires, et c\'est le vestiaire glacial.</li>':'')
     +'<li>Conseil : consigne <b>'+NOM_CONSIGNE[r.conseil]+'</b>'+(r.tacConseil?', plan <b>'+TACTIQUES[r.tacConseil].nom.toLowerCase()+'</b>':'')+(men?', marquer '+esc(men.nom):'')+'.</li></ul>'
     +raisonsHTML(r)
     +'<div class="confiance"><div class="barre-conf"><i style="width:'+Math.round((r.conf||0)*100)+'%"></i></div><span>Confiance : <b>'+Math.round((r.conf||0)*100)+' %</b> <small>(au mieux '+Math.round(K.fiab[st.niv+1]*100)+' % pour ce stratège)</small></span></div>'
@@ -1109,7 +1111,11 @@ function alertesVestiaire(){const moi=moiT();let h='';
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
   if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les huissiers sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
-
+  {/* LABO : la trajectoire de la caisse, avant qu'il ne soit trop tard (sans compter primes de victoire et buts) */
+    const sol=previsionParMatch(S).solde;
+    if(sol<0){const n=k=>Math.max(1,Math.ceil((moi.or-k)/-sol));
+      if(moi.or>=0&&moi.or+3*sol<0)h+='<section class="bloc"><div class="alerte-bloc"><b>La caisse fond.</b> Au rythme actuel ('+sol+' po par match, hors primes de victoire), elle passe dans le rouge dans '+pl(n(-1),'match')+'.</div></section>';
+      else if(moi.or<0&&moi.or>=DETTE_MAX&&moi.or+3*sol<DETTE_MAX)h+='<section class="bloc"><div class="alerte-bloc"><b>Vente forcée en vue.</b> Au rythme actuel ('+sol+' po par match, hors primes de victoire), les huissiers vendront un joueur dans '+pl(n(DETTE_MAX-1),'match')+'.</div></section>'}}
   return h}
 /* ---------- Feuille de match : ce qu'il reste à faire avant le coup d'envoi ---------- */
 function feuilleDeMatch(){
@@ -1278,6 +1284,9 @@ function indexSigs(moi){if(!ouvert('sig'))return'';const carnet=(moi.strat||{}).
     return'<button class="mi-s'+(ok?'':' off')+'" data-act="roueOuvre" data-v="'+f+'" title="'+esc(nomCourt(k))+' : '+(f==='centre'?'au centre (neutre)':'dans le '+COUL[f].nom)+(ok?'':' · pas jouable ce soir')+'">'
       +'<span class="mi-e" style="--c:'+(f==='centre'?'#8a8378':COUL[f].c)+'"'+(f==='centre'?' data-centre="1"':'')+'>'+embleme(k,22)+'</span><span class="mi-n">'+esc(nomCourt(k))+'<small>'+(f==='centre'?'centre':COUL[f].nom)+'</small></span></button>'}).join('')+'</div></div>'}
 /* l'éventail d'un rond : mes plans de cette couleur, puis ceux de l'adversaire et mon pronostic */
+/* LABO : l'effet de chaque plan sur vos chances de victoire, tiré du calcul du stratège (s'il est déjà fait pour vos réglages actuels) */
+function deltaPlan(k,cur){if(k===cur||leviersCache.cle!==clePronostic()||!leviersCache.r)return'';const l=leviersCache.r.leviers.find(x=>x.app&&x.app.tactique===k);if(!l)return'';
+  const d=Math.round(l.dv*100);return'<small class="delta '+(d>=2?'v':d<=-2?'r':'')+'">'+(Math.abs(d)<2?'Chances de victoire : à peu près pareil':'Chances de victoire : '+(d>0?'+':'−')+Math.abs(d)+' points')+'</small>'}
 function eventail(f,pred){const R=rangement(f),moi=moiT(),pm=prochainMatch(S,moi),pk=presetDe(f),carnet=(moi.strat||{}).carnet||[],cur=S.choix.tactique||'equilibre';
   const coul=f==='centre'?'#8a8378':COUL[f].c,nomR=f==='centre'?'Le centre (plans neutres)':'Le '+COUL[f].nom;
   const tete=f==='centre'?'Ni contre, ni contré : ces plans échappent à la roue.':'Bat le <b>'+COUL[TACTIQUES[f].bat].nom+'</b>, craint le <b>'+COUL[ROUE5.find(x=>TACTIQUES[x].bat===f)].nom+'</b>.';
@@ -1286,7 +1295,7 @@ function eventail(f,pred){const R=rangement(f),moi=moiT(),pm=prochainMatch(S,moi
       +(SCHEMAS[k]?embleme(k,40):'<span class="fan-rond" style="background:'+coul+'"></span>')
       +'<span class="fan-tx"><b>'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(k===pk?'<i class="fan-ici">dans le rond</i>':'')+'</b>'
       +(SCHEMAS[k]?preuveHTML(preuveSig(k,R.P0)):'<small>'+(k==='equilibre'?'Aucun risque, aucun bonus.':esc(TACTIQUES[k].desc||''))+'</small>')
-      +(e?'<small class="'+e+'">'+(e==='v'?'contre leur plan prévu':'contré par leur plan prévu')+'</small>':'')+'</span></button>'};
+      +(e?'<small class="'+e+'">'+(e==='v'?'contre leur plan prévu':'contré par leur plan prévu')+'</small>':'')+deltaPlan(k,cur)+'</span></button>'};
   let h='<div class="m-fan" style="--c:'+coul+'"><div class="fan-t"><b>'+nomR+'</b><button class="fermer-x" data-act="roueFerme" aria-label="Fermer">×</button></div><p class="fan-s">'+tete+'</p>'
     +'<div class="fan-l">'+[R.base].concat(R.connus).map(opt).join('')+'</div>'
     +(R.inconnus?'<p class="note fan-n">Encore '+pl(R.inconnus,'signature','signatures')+(f==='centre'?(R.inconnus>1?' neutres':' neutre'):' de cette couleur')+' à découvrir.</p>':'');

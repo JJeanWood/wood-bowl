@@ -276,7 +276,7 @@ const TACTIQUES={
   equilibre:{nom:'Équilibré',court:'Équilibré',desc:"Aucun risque, aucun bonus. Ne contre rien et n'est contré par rien.",bat:null},
   sol:{nom:'Jeu au sol',court:'Au sol',desc:'+5 % en attaque si vous alignez 2 coureurs ou plus ; les coureurs tirent plus souvent.',att:1.05,cond:x=>x.Coureur>=2,bat:'contre'},
   aerien:{nom:'Jeu aérien',court:'Aérien',desc:'+5 % en attaque si vous alignez un passeur ; plus de passes décisives.',att:1.05,cond:x=>x.Passeur>=1,bat:'mur'},
-  pressing:{nom:'Pressing',court:'Pressing',desc:'+4 % en attaque et en défense, mais vos joueurs finissent le match épuisés.',att:1.04,def:1.04,bat:'aerien'},
+  pressing:{nom:'Pressing',court:'Pressing',desc:'+3 % en attaque et en défense, mais vos joueurs finissent le match épuisés.',att:1.03,def:1.03,bat:'aerien'},
   mur:{nom:'Mur défensif',court:'Mur',desc:'+10 % en défense, −8 % en attaque. Idéal pour tenir un plus fort que soi.',att:.92,def:1.10,bat:'sol'},
   contre:{nom:'Contre-attaque',court:'Contre',desc:'+3 % en défense, −2 % en attaque : on attend la faute et on file.',att:.98,def:1.03,bat:'pressing'}
 };
@@ -355,8 +355,8 @@ const SCHEMAS={
     prix:'La fatigue double.',parade:'Passer par-dessus, puis attendre que les mastodontes fatiguent.',def:1.07,fx:{troupeau:1,fatigue:1},bats:['mur'],faible:['aerien'],
     surnom:'la Muraille',test:P=>nbR(P,'mastodonte')>=2,rumeur:'Quand deux mastodontes chargent ensemble au coup d\'envoi, raconte-t-on, l\'adversaire oublie tout ce qu\'il avait prévu.'},
   chaos:{profil:{style:'Flambeur',puiss:3,diff:4,hasard:5},moment:'tout',nom:'Le Chaos',court:'Chaos',cond:'2 joueurs du Chaos, ou 4 peuples différents parmi les titulaires',genre:'imprévisible',embleme:'chaos',couleur:'#a04a9a',
-    desc:'Des coups de folie : personne ne sait ce qui va se passer.',
-    paliers:['Une chance sur cinq par temps fort : ballon fou (un but pour un camp), mêlée générale (un blessé), retournement (l\'élan change de camp). Pile ou face pour savoir qui en profite. Le Chaos échappe au pierre-feuille-ciseaux.','Les coups de folie tournent en votre faveur 6 fois sur 10.','7 fois sur 10.'],
+    desc:'Des coups de folie : personne ne sait ce qui va se passer. L\'arme de l\'outsider et des équipes menées.',
+    paliers:['Une chance sur cinq par temps fort : ballon fou (un but pour un camp), mêlée générale (un blessé), retournement (l\'élan change de camp). Pile ou face pour savoir qui en profite, mais quand vous êtes menés, la pièce penche de votre côté. Le Chaos échappe au pierre-feuille-ciseaux.','Les coups de folie tournent en votre faveur 6 fois sur 10.','7 fois sur 10.'],
     prix:'L\'imprévisible joue aussi contre vous.',parade:'Une avance de deux buts protège.',fx:{chaos:1},bats:[],faible:[],
     surnom:'le Grand Bazar',test:P=>nbR(P,'chaos')>=2||new Set(P.filter(p=>!p.temp).map(p=>p.race)).size>=4,rumeur:'Quatre peuples sur un même terrain : on dit que même l\'entraîneur ne sait pas comment ils vont jouer.'},
   orchestre:{profil:{style:'Tacticien',puiss:4,diff:4,hasard:2},moment:'tout',nom:'L\'Orchestre',court:'Orchestre',cond:'un seul vrai passeur (note de poste 60 ou plus) et 3 coureurs titulaires',genre:'offensive',embleme:'orchestre',couleur:'#d9a520',
@@ -451,7 +451,7 @@ const ETATS=[
   {id:'fanfare',style:1,fam:'Passeur',nom:'La Fanfare',cond:'4 ou 5 passeurs titulaires',effet:"ils gardent le ballon plus que leur part, mais concluent moins bien (−11 % en attaque)",att:.89,def:1.03,poss:.07,test:x=>x.p.Passeur===4||x.p.Passeur===5},
   {id:'orchestre',style:2,fam:'Passeur',nom:'Le Grand Orchestre',cond:'6 passeurs titulaires',effet:"ils confisquent le ballon : l'adversaire le voit à peine, mais eux-mêmes concluent mal (−32 % en attaque). Fragiles sous les coups",att:.68,def:1.2,poss:.2,test:x=>x.p.Passeur>=6},
   {id:'copains',nom:'Bande de copains',cond:"des titulaires qui s'apprécient (leur camaraderie est cachée)",effet:'+3 % en attaque et en défense',att:1.03,def:1.03,test:x=>x.cam>=63},
-  {id:'glacial',nom:'Vestiaire glacial',cond:"des titulaires qui ne peuvent pas se voir (leur camaraderie est cachée)",effet:'−3 % en attaque et en défense',att:.97,def:.97,mal:true,test:x=>x.cam>0&&x.cam<=50},
+  {id:'glacial',nom:'Vestiaire glacial',cond:"des titulaires qui ne peuvent pas se voir (leur camaraderie est cachée, mais votre stratège sait qui refroidit le vestiaire)",effet:'−3 % en attaque et en défense',att:.97,def:.97,mal:true,test:x=>x.cam>0&&x.cam<=50},
   {id:'sursaut',nom:'Les coudes serrés',cond:"après une défaite, quand les titulaires s'apprécient (camaraderie cachée)",effet:'+3 % en attaque et en défense : la défaite de la veille les a soudés',att:1.03,def:1.03,test:x=>x.defaite&&x.cam>=60},
   {id:'comptes',nom:'Règlements de comptes',cond:"après une défaite, quand les titulaires ne s'entendent pas (camaraderie cachée)",effet:'−3 % en attaque et en défense : chacun accuse son voisin',att:.97,def:.97,mal:true,test:x=>x.defaite&&x.cam>0&&x.cam<=49},
   {id:'soude',nom:'Vestiaire soudé',cond:"les 6 mêmes titulaires qu'au match précédent",effet:'+3 % en attaque et en défense',att:1.03,def:1.03,test:x=>x.memes},
@@ -895,6 +895,8 @@ function preparerRapport(S,T){
     humain:!o,tacPrediction:E.tactique,tacConseil:E.tactique?contreDe(E.tactique):null,traces:E.traces.map(x=>({c:x.o.c,t:x.o.t,moi:x.contreMoi,club:x.club,genre:x.genre,j:x.j,s:x.s})),humeur:E.humeur,vide:!!E.vide,nb:E.nb||0};
   /* LABO : le Marionnettiste devine toujours le plan d'un adversaire de l'ordinateur */
   if(o&&T.joueurs.some(p=>p.pv==='marionnette'&&dispo(p))){g.rapport.tacPrediction=o.tactique;g.rapport.tacConseil=contreDe(o.tactique);g.rapport.marionnette=true}
+  /* le stratège connaît son vestiaire : il signale les joueurs qui ne s'entendent avec personne (ceux qui refroidissent le vestiaire) */
+  if(n>=1)g.rapport.froids=T.joueurs.filter(p=>!p.temp&&!p.mort&&p.h&&typeof p.h.k==='number'&&p.h.k<=40).sort((a,b)=>a.h.k-b.h.k).slice(0,n>=3?3:2).map(p=>p.id);
   lireSchema(S,T,adv,g.rapport,n);
 }
 
@@ -1144,6 +1146,8 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&!(TACTIQUES[c.tactique]||{}).secret&&!batT(c.tactique,o.tactique)&&R()<LEG_K.marioSwitch){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
   const coupAvance=()=>C.forEach((c,i)=>{const o=C[1-i];if(duel[i]&&c.tacMult>1&&aPouvoir(o.terrain,'maitre')){c.tacMult=1+(c.tacMult-1)/2;if(!o.coupAv){o.coupAv=1;ev.push({m:1,k:'coupAvance',c:1-i,j:o.terrain.find(p=>p.pv==='maitre').nom})}}}); /* La Jambe : l'adversaire qui le contre n'en tire que la moitié */
   /* LABO : le duel des plans, recalculé à chaque temps fort (le Ballet et la Lecture du jeu lisent l'adversaire en cours de match ; le Chaos échappe à la règle) */
+  /* la minute (en temps forts) où la Lecture de c perce le plan de o */
+  const luDe=(c,o)=>{const chg=o.chgPh!=null?o.chgPh:-9;let l=Math.max((c.sigN||0)>=2?1:2,(c.sigN||0)>=3?-9:chg+2);if(o.terrain.some(p=>p.pv==='memoire'&&!p.temp))l+=LEG_K.memoireTrompe;return l}; /* « Ça trompe énormément » : 20 minutes de plus */
   const duelPh=ph=>{duel[0]=duel[1]=0;C.forEach(c=>{c.tacMult=1});
     C.forEach((c,i)=>{const o=C[1-i];if(c.tactique==='chaos'||o.tactique==='chaos')return;if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}}); /* contrer une signature rapporte un peu plus */
     C.forEach((c,i)=>{const o=C[1-i],chg=o.chgPh!=null?o.chgPh:-9;
@@ -1152,8 +1156,9 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(k){c.tacMult=Math.max(c.tacMult,1+(CONTRE_BONUS-1)*k);duel[i]=1;const tag=o.tactique+'@'+chg;if(k===1&&c.luTag!==tag){c.luTag=tag;c.lectures=(c.lectures||0)+1;sig.push({m:ph*10+3,c:i,k:'balletLu',t:TACTIQUES[o.tactique].nom})}}}
       if(c.tactique==='lecture'){
         if(o.tactique==='equilibre'||o.tactique==='chaos'){c.luPh=99;return}
-        c.luPh=Math.max((c.sigN||0)>=2?1:2,(c.sigN||0)>=3?-9:chg+2);
-        if(o.terrain.some(p=>p.pv==='memoire'&&!p.temp))c.luPh+=LEG_K.memoireTrompe; /* « Ça trompe énormément » : la Lecture adverse met 20 minutes de plus */
+        c.luPh=luDe(c,o);
+        /* Lecture contre Lecture : seul celui qui lit le premier en profite ; à égalité, les deux lectures s'annulent */
+        if(o.tactique==='lecture'){const lo=luDe(o,c);if(c.luPh>=lo)return}
         if(ph>=c.luPh){const ret=!!duel[1-i];if(ret){o.tacMult=1;duel[1-i]=0}c.tacMult=Math.max(c.tacMult,CONTRE_BONUS);duel[i]=1;if(c.luFait!==chg){c.luFait=chg;sig.push({m:ph*10+3,c:i,k:'lecture',retourne:ret})}}}});
     coupAvance()};
   duelPh(0);
@@ -1225,7 +1230,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         else{o.tmp=o.tmp||[];o.tmp.push({j:ph+2,a:MUT_K.boucSonne,d:MUT_K.boucSonne});sig.push({m,c:i,k:'boucSonne',j:b.nom,v:vi.nom})}
         if(R()<MUT_K.boucCarton&&!c.pot)jaune(c,i,b,m)});
       if(ph===3&&c.bombe&&!c.bombeFaite){c.bombeFaite=true;const g=c.terrain.find(p=>p.race==='gobelin')||c.terrain[0];if(R()<c.bombe)frappe(g,'bombe');else sig.push({m,c:i,k:'bombeRate',j:g&&g.nom})}
-      if(c.tactique==='chaos'&&R()<.2){const pour=R()<(c.sigN>=3?.7:c.sigN>=2?.6:.5),cible=pour?i:oi,autre=1-cible,x=R();
+      if(c.tactique==='chaos'&&R()<.2){const pour=R()<(c.sigN>=3?.7:c.sigN>=2?.6:.5)+((c.score||0)<(o.score||0)?.15:0),/* l'arme de celui qui est mené */cible=pour?i:oi,autre=1-cible,x=R();
         if(x<.4&&C[cible].terrain.length){const p=pick(C[cible].terrain);butDe(cible,p,m,'but');sig.push({m,c:i,k:'chaosBut',j:p.nom,pour})}
         else if(x<.7){const vis=C[autre].terrain.filter(q=>!q.temp&&q.pv!=='maitre'),fr=C[cible].terrain[0];if(vis.length&&fr){const vi=pick(vis);const e={m,k:'blesse',c:cible,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste};infliger(cible,autre,fr,vi,'blesse',e);ev.push(e);sig.push({m,c:i,k:'chaosMelee',v:vi.nom,pour})}}
         else{C[cible].mAtt*=1.06;C[autre].mAtt*=.95;sig.push({m,c:i,k:'chaosTour',pour})}}

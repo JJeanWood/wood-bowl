@@ -2140,3 +2140,4 @@ html.dans-cadre #app{padding-bottom:calc(150px + 30vh)}
 .lien-cal{color:var(--or);font-weight:700}
 /* la bulle de Barnabus ne dépasse jamais de l'écran : elle défile à l'intérieur */
 .tuto-bulle{max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.fan-tx small.delta{font-style:italic;font-weight:600}
