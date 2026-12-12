@@ -2580,6 +2580,7 @@ function passerIntersaison(S){
   moi.joueurs.forEach(p=>{const n=Math.round((p.jeune&&p.saisons===0?Math.min(salaire(p),3):salaire(p))*(aMise(S,'exigeant')?1.15:1));if(n!==p.sal){hausses.push({nom:p.nom,avant:p.sal,apres:n})}p.sal=n;p.saisons++;delete p.gratuit});
   });
   S.teams.forEach(T=>{
+    T.joueurs.forEach(p=>{if(p.salTemp){p.sal=p.salTemp.avant;delete p.salTemp}}); /* fin des salaires changés par le commissaire pour la saison */
     T.pop=Math.round(T.pop+(40-T.pop)*.2);
     if(!estH(T)){
       T.joueurs.forEach(p=>{p.sal=salaire(p);p.saisons++});
