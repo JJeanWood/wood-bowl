@@ -896,6 +896,9 @@ function preparerRapport(S,T){
     humain:!o,tacPrediction:E.tactique,tacConseil:E.tactique?contreDe(E.tactique):null,traces:E.traces.map(x=>({c:x.o.c,t:x.o.t,moi:x.contreMoi,club:x.club,genre:x.genre,j:x.j,s:x.s})),humeur:E.humeur,vide:!!E.vide,nb:E.nb||0};
   /* LABO : le Marionnettiste devine toujours le plan d'un adversaire de l'ordinateur */
   if(o&&T.joueurs.some(p=>p.pv==='marionnette'&&dispo(p))){g.rapport.tacPrediction=o.tactique;g.rapport.tacConseil=contreDe(o.tactique);g.rapport.marionnette=true}
+  /* 12/12 : le Marionnettiste d'en face brouille votre stratège : une fois sur deux, il annonce un faux plan (hasard à part : les matchs ne changent pas) */
+  else if(adv.joueurs.some(p=>p.pv==='marionnette'&&dispo(p))&&g.rapport.tacPrediction&&g.rapport.tacPrediction!=='?'&&!(TACTIQUES[g.rapport.tacPrediction]||{}).secret){
+    const r=hasardDe('mario',S.saison,S.jour,T.id,adv.id);if(r()<.5){const faux=TACTIQUE_IDS.filter(k=>k!==g.rapport.tacPrediction&&k!=='equilibre');const t=faux[Math.floor(r()*faux.length)];g.rapport.tacPrediction=t;g.rapport.tacConseil=contreDe(t)}}
   /* le stratège connaît son vestiaire : il signale les joueurs qui ne s'entendent avec personne (ceux qui refroidissent le vestiaire) */
   if(n>=1)g.rapport.froids=T.joueurs.filter(p=>!p.temp&&!p.mort&&p.h&&typeof p.h.k==='number'&&p.h.k<=40).sort((a,b)=>a.h.k-b.h.k).slice(0,n>=3?3:2).map(p=>p.id);
   lireSchema(S,T,adv,g.rapport,n);
@@ -1175,11 +1178,12 @@ function simMatch(S,TA,TB,opts){_S=S;
   const blitzPoss=(c,ph)=>c.tactique==='commando'&&c.sigN>=3&&c.blitzFin!=null&&ph<=c.blitzFin?.03:0;
   const sortir=(c,p)=>{c.terrain=c.terrain.filter(x=>x!==p);if(p.poste==='Pilier'&&!c.terrain.some(x=>x.poste==='Pilier'))c.effondre=true};
   const remplacer=c=>{if(c.banc.length){const r=c.banc.shift();c.terrain.push(r);c.joue.add(r);return r.nom}return null};
-  const rouge=(c,i,p,m,k)=>{if(p.pv==='punk')c.punk=(c.punk||0)+1;c.st.expuls++;sortir(c,p);P(p).cr++;if(!p.temp){p.cr++;p.suspendu=1;p.frais2=true}ev.push({m,k,c:i,j:p.nom})};
-  const jaune=(c,i,p,m)=>{
+  const rouge=(c,i,p,m,k,honte)=>{if(p.pv==='punk'&&!honte)c.punk=(c.punk||0)+1;c.st.expuls++;sortir(c,p);P(p).cr++;if(!p.temp){p.cr++;p.suspendu=1;p.frais2=true}ev.push({m,k,c:i,j:p.nom})};
+  /* honte : un carton pris pour avoir raté La Jambe ne compte pas pour le Punk (on ne s'enflamme pas d'avoir frappé dans le vide) */
+  const jaune=(c,i,p,m,honte)=>{
     {const adv=C[1-i];if(adv.tactique==='pacte'&&adv.sigN>=3&&!adv.pacteRouge){adv.pacteRouge=true;P(p).cj++;rouge(c,i,p,m,'rouge');sig.push({m,c:1-i,k:'pacteRouge',j:p.nom});return}}
-    if(c.avertis.has(p)){P(p).cj++;rouge(c,i,p,m,'rouge2');return}
-    if(p.pv==='punk')c.punk=(c.punk||0)+1;c.avertis.add(p);c.st.jaunes++;P(p).cj++;const e={m,k:'jaune',c:i,j:p.nom};
+    if(c.avertis.has(p)){P(p).cj++;rouge(c,i,p,m,'rouge2',honte);return}
+    if(p.pv==='punk'&&!honte)c.punk=(c.punk||0)+1;c.avertis.add(p);c.st.jaunes++;P(p).cj++;const e={m,k:'jaune',c:i,j:p.nom};
     if(!p.temp){p.cj++;p.sj++;if(p.sj%3===0){p.suspendu=1;p.frais2=true;e.susp=true}}
     ev.push(e);
   };
@@ -1343,7 +1347,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         C[h].st.coups++;
         /* LABO : La Jambe déjoue l'acharnement */
         const jambe=vi.pv==='maitre'&&(vise||asn||ranc);if(jambe)C[o].feu=(C[o].feu||0)+1;
-        if(vi.pv==='maitre'&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m);continue}
+        if(vi.pv==='maitre'&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m,true);continue}
         if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
         if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/SPE.esquive)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
