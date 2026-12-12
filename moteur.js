@@ -2461,8 +2461,10 @@ const MATCHS_AVANT_REVENTE=5;
 function arriver(p,cout){p.arr=0;p.jc=0;p.cout=Math.max(0,Math.round(cout||0));return p}
 /* un joueur venu gratuitement : il suffit qu'il ait joué un match pour le club ; les autres attendent 5 matchs du club */
 const gratuitDe=p=>!!p&&p.cout===0;
-const tropRecent=p=>!!p&&(gratuitDe(p)?!(p.jc>=1):typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE);
-function indemnite(p){if(tropRecent(p))return 0;return Math.round(valeur(p)*.5)}
+/* 12/12, demande de Juju : un match joué pour le club suffit, pour tout le monde. Mais avant 5 matchs du club, le renvoi
+   ne rapporte jamais plus que ce que le joueur a coûté (pas de bénéfice à acheter puis renvoyer aussitôt). */
+const tropRecent=p=>!!p&&typeof p.jc==='number'&&p.jc<1;
+function indemnite(p){if(tropRecent(p))return 0;const v=Math.round(valeur(p)*.5);return typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE&&!gratuitDe(p)?Math.min(v,p.cout||0):v}
 function offresRecues(S,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter;const out=[];
   /* chaque joueur n'est proposé qu'une fois aux autres clubs par intersaison : réécouter ne retire pas de nouvelles offres */
