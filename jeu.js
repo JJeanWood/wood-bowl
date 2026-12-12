@@ -608,18 +608,26 @@ function vueLigueComplet(){
     +podium('Buteurs',p=>p.sb,x=>pl(x,'but'))+podium('Passeurs décisifs',p=>p.spd,x=>pl(x,'passe','passes'))
     +podium('Bouchers',p=>p.sv,x=>pl(x,'adversaire sorti','adversaires sortis'))+podium('Abonnés aux cartons',p=>p.sj,x=>pl(x,'jaune'))+'</div></section>';
   h+=blocCoupe();
-  if(S.phase==='saison')h+='<section class="bloc"><h2>Votre calendrier</h2><div class="panneau calendrier">'+S.calendrier.map((m,j)=>{const x=m.find(([a,b])=>a===0||b===0);const adv=S.teams[x[0]===0?x[1]:x[0]];
+  if(S.phase==='saison')h+='<section class="bloc"><h2>Votre calendrier</h2><p class="note"><a href="#cal-autres" class="lien-cal">Voir le calendrier des autres clubs ↓</a></p><div class="panneau calendrier">'+S.calendrier.map((m,j)=>{const x=m.find(([a,b])=>a===0||b===0);const adv=S.teams[x[0]===0?x[1]:x[0]];
     return'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+(x[0]===0?'Domicile':'Extérieur')+' · '+adv.nom+(j<S.jour?' (joué)':'')+'</span></div>'}).join('')+'</div></section>'+calendrierComplet();
   
   return h;
 }
 /* toutes les journées de la saison, avec les scores des matchs déjà joués (utile en ligue pour prévoir) */
+let calClub=-1; /* calendrier d'un autre club (-1 : toutes les journées) */
 function calendrierComplet(){if(!S.calendrier||!S.calendrier.length)return'';const H=S.histCal||S.hist||[];
   const nom=id=>{const T=S.teams[id];return T?esc(T.court||T.nom):'?'};
-  return'<section class="bloc"><details class="cal-tout"'+(S.multi||S.enLigue?' open':'')+'><summary><h2 style="display:inline">Toutes les journées</h2> <small>qui joue contre qui</small></summary><div class="panneau calendrier">'
-    +S.calendrier.map((J,j)=>'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+J.map(([a,b])=>{
-      const h=j<S.jour?H.find(x=>x.s===S.saison&&x.j===j&&x.d===a&&x.e===b):null;const mien=a===0||b===0;
-      return'<span style="display:block'+(mien?';font-weight:700':'')+'">'+nom(a)+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b> ':' – ')+nom(b)+'</span>'}).join('')+'</span></div>').join('')+'</div></details></section>'}
+  const ids=S.teams.map((T,k)=>k).filter(k=>S.calendrier.some(J=>J.some(m=>m[0]===k||m[1]===k)));
+  if(calClub>=0&&!ids.includes(calClub))calClub=-1;
+  const choix='<label class="cal-choix">Voir : <select data-act="calClub" aria-label="Calendrier de quel club"><option value="-1"'+(calClub<0?' selected':'')+'>toutes les journées</option>'+ids.filter(k=>k!==0).map(k=>'<option value="'+k+'"'+(calClub===k?' selected':'')+'>le calendrier de '+nom(k)+'</option>').join('')+'</select></label>';
+  const score=(j,a,b)=>j<S.jour?H.find(x=>x.s===S.saison&&x.j===j&&x.d===a&&x.e===b):null;
+  let corps;
+  if(calClub>=0)corps=S.calendrier.map((J,j)=>{const m=J.find(([a,b])=>a===calClub||b===calClub);if(!m)return'<div class="jr"><b>J'+(j+1)+'</b><span>exempt</span></div>';const[a,b]=m,h=score(j,a,b),adv=a===calClub?b:a;
+    return'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'"'+(adv===0?' style="font-weight:700"':'')+'>'+(a===calClub?'Domicile':'Extérieur')+' · '+(adv===0?'contre vous':nom(adv))+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b>':'')+'</span></div>'}).join('');
+  else corps=S.calendrier.map((J,j)=>'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+J.map(([a,b])=>{
+      const h=score(j,a,b);const mien=a===0||b===0;
+      return'<span style="display:block'+(mien?';font-weight:700':'')+'">'+nom(a)+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b> ':' – ')+nom(b)+'</span>'}).join('')+'</span></div>').join('');
+  return'<section class="bloc" id="cal-autres"><h2>Calendrier des autres clubs</h2>'+choix+'<div class="panneau calendrier">'+corps+'</div></section>'}
 function relationMarche(p){const moi=moiT();const races=new Set(onzeDe(moi).tit.map(x=>x.race));let h='';
   const al=RACES[p.race].allies.filter(r=>races.has(r)),ri2=RACES[p.race].rivaux.filter(r=>races.has(r));
   if(al.length)h+='<span class="puce gain"'+aide('Ce joueur est l\'allié de vos titulaires '+listeP(al)+' : le titulariser avec eux active un bonus d\'équipe.')+'>Allié de vos '+listeP(al)+'</span>';
@@ -2466,6 +2474,7 @@ document.addEventListener('change',ev=>{
   const b=ev.target;
   if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else if(b.dataset.v==='cadre')filtreC=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
+  if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
   if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else O[id]={k:b.value[0]==='c'?'cible':'garde',id:Number(b.value.slice(2))};Son.toucher();Son.jouer('bascule');sauver();rendre();return}
   if(b.dataset.act==='chine-p'){chineP=b.value;if(chineP==='Pilier')chineR='';Son.toucher();rendre();return}
