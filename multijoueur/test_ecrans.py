@@ -144,6 +144,10 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran7b_prono.png'); await clic('[data-act="fermer-prono"]')
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
             await clic('[data-act="vue"][data-v="%s"]' % v)
+        await clic('[data-act="vue"][data-v="ligue"]'); await clic('[data-act="sous"][data-v="ligue:calendrier"]'); await pg.wait_for_timeout(500); t = await txt()
+        verifier('votre calendrier' in t.lower() and 'calendrier des autres clubs' in t.lower() and await pg.locator('select[data-act="calClub"]').count() == 1, 'onglet Calendrier : le mien et celui des autres clubs')
+        await pg.select_option('select[data-act="calClub"]', index=1); await pg.wait_for_timeout(400); verifier('contre vous' in await txt() or 'Domicile' in await txt(), 'calendrier d\'un autre club'); await pg.screenshot(path=SORTIE + '/ecran_cal.png', full_page=True)
+        await clic('[data-act="vue"][data-v="vestiaire"]')
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
         await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)

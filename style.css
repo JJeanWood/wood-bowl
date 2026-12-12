@@ -2118,3 +2118,10 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .lg-valider.lg-valide{border:2px solid #3f9b4f;background:linear-gradient(180deg,rgba(63,155,79,.18),rgba(63,155,79,.06))}
 .lg-valider .lg-ok{display:block;font-size:1.25em;color:#2f7d3c}
 .lg-valider .lg-compte{margin:.4em 0 0;font-weight:600;font-size:.92em}
+
+/* calendrier des autres clubs */
+.cal-choix{display:block;margin:0 0 8px}
+.cal-choix select{margin-left:6px;max-width:70%}
+.lien-cal{color:var(--or);font-weight:700}
+/* la bulle de Barnabus ne dépasse jamais de l'écran : elle défile à l'intérieur */
+.tuto-bulle{max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
