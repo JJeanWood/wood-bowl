@@ -1170,7 +1170,7 @@ function feuilleDeMatch(){
   const it=(cl,txt,btn)=>L.push('<li class="'+cl+'"><span>'+txt+'</span>'+(btn||'')+'</li>');
   const bEq='<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>';
   const cpF=compterPostes(tit);const manque=Math.max(...POSTES_BASE.map(po=>cpF[po]))>=5?[]:POSTES_BASE.filter(po=>!tit.some(p=>p.poste===po&&!p.temp));
-  if(besoinPret(S))it('alerte','Il vous manque '+pl(besoinPret(S),'joueur valide','joueurs valides')+' : des stagiaires très faibles (26 partout) compléteront. Empruntez un joueur pour ce match.','<button class="discret or" data-act="pret">Prêt d\'urgence</button>');
+  if(besoinPret(S))it('alerte','Il vous manque '+pl(besoinPret(S),'joueur valide','joueurs valides')+' : des stagiaires très faibles (40 partout) compléteront. Empruntez un joueur pour ce match.','<button class="discret or" data-act="pret">Prêt d\'urgence</button>');
   manque.forEach(po=>it('alerte','Aucun <b>'+po.toLowerCase()+'</b> titulaire : '+(po==='Cogneur'?'−10 % en défense':'−8 % en attaque')+'.',bEq));
   const las=tit.filter(p=>!p.temp&&p.forme<50).sort((a,b)=>a.forme-b.forme);
   if(las.length)it('alerte','<b>'+las.map(p=>esc(p.nom.split(' ')[0])).join(', ')+'</b> '+(las.length>1?'sont épuisés':'est épuisé')+' (forme '+las.map(p=>Math.round(p.forme)).join(', ')+') : '+(las.length>1?'ils jouent':'il joue')+' moins bien et se blesse'+(las.length>1?'nt':'')+' plus. Faites entrer un remplaçant frais.',bEq);
@@ -1563,8 +1563,8 @@ function pucesCarriere(p){
 function vuePret(){
   const moi=moiT(),L=offresPret(S),n=besoinPret(S);
   return'<div class="voile haut" data-act="voile"><div class="fiche" role="dialog" aria-label="Prêt d\'urgence"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Prêt d\'urgence</h2>'
-    +'<p class="note">Il vous '+(n?'manque <b>'+pl(n,'joueur valide','joueurs valides')+'</b>. ':'reste assez de joueurs. ')+'Un club voisin vous prête un joueur pour <b>un seul match</b> : il repart juste après. Moins bon qu\'un vrai titulaire, mais bien meilleur qu\'un stagiaire (26 partout). Il ne touche pas de salaire.</p>'
-    +(n?L.map(p=>'<div class="carte">'+vignette(p,p.pret.couleur)+'<div style="min-width:0"><b>'+esc(p.nom)+'</b><div class="note" style="margin:2px 0">Prêté par '+esc(p.pret.clubNom)+'</div><div class="puces">'+puces(p)+'</div>'+jaugesJoueur(p)+chezVous(p)+'</div><div class="cmd"><b class="prix">'+p.prix+' po</b><button class="discret or" data-act="emprunter" data-id="'+p.id+'"'+(moi.or<p.prix?' disabled':'')+'>Emprunter</button></div></div>').join(''):'')
+    +'<p class="note">Il vous '+(n?'manque <b>'+pl(n,'joueur valide','joueurs valides')+'</b>. ':'reste assez de joueurs. ')+'Un club voisin vous prête un joueur pour <b>un seul match</b> : il repart juste après. Moins bon qu\'un vrai titulaire, mais bien meilleur qu\'un stagiaire (40 partout). Il ne touche pas de salaire.'+(n&&L.some(p=>!prixPretPour(moi,p))?' <b>Votre caisse ne suffit pas : la ligue paie le prêt.</b>':'')+'</p>'
+    +(n?L.map(p=>'<div class="carte">'+vignette(p,p.pret.couleur)+'<div style="min-width:0"><b>'+esc(p.nom)+'</b><div class="note" style="margin:2px 0">Prêté par '+esc(p.pret.clubNom)+'</div><div class="puces">'+puces(p)+'</div>'+jaugesJoueur(p)+chezVous(p)+'</div><div class="cmd"><b class="prix">'+(prixPretPour(moi,p)?p.prix+' po':'<small>payé par la ligue</small>')+'</b><button class="discret or" data-act="emprunter" data-id="'+p.id+'">Emprunter</button></div></div>').join(''):'')
     +'<div class="actions"><button class="gros" data-act="fermer">Fermer</button></div></div></div>';
 }
 /* la coupe */
