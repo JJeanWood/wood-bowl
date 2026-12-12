@@ -319,6 +319,7 @@ function appliquerAction(S,T,a){
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
     case'pret':{const e=emprunterJoueur(S,a.id,T);return e?ko(e):ok()}
     case'emprunt':{if(T.pret)return ko('Vous remboursez déjà un prêt.');return emprunter(S,T)?ok():ko('Le banquier refuse.')}
+    case'depart':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!p.depart)return ko('Ce joueur ne demande plus à partir.');if(!['promettre','vendre','filer'].includes(a.v))return ko('Décision inconnue.');const m=decisionDepart(S,p,a.v,T);if(!m||p.depart)return ko(m||'Décision impossible.');return ok(m)}
     case'renommer':{const p=T.joueurs.find(x=>x.id===a.id);const n=String(a.nom||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,28);if(!p||!n||p.pret)return ko('Nom invalide.');if(S._sexe){delete S._sexe[p.nom];S._sexe[n]=p.sexe||'m'}p.nom=n;return ok()}
     case'funerailles':{const d=(g.deuils||[])[a.i];if(!d||d.fun)return ko('Hommage déjà rendu.');if(T.or<10)return ko('Il vous faut 10 po.');T.or-=10;T.pop=clamp(T.pop+3,5,100);d.vu=true;d.fun=true;return ok()}
     case'arrivee':{if(S.phase!=='inter'||!g.inter)return ko('Ce n\'est pas l\'intersaison.');const m=reponseArrivee(S,a.i,!!a.oui,T);return ok(m)}

@@ -698,3 +698,17 @@ Tout ce qui était dans le Labo au 05/12 : roue des cinq couleurs, onglet Match 
 - **Équilibrage** (600 matchs par cas, équipe de référence 2,12) : un joueur du Chaos à la place d'un joueur ordinaire donne 1,93 à 2,07 (l'orque ou l'humain équivalent : 2,07 à 2,14) ; une équipe 100 % Chaos 1,95 en Lecture (100 % orque : 1,70) ; légendes 2,32 à 2,37 (repères : 2,17 à 2,52).
 - Portraits : 20 visages répartis par créature, plus les 3 légendes (fond rayonnant). Les visages suivent toujours la créature.
 - Les magiciens se reconnaissent : cadre violet étoilé, baguette 🪄, nom du sort ; portraits avec chapeau pointu étoilé.
+
+## Recette : ajouter un peuple (12/12/2026)
+Tout est encore dans le code ; voici les endroits à toucher, dans l'ordre (exemple : les halfelins, le Chaos).
+1. `moteur.js` : `RACES.<peuple>` (stats de base, atout, alliés/rivaux), `RACE_IDS` si besoin, `SPECIALITES.<peuple>`, `AFF.<peuple>` (affinités de poste, 5 colonnes avec le magicien).
+2. `moteur.js` : `NOMS.<peuple>` et `NOMS_F.<peuple>` ; `PORTRAITS` / `PORTRAITS_F` (après la déclaration de `PORTRAITS_F`) ; `PORTRAITS_MAGE` et `SORTS` pour son magicien.
+3. `moteur.js` : les effets en match (dans `camp()` ou la boucle des temps forts), chacun avec son `sig` pour la gazette.
+4. `gazette.js` : les phrases de chaque `sig` (`phraseSig`) ; `gazette2.js` : `TIC` (courrier des lecteurs) et `HORO` (horoscope).
+5. `legendes.js` : ses légendes et leurs pouvoirs (`POUVOIRS`).
+6. `jeu.js` : `IMG_PEUPLE` (visage dans « Nouveau club »), `effetSpe` (texte de la spécialité), `ICO_SPE`.
+7. Images : `img/<peuple>_m1…`, `img/leg/Lxx.jpg`, `img/mage/<peuple>_<m|f>.jpg`.
+8. Vérifier : `node /tmp/sim/saisons.js`-like (plusieurs saisons sans erreur), `node multijoueur/test_ligue.js`, `node multijoueur/test_double_chemin.js`.
+
+## Garde-fou solo / ligue (12/12/2026)
+`node multijoueur/test_double_chemin.js` vérifie que chaque geste de ligue a son cas au serveur, et que chaque action du solo qui touche à la caisse ou à l'effectif passe par `LigueSolo` (ou est notée solo seulement, avec la raison). Il a trouvé un vrai trou : en ligue, la décision sur un joueur qui demande à partir (promettre, vendre, laisser filer) ne changeait que l'écran du joueur. Elle passe maintenant par le serveur (`depart`).
