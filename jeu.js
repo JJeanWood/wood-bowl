@@ -627,7 +627,7 @@ function calendrierComplet(){if(!S.calendrier||!S.calendrier.length)return'';con
   else corps=S.calendrier.map((J,j)=>'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+J.map(([a,b])=>{
       const h=score(j,a,b);const mien=a===0||b===0;
       return'<span style="display:block'+(mien?';font-weight:700':'')+'">'+nom(a)+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b> ':' – ')+nom(b)+'</span>'}).join('')+'</span></div>').join('');
-  return'<section class="bloc" id="cal-autres"><h2>Calendrier des autres clubs</h2>'+choix+'<div class="panneau calendrier">'+corps+'</div></section>'}
+  return'<section class="bloc"><h2>Calendrier des autres clubs<a id="cal-autres"></a></h2>'+choix+'<div class="panneau calendrier">'+corps+'</div></section>'}
 function relationMarche(p){const moi=moiT();const races=new Set(onzeDe(moi).tit.map(x=>x.race));let h='';
   const al=RACES[p.race].allies.filter(r=>races.has(r)),ri2=RACES[p.race].rivaux.filter(r=>races.has(r));
   if(al.length)h+='<span class="puce gain"'+aide('Ce joueur est l\'allié de vos titulaires '+listeP(al)+' : le titulariser avec eux active un bonus d\'équipe.')+'>Allié de vos '+listeP(al)+'</span>';
@@ -1927,7 +1927,7 @@ function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Adversaires'],['calendrier','Calendrier']];
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';
   const t=S.phase==='saison'?tabs:tabs.slice(0,3);
-  const g={classement:/Classement/,coupe:/Coupe du Gourdin|Coupe des Contrées/,adversaires:/De qui/,calendrier:/calendrier/}[sous.ligue];
+  const g={classement:/Classement/,coupe:/Coupe du Gourdin|Coupe des Contrées/,adversaires:/De qui/,calendrier:/calendrier/i}[sous.ligue]; /* « Calendrier des autres clubs » aussi */
   return barreSous('ligue',t)+sections(vueLigueComplet(),g);
 }
 function vueGuide(){
