@@ -498,6 +498,11 @@ function happening(S,T,h){
   courant(S);const g=G(S,T);
   if(h.k==='don'){const po=clamp(Math.floor(Number(h.po)||0),1,500);
     g.evt={k:'collecte',titre:String(h.titre||'Un cadeau tombé du ciel').slice(0,80),po,texte:String(h.texte||('Un bienfaiteur anonyme vous offre '+po+' po.')).slice(0,600),oui:'Accepter les '+po+' po',non:'Refuser',perso:true};return null}
+  /* 12/12 : le commissaire baisse (ou change) le salaire d'un joueur jusqu'à la fin de la saison ; l'ancien revient à l'intersaison */
+  if(h.k==='salaire'){const p=T.joueurs.find(x=>x.id===Number(h.id));if(!p||p.pret||p.mercenaire)return'Joueur introuvable dans ce club.';
+    const n=clamp(Math.floor(Number(h.sal)||0),1,30);if(n===p.sal)return'Il touche déjà '+n+' po.';
+    if(!p.salTemp)p.salTemp={avant:p.sal,s:S.saison};const av=p.sal;p.sal=n;
+    gaz(g,n<av?p.nom+' accepte de jouer pour '+n+' po par match au lieu de '+av+', jusqu\'à la fin de la saison. « Pour le club », dit-'+(p.sexe==='f'?'elle':'il')+'.':p.nom+' touchera '+n+' po par match jusqu\'à la fin de la saison.');return null}
   if(h.k==='joueur'){const j=h.joueur||{};if(!RACES[j.race]||!POSTES[j.poste]||!j.nom)return'Il faut au moins un nom, un peuple et un poste.';
     const p=nouveauJoueur(S,j.race,6,{poste:j.poste,sexe:j.sexe==='f'?'f':'m',trait:TRAITS[j.trait]?j.trait:'aucun'});
     p.nom=String(j.nom).slice(0,40);(S._sexe||(S._sexe={}))[p.nom]=p.sexe;
