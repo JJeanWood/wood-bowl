@@ -2682,13 +2682,15 @@ function executerEchange(S,cibleId,donneIds,po,M){
    On note ce qu'un joueur a coûté et quand il est arrivé. Un renvoi rapporte la moitié de la valeur actuelle du joueur
    (07/12, demande de Juju : même un joueur venu gratuitement doit valoir quelque chose), mais rien du tout avant 5 matchs
    du club (qu'il les ait joués ou non) ; un joueur venu gratuitement, dès qu'il a joué un match pour le club.
-   Un joueur arrivé depuis moins de 5 matchs ne peut pas non plus être mis sur la liste des transferts. */
+   Un joueur qui n'a pas encore joué pour le club ne peut pas non plus être mis sur la liste des transferts. */
 const MATCHS_AVANT_REVENTE=5;
 function arriver(p,cout){p.arr=0;p.jc=0;p.cout=Math.max(0,Math.round(cout||0));return p}
 /* un joueur venu gratuitement : il suffit qu'il ait joué un match pour le club ; les autres attendent 5 matchs du club */
 const gratuitDe=p=>!!p&&p.cout===0;
-const tropRecent=p=>!!p&&(gratuitDe(p)?!(p.jc>=1):typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE);
-function indemnite(p){if(tropRecent(p))return 0;return Math.round(valeur(p)*.5)}
+/* 12/12, demande de Juju : un match joué pour le club suffit, pour tout le monde. Mais avant 5 matchs du club, le renvoi
+   ne rapporte jamais plus que ce que le joueur a coûté (pas de bénéfice à acheter puis renvoyer aussitôt). */
+const tropRecent=p=>!!p&&typeof p.jc==='number'&&p.jc<1;
+function indemnite(p){if(tropRecent(p))return 0;const v=Math.round(valeur(p)*.5);return typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE&&!gratuitDe(p)?Math.min(v,p.cout||0):v}
 function offresRecues(S,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter;const out=[];
   /* chaque joueur n'est proposé qu'une fois aux autres clubs par intersaison : réécouter ne retire pas de nouvelles offres */
