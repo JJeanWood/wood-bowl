@@ -2118,3 +2118,9 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .lg-valider.lg-valide{border:2px solid #3f9b4f;background:linear-gradient(180deg,rgba(63,155,79,.18),rgba(63,155,79,.06))}
 .lg-valider .lg-ok{display:block;font-size:1.25em;color:#2f7d3c}
 .lg-valider .lg-compte{margin:.4em 0 0;font-weight:600;font-size:.92em}
+
+/* LABO : les magiciens se reconnaissent de loin (cadre violet étoilé + baguette) */
+.cad-mage{box-shadow:0 0 0 3px #6b3fa0,0 0 12px 2px rgba(180,140,255,.7)!important;position:relative}
+.cad-mage::after{content:'✦ ✧ ✦';position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;letter-spacing:3px;color:#ffe48a;text-shadow:0 0 3px #3a1d66;pointer-events:none}
+.puce.poste.mage{background:#5a2f8f;color:#fff3c4}
+.pm.mage{background:#5a2f8f;color:#fff3c4}

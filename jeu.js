@@ -208,7 +208,7 @@ function jauge(v,cl,cap){return'<div class="jauge '+(cl||'')+'">'+(cap?'<b style
 const etoiles=n=>'<span class="etoiles" aria-label="'+n+' sur 5"'+aide(AIDE.potentiel)+'>'+'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span></span>';
 function puces(p,opt){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';
-  let h=P('poste','poste',p.poste)+P('','race',nomPeuple(p))+((p.sp||0)>=25?'<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+' · '+NIV_SPE(p.sp)+'</span>':'');
+  let h=P('poste'+(p.poste==='Magicien'?' mage':''),'poste',(p.poste==='Magicien'?'🪄 ':'')+p.poste)+P('','race',nomPeuple(p))+(p.poste==='Magicien'&&typeof SORTS!=='undefined'&&SORTS[p.race]?'<span class="puce spe mage"'+aide('Sort du magicien : '+SORTS[p.race].nom+'. Sa puissance suit sa magie (spécialité) et grandit avec l\'âge.')+'>✨ '+SORTS[p.race].nom+((p.sp||0)>=25?' · '+NIV_SPE(p.sp):'')+'</span>':(p.sp||0)>=25?'<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+' · '+NIV_SPE(p.sp)+'</span>':'');
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles)+' Légende');
@@ -1805,7 +1805,7 @@ function resumeEtats(T){
    on le fait passer d'une liste à l'autre d'une touche (flèche) ou en le glissant par sa poignée ⠿ */
 /* LABO : les pastilles de ce qui rend un joueur spécial (pouvoir, trait, spécialité, capacité…), en petit sous son nom */
 const ICO_SPE={halfelin:'🥧',orque:'✊',gobelin:'💣',elfe:'💨',elfenoir:'🗡',nain:'⛨',humain:'⚑',mastodonte:'⛰',chaos:'✺'};
-function pucesMini(p){const Q=(cl,txt,t)=>'<span class="pm '+cl+'" title="'+esc(t)+'">'+txt+'</span>';let h='';
+function pucesMini(p){const Q=(cl,txt,t)=>'<span class="pm '+cl+'" title="'+esc(t)+'">'+txt+'</span>';let h=p.poste==='Magicien'?Q('mage','🪄','Magicien : lance des sorts pendant le match'):'';
   if(p.blesse>0)h+=Q('al','✚ '+pl(p.blesse,'match'),'Blessé : encore '+pl(p.blesse,'match')+' sans jouer');if(p.suspendu>0)h+=Q('al','Suspendu '+pl(p.suspendu,'match'),'Suspendu : encore '+pl(p.suspendu,'match'));if(p.conge>0)h+=Q('al','Absent '+pl(p.conge,'match'),(p.enStage?'En stage':'Absent')+' : encore '+pl(p.conge,'match'));
   if(p.age)h+=Q('age',p.age+' ans',p.age>=30?'Vétéran : il déclinera bientôt':p.age<=21?'Jeune : il progresse encore':'Âge');
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p)),v=pvVu(L.pv,p);h+=Q('leg','✦ '+esc(v.nom),'Légende. '+v.nom+' : '+v.desc)}
