@@ -68,6 +68,8 @@ function charger(){
   return null;
 }
 const teteOk=(race,t)=>typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));
+try{if(window.self!==window.top)document.documentElement.classList.add('dans-cadre')}catch(e){document.documentElement.classList.add('dans-cadre')}
+const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
 const img=(race,tete)=>'img/'+teteOk(race,tete)+'.jpg';
 const tableau=(race,tete)=>'img/tableau/'+teteOk(race,tete)+'.jpg';
 const moiT=()=>S.teams[0];
@@ -923,7 +925,7 @@ const DIFFS=[['tranquille','Tranquille','Président patient, 60 po de plus au d�
 function vueAccueil(){
   return'<section class="accueil">'+retourTitre('Nouveau club')
     +'<label for="club">Nom de votre club</label><input type="text" id="club" maxlength="26" placeholder="Les Gros Bras de Varoque" value="'+esc(accueil.nom)+'">'
-    +'<span class="lab">Peuple dominant de votre effectif de départ</span><div class="peuples">'+RACE_IDS.map(k=>'<button data-act="peuple" data-v="'+k+'" aria-pressed="'+(accueil.race===k)+'"><img alt="" src="'+img(k,0)+'"><span><b>'+RACES[k].pl+'</b><small>'+RACES[k].atout+'</small></span></button>').join('')+'</div>'
+    +'<span class="lab">Peuple dominant de votre effectif de départ</span><div class="peuples">'+RACE_IDS.map(k=>'<button data-act="peuple" data-v="'+k+'" aria-pressed="'+(accueil.race===k)+'"><img alt="" src="'+(IMG_PEUPLE[k]?'img/'+IMG_PEUPLE[k]+'.jpg':img(k,0))+'"><span><b>'+RACES[k].pl+'</b><small>'+RACES[k].atout+'</small></span></button>').join('')+'</div>'
     +'<span class="lab">Difficulté</span><div class="choix-diff">'+DIFFS.map(([k,n,d])=>'<button data-act="diff" data-v="'+k+'" aria-pressed="'+((accueil.diff||'normal')===k)+'"><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div>'
     +'<span class="lab">Première saison</span><div class="seg choix-decouv"><button data-act="accDecouv" data-v="1" aria-pressed="'+(accueil.decouv!==false)+'"><b>Découverte</b><small>les règles arrivent au fil des journées</small></button><button data-act="accDecouv" data-v="0" aria-pressed="'+(accueil.decouv===false)+'"><b>Tout de suite</b><small>tout le jeu dès le départ</small></button></div>'
     +'<button class="gros" data-act="creer">Fonder le club</button><p class="note">Vous recevez 6 joueurs de ce peuple et 2 d\'ailleurs : 3 cogneurs, 2 coureurs, 1 passeur et 2 remplaçants. Une saison compte 10 journées face à 5 clubs dirigés par l\'ordinateur. Votre club est sauvegardé automatiquement.</p></section>';
@@ -2066,7 +2068,7 @@ function animDepart(p,gain){try{const d=document.createElement('div');d.classNam
   document.body.appendChild(d);Son.jouer('carte');setTimeout(()=>Son.jouer('porte'),520);if(gain)setTimeout(()=>Son.jouer('piece'),900);
   const fin=()=>{d.classList.add('fin');setTimeout(()=>d.remove(),400)};d.addEventListener('click',fin);setTimeout(fin,2300)}catch(e){}}
 function vueTuto(){const t=tutoListe()[tuto];
-  return'<div class="tuto-voile"></div><div class="tuto-halo"></div><div class="tuto-fleche" aria-hidden="true"><svg viewBox="0 0 40 56" width="34" height="48"><path d="M20 2 L38 24 L27 24 L27 54 L13 54 L13 24 L2 24 Z" fill="#ffd84a" stroke="#1c120a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9 L31 22" stroke="#fff6c8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg></div><div class="tuto-bulle" role="dialog" aria-label="Tutoriel"><div class="tuto-qui'+(tuto===0?' grand':'')+'"><img src="img/guide_barnabus'+(tuto===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(tuto+1)+' / '+tutoListe().length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((tuto+1)/tutoListe().length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+texteTuto(t)+'</div>'
+  return'<button class="tuto-passer" data-act="tuto" data-v="fin">Passer le tutoriel ✕</button><div class="tuto-voile"></div><div class="tuto-halo"></div><div class="tuto-fleche" aria-hidden="true"><svg viewBox="0 0 40 56" width="34" height="48"><path d="M20 2 L38 24 L27 24 L27 54 L13 54 L13 24 L2 24 Z" fill="#ffd84a" stroke="#1c120a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9 L31 22" stroke="#fff6c8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg></div><div class="tuto-bulle" role="dialog" aria-label="Tutoriel"><div class="tuto-qui'+(tuto===0?' grand':'')+'"><img src="img/guide_barnabus'+(tuto===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(tuto+1)+' / '+tutoListe().length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((tuto+1)/tutoListe().length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+texteTuto(t)+'</div>'
     +'<div class="tuto-btns"><button class="discret" data-act="tuto" data-v="fin">Passer</button>'+(tuto>0?'<button class="discret" data-act="tuto" data-v="prec">Précédent</button>':'')+'<button class="discret or" data-act="tuto" data-v="suiv">'+(tuto===tutoListe().length-1?'C\'est parti !':'Suivant')+'</button></div></div>';
 }
 
