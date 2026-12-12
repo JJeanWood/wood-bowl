@@ -6,7 +6,7 @@ const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
   '\nreturn {revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
-let erreurs=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
+let erreurs=0,nbDeparts=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 
@@ -55,6 +55,8 @@ function partie(E,seed,nH,taille,o){
         if(!g.sponsor&&g.offresSponsor.length){const r=E.appliquerAction(S,T,{k:'sponsor',id:pick(g.offresSponsor)});verifier(r.ok,'signature du sponsor');nbActions++}
         if(g.evt&&alea()<.7){E.appliquerAction(S,T,{k:'evenement',oui:alea()<.7});nbActions++}
         if(alea()<.15){E.appliquerAction(S,T,{k:'stade',id:pick(E.STADE_IDS)});nbActions++}
+        {const p=T.joueurs.find(x=>x.depart);if(p){const v=pick(['promettre','vendre','filer']),n0=T.joueurs.length,or0=T.or,r=E.appliquerAction(S,T,{k:'depart',id:p.id,v});nbDeparts++;
+          if(r.ok)verifier(v==='promettre'?p.promis&&!p.depart&&T.joueurs.length===n0:!T.joueurs.includes(p)&&T.or>=or0,'décision de départ ('+v+') appliquée par le serveur');else verifier(T.joueurs.length<=6,'décision de départ refusée sans raison : '+r.erreur)}}
         if(!E.G(S,T).annonce&&alea()<.15){const r=E.appliquerAction(S,T,{k:'annonce',poste:pick(['Coureur','Passeur','Cogneur','Pilier']),niv:alea()<.5?1:2});if(r.ok)nbAnnonces++}
         {const P=E.G(S,T).marcheP||[];if(P.length&&alea()<.3){const o=P[0],or0=T.or,n0=T.joueurs.length,px=o.prixP;const r=E.appliquerAction(S,T,{k:'prive',id:o.id});if(r.ok){nbPrives++;verifier(T.or===or0-px&&T.joueurs.length===n0+1,'offre privée payée et reçue')}nbActions++}}
         if(alea()<.08){const p=pick(T.joueurs);const r=E.appliquerAction(S,T,{k:'stage',id:p.id,v:pick(['f','v','t','talent'])});if(r.ok)nbStages++;nbActions++}
@@ -131,5 +133,5 @@ CAS.forEach(([nH,taille,o],k)=>{
   const S=a&&a.S;
   console.log((erreurs===avant?'✓':'✗')+' '+nH+' amis'+(S?' dans une ligue de '+S.teams.length+' clubs, '+S.calendrier.length+' journées'+(o&&o.allerSimple?' (aller simple)':'')+' : '+a.nbVentes+' recrues au mercato, '+a.nbEchanges+' échanges, '+a.nbActions+' actions de gestion, '+a.nbAuto+' pilotages automatiques':''));
 });
-if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
+if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  départs décidés par le serveur : '+nbDeparts);console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
 process.exit(erreurs?1:0);

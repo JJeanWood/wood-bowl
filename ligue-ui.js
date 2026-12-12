@@ -602,6 +602,8 @@ window.LigueSolo={
       .replace(/<button class="gros" data-act="lancer"[^>]*>[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>Reprise : '+quand((LG.L.etat.horaires||{}).reprise)+'</b><p class="note">La nouvelle saison démarre toute seule à cette date, pour tout le monde.</p></div>'+blocValider('inter'));
   },
   synchroniser:()=>synchroniser(false),
+  /* un joueur qui demande à partir : la décision passe par le serveur */
+  depart(p,v){geste({k:'depart',id:p.id,v},(r,ok)=>{if(ok&&r.msg)informer('Décision prise',esc(r.msg))})},
   /* renvoie undefined pour laisser faire le solo, autre chose quand la ligue s'en occupe */
   action(act,v,id,b){
     const moi=S.teams[0];
