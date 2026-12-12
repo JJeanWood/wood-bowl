@@ -690,7 +690,9 @@ function conseilIdeal(S,adv,o,T){
   return o.consigne==='prudent'?'brutal':'normal';
 }
 /* ---------- Prêt d'urgence : quand il vous reste moins de 7 joueurs valides ---------- */
-const PRIX_PRET=6;
+const PRIX_PRET=6,PRIME_SOLIDARITE=5;
+/* 12/12 : un club en détresse (pas assez de joueurs valides) qui n'a pas de quoi payer le prêt d'urgence : la ligue paie */
+const prixPretPour=(T,p)=>T.or<p.prix?0:p.prix;
 function besoinPret(S,M){const moi=moiDe(S,M);return Math.max(0,NB_TIT-moi.joueurs.filter(dispo).length)}
 function offresPret(S,M){
   if(S.phase!=='saison'||S.fini)return[];
@@ -708,8 +710,7 @@ function emprunterJoueur(S,id,M){
   const moi=moiDe(S,M);const L=offresPret(S,moi);const p=L.find(x=>x.id===id);
   if(!p)return'Ce joueur n\'est plus disponible.';
   if(!besoinPret(S,moi))return'Vous avez déjà 7 joueurs valides : pas de prêt d\'urgence.';
-  if(moi.or<p.prix)return'Il vous faut '+p.prix+' po.';
-  moi.or-=p.prix;ceder(moi,p);p.titulaire=true;moi.joueurs.push(p);varierTetes(moi,p);G(S,moi).prets.liste=L.filter(x=>x!==p);
+  moi.or-=prixPretPour(moi,p);ceder(moi,p);p.titulaire=true;moi.joueurs.push(p);varierTetes(moi,p);G(S,moi).prets.liste=L.filter(x=>x!==p);
   return null;
 }
 function preparerJournee(S){
@@ -885,7 +886,7 @@ function conseilEntr(p){
   if((p.sp||0)<(p.cap.sp||0))return 'sp';
   return best||'repos';
 }
-function stagiaire(){return{id:-ri(1,1e6),nom:'un stagiaire',race:'humain',poste:'Coureur',f:26,v:26,t:26,forme:80,trait:'aucun',blesse:0,mort:false,temp:true,cicatrices:0,buts:0,victimes:0,matchs:0}}
+function stagiaire(){return{id:-ri(1,1e6),nom:'un stagiaire',race:'humain',poste:'Coureur',f:40,v:40,t:40,forme:80,trait:'aucun',blesse:0,mort:false,temp:true,cicatrices:0,buts:0,victimes:0,matchs:0}}
 function camp(T,opt,dom){
   const{tit,reste}=onzeDe(T);
   tit.concat(reste).forEach(p=>{p._jour=formeDuJour(p);if(p.levePied&&!EXPL_OFF&&_S&&p.levePied===_S.saison*100+_S.jour)p._jour*=.6});
@@ -1684,6 +1685,8 @@ function bilanClub(S,moi,x){
     if(sp.carton){s+=sp.carton*(monMatch.st[i].jaunes+monMatch.st[i].expuls)}
     comptes.push(['Sponsor : '+sp.nom,s])}
   comptes.push(['Droits de retransmission (tous les clubs)',Math.round(DROITS_TV*AR)]);
+  /* 12/12, demande de Juju : en ligue entre amis, la ligue soutient les deux derniers du classement (pour casser le cercle vicieux) */
+  if(S.multi&&!x.amical&&rangDe(S,moi.id)>=S.teams.length-1)comptes.push(['Prime de solidarité de la ligue (deux derniers)',PRIME_SOLIDARITE]);
   /* LABO : le fonds de soutien de la ligue, pour les clubs du dernier tiers (à partir de la 3e journée) : les petits ne décrochent pas */
   {const cl=classement(S),r=cl.findIndex(T=>T.id===moi.id)+1,n=cl.length;if((S.jour||0)>=2&&r>n-Math.max(1,Math.floor(n/3)))comptes.push(['Fonds de soutien de la ligue (bas de tableau)',Math.round(6*AR)])}
   if(cup&&cup.gain)comptes.push([cup.libelle,cup.gain]);

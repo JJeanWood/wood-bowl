@@ -6,7 +6,7 @@ const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
   '\nreturn {revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
-let erreurs=0,nbDeparts=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
+let erreurs=0,nbSolid=0,nbDeparts=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 
@@ -81,6 +81,7 @@ function partie(E,seed,nH,taille,o){
       const avantAmical=JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]));
       if(S.saison===1&&S.jour===1&&!S._prog&&H[0]){S._prog=true;const m=E.happening(S,H[0],{k:'legende',id:E.LEG_AMIS[0].id,dans:2});verifier(m===null,'légende programmée : '+m);verifier(!JSON.stringify(E.vuePour(S,H[0].id)).includes('legAttente'),'la programmation reste secrète')}
       const out=E.jouerJournee(S,O);
+      if(out&&out.par)Object.values(out.par).forEach(n=>{if((n.comptes||[]).some(c=>/solidarité/.test(c[0])))nbSolid++});
       if(S._prog&&!S._progOk){const e=E.G(S,H[0]).evt;if(e&&e.p&&e.p.leg===E.LEG_AMIS[0].id){S._progOk=true;nbLegProg++;verifier(S.jour===3,'la légende frappe au bon match (journée '+S.jour+')')}}
       verifier(out&&out.par&&out.commune,'la journée renvoie les gazettes');
       /* LABO : le match amical de début de saison ne compte pas : rien ne bouge, sauf les gazettes */
@@ -133,5 +134,5 @@ CAS.forEach(([nH,taille,o],k)=>{
   const S=a&&a.S;
   console.log((erreurs===avant?'✓':'✗')+' '+nH+' amis'+(S?' dans une ligue de '+S.teams.length+' clubs, '+S.calendrier.length+' journées'+(o&&o.allerSimple?' (aller simple)':'')+' : '+a.nbVentes+' recrues au mercato, '+a.nbEchanges+' échanges, '+a.nbActions+' actions de gestion, '+a.nbAuto+' pilotages automatiques':''));
 });
-if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  départs décidés par le serveur : '+nbDeparts);console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
+if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  départs décidés par le serveur : '+nbDeparts+' · primes de solidarité versées : '+nbSolid);if(!nbSolid)verifier(false,'aucune prime de solidarité versée');console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
 process.exit(erreurs?1:0);
