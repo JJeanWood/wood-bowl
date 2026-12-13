@@ -2025,12 +2025,10 @@ function reglerSocial(S,jour,resultats){const H=humains(S);const ligne=(T,t)=>{c
     else{const tr=x.traitres.map(id=>S.teams[id]);tr.forEach(T=>{T.pop=Math.max(0,(T.pop||0)-3)});const noms=tr.map(T=>T.court).join(' et ');
       ligueNews(S,'Trahison ! '+noms+(tr.length>1?' ont':' a')+' rompu le pacte signé. Toute la ligue s\'en souviendra.');[A,B].forEach(T=>ligne(T,tr.includes(T)?'Vous avez trahi le pacte : effet de surprise (+5 % en attaque), mais le public n\'aime pas ça (−3 de ferveur).':(T===A?B:A).court+' a trahi le pacte. La gazette en fait sa une.'))}});
   S._traitre=null}
-/* fin de la saison régulière : les trophées variés */
+/* fin de la saison régulière : les trophées variés (en plus des trophées classiques : meilleur buteur, passeur, cogneur, moyenne) */
 function tropheesSaison(S){const H=humains(S);const out=[];const tous=[];S.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.temp)tous.push({p,T})}));
   const top=(f,min)=>{let b=null;tous.forEach(o=>{const v=f(o.p);if(v>=(min||1)&&(!b||v>b.v))b={o,v}});return b};
   const add=(nom,b,txt)=>{if(!b)return;out.push({nom,joueur:b.o.p.nom,club:b.o.T.court,txt:txt(b)});palmares(S,b.o.T,nom+' : '+b.o.p.nom)};
-  add('Le Gourdin d\'or (meilleur boucher)',top(p=>p.sv||0,2),b=>b.v+' adversaires envoyés à l\'infirmerie');
-  add('Le Soulier de bronze (meilleur buteur)',top(p=>p.sb||0,2),b=>b.v+' buts');
   add('La Chope de la fidélité',top(p=>p.saisons||0,2),b=>b.v+' saisons au club');
   {const f=top(p=>p.cout>=20&&p.arr!=null&&p.arr<=30?Math.round(p.cout/Math.max(1,(p.sm||0)+(p.sb||0)*3)):0,3);add('Le Navet d\'argent (flop du mercato)',f,b=>'acheté '+b.o.p.cout+' po, pour '+(b.o.p.sm||0)+' match(s) et '+(b.o.p.sb||0)+' but(s)')}
   {let b=null;H.forEach(T=>{const d=G(S,T).devin;if(d&&d.saison===S.saison&&d.pts>0&&(!b||d.pts>b.d.pts))b={T,d}});if(b){out.push({nom:'La Boule de cristal (devin de la saison)',joueur:'',club:b.T.court,txt:b.d.pts+' pronostics justes'});palmares(S,b.T,'Devin de la saison')}}

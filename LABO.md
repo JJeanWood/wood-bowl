@@ -722,3 +722,13 @@ Tout est encore dans le code ; voici les endroits à toucher, dans l'ordre (exem
 - Légendes : L45 Sa Majesté Raton Ier (passeur, le Roi des Rats : +1,2 % par rat titulaire, jusqu'à +12 %), L46 Mère Vermine (cogneuse, la Nichée : ses rats blessés guérissent deux fois plus vite).
 - Équilibrage (500 matchs contre une équipe mixte de même niveau) : 12 rats 1,27 point par match, 6 rats + 3 joueurs 1,48 ; repères : équipe mixte 1,41, 100 % humains 1,17, 100 % orques 0,95.
 - Sans rats, le moteur donne exactement les mêmes matchs qu'avant (test de non-régression sur 6 parties de 3 saisons).
+
+## 13/12 : les six lots de l'audit (tout est au Labo, rien dans l'appli)
+1. Argent et clarté : réserve de draft (250 po à miser + 20 po gardés), projection « votre caisse tient N matchs », prêt de la ligue (40 po, sans intérêts, 10 po remboursés après chaque victoire, un par saison), droits télé en cuvette (5/3/5 po), marchand d'armes louche (l'arbitre surveille 3 matchs), plumes moquées dans la gazette (contrepartie cachée), aperçu de l'entraînement, lexique au toucher, bouton « ?! » (Je ne comprends pas clairement) lu par le commissaire.
+2. Rythme : une seule validation par journée en mode « dès que tout le monde a validé » (réglage uneEtape), validation tacite après 6 h, réglages qui durent sans limite (Barnabus en plus après 3 absences).
+3. Le dernier : Cuillère de bois (ex-Lanterne rouge) + joker (3 joueurs du niveau médian, moitié prix), missions de rachat (bas de tableau, un match sur trois), « Rien à perdre » (+5 % en attaque contre le podium), le mot du kiné, les grands moments des joueurs.
+4. Social : la taverne (paris plafonnés à 5 po, cotes réglées sur 1 200 matchs, pronostics et devin), face-à-face d'avant-match, pactes et trahisons (+5 % au traître), trophées variés, action de la saison votée, bilan à cocher, statistiques d'usage du commissaire.
+5. Allègement : serment de vengeance fondu dans la Rancune, 4 sponsors (Banque des Nains, Brasserie du Gourdin, Cirque Brindezingue, École des Jeunes Pousses), bonus en 3 familles + schéma des liens, un seul malus à la fois, Lecture à 60 % du bonus de contre, curseur pourcentages / mots.
+6. Plaisir : direct plus intense (civière, but décisif au ralenti), 41 petits événements de la journée, gazette en suspens, grands moments dans l'album.
+Aussi : avis de recherche visibles, pronostic plus clair, dépêches qui s'effacent après 2 journées, 45 gazettes consultables en ligue.
+Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs chacun) : pas de retouche des orques.
