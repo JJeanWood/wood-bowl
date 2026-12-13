@@ -377,7 +377,7 @@ function blocInter(){
     if(ca.declins.length)h+='<details class="regles"><summary>Le poids des ans <small>('+ca.declins.length+')</small></summary><ul>'+ca.declins.map(d=>'<li><b>'+esc(d.nom)+' ('+d.age+' ans)</b><span>'+Object.entries(d.perte).map(([k,n])=>ENTR[k].court+' −'+n).join(', ')+'</span></li>').join('')+'</ul></details>';
   }
   if(I.partis&&I.partis.length)h+='<p class="note">Fin de contrat : '+I.partis.map(esc).join(', ')+'.</p>';
-  if(I.arrivees&&I.arrivees.length)h+='<h3 style="margin:14px 0 6px">Ça bouge au club</h3>'+I.arrivees.map((a,k)=>{const dep=a.k==='depart';const tag={legende:'Légende',migrant:'Transfuge',curieux:'Candidat spontané',depart:'Demande de départ'}[a.k];
+  if(I.arrivees&&I.arrivees.length)h+='<h3 style="margin:14px 0 6px">Ça bouge au club</h3>'+I.arrivees.map((a,k)=>{const dep=a.k==='depart';const tag={legende:'Légende',migrant:'Transfuge',curieux:'Candidat spontané',depart:'Demande de départ',joker:'Joker de la Cuillère'}[a.k];
     return'<div class="carte arrivee '+a.k+'" style="margin-bottom:8px">'+vignette(a.p,dep?moiT().couleur:'#7a6650')+'<div style="min-width:0"><span class="puce '+(a.k==='legende'?'trait':dep?'alerte':'gain')+'">'+tag+'</span> <button class="nom" data-act="fiche" data-id="'+a.p.id+'">'+esc(a.p.nom)+'</button><div class="puces">'+puces(a.p)+'</div>'+jaugesJoueur(a.p)+(dep?'':chezVous(a.p))+'<p style="font-size:14px;margin:6px 0 0">'+esc(a.texte)+'</p>'
       +'<p class="note" style="margin:4px 0 0">'+(dep?'Le laisser partir vous rapporte '+a.indem+' po. Le retenir le fera bouder un moment.':(a.prime?'Prime de signature : '+a.prime+' po, puis ':'Sans prime, puis ')+(a.k==='migrant'?a.p.sal:salaire(a.p))+' po par match.')+'</p>'
       +'<div class="seg" style="margin-top:8px"><button data-act="arrivee" data-v="1" data-id="'+k+'">'+(dep?(a.p.sexe==='f'?'La laisser partir':'Le laisser partir'):(a.p.sexe==='f'?'L\'engager':'L\'engager'))+'</button><button data-act="arrivee" data-v="0" data-id="'+k+'">'+(dep?(a.p.sexe==='f'?'La retenir':'Le retenir'):'Refuser')+'</button></div></div></div>'}).join('');
@@ -470,13 +470,13 @@ function semaineProchaine(){const pm=S&&prochainMatch(S,moiT());if(!pm)return'';
 function tournantHTML(x){if(!x||!x.t)return'';return'<div class="tournant '+(x.pour?'pour':'contre')+'"><span class="tq-tag">Le tournant du match</span><p class="tq-t">'+esc(x.t)+'</p><p class="tq-pts">'+esc(x.tag)+'</p>'+(x.lecon?'<p class="tq-lecon"><b>La prochaine fois :</b> '+esc(x.lecon)+'</p>':'')+'</div>'}
 /* LABO : la page des playoffs (tableau, résultats, palmarès final) */
 function semaineGourdinHTML(po,fin){let h='';
-  if(!po.tour)h+='<h2>Place à la Semaine du Gourdin !</h2><p class="chapo">La saison régulière est finie et '+esc(po.premier)+' repart avec le Bol de Bois. Mais rien n\'est fini : les quatre premiers se disputent le titre de champion de la Semaine du Gourdin, et les autres la Coupe de la Cuillère.'+(po.lanterne?' '+esc(po.lanterne)+' hérite de la Lanterne rouge, et de quoi repartir de plus belle.':'')+'</p>';
+  if(!po.tour)h+='<h2>Place à la Semaine du Gourdin !</h2><p class="chapo">La saison régulière est finie et '+esc(po.premier)+' repart avec le Bol de Bois. Mais rien n\'est fini : les quatre premiers se disputent le titre de champion de la Semaine du Gourdin, et les autres la Coupe de la Cuillère.'+(po.lanterne?' '+esc(po.lanterne)+' hérite de la Cuillère de bois, et de quoi repartir de plus belle.':'')+'</p>';
   const ligne=x=>'<li'+(x.moi?' style="font-weight:700"':'')+'><small>'+esc(x.lab)+'</small><br>'+esc(x.dom)+(x.score?' <b>'+x.score[0]+' – '+x.score[1]+'</b> ':' contre ')+esc(x.ext)+(x.v?' → <b>'+esc(x.v)+'</b>'+(x.pen?' (après prolongation)':''):'')+'</li>';
   if(po.res&&po.res.length)h+='<h3>Résultats</h3><ul class="po-liste">'+po.res.map(ligne).join('')+'</ul>';
   if(po.prochain&&po.prochain.length)h+='<h3>'+(po.tour?'Le dernier tour':'Le premier tour')+'</h3><ul class="po-liste">'+po.prochain.map(ligne).join('')+'</ul>';
   if(fin){h+='<h2>'+esc(fin.champion)+', champion de la Semaine du Gourdin !</h2><p class="chapo">Vainqueur en finale contre '+esc(fin.finaliste)+'. '+esc(fin.premier)+' garde son titre de premier de la ligue et le Bol de Bois.'+(fin.cuillere?' La Coupe de la Cuillère revient à '+esc(fin.cuillere)+'.':'')+(fin.lanterne?' Et '+esc(fin.lanterne)+', Lanterne rouge, repartira avec l\'esprit de revanche.':'')+'</p>';
     const m=fin.moi,L=[];if(m.champion)L.push('Champions de la Semaine du Gourdin : +'+fin.primes.champion+' po et +3 de ferveur.');if(m.premier)L.push('Premier de la ligue : le Bol de Bois et +5 de ferveur.');if(m.cuillere)L.push('La Coupe de la Cuillère est à vous : +'+fin.primes.cuillere+' po.');
-    if(m.lanterne)L.push('La Lanterne rouge : un trophée pour rire, une pépite, la priorité aux égalités d\'enchères jusqu\'à la 1re journée, et +5 % lors de votre premier match contre le premier de la ligue.');
+    if(m.lanterne)L.push('La Cuillère de bois : un trophée pour rire, une pépite, trois joueurs « joker » à moitié prix à l\'intersaison (vous en prenez un), la priorité aux égalités d\'enchères jusqu\'à la 1re journée, et +5 % lors de votre premier match contre le premier de la ligue.');
     if(fin.pepite)L.push(fin.pepite);if(L.length)h+='<h3>Pour vous</h3><ul>'+L.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
   return h}
 /* LABO : la une de la gazette en image, à partager sur le groupe (1080 × 1350, le format des réseaux) */
@@ -933,6 +933,7 @@ function vueFiche(){
       +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
+  if((p.jalons||[]).length)h+='<details class="regles" open><summary>Ses grands moments <small>('+p.jalons.length+')</small></summary><ul>'+p.jalons.slice().reverse().map(x=>'<li><b>Saison '+x.s+', journée '+x.j+'</b><span>'+esc(x.t)+'</span></li>').join('')+'</ul></details>'; /* LABO (13/12) : le joueur qui se souvient */
   if(!mien)h+=blocPrime(p)+(T&&!S.multi&&!S.enLigue&&!estH(T)?blocRival(p,T):'');
   if(!mien)h+='<div class="actions"><button class="discret" data-act="danger" data-id="'+p.id+'">'+(dangerDe(p.id)?'Dangerosité notée : '+cranesSvg(dangerDe(p.id))+' · changer':cranesSvg(1)+' Noter comme dangereux')+'</button></div>';
   return h+'<div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
@@ -1165,8 +1166,18 @@ function blocBonus(){const L=S.bonus||[];if(!L.length||!ouvert('coups'))return''
 /* LABO : rivalités et comptes à régler avant le match */
 function blocRancunes(moi,adv){if(!ouvert('coups'))return'';const L=comptesARegler(S,moi,adv);if(!L.length)return'';const niv=rivNiv(S,moi.id,adv.id);
   return'<section class="bloc"><div class="panneau rancunes'+(niv?' riv'+niv:'')+'"><b>'+(niv?esc(RIV.noms[niv])+' !':'Des comptes à régler')+'</b><ul class="raisons">'+L.map(x=>'<li class="'+x.k+'">'+esc(x.t)+'</li>').join('')+'</ul></div></section>'}
+/* LABO (13/12) : la phrase du kiné. Il regarde les titulaires qui risquent le plus gros sur un coup (forme basse, elfe, trait « En verre »).
+   Sans kiné, personne ne prévient ; un kiné expert voit aussi la robustesse cachée. */
+function motDuKine(T){if(!T.staff||!T.staff.prep||S.phase!=='saison')return'';const exp=niv(T,'prep')>=2;
+  const L=onzeDe(T).tit.filter(p=>!p.temp).map(p=>{let r=1,why=[];if(p.forme<30){r*=1.9;why.push('à '+p.forme+' de forme')}else if(p.forme<50){r*=1.4;why.push('à '+p.forme+' de forme')}
+    if(p.race==='elfe'){r*=1.3;why.push('elfe, donc fragile')}if(p.trait==='verre'){r*=1.5;why.push('« en verre »')}if(exp&&typeof robMult==='function'){const m=robMult(p);if(m>1.15){r*=m;why.push('pas bien solide')}}return{p,r,why}}).filter(x=>x.r>=1.6).sort((a,b)=>b.r-a.r).slice(0,2);
+  if(!L.length)return'';return'« '+L.map(x=>'<b>'+esc(x.p.nom)+'</b> ('+x.why.join(', ')+')').join(' et ')+(L.length>1?' sont':' est')+' à surveiller ce soir : un coup mal placé et c\'est l\'infirmerie. »'+(L.some(x=>x.p.forme<50)?' Un tour au repos, ou un garde du corps, limiterait les dégâts.':' Un garde du corps limiterait les dégâts.')}
 function alertesVestiaire(){const moi=moiT();let h='';
   h+=vestiaireHTML();
+  /* LABO (13/12) : mission de rachat, « Rien à perdre », et le mot du kiné */
+  {const g=S,M=g.mission;if(M&&S.phase==='saison'&&M.jour===(S.jour||0))h+=pas('mission','drapeau','Mission de rachat',false,'<p class="pas-ligne"><b>Votre mission : '+esc(M.txt)+'.</b> Réussie, elle rapporte '+M.po+' po et fait parler toute la taverne.</p>')}
+  {const pm=S.phase==='saison'&&prochainMatch(S,moi);if(pm&&rienAPerdre(S,moi,pm.adv))h+=pas('rien','eclair','Rien à perdre',false,'<p class="pas-ligne"><b>Rien à perdre !</b> Derniers face à un club du podium : votre équipe joue libérée, +5 % en attaque ce soir.</p>')}
+  {const k=motDuKine(moi);if(k)h+=pas('kine:'+k.replace(/<[^>]+>/g,'').slice(0,30),'casque','Le kiné prévient',false,'<p class="pas-ligne">'+k+'</p>')}
   if(S.evt)h+=pas('evt','eclair','Rebondissement',true,'<section class="bloc"><h2>Rebondissement</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(S.evt.titre)+'</div>'+(S.evt.p&&S.evt.p.nom?'<div class="carte" style="margin-top:10px;box-shadow:none">'+vignette(S.evt.p,'#7a6650')+'<div style="min-width:0"><b>'+esc(S.evt.p.nom)+'</b><div class="puces">'+puces(S.evt.p)+'</div>'+jaugesJoueur(S.evt.p)+'</div></div>':'')+'<p style="margin-top:10px">'+esc(S.evt.texte)+'</p><div class="seg" style="margin-top:10px"><button data-act="evt" data-v="1">'+esc(S.evt.oui)+'</button><button data-act="evt" data-v="0">'+esc(S.evt.non)+'</button></div></div></section>');
   if(moi.or<0||moi.joueurs.length<6){const cs=[];
     if(moi.joueurs.length<7)cs.push('Signez un <b>jeune du pays</b> au marché : gratuit, 1 po par match, et il progresse vite.');

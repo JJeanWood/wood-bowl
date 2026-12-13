@@ -1127,6 +1127,8 @@ function simMatch(S,TA,TB,opts){_S=S;
     const t=c.terrain.filter(dispo),b=c.T.joueurs.filter(p=>dispo(p)&&!c.terrain.includes(p));c.tmp=[];
     if(t.length){c.mage=best(t);c.mageBanc=false}else if(b.length){c.mage=best(b);c.mageBanc=true}});
   C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
+  /* LABO (13/12) : « Rien à perdre » : le dernier du classement qui affronte un club du podium joue libéré (+5 % en attaque) */
+  C.forEach((c,i)=>{if(rienAPerdre(S,c.T,C[1-i].T)){c.mAtt*=1.05;c.etats=c.etats.concat(['Rien à perdre'])}});
   /* LABO : la rivalité entre les deux clubs (plus de coups) */
   {const rv=rivNiv(S,TA.id,TB.id);C[0].rival=C[1].rival=rv}
   /* LABO : les états secrets (passifs) et les effets d'avant-match des schémas */
@@ -1805,7 +1807,7 @@ function lancerPO(S,cl){
   /* le premier de la ligue et la Lanterne rouge */
   const prem=S.teams[ids[0]],der=S.teams[ids[ids.length-1]];
   prem.pop=Math.min(100,(prem.pop||0)+5);palmares(S,prem,'Premier de la ligue (Bol de Bois)');
-  palmares(S,der,'Lanterne rouge');S.lanterne={club:der.id,champion:prem.id,saison:S.saison,revanche:false,pepite:false};
+  palmares(S,der,'Cuillère de bois (dernier de la ligue)');S.lanterne={club:der.id,champion:prem.id,saison:S.saison,revanche:false,pepite:false};
 }
 const rangPO=(S,id)=>S.po.cl.indexOf(id);
 /* qui passe ? (aller-retour : on additionne les buts du match aller) */
@@ -1852,6 +1854,8 @@ function pepiteLanterne(S,nums){const L=S.lanterne;if(!L||L.pepite)return;L.pepi
   L.pepiteTxt=txt;if(nums&&nums[T.id]&&nums[T.id].poFin)nums[T.id].poFin.pepite=txt}
 /* priorité aux égalités d'enchères pour la Lanterne rouge, jusqu'à la 1re journée de la saison suivante */
 const prioLanterne=(S,T)=>!!(S.lanterne&&T&&S.lanterne.club===T.id&&(S.saison===S.lanterne.saison||(S.saison===S.lanterne.saison+1&&S.jour<1)));
+function rienAPerdre(S,T,A){if(!S||!S.teams||S.phase!=='saison'||(S.jour||0)<3||(S.po&&S.jour>=S.po.debut)||!T||!A)return false;const cl=classement(S),n=cl.length;if(n<6)return false;
+  return cl[n-1].id===T.id&&cl.slice(0,3).some(x=>x.id===A.id)}
 const revancheDue=(S,a,b)=>!!(S&&S.lanterne&&!S.lanterne.revanche&&S.saison===S.lanterne.saison+1&&S.phase==='saison'&&S.lanterne.club===a&&S.lanterne.champion===b);
 function revancheFaite(S,resultats){const L=S.lanterne;if(!L||L.revanche||S.saison!==L.saison+1)return;if(resultats.some(r=>(r.dom===L.club&&r.ext===L.champion)||(r.ext===L.club&&r.dom===L.champion)))L.revanche=true}
 /* LABO : le match amical de début de saison. Il se joue sur une copie de la ligue : ni points, ni blessures, ni argent, ni fatigue.
@@ -1945,6 +1949,12 @@ function jouerAmical(S,ordres){
   return out;
 }
 /* comptes, ferveur, dettes et gazette d'un club humain après sa journée */
+/* LABO (13/12) : les missions de rachat, pour les clubs humains du dernier tiers du classement, un match sur trois */
+const MISSIONS_RACHAT={victoire:{txt:'Gagner le prochain match',po:20},zero:{txt:'Ne pas encaisser de but au prochain match',po:25},trois:{txt:'Marquer au moins 2 buts au prochain match',po:20},podium:{txt:'Ne pas perdre contre un club du podium',po:30}};
+function nouvelleMission(S,T,g,jour){if(!S.calendrier||jour>=S.calendrier.length||jour<2||(S.po&&jour>=S.po.debut))return;if(g.missionJ!=null&&jour-g.missionJ<3)return;
+  const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(r<=n-Math.max(1,Math.floor(n/3)))return;
+  const m=S.calendrier[jour].find(x=>x[0]===T.id||x[1]===T.id);if(!m)return;const adv=m[0]===T.id?m[1]:m[0];
+  const k=cl.slice(0,3).some(x=>x.id===adv)?'podium':pick(['victoire','zero','trois']);g.mission={k,txt:MISSIONS_RACHAT[k].txt,po:MISSIONS_RACHAT[k].po,jour}}
 function bilanClub(S,moi,x){
   const g=G(S,moi);const jour=x.jour,monMatch=x.res,cup=x.cup,infirmerie=x.infirmerie;
   const i=monMatch.dom===moi.id?0:1,bm=monMatch.score[i],be=monMatch.score[1-i];
@@ -1953,6 +1963,16 @@ function bilanClub(S,moi,x){
   moi.joueurs.slice().forEach(p=>{if(p._tjMsg){infirmerie.push(p._tjMsg);delete p._tjMsg}if(p._depart){delete p._depart;delete p.impat;delete p.tj;moi.joueurs=moi.joueurs.filter(x=>x!==p);infirmerie.push(p.nom+" n'a pas joué malgré votre promesse : il claque la porte et quitte le club.")}});
   const lien=monMatch.liens&&monMatch.liens[i];if(lien)infirmerie.push(lien.k==='ami'?lien.a+' et '+lien.b+' ne se quittent plus depuis ce match : on les a vus partager la même chope. Alignés ensemble, ils jouent mieux.':lien.a+' et '+lien.b+' en sont venus aux mains dans le vestiaire. Alignés ensemble, ils jouent moins bien : la brouille passera avec le temps.');
   if(g.lignesGaz&&g.lignesGaz.length){infirmerie.push(...g.lignesGaz);g.lignesGaz=null}
+  /* LABO (13/12) : la mission de rachat (bas de tableau) : évaluée sur ce match, puis une nouvelle tous les trois matchs */
+  if(g.mission&&g.mission.jour===jour&&!x.amical){const M=g.mission,ok=M.k==='victoire'?bm>be:M.k==='zero'?be===0:M.k==='trois'?bm>=2:M.k==='podium'?bm>=be:false;
+    if(ok){moi.or+=M.po;infirmerie.push('Mission de rachat réussie : « '+M.txt+' ». La ligue vous verse '+M.po+' po, et toute la taverne en parle.');if(S.multi)ligueNews(S,moi.court+' a réussi sa mission de rachat : '+M.txt.charAt(0).toLowerCase()+M.txt.slice(1)+'. Les derniers n\'ont pas dit leur dernier mot.')}
+    else infirmerie.push('Mission de rachat manquée (« '+M.txt+' »). Une autre viendra.');g.mission=null;g.missionJ=jour}
+  if(!x.amical&&!g.mission)nouvelleMission(S,moi,g,jour+1);
+  /* LABO (13/12) : le joueur qui se souvient : ses grands moments s'inscrivent sur sa carte et dans la gazette */
+  if(!x.amical)(monMatch.joueurs[i]||[]).forEach(j=>{const p=moi.joueurs.find(q=>q.id===j.id);if(!p||p.temp||p.mort)return;const J=p.jalons=p.jalons||[];const a=(k,t)=>{if(J.some(x=>x.k===k))return;J.push({k,t,s:S.saison,j:jour+1});infirmerie.push(t)};
+    if([50,100,150,200,300].includes(p.matchs))a('m'+p.matchs,p.nom+' dispute son '+p.matchs+'e match. On lui doit une chope.');
+    if(p.buts===1&&j.perf&&j.perf.b)a('b1',p.nom+' marque son tout premier but ! Le ballon est déjà sous verre.');
+    [10,25,50,100].forEach(n=>{if(p.buts>=n&&p.buts-((j.perf&&j.perf.b)||0)<n)a('b'+n,p.nom+' atteint les '+n+' buts. Les tribunes scandent son nom.')})});
   if(g.surveille>0&&!x.amical){g.surveille--;if(!g.surveille)infirmerie.push('Les gourdins cloutés du marchand ont quitté le bord du terrain : l\'arbitre vous lâche enfin.')}
   if(g.plumes){infirmerie.push(pick(['Toute l\'équipe a joué coiffée de chapeaux à plumes, offerts par le baron de Moisy-sur-Fange. Les adversaires ont ri. Pas longtemps.','Chapeaux à plumes au vent : '+moi.nom+' a vendu sa dignité au baron de Moisy-sur-Fange. Les tribunes caquettent encore.','On a compté 214 plumes sur le terrain. Toutes sur les têtes de '+moi.nom+'. Le baron, ravi, applaudissait depuis sa loge.']));if(S.multi)ligueNews(S,moi.court+' a joué coiffé de chapeaux à plumes, pour quelques pièces du baron. Toute la ligue en glousse encore.');g.plumes=false}
   // comptes du club
@@ -2686,6 +2706,9 @@ function genererArrivees(S,M){
     const o=wpick(candidats,x=>x.p.race===raceMaj?3:1);
     L.push({k:'migrant',p:o.p,de:o.T.id,prime:ri(0,8),texte:o.p.nom+' ('+o.T.court+') '+raison('migrant',{r:RACES[o.p.race].pl.toLowerCase()})+'.'});
   }
+  /* LABO (13/12, idée de Juju) : le joker de la Cuillère de bois. Le dernier de la saison reçoit trois propositions de joueurs
+     du niveau d'un titulaire moyen de la ligue (un par poste), à moitié prix : il en prend un, ou aucun. */
+  if(S.lanterne&&S.lanterne.club===moi.id&&S.lanterne.saison===S.saison&&!S.lanterne.joker){S.lanterne.joker=true;jokersCuillere(S,moi).forEach(o=>L.push(o))}
   /* un curieux qui se présente */
   if(R()<.8){const p=nouveauJoueur(S,pick(RACE_IDS),ri(-4,4),{});L.push({k:'curieux',p,prime:0,texte:p.nom+' '+raison('curieux')+'.'})}
   /* vos joueurs sous-utilisés qui demandent à partir */
@@ -2693,6 +2716,14 @@ function genererArrivees(S,M){
     L.push({k:'depart',p,indem:Math.round(valeur(p)*.5),texte:p.nom+' '+raison('depart',{m:p.sm?pl(p.sm,'match'):'quelques minutes',r:RACES[p.race].pl.toLowerCase()})+'.'})}});
   return L;
 }
+/* la note au poste d'un titulaire « moyen » de la ligue (médiane de tous les titulaires) */
+function noteMediane(S){const N=[];S.teams.forEach(T=>onzeDe(T).tit.forEach(p=>{if(!p.temp)N.push(notePoste(p))}));N.sort((a,b)=>a-b);return N.length?N[Math.floor(N.length/2)]:60}
+function jokersCuillere(S,moi){const cible=noteMediane(S),out=[];const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
+  ['Cogneur','Coureur','Passeur'].forEach(po=>{const p=nouveauJoueur(S,pick(races),0,{poste:po});p.age=ri(22,27);
+    for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,95);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}
+    if(typeof assurerCarriere==='function')assurerCarriere(p);const prime=Math.max(5,Math.round(valeur(p)*.5));
+    out.push({k:'joker',p,prime,texte:'Cuillère de bois : '+p.nom+' ('+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste) accepte de vous rejoindre à moitié prix. Un seul des trois joueurs proposés.'})});
+  return out}
 function reponseArrivee(S,idx,oui,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter,a=I.arrivees[idx];if(!a)return null;
   if(a.k==='depart'){
@@ -2706,7 +2737,8 @@ function reponseArrivee(S,idx,oui,M){
   if(moi.or<a.prime)return'Il vous faut '+a.prime+' po.';
   if(a.k==='migrant'){const T=S.teams[a.de];if(!T||!T.joueurs.includes(a.p)){I.arrivees.splice(idx,1);return'Il a déjà signé ailleurs.'}T.joueurs=T.joueurs.filter(x=>x!==a.p)}
   moi.or-=a.prime;a.p.titulaire=false;a.p.entr='repos';if(a.k!=='migrant')a.p.sal=salaire(a.p);
-  arriver(a.p,a.prime);moi.joueurs.push(a.p);varierTetes(moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club');
+  arriver(a.p,a.prime);moi.joueurs.push(a.p);varierTetes(moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club'+(a.k==='joker'?' (le joker de la Cuillère de bois)':''));
+  if(a.k==='joker')I.arrivees=I.arrivees.filter(x=>x.k!=='joker');
   return a.p.nom+' rejoint le club !';
 }
 function equipeDe(S,id){return S.teams.find(T=>T.joueurs.some(p=>p.id===id))||null}
