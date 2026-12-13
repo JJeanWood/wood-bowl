@@ -2782,6 +2782,7 @@ function accepterOffre(S,k,M){
   /* le joueur promis en échange a quitté ce club entre-temps : l'offre ne tient plus (sinon on céderait son joueur contre rien) */
   if(o.donne&&!q){I.recues=I.recues.filter(x=>x!==o);return'Le joueur proposé en échange n\'est plus dans ce club : l\'offre est annulée.'}
   if(moi.joueurs.length-1+(q?1:0)<MIN_EFFECTIF)return'Votre effectif tomberait sous 5 joueurs.';
+  if(q&&effPlaces(moi)-placeBanc(p)+placeBanc(q)>MAX_EFFECTIF+EPS_PL)return'Votre effectif dépasserait '+MAX_EFFECTIF+' places : libérez-en une d\'abord.'; /* 13/12 : un rat (demi-place) échangé contre un joueur entier */
   if(I.faits>=MAX_ECHANGES)return'Vous avez déjà fait '+MAX_ECHANGES+' échanges cette intersaison.';
   moi.joueurs=moi.joueurs.filter(x=>x!==p);T.joueurs.push(p);p.titulaire=false;
   if(q){T.joueurs=T.joueurs.filter(x=>x!==q);arriver(q,valeur(q));moi.joueurs.push(q);q.titulaire=false;q.entr='repos';q.sal=salaire(q);varierTetes(moi,q);T.liste=T.liste.filter(i=>i!==q.id)}
