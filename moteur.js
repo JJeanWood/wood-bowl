@@ -1545,7 +1545,7 @@ function expliquerMatch(S,res,i){
   /* la leçon : le levier le plus coûteux que l'entraîneur pouvait toucher */
   const LECON={forme:'Faites souffler vos titulaires fatigués : repos à l\'entraînement, ou un remplaçant frais.',
     duel:'Changez de plan de jeu : votre stratège peut deviner le leur, et « Qui bat qui ? » dit lequel le contre.',
-    plan:'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
+    plan:res.tactique[i]==='lecture'&&(res.tactique[o]==='equilibre'||res.tactique[o]==='chaos')?'Votre Lecture n\'avait rien à lire : contre un plan '+(res.tactique[o]==='chaos'?'Chaos':'Équilibré')+', elle coûte 3 % en attaque tout le match. Face à un adversaire qui joue souvent ce plan, choisissez un plan franc (Pressing, Jeu au sol…).':'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
     etats:res.etatsMal[i].length?'Revoyez la composition : « '+res.etatsMal[i][0]+' » vous a coûté cher (onglet Équipe).':'Leurs états d\'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).',
     effectif:'Il vous manquait des joueurs : recrutez, ou empruntez un joueur (prêt d\'urgence) avant le match.',
     styles:'Votre style tombait mal contre le leur : mélangez davantage les postes, ou choisissez le style qui bat le leur.',
