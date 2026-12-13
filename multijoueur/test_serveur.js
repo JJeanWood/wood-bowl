@@ -195,7 +195,7 @@ const H=3600000;
   verifier((await D('u0',{action:'supprimer',ligue:L9,nom:'Essai à jeter'})).ok&&!B.ligues.some(x=>x.id===L9)&&!B.clubs.some(x=>x.ligue_id===L9),'ligue supprimée avec ses clubs');
   verifier(B.ligues.some(x=>x.id===L),'les autres ligues ne bougent pas');
   /* LABO : mode « dès que tout le monde a validé » */
-  {const cv=await D('u0',{action:'creer',nom:'Ligue rapide',pseudo:'Juju',club:{nom:'Les Pressés',peuple:'humain',couleur:'#aa00aa'},reglages:{mode:'valid',delaiH:12,nuit:true,draftH:1,draft2H:1,amical:false,taille:6}});const LV=cv.ligue;
+  {const cv=await D('u0',{action:'creer',nom:'Ligue rapide',pseudo:'Juju',club:{nom:'Les Pressés',peuple:'humain',couleur:'#aa00aa'},reglages:{mode:'valid',uneEtape:false,delaiH:12,nuit:true,draftH:1,draft2H:1,amical:false,taille:6}});const LV=cv.ligue;
     await D('u1',{action:'rejoindre',code:cv.code,pseudo:'Hugo',club:{nom:'Les Vifs',peuple:'elfe',couleur:'#00aaaa'}});
     verifier((await D('u0',{action:'demarrer',ligue:LV})).ok,'départ de la ligue rapide');
     const sv=()=>B.etats[LV].etat.srv;
@@ -214,6 +214,19 @@ const H=3600000;
     const r3=await D('u1',{action:'valider',ligue:LV,etape:'preparation'});verifier(r3.avance&&sv().version===v0+1&&sv().etape==='mercato','tout le monde est prêt : le match se joue tout de suite');
     const su=await D('u0',{action:'suivi',ligue:LV});verifier(su.mode==='valid'&&su.clubs.every(c=>c.valide===false),'le commissaire voit qui a validé (remis à zéro à chaque étape)');
     verifier(!JSON.stringify(B.ligues.find(x=>x.id===LV).etat).includes('valides'),'la liste des validations n\'est pas publiée')
+  /* LABO (13/12) : une seule validation par journée (par défaut en mode « dès que tout le monde a validé »), et la validation tacite */
+  {const cu=await D('u0',{action:'creer',nom:'Ligue express',pseudo:'Juju',club:{nom:'Les Uniques',peuple:'humain',couleur:'#a0a000'},reglages:{mode:'valid',delaiH:12,nuit:false,draftH:1,draft2H:1,amical:false,taille:6}});const LU=cu.ligue;
+    await D('u1',{action:'rejoindre',code:cu.code,pseudo:'Hugo',club:{nom:'Les Seconds',peuple:'elfe',couleur:'#00a0a0'}});
+    await D('u0',{action:'demarrer',ligue:LU});const su=()=>B.etats[LU].etat.srv;
+    await D('u0',{action:'valider',ligue:LU,etape:'draft-1'});await D('u1',{action:'valider',ligue:LU,etape:'draft-1'});await D('u0',{action:'lancer',ligue:LU});
+    verifier(su().phase==='saison'&&su().etape==='mercato','une étape : on commence par le mercato');
+    const v0=su().version;await D('u1',{action:'valider',ligue:LU,etape:'mercato'});verifier(su().version===v0&&su().etape==='mercato','une étape : un seul a validé, on attend');
+    const ru=await D('u0',{action:'valider',ligue:LU,etape:'mercato'});verifier(ru.avance&&su().version===v0+1&&su().etape==='mercato','une étape : tout le monde a validé, mercato dépouillé et match joué d\'un coup');
+    verifier(B.gazettes.some(g=>g.ligue_id===LU),'une étape : la gazette est sortie');
+    /* tacite : Hugo coche la case, Juju valide : l'étape se clôt 6 h après son début au lieu de 12 h */
+    const debut=su().debut,ech0=su().echeance;verifier((await D('u1',{action:'gestion',ligue:LU,geste:{k:'tacite',v:true}})).ok,'tacite : la case se coche');
+    await D('u0',{action:'valider',ligue:LU,etape:'mercato'});verifier(su().echeance<ech0&&su().echeance===debut+6*HEURE_T,'tacite : l\'échéance passe à 6 h après le début ('+(su().echeance-debut)/HEURE_T+' h)');
+    const v1=su().version;const t0=now;now=debut+6*HEURE_T+60000;await J.tick(db,now);verifier(su().version===v1+1,'tacite : au bout de 6 h, la journée se joue');now=t0}
   /* LABO : sauvegardes de la ligue après chaque étape, liste et restauration réservées au créateur */
   {const ls=await D('u0',{action:'sauvegardes',ligue:LV});verifier(ls.liste&&ls.liste.length>=1&&ls.liste.filter(x=>!x.cle.startsWith('jour-')).length<=10,'des sauvegardes de la ligue existent ('+(ls.liste||[]).length+')');
     verifier((await D('u1',{action:'sauvegardes',ligue:LV})).erreur,'un simple joueur ne voit pas les sauvegardes');

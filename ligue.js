@@ -237,11 +237,13 @@ function piloteAuto(S,T){
   Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,ordres:{},coupeRot:false});
   g.auto=(g.auto||0)+1;
   let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne normale.';
-  if(!T.staff.prep&&!huissiers(S,T)){const C=(g.candidats&&g.candidats.prep)||[];let best=null;
-    C.forEach(c=>{if(c.prime<=Math.min(20,T.or-30)&&(!best||c.niv>best.niv))best=c});
-    if(best){T.or-=best.prime;T.staff.prep=best;g.candidats.prep=C.filter(x=>x!==best);t+=' J\'ai embauché un kiné '+NIV[best.niv].toLowerCase()+', '+best.nom+' ('+best.prime+' po) : sans kiné, les joueurs progressent mal et se fatiguent vite.'}}
+  t+=kineBarnabus(S,T,g);
   carnetBarnabus(g,t);
 }
+/* Barnabus embauche un kiné s'il n'y en a pas (aussi pour un club absent depuis trois matchs dont il garde les réglages) */
+function kineBarnabus(S,T,g){if(T.staff.prep||huissiers(S,T))return'';const C=(g.candidats&&g.candidats.prep)||[];let best=null;
+  C.forEach(c=>{if(c.prime<=Math.min(20,T.or-30)&&(!best||c.niv>best.niv))best=c});
+  if(!best)return'';T.or-=best.prime;T.staff.prep=best;g.candidats.prep=C.filter(x=>x!==best);return' J\'ai embauché un kiné '+NIV[best.niv].toLowerCase()+', '+best.nom+' ('+best.prime+' po) : sans kiné, les joueurs progressent mal et se fatiguent vite.'}
 /* Au mercato : une mise de Barnabus pour un club qu'il gère déjà (trois matchs sans réglages), s'il n'a rien misé lui-même. */
 function misesBarnabus(S,mises){const out=[];
   humains(S).forEach(T=>{const g=G(S,T);if((g.absent||0)<3||mises.some(m=>m&&m.club===T.id)||huissiers(S,T))return;
@@ -296,6 +298,8 @@ function appliquerAction(S,T,a){
   courant(S);const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
   switch(a.k){
     /* LABO (13/12) : « Je ne comprends pas clairement » */
+    /* LABO (13/12) : la validation tacite (« si je ne touche à rien, je suis d'accord ») */
+    case'tacite':{g.tacite=!!a.v;return ok(g.tacite?'Noté : sans geste de votre part, vous serez compté comme prêt 6 h après le début de chaque étape.':'Noté : on attendra votre validation.')}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');

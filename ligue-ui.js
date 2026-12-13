@@ -49,8 +49,8 @@ const vraiAPI={
     let ordres=null,gaz=null,gazettes=[];
     if(moi&&L.phase!=='inscriptions'){
       const o=await sb.from('ordres').select('contenu').eq('ligue_id',id).eq('club_index',moi.club_index).eq('journee',L.version+1).maybeSingle();ordres=o.data?o.data.contenu:null;
-      const g=await sb.from('gazettes').select('club_index,saison,journee,contenu').eq('ligue_id',id).in('club_index',[moi.club_index,-1]).order('saison',{ascending:false}).order('journee',{ascending:false}).limit(30);
-      const rows=g.data||[];gazettes=rows.filter(r=>r.club_index>=0).slice(0,14).reverse().map(r=>r.contenu);const c=rows.find(r=>r.club_index===-1);gaz={commune:c?c.contenu:null};
+      const g=await sb.from('gazettes').select('club_index,saison,journee,contenu').eq('ligue_id',id).in('club_index',[moi.club_index,-1]).order('saison',{ascending:false}).order('journee',{ascending:false}).limit(90);
+      const rows=g.data||[];gazettes=rows.filter(r=>r.club_index>=0).slice(0,45).reverse() /* LABO (13/12) : toute la saison et le début de la précédente, au lieu des 14 derniers numéros */.map(r=>r.contenu);const c=rows.find(r=>r.club_index===-1);gaz={commune:c?c.contenu:null};
     }
     sb.rpc('passage',{l:id}).then(()=>{},()=>{});
     return{L,clubs,vue:v.data?v.data.vue:null,mises,ordres,gaz,gazettes};
@@ -367,6 +367,8 @@ function carteEnchere(p,moi){
 const carteDraft=carteEnchere;
 /* LABO : le mode « dès que tout le monde a validé » */
 const modeValid=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{});return r.mode==='valid'&&!(r.rythmeMin>0)};
+/* LABO (13/12) : une seule validation par journée (mises et composition ensemble) */
+const uneEtapeCli=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{});return modeValid()&&r.uneEtape!==false};
 const cleEtape=()=>{const L=LG.L;return(L.phase==='inter'?'inter':L.etape)+'-'+L.version};
 /* draft : « J'ai fini mes mises » (toujours proposé, quel que soit le rythme) ; quand tous les clubs ont fini, le tour se clôt tout de suite */
 function blocValiderDraft(D,moi){if(LG.L.phase==='pause'||!moi)return'';noterEtape('draft-'+D.tour+'-'+LG.L.version);const etape='draft-'+D.tour,ok=moi.gest&&moi.gest.valide===etape+'-'+LG.L.version;
@@ -374,12 +376,13 @@ function blocValiderDraft(D,moi){if(LG.L.phase==='pause'||!moi)return'';noterEta
     :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>J\'ai fini mes mises</button><p class="note">Quand tout le monde a fini, le tour se clôt tout de suite, sans attendre l\'heure limite.</p>')+'</div>'}
 /* un double appui ne doit pas valider l'étape qui vient de s'ouvrir : on note quand chaque étape apparaît à l'écran */
 function noterEtape(cle){if(LG.etapeCle!==cle){LG.etapeCle=cle;LG.etapeDepuis=Date.now()}}
-function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';noterEtape(etape+'-'+L.version);
+function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';if(uneEtapeCli()&&etape==='preparation')etape='mercato';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';noterEtape(etape+'-'+L.version);
   const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape();
-  const lab={mercato:"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
+  const lab={mercato:uneEtapeCli()?'Mercato et équipe prêts':"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
+  const gm=(moi&&moi.gest)||{},tac=L.phase==='saison'?'<label class="lg-tacite"><input type="checkbox" data-l="tacite"'+(gm.tacite?' checked':'')+'> Si je ne touche à rien, je suis d\'accord <small>(validé tout seul au bout de 6 h, avec vos derniers réglages)</small></label>':'';
   const vN=L.etat&&L.etat.nbPrets,cpt=vN&&vN.tot?'<p class="lg-compte">'+vN.n+' coach'+(vN.n>1?'s':'')+' sur '+vN.tot+' '+(vN.n>1?'ont':'a')+' validé'+(vN.tot-vN.n>0?' : il en manque '+(vN.tot-vN.n)+'.':'.')+'</p>':'';
   return'<div class="panneau lg-valider'+(ok?' lg-valide':'')+'">'+(ok?'<b class="lg-ok">✓ C\'est validé !</b><p class="note">Pas besoin de rappuyer. On attend les autres ; vous pouvez encore tout modifier jusqu\'à la fin de l\'étape.</p>'
-    :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>'+(LG.occupe?'Envoi…':lab)+'</button><p class="note">Quand tout le monde a validé, la suite se lance tout de suite. Sinon, elle se lance toute seule à l\'heure limite.</p>')+cpt+'</div>'}
+    :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>'+(LG.occupe?'Envoi…':lab)+'</button><p class="note">Quand tout le monde a validé, la suite se lance tout de suite. Sinon, elle se lance toute seule à l\'heure limite.'+(uneEtapeCli()&&etape==='mercato'?' Vos recrues arrivent juste avant le match et jouent à partir de la journée suivante.':'')+' Vos réglages restent valables tant que vous ne les changez pas.</p>')+(ok?'':tac)+cpt+'</div>'}
 /* LABO : l'onglet des offres privées, et les petites annonces */
 function vueOffres(moi,priv){const g=moi.gest||{},an=g.annonce;if(!LG.annPoste)LG.annPoste='Coureur';
   let h='<div class="panneau"><b>Vos offres privées</b><p class="note">Des joueurs que votre chineur et la réputation de votre club vous ont trouvés, à vous seul. Achat immédiat au prix affiché, sans enchère. Plus votre chineur est bon et votre club attractif, plus il y en a. Elles se renouvellent après chaque match.</p>'
@@ -755,7 +758,7 @@ function vueGuideLigue(){
 function vueSuivi(){
   const x=LG.suivi;let h='<div class="panneau"><b>Qui est prêt ?</b><p class="note">Qui a réglé son équipe pour le prochain match, et qui a misé au mercato. Ni les ordres ni les montants ne sont montrés : vous jouez aussi !</p>';
   if(x&&x.clubs){h+='<table class="lg-suivi"><tr><th>Ami</th>'+(x.match?'<th>Équipe</th>':'')+(x.tour?'<th>Mises</th>':'')+(x.mode==='valid'?'<th>Validé</th>':'')+'<th>Vu</th></tr>'+x.clubs.map(c=>'<tr><td><b>'+esc(c.pseudo)+'</b><br><small>'+esc(c.nom)+'</small></td>'+(x.match?'<td>'+(c.ordres?'<span class="ok">✓ réglée</span>':'<span class="ko">pas encore</span>')+'</td>':'')+(x.tour?'<td>'+(c.mises?c.mises+' mise'+(c.mises>1?'s':''):'<span class="ko">aucune</span>')+'</td>':'')+(x.mode==='valid'?'<td>'+(c.valide?'<span class="ok">✓</span>':'<span class="ko">non</span>')+'</td>':'')+'<td><small>'+(c.vu?dateCourte(new Date(c.vu).getTime()):'jamais')+'</small></td></tr>').join('')+'</table>'
-    +'<p class="note">Une équipe « pas encore » réglée garde ses derniers réglages (deux matchs au plus) ; ensuite, c\'est <b>Barnabus</b>, l\'intendant, qui s\'occupe du club : composition, entraînement, un kiné s\'il n\'y en a pas, une recrue au mercato si la caisse déborde. Il raconte tout au retour. Un petit message à l\'ami suffit souvent !</p>'}
+    +'<p class="note">Une équipe « pas encore » réglée garde ses derniers réglages (composition, plan, entraînement), aussi longtemps qu\'il le faut. Après trois matchs sans nouvelles, <b>Barnabus</b>, l\'intendant, s\'occupe en plus du reste : un kiné s\'il n\'y en a pas, une recrue au mercato si la caisse déborde. Il raconte tout au retour. Un petit message à l\'ami suffit souvent !</p>'}
   return h+'<button class="discret or" data-l="suivi"'+(LG.occupe?' disabled':'')+'>'+(x?'Actualiser':'Voir qui est prêt')+'</button></div>';
 }
 function vueLoi(){
@@ -910,8 +913,9 @@ document.addEventListener('click',ev=>{
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;break;
     case'agenda':try{fichierAgenda()}catch(e){informer('Impossible','Le fichier d\'agenda n\'a pas pu être créé.')}return;
+    case'tacite':{const m=monEquipe(),v2=!(m&&m.gest&&m.gest.tacite);geste({k:'tacite',v:v2},(r,ok)=>{if(ok&&m){m.gest=m.gest||{};m.gest.tacite=v2}});break}
     case'valider':{if(Date.now()-(LG.etapeDepuis||0)<1500){informer('Un instant','L\'écran vient de changer : vérifiez votre équipe, puis touchez de nouveau le bouton.');break} /* étape apparue il y a moins d'1,5 s : sans doute un double appui */
-      const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?'Le mercato est clos : voyez vos recrues et réglez votre équipe.':v.startsWith('draft-')?'Le tour de draft est clos : voyez vos recrues.':'La nouvelle saison commence.');else{Son.jouer('piece');const m=monEquipe();if(m){m.gest=m.gest||{};m.gest.valide=v.startsWith('draft-')?v+'-'+LG.L.version:cleEtape()} /* coché tout de suite, sans attendre le rechargement */
+      const tout=()=>faire({action:'valider',ligue:L.id,etape:v},async r=>{if(r.avance)informer('Tout le monde est prêt !',v==='preparation'?'Le match vient de se jouer : la gazette est sortie.':v==='mercato'?(uneEtapeCli()?'Le mercato est dépouillé et le match vient de se jouer : la gazette est sortie.':'Le mercato est clos : voyez vos recrues et réglez votre équipe.'):v.startsWith('draft-')?'Le tour de draft est clos : voyez vos recrues.':'La nouvelle saison commence.');else{Son.jouer('piece');const m=monEquipe();if(m){m.gest=m.gest||{};m.gest.valide=v.startsWith('draft-')?v+'-'+LG.L.version:cleEtape()} /* coché tout de suite, sans attendre le rechargement */
           informer('✓ C\'est validé !',(r.reste?'Il manque encore '+r.reste+' coach'+(r.reste>1?'s':'')+'. ':'')+'Pas besoin de rappuyer : vous pouvez encore modifier jusqu\'à la fin de l\'étape.')}});
       if(v==='mercato'||v.startsWith('draft-')){
         /* montants tapés sans appuyer sur « Miser » : on les place avant de valider */

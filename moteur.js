@@ -1685,12 +1685,17 @@ function jouerJournee(S,ordres){
   if(S.multi&&S.jour===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false))return jouerAmical(S,ordres);
   const H=humains(S);const jour=S.jour;
   const po=!!(S.po&&jour>=S.po.debut); /* LABO : un tour de la Semaine du Gourdin (playoffs) */
-  /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (le pilote automatique ne prend la main qu'après deux matchs d'absence) */
+  /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (sans limite depuis le 13/12) */
   if(S.multi)H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
     if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
     g.absent=(g.absent||0)+1;
-    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
-      (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).')}
+    /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
+       la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
+       Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
+    if(g.derniersOrdres){const d=g.derniersOrdres,gardes={};Object.entries(d.ordres||{}).forEach(([k,x])=>{if(x&&x.k==='garde')gardes[k]=x});
+      appliquerOrdres(S,T,Object.assign({},d,{pot:false,marque:null,ordres:gardes}));T.joueurs.forEach(p=>{if(!p.entr||!ENTR[p.entr])p.entr=conseilEntr(p);if(p.forme<40)p.entr='repos'});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
+      if(g.absent>=3&&typeof kineBarnabus==='function'){const k=kineBarnabus(S,T,g);if(k)(g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' :'+k)}
+      if(g.absent===1||g.absent%3===0)(g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : rien de changé de votre côté, j\'ai gardé vos réglages (composition, plan, entraînement).')}
     else appliquerOrdres(S,T,null)});
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   S.teams.forEach(T=>entrainer(T));
@@ -2206,7 +2211,7 @@ function hautIntersaison(S){
 }
 function choisirMise(S,k){if(!S.misesChoix)return null;S.misesChoix=null;if(!k||!MISES[k])return'Pas de mise cette fois.';(S.mises=S.mises||[]).push(k);S.prestige=(S.prestige||0)+1;return'Mise relevée : '+MISES[k].nom+'. Prestige : '+'★'.repeat(S.prestige)+'.'}
 function choisirAmbition(S,k,T){const g=T?G(S,T):S;if(!g.ambChoix||!g.ambChoix.includes(k))return null;g.ambition=k;g.ambChoix=null;return'Ambition de la saison : '+AMBITIONS[k].nom+' ('+AMBITIONS[k].but.toLowerCase()+' Prime : '+AMB_PRIME+' po.)'}
-function ligueNews(S,t){(S.ligueNews=S.ligueNews||[]).unshift({s:S.saison,t});S.ligueNews=S.ligueNews.slice(0,12)}
+function ligueNews(S,t){(S.ligueNews=S.ligueNews||[]).unshift({s:S.saison,j:S.jour||0,t});S.ligueNews=S.ligueNews.slice(0,12)}
 function hautNouvelleSaison(S){
   if(happActif(S))humains(S).forEach(T=>{const g=G(S,T);const ids=Object.keys(AMBITIONS).sort(()=>R()-.5);g.ambChoix=ids.slice(0,3);g.ambition=null});
   S.teams.forEach(T=>{T.sst={}});
