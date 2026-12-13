@@ -581,13 +581,13 @@ PORTRAITS.chaos={std:[].concat(...MUT_IDS.map(k=>PORTRAITS_CHAOS[k].m)),jeune:[]
 PORTRAITS_F.chaos={std:[].concat(...MUT_IDS.map(k=>PORTRAITS_CHAOS[k].f)),jeune:[],veteran:[]};
 /* LABO (08/12) : portraits des halfelins */
 PORTRAITS.halfelin={std:['halfelin_m1','halfelin_m3','halfelin_m4','halfelin_m5','halfelin_m6','halfelin_m8','halfelin_m10','halfelin_m11'],jeune:['halfelin_m2','halfelin_m7'],veteran:['halfelin_m9','halfelin_m3']};
-PORTRAITS.rat={std:['rat/m11','rat/m12','rat/m13'],jeune:[],veteran:[]}; /* LABO (13/12) : la série complète (m1 à m10, f1 à f10) arrive quand ComfyUI l'a générée */
-PORTRAITS_F.rat={std:['rat/f11','rat/f12','rat/f13'],jeune:[],veteran:[]};
+PORTRAITS.rat={std:['rat/m1','rat/m2','rat/m3','rat/m4','rat/m5','rat/m6','rat/m7','rat/m8','rat/m9','rat/m10','rat/m11','rat/m12','rat/m13'],jeune:[],veteran:[]}; /* LABO (13/12) */
+PORTRAITS_F.rat={std:['rat/f1','rat/f2','rat/f3','rat/f4','rat/f5','rat/f6','rat/f7','rat/f8','rat/f9','rat/f10','rat/f11','rat/f12','rat/f13'],jeune:[],veteran:[]};
 PORTRAITS_F.halfelin={std:['halfelin_f1','halfelin_f4','halfelin_f5','halfelin_f6','halfelin_f8','halfelin_f9','halfelin_f11'],jeune:['halfelin_f2','halfelin_f4'],veteran:['halfelin_f3','halfelin_f7','halfelin_f10']};
 function aPortraitF(race,type){const R0=PORTRAITS_F[race];return!!(R0&&((R0[type]&&R0[type].length)||(type==='std'&&R0.std.length)))}
 /* LABO (08/12) : portraits des magiciens (un jeu par peuple et par sexe) */
 const PORTRAITS_MAGE={humain:{m:['mage/humain_m'],f:['mage/humain_f']},orque:{m:['mage/orque_m'],f:['mage/orque_f']},nain:{m:['mage/nain_m'],f:['mage/nain_f']},elfe:{m:['mage/elfe_m'],f:['mage/elfe_f']},elfenoir:{m:['mage/elfenoir_m'],f:['mage/elfenoir_f']},gobelin:{m:['mage/gobelin_m'],f:['mage/gobelin_f']},halfelin:{m:['mage/halfelin_m'],f:['mage/halfelin_f']}};
-/* LABO (13/12) : PORTRAITS_MAGE.rat sera ajouté avec ses images (mage/rat_m, mage/rat_f) */
+PORTRAITS_MAGE.rat={m:['mage/rat_m'],f:['mage/rat_f']}; /* LABO (13/12) : le sorcier et la sorcière des égouts */
 const typePortrait=p=>p.poste==='Magicien'?'mage':p.veteran?'veteran':p.jeune&&!p.saisons?'jeune':'std';
 function choisirPortrait(S,race,type,sexe,espece,mut){
   if(race==='chaos'&&mut&&PORTRAITS_CHAOS[mut]){const M=PORTRAITS_CHAOS[mut],pool=(M[sexe]&&M[sexe].length)?M[sexe]:M.m;const{actifs}=portraitsPris(S);const mn=Math.min(...pool.map(k=>actifs[k]||0));return pick(pool.filter(k=>(actifs[k]||0)===mn))} /* LABO (12/12) : le visage suit la créature */

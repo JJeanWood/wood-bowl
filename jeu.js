@@ -69,7 +69,7 @@ function charger(){
 }
 const teteOk=(race,t)=>typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-cadre')}catch(e){document.documentElement.classList.add('dans-cadre')}
-const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1',rat:'rat/m11'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
+const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1',rat:'rat/m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
 const img=(race,tete)=>'img/'+teteOk(race,tete)+'.jpg';
 const tableau=(race,tete)=>'img/tableau/'+teteOk(race,tete)+'.jpg';
 const moiT=()=>S.teams[0];
