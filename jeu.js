@@ -637,6 +637,10 @@ function vueGazette(){
   if(!S.gazettes.length)return'<section class="bloc"><div class="panneau"><p style="margin:0">Aucun numéro pour l\'instant. La gazette paraît après chaque journée.</p></div></section>';
   const idx=numero<0||numero>=S.gazettes.length?S.gazettes.length-1:numero;const g=S.gazettes[idx];
   const P=pagesGazette(g);pageG=Math.max(0,Math.min(P.length-1,pageG));const pg=P[pageG];
+  /* LABO (13/12, lot 6) : la gazette finit en suspens : l'affiche du prochain match et un bruit de taverne */
+  if(pageG===P.length-1&&idx===S.gazettes.length-1&&S.phase==='saison'&&!S.fini){const moi=moiT(),pm=prochainMatch(S,moi);if(pm){
+    const carnet=(moi.strat&&moi.strat.carnet)||[],inc=SCHEMA_IDS.filter(k=>!carnet.includes(k)&&SCHEMAS[k].rumeur),ru=inc.length?SCHEMAS[inc[((S.jour||0)*7+S.saison)%inc.length]].rumeur:null;
+    pg.html+='<div class="gz-suspens"><span class="gz-s-t">À suivre</span><p class="gz-s-aff"><b>'+esc(pm.dom?moi.court:pm.adv.court)+'</b> – <b>'+esc(pm.dom?pm.adv.court:moi.court)+'</b><small>journée '+((S.jour||0)+1)+(declDe(S,pm.adv.id)?' · '+esc(pm.adv.court)+' a déjà parlé à la presse':'')+'</small></p>'+(ru?'<p class="gz-s-ru"><b>Bruit de taverne :</b> '+esc(ru)+'</p>':'')+'</div>'}}
   let h=(S.gazettes.length>=2?astuce('gazette-noms','Touchez le nom d\'un joueur adverse dans la gazette pour noter sa dangerosité (1 à 3 crânes) : vous le retrouverez avant chaque match.'):'')+'<div class="gz-haut"><div class="sommaire" role="tablist" aria-label="Sommaire">'+P.map((x,i)=>'<button role="tab" data-act="pageG" data-v="'+i+'" aria-selected="'+(i===pageG)+'">'+x.court+'</button>').join('')+'</div>'
     +'</div>';
   if(pageG===0&&idx===S.gazettes.length-1&&primesActives().length)pg.html+=affichesRecherche('Avis de recherche du Gourdin').replace('<section class="bloc">','<section class="bloc gz-wanted">');
@@ -799,7 +803,7 @@ function carteAlbum(a){const peuple=a.espece&&ESPECES[a.espece]?ESPECES[a.espece
   return'<div class="alb-carte'+(a.ici?'':' passe')+(a.leg?' leg':'')+(a.top&&a.top.n>=10?' brille':'')+'"><div class="alb-img"><img alt="" loading="lazy" src="'+img(a.race,a.tete)+'">'+sort+'</div>'
     +'<b>'+esc(a.nom)+'</b><small>'+esc(a.poste||'')+' · '+esc(peuple)+'</small><small>'+ans+'</small>'
     +'<small>'+pl(a.m||0,'match')+' · '+pl(a.b||0,'but')+'</small>'
-    +(a.top?'<small class="alb-top">★ '+a.top.n+'/10 contre '+esc(a.top.adv)+' ('+a.top.sc+', saison '+a.top.s+')</small>':'')+'</div>'}
+    +(a.top?'<small class="alb-top">★ '+a.top.n+'/10 contre '+esc(a.top.adv)+' ('+a.top.sc+', saison '+a.top.s+')</small>':'')+((a.jal||[]).length?'<small class="alb-jal"'+aide(a.jal.join(' · '))+'>✦ '+pl(a.jal.length,'grand moment','grands moments')+'</small>':'')+'</div>'}
 function vueAlbum(){const moi=moiT(),L=albumDe(moi),ici=L.filter(a=>a.ici),passes=L.filter(a=>!a.ici);
   const F={tous:L,ici,passes,top:L.filter(a=>a.top&&a.top.n>=8)};const V=(F[albF]||L).slice().sort((x,y)=>(y.ici?1:0)-(x.ici?1:0)||(y.fin||99)-(x.fin||99)||(y.m||0)-(x.m||0));
   const best=L.filter(a=>a.top).sort((x,y)=>y.top.n-x.top.n||(y.m||0)-(x.m||0))[0],morts=passes.filter(a=>a.sort==='mort').length;
@@ -2349,11 +2353,16 @@ function lancerDirect(g,apres,manques,live){if(!directActif()||!g||!g.article||!
   const sc=g.article.score||'',m=sc.match(/^(.*) (\d+) – (\d+) (.*)$/);if(!m)return false;
   const moi=moiT().court,dom=m[1]===moi;const L=(g.article.paras||[]).filter(x=>x&&x.t);
   clearInterval((direct||{}).tic);
+  /* LABO (13/12, lot 6) : le but décisif (le dernier du vainqueur) se joue au ralenti */
+  {const gagne=+(dom?m[2]:m[3])>+(dom?m[3]:m[2])?true:+(dom?m[2]:m[3])<+(dom?m[3]:m[2])?false:null;
+    if(gagne!==null){let k=-1;L.forEach((x,i)=>{if(x.but&&x.nous===gagne)k=i});if(k>=0)L[k]=Object.assign({},L[k],{decisif:true})}}
   direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0};
   /* LABO : en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
   const tic0=()=>setInterval(()=>{if(!direct)return;if(direct.pause>0){direct.pause--;return} /* LABO : le temps s'arrête un instant après un but */
     if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');const f=direct.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
-    const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule');direct.pause=1;if(x.nous)vibrer([60,40,140])}
+    const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule');direct.pause=x.decisif?3:1;if(x.nous)vibrer(x.decisif?[80,50,80,50,220]:[60,40,140])}
+    /* LABO (13/12) : la civière : le nom du blessé en grand, le temps s'arrête */
+    else if(x&&x.bl&&x.v){direct.pause=x.bl>1?3:2;Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}
     /* le money time : les deux derniers temps forts se font attendre */
     else if(direct.i>=direct.L.length-2&&Math.abs(direct.sc[0]-direct.sc[1])<=1)direct.pause=1;
     direct.i++;rendre();
@@ -2370,7 +2379,8 @@ function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;co
   return'<div class="voile haut direct-voile"><div class="fiche direct'+(but&&der.nous?' secousse':'')+'" role="dialog" aria-label="Match en direct">'+(verdict?'<div class="direct-verdict '+verdict[0]+'" aria-live="polite">'+verdict[1]+'</div>':'')+'<div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')
     +'<div class="direct-score'+(but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
     +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
-    +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+'" aria-live="polite"><b>'+(der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
+    +(der&&!but&&der.bl&&der.v?'<div class="direct-civiere'+(der.vNous?' nous':'')+(der.bl>1?' mort':'')+'" aria-live="polite"><small>'+(der.bl>1?'Drame sur le terrain':'Civière !')+'</small><b>'+esc(der.v)+'</b></div>':'')
+    +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+(der.decisif?' decisif':'')+'" aria-live="polite"><b>'+(der.decisif?(der.nous?'LE BUT DE LA VICTOIRE !':'Le but qui fait mal'):der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
     +'<div class="direct-fil">'+(vus.length?'':'<p class="note">Coup d\'envoi…</p>')+vus.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+(d.fini?'<p class="sifflet">Coup de sifflet final !</p>':'')+'</div>'
     +(d.fini&&d.tq?tournantHTML(d.tq):'')+'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?'Lire la gazette':'Passer au résultat')+'</button></div></div></div>'}
 

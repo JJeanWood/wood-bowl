@@ -82,11 +82,11 @@ const H=3600000;
     if(pub().etape==='mercato'){miser(S.encheres.tour);
       if(journees===1)B.courrier.push({ligue_id:L,club_index:2,texte:'Bravo aux Gros Bras, mais l\'arbitre était acheté.'});
       if(journees===2){/* le joueur sur mesure attend toujours à la porte après deux journées */verifier(S.teams[quiU2].gest.evt&&S.teams[quiU2].gest.evt.k==='invite','le happening attend sa réponse');
-        const n0=S.teams[quiU2].joueurs.length;if(n0>=8)await D('u2',{action:'gestion',ligue:L,geste:{k:'renvoyer',id:S.teams[quiU2].joueurs[7].id}});
+        for(let k=0;k<4;k++){const J=priv().teams[quiU2].joueurs.filter(p=>!p.mort);const pl=J.reduce((t,p)=>t+(p.race==='rat'?.5:1),0);if(pl<=9)break;const x=J.filter(p=>p.race!=='rat'&&!p.leg).pop();if(!x)break;await D('u2',{action:'gestion',ligue:L,geste:{k:'renvoyer',id:x.id}})} /* 13/12 : avec les rats (demi-place), on libère une vraie place */
         const r=await D('u2',{action:'gestion',ligue:L,geste:{k:'evenement',oui:true}});verifier(r.ok&&priv().teams[quiU2].joueurs.some(p=>p.nom==='Léa la Foudre'),'la joueuse sur mesure rejoint le club : '+(r.msg||r.erreur))}
-      if(journees===3){/* échange entre amis */const A=S.teams[0],Bq=S.teams[1];B.echanges.push({id:'E1',ligue_id:L,de_club:0,vers_club:1,donne:{joueurs:[A.joueurs[0].id],po:5},recoit:{joueurs:[Bq.joueurs[0].id]},statut:'proposee'});
+      if(journees===3){/* échange entre amis */const A=S.teams[0],Bq=S.teams[1];B.echanges.push({id:'E1',ligue_id:L,de_club:0,vers_club:1,donne:{joueurs:[(A.joueurs.find(p=>p.race!=='rat')||A.joueurs[0]).id],po:5},recoit:{joueurs:[(Bq.joueurs.find(p=>p.race!=='rat')||Bq.joueurs[0]).id]},statut:'proposee'});
         verifier((await D('u0',{action:'echange',ligue:L,id:'E1',oui:true})).erreur,'l\'auteur ne peut pas accepter son propre échange');
-        const uB=B.clubs.find(x=>x.club_index===1).user_id;const r=await D(uB,{action:'echange',ligue:L,id:'E1',oui:true});verifier(r.ok&&B.echanges[0].statut==='appliquee'&&priv().teams[1].joueurs.some(p=>p.id===A.joueurs[0].id),'échange appliqué : '+(r.erreur||''))}
+        const uB=B.clubs.find(x=>x.club_index===1).user_id;const r=await D(uB,{action:'echange',ligue:L,id:'E1',oui:true});verifier(r.ok&&B.echanges[0].statut==='appliquee'&&priv().teams[1].joueurs.some(p=>p.id===(A.joueurs.find(p=>p.race!=='rat')||A.joueurs[0]).id),'échange appliqué : '+(r.erreur||''))}
       if(journees===4){/* exclusion en cours de saison, puis reprise par un nouvel ami */
         verifier((await D('u0',{action:'exclure',ligue:L,club:3})).ok&&priv().teams[3].humain===false&&B.clubs.find(x=>x.club_index===3).user_id===null,'club exclu : l\'ordinateur prend le relais');
         const cf=await D('u0',{action:'confier',ligue:L,club:3});verifier(cf.ok&&cf.code.length===8,'code de reprise');
