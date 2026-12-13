@@ -343,9 +343,20 @@ function rapportHTML(adv){
     +'<div class="confiance"><div class="barre-conf"><i style="width:'+Math.round((r.conf||0)*100)+'%"></i></div><span>Confiance : <b>'+Math.round((r.conf||0)*100)+' %</b> <small>(au mieux '+Math.round(K.fiab[st.niv+1]*100)+' % pour ce stratège)</small></span></div>'
     +'<p class="note" style="margin-top:4px">S\'il a vu juste sur leur consigne et que vous suivez la sienne : +'+K.plan[st.niv+1]+' % sur le terrain.</p></div>';
 }
+/* LABO (13/12) : les bonus en trois familles (un chiffre chacune), et le schéma des liens entre les titulaires */
+const pctF=x=>{const v=Math.round((x-1)*100);return(v>0?'+':v<0?'−':'')+Math.abs(v)+' %'};
+function famillesHTML(actifs){const F=famillesEtats(actifs);const nom={peuple:'Peuples',poste:'Postes',vestiaire:'Vestiaire'};
+  return'<div class="familles">'+['peuple','poste','vestiaire'].map(k=>{const f=F[k],vide=!f.L.length;return'<div class="fam'+(vide?' vide':'')+(f.L.some(e=>e.mal)?' mal':'')+'"'+(vide?'':aide(nom[k]+' : '+f.L.map(e=>e.nom+' ('+e.effet+')').join(' ; ')))+'><b>'+nom[k]+'</b><span>'+(vide?'—':pctF(f.att)+' att · '+pctF(f.def)+' déf')+'</span><small>'+(vide?'aucun bonus':f.L.map(e=>esc(e.nom)).join(', '))+'</small></div>'}).join('')+'</div>'}
+const LIENS_PEUPLE=[['alliance','humain','nain','#EF9F27'],['ouest','humain','elfe','#378ADD'],['horde','orque','gobelin','#639922'],['tordus','elfenoir','gobelin','#7F77DD'],['montagnes','nain','orque','#E24B4A',1],['mine','nain','gobelin','#E24B4A',1],['rancune','elfe','elfenoir','#E24B4A',1],['gardemanger','rat','halfelin','#E24B4A',1]];
+function schemaLiens(tit,actifs){const ids=new Set(actifs.map(e=>e.id));const P=tit.filter(p=>!p.temp).slice(0,8);if(P.length<2)return'';
+  const n=P.length,W=320,H=170,pos=P.map((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return{x:W/2+Math.cos(a)*118,y:H/2+Math.sin(a)*62}});
+  const L=[];LIENS_PEUPLE.forEach(([id,a,b,c,riv])=>{if(!ids.has(id))return;const i=P.findIndex(p=>p.race===a),j=P.findIndex(p=>p.race===b);if(i<0||j<0)return;L.push('<line x1="'+pos[i].x+'" y1="'+pos[i].y+'" x2="'+pos[j].x+'" y2="'+pos[j].y+'" stroke="'+c+'" stroke-width="'+(riv?3:4)+'"'+(riv?' stroke-dasharray="7 5"':'')+'/>')});
+  if(!L.length)return'';
+  return'<svg class="liens" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Les liens entre vos titulaires">'+L.join('')+P.map((p,i)=>'<g><circle cx="'+pos[i].x+'" cy="'+pos[i].y+'" r="19" fill="#2a1f17" stroke="#c9b48a" stroke-width="1.5"/><text x="'+pos[i].x+'" y="'+(pos[i].y+4)+'" text-anchor="middle" font-size="11" fill="#f3e6c8">'+esc(p.nom.split(' ')[0].slice(0,7))+'</text></g>').join('')+'</svg>'
+    +'<p class="note liens-l">'+LIENS_PEUPLE.filter(x=>ids.has(x[0])).map(x=>'<span style="color:'+x[3]+'">'+(x[4]?'- - ':'—— ')+'</span>'+esc((ETATS.find(e=>e.id===x[0])||{}).nom||x[0])).join(' · ')+'</p>'}
 function blocEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const ids=new Set(actifs.map(e=>e.id));const n=compterPostes(tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||po==='Magicien'||actifs.some(e=>e.fam)?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return famillesHTML(actifs)+schemaLiens(tit,actifs)+'<p class="note" style="margin:4px 0 8px">Un seul malus compte à la fois : le plus lourd.</p>'+'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||po==='Magicien'||actifs.some(e=>e.fam)?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état actif avec ces titulaires.</span>')+'</div>'
     +(()=>{const st=actifs.find(e=>e.fam);if(!st)return'';const F={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};const bat=BAT[st.fam],craint=Object.keys(BAT).find(k=>BAT[k]===st.fam);return'<p class="note" style="margin:6px 0 0">Style '+F[st.fam]+' : avantage face à une équipe de '+F[bat]+', difficultés face à une équipe de '+F[craint]+'.</p>'})()
     +'<details class="regles"><summary>Tous les états d\'équipe et leurs conditions</summary><ul>'+ETATS.map(e=>'<li class="'+(ids.has(e.id)?'actif':'')+'"><b>'+e.nom+(ids.has(e.id)?' · actif':'')+'</b><span>'+e.cond+' : '+e.effet+'.</span></li>').join('')+'</ul></details>'
@@ -1940,7 +1951,7 @@ function ligneJ(p,mode,rang,nb){
 }
 function resumeEtats(T){
   const{tit}=onzeDe(T);const actifs=etatsDe(T,tit);const n=compterPostes(T.id===0?T.joueurs.filter(p=>dispo(p)&&p.titulaire):tit);
-  return'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||po==='Magicien'||n.Cogneur>=5||n.Coureur>=4||n.Passeur>=4?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
+  return famillesHTML(actifs)+schemaLiens(tit,actifs)+'<div class="equilibre">'+POSTE_IDS.map(po=>'<div class="'+(n[po]||po==='Pilier'||po==='Magicien'||n.Cogneur>=5||n.Coureur>=4||n.Passeur>=4?'':'manque')+'"><b>'+n[po]+'</b><span>'+POSTES[po].pl+'</span></div>').join('')+'</div>'
     +'<div class="etats">'+(actifs.length?actifs.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'. Condition : '+e.cond+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun bonus d\'équipe actif.</span>')+'</div>';
 }
 /* LABO : composition en deux listes, « En jeu » et « Banc » ; chaque joueur sur une ligne avec toutes ses notes ;
@@ -2108,9 +2119,14 @@ let legVue=null,prono=false,pronoCache={cle:null,r:null},leviersCache={cle:null,
 function clePronostic(){const moi=moiT();return JSON.stringify([S.saison,S.jour,S.choix,onzeDe(moi).tit.map(p=>p.id),moi.joueurs.map(p=>[p.entr,p.forme,p.blesse]),S.rapport&&S.rapport.niv,moi.or>=COUT_POT])}
 function pronosticCourant(){const c=clePronostic();if(pronoCache.cle!==c)pronoCache={cle:c,r:pronostic(S,S.choix,200)};return pronoCache.r}
 const pc=x=>Math.round(x*100)+' %';
+/* LABO (13/12) : le curseur d'essai « pourcentages ou mots » pour afficher les chances (à comparer au Labo) */
+const chancesEnMots=()=>{try{return localStorage.getItem('wb-chances')==='mots'}catch(e){return false}};
+const motChance=x=>x>=.6?'très bonnes':x>=.45?'bonnes':x>=.3?'ouvertes':x>=.18?'minces':'infimes';
+const bascChances=()=>'<button class="lien petit ch-basc" data-act="chMots">Afficher en '+(chancesEnMots()?'pourcentages':'mots')+'</button>';
 function barreChances(r,grand){
   const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;
-  return'<div class="chances'+(grand?' grand':'')+'"'+aide("Sur 200 matchs simulés avec le vrai moteur du jeu : la part de victoires, de nuls et de défaites. Changez un ordre, la barre se recalcule.")+'>'
+  if(chancesEnMots())return'<div class="chances'+(grand?' grand':'')+'"><p class="ch-mots">Chances de victoire : <b>'+motChance(r.v)+'</b>. Risque de défaite : <b>'+(r.d>=.45?'élevé':r.d>=.3?'réel':'faible')+'</b>.</p><div class="barre-ch"><i class="v" style="width:'+v+'%"></i><i class="n" style="width:'+n+'%"></i><i class="d" style="width:'+d+'%"></i></div>'+bascChances()+'</div>';
+  return'<div class="chances'+(grand?' grand':'')+'"'+aide("Sur 200 matchs simulés avec le vrai moteur du jeu : la part de victoires, de nuls et de défaites. Changez un ordre, la barre se recalcule.")+'>'+bascChances()
     +'<div class="barre-ch"><i class="v" style="width:'+v+'%">'+(v>=12?v+' %':'')+'</i><i class="n" style="width:'+n+'%">'+(n>=12?n+' %':'')+'</i><i class="d" style="width:'+d+'%">'+(d>=12?d+' %':'')+'</i></div>'
     +'<div class="legende-ch"><span><b class="pv"></b>Victoire '+v+' %</span><span><b class="pn"></b>Nul '+n+' %</span><span><b class="pd"></b>Défaite '+d+' %</span></div></div>';
 }
@@ -2382,6 +2398,7 @@ function action0(b,ev){
       else{const L=Object.assign({},(S.pronos&&S.pronos.jour===(S.jour||0)?S.pronos.L:{}));if(L[m]===v)delete L[m];else L[m]=v;pronostiquer(S,moiT(),L);sauver()}
       if(!(S.pari&&S.pari.jour===(S.jour||0))){taverne.m=m;taverne.choix=v}Son.jouer('clic');break}
     case'tvMise':taverne.mise=+v;break;
+    case'chMots':try{localStorage.setItem('wb-chances',chancesEnMots()?'pct':'mots')}catch(e){}break;
     case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
     case'tvAnnuler':{annulerPari(S,moiT());sauver();break}
     case'faf':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'declaration',v});else{declarer(S,moiT(),v);sauver()}Son.jouer('clic');break}

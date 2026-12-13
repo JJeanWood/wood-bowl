@@ -2171,3 +2171,10 @@ html.dans-cadre #app{padding-bottom:calc(150px + 30vh)}
 .tv-n{font-size:13px;font-weight:700;margin-bottom:3px}.tv-c button{display:flex;flex-direction:column;align-items:center;line-height:1.1}.tv-c button small{font-size:11px;opacity:.8}
 .tv-pari{font-size:13.5px;margin:8px 0 0}.faf-d{margin:6px 0;font-style:italic}.faf-pacte{margin-top:10px;border-top:1px dashed var(--trait);padding-top:8px;font-size:13.5px}
 .bl-q{margin:10px 0 4px}.bl-c{display:flex;flex-wrap:wrap;gap:6px}.puce-btn{font:inherit;font-size:13px;padding:4px 9px;border-radius:14px;border:1.5px solid var(--trait);background:transparent;color:inherit}.puce-btn.on{background:var(--or,#d8a84a);color:#201510;border-color:transparent}
+/* LABO (13/12, lot 5) : familles de bonus et schéma des liens */
+.familles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.fam{border:1.5px solid var(--trait);border-radius:8px;padding:6px 7px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.fam b{font-size:11px;letter-spacing:.06em;text-transform:uppercase}.fam span{font-weight:800}.fam small{font-size:11px;color:var(--creme-sourde);line-height:1.25}
+.fam.vide{opacity:.6}.fam.mal{border-color:#E24B4A}
+svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text-align:center;margin:0 0 6px}
+.ch-mots{margin:4px 0 6px;font-size:14px}.ch-basc{display:block;margin:4px 0 0}
