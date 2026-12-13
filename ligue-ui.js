@@ -289,7 +289,7 @@ function vueAttente(){
 function blocChoixVest(){const L=LG.L,r=L.reglages||{},moi=moiClub();if(r.depart!=='vestiaire'||!moi)return'';
   if(LG.vest===undefined)chargerVest();const V=LG.vest||[],choix=moi.vestiaire||null;
   let h='<h3 class="soustitre">Votre club pour cette ligue</h3><div class="panneau"><p class="note" style="margin-top:0">Dans cette ligue, chacun peut venir avec un club de son vestiaire. Il arrive avec ses joueurs, son staff, son stade et son album, et <b>'+(r.caisseVestiaire!==undefined?r.caisseVestiaire:100)+' po</b> en caisse, comme tous les clubs venus du vestiaire. '
-    +(r.vestLegendes===false?'Les légendes et les joueurs mythiques restent au vestiaire.':'Les légendes et les joueurs mythiques suivent leur club.')+' Sans club du vestiaire, vous construisez une équipe à la draft, avec '+(r.budget||260)+' po.</p></div>';
+    +(r.vestLegendes===false?'Les légendes et les joueurs mythiques restent au vestiaire.':'Les légendes et les joueurs mythiques suivent leur club.')+' Sans club du vestiaire, vous construisez une équipe à la draft, avec '+(r.budget||250)+' po.</p></div>';
   if(LG.vest===undefined)return h+'<p class="note">Ouverture du vestiaire…</p>';
   h+='<div class="lg-liste">'+V.map(v=>carteVest(v,'<div class="lg-actions">'+(choix===v.id?'<span class="lg-choisi">✓ Vous venez avec ce club</span>':'<button class="discret or" data-l="choisirVest" data-v="'+esc(v.id)+'">Venir avec ce club</button>')+'</div>')).join('')
     +'<div class="panneau lg-membre"><div><b>Un nouveau club</b><span>Vous recrutez toute votre équipe à la draft.</span></div><div class="lg-actions">'+(!choix?'<span class="lg-choisi">✓ Votre choix</span>':'<button class="discret" data-l="choisirVest" data-v="">Choisir un nouveau club</button>')+'</div></div></div>';
@@ -319,9 +319,9 @@ function vueCommissaire(){
     h+='<div class="panneau"><b>Comment commence la ligue ?</b><label class="lg-mini large">Départ'+sel('reg:depart',[['draft','draft classique : tout le monde recrute aux enchères'],['vestiaire','chacun peut venir avec un club de son vestiaire']],vest?'vestiaire':'draft')+'</label>'
       +(vest?'<label class="lg-mini large">Caisse des clubs venus du vestiaire'+sel('reg:caisseVestiaire',[[0,'0 po'],[50,'50 po'],[100,'100 po'],[150,'150 po'],[200,'200 po']],r.caisseVestiaire!==undefined?r.caisseVestiaire:100)+'</label>'
         +'<label class="lg-mini large">Légendes et joueurs mythiques'+sel('reg:vestLegendes',[[1,'ils suivent leur club'],[0,'ils restent au vestiaire']],r.vestLegendes===false?0:1)+'</label>'
-        +'<p class="note">Les clubs venus du vestiaire gardent joueurs, staff, stade et album ; leur caisse est la même pour tous. Les nouveaux clubs font la draft entre eux, avec '+(r.budget||260)+' po. Une légende ne peut jouer que dans un seul club.</p>':'')+'</div>';
+        +'<p class="note">Les clubs venus du vestiaire gardent joueurs, staff, stade et album ; leur caisse est la même pour tous. Les nouveaux clubs font la draft entre eux, avec '+(r.budget||250)+' po. Une légende ne peut jouer que dans un seul club.</p>':'')+'</div>';
     const sansDraft=vest&&!neufs;
-    h+='<div class="panneau"><b>'+(sansDraft?'Lancer la saison':'Lancer la draft')+'</b><p class="note">'+(sansDraft?'Tout le monde vient avec son club : pas de draft, la saison commence par un mercato.':'La draft dure '+(r.draftH||48)+' h pour le premier tour, puis '+(r.draft2H||12)+' h pour le second. '+(vest?pl(neufs,'nouveau club la fait','nouveaux clubs la font')+', avec '+(r.budget||260)+' po.':'Chacun reçoit '+(r.budget||260)+' po.'))+' Plus personne ne pourra s\'inscrire ensuite (sauf en reprenant un club).</p>'
+    h+='<div class="panneau"><b>'+(sansDraft?'Lancer la saison':'Lancer la draft')+'</b><p class="note">'+(sansDraft?'Tout le monde vient avec son club : pas de draft, la saison commence par un mercato.':'La draft dure '+(r.draftH||48)+' h pour le premier tour, puis '+(r.draft2H||12)+' h pour le second. '+(vest?pl(neufs,'nouveau club la fait','nouveaux clubs la font')+', avec '+(r.budget||250)+' po.':'Chacun reçoit '+(r.budget||250)+' po.'))+' Plus personne ne pourra s\'inscrire ensuite (sauf en reprenant un club).</p>'
       +'<button class="gros" data-l="demarrer"'+(LG.occupe?' disabled':'')+'>'+(sansDraft?'Lancer la saison':'Lancer la draft')+' ('+pl(LG.clubs.length,'club inscrit','clubs inscrits')+')</button></div>';
   }else{
     const etapes={draft:'Clôturer ce tour de draft maintenant',saison:L.etape==='mercato'?'Clôturer le mercato maintenant':'Jouer la journée maintenant',inter:'Lancer la nouvelle saison maintenant'};
@@ -335,6 +335,8 @@ function vueCommissaire(){
   h+=vueRythme();if(estChef()&&L.phase!=='inscriptions')h+=vueCreateur();
   if(estChef()&&L.etat&&L.etat.teams&&(L.etat.hist||[]).length)h+=vueEquilibre();
   if(estChef()&&L.phase!=='inscriptions')h+=vueSauvegardes();
+  /* LABO (13/12) : ce que les coachs ne comprennent pas */
+  {const sg=(L.etat&&L.etat.signaux)||[];if(estChef()&&sg.length)h+='<div class="panneau"><b>Ce que les coachs ne comprennent pas</b><p class="note">Les touches « ?! » de la saison, du plus récent au plus ancien.</p><ul class="lg-signaux">'+sg.slice().reverse().map(x=>'<li><b>'+esc(x.club)+'</b> · '+esc(x.ecran)+' <small>(saison '+x.s+', journée '+x.j+')</small>'+(x.mot?'<br>« '+esc(x.mot)+' »':'')+'</li>').join('')+'</ul></div>'}
   if(estChef())h+='<div class="panneau lg-danger"><b>Supprimer cette ligue</b><p class="note">Pour les ligues d\'essai. Tout disparaît pour tout le monde : clubs, gazettes, classement. C\'est définitif. Pour confirmer, tapez le nom exact de la ligue : <b>'+esc(L.nom)+'</b></p>'
     +'<input type="text" data-sup="1" maxlength="80" autocomplete="off" placeholder="'+esc(L.nom)+'" value="'+esc(LG.supNom||'')+'"><button class="discret danger" data-l="supprimer" style="margin-top:8px"'+(LG.occupe?' disabled':'')+'>Supprimer définitivement</button></div>';
   return h;
@@ -407,14 +409,15 @@ function carteMienne(p){
 function vueDraft(){
   const L=LG.L,D=L.etat.draft,moi=LG.vue&&LG.vue.club;const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
   let h='<div class="panneau lg-etat"><b>Draft · '+(D.tour===1?'premier tour':'second tour')+'</b><p class="note">Clôture : '+(L.phase==='pause'?'en pause':quand(L.echeance))+'</p>';
-  if(moi)h+='<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>';
-  h+='<p class="note">Enchères secrètes : personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant, qui paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul). Les joueurs les plus disputés sont attribués d\'abord ; une mise ne compte que si la somme est encore dans votre caisse à ce moment-là. Vous pouvez donc miser sur plus de joueurs que vous n\'en voulez. Pas le temps ? Si vous ne misez rien du tout, le pilote automatique misera pour vous à la clôture (sans se battre pour les vedettes).</p></div>';
+  const rsv=(L.etat.reglages&&L.etat.reglages.reserve)||0;
+  if(moi)h+='<div class="lg-chiffres"><span'+(rsv?aide('Votre caisse : '+moi.or+' po, dont '+rsv+' po de réserve que vous ne pouvez pas miser. C\'est l\'argent de toute la saison : il paiera aussi les salaires, match après match.'):'')+'><b class="num">'+Math.max(0,moi.or-rsv)+' po</b>'+(rsv?'à miser (+ '+rsv+' de réserve)':'en caisse')+'</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>';
+  h+='<p class="note">Enchères secrètes : personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant, qui paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul). Les joueurs les plus disputés sont attribués d\'abord ; une mise ne compte que si la somme est encore dans votre caisse à ce moment-là'+(rsv?' (sans toucher à la réserve de '+rsv+' po)':'')+'. <b>Attention : cette caisse est celle de toute la saison.</b> Ce que vous ne dépensez pas reste au club, et c\'est elle qui paiera les salaires. Vous pouvez donc miser sur plus de joueurs que vous n\'en voulez. Pas le temps ? Si vous ne misez rien du tout, le pilote automatique misera pour vous à la clôture (sans se battre pour les vedettes).</p></div>';
   if(!moi)return h+'<div class="panneau">Vous n\'avez pas de club dans cette ligue.</div>';
   h+=conseillerDraft(D,moi);
   /* votre club en détail : indispensable entre les deux tours pour savoir ce qui manque */
   if(moi.joueurs.length){const ordre=POSTE_IDS;const J=moi.joueurs.slice().sort((a,b)=>ordre.indexOf(a.poste)-ordre.indexOf(b.poste)||valeur(b)-valeur(a));
     const masse=J.reduce((t,p)=>t+(p.sal||salaire(p)),0);
-    h+='<details class="panneau lg-monclub"'+(D.tour===2||LG.voirClub?' open':'')+'><summary><b>Votre club : '+pl(J.length,'joueur')+'</b> <small>· salaires : '+masse+' po par match · caisse : '+moi.or+' po</small></summary>'
+    h+='<details class="panneau lg-monclub"'+(D.tour===2||LG.voirClub?' open':'')+'><summary><b>Votre club : '+pl(J.length,'joueur')+'</b> <small>· salaires : '+masse+' po par match · caisse : '+moi.or+' po</small><br><small>'+esc(texteCaisse(projDraft(moi.or,masse),'Avec ces salaires et les recettes d\'un match moyen'))+'</small></summary>'
       +'<div class="effectif">'+J.map(carteMienne).join('')+'</div></details>'}
   const F=[['tous','Tous'],['Cogneur','Cogneurs'],['Coureur','Coureurs'],['Passeur','Passeurs'],['Pilier','Piliers'],['Magicien','Magiciens'],['mises','Mes mises']];
   h+='<div class="seg lg-filtres">'+F.map(([k,l])=>'<button data-l="filtre" data-v="'+k+'" aria-pressed="'+(LG.filtre===k)+'">'+l+'</button>').join('')+'</div>';
@@ -594,6 +597,7 @@ async function geste(g,apres){
 const horaire=()=>{const h=(LG.L.etat.horaires)||{};return LG.L.phase==='pause'?'la ligue est en pause':LG.L.phase==='inter'?'reprise '+quand(h.reprise):'coup d\'envoi '+quand(h.match)};
 window.LigueSolo={
   marche:()=>'<section class="bloc lg">'+vueMercato()+'</section>',
+  signaler(sig){geste({k:'signal',ecran:sig.ecran,mot:sig.mot},(r,ok)=>{if(ok)informer('Merci','Le commissaire saura que cet écran n\'est pas clair.')})},
   bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
     return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub">‹ '+esc(L.nom)+'</button><span>'
       +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
@@ -630,7 +634,7 @@ window.LigueSolo={
       case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. Vous récupérez '+indemnite(p)+' po et économisez '+p.sal+' po par match.','Renvoyer',()=>{geste({k:'renvoyer',id:p.id},(r,ok)=>{if(ok)fiche=null})});return true}
       case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();fiche=null;if(p&&n&&n!==p.nom)geste({k:'renommer',id:p.id,nom:n});return true}
       case'emprunter':geste({k:'pret',id},(r,ok)=>{if(ok){Son.jouer('carte');pretVu=false}});return true;
-      case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{geste({k:'emprunt'},(r,ok)=>{if(ok)Son.jouer('piece')})});return true;
+      case'banque':demander('Emprunter '+PRET.montant+' po ?','La ligue vous avance '+PRET.montant+' po tout de suite, sans intérêts. Vous remboursez '+PRET.parVictoire+' po après chaque victoire, et rien après un nul ou une défaite. Un seul prêt par saison.','Emprunter',()=>{geste({k:'emprunt'},(r,ok)=>{if(ok)Son.jouer('piece')})});return true;
       case'deuil-ok':if(deuil)noterDeuilVu(deuil);return undefined;
       case'deuil-fun':{if(!deuil)return true;const i=(S.deuils||[]).indexOf(deuil),d=deuil;noterDeuilVu(d);d.vu=true;deuilSuivant();
         geste({k:'funerailles',i},(r,ok)=>{if(ok)informer('Funérailles','Tout le club suit le cortège. Les supporters ont apprécié le geste : +3 de ferveur.','triste')});return true}
@@ -706,7 +710,7 @@ function vueMatchs(){
 /* ---------- LABO : le conseiller de draft ---------- */
 const BESOIN_DRAFT={Cogneur:3,Coureur:2,Passeur:1};
 function conseillerDraft(D,moi){
-  const E=LG.L.etat,nH=Math.max(1,(E.teams||[]).filter(t=>t.humain).length),budget=(E.reglages&&E.reglages.budget)||260;
+  const E=LG.L.etat,nH=Math.max(1,(E.teams||[]).filter(t=>t.humain).length),budget=(E.reglages&&E.reglages.budget)||250;
   /* le repère de prix : l'argent de tous, partagé selon la valeur des joueurs (on suppose ~85 % dépensé) */
   const V=D.vivier.map(p=>[p,Math.pow(Math.max(1,valeur(p)-8),1.6)]),tot=V.reduce((a,x)=>a+x[1],0)||1;
   const masse=D.tour===1?budget*nH*.85:Math.max(0,(E.teams||[]).filter(t=>t.humain).reduce((a,t)=>a+(t.or||0),0)*.5)||moi.or*nH*.5;
@@ -732,12 +736,12 @@ const CLE_GUIDE='woodbowl-guide-ligue';
 const guideLu=()=>{try{return localStorage.getItem(CLE_GUIDE)==='1'}catch(e){return true}};
 const marquerGuide=()=>{try{localStorage.setItem(CLE_GUIDE,'1')}catch(e){}};
 function vueGuideLigue(){
-  const L=LG.L,r=Object.assign({jours:[1,3,5],heure:21,mercatoAvantH:24,interJ:3,draftH:48,draft2H:12,budget:260},L.reglages||{},(L.etat&&L.etat.reglages)||{});
+  const L=LG.L,r=Object.assign({jours:[1,3,5],heure:21,mercatoAvantH:24,interJ:3,draftH:48,draft2H:12,budget:250,reserve:20},L.reglages||{},(L.etat&&L.etat.reglages)||{});
   const jours=r.jours.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(j=>['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][j]);
   const liste=jours.length>1?jours.slice(0,-1).join(', ')+' et '+jours[jours.length-1]:jours[0];
   const sec=(t,c,ouvert)=>'<details class="lg-guide panneau"'+(ouvert?' open':'')+'><summary>'+t+'</summary>'+c+'</details>';
   return'<div class="panneau"><b>Le Wood Bowl entre amis, en deux minutes</b><p class="note">Chacun dirige un club. Les matchs se jouent tout seuls, à heure fixe : votre travail, c\'est de préparer votre équipe avant. Pas besoin d\'être là au moment du match.</p></div>'
-    +sec('1. Le calendrier','<ul><li><b>La draft</b> ouvre la ligue : '+r.draftH+' h d\'enchères, puis un second tour de '+r.draft2H+' h pour les invendus. Chacun part avec '+r.budget+' po.</li><li><b>Les matchs</b> : le '+liste+' à '+r.heure+' h.</li><li><b>Le mercato</b> rouvre après chaque match et se clôt '+(r.mercatoAvantH?r.mercatoAvantH+' h avant le match suivant':'au coup d\'envoi')+'. Ensuite, il reste du temps pour régler son équipe.</li><li><b>L\'intersaison</b> dure '+pl(r.interJ,'jour')+' : retraites, jeunes, offres de transfert, sponsor.</li></ul>',true)
+    +sec('1. Le calendrier','<ul><li><b>La draft</b> ouvre la ligue : '+r.draftH+' h d\'enchères, puis un second tour de '+r.draft2H+' h pour les invendus. Chacun part avec '+r.budget+' po à miser, plus une réserve de '+(r.reserve||0)+' po qui reste au club.</li><li><b>Les matchs</b> : le '+liste+' à '+r.heure+' h.</li><li><b>Le mercato</b> rouvre après chaque match et se clôt '+(r.mercatoAvantH?r.mercatoAvantH+' h avant le match suivant':'au coup d\'envoi')+'. Ensuite, il reste du temps pour régler son équipe.</li><li><b>L\'intersaison</b> dure '+pl(r.interJ,'jour')+' : retraites, jeunes, offres de transfert, sponsor.</li></ul>',true)
     +sec('2. Les enchères secrètes','<ul><li>Personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant.</li><li>Le gagnant paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul) : misez ce que le joueur vaut pour vous, sans peur de trop payer.</li><li>En cas d\'égalité, le club qui a le moins dépensé l\'emporte.</li><li>Vous pouvez miser sur plus de joueurs que vous n\'en voulez : une mise que votre caisse ne peut plus payer au moment de l\'attribution est simplement ignorée.</li></ul>')
     +sec('3. Avant chaque match (« Mon club »)','<ul><li><b>Équipe</b> : 6 titulaires. Repère : 3 cogneurs, 2 coureurs, 1 passeur. Un pilier protège vos passeurs.</li><li><b>Entraînement</b> : chaque joueur progresse dans une note, ou se repose. Un joueur fatigué joue mal et se blesse plus.</li><li><b>Consigne</b> (prudente, normale, brutale), <b>plan de jeu</b> (chaque plan en bat un autre), <b>pot-de-vin</b> à l\'arbitre, <b>marquage</b> de leur meilleur joueur.</li><li>La barre <b>« Vos chances »</b> simule le match et vous dit quel réglage aide le plus.</li><li>Tout est enregistré dès que vous touchez à quelque chose. <b>Si vous oubliez</b>, vos derniers réglages sont repris (pendant deux matchs), puis le pilote automatique joue à votre place, honnêtement mais sans génie.</li><li>Pressé ? Le bouton <b>« Régler comme le coach »</b> fait tout en un clic : titulaires, entraînement, consigne.</li><li><b>Le premier match de chaque saison est amical</b> : il ne compte pas, profitez-en pour essayer.</li></ul>')
     +sec('4. Après le match : la gazette','<ul><li><b>L\'Écho du Gourdin</b> raconte votre match, avec les notes de vos joueurs.</li><li>La page <b>« Pourquoi ? »</b> explique le résultat : vos chances au coup d\'envoi, ce qui a pesé, et une leçon pour la suite.</li><li>Les <b>coulisses</b> : interview, courrier des lecteurs, rumeurs, records.</li></ul>')
@@ -927,7 +931,7 @@ document.addEventListener('click',ev=>{
     case'miser':{const lot=L.etat.draft?L.etat.draft.vivier:(LG.vue&&LG.vue.marche)||[];const p=lot.find(x=>x.id===id),moi=LG.vue&&LG.vue.club,m=Math.floor(Number(LG.saisie[id]!==undefined?LG.saisie[id]:LG.mises[id]));if(!p||!moi)break;
       const min=p.plancher||1;
       if(!(m>=min)){informer('Mise trop basse','La mise minimale pour '+p.nom+' est de '+min+' po.');break}
-      if(m>moi.or){informer('Mise trop haute','Vous ne pouvez pas miser plus que votre caisse ('+moi.or+' po).');break}
+      {const rsv=L.phase==='draft'&&L.etat.reglages&&L.etat.reglages.reserve||0;if(m>moi.or-rsv){informer('Mise trop haute','Vous ne pouvez pas miser plus que votre caisse'+(rsv?', réserve de '+rsv+' po mise à part ('+(moi.or-rsv)+' po)':' ('+moi.or+' po)')+'.');break}}
       if(effectifPlein(moi)){informer('Effectif complet','Vous avez déjà '+MAX_EFFECTIF+' joueurs.');break}
       API.miser(L.id,moi.id,L.etat.encheres.tour,id,m).then(r=>{if(r.erreur)informer('Impossible',r.erreur);else{LG.mises[id]=m;delete LG.saisie[id];Son.jouer('piece')}redessiner()});return}
     case'sortirClub':sortirClub();break;

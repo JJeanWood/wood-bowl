@@ -12,8 +12,9 @@
    Entre-temps : appliquerAction(S,T,action) pour la gestion (stade, staff, sponsor…), appliquerEchange(S,e) entre amis.
    Une mise : {club: index du club, joueur: id du joueur, montant: po}. */
 
-const BUDGET_DRAFT=260,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
-const REGLAGES_LIGUE={budget:BUDGET_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
+/* LABO (13/12, idée de Juju) : 250 po pour la draft, et une réserve de 20 po qu'on ne peut pas miser (le club ne finit jamais la draft à sec) */
+const BUDGET_DRAFT=250,RESERVE_DRAFT=20,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
+const REGLAGES_LIGUE={budget:BUDGET_DRAFT,reserve:RESERVE_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
 function nouvelleGestion(){
@@ -39,7 +40,7 @@ function nouvelleLigue(cfg){
   clubs.forEach((c,i)=>{
     const nom=unique(c.nom);
     const T={id:i,humain:true,nom,court:c.court?String(c.court).slice(0,16):nom,couleur:c.couleur||'#2f5fa8',peuple:RACES[c.peuple]?c.peuple:'humain',pseudo:c.pseudo||'',
-      or:reg.budget,pop:35,joueurs:[],dernier:'',staff:{},liste:[],gest:nouvelleGestion()};
+      or:reg.budget+(reg.reserve||0),pop:35,joueurs:[],dernier:'',staff:{},liste:[],gest:nouvelleGestion()};
     remiseAZero(T);S.teams.push(T);
   });
   /* LABO : le vestiaire. Un ami qui vient avec un club rangé le retrouve tel quel (sauf la caisse, la même pour tous) et ne passe pas par la draft. */
@@ -95,6 +96,8 @@ function miseValide(S,T,joueurId,montant){
    - Une mise ne compte que si, à ce moment-là, le club a encore la somme en caisse et une place dans l'effectif.
    - Le gagnant paie la 2e meilleure offre + 1 po (jamais plus que sa propre mise) ; s'il est seul, le prix plancher.
    - Égalité : la Lanterne rouge de la saison passée (jusqu'à la 1re journée), puis le club qui a le moins dépensé, puis tirage au sort. */
+/* la réserve ne compte que pendant la draft (les vieilles ligues, sans réglage, n'en ont pas) */
+const reserveDraft=S=>S&&S.phase==='draft'&&S.reglages&&S.reglages.reserve>0?S.reglages.reserve:0;
 function depouiller(S,lot,mises){
   const offres={};
   (mises||[]).forEach(m=>{
@@ -104,7 +107,7 @@ function depouiller(S,lot,mises){
   });
   const restants=lot.slice(),ventes=[];
   const valables=p=>Object.entries(offres[p.id]||{}).map(([id,montant])=>({T:S.teams[+id],montant}))
-    .filter(o=>o.T.or>=o.montant&&!effectifPlein(o.T,p)&&(S.phase==='draft'||!huissiers(S,o.T)));
+    .filter(o=>o.T.or-reserveDraft(S)>=o.montant&&!effectifPlein(o.T,p)&&(S.phase==='draft'||!huissiers(S,o.T)));
   for(;;){
     let best=null;
     restants.forEach(p=>{const v=valables(p);if(!v.length)return;const top=Math.max(...v.map(o=>o.montant));
@@ -131,7 +134,7 @@ let r0auto=[];
 function misesAuto(S,D,mises){const out=[];
   humains(S).forEach(T=>{if(T.vestiaire||mises.some(m=>m&&m.club===T.id)||String(G(S,T).valide||'').startsWith('draft-'+D.tour+'-'))return;out.push(T.id); /* « j'ai fini » sans miser : on respecte ce choix */
     const vise={Cogneur:3,Coureur:2,Passeur:1};T.joueurs.forEach(p=>{if(vise[p.poste])vise[p.poste]--});
-    const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,Math.ceil(cible-effPlaces(T)))+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
+    const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-Math.max(35,reserveDraft(S));let place=Math.max(0,Math.ceil(cible-effPlaces(T)))+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
     const lot=D.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id),pris=new Set();
     const miser=p=>{const m=Math.min(max,budget,Math.round(plancherDe(p)*(D.tour===1?1.3:1)));if(m<plancherDe(p))return false;mises.push({club:T.id,joueur:p.id,montant:m});pris.add(p.id);budget-=m;place--;return true};
     Object.keys(vise).forEach(po=>{for(const p of lot){if(vise[po]<=0||place<=0)break;if(p.poste===po&&!pris.has(p.id)&&miser(p))vise[po]--}});
@@ -292,6 +295,8 @@ function appliquerAction(S,T,a){
   if(!T||!estH(T)||!a)return{erreur:'Action inconnue.'};
   courant(S);const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
   switch(a.k){
+    /* LABO (13/12) : « Je ne comprends pas clairement » */
+    case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
       T.or-=cout;G(S,T).annonce={poste:a.poste,niv};return ok('Annonce parue : les réponses arriveront avec vos prochaines offres privées.')}
@@ -318,7 +323,7 @@ function appliquerAction(S,T,a){
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
     case'pret':{const e=emprunterJoueur(S,a.id,T);return e?ko(e):ok()}
-    case'emprunt':{if(T.pret)return ko('Vous remboursez déjà un prêt.');return emprunter(S,T)?ok():ko('Le banquier refuse.')}
+    case'emprunt':{if(!pretPossible(S,T))return ko(normPret(T)?'Vous remboursez déjà un prêt.':'Un seul prêt par saison.');return emprunter(S,T)?ok():ko('Le banquier refuse.')}
     case'depart':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!p.depart)return ko('Ce joueur ne demande plus à partir.');if(!['promettre','vendre','filer'].includes(a.v))return ko('Décision inconnue.');const m=decisionDepart(S,p,a.v,T);if(!m||p.depart)return ko(m||'Décision impossible.');return ok(m)}
     case'renommer':{const p=T.joueurs.find(x=>x.id===a.id);const n=String(a.nom||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,28);if(!p||!n||p.pret)return ko('Nom invalide.');if(S._sexe){delete S._sexe[p.nom];S._sexe[n]=p.sexe||'m'}p.nom=n;return ok()}
     case'funerailles':{const d=(g.deuils||[])[a.i];if(!d||d.fun)return ko('Hommage déjà rendu.');if(T.or<10)return ko('Il vous faut 10 po.');T.or-=10;T.pop=clamp(T.pop+3,5,100);d.vu=true;d.fun=true;return ok()}

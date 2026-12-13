@@ -131,6 +131,18 @@ const LEXIQUE=[
   ['Notes cachées','Mental, régularité, robustesse, camaraderie : elles comptent dès le début, mais ne se dévoilent qu\'avec le temps.'],
   ['Stratège, staff','Le stratège devine le plan adverse et donne des conseils (★). L\'encadrement coûte un salaire à chaque match.'],
 ];
+/* LABO (13/12) : le lexique au toucher. Les mots de règle soulignés en pointillé s'expliquent d'un toucher, là où on les lit. */
+LEXIQUE.push(
+  ['Caisse',"L'argent du club pour toute la saison : il paie les salaires à chaque match, les recrues, le staff et le stade. En ligue, la caisse de la draft est la même : ce qui n'est pas dépensé reste au club."],
+  ['Réserve de draft',"En ligue, une petite somme mise à part pendant la draft : on ne peut pas la miser, elle reste au club pour payer les premiers salaires."],
+  ['Effectif',"10 places au plus (un rat prend une demi-place, parfois un tiers). Un joueur prêté n'en occupe une que le temps de son unique match."],
+  ['Joueur prêté',"Prêté par un autre club pour un seul match, quand il vous reste moins de 7 joueurs valides. Il repart juste après le match."],
+  ['Prêt de la ligue',"40 po avancés sans intérêts, une fois par saison. On rembourse 10 po après chaque victoire, rien après un nul ou une défaite."],
+  ['Huissiers',"Quand la caisse passe dans le rouge : plus de recrutement payant, d'embauche ni de pot-de-vin. Sous -60 po, ils vendent un joueur."],
+  ['Droits télé',"Versés à chaque journée : 5 po pour le haut et le bas du classement (on les regarde), 3 po pour le ventre mou, 4 po pour tous avant la 3e journée."],
+  ['Vestiaire soudé',"Les 6 mêmes titulaires qu'au match précédent (coupe comprise) : +3 % en attaque et en défense."],
+  ['Indemnité de renvoi',"Ce qu'on paie pour renvoyer un joueur : la moitié de sa valeur (au plus son prix d'achat s'il vient d'arriver). Gratuit s'il n'a encore joué aucun match."]);
+const glo=(mot,txt)=>{const e=LEXIQUE.find(x=>x[0].toLowerCase()===mot.toLowerCase());return e?'<span class="glo"'+aide(e[0]+' : '+e[1])+'>'+(txt||mot)+'</span>':(txt||mot)};
 function lexiqueHTML(){return'<ul>'+LEXIQUE.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ul>'}
 /* LABO : défi entre amis (onglet Club › Défi) */
 let defi={code:'',res:null,adv:null,err:'',occupe:false};
@@ -216,7 +228,7 @@ function puces(p,opt){
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles)+' Légende');
-  if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match. Il repart juste après.')+'>Prêté · 1 match</span>';
+  if(p.pret)h+='<span class="puce alerte"'+aide('Joueur prêté : par '+p.pret.clubNom+', pour un seul match. Il repart juste après, et ne prend une place dans votre effectif que le temps de ce match.')+'>Prêté · 1 match</span>';
   if(p.veteran)h+=P('trait','veteran','Vétéran');
   if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');
   if(p.mercenaire)h+=p.mythe?'<span class="puce or" title="Joueur mythique : un match, et personne ne meurt sous sa garde">Mythique</span>':P('alerte','mercenaire','Mercenaire');
@@ -288,6 +300,7 @@ function carteJoueur(p,T,rang,nb,entrainement){
   if(entrainement){
     if(p.blesse>0)entr='<div class="entr"><span>Entraîn.</span><span style="grid-column:2/-1;text-transform:none;letter-spacing:0;font-weight:500">Aux soins'+(niv(T,'prep')>=0?' du préparateur':'')+'</span></div>';
     else entr='<div class="entr"><span>Entraîn.</span>'+Object.keys(ENTR).map(k=>'<button data-act="entr" data-id="'+p.id+'" data-v="'+k+'" aria-pressed="'+(p.entr===k)+'"'+(k===conseilEntr(p)?' class="conseil"':'')+' title="'+esc((k===conseilEntr(p)?'Conseillé. ':'')+AIDE[k]+(k!=='repos'&&p[k]>=p.cap[k]?' Plafond atteint : plus de progrès possible ici.':''))+'"'+(k!=='repos'&&p[k]>=p.cap[k]?' disabled data-max="1"':'')+'>'+ENTR[k].court+(k!=='repos'&&p[k]>=p.cap[k]?'<small>MAX</small>':'')+'</button>').join('')+'</div>';
+    if(p.blesse<=0&&!modeSimple())entr+='<div class="apercu-entr note">'+esc(texteApercu(T,p,p.entr||'repos'))+(p.entr&&p.entr!=='repos'?' <span class="sourd">(repos : forme '+apercuEntr(T,p,'repos').forme+')</span>':'')+'</div>';
   }
   return'<div class="carte '+(out?'out':'')+'">'+vignette(p,T.couleur)
     +'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><div class="puces">'+puces(p,{gain:true})+'</div>'+jaugesJoueur(p)+'</div>'
@@ -296,8 +309,8 @@ function carteJoueur(p,T,rang,nb,entrainement){
 function entete(){
   const moi=moiT();const rang=rangDe(S,0);
   const etat=S.phase==='inter'?'Intersaison':S.po&&S.jour>=S.po.debut?'Semaine du Gourdin':'Journée '+(S.jour+1)+' sur '+(S.po?S.po.debut:S.calendrier.length);
-  return'<header class="entete"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre">'+logo()+'</button><div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b><small>dans la caisse</small></div>'
-    +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button><button class="icone" data-act="son" data-v="musique" aria-label="Musique" aria-pressed="'+Son.reg.musique+'">'+svg('musique')+'</button><button class="icone" data-act="son" data-v="sons" aria-label="Bruitages" aria-pressed="'+Son.reg.sons+'">'+svg('sons')+'</button></div></div>'
+  return'<header class="entete"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre">'+logo()+'</button><div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"'+(S.phase==='saison'?aide(texteCaisse(projCaisse(S))):'')+'><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b><small>'+(function(){const c=S.phase==='saison'?projCaisse(S):{n:null};return c.n!==null&&c.n<=10?'tient '+pl(c.n,'match'):'dans la caisse'})()+'</small></div>'
+    +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button><button class="icone incompris" data-act="incompris" aria-label="Je ne comprends pas clairement" title="Je ne comprends pas clairement"><b style="font:800 15px var(--etroit)">?!</b></button><button class="icone" data-act="son" data-v="musique" aria-label="Musique" aria-pressed="'+Son.reg.musique+'">'+svg('musique')+'</button><button class="icone" data-act="son" data-v="sons" aria-label="Bruitages" aria-pressed="'+Son.reg.sons+'">'+svg('sons')+'</button></div></div>'
     +'<div><h1>'+esc(moi.nom)+'</h1><div class="sous">Saison '+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+' · '+divDe(S).court+'</div></div></header>';
 }
 const CONSIGNES={prudent:'On protège ses joueurs : moins de blessés et de cartons chez vous, attaque plus timide.',normal:'On joue, on cogne un peu. Ni fou ni sage.',brutal:"On vise les genoux : plus de blessés en face, mais des cartons si l'arbitre regarde."};
@@ -380,12 +393,12 @@ function vueVestiaireAncien(){
   if(S.evt)h+='<section class="bloc"><h2>Rebondissement</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(S.evt.titre)+'</div>'+(S.evt.p&&S.evt.p.nom?'<div class="carte" style="margin-top:10px;box-shadow:none">'+vignette(S.evt.p,'#7a6650')+'<div style="min-width:0"><b>'+esc(S.evt.p.nom)+'</b><div class="puces">'+puces(S.evt.p)+'</div>'+jaugesJoueur(S.evt.p)+'</div></div>':'')+'<p style="margin-top:10px">'+esc(S.evt.texte)+'</p><div class="seg" style="margin-top:10px"><button data-act="evt" data-v="1">'+esc(S.evt.oui)+'</button><button data-act="evt" data-v="0">'+esc(S.evt.non)+'</button></div></div></section>';
   if(moi.or<0||moi.joueurs.length<6){const cs=[];
     if(moi.joueurs.length<7)cs.push('Signez un <b>jeune du pays</b> au marché : gratuit, 1 po par match, et il progresse vite.');
-    if(!moi.pret)cs.push('Le <b>banquier</b> (onglet Club) prête '+PRET.montant+' po, remboursés '+PRET.parMatch+' po par match.');
+    if(pretPossible(S,moi))cs.push('La <b>ligue</b> (onglet Club) avance '+PRET.montant+' po sans intérêts, remboursés '+PRET.parVictoire+' po après chaque victoire seulement.');
     if(coutStaff(moi)>=8)cs.push('Votre encadrement coûte '+coutStaff(moi)+' po par match : un membre moins cher, ou aucun, soulagera la caisse.');
     const cher=moi.joueurs.slice().sort((a,b)=>b.sal-a.sal)[0];if(cher&&cher.sal>=6&&moi.joueurs.length>NB_TIT)cs.push('<b>'+esc(cher.nom)+'</b> coûte '+cher.sal+' po par match : le renvoyer rapporte '+Math.round(valeur(cher)*.4)+' po.');
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
-  if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les huissiers sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
+  if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les '+glo('Huissiers','huissiers')+' sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
   if(S.phase==='inter')h+=blocInter();
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
@@ -853,13 +866,14 @@ function effetSimple(r,n){const f=['un peu','correctement','bien','très bien','
 function vueClubComplet(){
   const moi=moiT();const pr=previsionParMatch(S);const sp=sponsorDe(S.sponsor);
   const lig=(l,v)=>'<tr><td>'+l+'</td><td class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v>0?'+':'')+v+' po</td></tr>';
-  let h='<section class="bloc"><h2>Trésorerie</h2><div class="panneau clous"><div class="caisse"><div><span class="t" style="margin:0">Caisse</span><b class="num'+(moi.or<0?' dette':'')+'">'+moi.or+' po</b></div><div style="text-align:right;font-size:14px;color:var(--creme-sourde)">Masse salariale : '+masseSalariale(moi)+' po/match<br>Encadrement : '+coutStaff(moi)+' po/match</div></div>';
+  let h='<section class="bloc"><h2>Trésorerie</h2><div class="panneau clous"><div class="caisse"><div><span class="t" style="margin:0">'+glo('Caisse')+'</span><b class="num'+(moi.or<0?' dette':'')+'">'+moi.or+' po</b></div><div style="text-align:right;font-size:14px;color:var(--creme-sourde)">Masse salariale : '+masseSalariale(moi)+' po/match<br>Encadrement : '+coutStaff(moi)+' po/match</div></div>';
   if(moi.or<0)h+='<div class="alerte-bloc" style="margin-top:10px"><b>Huissiers.</b> Tant que la caisse est négative : pas de recrutement, d\'embauche ni de pot-de-vin. Sous '+DETTE_MAX+' po, ils vendent d\'office votre meilleur remplaçant à 60 % de sa valeur.</div>';
+  h+='<p class="note" style="margin:10px 0 0"><b>'+texteCaisse(projCaisse(S))+'</b></p>';
   h+='<table class="prev"><tbody>'+lig('Billetterie moyenne (selon la ferveur)',pr.billetterie)+lig('Droits de retransmission',pr.tv)+(pr.buvette?lig('Buvette',pr.buvette):'')+lig('Sponsor, part fixe',pr.sponsor)+(pr.pret?lig('Remboursement du prêt',pr.pret):'')+lig('Salaires des joueurs',pr.salaires)+lig('Salaires de l\'encadrement',pr.staff)+'<tr class="total"><td>Solde prévu par match, hors primes</td><td class="'+(pr.solde>=0?'pos':'neg')+'">'+(pr.solde>0?'+':'')+pr.solde+' po</td></tr></tbody></table>'
     +'<p class="note">En plus : victoire +10, nul +4, 2 po par but à la billetterie, primes du sponsor. Fin de saison : '+PRIX_FIN.join(', ')+' po selon le rang.</p>'+courbe()
-    +'<div class="sponsor" style="margin-top:12px"><div><b>Banque Grinkle & Fils</b><p>'+(moi.pret?'Prêt en cours : encore '+pl(moi.pret.reste,'remboursement')+' de '+PRET.parMatch+' po.':'Prêt de '+PRET.montant+' po tout de suite, remboursé '+PRET.parMatch+' po par match pendant '+PRET.nb+' matchs ('+PRET.parMatch*PRET.nb+' po au total). Un seul prêt à la fois, même en dette.')+'</p></div>'+(moi.pret?'':'<button class="discret or" data-act="banque">Emprunter</button>')+'</div>'
+    +'<div class="sponsor" style="margin-top:12px"><div><b>Le prêt de la ligue</b><p>'+(normPret(moi)?'Prêt en cours : encore '+moi.pret.po+' po à rembourser, '+PRET.parVictoire+' po après chaque victoire.':moi.pretS===S.saison?'Vous avez déjà eu votre prêt cette saison.':'La ligue vous avance '+PRET.montant+' po tout de suite, sans intérêts. Vous remboursez '+PRET.parVictoire+' po après chaque victoire, et rien après un nul ou une défaite. Un prêt par saison.')+'</p></div>'+(pretPossible(S,moi)?'<button class="discret or" data-act="banque">Emprunter</button>':'')+'</div>'
     +'<details class="regles"><summary>Comment gérer son argent</summary><ul>'
-    +'<li><b>Ce qui rapporte</b><span>Les droits de retransmission ('+DROITS_TV+' po par journée pour tous), la billetterie (surtout à domicile, et d\'autant plus que le public est fervent), les primes de match, le sponsor, la prime de fin de saison, et les ventes de joueurs à l\'intersaison.</span></li>'
+    +'<li><b>Ce qui rapporte</b><span>Les '+glo('Droits télé','droits de retransmission')+' ('+(DROITS_TV-1)+' à '+(DROITS_TV+1)+' po par journée : on regarde surtout le haut et le bas du classement, moins le milieu), la billetterie (surtout à domicile, et d\'autant plus que le public est fervent), les primes de match, le sponsor, la prime de fin de saison, et les ventes de joueurs à l\'intersaison.</span></li>'
     +'<li><b>Ce qui coûte</b><span>Les salaires, fixés à la signature et revus à chaque intersaison selon les progrès du joueur ; l\'encadrement ; les recrues ; les pots-de-vin, soins et amendes.</span></li>'
     +'<li><b>Le piège</b><span>Un joueur qui progresse demandera plus à la fin de la saison. Un gros effectif coûte cher : 7 ou 8 joueurs suffisent souvent.</span></li>'
     +'<li><b>Pour s\'en sortir</b><span>Jeunes du pays gratuits au marché, prêt du banquier, rebondissements (supporters, vétérans, mécènes) plus fréquents quand le club va mal. Les clubs de l\'ordinateur suivent les mêmes règles : eux aussi ne reçoivent que des jeunes quand ils perdent des joueurs.</span></li><li><b>La dette</b><span>Caisse négative : les huissiers bloquent recrutements payants, embauches et pots-de-vin. Sous '+DETTE_MAX+' po, ils vendent un joueur.</span></li></ul></details></div></section>';
@@ -1154,12 +1168,12 @@ function alertesVestiaire(){const moi=moiT();let h='';
   if(S.evt)h+=pas('evt','eclair','Rebondissement',true,'<section class="bloc"><h2>Rebondissement</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(S.evt.titre)+'</div>'+(S.evt.p&&S.evt.p.nom?'<div class="carte" style="margin-top:10px;box-shadow:none">'+vignette(S.evt.p,'#7a6650')+'<div style="min-width:0"><b>'+esc(S.evt.p.nom)+'</b><div class="puces">'+puces(S.evt.p)+'</div>'+jaugesJoueur(S.evt.p)+'</div></div>':'')+'<p style="margin-top:10px">'+esc(S.evt.texte)+'</p><div class="seg" style="margin-top:10px"><button data-act="evt" data-v="1">'+esc(S.evt.oui)+'</button><button data-act="evt" data-v="0">'+esc(S.evt.non)+'</button></div></div></section>');
   if(moi.or<0||moi.joueurs.length<6){const cs=[];
     if(moi.joueurs.length<7)cs.push('Signez un <b>jeune du pays</b> au marché : gratuit, 1 po par match, et il progresse vite.');
-    if(!moi.pret)cs.push('Le <b>banquier</b> (onglet Club) prête '+PRET.montant+' po, remboursés '+PRET.parMatch+' po par match.');
+    if(pretPossible(S,moi))cs.push('La <b>ligue</b> (onglet Club) avance '+PRET.montant+' po sans intérêts, remboursés '+PRET.parVictoire+' po après chaque victoire seulement.');
     if(coutStaff(moi)>=8)cs.push('Votre encadrement coûte '+coutStaff(moi)+' po par match : un membre moins cher, ou aucun, soulagera la caisse.');
     const cher=moi.joueurs.slice().sort((a,b)=>b.sal-a.sal)[0];if(cher&&cher.sal>=6&&moi.joueurs.length>NB_TIT)cs.push('<b>'+esc(cher.nom)+'</b> coûte '+cher.sal+' po par match : le renvoyer rapporte '+Math.round(valeur(cher)*.4)+' po.');
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
-  if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les huissiers sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
+  if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les '+glo('Huissiers','huissiers')+' sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
   {/* LABO : la trajectoire de la caisse, avant qu'il ne soit trop tard (sans compter primes de victoire et buts) */
     const sol=previsionParMatch(S).solde;
     if(sol<0){const n=k=>Math.max(1,Math.ceil((moi.or-k)/-sol));
@@ -1536,7 +1550,7 @@ function chezVous(p,vu){
 function boutonTiroir(){return(fiche!==null||offre||tiroir||clubVu!==null)?'':'<button class="btn-tiroir" data-act="tiroir" aria-label="Mon équipe" title="Mon équipe">👥</button>'}
 function vueTiroir(){
   const moi=moiT();const L=moi.joueurs.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)||notePoste(b)-notePoste(a));
-  return'<div class="voile bas" data-act="voile"><div class="tiroir" role="dialog" aria-label="Mon équipe"><div class="tiroir-t"><b>Mon équipe</b><span>'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+' joueurs · '+masseSalariale(moi)+' po de salaires par match</span><button class="discret" data-act="fermer">Fermer</button></div>'
+  return'<div class="voile bas" data-act="voile"><div class="tiroir" role="dialog" aria-label="Mon équipe"><div class="tiroir-t"><b>Mon équipe</b><span>'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+' '+glo('Effectif','joueurs')+' · '+masseSalariale(moi)+' po de salaires par match</span><button class="discret" data-act="fermer">Fermer</button></div>'
     +'<table class="mini-eq"><thead><tr><th></th><th>Joueur</th><th title="Valeur au poste">Val.</th><th>FOR</th><th>VIT</th><th>ADR</th><th>Âge</th></tr></thead><tbody>'
     +L.map(p=>'<tr><td><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span></td><td><button class="lien" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><small>'+p.poste+(p.retraite?' · dernière saison':'')+(dispo(p)?'':' · indisponible')+'</small></td><td class="val">'+notePoste(p)+'</td>'
       +STATS.map(k=>'<td class="r'+rangStat(p,k)+'">'+p[k]+'</td>').join('')+'<td>'+p.age+'</td></tr>').join('')
@@ -1996,6 +2010,7 @@ function vueGuide(){
   return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Guide de Wood Bowl</h2>'
     +sec('Volume de la musique et des bruitages',curseursSon(),false)
     +sec('Lexique : les mots du jeu',lexiqueHTML(),guide==='lexique')
+    +((S.signaux||[]).length?sec('Vos « Je ne comprends pas clairement »','<ul>'+S.signaux.slice().reverse().map(x=>'<li><b>'+esc(x.ecran)+'</b><span>Saison '+x.s+', journée '+x.j+(x.mot?' : '+esc(x.mot):'')+'</span></li>').join('')+'</ul>',false):'')
     +sec('Monter au sommet : divisions, coupe, carrière','<ul>'
       +'<li><b>Quatre divisions</b><span>Ligue des Tavernes, des Comtés, des Royaumes, puis le Grand Bol de Bois. Les 2 premiers montent, le dernier descend. Plus haut : adversaires nettement plus forts et plus malins (ils lisent votre dernier plan, marquent votre meilleur joueur, paient l\'arbitre quand l\'enjeu est gros), meilleurs joueurs au marché, recettes plus grosses. Deux <b>cadors</b> par division : mieux entourés, ils se renforcent chaque été.</span></li>'
       +'<li><b>La Coupe du Gourdin</b><span>À élimination directe, avec 2 invités d\'autres divisions. Les tours se jouent juste après les journées 3, 6 et 9 : vos joueurs enchaînent deux matchs. Vous pouvez faire tourner l\'effectif.</span></li>'
@@ -2172,6 +2187,7 @@ const AMB={vestiaire:'vestiaire',marche:'club',gazette:'gazette',ligue:'club',le
 
 /* ---------- Actions ---------- */
 function preparerOpts(){}
+function nomEcran(){if(fiche!==null)return'Fiche d\'un joueur';if(prono)return'Mes chances';if(guide)return'Guide';if(clubVu!==null)return'Fiche d\'un club adverse';return({vestiaire:'Vestiaire',gazette:'Gazette',ligue:'Classement',legendes:'Légendes',marche:'Marché',club:'Club'})[vue]||vue}
 function demander(titre,texte,ok,fn){confirmation={titre,texte,ok,fn};Son.jouer('carte')}
 function informer(titre,texte,son){message={titre,texte};Son.jouer(son||'carte')}
 function deplacer(T,id,sens){const banc=onzeDe(T).reste;const i=banc.findIndex(p=>p.id===id),j=i+sens;if(i<0||j<0||j>=banc.length)return;const a=T.joueurs.indexOf(banc[i]),b=T.joueurs.indexOf(banc[j]);[T.joueurs[a],T.joueurs[b]]=[T.joueurs[b],T.joueurs[a]]}
@@ -2390,6 +2406,9 @@ function action0(b,ev){
     case'coupe-rot':S.choix.coupeRot=v==='1';sauver();break;
     case'oui':{const f=confirmation&&confirmation.fn;confirmation=null;if(f)f();Son.jouer('confirme');break}
     case'non':confirmation=null;break;
+    /* LABO (13/12) : « Je ne comprends pas clairement » : un toucher, un mot facultatif, et le commissaire (ou vous, en solo) sait quel écran coince */
+    case'incompris':{const ec=nomEcran();demander('Je ne comprends pas clairement','Écran : <b>'+esc(ec)+'</b>. Un mot pour dire ce qui coince (facultatif) :<textarea id="incompris-mot" maxlength="200" rows="2" style="width:100%;margin-top:8px"></textarea>','Envoyer',()=>{const el=document.getElementById('incompris-mot');const sig={ecran:ec,mot:el?String(el.value||'').trim().slice(0,200):''};
+      if(S.enLigue&&window.LigueSolo&&LigueSolo.signaler)LigueSolo.signaler(sig);else{(S.signaux=S.signaux||[]).push(Object.assign(sig,{s:S.saison,j:(S.jour||0)+1}));S.signaux=S.signaux.slice(-40);sauver();informer('Merci','C\'est noté. Vous retrouverez vos signalements dans le guide (touche « ? »).')}});break}
     case'ok':message=null;break;
     case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();if(p&&n){if(S._sexe){delete S._sexe[p.nom];S._sexe[n.slice(0,28)]=p.sexe||'m'}(S.fame||[]).forEach(e=>{if(e.pid===p.id||(e.pid==null&&e.nom===p.nom&&e.tete===p.tete))e.nom=n.slice(0,28)});p.nom=n.slice(0,28)}fiche=null;break}
     case'stage-go':{const pid=stageVu!==null?stageVu:fiche;const p=moi.joueurs.find(p=>p.id===pid),x=STAGES[v];stageVu=null;if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Il manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'. Un seul stage par saison.','Payer '+x.cout+' po',()=>{const r=envoyerEnStage(S,v,p.id);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{Son.jouer('piece');informer('Retour de stage',esc(r.msg))}});break}
@@ -2401,7 +2420,7 @@ function action0(b,ev){
     case'tjdecide':{const p=moi.joueurs.find(p=>p.id===fiche);if(p){const go=()=>{const ch=v==='filer'?'filer':v;if(v!=='promettre')fiche=null;if(S.enLigue&&window.LigueSolo&&LigueSolo.depart){LigueSolo.depart(p,ch);return}informer('Décision prise',decisionDepart(S,p,ch))};if(v==='promettre')go();else demander(v==='vendre'?'Vendre '+p.nom+' ?':'Laisser partir '+p.nom+' ?',v==='vendre'?'Il part dans un autre club. Vous touchez '+Math.round(valeur(p)*.6)+' po (moins que sa valeur : tout le monde sait qu\'il veut partir).':'Il part sans indemnité. Vous économisez son salaire.',v==='vendre'?'Vendre':'Le laisser partir',go)}break}
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?'Il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){const g=indemnite(p);moi.or+=g;moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null;animDepart(p,g)}});break}
     case'acheter':{const p=S.marche.find(p=>p.id===id);if(!p)break;const prix=prixMarche(S,p);
-      demander('Recruter '+p.nom+' ?',p.poste+' '+nomPeuple(p).toLowerCase()+'. Prix : <b>'+(prix?prix+' po':'gratuit')+'</b>, puis '+(p.gratuit?p.sal:salaire(p))+' po par match. '+(p.sexe==='f'?'Elle arrive':'Il arrive')+' tout de suite et s\'entraîne avant le prochain match.',(prix?'Recruter pour '+prix+' po':'Signer gratuitement'),()=>{
+      demander('Recruter '+p.nom+' ?',p.poste+' '+nomPeuple(p).toLowerCase()+'. Prix : <b>'+(prix?prix+' po':'gratuit')+'</b>, puis '+(p.gratuit?p.sal:salaire(p))+' po par match. '+(p.sexe==='f'?'Elle arrive':'Il arrive')+' tout de suite et s\'entraîne avant le prochain match.<br><small>'+texteCaisse(projCaisse(S,null,{prix,sal:p.gratuit?p.sal:salaire(p)}),'Après cette recrue')+'</small>',(prix?'Recruter pour '+prix+' po':'Signer gratuitement'),()=>{
         if((!prix||moi.or>=prix)&&!effectifPlein(moi,p)&&(p.gratuit||!huissiers(S))){moi.or-=prix;delete p.vu;delete p.coeur;delete p.flou;delete p.demande;delete p.club;delete p.libre;delete p.promesse;delete p.pepite;p.titulaire=false;if(!p.gratuit)p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,prix);moi.joueurs.push(p);varierTetes(moi,p);Son.jouer('piece');
           informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
     case'filtre':filtre=v;break;
@@ -2434,7 +2453,7 @@ function action0(b,ev){
     case'mise':{const r=choisirMise(S,v);if(r)informer('La mise',esc(r),'piece');break}
     case'dynastie':demander('Fonder une nouvelle dynastie ?','Votre club actuel reste sauvegardé. Vous repartez en quatrième division avec un nouveau club, mais pas les mains vides : votre musée vous suit, votre plus grand joueur devient votre préparateur, et vous recevez 40 po de plus.','Fonder',()=>{const moi=moiT();const best=moi.joueurs.filter(p=>!p.mort).sort((a,b)=>valeur(b)-valeur(a))[0];HERITAGE={club:moi.nom,court:moi.court,musee:(S.musee||[]).slice(),retires:(S.retires||[]).slice(),records:S.records||null,ancien:best?best.nom:null,titres:S.titresD1||0};quitterPartie();ecran='nouvelle';rendre()});break;
     case'evt':{const r=resoudreEvenement(S,v==='1');if(r)informer(v==='1'?'C\'est fait':'Rebondissement',esc(r),'piece');else Son.jouer('refus');preparerOpts();break}
-    case'banque':demander('Emprunter '+PRET.montant+' po ?','Vous recevez '+PRET.montant+' po tout de suite, puis '+PRET.parMatch+' po sont prélevés à chaque match pendant '+PRET.nb+' matchs. Total remboursé : '+PRET.parMatch*PRET.nb+' po.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
+    case'banque':demander('Emprunter '+PRET.montant+' po ?','La ligue vous avance '+PRET.montant+' po tout de suite, sans intérêts. Vous remboursez '+PRET.parVictoire+' po après chaque victoire, et rien après un nul ou une défaite. Un seul prêt par saison.','Emprunter',()=>{if(emprunter(S))Son.jouer('piece')});break;
     case'theme':appliquerTheme(v);break;
     case'sponsor':{const s=sponsorDe(v);demander('Signer avec '+s.nom+' ?',esc(s.desc)+' Le contrat court jusqu\'à la fin de la saison, sans retour possible.','Signer',()=>{S.sponsor=v;Son.jouer('piece')});break}
     case'conseilsLu':try{localStorage.setItem(cleConseils(),'1')}catch(e){}break;

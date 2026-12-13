@@ -2151,3 +2151,7 @@ html.dans-cadre #app{padding-bottom:calc(150px + 30vh)}
 @media (prefers-reduced-motion:reduce){.direct.secousse,.direct-verdict{animation:none}}
 .partage-une{justify-content:center;margin:12px 0 4px}
 .puce.rat{background:#5a4a3a;color:#f3e6c8}
+/* LABO (13/12) : lexique au toucher, aperçu de l'entraînement */
+.glo{border-bottom:1px dotted currentColor;cursor:help}
+.apercu-entr{grid-column:1/-1;margin:3px 0 0;font-size:12px;line-height:1.35}
+.apercu-entr .sourd{color:var(--creme-sourde,inherit)}

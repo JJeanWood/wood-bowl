@@ -719,6 +719,14 @@ const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*
 
 /* ---------- Entraînement ---------- */
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};
+/* LABO (13/12) : l'aperçu de l'entraînement, avant de valider : la forme au coup d'envoi et le progrès espéré */
+function apercuEntr(T,p,k){const g=kk(T,'prep','gain')*[1,1.06,1.12,1.2,1.28][nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup');
+  const base=clamp(p.forme+10+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+18,5,100),min:0,max:0};
+  const reste=(p.cap[k]||0)-(p[k]||0);const f=clamp(base-(p.espece==='golem'?0:fat),5,100);if(reste<=0)return{forme:f,min:0,max:0};
+  const gx=x=>Math.min(reste,Math.max(1,Math.min(5,Math.round(reste/4*x*g))));let mn=gx(.6),mx=gx(1.2);
+  if(p.trait==='vedette'){mn=Math.round(mn*1.25);mx=Math.round(mx*1.25+1)}if(p.race==='humain')mx++;if(p.mentore>0){mn=Math.round(mn*1.5);mx=Math.round(mx*1.5+1)}
+  return{forme:f,min:Math.min(mn,reste),max:Math.min(mx,reste)}}
+function texteApercu(T,p,k){const a=apercuEntr(T,p,k);return(k==='repos'||!k?'Repos':ENTR[k].court+' '+(a.max?'+'+a.min+(a.max>a.min?' à +'+a.max:''):'au plafond'))+' · forme '+a.forme+' au coup d\'envoi'}
 function entrainer(T){
   const g=kk(T,'prep','gain')*[1,1.06,1.12,1.2,1.28][nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup'),gue=Math.min(.8,kk(T,'prep','guerison')+[0,.1,.2,.3,.4][nivStade(T,'infirmerie')]);
   T.joueurs.forEach(p=>{
@@ -1415,7 +1423,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(asn)vu=.25-asn.sp/800;
         if(asn&&C[h].tactique==='ombres'&&C[h].sigN>=3)vu=0;
         if(fr.pv==='charmeur')vu=0;else if(fr.don==='discipline')vu*=.5;else if(fr.pv==='punk')vu=Math.min(.9,vu*1.5);
-        const vu2=(C[h].discret?vu*.8:vu)*(fxDe(C[h]).ombres?.6:1)*(fxDe(C[h]).cartons||1)*(C[h].tactique==='pacte'?.5:1)*(C[h].tactique==='vieillegarde'?.5:1)*(C[o].tactique==='pacte'?2:1);
+        const vu2=(C[h].discret?vu*.8:vu)*(fxDe(C[h]).ombres?.6:1)*(fxDe(C[h]).cartons||1)*(C[h].tactique==='pacte'?.5:1)*(C[h].tactique==='vieillegarde'?.5:1)*(C[o].tactique==='pacte'?2:1)*(S&&estH(C[h].T)&&G(S,C[h].T).surveille>0?1.6:1);
         if(sev&&R()<vu2){
           if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:fr.nom})}
           else if(sev==='mort'||(grave&&R()<.5)||R()<.06)rouge(C[h],h,fr,m,'rouge');
@@ -1600,7 +1608,16 @@ const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
 function prixFin(rang,n){if(!n||n===6)return PRIX_FIN[rang-1]||0;if(rang<1||rang>n)return 0;const x=(rang-1)*5/(n-1),i=Math.floor(x),f=x-i;return Math.round(PRIX_FIN[i]+(i<5?(PRIX_FIN[i+1]-PRIX_FIN[i])*f:0))}
 const DROITS_TV=4; /* versés à chaque club à chaque journée */
-const PRET={montant:40,parMatch:5,nb:10};
+/* LABO (13/12, idée de Juju) : les droits télé « en cuvette » : on regarde le haut et le bas du classement, moins le ventre mou.
+   Le premier et le dernier touchent 5 po, le milieu 3 po (avant la 3e journée, tout le monde touche 4 po). */
+function droitsTV(S,T){if(!S||!S.teams||!T||(S.jour||0)<2)return DROITS_TV;const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(n<3||r<1)return DROITS_TV;
+  const d=Math.abs(2*r-(n+1))/(n-1);return Math.round(DROITS_TV-1+2*d)}
+/* LABO (13/12) : le prêt de la ligue remplace le banquier : 40 po sans intérêts, une fois par saison,
+   remboursés 10 po après chaque victoire seulement (rien après un nul ou une défaite). */
+const PRET={montant:40,parVictoire:10};
+/* les prêts d'avant (10 remboursements de 5 po) deviennent un reste à payer en po */
+function normPret(T){if(T&&T.pret&&T.pret.po===undefined){T.pret={po:(T.pret.reste||0)*5}}if(T&&T.pret&&!(T.pret.po>0))T.pret=null;return T&&T.pret}
+const pretPossible=(S,T)=>!normPret(T)&&T.pretS!==S.saison;
 const huissiers=(S,T)=>moiDe(S,T).or<0;
 /* ---------- Le stade : investissements durables ---------- */
 const STADE={
@@ -1618,8 +1635,13 @@ function coutStaff(T){return ROLE_IDS.reduce((s,r)=>s+(T.staff[r]?T.staff[r].sal
 function previsionParMatch(S,M){
   const T=moiDe(S,M);const sp=sponsorDe(G(S,T).sponsor);
   const bil=Math.round((billetterie(T,true,1.5)+billetterie(T,false,1.5))/2);
-  const pr=T.pret?-PRET.parMatch:0;const bv=[0,1,2,4,6][nivStade(T,'buvette')];return{buvette:bv,billetterie:bil,tv:DROITS_TV,sponsor:sp?sp.fixe:0,salaires:-masseSalariale(T),staff:-coutStaff(T),pret:pr,solde:bil+bv+DROITS_TV+(sp?sp.fixe:0)-masseSalariale(T)-coutStaff(T)+pr};
+  const pr=0,tv=droitsTV(S,T);const bv=[0,1,2,4,6][nivStade(T,'buvette')];return{buvette:bv,billetterie:bil,tv,sponsor:sp?sp.fixe:0,salaires:-masseSalariale(T),staff:-coutStaff(T),pret:pr,solde:bil+bv+tv+(sp?sp.fixe:0)-masseSalariale(T)-coutStaff(T)+pr};
 }
+/* LABO (13/12) : la projection de caisse. Combien de matchs de salaires tient la caisse, hors primes de victoire ? */
+const REVENU_TYPE=20; /* recettes d'un match moyen d'un club qui débute (billetterie, droits télé, sponsor) : sert avant le premier match */
+function projCaisse(S,M,delta){const T=moiDe(S,M);const pr=previsionParMatch(S,M);delta=delta||{};const solde=pr.solde-(delta.sal||0),or=T.or-(delta.prix||0);return{solde,or,n:solde<0?Math.max(0,Math.floor(Math.max(0,or)/-solde)):null}}
+function projDraft(or,masse){const s=REVENU_TYPE-masse;return{solde:s,or,n:s<0?Math.max(0,Math.floor(Math.max(0,or)/-s)):null}}
+function texteCaisse(c,qui){qui=qui||'Avec ces salaires';return c.n===null?qui+', votre caisse grandit d\'environ '+c.solde+' po par match (hors primes de victoire).':c.n===0?qui+', votre caisse ne tient plus un seul match de salaires : il faudra vendre, gagner ou emprunter.':qui+', votre caisse tient environ '+c.n+' match'+(c.n>1?'s':'')+' de salaires (hors primes de victoire).'}
 let mortsDeLaJournee=0;
 /* un de vos joueurs est mort : on garde tout ce qu'il faut pour lui rendre hommage et comprendre */
 function noterDeuil(S,p,jour,coupe,M){
@@ -1926,7 +1948,8 @@ function bilanClub(S,moi,x){
   moi.joueurs.slice().forEach(p=>{if(p._tjMsg){infirmerie.push(p._tjMsg);delete p._tjMsg}if(p._depart){delete p._depart;delete p.impat;delete p.tj;moi.joueurs=moi.joueurs.filter(x=>x!==p);infirmerie.push(p.nom+" n'a pas joué malgré votre promesse : il claque la porte et quitte le club.")}});
   const lien=monMatch.liens&&monMatch.liens[i];if(lien)infirmerie.push(lien.k==='ami'?lien.a+' et '+lien.b+' ne se quittent plus depuis ce match : on les a vus partager la même chope. Alignés ensemble, ils jouent mieux.':lien.a+' et '+lien.b+' en sont venus aux mains dans le vestiaire. Alignés ensemble, ils jouent moins bien : la brouille passera avec le temps.');
   if(g.lignesGaz&&g.lignesGaz.length){infirmerie.push(...g.lignesGaz);g.lignesGaz=null}
-  if(g.plumes){infirmerie.push('Toute l\'équipe a joué coiffée de chapeaux à plumes, offerts par le baron de Moisy-sur-Fange. Les adversaires ont ri. Pas longtemps.');g.plumes=false}
+  if(g.surveille>0&&!x.amical){g.surveille--;if(!g.surveille)infirmerie.push('Les gourdins cloutés du marchand ont quitté le bord du terrain : l\'arbitre vous lâche enfin.')}
+  if(g.plumes){infirmerie.push(pick(['Toute l\'équipe a joué coiffée de chapeaux à plumes, offerts par le baron de Moisy-sur-Fange. Les adversaires ont ri. Pas longtemps.','Chapeaux à plumes au vent : '+moi.nom+' a vendu sa dignité au baron de Moisy-sur-Fange. Les tribunes caquettent encore.','On a compté 214 plumes sur le terrain. Toutes sur les têtes de '+moi.nom+'. Le baron, ravi, applaudissait depuis sa loge.']));if(S.multi)ligueNews(S,moi.court+' a joué coiffé de chapeaux à plumes, pour quelques pièces du baron. Toute la ligue en glousse encore.');g.plumes=false}
   // comptes du club
   const sp=sponsorDe(g.sponsor);const comptes=[];
   const AR=divDe(S).argent;
@@ -1942,7 +1965,7 @@ function bilanClub(S,moi,x){
     if(sp.victoire&&bm>be){s+=sp.victoire}
     if(sp.carton){s+=sp.carton*(monMatch.st[i].jaunes+monMatch.st[i].expuls)}
     comptes.push(['Sponsor : '+sp.nom,s])}
-  comptes.push(['Droits de retransmission (tous les clubs)',Math.round(DROITS_TV*AR)]);
+  comptes.push(['Droits de retransmission'+(droitsTV(S,moi)>DROITS_TV?' (on regarde les extrêmes du classement)':droitsTV(S,moi)<DROITS_TV?' (ventre mou du classement)':''),Math.round(droitsTV(S,moi)*AR)]);
   /* 12/12, demande de Juju : en ligue entre amis, la ligue soutient les deux derniers du classement (pour casser le cercle vicieux) */
   if(S.multi&&!x.amical&&rangDe(S,moi.id)>=S.teams.length-1)comptes.push(['Prime de solidarité de la ligue (deux derniers)',PRIME_SOLIDARITE]);
   /* LABO : le fonds de soutien de la ligue, pour les clubs du dernier tiers (à partir de la 3e journée) : les petits ne décrochent pas */
@@ -1952,7 +1975,7 @@ function bilanClub(S,moi,x){
   if(nivStade(moi,'buvette'))comptes.push(['Buvette',[0,1,2,4,6][nivStade(moi,'buvette')]]);
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
   comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
-  if(moi.pret&&moi.pret.reste>0){comptes.push(['Remboursement du prêt ('+moi.pret.reste+' restants)',-PRET.parMatch]);moi.pret.reste--;if(!moi.pret.reste)moi.pret=null}
+  if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   if(x.potPaye)comptes.push(['Pot-de-vin',-coutPot()])
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
@@ -1995,9 +2018,12 @@ const EVTS={
   transfuge:{titre:'Un joueur adverse veut changer de camp',poids:(d,S,M)=>clubsIA(S).length&&!effectifPlein(M)?.6+d*.5:0,cree(S,M){const T=pick(clubsIA(S));if(!T)return null;const p=T.joueurs.slice().sort((a,b)=>valeur(a)-valeur(b))[ri(0,2)];if(!p)return null;
     return{p:p.id,de:T.id,texte:p.nom+' ('+p.poste.toLowerCase()+', '+T.court+") ne supporte plus son entraîneur et veut vous rejoindre. Pas d'indemnité : vous reprenez juste son contrat à "+p.sal+' po par match.',oui:"L'accueillir",non:'Refuser'}}},
   mecene:{titre:'Un mécène excentrique',poids:d=>.5+d*.6,cree(S,T){const po=ri(20,35);
-    return{po,texte:'Le baron de Moisy-sur-Fange vous offre '+po+' po à une condition : que votre équipe joue le prochain match avec des chapeaux à plumes. Aucun effet sur le jeu, mais la gazette en parlera.',oui:'Accepter (et les plumes)',non:'Garder sa dignité'}}},
-  banquier:{titre:'Le banquier gobelin frappe à la porte',poids:(d,S,T)=>T.pret?0:(T.or<25?2+d:0),cree(S,T){
-    return{texte:'Grinkle, banquier gobelin, vous prête '+PRET.montant+' po tout de suite. Vous rembourserez '+PRET.parMatch+' po par match pendant '+PRET.nb+' matchs, soit '+PRET.parMatch*PRET.nb+' po au total.',oui:'Emprunter '+PRET.montant+' po',non:'Pas de dettes'}}}
+    return{po,texte:'Le baron de Moisy-sur-Fange vous offre '+po+' po à une condition : que votre équipe joue le prochain match avec des chapeaux à plumes. Il n\'a pas voulu dire ce que ça changerait.',oui:'Accepter (et les plumes)',non:'Garder sa dignité'}}},
+  /* LABO (13/12) : le marchand d'armes louche : de l'or, mais l'arbitre a l'œil sur le club pendant trois matchs */
+  armes:{titre:'Un marchand d\'armes louche',poids:d=>.35+d*.3,cree(S,T){const po=ri(25,40);
+    return{po,texte:'Un marchand au manteau trop grand propose '+po+' po pour « une petite publicité » : ses gourdins cloutés au bord du terrain. L\'arbitre, lui, n\'aime pas beaucoup ce genre de sponsor.',oui:'Prendre l\'or',non:'Refuser poliment'}}},
+  banquier:{titre:'La ligue vous tend la main',poids:(d,S,T)=>pretPossible(S,T)&&T.or<25?2+d:0,cree(S,T){
+    return{texte:'La ligue vous avance '+PRET.montant+' po, sans intérêts. Vous rembourserez '+PRET.parVictoire+' po après chaque victoire, et rien après un nul ou une défaite. Un seul prêt par saison.',oui:'Accepter les '+PRET.montant+' po',non:'Pas de dettes'}}}
 };
 /* ---------- LABO : les grands happenings (jamais en première saison) ----------
    Lois de la saison, artefact maudit, marché de minuit, Vieilles Gloires en coupe, contrôle des pots-de-vin. */
@@ -2522,10 +2548,11 @@ function resoudreEvenement(S,oui,M){
   if(e.k==='guerisseur'){const p=T.joueurs.find(x=>x.id===e.cible);if(p){p.blesse=0;p.forme=Math.max(40,p.forme-10)}return p?p.nom+' est guéri (et sent la pommade).':null}
   if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";if(effectifPlein(T))return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
   if(e.k==='invite'){if(effectifPlein(T)){g.evt=e;return"Effectif complet : libérez une place, il attend à la porte."}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);T.joueurs.push(e.p);return e.p.nom+' rejoint le club.'}
-  if(e.k==='banquier'){return emprunter(S,T)?'+'+PRET.montant+' po. Remboursement : '+PRET.parMatch+' po par match.':null}
+  if(e.k==='banquier'){return emprunter(S,T)?'+'+PRET.montant+' po. Remboursement : '+PRET.parVictoire+' po après chaque victoire.':null}
+  if(e.k==='armes'){T.or+=e.po;G(S,T).surveille=3;return'+'+e.po+' po. L\'arbitre vous a à l\'œil pour trois matchs.'}
   return null;
 }
-function emprunter(S,M){const T=moiDe(S,M);if(T.pret)return false;T.or+=PRET.montant;T.pret={reste:PRET.nb};return true}
+function emprunter(S,M){const T=moiDe(S,M);if(!pretPossible(S,T))return false;T.or+=PRET.montant;T.pret={po:PRET.montant};T.pretS=S.saison;return true}
 
 /* ---------- Trophées et mur des légendes ---------- */
 const CRITERES=[
