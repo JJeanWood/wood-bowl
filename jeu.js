@@ -400,7 +400,7 @@ function vueVestiaireAncien(){
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
   if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les '+glo('Huissiers','huissiers')+' sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
-  if(S.phase==='inter')h+=blocInter();
+  if(S.phase==='inter')h+=blocInter()+blocVoteBilan();
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
     h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel-blasons">'+(dom?blason(moi,40)+'<b>VS</b>'+blason(adv,40):blason(adv,40)+'<b>VS</b>'+blason(moi,40))+'</div><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
@@ -1194,6 +1194,39 @@ function alertesVestiaire(){const moi=moiT();let h='';
       else if(moi.or<0&&moi.or>=DETTE_MAX&&moi.or+3*sol<DETTE_MAX)h+='<section class="bloc"><div class="alerte-bloc"><b>Vente forcée en vue.</b> Au rythme actuel ('+sol+' po par match, hors primes de victoire), les huissiers vendront un joueur dans '+pl(n(DETTE_MAX-1),'match')+'.</div></section>'}}
   return h}
 /* ---------- Feuille de match : ce qu'il reste à faire avant le coup d'envoi ---------- */
+
+/* ================= LABO (13/12, lot 4) : la taverne (paris, pronostics), le face-à-face, les pactes ================= */
+let taverne={m:null,choix:null,mise:2,pronos:{}};
+function blocTaverne(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),jour=S.jour||0,M=(S.calendrier[jour]||[]).map((x,m)=>({x,m})).filter(o=>o.x[0]!==moi.id&&o.x[1]!==moi.id);if(!M.length)return'';
+  const P=S.pari&&S.pari.jour===jour?S.pari:null,pr=(S.pronos&&S.pronos.jour===jour?S.pronos.L:null)||taverne.pronos;const nomC=id=>esc(S.teams[id].court);
+  let h='<section class="bloc"><details class="panneau taverne"'+(P||Object.keys(pr).length?' open':'')+'><summary><b>La taverne</b> <small>paris et pronostics sur les autres matchs</small></summary>';
+  h+='<p class="note">Pronostiquez les autres matchs (gratuit) : chaque bon pronostic compte pour le trophée du devin. Et si le cœur vous en dit, un pari par journée chez le bookmaker gobelin, '+PARI_MAX+' po au plus.</p><div class="tv-l">';
+  M.forEach(({x,m})=>{const c=cotesMatch(S,jour,m);h+='<div class="tv-m"><div class="tv-n">'+nomC(x[0])+' – '+nomC(x[1])+'</div><div class="seg tv-c">'+['1','N','2'].map(k=>'<button data-act="tvProno" data-id="'+m+'" data-v="'+k+'" aria-pressed="'+(pr[m]===k)+'">'+(k==='1'?nomC(x[0]):k==='N'?'Nul':nomC(x[1]))+'<small>'+String(c[k]).replace('.',',')+'</small></button>').join('')+'</div></div>'});
+  h+='</div>';
+  if(P){const x=S.calendrier[jour][P.m];h+='<p class="tv-pari"><b>Votre pari :</b> '+P.mise+' po sur '+(P.choix==='N'?'le match nul':nomC(x[P.choix==='1'?0:1]))+' dans '+nomC(x[0])+' – '+nomC(x[1])+', à '+String(P.cote).replace('.',',')+'. Gain possible : '+Math.round(P.mise*P.cote)+' po. <button class="lien" data-act="tvAnnuler">Annuler</button></p>'}
+  else if(taverne.m!=null&&taverne.choix){const x=S.calendrier[jour][taverne.m],c=cotesMatch(S,jour,taverne.m)[taverne.choix];
+    h+='<div class="tv-pari"><b>Parier sur '+(taverne.choix==='N'?'le nul':nomC(x[taverne.choix==='1'?0:1]))+'</b> (cote '+String(c).replace('.',',')+') : <span class="seg">'+[1,2,3,4,5].map(n=>'<button data-act="tvMise" data-v="'+n+'" aria-pressed="'+(taverne.mise===n)+'">'+n+' po</button>').join('')+'</span> <button class="discret or" data-act="tvParier">Parier '+taverne.mise+' po (gain '+Math.round(taverne.mise*c)+' po)</button></div>'}
+  else h+='<p class="note">Pour parier, touchez d\'abord un résultat ci-dessus.</p>';
+  if(S.devin&&S.devin.saison===S.saison)h+='<p class="note">Vos pronostics cette saison : '+S.devin.pts+' justes sur '+S.devin.n+'.</p>';
+  return h+'</details></section>'}
+function blocFaceAFace(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),pm=prochainMatch(S,moi);if(!pm)return'';const mien=declDe(S,moi.id),leur=declDe(S,pm.adv.id);
+  let h='<section class="bloc"><div class="panneau faf"><b>Le face-à-face</b> <small>ce que les coachs déclarent avant le match</small>';
+  h+=leur?'<p class="faf-d"><b>'+esc(pm.adv.court)+' :</b> « '+esc(leur.t)+' »</p>':'<p class="note">'+esc(pm.adv.court)+' n\'a encore rien déclaré.</p>';
+  h+=mien?'<p class="faf-d"><b>Vous :</b> « '+esc(mien.t)+' » <button class="lien" data-act="faf" data-v="'+mien.v+'">Autre phrase</button></p>':'';
+  h+='<div class="seg">'+[['chambre','Chambrer'],['respect','Respect'],['mystere','Mystère']].map(([k,l])=>'<button data-act="faf" data-v="'+k+'" aria-pressed="'+(!!mien&&mien.v===k)+'">'+l+'</button>').join('')+'</div><p class="note">La gazette dira après le match qui avait raison.</p>';
+  /* le pacte, en ligue, avec un adversaire humain */
+  if(S.enLigue&&pm.adv.enLigueHumain){const Pc=(S.pactes||[]).filter(x=>x.saison===S.saison&&!x.fini&&((x.a===moi.id&&x.b===pm.adv.id)||(x.b===moi.id&&x.a===pm.adv.id)))[0];
+    h+='<div class="faf-pacte"><b>Pacte</b> : '+(!Pc?'proposez à '+esc(pm.adv.court)+' de jouer propre (ni consigne brutale ni cible). Le trahir donne l\'effet de surprise (+5 % en attaque), mais toute la ligue le saura. <button class="discret" data-act="pacte" data-v="'+pm.adv.id+'">Proposer le pacte</button>'
+      :Pc.ok?'signé avec '+esc(pm.adv.court)+'. Ni consigne brutale ni cible, sinon c\'est la trahison.':Pc.a===moi.id?'proposé, en attente de leur réponse.':esc(pm.adv.court)+' vous propose de jouer propre. <button class="discret or" data-act="pacteRep" data-v="1" data-id="'+pm.adv.id+'">Accepter</button> <button class="discret" data-act="pacteRep" data-v="0" data-id="'+pm.adv.id+'">Refuser</button>')+'</div>'}
+  return h+'</div></section>'}
+/* l'intersaison : l'action de la saison et le bilan à cocher (en ligue) */
+function blocVoteBilan(){if(!S.enLigue||S.phase!=='inter')return'';let h='';const V=S.vote;
+  if(V&&V.candidats&&V.candidats.length&&!V.fini)h+='<section class="bloc"><h2>L\'action de la saison <small>votez, le résultat sort à la reprise</small></h2><div class="panneau">'+V.candidats.map(c=>'<button class="menu-btn'+(V.moi===c.id?' on':'')+'" data-act="voter" data-v="'+esc(c.id)+'"><b>'+esc(c.t)+'</b>'+(V.moi===c.id?'<small>votre choix</small>':'')+'</button>').join('')+'</div></section>';
+  if(S.trophees&&S.trophees.saison===S.saison&&S.trophees.liste.length)h+='<section class="bloc"><h2>Les trophées de la saison</h2><ul class="depeches">'+S.trophees.liste.map(t=>'<li class="depeche"><div><span class="dp-rub">'+esc(t.nom)+'</span><span>'+esc(t.joueur?t.joueur+' ('+t.club+')':t.club)+' : '+esc(t.txt)+'</span></div></li>').join('')+'</ul></section>';
+  const B=bilanSaisie;h+='<section class="bloc"><h2>Le bilan de la saison <small>des cases à cocher, rien à écrire</small></h2><div class="panneau bilan">'+BILAN_QUESTIONS.map(Q=>'<p class="bl-q"><b>'+esc(Q.q)+'</b></p><div class="bl-c">'+Q.choix.map(c=>{const on=Q.multi?(B[Q.id]||[]).includes(c):B[Q.id]===c;return'<button class="puce-btn'+(on?' on':'')+'" data-act="bilanC" data-id="'+Q.id+'" data-v="'+esc(c)+'" aria-pressed="'+on+'">'+esc(c)+'</button>'}).join('')+'</div>').join('')
+    +'<button class="gros" data-act="bilanEnvoi" style="margin-top:10px">'+(bilanEnvoye?'Renvoyer mes réponses':'Envoyer mes réponses')+'</button>'+(bilanEnvoye?'<p class="note">Merci, c\'est envoyé. Le commissaire voit le résumé de tout le monde.</p>':'')+'</div></section>';
+  return h}
+let bilanSaisie={},bilanEnvoye=false;
 function feuilleDeMatch(){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];
   const it=(cl,txt,btn)=>L.push('<li class="'+cl+'"><span>'+txt+'</span>'+(btn||'')+'</li>');
@@ -1285,7 +1318,7 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
   const num=n=>'<i class="m-num">'+n+'</i>';
   h+='<section class="bloc m-cons"><span class="t">'+num(1)+'Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+(r&&r.conseil&&r.conseil!==c.consigne?' <span class="m-conseil">Votre stratège conseille : '+r.conseil+'.</span>':'')+'</p></section>';
   if(S.decouverte&&!modeSimple()&&prochainPalier())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p>';
-  const fin=()=>'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe();
+  const fin=()=>blocFaceAFace()+blocTaverne()+'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe();
   if(modeSimple())return h+blocModeSimple(c,r)+(blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'')+fin();
   h+='<section class="bloc m-plan"><span class="t">'+num(2)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'+planDeJeu(moi,c,r)+'</section>';
   /* les ordres, en étiquettes */
@@ -2345,7 +2378,19 @@ function action0(b,ev){
     case'creer':{const decouv=accueil.decouv!==false&&!HERITAGE;try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode',decouv?'expert':'simple')}catch(e){}const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(accueil.diff&&accueil.diff!=='normal'){S.diff=accueil.diff;S.teams[0].or+=accueil.diff==='tranquille'?60:-30;delete S.objPres;S.teams[0].objPres&&delete S.teams[0].objPres;fixerObjectif(S,S.teams[0])}if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}if(decouv){S.decouverte=true;S.decAnn=1}partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}if(!dejaVu)setTimeout(()=>tutoAller(0),300);vue='vestiaire';sous.vestiaire='match';fiche=null;clubVu=null;offre=null;suite=[];decouvertes=[];ceremonie=null;direct=null;window.scrollTo(0,0);Son.jouer('fanfare');break} /* LABO : un club neuf s'ouvre en haut de l'onglet Match (avant : l'écran gardait le défilement du formulaire) */
     case'sous-vue':{const[a,b2]=v.split(':');vue=a;sous[a]=b2;window.scrollTo(0,0);Son.ambiance(AMB[a]);break}
     case'preparer':vue='vestiaire';sous.vestiaire='match';window.scrollTo(0,0);Son.ambiance(AMB.vestiaire);break;
-    case'vue':vue=v;numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
+    case'tvProno':{const m=+id;if(S.enLigue&&window.LigueSolo){const L=Object.assign({},(S.pronos&&S.pronos.jour===(S.jour||0)?S.pronos.L:taverne.pronos));if(L[m]===v)delete L[m];else L[m]=v;taverne.pronos=L;S.pronos={jour:S.jour||0,L};LigueSolo.geste({k:'pronos',liste:L})}
+      else{const L=Object.assign({},(S.pronos&&S.pronos.jour===(S.jour||0)?S.pronos.L:{}));if(L[m]===v)delete L[m];else L[m]=v;pronostiquer(S,moiT(),L);sauver()}
+      if(!(S.pari&&S.pari.jour===(S.jour||0))){taverne.m=m;taverne.choix=v}Son.jouer('clic');break}
+    case'tvMise':taverne.mise=+v;break;
+    case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
+    case'tvAnnuler':{annulerPari(S,moiT());sauver();break}
+    case'faf':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'declaration',v});else{declarer(S,moiT(),v);sauver()}Son.jouer('clic');break}
+    case'pacte':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'pacte',avec:LigueSolo.reelId(+v)},(r,ok)=>{if(ok)informer('Pacte proposé','Si '+esc(S.teams[+v].court)+' accepte, vous jouerez propre l\'un contre l\'autre. La ligue le saura.')});break}
+    case'pacteRep':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'pacteRep',de:LigueSolo.reelId(+id),oui:v==='1'});break}
+    case'voter':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'vote',id:v},(r,ok)=>{if(ok&&S.vote)S.vote.moi=v});break}
+    case'bilanC':{const Q=BILAN_QUESTIONS.find(q=>q.id===id);if(!Q)break;if(Q.multi){const L=bilanSaisie[id]=bilanSaisie[id]||[];const i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v)}else bilanSaisie[id]=bilanSaisie[id]===v?null:v;break}
+    case'bilanEnvoi':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'bilan',rep:bilanSaisie},(r,ok)=>{if(ok){bilanEnvoye=true;informer('Merci !','Vos réponses sont envoyées au commissaire.')}});break}
+    case'vue':vue=v;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(v);numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;break;
     case'tactique':S.choix.tactique=v;mission.plan=true;break;
     case'mAff':mUI.aff=!mUI.aff;break;

@@ -507,6 +507,9 @@ function construireSolo(){
   E.histCal=(E.hist||[]).map(h=>({s:h.s,j:h.j,d:perm(h.d),e:perm(h.e),sc:h.sc})); /* les scores de toutes les journées, dans la numérotation de mon écran */
   if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */
   if(E.classFinal)E.classFinal=E.classFinal.map(perm);
+  /* LABO (13/12, lot 4) : déclarations et pactes, dans la numérotation de mon écran */
+  if(E.decl){const D={};Object.entries(E.decl).forEach(([j,o])=>{D[j]={};Object.entries(o||{}).forEach(([id,d])=>{D[j][perm(+id)]=d})});E.decl=D}
+  (E.pactes||[]).forEach(x=>{x.a=perm(x.a);x.b=perm(x.b);if(x.traitres)x.traitres=x.traitres.map(perm)});
   if(E.coupe){E.coupe.tableau=E.coupe.tableau.map(t=>t.map(perm));E.coupe.tours.forEach(t=>t.matchs.forEach(m=>{m.ida=perm(m.ida);m.idb=perm(m.idb);m.v=perm(m.v);m.moi=m.ida===0||m.idb===0}))}
   (E.fame||[]).forEach(f=>{if(f.cid!==undefined)f.moi=f.cid===k});(E.morts||[]).forEach(m=>{if(m.cid!==undefined)m.moi=m.cid===k});
   /* ma gestion, rangée comme en solo */
@@ -517,7 +520,7 @@ function construireSolo(){
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
-  E.mission=g.mission||null;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
+  E.mission=g.mission||null;E.pari=g.pari||null;E.pronos=g.pronos||null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
   E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
   const vus=deuilsVus();E.deuils=(g.deuils||[]).map(d=>Object.assign({},d,{vu:d.vu||d.fun||vus.includes(cleDeuil(d))}));
   E.inter=g.inter?JSON.parse(JSON.stringify(g.inter)):null;
@@ -601,6 +604,11 @@ async function geste(g,apres){
 const horaire=()=>{const h=(LG.L.etat.horaires)||{};return LG.L.phase==='pause'?'la ligue est en pause':LG.L.phase==='inter'?'reprise '+quand(h.reprise):'coup d\'envoi '+quand(h.match)};
 window.LigueSolo={
   marche:()=>'<section class="bloc lg">'+vueMercato()+'</section>',
+  /* LABO (13/12, lot 4) : un geste de gestion venu des écrans du solo (paris, pronostics, déclarations, pactes, vote, bilan) */
+  geste(g,apres){geste(g,apres)},
+  reelId(id){const m=monEquipe(),k=m?m.id:0;return id===k?0:id===0?k:id},
+  /* les écrans visités, une fois par séance (statistiques d'usage du commissaire) */
+  vu(ecran){LG.vus=LG.vus||{};if(LG.vus[ecran])return;LG.vus[ecran]=1;API.demande({action:'gestion',ligue:LG.L.id,geste:{k:'vu',ecran}}).catch(()=>{})},
   signaler(sig){geste({k:'signal',ecran:sig.ecran,mot:sig.mot},(r,ok)=>{if(ok)informer('Merci','Le commissaire saura que cet écran n\'est pas clair.')})},
   bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
     return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub">‹ '+esc(L.nom)+'</button><span>'
@@ -621,6 +629,9 @@ window.LigueSolo={
       case'jouer':informer('Le match se joue à l\'heure prévue','Vos réglages sont enregistrés. '+horaire().charAt(0).toUpperCase()+horaire().slice(1)+'.');return true;
       case'lancer':informer('La saison reprend toute seule',horaire().charAt(0).toUpperCase()+horaire().slice(1)+'.');return true;
       case'acheter':return true;
+      /* LABO (13/12, lot 4) : le pari passe par le serveur (il touche à la caisse) */
+      case'tvParier':{const t=typeof taverne!=='undefined'?taverne:null;if(t&&t.m!=null&&t.choix)geste({k:'pari',m:t.m,choix:t.choix,mise:t.mise},(r,ok)=>{if(ok)Son.jouer('piece')});if(t){t.m=null;t.choix=null}return true}
+      case'tvAnnuler':geste({k:'annulerPari'});return true;
       case'evt':geste({k:'evenement',oui:v==='1'},(r,ok)=>{if(ok&&r.msg)informer('Rebondissement',esc(r.msg))});return true;
       case'ambition':geste({k:'ambition',v},(r,ok)=>{if(ok&&r.msg)informer('Votre défi secret',esc(r.msg)+' Les autres ne le découvriront qu\'à la fin de la saison.')});return true;
       case'bonus':geste({k:'bonus',v},(r,ok)=>{if(ok&&r.msg)informer('Le sac de bonus',esc(r.msg))});return true;
@@ -760,7 +771,15 @@ function vueSuivi(){
   const x=LG.suivi;let h='<div class="panneau"><b>Qui est prêt ?</b><p class="note">Qui a réglé son équipe pour le prochain match, et qui a misé au mercato. Ni les ordres ni les montants ne sont montrés : vous jouez aussi !</p>';
   if(x&&x.clubs){h+='<table class="lg-suivi"><tr><th>Ami</th>'+(x.match?'<th>Équipe</th>':'')+(x.tour?'<th>Mises</th>':'')+(x.mode==='valid'?'<th>Validé</th>':'')+'<th>Vu</th></tr>'+x.clubs.map(c=>'<tr><td><b>'+esc(c.pseudo)+'</b><br><small>'+esc(c.nom)+'</small></td>'+(x.match?'<td>'+(c.ordres?'<span class="ok">✓ réglée</span>':'<span class="ko">pas encore</span>')+'</td>':'')+(x.tour?'<td>'+(c.mises?c.mises+' mise'+(c.mises>1?'s':''):'<span class="ko">aucune</span>')+'</td>':'')+(x.mode==='valid'?'<td>'+(c.valide?'<span class="ok">✓</span>':'<span class="ko">non</span>')+'</td>':'')+'<td><small>'+(c.vu?dateCourte(new Date(c.vu).getTime()):'jamais')+'</small></td></tr>').join('')+'</table>'
     +'<p class="note">Une équipe « pas encore » réglée garde ses derniers réglages (composition, plan, entraînement), aussi longtemps qu\'il le faut. Après trois matchs sans nouvelles, <b>Barnabus</b>, l\'intendant, s\'occupe en plus du reste : un kiné s\'il n\'y en a pas, une recrue au mercato si la caisse déborde. Il raconte tout au retour. Un petit message à l\'ami suffit souvent !</p>'}
-  return h+'<button class="discret or" data-l="suivi"'+(LG.occupe?' disabled':'')+'>'+(x?'Actualiser':'Voir qui est prêt')+'</button></div>';
+  h+='<button class="discret or" data-l="suivi"'+(LG.occupe?' disabled':'')+'>'+(x?'Actualiser':'Voir qui est prêt')+'</button></div>';
+  /* LABO (13/12, lot 4) : statistiques d'usage (promis aux amis : à lire en fin de saison) et bilans de fin de saison */
+  if(x&&x.usage){const ids=Object.keys(x.noms||{});const moy=L=>L&&L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null;const fmt=m=>m==null?'—':m<60?m+' min':Math.round(m/6)/10+' h';
+    h+='<details class="panneau"><summary><b>Statistiques d\'usage</b> <small>à lire en fin de saison, comme promis</small></summary><table class="lg-suivi"><tr><th>Club</th><th>Délai moyen de validation</th><th>Écrans les plus ouverts</th></tr>'
+      +ids.map(id=>{const u=x.usage[id]||{};const E=Object.entries(u.ecrans||{}).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,n])=>esc(k)+' ('+n+')').join(', ');return'<tr><td>'+esc(x.noms[id])+'</td><td>'+fmt(moy(u.delais))+'</td><td>'+(E||'—')+'</td></tr>'}).join('')+'</table></details>'}
+  if(x&&x.bilans&&Object.keys(x.bilans).length&&typeof BILAN_QUESTIONS!=='undefined'){const B=Object.values(x.bilans);
+    h+='<details class="panneau"><summary><b>Bilans de fin de saison</b> <small>'+B.length+' réponse(s)</small></summary>'+BILAN_QUESTIONS.map(Q=>{const n={};B.forEach(b=>{const v=b.rep&&b.rep[Q.id];(Array.isArray(v)?v:v?[v]:[]).forEach(c=>{n[c]=(n[c]||0)+1})});
+      const L=Object.entries(n).sort((a,b)=>b[1]-a[1]);return'<p><b>'+esc(Q.q)+'</b><br>'+(L.length?L.map(([c,k])=>esc(c)+' : '+k).join(' · '):'<small>personne</small>')+'</p>'}).join('')+'</details>'}
+  return h;
 }
 function vueLoi(){
   const E=LG.L.etat||{};const ch=E.loisChoix||[];

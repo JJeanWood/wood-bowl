@@ -298,6 +298,16 @@ function appliquerAction(S,T,a){
   courant(S);const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
   switch(a.k){
     /* LABO (13/12) : « Je ne comprends pas clairement » */
+    /* LABO (13/12, lot 4) : paris, pronostics, déclarations, pactes, vote, bilan, statistiques d'usage */
+    case'pari':{const e=parier(S,T,Math.floor(Number(a.m)),a.choix,a.mise);return e?ko(e):ok('Pari enregistré.')}
+    case'annulerPari':{const e=annulerPari(S,T);return e?ko(e):ok()}
+    case'pronos':{const e=pronostiquer(S,T,a.liste);return e?ko(e):ok()}
+    case'declaration':{const e=declarer(S,T,a.v);return e?ko(e):ok()}
+    case'pacte':{const e=proposerPacte(S,T,Math.floor(Number(a.avec)));return e?ko(e):ok('Proposition envoyée.')}
+    case'pacteRep':{const e=repondrePacte(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok()}
+    case'vote':{const e=voter(S,T,String(a.id||''));return e?ko(e):ok('Votre voix est comptée.')}
+    case'bilan':{const e=repondreBilan(S,T,a.rep);return e?ko(e):ok('Merci pour vos réponses !')}
+    case'vu':{const u=((S.usage=S.usage||{})[T.id]=S.usage[T.id]||{ecrans:{},delais:[]});const k=String(a.ecran||'').replace(/[^a-zà-ÿ ]/gi,'').slice(0,24);if(k)u.ecrans[k]=(u.ecrans[k]||0)+1;return ok()}
     /* LABO (13/12) : la validation tacite (« si je ne touche à rien, je suis d'accord ») */
     case'tacite':{g.tacite=!!a.v;return ok(g.tacite?'Noté : sans geste de votre part, vous serez compté comme prêt 6 h après le début de chaque étape.':'Noté : on attendra votre validation.')}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
@@ -384,6 +394,7 @@ function vuePour(S,id){
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */
   try{const s=S.srv;if(s&&s.phase!=='draft'){const cle=(s.phase==='inter'?'inter':s.etape)+'-'+s.version,H=humains(S);V.nbPrets={n:H.filter(T=>(s.valides||[]).some(x=>x.cle===cle&&x.club===T.id)).length,tot:H.length}}}catch(e){}
+  delete V.usage;delete V.bilans;if(V.vote){V.vote.nb=Object.keys(V.vote.voix||{}).length;V.vote.moi=(V.vote.voix||{})[id]||null;delete V.vote.voix} /* LABO (13/12) : statistiques, bilans et voix restent au serveur */
   delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);

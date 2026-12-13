@@ -341,6 +341,8 @@ async function demande(db,uid,q,now){
         const cle=(s.phase==='draft'?'draft-'+S.draft.tour:s.phase==='inter'?'inter':s.etape)+'-'+s.version;
         s.valides=(s.valides||[]).filter(x=>x.cle===cle);if(!s.valides.some(x=>x.club===moi.club_index))s.valides.push({cle,club:moi.club_index});G(S,S.teams[moi.club_index]).valide=cle;
         ajusterTacite(S,now,Object.assign({},RYTHME,S.reglages||{}));
+        /* LABO (13/12) : statistiques d'usage (le délai entre l'ouverture de l'étape et la validation, en minutes) */
+        if(s.debut){const u=((S.usage=S.usage||{})[moi.club_index]=S.usage[moi.club_index]||{ecrans:{},delais:[]});u.delais=(u.delais||[]).concat(Math.round((now-s.debut)/60000)).slice(-60)}
         const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id),reste=H.filter(id=>!s.valides.some(x=>x.club===id));return{ok:true,draft:s.phase==='draft',tous:!reste.length,reste,tot:H.length,cle,phase:s.phase,etape:s.etape}});
       if(r.erreur)return r;
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
@@ -447,7 +449,9 @@ async function demande(db,uid,q,now){
       const{etat:S}=await db.etat(L.id);if(!S)return ko('La partie n\'a pas encore commencé.');
       const tour=S.encheres&&S.encheres.tour;const mises=tour?await db.encheres(L.id,tour):[];
       const ord=S.phase==='saison'?await db.ordres(L.id,S.srv.version+1):{};
-      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,valide:(S.srv.valides||[]).some(x=>x.club===c.club_index),vu:c.dernier_passage||null})),mode:(S.reglages&&S.reglages.mode)||'fixe'}}
+      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,valide:(S.srv.valides||[]).some(x=>x.club===c.club_index),vu:c.dernier_passage||null})),mode:(S.reglages&&S.reglages.mode)||'fixe',
+        /* LABO (13/12) : statistiques d'usage et bilans de fin de saison, pour le commissaire seulement */
+        usage:S.usage||{},bilans:S.bilans||{},noms:Object.fromEntries(S.teams.filter(T=>T.humain).map(T=>[T.id,T.court]))}}
     case'happening':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
       return modifier(db,L.id,S=>{const m=happening(S,S.teams[q.club],q.happening);return m?{erreur:m}:{ok:true}})}
   }

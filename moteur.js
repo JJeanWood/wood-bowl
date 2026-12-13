@@ -1128,6 +1128,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(t.length){c.mage=best(t);c.mageBanc=false}else if(b.length){c.mage=best(b);c.mageBanc=true}});
   C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
   /* LABO (13/12) : « Rien à perdre » : le dernier du classement qui affronte un club du podium joue libéré (+5 % en attaque) */
+  C.forEach(c=>{if(S&&S._traitre&&S._traitre[c.T.id]){c.mAtt*=1.05;c.etats=c.etats.concat(['Coup de poignard'])}});
   C.forEach((c,i)=>{if(rienAPerdre(S,c.T,C[1-i].T)){c.mAtt*=1.05;c.etats=c.etats.concat(['Rien à perdre'])}});
   /* LABO : la rivalité entre les deux clubs (plus de coups) */
   {const rv=rivNiv(S,TA.id,TB.id);C[0].rival=C[1].rival=rv}
@@ -1705,7 +1706,9 @@ function jouerJournee(S,ordres){
   const pr=po||jour>=S.calendrier.length-2; /* les deux dernières journées (et les playoffs) se jouent sous pression */
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
+  if(S.multi)preparerPactes(S,jour);
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
+  reglerSocial(S,jour,resultats);
   /* LABO : la mémoire de Barrigou (clubs déjà affrontés cette saison, et ceux qui ont blessé un de ses coéquipiers) */
   resultats.forEach(r=>[0,1].forEach(s=>{const T=S.teams[s?r.ext:r.dom],adv=s?r.dom:r.ext;const e=T.joueurs.find(p=>p.pv==='memoire'&&!p.mort);if(!e)return;
     if(!e.mem||e.mem.saison!==S.saison)e.mem={saison:S.saison,vus:[],rancune:[]};if(!e.mem.vus.includes(adv))e.mem.vus.push(adv);
@@ -1807,7 +1810,8 @@ function lancerPO(S,cl){
   /* le premier de la ligue et la Lanterne rouge */
   const prem=S.teams[ids[0]],der=S.teams[ids[ids.length-1]];
   prem.pop=Math.min(100,(prem.pop||0)+5);palmares(S,prem,'Premier de la ligue (Bol de Bois)');
-  palmares(S,der,'Cuillère de bois (dernier de la ligue)');S.lanterne={club:der.id,champion:prem.id,saison:S.saison,revanche:false,pepite:false};
+  palmares(S,der,'Cuillère de bois (dernier de la ligue)');
+  tropheesSaison(S);S.lanterne={club:der.id,champion:prem.id,saison:S.saison,revanche:false,pepite:false};
 }
 const rangPO=(S,id)=>S.po.cl.indexOf(id);
 /* qui passe ? (aller-retour : on additionne les buts du match aller) */
@@ -1949,6 +1953,92 @@ function jouerAmical(S,ordres){
   return out;
 }
 /* comptes, ferveur, dettes et gazette d'un club humain après sa journée */
+
+/* ================= LABO (13/12, lot 4) : la vie sociale de la ligue =================
+   Paris (un par journée, sur un match où l'on ne joue pas, 5 po au plus, le bookmaker gobelin garde 10 %),
+   pronostics sans argent (classement des devins), déclarations d'avant-match, pactes entre coachs,
+   trophées de fin de saison, action de la saison votée par tous, bilan de fin de saison à cocher, statistiques d'usage. */
+const PARI_MAX=5;
+function forceClub(T){const P=onzeDe(T).tit.filter(p=>!p.temp);return P.length?P.reduce((s,p)=>s+notePoste(p),0)/P.length:50}
+/* les cotes d'un match de la journée : favori payé peu, outsider payé gros (marge du bookmaker : 10 %) */
+function cotesMatch(S,jour,m){const M=S.calendrier[jour]&&S.calendrier[jour][m];if(!M)return null;const A=S.teams[M[0]],B=S.teams[M[1]];
+  /* réglé par simulation (13/12, 1 200 matchs) : l'avantage du terrain pèse, l'écart de niveau un peu moins qu'on ne croit */
+  const d=clamp((forceClub(A)+2-forceClub(B))/8,-3,3);let pH=.47+.042*d,pA=.33-.038*d,pN=Math.max(.14,1-pH-pA);const t=pH+pA+pN;pH/=t;pA/=t;pN/=t;
+  const c=x=>Math.max(1.1,Math.round(.9/x*10)/10);return{'1':c(pH),'N':c(pN),'2':c(pA)}}
+const issueMatch=r=>r.score[0]>r.score[1]?'1':r.score[0]<r.score[1]?'2':'N';
+function parier(S,T,m,choix,mise){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pari pour l\'instant.';
+  const M=S.calendrier[jour]&&S.calendrier[jour][m];if(!M)return'Match introuvable.';if(M[0]===T.id||M[1]===T.id)return'On ne parie pas sur son propre match.';
+  if(!['1','N','2'].includes(choix))return'Pari invalide.';mise=Math.floor(Number(mise)||0);if(mise<1||mise>PARI_MAX)return'La mise va de 1 à '+PARI_MAX+' po.';
+  const ancien=g.pari&&g.pari.jour===jour?g.pari:null;const dispo=T.or+(ancien?ancien.mise:0);if(dispo<mise)return'Il vous faut '+mise+' po.';
+  if(ancien)T.or+=ancien.mise;const cote=cotesMatch(S,jour,m)[choix];T.or-=mise;g.pari={jour,m,choix,mise,cote};return null}
+function annulerPari(S,T){const g=G(S,T);if(g.pari&&g.pari.jour===(S.jour||0)){T.or+=g.pari.mise;g.pari=null;return null}return'Aucun pari en cours.'}
+function pronostiquer(S,T,liste){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pronostic pour l\'instant.';const L={};
+  (S.calendrier[jour]||[]).forEach((M,m)=>{const c=liste&&liste[m];if(['1','N','2'].includes(c)&&M[0]!==T.id&&M[1]!==T.id)L[m]=c});g.pronos={jour,L};return null}
+const DECL={chambre:['{moi} va manger {adv} tout cru. Prévenez leur kiné.','J\'ai déjà réservé la taverne pour fêter ça. {adv} peut venir, ils paieront la tournée.','{adv} ? Connais pas. On verra s\'ils existent encore après le match.'],
+  respect:['Respect à {adv}. Ce sera un beau match, que le meilleur gagne.','{adv} joue bien au ballon. Il faudra être sérieux.','Grand respect pour {adv}. Mais on vient pour gagner.'],
+  mystere:['Je ne dirai rien. Mais regardez bien la douzième minute.','Nous avons préparé quelque chose. Je n\'en dirai pas plus.','Ils croient savoir ce qu\'on va faire. Ils se trompent.']};
+function declarer(S,T,v){if(!DECL[v])return'Déclaration inconnue.';const pm=prochainMatch(S,T);if(!pm)return'Pas de match en vue.';
+  const t=pick(DECL[v]).replace(/\{moi\}/g,T.court).replace(/\{adv\}/g,pm.adv.court);((S.decl=S.decl||{})[S.jour||0]=S.decl[S.jour||0]||{})[T.id]={v,t};return null}
+const declDe=(S,id,jour)=>((S.decl||{})[jour==null?(S.jour||0):jour]||{})[id]||null;
+/* les pactes : deux coachs promettent de jouer propre l'un contre l'autre (pas de consigne brutale, aucune cible) jusqu'à leur prochain match */
+function proposerPacte(S,T,avec){const B=S.teams[avec];if(!B||!estH(B)||B===T)return'Pacte impossible.';const L=S.pactes=(S.pactes||[]).filter(x=>x.saison===S.saison&&!x.fini);
+  if(L.some(x=>(x.a===T.id&&x.b===avec)||(x.a===avec&&x.b===T.id)))return'Un pacte existe déjà entre vous.';L.push({a:T.id,b:avec,saison:S.saison,ok:false,fini:false});return null}
+function repondrePacte(S,T,de,oui){const x=(S.pactes||[]).find(x=>x.a===de&&x.b===T.id&&!x.ok&&!x.fini);if(!x)return'Pas de proposition.';if(oui){x.ok=true;ligueNews(S,'Pacte signé : '+S.teams[x.a].court+' et '+T.court+' promettent de jouer propre lors de leur prochain match.')}else x.fini=true;return null}
+/* avant les matchs : qui trahit son pacte ? (le traître gagne l'effet de surprise : +5 % en attaque) */
+function preparerPactes(S,jour){S._traitre={};(S.pactes||[]).forEach(x=>{if(!x.ok||x.fini||x.saison!==S.saison)return;const M=(S.calendrier[jour]||[]).find(m=>(m[0]===x.a&&m[1]===x.b)||(m[0]===x.b&&m[1]===x.a));if(!M)return;
+  x.jour=jour;x.traitres=[x.a,x.b].filter(id=>{const c=G(S,S.teams[id]).choix||{},adv=id===x.a?x.b:x.a;return c.consigne==='brutal'||Object.values(c.ordres||{}).some(o=>o&&o.k==='cible'&&S.teams[adv].joueurs.some(p=>p.id===o.id))});
+  x.traitres.forEach(id=>{S._traitre[id]=true})})}
+/* après les matchs : paris, pronostics, déclarations, pactes */
+function reglerSocial(S,jour,resultats){const H=humains(S);const ligne=(T,t)=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)};
+  H.forEach(T=>{const g=G(S,T);
+    if(g.pari&&g.pari.jour===jour){const P=g.pari,M=S.calendrier[jour][P.m],r=M&&resultats.find(r=>r.dom===M[0]&&r.ext===M[1]);if(r){const nom=S.teams[M[0]].court+' – '+S.teams[M[1]].court,ch={'1':'victoire de '+S.teams[M[0]].court,'N':'match nul','2':'victoire de '+S.teams[M[1]].court}[P.choix];
+      if(issueMatch(r)===P.choix){const gain=Math.round(P.mise*P.cote);T.or+=gain;g.parisGain=(g.parisGain||0)+gain-P.mise;ligne(T,'Le bookmaker gobelin vous paie '+gain+' po : votre pari ('+ch+' dans '+nom+', '+P.mise+' po à '+String(P.cote).replace('.',',')+') était le bon.')}
+      else{g.parisGain=(g.parisGain||0)-P.mise;ligne(T,'Pari perdu ('+ch+' dans '+nom+') : le bookmaker gobelin garde vos '+P.mise+' po en ricanant.')}}g.pari=null}
+    if(g.pronos&&g.pronos.jour===jour){let n=0,tot=0;Object.entries(g.pronos.L).forEach(([m,c])=>{const M=S.calendrier[jour][+m],r=M&&resultats.find(r=>r.dom===M[0]&&r.ext===M[1]);if(r){tot++;if(issueMatch(r)===c)n++}});
+      if(tot){const d=g.devin=g.devin&&g.devin.saison===S.saison?g.devin:{saison:S.saison,pts:0,n:0};d.pts+=n;d.n+=tot;ligne(T,'Vos pronostics : '+n+' sur '+tot+' justes ('+d.pts+' points de devin cette saison).')}g.pronos=null}});
+  /* les déclarations : qui avait raison ? */
+  const D=(S.decl||{})[jour];if(D)resultats.forEach(r=>[0,1].forEach(i=>{const id=i?r.ext:r.dom,d=D[id];if(!d)return;const T=S.teams[id],A=S.teams[i?r.dom:r.ext],a=r.score[i],b=r.score[1-i];
+    const v=d.v==='chambre'?(a>b?'Il avait raison, et il le fera savoir.':a<b?'Il a mangé son chapeau. Avec la plume.':'Ni raison ni tort : match nul, et ça ne lui plaît pas.'):d.v==='respect'?(a>=b?'Le respect, ça paie.':'Le respect n\'a pas suffi.'):(a>b?'Le mystère a payé.':'Le mystère reste entier, le score aussi.');
+    const t='Avant le match, '+T.court+' avait déclaré : « '+d.t+' » ('+a+'-'+b+' contre '+A.court+'). '+v;if(estH(T))ligne(T,t);if(estH(A))ligne(A,t);if(S.multi&&estH(T)&&d.v==='chambre')ligueNews(S,t)}));
+  if(S.decl)Object.keys(S.decl).forEach(k=>{if(+k<jour-1)delete S.decl[k]});
+  /* les entraîneurs de l'ordinateur parlent aussi à la presse (pour la journée suivante) */
+  if(S.calendrier[jour+1]){const dj=S.jour;S.jour=jour+1;S.teams.forEach(T=>{if(!estH(T)&&R()<.45)declarer(S,T,pick(['chambre','chambre','respect','mystere']))});S.jour=dj}
+  /* les pactes joués */
+  (S.pactes||[]).forEach(x=>{if(!x.ok||x.fini||x.jour!==jour)return;x.fini=true;const A=S.teams[x.a],B=S.teams[x.b];
+    if(!x.traitres.length){[A,B].forEach(T=>{T.pop=Math.min(100,(T.pop||0)+2);ligne(T,'Pacte respecté avec '+(T===A?B:A).court+' : un match propre, et le public a applaudi (+2 de ferveur).')});ligueNews(S,'Pacte tenu : '+A.court+' et '+B.court+' ont joué propre, comme promis.')}
+    else{const tr=x.traitres.map(id=>S.teams[id]);tr.forEach(T=>{T.pop=Math.max(0,(T.pop||0)-3)});const noms=tr.map(T=>T.court).join(' et ');
+      ligueNews(S,'Trahison ! '+noms+(tr.length>1?' ont':' a')+' rompu le pacte signé. Toute la ligue s\'en souviendra.');[A,B].forEach(T=>ligne(T,tr.includes(T)?'Vous avez trahi le pacte : effet de surprise (+5 % en attaque), mais le public n\'aime pas ça (−3 de ferveur).':(T===A?B:A).court+' a trahi le pacte. La gazette en fait sa une.'))}});
+  S._traitre=null}
+/* fin de la saison régulière : les trophées variés */
+function tropheesSaison(S){const H=humains(S);const out=[];const tous=[];S.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.temp)tous.push({p,T})}));
+  const top=(f,min)=>{let b=null;tous.forEach(o=>{const v=f(o.p);if(v>=(min||1)&&(!b||v>b.v))b={o,v}});return b};
+  const add=(nom,b,txt)=>{if(!b)return;out.push({nom,joueur:b.o.p.nom,club:b.o.T.court,txt:txt(b)});palmares(S,b.o.T,nom+' : '+b.o.p.nom)};
+  add('Le Gourdin d\'or (meilleur boucher)',top(p=>p.sv||0,2),b=>b.v+' adversaires envoyés à l\'infirmerie');
+  add('Le Soulier de bronze (meilleur buteur)',top(p=>p.sb||0,2),b=>b.v+' buts');
+  add('La Chope de la fidélité',top(p=>p.saisons||0,2),b=>b.v+' saisons au club');
+  {const f=top(p=>p.cout>=20&&p.arr!=null&&p.arr<=30?Math.round(p.cout/Math.max(1,(p.sm||0)+(p.sb||0)*3)):0,3);add('Le Navet d\'argent (flop du mercato)',f,b=>'acheté '+b.o.p.cout+' po, pour '+(b.o.p.sm||0)+' match(s) et '+(b.o.p.sb||0)+' but(s)')}
+  {let b=null;H.forEach(T=>{const d=G(S,T).devin;if(d&&d.saison===S.saison&&d.pts>0&&(!b||d.pts>b.d.pts))b={T,d}});if(b){out.push({nom:'La Boule de cristal (devin de la saison)',joueur:'',club:b.T.court,txt:b.d.pts+' pronostics justes'});palmares(S,b.T,'Devin de la saison')}}
+  {let b=null;H.forEach(T=>{const x=G(S,T).parisGain||0;if(x>0&&(!b||x>b.x))b={T,x}});if(b)out.push({nom:'Le Sac du bookmaker (meilleur parieur)',joueur:'',club:b.T.court,txt:'+'+b.x+' po de bénéfice'})}
+  S.trophees={saison:S.saison,liste:out};out.forEach(t=>ligueNews(S,'Trophée : '+t.nom+' pour '+(t.joueur?t.joueur+' ('+t.club+')':t.club)+', '+t.txt+'.'));
+  /* les candidats à l'action de la saison, pour le vote */
+  const C=[];const h=(S.hist||[]).filter(x=>x.s===S.saison);
+  const ecart=h.slice().sort((a,b)=>Math.abs(b.sc[0]-b.sc[1])-Math.abs(a.sc[0]-a.sc[1]))[0];if(ecart)C.push({id:'ecart',t:'La correction : '+S.teams[ecart.d].court+' '+ecart.sc[0]+'-'+ecart.sc[1]+' '+S.teams[ecart.e].court+' (journée '+(ecart.j+1)+')'});
+  const fou=h.slice().sort((a,b)=>(b.sc[0]+b.sc[1])-(a.sc[0]+a.sc[1]))[0];if(fou&&fou!==ecart)C.push({id:'fou',t:'Le match fou : '+S.teams[fou.d].court+' '+fou.sc[0]+'-'+fou.sc[1]+' '+S.teams[fou.e].court+' (journée '+(fou.j+1)+')'});
+  (S.morts||[]).filter(m=>m.saison===S.saison).slice(-2).forEach((m,i)=>C.push({id:'mort'+i,t:'La tragédie : la mort de '+m.nom+' ('+m.club+'), journée '+m.jour}));
+  out.slice(0,2).forEach((t,i)=>C.push({id:'tr'+i,t:t.nom.replace(/ \(.*\)/,'')+' : '+(t.joueur||t.club)+', '+t.txt}));
+  S.vote={saison:S.saison,candidats:C.slice(0,5),voix:{}};return out}
+function voter(S,T,id){if(!S.vote||!S.vote.candidats.some(c=>c.id===id))return'Ce vote est clos.';S.vote.voix[T.id]=id;return null}
+function depouillerVote(S){const V=S.vote;if(!V||V.fini)return;V.fini=true;const n={};Object.values(V.voix).forEach(id=>{n[id]=(n[id]||0)+1});const best=V.candidats.slice().sort((a,b)=>(n[b.id]||0)-(n[a.id]||0))[0];
+  if(best&&n[best.id]){V.gagnant=best.id;ligueNews(S,'L\'action de la saison '+V.saison+', votée par les coachs ('+n[best.id]+' voix) : '+best.t+'.')}}
+/* le bilan de fin de saison, à cocher (rien à écrire) */
+const BILAN_QUESTIONS=[{id:'garder',q:'Ce que je garde à tout prix',choix:['La gazette','Les enchères','La préparation du match','Les légendes','Le direct du match','Les primes sur la tête','Les paris et pronostics','Les missions de rachat','Les échanges entre amis','Les stages','Le stade','Le staff'],multi:true},
+  {id:'couper',q:'Ce que je couperais sans regret',choix:['Les états d\'équipe','Les plans de signature','Les notes cachées','Le staff','Le stade','Les sponsors','Les rancunes','Les pactes','Les paris'],multi:true},
+  {id:'temps',q:'Le temps que je passe par journée',choix:['Moins de 2 minutes','2 à 5 minutes','5 à 15 minutes','Plus de 15 minutes']},
+  {id:'regles',q:'Les règles, pour moi',choix:['Claires','Un peu trop nombreuses','Beaucoup trop nombreuses']},
+  {id:'rythme',q:'Le rythme des journées',choix:['Trop lent','Bien','Trop rapide']},
+  {id:'envie',q:'Envie de rejouer une saison',choix:['Oui, vite !','Oui','Bof','Non']}];
+function repondreBilan(S,T,rep){if(!rep||typeof rep!=='object')return'Réponses vides.';const o={};BILAN_QUESTIONS.forEach(Q=>{const v=rep[Q.id];if(Q.multi){if(Array.isArray(v))o[Q.id]=v.filter(x=>Q.choix.includes(x)).slice(0,12)}else if(Q.choix.includes(v))o[Q.id]=v});
+  (S.bilans=S.bilans||{})[T.id]={saison:S.saison,rep:o};return null}
 /* LABO (13/12) : les missions de rachat, pour les clubs humains du dernier tiers du classement, un match sur trois */
 const MISSIONS_RACHAT={victoire:{txt:'Gagner le prochain match',po:20},zero:{txt:'Ne pas encaisser de but au prochain match',po:25},trois:{txt:'Marquer au moins 2 buts au prochain match',po:20},podium:{txt:'Ne pas perdre contre un club du podium',po:30}};
 function nouvelleMission(S,T,g,jour){if(!S.calendrier||jour>=S.calendrier.length||jour<2||(S.po&&jour>=S.po.debut))return;if(g.missionJ!=null&&jour-g.missionJ<3)return;
@@ -2822,7 +2912,8 @@ function accepterOffre(S,k,M){
   I.journal.push(p.nom+' part à '+T.court+(q?' contre '+q.nom:'')+(o.po?(q?' et ':' contre ')+o.po+' po':''));
   return null;
 }
-function nouvelleSaison(S){try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}catch(e){} /* LABO : l'album constate les départs de l'intersaison */
+function nouvelleSaison(S){try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}catch(e){}
+  if(S.vote&&S.multi)depouillerVote(S); /* LABO (13/12) : l'action de la saison, votée par les coachs */ /* LABO : l'album constate les départs de l'intersaison */
   const H=humains(S);
   S.saison++;S.jour=0;S.fini=false;S.phase='saison';delete S.po;
   /* LABO : l'ancien joueur devenu entraîneur touche son salaire à partir de sa deuxième saison */
