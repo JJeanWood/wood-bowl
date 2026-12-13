@@ -5,7 +5,7 @@ const fs=require('fs');
 const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn {revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
+  '\nreturn {effPlaces,places,placeBanc,EPS_PL,revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
 let erreurs=0,nbSolid=0,nbDeparts=0,nbPO=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
@@ -33,7 +33,7 @@ function partie(E,seed,nH,taille,o){
   verifier(r2.fin===true&&S.phase==='saison','la saison démarre après le 2e tour');
   H.forEach((T,i)=>{
     verifier(T.or>=0&&T.or<=budget,'caisse après draft entre 0 et le budget : '+T.or);
-    verifier(T.joueurs.length>=5&&T.joueurs.length<=E.MAX_EFFECTIF,'effectif après draft entre 5 et 8 : '+T.joueurs.length);
+    verifier(E.effPlaces(T)>=5&&E.effPlaces(T)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif après draft entre 5 et '+E.MAX_EFFECTIF+' places : '+E.effPlaces(T));
     const paye=r1.ventes.concat(r2.ventes).filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);
     verifier(orAvant[i]-paye===T.or,'comptes de la draft justes pour '+T.nom);
   });
@@ -48,7 +48,7 @@ function partie(E,seed,nH,taille,o){
       /* mercato */
       const M=[];H.forEach(T=>{if(alea()<.6)S.marche.slice().sort(()=>alea()-.5).slice(0,ri(1,3)).forEach(p=>{const m=Math.round(E.plancherDe(p)*(1+alea()*.8));const e=E.miseValide(S,T,p.id,m);if(!e||alea()<.2)M.push({club:T.id,joueur:p.id,montant:m})})});
       const av=H.map(T=>T.or);const rm=E.depouillerMercato(S,M);nbVentes+=rm.ventes.length;
-      H.forEach((T,i)=>{const paye=rm.ventes.filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);verifier(av[i]-paye===T.or,'comptes du mercato justes');verifier(T.joueurs.filter(p=>!p.pret).length<=E.MAX_EFFECTIF,'effectif plafonné après mercato (prêts d urgence à part)')});
+      H.forEach((T,i)=>{const paye=rm.ventes.filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);verifier(av[i]-paye===T.or,'comptes du mercato justes');verifier(E.places(T.joueurs.filter(p=>!p.pret&&!p.mort),E.placeBanc)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif plafonné après mercato (prêts d urgence à part)')});
       verifier(S.marche.length===0,'marché fermé après dépouillement');
       /* gestion */
       H.forEach(T=>{const g=E.G(S,T);
@@ -117,7 +117,7 @@ function partie(E,seed,nH,taille,o){
       const ia=S.teams.find(X=>!E.estH(X));if(ia&&alea()<.5)E.appliquerAction(S,T,{k:'echangeIA',cible:ia.joueurs[0].id,donne:[T.joueurs[0].id],po:ri(0,20)});
       const g=E.G(S,T);if(g.offresSponsor.length)E.appliquerAction(S,T,{k:'sponsor',id:g.offresSponsor[0]})});
     E.depouillerMercato(S,H.map(T=>({club:T.id,joueur:(S.marche[T.id%Math.max(1,S.marche.length)]||{}).id,montant:30})));
-    H.forEach(T=>verifier(T.joueurs.length>=E.MIN_EFFECTIF&&T.joueurs.length<=E.MAX_EFFECTIF,'effectif entre 5 et 8 à l\'intersaison : '+T.joueurs.length+' ('+T.nom+')'));
+    H.forEach(T=>verifier(E.effPlaces(T)>=E.MIN_EFFECTIF-E.EPS_PL&&E.effPlaces(T)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif entre '+E.MIN_EFFECTIF+' et '+E.MAX_EFFECTIF+' places à l\'intersaison : '+E.effPlaces(T)+' ('+T.nom+')'));
     E.nouvelleSaison(S);
     verifier(S.phase==='saison'&&S.jour===0&&S.teams.every(T=>T.j===0),'nouvelle saison lancée');
   }

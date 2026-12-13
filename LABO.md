@@ -712,3 +712,13 @@ Tout est encore dans le code ; voici les endroits à toucher, dans l'ordre (exem
 
 ## Garde-fou solo / ligue (12/12/2026)
 `node multijoueur/test_double_chemin.js` vérifie que chaque geste de ligue a son cas au serveur, et que chaque action du solo qui touche à la caisse ou à l'effectif passe par `LigueSolo` (ou est notée solo seulement, avec la raison). Il a trouvé un vrai trou : en ligue, la décision sur un joueur qui demande à partir (promettre, vendre, laisser filer) ne changeait que l'écran du joueur. Elle passe maintenant par le serveur (`depart`).
+
+## Les rats (13/12/2026, idée de Juju)
+- Pouvoir du peuple : **une demi-place**. Un rat ne prend qu'une demi-place sur le terrain (jusqu'à 12 rats en jeu) et dans l'effectif (20 rats pour 10 places) ; à 60 de spécialité (« Nuée »), un tiers de place dans l'effectif. Chaque rat compte pour un demi-joueur dans la force de l'équipe. Salaire divisé par deux.
+- Tout ce qui comptait des joueurs compte des places : composition (« En jeu 5,5 / 6 »), effectif (« 9,5 / 10 places »), draft, mercato, échanges, prêts d'urgence, stagiaires (un « raton stagiaire » bouche une demi-place).
+- Un joueur entier qui remplace un rat fait aussi sortir le rat le plus faible.
+- Profil : force 44, vitesse 63, adresse 48 ; surtout des coureurs. Alliés gobelins, rivaux halfelins (« Le garde-manger », −4 % en attaque). « Le Nid » : 6 rats titulaires ou plus, +4 % partout.
+- Magicien : « Déferlante » (+7 % en attaque, +1 % de plus par rat sur le terrain, jusqu'à 8).
+- Légendes : L45 Sa Majesté Raton Ier (passeur, le Roi des Rats : +1,2 % par rat titulaire, jusqu'à +12 %), L46 Mère Vermine (cogneuse, la Nichée : ses rats blessés guérissent deux fois plus vite).
+- Équilibrage (500 matchs contre une équipe mixte de même niveau) : 12 rats 1,27 point par match, 6 rats + 3 joueurs 1,48 ; repères : équipe mixte 1,41, 100 % humains 1,17, 100 % orques 0,95.
+- Sans rats, le moteur donne exactement les mêmes matchs qu'avant (test de non-régression sur 6 parties de 3 saisons).

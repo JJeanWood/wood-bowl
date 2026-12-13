@@ -2150,3 +2150,4 @@ html.dans-cadre #app{padding-bottom:calc(150px + 30vh)}
 @keyframes tampon{0%{transform:scale(2.4) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(-8deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.direct.secousse,.direct-verdict{animation:none}}
 .partage-une{justify-content:center;margin:12px 0 4px}
+.puce.rat{background:#5a4a3a;color:#f3e6c8}

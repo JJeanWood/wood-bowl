@@ -69,7 +69,7 @@ function charger(){
 }
 const teteOk=(race,t)=>typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-cadre')}catch(e){document.documentElement.classList.add('dans-cadre')}
-const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
+const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1',rat:'rat/m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
 const img=(race,tete)=>'img/'+teteOk(race,tete)+'.jpg';
 const tableau=(race,tete)=>'img/tableau/'+teteOk(race,tete)+'.jpg';
 const moiT=()=>S.teams[0];
@@ -211,6 +211,7 @@ const etoiles=n=>'<span class="etoiles" aria-label="'+n+' sur 5"'+aide(AIDE.pote
 function puces(p,opt){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';
   let h=P('poste'+(p.poste==='Magicien'?' mage':''),'poste',(p.poste==='Magicien'?'🪄 ':'')+p.poste)+P('','race',nomPeuple(p))+(p.poste==='Magicien'&&typeof SORTS!=='undefined'&&SORTS[p.race]?'<span class="puce spe mage"'+aide('Sort du magicien : '+SORTS[p.race].nom+'. Sa puissance suit sa magie (spécialité) et grandit avec l\'âge.')+'>✨ '+SORTS[p.race].nom+((p.sp||0)>=25?' · '+NIV_SPE(p.sp):'')+'</span>':(p.sp||0)>=25?'<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+' · '+NIV_SPE(p.sp)+'</span>':'');
+  if(p.race==='rat'&&!p.temp)h+='<span class="puce rat"'+aide('Rat : ne prend qu\'une demi-place sur le terrain, et '+(placeBanc(p)<.4?'un tiers':'une demi')+'-place dans l\'effectif. Il compte pour un demi-joueur.')+'>½ place</span>';
   if(p.mut&&typeof MUTS!=='undefined'&&MUTS[p.mut])h+='<span class="puce mut"'+aide('Créature du Chaos : '+MUTS[p.mut].nom+'. '+MUTS[p.mut].desc)+'>✺ '+MUTS[p.mut].nom+'</span>';
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
@@ -233,6 +234,7 @@ function effetSpe(p){const sp=p.sp||0,tous=n=>n<=1?'chaque match':'environ un ma
   if(p.poste==='Magicien'&&typeof puissanceMage==='function'){const S0=SORTS[p.pv==='archimage'?'humain':p.race]||SORTS.humain;return'Sa magie : '+(p.pv==='archimage'?'deux sorts au choix':'« '+S0.nom+' »')+', à '+Math.round(puissanceMage(p)*100)+' % de puissance (elle grandit avec la spécialité et avec l\'âge). Un sort à chaque mi-temps sur le terrain, un seul depuis le banc (60 %, et l\'arbitre peut le voir). Risque de fiasco : '+Math.round(fiascoMage(p)*100)+' %.'}
   switch(p.race){
     case'chaos':return p.mut&&MUTS[p.mut]?'Créature : '+MUTS[p.mut].nom+'. '+MUTS[p.mut].desc+' Sa spécialité renforce ce pouvoir de '+sp+' % et le fait muter '+(sp>=50?'souvent':'parfois')+' après les matchs.':'Personne ne sait ce que fait cette note. Lui non plus.';
+    case'rat':return'Ne prend qu\'une demi-place sur le terrain et dans l\'effectif'+(sp>=RAT_SP_TIERS?', et seulement un tiers de place dans l\'effectif (spécialité 60 atteinte)':' (un tiers dans l\'effectif à partir de 60 de spécialité)')+'. Il ne compte que pour un demi-joueur.';
     case'halfelin':return'Depuis le banc, ses titulaires récupèrent '+(3+Math.floor(sp/25))+' points de forme de plus après le match. Les coups au hasard le visent deux fois moins.';
     case'humain':return'À chaque séance de spécialité, '+Math.round(35+sp/2)+' % de chances de gagner un point en FOR, en VIT et en ADR. En match : +'+(1.2+sp/50).toFixed(1)+' % en attaque et en défense (3 humains au plus comptent).';
     case'orque':return'Ses charges blessent environ '+(1.25*(1+sp/SPE.orque)).toFixed(1).replace('.',',')+' fois plus que celles d\'un joueur ordinaire, et il charge plus souvent. L\'arbitre le voit un peu plus.';
@@ -400,7 +402,7 @@ function vueVestiaireAncien(){
       +'</div></section>';
   }
   h+='<section class="bloc"><h2>Composition <small>selon vos 6 titulaires</small></h2><div class="panneau">'+blocEtats(moi)+'</div></section>';
-  const{tit,reste}=onzeDe(moi);const marques=moi.joueurs.filter(p=>dispo(p)&&p.titulaire).length;const valides=moi.joueurs.filter(dispo).length;
+  const{tit,reste}=onzeDe(moi);const marques=places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire));const valides=places(moi.joueurs.filter(dispo));
   const out=moi.joueurs.filter(p=>!dispo(p));const ent=S.phase==='saison';
   h+='<section class="bloc"><h2>Effectif <small>'+moi.joueurs.length+' joueurs · '+Math.min(5,tit.length)+' titulaires</small></h2>';
   h+='<div class="tous"><button class="discret or" data-act="auto" title="Choisit 6 titulaires équilibrés : un joueur de métier à chaque place si possible, les plus en forme et les plus forts.">Composition automatique</button></div>';
@@ -409,9 +411,9 @@ function vueVestiaireAncien(){
     +(reste.length?'<p class="soustitre">Banc, dans l\'ordre d\'entrée en jeu</p>'+reste.map((p,i)=>carteJoueur(p,moi,i+1,reste.length,ent)).join(''):'')
     +(out.length?'<p class="soustitre">Indisponibles</p>'+out.map(p=>carteJoueur(p,moi,0,0,ent)).join(''):'')+'</div>';
   if(ent){
-    if(marques<5&&valides>=5)h+='<p class="note alerte">Vous n\'avez désigné que '+pl(marques,'titulaire')+' : les premiers du banc complètent l\'équipe.</p>';
+    if(marques<5&&valides>=5)h+='<p class="note alerte">Vous n\'avez rempli que '+fmtPlaces(marques)+' places sur 6 : les premiers du banc complètent l\'équipe.</p>';
     if(valides<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront l\'équipe. Passez au marché.</p>';
-    if(marques>NB_TIT)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 6 meilleurs débuteront. Retirez-en un.</p>';
+    if(marques>NB_TIT+EPS_PL)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 6 meilleurs débuteront. Retirez-en un.</p>';
     h+='<p class="note">L\'entraînement de chaque joueur est gardé d\'une semaine à l\'autre. La barre claire derrière chaque note montre son plafond : plus on s\'en approche, plus les progrès ralentissent.</p>';
     h+='<button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button>';
   }
@@ -692,7 +694,7 @@ function statutMarche(p){
   return'';
 }
 function carteMarche(p,T){
-  const moi=moiT();const b=kk(moi,'chin','bruit');const prix=prixMarche(S,p);const plein=moi.joueurs.length>=MAX_EFFECTIF;const bloque=huissiers(S)&&!p.gratuit;
+  const moi=moiT();const b=kk(moi,'chin','bruit');const prix=prixMarche(S,p);const plein=effectifPlein(moi,p);const bloque=huissiers(S)&&!p.gratuit;
   return'<div class="carte'+(p.coeur?' coeur':'')+(p.leg?' leg':'')+(p.espece?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Légende de passage au marché ✦</div>':'')+(p.espece?'<div class="bandeau-leg">✦ Un mastodonte se présente ✦</div>':'')+vignette(p,'#7a6650')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+cranes(p.id)+(p.espece?'<div class="coeur-txt" style="color:var(--or);text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600">'+esc(ESPECES[p.espece].nom)+' : '+esc(ESPECES[p.espece].effet)+'</div>':'')+(p.coeur?'<div class="coeur-txt">Coup de cœur de votre chineur</div>':'')+(p.gratuit?'<div class="coeur-txt" style="color:var(--bon)"'+aide('Jeune du pays : le centre de formation vous le propose gratuitement tant que votre effectif compte moins de 7 joueurs, même si la caisse est dans le rouge. Il est faible au départ mais a un gros potentiel, et ne coûte que 1 po par match pendant sa première saison.')+'>Jeune du pays · gratuit</div>':'')+statutMarche(p)+'<div class="puces">'+puces(p)+relationMarche(p)+'</div>'+jaugesJoueur(p,p.vu,p.gratuit?0:(typeof p.flou==='number'?p.flou:b))
     +'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(p.vu.m))+(b?' <span style="opacity:.8">(estimé)</span>':'')+' · '+ageCourt(p)+'</div>'+chezVous(p,p.vu)+'</div>'
     +'<div class="achat"><div class="prix-po num">'+(prix?prix+' po':'Gratuit')+'</div>'+(p.club?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">transfert</div>':p.libre?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">prime d\'embauche</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">'+(p.gratuit?p.sal:salaire(p))+' po/match</div><button class="discret" data-act="acheter" data-id="'+p.id+'" '+((prix>0&&moi.or<prix)||plein||bloque?'disabled':'')+'>Recruter</button></div></div>';
@@ -790,7 +792,7 @@ function blocChine(moi){if(S.multi||S.enLigue||!ouvert('coups'))return'';const g
   if(!chineDispo(S,moi))return h+'<p class="note" style="margin:0">Embauchez un chineur (onglet Club) : il pourra partir chercher pour vous un joueur précis, au niveau de votre équipe.</p></div></section>';
   if(c&&c.trouves){h+='<p style="margin:0 0 8px">'+esc(moi.staff.chin.nom)+' est rentré avec deux candidats '+(c.race?esc(RACES[c.race].pl.toLowerCase())+' ':'')+'au poste de '+c.poste.toLowerCase()+'. Ses notes sont sûres : il les a vus jouer.</p><div class="effectif">'
       +c.trouves.map(p=>'<div class="carte">'+vignette(p,'#c9a227')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><div style="font-size:13px;color:var(--creme-sourde)">'+p.poste+' '+esc(nomPeuple(p).toLowerCase())+' · note '+notePoste(p)+' · FOR '+p.f+' · VIT '+p.v+' · ADR '+p.t+'</div><div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+ageCourt(p)+'</div></div>'
-        +'<div class="achat"><div class="prix-po num">'+prixChine(p)+' po</div><button class="discret or" data-act="chine-signer" data-id="'+p.id+'"'+(moi.or<prixChine(p)||moi.joueurs.length>=MAX_EFFECTIF?' disabled':'')+'>Signer</button></div></div>').join('')
+        +'<div class="achat"><div class="prix-po num">'+prixChine(p)+' po</div><button class="discret or" data-act="chine-signer" data-id="'+p.id+'"'+(moi.or<prixChine(p)||effectifPlein(moi,p)?' disabled':'')+'>Signer</button></div></div>').join('')
       +'</div><p class="note">Vous ne pouvez en signer qu\'un. <button class="lien" data-act="chine-renoncer">Renoncer aux deux</button></p>';
     return h+'</div></section>'}
   if(c){const rest=Math.max(1,c.fin-(S.saison*100+(S.jour||0)));return h+'<p style="margin:0">'+esc(moi.staff.chin.nom)+' est parti chercher '+(c.race?'un '+c.poste.toLowerCase()+' '+esc(RACES[c.race].nom.toLowerCase()):'un '+c.poste.toLowerCase())+'. Retour dans '+pl(rest,'journée')+'.</p></div></section>'}
@@ -817,7 +819,7 @@ function vueMarche(){
   const liste=S.marche.filter(passeFiltres);
   const compact=vueCompacte();h+='<div class="seg vue-marche" style="margin:8px 0"><button data-act="vueMarche" data-v="1" aria-pressed="'+compact+'">Liste compacte</button><button data-act="vueMarche" data-v="0" aria-pressed="'+!compact+'">Cartes détaillées</button></div>';
   h+='<div class="effectif">'+(liste.length?liste.map(p=>compact&&marcheOuvert!==p.id?ligneMarche(p):carteMarche(p)).join(''):'<div class="panneau">Personne ne correspond à ces filtres cette semaine. Élargissez la recherche, ou revenez après la prochaine journée.</div>')+'</div>';
-  h+='<p class="note">'+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge. Les jeunes du pays restent possibles.':moi.joueurs.length>=MAX_EFFECTIF?'Effectif complet ('+MAX_EFFECTIF+' joueurs) : renvoyez quelqu\'un avant de recruter.':'Une recrue arrive tout de suite : elle participe à l\'entraînement et peut jouer dès le prochain match. Ses notes réelles se révèlent à la signature.')+'</p></section>';
+  h+='<p class="note">'+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge. Les jeunes du pays restent possibles.':effectifPlein(moi)?'Effectif complet ('+MAX_EFFECTIF+' joueurs) : renvoyez quelqu\'un avant de recruter.':'Une recrue arrive tout de suite : elle participe à l\'entraînement et peut jouer dès le prochain match. Ses notes réelles se révèlent à la signature.')+'</p></section>';
   return h;
 }
 function vueEchanges(){
@@ -1534,7 +1536,7 @@ function chezVous(p,vu){
 function boutonTiroir(){return(fiche!==null||offre||tiroir||clubVu!==null)?'':'<button class="btn-tiroir" data-act="tiroir" aria-label="Mon équipe" title="Mon équipe">👥</button>'}
 function vueTiroir(){
   const moi=moiT();const L=moi.joueurs.slice().sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)||notePoste(b)-notePoste(a));
-  return'<div class="voile bas" data-act="voile"><div class="tiroir" role="dialog" aria-label="Mon équipe"><div class="tiroir-t"><b>Mon équipe</b><span>'+moi.joueurs.length+' / '+MAX_EFFECTIF+' joueurs · '+masseSalariale(moi)+' po de salaires par match</span><button class="discret" data-act="fermer">Fermer</button></div>'
+  return'<div class="voile bas" data-act="voile"><div class="tiroir" role="dialog" aria-label="Mon équipe"><div class="tiroir-t"><b>Mon équipe</b><span>'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+' joueurs · '+masseSalariale(moi)+' po de salaires par match</span><button class="discret" data-act="fermer">Fermer</button></div>'
     +'<table class="mini-eq"><thead><tr><th></th><th>Joueur</th><th title="Valeur au poste">Val.</th><th>FOR</th><th>VIT</th><th>ADR</th><th>Âge</th></tr></thead><tbody>'
     +L.map(p=>'<tr><td><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span></td><td><button class="lien" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><small>'+p.poste+(p.retraite?' · dernière saison':'')+(dispo(p)?'':' · indisponible')+'</small></td><td class="val">'+notePoste(p)+'</td>'
       +STATS.map(k=>'<td class="r'+rangStat(p,k)+'">'+p[k]+'</td>').join('')+'<td>'+p.age+'</td></tr>').join('')
@@ -1819,7 +1821,10 @@ function echangerJ(T,a,b){/* a et b : deux joueurs disponibles ; on échange leu
   const ra={t:a.titulaire,b:a.auBanc},rb={t:b.titulaire,b:b.auBanc};
   a.titulaire=!!rb.t;b.titulaire=!!ra.t;if(rb.b)a.auBanc=true;else delete a.auBanc;if(ra.b)b.auBanc=true;else delete b.auBanc;
   if(a.titulaire)delete a.auBanc;if(b.titulaire)delete b.auBanc;
-  [T.joueurs[ia],T.joueurs[ib]]=[T.joueurs[ib],T.joueurs[ia]]}
+  [T.joueurs[ia],T.joueurs[ib]]=[T.joueurs[ib],T.joueurs[ia]];
+  /* LABO : un joueur entier qui remplace un rat prend aussi la place d'un second rat (le plus faible sort) */
+  const tit=T.joueurs.filter(x=>dispo(x)&&x.titulaire),entre=a.titulaire?a:b;
+  while(places(tit)>NB_TIT+EPS_PL){const r=tit.filter(x=>x!==entre&&x.race==='rat').sort((x,y)=>puissance(x)-puissance(y))[0]||tit.filter(x=>x!==entre).sort((x,y)=>puissance(x)-puissance(y))[0];if(!r)break;r.titulaire=false;r.auBanc=true;tit.splice(tit.indexOf(r),1);compoMsg=r.nom+' sort aussi : un joueur entier prend la place de deux rats.'}}
 function choisirJ(id){const moi=moiT(),p=moi.joueurs.find(x=>x.id===id);if(!p)return;
   if(selJ===null||selJ===id){selJ=selJ===id?null:id;Son.jouer('bascule');return}
   const a=moi.joueurs.find(x=>x.id===selJ);if(!a){selJ=id;return}
@@ -1897,15 +1902,15 @@ function ongletEquipe(){
   const jeu=vrais.filter(p=>dispo(p)&&p.titulaire),banc=vrais.filter(p=>dispo(p)&&!p.titulaire),out=vrais.filter(p=>!dispo(p));
   let h='<section class="bloc"><div class="compo-barre"><button class="discret or" data-act="auto">Compo du coach</button>'+(annulCompo?'<button class="discret" data-act="annulCompo">↶ Annuler</button>':'')+'<button class="discret" data-act="guide" data-v="compo">Conseils</button></div>';
   h+='<div class="compo-liste">';
-  h+='<div class="zone zone-jeu"><div class="zone-t">En jeu <b class="'+(jeu.length===NB_TIT?'ok':'')+'">'+jeu.length+' / '+NB_TIT+'</b></div>'+enteteCompo
+  h+='<div class="zone zone-jeu"><div class="zone-t">En jeu <b class="'+(Math.abs(places(jeu)-NB_TIT)<EPS_PL?'ok':'')+'">'+fmtPlaces(places(jeu))+' / '+NB_TIT+'</b></div>'+enteteCompo
     +(jeu.length?(moi.ordreLibre?jeu:jeu.sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste))).map(p=>ligneCompo(p,'jeu',0)).join(''):'<p class="zone-vide">Personne : glissez des joueurs ici, ou touchez ▲.</p>')+'</div>';
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';
-  else if(jeu.length<NB_TIT&&S.phase!=='inter')h+='<p class="compo-msg doux">'+pl(NB_TIT-jeu.length,'place vide','places vides')+' : au coup d\'envoi, '+(banc.length?entrantsAuto(moi):'des stagiaires compléteront.')+'</p>';
+  else if(places(jeu)<NB_TIT-EPS_PL&&S.phase!=='inter')h+='<p class="compo-msg doux">'+(NB_TIT-places(jeu)<1-EPS_PL?'Une demi-place vide (assez pour un rat)':pl(Math.round((NB_TIT-places(jeu))*2)/2,'place vide','places vides').replace('.',','))+' : au coup d\'envoi, '+(banc.length?entrantsAuto(moi):'des stagiaires compléteront.')+'</p>';
   compoMsg='';
   h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée</small></div>'
     +(banc.length||out.length?banc.map((p,i)=>ligneCompo(p,'banc',i+1)).join('')+out.map(p=>ligneCompo(p,'banc',0)).join(''):'<p class="zone-vide">Personne sur le banc.</p>')+'</div>';
   h+='</div><p class="note">Touchez ▲ ou ▼ pour faire entrer ou sortir un joueur, ou glissez-le par sa poignée ⠿ (aussi pour changer l\'ordre des joueurs, en jeu comme au banc). Touchez son portrait pour sa fiche complète.</p>';
-  if(S.phase==='saison'&&moi.joueurs.filter(dispo).length<NB_TIT)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
+  if(S.phase==='saison'&&places(moi.joueurs.filter(dispo))<NB_TIT-EPS_PL)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
   h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';
   return h+'</section>';
 }
@@ -2355,7 +2360,7 @@ function action0(b,ev){
       if(p.titulaire){/* le retirer : il passe au banc et le premier remplaçant prend sa place */
         mettreBanc(moi,p);selJ=null}
       else{const choisis=moi.joueurs.filter(x=>dispo(x)&&x.titulaire);
-        if(choisis.length>=NB_TIT){informer('Déjà 6 titulaires','Faites glisser ce joueur sur le titulaire qu\'il doit remplacer : ils échangent leur place.');break}
+        if(places(choisis)+placeDe(p)>NB_TIT+EPS_PL){informer('Équipe complète','Faites glisser ce joueur sur le titulaire qu\'il doit remplacer : ils échangent leur place.');break}
         p.titulaire=true;delete p.auBanc}
       Son.jouer('bascule');break}
     case'annulCompo':annulerCompo();Son.jouer('bascule');break;
@@ -2397,7 +2402,7 @@ function action0(b,ev){
     case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. '+(indemnite(p)?'Vous récupérez '+indemnite(p)+' po et économisez ':tropRecent(p)?'Il doit avoir joué au moins un match pour le club avant que son départ rapporte quelque chose. Vous économisez ':'Son départ ne rapporte rien. Vous économisez ')+p.sal+' po par match.','Renvoyer',()=>{if(moi.joueurs.length>MIN_EFFECTIF){const g=indemnite(p);moi.or+=g;moi.joueurs=moi.joueurs.filter(x=>x!==p);fiche=null;animDepart(p,g)}});break}
     case'acheter':{const p=S.marche.find(p=>p.id===id);if(!p)break;const prix=prixMarche(S,p);
       demander('Recruter '+p.nom+' ?',p.poste+' '+nomPeuple(p).toLowerCase()+'. Prix : <b>'+(prix?prix+' po':'gratuit')+'</b>, puis '+(p.gratuit?p.sal:salaire(p))+' po par match. '+(p.sexe==='f'?'Elle arrive':'Il arrive')+' tout de suite et s\'entraîne avant le prochain match.',(prix?'Recruter pour '+prix+' po':'Signer gratuitement'),()=>{
-        if((!prix||moi.or>=prix)&&moi.joueurs.length<MAX_EFFECTIF&&(p.gratuit||!huissiers(S))){moi.or-=prix;delete p.vu;delete p.coeur;delete p.flou;delete p.demande;delete p.club;delete p.libre;delete p.promesse;delete p.pepite;p.titulaire=false;if(!p.gratuit)p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,prix);moi.joueurs.push(p);varierTetes(moi,p);Son.jouer('piece');
+        if((!prix||moi.or>=prix)&&!effectifPlein(moi,p)&&(p.gratuit||!huissiers(S))){moi.or-=prix;delete p.vu;delete p.coeur;delete p.flou;delete p.demande;delete p.club;delete p.libre;delete p.promesse;delete p.pepite;p.titulaire=false;if(!p.gratuit)p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,prix);moi.joueurs.push(p);varierTetes(moi,p);Son.jouer('piece');
           informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
     case'filtre':filtre=v;break;
     case'sous':{const[a,b2]=v.split(':');sous[a]=b2;if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
@@ -2475,7 +2480,7 @@ function annulerCompo(){const m=moiT(),A=annulCompo;if(!A)return;annulCompo=null
   m.joueurs.forEach(p=>{if(!L.includes(p))L.push(p)});m.joueurs.length=0;L.forEach(p=>m.joueurs.push(p));selJ=null}
 function mettreBanc(T,p){if(!p||!p.titulaire)return false;p.titulaire=false;p.auBanc=true;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreJeu(T,p){if(!p||!dispo(p)||p.titulaire)return false;
-  if(T.joueurs.filter(x=>dispo(x)&&x.titulaire).length>=NB_TIT){compoMsg='Déjà 6 joueurs en jeu : glissez-le sur celui qu\'il doit remplacer, ou sortez-en un d\'abord (▼).';return false}
+  if(!tientDans(T.joueurs.filter(x=>dispo(x)&&x.titulaire),p)){compoMsg='Plus de place sur le terrain : glissez-le sur celui qu\'il doit remplacer, ou sortez-en un d\'abord (▼).';return false}
   p.titulaire=true;delete p.auBanc;return true}
 function placerAvant(T,p,c){const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.splice(T.joueurs.indexOf(c),0,p);return true}
 const versBanc=mettreBanc;

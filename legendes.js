@@ -67,7 +67,9 @@ const LEGENDES=[
  /* LABO (12/12) : les légendes du Chaos */
  {id:'L42',nom:'Vorgath Trois-Cornes',sexe:'m',race:'chaos',poste:'Cogneur',b:[16,8,8],pv:'fournaise',mut:'demon',bio:"Il est sorti d'un volcan en pleine finale. On n'a jamais su s'il était venu jouer ou juste se réchauffer."},
  {id:'L43',nom:'Mère Tentacule',sexe:'f',race:'chaos',poste:'Passeur',b:[6,12,20],pv:'millebras',mut:'tentacule',age:44,bio:"Elle a élevé douze mutants et ne lâche jamais rien. Surtout pas un ballon."},
- {id:'L44',nom:'Le Grand Muté',sexe:'m',race:'chaos',poste:'Cogneur',b:[12,12,10],pv:'metamorphose',mut:'instable',bio:"Personne ne sait à quoi il ressemblera au prochain match. Lui non plus. Il a des cornes, des écailles, une pince et un œil de trop, pour commencer."}
+ {id:'L44',nom:'Le Grand Muté',sexe:'m',race:'chaos',poste:'Cogneur',b:[12,12,10],pv:'metamorphose',mut:'instable',bio:"Personne ne sait à quoi il ressemblera au prochain match. Lui non plus. Il a des cornes, des écailles, une pince et un œil de trop, pour commencer."},
+ {id:'L45',nom:'Sa Majesté Raton Ier',sexe:'m',race:'rat',poste:'Passeur',b:[6,14,14],pv:'roiRats',bio:"Roi autoproclamé de tous les égouts du royaume. Sa couronne vient d'une poubelle de château, ses sujets sont innombrables, et il les connaît tous par leur nom. Enfin, presque."},
+ {id:'L46',nom:'Mère Vermine',sexe:'f',race:'rat',poste:'Cogneur',b:[14,8,8],pv:'nichee',age:41,bio:"Elle a élevé trois cents petits, dont une bonne moitié joue encore. Elle a toujours un bouillon de cave sur le feu, et un coup de queue qui ne pardonne pas."},
 ];
 /* LABO : les légendes des amis. Elles ne sont jamais tirées au hasard : elles arrivent par un happening du créateur.
    Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
@@ -83,6 +85,8 @@ Object.assign(POUVOIRS,{
   archimage:{nom:'Archimagie',desc:"Lance deux sorts par match, même depuis le banc et à pleine puissance (boule de feu, bourrasque ou rune), et l'arbitre ne le voit jamais. Il contre le premier sort d'un magicien adverse. Une fois sur vingt, il se change en crapaud."},
   fournaise:{nom:'Fournaise',desc:"Démon parmi les démons : ses charges blessent beaucoup plus fort (×1,5, en plus de ses cornes). L'arbitre le surveille de près."},
   millebras:{nom:'Mille Bras',desc:"Ses tentacules arrachent le ballon au moment où l'adversaire va marquer : jusqu'à deux fois par match, 3 fois sur 10."},
+  roiRats:{nom:'Le Roi des Rats',desc:"Chaque autre rat titulaire de son équipe lui jure fidélité : +1,2 % en attaque et en défense par rat sur le terrain, jusqu'à +12 %."},
+  nichee:{nom:'La Nichée',desc:"Elle soigne ses petits : les rats blessés de son club guérissent deux fois plus vite, même quand elle est sur le banc."},
   metamorphose:{nom:'Métamorphose',desc:"À chaque coup d'envoi, il devient une autre créature (cornes, tentacules, tête de bouc ou troisième œil) avec son pouvoir, et son corps est toujours dans un bon jour (+6 à +16 % sur toutes ses notes)."},
   loup:{nom:"L'Esprit du loup",desc:"En plus de son cri de guerre, au premier blessé de son camp, son loup mord le fautif (6 fois sur 10) et toute l'équipe attaque plus fort jusqu'à la fin du match (+8 %). Rarement, le loup se trompe de cible."},
   memoire:{nom:"Mémoire d'éléphant",desc:"Il n'oublie rien : +4 % en attaque et en défense contre un club déjà affronté cette saison, +3 % de plus contre un club qui a blessé un de ses coéquipiers. Ça trompe énormément : la Lecture adverse met 20 minutes de plus. Et les adversaires voient des éléphants roses : −5 % en attaque, −7 % s'ils jouent Brutal."},

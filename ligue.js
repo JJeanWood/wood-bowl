@@ -85,7 +85,7 @@ function miseValide(S,T,joueurId,montant){
   if(montant<plancherDe(p))return'Mise minimale pour ce joueur : '+plancherDe(p)+' po.';
   if(montant>T.or)return'Vous ne pouvez pas miser plus que votre caisse ('+T.or+' po).';
   if(S.phase==='draft'&&T.vestiaire)return'Vous venez avec votre club du vestiaire : la draft est réservée aux nouveaux clubs. Vous recruterez au mercato.';
-  if(T.joueurs.length>=MAX_EFFECTIF)return'Effectif complet ('+MAX_EFFECTIF+' joueurs) : libérez une place d\'abord.';
+  if(effectifPlein(T,p))return'Effectif complet ('+MAX_EFFECTIF+' places) : libérez une place d\'abord.';
   if(S.phase!=='draft'&&huissiers(S,T))return'Les huissiers bloquent vos recrutements.';
   return null;
 }
@@ -104,7 +104,7 @@ function depouiller(S,lot,mises){
   });
   const restants=lot.slice(),ventes=[];
   const valables=p=>Object.entries(offres[p.id]||{}).map(([id,montant])=>({T:S.teams[+id],montant}))
-    .filter(o=>o.T.or>=o.montant&&o.T.joueurs.length<MAX_EFFECTIF&&(S.phase==='draft'||!huissiers(S,o.T)));
+    .filter(o=>o.T.or>=o.montant&&!effectifPlein(o.T,p)&&(S.phase==='draft'||!huissiers(S,o.T)));
   for(;;){
     let best=null;
     restants.forEach(p=>{const v=valables(p);if(!v.length)return;const top=Math.max(...v.map(o=>o.montant));
@@ -131,7 +131,7 @@ let r0auto=[];
 function misesAuto(S,D,mises){const out=[];
   humains(S).forEach(T=>{if(T.vestiaire||mises.some(m=>m&&m.club===T.id)||String(G(S,T).valide||'').startsWith('draft-'+D.tour+'-'))return;out.push(T.id); /* « j'ai fini » sans miser : on respecte ce choix */
     const vise={Cogneur:3,Coureur:2,Passeur:1};T.joueurs.forEach(p=>{if(vise[p.poste])vise[p.poste]--});
-    const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,cible-T.joueurs.length)+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
+    const cible=D.tour===1?8:EFFECTIF_MIN_DRAFT,max=T.or-35;let place=Math.max(0,Math.ceil(cible-effPlaces(T)))+(D.tour===1?3:1),budget=Math.round(max*1.7); /* une mise ne compte que s'il reste la somme en caisse : on vise un peu plus large */
     const lot=D.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)||a.id-b.id),pris=new Set();
     const miser=p=>{const m=Math.min(max,budget,Math.round(plancherDe(p)*(D.tour===1?1.3:1)));if(m<plancherDe(p))return false;mises.push({club:T.id,joueur:p.id,montant:m});pris.add(p.id);budget-=m;place--;return true};
     Object.keys(vise).forEach(po=>{for(const p of lot){if(vise[po]<=0||place<=0)break;if(p.poste===po&&!pris.has(p.id)&&miser(p))vise[po]--}});
@@ -152,7 +152,7 @@ function depouillerDraft(S,mises){
   r.jeunes=[];
   humains(S).forEach(T=>{
     let garde=0;
-    while((T.joueurs.length<EFFECTIF_MIN_DRAFT||postesManquants(T).length)&&T.joueurs.length<MAX_EFFECTIF&&garde++<8){
+    while((effPlaces(T)<EFFECTIF_MIN_DRAFT||postesManquants(T).length)&&!effectifPlein(T)&&garde++<8){
       const y=jeuneDuPays(S,T.peuple);const manque=postesManquants(T);if(manque.length)y.poste=manque[0];
       delete y.gratuit;y.titulaire=false;arriver(y,0);T.joueurs.push(y);varierTetes(T,y);r.jeunes.push({id:y.id,nom:y.nom,club:T.id});
     }
@@ -242,7 +242,7 @@ function piloteAuto(S,T){
 /* Au mercato : une mise de Barnabus pour un club qu'il gère déjà (trois matchs sans réglages), s'il n'a rien misé lui-même. */
 function misesBarnabus(S,mises){const out=[];
   humains(S).forEach(T=>{const g=G(S,T);if((g.absent||0)<3||mises.some(m=>m&&m.club===T.id)||huissiers(S,T))return;
-    const vivants=T.joueurs.filter(p=>!p.mort).length;if(vivants>=MAX_EFFECTIF||!(vivants<8&&T.or>120||T.or>220))return;
+    const vivants=T.joueurs.filter(p=>!p.mort).length;if(effectifPlein(T)||!(vivants<8&&T.or>120||T.or>220))return;
     const manque=postesManquants(T),lot=(S.marche||[]).filter(p=>p.poste!=='Pilier'||!T.joueurs.some(q=>q.poste==='Pilier'))
       .sort((a,b)=>((manque.includes(b.poste)?1:0)-(manque.includes(a.poste)?1:0))||valeur(b)-valeur(a)||a.id-b.id);
     const p=lot.find(p=>Math.round(plancherDe(p)*1.2)<=T.or-80);if(!p)return;
@@ -257,7 +257,7 @@ function appliquerOrdres(S,T,o){
   g.auto=0;
   const ids=new Set(T.joueurs.map(p=>p.id));
   if(Array.isArray(o.titulaires)){
-    const tit=o.titulaires.filter(id=>ids.has(id)).slice(0,NB_TIT);
+    const tit=[];o.titulaires.filter(id=>ids.has(id)).forEach(id=>{const p=T.joueurs.find(x=>x.id===id);if(p&&tientDans(tit.map(i=>T.joueurs.find(x=>x.id===i)),p))tit.push(id)});
     const banc=Array.isArray(o.banc)?o.banc.filter(id=>ids.has(id)&&!tit.includes(id)):null;
     T.joueurs.forEach(p=>{p.titulaire=tit.includes(p.id);delete p.auBanc;if(banc&&!p.titulaire&&!banc.includes(p.id))p.auBanc=true});
     if(banc){const rang=p=>p.titulaire?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
@@ -296,7 +296,7 @@ function appliquerAction(S,T,a){
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
       T.or-=cout;G(S,T).annonce={poste:a.poste,niv};return ok('Annonce parue : les réponses arriveront avec vos prochaines offres privées.')}
     case'prive':{const L=G(S,T).marcheP||[];const p=L.find(x=>x.id===a.id);if(!p)return ko('Cette offre n\'existe plus.');
-      if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(T.joueurs.length>=MAX_EFFECTIF)return ko('Effectif complet ('+MAX_EFFECTIF+' joueurs).');if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
+      if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(effectifPlein(T,p))return ko('Effectif complet ('+MAX_EFFECTIF+' places).');if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
       T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
     case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
     case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
@@ -347,8 +347,8 @@ function appliquerEchange(S,e){
   const poA=Math.max(0,Math.floor(Number(e.donne&&e.donne.po)||0)),poB=Math.max(0,Math.floor(Number(e.recoit&&e.recoit.po)||0));
   if(!dA.length&&!dB.length)return'Il faut au moins un joueur dans l\'échange.';
   if(poA>Math.max(0,A.or)||poB>Math.max(0,B.or))return'La caisse ne suffit pas.';
-  const nA=A.joueurs.length-dA.length+dB.length,nB=B.joueurs.length-dB.length+dA.length;
-  if(nA>MAX_EFFECTIF||nB>MAX_EFFECTIF)return'Un effectif dépasserait '+MAX_EFFECTIF+' joueurs.';
+  const nA=effPlaces(A)-places(dA,placeBanc)+places(dB,placeBanc),nB=effPlaces(B)-places(dB,placeBanc)+places(dA,placeBanc);
+  if(nA>MAX_EFFECTIF+EPS_PL||nB>MAX_EFFECTIF+EPS_PL)return'Un effectif dépasserait '+MAX_EFFECTIF+' places.';
   if(nA<MIN_EFFECTIF||nB<MIN_EFFECTIF)return'Un effectif tomberait sous '+MIN_EFFECTIF+' joueurs.';
   courant(S);
   A.joueurs=A.joueurs.filter(p=>!dA.includes(p)).concat(dB);B.joueurs=B.joueurs.filter(p=>!dB.includes(p)).concat(dA);
@@ -434,7 +434,7 @@ function installerCopie(S,T,c,reg){
   let J=(c.joueurs||[]).map(dupl).filter(p=>p&&RACES[p.race]&&POSTES[p.poste]&&!p.mort);
   if(reg.vestLegendes===false){const x=J.filter(p=>p.leg||p.mythe);if(x.length)notes.push(x.map(p=>p.nom).join(', ')+' reste'+(x.length>1?'nt':'')+' au vestiaire : les légendes ne sont pas admises dans cette ligue.');J=J.filter(p=>!p.leg&&!p.mythe)}
   J=J.filter(p=>{if(!p.leg)return true;const deja=S.teams.some(U=>U!==T&&U.joueurs.some(q=>q.leg===p.leg));if(deja)notes.push(p.nom+' joue déjà dans un autre club de cette ligue : '+(p.sexe==='f'?'elle':'il')+' reste au vestiaire.');return!deja});
-  if(J.length>MAX_EFFECTIF){J.sort((a,b)=>valeur(b)-valeur(a));const x=J.splice(MAX_EFFECTIF);notes.push(x.map(p=>p.nom).join(', ')+' reste'+(x.length>1?'nt':'')+' au vestiaire (effectif limité à '+MAX_EFFECTIF+').')}
+  if(places(J,placeBanc)>MAX_EFFECTIF+EPS_PL){J.sort((a,b)=>valeur(b)-valeur(a));const garde=[];J.forEach(p=>{if(places(garde,placeBanc)+placeBanc(p)<=MAX_EFFECTIF+EPS_PL)garde.push(p)});const x=J.filter(p=>!garde.includes(p));J.length=0;garde.forEach(p=>J.push(p));notes.push(x.map(p=>p.nom).join(', ')+' reste'+(x.length>1?'nt':'')+' au vestiaire (effectif limité à '+MAX_EFFECTIF+').')}
   const ids={},noms=S._noms||new Set();
   J.forEach(p=>{ids[p.id]=S.nextId;p.id=S.nextId++;
     if(noms.has(p.nom)){const R2=['II','III','IV','V','VI'];let k=0;while(k<4&&noms.has(p.nom+' '+R2[k]))k++;p.nom=p.nom+' '+R2[k]} /* jamais deux joueurs du même nom dans une ligue */
@@ -448,7 +448,7 @@ function installerCopie(S,T,c,reg){
   /* l'album suit, avec de nouveaux numéros (pour ne jamais se mélanger avec les joueurs de cette ligue) */
   const A={};Object.values(c.album||{}).forEach(a=>{if(!a||a.id===undefined)return;const nid=ids[a.id]||S.nextId++;A[nid]=Object.assign({},a,{id:nid})});g.album=A;
   /* trop court (légendes laissées au vestiaire…) : le centre de formation complète */
-  let garde=0;while((T.joueurs.length<EFFECTIF_MIN_DRAFT||postesManquants(T).length)&&T.joueurs.length<MAX_EFFECTIF&&garde++<8){
+  let garde=0;while((effPlaces(T)<EFFECTIF_MIN_DRAFT||postesManquants(T).length)&&!effectifPlein(T)&&garde++<8){
     const y=jeuneDuPays(S,T.peuple);const manque=postesManquants(T);if(manque.length)y.poste=manque[0];delete y.gratuit;y.titulaire=false;arriver(y,0);T.joueurs.push(y);varierTetes(T,y);
     notes.push(y.nom+' arrive du centre de formation pour compléter l\'effectif.')}
   choisirTitulaires(T);
