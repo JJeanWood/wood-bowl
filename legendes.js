@@ -3,7 +3,7 @@
    par partie, porte une carte dorée et un pouvoir qui n'appartient qu'à lui. */
 const POUVOIRS={
   /* LABO (14/12) : l'Avatar du Chaos (pacte) */
-  avatar:{nom:'Le Grand Dessein',desc:"+2 % en attaque pour toute l'équipe, et parfois un but que personne n'a vu venir. Mais il a faim : environ un match sur six, il dévore un joueur de son propre club."},
+  avatar:{nom:'Le Grand Dessein',desc:"+4 % en attaque pour toute l'équipe, et parfois un but que personne n'a vu venir. Mais il a faim : environ un match sur six, il dévore un joueur de son propre club."},
   rempart:{nom:'Rempart',desc:"+10 % en défense pour toute l'équipe tant qu'il ou elle est sur le terrain."},
   terreur:{nom:'Terreur',desc:"Fait trembler l'adversaire : son attaque perd 7 %."},
   eclair:{nom:'Éclair',desc:"Entraîne toute l'équipe dans sa course : +8 % en attaque."},
