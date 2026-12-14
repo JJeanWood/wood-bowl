@@ -61,6 +61,8 @@ const LEGENDES=[
 /* LABO : les légendes des amis. Elles ne sont jamais tirées au hasard : elles arrivent par un happening du créateur.
    Pouvoir secret (La Jambe) : les autres joueurs ne voient que « ??? ». */
 Object.assign(POUVOIRS,{
+  /* 14/12 : l'Avatar du Chaos (pacte) */
+  avatar:{nom:'Le Grand Dessein',desc:"+4 % en attaque pour toute l'équipe, et parfois un but que personne n'a vu venir. Mais il a faim : environ un match sur six, il dévore un joueur de son propre club."},
   delire:{nom:"Qu'attendons-nous ?!",desc:"Quand son équipe est menée ou part outsider : +15 % en attaque et en défense. Il charge deux fois plus souvent."},
   maitre:{nom:"Toujours un coup d'avance",secret:true,desc:"Il voit le jeu avant tout le monde : quand l'adversaire choisit le plan qui contre celui de son équipe, il n'en tire que la moitié du bonus. Et on ne l'attrape jamais : il esquive un coup sur deux, visé ou non (l'agresseur raté prend un jaune une fois sur deux) ; un coup qui le touche est d'un cran moins grave ; bombes, charges et mêlées générales passent à côté de lui ; il ne meurt jamais. Plus on s'acharne sur lui, plus son équipe en profite : chaque adversaire qui le cible donne +3 % en attaque et en défense, et chaque coup qu'on lui destine encore +4 % (jusqu'à +32 %). Et si on le laisse tranquille, il prend de l'assurance : chaque match d'affilée sans être ciblé ajoute +0,5 % en attaque et en défense (jusqu'à +3 % après six matchs). Le jour où on le cible, cette assurance retombe à zéro."},
   sang:{nom:'Dans le sang',desc:"Avec le plan Pressing : pas de fatigue du pressing, +20 % de charges et +10 % en attaque. Avec un autre plan, il harcèle quand même : +7 % en défense et +4 % en attaque."},

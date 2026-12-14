@@ -700,6 +700,7 @@ details.avance>div+div{margin-top:12px}
 /* ================= Légendes ================= */
 @keyframes reflet-or{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 .or-holo{background:linear-gradient(110deg,#8a5a12,#f2c94c 22%,#fff4c2 30%,#e0a526 38%,#8a5a12 52%,#f2c94c 70%,#fff4c2 78%,#8a5a12 100%);background-size:200% 100%;animation:reflet-or 4s linear infinite}
+.puce.mut{background:#7a1f4f;color:#ffd6ec}
 .puce.leg{background:linear-gradient(110deg,#8a5a12,#f2c94c 30%,#fff4c2 40%,#e0a526 55%,#8a5a12);background-size:200% 100%;animation:reflet-or 4s linear infinite;color:#2a1a04;font-weight:800;border-color:#5a3a08}
 .lj.leg{border-color:#c99a2e;box-shadow:0 0 0 1px #c99a2e inset,0 0 14px rgba(242,201,76,.25)}
 .lj.leg .lj-img img,.vignette.leg img{outline:3px solid #f2c94c;outline-offset:-3px}
@@ -2125,3 +2126,5 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .lien-cal{color:var(--or);font-weight:700}
 /* la bulle de Barnabus ne dépasse jamais de l'écran : elle défile à l'intérieur */
 .tuto-bulle{max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* 14/12 : boutons-puces (choix des sacrifiés du pacte du Chaos) */
+.bl-q{margin:10px 0 4px}.bl-c{display:flex;flex-wrap:wrap;gap:6px}.puce-btn{font:inherit;font-size:13px;padding:4px 9px;border-radius:14px;border:1.5px solid var(--trait);background:transparent;color:inherit}.puce-btn.on{background:var(--or,#d8a84a);color:#201510;border-color:transparent}

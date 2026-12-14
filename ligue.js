@@ -309,6 +309,8 @@ function appliquerAction(S,T,a){
     case'licencier':{if(!T.staff[a.role])return ko('Ce poste est déjà vacant.');delete T.staff[a.role];if(a.role==='strat')g.rapport=null;return ok()}
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}
     case'evenement':{if(!g.evt)return ko('Rien à décider pour l\'instant.');const m=resoudreEvenement(S,!!a.oui,T);return ok(m)}
+    /* 14/12 : le pacte du Chaos */
+    case'pacteChaos':{const e=a.refus?refuserPacte(S,T):signerPacte(S,T,a.ids);return e?ko(e):ok(a.refus?'Pacte refusé.':'Pacte signé.')}
     case'ambition':{const m=choisirAmbition(S,String(a.v),T);return m?ok(m):ko('Ce défi n\'est plus proposé.')}
     case'prime':{const e=poserPrime(S,T,+a.cible,+a.montant);return e?ko(e):ok()}
     case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}
@@ -499,6 +501,9 @@ function happening(S,T,h){
   if(h.k==='don'){const po=clamp(Math.floor(Number(h.po)||0),1,500);
     g.evt={k:'collecte',titre:String(h.titre||'Un cadeau tombé du ciel').slice(0,80),po,texte:String(h.texte||('Un bienfaiteur anonyme vous offre '+po+' po.')).slice(0,600),oui:'Accepter les '+po+' po',non:'Refuser',perso:true};return null}
   /* 12/12 : le commissaire baisse (ou change) le salaire d'un joueur jusqu'à la fin de la saison ; l'ancien revient à l'intersaison */
+  /* 14/12 : le pacte du Chaos (happening du commissaire, jamais tiré au hasard) */
+  if(h.k==='pacte'){if(g.pacteChaos&&!g.pacteChaos.fait)return'Un pacte attend déjà sa réponse.';g.pacteChaos={propose:true,saison:S.saison,jour:S.jour||0};
+    gaz(g,'Une odeur de soufre dans le vestiaire. '+AVATAR_NOM+' vous propose un pacte : voyez l\'écran du match.');return null}
   if(h.k==='salaire'){const p=T.joueurs.find(x=>x.id===Number(h.id));if(!p||p.pret||p.mercenaire)return'Joueur introuvable dans ce club.';
     const n=clamp(Math.floor(Number(h.sal)||0),1,30);if(n===p.sal)return'Il touche déjà '+n+' po.';
     if(!p.salTemp)p.salTemp={avant:p.sal,s:S.saison};const av=p.sal;p.sal=n;

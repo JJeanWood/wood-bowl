@@ -507,6 +507,7 @@ function construireSolo(){
   E.choix={consigne:(o&&o.consigne)||c.consigne||'normal',tactique:(o&&o.tactique)||c.tactique||'equilibre',pot:!!(o&&o.pot),marque:(o&&o.marque)||null,ordres:Object.assign({},(o&&o.ordres)||{}),coupeRot:!!(o&&o.coupeRot),mt:(o&&o.mt)||c.mt||null,sig:JSON.parse(JSON.stringify((o&&o.sig)||c.sig||{}))}; /* les gestes de la signature (contrats des Ombres…) survivent au rafraîchissement */
   E.danger=Object.assign({},(o&&o.danger)||g.danger||{});
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;
+  E.pacteChaos=g.pacteChaos||null; /* 14/12 : le pacte du Chaos */
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
@@ -613,6 +614,8 @@ window.LigueSolo={
       case'lancer':informer('La saison reprend toute seule',horaire().charAt(0).toUpperCase()+horaire().slice(1)+'.');return true;
       case'acheter':return true;
       case'evt':geste({k:'evenement',oui:v==='1'},(r,ok)=>{if(ok&&r.msg)informer('Rebondissement',esc(r.msg))});return true;
+      case'pacteSigner':geste({k:'pacteChaos',ids:(typeof pacteSel!=='undefined'?pacteSel:[]).map(id=>LigueSolo.reelJoueur?LigueSolo.reelJoueur(id):id)});return true;
+      case'pacteRefus':geste({k:'pacteChaos',refus:true});return true;
       case'ambition':geste({k:'ambition',v},(r,ok)=>{if(ok&&r.msg)informer('Votre défi secret',esc(r.msg)+' Les autres ne le découvriront qu\'à la fin de la saison.')});return true;
       case'bonus':geste({k:'bonus',v},(r,ok)=>{if(ok&&r.msg)informer('Le sac de bonus',esc(r.msg))});return true;
       case'vest':geste({k:'vestiaire',v},(r,ok)=>{if(ok&&r.msg)informer('Dans le vestiaire',esc(r.msg))});return true;
@@ -801,13 +804,14 @@ function vueCreateur(){
   const L=LG.L,f=LG.hap,T=L.etat.teams.filter(t=>t.humain);if(!f.club&&T.length)f.club=String(T[0].id);
   const ch=(k,lab,max,ph)=>'<label for="lg-hap-'+k+'">'+lab+'</label><input type="text" id="lg-hap-'+k+'" data-hap="'+k+'" maxlength="'+max+'" placeholder="'+esc(ph||'')+'" value="'+esc(f[k]||'')+'" autocomplete="off">';
   const nb=(k,lab,a,b)=>'<label class="lg-mini">'+lab+'<input type="number" inputmode="numeric" data-hap="'+k+'" min="'+a+'" max="'+b+'" value="'+esc(f[k])+'"></label>';
-  const TYPES=[['legende','Une légende des amis frappe à la porte'],['barnabus','Barnabus, joueur mythique, joue un match pour ce club'],['don','Un cadeau en po, avec votre texte'],['salaire','Changer le salaire d\'un joueur jusqu\'à la fin de la saison'],['joueur','Un joueur sur mesure frappe à la porte'],['veteran','Rebondissement : un vétéran propose ses services'],['mercenaire','Rebondissement : un mercenaire pour un match'],['collecte','Rebondissement : les supporters font la quête'],['guerisseur','Rebondissement : le guérisseur'],['transfuge','Rebondissement : un transfuge'],['mecene','Rebondissement : le mécène aux chapeaux à plumes'],['banquier','Rebondissement : le banquier']];
+  const TYPES=[['legende','Une légende des amis frappe à la porte'],['barnabus','Barnabus, joueur mythique, joue un match pour ce club'],['don','Un cadeau en po, avec votre texte'],['salaire','Changer le salaire d\'un joueur jusqu\'à la fin de la saison'],['pacte','Le pacte du Chaos : sacrifier 1 à 3 joueurs contre des joueurs du Chaos (l\'Avatar à 3)'],['joueur','Un joueur sur mesure frappe à la porte'],['veteran','Rebondissement : un vétéran propose ses services'],['mercenaire','Rebondissement : un mercenaire pour un match'],['collecte','Rebondissement : les supporters font la quête'],['guerisseur','Rebondissement : le guérisseur'],['transfuge','Rebondissement : un transfuge'],['mecene','Rebondissement : le mécène aux chapeaux à plumes'],['banquier','Rebondissement : le banquier']];
   let h='<div class="panneau lg-createur"><b>Créateur : envoyer un happening</b><p class="note">Réservé à vous. Le club choisi reçoit une proposition dans son onglet « Mon club » et décide d\'accepter ou non. Personne d\'autre n\'est prévenu.</p>'
     +'<label class="lg-mini large">Pour quel club'+sel('hap:club',T.map(t=>[t.id,t.nom+(t.pseudo?' ('+t.pseudo+')':'')]),f.club)+'</label>'
     +'<label class="lg-mini large">Quoi'+sel('hap:k',TYPES,f.k)+'</label>';
   if(f.k==='legende'){if(!f.leg)f.leg=LEG_AMIS[0].id;if(f.dans===undefined){const E=L.etat;f.dans=String(Math.max(0,Math.ceil((E.calendrier||[]).length/2)-(E.jour||0)))}h+='<label class="lg-mini large">Quelle légende'+sel('hap:leg',LEG_AMIS.map(l=>[l.id,l.nom+' (pour '+l.ami+') · '+l.poste.toLowerCase()]),f.leg)+'</label>'+nb('prime','Prime à payer (po)',0,500)+nb('dans','Dans combien de matchs (0 = tout de suite)',0,60)+ch('titre','Titre',80,'Une légende frappe à la porte')+ch('texte','Votre texte',600,'Il a entendu parler de votre club et veut en être.')
     +'<p class="note">Par défaut, elle arrive au milieu de la saison en cours. L\'ami la découvrira juste avant le match prévu.</p>'
 }
+  if(f.k==='pacte')h+='<p class="note">Le club reçoit la proposition sur l\'écran du match. Il choisit 1 à 3 joueurs à sacrifier (jamais une légende) : chacun est remplacé par un joueur du Chaos du même poste, plus fort (+10 au poste). À 3 sacrifices, l\'Avatar du Chaos frappe à la porte (un seul dans la ligue) : un passeur mythique, +4 % en attaque et des buts surprises, mais il dévore un joueur du club environ un match sur six.</p>';
   if(f.k==='salaire'){const C=(L.etat.teams||[]).find(t=>String(t.id)===String(f.club)),J=((C&&C.joueurs)||[]).filter(p=>!p.pret&&!p.mercenaire&&!p.mort);if(J.length&&!J.some(p=>String(p.id)===String(f.jid)))f.jid=String(J[0].id);const pj=J.find(p=>String(p.id)===String(f.jid));if(f.sal===undefined&&pj)f.sal=String(pj.sal);
     h+='<label class="lg-mini large">Quel joueur'+sel('hap:jid',J.map(p=>[p.id,p.nom+' · '+p.sal+' po par match']),f.jid)+'</label>'+nb('sal','Nouveau salaire (po par match)',1,30)+'<p class="note">Valable jusqu\'à la fin de la saison : à l\'intersaison, il retrouve son salaire d\'avant. Une ligne de la gazette le raconte au club.</p>'}
   if(f.k==='don')h+=nb('po','Montant (po)',1,500)+ch('titre','Titre',80,'Un cadeau tombé du ciel')+ch('texte','Votre texte',600,'Merci pour tes retours sur le jeu !');
