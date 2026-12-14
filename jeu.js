@@ -1190,10 +1190,11 @@ function motDuKine(T){if(!T.staff||!T.staff.prep||S.phase!=='saison')return'';co
   if(!L.length)return'';return'« '+L.map(x=>'<b>'+esc(x.p.nom)+'</b> ('+x.why.join(', ')+')').join(' et ')+(L.length>1?' sont':' est')+' à surveiller ce soir : un coup mal placé et c\'est l\'infirmerie. »'+(L.some(x=>x.p.forme<50)?' Un tour au repos, ou un garde du corps, limiterait les dégâts.':' Un garde du corps limiterait les dégâts.')}
 let pacteSel=[];
 function blocPacte(T){const J=T.joueurs.filter(p=>!p.leg&&!p.temp&&!p.pret&&!p.mercenaire&&!p.mort&&p.pv!=='avatar');pacteSel=pacteSel.filter(id=>J.some(p=>p.id===id));const n=pacteSel.length;
-  return'<p class="pas-ligne"><b>'+esc(AVATAR_NOM)+'</b> sort d\'un nuage de soufre : « Donne-moi des âmes, je te donnerai la victoire. »</p>'
-    +'<p class="note">Choisissez 1 à 3 joueurs à sacrifier (jamais une légende). Chacun est remplacé par un joueur du Chaos du même poste, plus fort (+'+PACTE.bonus+' au poste), avec sa mutation. Ils se méfient du vestiaire, et le vestiaire d\'eux. <b>À 3 sacrifices, l\'Avatar en personne frappe à la porte</b> (s\'il n\'y a pas de place, libérez-en une ; il n\'y en a qu\'un dans toute la ligue) : un passeur mythique, +4 % en attaque pour l\'équipe et des buts surprises, mais il a faim (environ un match sur six, il dévore un joueur du club). Vous pourrez le renvoyer quand vous voudrez.</p>'
-    +'<div class="bl-c">'+J.map(p=>{const on=pacteSel.includes(p.id);return'<button class="puce-btn'+(on?' on':'')+'" data-act="pacteJ" data-id="'+p.id+'" aria-pressed="'+on+'">'+esc(p.nom)+' <small>'+POSTES[p.poste].court+' '+notePoste(p)+(on?' → '+Math.min(92,notePoste(p)+PACTE.bonus):'')+'</small></button>'}).join('')+'</div>'
-    +'<div class="pas-actions" style="margin-top:10px"><button class="discret or" data-act="pacteSigner"'+(n?'':' disabled')+'>Signer le pacte ('+pl(n,'sacrifice')+(n>=3?' + l\'Avatar':'')+')</button> <button class="discret" data-act="pacteRefus">Refuser</button></div>'}
+  /* 14/12 (idée de Juju) : le club ne sait pas ce qu'il recevra en échange. Il sait seulement ce qu'il donne. */
+  return'<p class="pas-ligne"><b>'+esc(AVATAR_NOM)+'</b> sort d\'un nuage de soufre : « Donne-moi des âmes, je te donnerai la victoire. Plus tu m\'en donnes, plus je te donne. »</p>'
+    +'<p class="note">Choisissez de 1 à 3 âmes (jamais une légende). Les joueurs sacrifiés quittent le club pour toujours. Ce que le Chaos vous enverra en échange, lui seul le sait.</p>'
+    +'<div class="bl-c">'+J.map(p=>{const on=pacteSel.includes(p.id);return'<button class="puce-btn'+(on?' on':'')+'" data-act="pacteJ" data-id="'+p.id+'" aria-pressed="'+on+'">'+esc(p.nom)+' <small>'+POSTES[p.poste].court+' '+notePoste(p)+'</small></button>'}).join('')+'</div>'
+    +'<div class="pas-actions" style="margin-top:10px"><button class="discret or" data-act="pacteSigner"'+(n?'':' disabled')+'>Signer le pacte'+(n?' ('+pl(n,'âme')+')':'')+'</button> <button class="discret" data-act="pacteRefus">Refuser</button></div>'}
 function alertesVestiaire(){const moi=moiT();let h='';
   h+=vestiaireHTML();
   /* LABO (14/12) : le pacte du Chaos (happening du commissaire) */
