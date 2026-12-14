@@ -68,23 +68,26 @@ const RACE_IDS=Object.keys(RACES).filter(r=>r!=='mastodonte');
 const PACTE={bonus:10,max:3,devore:1/6,att:1.04,but:.25,avatar:12};
 const AVATAR_NOM="Xal'Zarath, Avatar du Chaos";
 function ajusterNote(p,cible){for(let k=0;k<60&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,97);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}}
-function joueurDuPacte(S,old){const p=nouveauJoueur(S,'chaos',0,{poste:old.poste,sexe:old.sexe});ajusterNote(p,Math.min(92,notePoste(old)+PACTE.bonus));p.age=ri(22,28);p.pacte=true;p.sal=salaire(p);
+function joueurDuPacte(S,old){const p=nouveauJoueur(S,'chaos',0,{poste:old.poste,sexe:old.sexe});ajusterNote(p,Math.min(92,notePoste(old)+PACTE.bonus));p.age=ri(22,28);p.chaos=true;p.sal=salaire(p);
   if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
 function creerAvatar(S){const p=nouveauJoueur(S,'chaos',0,{poste:'Passeur',sexe:'m'});p.nom=AVATAR_NOM;(S._sexe||(S._sexe={}))[p.nom]='m';
   p.mut='possede';p.f=45;p.v=70;p.t=80;p.sp=72;STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});p.cap.sp=Math.max(p.cap.sp||0,90);
   ajusterNote(p,Math.min(90,noteMediane(S)+PACTE.avatar)); /* très fort, mais à l'échelle de la ligue (réglé par simulation) */
-  p.pv='avatar';p.mythe=true;p.pacte=true;p.trait='aucun';p.age=27;p.sal=0;p.salFixe=0;p.tete='leg/avatar_chaos';if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
+  p.pv='avatar';p.mythe=true;p.chaos=true;p.trait='aucun';p.age=27;p.sal=0;p.salFixe=0;p.tete='leg/avatar_chaos';if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
 const aAvatar=T=>T&&T.joueurs.find(p=>p.pv==='avatar'&&!p.mort);
 function signerPacte(S,T,ids){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';
   ids=[...new Set((ids||[]).map(Number))].slice(0,PACTE.max);if(!ids.length)return'Choisissez au moins un joueur à sacrifier.';
   const L=ids.map(id=>T.joueurs.find(p=>p.id===id));if(L.some(p=>!p||p.leg||p.temp||p.pret||p.mercenaire||p.mort||p.pv==='avatar'))return'On ne sacrifie ni une légende, ni un joueur de passage.';
-  const nouveaux=[];L.forEach(old=>{const p=joueurDuPacte(S,old);old.mort=true;old.mortInfo={par:'l\'Avatar du Chaos',sacrifice:true};arriver(p,0);T.joueurs.push(p);varierTetes(T,p);nouveaux.push(p)});
+  const nouveaux=[];L.forEach(old=>{const p=joueurDuPacte(S,old);old.mort=true;old.mortInfo={par:'l\'Avatar du Chaos',sacrifice:true};enterrerSacrifie(S,T,old);arriver(p,0);T.joueurs.push(p);varierTetes(T,p);nouveaux.push(p)});
   let txt=L.map(p=>p.nom).join(', ')+(L.length>1?' ont été sacrifiés':' a été sacrifié')+'. Le Chaos envoie '+nouveaux.map(p=>p.nom+' ('+MUTS[p.mut].nom.toLowerCase()+')').join(', ')+'.';
   /* 14/12 : à 3 sacrifices, l'Avatar frappe à la porte (on peut libérer une place pour lui). Un seul Avatar dans la ligue à la fois. */
   if(L.length>=3){const ailleurs=S.teams.find(x=>aAvatar(x));if(ailleurs)txt+=' Trois âmes… mais '+AVATAR_NOM+' joue déjà pour '+ailleurs.court+'. Il viendra peut-être plus tard.';
     else{const a=creerAvatar(S);g.evt={k:'invite',titre:AVATAR_NOM+' frappe à la porte',p:a,cout:0,perso:true,texte:'Trois âmes ont été offertes. '+AVATAR_NOM+' entre sans frapper (enfin, presque) : « Je jouerai pour vous. Je ne demande pas d\'or. Juste… de quoi manger, de temps en temps. » S\'il n\'y a pas de place, libérez-en une : il attendra à la porte.',oui:'L\'accueillir',non:'Le renvoyer dans le néant'};txt+=' Trois âmes : '+AVATAR_NOM+' en personne frappe à la porte.'}}
   g.pacteChaos={fait:true,saison:S.saison,n:L.length};gaz(g,'Pacte du Chaos signé. '+txt);
   if(S.multi)ligueNews(S,'Une odeur de soufre flotte sur '+T.court+' : le club a signé un pacte avec le Chaos. '+txt);return null}
+/* le sacrifié quitte l'effectif tout de suite (sa place est libre) et rejoint le mémorial, comme un joueur mort au match */
+function enterrerSacrifie(S,T,p){const j=(S.jour||0)+1;const m={nom:p.nom,club:T.court,saison:S.saison,jour:j,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:AVATAR_NOM,moi:estH(T)};if(S.multi)m.cid=T.id;(S.morts=S.morts||[]).push(m);
+  if(estH(T)&&typeof noterDeuil==='function')noterDeuil(S,p,j,false,T);const i=T.joueurs.indexOf(p);if(i>=0)T.joueurs.splice(i,1)}
 function refuserPacte(S,T){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';g.pacteChaos=null;gaz(g,'L\'Avatar du Chaos est reparti dans un nuage de soufre. Il a dit qu\'il reviendrait. Ils disent tous ça.');return null}
 /* après les matchs : le festin de l'Avatar (un match sur six environ) */
 function festinAvatar(S,jour){S.teams.forEach(T=>{const a=aAvatar(T);if(!a||R()>=PACTE.devore)return;
