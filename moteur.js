@@ -59,6 +59,38 @@ RACES.chaos={nom:'Chaos',pl:'Chaos',base:{f:52,v:50,t:44},atout:"Mutants : chaqu
 /* LABO (13/12, idée de Juju) : les rats. Leur pouvoir : ils ne prennent qu'une demi-place (12 rats sur le terrain au plus, 20 dans l'effectif). */
 RACES.rat={nom:'Rat',pl:'Rats',base:{f:44,v:63,t:48},atout:"Nuée : chaque rat ne prend qu'une demi-place, sur le terrain comme dans l'effectif. Deux rats pour le prix d'un joueur, ou presque.",faible:"Légers : chacun ne compte que pour un demi-joueur, et un bon coup en sort un à chaque fois.",pouvoir:'',allies:['gobelin'],rivaux:['halfelin']};
 const RACE_IDS=Object.keys(RACES).filter(r=>r!=='mastodonte');
+/* ================= LABO (14/12, idée de Juju, pour Greg's) : le pacte du Chaos =================
+   Un happening du commissaire : l'Avatar du Chaos propose un pacte. Le club sacrifie 1 à 3 joueurs (pas une légende) ;
+   chacun est remplacé par un joueur du Chaos du même poste, plus fort (+8 au poste), avec sa mutation.
+   À 3 sacrifices, l'Avatar lui-même rejoint le club : un passeur mythique qui aide à marquer (+5 % en attaque,
+   et parfois un but « du Grand Dessein »), sans rien ajouter aux coups. Sa contrepartie : à l'issue d'un match sur six
+   environ, il dévore un joueur de son propre club. On peut le renvoyer quand on veut (sans indemnité). */
+const PACTE={bonus:10,max:3,devore:1/6,att:1.02,but:.18,avatar:8};
+const AVATAR_NOM="Xal'Zarath, Avatar du Chaos";
+function ajusterNote(p,cible){for(let k=0;k<60&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,97);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}}
+function joueurDuPacte(S,old){const p=nouveauJoueur(S,'chaos',0,{poste:old.poste,sexe:old.sexe});ajusterNote(p,Math.min(92,notePoste(old)+PACTE.bonus));p.age=ri(22,28);p.pacte=true;p.sal=salaire(p);
+  if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
+function creerAvatar(S){const p=nouveauJoueur(S,'chaos',0,{poste:'Passeur',sexe:'m'});p.nom=AVATAR_NOM;(S._sexe||(S._sexe={}))[p.nom]='m';
+  p.mut='possede';p.f=45;p.v=70;p.t=80;p.sp=72;STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});p.cap.sp=Math.max(p.cap.sp||0,90);
+  ajusterNote(p,Math.min(90,noteMediane(S)+PACTE.avatar)); /* très fort, mais à l'échelle de la ligue (réglé par simulation) */
+  p.pv='avatar';p.mythe=true;p.pacte=true;p.trait='aucun';p.age=27;p.sal=0;p.salFixe=0;p.tete='chaos/poss_m2';if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
+const aAvatar=T=>T&&T.joueurs.find(p=>p.pv==='avatar'&&!p.mort);
+function signerPacte(S,T,ids){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';
+  ids=[...new Set((ids||[]).map(Number))].slice(0,PACTE.max);if(!ids.length)return'Choisissez au moins un joueur à sacrifier.';
+  const L=ids.map(id=>T.joueurs.find(p=>p.id===id));if(L.some(p=>!p||p.leg||p.temp||p.pret||p.mercenaire||p.mort||p.pv==='avatar'))return'On ne sacrifie ni une légende, ni un joueur de passage.';
+  const nouveaux=[];L.forEach(old=>{const p=joueurDuPacte(S,old);old.mort=true;old.mortInfo={par:'l\'Avatar du Chaos',sacrifice:true};arriver(p,0);T.joueurs.push(p);varierTetes(T,p);nouveaux.push(p)});
+  let txt=L.map(p=>p.nom).join(', ')+(L.length>1?' ont été sacrifiés':' a été sacrifié')+'. Le Chaos envoie '+nouveaux.map(p=>p.nom+' ('+MUTS[p.mut].nom.toLowerCase()+')').join(', ')+'.';
+  if(L.length>=3){const a=creerAvatar(S);arriver(a,0);T.joueurs.push(a);txt+=' Trois âmes : '+AVATAR_NOM+' en personne rejoint le club.'}
+  g.pacteChaos={fait:true,saison:S.saison,n:L.length};gaz(g,'Pacte du Chaos signé. '+txt);
+  if(S.multi)ligueNews(S,'Une odeur de soufre flotte sur '+T.court+' : le club a signé un pacte avec le Chaos. '+txt);return null}
+function refuserPacte(S,T){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';g.pacteChaos=null;gaz(g,'L\'Avatar du Chaos est reparti dans un nuage de soufre. Il a dit qu\'il reviendrait. Ils disent tous ça.');return null}
+/* après les matchs : le festin de l'Avatar (un match sur six environ) */
+function festinAvatar(S,jour){S.teams.forEach(T=>{const a=aAvatar(T);if(!a||R()>=PACTE.devore)return;
+  const V=T.joueurs.filter(p=>p!==a&&!p.leg&&!p.temp&&!p.pret&&!p.mercenaire&&!p.mort);if(V.length<=6)return;const v=pick(V);
+  v.mort=true;v.mortInfo={par:AVATAR_NOM,devore:true,club:T.court,clubNom:T.nom};const g=G(S,T);
+  if(estH(T))(g.lignesGaz=g.lignesGaz||[]).push('Au retour du match, '+AVATAR_NOM+' avait faim. '+v.nom+' n\'est jamais ressorti du vestiaire.');
+  if(S.multi)ligueNews(S,'Horreur chez '+T.court+' : l\'Avatar du Chaos a dévoré '+v.nom+'. Le pacte a un prix.')})}
+
 /* les cinq créatures du Chaos : retouches de notes, poids selon le poste, pouvoir en match */
 const MUTS={
   demon:{nom:'Démon à cornes',f:11,v:0,t:-4,poids:{Cogneur:4,Coureur:1,Passeur:.5},desc:"Il charge plus souvent et ses charges blessent plus fort (+40 %, et encore plus avec la spécialité), mais l'arbitre le repère plus souvent."},
@@ -1145,6 +1177,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(t.length){c.mage=best(t);c.mageBanc=false}else if(b.length){c.mage=best(b);c.mageBanc=true}});
   C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
   /* LABO (13/12) : « Rien à perdre » : le dernier du classement qui affronte un club du podium joue libéré (+5 % en attaque) */
+  C.forEach(c=>{if(c.terrain.some(p=>p.pv==='avatar')){c.mAtt*=PACTE.att;c.etats=c.etats.concat(['Le Grand Dessein']);c.avatarPh=R()<PACTE.but?ri(2,8):-1}});
   C.forEach(c=>{if(S&&S._traitre&&S._traitre[c.T.id]){c.mAtt*=1.05;c.etats=c.etats.concat(['Coup de poignard'])}});
   C.forEach((c,i)=>{if(rienAPerdre(S,c.T,C[1-i].T)){c.mAtt*=1.05;c.etats=c.etats.concat(['Rien à perdre'])}});
   /* LABO : la rivalité entre les deux clubs (plus de coups) */
@@ -1287,6 +1320,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(R()<MUT_K.boucBless*kMut(b)*(o.consigne==='prudent'?.7:1)*(vi.espece?.5:1)){const e={m,k:'blesse',c:i,j:b.nom,fid:b.id,v:vi.nom,vposte:vi.poste};infliger(i,oi,b,vi,'blesse',e);ev.push(e);sig.push({m,c:i,k:'bouc',j:b.nom,v:vi.nom})}
         else{o.tmp=o.tmp||[];o.tmp.push({j:ph+2,a:MUT_K.boucSonne,d:MUT_K.boucSonne});sig.push({m,c:i,k:'boucSonne',j:b.nom,v:vi.nom})}
         if(R()<MUT_K.boucCarton&&!c.pot)jaune(c,i,b,m)});
+      if(ph===c.avatarPh){const a=c.terrain.find(p=>p.pv==='avatar');if(a){butDe(i,a,m,'but');sig.push({m,c:i,k:'avatarBut',j:a.nom})}}
       if(ph===3&&c.bombe&&!c.bombeFaite){c.bombeFaite=true;const g=c.terrain.find(p=>p.race==='gobelin')||c.terrain[0];if(R()<c.bombe)frappe(g,'bombe');else sig.push({m,c:i,k:'bombeRate',j:g&&g.nom})}
       if(c.tactique==='chaos'&&R()<.2){const pour=R()<(c.sigN>=3?.7:c.sigN>=2?.6:.5)+((c.score||0)<(o.score||0)?.15:0),/* l'arme de celui qui est mené */cible=pour?i:oi,autre=1-cible,x=R();
         if(x<.4&&C[cible].terrain.length){const p=pick(C[cible].terrain);butDe(cible,p,m,'but');sig.push({m,c:i,k:'chaosBut',j:p.nom,pour})}
@@ -1725,6 +1759,7 @@ function jouerJournee(S,ordres){
   if(S.multi)preparerPactes(S,jour);
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
   reglerSocial(S,jour,resultats);
+  festinAvatar(S,jour);
   /* LABO : la mémoire de Barrigou (clubs déjà affrontés cette saison, et ceux qui ont blessé un de ses coéquipiers) */
   resultats.forEach(r=>[0,1].forEach(s=>{const T=S.teams[s?r.ext:r.dom],adv=s?r.dom:r.ext;const e=T.joueurs.find(p=>p.pv==='memoire'&&!p.mort);if(!e)return;
     if(!e.mem||e.mem.saison!==S.saison)e.mem={saison:S.saison,vus:[],rancune:[]};if(!e.mem.vus.includes(adv))e.mem.vus.push(adv);
@@ -2820,7 +2855,7 @@ function passerIntersaison(S){
     T.joueurs.forEach(p=>{if(p.salTemp){p.sal=p.salTemp.avant;delete p.salTemp}}); /* fin des salaires changés par le commissaire pour la saison */
     T.pop=Math.round(T.pop+(40-T.pop)*.2);
     if(!estH(T)){
-      T.joueurs.forEach(p=>{p.sal=salaire(p);p.saisons++});
+      T.joueurs.forEach(p=>{p.sal=p.pv==='avatar'?0:salaire(p);p.saisons++}); /* l'Avatar ne veut pas d'or */
       if(T.joueurs.length>EFF_IA-1&&R()<.6){const p=T.joueurs.slice().sort((a,b)=>valeur(a)-valeur(b))[0];T.joueurs=T.joueurs.filter(x=>x!==p)}
       while(T.joueurs.length<EFF_IA){const n=nouveauJoueur(S,pick(archDe(T).races),ri(divDe(S).ia[0]-1,divDe(S).ia[1]-1),{poste:postesManquants(T)[0]||null,jeune:true});T.joueurs.push(n);varierTetes(T,n)}
       if(R()<.4){const r=pick(ROLE_IDS);T.staff[r]=nouveauStaff(r,clamp(niv(T,r)+ri(-1,1),0,3))}
@@ -2947,7 +2982,7 @@ const gratuitDe=p=>!!p&&p.cout===0;
 /* 12/12, demande de Juju : un match joué pour le club suffit, pour tout le monde. Mais avant 5 matchs du club, le renvoi
    ne rapporte jamais plus que ce que le joueur a coûté (pas de bénéfice à acheter puis renvoyer aussitôt). */
 const tropRecent=p=>!!p&&typeof p.jc==='number'&&p.jc<1;
-function indemnite(p){if(tropRecent(p))return 0;const v=Math.round(valeur(p)*.5);return typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE&&!gratuitDe(p)?Math.min(v,p.cout||0):v}
+function indemnite(p){if(tropRecent(p)||p.pv==='avatar')return 0; /* l'Avatar repart sans rien demander */const v=Math.round(valeur(p)*.5);return typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE&&!gratuitDe(p)?Math.min(v,p.cout||0):v}
 function offresRecues(S,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter;const out=[];
   /* chaque joueur n'est proposé qu'une fois aux autres clubs par intersaison : réécouter ne retire pas de nouvelles offres */

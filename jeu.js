@@ -938,6 +938,7 @@ function vueFiche(){
   /* LABO : le chemin vers la légende maison */
   if(!p.leg&&p.tab)h+='<p class="note revele" style="margin:6px 0 0">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>';
   if(p.legM)h+='<p class="note revele" style="margin:6px 0 0">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
+  if(p.pv==='avatar')h+='<p class="note revele" style="margin:6px 0 0">Joueur mythique, venu avec le pacte du Chaos. Pouvoir : <b>'+POUVOIRS.avatar.nom+'</b>. '+POUVOIRS.avatar.desc+' Vous pouvez le renvoyer quand vous voulez, sans indemnité.</p>';
   if(p.pvStage&&!p.leg&&POUVOIRS[p.pv])h+='<p class="note revele" style="margin:6px 0 0">Super capacité ramenée de stage : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
   if(p.don&&DONS[p.don])h+='<p class="note revele" style="margin:6px 0 0">Capacité ramenée de stage : <b>'+DONS[p.don].nom+'</b>, '+DONS[p.don].desc.charAt(0).toLowerCase()+DONS[p.don].desc.slice(1)+'</p>';
   if(mien){
@@ -1187,8 +1188,16 @@ function motDuKine(T){if(!T.staff||!T.staff.prep||S.phase!=='saison')return'';co
   const L=onzeDe(T).tit.filter(p=>!p.temp).map(p=>{let r=1,why=[];if(p.forme<30){r*=1.9;why.push('à '+p.forme+' de forme')}else if(p.forme<50){r*=1.4;why.push('à '+p.forme+' de forme')}
     if(p.race==='elfe'){r*=1.3;why.push('elfe, donc fragile')}if(p.trait==='verre'){r*=1.5;why.push('« en verre »')}if(exp&&typeof robMult==='function'){const m=robMult(p);if(m>1.15){r*=m;why.push('pas bien solide')}}return{p,r,why}}).filter(x=>x.r>=1.6).sort((a,b)=>b.r-a.r).slice(0,2);
   if(!L.length)return'';return'« '+L.map(x=>'<b>'+esc(x.p.nom)+'</b> ('+x.why.join(', ')+')').join(' et ')+(L.length>1?' sont':' est')+' à surveiller ce soir : un coup mal placé et c\'est l\'infirmerie. »'+(L.some(x=>x.p.forme<50)?' Un tour au repos, ou un garde du corps, limiterait les dégâts.':' Un garde du corps limiterait les dégâts.')}
+let pacteSel=[];
+function blocPacte(T){const J=T.joueurs.filter(p=>!p.leg&&!p.temp&&!p.pret&&!p.mercenaire&&!p.mort&&p.pv!=='avatar');pacteSel=pacteSel.filter(id=>J.some(p=>p.id===id));const n=pacteSel.length;
+  return'<p class="pas-ligne"><b>'+esc(AVATAR_NOM)+'</b> sort d\'un nuage de soufre : « Donne-moi des âmes, je te donnerai la victoire. »</p>'
+    +'<p class="note">Choisissez 1 à 3 joueurs à sacrifier (jamais une légende). Chacun est remplacé par un joueur du Chaos du même poste, plus fort (+'+PACTE.bonus+' au poste), avec sa mutation. Ils se méfient du vestiaire, et le vestiaire d\'eux. <b>À 3 sacrifices, l\'Avatar en personne rejoint le club</b> : un passeur mythique, +2 % en attaque pour l\'équipe et des buts surprises, mais il a faim (environ un match sur six, il dévore un joueur du club). Vous pourrez le renvoyer quand vous voudrez.</p>'
+    +'<div class="bl-c">'+J.map(p=>{const on=pacteSel.includes(p.id);return'<button class="puce-btn'+(on?' on':'')+'" data-act="pacteJ" data-id="'+p.id+'" aria-pressed="'+on+'">'+esc(p.nom)+' <small>'+POSTES[p.poste].court+' '+notePoste(p)+(on?' → '+Math.min(92,notePoste(p)+PACTE.bonus):'')+'</small></button>'}).join('')+'</div>'
+    +'<div class="pas-actions" style="margin-top:10px"><button class="discret or" data-act="pacteSigner"'+(n?'':' disabled')+'>Signer le pacte ('+pl(n,'sacrifice')+(n>=3?' + l\'Avatar':'')+')</button> <button class="discret" data-act="pacteRefus">Refuser</button></div>'}
 function alertesVestiaire(){const moi=moiT();let h='';
   h+=vestiaireHTML();
+  /* LABO (14/12) : le pacte du Chaos (happening du commissaire) */
+  if(S.pacteChaos&&S.pacteChaos.propose&&!S.pacteChaos.fait)h+=pas('pacte','eclair','Un pacte avec le Chaos',true,blocPacte(moi));
   /* LABO (13/12) : mission de rachat, « Rien à perdre », et le mot du kiné */
   {const g=S,M=g.mission;if(M&&S.phase==='saison'&&M.jour===(S.jour||0))h+=pas('mission','drapeau','Mission de rachat',false,'<p class="pas-ligne"><b>Votre mission : '+esc(M.txt)+'.</b> Réussie, elle rapporte '+M.po+' po et fait parler toute la taverne.</p>')}
   {const pm=S.phase==='saison'&&prochainMatch(S,moi);if(pm&&rienAPerdre(S,moi,pm.adv))h+=pas('rien','eclair','Rien à perdre',false,'<p class="pas-ligne"><b>Rien à perdre !</b> Derniers face à un club du podium : votre équipe joue libérée, +5 % en attaque ce soir.</p>')}
@@ -2408,6 +2417,9 @@ function action0(b,ev){
       else{const L=Object.assign({},(S.pronos&&S.pronos.jour===(S.jour||0)?S.pronos.L:{}));if(L[m]===v)delete L[m];else L[m]=v;pronostiquer(S,moiT(),L);sauver()}
       if(!(S.pari&&S.pari.jour===(S.jour||0))){taverne.m=m;taverne.choix=v}Son.jouer('clic');break}
     case'tvMise':taverne.mise=+v;break;
+    case'pacteJ':{const n=+id,i=pacteSel.indexOf(n);if(i>=0)pacteSel.splice(i,1);else if(pacteSel.length<PACTE.max)pacteSel.push(n);break}
+    case'pacteSigner':{const e=signerPacte(S,moiT(),pacteSel);if(e)informer('Pacte impossible',esc(e));else{pacteSel=[];Son.jouer('triste');sauver()}break}
+    case'pacteRefus':{refuserPacte(S,moiT());sauver();break}
     case'chMots':try{localStorage.setItem('wb-chances',chancesEnMots()?'pct':'mots')}catch(e){}break;
     case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
     case'tvAnnuler':{annulerPari(S,moiT());sauver();break}

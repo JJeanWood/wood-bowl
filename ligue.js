@@ -309,6 +309,8 @@ function appliquerAction(S,T,a){
     case'bilan':{const e=repondreBilan(S,T,a.rep);return e?ko(e):ok('Merci pour vos réponses !')}
     case'vu':{const u=((S.usage=S.usage||{})[T.id]=S.usage[T.id]||{ecrans:{},delais:[]});const k=String(a.ecran||'').replace(/[^a-zà-ÿ ]/gi,'').slice(0,24);if(k)u.ecrans[k]=(u.ecrans[k]||0)+1;return ok()}
     /* LABO (13/12) : la validation tacite (« si je ne touche à rien, je suis d'accord ») */
+    /* LABO (14/12) : le pacte du Chaos */
+    case'pacteChaos':{const e=a.refus?refuserPacte(S,T):signerPacte(S,T,a.ids);return e?ko(e):ok(a.refus?'Pacte refusé.':'Pacte signé.')}
     case'tacite':{g.tacite=!!a.v;return ok(g.tacite?'Noté : sans geste de votre part, vous serez compté comme prêt 6 h après le début de chaque étape.':'Noté : on attendra votre validation.')}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
@@ -523,6 +525,9 @@ function happening(S,T,h){
     const n=clamp(Math.floor(Number(h.sal)||0),1,30);if(n===p.sal)return'Il touche déjà '+n+' po.';
     if(!p.salTemp)p.salTemp={avant:p.sal,s:S.saison};const av=p.sal;p.sal=n;
     gaz(g,n<av?p.nom+' accepte de jouer pour '+n+' po par match au lieu de '+av+', jusqu\'à la fin de la saison. « Pour le club », dit-'+(p.sexe==='f'?'elle':'il')+'.':p.nom+' touchera '+n+' po par match jusqu\'à la fin de la saison.');return null}
+  /* LABO (14/12) : le pacte du Chaos (pour Greg's) */
+  if(h.k==='pacte'){if(g.pacteChaos&&!g.pacteChaos.fait)return'Un pacte attend déjà sa réponse.';g.pacteChaos={propose:true,saison:S.saison,jour:S.jour||0};
+    gaz(g,'Une odeur de soufre dans le vestiaire. '+AVATAR_NOM+' vous propose un pacte : voyez l\'écran du match.');return null}
   if(h.k==='joueur'){const j=h.joueur||{};if(!RACES[j.race]||!POSTES[j.poste]||!j.nom)return'Il faut au moins un nom, un peuple et un poste.';
     const p=nouveauJoueur(S,j.race,6,{poste:j.poste,sexe:j.sexe==='f'?'f':'m',trait:TRAITS[j.trait]?j.trait:'aucun'});
     p.nom=String(j.nom).slice(0,40);(S._sexe||(S._sexe={}))[p.nom]=p.sexe;
