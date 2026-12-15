@@ -380,4 +380,30 @@ function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S
   const L=HOROSCOPE.map((_,k)=>k);for(let k=L.length-1;k>0;k--){const j=Math.floor(rg()*(k+1));[L[k],L[j]]=[L[j],L[k]]}
   const peuples=(typeof RACE_IDS!=='undefined'?RACE_IDS:[]).filter(k=>RACES[k]);
   const horo=peuples.map((k,n)=>[RACES[k].pl,HOROSCOPE[L[n%L.length]]]);
-  return{chron:{nom:GASPARD.nom,sig:GASPARD.sig,texte:cap(texte)},horo}}
+  /* LABO (15/12) : le courrier des lecteurs. 1 ou 2 lettres de supporters fictifs (même graine que les rubriques), parfois une réponse sèche
+     de la rédaction ; en ligue, les lettres envoyées par les amis pour cette journée passent en premier, signées de leur pseudo. */
+  const courrier=[];
+  const amis=(S.courrier||[]).filter(l=>l.j===(x.amical?0:(x.jour||1)-1)).slice(0,4).map(l=>({de:l.pseudo||l.club||'Un lecteur',lieu:l.club?'coach de '+l.club:'',txt:l.txt,ami:true}));
+  courrier.push(...amis);
+  const rang=typeof rangDe==='function'?rangDe(S,moi):0,nT=S.teams.length,blesses=(res.ev||[]).filter(e=>['blesse','grave','mort'].includes(e.k)&&e.c===i).map(e=>e.j).filter(Boolean);
+  const recrue=(M.joueurs||[]).find(p=>!p.temp&&!p.mort&&typeof p.arr==='number'&&p.arr<=1);
+  const sujets=[r.startsWith('v')?'victoire':r.startsWith('d')?'defaite':'nul'];
+  if(blesses.length)sujets.push('blessure');if(recrue)sujets.push('recrue');if(rang===1)sujets.push('premier');else if(rang===nT)sujets.push('dernier');
+  if(S.evt)sujets.push('rebondissement');
+  const nb=amis.length?(rg()<.5?1:0):(rg()<.5?1:2);
+  for(let k=0;k<nb;k++){const suj=k===0?sujets[0]:pk(sujets.length>1?sujets.slice(1):sujets);
+    const t=rem(pk(COURRIER[suj]).replace(/\{b\}/g,blesses.length?String(blesses[0]).split(' ')[0]:'notre gars').replace(/\{r\}/g,recrue?recrue.nom.split(' ')[0]:'le nouveau'));
+    courrier.push({de:pk(LECTEURS),lieu:pk(LIEUX),txt:cap(t),rep:rg()<.4?pk(COURRIER_REP):null})}
+  return{chron:{nom:GASPARD.nom,sig:GASPARD.sig,texte:cap(texte)},horo,courrier}}
+const LECTEURS=['Gontran Pied-de-Cochon','Mémé Berthe','Un abonné depuis toujours','Firmin le Charron','Les jumeaux Tabourin','Ursule Trois-Mentons','Un nain en colère','Anonyme (mais je signe quand même)','Hector, ancien porteur d\'eau','La tante d\'un remplaçant','Léonce Cache-Bière','Un elfe qui préfère rester discret'];
+const LIEUX=['de la taverne du Gourdin','du village de Mornebouse','de la tribune Est','de Groslard-sur-Boue','du marché aux bestiaux','de la buvette du stade','de la ferme des Trois-Chèvres','de la rue des Tonneliers'];
+const COURRIER={
+  victoire:['Enfin ! {Moi} a gagné et j\'ai embrassé mon voisin. Je ne le connaissais pas. Il s\'en souviendra.','Une victoire, ça va. Mais la prochaine fois, prévenez avant : j\'avais déjà vendu mon billet.','Bravo à {Moi}. Ma femme dit que je crie trop fort. Ma femme n\'y connaît rien.'],
+  defaite:['Encore perdu. J\'ai rangé mon écharpe au fond du tiroir, à côté de mes espoirs.','Perdre contre {Eux}… Je demande le remboursement de mes cris.','Je ne dis pas que l\'entraîneur est nul. Je le pense très fort, c\'est tout.'],
+  nul:['Un nul. Ni joie ni peine. Comme ma soupe.','Match nul : j\'ai dormi à la mi-temps et je n\'ai rien raté.','Un point, c\'est un point, répète mon beau-frère. Mon beau-frère se trompe sur tout.'],
+  blessure:['Prompt rétablissement à {b} ! Je lui envoie une tourte. Qu\'il ne la partage pas avec l\'infirmier.','{b} sur civière, et personne n\'a puni le coupable ? Je réclame justice, ou au moins une chope.','Mon fils a pleuré en voyant {b} sortir. Moi aussi, mais j\'ai dit que c\'était le vent.'],
+  recrue:['Ce {r}, d\'où il sort ? Il a l\'air costaud. Ou alors c\'est le maillot.','Bienvenue à {r} ! Qu\'il sache que la tribune Est ne pardonne rien. Mais elle applaudit fort.','On m\'a dit que {r} coûtait une fortune. J\'espère qu\'il sait au moins faire une passe.'],
+  premier:['Premiers ! Je l\'avais dit dès la première journée. Bon, je l\'avais dit à mon chien, mais je l\'avais dit.','Premiers du classement : je fais encadrer la page. Et l\'arbitre, je le fais encadrer aussi.'],
+  dernier:['Derniers. J\'ai l\'habitude, je suis supporter depuis trente ans.','Derniers du classement : au moins, on ne peut que monter. C\'est ce que je dis chaque année.'],
+  rebondissement:['Ce qui se passe au vestiaire en ce moment, c\'est mieux qu\'au théâtre. Et c\'est moins cher.','On me raconte des choses sur les coulisses du club. Je n\'y crois pas. Racontez-m\'en d\'autres.']};
+const COURRIER_REP=['La rédaction : nous transmettons.','La rédaction : non.','La rédaction : nous avons ri. Puis nous avons pleuré.','La rédaction : merci pour la tourte, elle était délicieuse.','La rédaction : écrivez plus lisiblement, cher lecteur.','La rédaction : le courrier des lecteurs n\'est pas un bureau des plaintes. Enfin, si.'];

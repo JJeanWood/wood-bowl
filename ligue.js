@@ -284,7 +284,7 @@ function appliquerOrdres(S,T,o){
   if(o.tactique&&TACTIQUES[o.tactique]&&tacPermise(T,o.tactique))c.tactique=o.tactique;
   /* LABO : le plan de mi-temps */
   c.mt=null;if(o.mt&&typeof o.mt==='object'){const m={};['devant','egal','mene'].forEach(k=>{const t=o.mt[k];if(typeof t==='string'&&TACTIQUES[t]&&tacPermise(T,t))m[k]=t});if(Object.keys(m).length)c.mt=m}
-  c.pot=!!o.pot&&T.or>=COUT_POT&&!huissiers(S,T);
+  c.pot=!!o.pot&&T.or>=coutPot(T,S)&&!huissiers(S,T);
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
   c.marqueur=(o.marqueur&&T.joueurs.some(p=>p.id===o.marqueur))?o.marqueur:null; /* LABO (15/12) : qui le marque */
@@ -325,6 +325,8 @@ function appliquerAction(S,T,a){
     /* LABO (14/12) : le pacte du Chaos */
     case'pacteChaos':{const e=a.refus?refuserPacte(S,T):signerPacte(S,T,a.ids);return e?ko(e):ok(a.refus?'Pacte refusé.':'Pacte signé.')}
     case'tacite':{g.tacite=!!a.v;return ok(g.tacite?'Noté : sans geste de votre part, vous serez compté comme prêt 6 h après le début de chaque étape.':'Noté : on attendra votre validation.')}
+    case'courrier':{/* LABO (15/12) : une lettre par ami et par journée, pour la gazette du prochain match */const txt=String(a.txt||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);if(!txt)return ko('Lettre vide.');
+      S.courrier=(S.courrier||[]).filter(l=>!(l.j===(S.jour||0)&&l.club===T.court));S.courrier.push({j:S.jour||0,club:T.court,pseudo:T.pseudo||T.court,txt});S.courrier=S.courrier.filter(l=>l.j>=(S.jour||0)-2).slice(-40);g.courrierJ=S.jour||0;return ok()}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');

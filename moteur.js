@@ -1780,7 +1780,7 @@ function ordresValides(S,M){
 /* les réglages de match d'un club humain, tels qu'il les a choisis */
 function optsHumain(S,T,pr){
   const g=G(S,T),rap=g.rapport;
-  const o={consigne:g.choix.consigne,pot:g.choix.pot&&T.or>=coutPot(),marque:g.choix.marque,marqueur:g.choix.marqueur||null,plan:1,tactique:g.choix.tactique||'equilibre',mt:g.choix.mt||null,pression:pr,ordres:ordresValides(S,T),contrats:(g.choix.sig||{}).contrats||[],gadgets:(g.choix.sig||{}).gadgets||[],charge:(g.choix.sig||{}).charge||null,bonus:(g.choix.bonus&&(g.bonus||[]).includes(g.choix.bonus)&&BONUS[g.choix.bonus]&&BONUS[g.choix.bonus].quand==='match')?g.choix.bonus:null};
+  const o={consigne:g.choix.consigne,pot:g.choix.pot&&T.or>=coutPot(T,S),marque:g.choix.marque,marqueur:g.choix.marqueur||null,plan:1,tactique:g.choix.tactique||'equilibre',mt:g.choix.mt||null,pression:pr,ordres:ordresValides(S,T),contrats:(g.choix.sig||{}).contrats||[],gadgets:(g.choix.sig||{}).gadgets||[],charge:(g.choix.sig||{}).charge||null,bonus:(g.choix.bonus&&(g.bonus||[]).includes(g.choix.bonus)&&BONUS[g.choix.bonus]&&BONUS[g.choix.bonus].quand==='match')?g.choix.bonus:null};
   /* le bonus du stratège : il a vu juste sur la consigne adverse, et vous suivez son conseil */
   if(rap&&rap.humain&&S.teams[rap.adv]&&estH(S.teams[rap.adv]))rap.fiable=G(S,S.teams[rap.adv]).choix.consigne===rap.prediction;
   if(rap&&rap.fiable&&g.choix.consigne===rap.conseil)o.plan=1+K.plan[rap.niv+1]/100;
@@ -2230,7 +2230,7 @@ function bilanClub(S,moi,x){
   comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
-  if(x.potPaye)comptes.push(['Pot-de-vin',-coutPot()])
+  if(x.potPaye){const cp=coutPot(moi,S);comptes.push([potsSaison(S,moi)?'Pot-de-vin (l\'arbitre a pris goût à vos pièces)':'Pot-de-vin',-cp]);compterPot(S,moi)}
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
   const exp=monMatch.st[i].expuls;if(exp)comptes.push(['Amendes pour carton rouge',-5*exp]);
   moi.or+=comptes.reduce((s,c)=>s+c[1],0);
@@ -2288,7 +2288,12 @@ const LOIS={
   arbitres:{nom:'Arbitres vénaux',effet:'Les pots-de-vin coûtent moitié prix.'}
 };
 const loiAct=()=>_S&&_S.loi;
-const coutPot=()=>_S&&aMise(_S,'arbitres')?99999:loiAct()==='arbitres'?Math.ceil(COUT_POT/2):COUT_POT;
+/* LABO (15/12) : l'arbitre devient gourmand. Chaque pot-de-vin de la saison coûte 5 po de plus que le précédent (15, 20, 25…), remis à zéro chaque saison.
+   coutPot(T,S) : le prix pour ce club ; potsSaison(S,T) : combien il en a déjà payé cette saison. */
+const POT_HAUSSE=5;
+const potsSaison=(S,T)=>{if(!S||!T||!essai())return 0;const g=G(S,T),p=g.potS;return p&&p.s===S.saison?p.n:0};
+const coutPot=(T,S0)=>{const S=S0||_S;const base=S&&aMise(S,'arbitres')?99999:(S&&S.loi)==='arbitres'?Math.ceil(COUT_POT/2):COUT_POT;return base>=99999?base:base+POT_HAUSSE*potsSaison(S,T)};
+function compterPot(S,T){if(!essai())return;const g=G(S,T);if(!g.potS||g.potS.s!==S.saison)g.potS={s:S.saison,n:0};g.potS.n++}
 const happActif=S=>S.saison>=2||!!S.laboHapp;
 function tirerLois(S){const ids=Object.keys(LOIS).filter(k=>k!==S.loi).sort(()=>R()-.5);S.loisChoix=ids.slice(0,3)}
 function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S.loiProchaine=k;S.loisChoix=null;
@@ -3356,7 +3361,7 @@ function pronostic(S,choix,N,modif,M){
   const pm=prochainMatch(S,moi);if(!pm)return null;
   const adv=pm.adv,dom=pm.dom;
   const gelMoi=JSON.stringify(moi),gelAdv=JSON.stringify(adv),rap=G(S,moi).rapport;
-  const potOk=moi.or>=coutPot()&&!huissiers(S,moi);
+  const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S,moi);
   let v=0,n=0,d=0,bp=0,bc=0,bl=0;
   const vraiR=R;EXPL_OFF=true;
   try{for(let k=0;k<N;k++){
@@ -3392,7 +3397,7 @@ function leviersPronostic(S,choix,N,M){
   const essai=(groupe,nom,ch,modif,app)=>{const r=pronostic(S,ch,N,modif,moi);L.push({groupe,nom,app,v:r.v,n:r.n,d:r.d,bp:r.bp,bc:r.bc,bl:r.bl,dv:r.v-base.v,dbl:r.bl-base.bl})};
   ['prudent','normal','brutal'].forEach(c=>{if(c!==choix.consigne)essai('Consigne','Consigne '+c,Object.assign({},choix,{consigne:c}),null,{consigne:c})});
   TACTIQUE_IDS.forEach(t=>{if(t!==(choix.tactique||'equilibre'))essai('Plan de jeu',TACTIQUES[t].nom,Object.assign({},choix,{tactique:t}),null,{tactique:t})});
-  if(moi.or>=coutPot()&&!huissiers(S,moi))essai('Arbitre',choix.pot?'Arbitre honnête':'Pot-de-vin ('+coutPot()+' po)',Object.assign({},choix,{pot:!choix.pot}),null,{pot:!choix.pot});
+  if(moi.or>=coutPot(moi,S)&&!huissiers(S,moi))essai('Arbitre',choix.pot?'Arbitre honnête':'Pot-de-vin ('+coutPot(moi,S)+' po)',Object.assign({},choix,{pot:!choix.pot}),null,{pot:!choix.pot});
   const men=menaceDe(pm.adv);
   if(choix.marque)essai('Marquage','Aucun marquage',Object.assign({},choix,{marque:null}),null,{marque:null});
   else if(men)essai('Marquage','Marquer '+men.nom,Object.assign({},choix,{marque:men.id}),null,{marque:men.id});

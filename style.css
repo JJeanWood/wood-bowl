@@ -2675,3 +2675,14 @@ html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-h
 .rel-gaz p{margin:2px 0;font-size:14px;line-height:1.35}
 .rel-gaz.reveil{border-color:#7a1020;background:linear-gradient(180deg,rgba(122,16,32,.14),rgba(74,50,20,.06))}
 .rel-gaz.reveil .rel-gaz-t{color:#7a1020;font-size:15px}
+/* ===== LABO (15/12) : le courrier des lecteurs (gazette, papier crème, encre brune) ===== */
+.gazette .courrier{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.gazette .lettre-l{border-left:3px solid #7a5a10;padding:2px 0 2px 10px;color:#2a2117}
+.gazette .lettre-l.ami{border-left-color:#8a1f12;background:rgba(138,31,18,.06)}
+.gazette .lettre-l p{margin:0;font-style:italic;line-height:1.35}
+.gazette .lettre-l .lettre-sig{font-style:normal;font-size:.88em;color:#4a3214;margin-top:2px}
+.gazette .lettre-l .lettre-rep{font-style:normal;font-weight:700;font-size:.88em;color:#5a1a10;margin-top:4px}
+.gazette .courrier-ecrire{margin:4px 0 12px;color:#2a2117}
+.gazette .courrier-ecrire summary{cursor:pointer;font-weight:700;color:#4a3214;min-height:44px;display:flex;align-items:center}
+.gazette .courrier-ecrire textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:1px solid #7a5a10;border-radius:4px;background:#fbf4e2;color:#2a2117;font:inherit}
+.gazette .courrier-ecrire .discret{color:#2a2117;border-color:#7a5a10;background:#efe3c4}

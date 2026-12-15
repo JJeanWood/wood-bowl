@@ -536,7 +536,7 @@ function construireSolo(){
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
-  E.mission=g.mission||null;E.attente=g.attente||null;E.pacteChaos=g.pacteChaos||null;E.pari=g.pari||null;E.pronos=g.pronos||null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
+  E.mission=g.mission||null;E.attente=g.attente||null;E.potS=g.potS||null;E.courrierJ=g.courrierJ;E.pacteChaos=g.pacteChaos||null;E.pari=g.pari||null;E.pronos=g.pronos||null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
   E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
   const vus=deuilsVus();E.deuils=(g.deuils||[]).map(d=>Object.assign({},d,{vu:d.vu||d.fun||vus.includes(cleDeuil(d))}));
   E.inter=g.inter?JSON.parse(JSON.stringify(g.inter)):null;
@@ -639,6 +639,7 @@ window.LigueSolo={
   reelId(id){const m=monEquipe(),k=m?m.id:0;return id===k?0:id===0?k:id},
   /* les écrans visités, une fois par séance (statistiques d'usage du commissaire) */
   vu(ecran){LG.vus=LG.vus||{};if(LG.vus[ecran])return;LG.vus[ecran]=1;API.demande({action:'gestion',ligue:LG.L.id,geste:{k:'vu',ecran}}).catch(()=>{})},
+  courrier(txt,cb){geste({k:'courrier',txt},(r,ok)=>{if(cb)cb(ok)})},
   signaler(sig){geste({k:'signal',ecran:sig.ecran,mot:sig.mot},(r,ok)=>{if(ok)informer('Merci','Le commissaire saura que cet écran n\'est pas clair.')})},
   bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
     return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub">‹ '+esc(L.nom)+'</button><span>'
