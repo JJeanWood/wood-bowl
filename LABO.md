@@ -764,3 +764,12 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - 15/12 : les morts de la journée en portrait gris à la une de la gazette (essai).
 
 - 15/12 : C (« n points à régler » une seule fois, en bas ; le rebondissement n'est plus annoncé deux fois), D (un seul mode : plus de simple / expert), E (marché de la ligue en liste courte, la carte s'ouvre d'un toucher ; une phrase par onglet : prix fixe / mise secrète ; « ira en attente » dit une fois). En essai.
+
+## 15/12 : axe 1 vers 10/10 (essai)
+- Club en 3 sous-onglets (Caisse, Encadrement, Le club) ; réglages (son, texte, apparence, essais du Labo, partie) dans la roue dentée ⚙ en haut, qui remplace les boutons musique et bruitages.
+- Encadrement : une ligne par poste, les candidats en comparaison sous « Changer » / « Embaucher » ; sponsors en 4 tuiles, puis une ligne une fois signé.
+- Prêt affiché seulement sous 20 po (ou en cours) ; ferveur et attractivité en deux jauges, détail derrière « ? ».
+- Onglet Match : « Cette semaine », le carnet de Barnabus (3 choses à faire au plus, chacune avec son bouton) remplace la carte Aujourd'hui, la feuille de match et les conseils ; le rebondissement arrive comme une lettre (fenêtre, « Plus tard » possible).
+- 5 onglets en bas : les Légendes passent dans Ligue (galerie serrée) ; le calendrier se replie sous le classement ; « Adversaires » devient « Rivaux ».
+- Un mot par idée : plan / signature (plus de schéma ni de formation), bonus d'équipe (plus d'états), famille « Ambiance » (au lieu de Vestiaire), dernier niveau de maîtrise « Parfaite » (au lieu de Signature).
+- Explications derrière un « ? » (rond) au lieu de paragraphes.

@@ -2452,3 +2452,56 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .lg-barre .lg-barre-ok{max-width:512px;margin:0 auto;text-align:center;font-weight:700;color:#7fcf7f;background:rgba(20,40,24,.92);border:1px solid #3f9b4f;border-radius:12px;padding:8px 10px;font-size:14px}
 .ligne-marche.misee{border-color:#3f9b4f;background:rgba(63,155,79,.08)}
 .lg-ench-t{margin:6px 2px 8px}
+/* LABO (15/12) : l'onglet Club allégé */
+.qm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--trait);color:var(--creme-sourde);font:700 12px var(--etroit);vertical-align:middle;cursor:help;margin-left:2px}
+.caisse-g .cg-l{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.caisse-g .cg-l .num{font-size:34px;color:var(--or)}.caisse-g .cg-l .num.dette{color:#f09595}
+.caisse-g .cg-s{font-size:15px}
+.ligne-c{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuile{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--trait);border-radius:8px;background:var(--planche-haut)}
+.tuile .tu-i{font-size:24px;line-height:1}.tuile b{font-size:14.5px;line-height:1.2}.tuile .tu-c{font-size:13px;color:var(--creme-sourde);flex:1}
+.tuile .discret{margin-top:4px}
+.jauges-c .jc{display:grid;grid-template-columns:1fr 1.2fr auto;align-items:center;gap:8px;margin:4px 0}
+.jauges-c .jc .ferveur{margin:0}.jauges-c .jc b{min-width:26px;text-align:right}
+.jauges-c .jc-t{font-size:14px}
+.staff-c .sc-r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--trait)}
+.staff-c .sc-r:first-child{border-top:0}
+.staff-c .sc-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.staff-c .sc-t{font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:var(--or)}
+.staff-c .sc-b{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.sc-cands{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;padding:8px;border-radius:8px;background:rgba(0,0,0,.18)}
+.sc-c{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"n b b b" "e e p btn";gap:2px 8px;align-items:center}
+.sc-c .niv{grid-area:n}.sc-c b{grid-area:b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc-c small{grid-area:e;color:var(--creme-sourde);font-size:12.5px}
+.sc-c .sc-p{grid-area:p;display:flex;flex-direction:column;align-items:flex-end;font-weight:800;line-height:1.1}.sc-c .sc-p small{font-weight:400;font-size:11px}
+.sc-c .discret{grid-area:btn}
+.stade-c .st-r{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--trait)}
+.stade-c .st-r:first-child{border-top:0}
+.stade-c .st-c{display:flex;flex-direction:column}
+.club-pli{margin-top:8px}
+/* LABO (15/12) : le carnet de la semaine et la lettre */
+.carnet{border:1px solid var(--or);border-radius:10px;padding:10px 12px;background:linear-gradient(180deg,rgba(245,197,24,.08),transparent)}
+.carnet-t{display:flex;align-items:center;gap:10px}
+.carnet-t img{border-radius:50%;border:2px solid var(--or);flex:none}
+.carnet-t div{display:flex;flex-direction:column;flex:1;min-width:0}.carnet-t b{font-size:16px}.carnet-t small{font-size:13px}
+.carnet-t .coach{flex:none;font-size:13px;padding:6px 10px}
+.carnet-l{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
+.carnet-l li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
+.carnet-l li.alerte{border-left:3px solid #e0705a}.carnet-l li.conseil,.carnet-l li.idee{border-left:3px solid var(--or)}.carnet-l li.calc{opacity:.7}
+.carnet-l li .discret{flex:none}
+.carnet-l.obj li{background:none;padding:2px 0;font-size:13px;color:var(--creme-sourde)}
+.fiche.lettre{background:#efe3c4;color:#2a2117;border:3px double #7a5a10}
+.fiche.lettre h2{color:#2a2117}.fiche.lettre .lettre-k{font-family:var(--etroit);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a5a10}
+.fiche.lettre .actions{display:flex;flex-direction:column;gap:8px}.fiche.lettre .gros.sec{background:#3a2e22;color:#efe3c4}
+.fiche.lettre .lien{display:block;margin:10px auto 0;color:#7a5a10}
+.fiche.lettre .gros{min-height:0;height:auto;padding:12px 10px;font-size:17px}
+nav.onglets.cinq div{grid-template-columns:repeat(5,1fr)}
+/* LABO (15/12) : galerie des légendes */
+.galerie{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.galerie.mur-g{grid-template-columns:repeat(3,1fr)}
+.gal-c{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:4px;border:1px solid var(--trait);border-radius:8px;background:var(--planche-haut);color:var(--creme);font:inherit;text-align:center;cursor:pointer;min-width:0}
+.gal-c img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;display:block}
+.gal-c b{font-size:12.5px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal-c small{font-size:10.5px;color:var(--creme-sourde);line-height:1.1}
+.gal-c.grand{border-color:var(--or)}
+.gal-c.cachee{justify-content:center;cursor:default;opacity:.7}.gal-c.cachee .sil{font:800 26px var(--etroit);color:var(--creme-sourde)}

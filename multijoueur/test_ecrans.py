@@ -50,6 +50,10 @@ async def main():
                 b = await pg.query_selector('[data-act="suiteOk"]')
                 if not b: break
                 await b.click(); await pg.wait_for_timeout(150)
+            # LABO : un rebondissement arrive comme une lettre par-dessus : « Plus tard »
+            if 'lettre' not in sel and 'evt' not in sel:
+                b = await pg.query_selector('.lettre [data-act="evtPlusTard"]')
+                if b: await b.click(); await pg.wait_for_timeout(150)
             await pg.click(sel); await pg.wait_for_timeout(250)
         # --- u0 crée la ligue
         await clic('[data-act="ecran"][data-v="multi"]')
@@ -115,6 +119,8 @@ async def main():
         # --- Mon club : en ligue, ce sont les écrans du solo
         solo = lambda: pg.evaluate("!!(S&&S.enLigue)")
         async def trouver_et_cliquer(sel):
+            b = await pg.query_selector('.lettre [data-act="evtPlusTard"]')
+            if b: await b.click(); await pg.wait_for_timeout(150)
             if await pg.locator(sel).count() == 0:
                 for v in await pg.evaluate("[...document.querySelectorAll('[data-act=sous]')].map(b=>b.dataset.v)"):
                     if await pg.locator('[data-act="sous"][data-v="%s"]' % v).count():
@@ -144,6 +150,7 @@ async def main():
         await clic('[data-act="vue"][data-v="vestiaire"]'); await trouver_et_cliquer('[data-act="prono"]'); await pg.wait_for_timeout(1500); verifier('pronostic contre' in (await txt()).lower(), '« Comprendre et améliorer mes chances »')
         await pg.screenshot(path=SORTIE + '/ecran7b_prono.png'); await clic('[data-act="fermer-prono"]')
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
+            if v == 'legendes' and not await pg.locator('[data-act="vue"][data-v="legendes"]').count(): await clic('[data-act="sous"][data-v="ligue:legendes"]'); continue  # Labo : les Légendes sont dans Ligue
             await clic('[data-act="vue"][data-v="%s"]' % v)
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
         await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')
@@ -197,7 +204,9 @@ async def main():
         await clic('[data-l="sortirClub"]'); await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="hap:k"]', 'joueur'); await pg.wait_for_timeout(200)
         await pg.fill('#lg-hap-nom', 'Hugo le Terrible'); await pg.fill('[data-hap="f"]', '90'); await clic('[data-l="happening"]'); await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500); verifier('Hugo le Terrible' in await txt(), 'le joueur sur mesure frappe à la porte')
-        await pg.screenshot(path=SORTIE + '/ecran9_happening.png'); await clic('[data-l="sortirClub"]')
+        await pg.screenshot(path=SORTIE + '/ecran9_happening.png')
+        if await pg.locator('.lettre [data-act="evtPlusTard"]').count(): verifier(True, 'Labo : le rebondissement arrive comme une lettre'); await clic('.lettre [data-act="evtPlusTard"]')
+        await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="reg:heure"]', '20'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.heure") == 20, 'heure du coup d\'envoi réglée à 20 h')
         await pg.select_option('[data-sel="reg:mode"]', 'valid'); await pg.wait_for_timeout(500)

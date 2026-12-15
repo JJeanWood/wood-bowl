@@ -329,10 +329,10 @@ const SPONSORS=[
    Les anciens restent connus (ancien:true) pour les clubs déjà sous contrat, mais ne sont plus proposés. */
 SPONSORS.forEach(s=>{s.ancien=true});
 SPONSORS.push(
-  {id:'nains',nom:'Banque des Nains',fixe:6,desc:'6 po par match, quoi qu\'il arrive. Le choix prudent.'},
-  {id:'gourdin',nom:'Brasserie du Gourdin',fixe:2,desc:'2 po par match, 12 po par victoire, rien sur un nul, et 4 po d\'amende après une défaite.',victoire:12,defaite:-4},
-  {id:'brindezingue',nom:'Cirque Brindezingue',fixe:1,desc:'1 po par match, puis 3 po par carton reçu et 3 po par adversaire sorti sur civière : il faut du grabuge.',carton:3,sorti:3},
-  {id:'jeunespousses',nom:'École des Jeunes Pousses',fixe:2,desc:'2 po par match, et 3 po par joueur de 20 ans ou moins qui a joué (3 au plus). Plus rien si vous n\'alignez que des vétérans.',jeune:3,ageMax:20,jeuneMax:3});
+  {id:'nains',nom:'Banque des Nains',ico:'⚖',court:'6 po par match, quoi qu\'il arrive',fixe:6,desc:'6 po par match, quoi qu\'il arrive. Le choix prudent.'},
+  {id:'gourdin',nom:'Brasserie du Gourdin',ico:'🍺',court:'12 po par victoire, 4 po d\'amende par défaite',fixe:2,desc:'2 po par match, 12 po par victoire, rien sur un nul, et 4 po d\'amende après une défaite.',victoire:12,defaite:-4},
+  {id:'brindezingue',nom:'Cirque Brindezingue',ico:'🎪',court:'3 po par carton et par adversaire sur civière',fixe:1,desc:'1 po par match, puis 3 po par carton reçu et 3 po par adversaire sorti sur civière : il faut du grabuge.',carton:3,sorti:3},
+  {id:'jeunespousses',nom:'École des Jeunes Pousses',ico:'🌱',court:'3 po par joueur de 20 ans ou moins qui joue',fixe:2,desc:'2 po par match, et 3 po par joueur de 20 ans ou moins qui a joué (3 au plus). Plus rien si vous n\'alignez que des vétérans.',jeune:3,ageMax:20,jeuneMax:3});
 const sponsorDe=id=>SPONSORS.find(s=>s.id===id)||null;
 function offresSponsor(){return SPONSORS.filter(s=>!s.ancien).sort(()=>R()-.5).map(s=>s.id)} /* 15/12 (Juju) : les 4 sponsors, tous très différents, proposés ensemble */
 
@@ -500,7 +500,7 @@ function testSecret(id,T,P,x){const Q=P.filter(p=>!p.temp);
     case'immortels':return Q.filter(p=>p.leg).length>=3}
   return false}
 /* la maîtrise d'une stratégie : 0 brouillon, 1 rodée (4 matchs), 2 maîtrisée (10), 3 signature (20) */
-const MAIT_SEUILS=[4,10,20],MAIT_NOMS=['Brouillon','Rodée','Maîtrisée','Signature'];
+const MAIT_SEUILS=[4,10,20],MAIT_NOMS=['Brouillon','Rodée','Maîtrisée',essai()?'Parfaite':'Signature']; /* LABO (15/12) : « Signature » désigne déjà les plans spéciaux */
 /* LABO : les signatures se maîtrisent plus vite que les plans classiques : Rodée en 3 matchs, Maîtrisée en une demi-saison, Signature en une saison entière (victoire 1,5 ; nul 1 ; défaite 0,5) */
 const SIG_SEUILS=[3,6,10];
 const seuilsDe=k=>k&&typeof SCHEMAS!=='undefined'&&SCHEMAS[k]?SIG_SEUILS:MAIT_SEUILS;
