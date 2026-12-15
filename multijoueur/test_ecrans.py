@@ -261,9 +261,10 @@ async def main():
         # sauvegardes : liste, fichier téléchargé puis restauré
         await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.locator('summary:has-text("Sauvegardes de la ligue")').click(); await clic('[data-l="voirSauv"]'); await pg.wait_for_timeout(400)
         verifier('Copie du jour' in await txt() and 'Dernières étapes' in await txt(), 'sauvegardes : étapes et copie du jour listées')
+        await pg.evaluate('LG.sauv=null')  # volet fermé au prochain dessin, comme pour Juju : le bouton doré doit quand même se voir
         await clic('[data-l="exporter"]'); await pg.wait_for_timeout(400)
         async with pg.expect_download() as tele:
-            await clic('[data-l="enregistrerFichier"]')
+            await pg.locator('[data-l="enregistrerFichier"]').click(timeout=3000)
         dl = await tele.value; chemin = SORTIE + '/ligue.json'; await dl.save_as(chemin)
         verifier(dl.suggested_filename.startswith('wood-bowl-') and dl.suggested_filename.endswith('.json'), 'fichier de la ligue téléchargé (' + dl.suggested_filename + ')')
         await pg.set_input_files('[data-fichier="ligue"]', chemin); await pg.wait_for_timeout(400)
