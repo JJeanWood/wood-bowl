@@ -14,7 +14,7 @@
 
 /* LABO (13/12, idée de Juju) : 250 po pour la draft, et une réserve de 20 po qu'on ne peut pas miser (le club ne finit jamais la draft à sec) */
 const BUDGET_DRAFT=250,RESERVE_DRAFT=20,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
-const REGLAGES_LIGUE={budget:essai()?BUDGET_DRAFT:260,reserve:essai()?RESERVE_DRAFT:0 /* 15/12 : la réserve de draft (250 + 20 po) est en essai ; l'appli garde 260 po sans réserve */,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
+const REGLAGES_LIGUE={budget:BUDGET_DRAFT,reserve:RESERVE_DRAFT /* 15/12 : réserve de draft passée dans l'appli (250 po à miser + 20 po gardés) */,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
 function nouvelleGestion(){

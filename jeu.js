@@ -312,7 +312,7 @@ function entete(){
   const moi=moiT();const rang=rangDe(S,0);
   const etat=S.phase==='inter'?'Intersaison':S.po&&S.jour>=S.po.debut?'Semaine du Gourdin':'Journée '+(S.jour+1)+' sur '+(S.po?S.po.debut:S.calendrier.length);
   return'<header class="entete"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre">'+logo()+'</button><div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"'+(S.phase==='saison'?aide(texteCaisse(projCaisse(S))):'')+'><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b><small>'+(function(){const c=S.phase==='saison'?projCaisse(S):{n:null};return c.n!==null&&c.n<=10?'tient '+pl(c.n,'match'):'dans la caisse'})()+'</small></div>'
-    +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+(essai()?'<button class="icone incompris" data-act="incompris" aria-label="Je ne comprends pas clairement" title="Je ne comprends pas clairement"><b style="font:800 15px var(--etroit)">?!</b></button>':'')+'<button class="icone" data-act="son" data-v="musique" aria-label="Musique" aria-pressed="'+Son.reg.musique+'">'+svg('musique')+'</button><button class="icone" data-act="son" data-v="sons" aria-label="Bruitages" aria-pressed="'+Son.reg.sons+'">'+svg('sons')+'</button></div></div>'
+    +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+'<button class="icone" data-act="son" data-v="musique" aria-label="Musique" aria-pressed="'+Son.reg.musique+'">'+svg('musique')+'</button><button class="icone" data-act="son" data-v="sons" aria-label="Bruitages" aria-pressed="'+Son.reg.sons+'">'+svg('sons')+'</button></div></div>'
     +'<div><h1>'+esc(moi.nom)+'</h1><div class="sous">Saison '+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+' · '+divDe(S).court+'</div></div></header>';
 }
 const CONSIGNES={prudent:'On protège ses joueurs : moins de blessés et de cartons chez vous, attaque plus timide.',normal:'On joue, on cogne un peu. Ni fou ni sage.',brutal:"On vise les genoux : plus de blessés en face, mais des cartons si l'arbitre regarde."};
@@ -412,7 +412,7 @@ function vueVestiaireAncien(){
     cs.push('Jouez « Prudent » : moins de blessés et de cartons chez vous.');
     h+='<section class="bloc"><div class="alerte-bloc"><b>Plan de survie</b><ul style="margin:6px 0 0;padding-left:18px">'+cs.map(c=>'<li>'+c+'</li>').join('')+'</ul></div></section>'}
   if(moi.or<0)h+='<section class="bloc"><div class="alerte-bloc"><b>Les '+glo('Huissiers','huissiers')+' sont à la porte.</b> Caisse dans le rouge : plus de recrutement, d\'embauche ni de pot-de-vin (les jeunes du pays restent possibles). Sous '+DETTE_MAX+' po, ils vendent un joueur d\'office.</div></section>';
-  if(S.phase==='inter')h+=blocInter()+(essai()?blocVoteBilan():''); /* 15/12 : vote et bilan en essai */
+  if(S.phase==='inter')h+=blocInter()+'' /* 15/12 : vote et bilan retirés */; /* 15/12 : vote et bilan en essai */
   else{
     const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
     h+='<section class="bloc"><h2>Prochain match <small>'+(dom?'à domicile':"à l'extérieur")+'</small></h2><div class="panneau affiche"><div class="duel-blasons">'+(dom?blason(moi,40)+'<b>VS</b>'+blason(adv,40):blason(adv,40)+'<b>VS</b>'+blason(moi,40))+'</div><div class="duel">'+(dom?esc(moi.court)+' – '+adv.court:adv.court+' – '+esc(moi.court))+'</div>'
@@ -1355,7 +1355,7 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
   const num=n=>'<i class="m-num">'+n+'</i>';
   h+='<section class="bloc m-cons"><span class="t">'+num(1)+'Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+(r&&r.conseil&&r.conseil!==c.consigne?' <span class="m-conseil">Votre stratège conseille : '+r.conseil+'.</span>':'')+'</p></section>';
   if(S.decouverte&&!modeSimple()&&prochainPalier())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p>';
-  const fin=()=>(essai()?blocFaceAFace()+blocTaverne():'')+'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe();
+  const fin=()=>(essai()?blocTaverne():'') /* 15/12 : face-à-face retiré */+'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe();
   if(modeSimple())return h+blocModeSimple(c,r)+(blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'')+fin();
   h+='<section class="bloc m-plan"><span class="t">'+num(2)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'+planDeJeu(moi,c,r)+'</section>';
   /* les ordres, en étiquettes */
@@ -2155,13 +2155,13 @@ const pc=x=>Math.round(x*100)+' %';
 /* LABO (13/12) : le curseur d'essai « pourcentages ou mots » pour afficher les chances (à comparer au Labo) */
 /* 15/12 : le choix est aussi gardé en mémoire (l'artefact du Labo peut refuser le stockage du navigateur) */
 let chMotsMem=null;
-const chancesEnMots=()=>{if(chMotsMem!==null)return chMotsMem;try{return localStorage.getItem('wb-chances')==='mots'}catch(e){return false}};
+const chancesEnMots=()=>false&&(()=>{if(chMotsMem!==null)return chMotsMem;try{return localStorage.getItem('wb-chances')==='mots'}catch(e){return false}})(); /* 15/12 : retiré à la demande de Juju (les pourcentages suffisent) */
 const motChance=x=>x>=.6?'très bonnes':x>=.45?'bonnes':x>=.3?'ouvertes':x>=.18?'minces':'infimes';
 const bascChances=()=>'<button class="lien petit ch-basc" data-act="chMots">Afficher en '+(chancesEnMots()?'pourcentages':'mots')+'</button>';
 function barreChances(r,grand){
   const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;
-  if(chancesEnMots())return'<div class="chances'+(grand?' grand':'')+'"><p class="ch-mots">Chances de victoire : <b>'+motChance(r.v)+'</b>. Risque de défaite : <b>'+(r.d>=.45?'élevé':r.d>=.3?'réel':'faible')+'</b>.</p><div class="barre-ch"><i class="v" style="width:'+v+'%"></i><i class="n" style="width:'+n+'%"></i><i class="d" style="width:'+d+'%"></i></div>'+bascChances()+'</div>';
-  return'<div class="chances'+(grand?' grand':'')+'"'+aide("Sur 200 matchs simulés avec le vrai moteur du jeu : la part de victoires, de nuls et de défaites. Changez un ordre, la barre se recalcule.")+'>'+bascChances()
+  if(chancesEnMots())return'<div class="chances'+(grand?' grand':'')+'"><p class="ch-mots">Chances de victoire : <b>'+motChance(r.v)+'</b>. Risque de défaite : <b>'+(r.d>=.45?'élevé':r.d>=.3?'réel':'faible')+'</b>.</p><div class="barre-ch"><i class="v" style="width:'+v+'%"></i><i class="n" style="width:'+n+'%"></i><i class="d" style="width:'+d+'%"></i></div>'+'</div>';
+  return'<div class="chances'+(grand?' grand':'')+'"'+aide("Sur 200 matchs simulés avec le vrai moteur du jeu : la part de victoires, de nuls et de défaites. Changez un ordre, la barre se recalcule.")+'>'
     +'<div class="barre-ch"><i class="v" style="width:'+v+'%">'+(v>=12?v+' %':'')+'</i><i class="n" style="width:'+n+'%">'+(n>=12?n+' %':'')+'</i><i class="d" style="width:'+d+'%">'+(d>=12?d+' %':'')+'</i></div>'
     +'<div class="legende-ch"><span><b class="pv"></b>Victoire '+v+' %</span><span><b class="pn"></b>Nul '+n+' %</span><span><b class="pd"></b>Défaite '+d+' %</span></div></div>';
 }

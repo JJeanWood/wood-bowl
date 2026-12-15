@@ -42,7 +42,7 @@ const H=3600000;
   verifier(pub().phase==='draft'&&pub().echeance===new Date(now+48*H).toISOString(),'draft ouverte pour 48 h');
   const nH=6;verifier(priv().teams.filter(T=>T.humain).length===nH&&priv().teams.length===6,'6 amis, 6 clubs');
   verifier(B.clubs.map(x=>x.club_index).sort().join()==='0,1,2,3,4,5','numéros de club resserrés');
-  verifier(priv().teams[0].or===300,'budget de draft choisi par le commissaire (300 po ; la réserve de draft est en essai, hors appli)');
+  verifier(priv().teams[0].or===320,'budget de draft choisi par le commissaire (300 po à miser + 20 po de réserve)');
   verifier(!JSON.stringify(pub().etat).includes('"h":{"m"')&&pub().etat.teams.every(T=>!T.gest)&&!pub().etat.srv&&!JSON.stringify(B.vues).includes('graine'),'état public sans secrets (ni profils cachés, ni gestion des autres, ni graine du hasard)');
   verifier(B.vues[L+':2']&&B.vues[L+':2'].club.gest&&B.vues[L+':2'].club.id===2,'vue privée de chaque club');
   /* --- draft --- */
@@ -157,7 +157,7 @@ const H=3600000;
     const dx=await D('u0',{action:'demarrer',ligue:LX});verifier(dx.ok,'départ de la ligue du vestiaire');
     const SX=B.etats[LX].etat,X0=SX.teams[0],X1=SX.teams[1],X2=SX.teams[2];
     verifier(SX.phase==='draft'&&SX.draft.vivier.length===12,'draft pour le seul nouveau club (vivier de 12)');
-    verifier(X0.or===150&&X1.or===150&&X2.or===260,'même caisse pour les clubs du vestiaire (150), budget de draft pour le nouveau (260) : '+[X0.or,X1.or,X2.or]);
+    verifier(X0.or===150&&X1.or===150&&X2.or===270,'même caisse pour les clubs du vestiaire (150), budget de draft pour le nouveau (250 + 20 de réserve) : '+[X0.or,X1.or,X2.or]);
     verifier(X0.joueurs.length>=6&&X0.vestiaire&&!X2.vestiaire,'le club de Juju est arrivé avec ses joueurs');
     verifier(JSON.stringify(priv().teams[0].joueurs.map(p=>p.id))===etat0,'le club d\'origine continue sa vie, intact');
     verifier(B.vues[LX+':0']&&B.vues[LX+':0'].club.joueurs.length===X0.joueurs.length,'vue privée du club venu du vestiaire');
