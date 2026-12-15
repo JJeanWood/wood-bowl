@@ -483,7 +483,7 @@ function vueMercato(){
   const priv=(moi.gest&&moi.gest.marcheP)||[];
   let h='<div class="sous lg-merc" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(LG.mercOng!=='prive')+'">Enchères</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(LG.mercOng==='prive')+'">Offres privées'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button></div>';
   if(LG.mercOng==='prive')return h+vueOffres(moi,priv);
-  h+=blocValider('mercato');
+  h+=uneEtapeCli()?(L.phase==='saison'&&L.etape==='mercato'?'<p class="note lg-ou-valider">Quand vos mises et votre équipe sont prêtes : bouton « Mercato et équipe prêts », dans Mon club, onglet Match.</p>':''):blocValider('mercato'); /* 15/12 (Juju) : un seul bouton de validation, dans l'onglet Match */
   h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):'Le marché rouvre après le prochain match, avec de nouveaux joueurs.')+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mêmes règles qu\'à la draft : mises secrètes, le plus offrant paie la deuxième offre + 1 po. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.</p>':'')+'</div>';
