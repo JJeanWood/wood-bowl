@@ -513,6 +513,10 @@ function uneCanvas(g){return new Promise(ok=>{
     x.textAlign='center';let y=385;const TL=lignes(a.titre,W-120,'700 68px '+FT).slice(0,3);TL.forEach(l=>{x.font='700 68px '+FT;x.fillText(l,W/2,y,W-100);y+=78});
     /* le score */
     y+=6;x.fillStyle=rouge;x.font='800 58px '+FE;x.fillText(String(a.score||'').toUpperCase(),W/2,y,W-100);x.fillStyle=encre;y+=34;
+    if(essai()){const FE2=frisePoints(g);if(FE2.length){const N=friseNoms(g),x0=250,x1=W-70,ry=[y+8,y+52];x.font='600 26px '+FE;x.textAlign='right';x.fillStyle=encre;
+      [[true,N.nous],[false,N.eux]].forEach(([nous,nom],k)=>{x.fillText(String(nom).slice(0,14),x0-20,ry[k]+9);x.fillStyle='rgba(35,26,16,.35)';x.fillRect(x0,ry[k],x1-x0,2);x.fillStyle=encre;
+        FE2.filter(e=>e.nous===nous).forEach(e=>{const cx=x0+(x1-x0)*e.m/80;if(e.k==='but'){x.beginPath();x.arc(cx,ry[k]+1,11,0,7);x.fill()}else if(e.k==='jaune'||e.k==='rouge'){x.fillStyle=e.k==='jaune'?'#c9971b':rouge;x.fillRect(cx-7,ry[k]-12,14,22);x.strokeStyle=encre;x.lineWidth=2;x.strokeRect(cx-7,ry[k]-12,14,22);x.fillStyle=encre}else{x.font='700 30px '+FE;x.textAlign='center';x.fillStyle=rouge;x.fillText(e.k==='mort'?'†':'✚',cx,ry[k]+11);x.fillStyle=encre;x.font='600 26px '+FE;x.textAlign='right'}})});
+      x.fillStyle='rgba(35,26,16,.5)';x.fillRect(x0+(x1-x0)/2,y-14,2,ry[1]-y+30);x.fillStyle=encre;y+=86}}
     x.fillRect(W/2-120,y,240,3);y+=30;
     /* la photo de l'homme du match, et le chapeau à côté */
     const h=g.homme,top=y,col=photo?370:0;
@@ -539,6 +543,24 @@ async function partagerUne(g){
   const f=typeof File==='function'?new File([blob],nom,{type:'image/jpeg'}):null;
   try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'L\'Écho du Gourdin',text:(g.article&&g.article.titre)||''});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nom;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);informer('La une est prête','Image enregistrée dans vos téléchargements : envoyez-la sur le groupe !')}
+/* LABO (15/12) : le match en un coup d'œil. Une frise de 80 minutes, une ligne par équipe : buts, blessés, morts, cartons. */
+function frisePoints(g){const a=g.article||{},P=(a.paras||[]).filter(p=>p&&/^\d+/.test(String(p.m||'')));const out=[];
+  P.forEach(p=>{const m=Math.min(80,parseInt(p.m,10)||0);
+    if(p.but)out.push({m,nous:!!p.nous,k:'but'});
+    if(p.bl)out.push({m,nous:p.v?!!p.vNous:!p.nous,k:p.bl===2?'mort':'bl'});
+    if(p.k==='jaune')out.push({m,nous:!!p.nous,k:'jaune'});
+    if(p.k==='rouge'||p.k==='rouge2')out.push({m,nous:!!p.nous,k:'rouge'})});
+  return out}
+function friseNoms(g){const sc=(g.article&&g.article.score)||'',mm=sc.match(/^(.*) (\d+) – (\d+) (.*)$/),moi=moiT().court;if(!mm)return{nous:moi,eux:'',sn:0,se:0};const dom=mm[1]===moi;return{nous:moi,eux:dom?mm[4]:mm[1],sn:+(dom?mm[2]:mm[3]),se:+(dom?mm[3]:mm[2])}}
+const FRISE_ICO={but:'●',bl:'✚',mort:'†',jaune:'',rouge:''};
+const FRISE_NOM={but:'but',bl:'sortie sur civière',mort:'mort',jaune:'carton jaune',rouge:'carton rouge'};
+function friseMatch(g){const E=frisePoints(g);if(!E.length)return'';const N=friseNoms(g);
+  const ligne=(nous,nom)=>'<div class="fr-l"><span class="fr-n">'+esc(nom)+'</span><div class="fr-t">'+E.filter(e=>e.nous===nous).map(e=>'<i class="fr-e fr-'+e.k+'" style="left:'+(e.m/80*100).toFixed(1)+'%" title="'+e.m+'e : '+FRISE_NOM[e.k]+'">'+FRISE_ICO[e.k]+'</i>').join('')+'</div></div>';
+  return'<div class="frise" aria-label="Le match en un coup d\'œil">'+ligne(true,N.nous)+ligne(false,N.eux)+'<div class="fr-axe"><span>1re</span><span>mi-temps</span><span>80e</span></div><div class="fr-leg"><span><i class="fr-e fr-but">●</i> but</span><span><i class="fr-e fr-bl">✚</i> civière</span><span><i class="fr-e fr-jaune"></i> jaune</span><span><i class="fr-e fr-rouge"></i> rouge</span></div></div>'}
+function rubriquesHTML(r){if(!r)return'';let h='';
+  if(r.chron)h+='<h3 class="rub">Le billet du Vieux Gaspard</h3><div class="billet"><p class="lettrine">'+esc(r.chron.texte)+'</p><p class="billet-sig">— '+esc(r.chron.sig)+'</p></div>';
+  if(r.horo&&r.horo.length)h+='<h3 class="rub">L\'horoscope du Wood Bowl</h3><p class="note-gz">Prédictions garanties par la voyante de la buvette, remboursées en tourte.</p><ul class="horo">'+r.horo.map(([p,t])=>'<li><b>'+esc(p)+'</b> '+esc(t)+'</li>').join('')+'</ul>';
+  return h}
 function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
@@ -547,7 +569,7 @@ function pagesGazette(g){
     +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':g.po&&g.po.tour?'Semaine du Gourdin · '+(g.po.tour===1?'premier tour':'dernier tour'):'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
   if(g.po&&g.po.dernier){const d=g.po.dernier;une+='<p class="surtitre">'+esc(d.lab)+(d.v?' · '+esc(d.v)+(d.pen?' passe en prolongation':' passe'):' · match aller')+'</p>'}
-  une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p><p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
+  une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p>'+(essai()?friseMatch(g):'')+'<p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
   if(g.morts&&g.morts.length)une+='<div class="une-morts"><span class="une-morts-t">'+(g.morts.length>1?'Tombés au combat':'Tombé au combat')+'</span><div class="une-morts-l">'+g.morts.slice(0,4).map(m=>'<figure class="une-mort'+(m.moi?' moi':'')+'"><img alt="" src="'+img(m.race,m.tete)+'"><figcaption><b>'+esc(m.nom)+'</b><small>'+esc(m.club)+(m.par?' · par '+esc(m.par):'')+'</small></figcaption></figure>').join('')+'</div></div>'; /* LABO (15/12) : le portrait des morts, en gris, à la une */
   if(g.homme)une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
   if(g.tournant)une+=tournantHTML(g.tournant);
@@ -597,6 +619,7 @@ function pagesGazette(g){
     if(ev||rv||r.avenir)P[0].html+='<button class="une-feuil" data-act="pageG" data-v="'+ix+'"><span class="k">'+(ev?(ev.fin?'Dénouement':'Nouveau feuilleton'):rv?(rv.k==='nait'?'Rivalité':'Match de revanche'):'Revanche à venir')+'</span><b>'+esc(ev?ev.titre:rv?(rv.k==='nait'?'Une rivalité est née':rv.k==='venge'?'Revanche prise !':rv.k==='tient'?'Revanche manquée':'Rien n\'est réglé'):'Contre '+r.avenir.adv+', journée '+r.avenir.jour)+'</b><span class="s">Lire en page Feuilletons ›</span></button>'}
   /* LABO : les coulisses (interview et rubriques tournantes) */
   if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
+  if(essai()&&g.rubriques)P.push({id:'rubriques',court:'Rubriques',html:tete('Les rubriques')+rubriquesHTML(g.rubriques)}); /* LABO (15/12) : le billet du Vieux Gaspard et l'horoscope */
   /* 5. La vie du club */
   if(!g.amical){let cl=tete('La vie du club');
   if(g.vente)cl+='<h3>Huissiers</h3><p>Les huissiers ont vendu <b>'+esc(g.vente.nom)+'</b> pour '+g.vente.prix+' po afin de renflouer la caisse.</p>';

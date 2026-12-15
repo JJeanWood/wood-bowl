@@ -325,3 +325,59 @@ Object.assign(GAB,{
   supporter:["{m} : un supporter de {e}, torse nu et peint aux couleurs du club, envahit le terrain avec une chèvre. L'arbitre, débordé, siffle la fin du match.","{m} : un énergumène de {e} saute la barrière, s'empare du ballon et refuse de le rendre. Match arrêté !","{m} : invasion de terrain ! Un supporter de {e} se suspend à la barre transversale en chantant. L'arbitre renonce et rentre chez lui."],
   supporterRate:["Le supporter fou de {e} attendait son heure en tribune. Elle n'est jamais venue : il est rentré bredouille.","En tribune, le supporter fou de {e} est resté sagement assis tout le match. Pas l'occasion."]
 });
+
+/* ===== LABO (15/12) : les rubriques récurrentes de la gazette =====
+   Le billet du Vieux Gaspard (chroniqueur attitré, toujours les mêmes tics) et l'horoscope du Wood Bowl.
+   Leur propre graine (saison, journée, club) : elles ne touchent jamais au hasard des matchs. */
+const GASPARD={nom:'Gaspard Plume-de-Corbeau',sig:'Gaspard Plume-de-Corbeau, quarante-trois ans de tribune et pas une dent de devant'};
+const GASPARD_DEBUT=['Moi qui vous parle, ','Je l\'ai déjà dit et je le redirai : ','Croyez-en un vieux de la tribune : ','Ma défunte mère le disait déjà : ','Entre deux gorgées de cervoise tiède, je vous le dis : '];
+const GASPARD_FIN=['Et je ne dis pas ça pour rien.','Et je ne dis pas ça pour rien, je dis ça pour ma pension.','Et je ne dis pas ça pour rien. Enfin, presque.','Et je ne dis pas ça pour rien : on me paie à la ligne.'];
+const GASPARD_COEUR={
+  v_large:['un {s} comme ça, on le fêtait trois jours et on enterrait l\'arbitre le quatrième. Chez {moi}, on a joué comme avant : sans réfléchir.','une volée pareille ({s}), je n\'en avais plus vu depuis l\'incendie de la buvette. En face, on devrait changer de sport, ou de pays.'],
+  v:['victoire {s} pour {moi}, et le public rentre content. Moi aussi : j\'avais parié une chèvre.','{s} pour {moi} : ce n\'était pas beau, mais le beau, ça ne remplit pas l\'armoire à trophées.'],
+  n:['un nul {s}, on appelait ça une sieste payante. Personne n\'a gagné, sauf le vendeur de saucisses.','nul {s} entre {moi} et {eux} : deux équipes, zéro vainqueur, un vieux chroniqueur qui s\'endort.'],
+  d:['défaite {s} pour {moi}, et ça ne m\'étonne pas : on ne met plus de clous dans les crampons, voilà le problème.','{s} pour {eux} : j\'ai vu des défenses de moulin mieux tenues. Chez {moi}, il faut se reprendre, et vite.'],
+  d_large:['une raclée pareille ({s}), on la cachait à sa famille. Chez {moi}, on a joué comme un troupeau de moutons sans berger, et sans moutons.','{s}… Je cherche encore un point positif chez {moi}. Ah si : la pluie n\'est pas venue.']};
+const GASPARD_DETAIL={
+  heros:['Mention à {h}, qui jouait comme mon grand-oncle : vite, fort et sans demander la permission.','{h} mérite sa chope : un match à l\'ancienne.'],
+  casse:['Et {c} sur civière : de mon temps, on appelait ça une petite soirée.','Avec {c} sur le carreau, l\'infirmerie va devoir pousser les murs.'],
+  calme:['Pas un blessé : on se ramollit, je vous le dis.','Aucun blessé, aucun scandale : à mon âge, le cœur ne tient plus ces émotions-là… ni leur absence.']};
+const HOROSCOPE=[
+  'Une rencontre importante vous attend. Probablement un poteau.',
+  'Vénus est en Bélier, votre pilier aussi : évitez de le contrarier.',
+  'Le destin vous sourit. Il lui manque deux dents, mais il sourit.',
+  'Journée propice aux grandes décisions. Et aux petites siestes.',
+  'Un inconnu vous tendra la main. Comptez vos doigts ensuite.',
+  'Les astres conseillent la prudence. Les supporters, la brutalité.',
+  'Votre chiffre porte-bonheur : 3. Votre chiffre malheureux : le score adverse.',
+  'Une vieille rancune refait surface. Elle a apporté des amis.',
+  'Évitez les escaliers, les arbitres et les promesses de votre chineur.',
+  'Votre santé est excellente. Celle de vos adversaires, moins, si tout va bien.',
+  'Un message important arrive par pigeon. Ne mangez pas le pigeon.',
+  'Mars favorise vos ambitions. Votre caisse, beaucoup moins.',
+  'Les étoiles sont alignées. Votre défense, pas du tout.',
+  'Bonne semaine pour investir. Mauvaise semaine pour le dire à votre trésorier.',
+  'Quelqu\'un pense à vous. C\'est l\'huissier.',
+  'Tendance à la mélancolie le soir : prenez une soupe, pas un carton.',
+  'Votre étoile brille. Ce n\'est peut-être qu\'une torche de supporter.',
+  'Le hasard fait bien les choses. L\'arbitre, beaucoup moins.',
+  'Chance au jeu, malchance aux vestiaires : cachez vos bottes.',
+  'Une surprise vous attend à la mi-temps. Elle est verte et elle sautille.'];
+function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S.teams[i===0?res.ext:res.dom];
+  let h=2166136261;('rub|'+S.saison+'|'+x.jour+'|'+moi+'|'+M.nom).split('').forEach(c=>{h=Math.imul(h^c.charCodeAt(0),16777619)});
+  const rg=graine(h>>>0),pk=a=>a[Math.floor(rg()*a.length)];
+  const nous=res.score[i],eux=res.score[o],ec=Math.abs(nous-eux),r=nous>eux?(ec>=3?'v_large':'v'):nous<eux?(ec>=3?'d_large':'d'):'n';
+  const s=Math.max(nous,eux)+'-'+Math.min(nous,eux),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  const meil=(res.joueurs&&res.joueurs[i]||[]).slice().sort((a,b)=>b.note-a.note)[0];
+  const sortis=(res.ev||[]).filter(e=>['blesse','grave','mort'].includes(e.k)).map(e=>e.j).filter(Boolean);
+  const mi=n=>String(n).replace(/^(Les|La|Le) /,m=>m.toLowerCase());
+  const rem=t=>t.replace(/\{Moi\}/g,M.court).replace(/\{moi\}/g,mi(M.court)).replace(/\{Eux\}/g,A.court).replace(/\{eux\}/g,mi(A.court)).replace(/\{s\}/g,s).replace(/\{h\}/g,meil?meil.nom.split(' ')[0]:'le capitaine').replace(/\{c\}/g,sortis.length>1?sortis.length+' joueurs':(sortis[0]||'').split(' ')[0]);
+  let coeur=rem(pk(GASPARD_COEUR[r]));
+  const det=sortis.length?pk(GASPARD_DETAIL.casse):meil&&rg()<.6?pk(GASPARD_DETAIL.heros):pk(GASPARD_DETAIL.calme);
+  const debut=/^(un|une) /.test(coeur)?'De mon temps, ':pk(GASPARD_DEBUT); /* son tic : « de mon temps » devant les souvenirs */
+  const texte=debut+coeur+' '+rem(det)+' '+pk(GASPARD_FIN);
+  /* l'horoscope : une ligne par peuple de la ligue, tirées sans remise */
+  const L=HOROSCOPE.map((_,k)=>k);for(let k=L.length-1;k>0;k--){const j=Math.floor(rg()*(k+1));[L[k],L[j]]=[L[j],L[k]]}
+  const peuples=(typeof RACE_IDS!=='undefined'?RACE_IDS:[]).filter(k=>RACES[k]);
+  const horo=peuples.map((k,n)=>[RACES[k].pl,HOROSCOPE[L[n%L.length]]]);
+  return{chron:{nom:GASPARD.nom,sig:GASPARD.sig,texte:cap(texte)},horo}}

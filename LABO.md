@@ -787,3 +787,9 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Économie B (essai) : tribunes +5/+11/+18/+26 po par match à domicile (au lieu de +3/+7/+12/+18), buvette +2/+4/+7/+10 (au lieu de +1/+2/+4/+6).
 - Rebouteux (essai) : une fois sur 6, la pommade guérit mais coûte 10 de forme de plus (l'odeur).
 - Happenings (essai) : chaque choix a maintenant un léger effet. 23 petits événements avaient un « non » sans effet, l'espion un « oui » sans effet ; les 10 grands rebondissements n'avaient aucun effet au refus.
+
+## 15/12 : gazette (essai)
+- Le match en un coup d'œil : une frise de 80 minutes sous le score de la une (buts, civières, morts, cartons), une ligne par équipe ; aussi dans l'image partagée.
+- Rubriques récurrentes (page « Rubriques ») : le billet du Vieux Gaspard (Gaspard Plume-de-Corbeau, ses tics « de mon temps » et « je ne dis pas ça pour rien ») et l'horoscope du Wood Bowl (une ligne par peuple). Leur propre graine : le hasard des matchs n'est pas touché.
+- Notifications de fin de journée : le titre est celui de la gazette du club (serveur, sans essai).
+- La une en image existait déjà (bouton « Partager la une en image »).

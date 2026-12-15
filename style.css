@@ -2509,3 +2509,24 @@ nav.onglets.cinq div{grid-template-columns:repeat(5,1fr)}
 
 /* 15/12 : dans la gazette (papier crème), les petits titres en brun foncé, lisibles */
 .gazette .t,.choix-comptes .t{color:#4a3214}
+/* LABO (15/12) : gazette, le match en un coup d'œil, le billet du Vieux Gaspard, l'horoscope (encre sur papier, toujours lisible) */
+.gazette .frise{margin:8px 0 12px;padding:8px 10px 6px;border:1px solid rgba(29,27,24,.35);background:rgba(255,255,255,.25);font-family:var(--etroit);color:var(--encre)}
+.gazette .fr-l{display:grid;grid-template-columns:minmax(70px,26%) 1fr;align-items:center;gap:8px;height:24px}
+.gazette .fr-n{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.gazette .fr-t{position:relative;height:2px;background:rgba(29,27,24,.35)}
+.gazette .fr-t::after{content:'';position:absolute;left:50%;top:-9px;width:1px;height:20px;background:rgba(29,27,24,.45)}
+.gazette .fr-e{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-weight:800;line-height:1;color:var(--encre);font-size:14px}
+.gazette .fr-bl,.gazette .fr-mort{color:#8b2316;font-size:15px}
+.gazette .fr-jaune,.gazette .fr-rouge{width:8px;height:12px;border:1px solid var(--encre);border-radius:1px}
+.gazette .fr-jaune{background:#c9971b}.gazette .fr-rouge{background:#9a2b1c}
+.gazette .fr-axe{display:grid;grid-template-columns:minmax(70px,26%) 1fr 1fr 1fr;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#4a3214;margin-top:2px}
+.gazette .fr-axe span:nth-child(1){grid-column:2;text-align:left}.gazette .fr-axe span:nth-child(2){text-align:center}.gazette .fr-axe span:nth-child(3){text-align:right}
+.gazette .fr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#4a3214;margin-top:4px}
+.gazette .fr-leg span{display:inline-flex;align-items:center;gap:4px}
+.gazette .fr-leg .fr-e{position:static;transform:none;display:inline-block}
+.gazette .billet{border-left:3px double #4a3214;padding:2px 0 2px 12px;margin:6px 0 14px}
+.gazette .billet p{margin:0 0 6px}.gazette .billet-sig{font-style:italic;text-align:right;color:#4a3214;font-size:14px}
+.gazette .horo{list-style:none;margin:6px 0 0;padding:0}
+.gazette .horo li{padding:5px 0;border-bottom:1px dotted rgba(29,27,24,.35);font-size:15px}
+.gazette .horo li b{font-family:var(--etroit);text-transform:uppercase;letter-spacing:.05em;margin-right:6px;color:#4a3214}
+.gazette .note-gz{font-style:italic;font-size:13.5px;color:#4a3214;margin:0 0 4px}
