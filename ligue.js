@@ -244,7 +244,7 @@ const prenomJ=p=>String(p.nom||'').split(' ')[0];
 function piloteAuto(S,T){
   const g=G(S,T);choisirTitulaires(T);
   const repos=[];T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p);if(p.entr==='repos'&&!p.mort&&!p.blesse)repos.push(prenomJ(p))});
-  Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,ordres:{},coupeRot:false});
+  Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false});
   g.auto=(g.auto||0)+1;
   let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne normale.';
   if(essai())t+=kineBarnabus(S,T,g); /* 15/12 : le kiné de Barnabus est en essai */
@@ -287,6 +287,7 @@ function appliquerOrdres(S,T,o){
   c.pot=!!o.pot&&T.or>=COUT_POT&&!huissiers(S,T);
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
+  c.marqueur=(o.marqueur&&T.joueurs.some(p=>p.id===o.marqueur))?o.marqueur:null; /* LABO (15/12) : qui le marque */
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
   c.coupeRot=!!o.coupeRot;
