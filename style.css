@@ -2705,3 +2705,56 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .gp-t{margin:12px 2px 6px;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--creme)}
 .gp-t small{color:var(--creme-sourde);font-weight:600;margin-left:4px}
 .gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--rouge,#b8392c);color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}
+
+/* LABO (15/12) : variantes de l'onglet Match (réglages ⚙) */
+.seg-var{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+/* A « Feuille de match » */
+.fa-tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fa-tuile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:92px;padding:10px 12px;background:rgba(0,0,0,.22);border:1px solid var(--trait);border-left:5px solid var(--c,var(--trait));border-radius:6px;color:var(--creme);text-align:left;cursor:pointer}
+.fa-tuile.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+.fa-k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--creme-sourde)}
+.fa-v{display:flex;align-items:center;gap:7px;font-size:19px;line-height:1.15}
+.fa-v b{font-family:var(--titre);font-weight:400}
+.fa-tuile small{font-size:13px;color:var(--creme-sourde)}
+.fa-c-prudent{--c:#6fa8dc}.fa-c-normal{--c:#c9a26a}.fa-c-brutal{--c:#d1493f}
+.fa-pan{margin-top:8px;padding:8px 10px;border:1px solid var(--or);border-radius:6px;background:rgba(0,0,0,.18)}
+.fa-pan>.t{display:flex;align-items:center;gap:10px;margin-bottom:6px}.fa-pan .fa-x{margin-left:auto}
+.fa-ch,.fa-pli{margin-top:10px}
+.fa-ch-b,.fa-pli-b{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;background:rgba(0,0,0,.18);border:1px solid var(--trait);border-radius:6px;color:var(--creme);text-align:left;cursor:pointer;font-size:15px}
+.fa-ch-b b{font-size:18px;color:var(--or)}.fa-ch-b small{color:var(--creme-sourde);font-size:13px}
+.fa-ch-b .m-chev,.fa-pli-b .m-chev{margin-left:auto}
+.fa-pli-b{background:none;border-style:dashed;color:var(--creme-sourde)}
+/* B « Sans les nouvelles » */
+.fb-echos{margin-top:12px;text-align:center}.fb-echos .lien{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.gz-echos-t{margin:6px 0 10px}
+.gz-echo{margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid rgba(0,0,0,.18)}
+.gz-echo h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:17px}
+.gz-echo h3 small{margin-left:auto;font-size:12px;font-weight:700;color:#9a3420;text-transform:uppercase;letter-spacing:.05em}
+.gz-echo.act{background:rgba(154,52,32,.06);padding:8px;border:1px solid rgba(154,52,32,.35);border-radius:4px}
+/* C « Plans au doigt » */
+.fc-plans>.t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fc-bande{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 10px;margin:6px -2px 0;-webkit-overflow-scrolling:touch}
+.fc-carte{flex:0 0 46%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:112px;padding:10px;background:rgba(0,0,0,.22);border:1px solid var(--trait);border-top:5px solid var(--c,var(--trait));border-radius:6px;color:var(--creme);text-align:left;cursor:pointer;position:relative}
+.fc-carte.on{border-color:var(--or);border-top-color:var(--c,var(--or));box-shadow:0 0 0 2px var(--or) inset}
+.fc-n{display:flex;align-items:center;gap:6px;font-size:16px;line-height:1.15}.fc-n b{font-family:var(--titre);font-weight:400}
+.fc-carte .xp{width:100%;margin:0}
+.fc-carte small{font-size:12.5px;color:var(--creme-sourde)}
+.fc-carte small.fp-v,.fc-carte small.fp-r{font-weight:700}
+.fc-ok{font-style:normal;font-size:12px;font-weight:700;color:var(--or);margin-top:auto}
+.fa-tuiles{margin-top:8px}.fa-tuile{min-height:0;padding:8px 10px;gap:2px}.fa-v{font-size:18px}
+.fa-carnet{display:flex;gap:6px;margin-top:8px}
+.fa-carnet-b{flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px;background:rgba(0,0,0,.18);border:1px solid var(--trait);border-radius:6px;color:var(--creme);text-align:left;cursor:pointer;font-size:14.5px}
+.fa-carnet-b img{border-radius:50%;flex:none}.fa-carnet-b small{color:var(--creme-sourde)}.fa-carnet-b .m-chev{margin-left:auto}
+.fa-coach{flex:none;padding:0 12px}
+.fa-carnet-o{margin-top:8px}
+.fa-ch-b{min-height:44px;padding:6px 12px;gap:8px}.fa-ch-k{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--creme-sourde)}
+.fa-ch-b b{font-size:17px}
+.fa-ch,.fa-pli{margin-top:8px}
+.fa-ch-k,.fa-ch-b b{white-space:nowrap}.fa-ch-b small{flex:1;min-width:0}
+.fb-echos{text-align:left}.fb-echos .fa-pli-b b{color:var(--or)}
+.gz-echo-c{background:var(--fond);color:var(--creme);font-family:var(--texte);padding:10px 12px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.gazette .gz-echo-c p{font-size:15px;line-height:1.4;max-width:none}
+.gazette .gz-echo-c h2,.gazette .gz-echo-c h3{font-family:var(--titre);font-weight:400;color:var(--or);border-top:0;padding-top:0;font-size:16px;margin:4px 0 6px}
+.gz-echo-c>section:first-child,.gz-echo-c>.bloc{margin-top:0}
+.gz-echo-c>section:first-child>h2:first-child{display:none}
+.gz-echo.act{background:none;border:0;padding:0}
