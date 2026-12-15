@@ -2136,7 +2136,9 @@ function clePronostic(){const moi=moiT();return JSON.stringify([S.saison,S.jour,
 function pronosticCourant(){const c=clePronostic();if(pronoCache.cle!==c)pronoCache={cle:c,r:pronostic(S,S.choix,200)};return pronoCache.r}
 const pc=x=>Math.round(x*100)+' %';
 /* LABO (13/12) : le curseur d'essai « pourcentages ou mots » pour afficher les chances (à comparer au Labo) */
-const chancesEnMots=()=>{try{return localStorage.getItem('wb-chances')==='mots'}catch(e){return false}};
+/* 15/12 : le choix est aussi gardé en mémoire (l'artefact du Labo peut refuser le stockage du navigateur) */
+let chMotsMem=null;
+const chancesEnMots=()=>{if(chMotsMem!==null)return chMotsMem;try{return localStorage.getItem('wb-chances')==='mots'}catch(e){return false}};
 const motChance=x=>x>=.6?'très bonnes':x>=.45?'bonnes':x>=.3?'ouvertes':x>=.18?'minces':'infimes';
 const bascChances=()=>'<button class="lien petit ch-basc" data-act="chMots">Afficher en '+(chancesEnMots()?'pourcentages':'mots')+'</button>';
 function barreChances(r,grand){
@@ -2148,7 +2150,7 @@ function barreChances(r,grand){
 }
 function blocChances(){
   const r=pronosticCourant();if(!r)return'';
-  if(modeSimple()){const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;return'<details class="vos-chances repli"><summary><span class="t">Vos chances</span> <b>'+v+' %</b> de victoire · '+n+' % nul · '+d+' % défaite <small>détail</small></summary>'+barreChances(r)+'<button class="discret or plein" data-act="prono">Comprendre et améliorer mes chances</button></details>'}
+  if(modeSimple()){const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;return'<details class="vos-chances repli"><summary><span class="t">Vos chances</span> '+(chancesEnMots()?'<b>'+motChance(r.v)+'</b>':'<b>'+v+' %</b> de victoire · '+n+' % nul · '+d+' % défaite')+' <small>détail</small></summary>'+barreChances(r)+'<button class="discret or plein" data-act="prono">Comprendre et améliorer mes chances</button></details>'}
   return'<div class="vos-chances"><div class="t-ch"><span class="t">Vos chances</span><span class="score-moy">Score moyen '+fr(r.bp.toFixed(1))+' – '+fr(r.bc.toFixed(1))+'</span></div>'+barreChances(r)
     +'<button class="lien petit" data-act="prono">Comprendre et améliorer mes chances</button></div>';
 }
@@ -2423,7 +2425,7 @@ function action0(b,ev){
     case'pacteJ':{const n=+id,i=pacteSel.indexOf(n);if(i>=0)pacteSel.splice(i,1);else if(pacteSel.length<PACTE.max)pacteSel.push(n);break}
     case'pacteSigner':{const e=signerPacte(S,moiT(),pacteSel);if(e)informer('Pacte impossible',esc(e));else{pacteSel=[];Son.jouer('triste');sauver()}break}
     case'pacteRefus':{refuserPacte(S,moiT());sauver();break}
-    case'chMots':try{localStorage.setItem('wb-chances',chancesEnMots()?'pct':'mots')}catch(e){}break;
+    case'chMots':{const m=!chancesEnMots();chMotsMem=m;try{localStorage.setItem('wb-chances',m?'mots':'pct')}catch(e){}break}
     case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
     case'tvAnnuler':{annulerPari(S,moiT());sauver();break}
     case'faf':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'declaration',v});else{declarer(S,moiT(),v);sauver()}Son.jouer('clic');break}
@@ -2655,7 +2657,9 @@ document.addEventListener('pointerup',finGlisse);document.addEventListener('poin
 document.addEventListener('click',ev=>{if(Date.now()-dragFini<150){dragFini=0;ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener('click',ev=>{
   const a=ev.target.closest('[data-aide]');
-  if(a&&!a.closest('[data-act]')){const meme=bulle&&bulle._de===a;if(meme&&matchMedia('(hover:hover)').matches)return;cacherBulle();if(!meme){montrerBulle(a);bulle._de=a;Son.toucher();Son.jouer('clic')}return}
+  /* 15/12 : un bouton placé dans une zone d'aide reste un bouton (avant, le clic ouvrait la bulle d'aide à la place) */
+  const bIn=ev.target.closest('[data-act]');
+  if(a&&!a.closest('[data-act]')&&!(bIn&&a.contains(bIn))){const meme=bulle&&bulle._de===a;if(meme&&matchMedia('(hover:hover)').matches)return;cacherBulle();if(!meme){montrerBulle(a);bulle._de=a;Son.toucher();Son.jouer('clic')}return}
   cacherBulle();
   const b=ev.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;
   const premier=!Son.actif();Son.toucher();
