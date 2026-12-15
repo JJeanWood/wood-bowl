@@ -177,8 +177,8 @@ function demarrerSaison(S){
 /* LABO : les offres privées de chaque club. Leur nombre dépend du chineur et de l'attractivité du club.
    Achat immédiat, au prix affiché : pas d'enchère, personne d'autre ne les voit. */
 /* LABO (15/12, Juju) : 3 offres sans chineur, 4 Médiocre, 5 Correct, 6 Bon, 7 Excellent, 8 Légendaire (plus l'attractivité) */
-const nbPrives=(S,T)=>3+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier+(medailleDe(S,T)==='or'?1:0); /* 15/12 : +1 pour la médaille d'or de la Semaine du Gourdin */
-const prixPrive=(T,p)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*(1-kk(T,'chin','remise')/100)));
+const nbPrives=(S,T)=>3+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier+(medailleDe(S,T)==='or'?1:0)+(petitAFaim(S,T)?1:0); /* 15/12 : +1 pour la médaille d'or de la Semaine du Gourdin */
+const prixPrive=(T,p,S)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*(1-kk(T,'chin','remise')/100)*(S&&petitAFaim(S,T)?PETIT_REMISE:1)));
 /* LABO (15/12, Juju) : le marché suit le niveau de la ligue. Référence : la note moyenne au poste des joueurs des clubs humains (tout l'effectif).
    Un joueur du marché sans bonus vaut en moyenne MARCHE_BASE au poste : le bonus comble l'écart, pour que la plupart des joueurs proposés
    soient autour du niveau moyen de vos effectifs (jamais en dessous du marché d'avant). */
@@ -186,7 +186,7 @@ const MARCHE_BASE=55;
 function refLigue(S){const H=humains(S);if(!H.length)return 0;let s=0,n=0;H.forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.race==='rat'||p.leg)return;s+=notePoste(p);n++}));return n?s/n:0}
 function bonusLigue(S){if(!S.multi||S.phase==='draft')return 0;return clamp(Math.round(refLigue(S)-MARCHE_BASE),0,25)}
 function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
-  p.prixP=prixPrive(T,p);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
+  p.prixP=prixPrive(T,p,S);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
 function marchePrive(S,T){
   const g=G(S,T),an=g.annonce;delete g.annonce;
   const n=nbPrives(S,T)+(an?1:0);const out=[];
@@ -338,7 +338,7 @@ function appliquerAction(S,T,a){
       if(T.or<c.prime)return ko('Il vous faut '+c.prime+' po.');if(huissiers(S,T))return ko('Les huissiers bloquent les embauches.');
       T.or-=c.prime;T.staff[a.role]=c;g.candidats[a.role]=g.candidats[a.role].filter(x=>x!==c);
       if(a.role==='strat'&&S.phase==='saison'&&!S.fini)preparerRapport(S,T);
-      if(a.role==='chin'&&g.marcheP){const L=g.marcheP;L.forEach(p=>{if(!p.privee)p.prixP=prixPrive(T,p)});const manque=nbPrives(S,T)-L.length;for(let i=0;i<manque;i++)L.push(offrePrivee(S,T,false,null))} /* LABO (15/12) : le nouveau chineur apporte ses offres tout de suite */
+      if(a.role==='chin'&&g.marcheP){const L=g.marcheP;L.forEach(p=>{if(!p.privee)p.prixP=prixPrive(T,p,S)});const manque=nbPrives(S,T)-L.length;for(let i=0;i<manque;i++)L.push(offrePrivee(S,T,false,null))} /* LABO (15/12) : le nouveau chineur apporte ses offres tout de suite */
       return ok(c.nom+' rejoint le staff.')}
     case'licencier':{if(!T.staff[a.role])return ko('Ce poste est déjà vacant.');delete T.staff[a.role];if(a.role==='strat')g.rapport=null;return ok()}
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}

@@ -753,7 +753,7 @@ function attractivite(S,T){
   return{score,palier:score>=60?2:score>=32?1:0,detail:[['Stade',stade,35],['Ferveur du public',ferveur,25],['Fidélité (ancienneté des joueurs)',fid,20],['Jeu de caractère (style ou état de peuple)',style,10]]};
 }
 function nouveauMarche(S){
-  const T=S.teams[0];const attr=attractivite(S,T);const n=kk(T,'chin','marche')+attr.palier;const nv=niv(T,'chin');const manque=postesManquants(T);const out=[];
+  const T=S.teams[0];const attr=attractivite(S,T);const n=kk(T,'chin','marche')+attr.palier+(petitAFaim(S,T)?1:0);const nv=niv(T,'chin');const manque=postesManquants(T);const out=[];
   for(let i=0;i<n;i++){
     /* tirés selon la demande ; les trois premiers sont de postes différents, pour qu'on ait toujours le choix */
     let poste=nv>=1&&i>=3&&manque.length&&R()<.6?pick(manque):wpick(POSTE_IDS,x=>DEMANDE[x]);
@@ -790,7 +790,13 @@ function nouveauMarche(S){
 }
 /* LABO (15/12) : les joueurs à acheter coûtent 20 % de moins */
 const PRIX_MARCHE=.8;
-const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*PRIX_MARCHE*(1-kk(S.teams[0],'chin','remise')/100)));
+/* LABO (15/12, axe rattrapage) : « le petit a faim ». Un club de la seconde moitié du classement voit un joueur de plus au marché
+   (une offre privée de plus en ligue) et paie 10 % de moins. Rien avant la 3e journée (le classement ne veut encore rien dire). */
+/* pour les mesures : globalThis.RATT_OFF=['petit','loterie'] coupe un réglage */
+const rattOff=k=>!!(typeof globalThis!=='undefined'&&globalThis.RATT_OFF&&globalThis.RATT_OFF.includes(k));
+function petitAFaim(S,T){if(!essai()||rattOff('petit')||!S||S.phase!=='saison'||(S.jour||0)<3||!T)return false;const n=S.teams.length;return rangDe(S,T.id)>n/2}
+const PETIT_REMISE=.9;
+const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*PRIX_MARCHE*(1-kk(S.teams[0],'chin','remise')/100)*(petitAFaim(S,S.teams[0])?PETIT_REMISE:1)));
 
 /* ---------- Entraînement ---------- */
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};
@@ -2954,6 +2960,8 @@ function genererArrivees(S,M){
   /* LABO (13/12, idée de Juju) : le joker de la Cuillère de bois. Le dernier de la saison reçoit trois propositions de joueurs
      du niveau d'un titulaire moyen de la ligue (un par poste), à moitié prix : il en prend un, ou aucun. */
   if(S.lanterne&&S.lanterne.club===moi.id&&S.lanterne.saison===S.saison&&!S.lanterne.joker&&essai()){S.lanterne.joker=true;jokersCuillere(S,moi).forEach(o=>L.push(o))}
+  /* LABO (15/12, axe rattrapage) : la loterie des jeunes. Trois jeunes de 18-19 ans, gratuits ; plus le club a fini bas, plus leur potentiel est grand. On en prend un. */
+  if(essai()&&!rattOff('loterie'))loterieJeunes(S,moi).forEach(o=>L.push(o));
   /* un curieux qui se présente */
   if(R()<.8){const p=nouveauJoueur(S,pick(RACE_IDS),ri(-4,4),{});L.push({k:'curieux',p,prime:0,texte:p.nom+' '+raison('curieux')+'.'})}
   /* vos joueurs sous-utilisés qui demandent à partir */
@@ -2963,6 +2971,13 @@ function genererArrivees(S,M){
 }
 /* la note au poste d'un titulaire « moyen » de la ligue (médiane de tous les titulaires) */
 function noteMediane(S){const N=[];S.teams.forEach(T=>onzeDe(T).tit.forEach(p=>{if(!p.temp)N.push(notePoste(p))}));N.sort((a,b)=>a-b);return N.length?N[Math.floor(N.length/2)]:60}
+function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,cible=noteMediane(S)-6+10*t,marge0=15+Math.round(25*t);const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
+  const p=nouveauJoueur(S,pick(races),0,{poste,jeune:true});p.age=ri(18,19);
+  for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(x=>{p[x]=clamp(p[x]+d,10,95)})}
+  STATS.forEach(x=>{p.cap[x]=clamp(p[x]+marge0+ri(-3,3),p[x],99)});if(typeof assurerCarriere==='function')assurerCarriere(p);p.loterie=true;return p}
+function loterieJeunes(S,moi){const n=S.teams.length,rang=rangDe(S,moi.id);if(rang<=n/2)return[]; /* seulement la seconde moitié du classement */
+  return['Cogneur','Coureur','Passeur'].map(po=>{const p=jeuneLoterie(S,rang,n,po);
+    return{k:'loterie',p,prime:0,texte:'Loterie des jeunes ('+rang+(rang===1?'er':'e')+' sur '+n+(rang===n?', vous choisissez en premier':rang===1?', vous choisissez en dernier':'')+') : '+p.nom+', '+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste, potentiel '+'★'.repeat(etoilesPot(marge(p)))+'. Gratuit. Un seul des trois.'}})}
 function jokersCuillere(S,moi){const cible=noteMediane(S),out=[];const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
   ['Cogneur','Coureur','Passeur'].forEach(po=>{const p=nouveauJoueur(S,pick(races),0,{poste:po});p.age=ri(22,27);
     for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,95);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}
@@ -2978,12 +2993,17 @@ function reponseArrivee(S,idx,oui,M){
     a.p.forme=Math.max(30,a.p.forme-25);a.p.boude=true;const il=a.p.sexe==='f'?'elle':'il';return a.p.nom+' reste, mais '+il+' boude : '+il+' commencera la saison sans entrain.';
   }
   if(!oui){I.arrivees.splice(idx,1);return null}
+  if(a.k==='loterie'){/* LABO (15/12) : le jeune de la loterie peut prendre la place en attente si l'effectif est complet */
+    if(!peutRecruter(S,moi,a.p))return MSG_ATTENTE;a.p.titulaire=false;a.p.entr='repos';a.p.sal=salaire(a.p);arriver(a.p,0);const ou=recruter(S,moi,a.p);
+    I.arrivees=I.arrivees.filter(x=>x.k!=='loterie');I.journal.push(a.p.nom+' (loterie des jeunes) '+(ou==='attente'?'attend une place':'rejoint le club'));
+    return a.p.nom+(ou==='attente'?' attend une place dans l\'effectif : libérez-en une, '+(a.p.sexe==='f'?'elle':'il')+' arrive tout de suite.':' rejoint le club !')}
   if(effectifPlein(moi,a.p))return'Effectif complet : libérez une place d\'abord.';
   if(moi.or<a.prime)return'Il vous faut '+a.prime+' po.';
   if(a.k==='migrant'){const T=S.teams[a.de];if(!T||!T.joueurs.includes(a.p)){I.arrivees.splice(idx,1);return'Il a déjà signé ailleurs.'}T.joueurs=T.joueurs.filter(x=>x!==a.p)}
   moi.or-=a.prime;a.p.titulaire=false;a.p.entr='repos';if(a.k!=='migrant')a.p.sal=salaire(a.p);
   arriver(a.p,a.prime);moi.joueurs.push(a.p);varierTetes(moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club'+(a.k==='joker'?' (le joker de la Cuillère de bois)':''));
   if(a.k==='joker')I.arrivees=I.arrivees.filter(x=>x.k!=='joker');
+  if(a.k==='loterie')I.arrivees=I.arrivees.filter(x=>x.k!=='loterie');
   return a.p.nom+' rejoint le club !';
 }
 function equipeDe(S,id){return S.teams.find(T=>T.joueurs.some(p=>p.id===id))||null}
