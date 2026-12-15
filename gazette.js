@@ -277,6 +277,7 @@ function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j
     case'tisaneForme':return choisir(S,'stisf',["{j} passe la tisane à tout le monde : {c} retrouve des jambes.","Tisane pour tout le monde, offerte par {j} : {c} repart de plus belle."]).replace('{j}',j).replace('{c}',c);
     case'tisaneFiasco':return choisir(S,'stisfi',["Fiasco ! La tisane de {j} était un peu forte : {v} file aux toilettes.","{j} s'est trompé de pot : {v} court… vers les toilettes."]).replace('{j}',j).replace('{v}',v);
     case'gouter':return choisir(S,'sgout',["Pause goûter : {j} sert ses tartes aux joueurs de {c}. Ils reviennent ragaillardis.","{j} ouvre son panier à la pause : {c} reprend des forces (et des miettes)."]).replace('{j}',j).replace('{c}',c);
+    case'cuisine':return choisir(S,x.n>1?'scuis2':'scuis',x.n>1?["À la pause, {j} sortent les tourtes du banc : {c} repart le ventre plein et les jambes neuves.","Goûter à la mi-temps : {j} ont épluché les patates toute la première période. {c} revient ragaillardi.","{j} servent la soupe au vestiaire {dc}. On n'a jamais vu une deuxième mi-temps aussi bien nourrie."]:["À la pause, {j} sort son panier du banc : {c} repart avec des forces neuves (et des miettes).","{j} a épluché les patates toute la première mi-temps. À la pause, la soupe est prête : {c} revient ragaillardi.","Du banc, {j} fait passer des tartines. {c} attaque la deuxième mi-temps la bouche pleine."]).replace('{j}',j).replace('{c}',c).replace('{dc}',deN(c));
     case'gouterLourd':return choisir(S,'sgoutl',["Les tartes de {j} étaient trop lourdes : {c} rentre au vestiaire en se tenant le ventre.","Trop de crème au goûter de {j} : {c} digère au lieu de courir."]).replace('{j}',j).replace('{c}',c);
     case'filou':return choisir(S,'sfil',["{j} file entre les jambes d'un géant et marque ! Personne n'a rien vu.","Le petit {j} passe sous les bras, entre les jambes… et dans l'en-but."]).replace('{j}',j);
     case'filouChute':return choisir(S,'sfilc',["Pour une fois, {j} n'est pas passé : un gros lui a marché dessus.","{j} tente de passer entre les jambes… qui se referment. Aïe."]).replace('{j}',j);
@@ -346,7 +347,8 @@ function gazette(S,res,ailleurs,x){
     analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
-    breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0};
+    breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,
+    recits:typeof recitsGazette==='function'?(()=>{try{return recitsGazette(S,moi,x.jour)}catch(e){return null}})():null};
 }
 /* ligue entre amis : l'édition commune, avec le récit complet de tous les matchs de la journée */
 function editionCommune(S,resultats,C,jour){
@@ -356,7 +358,8 @@ function editionCommune(S,resultats,C,jour){
       return{dom:r.dom,ext:r.ext,nomDom:A.court,nomExt:B.court,cd:A.couleur,ce:B.couleur,score:r.score,titre:C['t'+r.dom]!==undefined?C['t'+r.dom]:(C['t'+r.dom]=titreDe(S,r,faitsDuMatch(r))),chapo:a.chapo,
         paras:a.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl)q.bl=p.bl;if(p.but!==undefined){q.but=p.but;q.c=p.c}return q}),homme:hommeDe(S,r,-1),public:r.public}}),
     classement:cl.map((T,k)=>({rang:k+1,id:T.id,nom:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts})),
-    breve:choisir(S,'breve',BREVES)};
+    breve:choisir(S,'breve',BREVES),
+    recits:typeof recitsGazette==='function'?(()=>{try{return recitsGazette(S,-1,jour)}catch(e){return null}})():null};
 }
 /* LABO : phrases des pouvoirs des légendes des amis (sans jamais nommer le pouvoir secret de La Jambe) */
 Object.assign(GAB,{

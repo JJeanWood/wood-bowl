@@ -312,6 +312,7 @@ function coulisses(S,res,x,i){
       if(aller){const k=aller.d===moi?0:1;L.push('Au match aller : '+(aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul')+' '+aller.sc[k]+' – '+aller.sc[1-k]+(aller.sc[k]<aller.sc[1-k]?'. '+pk(['Ils s\'en souviennent, vous aussi.','Une revanche à prendre.','Vous avez encore la défaite en travers de la gorge.','L\'heure de la revanche a sonné.']):aller.sc[k]>aller.sc[1-k]?'. '+pk(['Ils voudront se venger.','Ils n\'ont pas digéré.','Attention, ils ont la rancune tenace.']):'.'))}
       if(!S.multi&&S.nemesis===adv.id)L.push('Attention : c\'est votre ennemi juré. Il jouera dur.');
       if(typeof comptesARegler==='function')comptesARegler(S,S.teams.find(T=>T.id===moi),adv).slice(0,3).forEach(x=>L.push(x.t));
+      if(typeof revancheEntre==='function'){const rv=revancheEntre(S,moi,adv.id);if(rv)L.splice(1,0,rv.vn===M.nom?'Match de revanche ! Vous leur devez ceci : '+rv.txt+'. Une victoire rapporte une prime de revanche.':'Match de revanche : ils veulent effacer l\'affront ('+rv.txt+'). Tenez bon, il y a une petite prime à la clé.')}
       avant={club:adv.nom,lignes:L}}}
   return{itw,rub:garde,avant};
 }

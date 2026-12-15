@@ -24,13 +24,13 @@ const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,e
 const RACES={
   humain:{nom:'Humain',pl:'Humains',base:{f:50,v:50,t:50},atout:"Bosseurs : progressent plus vite à l'entraînement.",faible:"Aucun don particulier : ni très forts, ni très rapides.",pouvoir:"Polyvalents : chaque humain titulaire renforce un peu l'attaque et la défense. Médiateurs : un humain apaise les rivalités entre peuples.",allies:['nain','elfe'],rivaux:[]},
   orque:{nom:'Orque',pl:'Orques',base:{f:70,v:44,t:36},atout:'Cogneurs nés : leurs charges blessent plus souvent, et chaque orque titulaire intimide l\'adversaire.',faible:"Indisciplinés : l'arbitre les remarque plus souvent.",pouvoir:'',allies:['gobelin'],rivaux:['nain']},
-  nain:{nom:'Nain',pl:'Nains',base:{f:67,v:39,t:50},atout:'Coriaces : rarement blessés, récupèrent vite, et chaque nain titulaire renforce la défense.',faible:'Lents : peu dangereux balle en main.',pouvoir:'',allies:['humain'],rivaux:['orque','gobelin']},
+  nain:{nom:'Nain',pl:'Nains',base:{f:67,v:39,t:50},atout:'Coriaces : rarement blessés, récupèrent vite, et chaque nain titulaire renforce la défense.',faible:'Lents : peu dangereux balle en main.',pouvoir:'',allies:['humain','halfelin'],rivaux:['orque','gobelin']},
   elfe:{nom:'Elfe',pl:'Elfes',base:{f:32,v:61,t:63},atout:"Virtuoses : les meilleurs passeurs et coureurs-nés du royaume.",faible:'Délicats : ils se blessent facilement.',pouvoir:'',allies:['humain'],rivaux:['elfenoir']},
   elfenoir:{nom:'Elfe noir',pl:'Elfes noirs',base:{f:42,v:58,t:52},atout:'Cruels : leurs coups visent le meilleur joueur adverse.',faible:"Sournois mais repérés : l'arbitre les surveille.",pouvoir:'',allies:['gobelin'],rivaux:['elfe']},
   gobelin:{nom:'Gobelin',pl:'Gobelins',base:{f:31,v:66,t:49},atout:'Fourbes : tentent des buts en douce.',faible:'Petits : un coup bien placé les envoie à l\'infirmerie.',pouvoir:'',allies:['orque','elfenoir'],rivaux:['nain']}
 };
 /* LABO (08/12) : les halfelins, petits cuisiniers. Sans rivaux ni alliés : tout le monde les aime, personne ne les craint. */
-RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils font récupérer la forme de leurs coéquipiers après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:[],rivaux:[]};
+RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */
 /* LABO : les mastodontes. Ce ne sont pas un peuple : ils n'occupent que le poste de pilier, chacun d'une espèce à part. */
 RACES.mastodonte={nom:'Mastodonte',pl:'Mastodontes',base:{f:66,v:44,t:40},atout:"Énormes : chacun est d'une espèce à part, avec sa particularité.",faible:"Ils ne comptent pour aucun peuple : ni sang pur, ni clan, ni alliés.",pouvoir:'',allies:[],rivaux:[]};
 const ESPECES={
@@ -115,7 +115,7 @@ const SPECIALITES={
   nain:{nom:'Tête de pioche',desc:"Peut encaisser une blessure comme si de rien n'était : il se relève, s'époussette et continue."},
   elfe:{nom:'Pas de danse',desc:"Peut esquiver complètement une charge adverse, d'une pirouette. Compense sa fragilité."},
   elfenoir:{nom:'Assassinat',desc:"À partir de 20, peut frapper en douce le meilleur joueur adverse (ou sa cible), avec des coups bien plus graves. De plus en plus souvent à mesure que la spécialité monte, et parfois mortel."},
-  halfelin:{nom:'Cuisine',desc:"Depuis le banc, ses titulaires récupèrent 3 points de forme de plus après le match, et 1 de plus tous les 25 points de spécialité (deux cuisiniers au plus comptent). Petit : les coups au hasard le visent deux fois moins."},
+  halfelin:{nom:'Cuisine',desc:"Depuis le banc, il sert le goûter à la mi-temps : +2 % en attaque et en défense en 2e mi-temps (+0,5 % tous les 25 points de spécialité). Après le match, ses titulaires récupèrent 3 points de forme de plus (+1 tous les 25 points). Deux cuisiniers au plus comptent. Petit : les coups au hasard le visent deux fois moins."},
   gobelin:{nom:'Arme secrète',desc:"Une fois par match, peut sortir un engin de sa fabrication : ça blesse un adversaire, ça fait pschitt, ou ça lui explose au nez. Aide aussi les buts en douce."}
 };
 const NIV_SPE=sp=>sp>=75?'Maître':sp>=50?'Expert':sp>=25?'Confirmé':'Novice';
@@ -334,7 +334,7 @@ const CLUBS_IA=[
   {nom:'Les Tanneurs de Groslard',court:'Groslard',couleur:'#c8402c',races:['orque','orque','orque','orque','orque','gobelin','orque'],ia:{brutal:.7,prudent:0,pot:.15,focus:'f'},rep:"Cognent d'abord, jouent ensuite. Prévoyez des civières."},
   {nom:'La Cour de Sylvebrune',court:'Sylvebrune',couleur:'#c08a1e',races:['elfe','elfe','elfe','elfe','elfe','humain','elfe'],ia:{brutal:0,prudent:.6,pot:.05,focus:'t'},rep:'Jeu léché, chevilles fragiles. Ils détestent être bousculés.'},
   {nom:'Les Rapineurs de Trouvase',court:'Trouvase',couleur:'#e0782a',races:['gobelin','gobelin','gobelin','gobelin','gobelin','orque','gobelin'],ia:{brutal:.15,prudent:.1,pot:.35,focus:'v'},rep:"Rapides, tricheurs, et très amis avec l'arbitre."},
-  {nom:'Les Enclumes de Barbefer',court:'Barbefer',couleur:'#2f6b4a',races:['nain','nain','nain','nain','nain','humain','nain'],ia:{brutal:.25,prudent:.25,pot:.1,focus:'f'},rep:'On ne passe pas. Ils ne courent pas non plus.'},
+  {nom:'Les Enclumes de Barbefer',court:'Barbefer',couleur:'#2f6b4a',races:['nain','nain','nain','nain','nain','humain','halfelin'],ia:{brutal:.25,prudent:.25,pot:.1,focus:'f'},rep:'On ne passe pas. Ils ne courent pas non plus. Et leur cuisinier halfelin nourrit tout le monde.'},
   {nom:'Les Lames de Nuitamère',court:'Nuitamère',couleur:'#6f2f6c',races:['elfenoir','elfenoir','elfenoir','elfenoir','elfenoir','gobelin','elfenoir'],ia:{brutal:.45,prudent:0,pot:.2,focus:'v'},rep:"Ils choisissent leur victime avant le coup d'envoi."}
 ];
 const POSTES_DEPART=['Cogneur','Cogneur','Cogneur','Coureur','Coureur','Passeur',null,null];
@@ -531,6 +531,7 @@ const ETATS=[
   {id:'horde',nom:'La Horde',cond:'un orque et un gobelin titulaires',effet:'+5 % en attaque : les gobelins filent dans le sillage des charges orques',att:1.05,test:x=>x.r.orque&&x.r.gobelin},
   {id:'alliance',nom:'Vieille alliance',cond:'un humain et un nain titulaires',effet:'+5 % en défense : ils ont déjà tenu des remparts ensemble',def:1.05,test:x=>x.r.humain&&x.r.nain},
   {id:'ouest',nom:"Pacte de l'Ouest",cond:'un humain et un elfe titulaires',effet:'+4 % en attaque : les elfes lancent, les humains suivent',att:1.04,test:x=>x.r.humain&&x.r.elfe},
+  {id:'banquet',nom:'Le Banquet',cond:'un nain titulaire et un halfelin dans l\'effectif (même sur le banc)',effet:'+3 % en défense : la bière des uns, les tourtes des autres',def:1.03,test:x=>x.r.nain&&x.half},
   {id:'tordus',nom:'Coups tordus',cond:'un elfe noir et un gobelin titulaires',effet:"+3 % en attaque, et l'arbitre voit moins leurs fautes",att:1.03,discret:true,test:x=>x.r.elfenoir&&x.r.gobelin},
   {id:'rancune',nom:'Vieille rancune',cond:'un elfe et un elfe noir alignés ensemble',effet:'−5 % en défense : ils refusent de se couvrir',def:.95,mal:true,rival:true,test:x=>x.r.elfe&&x.r.elfenoir},
   {id:'montagnes',nom:'Guerre des montagnes',cond:'un nain et un orque alignés ensemble',effet:"−5 % en attaque : ils se font des croche-pieds",att:.95,mal:true,rival:true,test:x=>x.r.nain&&x.r.orque},
@@ -548,7 +549,7 @@ function etatsDe(T,P){
   const r={};P.forEach(j=>{if(j.temp||j.race==='mastodonte')return;r[j.race]=(r[j.race]||0)+placeDe(j)}); /* un rat compte une demi-place */
   const vals=Object.values(r);const ids=P.map(j=>j.id).sort((a,b)=>a-b).join(',');
   const cp=compterPostes(P);const avecH=P.filter(j=>!j.temp&&j.h&&typeof j.h.k==='number');
-  const x={st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids};
+  const x={st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!(j.blesse>0)&&!(j.suspendu>0))};
   const out=ETATS.filter(e=>e.test(x));
   /* les amitiés et les brouilles nées au fil des matchs ne comptent que si les deux joueurs sont alignés ensemble */
   (T.liens||[]).forEach(L=>{const a=P.find(j=>j.id===L.a),b2=P.find(j=>j.id===L.b);if(!a||!b2)return;
@@ -1381,6 +1382,9 @@ function simMatch(S,TA,TB,opts){_S=S;
       /* LABO (08/12) : Mère Tartine sert le goûter à la pause (sur le terrain ou depuis le banc) */
       if(ph===4&&!c.gouterFait){const mt=c.T.joueurs.find(q=>q.pv==='festin'&&!q.mort&&!(q.blesse>0)&&!(q.suspendu>0));if(mt){c.gouterFait=true;
         if(R()<.05){c.tmp.push({j:8,a:.97});sig.push({m,c:i,k:'gouterLourd',j:mt.nom})}else{c.terrain.forEach(q=>{q.forme=clamp((q.forme||70)+8,5,100)});c.tmp.push({j:8,a:1.03,d:1.03});sig.push({m,c:i,k:'gouter',j:mt.nom})}}}
+      /* LABO (10/12) : le goûter des halfelins du banc (deux cuisiniers au plus), sans tirage au sort */
+      if(ph===4&&!c.cuisineFaite){c.cuisineFaite=true;const cu=c.T.joueurs.filter(q=>q.race==='halfelin'&&!q.temp&&!q.mort&&!(q.blesse>0)&&!(q.suspendu>0)&&!c.terrain.includes(q)&&!c.joue.has(q)).sort((a,b)=>(b.sp||0)-(a.sp||0)).slice(0,2);
+        if(cu.length){const k=cu.reduce((x,q)=>x*(1.02+.005*Math.min(3,Math.floor((q.sp||0)/25))),1);c.tmp.push({j:8,a:k,d:k});c.cuisineK=k;sig.push({m,c:i,k:'cuisine',j:cu.map(q=>q.nom).join(' et '),n:cu.length})}}
       /* LABO (08/12) : Filou file entre les jambes (une fois par mi-temps) */
       if(ph===1||ph===5){const fi=c.terrain.find(q=>q.pv==='filou');if(fi){if(R()<.05){const pil=o.terrain.find(q=>q.poste==='Pilier'||q.poste==='Cogneur');if(pil){const e={m,k:'blesse',c:oi,j:pil.nom,fid:pil.id,v:fi.nom,vposte:fi.poste};infliger(oi,i,pil,fi,'blesse',e);ev.push(e)}sig.push({m,c:i,k:'filouChute',j:fi.nom})}
         else if(R()<.26){butDe(i,fi,m,'but');sig.push({m,c:i,k:'filou',j:fi.nom})}}}
@@ -1622,7 +1626,7 @@ function expliquerMatch(S,res,i){
   /* la leçon : le levier le plus coûteux que l'entraîneur pouvait toucher */
   const LECON={forme:'Faites souffler vos titulaires fatigués : repos à l\'entraînement, ou un remplaçant frais.',
     duel:'Changez de plan de jeu : votre stratège peut deviner le leur, et « Qui bat qui ? » dit lequel le contre.',
-    plan:res.tactique[i]==='lecture'&&(res.tactique[o]==='equilibre'||res.tactique[o]==='chaos')?'Votre Lecture n\'avait rien à lire : contre un plan '+(res.tactique[o]==='chaos'?'Chaos':'Équilibré')+', elle coûte 3 % en attaque tout le match. Face à un adversaire qui joue souvent ce plan, choisissez un plan franc (Pressing, Jeu au sol…).':'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
+    plan:'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
     etats:res.etatsMal[i].length?'Revoyez la composition : « '+res.etatsMal[i][0]+' » vous a coûté cher (onglet Équipe).':'Leurs états d\'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).',
     effectif:'Il vous manquait des joueurs : recrutez, ou empruntez un joueur (prêt d\'urgence) avant le match.',
     styles:'Votre style tombait mal contre le leur : mélangez davantage les postes, ou choisissez le style qui bat le leur.',
@@ -1820,6 +1824,8 @@ function jouerJournee(S,ordres){
   });
   const cup=po?null:jouerCoupe(S,jour,mes);
   if(S.lanterne)revancheFaite(S,resultats);
+  /* LABO (10/12) : feuilletons de saison et matchs de revanche (récits.js) — sans tirage du moteur */
+  if(typeof suitesRecits==='function')try{suitesRecits(S,resultats,jour,po)}catch(e){if(typeof console!=='undefined')console.warn('récits',e)}
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
   H.forEach(T=>{const res=matchDe[T.id];if(res)missionsApres(S,T,res,mes[T.id],optsDe(res.dom===T.id?res.ext:res.dom),res.dom===T.id?0:1)});
@@ -2154,6 +2160,8 @@ function bilanClub(S,moi,x){
   /* LABO : le fonds de soutien de la ligue, pour les clubs du dernier tiers (à partir de la 3e journée) : les petits ne décrochent pas */
   {const cl=classement(S),r=cl.findIndex(T=>T.id===moi.id)+1,n=cl.length;if((S.jour||0)>=2&&r>n-Math.max(1,Math.floor(n/3)))comptes.push(['Fonds de soutien de la ligue (bas de tableau)',Math.round(6*AR)])}
   if(cup&&cup.gain)comptes.push([cup.libelle,cup.gain]);
+  /* LABO (10/12) : la prime d'un match de revanche */
+  let popRev=0;if(Array.isArray(moi._rev)){moi._rev.forEach(x=>{comptes.push([x.lib,x.po]);popRev+=x.pop||0});delete moi._rev}
   {const rv=rivNiv(S,monMatch.dom,monMatch.ext);if(rv&&i===0)comptes.push(['Recette du derby ('+RIV.noms[rv].toLowerCase()+')',Math.round(RIV.recette[rv]*AR)])}
   if(nivStade(moi,'buvette'))comptes.push(['Buvette',[0,1,2,4,6][nivStade(moi,'buvette')]]);
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
@@ -2166,7 +2174,7 @@ function bilanClub(S,moi,x){
   moi.or+=comptes.reduce((s,c)=>s+c[1],0);
   // ferveur du public
   const avant=moi.pop;let dp=bm>be?3:bm===be?1:-2;if(bm>=3)dp++;if(monMatch.st[i].blInfl>=2)dp++;if(mortsMatch)dp+=2;if(monMatch.st[i].scandale)dp-=4;
-  if(dp<0&&nivStade(moi,'buvette')>=2)dp+=1;if(monMatch.idole&&monMatch.idole[i])dp+=1;
+  if(dp<0&&nivStade(moi,'buvette')>=2)dp+=1;dp+=popRev;if(monMatch.idole&&monMatch.idole[i])dp+=1;
   moi.pop=clamp(moi.pop+dp,5,100);
   // dettes
   let vente=null;
