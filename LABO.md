@@ -873,3 +873,8 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Les faux cadres restent (le flou des notes piège le mauvais chineur).
 - Ligue : le marché suit le niveau des amis moins 4 (plafond +20 au lieu de +25) ; seul le dernier joueur du lot a +3. Une vraie pépite (or, rarement mythril) passe environ un mercato sur quatre quand le lot n'en a pas (`PEPITE=.25`).
 - Prix selon le cadre RÉEL (note au poste, jamais le cadre affiché) : bois/fer ×0,85, bronze ×0,9, argent ×1, or ×1,3, mythril ×1,7 (`COEF_CADRE`, `coefPrix`), plus un bruit propre au joueur de ±8 % : le prix est un indice, pas une preuve. Partout : marché solo, plancher des enchères, offres privées. Légendes et salaires inchangés.
+
+## 15/12 : le marché de ligue poste par poste (essai, décision de Juju)
+- Chaque joueur proposé (marché commun, offres privées) est réglé sur la moyenne de la ligue **à son poste** (tout l'effectif des amis ; moins de 3 joueurs à un poste : moyenne générale), **5 points en dessous** (au lieu de 4 points sous la moyenne tous postes mélangés). Plafond +20 et dernier joueur du lot +3 inchangés ; la pépite est calée sur son poste, hors règle des 5 points.
+- Table `NOTE_MARCHE` (note moyenne au poste selon le bonus) mesurée par `/tmp/mkt/base2.js`.
+- Mesure (10 ligues × 2 saisons, `/tmp/mkt/finalP.js`) : écart marché − amis par poste de −4,0 à −5,3 (avant : pilier +4,8, cogneur −1,5). Vraie ligue « HEIN?! » : cogneurs visés à 57 (amis 62,6), coureurs 67 (72,5), passeurs 63 (68,1), piliers 63 (67,8).

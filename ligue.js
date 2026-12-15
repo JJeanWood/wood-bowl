@@ -185,8 +185,19 @@ const prixPrive=(T,p,S)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*coefPr
 const MARCHE_BASE=55;
 const PEPITE=.25;
 function refLigue(S){const H=humains(S);if(!H.length)return 0;let s=0,n=0;H.forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.race==='rat'||p.leg)return;s+=notePoste(p);n++}));return n?s/n:0}
-function bonusLigue(S){if(!S.multi||S.phase==='draft')return 0;return (essai()?(clamp(Math.round(refLigue(S)-MARCHE_BASE)-4,0,20)):(clamp(Math.round(refLigue(S)-MARCHE_BASE),0,25)))} /* 15/12 (Juju) : un peu sous le niveau des amis */
-function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
+/* LABO (15/12, Juju) : le marché se règle POSTE PAR POSTE, 5 points sous la moyenne de la ligue à ce poste (tout l'effectif des amis ;
+   moins de 3 joueurs à un poste : la moyenne générale). NOTE_MARCHE : note moyenne au poste d'un joueur créé avec un bonus de 0, 5, 10, 15, 20
+   (3 000 tirages par case, /tmp/mkt/base2.js) : à remesurer si la création des joueurs change. Le bonus reste entre 0 et 20. */
+const ECART_MARCHE=5,NOTE_MARCHE={Cogneur:[53.4,58.1,62.9,67.4,71.8],Coureur:[59.2,64.6,69.3,74.1,77.9],Passeur:[54.5,59.5,64.4,69.4,74.1],Pilier:[61.5,65.1,68.1,70.5,72.7]};
+function refPostes(S){const r={tous:{s:0,n:0}};humains(S).forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.race==='rat'||p.leg)return;const x=notePoste(p);r.tous.s+=x;r.tous.n++;const o=r[p.poste]||(r[p.poste]={s:0,n:0});o.s+=x;o.n++}));return r}
+function refPoste(S,poste,R0){R0=R0||refPostes(S);const o=R0[poste];return o&&o.n>=3?o.s/o.n:(R0.tous.n?R0.tous.s/R0.tous.n:0)}
+function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math.round(cible-MARCHE_BASE);if(cible<=t[0])return 0;
+  for(let i=1;i<t.length;i++)if(cible<=t[i])return Math.round(5*(i-1)+5*(cible-t[i-1])/(t[i]-t[i-1]));return 20}
+function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;if(essai()){const ref=refPoste(S,poste,R0);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),0,20)}
+  return clamp(Math.round(refLigue(S)-MARCHE_BASE),0,25)} /* 15/12 (Juju) : un peu sous le niveau des amis */
+function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');let p;
+  if(essai()){const po=vise?an.poste:pick(POSTE_IDS) /* le poste d'abord : le niveau visé en dépend */;p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S,po)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:po,jeune:R()<.25})}
+  else p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
   p.prixP=prixPrive(T,p,S);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
 function marchePrive(S,T){
   const g=G(S,T),an=g.annonce;delete g.annonce;
@@ -206,9 +217,11 @@ function marcheCommun(S){
   const H=humains(S);let n=clamp(H.length+3,6,12);if(S.phase==='inter')n=Math.min(16,n+Math.ceil(H.length/2));
   const out=[];
   const bl=bonusLigue(S); /* LABO (15/12) : le marché suit le niveau de la ligue ; les deux derniers joueurs du lot sont un cran au-dessus */
-  for(let i=0;i<n;i++)out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bl+(essai()?((i>=n-1?3:0)):((i>=n-2?4:0))),{poste:i<3?POSTE_IDS[i]:pick(POSTE_IDS),jeune:R()<.25}));
+  if(essai()){const R0=refPostes(S); /* LABO (15/12) : chaque joueur est réglé sur la moyenne de la ligue à son poste, 5 points en dessous ; le dernier du lot est un cran au-dessus */
+    for(let i=0;i<n;i++){const po=i<3?POSTE_IDS[i]:pick(POSTE_IDS);out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bonusLigue(S,po,R0)+(i>=n-1?3:0),{poste:po,jeune:R()<.25}))}}
+  else for(let i=0;i<n;i++)out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bl+(i>=n-2?4:0),{poste:i<3?POSTE_IDS[i]:pick(POSTE_IDS),jeune:R()<.25}));
   /* 15/12 (Juju) : le marché reste sous votre niveau, mais une vraie pépite passe de temps en temps (environ un mercato sur quatre) */
-  if(essai()&&S.phase!=='draft'&&!out.some(p=>notePoste(p)>=72)&&R()<PEPITE){const vise=R()<.15?80:72;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(bl,0)+divDe(S).marche+8+2*k,{poste:pick(POSTE_IDS),jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}
+  if(essai()&&S.phase!=='draft'&&!out.some(p=>notePoste(p)>=72)&&R()<PEPITE){const vise=R()<.15?80:72,po=pick(POSTE_IDS),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
   if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
