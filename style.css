@@ -2418,3 +2418,22 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .attente{margin:12px 0;padding:10px 12px;border:1.5px dashed var(--or);border-radius:10px;background:rgba(212,160,60,.06)}
 .attente .att-l{display:flex;gap:10px;align-items:center;margin:6px 0}
 .attente .att-l img,.attente .att-l .vig{width:52px;height:52px}
+/* LABO (15/12) : trois décisions par défaut (onglet Match) et l'entraînement en un seul choix */
+.m-tjs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.m-tj{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:16px;background:var(--planche-haut);border:1px solid var(--trait);color:var(--creme);font-size:14px;font-weight:700}
+.m-tj-po{font-family:var(--etroit);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.m-tj-po.p-cogneur{color:#e0705a}.m-tj-po.p-coureur{color:#7fcf7f}.m-tj-po.p-passeur{color:#7fb8e8}.m-tj-po.p-pilier{color:#e8c040}.m-tj-po.p-magicien{color:#c9a3e8}
+.m-tj-fo{width:8px;height:8px;border-radius:50%;display:inline-block}
+.m-tj-fo.b{background:#7fcf7f}.m-tj-fo.m{background:#e8c040}.m-tj-fo.f{background:#e0705a}
+.m-eq .ligne-boutons{margin-top:6px}
+.m-plan-l{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:16px}
+.m-plan-l .discret{margin-left:auto}
+.m-adv-b{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;color:var(--creme);text-align:left;cursor:pointer}
+.m-adv-b small{color:var(--creme-sourde);font-size:13px}
+.m-adv-b .m-chev{margin-left:auto}
+.e-mode .seg{margin-top:6px}
+.e-det summary small{color:var(--creme-sourde);font-weight:400;margin-left:6px}
+.vest-net{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:2px 0 6px;font-size:15px}
+.vest-det{margin-top:8px}
+.savoir.atout b{color:var(--creme)}
+.atout-niv{color:var(--creme-sourde);font-size:.9em}
