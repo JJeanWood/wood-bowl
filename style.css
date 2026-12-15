@@ -2509,3 +2509,23 @@ nav.onglets.cinq div{grid-template-columns:repeat(5,1fr)}
 
 /* 15/12 : dans la gazette (papier crème), les petits titres en brun foncé, lisibles */
 .gazette .t,.choix-comptes .t{color:#4a3214}
+/* LABO (15/12) : prise en main */
+.guide1{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1f1710;color:#f3e6c8;border:2px solid var(--or);border-radius:12px;box-shadow:0 6px 24px #000a}
+.guide1 img{border-radius:50%;border:2px solid var(--or);flex:none}.guide1 p{margin:0;flex:1;font-size:15px;line-height:1.35}
+.guide1 .lien{color:#d9c79e;flex:none}
+.guide1-halo{position:fixed;z-index:59;pointer-events:none;border:3px solid var(--or);border-radius:12px;box-shadow:0 0 0 4px #f5c51855,0 0 22px #f5c518aa;animation:guidePulse 1.4s ease-in-out infinite;display:none}
+@keyframes guidePulse{50%{box-shadow:0 0 0 8px #f5c51822,0 0 30px #f5c518}}
+.xp{display:flex;align-items:center;gap:8px;margin:6px 0}
+.xp-l{font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:12.5px;min-width:74px}
+.xp-b{position:relative;flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);border:1px solid var(--trait);overflow:hidden}
+.xp-b i{position:absolute;left:0;top:0;bottom:0;background:var(--c,#e9b949);border-radius:6px}
+.xp-b i.monte{animation:xpMonte 1.4s .4s ease-out both}
+@keyframes xpMonte{from{width:var(--a)}to{width:var(--b)}}
+.xp-b em{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.55)}
+.fiche.xp-fiche{text-align:center}.fiche.xp-fiche .xp{margin:16px 0}
+.carnet-l li.nouveau{border-left:3px solid #7fb8e8}
+.carnet-app{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 8px;border-radius:6px;background:rgba(127,184,232,.12);font-size:14px}
+.carnet-app span{flex:1}.carnet-app .discret{flex:none}
+nav.onglets button.nouveau{position:relative}nav.onglets button.nouveau::after{content:'Nouveau';position:absolute;top:2px;right:4px;font-size:9px;letter-spacing:0;background:#3f7fbf;color:#fff;border-radius:6px;padding:1px 4px}
+.lg-case{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:15px}.lg-case small{display:block;color:var(--creme-sourde)}
+.sigc-niv.xpn{display:block;width:100%}.sigc-niv.xpn .xp-l{min-width:0;font-size:11px}
