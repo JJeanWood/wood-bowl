@@ -2189,3 +2189,7 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 /* LABO (13/12, lot 6) : la gazette en suspens */
 .gz-suspens{margin:14px 0 4px;border-top:3px double currentColor;padding-top:8px}.gz-s-t{font:900 13px var(--etroit,inherit);letter-spacing:.18em;text-transform:uppercase}
 .gz-s-aff{font-size:20px;margin:4px 0}.gz-s-aff small{display:block;font-size:12px;opacity:.8}.gz-s-ru{font-style:italic;font-size:14px;margin:6px 0 0}
+/* LABO (15/12) : la place en attente */
+.attente{margin:12px 0;padding:10px 12px;border:1.5px dashed var(--or);border-radius:10px;background:rgba(212,160,60,.06)}
+.attente .att-l{display:flex;gap:10px;align-items:center;margin:6px 0}
+.attente .att-l img,.attente .att-l .vig{width:52px;height:52px}

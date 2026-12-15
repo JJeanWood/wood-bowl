@@ -152,6 +152,15 @@ const places=(L,f)=>L.reduce((s,p)=>s+(f||placeDe)(p),0);
 const tientDans=(L,p,max,f)=>places(L,f)+(f||placeDe)(p)<=(max==null?NB_TIT:max)+EPS_PL;
 const effPlaces=T=>places(T.joueurs.filter(p=>!p.mort),placeBanc);
 const effectifPlein=(T,p)=>effPlaces(T)+(p?placeBanc(p):1)>MAX_EFFECTIF+EPS_PL;
+/* LABO (15/12, idée de Juju) : la place « en attente ». Un joueur acheté avec un effectif complet attend, réservé au club,
+   sans salaire et sans limite de temps. Il rejoint l'équipe dès qu'une place se libère (renvoi, vente, départ, décès).
+   Une seule place : tant qu'elle est prise, on ne peut ni acheter ni enchérir avec un effectif complet. */
+const attenteDe=(S,T)=>(S&&T&&G(S,T).attente)||null;
+const peutRecruter=(S,T,p)=>!effectifPlein(T,p)||!attenteDe(S,T);
+const MSG_ATTENTE='Effectif complet, et votre place en attente est déjà prise : libérez une place d\'abord.';
+function recruter(S,T,p){if(effectifPlein(T,p)){p.titulaire=false;G(S,T).attente=p;return'attente'}T.joueurs.push(p);varierTetes(T,p);return'equipe'}
+function rangerAttente(S,T){if(!S||!T)return null;const g=G(S,T),p=g.attente;if(!p||effectifPlein(T,p))return null;delete g.attente;p.titulaire=false;T.joueurs.push(p);varierTetes(T,p);return p}
+function renoncerAttente(S,T){const g=G(S,T),p=g.attente;if(!p)return'Personne en attente.';delete g.attente;return p.nom+' repart sans rien demander.'}
 const fmtPlaces=x=>{const r=Math.round(x*6)/6;return Number.isInteger(r)?String(r):(Math.abs(r-Math.round(r*2)/2)<.01?String(Math.round(r*2)/2).replace('.',','):r.toFixed(1).replace('.',','))};
 const MIN_POSTE={Cogneur:3,Coureur:2,Passeur:1};
 const PLACES=['Passeur','Coureur','Coureur','Cogneur','Cogneur','Cogneur'];
@@ -280,7 +289,7 @@ const ROLE_IDS=['prep','chin','strat'];
 // indice 0 = poste vacant, puis Médiocre → Légendaire
 const K={
   gain:[.75,.85,1,1.12,1.25,1.4], fatigue:[5,4,4,3,2,1], recup:[0,1,3,5,7,9], guerison:[0,.08,.18,.3,.45,.6], sauvetage:[0,0,0,.1,.2,.35], bord:[0,.05,.1,.18,.27,.38],
-  marche:[5,6,7,8,9,10], bruit:[12,10,7,4,2,0], remise:[0,0,0,5,10,15],
+  marche:[7,8,9,10,11,12], /* LABO (15/12) : deux joueurs de plus proposés, quel que soit le chineur */ bruit:[12,10,7,4,2,0], remise:[0,0,0,5,10,15],
   fiab:[0,.55,.7,.8,.9,.97], plan:[0,1,2,3,5,8], marquage:[.88,.86,.83,.8,.77,.72]
 };
 const niv=(T,role)=>T&&T.staff&&T.staff[role]?T.staff[role].niv:-1;
@@ -565,7 +574,7 @@ function lierJoueurs(T,joue){
   T.liens.push({a:a.id,b:b.id,k});if(T.liens.length>4)T.liens.shift();
   return{k,a:a.nom,b:b.nom};
 }
-const dispo=p=>!p.mort&&p.blesse===0&&!p.suspendu&&!(p.conge>0);
+const dispo=p=>!p.mort&&p.blesse===0&&!p.suspendu&&!(p.conge>0)&&!p.attendMatch; /* LABO (15/12) : attendMatch = recrue des enchères, elle joue au match suivant */
 const puissance=p=>somme3(p)*(.8+.2*p.forme/100);
 /* un mercenaire ou un joueur prêté prend la place du titulaire le plus faible : jamais 7 titulaires */
 function ceder(T,nouveau){const t=T.joueurs.filter(p=>p!==nouveau&&dispo(p)&&p.titulaire);t.sort((a,b)=>puissance(a)-puissance(b));
@@ -769,7 +778,9 @@ function nouveauMarche(S){
   }
   return out;
 }
-const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*(1-kk(S.teams[0],'chin','remise')/100)));
+/* LABO (15/12) : les joueurs à acheter coûtent 20 % de moins */
+const PRIX_MARCHE=.8;
+const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*PRIX_MARCHE*(1-kk(S.teams[0],'chin','remise')/100)));
 
 /* ---------- Entraînement ---------- */
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};
@@ -1765,6 +1776,7 @@ function jouerJournee(S,ordres){
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
   reglerSocial(S,jour,resultats);
   festinAvatar(S,jour);
+  S.teams.forEach(T=>T.joueurs.forEach(p=>{delete p.attendMatch})); /* LABO (15/12) : les recrues des enchères sont là pour le prochain match */
   /* LABO : la mémoire de Barrigou (clubs déjà affrontés cette saison, et ceux qui ont blessé un de ses coéquipiers) */
   resultats.forEach(r=>[0,1].forEach(s=>{const T=S.teams[s?r.ext:r.dom],adv=s?r.dom:r.ext;const e=T.joueurs.find(p=>p.pv==='memoire'&&!p.mort);if(!e)return;
     if(!e.mem||e.mem.saison!==S.saison)e.mem={saison:S.saison,vus:[],rancune:[]};if(!e.mem.vus.includes(adv))e.mem.vus.push(adv);
@@ -1844,6 +1856,7 @@ function jouerJournee(S,ordres){
   avancerChine(S);majLivre(S);
   preparerJournee(S);
   if(S.multi)preparerPrets(S);
+  humains(S).forEach(T=>rangerAttente(S,T)); /* LABO (15/12) : une place libérée pendant la journée accueille le joueur en attente */
   return S.multi?{par:nums,commune}:nums[H[0].id];
 }
 /* ---------- LABO (08/12, idée de Juju) : la Semaine du Gourdin, les playoffs de fin de saison en ligue ----------
@@ -3431,8 +3444,8 @@ function avancerChine(S){if(S.multi)return;humains(S).forEach(T=>{const g=G(S,T)
   c.trouves=L;c.s=S.saison})}
 const prixChine=p=>Math.round(valeur(p)*1.1);
 function signerChine(S,T,id){const g=G(S,T),c=g.chine;if(!c||!c.trouves)return'Aucun candidat.';const p=c.trouves.find(x=>x.id===id);if(!p)return'Candidat introuvable.';
-  if(effectifPlein(T,p))return'Effectif complet ('+MAX_EFFECTIF+' joueurs).';const prix=prixChine(p);if(T.or<prix)return'Il vous faut '+prix+' po.';
-  T.or-=prix;g.depense=(g.depense||0)+prix;delete p.chine;p.titulaire=false;p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);g.chine=null;return null}
+  if(!peutRecruter(S,T,p))return MSG_ATTENTE;const prix=prixChine(p);if(T.or<prix)return'Il vous faut '+prix+' po.';
+  T.or-=prix;g.depense=(g.depense||0)+prix;delete p.chine;p.titulaire=false;p.sal=salaire(p);arriver(p,prix);recruter(S,T,p);g.chine=null;return null}
 
 /* Acheter chez les rivaux (solo) : une offre qu'on ne refuse pas, mais chère, deux fois par saison au plus.
    Le club vendeur encaisse et recrute aussitôt un remplaçant ; il vous en garde rancune. */
@@ -3442,13 +3455,13 @@ function prixRival(S,V,p){const top=V.joueurs.filter(x=>!x.temp).sort((a,b)=>pui
 function achatRivalPossible(S,T,V,p){if(S.multi||S.enLigue)return'Pas en ligue entre amis.';if(!V||estH(V)||V===T)return'Ce joueur n\'est pas à vendre.';
   if(p.leg)return'Une légende ne se vend pas.';if(p.temp||p.pret)return'Il n\'est que de passage.';if(S.phase!=='saison'&&S.phase!=='inter')return'Le marché est fermé.';
   const g=G(S,T);if(((g.rivaux||{})[S.saison]||0)>=RIVAUX_MAX)return'Déjà '+RIVAUX_MAX+' achats chez les rivaux cette saison.';
-  if(effectifPlein(T,p))return'Effectif complet ('+MAX_EFFECTIF+' places).';return null}
+  if(!peutRecruter(S,T,p))return MSG_ATTENTE;return null}
 function acheterRival(S,T,V,id){const p=V&&V.joueurs.find(x=>x.id===id);if(!p)return'Joueur introuvable.';const e=achatRivalPossible(S,T,V,p);if(e)return e;
   const prix=prixRival(S,V,p);if(T.or<prix)return'Il vous faut '+prix+' po.';const g=G(S,T);
   T.or-=prix;V.or=(V.or||0)+Math.round(prix*.8);g.depense=(g.depense||0)+prix;(g.rivaux=g.rivaux||{})[S.saison]=((g.rivaux||{})[S.saison]||0)+1;
   V.joueurs=V.joueurs.filter(x=>x!==p);const R0=R;let q;try{R=graine((S.nextId||7)*13+p.id*7+S.saison);q=nouveauJoueur(S,pick(archDe(V).races),divDe(S).ia[1],{poste:p.poste})}finally{R=R0}
   q.titulaire=p.titulaire;V.joueurs.push(q);varierTetes(V,q);
-  p.titulaire=false;delete p.auBanc;p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);
+  p.titulaire=false;delete p.auBanc;p.sal=salaire(p);arriver(p,prix);recruter(S,T,p);
   (V.rancune=V.rancune||{})[T.id]=S.saison;ligueNews(S,V.court+' lâche '+p.nom+' pour '+prix+' po : il file chez '+T.court+'. À '+V.court+', on ne pardonnera pas.');return null}
 
 /* Le Livre d'Or : les grands exploits d'une carrière de coach, pour viser plus haut une fois tout gagné. */

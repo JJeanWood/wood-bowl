@@ -732,3 +732,10 @@ Tout est encore dans le code ; voici les endroits à toucher, dans l'ordre (exem
 6. Plaisir : direct plus intense (civière, but décisif au ralenti), 41 petits événements de la journée, gazette en suspens, grands moments dans l'album.
 Aussi : avis de recherche visibles, pronostic plus clair, dépêches qui s'effacent après 2 journées, 45 gazettes consultables en ligue.
 Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs chacun) : pas de retouche des orques.
+
+## 15/12 : recrutement plus souple (idées de Juju)
+- **Offres privées en ligue** : 3 sans chineur, puis 4, 5, 6, 7, 8 selon le chineur (Médiocre → Légendaire), plus l'attractivité. Les offres du nouveau chineur arrivent dès son embauche. En solo, deux joueurs de plus au marché.
+- **Prix −20 %** : marché solo, offres privées, mises minimales des enchères (hors draft : la draft garde ses règles d'effectif).
+- **Place en attente** (une seule, sans limite de temps, sans salaire) : avec un effectif complet, on peut encore acheter ou enchérir ; le joueur attend et rejoint l'équipe dès qu'une place se libère. Tant qu'elle est prise, pas de recrutement avec un effectif complet. Bouton « Le laisser partir ».
+- **Validation unique** : un joueur gagné aux enchères arrive pour le match suivant ; un joueur acheté en offre privée peut jouer tout de suite.
+- **Chances en mots** : le bouton marche (le clic ouvrait la bulle d'aide).

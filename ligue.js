@@ -62,7 +62,7 @@ function nouvelleLigue(cfg){
 
 /* ---------- Draft d'ouverture ---------- */
 /* prix plancher d'un joueur aux enchères : celui qui est seul à miser paie ce prix */
-const plancherDe=p=>p.gratuit?0:Math.max(1,Math.round(valeur(p)*.5*(p.leg?1.6:1)));
+const plancherDe=p=>p.gratuit?0:Math.max(1,Math.round(valeur(p)*.5*PRIX_MARCHE*(p.leg?1.6:1))); /* LABO (15/12) : -20 % */
 /* vivier commun : environ 12 joueurs par club humain, assez de monde à chaque poste, peuples mélangés, aucune légende */
 function vivierDraft(S,nH,parClub){
   const gabarit=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',null];
@@ -86,7 +86,7 @@ function miseValide(S,T,joueurId,montant){
   if(montant<plancherDe(p))return'Mise minimale pour ce joueur : '+plancherDe(p)+' po.';
   if(montant>T.or)return'Vous ne pouvez pas miser plus que votre caisse ('+T.or+' po).';
   if(S.phase==='draft'&&T.vestiaire)return'Vous venez avec votre club du vestiaire : la draft est réservée aux nouveaux clubs. Vous recruterez au mercato.';
-  if(effectifPlein(T,p))return'Effectif complet ('+MAX_EFFECTIF+' places) : libérez une place d\'abord.';
+  if(S.phase==='draft'?effectifPlein(T,p):!peutRecruter(S,T,p))return S.phase==='draft'?'Effectif complet ('+MAX_EFFECTIF+' places) : libérez une place d\'abord.':MSG_ATTENTE;
   if(S.phase!=='draft'&&huissiers(S,T))return'Les huissiers bloquent vos recrutements.';
   return null;
 }
@@ -107,7 +107,7 @@ function depouiller(S,lot,mises){
   });
   const restants=lot.slice(),ventes=[];
   const valables=p=>Object.entries(offres[p.id]||{}).map(([id,montant])=>({T:S.teams[+id],montant}))
-    .filter(o=>o.T.or-reserveDraft(S)>=o.montant&&!effectifPlein(o.T,p)&&(S.phase==='draft'||!huissiers(S,o.T)));
+    .filter(o=>o.T.or-reserveDraft(S)>=o.montant&&(S.phase==='draft'?!effectifPlein(o.T,p):peutRecruter(S,o.T,p))&&(S.phase==='draft'||!huissiers(S,o.T)));
   for(;;){
     let best=null;
     restants.forEach(p=>{const v=valables(p);if(!v.length)return;const top=Math.max(...v.map(o=>o.montant));
@@ -120,9 +120,9 @@ function depouiller(S,lot,mises){
     const remise=kk(g.T,'chin','remise');if(remise&&prix>1)prix=Math.max(1,Math.round(prix*(1-remise/100)));
     const T=g.T;T.or-=prix;G(S,T).dep=(G(S,T).dep||0)+prix;
     delete p.vuPar;delete p.plancher;delete p.vu;delete p.coeur;p.titulaire=false;p.entr='repos';if(!p.gratuit)p.sal=salaire(p);
-    arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);
+    arriver(p,prix);const ou=S.phase==='draft'?(T.joueurs.push(p),varierTetes(T,p),'equipe'):recruter(S,T,p);
     restants.splice(restants.indexOf(p),1);
-    ventes.push({id:p.id,nom:p.nom,race:p.race,poste:p.poste,tete:p.tete,club:T.id,clubNom:T.court,prix,mise:g.montant,nb:ordre.length,second:second?{club:second.T.id,clubNom:second.T.court}:null});
+    ventes.push({id:p.id,nom:p.nom,race:p.race,poste:p.poste,tete:p.tete,club:T.id,clubNom:T.court,prix,mise:g.montant,nb:ordre.length,attente:ou==='attente',second:second?{club:second.T.id,clubNom:second.T.court}:null});
   }
   return{ventes,invendus:restants.map(p=>p.id)};
 }
@@ -176,12 +176,15 @@ function demarrerSaison(S){
 /* Chaque club voit les notes à travers son propre chineur (p.vuPar[id du club]) ; les vraies notes ne sortent pas du serveur. */
 /* LABO : les offres privées de chaque club. Leur nombre dépend du chineur et de l'attractivité du club.
    Achat immédiat, au prix affiché : pas d'enchère, personne d'autre ne les voit. */
+/* LABO (15/12, Juju) : 3 offres sans chineur, 4 Médiocre, 5 Correct, 6 Bon, 7 Excellent, 8 Légendaire (plus l'attractivité) */
+const nbPrives=(S,T)=>3+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier;
+const prixPrive=(T,p)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*(1-kk(T,'chin','remise')/100)));
+function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
+  p.prixP=prixPrive(T,p);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
 function marchePrive(S,T){
   const g=G(S,T),an=g.annonce;delete g.annonce;
-  const n=1+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier+(an?1:0);const out=[];const b=kk(T,'chin','bruit');
-  for(let i=0;i<n;i++){const vise=an&&i<2&&R()<(an.niv>1?.95:.75);
-    const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
-    p.prixP=Math.max(5,Math.round(valeur(p)*1.15*(1-kk(T,'chin','remise')/100)));const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;out.push(p)}
+  const n=nbPrives(S,T)+(an?1:0);const out=[];
+  for(let i=0;i<n;i++){const vise=an&&i<2&&R()<(an.niv>1?.95:.75);out.push(offrePrivee(S,T,vise,an))}
   /* LABO (07/12) : une légende peut frapper à la porte d'un seul club, en offre privée (pas d'enchère : les plus riches ne les raflent pas toutes).
      Pas avant la mi-saison de la première année. Chance de base 2,5 % par journée et par club ; ×1,5 pour un club de la moitié basse du classement ;
      divisée par deux pour chaque légende déjà au club (sans compter les légendes des amis). Prix fixe (sa valeur, +10 %), notes sûres. */
@@ -296,6 +299,7 @@ function appliquerOrdres(S,T,o){
 function appliquerAction(S,T,a){
   if(!T||!estH(T)||!a)return{erreur:'Action inconnue.'};
   courant(S);const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
+  try{ /* LABO (15/12) : après chaque geste, une place libérée accueille le joueur en attente (voir finally) */
   switch(a.k){
     /* LABO (13/12) : « Je ne comprends pas clairement » */
     /* LABO (13/12, lot 4) : paris, pronostics, déclarations, pactes, vote, bilan, statistiques d'usage */
@@ -305,6 +309,7 @@ function appliquerAction(S,T,a){
     case'declaration':{const e=declarer(S,T,a.v);return e?ko(e):ok()}
     case'pacte':{const e=proposerPacte(S,T,Math.floor(Number(a.avec)));return e?ko(e):ok('Proposition envoyée.')}
     case'pacteRep':{const e=repondrePacte(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok()}
+    case'attenteRenoncer':{const e=renoncerAttente(S,T);return g.attente?ko(e):ok(e)} /* LABO (15/12) */
     case'vote':{const e=voter(S,T,String(a.id||''));return e?ko(e):ok('Votre voix est comptée.')}
     case'bilan':{const e=repondreBilan(S,T,a.rep);return e?ko(e):ok('Merci pour vos réponses !')}
     case'vu':{const u=((S.usage=S.usage||{})[T.id]=S.usage[T.id]||{ecrans:{},delais:[]});const k=String(a.ecran||'').replace(/[^a-zà-ÿ ]/gi,'').slice(0,24);if(k)u.ecrans[k]=(u.ecrans[k]||0)+1;return ok()}
@@ -317,8 +322,8 @@ function appliquerAction(S,T,a){
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
       T.or-=cout;G(S,T).annonce={poste:a.poste,niv};return ok('Annonce parue : les réponses arriveront avec vos prochaines offres privées.')}
     case'prive':{const L=G(S,T).marcheP||[];const p=L.find(x=>x.id===a.id);if(!p)return ko('Cette offre n\'existe plus.');
-      if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(effectifPlein(T,p))return ko('Effectif complet ('+MAX_EFFECTIF+' places).');if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
-      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);T.joueurs.push(p);varierTetes(T,p);return ok(p.nom+' rejoint le club ('+prix+' po).')}
+      if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(!peutRecruter(S,T,p))return ko(MSG_ATTENTE);if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
+      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);const ou=recruter(S,T,p);return ok(ou==='attente'?p.nom+' est à vous ('+prix+' po) : effectif complet, '+(p.sexe==='f'?'elle':'il')+' attend qu\'une place se libère.':p.nom+' rejoint le club ('+prix+' po).')}
     case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
     case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
@@ -326,6 +331,7 @@ function appliquerAction(S,T,a){
       if(T.or<c.prime)return ko('Il vous faut '+c.prime+' po.');if(huissiers(S,T))return ko('Les huissiers bloquent les embauches.');
       T.or-=c.prime;T.staff[a.role]=c;g.candidats[a.role]=g.candidats[a.role].filter(x=>x!==c);
       if(a.role==='strat'&&S.phase==='saison'&&!S.fini)preparerRapport(S,T);
+      if(a.role==='chin'&&g.marcheP){const L=g.marcheP;L.forEach(p=>{if(!p.privee)p.prixP=prixPrive(T,p)});const manque=nbPrives(S,T)-L.length;for(let i=0;i<manque;i++)L.push(offrePrivee(S,T,false,null))} /* LABO (15/12) : le nouveau chineur apporte ses offres tout de suite */
       return ok(c.nom+' rejoint le staff.')}
     case'licencier':{if(!T.staff[a.role])return ko('Ce poste est déjà vacant.');delete T.staff[a.role];if(a.role==='strat')g.rapport=null;return ok()}
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}
@@ -354,6 +360,7 @@ function appliquerAction(S,T,a){
       executerEchange(S,a.cible,donne,po,T);return ok(r.msg)}
   }
   return ko('Action inconnue.');
+  }finally{if(T&&estH(T)&&!S.fini)rangerAttente(S,T)}
 }
 
 /* ---------- Échange entre deux amis ---------- */

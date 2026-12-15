@@ -92,7 +92,8 @@ async function avancer(db,id,now,force){
       if(reg.mode==='valid'&&!(reg.rythmeMin>0)){s.echeance=delaiEtape(now,reg);S.horaires=Object.assign({},S.horaires,{match:iso(s.echeance)})}
       /* LABO (13/12) : en mode « dès que tout le monde a validé », une seule validation par journée : mises et composition dans le même passage,
          le mercato est dépouillé juste avant le match (les recrues jouent la journée suivante) */
-      if(uneEtape(reg))s.etape='enchaine';
+      if(uneEtape(reg)){s.etape='enchaine';/* LABO (15/12) : les recrues des enchères arrivent pour le match suivant */
+        (r.ventes||[]).forEach(v=>{const T=S.teams[v.club];const p=T&&(T.joueurs.find(x=>x.id===v.id));if(p)p.attendMatch=true})}
     }
     if(S.phase==='saison'&&(s.etape==='enchaine'||(s.etape!=='mercato'&&bilan.quoi!=='mercato'))){
       bilan.quoi=bilan.quoi==='mercato'?'mercato+journee':'journee';
