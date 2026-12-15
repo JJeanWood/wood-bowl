@@ -22,7 +22,7 @@ const POUVOIRS={
   artificier:{nom:'Artificier',desc:"Arme secrète deux fois par match, et elle rate rarement. Ses explosions désorganisent l'adversaire : +4 % en attaque."}
 };
 /* 15/12 (choix de Juju) : deux super-capacités de plus */
-POUVOIRS.demolisseur={nom:'Démolisseur',desc:"Une fois par match, il met hors de combat le meilleur joueur adverse. Mais une fois sur trois, l'arbitre le voit : carton rouge."};
+POUVOIRS.demolisseur={nom:'Démolisseur',desc:"Une fois par match, il fonce sur la star adverse. Ça porte environ une fois sur trois (elle peut l'esquiver, être protégée ou encaisser). Quand ça porte, la star sort ; mais une fois sur quatre, l'arbitre a tout vu : carton rouge."};
 POUVOIRS.gardecorps={nom:'Garde du corps',desc:"Les coups visant son passeur ou sa star, même ciblés, sont détournés une fois sur deux : c'est lui qui encaisse, et il encaisse bien. La défense joue rassurée : +4 % en défense."};
 /* bf, bv, bt : bonus de force, vitesse, balle par rapport à un joueur moyen de son peuple et de son poste */
 const LEGENDES=[

@@ -1487,9 +1487,16 @@ function simMatch(S,TA,TB,opts){_S=S;
       /* LABO (15/12) : le démolisseur, une fois par match : il met hors de combat le meilleur adversaire ; une fois sur trois, l'arbitre le voit */
       if(!C[h].demoFait&&ph>=1){const dm=C[h].terrain.find(p=>p.pv==='demolisseur'&&!p.temp);
         if(dm&&R()<SUPER_K.demoP){C[h].demoFait=true;const t=C[o].terrain.filter(q=>!q.temp&&q.pv!=='filou').sort((a,b)=>puissance(b)-puissance(a))[0];
-          if(t&&t.pv==='maitre'&&R()<LEG_K.maitreEsq)ev.push({m,k:'esquive',c:o,j:t.nom,f:dm.nom});
-          else if(t){const sev=R()<SUPER_K.demoGrave?'grave':'blesse';const e={m,k:sev,c:h,j:dm.nom,fid:dm.id,v:t.nom,vposte:t.poste,demo:true};C[h].st.coups++;infliger(h,o,dm,t,sev,e);e.k=e.sev||sev;ev.push(e);
-            if(R()<SUPER_K.demoRouge){if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:dm.nom})}else rouge(C[h],h,dm,m,'rouge')}}
+          if(t){/* une seule tentative : elle peut rater (défenses de la star, garde du corps, roc, ou simplement manquée) ; l'arbitre ne sanctionne que si le coup porte */
+            let rate=null;const gc=C[o].terrain.find(p=>p.pv==='gardecorps'&&!p.temp&&p!==t);
+            if((t.pv==='maitre'&&R()<LEG_K.maitreEsq)||(t.race==='elfe'&&R()<(t.sp||0)/SPE.esquive)||(t.pv==='esquive'&&R()<.5)||(t.don==='esquive'&&R()<.22)||(t.mut==='possede'&&R()<MUT_K.possede*kMut(t)))rate='esquive';
+            else if(gc&&R()<SUPER_K.garde)rate='garde';
+            else if((t.race==='nain'&&R()<Math.min(SPE.nainMax,(t.sp||0)/90))||(t.pv==='roc'&&R()<.85))rate='increvable';
+            else if(R()>SUPER_K.demoOk*(aPouvoir(C[o].terrain.filter(q=>q!==t),'roc')?.7:1))rate='rate';
+            if(rate){ev.push({m,k:'demoRate',c:h,j:dm.nom,v:t.nom,f:gc?gc.nom:'',demoRate:rate});C[h].st.coups++;
+              if(R()<SUPER_K.demoJaune*(dm.don==='discipline'?.5:1)&&!C[h].pot)jaune(C[h],h,dm,m)}
+            else{const sev=R()<SUPER_K.demoGrave?'grave':'blesse';const e={m,k:sev,c:h,j:dm.nom,fid:dm.id,v:t.nom,vposte:t.poste,demo:true};C[h].st.coups++;infliger(h,o,dm,t,sev,e);e.k=e.sev||sev;ev.push(e);
+              if(R()<SUPER_K.demoRouge*(dm.don==='discipline'?.5:1)){if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:dm.nom})}else{ev.push({m,k:'demoVu',c:h,j:dm.nom,v:t.nom});rouge(C[h],h,dm,m,'rouge')}}}}
           if(!C[h].terrain.length||!C[o].terrain.length)continue}}
       const cous=C[h].tactique==='cousins'?1+.06*(C[h].cousE||0):1;
       const base=({prudent:.08,normal:.16,brutal:.3}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0))*cous*(C[h].rage>ph?1+C[h].rageK:1);
@@ -2066,7 +2073,7 @@ const DONS_LABO={Coureur:['pointe'],Passeur:['millimetre'],Cogneur:['intimidant'
 const SUPER_LABO={Cogneur:['demolisseur'],Pilier:['gardecorps']};
 const donsPoste=po=>DONS_POSTE[po].concat(DONS_LABO[po]||[]);
 const superPoste=po=>SUPER_POSTE[po].concat(SUPER_LABO[po]||[]);
-const SUPER_K={demoP:.3,demoGrave:.25,demoRouge:1/3,garde:.5,gardeAsn:.25,gardeCoup:.7,gardeDef:1.04};
+const SUPER_K={demoP:.3,demoOk:.42,demoGrave:.2,demoRouge:.25,demoJaune:.2,garde:.5,gardeAsn:.25,gardeCoup:.7,gardeDef:1.04};
 function stagesPossibles(S,T,p){
   return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.talent)return!p.leg&&(!p.don||!p.pv);return x.note!=='sp'||!p.espece})}
 function stageRefus(S,T,p,k){
