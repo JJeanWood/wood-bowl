@@ -244,6 +244,7 @@ function vueAccueilLigue(){
 }
 function vueCreer(){
   return'<section class="ecran-menu accueil">'+retour('Créer une ligue','accueil')+champ('nomLigue','Nom de la ligue',LG.form.nomLigue,40,'La Ligue des Copains')+choixClub()
+    +(typeof essai==='function'&&essai()?'<label class="lg-case"><input type="checkbox" data-l="formDec"'+(LG.form.decouverte?' checked':'')+'> Découverte progressive pour les nouveaux joueurs <small>(une nouveauté par journée pendant la première saison)</small></label>':'')
     +'<button class="gros" data-l="creer"'+(LG.occupe?' disabled':'')+'>Créer la ligue</button>'
     +'<p class="note">Vous recevrez un code d\'invitation à donner à vos amis (6 à 10 clubs ; l\'ordinateur complète les places vides). Rythme de départ : draft de 48 h, puis matchs les lundi, mercredi et vendredi à 21 h. Tout se règle ensuite.</p></section>';
 }
@@ -830,6 +831,7 @@ function vueRythme(){
     +'<label class="lg-mini large">Clubs de l\'ordinateur'+sel('reg:iaFairplay',[[0,'jouent comme ils veulent'],[1,'fair-play (Prudent, ne ciblent personne)']],r.iaFairplay?1:0)+'</label>'
     +'<label class="lg-mini large">Mercato de fin de saison (la pause entre deux saisons)'+sel('reg:interJ',[[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[5,'5 jours'],[7,'1 semaine'],[10,'10 jours'],[14,'2 semaines'],[21,'3 semaines']],r.interJ)+'</label>';
   if(L.phase==='inscriptions'){const nH=(LG.clubs||[]).filter(c=>c.user_id).length||1;h+='<label class="lg-mini large">Nombre de clubs'+sel('reg:taille',[[6,'6 clubs'],[8,'8 clubs'],[10,'10 clubs']],r.taille||6)+'</label><p class="note">Pour l\'instant '+nH+' ami'+(nH>1?'s':'')+' inscrit'+(nH>1?'s':'')+' : l\'ordinateur dirigera les autres clubs. S\'il y a plus d\'amis que de places, la ligue s\'agrandit d\'elle-même.</p>'}
+  if(L.phase==='inscriptions'&&typeof essai==='function'&&essai())h+='<label class="lg-mini large">Découverte progressive (première saison)'+sel('reg:decouverte',[[0,'non : tout le jeu dès le départ'],[1,'oui : une nouveauté par journée']],r.decouverte?1:0)+'</label>';
   if(L.phase==='inscriptions')h+='<label class="lg-mini large">Matchs'+sel('reg:allerSimple',[[0,'aller et retour'],[1,'aller simple (saison deux fois plus courte)']],r.allerSimple?1:0)+'</label>';
   if(L.phase==='inscriptions')h+='<label class="lg-mini large">Premier tour de draft'+sel('reg:draftH',[[1,'1 h'],[12,'12 h'],[24,'24 h'],[48,'48 h'],[72,'72 h']],r.draftH)+'</label>';
   /* le second tour se règle jusqu'à son ouverture (pendant le premier tour aussi) */
@@ -894,7 +896,7 @@ document.addEventListener('change',ev=>{
   if(c==='ann:poste'){LG.annPoste=v;return}
   if(c==='draft:race'){LG.filtreR=v;rendre();return}
   if(c.startsWith('cs:')){LG.cs[c.slice(3)]=v;return}
-  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
+  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
 });
 function clubSaisi(){const f=LG.form;return{nom:f.club.trim(),couleur:f.couleur,peuple:f.peuple}}
 async function ouvrir(id){LG.id=id;LG.L=null;LG.clubs=[];LG.vue=null;LG.mises={};LG.saisie={};LG.signature='';LG.ordres=null;LG.gaz=null;LG.gazettes=[];LG.dernierEnvoi='';LG.ecran='ligue';LG.onglet='ligue';redessiner();await recharger(false)}
@@ -918,8 +920,9 @@ document.addEventListener('click',ev=>{
     case'pushEssai':essaiPush();return;
     case'copier':if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{informer('Copié','Le code est dans le presse-papiers.');redessiner()},()=>{});return;
     case'ouvrir':ouvrir(v);return;
+    case'formDec':f.decouverte=!!b.checked;return;
     case'creer':if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
-      faire({action:'creer',nom:f.nomLigue,pseudo:f.pseudo,club:clubSaisi()},async r=>{LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
+      faire({action:'creer',nom:f.nomLigue,pseudo:f.pseudo,club:clubSaisi(),reglages:f.decouverte?{decouverte:true}:undefined},async r=>{LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'rejoindre':if(!f.code.trim()){informer('Il manque le code','Demandez le code d\'invitation à votre ami.');break}if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
       faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'ramener':if(!LG.code)break;empreinte(LG.code).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.ailleurs=false;LG.ligues=await API.ligues(LG.uid);informer('Clubs ramenés','Vos clubs sont de nouveau sur cet appareil. Pensez à réactiver les notifications ici si vous les voulez.')}));return

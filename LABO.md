@@ -793,3 +793,8 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Rubriques récurrentes (page « Rubriques ») : le billet du Vieux Gaspard (Gaspard Plume-de-Corbeau, ses tics « de mon temps » et « je ne dis pas ça pour rien ») et l'horoscope du Wood Bowl (une ligne par peuple). Leur propre graine : le hasard des matchs n'est pas touché.
 - Notifications de fin de journée : le titre est celui de la gazette du club (serveur, sans essai).
 - La une en image existait déjà (bouton « Partager la une en image »).
+## 15/12 : prise en main (essai)
+- Premier match guidé : à la création d'un club, choix « Didacticiel : premier match guidé / sans ». Trois gestes dans le vrai écran (plan, consigne, jouer), une bulle courte de Barnabus et un halo sur l'élément à toucher, puis la gazette s'ouvre sur « Pourquoi ? ». Remplace la longue visite guidée en essai. Donnée : S.guide={e:0..3}.
+- Découverte progressive en ligue : case à la création de la ligue (et réglage du commissaire pendant les inscriptions), réglage decouverte (serveur : reglagesPropres). Première saison : J1 équipe + consigne, J2 entraînement, J3 marché, J4 encadrement, J5 signatures ; onglets cachés avant, pastille « Nouveau », phrase de Barnabus dans le carnet.
+- Barre d'expérience des plans : barre qui se remplit avec les matchs, trois crans, nom du palier, sans nombre de matchs (roue, fiche du plan, bandeau de signature, album, après-match « Votre plan progresse » avec la barre qui avance).
+- Barnabus apprend une chose à la fois dans le carnet (première saison) ; option « Conseils de Barnabus : oui / non » dans ⚙.
