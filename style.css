@@ -841,10 +841,10 @@ i.mini-img{width:26px;height:26px;margin-right:6px}
 .coupe-ordre{border-left:4px solid var(--or)}
 /* ---------- Profil caché ---------- */
 .savoir.cache .pc{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
-.savoir.cache .pips{color:#16643a;font-weight:700;letter-spacing:1px}
+.savoir.cache .pips{color:#0f5530;font-weight:700;letter-spacing:1px}
 .savoir.cache .pips i{font-style:normal;opacity:.25}
 .savoir.cache .pips.n0,.savoir.cache .pips.n1{color:#9b2c12}
-.savoir.cache .pc-inc{color:#6b5d48;font-style:italic}
+.savoir.cache .pc-inc{color:#4f4230;font-style:italic}
 .puce.cache-bon{border-color:#3fbf74;color:var(--txt-bon)}
 .puce.cache-mal{border-color:#e0412a;color:var(--txt-mal)}
 /* ---------- Avis de décès ---------- */
@@ -2435,7 +2435,7 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .e-det summary small{color:var(--creme-sourde);font-weight:400;margin-left:6px}
 .vest-net{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:2px 0 6px;font-size:15px}
 .vest-det{margin-top:8px}
-.savoir.atout b{color:var(--creme)}
+.savoir.atout b{color:#3a1a10}
 .atout-niv{color:var(--creme-sourde);font-size:.9em}
 /* LABO (15/12) : les morts de la journée à la une de la gazette */
 .une-morts{margin:10px 0;padding:8px;border:2px solid #1c1a17;background:rgba(0,0,0,.08);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
@@ -2564,10 +2564,10 @@ nav.onglets button.nouveau{position:relative}nav.onglets button.nouveau::after{c
    chaque thème ne change que ses variables : fond, panneaux, accent, police des titres. */
 html.theme-forge{--fond:#0d0806;--planche:#1d1310;--planche-haut:#2b1b14;--trait:#6b3a1f;--creme:#f5e4cc;--creme-sourde:#bfa48b;--or:#ff9d45;--rouge:#c2361a;--bon:#9ed46f;
   --pa:#2a1a13;--pb:#160d0a;--bd:#5c3018;--ti:#ff9d45;--tf:'New Rocker','Pirata One',serif;--ga:#e0471f;--gb:#7a1a08;--aa:#3a170b;--ab:#170a06;--halo:rgba(255,120,40,.30)}
-html.theme-arene{--fond:#14110d;--planche:#25201a;--planche-haut:#322b22;--trait:#7a6646;--creme:#f3e9d4;--creme-sourde:#bcae92;--or:#e3b96c;--rouge:#a5402a;--bon:#a2cf74;
-  --pa:#302920;--pb:#1b1712;--bd:#6a583c;--ti:#e3b96c;--tf:'Cinzel','New Rocker',serif;--ga:#b8452c;--gb:#5e1e10;--aa:#3a2a1a;--ab:#1a140e;--halo:rgba(227,185,108,.22)}
-html.theme-taverne{--fond:#120b07;--planche:#2a1b11;--planche-haut:#372419;--trait:#6e4a2c;--creme:#f5e7cf;--creme-sourde:#c2a787;--or:#dba65e;--rouge:#963020;--bon:#a2cf74;
-  --pa:#3a2618;--pb:#1f140c;--bd:#5e3e22;--ti:#dba65e;--tf:'Pirata One','New Rocker',serif;--ga:#a83522;--gb:#56170c;--aa:#40261a;--ab:#1c110a;--halo:rgba(219,166,94,.22)}
+html.theme-arene{--fond:#1a1815;--planche:#34312c;--planche-haut:#433f38;--trait:#8a7a5c;--creme:#f4ecda;--creme-sourde:#c4b89c;--or:#ecc985;--rouge:#a5402a;--bon:#a2cf74;
+  --pa:#3d3934;--pb:#26231f;--bd:#8a7a5c;--ti:#ecc985;--tf:'Cinzel','New Rocker',serif;--ga:#b8452c;--gb:#5e1e10;--aa:#46403a;--ab:#24211d;--halo:rgba(236,201,133,.25)}
+html.theme-taverne{--fond:#140a05;--planche:#3a2112;--planche-haut:#4a2b17;--trait:#8a5530;--creme:#f7e6cc;--creme-sourde:#cba57f;--or:#e0975a;--rouge:#9a2f1c;--bon:#a2cf74;
+  --pa:#4a2a16;--pb:#28150a;--bd:#8a5530;--ti:#e0975a;--tf:'Pirata One','New Rocker',serif;--ga:#a83522;--gb:#56170c;--aa:#52301a;--ab:#21110a;--halo:rgba(224,151,90,.25)}
 html.theme-orage{--fond:#090d15;--planche:#141b28;--planche-haut:#1c2536;--trait:#3d4e6c;--creme:#eaeef6;--creme-sourde:#a9b4c8;--or:#ecd96e;--rouge:#c8463a;--bon:#8fd47a;
   --pa:#1b2435;--pb:#0d121c;--bd:#3a4a66;--ti:#ecd96e;--tf:'New Rocker','Pirata One',serif;--ga:#b8392c;--gb:#5c150f;--aa:#1e2a40;--ab:#0b0f18;--halo:rgba(236,217,110,.20)}
 html.theme-forge body{background:radial-gradient(ellipse at 50% 115%,rgba(255,110,30,.30),transparent 55%),radial-gradient(ellipse at 50% -10%,rgba(194,54,26,.18),transparent 60%),#0d0806;background-attachment:fixed}
@@ -2643,3 +2643,10 @@ html.labo .m-plan-c .effet,html.labo .m-cons .effet{margin:4px 0 0;font-size:13p
 html.labo .vue>.bloc{margin-bottom:10px}
 .m-pas-vide{margin:4px 2px 0;font-size:13px;color:var(--creme-sourde)}
 html.labo .m-adv-b .t{white-space:nowrap;margin:0}html.labo .m-adv-b small{text-align:right;flex:1}
+
+/* LABO (15/12) : dos de la carte (beige) : étoiles en or foncé ; boutons sombres posés sur la gazette, texte clair */
+.dos .etoiles{color:#5e3f04}
+html.labo .gazette button.discret{background:#1c1a17;border-color:#1c1a17}
+html.labo .gazette button.discret:not(.or){color:#f3e6c8}
+html.theme-fete-ete .cmp.moins,html.theme-fete-ete .note.alerte,html.theme-fete-ete .prev .neg{color:#ffa091}
+html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-height:44px}

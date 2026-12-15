@@ -1170,6 +1170,7 @@ const THEMES_LABO=['stade','fer','forge','arene','taverne','orage'];
 const THEMES=THEMES_TOUS.filter(([k])=>essai()?THEMES_LABO.includes(k)||k.startsWith('fete-'):!k.startsWith('fete-')&&!['forge','arene','taverne','orage'].includes(k)); /* LABO (15/12) : une vraie identité, peu de thèmes */
 function themeActuel(){let k='stade';try{k=localStorage.getItem('woodbowl-theme')||'stade'}catch(e){}return THEMES.some(t=>t[0]===k)?k:'stade'} /* un ancien thème masqué retombe sur Stade de nuit */
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}const c=document.documentElement.classList;[...c].filter(x=>x.startsWith('theme-')).forEach(x=>c.remove(x));if(k!=='stade')c.add('theme-'+k)}
+if(essai()&&typeof document!=='undefined')document.documentElement.classList.add('labo'); /* LABO (15/12) : crochet des styles réservés au Labo (tailles de boutons, onglet Match) */
 if(essai())try{const k0=localStorage.getItem('woodbowl-theme');if(k0&&k0!=='stade'&&themeActuel()!==k0)appliquerTheme('stade')}catch(e){} /* LABO : un ancien thème masqué revient à Stade de nuit */
 
 /* ================= ERGONOMIE : sous-onglets, lignes compactes, guide ================= */
