@@ -518,7 +518,7 @@ function construireSolo(){
   const perm=id=>id===k?0:id===0?k:id;
   E.teams[k]=club;
   E.teams.forEach(T=>{if(T.id!==k){T.enLigueHumain=!!T.humain;if(T.humain)T.rep='Le club de '+(T.pseudo||'un ami')+'.';T.humain=false;if(!T.ia)T.ia={brutal:.2,prudent:.2,pot:.1,focus:'v'};if(T.or===undefined)T.or=0;if(!T.rep)T.rep='';T.joueurs.forEach(p=>{if(p.titulaire===undefined)p.titulaire=false})}});
-  const t0=E.teams[0];E.teams[0]=E.teams[k];E.teams[k]=t0;E.teams.forEach((T,i)=>{T.id=i});
+  const t0=E.teams[0];E.teams[0]=E.teams[k];E.teams[k]=t0;E.teams.forEach((T,i)=>{T.id=i});if(E.reliques&&E.reliques.liste)E.reliques.liste.forEach(r=>{r.club=perm(r.club)}); /* LABO (15/12) : les reliques suivent la permutation des clubs */
   E.calendrier=(E.calendrier||[]).map(j=>j.map(m=>m.map(perm)));
   E.histCal=(E.hist||[]).map(h=>({s:h.s,j:h.j,d:perm(h.d),e:perm(h.e),sc:h.sc})); /* les scores de toutes les journées, dans la numérotation de mon écran */
   if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */

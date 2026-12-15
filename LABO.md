@@ -814,3 +814,14 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 
 - 15/12 : Avatar du Chaos (essai) : cadre MYTHIQUE (pourpre, rouge et or, lueur qui pulse) au-dessus du légendaire, aussi pour Barnabus ; carte « ✦ MYTHIQUE ✦ » ; un peu plus fort à l'arrivée ; +3 sur chaque note et +15 de forme à chaque âme dévorée (mesuré sur 30 saisons : note au poste 70 à l'arrivée, 78 en fin de saison, 1,3 âme par saison, max 87).
 - 15/12 : « Qui le marque ? » (essai) : on choisit aussi le titulaire qui marque (par défaut le coach prend le meilleur défenseur, cogneurs et piliers d'abord). Efficacité selon VIT et FOR du marqueur ; le marqueur garde la moitié de son attaque et tire/passe 2,5 fois moins ; plus de coût forfaitaire. Passe dans les ordres de ligue (marqueur). Mesure (/tmp/sim/marq.js, 58 situations, 300 matchs par réglage) : ne pas marquer meilleur dans 31 %, meilleur défenseur 53 %, joueur moyen 16 %, star offensive 0 % (effet moyen −6 points). Banquier retiré des rebondissements (doublon du prêt de la ligue).
+
+
+## 15/12 : les reliques de Krom (essai, idée de Juju)
+- Cinq reliques : Tête (☠, +2 % attaque), Buste (⛨, +2 % défense), Bras gauche (⚒, +3 % défense à l'extérieur), Bras droit (⚔, +3 % attaque à l'extérieur), Jambes (⚡, +1 % attaque et défense).
+- Une par saison : à l'intersaison, le premier du classement de la saison régulière (pas le champion de la Semaine du Gourdin, précision de Juju) gagne la relique de la saison.
+- Vol : battre le détenteur en match officiel lui prend sa relique la plus récente. La gazette (une) annonce vols, relique gagnée, réveil et départ de Krom.
+- Réveil : le club qui réunit les cinq reçoit « Krom, le Dieu endormi » (cadre mythique, très fort, ne vieillit pas) jusqu'à la fin de la saison suivante ; les reliques se dispersent (la chasse recommence à zéro, une relique par saison) ; les morts-vivants sont débloqués pour toute la ligue (S.mvDebloques).
+- Morts-vivants (on verra plus tard, dit Juju) : peuple défini (RACES.mortvivant, spécialité « Déjà mort ») mais en attente derrière MORTS_VIVANTS_PRETS=false (ni marché ni centre de formation) tant que les portraits n'existent pas.
+- Portraits à produire (ComfyUI) : morts-vivants, 4 postes (cogneur, coureur, passeur, pilier), 2 hommes et 2 femmes par poste = 16 portraits + leurs tableaux ; Krom : 1 portrait (dieu nain colossal, casque cornu, armure de pierre fendue, lueur dorée), aujourd'hui il prend un portrait de nain.
+- Le Casque de Krom (artefact maudit) existe toujours à part.
+- Mesure (/tmp/sim/krom.js, 20 à 30 ligues de 8 clubs, 6 saisons) : Krom se réveille dans 8 ligues sur 20 en 6 saisons (premier réveil vers la 6e saison) ; environ 8 changements de mains par saison (55 acquisitions par ligue en 6 saisons) ; rattrapage quasi inchangé (corrélation saison → saison 0,45 → 0,48, dans le bruit).

@@ -127,6 +127,11 @@ const SPECIALITES={
   halfelin:{nom:'Cuisine',desc:"Depuis le banc, il sert le goûter à la mi-temps : +2 % en attaque et en défense en 2e mi-temps (+0,5 % tous les 25 points de spécialité). Après le match, ses titulaires récupèrent 3 points de forme de plus (+1 tous les 25 points). Deux cuisiniers au plus comptent. Petit : les coups au hasard le visent deux fois moins."},
   gobelin:{nom:'Arme secrète',desc:"Une fois par match, peut sortir un engin de sa fabrication : ça blesse un adversaire, ça fait pschitt, ou ça lui explose au nez. Aide aussi les buts en douce."}
 };
+/* LABO (15/12, idée de Juju) : les morts-vivants, débloqués quand Krom se réveille. En attente des portraits (ComfyUI) :
+   tant que MORTS_VIVANTS_PRETS est faux, ils ne sont ni au marché ni au centre de formation. Défini après RACE_IDS : jamais dans la liste des peuples. */
+const MORTS_VIVANTS_PRETS=false;
+RACES.mortvivant={nom:'Mort-vivant',pl:'Morts-vivants',base:{f:58,v:38,t:44},atout:"Increvables : une blessure les gêne à peine, et la peur qu'ils inspirent fait trembler les passeurs adverses.",faible:"Lents et raides : la vitesse leur fait défaut, et la foule les siffle.",pouvoir:'',allies:[],rivaux:['elfe','humain']};
+SPECIALITES.mortvivant={nom:'Déjà mort',desc:"Une blessure grave sur trois devient une blessure légère : on ne tue pas deux fois un mort."};
 const NIV_SPE=sp=>sp>=75?'Maître':sp>=50?'Expert':sp>=25?'Confirmé':'Novice';
 const POSTES={
   Cogneur:{pl:'Cogneurs',court:'COG',mod:{f:13,v:-5,t:-8},role:"Défend, plaque et fait mal. Vit de sa force. Rarement dangereux balle en main."},
@@ -1184,6 +1189,8 @@ function notes(c,rec){
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
   if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id){def*=1.06;X('casque',1,1.06)}
+  /* LABO (15/12) : les reliques de Krom, un petit bonus chacune tant qu'on la détient */
+  if(essai()&&_S&&_S.reliques&&c.T){let ra=1,rd=1;reliquesDe(_S,c.T.id).forEach(R=>{ra*=R.att(c)||1;rd*=R.def(c)||1});if(ra!==1||rd!==1){att*=ra;def*=rd;X('reliques',ra,rd)}}
   /* LABO : le tonneau de bière naine (bonus à usage unique) */
   if(c.bonus==='tonneau'){att*=1.12;def*=.94;X('bonus',1.12,.94)}
   /* LABO : les bonus se cumulent de façon dégressive au-delà de +35 % (seuil mesuré : 9 matchs sur 10 restent en dessous ; une équipe qui empile tout reste forte, sans devenir injouable) */
@@ -1605,7 +1612,7 @@ const sigm=x=>1/(1+Math.exp(-x));
 const chancesZ=z=>{const v=sigm(-.47+6.2*z),d=sigm(-.47-6.2*z);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
-  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',casque:'Le Casque de Krom',bonus:'Le bonus du jour'};
+  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',reliques:'Les reliques de Krom',consigne:'La consigne',casque:'Le Casque de Krom',bonus:'Le bonus du jour'};
 function expliquerMatch(S,res,i){
   const F=res.facteurs;if(!F)return null;const o=1-i;
   /* des tournures qui varient d'un match à l'autre, sans toucher au hasard des matchs */
@@ -1632,6 +1639,7 @@ function expliquerMatch(S,res,i){
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
       case'philo':return pour?'Votre philosophie de forteresse : +4 % devant votre public.':'Votre philosophie de forteresse : −4 % loin de chez vous.';
+      case'reliques':return pour?'Vos reliques de Krom vous portaient.':'Leurs reliques de Krom les portaient.';
       case'cible':return pour?'Face au leader, vos joueurs se sont sublimés : +'+Math.round((CIBLE.k-1)*100)+' %, la cible dans le dos.':'Le leader avait une cible dans le dos : l\'outsider s\'est sublimé (+'+Math.round((CIBLE.k-1)*100)+' %).';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
       case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
@@ -1829,7 +1837,7 @@ function jouerJournee(S,ordres){
     if((r.ev||[]).some(x=>x.k==='blesse'&&x.c===1-s)&&!e.mem.rancune.includes(adv))e.mem.rancune.push(adv)}));
   /* LABO : l'album du club (clubs humains) — la meilleure note de chaque joueur, sans toucher au hasard */
   resultats.forEach(r=>[0,1].forEach(i=>{const T=S.teams[i?r.ext:r.dom];if(T&&estH(T))try{albumMatch(S,T,r,i,jour)}catch(e){}}));
-  suitesVestiaire(S,resultats,jour);suitesLabo3(S,resultats,mes);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);
+  suitesVestiaire(S,resultats,jour);suitesLabo3(S,resultats,mes);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);if(essai())suitesReliques(S,resultats);
   resultats.forEach(res=>apresStrat(S,res,id=>S.teams[id]));rumeurs(S);
   const matchDe={};
   resultats.forEach(res=>{
@@ -1907,6 +1915,7 @@ function jouerJournee(S,ordres){
   if(S.multi)preparerPrets(S);
   humains(S).forEach(T=>rangerAttente(S,T)); /* LABO (15/12) : une place libérée pendant la journée accueille le joueur en attente */
   if(essai())humains(S).forEach(T=>{const g=G(S,T);if(g.entrMode==='repos')g.entrMode='conseil';entrSelonMode(S,T)}); /* LABO (15/12) : le plan de la semaine suivante, déjà prêt ; « tout au repos » ne vaut que pour une journée */
+  if(S._relEvts&&S._relEvts.length){H.forEach(T=>{if(nums[T.id])nums[T.id].reliques=S._relEvts.slice()});if(S.multi&&commune)commune.reliques=S._relEvts.slice()}S._relEvts=[]; /* LABO (15/12) : les reliques dans la gazette */
   return S.multi?{par:nums,commune}:nums[H[0].id];
 }
 /* ---------- LABO (08/12, idée de Juju) : la Semaine du Gourdin, les playoffs de fin de saison en ligue ----------
@@ -2285,6 +2294,47 @@ function tirerLois(S){const ids=Object.keys(LOIS).filter(k=>k!==S.loi).sort(()=>
 function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S.loiProchaine=k;S.loisChoix=null;
   if(S.phase==='saison'&&!S.loi){S.loi=k;S.loiProchaine=null;return'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}
   return'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'.'}
+/* ---------- LABO (15/12, idée de Juju) : les reliques de Krom ----------
+   Cinq reliques arrivent une par une : à la fin de chaque saison, le premier du classement de la saison régulière
+   gagne la relique de la saison. On vole une relique (la plus récemment acquise) au club qui la détient en le battant en match officiel.
+   Le club qui réunit les cinq réveille Krom : Krom joue pour lui jusqu'à la fin de la saison suivante, les reliques se dispersent (la chasse
+   recommence, une relique par saison), et les morts-vivants sont débloqués pour toute la ligue (en attente des portraits). */
+const RELIQUES=[
+  {k:'tete',nom:'la Tête de Krom',court:'Tête',ico:'☠',effet:'+2 % en attaque',att:()=>1.02,def:()=>1},
+  {k:'buste',nom:'le Buste de Krom',court:'Buste',ico:'⛨',effet:'+2 % en défense',att:()=>1,def:()=>1.02},
+  {k:'brasg',nom:'le Bras gauche de Krom',court:'Bras gauche',ico:'⚒',effet:'+3 % en défense à l\'extérieur',att:()=>1,def:c=>c.dom?1:1.03},
+  {k:'brasd',nom:'le Bras droit de Krom',court:'Bras droit',ico:'⚔',effet:'+3 % en attaque à l\'extérieur',att:c=>c.dom?1:1.03,def:()=>1},
+  {k:'jambes',nom:'les Jambes de Krom',court:'Jambes',ico:'⚡',effet:'+1 % en attaque et en défense',att:()=>1.01,def:()=>1.01}];
+const relique=k=>RELIQUES.find(r=>r.k===k);
+const reliquesDe=(S,id)=>((S.reliques&&S.reliques.liste)||[]).filter(r=>r.club===id).map(r=>relique(r.k)).filter(Boolean);
+const KROM_NOM='Krom, le Dieu endormi';
+function evtRelique(S,e){(S._relEvts=S._relEvts||[]).push(e);const R=S.reliques;(R.log=R.log||[]).unshift(e.t);R.log=R.log.slice(0,8)}
+function suitesReliques(S,resultats){const R=S.reliques;if(!essai()||!R||!R.liste.length)return;validerReliques(S);
+  resultats.forEach(res=>{if(!res||!res.score)return;const[a,b]=res.score;if(a===b)return;const W=a>b?res.dom:res.ext,P=a>b?res.ext:res.dom;
+    const L=R.liste.filter(r=>r.club===P).sort((x,y)=>(y.t||0)-(x.t||0));if(!L.length)return;const r=L[0];r.club=W;r.nom=S.teams[W].court;r.t=++R.n;
+    evtRelique(S,{k:'vol',r:r.k,de:S.teams[P].court,vers:S.teams[W].court,t:S.teams[W].court+' arrache '+relique(r.k).nom+' à '+S.teams[P].court+' (journée '+(S.jour+1)+').'})});
+  reveilKrom(S)}
+/* en solo, un club peut quitter la division (montée, descente) : sa relique reste dans la division, chez un cador (sinon un club de l'ordinateur) */
+function validerReliques(S){const R=S.reliques;if(!R)return;R.liste.forEach(r=>{const T=S.teams[r.club];if(T&&(!r.nom||T.court===r.nom)){r.nom=T.court;return}
+  const N=S.teams.find(X=>X.cador&&!estH(X))||S.teams.find(X=>!estH(X))||S.teams[0];if(!N)return;r.club=N.id;r.nom=N.court;evtRelique(S,{k:'transfert',r:r.k,vers:N.court,t:relique(r.k).nom.charAt(0).toUpperCase()+relique(r.k).nom.slice(1)+' a quitté la division avec son détenteur ; elle échoit à '+N.court+'.'})})}
+function attribuerRelique(S){if(!essai())return;const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});
+  departKrom(S);if(R.prochaine>=RELIQUES.length)return;
+  const id=S.po&&S.po.cl&&S.po.cl.length?S.po.cl[0]:classement(S)[0].id,T=S.teams[id]; /* Juju : le premier du classement de la saison régulière */if(!T)return;
+  const k=RELIQUES[R.prochaine].k;R.prochaine++;R.liste.push({k,club:id,nom:T.court,t:++R.n});
+  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:T.court+' remporte '+relique(k).nom+' ('+relique(k).effet+'). Qui le battra la lui prendra.'});
+  reveilKrom(S)}
+function creerKrom(S){const p=nouveauJoueur(S,'nain',0,{poste:'Cogneur',sexe:'m'});p.nom=KROM_NOM;(S._sexe||(S._sexe={}))[p.nom]='m';
+  ajusterNote(p,Math.min(95,noteMediane(S)+18));STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});
+  p.mythe=true;p.krom=true;p.trait='aucun';p.age=33;p.sal=0;p.salFixe=0;p.kromFin=S.saison+1;if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
+function reveilKrom(S){const R=S.reliques;if(!R)return;
+  const T=S.teams.find(X=>new Set(R.liste.filter(r=>r.club===X.id).map(r=>r.k)).size>=RELIQUES.length);if(!T)return;
+  const p=creerKrom(S);p.titulaire=false;
+  if(estH(T)&&peutRecruter(S,T,p)){arriver(p,0);recruter(S,T,p)}
+  else{if(effectifPlein(T,p)){const f=T.joueurs.filter(x=>!x.leg&&!x.mythe&&!x.mort).sort((x,y)=>puissance(x)-puissance(y))[0];if(f)T.joueurs=T.joueurs.filter(x=>x!==f)}arriver(p,0);T.joueurs.push(p)}
+  R.liste=[];R.prochaine=0;R.reveils++;S.mvDebloques=true;
+  evtRelique(S,{k:'reveil',vers:T.court,t:'KROM SE RÉVEILLE ! '+T.court+' a réuni les cinq reliques. '+KROM_NOM+' joue pour eux jusqu\'à la fin de la saison prochaine. Les reliques se dispersent : la chasse recommence. Et dans les catacombes, les morts-vivants s\'agitent…'+(MORTS_VIVANTS_PRETS?'':' (bientôt)')})}
+function departKrom(S){S.teams.forEach(T=>{const k=T.joueurs.find(p=>p.krom&&!p.mort&&p.kromFin<=S.saison);if(!k)return;T.joueurs=T.joueurs.filter(p=>p!==k);
+  if(S.reliques)evtRelique(S,{k:'depart',vers:T.court,t:KROM_NOM+' quitte '+T.court+' et retourne à son sommeil.'})})}
 /* l'artefact maudit : un seul en jeu. Il passe au club qui bat son détenteur ; plus on le garde, plus il blesse. */
 const ARTEFACTS={krom:{nom:'Casque de Krom',effet:'+6 % en défense pour le club qui le porte.',maudit:'(caché) Le casque pèse : après chaque match, ceux qui ont joué perdent 2 de forme de plus, puis 1 de plus par journée gardée, jusqu\'à 10.'}};
 /* le Casque de Krom récompense le champion de la première saison ; ensuite, il se gagne sur le terrain */
@@ -2959,6 +3009,7 @@ function trophees(S){
 /* ---------- Intersaison : contrats, listes, échanges ---------- */
 function passerIntersaison(S){
   S.phase='inter';
+  if(essai())attribuerRelique(S); /* LABO (15/12) : la relique de Krom de la saison */
   /* LABO : trois lois sont proposées pour la saison prochaine */
   if(S.saison+1>=2||S.laboHapp)tirerLois(S);
   if(!S.artefact)poserArtefact(S,classement(S)[0]);

@@ -2659,3 +2659,19 @@ html.labo .gazette button.discret{background:#1c1a17;border-color:#1c1a17}
 html.labo .gazette button.discret:not(.or){color:#f3e6c8}
 html.theme-fete-ete .cmp.moins,html.theme-fete-ete .note.alerte,html.theme-fete-ete .prev .neg{color:#ffa091}
 html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-height:44px}
+/* ===== LABO (15/12) : les reliques de Krom ===== */
+.rel-past{margin-left:4px;font-size:12px;letter-spacing:1px;color:var(--or)}
+.rel-vitrine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rel-vitrine .rel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 2px;border:1px dashed var(--trait);border-radius:8px;opacity:.75;min-width:0}
+.rel-vitrine .rel.prise{opacity:1;border-style:solid;border-color:var(--or)}
+.rel-vitrine .rel.moi{background:rgba(245,197,24,.12)}
+.rel-vitrine .rel-i{font-size:22px;line-height:1.1;color:var(--or)}
+.rel-vitrine b{font-size:12px;line-height:1.15}
+.rel-vitrine small{font-size:11px;color:var(--creme-sourde);line-height:1.15;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rel-vitrine .rel-e{font-size:10px}
+.rel-log{margin:8px 0 0}
+.rel-gaz{margin:10px 0;padding:8px 10px;border:2px solid #4a3214;background:rgba(74,50,20,.08);color:#2a1d0e}
+.rel-gaz-t{display:block;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin-bottom:4px;color:#4a3214}
+.rel-gaz p{margin:2px 0;font-size:14px;line-height:1.35}
+.rel-gaz.reveil{border-color:#7a1020;background:linear-gradient(180deg,rgba(122,16,32,.14),rgba(74,50,20,.06))}
+.rel-gaz.reveil .rel-gaz-t{color:#7a1020;font-size:15px}
