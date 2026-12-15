@@ -806,3 +806,8 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 ## 15/12 : solidité
 - Nouveau test des écrans du solo : `python3 multijoueur/test_solo.py [dossier] [--strict] [--themes stade,fer,fete-noel,royaume] [--captures DOSSIER]`. Lance son propre serveur, parcourt 23 écrans par thème (Labo) ou 21 (appli), vérifie erreurs, ressources 404 et contraste WCAG (avertit ; échoue avec --strict).
 - 24 anciens logos inutilisés (logo2 à logo10, et les .png des logos affichés en .webp) rangés dans `archives/img/` (7,3 Mo).
+## 15/12 : moteur (essai)
+- Marquage : effet sur le joueur marqué ×1,5 (plancher 0,45), coût pour sa propre attaque 2 % au lieu de 3 %. Mesuré : +0,4 → +2,5 points de chances face à leur menace (36 situations, 300 matchs par levier, /tmp/sim/choix.js).
+- Grands rebondissements : poids rapprochés (EVTS_ESSAI), chacun espacé de 4 journées ; vétéran et transfuge possibles même avec un effectif complet (place en attente, sinon ils attendent la réponse) ; le mercenaire ne reste qu'un match.
+- Au moins une légende par saison : à mi-saison, si aucune ne s'est présentée, la prochaine fournée du marché en contient une (legendeGarantie).
+- Moins d'écrasements : qui mène de 2 buts tire 30 % moins bien (LEVE). Matchs à 3 buts d'écart ou plus : 32 % → 22 %.

@@ -761,7 +761,7 @@ function nouveauMarche(S){
     out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+Math.max(0,nv)+divDe(S).marche,{poste,jeune:R()<.25}));
   }
   /* rarement, une légende se présente au marché */
-  if(R()<.06+.02*Math.max(0,nv)){const L=tirerLegende(S);if(L)out.push(L)}
+  if(R()<.06+.02*Math.max(0,nv)||legendeGarantie(S)){const L=tirerLegende(S);if(L)out.push(L)}
   const b=kk(T,'chin','bruit');
   /* LABO : joueurs libres et joueurs sous contrat.
      Sous contrat ailleurs : on paie un transfert (plus cher), mais ses notes sont sûres, il joue en ligue.
@@ -795,6 +795,8 @@ const PRIX_MARCHE=.8;
 /* pour les mesures : globalThis.RATT_OFF=['petit','loterie'] coupe un réglage */
 const rattOff=k=>!!(typeof globalThis!=='undefined'&&globalThis.RATT_OFF&&globalThis.RATT_OFF.includes(k));
 const CIBLE={ecart:(typeof globalThis!=='undefined'&&globalThis.CIBLE_E)||4,k:(typeof globalThis!=='undefined'&&globalThis.CIBLE_K)||1.05}; /* écart et bonus réglés par mesure (/tmp/sim/ratt.js) */
+const MARQ_K={x:(typeof globalThis!=='undefined'&&globalThis.MARQ_X)||1.5,min:.45,cout:(typeof globalThis!=='undefined'&&globalThis.MARQ_C)||.98}; /* marquage : effet sur le joueur marqué (×1,5 de l'écart, plancher .45 ; mesuré +2,5 points face à leur menace), coût pour sa propre attaque */
+const LEVE={ecart:(typeof globalThis!=='undefined'&&globalThis.LEVE_E)||2,k:(typeof globalThis!=='undefined'&&globalThis.LEVE_K)||.7}; /* réglé par mesure : à partir de 2 buts d'avance, −30 % sur ses tirs ; 3 buts d'écart et plus : 32 % → 24 % des matchs */ /* moins d'écrasements : attaque d'une équipe qui mène de LEVE.ecart buts */
 function petitAFaim(S,T){if(!essai()||rattOff('petit')||!S||S.phase!=='saison'||(S.jour||0)<3||!T)return false;const n=S.teams.length;return rangDe(S,T.id)>n/2}
 const PETIT_REMISE=.9;
 const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*PRIX_MARCHE*(1-kk(S.teams[0],'chin','remise')/100)*(petitAFaim(S,S.teams[0])?PETIT_REMISE:1)));
@@ -1249,7 +1251,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(op.marque)cible=C[o].terrain.find(p=>p.id===op.marque);
     else if(op.marqueAuto)cible=C[o].terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a))[0];
     if(cible&&C[o].sigN>=3&&((C[o].tactique==='ballet'&&cible.race==='elfe')||(C[o].tactique==='orchestre'&&cible.poste==='Passeur'))){sig.push({m:0,c:o,k:'insaisissable',j:cible.nom});cible=null}
-    if(cible){cible._marque=kk(c.T,'strat','marquage');marques.push({c:i,id:cible.id,nom:cible.nom});c.marqueur=.97}else c.marqueur=1});
+    if(cible){cible._marque=essai()?Math.max(MARQ_K.min,1-(1-kk(c.T,'strat','marquage'))*MARQ_K.x):kk(c.T,'strat','marquage');marques.push({c:i,id:cible.id,nom:cible.nom});c.marqueur=essai()?MARQ_K.cout:.97}else c.marqueur=1}); /* LABO (15/12) : un marquage qui se sent (mesuré : +0,4 point de chances seulement avant) */
   /* ordres spéciaux : cibler un adversaire, ou protéger un coéquipier (garde du corps) */
   C.forEach((c,i)=>{const op=opts[i]||{},o=C[1-i];
     if(op.ordres)Object.entries(op.ordres).forEach(([id,x])=>{const p=c.terrain.find(q=>q.id===+id);if(!p||!x)return;
@@ -1429,7 +1431,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     const a=R()<pA?0:1,d=1-a;
     if(C[a].terrain.length){
       const chance=C[a].terrain.some(p=>p.trait==='chanceux')?1.04:1;
-      const xa=N[a].att*U(.55,1.45)*chance,xd=N[d].def*U(.55,1.45);
+      const xa=N[a].att*U(.55,1.45)*chance*(essai()&&!rattOff('pied')&&(C[a].score||0)-(C[d].score||0)>=LEVE.ecart?LEVE.k:1),xd=N[d].def*U(.55,1.45); /* LABO (15/12) : qui mène de 2 buts lève un peu le pied */
       const tireur=wpick(C[a].terrain,p=>Math.pow((p.v+2*p.t)/3,2)*({Coureur:3,Passeur:1.4,Cogneur:.45,Pilier:.25,Magicien:.3}[pj(p)])*(p.trait==='chanceux'?1.3:1)*(C[a].tactique==='sol'&&pj(p)==='Coureur'?1.4:1)*(p._marque?p._marque*p._marque:1)*(p.pv==='finisseur'?1.8:p.don==='finition'?1.35:1));
       C[a].st.tirs++;
       let xd2=xd;if(tireur.pv==='envol'&&!C[a].envol){C[a].envol=true;xd2=xd*LEG_K.envolDef}
@@ -2757,15 +2759,28 @@ function journeeVestiaire(S,T){
       echo(g,'Contrôle de la Ligue ! Trop de pots-de-vin ces dernières semaines : amende de 25 po'+(p?', et '+p.nom+' est suspendu'+(p.sexe==='f'?'e':'')+' un match pour l\'exemple':'')+'.')}}
   if(g.bookie&&S.jour>=g.bookie.j){if(R()<.4){T.or-=20;T.pop=clamp(T.pop-6,5,100);echo(g,'Scandale ! La gazette révèle l\'affaire '+g.bookie.nom+' et Snikkit. Amende de 20 po, et le public gronde.')}else{T.or+=10;echo(g,'Une enveloppe anonyme arrive au club : 10 po, « avec les compliments de Snikkit ». L\'affaire '+g.bookie.nom+' est enterrée.')}g.bookie=null}
 }
+/* LABO (15/12) : les poids des grands rebondissements en essai. Avant : mécène, marchand d'armes et guérisseur faisaient 98 % des tirages,
+   les autres demandaient un effectif incomplet ou un club en détresse. Désormais l'effectif complet n'empêche plus rien (la recrue va dans la place en attente,
+   le mercenaire ne reste qu'un match), et les poids sont rapprochés. */
+const EVTS_ESSAI={
+  veteran:(d,S,T)=>.7+d*.3,
+  mercenaire:(d,S,T)=>.6+d*.4,
+  collecte:(d,S,T)=>d>=1?1.2+d*.5:rangDe(S,T.id)>S.teams.length/2?.45:.15,
+  guerisseur:(d,S,T)=>T.joueurs.some(p=>p.blesse>0)?.8+d*.3:0,
+  transfuge:(d,S,M)=>clubsIA(S).length?.6+d*.4:0,
+  mecene:d=>.45+d*.3,
+  armes:d=>.4+d*.25,
+  banquier:(d,S,T)=>pretPossible(S,T)&&T.or<45?.8+d:0};
 function tirerEvenement(S,M){
   const T=moiDe(S,M),g=G(S,T);
   if(g.evt&&g.evt.perso)return; /* un happening du créateur attend sa réponse : il ne s'efface pas */
   g.evt=null;const d=detresse(S,T);
   if(R()>(.22+d*.14)){if(essai()&&S.phase==='saison'&&(S.jour||0)>=1)g.evt=tirerPetit(S,T,g);return} /* LABO (13/12) : sinon, un petit événement de la journée */
-  const ids=Object.keys(EVTS);const poids=ids.map(k=>Math.max(0,EVTS[k].poids(d,S,T)));
+  const ids=Object.keys(EVTS);const der=g.evtDer||{},jj=S.jour||0;
+  const poids=ids.map(k=>{let w=Math.max(0,essai()&&EVTS_ESSAI[k]?EVTS_ESSAI[k](d,S,T):EVTS[k].poids(d,S,T));if(essai()&&der[k]!==undefined&&jj-der[k]<4&&der[k]<=jj)w=0;return w}); /* LABO (15/12) : plus de variété, chacun espacé de 4 journées */
   if(!poids.some(x=>x>0))return;
   const k=wpick(ids,(x,i)=>poids[i]);const e=EVTS[k].cree(S,T);if(!e)return;
-  g.evt=Object.assign({k,titre:EVTS[k].titre},e);
+  g.evt=Object.assign({k,titre:EVTS[k].titre},e);if(essai())(g.evtDer=g.evtDer||{})[k]=S.jour||0;
 }
 /* ================= LABO (13/12, lot 6) : les petits événements de la journée =================
    Une petite décision à deux options à chaque journée (si aucun autre rebondissement ne tombe), tirée d'une grande réserve,
@@ -2849,15 +2864,15 @@ function refusEvt(S,T,e){const tit=T.joueurs.filter(p=>p.titulaire&&!p.mort&&!p.
 function resoudreEvenement(S,oui,M){
   const T=moiDe(S,M),g=G(S,T);
   const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return essai()?refusEvt(S,T,e):null;
-  if(e.k==='veteran'){if(effectifPlein(T))return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
-  if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(effectifPlein(T))return'Effectif complet.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
+  if(e.k==='veteran'){if(essai()){if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
+  if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(effectifPlein(T)&&!essai())return'Effectif complet.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
   if(e.k==='barnabus'){if(T.joueurs.some(p=>p.mythe==='barnabus'))return'Il est déjà là.';ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);return'Barnabus Crâne-Fêlé jouera le prochain match au poste de pilier, puis retournera à ses fûts.'}
   if(e.k==='collecte'||e.k==='mecene'){T.or+=e.po;if(e.k==='mecene')g.plumes=true;return'+'+e.po+' po dans la caisse.'}
   if(e.k==='guerisseur'){const p=T.joueurs.find(x=>x.id===e.cible);if(!p)return null;p.blesse=0;p.forme=Math.max(40,p.forme-10);
     /* LABO (15/12) : une fois sur 6, la pommade a un petit effet secondaire */
     if(essai()&&R()<1/6){p.forme=Math.max(30,p.forme-10);return p.nom+' est guéri'+(p.sexe==='f'?'e':'')+'… mais la pommade sent si fort que personne ne veut s\'entraîner à côté '+(p.sexe==='f'?'d\'elle':'de lui')+' (−10 de forme en plus).'}
     return p.nom+' est guéri (et sent la pommade).'}
-  if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";if(effectifPlein(T))return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
+  if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";if(essai()){if(!peutRecruter(S,T,p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);return p.nom+(recruter(S,T,p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
   if(e.k==='invite'){if(effectifPlein(T)){g.evt=e;return"Effectif complet : libérez une place, il attend à la porte."}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);T.joueurs.push(e.p);return e.p.nom+' rejoint le club.'}
   if(e.k==='banquier'){return emprunter(S,T)?'+'+PRET.montant+' po. Remboursement : '+PRET.parVictoire+' po après chaque victoire.':null}
   if(e.k==='armes'){T.or+=e.po;G(S,T).surveille=3;return'+'+e.po+' po. L\'arbitre vous a à l\'œil pour trois matchs.'}
