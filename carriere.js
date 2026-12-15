@@ -107,7 +107,7 @@ function vieillir(S){
   S.teams.forEach(T=>{
     const partent=[];
     T.joueurs.forEach(p=>{
-      if(p.mort)return;assurerCarriere(p);
+      if(p.mort||p.krom)return;assurerCarriere(p); /* LABO (15/12) : Krom ne vieillit pas */
       /* ceux qui avaient annoncé leur dernière saison s'en vont */
       delete p.vendetta;delete p.malpays;delete p.offreS;
       if(p.retraite){if(estH(T)&&!S.multi&&((p.saisons||0)>=5||p.tab||p.leg)){(S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,leg:!!p.leg,club:T.court,s:S.saison})}partent.push(p);return}
