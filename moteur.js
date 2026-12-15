@@ -334,7 +334,7 @@ SPONSORS.push(
   {id:'brindezingue',nom:'Cirque Brindezingue',fixe:1,desc:'1 po par match, puis 3 po par carton reçu et 3 po par adversaire sorti sur civière : il faut du grabuge.',carton:3,sorti:3},
   {id:'jeunespousses',nom:'École des Jeunes Pousses',fixe:2,desc:'2 po par match, et 3 po par joueur de 20 ans ou moins qui a joué (3 au plus). Plus rien si vous n\'alignez que des vétérans.',jeune:3,ageMax:20,jeuneMax:3});
 const sponsorDe=id=>SPONSORS.find(s=>s.id===id)||null;
-function offresSponsor(){const l=SPONSORS.filter(s=>!s.ancien).sort(()=>R()-.5);return l.slice(0,3).map(s=>s.id)}
+function offresSponsor(){return SPONSORS.filter(s=>!s.ancien).sort(()=>R()-.5).map(s=>s.id)} /* 15/12 (Juju) : les 4 sponsors, tous très différents, proposés ensemble */
 
 /* ---------- Clubs de l'ordinateur ---------- */
 const CLUBS_IA=[
@@ -3141,7 +3141,7 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
   const fixe=c=>{if(!c)return;if(c.tactique)c.tactique=vrai(conv(c.tactique))?conv(c.tactique):'equilibre';if(c.mt)Object.keys(c.mt).forEach(k=>{const t=conv(c.mt[k]);c.mt[k]=vrai(t)?t:null});if(!c.sig)c.sig={}};
   fixe(o.choix);(o.teams||[]).forEach(T=>{if(T.gest)fixe(T.gest.choix)});
   (o.hist||[]).forEach(h=>(h.o||[]).forEach(x=>{if(x&&x.t){const t=conv(x.t);x.t=vrai(t)?t:'equilibre'}}))}
-function migrerLabo(o){migrerSig(o);if(typeof remonterLegendes==='function')remonterLegendes(o);
+function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);if(typeof remonterLegendes==='function')remonterLegendes(o);
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
