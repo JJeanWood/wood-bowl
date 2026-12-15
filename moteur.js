@@ -190,6 +190,11 @@ const TRAITS={
   chanceux:{nom:'Verni',desc:"Né sous une bonne étoile : s'en sort souvent indemne."}
 };
 const TRAIT_IDS=['brute','fetard','verre','coriace','vedette','fourbe','maladroit','chanceux'];
+/* 15/12 (choix de Juju) : deux traits de plus */
+TRAITS.chambreur={nom:'Chambreur',desc:"Provoque l'adversaire : ceux qui le cognent prennent plus de cartons. En retour, ils le visent plus souvent."};
+TRAITS.raleur={nom:'Râleur',desc:"Conteste tout : il fait parfois annuler un carton de son équipe, et en prend parfois un lui-même."};
+const TRAIT_IDS_LABO=TRAIT_IDS.concat(['chambreur','raleur']);
+const TRAITS_K={chambVise:.22,chambCarton:1.35,ralTente:.5,ralAnnule:.45};
 const NB_TETES=7;
 const NOMS={
   humain:[['Gontran','Aldebert','Berthold','Ysengrin','Hubert','Odon','Perrin','Gaspard','Mahieu','Roderic','Firmin','Guillemin','Anselme','Clotaire','Arnoul','Thibaut','Lancelin','Bertrand'],
@@ -263,7 +268,7 @@ function nouveauJoueur(S,race,bonus,opts){
   let espece=null;if(poste==='Pilier'||race==='mastodonte'){poste='Pilier';race='mastodonte';espece=opts.espece||pick(ESPECE_IDS)}
   const b=RACES[race].base,m=POSTES[poste].mod,E=espece?ESPECES[espece]:null;
   const mk=k=>clamp(Math.round(b[k]+m[k]+(E?E[k]:0)+ri(-9,9)+(bonus||0)),15,92);
-  const trait=opts.trait||(R()<.42?'aucun':pick(TRAIT_IDS));
+  const trait=opts.trait||(R()<.42?'aucun':pick(TRAIT_IDS_LABO));
   const typeP=opts.portrait||(opts.jeune&&R()<.5?'jeune':'std');const typeT=poste==='Magicien'?'mage':typeP;
   const nF=(PORTRAITS_F[race]&&PORTRAITS_F[race].std.length)||0;
   const sexe=espece?'m':opts.sexe||(R()<.42*Math.min(1,nF/4)&&aPortraitF(race,typeP)?'f':'m');
@@ -354,6 +359,8 @@ const CLUBS_IA=[
 const POSTES_DEPART=['Cogneur','Cogneur','Cogneur','Coureur','Coureur','Passeur',null,null];
 /* le modèle d'un club de l'ordinateur (en solo : le club n° i suit le modèle i-1 ; en ligue : T.arch) */
 const archDe=T=>CLUBS_IA[T.arch!==undefined?T.arch:T.id-1];
+/* 15/12 : un peuple en pause ne sort plus chez les clubs de l'ordinateur (Barbefer tirait parfois un halfelin, sans portrait dans l'appli) */
+CLUBS_IA.forEach(c=>{c.races=c.races.map(r=>PEUPLES_EN_PAUSE.includes(r)?c.races[0]:r)});
 const IA_NEUTRE={brutal:.2,prudent:.2,pot:.1,focus:'v'};
 
 /* ---------- Plans de jeu : chacun en contre un autre (cycle) ---------- */
@@ -1114,7 +1121,7 @@ function notes(c,rec){
   const X=(k,ma,md)=>{if(rec){const r=rec[k]||(rec[k]={a:1,d:1});r.a*=ma;r.d*=md}};
   /* un pilier debout ouvre les côtés : ses coureurs attaquent mieux. Le deuxième pilier ne sert à rien de plus. */
   const pilier=P.some(p=>p.poste==='Pilier'&&!p.temp);
-  let A=0,D=0,F=0,A0=0,D0=0,Am=0,Dm=0;P.forEach(p=>{const x=apport(p);const mm=mentalMult(p,c)*placeDe(p);const pc=(pilier&&p.poste==='Coureur'?1.1:1)*(p._marqueur?MARQ_OFF:1);A+=x.a*mm*pc;D+=x.d*mm;F+=eff(p,'f')*({Pilier:1.9,Cogneur:1.4}[pj(p)]||.6)*(p.espece&&ESPECES[p.espece].fx.cast||1)*placeDe(p);
+  let A=0,D=0,F=0,A0=0,D0=0,Am=0,Dm=0;P.forEach(p=>{const x=apport(p);const mm=mentalMult(p,c)*placeDe(p)*(p._intim||1);const pc=(pilier&&p.poste==='Coureur'?1.1:1)*(p._marqueur?MARQ_OFF:1)*(p.don==='pointe'&&p.forme>=80&&!p.temp?DONS_K.pointe:1);A+=x.a*mm*pc;D+=x.d*mm;F+=eff(p,'f')*({Pilier:1.9,Cogneur:1.4}[pj(p)]||.6)*(p.espece&&ESPECES[p.espece].fx.cast||1)*placeDe(p);
     if(rec){const sv=[p.forme,p._jour,p._marque];p._marque=1;const z=apport(p);p.forme=100;p._jour=1;const y=apport(p);p.forme=sv[0];p._jour=sv[1];p._marque=sv[2];A0+=y.a*mm*pc;D0+=y.d*mm;Am+=z.a*mm*pc;Dm+=z.d*mm}});
   if(rec){rec._talent={a:A0/NB_TIT*1.40,d:D0/NB_TIT};X('forme',Am/(A0||1),Dm/(D0||1));X('marque',A/(Am||1),D/(Dm||1))}
   const comp=n<NB_TIT?Math.pow(NB_TIT/n,.35):1;
@@ -1189,6 +1196,8 @@ function notes(c,rec){
   if(c.consigne==='prudent'){att*=.94;def*=1.07;X('consigne',.94,1.07)}
   if(c.consigne==='brutal'){def*=.97;X('consigne',1,.97)}
   const mal=1-.03*P.filter(p=>p.trait==='maladroit').length;att*=mal;X('atouts',mal,1);
+  if(P.some(p=>p.don==='bulldozer'&&!p.temp)){att*=DONS_K.bull;X('atouts',DONS_K.bull,1)} /* LABO (15/12) : le pilier bulldozer */
+  if(P.some(p=>p.pv==='gardecorps'&&!p.temp)){def*=SUPER_K.gardeDef;X('atouts',1,SUPER_K.gardeDef)} /* LABO (15/12) : le garde du corps rassure la défense */
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
   if(_S&&_S.artefact&&c.T&&_S.artefact.club===c.T.id){def*=1.06;X('casque',1,1.06)}
@@ -1285,6 +1294,9 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(star&&r<.22)c.ordres[p.id]={k:'cible',id:star.id};else if(maStar&&p.poste==='Cogneur'&&p.pv!=='quartier'&&r<.36)c.ordres[p.id]={k:'garde',id:maStar.id}})}
     if(c.contrats&&c.contrats.length){let k=0;c.terrain.filter(p=>!p.temp&&(p.poste==='Cogneur'||p.race==='elfenoir')).forEach(p=>{if(!c.ordres[p.id]||c.ordres[p.id].k!=='garde'){c.ordres[p.id]={k:'cible',id:c.contrats[k%c.contrats.length]};k++}})}
   });
+  /* LABO (15/12) : l'intimidant. Sa cible (ordre « cibler »), sinon la star adverse, perd une partie de ses moyens tout le match. */
+  C.forEach((c,i)=>{const o=C[1-i];c.terrain.filter(p=>p.don==='intimidant'&&!p.temp).forEach(p=>{const oc=c.ordres[p.id];let t=oc&&oc.k==='cible'?o.terrain.find(q=>q.id===oc.id):null;
+    if(!t||t._intim)t=o.terrain.filter(q=>!q.temp&&!q._intim).sort((a,b)=>puissance(b)-puissance(a))[0];if(t){t._intim=DONS_K.intim;sig.push({m:0,c:i,k:'intimide',j:p.nom,v:t.nom})}})});
   /* LABO : le sorcier de passage (bonus à usage unique) foudroie le meilleur adversaire avant le coup d'envoi */
   C.forEach((c,i)=>{if(c.bonus!=='sorcier')return;const o=C[1-i];const zap=(cc,p)=>{cc.terrain=cc.terrain.filter(x=>x!==p);if(cc.banc.length){const r=cc.banc.shift();cc.terrain.push(r);cc.joue.add(r)}};
     const t=o.terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0],x=R();
@@ -1336,6 +1348,10 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(!p.temp){p.cj++;p.sj++;if(p.sj%3===0){p.suspendu=1;p.frais2=true;e.susp=true}}
     ev.push(e);
   };
+  /* LABO (15/12) : le râleur conteste les jaunes de son équipe : parfois l'arbitre recule, parfois c'est lui qui prend le carton (en plus) */
+  const raleur=(i,p,m)=>{const r=C[i].terrain.find(q=>q.trait==='raleur'&&!q.temp);if(!r||R()>=TRAITS_K.ralTente)return false;
+    if(R()<TRAITS_K.ralAnnule){ev.push({m,k:'raleurAnnule',c:i,j:r.nom,v:p.nom});return true}
+    if(r!==p){ev.push({m,k:'raleurJaune',c:i,j:r.nom,v:p.nom});jaune(C[i],i,r,m)}return false};
   const infliger=(h,o,fr,vi,sev,e)=>{
     e.vid=vi.id;
     fr.victimes++;if(!fr.temp)fr.sv++;P(fr).sort++;P(vi).bl++;if(sev==='mort')P(vi).mort=1;C[h].st.blInfl++;C[o].st.blSubies++;
@@ -1457,7 +1473,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       const tireur=wpick(C[a].terrain,p=>(p._marqueur?MARQ_TIR:1)*Math.pow((p.v+2*p.t)/3,2)*({Coureur:3,Passeur:1.4,Cogneur:.45,Pilier:.25,Magicien:.3}[pj(p)])*(p.trait==='chanceux'?1.3:1)*(C[a].tactique==='sol'&&pj(p)==='Coureur'?1.4:1)*(p._marque?p._marque*p._marque:1)*(p.pv==='finisseur'?1.8:p.don==='finition'?1.35:1));
       C[a].st.tirs++;
       let xd2=xd;if(tireur.pv==='envol'&&!C[a].envol){C[a].envol=true;xd2=xd*LEG_K.envolDef}
-      if(xa>xd2*(tireur.pv==='finisseur'?1.05:tireur.don==='finition'?1.12:1.18))butDe(a,tireur,m,'but');
+      if(xa>xd2*(tireur.pv==='finisseur'?1.05:tireur.don==='finition'?1.12:1.18)*(tireur.poste==='Coureur'&&C[a].terrain.some(p=>p.don==='millimetre'&&!p.temp&&p!==tireur)?DONS_K.milli:1))butDe(a,tireur,m,'but');
       else if(xa>xd2*.95){C[a].st.occ++;P(tireur).occ++;ev.push({m,k:'occasion',c:a,j:tireur.nom})}
     }
     for(const i of[0,1]){
@@ -1468,6 +1484,13 @@ function simMatch(S,TA,TB,opts){_S=S;
     }
     for(const h of[0,1]){
       const o=1-h;if(!C[h].terrain.length||!C[o].terrain.length)continue;
+      /* LABO (15/12) : le démolisseur, une fois par match : il met hors de combat le meilleur adversaire ; une fois sur trois, l'arbitre le voit */
+      if(!C[h].demoFait&&ph>=1){const dm=C[h].terrain.find(p=>p.pv==='demolisseur'&&!p.temp);
+        if(dm&&R()<SUPER_K.demoP){C[h].demoFait=true;const t=C[o].terrain.filter(q=>!q.temp&&q.pv!=='filou').sort((a,b)=>puissance(b)-puissance(a))[0];
+          if(t&&t.pv==='maitre'&&R()<LEG_K.maitreEsq)ev.push({m,k:'esquive',c:o,j:t.nom,f:dm.nom});
+          else if(t){const sev=R()<SUPER_K.demoGrave?'grave':'blesse';const e={m,k:sev,c:h,j:dm.nom,fid:dm.id,v:t.nom,vposte:t.poste,demo:true};C[h].st.coups++;infliger(h,o,dm,t,sev,e);e.k=e.sev||sev;ev.push(e);
+            if(R()<SUPER_K.demoRouge){if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:dm.nom})}else rouge(C[h],h,dm,m,'rouge')}}
+          if(!C[h].terrain.length||!C[o].terrain.length)continue}}
       const cous=C[h].tactique==='cousins'?1+.06*(C[h].cousE||0):1;
       const base=({prudent:.08,normal:.16,brutal:.3}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0))*cous*(C[h].rage>ph?1+C[h].rageK:1);
       /* spécialité elfe noir : l'assassinat */
@@ -1492,11 +1515,16 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(!vise&&!asn){const pr=(S.primes||[]).find(x=>C[o].terrain.some(q=>q.id===x.cible));if(pr&&R()<.35){vi=C[o].terrain.find(q=>q.id===pr.cible);vise=true}}
         /* LABO : la Curée se rabat sur un joueur sans protection */
         if(!vise&&!asn&&C[h].tactique==='curee'){const L=C[o].terrain.filter(p=>!C[o].terrain.some(g=>g!==p&&C[o].ordres[g.id]&&C[o].ordres[g.id].k==='garde'&&C[o].ordres[g.id].id===p.id));if(L.length)vi=pick(L)}
+        /* LABO (15/12) : le chambreur attire les coups */
+        if(!vise&&!asn){const ch=C[o].terrain.find(p=>p.trait==='chambreur'&&!p.temp);if(ch&&ch!==vi&&R()<TRAITS_K.chambVise)vi=ch}
         /* le garde du corps s'interpose */
         const g=C[o].terrain.find(p=>p!==vi&&C[o].ordres[p.id]&&C[o].ordres[p.id].k==='garde'&&C[o].ordres[p.id].id===vi.id);
         if(g&&R()<(asn?.25:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});vi=g;garde=true}
         /* le pilier encaisse les coups destinés à ses passeurs */
         if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))&&R()<.6){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
+        /* LABO (15/12) : la super-capacité Garde du corps : même les coups ciblés sur son passeur ou sa star sont détournés une fois sur deux */
+        if(!garde){const gc=C[o].terrain.find(p=>p.pv==='gardecorps'&&!p.temp&&p!==vi);if(gc){const star=C[o].terrain.filter(q=>!q.temp&&q!==gc).sort((a,b)=>puissance(b)-puissance(a))[0];
+          if((vi.poste==='Passeur'||vi===star)&&R()<(asn?SUPER_K.gardeAsn:SUPER_K.garde)){ev.push({m,k:'garde',c:o,j:gc.nom,v:vi.nom,f:fr.nom});vi=gc;garde=true}}}
         let inter=false;const tor=C[o].terrain.find(p=>p.pv==='carapace'&&!p.temp);
         if(tor&&tor!==vi&&!asn&&R()<LEG_K.carapaceInter){vi=tor;inter=true;ev.push({m,k:'carapace',c:o,j:tor.nom,f:fr.nom})}
         C[h].st.coups++;
@@ -1510,7 +1538,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         let mult=1;
         if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/SPE.orque);if(C[h].tactique==='curee')mult*=1.3;if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(fr.mut==='demon')mult*=MUT_K.demonCoup*(1+(fr.sp||0)/200);if(fr.pv==='fournaise')mult*=1.5;if(fr.pv==='quartier')mult*=LEG_K.quartierCoup;if(fr.pv==='punk')mult*=LEG_K.punkCoup;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
         if(asn)mult*=1.4+asn.sp/60;
-        if(garde)mult*=.75;if(vise)mult*=1.1;if(mc&&vi.id===fr._mcible)mult*=MARQ_ROLE.Cogneur.coup;if(ranc&&vi===ranc.t)mult*=1.25;
+        if(garde)mult*=.75*(vi.pv==='gardecorps'?SUPER_K.gardeCoup:1);if(vise)mult*=1.1;if(mc&&vi.id===fr._mcible)mult*=MARQ_ROLE.Cogneur.coup;if(ranc&&vi===ranc.t)mult*=1.25;
         if(C[h].rage>ph)mult*=1+.25*C[h].rageK;if(vi.race==='elfe')mult*=1.3;if(vi.race==='gobelin')mult*=1.15;if(vi.race==='nain')mult*=.6;if(vi.trait==='verre')mult*=1.5;if(vi.trait==='coriace')mult*=.55;
         if(vi.forme<30)mult*=1.9;else if(vi.forme<50)mult*=1.4;
         if(C[h].consigne==='brutal')mult*=1.35;if(C[o].consigne==='prudent')mult*=.65;
@@ -1544,11 +1572,11 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(asn)vu=.25-asn.sp/800;
         if(asn&&C[h].tactique==='ombres'&&C[h].sigN>=3)vu=0;
         if(fr.pv==='charmeur')vu=0;else if(fr.don==='discipline')vu*=.5;else if(fr.pv==='punk')vu=Math.min(.9,vu*1.5);
-        const vu2=(C[h].discret?vu*.8:vu)*(fxDe(C[h]).ombres?.6:1)*(fxDe(C[h]).cartons||1)*(C[h].tactique==='pacte'?.5:1)*(C[h].tactique==='vieillegarde'?.5:1)*(C[o].tactique==='pacte'?2:1)*(S&&estH(C[h].T)&&G(S,C[h].T).surveille>0?1.6:1);
+        const vu2=(C[h].discret?vu*.8:vu)*(fxDe(C[h]).ombres?.6:1)*(fxDe(C[h]).cartons||1)*(C[h].tactique==='pacte'?.5:1)*(C[h].tactique==='vieillegarde'?.5:1)*(C[o].tactique==='pacte'?2:1)*(S&&estH(C[h].T)&&G(S,C[h].T).surveille>0?1.6:1)*(C[o].terrain.some(p=>p.trait==='chambreur'&&!p.temp)?TRAITS_K.chambCarton:1);
         if(sev&&R()<vu2){
           if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:fr.nom})}
           else if(sev==='mort'||(grave&&R()<.5)||R()<.06)rouge(C[h],h,fr,m,'rouge');
-          else jaune(C[h],h,fr,m);
+          else if(!raleur(h,fr,m))jaune(C[h],h,fr,m);
         }
       }
     }
@@ -1585,7 +1613,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   ev.sort((x,y)=>x.m-y.m);
   // marquage : bilan avant de retirer l'effet
   const bilanMarq=marques.map(x=>{const pf=perf[x.id]||{};return Object.assign(x,{b:pf.b||0,pd:pf.pd||0,occ:pf.occ||0})});
-  C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{delete p._marque;delete p._jour;delete p._marqueur;delete p._mrole;delete p._mcible}));
+  C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{delete p._intim;delete p._marque;delete p._jour;delete p._marqueur;delete p._mrole;delete p._mcible}));
   const placeDe={};C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{if(p._pl)placeDe[p.id]=p._pl;delete p._pl}));
   // notes de la rédaction
   const res=[C[0].score,C[1].score];const notesM={};
@@ -1598,7 +1626,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?11:16)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   /* LABO (12/12) : après le match, un joueur du Chaos peut encore muter (plus souvent avec la spécialité) */
   C.forEach((c,i)=>[...c.joue].forEach(p=>{if(p.race!=='chaos'||p.temp||p.mort||p.leg||!(R()<MUT_K.muter*kMut(p)))return;
-    if(!p.don&&R()<MUT_K.muterBon){p.don=pick(DONS_POSTE[posteDon(p)]);sig.push({m:90,c:i,k:'mutationDon',j:p.nom,v:DONS[p.don].nom})}
+    if(!p.don&&R()<MUT_K.muterBon){p.don=pick(donsPoste(posteDon(p)));sig.push({m:90,c:i,k:'mutationDon',j:p.nom,v:DONS[p.don].nom})}
     else if(p.trait==='aucun'&&R()<.5){p.trait=pick(['maladroit','verre','brute','coriace']);sig.push({m:90,c:i,k:'mutationTrait',j:p.nom,v:TRAITS[p.trait].nom})}
     else{const k=pick(STATS),d=R()<.6?ri(3,6):-ri(2,5);p[k]=clamp(p[k]+d,15,97);p.cap[k]=clamp(Math.max(p.cap[k],p[k]),p[k],99);sig.push({m:90,c:i,k:'mutationStat',j:p.nom,v:ENTR[k].nom.toLowerCase(),n:d})}}));
   /* LABO (08/12) : la cuisine des halfelins du banc (deux cuisiniers au plus) et le festin de Mère Tartine (banc ou terrain) */
@@ -2018,6 +2046,12 @@ const DONS={
   discipline:{nom:'Discipliné',desc:'L\'arbitre le remarque deux fois moins quand il cogne.'}
 };
 /* le tirage tient compte du poste : uniquement des capacités utiles là où il joue */
+/* LABO (15/12, choix de Juju) : une capacité de plus par poste */
+DONS.millimetre={nom:'Passe millimétrée',desc:'Ses coureurs concluent plus facilement les actions qu\'il lance.'};
+DONS.intimidant={nom:'Intimidant',desc:'Le joueur qu\'il cible (à défaut, la star adverse) perd une partie de ses moyens pendant tout le match.'};
+DONS.bulldozer={nom:'Bulldozer',desc:'Ouvre la voie : +2 % en attaque pour toute l\'équipe.'};
+DONS.pointe={nom:'Pointe de vitesse',desc:'Bien reposé (forme 80 ou plus), il apporte nettement plus en attaque.'};
+const DONS_K={milli:.97,intim:.96,bull:1.02,pointe:1.15};
 const DONS_POSTE={Coureur:['finition','esquive','cuir','increvable'],Passeur:['finition','esquive','cuir','increvable'],Cogneur:['cogne','cuir','discipline','increvable'],Pilier:['cogne','cuir','discipline','increvable'],Magicien:['esquive','cuir','increvable','finition']};
 const SUPER_POSTE={Magicien:['souffle','idole','sangfroid','capitaine'],Coureur:['eclair','finisseur','sangfroid','esquive','roublard'],Passeur:['meneur','capitaine','souffle','sangfroid','idole'],Cogneur:['rempart','terreur','boucher','roc'],Pilier:['rempart','roc','terreur','capitaine']};
 const STAGES={
@@ -2028,6 +2062,11 @@ const STAGES={
   talent:{nom:'Stage de talent',cout:60,talent:true,lieu:'chez un vieux maître dont personne ne connaît le nom'}
 };
 const posteDon=p=>DONS_POSTE[p.poste]?p.poste:'Cogneur';
+const DONS_LABO={Coureur:['pointe'],Passeur:['millimetre'],Cogneur:['intimidant'],Pilier:['bulldozer']};
+const SUPER_LABO={Cogneur:['demolisseur'],Pilier:['gardecorps']};
+const donsPoste=po=>DONS_POSTE[po].concat(DONS_LABO[po]||[]);
+const superPoste=po=>SUPER_POSTE[po].concat(SUPER_LABO[po]||[]);
+const SUPER_K={demoP:.3,demoGrave:.25,demoRouge:1/3,garde:.5,gardeAsn:.25,gardeCoup:.7,gardeDef:1.04};
 function stagesPossibles(S,T,p){
   return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.talent)return!p.leg&&(!p.don||!p.pv);return x.note!=='sp'||!p.espece})}
 function stageRefus(S,T,p,k){
@@ -2046,8 +2085,8 @@ function envoyerEnStage(S,k,id,T){
     if(R()<.75){const g=ri(4,7),c=ri(3,6);p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
     else{p.cap[n]=Math.min(99,p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+3);msg+=il+' a surtout découvert les tavernes du coin. +3 en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}
   else{const t=R(),po=posteDon(p);
-    if(t<.1&&!p.pv){p.pv=pick(SUPER_POSTE[po]);p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
-    else if(t<.6&&!p.don){p.don=pick(DONS_POSTE[po]);msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
+    if(t<.1&&!p.pv){p.pv=pick(superPoste(po));p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
+    else if(t<.6&&!p.don){p.don=pick(donsPoste(po));msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
     else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
   return{ok:true,msg:msg+' '+il+' manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'.'}}
 /* LABO : le défi entre amis. Chacun exporte son équipe en code ; le match se joue sur le téléphone de celui qui colle le code.

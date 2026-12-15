@@ -21,6 +21,9 @@ const POUVOIRS={
   roublard:{nom:'Roublard',desc:"Marque en douce : 6 % de chances à chaque temps fort, et l'arbitre ne voit rien une fois sur deux."},
   artificier:{nom:'Artificier',desc:"Arme secrète deux fois par match, et elle rate rarement. Ses explosions désorganisent l'adversaire : +4 % en attaque."}
 };
+/* 15/12 (choix de Juju) : deux super-capacités de plus */
+POUVOIRS.demolisseur={nom:'Démolisseur',desc:"Une fois par match, il met hors de combat le meilleur joueur adverse. Mais une fois sur trois, l'arbitre le voit : carton rouge."};
+POUVOIRS.gardecorps={nom:'Garde du corps',desc:"Les coups visant son passeur ou sa star, même ciblés, sont détournés une fois sur deux : c'est lui qui encaisse, et il encaisse bien. La défense joue rassurée : +4 % en défense."};
 /* bf, bv, bt : bonus de force, vitesse, balle par rapport à un joueur moyen de son peuple et de son poste */
 const LEGENDES=[
  {id:'L01',nom:'Sire Gontran le Mur',sexe:'m',race:'humain',poste:'Cogneur',b:[24,8,14],pv:'rempart',bio:"Ancien chevalier, il a tenu seul un pont pendant trois jours. Le pont, depuis, porte son nom."},
