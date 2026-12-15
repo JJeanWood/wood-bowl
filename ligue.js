@@ -62,7 +62,7 @@ function nouvelleLigue(cfg){
 
 /* ---------- Draft d'ouverture ---------- */
 /* prix plancher d'un joueur aux enchères : celui qui est seul à miser paie ce prix */
-const plancherDe=p=>p.gratuit?0:Math.max(1,Math.round(valeur(p)*.5*PRIX_MARCHE*(p.leg?1.6:1))); /* LABO (15/12) : -20 % */
+const plancherDe=p=>p.gratuit?0:Math.max(1,Math.round(valeur(p)*.5*PRIX_MARCHE*coefPrix(p)*(p.leg?1.6:1))); /* LABO (15/12) : -20 % */
 /* vivier commun : environ 12 joueurs par club humain, assez de monde à chaque poste, peuples mélangés, aucune légende */
 function vivierDraft(S,nH,parClub){
   const gabarit=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',null];
@@ -178,13 +178,14 @@ function demarrerSaison(S){
    Achat immédiat, au prix affiché : pas d'enchère, personne d'autre ne les voit. */
 /* LABO (15/12, Juju) : 3 offres sans chineur, 4 Médiocre, 5 Correct, 6 Bon, 7 Excellent, 8 Légendaire (plus l'attractivité) */
 const nbPrives=(S,T)=>3+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier+(medailleDe(S,T)==='or'?1:0)+(petitAFaim(S,T)?1:0); /* 15/12 : +1 pour la médaille d'or de la Semaine du Gourdin */
-const prixPrive=(T,p,S)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*(1-kk(T,'chin','remise')/100)*(S&&petitAFaim(S,T)?PETIT_REMISE:1)));
+const prixPrive=(T,p,S)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*coefPrix(p)*(1-kk(T,'chin','remise')/100)*(S&&petitAFaim(S,T)?PETIT_REMISE:1)));
 /* LABO (15/12, Juju) : le marché suit le niveau de la ligue. Référence : la note moyenne au poste des joueurs des clubs humains (tout l'effectif).
    Un joueur du marché sans bonus vaut en moyenne MARCHE_BASE au poste : le bonus comble l'écart, pour que la plupart des joueurs proposés
    soient autour du niveau moyen de vos effectifs (jamais en dessous du marché d'avant). */
 const MARCHE_BASE=55;
+const PEPITE=.25;
 function refLigue(S){const H=humains(S);if(!H.length)return 0;let s=0,n=0;H.forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.race==='rat'||p.leg)return;s+=notePoste(p);n++}));return n?s/n:0}
-function bonusLigue(S){if(!S.multi||S.phase==='draft')return 0;return clamp(Math.round(refLigue(S)-MARCHE_BASE),0,25)}
+function bonusLigue(S){if(!S.multi||S.phase==='draft')return 0;return (essai()?(clamp(Math.round(refLigue(S)-MARCHE_BASE)-4,0,20)):(clamp(Math.round(refLigue(S)-MARCHE_BASE),0,25)))} /* 15/12 (Juju) : un peu sous le niveau des amis */
 function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:vise?an.poste:pick(POSTE_IDS),jeune:R()<.25});if(vise)p.annonce=true;
   p.prixP=prixPrive(T,p,S);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
 function marchePrive(S,T){
@@ -205,7 +206,9 @@ function marcheCommun(S){
   const H=humains(S);let n=clamp(H.length+3,6,12);if(S.phase==='inter')n=Math.min(16,n+Math.ceil(H.length/2));
   const out=[];
   const bl=bonusLigue(S); /* LABO (15/12) : le marché suit le niveau de la ligue ; les deux derniers joueurs du lot sont un cran au-dessus */
-  for(let i=0;i<n;i++)out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bl+(i>=n-2?4:0),{poste:i<3?POSTE_IDS[i]:pick(POSTE_IDS),jeune:R()<.25}));
+  for(let i=0;i<n;i++)out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bl+(essai()?((i>=n-1?3:0)):((i>=n-2?4:0))),{poste:i<3?POSTE_IDS[i]:pick(POSTE_IDS),jeune:R()<.25}));
+  /* 15/12 (Juju) : le marché reste sous votre niveau, mais une vraie pépite passe de temps en temps (environ un mercato sur quatre) */
+  if(essai()&&S.phase!=='draft'&&!out.some(p=>notePoste(p)>=72)&&R()<PEPITE){const vise=R()<.15?80:72;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(bl,0)+divDe(S).marche+8+2*k,{poste:pick(POSTE_IDS),jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
   if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}

@@ -804,6 +804,11 @@ function nouveauMarche(S){
 }
 /* LABO (15/12) : les joueurs à acheter coûtent 20 % de moins */
 const PRIX_MARCHE=.8;
+/* 15/12 (Juju) : le prix suit le cadre RÉEL du joueur (sa note au poste, jamais le cadre affiché), avec un petit bruit propre à chaque joueur (±8 %) :
+   le prix est un indice, pas une preuve. Les légendes gardent leur propre coefficient ; les salaires ne changent pas. */
+const COEF_CADRE={bois:.85,fer:.85,bronze:.9,argent:1,or:1.3,mythril:1.7};
+function bruitPrix(p){let h=2166136261;const s=String(p.nom||'')+'|'+(p.race||'')+'|'+(p.poste||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%1601-800)/10000}
+function coefPrix(p){if(!essai())return 1;if(!p||p.leg)return 1;return(COEF_CADRE[rangCadre(notePoste(p)).k]||1)*(1+bruitPrix(p))}
 /* LABO (15/12, axe rattrapage) : « le petit a faim ». Un club de la seconde moitié du classement voit un joueur de plus au marché
    (une offre privée de plus en ligue) et paie 10 % de moins. Rien avant la 3e journée (le classement ne veut encore rien dire). */
 /* pour les mesures : globalThis.RATT_OFF=['petit','loterie'] coupe un réglage */
@@ -823,7 +828,7 @@ const MARQ_K={x:(typeof globalThis!=='undefined'&&globalThis.MARQ_X)||1.5,min:.4
 const LEVE={ecart:(typeof globalThis!=='undefined'&&globalThis.LEVE_E)||2,k:(typeof globalThis!=='undefined'&&globalThis.LEVE_K)||.7}; /* réglé par mesure : à partir de 2 buts d'avance, −30 % sur ses tirs ; 3 buts d'écart et plus : 32 % → 24 % des matchs */ /* moins d'écrasements : attaque d'une équipe qui mène de LEVE.ecart buts */
 function petitAFaim(S,T){if(!essai()||rattOff('petit')||!S||S.phase!=='saison'||(S.jour||0)<3||!T)return false;const n=S.teams.length;return rangDe(S,T.id)>n/2}
 const PETIT_REMISE=.9;
-const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*PRIX_MARCHE*(1-kk(S.teams[0],'chin','remise')/100)*(petitAFaim(S,S.teams[0])?PETIT_REMISE:1)));
+const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*(p.leg?1.6:p.club?1.15:1))*PRIX_MARCHE*coefPrix(p)*(1-kk(S.teams[0],'chin','remise')/100)*(petitAFaim(S,S.teams[0])?PETIT_REMISE:1)));
 
 /* ---------- Entraînement ---------- */
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};

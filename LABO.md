@@ -868,3 +868,8 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Mesure `/tmp/sim/pouv.js` (40 situations × 150 matchs, gain de victoires sur 100 en donnant la capacité au meilleur titulaire du poste) : finition coureur +1,2 / pointe +0,7 ; finition passeur +0,9 / millimétrée +1,2 ; cogne cogneur +0,1 / intimidant +1,5 ; cogne pilier 0 / bulldozer +1,4 ; boucher +3,4, terreur +5,0 / démolisseur +2,4 (et la star absente aux matchs suivants) ; rempart +6,2, roc +4,4 / garde du corps +2,8 (et −0,06 blessé subi par match) ; traits : chambreur −0,3, râleur −0,5 à −0,2 (comme brute : un défaut et une qualité).
 - Rien ne change pour les joueurs déjà au club : seuls les nouveaux tirages (création, stage, mutation) peuvent donner ces nouveautés.
 - Au passage : le prochain adversaire de « La semaine prochaine » est souligné à sa couleur au lieu d'être écrit en couleur (illisible sur le papier crème).
+
+## 15/12 : mercato raisonnable (décision de Juju, essai)
+- Les faux cadres restent (le flou des notes piège le mauvais chineur).
+- Ligue : le marché suit le niveau des amis moins 4 (plafond +20 au lieu de +25) ; seul le dernier joueur du lot a +3. Une vraie pépite (or, rarement mythril) passe environ un mercato sur quatre quand le lot n'en a pas (`PEPITE=.25`).
+- Prix selon le cadre RÉEL (note au poste, jamais le cadre affiché) : bois/fer ×0,85, bronze ×0,9, argent ×1, or ×1,3, mythril ×1,7 (`COEF_CADRE`, `coefPrix`), plus un bruit propre au joueur de ±8 % : le prix est un indice, pas une preuve. Partout : marché solo, plancher des enchères, offres privées. Légendes et salaires inchangés.
