@@ -561,25 +561,39 @@ function uneCanvas(g){return new Promise(ok=>{
     y+=6;x.fillStyle=rouge;x.font='800 58px '+FE;x.fillText(String(a.score||'').toUpperCase(),W/2,y,W-100);x.fillStyle=encre;y+=34;
     
     x.fillRect(W/2-120,y,240,3);y+=30;
-    /* la photo de l'homme du match, et le chapeau à côté */
-    const h=g.homme,top=y,col=photo?370:0;
-    if(photo){const px=60,pw=330,ph=390;x.fillStyle='#fff8e6';x.fillRect(px-10,top-10,pw+20,ph+80);x.save();x.filter='grayscale(1) sepia(.55) contrast(1.15)';x.drawImage(photo,px,top,pw,ph);x.restore();
-      x.strokeStyle=encre;x.lineWidth=3;x.strokeRect(px,top,pw,ph);x.fillStyle=encre;x.textAlign='center';x.font='italic 26px '+FX;
-      x.fillText((h.f?'Femme':'Homme')+' du match : '+h.nom,px+pw/2,top+ph+34,pw+10);x.font='24px '+FX;x.fillText(h.club+' · '+String(h.note).replace('.',',')+' / 10',px+pw/2,top+ph+62,pw)}
-    x.textAlign='left';x.fillStyle=encre;const cx=60+col,cw=W-60-cx;let yy=top+26;
-    /* le chapeau en italique, puis le début du récit, jusqu'en bas de la photo */
-    const fond=top+(photo?470:300);
-    lignes(a.chapo,cw,'italic 31px '+FX).forEach(l=>{if(yy>fond)return;x.font='italic 31px '+FX;x.fillText(l,cx,yy);yy+=40});
-    yy+=10;const recit=(a.paras||[]).map(q=>q&&q.t).filter(Boolean).join(' ');
-    if(recit&&yy<fond){const RL=lignes(recit,cw,'28px '+FX);let k=0;while(k<RL.length&&yy<=fond){x.font='28px '+FX;x.fillText(k<RL.length-1&&yy+38>fond?RL[k]+'…':RL[k],cx,yy);yy+=38;k++}}
-    /* LABO (15/12) : le mort de la journée, en noir et blanc */
-    if(dessinerMort){const D=dessinerMort,mw=140,mh=165,mx=W-60-mw,my=top+(photo?500:320);x.fillStyle='#fff8e6';x.fillRect(mx-8,my-8,mw+16,mh+70);x.save();x.filter='grayscale(1) contrast(1.15) brightness(.9)';x.drawImage(D.im,mx,my,mw,mh);x.restore();x.strokeStyle=encre;x.lineWidth=3;x.strokeRect(mx,my,mw,mh);
-      x.fillStyle=encre;x.textAlign='center';x.font='600 22px '+FE;x.fillText('TOMBÉ AU COMBAT',mx+mw/2,my+mh+28,mw+10);x.font='italic 22px '+FX;x.fillText(D.m.nom,mx+mw/2,my+mh+54,mw+10);
-      x.textAlign='left';x.font='italic 26px '+FX;const RIP=lignes('Le Wood Bowl salue la mémoire de '+D.m.nom+' ('+D.m.club+')'+(D.m.par?', tombé sous les coups de '+D.m.par:'')+'.',W-140-mw-60,'italic 26px '+FX).slice(0,6);RIP.forEach((l,i)=>x.fillText(l,60,my+30+i*36));yy=my+mh+70}
-    /* les autres matchs de la journée */
-    let yb=Math.max(yy,top+(photo?480:0))+34;const M=(g.matchs||[]).slice(0,4);
-    if(M.length&&yb<H-200){x.fillRect(50,yb-26,W-100,2);x.font='600 30px '+FE;x.textAlign='center';x.fillText('AILLEURS DANS LA LIGUE',W/2,yb+12);yb+=58;
-      M.forEach(m=>{if(yb>H-104)return;x.font='30px '+FX;x.textAlign='right';x.fillText(m.dom||m.nomDom,W/2-60,yb);x.textAlign='left';x.fillText(m.ext||m.nomExt,W/2+60,yb);x.textAlign='center';x.font='700 32px '+FE;x.fillText(m.score[0]+' – '+m.score[1],W/2,yb);yb+=44})}
+    const h=g.homme,top=y;
+    if(photo){
+      /* la une : le joueur du match en grand à gauche, sa légende, le chapeau et le mort éventuel à droite */
+      const px=60,pw=600,ph=Math.max(420,Math.min(660,H-112-top)),sw=photo.naturalWidth||photo.width,sh=photo.naturalHeight||photo.height,cr=Math.min(sw/pw,sh/ph),cw0=pw*cr,ch0=ph*cr;
+      x.fillStyle='#1c1a17';x.fillRect(px-6,top-6,pw+12,ph+12);
+      x.save();x.filter='contrast(1.06) saturate(.92) sepia(.12)';x.drawImage(photo,(sw-cw0)/2,Math.max(0,(sh-ch0)*.22),cw0,ch0,px,top,pw,ph);x.restore();
+      x.fillStyle='#9a2b1c';x.font='800 26px '+FE;const lab=((h.f?'Femme':'Homme')+' du match').toUpperCase(),lw=x.measureText(lab).width+36;x.fillRect(px,top+22,lw,44);x.fillStyle='#fff4dc';x.textAlign='left';x.fillText(lab,px+18,top+53);
+      const cx=px+pw+40,cw=W-60-cx;let yy=top+44;x.fillStyle=encre;
+      let fz=44;while(fz>26){x.font='800 '+fz+'px '+FT;if(String(h.nom).split(/\s+/).every(m=>x.measureText(m).width<=cw))break;fz-=2}lignes(h.nom,cw,'800 '+fz+'px '+FT).slice(0,3).forEach(l=>{x.font='800 '+fz+'px '+FT;x.fillText(l,cx,yy,cw);yy+=fz+6});
+      yy+=4;lignes((h.poste?h.poste.toLowerCase()+' · ':'')+h.club,cw,'italic 27px '+FX).slice(0,2).forEach(l=>{x.font='italic 27px '+FX;x.fillStyle='#3a2c1c';x.fillText(l,cx,yy);yy+=34});
+      const p=h.perf||{},faits=[];if(p.b)faits.push(pl(p.b,'but'));if(p.pd)faits.push(pl(p.pd,'passe déc.','passes déc.'));if(p.sort)faits.push(pl(p.sort,'sorti','sortis'));
+      x.fillStyle='#9a2b1c';x.font='700 30px '+FE;x.fillText(String(h.note).replace('.',',')+' / 10',cx,yy+4);yy+=40;if(faits.length){lignes(faits.join(', '),cw,'600 25px '+FE).slice(0,2).forEach(l=>{x.font='600 25px '+FE;x.fillText(l,cx,yy);yy+=32})}
+      x.fillStyle=encre;x.fillRect(cx,yy,cw,2);yy+=44;
+      const D=dessinerMort,basM=D?top+ph-150:top+ph;
+      lignes(a.chapo,cw,'italic 27px '+FX).forEach(l=>{if(yy>basM-20)return;x.font='italic 27px '+FX;x.fillStyle=encre;x.fillText(l,cx,yy);yy+=36});
+      {const recit=(a.paras||[]).map(q=>q&&q.t).filter(Boolean).join(' ');yy+=8;if(recit&&yy<basM-40){const RL=lignes(recit,cw,'25px '+FX);let k=0;while(k<RL.length&&yy<=basM-40){x.font='25px '+FX;x.fillText(k<RL.length-1&&yy+33>basM-40?RL[k].replace(/\s*\S*$/,'')+'…':RL[k],cx,yy);yy+=33;k++}}}
+      if(D){const mw=110,mh=130,my=top+ph-mh;x.fillStyle='#1c1a17';x.fillRect(cx-3,my-3,mw+6,mh+6);x.save();x.filter='grayscale(1) contrast(1.15) brightness(.9)';x.drawImage(D.im,cx,my,mw,mh);x.restore();
+        const tx=cx+mw+16,tw=cw-mw-16;x.fillStyle='#9a2b1c';x.font='800 20px '+FE;x.fillText('TOMBÉ AU COMBAT',tx,my+24,tw);x.fillStyle=encre;let ty=my+56;
+        lignes(D.m.nom,tw,'italic 23px '+FX).slice(0,3).forEach(l=>{x.font='italic 23px '+FX;x.fillText(l,tx,ty);ty+=28})}
+    }else{
+      x.textAlign='left';x.fillStyle=encre;const cx=60,cw=W-120;let yy=top+26;const fond=top+300;
+      lignes(a.chapo,cw,'italic 31px '+FX).forEach(l=>{if(yy>fond)return;x.font='italic 31px '+FX;x.fillText(l,cx,yy);yy+=40});
+      yy+=10;const recit=(a.paras||[]).map(q=>q&&q.t).filter(Boolean).join(' ');
+      if(recit&&yy<fond){const RL=lignes(recit,cw,'28px '+FX);let k=0;while(k<RL.length&&yy<=fond){x.font='28px '+FX;x.fillText(k<RL.length-1&&yy+38>fond?RL[k]+'…':RL[k],cx,yy);yy+=38;k++}}
+      if(dessinerMort){const D=dessinerMort,mw=140,mh=165,mx=W-60-mw,my=top+320;x.fillStyle='#fff8e6';x.fillRect(mx-8,my-8,mw+16,mh+70);x.save();x.filter='grayscale(1) contrast(1.15) brightness(.9)';x.drawImage(D.im,mx,my,mw,mh);x.restore();x.strokeStyle=encre;x.lineWidth=3;x.strokeRect(mx,my,mw,mh);
+        x.fillStyle=encre;x.textAlign='center';x.font='600 22px '+FE;x.fillText('TOMBÉ AU COMBAT',mx+mw/2,my+mh+28,mw+10);x.font='italic 22px '+FX;x.fillText(D.m.nom,mx+mw/2,my+mh+54,mw+10);
+        x.textAlign='left';x.font='italic 26px '+FX;const RIP=lignes('Le Wood Bowl salue la mémoire de '+D.m.nom+' ('+D.m.club+')'+(D.m.par?', tombé sous les coups de '+D.m.par:'')+'.',W-140-mw-60,'italic 26px '+FX).slice(0,6);RIP.forEach((l,i)=>x.fillText(l,60,my+30+i*36));yy=my+mh+70}
+      /* les autres matchs de la journée */
+      let yb=yy+34;const M=(g.matchs||[]).slice(0,4);
+      if(M.length&&yb<H-200){x.fillRect(50,yb-26,W-100,2);x.font='600 30px '+FE;x.textAlign='center';x.fillText('AILLEURS DANS LA LIGUE',W/2,yb+12);yb+=58;
+        M.forEach(m=>{if(yb>H-104)return;x.font='30px '+FX;x.textAlign='right';x.fillText(m.dom||m.nomDom,W/2-60,yb);x.textAlign='left';x.fillText(m.ext||m.nomExt,W/2+60,yb);x.textAlign='center';x.font='700 32px '+FE;x.fillText(m.score[0]+' – '+m.score[1],W/2,yb);yb+=44})}
+    }
+    x.textAlign='center';
     x.fillStyle=encre;x.fillRect(50,H-86,W-100,2);x.font='600 26px '+FE;x.textAlign='center';x.fillText('WOOD BOWL · LE TEAM MANAGER QUI COGNE · JJEANWOOD.GITHUB.IO/WOOD-BOWL',W/2,H-48,W-100);
     ok(cv)};
   const charger=(o,f)=>{if(!o||!(o.tete||o.race))return f(null);const im=new Image();im.onload=()=>f(im);im.onerror=()=>f(null);im.src=img(o.race,o.tete)};
@@ -605,8 +619,12 @@ function friseNoms(g){const sc=(g.article&&g.article.score)||'',mm=sc.match(/^(.
 const FRISE_ICO={but:'●',bl:'✚',mort:'†',jaune:'',rouge:''};
 const FRISE_NOM={but:'but',bl:'sortie sur civière',mort:'mort',jaune:'carton jaune',rouge:'carton rouge'};
 /* LABO (15/12, Juju) : sous le score, à la place de la frise : la photo du joueur du match, et les morts en noir et blanc */
-function uneEnTete(g){const h=g.homme&&g.homme.race?carteHomme(g.homme):'';const M=g.morts&&g.morts.length?'<div class="une-morts"><span class="une-morts-t">'+(g.morts.length>1?'Tombés au combat':'Tombé au combat')+'</span><div class="une-morts-l">'+g.morts.slice(0,4).map(m=>'<figure class="une-mort'+(m.moi?' moi':'')+'"><img alt="" src="'+img(m.race,m.tete)+'"><figcaption><b>'+esc(m.nom)+'</b><small>'+esc(m.club)+(m.par?' · par '+esc(m.par):'')+'</small></figcaption></figure>').join('')+'</div></div>':'';
-  return h||M?'<div class="une-tete">'+h+M+'</div>':''}
+/* la une : le joueur du match en grand, comme une vraie photo de journal ; les morts en petit, en noir et blanc */
+function unePhoto(h){if(!h||!h.race)return'';const p=h.perf||{};const faits=[];if(p.b)faits.push(pl(p.b,'but'));if(p.pd)faits.push(pl(p.pd,'passe décisive','passes décisives'));if(p.sort)faits.push(pl(p.sort,'adversaire sorti','adversaires sortis'));
+  return'<figure class="une-photo'+(h.moi?' moi':'')+'"><div class="up-cadre"><img alt="'+esc(h.nom)+'" src="'+img(h.race,h.tete)+'"><span class="up-sur">'+(h.f?'Femme':'Homme')+' du match</span></div>'
+    +'<figcaption><b>'+esc(h.nom)+'</b><span>'+(h.poste?esc(h.poste.toLowerCase())+' · ':'')+esc(h.club)+'</span><span class="up-note">'+fr(h.note)+' / 10'+(faits.length?' · '+faits.join(', '):'')+'</span></figcaption></figure>'}
+function uneEnTete(g){const h=unePhoto(g.homme);const M=g.morts&&g.morts.length?'<div class="une-morts"><span class="une-morts-t">'+(g.morts.length>1?'Tombés au combat':'Tombé au combat')+'</span><div class="une-morts-l">'+g.morts.slice(0,4).map(m=>'<figure class="une-mort'+(m.moi?' moi':'')+'"><img alt="" src="'+img(m.race,m.tete)+'"><figcaption><b>'+esc(m.nom)+'</b><small>'+esc(m.club)+(m.par?' · par '+esc(m.par):'')+'</small></figcaption></figure>').join('')+'</div></div>':'';
+  return{h,M}}
 function friseMatch(g){const E=frisePoints(g);if(!E.length)return'';const N=friseNoms(g);
   const ligne=(nous,nom)=>'<div class="fr-l"><span class="fr-n">'+esc(nom)+'</span><div class="fr-t">'+E.filter(e=>e.nous===nous).map(e=>'<i class="fr-e fr-'+e.k+'" style="left:'+(e.m/80*100).toFixed(1)+'%" title="'+e.m+'e : '+FRISE_NOM[e.k]+'">'+FRISE_ICO[e.k]+'</i>').join('')+'</div></div>';
   return'<div class="frise" aria-label="Le match en un coup d\'œil">'+ligne(true,N.nous)+ligne(false,N.eux)+'<div class="fr-axe"><span>1re</span><span>mi-temps</span><span>80e</span></div><div class="fr-leg"><span><i class="fr-e fr-but">●</i> but</span><span><i class="fr-e fr-bl">✚</i> civière</span><span><i class="fr-e fr-jaune"></i> jaune</span><span><i class="fr-e fr-rouge"></i> rouge</span></div></div>'}
@@ -630,7 +648,7 @@ function pagesGazette(g){
     +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':g.po&&g.po.tour?'Semaine du Gourdin · '+(g.po.tour===1?'premier tour':'dernier tour'):'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
   if(g.po&&g.po.dernier){const d=g.po.dernier;une+='<p class="surtitre">'+esc(d.lab)+(d.v?' · '+esc(d.v)+(d.pen?' passe en prolongation':' passe'):' · match aller')+'</p>'}
-  une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p>'+(uneEnTete(g))+'<p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
+  const UT=uneEnTete(g);une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p>'+UT.h+'<p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+UT.M+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
   une+=relGazetteHTML(g);
    /* LABO (15/12) : le portrait des morts, en gris, à la une */
   if(g.homme&&!(g.homme.race))une+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
@@ -2803,7 +2821,8 @@ function action0(b,ev){
     case'voter':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'vote',id:v},(r,ok)=>{if(ok&&S.vote)S.vote.moi=v});break}
     case'bilanC':{const Q=BILAN_QUESTIONS.find(q=>q.id===id);if(!Q)break;if(Q.multi){const L=bilanSaisie[id]=bilanSaisie[id]||[];const i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v)}else bilanSaisie[id]=bilanSaisie[id]===v?null:v;break}
     case'bilanEnvoi':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'bilan',rep:bilanSaisie},(r,ok)=>{if(ok){bilanEnvoye=true;informer('Merci !','Vos réponses sont envoyées au commissaire.')}});break}
-    case'vue':vue=v;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(v);numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
+    case'vue':if(v==='club'&&sous.club==='options')sous.club='caisse'; /* sortir des réglages ⚙ quand on touche l'onglet Club */
+      vue=v;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(v);numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;break;
     case'tactique':S.choix.tactique=v;mission.plan=true;break;
     case'mAff':mUI.aff=!mUI.aff;break;
