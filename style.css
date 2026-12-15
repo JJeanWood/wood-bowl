@@ -2726,3 +2726,6 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .gazette .t,.choix-comptes .t{border-left-color:#4a3214}
 .choix-comptes .t{border-left:0;padding-left:0;color:#4a3214}
 .gazette p.score{font:800 24px var(--etroit);color:#9a2b1c;text-transform:uppercase;letter-spacing:.03em;margin:2px 0 4px}
+
+/* 15/12 : le prochain adversaire souligné à sa couleur (le nom en couleur était illisible sur le papier crème) */
+.semaine .sp-adv{color:inherit;border-bottom:3px solid var(--c)}
