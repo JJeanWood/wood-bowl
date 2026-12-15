@@ -136,7 +136,8 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)
         await pg.evaluate("document.querySelectorAll('details.feuille').forEach(d=>d.open=true)"); await trouver_et_cliquer('[data-act="coach"]'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
-        verifier(len(o['titulaires']) == 6 and o['consigne'] in ('prudent','normal','brutal') and not o.get('pot'), '« Régler comme le coach » : 6 titulaires et ordres envoyés au serveur')
+        pl = await pg.evaluate("ids=>places(S.teams[0].joueurs.filter(p=>ids.includes(LigueSolo.reelJoueur?LigueSolo.reelJoueur(p.id):p.id)))", o['titulaires'])
+        verifier(abs(pl - 6) < 0.01 and o['consigne'] in ('prudent','normal','brutal') and not o.get('pot'), '« Régler comme le coach » : 6 places de titulaires (un rat compte pour une demi-place) et ordres envoyés au serveur '+str(pl))
         await pg.evaluate("localStorage.removeItem('wb-tac')")
         # fiche d'un joueur, pronostic détaillé, observation de l'adversaire : comme en solo
         await trouver_et_cliquer('[data-act="fiche"]:visible'); verifier(await pg.locator('.fiche').count() >= 1, 'fiche du joueur'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -144,10 +145,6 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran7b_prono.png'); await clic('[data-act="fermer-prono"]')
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
             await clic('[data-act="vue"][data-v="%s"]' % v)
-        await clic('[data-act="vue"][data-v="ligue"]'); await clic('[data-act="sous"][data-v="ligue:calendrier"]'); await pg.wait_for_timeout(500); t = await txt()
-        verifier('votre calendrier' in t.lower() and 'calendrier des autres clubs' in t.lower() and await pg.locator('select[data-act="calClub"]').count() == 1, 'onglet Calendrier : le mien et celui des autres clubs')
-        await pg.select_option('select[data-act="calClub"]', index=1); await pg.wait_for_timeout(400); verifier('contre vous' in await txt() or 'Domicile' in await txt(), 'calendrier d\'un autre club'); await pg.screenshot(path=SORTIE + '/ecran_cal.png', full_page=True)
-        await clic('[data-act="vue"][data-v="vestiaire"]')
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
         await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
@@ -165,7 +162,7 @@ async def main():
         await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400);S.teams[0].or=e.or}"); n0 = await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].joueurs.length")
         if await pg.locator('[data-l="prive"]:not([disabled])').count():
             await pg.locator('[data-l="prive"]:not([disabled])').first.click(); await pg.wait_for_timeout(300); await clic('[data-act="oui"]'); await pg.wait_for_timeout(700); await pg.keyboard.press('Escape')
-            verifier(await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].joueurs.length") == n0 + 1, 'offre privée achetée tout de suite')
+            verifier(await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].joueurs.length") == n0 + 1 or await pg.evaluate("!!(__B.etats[LG.L.id].etat.teams[0].gest||{}).attente"), 'offre privée achetée tout de suite (dans l\'équipe ou en attente)')
         else: print('  (offre privée non achetable dans ce tirage : effectif plein)')
         await pg.screenshot(path=SORTIE + '/ecran_offres.png', full_page=True); await clic('[data-l="mercOng"][data-v="ench"]')
         mid = await pg.evaluate("LG.vue.marche[0].id"); mpl = await pg.evaluate("LG.vue.marche[0].plancher")

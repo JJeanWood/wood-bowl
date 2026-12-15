@@ -162,7 +162,7 @@ function analyse(S,res,x){
   const def=rd>1.15?choisir(S,'def-',["Derrière, ça a craqué : ils ont eu {o}.","Leur attaque a débordé votre défense, {o} à la clé.","Votre défense a pris l'eau : {o}."]):rd<.87?choisir(S,'def+',["Votre défense a tenu bon : {o} seulement.","Vos cogneurs ont fermé la boutique ({o}).","Rien ne passait derrière : {o}."]):choisir(S,'def=',["Leur attaque et votre défense se sont rendu coup pour coup ({o}).","Défense correcte, sans plus : {o}."]);
   L.push(remplir(def,{o:pl(so.occ,'occasion')}));
   // postes
-  const po=st.postes;const compo=(po.Pilier?pl(po.Pilier,'pilier')+', ':'')+pl(po.Cogneur,'cogneur')+', '+pl(po.Coureur,'coureur')+', '+pl(po.Passeur,'passeur');
+  const po=st.postes;const compo=(po.Pilier?pl(po.Pilier,'pilier')+', ':'')+(po.Magicien?pl(po.Magicien,'magicien')+', ':'')+pl(po.Cogneur,'cogneur')+', '+pl(po.Coureur,'coureur')+', '+pl(po.Passeur,'passeur');
   if(res.etatsMal[i].length)L.push('Composition déséquilibrée ('+compo+') : '+res.etatsMal[i].map(n=>'« '+n+' »').join(' et ')+' vous a coûté cher.');
   else if(res.etats[i].length)L.push(choisir(S,'etats',["Vos titulaires ({c}) ont profité de : {e}.","Avec {c}, vous aviez {e} en votre faveur.","Composition : {c}. États actifs : {e}."]).replace('{c}',compo).replace('{e}',res.etats[i].join(', ')));
   else L.push('Composition : '+compo+', sans état d\'équipe particulier.');
@@ -240,14 +240,15 @@ function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j
     case'penaltyOffert':return'L\'arbitre semble avoir reçu des consignes concernant '+c+'…';
     case'lecture':return x.retourne?choisir(S,'slec2',['{c} a lu le plan adverse dès le coup d\'envoi, et le retourne contre lui.','Les devins de {c} avaient tout vu venir : le piège se referme sur l\'adversaire.']).replace('{c}',c):choisir(S,'slec1',['{c} a lu le plan adverse : il ne mord pas.','Le plan adverse ? {c} l\'avait vu venir.']).replace('{c}',c);
     case'troupeauCharge':return choisir(S,'stroup',['La charge d\'ouverture de {j} piétine {v}.','{j} lance la harde : {v} reste au sol.']).replace('{j}',j).replace('{v}',v);
-    case'bombe':return choisir(S,'sbombe',['{j} allume sa bombe : {v} est soufflé.','Boum ! La bombe de {j} envoie {v} à l\'infirmerie.']).replace('{j}',j).replace('{v}',v);
-    case'bombeRate':return choisir(S,'sbombe0',['La bombe de {j} fait pschitt.','{j} allume sa bombe… qui s\'éteint toute seule.']).replace('{j}',j);
-    case'belier':return choisir(S,'sbel',['Le Bélier de {c} a enfoncé la porte : l\'adversaire s\'effondre.','{c} mène après vingt minutes, et l\'adversaire ne s\'en remet pas.']).replace('{c}',c);
-    case'cureePeur':return choisir(S,'speur',['Deux civières déjà : la meute de {c} fait peur, l\'adversaire recule.','L\'odeur du sang : face à {c}, plus personne n\'ose charger.']).replace('{c}',c);
-    case'contrat':{const v=x.v||x.j||'sa victime';return x.mort?'Contrat rempli, définitivement : '+v+' ne se relèvera pas. Les Ombres de '+c+' ont tenu parole.':choisir(S,'scontr',['Contrat rempli : {v} sort sur une civière, et les Ombres de {c} disparaissent comme elles sont venues.','Les Ombres de {c} ont tenu parole : {v} est hors de combat.']).replace('{v}',v).replace('{c}',c);}
-    /* le Chaos (joueurs du pacte) et l'Avatar */
+    /* LABO (08/12) : les magiciens et les légendes halfelines et sorcières */
+    case'sortArbitre':return choisir(S,'ssarb',["Sur le banc de {c}, {j} marmonne une incantation… l'arbitre l'a vu ! Grimoire confisqué, et une action perdue pour {c}.","L'arbitre fonce vers le banc de {c} et arrache le grimoire des mains de {j}. Pas de magie ce soir."]).replace(/\{c\}/g,c).replace('{j}',j);
+    case'sortContre':return choisir(S,'sscontre',["{j} lève les bras… mais le vieil archimage d'en face, {v}, claque des doigts : le sort s'éteint comme une bougie. Duel de mages !","Duel de mages : le sort de {j} se heurte au contre-sort de {v}. Une gerbe d'étincelles, et rien d'autre."]).replace('{j}',j).replace('{v}',v);
+    case'sortCrapaud':return choisir(S,'sscrap',["Catastrophe dans le camp de {c} : {j} se trompe de formule et se change en crapaud. Il croasse jusqu'à la fin du match.","{j} rate son incantation et coasse. On l'a ramassé dans une boîte à chaussures."]).replace('{c}',c).replace('{j}',j);
+    case'feu':return choisir(S,'sfeu',["Boule de feu ! {j} vise {v}, qui finit fumant sur la pelouse.","{j} lance une boule de feu : {v} est touché de plein fouet. Ça sent le cochon grillé."]).replace('{j}',j).replace('{v}',v);
+    /* LABO (12/12) : le Chaos */
     case'instableHaut':return choisir(S,'sinsth',["Au coup d'envoi, {j} a deux bras de plus et l'air content. Son corps instable est dans un bon jour.","{j} s'est réveillé avec des muscles qu'il n'avait pas hier. Mauvaise nouvelle pour l'adversaire."]).replace(/\{j\}/g,j);
     case'instableBas':return choisir(S,'sinstb',["{j} est arrivé au stade en forme de flan. Son corps instable a choisi le mauvais jour.","Coup d'envoi : {j} cherche ses jambes. Il en a trois, mais aucune ne marche."]).replace(/\{j\}/g,j);
+    case'metamorphose':return choisir(S,'smeta',["Le Grand Muté entre sur le terrain… en {v}. Personne n'est surpris, tout le monde a peur.","{j} a encore changé de forme : aujourd'hui, c'est {v}. Et il a l'air ravi."]).replace(/\{j\}/g,j).replace(/\{v\}/g,String(v||'').toLowerCase());
     case'troisiemeOeil':return choisir(S,'soeil',["Le troisième œil de {j} s'ouvre une seconde avant le coup de {v}. Esquivé, sans même se retourner.","{v} charge, mais {j} l'avait vu venir. Littéralement : avec l'œil du milieu."]).replace(/\{j\}/g,j).replace(/\{v\}/g,v);
     case'tentacule':return choisir(S,'stent',["{v} arme sa frappe… et un tentacule de {j} lui arrache le ballon. Le public ne sait pas s'il doit applaudir ou vomir.","But tout fait pour {v} ? Pas avec {j} dans les parages : un tentacule, un « slurp », plus de ballon."]).replace(/\{j\}/g,j).replace(/\{v\}/g,v);
     case'bouc':return choisir(S,'sbouc',["{j} baisse la tête et fonce. {v} n'a pas eu le temps de comprendre : direction l'infirmerie.","Charge de bouc ! {j} encorne {v}, qui sort sur civière. L'arbitre cherche encore dans quel règlement c'est interdit."]).replace(/\{j\}/g,j).replace(/\{v\}/g,v);
@@ -255,10 +256,43 @@ function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j
     case'mutationDon':return choisir(S,'smutd',["Après le match, {j} a encore muté. Résultat : une nouvelle capacité, « {v} ». Le Chaos donne, parfois.","Dans les vestiaires, {j} s'est découvert un nouveau talent en même temps qu'une nouvelle verrue : « {v} »."]).replace(/\{j\}/g,j).replace(/\{v\}/g,v);
     case'mutationTrait':return choisir(S,'smutt',["Mutation d'après-match pour {j}, qui en ressort « {v} ». On n'a pas demandé son avis.","{j} a muté sous la douche. Il est désormais « {v} ». Le kiné refuse d'en parler."]).replace(/\{j\}/g,j).replace(/\{v\}/g,v);
     case'mutationStat':return (x.n>0?choisir(S,'smuts1',["Après le match, {j} a muté : +{n} en {v}. Le Chaos récompense les siens.","{j} s'est réveillé avec quelque chose en plus : +{n} en {v}."]):choisir(S,'smuts2',["Après le match, {j} a muté dans le mauvais sens : {n} en {v}.","Le Chaos reprend ce qu'il donne : {j} perd {m} points en {v}."])).replace(/\{j\}/g,j).replace(/\{v\}/g,v).replace('{n}',(x.n>0?'':'')+x.n).replace('{m}',Math.abs(x.n));
-    case'avatarBut':return choisir(S,'avb',['Le Grand Dessein s\'accomplit : {j} lève une main, le ballon change d\'avis et finit au fond.','Personne n\'a vu le ballon partir. {j} sourit, et le score change.','Une odeur de soufre, un éclair violet : {j} marque sans toucher le ballon.']).replace('{j}',j);
+    case'feuEsquive':return choisir(S,'sfeuesq',["La boule de feu de {j} file droit sur {v}… qui l'évite d'un pas de danse. Elle finit dans la buvette.","{v} esquive la boule de feu de {j} d'une pirouette. Le public applaudit, la buvette brûle."]).replace('{j}',j).replace('{v}',v);
+    case'feuRoussi':return choisir(S,'sfeurou',["La boule de feu de {j} ne fait que roussir les sourcils de {v}.","{j} lance sa boule de feu, un peu molle : {v} en sort avec une coupe de cheveux originale."]).replace('{j}',j).replace('{v}',v);
+    case'feuRate':return choisir(S,'sfeurat',["Fiasco ! La boule de feu de {j} lui éclate au nez. On le retrouve fumant, la barbe en moins.","{j} prépare sa boule de feu… qui lui explose dans les mains. Il sort, noirci comme une saucisse."]).replace('{j}',j);
+    case'feuAmi':return choisir(S,'sfeuami',["Fiasco ! La boule de feu de {j} part de travers et brûle son propre coéquipier, {v}.","{j} vise l'adversaire, touche {v}, de son camp. Le vestiaire de {c} va être tendu."]).replace('{j}',j).replace('{v}',v).replace('{c}',c);
+    case'rage':return choisir(S,'srage',["{j} pousse le cri de guerre des ancêtres : les cogneurs de {c} entrent en furie !","Tambours et hurlements : la chamane {j} déchaîne les cogneurs de {c}."]).replace('{j}',j).replace('{c}',c);
+    case'rageFiasco':return choisir(S,'sragef',["Fiasco ! Le cri de guerre de {j} rend fou son propre camp : {f} plaque {v}, son coéquipier.","La furie lancée par {j} se trompe de camp : {f} s'en prend à {v}."]).replace('{j}',j).replace('{f}',x.f||'').replace('{v}',v);
+    case'rune':return choisir(S,'srune',["{j} grave une rune de bouclier dans l'air : la défense de {c} devient un mur de pierre.","Une rune dorée flotte au-dessus de {c} : {j} protège les siens."]).replace('{j}',j).replace('{c}',c);
+    case'runeFiasco':return choisir(S,'srunef',["Fiasco ! La rune de {j} explose : la défense de {c} titube un moment.","{j} grave sa rune à l'envers. Elle claque comme un pétard : {c} recule."]).replace('{j}',j).replace('{c}',c);
+    case'vent':return choisir(S,'svent',["Bourrasque ! {j} lève le vent, et le ballon file vers {v}.","Un coup de vent porté par {j} : {v} s'envole vers l'en-but."]).replace('{j}',j).replace('{v}',v);
+    case'ventFiasco':return choisir(S,'sventf',["Fiasco ! Le vent de {j} tourne : c'est {v}, en face, qui file au but.","La bourrasque de {j} change de sens. Le ballon atterrit chez {v}."]).replace('{j}',j).replace('{v}',v);
+    case'male':return choisir(S,'smale',["{j} maudit {v} d'un regard : le meilleur joueur adverse ne sait plus où il habite.","Malédiction ! {v} se met à trébucher sur ses lacets. Merci {j}."]).replace('{j}',j).replace('{v}',v);
+    case'maleFiasco':return choisir(S,'smalef',["Fiasco ! La malédiction de {j} rebondit sur {c} : tout le monde trébuche.","{j} maudit le mauvais camp. Chez {c}, on se signe."]).replace('{j}',j).replace('{c}',c);
+    case'potionCrapaud':return choisir(S,'spotc',["{j} lance une fiole : {v} se change en crapaud ! Il reprendra forme… plus tard.","Une potion verte éclabousse {v}, qui coasse. Merci {j}."]).replace('{j}',j).replace('{v}',v);
+    case'potionVite':return choisir(S,'spotv',["{j} fait boire une potion fumante à ses coéquipiers : {c} court deux fois plus vite.","La potion de {j} donne des ailes aux joueurs de {c}. Et le hoquet."]).replace('{j}',j).replace('{c}',c);
+    case'potionBoum':return choisir(S,'spotb',["Fiasco ! La potion de {j} lui explose au visage. Le bricoleur part à l'infirmerie en fumant.","BOUM. La fiole de {j} n'était pas la bonne. Il en a encore les oreilles qui sifflent."]).replace('{j}',j);
+    case'deferlante':return choisir(S,'sdef',["{j} siffle dans les égouts : une déferlante de rats submerge la défense adverse.","Les bouches d'égout débordent : la Déferlante de {j} noie l'adversaire sous les moustaches.","« Ils sont combien, là ? » La Déferlante de {j} fait sortir des rats de partout."]).replace('{j}',j);
+    case'deferlanteFiasco':return choisir(S,'sdeffi',["Fiasco ! La Déferlante de {j} remonte par le mauvais tuyau : c'est son propre camp qui se retrouve les pieds dans l'eau.","{j} a ouvert la mauvaise vanne : ses rats passent le temps fort à se sécher."]).replace('{j}',j);
+    case'tisane':return choisir(S,'stis',["{j} fait boire sa tisane miracle à {v}, qui se relève comme neuf.","Une gorgée de la tisane de {j}, et {v} n'a plus mal nulle part."]).replace('{j}',j).replace('{v}',v);
+    case'tisaneForme':return choisir(S,'stisf',["{j} passe la tisane à tout le monde : {c} retrouve des jambes.","Tisane pour tout le monde, offerte par {j} : {c} repart de plus belle."]).replace('{j}',j).replace('{c}',c);
+    case'tisaneFiasco':return choisir(S,'stisfi',["Fiasco ! La tisane de {j} était un peu forte : {v} file aux toilettes.","{j} s'est trompé de pot : {v} court… vers les toilettes."]).replace('{j}',j).replace('{v}',v);
+    case'gouter':return choisir(S,'sgout',["Pause goûter : {j} sert ses tartes aux joueurs de {c}. Ils reviennent ragaillardis.","{j} ouvre son panier à la pause : {c} reprend des forces (et des miettes)."]).replace('{j}',j).replace('{c}',c);
+    case'cuisine':return choisir(S,x.n>1?'scuis2':'scuis',x.n>1?["À la pause, {j} sortent les tourtes du banc : {c} repart le ventre plein et les jambes neuves.","Goûter à la mi-temps : {j} ont épluché les patates toute la première période. {c} revient ragaillardi.","{j} servent la soupe au vestiaire {dc}. On n'a jamais vu une deuxième mi-temps aussi bien nourrie."]:["À la pause, {j} sort son panier du banc : {c} repart avec des forces neuves (et des miettes).","{j} a épluché les patates toute la première mi-temps. À la pause, la soupe est prête : {c} revient ragaillardi.","Du banc, {j} fait passer des tartines. {c} attaque la deuxième mi-temps la bouche pleine."]).replace('{j}',j).replace('{c}',c).replace('{dc}',deN(c));
+    case'gouterLourd':return choisir(S,'sgoutl',["Les tartes de {j} étaient trop lourdes : {c} rentre au vestiaire en se tenant le ventre.","Trop de crème au goûter de {j} : {c} digère au lieu de courir."]).replace('{j}',j).replace('{c}',c);
+    case'filou':return choisir(S,'sfil',["{j} file entre les jambes d'un géant et marque ! Personne n'a rien vu.","Le petit {j} passe sous les bras, entre les jambes… et dans l'en-but."]).replace('{j}',j);
+    case'filouChute':return choisir(S,'sfilc',["Pour une fois, {j} n'est pas passé : un gros lui a marché dessus.","{j} tente de passer entre les jambes… qui se referment. Aïe."]).replace('{j}',j);
+    case'loup':return choisir(S,'sloup',["Le loup de {j} bondit sur {v}, coupable d'avoir blessé un des siens. {c} hurle avec lui.","{j} siffle : son loup se jette sur {v}. Chez {c}, la vengeance est un plat qui se mange tout de suite."]).replace('{j}',j).replace('{v}',v).replace('{c}',c);
+    case'loupChasse':return choisir(S,'sloupc',["{j} pousse un hurlement : son loup fond sur {v}, le joueur le plus dangereux d'en face. {c} suit la meute.","Grand-mère {j} lâche son loup. Il a choisi {v}, et {v} le regrette déjà."]).replace('{j}',j).replace(/\{v\}/g,v).replace('{c}',c);
+    case'loupAmi':return choisir(S,'sloupa',["Le loup de {j} se trompe de cible et mord {v}, de son propre camp.","Mauvais flair : le loup de {j} croque {v}, son coéquipier."]).replace('{j}',j).replace('{v}',v);
+    case'bombe':return choisir(S,'sbombe',['{j} allume sa bombe : {v} est soufflé.','Boum ! La bombe de {j} envoie {v} à l\'infirmerie.']).replace('{j}',j).replace('{v}',v);
+    case'bombeRate':return choisir(S,'sbombe0',['La bombe de {j} fait pschitt.','{j} allume sa bombe… qui s\'éteint toute seule.']).replace('{j}',j);
+    case'belier':return choisir(S,'sbel',['Le Bélier de {c} a enfoncé la porte : l\'adversaire s\'effondre.','{c} mène après vingt minutes, et l\'adversaire ne s\'en remet pas.']).replace('{c}',c);
+    case'cureePeur':return choisir(S,'speur',['Deux civières déjà : la meute de {c} fait peur, l\'adversaire recule.','L\'odeur du sang : face à {c}, plus personne n\'ose charger.']).replace('{c}',c);
+    case'contrat':{const v=x.v||x.j||'sa victime';return x.mort?'Contrat rempli, définitivement : '+v+' ne se relèvera pas. Les Ombres de '+c+' ont tenu parole.':choisir(S,'scontr',['Contrat rempli : {v} sort sur une civière, et les Ombres de {c} disparaissent comme elles sont venues.','Les Ombres de {c} ont tenu parole : {v} est hors de combat.']).replace('{v}',v).replace('{c}',c);}
     case'filet':return choisir(S,'sfilet',['Le filet de {c} ! Le but de {j} n\'est pas accordé.','{j} croit marquer, mais un filet gobelin s\'abat sur le ballon.']).replace('{c}',c).replace('{j}',j);
     case'chaosBut':return x.pour?choisir(S,'scb+',['Coup de folie du Chaos : le ballon rebondit n\'importe comment et {j} le pousse au fond !','Personne ne comprend rien, mais {j} marque.']).replace('{j}',j):choisir(S,'scb-',['Le Chaos se retourne contre {c} : le ballon fou finit dans le mauvais but.','Le grand bazar de {c} offre un but à l\'adversaire.']).replace('{c}',c);
     case'chaosMelee':return choisir(S,'scm',['Mêlée générale provoquée par le grand bazar de {c} : {v} en sort sur une civière.','Tout le monde se tape dessus, sans savoir pourquoi : {v} reste au sol.']).replace('{c}',c).replace('{v}',v);
+    case'avatarBut':return choisir(S,'avb',['Le Grand Dessein s\'accomplit : {j} lève une main, le ballon change d\'avis et finit au fond.','Personne n\'a vu le ballon partir. {j} sourit, et le score change.','Une odeur de soufre, un éclair violet : {j} marque sans toucher le ballon.']).replace('{j}',j);
     case'chaosTour':return x.pour?'Retournement : le bazar de '+c+' déboussole l\'adversaire.':'Retournement : le bazar de '+c+' se retourne contre lui.';
     case'balletLu':return choisir(S,'sball',['Les elfes de {c} ont compris le jeu adverse : ils changent de pas et dansent autour du {t}.','Un regard entre elfes, et {c} passe au plan qui contre le {t}. Le ballet reprend.','Les danseurs de {c} ont lu le {t} : ils s\'y glissent comme dans un rêve.']).replace('{c}',c).replace('{t}',(x.t||'plan adverse').toLowerCase());
     case'riposte':return choisir(S,'srip',['À peine le but encaissé, le commando de {c} repart à l\'assaut, furieux.','Riposte éclair de {c} : ils ont pris un but, ils en veulent deux.','{c} ne digère pas ce but : le blitz est lancé.']).replace(/\{c\}/g,c);
@@ -289,7 +323,7 @@ function articleDe(S,res,C){
   const SG=S.amicalMasque?[]:(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);
   res.ev.forEach(e=>{while(restes.length&&restes[0].m<=e.m){const x=restes.shift();paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)})}
-    const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0});if(e.s)sc=[e.s[0],e.s[1]]});
+    const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0,v:e.v||null});if(e.s)sc=[e.s[0],e.s[1]]});
   restes.forEach(x=>paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   if(!res.ev.length)paras.push({m:'',t:"Il ne s'est rien passé. Vraiment rien. Notre envoyé spécial s'est endormi."});
   const chapo=remplir(choisir(S,'chapo',CHAPOS),{n:res.public.toLocaleString('fr-FR'),A:A.court,B:B.court});
@@ -300,7 +334,7 @@ function gazette(S,res,ailleurs,x){
   const A=S.teams[res.dom],B=S.teams[res.ext];const i=res.dom===moi?0:1;
   const f=faitsDuMatch(res);
   const art=articleDe(S,res,C);const chapo=art.chapo;
-  const paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl)q.bl=p.bl;if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}return q});
+  const paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}return q});
   const memo=(k,fn)=>C?(C[k]!==undefined?C[k]:(C[k]=fn())):fn();
   const notes=res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)}));
   const cl=classement(S);
@@ -313,7 +347,8 @@ function gazette(S,res,ailleurs,x){
     analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
-    breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0};
+    breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,
+    recits:typeof recitsGazette==='function'?(()=>{try{return recitsGazette(S,moi,x.jour)}catch(e){return null}})():null};
 }
 /* ligue entre amis : l'édition commune, avec le récit complet de tous les matchs de la journée */
 function editionCommune(S,resultats,C,jour){
@@ -323,7 +358,8 @@ function editionCommune(S,resultats,C,jour){
       return{dom:r.dom,ext:r.ext,nomDom:A.court,nomExt:B.court,cd:A.couleur,ce:B.couleur,score:r.score,titre:C['t'+r.dom]!==undefined?C['t'+r.dom]:(C['t'+r.dom]=titreDe(S,r,faitsDuMatch(r))),chapo:a.chapo,
         paras:a.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl)q.bl=p.bl;if(p.but!==undefined){q.but=p.but;q.c=p.c}return q}),homme:hommeDe(S,r,-1),public:r.public}}),
     classement:cl.map((T,k)=>({rang:k+1,id:T.id,nom:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts})),
-    breve:choisir(S,'breve',BREVES)};
+    breve:choisir(S,'breve',BREVES),
+    recits:typeof recitsGazette==='function'?(()=>{try{return recitsGazette(S,-1,jour)}catch(e){return null}})():null};
 }
 /* LABO : phrases des pouvoirs des légendes des amis (sans jamais nommer le pouvoir secret de La Jambe) */
 Object.assign(GAB,{

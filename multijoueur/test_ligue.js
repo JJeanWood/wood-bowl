@@ -5,8 +5,8 @@ const fs=require('fs');
 const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn {revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
-let erreurs=0,nbSolid=0,nbDeparts=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
+  '\nreturn {effectifPlein,effPlaces,places,placeBanc,EPS_PL,revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
+let erreurs=0,nbSolid=0,nbDeparts=0,nbPO=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbAttente=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 
@@ -33,7 +33,7 @@ function partie(E,seed,nH,taille,o){
   verifier(r2.fin===true&&S.phase==='saison','la saison démarre après le 2e tour');
   H.forEach((T,i)=>{
     verifier(T.or>=0&&T.or<=budget,'caisse après draft entre 0 et le budget : '+T.or);
-    verifier(T.joueurs.length>=5&&T.joueurs.length<=E.MAX_EFFECTIF,'effectif après draft entre 5 et 8 : '+T.joueurs.length);
+    verifier(E.effPlaces(T)>=5&&E.effPlaces(T)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif après draft entre 5 et '+E.MAX_EFFECTIF+' places : '+E.effPlaces(T));
     const paye=r1.ventes.concat(r2.ventes).filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);
     verifier(orAvant[i]-paye===T.or,'comptes de la draft justes pour '+T.nom);
   });
@@ -48,7 +48,7 @@ function partie(E,seed,nH,taille,o){
       /* mercato */
       const M=[];H.forEach(T=>{if(alea()<.6)S.marche.slice().sort(()=>alea()-.5).slice(0,ri(1,3)).forEach(p=>{const m=Math.round(E.plancherDe(p)*(1+alea()*.8));const e=E.miseValide(S,T,p.id,m);if(!e||alea()<.2)M.push({club:T.id,joueur:p.id,montant:m})})});
       const av=H.map(T=>T.or);const rm=E.depouillerMercato(S,M);nbVentes+=rm.ventes.length;
-      H.forEach((T,i)=>{const paye=rm.ventes.filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);verifier(av[i]-paye===T.or,'comptes du mercato justes');verifier(T.joueurs.filter(p=>!p.pret).length<=E.MAX_EFFECTIF,'effectif plafonné après mercato (prêts d urgence à part)')});
+      H.forEach((T,i)=>{const paye=rm.ventes.filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);verifier(av[i]-paye===T.or,'comptes du mercato justes');verifier(E.places(T.joueurs.filter(p=>!p.pret&&!p.mort),E.placeBanc)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif plafonné après mercato (prêts d urgence à part)')});
       verifier(S.marche.length===0,'marché fermé après dépouillement');
       /* gestion */
       H.forEach(T=>{const g=E.G(S,T);
@@ -58,7 +58,7 @@ function partie(E,seed,nH,taille,o){
         {const p=T.joueurs.find(x=>x.depart);if(p){const v=pick(['promettre','vendre','filer']),n0=T.joueurs.length,or0=T.or,r=E.appliquerAction(S,T,{k:'depart',id:p.id,v});nbDeparts++;
           if(r.ok)verifier(v==='promettre'?p.promis&&!p.depart&&T.joueurs.length===n0:!T.joueurs.includes(p)&&T.or>=or0,'décision de départ ('+v+') appliquée par le serveur');else verifier(T.joueurs.length<=6,'décision de départ refusée sans raison : '+r.erreur)}}
         if(!E.G(S,T).annonce&&alea()<.15){const r=E.appliquerAction(S,T,{k:'annonce',poste:pick(['Coureur','Passeur','Cogneur','Pilier']),niv:alea()<.5?1:2});if(r.ok)nbAnnonces++}
-        {const P=E.G(S,T).marcheP||[];if(P.length&&alea()<.3){const o=P[0],or0=T.or,n0=T.joueurs.length,px=o.prixP;const r=E.appliquerAction(S,T,{k:'prive',id:o.id});if(r.ok){nbPrives++;verifier(T.or===or0-px&&T.joueurs.length===n0+1,'offre privée payée et reçue')}nbActions++}}
+        {const P=E.G(S,T).marcheP||[];if(P.length&&alea()<.3){const o=P[0],or0=T.or,n0=T.joueurs.length,px=o.prixP;const att0=!!E.G(S,T).attente;const r=E.appliquerAction(S,T,{k:'prive',id:o.id});if(r.ok){nbPrives++;const enAtt=E.G(S,T).attente&&E.G(S,T).attente.id===o.id;verifier(T.or===or0-px&&(T.joueurs.length===n0+1+(att0&&!E.G(S,T).attente?1:0)||(enAtt&&!att0)),'offre privée payée et reçue (dans l\'équipe ou en attente) '+JSON.stringify({or0,or:T.or,px,n0,n:T.joueurs.length,att0,enAtt,att:!!E.G(S,T).attente,msg:r.msg}));if(enAtt){nbAttente++;const bl=E.appliquerAction(S,T,{k:'prive',id:-1});const P2=(E.G(S,T).marcheP||[])[0];if(P2&&T.or>=P2.prixP&&E.effectifPlein(T,P2))verifier(!!E.appliquerAction(S,T,{k:'prive',id:P2.id}).erreur,'place en attente prise : achat refusé');const out=T.joueurs.find(q=>!q.leg&&!q.mort&&!q.pret&&!q.temp&&q.pv!=='avatar'&&q.race!=='rat');if(out&&alea()<.7){const rr=E.appliquerAction(S,T,{k:'renvoyer',id:out.id});if(rr.ok)verifier(!E.G(S,T).attente&&T.joueurs.some(q=>q.id===o.id),'renvoi : le joueur en attente rejoint l\'équipe')}}}nbActions++}}
         if(alea()<.08){const p=pick(T.joueurs);const r=E.appliquerAction(S,T,{k:'stage',id:p.id,v:pick(['f','v','t','talent'])});if(r.ok)nbStages++;nbActions++}
         if(alea()<.12){E.appliquerAction(S,T,{k:'embaucher',role:pick(E.ROLE_IDS),i:ri(0,2)});nbActions++}
         if(alea()<.05){const p=pick(T.joueurs);E.appliquerAction(S,T,{k:'renvoyer',id:p.id});nbActions++}
@@ -88,7 +88,7 @@ function partie(E,seed,nH,taille,o){
       if(out.commune.amical){nbAmicaux++;verifier(JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]))===avantAmical&&S.jour===jourAvant,'le match amical ne change rien');
         H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.amical&&g.jour===0&&g.article.paras.length&&!g.comptes,'gazette du match amical pour '+T.nom)});
         verifier(out.commune.matchs.length===nT/2,'tous les clubs jouent le match amical');verifier(S.marche&&S.marche.length>0,'le mercato rouvre après l\'amical');continue}
-      verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter','chaque club a joué un match');
+      verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter'||!!(S.po&&S.jour-1>=S.po.debut),'chaque club a joué un match');
       H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.article&&g.article.paras.length&&g.analyse.length&&Array.isArray(g.comptes),'gazette complète pour '+T.nom);
         verifier(Number.isFinite(T.or)&&Number.isFinite(T.pop),'caisse et ferveur valides');
         /* LABO : les suites du vestiaire (amendes, pacte…) tombent juste après la gazette, et sont annoncées au vestiaire */
@@ -103,13 +103,22 @@ function partie(E,seed,nH,taille,o){
       verifier(S.phase!=='saison'||S.jour===jourAvant+1,'la journée avance');
     }
     verifier(S.phase==='inter','intersaison atteinte');
+    /* LABO : la Semaine du Gourdin (playoffs) */
+    {const cl=E.classement(S).map(T=>T.id),P=S.po;nbPO++;
+      verifier(P&&P.fin&&cl.slice(0,4).includes(P.fin.champion)&&cl.slice(0,4).includes(P.fin.finaliste),'playoffs : champion et finaliste parmi les 4 premiers');
+      verifier(P&&P.res.length===(nT>=8?8:6)+(nT===10?2:0),'playoffs : nombre de matchs ('+(P&&P.res.length)+')');
+      verifier(P&&P.fin.cuillere!=null&&!cl.slice(0,4).includes(P.fin.cuillere),'playoffs : Coupe de la Cuillère gagnée par un club du bas');
+      verifier(S.calendrier.length===P.debut+2,'playoffs : deux tours');
+      {const med=k=>S.teams.filter(T=>(T.medailles||[]).some(m=>m.s===S.saison&&m.k===k)).map(T=>T.id);verifier(med('or').join()===String(P.fin.champion)&&med('argent').join()===String(P.fin.finaliste)&&med('bronze').length===1&&cl.slice(0,4).includes(med('bronze')[0]),'médailles : or au champion, argent au finaliste, bronze au vainqueur de la petite finale')}
+      verifier(S.lanterne&&S.lanterne.club===cl[cl.length-1]&&S.lanterne.champion===cl[0],'Lanterne rouge au dernier');
+      H.forEach(T=>{const g=E.G(S,T);if(T.id===cl[0])verifier((g.palmares||[]).some(x=>/Premier/.test(x.t)),'palmarès du premier')})}
     H.forEach(T=>{const I=E.G(S,T).inter;verifier(I&&Array.isArray(I.arrivees)&&I.carriere&&Array.isArray(I.carriere.retraites),'intersaison prête pour '+T.nom);
       for(let k=0;k<3&&I.arrivees.length;k++)E.appliquerAction(S,T,{k:'arrivee',i:0,oui:alea()<.5});
       if(T.joueurs.length>5){E.appliquerAction(S,T,{k:'lister',id:T.joueurs[T.joueurs.length-1].id});E.appliquerAction(S,T,{k:'offres'});if(I.recues.length&&alea()<.5)E.appliquerAction(S,T,{k:'offre',i:0})}
       const ia=S.teams.find(X=>!E.estH(X));if(ia&&alea()<.5)E.appliquerAction(S,T,{k:'echangeIA',cible:ia.joueurs[0].id,donne:[T.joueurs[0].id],po:ri(0,20)});
       const g=E.G(S,T);if(g.offresSponsor.length)E.appliquerAction(S,T,{k:'sponsor',id:g.offresSponsor[0]})});
     E.depouillerMercato(S,H.map(T=>({club:T.id,joueur:(S.marche[T.id%Math.max(1,S.marche.length)]||{}).id,montant:30})));
-    H.forEach(T=>verifier(T.joueurs.length>=E.MIN_EFFECTIF&&T.joueurs.length<=E.MAX_EFFECTIF,'effectif entre 5 et 8 à l\'intersaison : '+T.joueurs.length+' ('+T.nom+')'));
+    H.forEach(T=>verifier(E.effPlaces(T)>=E.MIN_EFFECTIF-E.EPS_PL&&E.effPlaces(T)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif entre '+E.MIN_EFFECTIF+' et '+E.MAX_EFFECTIF+' places à l\'intersaison : '+E.effPlaces(T)+' ('+T.nom+')'));
     E.nouvelleSaison(S);
     verifier(S.phase==='saison'&&S.jour===0&&S.teams.every(T=>T.j===0),'nouvelle saison lancée');
   }
@@ -134,5 +143,5 @@ CAS.forEach(([nH,taille,o],k)=>{
   const S=a&&a.S;
   console.log((erreurs===avant?'✓':'✗')+' '+nH+' amis'+(S?' dans une ligue de '+S.teams.length+' clubs, '+S.calendrier.length+' journées'+(o&&o.allerSimple?' (aller simple)':'')+' : '+a.nbVentes+' recrues au mercato, '+a.nbEchanges+' échanges, '+a.nbActions+' actions de gestion, '+a.nbAuto+' pilotages automatiques':''));
 });
-if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  départs décidés par le serveur : '+nbDeparts+' · primes de solidarité versées : '+nbSolid);if(!nbSolid)verifier(false,'aucune prime de solidarité versée');console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
+if(!nbAmicaux)verifier(false,'aucun match amical joué');if(!nbPrives)verifier(false,'aucune offre privée achetée');if(!nbLegProg)verifier(false,'aucune légende programmée arrivée');console.log('  départs décidés par le serveur : '+nbDeparts+' · primes de solidarité versées : '+nbSolid);if(!nbSolid)verifier(false,'aucune prime de solidarité versée');console.log('  annonces : '+nbAnnonces+' · offres privées achetées : '+nbPrives+' (dont '+nbAttente+' en attente) · légendes programmées arrivées : '+nbLegProg);console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : ligues de 6 à 10 clubs, 2 saisons chacune.');
 process.exit(erreurs?1:0);

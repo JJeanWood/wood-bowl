@@ -36,6 +36,15 @@ function prochainCreneau(apres,reg){
 function sansNuit(t,reg){if(!reg.nuit)return t;const tz=reg.fuseau||'Europe/Paris';const p=partiesLocales(t,tz);
   if(p.h>=23)return instantLocal(p.y,p.m,p.d+1,8,0,tz);if(p.h<8)return instantLocal(p.y,p.m,p.d,8,0,tz);return t}
 const delaiEtape=(now,reg)=>sansNuit(now+Math.max(1,reg.delaiH)*HEURE,reg);
+/* LABO (13/12) : une seule validation par journée en mode « dès que tout le monde a validé » (réglage uneEtape, oui par défaut) */
+const uneEtape=reg=>reg.mode==='valid'&&!(reg.rythmeMin>0)&&reg.uneEtape!==false;
+/* LABO (13/12) : la validation tacite. Un coach qui a coché « si je ne touche à rien, je suis d'accord » compte comme validé
+   6 h après le début de l'étape : si plus personne d'autre n'est attendu, l'étape se clôt à ce moment-là au lieu d'attendre le délai complet. */
+const TACITE_H=6;
+function ajusterTacite(S,now,reg){const s=S.srv;if(typeof essai==='function'&&!essai())return; /* 15/12 : en essai (jamais sur le serveur de l'appli) */if(!s||reg.mode!=='valid'||reg.rythmeMin>0||s.pause)return;
+  const cle=(s.phase==='draft'?'draft-'+(S.draft&&S.draft.tour):s.phase==='inter'?'inter':s.etape)+'-'+s.version;
+  const reste=humains(S).filter(T=>!(S.phase==='draft'&&T.vestiaire)&&!(s.valides||[]).some(x=>x.cle===cle&&x.club===T.id));
+  if(reste.length&&reste.every(T=>G(S,T).tacite)){const t=sansNuit(Math.max(now,(s.debut||now)+TACITE_H*HEURE),reg);if(t<s.echeance)s.echeance=t}}
 /* fixe la clôture du mercato et l'heure du prochain match */
 function planifier(S,now){
   const reg=Object.assign({},RYTHME,S.reglages||{});let mercato,match;
@@ -81,21 +90,26 @@ async function avancer(db,id,now,force){
       const r=depouillerMercato(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;ventes_=r.ventes;
       s.etape='preparation';s.echeance=Math.max(now,Date.parse((S.horaires||{}).match)||now);S.encheres=null;
       if(reg.mode==='valid'&&!(reg.rythmeMin>0)){s.echeance=delaiEtape(now,reg);S.horaires=Object.assign({},S.horaires,{match:iso(s.echeance)})}
-    }else if(S.phase==='saison'){
-      bilan.quoi='journee';
+      /* LABO (13/12) : en mode « dès que tout le monde a validé », une seule validation par journée : mises et composition dans le même passage,
+         le mercato est dépouillé juste avant le match (les recrues jouent la journée suivante) */
+      if(uneEtape(reg)){s.etape='enchaine';/* LABO (15/12) : les recrues des enchères arrivent pour le match suivant */
+        (r.ventes||[]).forEach(v=>{const T=S.teams[v.club];const p=T&&(T.joueurs.find(x=>x.id===v.id));if(p)p.attendMatch=true})}
+    }
+    if(S.phase==='saison'&&(s.etape==='enchaine'||(s.etape!=='mercato'&&bilan.quoi!=='mercato'))){
+      bilan.quoi=bilan.quoi==='mercato'?'mercato+journee':'journee';
       const out=jouerJournee(S,await db.ordres(id,s.version+1));s.version++;out_=out;
       const lettres=await db.courrier(id);if(lettres.length){out.commune.courrier=lettres.slice(0,12);bilan.courrier=true}
       bilan.gazettes=Object.keys(out.par).map(k=>({saison:out.par[k].saison,journee:out.par[k].jour,club_index:+k,contenu:out.par[k]}))
         .concat([{saison:out.commune.saison,journee:out.commune.jour,club_index:-1,contenu:out.commune}]);
       if(S.phase==='inter'){s.phase='inter';s.etape=null;s.echeance=now+(reg.rythmeMin>0?reg.rythmeMin*60000:reg.interJ*24*HEURE);S.horaires={reprise:iso(s.echeance)};S.encheres={tour:'inter-'+S.saison}}
-      else{const h=planifier(S,now);s.etape='mercato';s.echeance=h.mercato;S.encheres={tour:'mercato-'+(s.version+1)}}
-    }else if(S.phase==='inter'){
+      else{const h=planifier(S,now);s.etape='mercato';s.echeance=uneEtape(reg)?h.match:h.mercato;S.encheres={tour:'mercato-'+(s.version+1)}}
+    }else if(S.phase==='inter'&&bilan.quoi===null){
       bilan.tour='inter-'+S.saison;bilan.quoi='reprise';
       depouillerMercato(S,await db.encheres(id,bilan.tour));
       nouvelleSaison(S);
-      const h=planifier(S,now);s.phase='saison';s.etape='mercato';s.echeance=h.mercato;S.encheres={tour:'mercato-'+(s.version+1)};
-    }else return{rien:true};
-    s.valides=[];
+      const h=planifier(S,now);s.phase='saison';s.etape='mercato';s.echeance=uneEtape(reg)?h.match:h.mercato;S.encheres={tour:'mercato-'+(s.version+1)};
+    }else if(bilan.quoi===null)return{rien:true};
+    s.valides=[];s.debut=now;ajusterTacite(S,now,reg);
     if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
     /* LABO : une sauvegarde de la ligue après chaque étape jouée (les 10 dernières sont gardées) ; sans la table, on continue sans */
@@ -143,8 +157,8 @@ function photoPush(S){const o={};try{humains(S).forEach(T=>{const g=G(S,T)||{};o
 function messagesEtape(S,bilan,av,out,reg){
   if(reg.rythmeMin>0)return[];const L=[];const H=humains(S);
   const quand=k=>{const t=Date.parse((S.horaires||{})[k]);return t?heureLocale(t,reg.fuseau,bilan.now):''};
-  if(bilan.quoi==='journee'&&out&&out.commune){const c=out.commune,fin=S.phase==='inter';
-    const titre=(c.amical?'Match amical':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
+  if(/journee/.test(bilan.quoi||'')&&out&&out.commune){const c=out.commune,fin=S.phase==='inter';
+    const titre=(c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
     H.forEach(T=>{const m=(c.matchs||[]).find(x=>x.dom===T.id||x.ext===T.id);let corps='La gazette vous attend.';
       if(m&&m.score){const d=m.dom===T.id,a=m.score[d?0:1],b=m.score[d?1:0],adv=d?m.nomExt:m.nomDom;
         corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(d?' contre ':' chez ')+adv+(m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')}
@@ -155,7 +169,7 @@ function messagesEtape(S,bilan,av,out,reg){
       const noms=miens.slice(0,4).map(x=>x.nom).join(', ')+(miens.length>4?'…':'');
       const titre=draft?(bilan.finDraft?'La draft est terminée':'Draft : premier tour dépouillé'):'Mercato : signature !';
       let corps=miens.length?(miens.length>1?miens.length+' joueurs signent chez vous : ':'Signe chez vous : ')+noms:'Personne ne signe chez vous ce tour-ci.';
-      if(draft&&!bilan.finDraft)corps+=' · Deuxième tour ouvert.';else corps+=quand('match')?' · Coup d\'envoi '+quand('match')+'.':'';
+      if(draft&&!bilan.finDraft)corps+=' · Deuxième tour ouvert.';else if(!/journee/.test(bilan.quoi||''))corps+=quand('match')?' · Coup d\'envoi '+quand('match')+'.':'';
       L.push({club:T.id,type:'mercato',titre,corps})})}
   if(bilan.quoi==='reprise')H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'La saison '+S.saison+' commence !',corps:'Le mercato est ouvert'+(quand('mercato')?', clôture '+quand('mercato'):'')+'.'}));
   H.forEach(T=>{const g=G(S,T)||{},a=av[T.id]||{b:0,evt:null};
@@ -187,16 +201,16 @@ async function rappels(db,now){
       if(!bon||!(await db.marquerEnvoi(L.id+':'+type+':'+L.echeance)))continue;
       const q=heureLocale(Date.parse(L.echeance),reg.fuseau,now);
       const it=type==='match'?{titre:'Coup d\'envoi '+q,corps:'Dernière heure pour vérifier votre composition et vos ordres.'}
-        :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:'Plus que deux heures pour placer vos mises.'};
+        :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:uneEtape(reg)&&L.phase==='saison'?'Plus que deux heures pour vos mises et votre équipe : le match suit la clôture.':'Plus que deux heures pour placer vos mises.'};
       const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>Object.assign({club:c.club_index,type},it)))}}
   return n;
 }
 /* les derniers à valider reçoivent un rappel gentil, dans le ton de la gazette */
-async function rappelRetardataires(db,id,r){
+async function rappelRetardataires(db,id,r,reg){const une=reg&&uneEtape(reg)&&r.phase==='saison'&&r.etape==='mercato';
   if(!db.marquerEnvoi||!db.abonnements)return 0;
   const match=r.etape==='preparation'&&r.phase==='saison',type=match?'match':'mercato',seul=r.reste.length===1;
-  const quand=r.phase==='draft'?'Quand vos mises sont faites':r.phase==='inter'?'Quand vous êtes prêt pour la reprise':match?'Quand votre équipe est prête':'Quand votre mercato est bouclé';
-  const bouton=r.phase==='draft'?'« J\'ai fini mes mises »':r.phase==='inter'?'« Je suis prêt pour la reprise »':match?'« Mon équipe est prête »':'« J\'ai fini mon mercato »';
+  const quand=r.phase==='draft'?'Quand vos mises sont faites':r.phase==='inter'?'Quand vous êtes prêt pour la reprise':match?'Quand votre équipe est prête':une?'Quand votre mercato et votre équipe sont prêts':'Quand votre mercato est bouclé';
+  const bouton=r.phase==='draft'?'« J\'ai fini mes mises »':r.phase==='inter'?'« Je suis prêt pour la reprise »':match?'« Mon équipe est prête »':une?'« Mercato et équipe prêts »':'« J\'ai fini mon mercato »';
   const titres=seul?['On n\'attend plus que vous !','Dernier coach attendu au vestiaire']:['Plus que deux coachs à valider','Le Gourdin s\'impatiente'];
   const it={type,titre:titres[(r.tot+r.reste[0])%2],corps:(seul?'Tous les autres coachs ont validé. ':'Les autres coachs ont validé. ')+quand+', touchez '+bouton+' et la suite se lance.'};
   const L=[];for(const c of r.reste)if(await db.marquerEnvoi(id+':reste:'+r.cle+':'+c))L.push(Object.assign({club:c},it));
@@ -227,13 +241,14 @@ function codeAleatoire(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=
 function reglagesPropres(src,avantDepart){
   const o={},r=src||{};
   const ent=(k,a,b)=>{if(r[k]!==undefined&&Number.isFinite(+r[k]))o[k]=clamp(Math.round(+r[k]),a,b)};
-  ent('draftH',0,240);ent('delaiH',1,72);if(r.mode==='valid'||r.mode==='fixe')o.mode=r.mode;if(r.nuit!==undefined)o.nuit=!!r.nuit;ent('draft2H',0,120);ent('heure',0,23);ent('minute',0,59);ent('mercatoAvantH',0,72);ent('interJ',0,21);ent('rythmeMin',0,240);
+  ent('draftH',0,240);ent('delaiH',1,72);if(r.mode==='valid'||r.mode==='fixe')o.mode=r.mode;if(r.nuit!==undefined)o.nuit=!!r.nuit;if(r.uneEtape!==undefined)o.uneEtape=!!r.uneEtape;ent('draft2H',0,120);ent('heure',0,23);ent('minute',0,59);ent('mercatoAvantH',0,72);ent('interJ',0,21);ent('rythmeMin',0,240);
   if(Array.isArray(r.jours)){const j=[...new Set(r.jours.map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))];if(j.length)o.jours=j}
   if(r.allerSimple!==undefined)o.allerSimple=!!r.allerSimple;
   if(r.caissesVisibles!==undefined)o.caissesVisibles=!!r.caissesVisibles;
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
   if(r.iaFairplay!==undefined)o.iaFairplay=!!r.iaFairplay; /* clubs de l'ordinateur fair-play : Prudent, sans ciblage */
   if(r.amical!==undefined)o.amical=!!r.amical;
+  if(r.playoffs!==undefined)o.playoffs=!!r.playoffs; /* LABO : la Semaine du Gourdin (playoffs), activée par défaut */
   if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;
   if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
   return o;
@@ -313,7 +328,7 @@ async function demande(db,uid,q,now){
   const enCours=L.phase!=='inscriptions';
   switch(q.action){
     case'gestion':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
-      return modifier(db,L.id,S=>appliquerAction(S,S.teams[moi.club_index],q.geste))}
+      return modifier(db,L.id,S=>{const r=appliquerAction(S,S.teams[moi.club_index],q.geste);if(q.geste&&q.geste.k==='tacite'&&r&&r.ok)ajusterTacite(S,now,Object.assign({},RYTHME,S.reglages||{}));return r})}
     case'echange':{if(!moi)return ko('Vous n\'avez pas de club.');
       const e=await db.echange(q.id);if(!e||e.ligue_id!==L.id||e.vers_club!==moi.club_index||e.statut!=='proposee')return ko('Cette proposition n\'est plus valable.');
       if(!q.oui){await db.majEchange(e.id,{statut:'refusee'});return{ok:true}}
@@ -326,12 +341,15 @@ async function demande(db,uid,q,now){
         else if(q.etape&&q.etape!==s.etape&&!(q.etape==='inter'&&s.phase==='inter'))return{erreur:'Cette étape est déjà passée.'};
         const cle=(s.phase==='draft'?'draft-'+S.draft.tour:s.phase==='inter'?'inter':s.etape)+'-'+s.version;
         s.valides=(s.valides||[]).filter(x=>x.cle===cle);if(!s.valides.some(x=>x.club===moi.club_index))s.valides.push({cle,club:moi.club_index});G(S,S.teams[moi.club_index]).valide=cle;
+        ajusterTacite(S,now,Object.assign({},RYTHME,S.reglages||{}));
+        /* LABO (13/12) : statistiques d'usage (le délai entre l'ouverture de l'étape et la validation, en minutes) */
+        if(s.debut){const u=((S.usage=S.usage||{})[moi.club_index]=S.usage[moi.club_index]||{ecrans:{},delais:[]});u.delais=(u.delais||[]).concat(Math.round((now-s.debut)/60000)).slice(-60)}
         const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id),reste=H.filter(id=>!s.valides.some(x=>x.club===id));return{ok:true,draft:s.phase==='draft',tous:!reste.length,reste,tot:H.length,cle,phase:s.phase,etape:s.etape}});
       if(r.erreur)return r;
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
       if(r.tous&&(reg.mode==='valid'||r.draft)){const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
       /* plus que 1 ou 2 coachs à valider : un petit rappel sur leur téléphone (une seule fois par étape et par club) */
-      if((reg.mode==='valid'||r.draft)&&r.reste&&r.reste.length&&r.reste.length<=2&&r.tot>2)try{await rappelRetardataires(db,L.id,r)}catch(e){}
+      if((reg.mode==='valid'||r.draft)&&r.reste&&r.reste.length&&r.reste.length<=2&&r.tot>2)try{await rappelRetardataires(db,L.id,r,reg)}catch(e){}
       return{ok:true,tous:r.tous,draft:r.draft,reste:r.reste.length,tot:r.tot}}
     /* LABO : ranger une copie de son club dans son vestiaire (une seule copie par club d'origine : la nouvelle remplace l'ancienne) */
     case'ranger':{if(!moi)return ko('Vous n\'avez pas de club.');if(!enCours)return ko('La partie n\'a pas encore commencé.');if(!db.rangerVestiaire)return ko('Le vestiaire n\'est pas encore installé sur le serveur.');
@@ -432,7 +450,9 @@ async function demande(db,uid,q,now){
       const{etat:S}=await db.etat(L.id);if(!S)return ko('La partie n\'a pas encore commencé.');
       const tour=S.encheres&&S.encheres.tour;const mises=tour?await db.encheres(L.id,tour):[];
       const ord=S.phase==='saison'?await db.ordres(L.id,S.srv.version+1):{};
-      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,valide:(S.srv.valides||[]).some(x=>x.club===c.club_index),vu:c.dernier_passage||null})),mode:(S.reglages&&S.reglages.mode)||'fixe'}}
+      return{ok:true,tour:tour||null,match:S.phase==='saison',clubs:clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,pseudo:c.pseudo,nom:c.nom_club,ordres:!!ord[c.club_index],mises:mises.filter(m=>m.club===c.club_index).length,valide:(S.srv.valides||[]).some(x=>x.club===c.club_index),vu:c.dernier_passage||null})),mode:(S.reglages&&S.reglages.mode)||'fixe',
+        /* LABO (13/12) : statistiques d'usage et bilans de fin de saison, pour le commissaire seulement */
+        usage:S.usage||{},bilans:S.bilans||{},noms:Object.fromEntries(S.teams.filter(T=>T.humain).map(T=>[T.id,T.court]))}}
     case'happening':{if(!chef)return ko('Réservé au créateur de la ligue.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
       return modifier(db,L.id,S=>{const m=happening(S,S.teams[q.club],q.happening);return m?{erreur:m}:{ok:true}})}
   }
