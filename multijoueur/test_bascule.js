@@ -44,9 +44,9 @@ function nombresSains(x,chemin,trouves){if(trouves.length>3)return;if(typeof x==
   if(x&&typeof x==='object')for(const k of Object.keys(x))nombresSains(x[k],chemin+'.'+k,trouves)}
 
 /* --- une ligue de faux amis --- */
-async function creerLigue(J,db,now,nAmis,graine){
+async function creerLigue(J,db,now,nAmis,graine,taille){
   const D=(uid,q)=>J.demande(db,uid,q,now);
-  const c=await D('u0',{action:'creer',nom:'Ligue de bascule',pseudo:'Juju',club:{nom:'Les Gros Bras',peuple:'orque',couleur:'#aa0000'},reglages:{budget:250}});
+  const c=await D('u0',{action:'creer',nom:'Ligue de bascule',pseudo:'Juju',club:{nom:'Les Gros Bras',peuple:'orque',couleur:'#aa0000'},reglages:Object.assign({budget:250},taille?{taille}:{})});
   const L=c.ligue;const P=['humain','nain','elfe','elfenoir','gobelin','orque'];
   for(let i=1;i<nAmis;i++)await D('u'+i,{action:'rejoindre',code:c.code,pseudo:'Ami'+i,club:{nom:['Les Pigeons fringants','La Horde','Le Mur','Barbefer','Orques du Nord','Aigles d\'Ombre','Grignoux'][i-1],peuple:P[i%P.length]}});
   const dm=await D('u0',{action:'demarrer',ligue:L});verifier(dm.ok,'démarrage : '+(dm.erreur||''));return L}
@@ -74,9 +74,9 @@ function controles(db,L,quand){const S=db.B.etats[L].etat;const trouves=[];nombr
   S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=10.01,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
     verifier(typeof T.or==='number',quand+' : caisse de '+T.nom)})}
 
-async function scenario(nom,arret,nAmis,graine){
+async function scenario(nom,arret,nAmis,graine,taille){
   const db=fausseBase(),B=db.B;let now=Date.UTC(2026,11,4,8);const alea=NOUVEAU.graine(graine);
-  const L=await creerLigue(ANCIEN,db,now,nAmis,graine);const pub=()=>B.ligues.find(l=>l.id===L);
+  const L=await creerLigue(ANCIEN,db,now,nAmis,graine,taille);const pub=()=>B.ligues.find(l=>l.id===L);
   let n=0;while(!arret(B.etats[L].etat)&&n++<200){now=await etape(ANCIEN,db,L,alea,{now,nouveau:false});controles(db,L,'ancien code')}
   const S0=B.etats[L].etat;verifier(arret(S0),nom+' : la bascule n\'a pas été atteinte');
   /* --- bascule --- */
@@ -86,9 +86,8 @@ async function scenario(nom,arret,nAmis,graine){
   const s0=S0.saison;let fin=false;n=0;
   while(!fin&&n++<200){now=await etape(NOUVEAU,db,L,alea,{now,nouveau:true});controles(db,L,nom+', nouveau code');const S=B.etats[L].etat;fin=S.saison>s0&&S.phase==='saison'&&S.jour>=4}
   const S=B.etats[L].etat;verifier(fin,nom+' : la nouvelle saison n\'a pas été atteinte ('+S.phase+' saison '+S.saison+' jour '+S.jour+')');
-  verifier(S.reliques&&S.reliques.liste.length>=1,nom+' : une relique de Krom donnée au premier à l\'intersaison');
-  verifier(S.teams.filter(T=>T.humain).every(T=>(T.gest||{}).entrMode||true),nom+' : entraînement');
-  console.log((erreurs?'✗ ':'✓ ')+nom+' : bascule à '+avant.phase+', puis '+n+' étapes avec le nouveau code, jusqu\'à la saison '+S.saison+' journée '+S.jour+(S.reliques?' · reliques : '+S.reliques.liste.map(r=>r.k+'→'+S.teams[r.club].court).join(', '):''));
+  if(S0.phase!=='inter')verifier(S.reliques&&S.reliques.liste.length>=1,nom+' : une relique de Krom donnée au premier à l\'intersaison'); /* bascule après l'entrée en intersaison : la première relique viendra à la fin de la saison suivante */
+  console.log((erreurs?'✗ ':'✓ ')+nom+' ('+S.teams.length+' clubs dont '+S.teams.filter(T=>T.humain).length+' amis) : bascule à '+avant.phase+', puis '+n+' étapes avec le nouveau code, jusqu\'à la saison '+S.saison+' journée '+S.jour+(S.reliques?' · reliques : '+S.reliques.liste.map(r=>r.k+'→'+S.teams[r.club].court).join(', '):''));
   return ordres0}
 
 async function fichierReel(f){
@@ -109,10 +108,13 @@ async function fichierReel(f){
 (async()=>{
   if(fichier)await fichierReel(fichier);
   else{
-    await scenario('8 clubs, bascule en pleine saison (journée 5)',S=>S.phase==='saison'&&S.jour>=5&&S.srv.etape==='preparation',6,11);
-    await scenario('8 clubs, bascule à l\'intersaison',S=>S.phase==='inter',6,23);
-    await scenario('6 clubs, bascule pendant le mercato',S=>S.phase==='saison'&&S.jour>=3&&S.srv.etape==='mercato',5,37);
-    await scenario('10 clubs, bascule juste avant la fin de saison',S=>S.phase==='saison'&&S.calendrier&&S.jour>=S.calendrier.length-1,9,41);
+    /* le cas de la ligue de Juju : 8 clubs (6 amis + 2 de l'ordinateur), bascule avec 5 journées à jouer */
+    await scenario('ligue de Juju : bascule à 5 journées de la fin',S=>S.phase==='saison'&&S.calendrier&&S.jour>=S.calendrier.length-5&&S.srv.etape==='preparation',6,7,8);
+    await scenario('ligue de Juju, autre tirage : bascule pendant le mercato, à 5 journées de la fin',S=>S.phase==='saison'&&S.calendrier&&S.jour>=S.calendrier.length-5&&S.srv.etape==='mercato',6,99,8);
+    await scenario('bascule en pleine saison (journée 5)',S=>S.phase==='saison'&&S.jour>=5&&S.srv.etape==='preparation',6,11);
+    await scenario('bascule à l\'intersaison',S=>S.phase==='inter',6,23);
+    await scenario('bascule pendant le mercato',S=>S.phase==='saison'&&S.jour>=3&&S.srv.etape==='mercato',5,37);
+    await scenario('bascule juste avant la fin de saison',S=>S.phase==='saison'&&S.calendrier&&S.jour>=S.calendrier.length-1,9,41);
   }
   console.log(erreurs?'ÉCHEC : '+erreurs+' problème(s)':'Tout est bon : la ligue passe de l\'ancien au nouveau code sans rien perdre ni casser.');
   process.exit(erreurs?1:0);
