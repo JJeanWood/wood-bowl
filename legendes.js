@@ -114,7 +114,7 @@ function legendesLibres(S){const pris=new Set();(S.teams||[]).forEach(T=>T.joueu
   (S.fame||[]).concat(S.morts||[]).forEach(f=>{if(f.leg)pris.add(f.leg)});const inters=S.multi?S.teams.map(T=>T.gest&&T.gest.inter):[S.inter];inters.forEach(I=>{if(I&&I.arrivees)I.arrivees.forEach(a=>{if(a.p&&a.p.leg)pris.add(a.p.leg)})});if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(p=>{if(p.leg)pris.add(p.leg)});
   return LEGENDES.filter(l=>!pris.has(l.id)&&legendeActive(l))}
 /* 15/12 : légendes en pause (peuples et magiciens en pause) ou en essai (Labo seulement) */
-const legendeActive=l=>!LEG_EN_PAUSE.includes(l.id)&&(essai()||!LEG_EN_ESSAI.includes(l.id));
+const legendeActive=l=>(!LEG_EN_PAUSE.includes(l.id));
 function vueLegende(S,id){S.legVues=S.legVues||[];if(!S.legVues.includes(id))S.legVues.push(id)}
 const LEG_BOOST=[10,6];
 /* LABO (07/12) : des légendes vraiment au-dessus du lot, partout. Chaque note monte selon son poids pour le poste
@@ -150,8 +150,8 @@ function creerLegende(S,L){
 /* une légende libre, au hasard (on peut filtrer par peuple ou par poste) */
 function tirerLegende(S,filtre){const L=legendesLibres(S).filter(l=>!filtre||filtre(l));if(!L.length)return null;const p=creerLegende(S,pick(L));if(p&&S)S._legS=S.saison;return p} /* _legS : saison où une légende s'est présentée */
 /* LABO (15/12) : au moins une légende par saison. À mi-saison, si aucune ne s'est encore présentée, la prochaine fournée du marché en contient une. */
-const legendeGarantie=S=>essai()&&S&&S.phase==='saison'&&S._legS!==S.saison&&(S.jour||0)>=Math.ceil(((S.calendrier||[]).length||14)/2);
+const legendeGarantie=S=>S&&S.phase==='saison'&&S._legS!==S.saison&&(S.jour||0)>=Math.ceil(((S.calendrier||[]).length||14)/2);
 const aPouvoir=(liste,pv)=>liste.some(p=>p.pv===pv&&!p.temp);
 
 /* LABO (15/12) : le pouvoir de l'Avatar dit ce qu'il gagne quand il dévore */
-if(typeof essai==='function'&&essai()&&POUVOIRS.avatar)POUVOIRS.avatar.desc="+4 % en attaque pour toute l'équipe, et parfois un but que personne n'a vu venir. Mais il a faim : environ un match sur six, il dévore l'âme d'un joueur de son propre club, et il en sort plus fort (+3 sur chacune de ses notes).";
+if(POUVOIRS.avatar)POUVOIRS.avatar.desc="+4 % en attaque pour toute l'équipe, et parfois un but que personne n'a vu venir. Mais il a faim : environ un match sur six, il dévore l'âme d'un joueur de son propre club, et il en sort plus fort (+3 sur chacune de ses notes).";

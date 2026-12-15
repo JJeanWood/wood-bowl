@@ -323,7 +323,7 @@ function articleDe(S,res,C){
   const SG=S.amicalMasque?[]:(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);
   res.ev.forEach(e=>{while(restes.length&&restes[0].m<=e.m){const x=restes.shift();paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)})}
-    const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0,v:e.v||null,k:essai()&&['jaune','rouge','rouge2'].includes(e.k)?e.k:undefined});if(e.s)sc=[e.s[0],e.s[1]]});
+    const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0,v:e.v||null,k:['jaune','rouge','rouge2'].includes(e.k)?e.k:undefined});if(e.s)sc=[e.s[0],e.s[1]]});
   restes.forEach(x=>paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   if(!res.ev.length)paras.push({m:'',t:"Il ne s'est rien passé. Vraiment rien. Notre envoyé spécial s'est endormi."});
   const chapo=remplir(choisir(S,'chapo',CHAPOS),{n:res.public.toLocaleString('fr-FR'),A:A.court,B:B.court});
@@ -344,7 +344,7 @@ function gazette(S,res,ailleurs,x){
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
   const pq0=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null;
   return{saison:S.saison,jour:x.jour,article:{titre:C?titreM(res):titreDe(S,res,f),score:A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court,chapo,paras,bilan:bilanCasse(res),choix:choixComptes(S,res,i),histo:histoDuel(S,A,B)},
-    analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,rubriques:essai()&&typeof rubriquesGazette==='function'?(()=>{try{return rubriquesGazette(S,res,x,i)}catch(e){return null}})():null,notes,homme:hommeDe(S,res,moi),
+    analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,rubriques:(typeof rubriquesGazette==='function')?(()=>{try{return rubriquesGazette(S,res,x,i)}catch(e){return null}})():null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
     breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,

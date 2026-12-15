@@ -81,7 +81,7 @@ async function telephone(nom){
   verifier(tels.u1.recus.length===1&&/^Coup d'envoi/.test(tels.u1.recus[0].titre),'rappel du match 1 h avant : '+JSON.stringify(tels.u1.recus[0]));
   verifier(!(B.abos||[]).some(a=>a.user_id==='u5'),'abonnement périmé oublié');
   now=ech()+1000;Object.values(tels).forEach(x=>{x.recus=[]});await J.tick(db,now);
-  const g=tels.u1.recus.find(m=>/Écho du Gourdin/.test(m.titre));
+  const g=tels.u1.recus.find(m=>/^(Victoire|Défaite|Match nul) /.test(m.corps||'')); /* le titre est celui de la gazette du club */
   verifier(g&&/^(Victoire|Défaite|Match nul) \d+-\d+ (contre|chez) /.test(g.corps)&&g.ligue==='Ligue','gazette avec le résultat : '+JSON.stringify(g));
   verifier(!tels.u2.recus.some(m=>/Écho/.test(m.titre)),'qui a coupé la gazette ne la reçoit pas');
   /* soirée éclair : silence */
