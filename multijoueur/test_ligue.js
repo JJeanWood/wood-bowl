@@ -109,6 +109,7 @@ function partie(E,seed,nH,taille,o){
       verifier(P&&P.res.length===(nT>=8?8:6)+(nT===10?2:0),'playoffs : nombre de matchs ('+(P&&P.res.length)+')');
       verifier(P&&P.fin.cuillere!=null&&!cl.slice(0,4).includes(P.fin.cuillere),'playoffs : Coupe de la Cuillère gagnée par un club du bas');
       verifier(S.calendrier.length===P.debut+2,'playoffs : deux tours');
+      {const med=k=>S.teams.filter(T=>(T.medailles||[]).some(m=>m.s===S.saison&&m.k===k)).map(T=>T.id);verifier(med('or').join()===String(P.fin.champion)&&med('argent').join()===String(P.fin.finaliste)&&med('bronze').length===1&&cl.slice(0,4).includes(med('bronze')[0]),'médailles : or au champion, argent au finaliste, bronze au vainqueur de la petite finale')}
       verifier(S.lanterne&&S.lanterne.club===cl[cl.length-1]&&S.lanterne.champion===cl[0],'Lanterne rouge au dernier');
       H.forEach(T=>{const g=E.G(S,T);if(T.id===cl[0])verifier((g.palmares||[]).some(x=>/Premier/.test(x.t)),'palmarès du premier')})}
     H.forEach(T=>{const I=E.G(S,T).inter;verifier(I&&Array.isArray(I.arrivees)&&I.carriere&&Array.isArray(I.carriere.retraites),'intersaison prête pour '+T.nom);

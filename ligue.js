@@ -14,7 +14,7 @@
 
 /* LABO (13/12, idée de Juju) : 250 po pour la draft, et une réserve de 20 po qu'on ne peut pas miser (le club ne finit jamais la draft à sec) */
 const BUDGET_DRAFT=250,RESERVE_DRAFT=20,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
-const REGLAGES_LIGUE={budget:BUDGET_DRAFT,reserve:RESERVE_DRAFT,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
+const REGLAGES_LIGUE={budget:essai()?BUDGET_DRAFT:260,reserve:essai()?RESERVE_DRAFT:0 /* 15/12 : la réserve de draft (250 + 20 po) est en essai ; l'appli garde 260 po sans réserve */,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
 function nouvelleGestion(){
@@ -177,7 +177,7 @@ function demarrerSaison(S){
 /* LABO : les offres privées de chaque club. Leur nombre dépend du chineur et de l'attractivité du club.
    Achat immédiat, au prix affiché : pas d'enchère, personne d'autre ne les voit. */
 /* LABO (15/12, Juju) : 3 offres sans chineur, 4 Médiocre, 5 Correct, 6 Bon, 7 Excellent, 8 Légendaire (plus l'attractivité) */
-const nbPrives=(S,T)=>3+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier;
+const nbPrives=(S,T)=>3+Math.max(0,niv(T,'chin')+1)+attractivite(S,T).palier+(medailleDe(S,T)==='or'?1:0); /* 15/12 : +1 pour la médaille d'or de la Semaine du Gourdin */
 const prixPrive=(T,p)=>Math.max(5,Math.round(valeur(p)*1.15*PRIX_MARCHE*(1-kk(T,'chin','remise')/100)));
 /* LABO (15/12, Juju) : le marché suit le niveau de la ligue. Référence : la note moyenne au poste des joueurs des clubs humains (tout l'effectif).
    Un joueur du marché sans bonus vaut en moyenne MARCHE_BASE au poste : le bonus comble l'écart, pour que la plupart des joueurs proposés
@@ -247,7 +247,7 @@ function piloteAuto(S,T){
   Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,ordres:{},coupeRot:false});
   g.auto=(g.auto||0)+1;
   let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne normale.';
-  t+=kineBarnabus(S,T,g);
+  if(essai())t+=kineBarnabus(S,T,g); /* 15/12 : le kiné de Barnabus est en essai */
   carnetBarnabus(g,t);
 }
 /* Barnabus embauche un kiné s'il n'y en a pas (aussi pour un club absent depuis trois matchs dont il garde les réglages) */

@@ -112,7 +112,9 @@ const LEG_AMIS=[
 const legendeDe=id=>LEGENDES.find(l=>l.id===id)||LEG_AMIS.find(l=>l.id===id);
 function legendesLibres(S){const pris=new Set();(S.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.leg&&!p.mort)pris.add(p.leg)}));(S.marche||[]).forEach(p=>{if(p.leg)pris.add(p.leg)});(S.teams||[]).forEach(T=>{const g=T.gest;if(g&&g.marcheP)g.marcheP.forEach(p=>{if(p.leg)pris.add(p.leg)})});
   (S.fame||[]).concat(S.morts||[]).forEach(f=>{if(f.leg)pris.add(f.leg)});const inters=S.multi?S.teams.map(T=>T.gest&&T.gest.inter):[S.inter];inters.forEach(I=>{if(I&&I.arrivees)I.arrivees.forEach(a=>{if(a.p&&a.p.leg)pris.add(a.p.leg)})});if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(p=>{if(p.leg)pris.add(p.leg)});
-  return LEGENDES.filter(l=>!pris.has(l.id))}
+  return LEGENDES.filter(l=>!pris.has(l.id)&&legendeActive(l))}
+/* 15/12 : légendes en pause (peuples et magiciens en pause) ou en essai (Labo seulement) */
+const legendeActive=l=>!LEG_EN_PAUSE.includes(l.id)&&(essai()||!LEG_EN_ESSAI.includes(l.id));
 function vueLegende(S,id){S.legVues=S.legVues||[];if(!S.legVues.includes(id))S.legVues.push(id)}
 const LEG_BOOST=[10,6];
 /* LABO (07/12) : des légendes vraiment au-dessus du lot, partout. Chaque note monte selon son poids pour le poste

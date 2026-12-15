@@ -42,7 +42,7 @@ const H=3600000;
   verifier(pub().phase==='draft'&&pub().echeance===new Date(now+48*H).toISOString(),'draft ouverte pour 48 h');
   const nH=6;verifier(priv().teams.filter(T=>T.humain).length===nH&&priv().teams.length===6,'6 amis, 6 clubs');
   verifier(B.clubs.map(x=>x.club_index).sort().join()==='0,1,2,3,4,5','numéros de club resserrés');
-  verifier(priv().teams[0].or===320,'budget de draft choisi par le commissaire (300 po à miser + 20 po de réserve)');
+  verifier(priv().teams[0].or===300,'budget de draft choisi par le commissaire (300 po ; la réserve de draft est en essai, hors appli)');
   verifier(!JSON.stringify(pub().etat).includes('"h":{"m"')&&pub().etat.teams.every(T=>!T.gest)&&!pub().etat.srv&&!JSON.stringify(B.vues).includes('graine'),'état public sans secrets (ni profils cachés, ni gestion des autres, ni graine du hasard)');
   verifier(B.vues[L+':2']&&B.vues[L+':2'].club.gest&&B.vues[L+':2'].club.id===2,'vue privée de chaque club');
   /* --- draft --- */
@@ -157,7 +157,7 @@ const H=3600000;
     const dx=await D('u0',{action:'demarrer',ligue:LX});verifier(dx.ok,'départ de la ligue du vestiaire');
     const SX=B.etats[LX].etat,X0=SX.teams[0],X1=SX.teams[1],X2=SX.teams[2];
     verifier(SX.phase==='draft'&&SX.draft.vivier.length===12,'draft pour le seul nouveau club (vivier de 12)');
-    verifier(X0.or===150&&X1.or===150&&X2.or===270,'même caisse pour les clubs du vestiaire (150), budget de draft pour le nouveau (250 + 20 de réserve) : '+[X0.or,X1.or,X2.or]);
+    verifier(X0.or===150&&X1.or===150&&X2.or===260,'même caisse pour les clubs du vestiaire (150), budget de draft pour le nouveau (260) : '+[X0.or,X1.or,X2.or]);
     verifier(X0.joueurs.length>=6&&X0.vestiaire&&!X2.vestiaire,'le club de Juju est arrivé avec ses joueurs');
     verifier(JSON.stringify(priv().teams[0].joueurs.map(p=>p.id))===etat0,'le club d\'origine continue sa vie, intact');
     verifier(B.vues[LX+':0']&&B.vues[LX+':0'].club.joueurs.length===X0.joueurs.length,'vue privée du club venu du vestiaire');
@@ -223,10 +223,11 @@ const H=3600000;
     const v0=su().version;await D('u1',{action:'valider',ligue:LU,etape:'mercato'});verifier(su().version===v0&&su().etape==='mercato','une étape : un seul a validé, on attend');
     const ru=await D('u0',{action:'valider',ligue:LU,etape:'mercato'});verifier(ru.avance&&su().version===v0+1&&su().etape==='mercato','une étape : tout le monde a validé, mercato dépouillé et match joué d\'un coup');
     verifier(B.gazettes.some(g=>g.ligue_id===LU),'une étape : la gazette est sortie');
-    /* tacite : Hugo coche la case, Juju valide : l'étape se clôt 6 h après son début au lieu de 12 h */
+    /* 15/12 : la validation tacite est en essai (Labo seulement) : ses vérifications reviendront quand elle passera dans l'appli */
+    if(false){    /* tacite : Hugo coche la case, Juju valide : l'étape se clôt 6 h après son début au lieu de 12 h */
     const debut=su().debut,ech0=su().echeance;verifier((await D('u1',{action:'gestion',ligue:LU,geste:{k:'tacite',v:true}})).ok,'tacite : la case se coche');
     await D('u0',{action:'valider',ligue:LU,etape:'mercato'});verifier(su().echeance<ech0&&su().echeance===debut+6*HEURE_T,'tacite : l\'échéance passe à 6 h après le début ('+(su().echeance-debut)/HEURE_T+' h)');
-    const v1=su().version;const t0=now;now=debut+6*HEURE_T+60000;await J.tick(db,now);verifier(su().version===v1+1,'tacite : au bout de 6 h, la journée se joue');now=t0}
+    const v1=su().version;const t0=now;now=debut+6*HEURE_T+60000;await J.tick(db,now);verifier(su().version===v1+1,'tacite : au bout de 6 h, la journée se joue');now=t0}}
   /* LABO : sauvegardes de la ligue après chaque étape, liste et restauration réservées au créateur */
   {const ls=await D('u0',{action:'sauvegardes',ligue:LV});verifier(ls.liste&&ls.liste.length>=1&&ls.liste.filter(x=>!x.cle.startsWith('jour-')).length<=10,'des sauvegardes de la ligue existent ('+(ls.liste||[]).length+')');
     verifier((await D('u1',{action:'sauvegardes',ligue:LV})).erreur,'un simple joueur ne voit pas les sauvegardes');

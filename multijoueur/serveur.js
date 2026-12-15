@@ -41,7 +41,7 @@ const uneEtape=reg=>reg.mode==='valid'&&!(reg.rythmeMin>0)&&reg.uneEtape!==false
 /* LABO (13/12) : la validation tacite. Un coach qui a coché « si je ne touche à rien, je suis d'accord » compte comme validé
    6 h après le début de l'étape : si plus personne d'autre n'est attendu, l'étape se clôt à ce moment-là au lieu d'attendre le délai complet. */
 const TACITE_H=6;
-function ajusterTacite(S,now,reg){const s=S.srv;if(!s||reg.mode!=='valid'||reg.rythmeMin>0||s.pause)return;
+function ajusterTacite(S,now,reg){const s=S.srv;if(typeof essai==='function'&&!essai())return; /* 15/12 : en essai (jamais sur le serveur de l'appli) */if(!s||reg.mode!=='valid'||reg.rythmeMin>0||s.pause)return;
   const cle=(s.phase==='draft'?'draft-'+(S.draft&&S.draft.tour):s.phase==='inter'?'inter':s.etape)+'-'+s.version;
   const reste=humains(S).filter(T=>!(S.phase==='draft'&&T.vestiaire)&&!(s.valides||[]).some(x=>x.cle===cle&&x.club===T.id));
   if(reste.length&&reste.every(T=>G(S,T).tacite)){const t=sansNuit(Math.max(now,(s.debut||now)+TACITE_H*HEURE),reg);if(t<s.echeance)s.echeance=t}}

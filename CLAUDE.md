@@ -14,6 +14,11 @@ Matchs simulés, gazette « L'Écho du Gourdin », portraits façon cartes de ba
 - **Le Labo** : brouillon du jeu où Juju essaie ses idées avant l'appli. Branche `labo` (jamais déployée) + artefact Claude privé ; mode d'emploi et liste des idées dans `LABO.md` sur cette branche. Ne rien mettre sur `main` tant que Juju n'a pas dit « passe-le dans l'appli ».
 - Une copie de test existe aussi comme artefact Claude (slug c334b891-b0fb-4f92-ae2b-a14971b98965, public : republier avec `shared_live:"public"` et `artifact_title:"Wood Bowl"`).
 
+## En pause / en essai (15/12)
+- Un seul Labo : la branche `labo` (l'artefact n'est qu'une copie publiée).
+- En tête de `moteur.js` : `PEUPLES_EN_PAUSE`, `MAGES_EN_PAUSE`, `PACTES_COACHS_EN_PAUSE`, `LEG_EN_PAUSE` (ni Labo ni appli) et `essai()` (vrai seulement dans le Labo, `window.LABO` posé avant moteur.js). Une nouveauté à tester s'écrit derrière `essai()` ; elle passe dans l'appli quand Juju le dit, en retirant la condition.
+- L'appli se construit à partir des mêmes fichiers que le Labo, avec l'`index.html` de l'appli (sans `window.LABO`, sans `recits.js`).
+
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
 - `ligue.js` : ligue entre amis (draft, enchères, marché commun, ordres, pilote automatique, vue de chaque joueur). Utilisé par le serveur ; pas chargé par `index.html`.
