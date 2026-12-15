@@ -137,11 +137,13 @@ function vueSauvegardes(){const S2=LG.sauv;
     h+='<span class="lab">Dernières étapes</span>'+(et.length?et.map(ligne).join(''):'<p class="note">Aucune.</p>');
     if(jo.length)h+='<span class="lab">Une copie par jour</span>'+jo.map(ligne).join('')}
   h+='<span class="lab">Une copie chez vous</span><p class="note">Téléchargez la ligue dans un fichier (sur votre téléphone ou votre ordinateur) : même si le serveur avait un problème, la ligue serait sauve. Une fois par semaine, c\'est bien.</p>'
-    +'<div class="ligne-boutons"><button class="discret" data-l="exporter"'+(LG.occupe?' disabled':'')+'>Télécharger la ligue</button>'
+    +(LG.fichierPret?'<div class="ligne-boutons"><button class="or" data-l="enregistrerFichier">Enregistrer le fichier</button></div><p class="note">Le fichier est prêt : touchez « Enregistrer le fichier », puis choisissez où le garder (Fichiers, Drive, e-mail…).</p>':'')+'<div class="ligne-boutons"><button class="discret" data-l="exporter"'+(LG.occupe?' disabled':'')+'>Télécharger la ligue</button>'
     +'<label class="discret bouton-fichier">Restaurer depuis un fichier<input type="file" accept=".json,application/json" data-fichier="ligue" hidden></label></div></details>';
   return h}
 function telechargerFichier(nom,texte){const blob=new Blob([texte],{type:'application/json'});
-  try{const f=new File([blob],nom,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){navigator.share({files:[f],title:nom}).catch(()=>{});return}}catch(e){}
+  try{const f=new File([blob],nom,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){navigator.share({files:[f],title:nom}).catch(e=>{if(!e||e.name!=='AbortError')telechargerLien(nom,blob)});return}}catch(e){}
+  telechargerLien(nom,blob)}
+function telechargerLien(nom,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---------- Deux rappels pour ne jamais perdre son club ----------
@@ -935,7 +937,8 @@ document.addEventListener('click',ev=>{
     case'pause':faire({action:'pause',ligue:L.id});return;
     case'suivi':faire({action:'suivi',ligue:L.id},async r=>{LG.suivi=r});return;
     case'exporter':faire({action:'exporter',ligue:L.id},async r=>{const f=r.fichier;const d=(f.date||'').slice(0,10);
-      telechargerFichier('wood-bowl-'+String(L.nom||'ligue').normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'-'+d+'.json',JSON.stringify(f))});return;
+      LG.fichierPret={nom:'wood-bowl-'+String(L.nom||'ligue').normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'-'+d+'.json',texte:JSON.stringify(f)}});return;
+    case'enregistrerFichier':if(LG.fichierPret)telechargerFichier(LG.fichierPret.nom,LG.fichierPret.texte);return; /* un toucher neuf : le partage du téléphone l'exige (après un appel au serveur, il refusait sans rien dire) */
     case'voirSauv':faire({action:'sauvegardes',ligue:L.id},async r=>{LG.sauv=r.liste||[]});return;
     case'restaurer':demander('Revenir à cette sauvegarde ?','Toute la ligue revient à ce moment-là, pour tout le monde. Ce qui s\'est passé depuis est perdu.','Revenir ici',()=>faire({action:'restaurer',ligue:L.id,cle:v},async()=>{LG.sauv=null;await recharger()}));return;
     case'loi':faire({action:'loi',ligue:L.id,loi:v},async r=>{if(r.msg)informer('Loi de la saison',esc(r.msg))});return;
