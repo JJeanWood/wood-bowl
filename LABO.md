@@ -778,3 +778,5 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - A, la loterie des jeunes : à l'intersaison, les clubs de la seconde moitié du classement reçoivent 3 jeunes de 18-19 ans, gratuits, et en prennent un (place en attente possible). Plus le club a fini bas, plus ils sont bons (le dernier : au niveau d'un titulaire moyen, gros potentiel).
 - C, le petit a faim : à partir de la 3e journée, un club de la seconde moitié voit un joueur de plus au marché (une offre privée de plus en ligue) et paie 10 % de moins.
 - Mesure (60 ligues de 8 clubs, 3 saisons, /tmp/sim/ratt.js) : classement d'une saison à l'autre 0,50 → 0,40 ; champion qui conserve 31 % → 26 % ; dernier dans les 4 premiers la saison suivante 18 % → 23 %.
+- E, la cible dans le dos : face au premier quand il a au moins 4 points d'avance, +5 % en attaque et en défense (page « Pourquoi ? » de la gazette). Effet mesuré faible : écart 1er-dernier 21,9 → 20,3 points.
+- Repère : avec le hasard seul (8 clubs égaux, 14 journées), corrélation mi-saison → fin 0,62 et écart 1er-dernier 14,8 points. Mesuré : 0,74 et 21,9. Le gros de la persistance est d'une saison à l'autre (0,50).
