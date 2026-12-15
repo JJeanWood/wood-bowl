@@ -129,7 +129,7 @@ function nomSauvegarde(c){const Q={journee:'match joué',mercato:'mercato clos',
   if(c.startsWith('avant-retour-'))return'Juste avant un retour en arrière';return c}
 function vueSauvegardes(){const S2=LG.sauv;
   const ligne=x=>'<div class="ligne-boutons"><span>'+esc(nomSauvegarde(x.cle))+' <small>('+new Date(x.cree).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+')</small></span><button class="discret danger" data-l="restaurer" data-v="'+esc(x.cle)+'">Revenir ici</button></div>';
-  let h='<details class="panneau"'+(S2?' open':'')+'><summary><b>Sauvegardes de la ligue</b> <small>automatiques + fichier</small></summary>'
+  let h='<details class="panneau"'+(S2||LG.fichierPret?' open':'')+'><summary><b>Sauvegardes de la ligue</b> <small>automatiques + fichier</small></summary>'
     +'<p class="note">Le serveur garde une copie de toute la ligue <b>après chaque étape jouée</b> (les 10 dernières) et <b>une copie par jour</b> (30 jours). En cas de pépin, vous pouvez revenir en arrière : tout ce qui s\'est passé depuis est perdu pour tout le monde (l\'état d\'avant est gardé, au cas où).</p>';
   if(!S2)h+='<button class="discret" data-l="voirSauv">Voir les sauvegardes</button>';
   else if(!S2.length)h+='<p class="note">Aucune sauvegarde pour l\'instant. S\'il y a déjà eu une étape jouée, la table « sauvegardes » manque dans Supabase : voir MULTIJOUEUR.md.</p>';
