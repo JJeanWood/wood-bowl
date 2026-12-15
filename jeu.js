@@ -2655,9 +2655,9 @@ function lancerDirect(g,apres,manques,live){if(!directActif()||!g||!g.article||!
   const sc=g.article.score||'',m=sc.match(/^(.*) (\d+) – (\d+) (.*)$/);if(!m)return false;
   const moi=moiT().court,dom=m[1]===moi;const L=(g.article.paras||[]).filter(x=>x&&x.t);
   clearInterval((direct||{}).tic);
-  /* LABO (13/12, lot 6) : le but décisif (le dernier du vainqueur) se joue au ralenti */
+  /* LABO (13/12, lot 6) : le but décisif (le dernier du vainqueur) se joue au ralenti. 15/12 (Juju) : retiré, il gâchait le suspense */
   {const gagne=+(dom?m[2]:m[3])>+(dom?m[3]:m[2])?true:+(dom?m[2]:m[3])<+(dom?m[3]:m[2])?false:null;
-    if(gagne!==null&&essai()){let k=-1;L.forEach((x,i)=>{if(x.but&&x.nous===gagne)k=i});if(k>=0)L[k]=Object.assign({},L[k],{decisif:true})}}
+    if(false&&gagne!==null&&essai()){let k=-1;L.forEach((x,i)=>{if(x.but&&x.nous===gagne)k=i});if(k>=0)L[k]=Object.assign({},L[k],{decisif:true})}}
   direct={nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0};
   /* LABO : en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
   const tic0=()=>setInterval(()=>{if(!direct)return;if(direct.pause>0){direct.pause--;return} /* LABO : le temps s'arrête un instant après un but */
