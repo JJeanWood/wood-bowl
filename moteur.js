@@ -1844,6 +1844,7 @@ function jouerJournee(S,ordres){
   if(typeof suitesRecits==='function')try{suitesRecits(S,resultats,jour,po)}catch(e){if(typeof console!=='undefined')console.warn('récits',e)}
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
+  if(essai()){const M=(S.morts||[]).filter(m=>m.saison===S.saison&&m.jour===jour+1).map(m=>({nom:m.nom,club:m.club,race:m.race,tete:m.tete,leg:m.leg,par:m.par,moi:m.moi,cid:m.cid}));if(M.length)H.forEach(T=>{nums[T.id].morts=M.map(m=>Object.assign({},m,{moi:S.multi?m.cid===T.id:m.moi}))})} /* LABO (15/12) : les morts de la journée, en portrait gris à la une */
   H.forEach(T=>{const res=matchDe[T.id];if(res)missionsApres(S,T,res,mes[T.id],optsDe(res.dom===T.id?res.ext:res.dom),res.dom===T.id?0:1)});
   S.jour++;H.forEach(T=>{const g=G(S,T);g.choix.pot=false;g.choix.marque=null});
   if(po){const fin=suitePO(S,resultats);H.forEach(T=>{nums[T.id].po=vuePO(S,T,jour);if(fin)nums[T.id].poFin=vuePOFin(S,T)});if(fin){S.fini=true;passerIntersaison(S);pepiteLanterne(S,nums)}H.forEach(T=>{nums[T.id].solde=T.or})}

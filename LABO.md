@@ -760,3 +760,5 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - **A, décisions par défaut** (onglet Match ; la ligne Équipe retirée à la demande de Juju : elle doublait l'onglet Équipe) : 1. Plan de jeu (le plan gardé de la semaine d'avant ; la roue s'ouvre avec « Changer de plan »), 2. Consigne. Marquage, arbitre, ordres aux joueurs et mi-temps passent dans « Ordres avancés », replié.
 - **Entraînement en un seul choix** : Conseillé (recalculé à chaque journée, repos sous 55 de forme), Tout au repos (une journée, puis retour au conseillé), Au cas par cas (l'ancien écran). Toucher un joueur passe en « au cas par cas ». Nouvelle partie : « Conseillé » d'office. Donnée : `entrMode` dans `G(S,T)` ; en ligue il faudra l'ajouter aux ordres envoyés au serveur au moment du passage.
 - **B, moins à lire** : onglet Équipe, un seul chiffre net du vestiaire et les deux états qui pèsent le plus (détail replié) ; fiche du joueur, spécialité, trait et capacité de stage réunis dans « Son atout ». Les sponsors : déjà fait (seuls les 4 nouveaux sont proposés).
+
+- 15/12 : les morts de la journée en portrait gris à la une de la gazette (essai).
