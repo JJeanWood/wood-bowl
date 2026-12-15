@@ -2686,3 +2686,4 @@ html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-h
 .gazette .courrier-ecrire summary{cursor:pointer;font-weight:700;color:#4a3214;min-height:44px;display:flex;align-items:center}
 .gazette .courrier-ecrire textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:1px solid #7a5a10;border-radius:4px;background:#fbf4e2;color:#2a2117;font:inherit}
 .gazette .courrier-ecrire .discret{color:#2a2117;border-color:#7a5a10;background:#efe3c4}
+.gazette .une-tete{margin:8px 0 12px}.gazette .une-tete .homme-carte{margin-top:0}
