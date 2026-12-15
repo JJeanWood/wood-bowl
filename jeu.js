@@ -554,7 +554,7 @@ function uneCanvas(g){return new Promise(ok=>{
     x.font='italic 30px '+FX;x.fillText('Le journal officiel du Wood Bowl, qui frappe avant de poser les questions',W/2,200,W-100);
     x.fillRect(50,226,W-100,6);x.fillRect(50,240,W-100,2);
     x.font='600 30px '+FE;x.textAlign='left';x.fillText(('SAISON '+g.saison+' · '+(g.amical?'MATCH AMICAL':g.po&&g.po.tour?'SEMAINE DU GOURDIN':'JOURNÉE '+g.jour)).toUpperCase(),56,282);
-    x.textAlign='right';x.fillText('PRIX : 2 SOUS',W-56,282);x.fillRect(50,300,W-100,2);
+    x.textAlign='right';if(noelTheme())x.fillStyle='#9a2b1c';x.fillText(noelTheme()?'✦ ÉDITION DE NOËL ✦':'PRIX : 2 SOUS',W-56,282);x.fillStyle=encre;x.fillRect(50,300,W-100,2);
     /* le titre */
     x.textAlign='center';let y=385;const TL=lignes(a.titre,W-120,'700 68px '+FT).slice(0,3);TL.forEach(l=>{x.font='700 68px '+FT;x.fillText(l,W/2,y,W-100);y+=78});
     /* le score */
@@ -615,7 +615,12 @@ function friseMatch(g){const E=frisePoints(g);if(!E.length)return'';const N=fris
   return'<div class="frise" aria-label="Le match en un coup d\'œil">'+ligne(true,N.nous)+ligne(false,N.eux)+'<div class="fr-axe"><span>1re</span><span>mi-temps</span><span>80e</span></div><div class="fr-leg"><span><i class="fr-e fr-but">●</i> but</span><span><i class="fr-e fr-bl">✚</i> civière</span><span><i class="fr-e fr-jaune"></i> jaune</span><span><i class="fr-e fr-rouge"></i> rouge</span></div></div>'}
 /* LABO (15/12) : en ligue, chaque ami peut écrire une courte lettre (140 caractères) par journée ; elle paraît dans la gazette du prochain match */
 function courrierForm(){const deja=S.courrierJ===S.jour;return'<details class="courrier-ecrire"><summary>Écrire au courrier des lecteurs</summary><p class="note-gz">'+(deja?'Votre lettre est partie : elle paraîtra après le prochain match. Vous pouvez la remplacer.':'Une lettre par journée, 140 caractères au plus. Elle paraîtra après le prochain match, signée de votre pseudo.')+'</p><textarea id="courrier-txt" maxlength="140" rows="3"></textarea><button class="discret" data-act="courrier">Envoyer la lettre</button></details>'}
+/* LABO (15/12) : le thème de Noël, quelques touches de saison (seulement quand il est choisi) */
+const noelTheme=()=>essai()&&typeof themeActuel==='function'&&themeActuel()==='fete-noel';
+const NOEL_GASPARD=['Et que le Père Gourdin vous apporte une défense, à défaut d\'autre chose.','De mon temps, à Noël, on jouait dans la neige jusqu\'aux genoux, et personne ne se plaignait.','Joyeux Noël quand même, et que le Père Gourdin garde vos chevilles.'];
+const NOEL_HORO=['Une chaussette pleine de charbon vous attend. Ou pleine de buts. Le Père Gourdin n\'a pas encore décidé.','Évitez le vin chaud avant le coup d\'envoi. Après, c\'est vous qui voyez.','Un cadeau inattendu arrive par le marché. Vérifiez qu\'il n\'a pas de cornes.'];
 function rubriquesHTML(r){if(!r)return'';let h='';
+  if(noelTheme()&&r.chron&&!r._noel){const k=(r.chron.texte||'').length;r=Object.assign({},r,{_noel:1,chron:Object.assign({},r.chron,{texte:r.chron.texte+' '+NOEL_GASPARD[k%NOEL_GASPARD.length]}),horo:(r.horo||[]).concat([['Spécial Noël',NOEL_HORO[k%NOEL_HORO.length]]])})}
   if(r.chron)h+='<h3 class="rub">Le billet du Vieux Gaspard</h3><div class="billet"><p class="lettrine">'+esc(r.chron.texte)+'</p><p class="billet-sig">— '+esc(r.chron.sig)+'</p></div>';
   if(r.courrier&&r.courrier.length||(S&&S.enLigue))h+='<h3 class="rub">Le courrier des lecteurs</h3><div class="courrier">'+(r.courrier||[]).map(l=>'<div class="lettre-l'+(l.ami?' ami':'')+'"><p>« '+esc(l.txt)+' »</p><p class="lettre-sig">— '+esc(l.de)+(l.lieu?', '+esc(l.lieu):'')+'</p>'+(l.rep?'<p class="lettre-rep">'+esc(l.rep)+'</p>':'')+'</div>').join('')+'</div>'+(S&&S.enLigue&&window.LigueSolo&&LigueSolo.courrier?courrierForm():'');
   if(r.horo&&r.horo.length)h+='<h3 class="rub">L\'horoscope du Wood Bowl</h3><p class="note-gz">Prédictions garanties par la voyante de la buvette, remboursées en tourte.</p><ul class="horo">'+r.horo.map(([p,t])=>'<li><b>'+esc(p)+'</b> '+esc(t)+'</li>').join('')+'</ul>';
@@ -624,7 +629,7 @@ function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
   /* 1. La une */
-  let une='<div class="manchette"><div class="titre">L\'Écho du Gourdin</div><div class="devise">Le journal officiel du Wood Bowl, qui frappe avant de poser les questions</div></div>'
+  let une='<div class="manchette"><div class="titre">L\'Écho du Gourdin</div><div class="devise">Le journal officiel du Wood Bowl, qui frappe avant de poser les questions</div>'+(noelTheme()?'<div class="edition-noel">✦ Édition de Noël ✦</div>':'')+'</div>'
     +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':g.po&&g.po.tour?'Semaine du Gourdin · '+(g.po.tour===1?'premier tour':'dernier tour'):'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
   if(g.po&&g.po.dernier){const d=g.po.dernier;une+='<p class="surtitre">'+esc(d.lab)+(d.v?' · '+esc(d.v)+(d.pen?' passe en prolongation':' passe'):' · match aller')+'</p>'}
@@ -1486,7 +1491,8 @@ function carnetSemaine(){const L=feuilleDeMatch(true),rang=x=>x.startsWith('<li 
   if(decLigue()){const p=DEC_L.filter(x=>x.j<=(S.jour||0)).pop();if(p){const[a,b]=(p.b||'').split(':');T.unshift('<li class="nouveau"><span><b>Nouveau cette semaine :</b> '+p.t+'</span>'+(p.b?'<button class="discret or" data-act="'+(b?(a==='club'?'vue-club':'sous-vue'):'vue')+'" data-v="'+(b?(a==='club'?b:p.b):a)+'">Voir</button>':'')+'</li>')}} /* LABO (15/12) : découverte progressive en ligue */
   if(S.evt&&!S.evt.fait)T.unshift('<li class="alerte"><span>Une lettre attend votre réponse : <b>'+esc(S.evt.titre)+'</b></span><button class="discret or" data-act="aujVoir" data-v="evt">Lire</button></li>');
   const nV=essai()?2:3,vis=carnetTout?T:T.slice(0,nV),reste=T.length-vis.length; /* LABO (15/12) : deux lignes visibles, le reste d'un toucher */
-  return'<section class="bloc carnet"><div class="carnet-t"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Cette semaine</b><small>'+(nA?'<span class="fp-r">'+pl(nA,'chose à régler','choses à régler')+'</span>':'<span class="fp-v">✓ équipe prête</span>')+'</small></div><button class="discret or coach" data-act="coach">Régler comme le coach</button></div>'
+  const noel=noelTheme()?'<p class="carnet-noel">'+['Barnabus a mis son bonnet à pompon. Il dit que ça porte bonheur.','Barnabus a accroché une guirlande aux poteaux. L\'arbitre a pris ça pour une provocation.','Barnabus distribue du vin chaud. Avec modération, dit-il, en se resservant.'][(S.jour||0)%3]+'</p>':'';
+  return'<section class="bloc carnet">'+noel+'<div class="carnet-t"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Cette semaine</b><small>'+(nA?'<span class="fp-r">'+pl(nA,'chose à régler','choses à régler')+'</span>':'<span class="fp-v">✓ équipe prête</span>')+'</small></div><button class="discret or coach" data-act="coach">Régler comme le coach</button></div>'
     +(vis.length?'<ul class="carnet-l">'+vis.join('')+'</ul>':'<p class="note" style="margin:6px 0 0">Rien à faire : '+(S.enLigue?'le match se jouera à l\'heure prévue.':'il ne reste qu\'à jouer.')+'</p>')
     +(reste>0?'<button class="lien petit" data-act="carnetTout">'+pl(reste,'autre conseil','autres conseils')+' ›</button>':carnetTout&&T.length>nV?'<button class="lien petit" data-act="carnetTout">Moins</button>':'')
     +(obj.length&&(!essai()||carnetTout)?'<ul class="carnet-l obj">'+obj.join('')+'</ul>':'')+ligneDefi()+(()=>{const ap=aApprendre();return ap?'<div class="carnet-app"><span>💡 '+ap[1]+'</span>'+ap[3]+'<button class="lien petit" data-act="apprisOk" data-v="'+ap[0]+'" aria-label="C\'est vu">✕</button></div>':''})()+'</section>'}

@@ -2687,3 +2687,11 @@ html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-h
 .gazette .courrier-ecrire textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:1px solid #7a5a10;border-radius:4px;background:#fbf4e2;color:#2a2117;font:inherit}
 .gazette .courrier-ecrire .discret{color:#2a2117;border-color:#7a5a10;background:#efe3c4}
 .gazette .une-tete{margin:8px 0 12px}.gazette .une-tete .homme-carte{margin-top:0}
+/* ===== LABO (15/12) : le thème de Noël, touches de saison ===== */
+@keyframes neige-tombe{from{background-position:0 0,26px 30px,10px 44px}to{background-position:0 104px,26px 170px,10px 154px}}
+html.labo.theme-fete-noel body::before{animation:neige-tombe 24s linear infinite;will-change:background-position}
+@media (prefers-reduced-motion:reduce){html.labo.theme-fete-noel body::before{animation:none}}
+.gazette .edition-noel{margin-top:4px;font-family:var(--etroit);font-weight:700;letter-spacing:.18em;font-size:12px;color:#8a1f18;text-transform:uppercase}
+.carnet-noel{margin:0 0 8px;font-size:13.5px;font-style:italic;color:var(--creme)}
+html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.10),transparent);border-color:#d63a2f}
+.tournant .tq-pts{color:#2f6418}.tournant.contre .tq-pts{color:#9a3420}

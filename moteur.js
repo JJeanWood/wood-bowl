@@ -2855,6 +2855,7 @@ function tirerEvenement(S,M){
    Une petite décision à deux options à chaque journée (si aucun autre rebondissement ne tombe), tirée d'une grande réserve,
    sans repasser les mêmes trop souvent. Effets modestes : quelques po, un peu de forme, de camaraderie ou de ferveur. */
 const PETITS=[
+ {id:'noel',titre:'Le Père Gourdin passe au vestiaire',t:(p,T)=>'Un vieux bonhomme à barbe blanche, gourdin sur l\'épaule, frappe au vestiaire avec une hotte pleine. Il propose à '+p.nom+' de tirer un cadeau, ou de lui offrir une chope.',oui:'Tirer un cadeau',non:'Lui offrir une chope (1 po)',o:(S,T,p)=>{if(R()<.7){pForme(p,8);camar(p,2);return p.nom+' déballe des chaussettes en laine de troll : +8 de forme, et tout le vestiaire rit (+camaraderie).'}pForme(p,-3);return'Un morceau de charbon. '+p.nom+' boude un peu (−3 de forme).'},n:(S,T,p)=>{if(T.or>=1)T.or-=1;pPop(T,1);pVest(T).forEach(q=>camar(q,1));return'Le Père Gourdin lève sa chope à votre club. Le public apprécie (+1 de ferveur, −1 po, +camaraderie).'}},
  {id:'interview',titre:'Une interview pour L\'Écho du Gourdin',t:(p,T)=>'Un journaliste veut une interview de '+p.nom+'. Ça plaît au public, mais ça fatigue.',oui:'Accepter',non:'Refuser',o:(S,T,p)=>{pPop(T,2);pForme(p,-5);return'Le public adore. '+p.nom+' a parlé deux heures (−5 de forme, +2 de ferveur).'},n:(S,T,p)=>'Le journaliste repart bredouille. La gazette vous trouve un peu fermés.'},
  {id:'potion',titre:'Le sorcier ambulant',t:(p,T)=>'Un sorcier propose une potion « revigorante » pour '+p.nom+', 6 po.',oui:'Acheter (6 po)',non:'Le chasser',o:(S,T,p)=>{if(T.or<6)return'Pas assez d\'or.';T.or-=6;if(R()<.75){pForme(p,12);return'Ça pétille, ça marche : +12 de forme pour '+p.nom+'.'}pForme(p,-4);return'La potion avait un goût de chaussette. '+p.nom+' a vomi (−4 de forme).'},n:()=>'Le sorcier maudit votre club en partant. Personne n\'y croit. Presque.'},
  {id:'augmentation',titre:'Une demande d\'augmentation',t:(p,T)=>p.nom+' estime mériter 1 po de plus par match.',oui:'Accepter (+1 po par match)',non:'Refuser',o:(S,T,p)=>{p.sal=(p.sal||1)+1;camar(p,4);return p.nom+' est ravi'+(p.sexe==='f'?'e':'')+'. Salaire : '+p.sal+' po par match.'},n:(S,T,p)=>{camar(p,-3);return p.nom+' fait la tête (camaraderie en baisse).'}},
@@ -2900,7 +2901,10 @@ const PETITS=[
 const pVest=T=>T.joueurs.filter(p=>!p.mort&&!p.temp);
 const pForme=(p,n)=>{if(p)p.forme=clamp((p.forme||70)+n,5,100)};
 const pPop=(T,n)=>{T.pop=clamp((T.pop||40)+n,0,100)};
-function tirerPetit(S,T,g){const vus=g.petitsVus||[];const L=PETITS.filter(x=>!vus.includes(x.id));const x=pick(L.length?L:PETITS);const J=pVest(T);if(!J.length)return null;
+/* LABO (15/12) : le petit événement de Noël n'existe qu'en décembre (date réelle) : le moteur tourne aussi sur le serveur,
+   qui ignore le thème choisi sur chaque téléphone ; décembre vaut pour tous les clubs de la ligue en même temps. Poids faible. */
+const noelReel=()=>{try{return new Date().getMonth()===11}catch(e){return false}};
+function tirerPetit(S,T,g){const vus=g.petitsVus||[];const L=PETITS.filter(x=>!vus.includes(x.id)&&(x.id!=='noel'||(essai()&&noelReel()&&R()<.35)));const x=pick(L.length?L:PETITS);const J=pVest(T);if(!J.length)return null;
   const p=pick(J),q=pick(J.filter(o=>o!==p))||null;g.petitsVus=vus.concat(x.id).slice(-25);
   return{k:'petit',id:x.id,titre:x.titre,pid:p.id,texte:x.t(p,T,q),oui:x.oui,non:x.non}}
 /* LABO (15/12) : chaque choix d'un petit événement a un léger effet ; ceux qui n'en avaient pas en reçoivent un ici */
