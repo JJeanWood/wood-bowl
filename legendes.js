@@ -148,5 +148,10 @@ function creerLegende(S,L){
   return p;
 }
 /* une légende libre, au hasard (on peut filtrer par peuple ou par poste) */
-function tirerLegende(S,filtre){const L=legendesLibres(S).filter(l=>!filtre||filtre(l));return L.length?creerLegende(S,pick(L)):null}
+function tirerLegende(S,filtre){const L=legendesLibres(S).filter(l=>!filtre||filtre(l));if(!L.length)return null;const p=creerLegende(S,pick(L));if(p&&S)S._legS=S.saison;return p} /* _legS : saison où une légende s'est présentée */
+/* LABO (15/12) : au moins une légende par saison. À mi-saison, si aucune ne s'est encore présentée, la prochaine fournée du marché en contient une. */
+const legendeGarantie=S=>essai()&&S&&S.phase==='saison'&&S._legS!==S.saison&&(S.jour||0)>=Math.ceil(((S.calendrier||[]).length||14)/2);
 const aPouvoir=(liste,pv)=>liste.some(p=>p.pv===pv&&!p.temp);
+
+/* LABO (15/12) : le pouvoir de l'Avatar dit ce qu'il gagne quand il dévore */
+if(typeof essai==='function'&&essai()&&POUVOIRS.avatar)POUVOIRS.avatar.desc="+4 % en attaque pour toute l'équipe, et parfois un but que personne n'a vu venir. Mais il a faim : environ un match sur six, il dévore l'âme d'un joueur de son propre club, et il en sort plus fort (+3 sur chacune de ses notes).";

@@ -107,7 +107,7 @@ function vieillir(S){
   S.teams.forEach(T=>{
     const partent=[];
     T.joueurs.forEach(p=>{
-      if(p.mort)return;assurerCarriere(p);
+      if(p.mort||p.krom)return;assurerCarriere(p); /* LABO (15/12) : Krom ne vieillit pas */
       /* ceux qui avaient annoncé leur dernière saison s'en vont */
       delete p.vendetta;delete p.malpays;delete p.offreS;
       if(p.retraite){if(estH(T)&&!S.multi&&((p.saisons||0)>=5||p.tab||p.leg)){(S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,leg:!!p.leg,club:T.court,s:S.saison})}partent.push(p);return}
@@ -198,6 +198,7 @@ function cadreDe(S,p,vu){
   else if(p.h||p.brume){const ex=CACHE_IDS.filter(k=>p.h&&p.h[k]>=85);if(ex.some(k=>revele(S,k)))s='atout';else if(ex.length||p.brume)s='brume'}
   /* le cadre montre TOUJOURS le niveau ; une pierre au coin signale le reste (la légende garde son cadre doré) */
   const mg=p.poste==='Magicien'?' cad-mage':''; /* LABO : un magicien se reconnaît à son cadre étoilé */
+  if(essai()&&p.mythe)return{tier:t,spe:'leg',cls:'cad-mythe'}; /* LABO (15/12) : le cadre mythique, au-dessus du légendaire (l'Avatar du Chaos, Barnabus) */
   return{tier:t,spe:s,cls:(s==='leg'?'cad-leg':'cad-'+t.k+(s?' pierre pierre-'+s:''))+mg};
 }
 

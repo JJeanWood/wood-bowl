@@ -841,10 +841,10 @@ i.mini-img{width:26px;height:26px;margin-right:6px}
 .coupe-ordre{border-left:4px solid var(--or)}
 /* ---------- Profil caché ---------- */
 .savoir.cache .pc{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
-.savoir.cache .pips{color:#16643a;font-weight:700;letter-spacing:1px}
+.savoir.cache .pips{color:#0f5530;font-weight:700;letter-spacing:1px}
 .savoir.cache .pips i{font-style:normal;opacity:.25}
 .savoir.cache .pips.n0,.savoir.cache .pips.n1{color:#9b2c12}
-.savoir.cache .pc-inc{color:#6b5d48;font-style:italic}
+.savoir.cache .pc-inc{color:#4f4230;font-style:italic}
 .puce.cache-bon{border-color:#3fbf74;color:var(--txt-bon)}
 .puce.cache-mal{border-color:#e0412a;color:var(--txt-mal)}
 /* ---------- Avis de décès ---------- */
@@ -2418,7 +2418,290 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .attente{margin:12px 0;padding:10px 12px;border:1.5px dashed var(--or);border-radius:10px;background:rgba(212,160,60,.06)}
 .attente .att-l{display:flex;gap:10px;align-items:center;margin:6px 0}
 .attente .att-l img,.attente .att-l .vig{width:52px;height:52px}
+/* LABO (15/12) : trois décisions par défaut (onglet Match) et l'entraînement en un seul choix */
+.m-tjs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.m-tj{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:16px;background:var(--planche-haut);border:1px solid var(--trait);color:var(--creme);font-size:14px;font-weight:700}
+.m-tj-po{font-family:var(--etroit);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.m-tj-po.p-cogneur{color:#e0705a}.m-tj-po.p-coureur{color:#7fcf7f}.m-tj-po.p-passeur{color:#7fb8e8}.m-tj-po.p-pilier{color:#e8c040}.m-tj-po.p-magicien{color:#c9a3e8}
+.m-tj-fo{width:8px;height:8px;border-radius:50%;display:inline-block}
+.m-tj-fo.b{background:#7fcf7f}.m-tj-fo.m{background:#e8c040}.m-tj-fo.f{background:#e0705a}
+.m-eq .ligne-boutons{margin-top:6px}
+.m-plan-l{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:16px}
+.m-plan-l .discret{margin-left:auto}
+.m-adv-b{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;color:var(--creme);text-align:left;cursor:pointer}
+.m-adv-b small{color:var(--creme-sourde);font-size:13px}
+.m-adv-b .m-chev{margin-left:auto}
+.e-mode .seg{margin-top:6px}
+.e-det summary small{color:var(--creme-sourde);font-weight:400;margin-left:6px}
+.vest-net{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:2px 0 6px;font-size:15px}
+.vest-det{margin-top:8px}
+.savoir.atout b{color:#3a1a10}
+.atout-niv{color:var(--creme-sourde);font-size:.9em}
+/* LABO (15/12) : les morts de la journée à la une de la gazette */
+.une-morts{margin:10px 0;padding:8px;border:2px solid #1c1a17;background:rgba(0,0,0,.08);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.une-morts-t{display:block;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin-bottom:6px;color:#1c1a17}
+.une-morts-l{display:flex;flex-wrap:wrap;gap:10px}
+.une-mort{margin:0;width:84px;text-align:center}
+.une-mort img{width:84px;height:84px;object-fit:cover;display:block;border:3px solid #1c1a17;filter:grayscale(1) contrast(1.1) brightness(.9);box-shadow:inset 0 0 0 1px #fff3}
+.une-mort figcaption{font-size:12px;line-height:1.2;margin-top:4px;color:#1c1a17}
+.une-mort figcaption b{display:block}.une-mort figcaption small{opacity:.75}
+.une-mort.moi img{border-color:#7a5a10}
 
 /* 15/12 : la validation du coup d'envoi, en version courte dans la barre du bas (ligue entre amis) */
 .lg-barre .lg-barre-l{max-width:512px;margin:0 auto 6px;text-align:center;font-size:14px;color:var(--creme)}
 .lg-barre .lg-barre-ok{max-width:512px;margin:0 auto;text-align:center;font-weight:700;color:#7fcf7f;background:rgba(20,40,24,.92);border:1px solid #3f9b4f;border-radius:12px;padding:8px 10px;font-size:14px}
+.ligne-marche.misee{border-color:#3f9b4f;background:rgba(63,155,79,.08)}
+.lg-ench-t{margin:6px 2px 8px}
+/* LABO (15/12) : l'onglet Club allégé */
+.qm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--trait);color:var(--creme-sourde);font:700 12px var(--etroit);vertical-align:middle;cursor:help;margin-left:2px}
+.caisse-g .cg-l{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.caisse-g .cg-l .num{font-size:34px;color:var(--or)}.caisse-g .cg-l .num.dette{color:#f09595}
+.caisse-g .cg-s{font-size:15px}
+.ligne-c{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tuile{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--trait);border-radius:8px;background:var(--planche-haut)}
+.tuile .tu-i{font-size:24px;line-height:1}.tuile b{font-size:14.5px;line-height:1.2}.tuile .tu-c{font-size:13px;color:var(--creme-sourde);flex:1}
+.tuile .discret{margin-top:4px}
+.jauges-c .jc{display:grid;grid-template-columns:1fr 1.2fr auto;align-items:center;gap:8px;margin:4px 0}
+.jauges-c .jc .ferveur{margin:0}.jauges-c .jc b{min-width:26px;text-align:right}
+.jauges-c .jc-t{font-size:14px}
+.staff-c .sc-r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--trait)}
+.staff-c .sc-r:first-child{border-top:0}
+.staff-c .sc-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.staff-c .sc-t{font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:var(--or)}
+.staff-c .sc-b{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.sc-cands{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;padding:8px;border-radius:8px;background:rgba(0,0,0,.18)}
+.sc-c{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"n b b b" "e e p btn";gap:2px 8px;align-items:center}
+.sc-c .niv{grid-area:n}.sc-c b{grid-area:b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc-c small{grid-area:e;color:var(--creme-sourde);font-size:12.5px}
+.sc-c .sc-p{grid-area:p;display:flex;flex-direction:column;align-items:flex-end;font-weight:800;line-height:1.1}.sc-c .sc-p small{font-weight:400;font-size:11px}
+.sc-c .discret{grid-area:btn}
+.stade-c .st-r{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--trait)}
+.stade-c .st-r:first-child{border-top:0}
+.stade-c .st-c{display:flex;flex-direction:column}
+.club-pli{margin-top:8px}
+/* LABO (15/12) : le carnet de la semaine et la lettre */
+.carnet{border:1px solid var(--or);border-radius:10px;padding:10px 12px;background:linear-gradient(180deg,rgba(245,197,24,.08),transparent)}
+.carnet-t{display:flex;align-items:center;gap:10px}
+.carnet-t img{border-radius:50%;border:2px solid var(--or);flex:none}
+.carnet-t div{display:flex;flex-direction:column;flex:1;min-width:0}.carnet-t b{font-size:16px}.carnet-t small{font-size:13px}
+.carnet-t .coach{flex:none;font-size:13px;padding:6px 10px}
+.carnet-l{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
+.carnet-l li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
+.carnet-l li.alerte{border-left:3px solid #e0705a}.carnet-l li.conseil,.carnet-l li.idee{border-left:3px solid var(--or)}.carnet-l li.calc{opacity:.7}
+.carnet-l li .discret{flex:none}
+.carnet-l.obj li{background:none;padding:2px 0;font-size:13px;color:var(--creme-sourde)}
+.fiche.lettre{background:#efe3c4;color:#2a2117;border:3px double #7a5a10}
+.fiche.lettre h2{color:#2a2117}.fiche.lettre .lettre-k{font-family:var(--etroit);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a5a10}
+.fiche.lettre .actions{display:flex;flex-direction:column;gap:8px}.fiche.lettre .gros.sec{background:#3a2e22;color:#efe3c4}
+.fiche.lettre .lien{display:block;margin:10px auto 0;color:#7a5a10}
+.fiche.lettre .gros{min-height:0;height:auto;padding:12px 10px;font-size:17px}
+nav.onglets.cinq div{grid-template-columns:repeat(5,1fr)}
+/* LABO (15/12) : galerie des légendes */
+.galerie{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.galerie.mur-g{grid-template-columns:repeat(3,1fr)}
+.gal-c{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:4px;border:1px solid var(--trait);border-radius:8px;background:var(--planche-haut);color:var(--creme);font:inherit;text-align:center;cursor:pointer;min-width:0}
+.gal-c img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;display:block}
+.gal-c b{font-size:12.5px;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal-c small{font-size:10.5px;color:var(--creme-sourde);line-height:1.1}
+.gal-c.grand{border-color:var(--or)}
+.gal-c.cachee{justify-content:center;cursor:default;opacity:.7}.gal-c.cachee .sil{font:800 26px var(--etroit);color:var(--creme-sourde)}
+.stade-c .st-c small{font-size:13px;color:var(--creme);line-height:1.3}.stade-c .st-c small.st-n{color:var(--creme-sourde)}
+
+/* 15/12 : dans la gazette (papier crème), les petits titres en brun foncé, lisibles */
+.gazette .t,.choix-comptes .t{color:#4a3214}
+/* LABO (15/12) : gazette, le match en un coup d'œil, le billet du Vieux Gaspard, l'horoscope (encre sur papier, toujours lisible) */
+.gazette .frise{margin:8px 0 12px;padding:8px 10px 6px;border:1px solid rgba(29,27,24,.35);background:rgba(255,255,255,.25);font-family:var(--etroit);color:var(--encre)}
+.gazette .fr-l{display:grid;grid-template-columns:minmax(70px,26%) 1fr;align-items:center;gap:8px;height:24px}
+.gazette .fr-n{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.gazette .fr-t{position:relative;height:2px;background:rgba(29,27,24,.35)}
+.gazette .fr-t::after{content:'';position:absolute;left:50%;top:-9px;width:1px;height:20px;background:rgba(29,27,24,.45)}
+.gazette .fr-e{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-weight:800;line-height:1;color:var(--encre);font-size:14px}
+.gazette .fr-bl,.gazette .fr-mort{color:#8b2316;font-size:15px}
+.gazette .fr-jaune,.gazette .fr-rouge{width:8px;height:12px;border:1px solid var(--encre);border-radius:1px}
+.gazette .fr-jaune{background:#c9971b}.gazette .fr-rouge{background:#9a2b1c}
+.gazette .fr-axe{display:grid;grid-template-columns:minmax(70px,26%) 1fr 1fr 1fr;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#4a3214;margin-top:2px}
+.gazette .fr-axe span:nth-child(1){grid-column:2;text-align:left}.gazette .fr-axe span:nth-child(2){text-align:center}.gazette .fr-axe span:nth-child(3){text-align:right}
+.gazette .fr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#4a3214;margin-top:4px}
+.gazette .fr-leg span{display:inline-flex;align-items:center;gap:4px}
+.gazette .fr-leg .fr-e{position:static;transform:none;display:inline-block}
+.gazette .billet{border-left:3px double #4a3214;padding:2px 0 2px 12px;margin:6px 0 14px}
+.gazette .billet p{margin:0 0 6px}.gazette .billet-sig{font-style:italic;text-align:right;color:#4a3214;font-size:14px}
+.gazette .horo{list-style:none;margin:6px 0 0;padding:0}
+.gazette .horo li{padding:5px 0;border-bottom:1px dotted rgba(29,27,24,.35);font-size:15px}
+.gazette .horo li b{font-family:var(--etroit);text-transform:uppercase;letter-spacing:.05em;margin-right:6px;color:#4a3214}
+.gazette .note-gz{font-style:italic;font-size:13.5px;color:#4a3214;margin:0 0 4px}
+/* LABO (15/12) : prise en main */
+.guide1{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1f1710;color:#f3e6c8;border:2px solid var(--or);border-radius:12px;box-shadow:0 6px 24px #000a}
+.guide1 img{border-radius:50%;border:2px solid var(--or);flex:none}.guide1 p{margin:0;flex:1;font-size:15px;line-height:1.35}
+.guide1 .lien{color:#d9c79e;flex:none}
+.guide1-halo{position:fixed;z-index:59;pointer-events:none;border:3px solid var(--or);border-radius:12px;box-shadow:0 0 0 4px #f5c51855,0 0 22px #f5c518aa;animation:guidePulse 1.4s ease-in-out infinite;display:none}
+@keyframes guidePulse{50%{box-shadow:0 0 0 8px #f5c51822,0 0 30px #f5c518}}
+.xp{display:flex;align-items:center;gap:8px;margin:6px 0}
+.xp-l{font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:12.5px;min-width:74px}
+.xp-b{position:relative;flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);border:1px solid var(--trait);overflow:hidden}
+.xp-b i{position:absolute;left:0;top:0;bottom:0;background:var(--c,#e9b949);border-radius:6px}
+.xp-b i.monte{animation:xpMonte 1.4s .4s ease-out both}
+@keyframes xpMonte{from{width:var(--a)}to{width:var(--b)}}
+.xp-b em{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.55)}
+.fiche.xp-fiche{text-align:center}.fiche.xp-fiche .xp{margin:16px 0}
+.carnet-l li.nouveau{border-left:3px solid #7fb8e8}
+.carnet-app{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 8px;border-radius:6px;background:rgba(127,184,232,.12);font-size:14px}
+.carnet-app span{flex:1}.carnet-app .discret{flex:none}
+nav.onglets button.nouveau{position:relative}nav.onglets button.nouveau::after{content:'Nouveau';position:absolute;top:2px;right:4px;font-size:9px;letter-spacing:0;background:#3f7fbf;color:#fff;border-radius:6px;padding:1px 4px}
+.lg-case{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:15px}.lg-case small{display:block;color:var(--creme-sourde)}
+.sigc-niv.xpn{display:block;width:100%}.sigc-niv.xpn .xp-l{min-width:0;font-size:11px}
+/* LABO (15/12) : les cartes d'accueil d'un ami qui entre dans la ligue */
+.fiche.accueil-lg{max-width:360px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.accueil-lg .acc-k{font-family:var(--etroit);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--creme-sourde)}
+.accueil-lg .acc-img{width:150px;height:150px;object-fit:cover;border-radius:10px;border:2px solid var(--or);box-shadow:0 2px 8px #0008}
+.accueil-lg .acc-t{font-size:19px;color:var(--creme);line-height:1.25}
+.accueil-lg .acc-x{margin:0;font-size:15px;color:var(--creme);line-height:1.4}
+.accueil-lg .acc-pts{display:flex;gap:6px;margin:4px 0}.accueil-lg .acc-pts i{width:8px;height:8px;border-radius:50%;background:var(--trait)}.accueil-lg .acc-pts i.on{background:var(--or)}
+.accueil-lg .acc-b{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:4px}
+
+/* ===== LABO (15/12) : le cadre MYTHIQUE (Avatar du Chaos, Barnabus), au-dessus du légendaire ===== */
+.cad-mythe{--cad:linear-gradient(120deg,#1a0408,#8a1730 18%,#f2c94c 30%,#5a1470 45%,#d4263f 60%,#f2c94c 72%,#1a0408 90%);background-size:300% 300%;animation:cadre-luit 4s linear infinite,mythe-pulse 2.4s ease-in-out infinite;box-shadow:0 0 0 1px #f2c94c,0 0 10px 2px rgba(212,38,63,.75)}
+@keyframes mythe-pulse{0%,100%{box-shadow:0 0 0 1px #f2c94c,0 0 8px 1px rgba(212,38,63,.6)}50%{box-shadow:0 0 0 2px #ffe08a,0 0 18px 5px rgba(150,30,170,.85)}}
+.c80.mythique{border-color:#d4263f!important;box-shadow:0 0 0 4px #1a0408,0 0 0 8px #8a1730,0 0 0 10px #f2c94c,0 0 36px rgba(212,38,63,.75)}
+.c80.mythique .haut .marque{color:#ffcf5a;letter-spacing:.18em;text-shadow:0 0 8px rgba(212,38,63,.9)}
+@media (prefers-reduced-motion:reduce){.cad-mythe{animation:none}}
+.c80.mythique .haut{background:linear-gradient(90deg,#1a0408,#5a0f1e 50%,#1a0408);border-radius:4px;padding:4px 8px;margin:-2px -2px 6px}
+.c80.mythique .haut .marque{white-space:nowrap}.c80.mythique .haut .peuple{color:#f3e6c8}
+.c80.mythique .haut .peuple{white-space:nowrap;font-size:.85em}
+/* ================= LABO (15/12) : quatre thèmes dans l'esprit de « Fer et sang » =================
+   Même architecture que Fer et sang (panneaux de pierre ou de bois, titres gothiques, gros bouton rouge sang),
+   chaque thème ne change que ses variables : fond, panneaux, accent, police des titres. */
+html.theme-forge{--fond:#0d0806;--planche:#1d1310;--planche-haut:#2b1b14;--trait:#6b3a1f;--creme:#f5e4cc;--creme-sourde:#bfa48b;--or:#ff9d45;--rouge:#c2361a;--bon:#9ed46f;
+  --pa:#2a1a13;--pb:#160d0a;--bd:#5c3018;--ti:#ff9d45;--tf:'New Rocker','Pirata One',serif;--ga:#e0471f;--gb:#7a1a08;--aa:#3a170b;--ab:#170a06;--halo:rgba(255,120,40,.30)}
+html.theme-arene{--fond:#1a1815;--planche:#34312c;--planche-haut:#433f38;--trait:#8a7a5c;--creme:#f4ecda;--creme-sourde:#c4b89c;--or:#ecc985;--rouge:#a5402a;--bon:#a2cf74;
+  --pa:#3d3934;--pb:#26231f;--bd:#8a7a5c;--ti:#ecc985;--tf:'Cinzel','New Rocker',serif;--ga:#b8452c;--gb:#5e1e10;--aa:#46403a;--ab:#24211d;--halo:rgba(236,201,133,.25)}
+html.theme-taverne{--fond:#140a05;--planche:#3a2112;--planche-haut:#4a2b17;--trait:#8a5530;--creme:#f7e6cc;--creme-sourde:#cba57f;--or:#e0975a;--rouge:#9a2f1c;--bon:#a2cf74;
+  --pa:#4a2a16;--pb:#28150a;--bd:#8a5530;--ti:#e0975a;--tf:'Pirata One','New Rocker',serif;--ga:#a83522;--gb:#56170c;--aa:#52301a;--ab:#21110a;--halo:rgba(224,151,90,.25)}
+html.theme-orage{--fond:#090d15;--planche:#141b28;--planche-haut:#1c2536;--trait:#3d4e6c;--creme:#eaeef6;--creme-sourde:#a9b4c8;--or:#ecd96e;--rouge:#c8463a;--bon:#8fd47a;
+  --pa:#1b2435;--pb:#0d121c;--bd:#3a4a66;--ti:#ecd96e;--tf:'New Rocker','Pirata One',serif;--ga:#b8392c;--gb:#5c150f;--aa:#1e2a40;--ab:#0b0f18;--halo:rgba(236,217,110,.20)}
+html.theme-forge body{background:radial-gradient(ellipse at 50% 115%,rgba(255,110,30,.30),transparent 55%),radial-gradient(ellipse at 50% -10%,rgba(194,54,26,.18),transparent 60%),#0d0806;background-attachment:fixed}
+html.theme-arene body{background:radial-gradient(ellipse at 50% -10%,rgba(227,185,108,.16),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 46px),#14110d;background-attachment:fixed}
+html.theme-taverne body{background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,rgba(255,200,140,.025) 0 1px,transparent 1px 7px),radial-gradient(ellipse at 50% 0,rgba(219,166,94,.18),transparent 60%),#120b07;background-attachment:fixed}
+html.theme-orage body{background:linear-gradient(160deg,transparent 46%,rgba(236,217,110,.06) 47%,transparent 48%),radial-gradient(ellipse at 30% -10%,rgba(120,150,210,.22),transparent 60%),#090d15;background-attachment:fixed}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .panneau,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .carte,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .fiche{background:linear-gradient(180deg,var(--pa),var(--pb));border:2px solid var(--bd);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.07),0 8px 18px rgba(0,0,0,.6)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .bloc>h2{font-family:var(--tf);font-style:normal;text-transform:none;font-size:27px;font-weight:400;color:var(--ti);text-shadow:0 2px 0 #000,0 0 10px var(--halo);border-bottom:2px solid var(--bd)}
+html.theme-arene .bloc>h2{font-weight:900;font-size:24px;letter-spacing:.02em}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .bloc>h2::before{background:var(--rouge);width:80px}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .entete::after{background:linear-gradient(90deg,transparent,var(--or) 20%,var(--rouge) 50%,var(--or) 80%,transparent)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .affiche{background:linear-gradient(180deg,var(--aa),var(--ab));border-top:3px solid var(--or)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .affiche .duel{background:none;border:0;font-family:var(--tf);font-style:normal;text-transform:none;color:var(--creme);font-size:30px;text-shadow:0 2px 0 #000}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .seg button,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .discret,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .icone{background:rgba(0,0,0,.35);border:1px solid var(--trait);border-radius:2px}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--or),color-mix(in srgb,var(--or) 60%,#000));color:#160e06;border-color:var(--or)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) button.gros{background:linear-gradient(180deg,var(--ga),var(--gb));border:2px solid var(--or);border-radius:2px;font-family:var(--tf);font-style:normal;text-transform:none;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) nav.onglets{background:linear-gradient(180deg,var(--planche-haut),var(--fond));border-top:2px solid var(--or)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) nav.onglets button[aria-current="page"]{color:var(--or);border-top-color:var(--rouge)}
+/* LABO (15/12) : le bouton sur le papier de la gazette garde un fond d'encre, quel que soit le thème */
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .gazette .discret{background:#1c1a17;border-color:#1c1a17;color:#f3e6c8}
+/* LABO (15/12) : lisibilité sur les thèmes clairs (Pâques, 1er avril) et le coucher de soleil de la Fête de la musique */
+.fp-v{color:var(--txt-bon,#97c459)}.fp-r{color:var(--txt-mal,#f09595)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.b,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.mieux{color:#1f6b3a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.m{color:#7a5600}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.f,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.moins,:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .neg{color:#a3301a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .pos{color:#1f6b3a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .pm.age{color:#4d4438;border-color:rgba(0,0,0,.2)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-s.r1,:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-p{color:var(--rouge-fonce)}
+html.theme-fete-ete body{background:linear-gradient(180deg,#8a3a3a 0,#6e2a52 22%,#3e1a52 52%,#1d0f2a 85%) fixed}
+:is(html.theme-fete-noel,html.theme-fete-stpatrick) .prev .neg{color:#ff9a8a}
+/* LABO (15/12) : Pâques et 1er avril passent en version de nuit (mêmes couleurs vives en accent) : les thèmes clairs restaient illisibles par endroits */
+html.theme-fete-paques{color-scheme:dark;--txt-bon:#8fd47a;--txt-mal:#ff9a9a;--txt-niv0:#c9bcd6;--txt-niv1:#e8def2;--txt-niv3:#9fd8ff;--sur-or:#1a1222;--fond:#1a1424;--planche:#251d33;--planche-haut:#302641;--trait:#5d4a78;--creme:#f6eefb;--creme-sourde:#c4b6d4;--or:#f6a8c4;--rouge:#e36a9a;--rouge-fonce:#7d2149;--laiton:#8fd8c4;--bon:#8fd47a;--moyen:#f7e08a;--mauvais:#ff8a7a;--repere:#8fd8c4}
+html.theme-fete-paques body{background:#1a1424;background-image:radial-gradient(rgba(246,168,196,.10) 1.2px,transparent 1.6px);background-size:12px 12px}
+html.theme-fete-poisson{color-scheme:dark;--txt-bon:#8fd47a;--txt-mal:#ff9a9a;--txt-niv0:#b8c6dc;--txt-niv1:#e2ebf7;--txt-niv3:#9fd8ff;--sur-or:#0d1630;--fond:#0d1630;--planche:#15213f;--planche-haut:#1d2b50;--trait:#3d5488;--creme:#eef4fc;--creme-sourde:#aebfda;--or:#ff7aa8;--rouge:#ff5f95;--rouge-fonce:#9b1849;--laiton:#5bb8f0;--bon:#8fd47a;--moyen:#f2c12e;--mauvais:#ff8a7a;--repere:#5bb8f0}
+html.theme-fete-poisson body{background:#0d1630;background-image:repeating-linear-gradient(-45deg,rgba(91,184,240,.07) 0 12px,transparent 12px 24px)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .panneau,:is(html.theme-fete-paques,html.theme-fete-poisson) .carte,:is(html.theme-fete-paques,html.theme-fete-poisson) .fiche,
+:is(html.theme-fete-paques,html.theme-fete-poisson) .affiche,:is(html.theme-fete-paques,html.theme-fete-poisson) .lj,:is(html.theme-fete-paques,html.theme-fete-poisson) .auj,:is(html.theme-fete-paques,html.theme-fete-poisson) .rapport{background:var(--planche);border-color:var(--trait);color:var(--creme)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .bloc>h2,:is(html.theme-fete-paques,html.theme-fete-poisson) .affiche .duel{color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .bloc>h2 small{color:var(--creme-sourde)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .seg button,:is(html.theme-fete-paques,html.theme-fete-poisson) .discret,:is(html.theme-fete-paques,html.theme-fete-poisson) .icone,
+:is(html.theme-fete-paques,html.theme-fete-poisson) select,:is(html.theme-fete-paques,html.theme-fete-poisson) input[type=text]{background:var(--planche-haut);border-color:var(--trait);color:var(--creme)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .seg button[aria-pressed="true"]{background:var(--or);color:#1a1222;border-color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) nav.onglets{background:var(--planche);border-top-color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) nav.onglets button{color:var(--creme-sourde)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) nav.onglets button[aria-current="page"]{color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .puce.poste{background:var(--moyen);color:#1a1222}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .lj-c .nom{color:var(--creme)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.b,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.mieux,:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .pos{color:#8fd47a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.m{color:#f7e08a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.f,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.moins,:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .neg{color:#ff9a8a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .pm.age{color:#d8cde6;border-color:#ffffff30}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-s.r1,:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-p{color:var(--or)}
+html.theme-fete-poisson .bloc>h2{text-shadow:2px 2px 0 #000}
+/* LABO (15/12) : trois tailles de boutons. Gros (Jouer) ; normal (44 px de haut au moins) ; lien (le dessin ne change pas,
+   mais la zone qu'on peut toucher est agrandie à 44 px par un cadre invisible). */
+html.labo button.discret,html.labo .seg button,html.labo .m-et,html.labo .ligne-boutons button,html.labo select,html.labo .barre-sous button,html.labo .sous button{min-height:44px}
+html.labo button.lien,html.labo .qm,html.labo a.lien-cal,html.labo .classement button.lien{position:relative}
+html.labo button.lien::after,html.labo .qm::after,html.labo a.lien-cal::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%);min-width:44px}
+html.labo .qm::after{left:50%;right:auto;width:44px;transform:translate(-50%,-50%)}
+html.labo .m-pa{min-width:44px;min-height:44px}html.labo .barre-jouer .alertes-jouer{min-height:44px}
+/* LABO (15/12) : onglet Match plus ramassé */
+html.labo .carnet{padding:8px 10px}
+html.labo .carnet-l{gap:4px;margin:6px 0 2px}
+html.labo .carnet-l li{padding:4px 8px;font-size:13.5px;line-height:1.3}
+html.labo .carnet-t .coach{min-height:44px}
+html.labo .m-nv .seg button{font-size:13px;text-transform:none;letter-spacing:0;padding:6px 8px}
+html.labo .m-nv .affiche .duel{font-size:18px}
+html.labo .m-plan-c .effet,html.labo .m-cons .effet{margin:4px 0 0;font-size:13px}
+html.labo .vue>.bloc{margin-bottom:10px}
+.m-pas-vide{margin:4px 2px 0;font-size:13px;color:var(--creme-sourde)}
+html.labo .m-adv-b .t{white-space:nowrap;margin:0}html.labo .m-adv-b small{text-align:right;flex:1}
+
+/* LABO (15/12) : dos de la carte (beige) : étoiles en or foncé ; boutons sombres posés sur la gazette, texte clair */
+.dos .etoiles{color:#5e3f04}
+html.labo .gazette button.discret{background:#1c1a17;border-color:#1c1a17}
+html.labo .gazette button.discret:not(.or){color:#f3e6c8}
+html.theme-fete-ete .cmp.moins,html.theme-fete-ete .note.alerte,html.theme-fete-ete .prev .neg{color:#ffa091}
+html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-height:44px}
+/* ===== LABO (15/12) : les reliques de Krom ===== */
+.rel-past{margin-left:4px;font-size:12px;letter-spacing:1px;color:var(--or)}
+.rel-vitrine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rel-vitrine .rel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 2px;border:1px dashed var(--trait);border-radius:8px;opacity:.75;min-width:0}
+.rel-vitrine .rel.prise{opacity:1;border-style:solid;border-color:var(--or)}
+.rel-vitrine .rel.moi{background:rgba(245,197,24,.12)}
+.rel-vitrine .rel-i{font-size:22px;line-height:1.1;color:var(--or)}
+.rel-vitrine b{font-size:12px;line-height:1.15}
+.rel-vitrine small{font-size:11px;color:var(--creme-sourde);line-height:1.15;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rel-vitrine .rel-e{font-size:10px}
+.rel-log{margin:8px 0 0}
+.rel-gaz{margin:10px 0;padding:8px 10px;border:2px solid #4a3214;background:rgba(74,50,20,.08);color:#2a1d0e}
+.rel-gaz-t{display:block;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:12px;margin-bottom:4px;color:#4a3214}
+.rel-gaz p{margin:2px 0;font-size:14px;line-height:1.35}
+.rel-gaz.reveil{border-color:#7a1020;background:linear-gradient(180deg,rgba(122,16,32,.14),rgba(74,50,20,.06))}
+.rel-gaz.reveil .rel-gaz-t{color:#7a1020;font-size:15px}
+/* ===== LABO (15/12) : le courrier des lecteurs (gazette, papier crème, encre brune) ===== */
+.gazette .courrier{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.gazette .lettre-l{border-left:3px solid #7a5a10;padding:2px 0 2px 10px;color:#2a2117}
+.gazette .lettre-l.ami{border-left-color:#8a1f12;background:rgba(138,31,18,.06)}
+.gazette .lettre-l p{margin:0;font-style:italic;line-height:1.35}
+.gazette .lettre-l .lettre-sig{font-style:normal;font-size:.88em;color:#4a3214;margin-top:2px}
+.gazette .lettre-l .lettre-rep{font-style:normal;font-weight:700;font-size:.88em;color:#5a1a10;margin-top:4px}
+.gazette .courrier-ecrire{margin:4px 0 12px;color:#2a2117}
+.gazette .courrier-ecrire summary{cursor:pointer;font-weight:700;color:#4a3214;min-height:44px;display:flex;align-items:center}
+.gazette .courrier-ecrire textarea{width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:1px solid #7a5a10;border-radius:4px;background:#fbf4e2;color:#2a2117;font:inherit}
+.gazette .courrier-ecrire .discret{color:#2a2117;border-color:#7a5a10;background:#efe3c4}
+.gazette .une-tete{margin:8px 0 12px}.gazette .une-tete .homme-carte{margin-top:0}
+/* ===== LABO (15/12) : le thème de Noël, touches de saison ===== */
+@keyframes neige-tombe{from{background-position:0 0,26px 30px,10px 44px}to{background-position:0 104px,26px 170px,10px 154px}}
+html.labo.theme-fete-noel body::before{animation:neige-tombe 24s linear infinite;will-change:background-position}
+@media (prefers-reduced-motion:reduce){html.labo.theme-fete-noel body::before{animation:none}}
+.gazette .edition-noel{margin-top:4px;font-family:var(--etroit);font-weight:700;letter-spacing:.18em;font-size:12px;color:#8a1f18;text-transform:uppercase}
+.carnet-noel{margin:0 0 8px;font-size:13.5px;font-style:italic;color:var(--creme)}
+html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.10),transparent);border-color:#d63a2f}
+.tournant .tq-pts{color:#2f6418}.tournant.contre .tq-pts{color:#9a3420}
+.carnet.compact{padding:8px 12px}.carnet.compact .carnet-t small .lien{margin-left:2px}
+.marche-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 8px;font-size:14.5px}
+/* LABO (15/12) : marché rangé par poste, filtre de peuple en pastilles */
+.pastilles-peuple{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.pastilles-peuple .pp{min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--trait);background:var(--planche-haut);color:var(--creme);font:600 13.5px var(--etroit);letter-spacing:.02em}
+.pastilles-peuple .pp[aria-pressed="true"]{background:var(--or);color:#1a1208;border-color:var(--or)}
+.plus-filtres{margin:2px 0 8px}.plus-filtres select{margin-top:6px}
+.gp-t{margin:12px 2px 6px;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--creme)}
+.gp-t small{color:var(--creme-sourde);font-weight:600;margin-left:4px}
+.gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--rouge,#b8392c);color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}

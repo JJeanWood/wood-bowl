@@ -323,7 +323,7 @@ function articleDe(S,res,C){
   const SG=S.amicalMasque?[]:(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);
   res.ev.forEach(e=>{while(restes.length&&restes[0].m<=e.m){const x=restes.shift();paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)})}
-    const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0,v:e.v||null});if(e.s)sc=[e.s[0],e.s[1]]});
+    const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0,v:e.v||null,k:essai()&&['jaune','rouge','rouge2'].includes(e.k)?e.k:undefined});if(e.s)sc=[e.s[0],e.s[1]]});
   restes.forEach(x=>paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   if(!res.ev.length)paras.push({m:'',t:"Il ne s'est rien passé. Vraiment rien. Notre envoyé spécial s'est endormi."});
   const chapo=remplir(choisir(S,'chapo',CHAPOS),{n:res.public.toLocaleString('fr-FR'),A:A.court,B:B.court});
@@ -334,7 +334,7 @@ function gazette(S,res,ailleurs,x){
   const A=S.teams[res.dom],B=S.teams[res.ext];const i=res.dom===moi?0:1;
   const f=faitsDuMatch(res);
   const art=articleDe(S,res,C);const chapo=art.chapo;
-  const paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}return q});
+  const paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}if(p.k){q.k=p.k;q.nous=p.c===i}return q});
   const memo=(k,fn)=>C?(C[k]!==undefined?C[k]:(C[k]=fn())):fn();
   const notes=res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)}));
   const cl=classement(S);
@@ -344,7 +344,7 @@ function gazette(S,res,ailleurs,x){
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
   const pq0=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null;
   return{saison:S.saison,jour:x.jour,article:{titre:C?titreM(res):titreDe(S,res,f),score:A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court,chapo,paras,bilan:bilanCasse(res),choix:choixComptes(S,res,i),histo:histoDuel(S,A,B)},
-    analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,notes,homme:hommeDe(S,res,moi),
+    analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,rubriques:essai()&&typeof rubriquesGazette==='function'?(()=>{try{return rubriquesGazette(S,res,x,i)}catch(e){return null}})():null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
     breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,
@@ -372,3 +372,46 @@ Object.assign(GAB,{
   ballet:["À la pause, les elfes de {e} échangent un regard. Sans un mot, ils passent à {t}.","{e} a lu le jeu de {a} pendant quarante minutes. Ils reviennent en {t}, comme une évidence.","À la reprise, {e} danse sur un autre air : {t}."],
   marionnette:["Avant le coup d'envoi, {j} murmure deux mots à son entraîneur. {e} change de plan au dernier moment.","{j} a lu dans le jeu d'en face comme dans un livre ouvert. Le plan de {e} change juste avant le match."]
 });
+
+/* ================= 15/12 : la langue des noms de clubs =================
+   Les gabarits de la gazette insèrent les noms de clubs tels quels. Quand un nom commence par un article
+   (« Les Pigeons fringants », « Le Mur », « La Horde », « L'Ordre ») ou par une voyelle, il faut contracter
+   (« de Les » → « des », « à Le » → « au », « de Orques » → « d'Orques »), et un nom pluriel veut un verbe au pluriel
+   (« Les Pigeons fringants prennent l'avantage »). Corrigé après coup, sur les textes déjà écrits : le hasard n'est pas touché. */
+const VERBES_PL={a:'ont',est:'sont',va:'vont',fait:'font',prend:'prennent',reprend:'reprennent',surprend:'surprennent',tient:'tiennent',obtient:'obtiennent',vient:'viennent',revient:'reviennent',devient:'deviennent',doit:'doivent',peut:'peuvent',reçoit:'reçoivent',
+  bat:'battent',abat:'abattent',combat:'combattent',finit:'finissent',perd:'perdent',attend:'attendent',rend:'rendent',répond:'répondent',repart:'repartent',part:'partent',sort:'sortent',ressort:'ressortent',met:'mettent',remet:'remettent',permet:'permettent',
+  dit:'disent',voit:'voient',revoit:'revoient',sait:'savent',veut:'veulent',suit:'suivent',poursuit:'poursuivent',vit:'vivent',survit:'survivent',court:'courent',réduit:'réduisent',conduit:'conduisent',construit:'construisent',détruit:'détruisent',
+  rétablit:'rétablissent',établit:'établissent',saisit:'saisissent',choisit:'choisissent',réussit:'réussissent',subit:'subissent',agit:'agissent',bâtit:'bâtissent',surgit:'surgissent',envahit:'envahissent',rugit:'rugissent',frémit:'frémissent',franchit:'franchissent',ralentit:'ralentissent',anéantit:'anéantissent',
+  renaît:'renaissent',naît:'naissent',craint:'craignent',rejoint:'rejoignent',atteint:'atteignent',éteint:'éteignent',conquiert:'conquièrent',acquiert:'acquièrent',boit:'boivent',croit:'croient',fuit:'fuient',plaît:'plaisent',
+  'était-il':'étaient-ils','a-t-il':'ont-ils','est-il':'sont-ils','fait-il':'font-ils'};
+const NON_VERBES=new Set(['aucune','une','face','contre','comme','même','entre','encore','seule','toute','cette','quelle','grande','petite','belle','large','pire','simple','rare','propre','autre','chaque','presque','juste','douce']);
+const pluriel=n=>/^Les\s/.test(n)||/^[A-ZÀ-Ý][a-zà-ÿ]{2,}[sx]\s+\S/.test(n); /* « Les Gros Bras », ou un nom de plusieurs mots dont le premier est au pluriel (« Pigeons fringants », « Chiens d'la Casse ») ; « Grignoux » seul reste au singulier */
+const echapRe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function verbePl(v){if(VERBES_PL[v])return VERBES_PL[v];
+  if(/ait$/.test(v))return v.replace(/ait$/,'aient');
+  const m=v.match(/^((?:[snlmtd]'|qu')?)([a-zàâçéèêëîïôûùüÿœ-]+)$/);if(!m)return null;const base=m[2];
+  if(m[1]&&VERBES_PL[base]){const p=VERBES_PL[base];return base==='est'?(m[1]==="n'"?'ne sont':m[1]==="s'"?'se sont':m[1]+p):m[1]+p}
+  if(base.length<3||NON_VERBES.has(base))return null;
+  if(/e$/.test(base))return m[1]+base+'nt';
+  return null}
+function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
+  /* contractions et élisions (les noms et prénoms commencent par une majuscule) */
+  t=t.replace(/\bd'Les\b/g,'des').replace(/\bd'Le /g,'du ').replace(/\bqu'Les\b/g,'que Les').replace(/\bqu'Le /g,'que Le ')
+    .replace(/\bde Les\b/g,'des').replace(/\bDe Les\b/g,'Des').replace(/\bà Les\b/g,'aux').replace(/\bÀ Les\b/g,'Aux')
+    .replace(/\bde Le /g,'du ').replace(/\bDe Le /g,'Du ').replace(/\bà Le /g,'au ').replace(/\bÀ Le /g,'Au ')
+    .replace(/\b(les|des|aux) Les\b/g,'$1').replace(/\b(le|du|au) Le /g,'$1 ').replace(/\b(la) La /g,'$1 ')
+    .replace(/\b([Dd]e|[Qq]ue|[Jj]usque|[Ll]orsque|[Pp]uisque) ([AEIOUÉÈÊÂÎÔÛ])/g,(m,a,b)=>a.slice(0,-1)+"'"+b);
+  /* accord du verbe après un nom de club pluriel */
+  const N=new Set();(S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(n&&pluriel(n))N.add(n)})});
+  N.forEach(n=>{const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')((?:\\s+(?:ne|n\'|se|s\'|y|en|lui|leur|l\'|qui))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
+    t=t.replace(re,(m,av,nom,cl,v)=>{const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
+  /* participe en fin de groupe (« Les Gros Bras humilié » → « humiliés », « La Horde humilié » → « humiliée ») */
+  (S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(!n)return;const pl=pluriel(n),fe=/^La\s/.test(n);if(!pl&&!fe)return;
+    const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')\\s+([a-zàâçéèêëîïôûùüÿœ-]+é)(?=$|[\\s]*[,.;:!?»"])','g');
+    t=t.replace(re,(m,av,nom,p)=>av+nom+' '+p+(fe?'e':'')+(pl?'s':''))})});
+  return t}
+function corrigerObjet(S,o,vus){if(!o||typeof o!=='object')return o;vus=vus||new Set();if(vus.has(o))return o;vus.add(o);
+  if(Array.isArray(o)){for(let k=0;k<o.length;k++){if(typeof o[k]==='string')o[k]=corrigerClubs(S,o[k]);else corrigerObjet(S,o[k],vus)}return o}
+  for(const k of Object.keys(o)){if(k==='nom'||k==='court'||k==='club'||k==='nomDom'||k==='nomExt'||k==='dom'||k==='ext')continue;const v=o[k];if(typeof v==='string')o[k]=corrigerClubs(S,v);else if(v&&typeof v==='object')corrigerObjet(S,v,vus)}
+  return o}
+{const g0=gazette,e0=editionCommune;gazette=function(S,...a){return corrigerObjet(S,g0(S,...a))};editionCommune=function(S,...a){return corrigerObjet(S,e0(S,...a))}}

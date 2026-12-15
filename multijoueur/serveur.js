@@ -160,10 +160,12 @@ function messagesEtape(S,bilan,av,out,reg){
   if(/journee/.test(bilan.quoi||'')&&out&&out.commune){const c=out.commune,fin=S.phase==='inter';
     const titre=(c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
     H.forEach(T=>{const m=(c.matchs||[]).find(x=>x.dom===T.id||x.ext===T.id);let corps='La gazette vous attend.';
+      /* 15/12 : le titre de la notification est le vrai titre de la gazette du club (ex. « Grak sorti sur civière ! ») */
+      const gz=out.par&&out.par[T.id],tt=gz&&gz.article&&gz.article.titre?String(gz.article.titre).slice(0,80):null;
       if(m&&m.score){const d=m.dom===T.id,a=m.score[d?0:1],b=m.score[d?1:0],adv=d?m.nomExt:m.nomDom;
-        corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(d?' contre ':' chez ')+adv+(m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')}
+        corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(d?' contre ':' chez ')+adv+(!tt&&m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')+(tt?' · '+(c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':'Journée '+c.jour)+', L\'Écho du Gourdin est sorti':'')}
       if(fin)corps+=' · La saison est terminée !';
-      L.push({club:T.id,type:'gazette',titre,corps})})}
+      L.push({club:T.id,type:'gazette',titre:tt||titre,corps})})}
   if(bilan.tour&&/^(draft|mercato)/.test(bilan.tour)){const draft=bilan.tour.startsWith('draft'),v=bilan.ventesListe||[];
     H.forEach(T=>{const miens=v.filter(x=>x.club===T.id);if(!draft&&!miens.length)return;
       const noms=miens.slice(0,4).map(x=>x.nom).join(', ')+(miens.length>4?'…':'');
@@ -248,6 +250,7 @@ function reglagesPropres(src,avantDepart){
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
   if(r.iaFairplay!==undefined)o.iaFairplay=!!r.iaFairplay; /* clubs de l'ordinateur fair-play : Prudent, sans ciblage */
   if(r.amical!==undefined)o.amical=!!r.amical;
+  if(r.decouverte!==undefined)o.decouverte=!!r.decouverte; /* LABO (15/12) : découverte progressive pour les nouveaux joueurs */
   if(r.playoffs!==undefined)o.playoffs=!!r.playoffs; /* LABO : la Semaine du Gourdin (playoffs), activée par défaut */
   if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;
   if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
