@@ -143,6 +143,51 @@ LEXIQUE.push(
   ['Droits télé',"Versés à chaque journée : 5 po pour le haut et le bas du classement (on les regarde), 3 po pour le ventre mou, 4 po pour tous avant la 3e journée."],
   ['Vestiaire soudé',"Les 6 mêmes titulaires qu'au match précédent (coupe comprise) : +3 % en attaque et en défense."],
   ['Indemnité de renvoi',"Ce qu'on paie pour renvoyer un joueur : la moitié de sa valeur (au plus son prix d'achat s'il vient d'arriver). Gratuit s'il n'a encore joué aucun match."]);
+/* LABO (15/12) : le lexique réécrit à partir du jeu actuel, un mot par idée (plan, signature, bonus d'équipe, Ambiance, encadrement) */
+const LEXIQUE_ESSAI=[
+  ['FOR, VIT, ADR',"Les trois notes d'un joueur : force (cogner, encaisser), vitesse (percer, marquer), adresse (passes, réceptions)."],
+  ['SPÉ',"La spécialité de son peuple (esquive elfe, coups tordus gobelins…). Elle se travaille à l'entraînement comme une note."],
+  ['Valeur au poste',"La note qui résume ce que le joueur apporte à son poste. Elle fixe la couleur du cadre de son portrait."],
+  ['Forme',"L'énergie du joueur, de 0 à 100 : elle baisse en jouant et en s'entraînant, remonte au repos. Sous 55, il joue moins bien et se blesse plus."],
+  ['Potentiel',"Les étoiles : la marge de progression qui lui reste. Un jeune à 5 étoiles peut devenir très bon."],
+  ['Titulaires',"Les 6 joueurs qui commencent le match. Le banc entre, dans l'ordre choisi, en cas de blessure ou d'expulsion."],
+  ['Postes',"Cogneur (défend et fait mal), coureur (marque), passeur (fait jouer les autres), pilier (protège les passeurs). Repère : 3 cogneurs, 2 coureurs, 1 passeur."],
+  ['Effectif',"10 places au plus (un rat prend une demi-place, parfois un tiers), 6 au moins. Un joueur prêté n'occupe une place que le temps de son match."],
+  ['Entraînement',"Conseillé (chacun suit le conseil du coach, repos sous 55 de forme), tout au repos (une journée), ou au cas par cas. Travailler une note fatigue."],
+  ['Consigne',"Prudent (on défend plus, on attaque moins, moins de coups), normal, ou brutal (plus de coups, plus de cartons). Le réglage le plus simple."],
+  ['Plan',"La façon de jouer, choisie sur la roue des couleurs : chaque couleur bat une autre (+7 % pour qui contre). « Équilibré » ne gagne ni ne perd ce duel."],
+  ['Signature',"Un plan spécial, jouable quand vos titulaires le permettent. Joué une première fois en match officiel, il entre dans l'album des signatures."],
+  ['Maîtrise',"Plus vous jouez un plan, plus il devient efficace : une barre d'expérience se remplit, de Brouillon à Rodée, Maîtrisée puis Parfaite. Un plan délaissé toute une saison redescend."],
+  ['Ordres avancés',"Facultatifs, repliés sous la consigne : marquage d'un adversaire, arbitre, ordres aux joueurs (cibler, garde du corps) et plan de mi-temps."],
+  ['Marquage',"Un de vos joueurs colle un adversaire : celui-ci perd en efficacité (plus votre stratège est bon, plus c'est serré), votre attaque perd 3 %."],
+  ['Pot-de-vin',"Payer l'arbitre (15 po) : moins de cartons pour vous, parfois une pénalité. Petit risque de scandale. En coupe, l'arbitre reste honnête."],
+  ['Bonus d\'équipe',"Des bonus ou malus selon la composition, en trois familles : Peuples (même peuple, alliances, rivalités), Postes (combien de cogneurs, coureurs, passeurs) et Ambiance. Un seul malus compte à la fois, le plus lourd."],
+  ['Ambiance',"La famille de bonus qui vient du groupe : camaraderie des titulaires, vestiaire soudé (les 6 mêmes qu'au match d'avant), amitiés et brouilles."],
+  ['Vestiaire soudé',"Les 6 mêmes titulaires qu'au match précédent (coupe comprise) : +3 % en attaque et en défense."],
+  ['Cible dans le dos',"Face au premier du classement, quand il a au moins 4 points d'avance sur vous, vos joueurs se subliment : +5 % en attaque et en défense."],
+  ['Cadres',"La couleur du cadre du portrait dit le niveau au poste, du bois à l'or. Doré ouvragé : une légende."],
+  ['Pierres',"Au coin du portrait : améthyste = expert de sa spécialité, émeraude = un atout, brume = un mystère encore caché."],
+  ['Notes cachées',"Mental, régularité, robustesse, camaraderie : elles comptent dès le début, mais ne se dévoilent qu'avec le temps."],
+  ['Encadrement',"Préparateur-kiné (progrès et soins), chineur (plus de joueurs au marché, notes plus précises) et stratège (lit le plan adverse, conseille). Chacun coûte un salaire à chaque match."],
+  ['Caisse',"L'argent du club : il paie les salaires à chaque match, les recrues, l'encadrement et le stade. En ligue, ce qui n'est pas dépensé à la draft reste au club."],
+  ['Réserve de draft',"En ligue, une petite somme mise à part pendant la draft : on ne peut pas la miser, elle reste au club pour payer les premiers salaires."],
+  ['Ferveur',"L'enthousiasme du public, de 0 à 100 : +3 par victoire, −2 par défaite, plus les gros scores et les drames. Elle remplit la billetterie à domicile."],
+  ['Attractivité',"Le prestige du club (stade, ferveur, fidélité des joueurs, jeu de caractère). À 32 puis 60 : un joueur de plus au marché, et plus de candidats pour l'encadrement."],
+  ['Droits télé',"Versés à chaque journée : 5 po pour le haut et le bas du classement (on les regarde), 3 po pour le ventre mou, 4 po pour tous avant la 3e journée."],
+  ['Stade',"Tribunes, buvette, infirmerie, terrain d'entraînement : des travaux définitifs, sans entretien. C'est là que va l'argent des bonnes saisons."],
+  ['Enchères',"En ligue, on mise en secret. À la clôture, le plus offrant gagne le joueur et paie la deuxième offre + 1 po. La mise minimale est le prix plancher du joueur."],
+  ['Offres privées',"En ligue, des joueurs proposés à vous seul, à prix fixe, achetés tout de suite. Plus votre chineur est bon et votre club attractif, plus il y en a."],
+  ['Place en attente',"Une place hors de l'effectif, sans salaire : un joueur acheté quand l'effectif est complet y attend, et rejoint l'équipe dès qu'une place se libère."],
+  ['Le petit a faim',"À partir de la 3e journée, un club de la seconde moitié du classement voit un joueur de plus au marché (une offre privée de plus en ligue) et paie 10 % de moins."],
+  ['Loterie des jeunes',"À l'intersaison, les clubs de la seconde moitié du classement reçoivent trois jeunes gratuits et en prennent un. Plus on a fini bas, meilleurs ils sont."],
+  ['Cette semaine',"Le carnet de Barnabus, en haut de l'onglet Match : les trois choses à faire avant le match, chacune avec son bouton."],
+  ['Semaine du Gourdin',"La fin de saison : les 4 premiers jouent les demi-finales puis la finale (médailles d'or, d'argent et de bronze), les 4 derniers la Coupe de la Cuillère."],
+  ['Coupe du Gourdin',"À élimination directe, glissée entre les journées. On peut y faire tourner l'effectif."],
+  ['Prêt de la ligue',"40 po avancés sans intérêts, une fois par saison. On rembourse 10 po après chaque victoire, rien après un nul ou une défaite."],
+  ['Joueur prêté',"Prêté par un autre club pour un seul match, quand il vous reste trop peu de joueurs valides. Il repart juste après."],
+  ['Huissiers',"Quand la caisse passe dans le rouge : plus de recrutement payant, d'embauche ni de pot-de-vin. Sous −60 po, ils vendent un joueur."],
+  ['Indemnité de renvoi',"Ce que vous récupérez en renvoyant un joueur : la moitié de sa valeur (au plus son prix d'achat s'il est arrivé depuis moins de 5 matchs). Rien s'il vient d'arriver."]];
+if(essai()){LEXIQUE.length=0;LEXIQUE_ESSAI.forEach(e=>LEXIQUE.push(e))}
 const glo=(mot,txt)=>{const e=LEXIQUE.find(x=>x[0].toLowerCase()===mot.toLowerCase());return e?'<span class="glo"'+aide(e[0]+' : '+e[1])+'>'+(txt||mot)+'</span>':(txt||mot)};
 function lexiqueHTML(){return'<ul>'+LEXIQUE.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ul>'}
 /* LABO : défi entre amis (onglet Club › Défi) */
@@ -962,11 +1007,32 @@ function rancunesFiche(p){const L=(p.rancunes||[]).filter(rancuneActive);if(!L.l
 function trouver(id){for(const T of S.teams){const p=T.joueurs.find(p=>p.id===id);if(p)return{p,T}}const p=S.marche.find(p=>p.id===id);if(p)return{p,T:null};const c=S.teams[0]&&!S.multi?(G(S,S.teams[0]).chine||{}).trouves:null;const q=c&&c.find(x=>x.id===id);return q?{p:q,T:null}:null}
 /* LABO (15/12) : « Son atout » : spécialité, trait et capacité de stage réunis en un seul encart */
 function atoutHTML(p,vu,mien){const L=[];const sp=SPECIALITES[p.race];
-  if(sp&&!vu)L.push('<b>'+esc(sp.nom)+'</b> <span class="atout-niv">(spécialité '+NIV_SPE(p.sp||0).toLowerCase()+', '+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+')</span> : '+effetSpe(p));
-  else if(sp)L.push('<b>'+esc(sp.nom)+'</b> <span class="atout-niv">(spécialité)</span> : '+sp.desc);
-  if(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait])L.push('<b>'+esc(TRAITS[p.trait].nom)+'</b> : '+TRAITS[p.trait].desc);
-  if(p.don&&DONS[p.don])L.push('<b>'+esc(DONS[p.don].nom)+'</b> <span class="atout-niv">(ramené de stage)</span> : '+DONS[p.don].desc);
+  if(sp&&!vu)L.push('<b style="color:inherit">'+esc(sp.nom)+'</b> <span class="atout-niv" style="color:inherit;opacity:.7">(spécialité '+NIV_SPE(p.sp||0).toLowerCase()+', '+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+')</span> : '+effetSpe(p));
+  else if(sp)L.push('<b style="color:inherit">'+esc(sp.nom)+'</b> <span class="atout-niv" style="color:inherit;opacity:.7">(spécialité)</span> : '+sp.desc);
+  if(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait])L.push('<b style="color:inherit">'+esc(TRAITS[p.trait].nom)+'</b> : '+TRAITS[p.trait].desc);
+  if(p.don&&DONS[p.don])L.push('<b style="color:inherit">'+esc(DONS[p.don].nom)+'</b> <span class="atout-niv" style="color:inherit;opacity:.7">(ramené de stage)</span> : '+DONS[p.don].desc);
   return L.length?'<div class="savoir atout"><small>Son atout</small>'+L.join('<br>')+'</div>':''}
+/* LABO (15/12) : la fiche allégée. Visibles : notes, « Son atout », âge, contrat ou prix, potentiel. Le reste se replie dans « Plus sur ce joueur ». */
+function ficheDosEssai(p,T,mien,vu,b,note4){
+  const pouv=p.leg?(()=>{const L=(legendeDe(p.leg)||legMaison(p));return'<div class="pouvoir"><small>Pouvoir légendaire</small><b>'+pvVu(L.pv,p).nom+'</b> : '+pvVu(L.pv,p).desc+'</div>'})():p.pv==='avatar'?'<div class="pouvoir"><small>Joueur mythique</small><b>'+POUVOIRS.avatar.nom+'</b> : '+POUVOIRS.avatar.desc+'</div>':'';
+  const pot=p.mystere&&!vu?(p.estim?etoilesFourchette(p.estim):'<b class="mystere">?</b>'):etoiles(etoilesPot(vu?vu.m:marge(p)))+(vu&&b?' <small>(estimé)</small>':'');
+  const ligne='<p class="fe-l"><b>'+p.age+' ans</b>'+(p.retraite?' (dernière saison)':'')+' · '+(T?p.sal+' po par match':'<b>'+prixMarche(S,p)+' po</b>, puis '+salaire(p)+' po par match')+'<br>Potentiel '+pot+' · au poste <b>'+(vu&&b?'~':'')+notePoste(p,vu)+'</b></p>';
+  const plus=badgesCarriere(p)+(p.leg?(()=>{const L=(legendeDe(p.leg)||legMaison(p));return'<p class="bio">'+L.bio+'</p>'})():'')
+    +'<p>'+POSTES[p.poste].role+'<br>'+(p.espece?'<b>'+esc(ESPECES[p.espece].nom)+'</b> : '+ESPECES[p.espece].effet+' '+RACES.mastodonte.faible:RACES[p.race].atout+' '+RACES[p.race].faible)+(p.etoiles?'<br>'+pl(p.etoiles,'titre')+' de joueur de la saison':'')+'</p>'
+    +'<p>'+etapeAge(p.age||25)[1]+' ('+etapeAge(p.age||25)[2]+')'+(p.mystere&&!vu?' · potentiel révélé après '+pl(Math.max(1,(p.mystereN||5)-(p.mystereJ||0)),'match joué','matchs joués'):'')+(jeuneIncertain(p)?' · <i>rien n\'est écrit</i>':'')+(p.declic?' · <b>a eu le déclic</b>':'')+(p.snb?' · moyenne de notes '+fr((p.sn/p.snb).toFixed(1)):'')+'</p>'
+    +'<table><thead><tr><th></th><th>Matchs</th><th>Buts</th><th>Passes</th><th>Sortis</th><th>Cartons</th></tr></thead><tbody>'
+    +'<tr><td>Saison</td><td>'+p.sm+'</td><td>'+p.sb+'</td><td>'+p.spd+'</td><td>'+p.sv+'</td><td>'+p.sj+'</td></tr>'
+    +'<tr><td>Carrière</td><td>'+p.matchs+'</td><td>'+p.buts+'</td><td>'+p.pd+'</td><td>'+p.victimes+'</td><td>'+(p.cj+p.cr)+'</td></tr></tbody></table>'
+    +'<div class="savoir poste"><small>Au poste de '+p.poste.toLowerCase()+'</small>'+hierarchie(p)+(mien&&p.blesse<=0?'<br><b>Conseil d\'entraînement :</b> '+texteConseil(p):'')+'</div>'
+    +'<div class="savoir cadre-txt"><small>Son cadre</small>'+texteCadre(p,vu&&b?vu:null)+'</div>'+profilCacheHTML(p)+rancunesFiche(p)
+    +(p.rumeur&&p.mystere?'<div class="savoir"><small>Aux essais de la taverne</small>« '+esc(p.rumeur)+' »</div>':'')
+    +(p.cicatrices?'<div class="savoir"><small>Le saviez-vous ?</small>'+pl(p.cicatrices,'cicatrice')+' de guerre, et une note abîmée à chaque fois.</div>':'')
+    +(!p.leg&&p.tab?'<p class="note revele">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>':'')
+    +(p.legM?'<p class="note revele">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'')
+    +(p.pvStage&&!p.leg&&POUVOIRS[p.pv]?'<p class="note revele">Super capacité ramenée de stage : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'');
+  return'<div class="dos">'+pouv+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div>'+atoutHTML(p,vu,mien)+ligne
+    +(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')
+    +'<details class="regles fe-plus"><summary style="color:inherit">Plus sur ce joueur</summary>'+plus+'</details></div>'}
 function vueFiche(){
   const moi=moiT();const o=trouver(fiche);if(!o){fiche=null;return''}
   const p=o.p,T=o.T,mien=T&&T.id===0;const c=T?T.couleur:'#7a6650';const t=tamponDe(p);
@@ -976,29 +1042,29 @@ function vueFiche(){
     +'<div class="c80'+(p.leg?' legendaire':'')+'" style="--c:'+(p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b></div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
-    +'<div class="dos">'+badgesCarriere(p)+(p.leg?(()=>{const L=(legendeDe(p.leg)||legMaison(p));return'<div class="pouvoir"><small>Pouvoir légendaire</small><b>'+pvVu(L.pv,p).nom+'</b> : '+pvVu(L.pv,p).desc+'<p class="bio">'+L.bio+'</p></div>'})():'')+'<p>'+POSTES[p.poste].role+'<br>'+(p.espece?'<b>'+esc(ESPECES[p.espece].nom)+'</b> : '+ESPECES[p.espece].effet+' '+RACES.mastodonte.faible:RACES[p.race].atout+' '+RACES[p.race].faible)+'<br>'+(p.trait!=='aucun'&&!essai()?TRAITS[p.trait].nom+' : '+TRAITS[p.trait].desc+'<br>':'')+(T?'Contrat : '+p.sal+' po par match':'Prix : '+prixMarche(S,p)+' po, puis '+salaire(p)+' po par match')+(p.etoiles?' · '+pl(p.etoiles,'titre')+' de joueur de la saison':'')+'</p>'
+    +(essai()?ficheDosEssai(p,T,mien,vu,b,note4):'<div class="dos">'+badgesCarriere(p)+(p.leg?(()=>{const L=(legendeDe(p.leg)||legMaison(p));return'<div class="pouvoir"><small>Pouvoir légendaire</small><b>'+pvVu(L.pv,p).nom+'</b> : '+pvVu(L.pv,p).desc+'<p class="bio">'+L.bio+'</p></div>'})():'')+'<p>'+POSTES[p.poste].role+'<br>'+(p.espece?'<b>'+esc(ESPECES[p.espece].nom)+'</b> : '+ESPECES[p.espece].effet+' '+RACES.mastodonte.faible:RACES[p.race].atout+' '+RACES[p.race].faible)+'<br>'+(p.trait!=='aucun'&&!essai()?TRAITS[p.trait].nom+' : '+TRAITS[p.trait].desc+'<br>':'')+(T?'Contrat : '+p.sal+' po par match':'Prix : '+prixMarche(S,p)+' po, puis '+salaire(p)+' po par match')+(p.etoiles?' · '+pl(p.etoiles,'titre')+' de joueur de la saison':'')+'</p>'
     +'<p><b>'+p.age+' ans</b> · '+etapeAge(p.age||25)[1]+' ('+etapeAge(p.age||25)[2]+')'+(p.retraite?' · <b>dernière saison</b>':'')+'</p><p>Potentiel : '+(p.mystere&&!vu?(p.estim?etoilesFourchette(p.estim):'<b class="mystere">?</b>')+' (révélé après '+pl(Math.max(1,(p.mystereN||5)-(p.mystereJ||0)),'match joué','matchs joués')+')':etoiles(etoilesPot(vu?vu.m:marge(p)))+(vu&&b?' (estimé par votre chineur)':''))+(jeuneIncertain(p)?' · <i>rien n\'est écrit</i>':'')+(p.declic?' · <b>a eu le déclic</b>':'')+(p.snb?' · Moyenne de notes : '+fr((p.sn/p.snb).toFixed(1)):'')+'</p>'
     +'<table><thead><tr><th></th><th>Matchs</th><th>Buts</th><th>Passes</th><th>Sortis</th><th>Cartons</th></tr></thead><tbody>'
     +'<tr><td>Saison</td><td>'+p.sm+'</td><td>'+p.sb+'</td><td>'+p.spd+'</td><td>'+p.sv+'</td><td>'+p.sj+'</td></tr>'
     +'<tr><td>Carrière</td><td>'+p.matchs+'</td><td>'+p.buts+'</td><td>'+p.pd+'</td><td>'+p.victimes+'</td><td>'+(p.cj+p.cr)+'</td></tr></tbody></table>'
     +(essai()?atoutHTML(p,vu,mien):'')+(vu||essai()?'':'<div class="savoir spe-effet"><small>Spécialité : '+(SPECIALITES[p.race]||{nom:'?'}).nom+' · '+(p.sp||0)+'</small>'+effetSpe(p)+'</div>')
     +'<div class="savoir poste"><small>Au poste de '+p.poste.toLowerCase()+' · valeur '+(vu&&b?'~':'')+notePoste(p,vu)+'</small>'+hierarchie(p)+(mien&&p.blesse<=0?'<br><b>Conseil d\'entraînement :</b> '+texteConseil(p):'')+'</div>'+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div>'+(essai()?'':'<div class="savoir"><small>Spécialité · '+NIV_SPE(p.sp||0)+'</small>'+SPECIALITES[p.race].nom+' ('+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+') : '+SPECIALITES[p.race].desc+'</div>')
-    +'<div class="savoir cadre-txt"><small>Son cadre</small>'+texteCadre(p,vu&&b?vu:null)+'</div>'+profilCacheHTML(p)+rancunesFiche(p)+(p.rumeur&&p.mystere?'<div class="savoir"><small>Aux essais de la taverne</small>« '+esc(p.rumeur)+' »</div>':'')+(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')+(p.cicatrices?'<div class="savoir"><small>Le saviez-vous ?</small>'+pl(p.cicatrices,'cicatrice')+' de guerre, et une note abîmée à chaque fois.</div>':'')+'</div>';
+    +'<div class="savoir cadre-txt"><small>Son cadre</small>'+texteCadre(p,vu&&b?vu:null)+'</div>'+profilCacheHTML(p)+rancunesFiche(p)+(p.rumeur&&p.mystere?'<div class="savoir"><small>Aux essais de la taverne</small>« '+esc(p.rumeur)+' »</div>':'')+(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')+(p.cicatrices?'<div class="savoir"><small>Le saviez-vous ?</small>'+pl(p.cicatrices,'cicatrice')+' de guerre, et une note abîmée à chaque fois.</div>':'')+'</div>');
   /* LABO : le chemin vers la légende maison */
-  if(!p.leg&&p.tab)h+='<p class="note revele" style="margin:6px 0 0">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>';
-  if(p.legM)h+='<p class="note revele" style="margin:6px 0 0">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
-  if(p.pv==='avatar')h+='<p class="note revele" style="margin:6px 0 0">Joueur mythique, venu avec le pacte du Chaos. Pouvoir : <b>'+POUVOIRS.avatar.nom+'</b>. '+POUVOIRS.avatar.desc+' Vous pouvez le renvoyer quand vous voulez, sans indemnité.</p>';
-  if(p.pvStage&&!p.leg&&POUVOIRS[p.pv])h+='<p class="note revele" style="margin:6px 0 0">Super capacité ramenée de stage : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
+  if(!essai()&&!p.leg&&p.tab)h+='<p class="note revele" style="margin:6px 0 0">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>';
+  if(!essai()&&p.legM)h+='<p class="note revele" style="margin:6px 0 0">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
+  if(!essai()&&p.pv==='avatar')h+='<p class="note revele" style="margin:6px 0 0">Joueur mythique, venu avec le pacte du Chaos. Pouvoir : <b>'+POUVOIRS.avatar.nom+'</b>. '+POUVOIRS.avatar.desc+' Vous pouvez le renvoyer quand vous voulez, sans indemnité.</p>';
+  if(!essai()&&p.pvStage&&!p.leg&&POUVOIRS[p.pv])h+='<p class="note revele" style="margin:6px 0 0">Super capacité ramenée de stage : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>';
   if(p.don&&DONS[p.don]&&!essai())h+='<p class="note revele" style="margin:6px 0 0">Capacité ramenée de stage : <b>'+DONS[p.don].nom+'</b>, '+DONS[p.don].desc.charAt(0).toLowerCase()+DONS[p.don].desc.slice(1)+'</p>';
   if(mien){
     h+=tjBloc(p,true);
-    h+='<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
+    h+=(essai()?'<details class="regles fe-renom"><summary>Renommer</summary>':'')+'<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
-      +'</div>'+blocStage(p,moi)+'<div class="actions">'
+      +'</div>'+(essai()?'</details>':'')+blocStage(p,moi)+'<div class="actions">'
       +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
-  if(essai()&&(p.jalons||[]).length)h+='<details class="regles" open><summary>Ses grands moments <small>('+p.jalons.length+')</small></summary><ul>'+p.jalons.slice().reverse().map(x=>'<li><b>Saison '+x.s+', journée '+x.j+'</b><span>'+esc(x.t)+'</span></li>').join('')+'</ul></details>'; /* LABO (13/12) : le joueur qui se souvient */
+  if(essai()&&(p.jalons||[]).length)h+='<details class="regles"><summary>Ses grands moments <small>('+p.jalons.length+')</small></summary><ul>'+p.jalons.slice().reverse().map(x=>'<li><b>Saison '+x.s+', journée '+x.j+'</b><span>'+esc(x.t)+'</span></li>').join('')+'</ul></details>'; /* LABO (13/12) : le joueur qui se souvient */
   if(!mien)h+=blocPrime(p)+(T&&!S.multi&&!S.enLigue&&!estH(T)?blocRival(p,T):'');
   if(!mien)h+='<div class="actions"><button class="discret" data-act="danger" data-id="'+p.id+'">'+(dangerDe(p.id)?'Dangerosité notée : '+cranesSvg(dangerDe(p.id))+' · changer':cranesSvg(1)+' Noter comme dangereux')+'</button></div>';
   return h+'<div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
@@ -2281,7 +2347,7 @@ function vueLigue(){
 function vueGuide(){
   const ids=new Set(etatsDe(moiT(),onzeDe(moiT()).tit).map(e=>e.id));
   const sec=(t,body,open)=>'<details class="regles"'+(open?' open':'')+'><summary>'+t+'</summary>'+body+'</details>';
-  return'<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Guide de Wood Bowl</h2>'
+  return guideEssai('<div class="voile haut" data-act="voile"><div class="fiche guide" role="dialog" aria-label="Guide"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Guide de Wood Bowl</h2>'
     +sec('Volume de la musique et des bruitages',curseursSon(),false)
     +sec('Lexique : les mots du jeu',lexiqueHTML(),guide==='lexique')
     +((S.signaux||[]).length?sec('Vos « Je ne comprends pas clairement »','<ul>'+S.signaux.slice().reverse().map(x=>'<li><b>'+esc(x.ecran)+'</b><span>Saison '+x.s+', journée '+x.j+(x.mot?' : '+esc(x.mot):'')+'</span></li>').join('')+'</ul>',false):'')
@@ -2316,8 +2382,12 @@ function vueGuide(){
     +sec('Peuples et spécialités','<ul>'+RACE_IDS.map(k=>'<li><b>'+RACES[k].pl+'</b><span>'+esc(ficheRace(k).replace(RACES[k].pl+'. ',''))+'</span></li>').join('')+'</ul>')
     +sec('Plans de jeu : qui bat qui',cartesPlans(),guide==='plans')
     +sec('Les postes','<ul>'+POSTE_IDS.map(po=>'<li><b>'+po+'</b><span>'+POSTES[po].role+'</span></li>').join('')+'</ul>')
-    +'<div class="actions"><button class="discret or" data-act="tuto" data-v="go">Revoir la visite guidée</button><button class="gros" data-act="fermer-guide">Fermer</button></div></div></div>';
+    +'<div class="actions"><button class="discret or" data-act="tuto" data-v="go">Revoir la visite guidée</button><button class="gros" data-act="fermer-guide">Fermer</button></div></div></div>');
 }
+/* LABO (15/12) : le guide avec les mots du Labo, et ce qui a changé */
+function guideEssai(h){if(!essai())return h;
+  [[/Tous les états d\'équipe/g,'Tous les bonus d\'équipe'],[/États d\'équipe \(/g,'Bonus d\'équipe ('],[/<b>Formations<\/b>/g,'<b>Plans</b>'],[/<b>Joyeux bazar<\/b><span>4 peuples différents/g,'<b>Bric et broc</b><span>4 peuples différents'],
+   [/jouer à domicile \(\+5 %\),/g,'jouer à domicile (+5 %), la cible dans le dos (+5 % face au premier quand il a 4 points d\'avance ou plus),']].forEach(([r,t])=>{h=h.replace(r,t)});return h}
 
 
 

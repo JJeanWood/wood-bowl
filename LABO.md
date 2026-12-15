@@ -798,3 +798,16 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Découverte progressive en ligue : case à la création de la ligue (et réglage du commissaire pendant les inscriptions), réglage decouverte (serveur : reglagesPropres). Première saison : J1 équipe + consigne, J2 entraînement, J3 marché, J4 encadrement, J5 signatures ; onglets cachés avant, pastille « Nouveau », phrase de Barnabus dans le carnet.
 - Barre d'expérience des plans : barre qui se remplit avec les matchs, trois crans, nom du palier, sans nombre de matchs (roue, fiche du plan, bandeau de signature, album, après-match « Votre plan progresse » avec la barre qui avance).
 - Barnabus apprend une chose à la fois dans le carnet (première saison) ; option « Conseils de Barnabus : oui / non » dans ⚙.
+
+## 15/12 : clarté (essai)
+- Lexique réécrit à partir du jeu actuel (42 entrées, un mot par idée : plan, signature, bonus d'équipe, Ambiance, Parfaite, encadrement), avec les nouveautés du Labo (offres privées, enchères, place en attente, loterie des jeunes, cible dans le dos, ferveur, attractivité, Semaine du Gourdin…). Indemnité de renvoi corrigée : on récupère la moitié de la valeur.
+- Guide : « Tous les bonus d'équipe », « Plans » au lieu de « Formations », « Bric et broc » au lieu de « Joyeux bazar », la cible dans le dos dans les bonus.
+- Fiche du joueur allégée : notes, « Son atout », âge, contrat ou prix, potentiel et valeur au poste visibles ; le reste replié dans « Plus sur ce joueur » ; « Renommer » replié. Mots visibles : 306 → 137 (son joueur), 282 → 137 (un adversaire), 231 → 115 (au marché).
+## 15/12 : solidité
+- Nouveau test des écrans du solo : `python3 multijoueur/test_solo.py [dossier] [--strict] [--themes stade,fer,fete-noel,royaume] [--captures DOSSIER]`. Lance son propre serveur, parcourt 23 écrans par thème (Labo) ou 21 (appli), vérifie erreurs, ressources 404 et contraste WCAG (avertit ; échoue avec --strict).
+- 24 anciens logos inutilisés (logo2 à logo10, et les .png des logos affichés en .webp) rangés dans `archives/img/` (7,3 Mo).
+## 15/12 : moteur (essai)
+- Marquage : effet sur le joueur marqué ×1,5 (plancher 0,45), coût pour sa propre attaque 2 % au lieu de 3 %. Mesuré : +0,4 → +2,5 points de chances face à leur menace (36 situations, 300 matchs par levier, /tmp/sim/choix.js).
+- Grands rebondissements : poids rapprochés (EVTS_ESSAI), chacun espacé de 4 journées ; vétéran et transfuge possibles même avec un effectif complet (place en attente, sinon ils attendent la réponse) ; le mercenaire ne reste qu'un match.
+- Au moins une légende par saison : à mi-saison, si aucune ne s'est présentée, la prochaine fournée du marché en contient une (legendeGarantie).
+- Moins d'écrasements : qui mène de 2 buts tire 30 % moins bien (LEVE). Matchs à 3 buts d'écart ou plus : 32 % → 22 %.
