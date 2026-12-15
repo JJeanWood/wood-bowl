@@ -1365,7 +1365,7 @@ function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.sai
   if(S.decouverte&&!modeSimple()&&prochainPalier())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p>';
   const fin=()=>(essai()?blocTaverne():'') /* 15/12 : face-à-face retiré */+'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe();
   if(modeSimple())return h+blocModeSimple(c,r)+(blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'')+fin();
-  if(essai())h+=blocEquipeMatch(moi,num)+planCompact(moi,c,r,num)+consS(3); /* LABO (15/12) : trois décisions par défaut */
+  if(essai())h+=planCompact(moi,c,r,num)+consS(2); /* LABO (15/12) : deux décisions à l'écran (l'équipe se règle dans l'onglet Équipe) */
   else h+='<section class="bloc m-plan"><span class="t">'+num(2)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'+planDeJeu(moi,c,r)+'</section>';
   /* les ordres, en étiquettes */
   const nbO=Object.keys(ordresValides(S)).length,mt=c.mt||{},nbMt=['devant','egal','mene'].filter(k=>mt[k]).length,oj=blocOrdresJoueurs(moi,cible,adv);
@@ -1394,7 +1394,7 @@ function planCompact(moi,c,r,num){const L=tacDispo();let cur=c.tactique||'equili
   const lu=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null,pmx=prochainMatch(S,moi),prono=pmx?pronoEux(pmx.adv):null,pred=prono||lu,ec=etatContre(cur,pred);
   const face=pred?(ec==='v'?'<span class="fp-v">Face à leur '+esc(connaitTac(moi,pred)?nomCourt(pred):'plan')+' : vous les contrez (+'+PCT_CONTRE+' %).</span>':ec==='r'?'<span class="fp-r">Face à leur '+esc(connaitTac(moi,pred)?nomCourt(pred):'plan')+' : vous êtes contré (−'+PCT_CONTRE+' %).</span>':'Face à leur '+esc(connaitTac(moi,pred)?nomCourt(pred):'plan')+' : ni contre, ni contré.')
     :niv(moi,'strat')<0?'Sans stratège, vous ignorez leur plan.':'Leur plan n\'est pas encore lu.';
-  return'<section class="bloc m-plan m-plan-c"><span class="t">'+num(2)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'
+  return'<section class="bloc m-plan m-plan-c"><span class="t">'+num(1)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'
     +'<div class="m-plan-l">'+pointCoul(cur)+'<b>'+esc(nomCourt(cur))+'</b><button class="discret" data-act="mPlan" aria-expanded="'+!!mUI.plan+'">'+(mUI.plan?'Fermer la roue':'Changer de plan')+'</button></div><p class="effet">'+face+'</p>'
     +(mUI.plan?planDeJeu(moi,c,r):'')+'</section>'}
 /* LABO : le plan de jeu, en boutons tous pareils ; chacun a sa pastille de couleur et dit ce qu'il donne face au plan attendu d'en face */
