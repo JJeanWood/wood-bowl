@@ -205,12 +205,16 @@ async def main():
         verifier('Amende pour retard' in json.dumps(await pg.evaluate("LG.L.etat.ligueNews||[]"), ensure_ascii=False), 'caisse corrigée et annoncée')
         await pg.screenshot(path=SORTIE + '/ecran_commissaire_outils.png', full_page=True)
         await pg.fill('[data-hap="po"]', '40'); await pg.fill('#lg-hap-texte', 'Merci pour tes retours.'); await clic('[data-l="happening"]'); await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500); verifier('Merci pour tes retours.' in await txt(), 'le don attend dans le vestiaire, rubrique Rebondissement')
+        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500)
+        if await pg.locator('.carnet [data-act="aujVoir"][data-v="evt"]').count(): await clic('.carnet [data-act="aujVoir"][data-v="evt"]'); await pg.wait_for_timeout(300)  # Labo : les nouvelles restent fermées, « Lire » ouvre le rebondissement
+        verifier('Merci pour tes retours.' in await txt(), 'le don attend dans le vestiaire, rubrique Rebondissement')
         av = await pg.evaluate("S.teams[0].or"); await clic('[data-act="evt"][data-v="1"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         verifier(await pg.evaluate("S.teams[0].or") == av + 40, 'don encaissé')
         await clic('[data-l="sortirClub"]'); await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="hap:k"]', 'joueur'); await pg.wait_for_timeout(200)
         await pg.fill('#lg-hap-nom', 'Hugo le Terrible'); await pg.fill('[data-hap="f"]', '90'); await clic('[data-l="happening"]'); await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500); verifier('Hugo le Terrible' in await txt(), 'le joueur sur mesure frappe à la porte')
+        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500)
+        if await pg.locator('.carnet [data-act="aujVoir"][data-v="evt"]').count(): await clic('.carnet [data-act="aujVoir"][data-v="evt"]'); await pg.wait_for_timeout(300)  # Labo : « Lire » ouvre le rebondissement
+        verifier('Hugo le Terrible' in await txt(), 'le joueur sur mesure frappe à la porte')
         await pg.screenshot(path=SORTIE + '/ecran9_happening.png')
         if await pg.locator('.lettre [data-act="evtPlusTard"]').count(): verifier(True, 'Labo : le rebondissement arrive comme une lettre'); await clic('.lettre [data-act="evtPlusTard"]')
         await clic('[data-l="sortirClub"]')
