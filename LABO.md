@@ -798,3 +798,8 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Découverte progressive en ligue : case à la création de la ligue (et réglage du commissaire pendant les inscriptions), réglage decouverte (serveur : reglagesPropres). Première saison : J1 équipe + consigne, J2 entraînement, J3 marché, J4 encadrement, J5 signatures ; onglets cachés avant, pastille « Nouveau », phrase de Barnabus dans le carnet.
 - Barre d'expérience des plans : barre qui se remplit avec les matchs, trois crans, nom du palier, sans nombre de matchs (roue, fiche du plan, bandeau de signature, album, après-match « Votre plan progresse » avec la barre qui avance).
 - Barnabus apprend une chose à la fois dans le carnet (première saison) ; option « Conseils de Barnabus : oui / non » dans ⚙.
+
+## 15/12 : clarté (essai)
+- Lexique réécrit à partir du jeu actuel (42 entrées, un mot par idée : plan, signature, bonus d'équipe, Ambiance, Parfaite, encadrement), avec les nouveautés du Labo (offres privées, enchères, place en attente, loterie des jeunes, cible dans le dos, ferveur, attractivité, Semaine du Gourdin…). Indemnité de renvoi corrigée : on récupère la moitié de la valeur.
+- Guide : « Tous les bonus d'équipe », « Plans » au lieu de « Formations », « Bric et broc » au lieu de « Joyeux bazar », la cible dans le dos dans les bonus.
+- Fiche du joueur allégée : notes, « Son atout », âge, contrat ou prix, potentiel et valeur au poste visibles ; le reste replié dans « Plus sur ce joueur » ; « Renommer » replié. Mots visibles : 306 → 137 (son joueur), 282 → 137 (un adversaire), 231 → 115 (au marché).
