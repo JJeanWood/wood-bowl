@@ -801,6 +801,8 @@ const PRIX_MARCHE=.8;
    (une offre privée de plus en ligue) et paie 10 % de moins. Rien avant la 3e journée (le classement ne veut encore rien dire). */
 /* pour les mesures : globalThis.RATT_OFF=['petit','loterie'] coupe un réglage */
 const rattOff=k=>!!(typeof globalThis!=='undefined'&&globalThis.RATT_OFF&&globalThis.RATT_OFF.includes(k));
+/* LABO (15/12, axe rattrapage) : les vedettes du premier réclament leur part du titre (n joueurs, +k de salaire) */
+const AUGMENT={n:(typeof globalThis!=='undefined'&&globalThis.AUGMENT_N)||3,k:(typeof globalThis!=='undefined'&&globalThis.AUGMENT_K)||.2};
 const CIBLE={ecart:(typeof globalThis!=='undefined'&&globalThis.CIBLE_E)||4,k:(typeof globalThis!=='undefined'&&globalThis.CIBLE_K)||1.05}; /* écart et bonus réglés par mesure (/tmp/sim/ratt.js) */
 /* LABO (15/12) : le marqueur. Par défaut, le coach prend le meilleur défenseur (cogneurs et piliers d'abord, FOR + VIT) */
 const qualiteMarqueur=m=>clamp((eff(m,'v')*.6+eff(m,'f')*.4)/62,.5,1.5);
@@ -3035,12 +3037,18 @@ function passerIntersaison(S){
       T.gourmandise=U(1.05,1.25);
     }
   });
+  /* LABO (15/12, axe rattrapage) : les vedettes du premier du classement réclament leur part du titre (+20 % en plus de la révision) */
+  let vedettesTitre=null;
+  if(essai()&&!rattOff('augment')){const prem=classement(S)[0];if(prem){const V=prem.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.mythe&&p.pv!=='avatar').sort((a,b)=>notePoste(b)-notePoste(a)).slice(0,AUGMENT.n);
+    V.forEach(p=>{const av=p.sal;p.sal=Math.max(p.sal+1,Math.round(p.sal*(1+AUGMENT.k)));if(estH(prem)){const L=haussesDe[prem.id]=haussesDe[prem.id]||[],h=L.find(x=>x.nom===p.nom);if(h){h.apres=p.sal;h.titre=true}else L.push({nom:p.nom,avant:av,apres:p.sal,titre:true})}});
+    vedettesTitre={club:prem.id,noms:V.map(p=>p.nom)}}}
   H.forEach(moi=>{moi.liste=[]});
   const carriere=vieillir(S);
   if(S.multi)S.mouv=null;
   const mv=S.mouv;if(mv&&mv.vers!==(S.div||4)){S.div=mv.vers;S.divMax=Math.min(S.divMax||4,mv.vers);peuplerDivision(S,mv.vers)}
   else if(!S.multi)renforcerCadors(S);
   H.forEach(moi=>{G(S,moi).inter={hausses:haussesDe[moi.id],partis:partisDe[moi.id],recues:[],faits:0,journal:[],carriere:S.multi?carriere.par[moi.id]:carriere,mouv:mv||null}});
+  if(vedettesTitre)H.forEach(moi=>{if(moi.id===vedettesTitre.club)G(S,moi).inter.vedettes=vedettesTitre.noms});
   H.forEach(moi=>{const g=G(S,moi);
   g.inter.arrivees=genererArrivees(S,moi);
   g.sponsor=null;g.offresSponsor=offresSponsor();delete g.defi;delete g.defiOk;g.defisReussis=0;
@@ -3089,8 +3097,9 @@ function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,cible=noteMed
   for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(x=>{p[x]=clamp(p[x]+d,10,95)})}
   STATS.forEach(x=>{p.cap[x]=clamp(p[x]+marge0+ri(-3,3),p[x],99)});if(typeof assurerCarriere==='function')assurerCarriere(p);p.loterie=true;return p}
 function loterieJeunes(S,moi){const n=S.teams.length,rang=rangDe(S,moi.id);if(rang<=n/2)return[]; /* seulement la seconde moitié du classement */
+  const deux=rang===n&&!rattOff('double'); /* LABO (15/12) : la Lanterne rouge en prend deux */
   return['Cogneur','Coureur','Passeur'].map(po=>{const p=jeuneLoterie(S,rang,n,po);
-    return{k:'loterie',p,prime:0,texte:'Loterie des jeunes ('+rang+(rang===1?'er':'e')+' sur '+n+(rang===n?', vous choisissez en premier':rang===1?', vous choisissez en dernier':'')+') : '+p.nom+', '+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste, potentiel '+'★'.repeat(etoilesPot(marge(p)))+'. Gratuit. Un seul des trois.'}})}
+    return{k:'loterie',p,prime:0,deux,texte:(deux?'Lanterne rouge, vous en prenez deux. ':'')+'Loterie des jeunes ('+rang+(rang===1?'er':'e')+' sur '+n+(rang===n?', vous choisissez en premier':rang===1?', vous choisissez en dernier':'')+') : '+p.nom+', '+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste, potentiel '+'★'.repeat(etoilesPot(marge(p)))+'. Gratuit. '+(deux?'Deux des trois.':'Un seul des trois.')}})}
 function jokersCuillere(S,moi){const cible=noteMediane(S),out=[];const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
   ['Cogneur','Coureur','Passeur'].forEach(po=>{const p=nouveauJoueur(S,pick(races),0,{poste:po});p.age=ri(22,27);
     for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,95);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}
@@ -3108,7 +3117,7 @@ function reponseArrivee(S,idx,oui,M){
   if(!oui){I.arrivees.splice(idx,1);return null}
   if(a.k==='loterie'){/* LABO (15/12) : le jeune de la loterie peut prendre la place en attente si l'effectif est complet */
     if(!peutRecruter(S,moi,a.p))return MSG_ATTENTE;a.p.titulaire=false;a.p.entr='repos';a.p.sal=salaire(a.p);arriver(a.p,0);const ou=recruter(S,moi,a.p);
-    I.arrivees=I.arrivees.filter(x=>x.k!=='loterie');I.journal.push(a.p.nom+' (loterie des jeunes) '+(ou==='attente'?'attend une place':'rejoint le club'));
+    {const reste=I.arrivees.filter(x=>x.k==='loterie'&&x!==a);if(a.deux&&reste.length){reste.forEach(x=>{x.deux=false;x.texte=x.texte.replace('Lanterne rouge, vous en prenez deux. ','Lanterne rouge, votre second choix. ').replace('Deux des trois.','Un des deux restants.')});I.arrivees=I.arrivees.filter(x=>x!==a)}else I.arrivees=I.arrivees.filter(x=>x.k!=='loterie')}I.journal.push(a.p.nom+' (loterie des jeunes) '+(ou==='attente'?'attend une place':'rejoint le club'));
     return a.p.nom+(ou==='attente'?' attend une place dans l\'effectif : libérez-en une, '+(a.p.sexe==='f'?'elle':'il')+' arrive tout de suite.':' rejoint le club !')}
   if(effectifPlein(moi,a.p))return'Effectif complet : libérez une place d\'abord.';
   if(moi.or<a.prime)return'Il vous faut '+a.prime+' po.';
