@@ -954,6 +954,16 @@ function blocRival(p,T){const moi=moiT(),e=achatRivalPossible(S,moi,T,p),prix=pr
     +(e?'<p class="note alerte" style="margin:0">'+esc(e)+'</p>':'<button class="discret or" data-act="rival-acheter" data-id="'+p.id+'"'+(moi.or<prix?' disabled':'')+'>Acheter pour '+prix+' po</button>')+'</div>'}
 /* LABO (15/12) : le marché tient en une ligne d'en-tête : ce qui manque, un « ? » pour le détail, la mission du chineur repliée */
 let chineOuv=false;
+/* LABO (15/12, Juju) : le marché rangé par poste (le poste qui manque en premier) et filtré par peuple d'un toucher */
+function pastillesPeuple(L){const ord=r=>{const i=RACE_IDS.indexOf(r);return i<0?99:i};const rs=[...new Set(L.map(p=>p.race))].sort((a,b)=>ord(a)-ord(b));
+  if(filtreR!=='tous'&&!rs.includes(filtreR))filtreR='tous';filtre='tous';
+  const cad=FILTRE_CADRE.find(c=>c[0]===filtreC);
+  return'<div class="pastilles-peuple" role="group" aria-label="Filtrer par peuple">'+[['tous','Tous']].concat(rs.map(r=>[r,(RACES[r]||{pl:r}).pl])).map(([k,l])=>'<button class="pp" data-act="filtreR" data-v="'+k+'" aria-pressed="'+(filtreR===k)+'">'+esc(l)+'</button>').join('')+'</div>'
+    +'<details class="regles plus-filtres"'+(filtreC!=='tous'?' open':'')+'><summary>Filtrer par cadre'+(filtreC!=='tous'&&cad?' : '+cad[1]:'')+'</summary><select data-act="filtreSel" data-v="cadre" aria-label="Cadre minimum">'+FILTRE_CADRE.map(([k,l])=>'<option value="'+k+'"'+(filtreC===k?' selected':'')+'>'+l+'</option>').join('')+'</select></details>'}
+function groupesPoste(L,ligne,moi){let manque=[];try{manque=postesManquants(moi)||[]}catch(e){}
+  const postes=[...new Set(L.map(p=>p.poste))].sort((a,b)=>(manque.includes(b)-manque.includes(a))||POSTE_IDS.indexOf(a)-POSTE_IDS.indexOf(b));
+  return postes.map(po=>{const G=L.filter(p=>p.poste===po).sort((a,b)=>notePoste(b,b.vu||null)-notePoste(a,a.vu||null));
+    return'<div class="gp-t">'+esc((POSTES[po]||{pl:po}).pl)+' <small>'+G.length+'</small>'+(manque.includes(po)?' <span class="gp-m">il vous en manque</span>':'')+'</div>'+G.map(ligne).join('')}).join('')}
 function vueMarcheEssai(){const moi=moiT(),manque=postesManquants(moi),n=niv(moi,'chin'),g=G(S,moi),c=g.chine;
   let h=boutonTiroir()+bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
   const info=(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs par journée, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+').')+' '+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge.':effectifPlein(moi)?'Effectif complet : une recrue ira en attente (1 place).':'Une recrue arrive tout de suite et peut jouer dès le prochain match.')+' Nouveaux joueurs à chaque journée. Repère : 3 cogneurs, 2 coureurs, 1 passeur.';
@@ -961,9 +971,9 @@ function vueMarcheEssai(){const moi=moiT(),manque=postesManquants(moi),n=niv(moi
   h+='<section class="bloc"><h2>Agents libres</h2><div class="marche-tete"><span>'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b>':'Tous les postes sont couverts')+' '+qm(info)+'</span>'
     +(chineVisible&&!chineAuto?'<button class="lien petit" data-act="chineOuv" aria-expanded="'+chineOuv+'">'+(c?'Chineur en mission':'Mission du chineur')+(chineOuv?' ▴':' ›')+'</button>':'')+'</div>';
   if(chineVisible&&(chineOuv||chineAuto))h+=blocChine(moi).replace(/^<section class="bloc"><h2>[\s\S]*?<\/h2>/,'').replace(/<\/section>$/,'');
-  h+=filtresMarche();
+  h+=pastillesPeuple(S.marche);
   const liste=S.marche.filter(passeFiltres);
-  h+='<div class="effectif">'+(liste.length?liste.map(p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p)).join(''):'<div class="panneau">Personne ne correspond à ces filtres cette semaine.</div>')+'</div></section>';
+  h+='<div class="effectif">'+(liste.length?groupesPoste(liste,p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p),moi):'<div class="panneau">Personne ne correspond à ces filtres cette semaine.</div>')+'</div></section>';
   return h}
 function vueMarche(){
   if(essai())return vueMarcheEssai();
@@ -1209,7 +1219,7 @@ const THEMES_TOUS=[['stade','Stade de nuit','Projecteurs et pelouse'],['carte','
   ['forge','La Forge','Braises, enclume et charbon'],['arene','L\'Arène','Pierre taillée et sable doré'],['taverne','La Taverne','Bois sombre, cuir et cuivre'],['orage','Nuit d\'orage','Ciel d\'encre et éclairs'],
   ['fete-noel','Noël','Sapin, houx et neige'],['fete-halloween','Halloween','Citrouilles et nuit violette'],['fete-stpatrick','Saint-Patrick','Trèfles et or du lutin'],['fete-carnaval','Carnaval','Masques, violet, or et vert'],['fete-nouvelan','Nouvel An','Minuit, or et feux d\'artifice'],['fete-paques','Pâques','Pastels et œufs peints'],['fete-ete','Fête de la musique','Coucher de soleil et notes'],['fete-poisson','1er avril','Poissons et tout de travers']];
 /* 15/12 : les thèmes de fêtes sont en essai (Labo seulement) */
-const THEMES_LABO=['stade','fer','forge','arene','taverne','orage'];
+const THEMES_LABO=['stade','fer','orage','forge']; /* 15/12 (Juju) : Stade de nuit, Fer et sang, Nuit d'orage, et La Forge pour les amateurs */
 const THEMES=THEMES_TOUS.filter(([k])=>essai()?THEMES_LABO.includes(k)||k.startsWith('fete-'):!k.startsWith('fete-')&&!['forge','arene','taverne','orage'].includes(k)); /* LABO (15/12) : une vraie identité, peu de thèmes */
 function themeActuel(){let k='stade';try{k=localStorage.getItem('woodbowl-theme')||'stade'}catch(e){}return THEMES.some(t=>t[0]===k)?k:'stade'} /* un ancien thème masqué retombe sur Stade de nuit */
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}const c=document.documentElement.classList;[...c].filter(x=>x.startsWith('theme-')).forEach(x=>c.remove(x));if(k!=='stade')c.add('theme-'+k)}
@@ -2364,7 +2374,8 @@ function optionsClubHTML(){let h='';
   h+='<section class="bloc"><div class="panneau"><span class="t">Son</span><div class="seg"><button data-act="son" data-v="musique" aria-pressed="'+Son.reg.musique+'">Musique</button><button data-act="son" data-v="sons" aria-pressed="'+Son.reg.sons+'">Bruitages</button></div>'+curseursSon()+'</div></section>';
   h+='<section class="bloc"><div class="panneau"><span class="t">Conseils de Barnabus</span><div class="seg"><button data-act="conseilsB" data-v="oui" aria-pressed="'+conseilsBarnabus2()+'">Oui</button><button data-act="conseilsB" data-v="non" aria-pressed="'+!conseilsBarnabus2()+'">Non</button></div><p class="note" style="margin:4px 0 0">Ses petites leçons dans le carnet « Cette semaine », pendant la première saison. Les alertes utiles restent.</p></div></section>';
   h+='<section class="bloc"><div class="panneau"><span class="t">Taille du texte</span>'+blocTexte()+'</div></section>';
-  h+='<section class="bloc"><div class="panneau"><span class="t">Apparence</span><div class="themes">'+THEMES.map(([k,n,d])=>(k==='fete-noel'?'<span class="themes-sep">Les fêtes · purement visuel</span>':'')+'<button data-act="theme" data-v="'+k+'" aria-pressed="'+(themeActuel()===k)+'">'+n+'<small>'+d+'</small></button>').join('')+'</div></div></section>';
+  {const bt=([k,n,d])=>'<button data-act="theme" data-v="'+k+'" aria-pressed="'+(themeActuel()===k)+'">'+n+'<small>'+d+'</small></button>',F=THEMES.filter(t=>t[0].startsWith('fete-')),N=THEMES.filter(t=>!t[0].startsWith('fete-')),enFete=themeActuel().startsWith('fete-');
+  h+='<section class="bloc"><div class="panneau"><span class="t">Apparence</span><div class="themes">'+N.map(bt).join('')+'</div>'+(F.length?'<details class="regles themes-fetes"'+(enFete?' open':'')+'><summary>Les fêtes <small>purement visuel</small></summary><div class="themes">'+F.map(bt).join('')+'</div></details>':'')+'</div></section>'} /* 15/12 : les fêtes repliées */
   if(!S.enLigue)h+='<section class="bloc"><div class="panneau"><span class="t">Labo : essais</span><div class="ligne-boutons"><button class="discret or" data-act="labo-pacte">Invoquer l\'Avatar</button><button class="discret or" data-act="labo-barnabus">Faire venir Barnabus</button>'+(typeof LEG_AMIS!=='undefined'?LEG_AMIS.map(l=>'<button class="discret" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join(''):'')+'</div></div></section>';
   h+='<section class="bloc"><div class="panneau"><span class="t">Partie</span><div class="ligne-boutons"><button class="discret or" data-act="titre">Écran titre</button><button class="discret" data-act="exporter" data-v="'+partieId+'">Exporter ce club</button><button class="discret danger" data-act="suppr" data-v="'+partieId+'">Supprimer ce club</button></div><p class="note">Sauvegarde automatique sur cet appareil, à chaque action.</p></div></section>';
   return h}

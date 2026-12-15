@@ -2697,3 +2697,11 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .tournant .tq-pts{color:#2f6418}.tournant.contre .tq-pts{color:#9a3420}
 .carnet.compact{padding:8px 12px}.carnet.compact .carnet-t small .lien{margin-left:2px}
 .marche-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 8px;font-size:14.5px}
+/* LABO (15/12) : marché rangé par poste, filtre de peuple en pastilles */
+.pastilles-peuple{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.pastilles-peuple .pp{min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--trait);background:var(--planche-haut);color:var(--creme);font:600 13.5px var(--etroit);letter-spacing:.02em}
+.pastilles-peuple .pp[aria-pressed="true"]{background:var(--or);color:#1a1208;border-color:var(--or)}
+.plus-filtres{margin:2px 0 8px}.plus-filtres select{margin-top:6px}
+.gp-t{margin:12px 2px 6px;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--creme)}
+.gp-t small{color:var(--creme-sourde);font-weight:600;margin-left:4px}
+.gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--rouge,#b8392c);color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}
