@@ -352,6 +352,12 @@ function vueEquilibre(){const E=LG.L.etat,H=(E.hist||[]).filter(h=>h.s===E.saiso
   return'<details class="panneau"><summary><b>Équilibre de la saison</b> <small>pour repérer ce qui domine</small></summary><table class="comptes lg-class"><tr><th>Club</th><th>Peuple dominant</th><th>V-N-D</th><th>Buts</th></tr>'+lignes+'</table>'
     +'<table class="comptes lg-class" style="margin-top:8px"><tr><th>Plan de jeu</th><th>Matchs</th><th>Victoires</th></tr>'+pl2+'</table><p class="note">Les schémas secrets restent anonymes, même pour le commissaire. Si un plan gagne nettement plus de la moitié de ses matchs sur une saison entière, il mérite un rééquilibrage.</p></details>'}
 /* une carte de joueur aux enchères (draft : notes exactes ; mercato : notes estimées par votre chineur) */
+/* LABO (15/12) : le marché en liste courte : une ligne par joueur, la carte complète s'ouvre d'un toucher */
+function ligneLg(p,moi,k){const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;const q=vu&&!p.leg?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;
+  const mise=k==='ench'?LG.mises[p.id]:undefined,cmp=(()=>{try{return S&&S.enLigue&&typeof flecheCompare==='function'?flecheCompare(q,vu):''}catch(e){return''}})();
+  const prix=k==='ench'?'<span class="lm-p">'+(mise!==undefined?'<span class="fp-v">misé '+mise+'</span>':'dès '+(p.plancher||1)+' po')+'</span>':'<span class="lm-p">'+p.prixP+' po</span>';
+  return'<button class="ligne-marche'+(p.leg?' leg':'')+(mise!==undefined?' misee':'')+'" data-l="lgOuvrir" data-id="'+p.id+'"><span class="lm-img '+cad(q,vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b><small>'+p.poste+' · '+RACES[p.race].nom+' · '+p.age+' ans'+(p.annonce?' · réponse à votre annonce':'')+'</small>'+cmp+'</span><span class="lm-n"><b>'+(b?'~':'')+notePoste(q)+'</b><small>poste</small></span>'+prix+'</button>'}
+const lgCarteOuLigne=(p,moi,k)=>essai()&&LG.lgOuvert!==p.id?ligneLg(p,moi,k):(k==='ench'?carteEnchere(p,moi):carteOffre(p,moi));
 function carteEnchere(p,moi){
   const mise=LG.mises[p.id],min=p.plancher||1,val=LG.saisie[p.id]!==undefined?LG.saisie[p.id]:(mise!==undefined?mise:'');
   const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;
@@ -393,9 +399,9 @@ function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';if(un
     :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>'+(LG.occupe?'Envoi…':lab)+'</button><p class="note">Quand tout le monde a validé, la suite se lance tout de suite. Sinon, elle se lance toute seule à l\'heure limite.'+(uneEtapeCli()&&etape==='mercato'?' Vos recrues arrivent juste avant le match et jouent à partir de la journée suivante.':'')+' Vos réglages restent valables tant que vous ne les changez pas.</p>')+(ok?'':tac)+cpt+'</div>'}
 /* LABO : l'onglet des offres privées, et les petites annonces */
 function vueOffres(moi,priv){const g=moi.gest||{},an=g.annonce;if(!LG.annPoste)LG.annPoste='Coureur';
-  let h='<div class="panneau"><b>Vos offres privées</b><p class="note">Des joueurs que votre chineur et la réputation de votre club vous ont trouvés, à vous seul. Achat immédiat au prix affiché, sans enchère. Plus votre chineur est bon et votre club attractif, plus il y en a. Elles se renouvellent après chaque match.</p>'
+  let h='<div class="panneau"><b>Vos offres privées</b><p class="note">Des joueurs que votre chineur et la réputation de votre club vous ont trouvés, à vous seul. Achat immédiat au prix affiché, sans enchère. Plus votre chineur est bon et votre club attractif, plus il y en a. Elles se renouvellent après chaque match.</p>'+(essai()&&priv.length?'<p class="note"><b>Prix fixe, le joueur est à vous tout de suite.</b> Touchez une ligne pour voir ses notes et l\'acheter.'+(effectifPlein(moi)&&!(moi.gest&&moi.gest.attente)?' Effectif complet : votre achat ira en attente (1 place, sans salaire).':'')+'</p>':'')
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span></div></div>';
-  h+=priv.length?'<div class="effectif lg-vivier">'+priv.map(p=>carteOffre(p,moi)).join('')+'</div>':'<div class="panneau">Plus d\'offre privée pour l\'instant : les prochaines arrivent après le match.</div>';
+  h+=priv.length?'<div class="effectif lg-vivier">'+priv.map(p=>lgCarteOuLigne(p,moi,'prive')).join('')+'</div>':'<div class="panneau">Plus d\'offre privée pour l\'instant : les prochaines arrivent après le match.</div>';
   h+='<div class="panneau lg-annonce"><b>Les petites annonces</b>';
   if(an)h+='<p class="note">Votre annonce est parue : <b>'+an.poste.toLowerCase()+'</b>'+(an.niv>1?', en gros titres':'')+'. Les réponses arriveront avec vos prochaines offres privées, après le match.</p></div>';
   else h+='<p class="note">Vous cherchez un poste précis ? Passez une annonce : avec vos prochaines offres, une offre de plus, et jusqu\'à deux joueurs de ce poste. <b>Petite annonce</b> ('+ANNONCE_PRIX_UI[1]+' po) : de bonnes chances. <b>Gros titres</b> ('+ANNONCE_PRIX_UI[2]+' po) : presque sûr, et de meilleurs joueurs.</p>'
@@ -487,8 +493,9 @@ function vueMercato(){
   h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):'Le marché rouvre après le prochain match, avec de nouveaux joueurs.')+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mêmes règles qu\'à la draft : mises secrètes, le plus offrant paie la deuxième offre + 1 po. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.</p>':'')+'</div>';
+  if(ouvert&&essai())h+='<p class="note lg-ench-t"><b>Mise secrète</b> : souvent moins cher qu\'une offre privée, mais un autre club peut miser plus. Touchez une ligne pour voir le joueur et miser.</p>';
   if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
-  if(ouvert)h+='<div class="effectif lg-vivier">'+lot.filter(p=>typeof passeFiltres!=='function'||passeFiltres(p)).slice().sort((a,b)=>(b.plancher||0)-(a.plancher||0)).map(p=>carteEnchere(p,moi)).join('')+'</div>';
+  if(ouvert)h+='<div class="effectif lg-vivier">'+lot.filter(p=>typeof passeFiltres!=='function'||passeFiltres(p)).slice().sort((a,b)=>(b.plancher||0)-(a.plancher||0)).map(p=>lgCarteOuLigne(p,moi,'ench')).join('')+'</div>';
 
   const M=E.mercato;
   if(M&&(M.ventes.length||M.jeunes.length))h+='<div class="panneau" style="margin-top:12px"><b>Dernier mercato</b><p class="note" style="margin-top:4px">'+M.ventes.map(v=>esc(v.nom)+' ('+POSTES[v.poste].court+') → '+esc(v.clubNom)+' pour '+v.prix+' po'+(v.second?' <small>(devant '+esc(v.second.clubNom)+')</small>':'')).concat(M.jeunes.map(j=>esc(j.nom)+' rejoint '+esc((E.teams[j.club]||{}).court||'')+' (centre de formation)')).join('<br>')+'</p></div>';
@@ -945,7 +952,8 @@ document.addEventListener('click',ev=>{
     case'adjoint':faire({action:'adjoint',ligue:L.id,club:id,oui:v==='1'});return;
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
-    case'mercOng':LG.mercOng=v;break;
+    case'mercOng':LG.mercOng=v;LG.lgOuvert=null;break;
+    case'lgOuvrir':LG.lgOuvert=id;break;
     case'agenda':try{fichierAgenda()}catch(e){informer('Impossible','Le fichier d\'agenda n\'a pas pu être créé.')}return;
     case'tacite':{const m=monEquipe(),v2=!(m&&m.gest&&m.gest.tacite);geste({k:'tacite',v:v2},(r,ok)=>{if(ok&&m){m.gest=m.gest||{};m.gest.tacite=v2}});break}
     case'valider':{if(Date.now()-(LG.etapeDepuis||0)<1500){informer('Un instant','L\'écran vient de changer : vérifiez votre équipe, puis touchez de nouveau le bouton.');break} /* étape apparue il y a moins d'1,5 s : sans doute un double appui */

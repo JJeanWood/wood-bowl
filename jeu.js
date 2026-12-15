@@ -1334,14 +1334,14 @@ function ligneDefi(){const T=moiT(),g=G(S,T);let h='';
   return h?'<div class="auj-defi">'+h+'</div>':''}
 function carteAujourdhui(F,nA,nC){let k='ok',titre,texte='',btn='';
   const al=F.match(/<li class="alerte"><span>([\s\S]*?)<\/span>([\s\S]*?)<\/li>/);const mi=typeof missionAFaire==='function'?missionAFaire():null;
-  if(S.evt&&!S.evt.fait){k='evt';titre='Une décision vous attend';texte=esc(S.evt.titre||'Rebondissement');btn='<button class="discret or" data-act="aujVoir" data-v="evt">Voir</button>'}
+  if(S.evt&&!S.evt.fait&&!essai()){k='evt';titre='Une décision vous attend';texte=esc(S.evt.titre||'Rebondissement');btn='<button class="discret or" data-act="aujVoir" data-v="evt">Voir</button>'}
   else if(al){k='alerte';titre='À régler avant le match';texte=al[1];btn=al[2]}
   else if(mi){k='mission';titre='Mission d\'apprentissage';texte=mi.t+' <small>(+'+mi.po+' po)</small>';btn=mi.b||''}
   else{const c=!modeSimple()&&conseilsBarnabus()[0];
     if(c){k='conseil';titre='Le conseil de Barnabus';texte=c.t;btn=c.b||''}
     else{titre='Tout est prêt';texte=S.enLigue?'Le match se jouera à l\'heure prévue, avec ces réglages.':'Il ne reste qu\'à jouer la journée '+(S.jour+1)+', tout en bas.'}}
   return'<section class="bloc m-auj"><div class="auj '+k+'"><span class="auj-k">Aujourd\'hui</span><b>'+titre+'</b>'+(texte?'<p>'+texte+'</p>':'')+(btn?'<div class="auj-b">'+btn+'</div>':'')
-    +ligneDefi()+'<div class="auj-pied"><button class="lien m-pret-t" data-act="voirFeuille">'+(nA?'<span class="fp-r">⚠ '+pl(nA,'point')+' à régler</span>':'<span class="fp-v">✓ '+(S.enLigue?'Rien à corriger':'Prêt pour le match')+'</span>')+(nC?' · '+pl(nC,'conseil'):'')+'</button><button class="discret or coach" data-act="coach">Régler comme le coach</button></div></div></section>'}
+    +ligneDefi()+'<div class="auj-pied">'+(essai()?(nC?'<button class="lien m-pret-t" data-act="voirFeuille">'+pl(nC,'conseil')+' du coach</button>':'<span></span>'):'<button class="lien m-pret-t" data-act="voirFeuille">'+(nA?'<span class="fp-r">⚠ '+pl(nA,'point')+' à régler</span>':'<span class="fp-v">✓ '+(S.enLigue?'Rien à corriger':'Prêt pour le match')+'</span>')+(nC?' · '+pl(nC,'conseil'):'')+'</button>')+'<button class="discret or coach" data-act="coach">Régler comme le coach</button></div></div></section>'} /* LABO (15/12) : « n points à régler » n'apparaît plus qu'une fois, en bas, près du bouton */
 function ongletMatch(){const moi=moiT();let h=blocNouveau()+blocMission()+(S.saison===1&&!(S.jour||0)&&!S.decouverte?blocPhilo():'')+blocOffresClub()+'';const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=COUT_POT&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   /* LABO : onglet Match compact. Les nouvelles, rebondissements et décisions deviennent des pastilles ; une seule s'affiche à la fois. */
@@ -1932,9 +1932,9 @@ function blocNouveau(){if(!S||!S.decouverte||S.multi||S.enLigue)return'';const n
   return'<section class="bloc"><div class="panneau nouveau-palier"><span class="np-tag">Nouveau cette semaine</span><h3>'+p.titre+'</h3><p>'+p.texte+'</p><button class="discret or" data-act="decOk" data-v="'+p.n+'">Compris</button></div></section>'}
 function prochainPalier(){if(decouv()>=9)return null;return DEC_PALIERS.find(p=>p.n>decouv())||null}
 /* LABO : en ligue, les amis qui n'ont jamais choisi se voient proposer une fois le mode simple (rien ne change tant qu'ils ne répondent pas) */
-function proposerModeSimple(){if(!S||!(S.enLigue||S.multi)||modeSimple())return'';try{if(localStorage.getItem('wb-mode')||localStorage.getItem('wb-astuce-modeSimple'))return''}catch(e){return''}
+function proposerModeSimple(){if(essai())return'';if(!S||!(S.enLigue||S.multi)||modeSimple())return'';try{if(localStorage.getItem('wb-mode')||localStorage.getItem('wb-astuce-modeSimple'))return''}catch(e){return''}
   return'<section class="bloc"><div class="astuce" role="note"><span><b>Trop de boutons ?</b> Le mode simple ne garde que l\'essentiel : titulaires, entraînement, consigne et plan de jeu. Vous pourrez revenir au mode expert à tout moment.</span><span class="ligne-boutons"><button class="discret or" data-act="modeJeu" data-v="simple">Passer en simple</button><button class="discret" data-act="astuceOk" data-v="modeSimple">Garder tout</button></span></div></section>'}
-function modeSimple(){if(S&&S.decouverte&&!S.multi&&!S.enLigue&&S.saison===1)return!ouvert('ordres');try{return localStorage.getItem('wb-mode')==='simple'}catch(e){return false}}
+function modeSimple(){if(essai())return false; /* LABO (15/12) : un seul mode, l'écran du match replie lui-même les ordres avancés */if(S&&S.decouverte&&!S.multi&&!S.enLigue&&S.saison===1)return!ouvert('ordres');try{return localStorage.getItem('wb-mode')==='simple'}catch(e){return false}}
 function choisirMode(m){try{localStorage.setItem('wb-mode',m)}catch(e){}}
 function blocModeSimple(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   return'<section class="bloc"><div class="panneau choix mode-simple"><div><span class="t">Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span><div class="seg tactiques">'+L.map(k=>'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret"':'')+'>'+TACTIQUES[k].court+(r&&r.tacConseil===k?' ★':'')+'</button>').join('')+'</div><p class="effet">'+esc(TACTIQUES[cur].desc)+'</p></div>'
@@ -2135,7 +2135,7 @@ function vueClub(){
   if(sous.club==='options'&&window.LABO)h+='<section class="bloc"><h2>Labo : Barnabus, joueur mythique</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : Barnabus propose de jouer le prochain match au poste de pilier (rebondissement dans le Vestiaire). Sous sa garde, personne ne meurt.</p><button class="discret or" data-act="labo-barnabus">Faire venir Barnabus</button></div></section>';
   if(sous.club==='options'&&window.LABO&&typeof LEG_AMIS!=='undefined')h+='<section class="bloc"><h2>Labo : légendes des amis</h2><div class="panneau"><p class="note" style="margin:0 0 8px">Pour essayer : la légende frappe à la porte de votre club (rebondissement dans le Vestiaire).</p><div class="ligne-boutons">'+LEG_AMIS.map(l=>'<button class="discret or" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join('')+'</div></div></section>';
   if(sous.club==='options')h+='<section class="bloc"><h2>Taille du texte</h2><div class="panneau">'+blocTexte()+'</div></section>';
-  if(sous.club==='options')h+='<section class="bloc"><h2>Niveau de détail</h2><div class="panneau">'+blocChoixMode()+'</div></section>';
+  if(sous.club==='options'&&!essai())h+='<section class="bloc"><h2>Niveau de détail</h2><div class="panneau">'+blocChoixMode()+'</div></section>';
   if(sous.club==='options')h+='<section class="bloc"><h2>Partie</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="titre">Écran titre</button><button class="discret" data-act="exporter" data-v="'+partieId+'">Exporter ce club</button><button class="discret danger" data-act="suppr" data-v="'+partieId+'">Supprimer ce club</button></div><p class="note">Votre club est sauvegardé automatiquement sur cet appareil, à chaque action. L\'écran titre permet de changer d\'équipe ou d\'en fonder une nouvelle.</p></div></section>';
   return h;
 }

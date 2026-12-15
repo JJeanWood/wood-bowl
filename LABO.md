@@ -762,3 +762,5 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - **B, moins à lire** : onglet Équipe, un seul chiffre net du vestiaire et les deux états qui pèsent le plus (détail replié) ; fiche du joueur, spécialité, trait et capacité de stage réunis dans « Son atout ». Les sponsors : déjà fait (seuls les 4 nouveaux sont proposés).
 
 - 15/12 : les morts de la journée en portrait gris à la une de la gazette (essai).
+
+- 15/12 : C (« n points à régler » une seule fois, en bas ; le rebondissement n'est plus annoncé deux fois), D (un seul mode : plus de simple / expert), E (marché de la ligue en liste courte, la carte s'ouvre d'un toucher ; une phrase par onglet : prix fixe / mise secrète ; « ira en attente » dit une fois). En essai.
