@@ -198,6 +198,7 @@ function cadreDe(S,p,vu){
   else if(p.h||p.brume){const ex=CACHE_IDS.filter(k=>p.h&&p.h[k]>=85);if(ex.some(k=>revele(S,k)))s='atout';else if(ex.length||p.brume)s='brume'}
   /* le cadre montre TOUJOURS le niveau ; une pierre au coin signale le reste (la légende garde son cadre doré) */
   const mg=p.poste==='Magicien'?' cad-mage':''; /* LABO : un magicien se reconnaît à son cadre étoilé */
+  if(p.divin)return{tier:t,spe:'leg',cls:'cad-divin'}; /* 15/12 : Krom, seul joueur divin */
   if(p.mythe)return{tier:t,spe:'leg',cls:'cad-mythe'}; /* LABO (15/12) : le cadre mythique, au-dessus du légendaire (l'Avatar du Chaos, Barnabus) */
   return{tier:t,spe:s,cls:(s==='leg'?'cad-leg':'cad-'+t.k+(s?' pierre pierre-'+s:''))+mg};
 }

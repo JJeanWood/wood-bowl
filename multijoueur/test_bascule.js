@@ -71,7 +71,7 @@ async function etape(J,db,L,alea,opts){
   const t=await J.tick(db,now);(t||[]).forEach(r=>verifier(!r.erreur,(opts.nouveau?'nouveau':'ancien')+' code : erreur du serveur : '+r.erreur));
   return now}
 function controles(db,L,quand){const S=db.B.etats[L].etat;const trouves=[];nombresSains(S,'etat',trouves);verifier(!trouves.length,quand+' : nombre cassé '+trouves.join(', '));
-  S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=10.01,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
+  S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire&&!p.krom).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=10.01,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
     verifier(typeof T.or==='number',quand+' : caisse de '+T.nom)})}
 
 async function scenario(nom,arret,nAmis,graine,taille){
@@ -86,7 +86,8 @@ async function scenario(nom,arret,nAmis,graine,taille){
   const s0=S0.saison;let fin=false;n=0;
   while(!fin&&n++<200){now=await etape(NOUVEAU,db,L,alea,{now,nouveau:true});controles(db,L,nom+', nouveau code');const S=B.etats[L].etat;fin=S.saison>s0&&S.phase==='saison'&&S.jour>=4}
   const S=B.etats[L].etat;verifier(fin,nom+' : la nouvelle saison n\'a pas été atteinte ('+S.phase+' saison '+S.saison+' jour '+S.jour+')');
-  if(S0.phase!=='inter')verifier(S.reliques&&S.reliques.liste.length>=1,nom+' : une relique de Krom donnée au premier à l\'intersaison'); /* bascule après l'entrée en intersaison : la première relique viendra à la fin de la saison suivante */
+  if(S0.phase!=='inter'){if(s0<2){verifier(!S.artefact&&S.reliques&&S.reliques.liste.length===1&&S.reliques.liste[0].k==='casque',nom+' : le Casque de Krom (1re pièce de son corps) donné au premier de la saison 1, et rien d\'autre')}
+    else verifier(S.reliques&&S.reliques.liste.length>=1,nom+' : une relique de Krom donnée au premier à l\'intersaison')} /* bascule après l'entrée en intersaison : la première relique viendra à la fin de la saison suivante */
   console.log((erreurs?'✗ ':'✓ ')+nom+' ('+S.teams.length+' clubs dont '+S.teams.filter(T=>T.humain).length+' amis) : bascule à '+avant.phase+', puis '+n+' étapes avec le nouveau code, jusqu\'à la saison '+S.saison+' journée '+S.jour+(S.reliques?' · reliques : '+S.reliques.liste.map(r=>r.k+'→'+S.teams[r.club].court).join(', '):''));
   return ordres0}
 
@@ -120,6 +121,8 @@ async function fichierReel(f){
   const alea=NOUVEAU.graine(5);let now=Math.max(Date.now(),s.echeance||0);const s0=S.saison;let n=0,fin=false;
   while(!fin&&n++<200){now=await etape(NOUVEAU,db,id,alea,{now,nouveau:true});controles(db,id,'vraie ligue, nouveau code');const E=B.etats[id].etat;fin=E.saison>s0&&E.phase==='saison'&&E.jour>=3}
   const E=B.etats[id].etat;verifier(fin,'vraie ligue : la saison suivante n\'a pas été atteinte ('+E.phase+' saison '+E.saison+' jour '+E.jour+')');
+  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===1&&E.reliques.liste[0].k==='casque','vraie ligue : seul le Casque de Krom est donné à la fin de la saison 1');
+    console.log('   Casque : '+((E.reliques&&E.reliques.log||[]).slice(-1)[0]||'?'))}
   console.log((erreurs?'✗ ':'✓ ')+'vraie ligue « '+(x.nom||'?')+' » : '+S.teams.filter(T=>T.humain).length+' amis, lue à l\'identique, puis '+n+' étapes jouées avec le nouveau code (jusqu\'à la saison '+E.saison+', journée '+E.jour+')');
 }
 

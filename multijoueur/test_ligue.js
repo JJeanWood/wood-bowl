@@ -48,7 +48,7 @@ function partie(E,seed,nH,taille,o){
       /* mercato */
       const M=[];H.forEach(T=>{if(alea()<.6)S.marche.slice().sort(()=>alea()-.5).slice(0,ri(1,3)).forEach(p=>{const m=Math.round(E.plancherDe(p)*(1+alea()*.8));const e=E.miseValide(S,T,p.id,m);if(!e||alea()<.2)M.push({club:T.id,joueur:p.id,montant:m})})});
       const av=H.map(T=>T.or);const rm=E.depouillerMercato(S,M);nbVentes+=rm.ventes.length;
-      H.forEach((T,i)=>{const paye=rm.ventes.filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);verifier(av[i]-paye===T.or,'comptes du mercato justes');verifier(E.places(T.joueurs.filter(p=>!p.pret&&!p.mort&&!p.mercenaire),E.placeBanc)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif plafonné après mercato (prêts d urgence et mercenaire d un soir à part)')});
+      H.forEach((T,i)=>{const paye=rm.ventes.filter(v=>v.club===T.id).reduce((s,v)=>s+v.prix,0);verifier(av[i]-paye===T.or,'comptes du mercato justes');verifier(E.places(T.joueurs.filter(p=>!p.pret&&!p.mort&&!p.mercenaire&&!p.krom),E.placeBanc)<=E.MAX_EFFECTIF+E.EPS_PL,'effectif plafonné après mercato (prêts d urgence et mercenaire d un soir à part)')});
       verifier(S.marche.length===0,'marché fermé après dépouillement');
       /* gestion */
       H.forEach(T=>{const g=E.G(S,T);

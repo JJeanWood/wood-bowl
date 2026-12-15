@@ -2729,3 +2729,20 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 
 /* 15/12 : le prochain adversaire souligné à sa couleur (le nom en couleur était illisible sur le papier crème) */
 .semaine .sp-adv{color:inherit;border-bottom:3px solid var(--c)}
+
+/* 15/12 : le portrait de Krom dans la vitrine des reliques */
+.rel-krom{width:44px;height:44px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:0 6px 0 4px;border:2px solid #c99a2e;box-shadow:0 0 8px rgba(120,255,120,.45)}
+
+/* 15/12 : le cadre DIVIN (Krom, unique) : or et vert runique, lueur lente */
+.cad-divin{--cad:linear-gradient(120deg,#07150b,#1f6b3a 16%,#f2c94c 30%,#6dff8a 42%,#f2c94c 54%,#1f6b3a 70%,#07150b 90%);background-size:300% 300%;animation:cadre-luit 6s linear infinite,divin-pulse 3.2s ease-in-out infinite;box-shadow:0 0 0 1px #f2c94c,0 0 12px 3px rgba(80,255,120,.55)}
+@keyframes divin-pulse{0%,100%{box-shadow:0 0 0 1px #f2c94c,0 0 10px 2px rgba(80,255,120,.45)}50%{box-shadow:0 0 0 2px #ffe08a,0 0 22px 6px rgba(80,255,120,.8)}}
+@media (prefers-reduced-motion:reduce){.cad-divin{animation:none}}
+.c80.divin{border-color:#6dff8a!important;box-shadow:0 0 0 4px #07150b,0 0 0 8px #1f6b3a,0 0 0 10px #f2c94c,0 0 40px rgba(80,255,120,.6)}
+.c80.divin .haut{background:linear-gradient(90deg,#07150b,#1f4d2c 50%,#07150b)}
+.c80.divin .haut .marque{color:#ffe08a;text-shadow:0 0 8px rgba(80,255,120,.9)}
+.krom-pv p{font-size:.92em;line-height:1.35}
+
+/* 15/12 : la révélation de Krom (dans la carte du rebondissement) */
+.krom-revele{display:flex;justify-content:center;margin:12px 0 4px}
+.krom-revele .c80{width:min(78vw,300px);padding:8px}
+.krom-revele img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
