@@ -359,6 +359,8 @@ const CLUBS_IA=[
 const POSTES_DEPART=['Cogneur','Cogneur','Cogneur','Coureur','Coureur','Passeur',null,null];
 /* le modèle d'un club de l'ordinateur (en solo : le club n° i suit le modèle i-1 ; en ligue : T.arch) */
 const archDe=T=>CLUBS_IA[T.arch!==undefined?T.arch:T.id-1];
+/* 15/12 : un peuple en pause ne sort plus chez les clubs de l'ordinateur (Barbefer tirait parfois un halfelin, sans portrait dans l'appli) */
+CLUBS_IA.forEach(c=>{c.races=c.races.map(r=>PEUPLES_EN_PAUSE.includes(r)?c.races[0]:r)});
 const IA_NEUTRE={brutal:.2,prudent:.2,pot:.1,focus:'v'};
 
 /* ---------- Plans de jeu : chacun en contre un autre (cycle) ---------- */
