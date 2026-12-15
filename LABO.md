@@ -798,3 +798,7 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Découverte progressive en ligue : case à la création de la ligue (et réglage du commissaire pendant les inscriptions), réglage decouverte (serveur : reglagesPropres). Première saison : J1 équipe + consigne, J2 entraînement, J3 marché, J4 encadrement, J5 signatures ; onglets cachés avant, pastille « Nouveau », phrase de Barnabus dans le carnet.
 - Barre d'expérience des plans : barre qui se remplit avec les matchs, trois crans, nom du palier, sans nombre de matchs (roue, fiche du plan, bandeau de signature, album, après-match « Votre plan progresse » avec la barre qui avance).
 - Barnabus apprend une chose à la fois dans le carnet (première saison) ; option « Conseils de Barnabus : oui / non » dans ⚙.
+
+## 15/12 : solidité
+- Nouveau test des écrans du solo : `python3 multijoueur/test_solo.py [dossier] [--strict] [--themes stade,fer,fete-noel,royaume] [--captures DOSSIER]`. Lance son propre serveur, parcourt 23 écrans par thème (Labo) ou 21 (appli), vérifie erreurs, ressources 404 et contraste WCAG (avertit ; échoue avec --strict).
+- 24 anciens logos inutilisés (logo2 à logo10, et les .png des logos affichés en .webp) rangés dans `archives/img/` (7,3 Mo).
