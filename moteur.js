@@ -1773,9 +1773,9 @@ function jouerJournee(S,ordres){
     /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
        la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
        Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
-    if(g.derniersOrdres&&!essai()&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
+    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
       (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).')}
-    else if(g.derniersOrdres&&essai()){const d=g.derniersOrdres,gardes={};Object.entries(d.ordres||{}).forEach(([k,x])=>{if(x&&x.k==='garde')gardes[k]=x});
+    else if(g.derniersOrdres&&false){ /* 15/12 : retiré (Juju : inutile) */const d=g.derniersOrdres,gardes={};Object.entries(d.ordres||{}).forEach(([k,x])=>{if(x&&x.k==='garde')gardes[k]=x});
       appliquerOrdres(S,T,Object.assign({},d,{pot:false,marque:null,ordres:gardes}));T.joueurs.forEach(p=>{if(!p.entr||!ENTR[p.entr])p.entr=conseilEntr(p);if(p.forme<40)p.entr='repos'});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
       if(g.absent>=3&&typeof kineBarnabus==='function'){const k=kineBarnabus(S,T,g);if(k)(g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' :'+k)}
       if(g.absent===1||g.absent%3===0)(g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : rien de changé de votre côté, j\'ai gardé vos réglages (composition, plan, entraînement).')}
@@ -2096,7 +2096,7 @@ function reglerSocial(S,jour,resultats){const H=humains(S);const ligne=(T,t)=>{c
     const t='Avant le match, '+T.court+' avait déclaré : « '+d.t+' » ('+a+'-'+b+' contre '+A.court+'). '+v;if(estH(T))ligne(T,t);if(estH(A))ligne(A,t);if(S.multi&&estH(T)&&d.v==='chambre')ligueNews(S,t)}));
   if(S.decl)Object.keys(S.decl).forEach(k=>{if(+k<jour-1)delete S.decl[k]});
   /* les entraîneurs de l'ordinateur parlent aussi à la presse (pour la journée suivante) */
-  if(S.calendrier[jour+1]){const dj=S.jour;S.jour=jour+1;S.teams.forEach(T=>{if(!estH(T)&&R()<.45)declarer(S,T,pick(['chambre','chambre','respect','mystere']))});S.jour=dj}
+  if(false&&S.calendrier[jour+1]){const dj=S.jour;S.jour=jour+1;S.teams.forEach(T=>{if(!estH(T)&&R()<.45)declarer(S,T,pick(['chambre','chambre','respect','mystere']))});S.jour=dj}
   /* les pactes joués */
   (S.pactes||[]).forEach(x=>{if(!x.ok||x.fini||x.jour!==jour)return;x.fini=true;const A=S.teams[x.a],B=S.teams[x.b];
     if(!x.traitres.length){[A,B].forEach(T=>{T.pop=Math.min(100,(T.pop||0)+2);ligne(T,'Pacte respecté avec '+(T===A?B:A).court+' : un match propre, et le public a applaudi (+2 de ferveur).')});ligueNews(S,'Pacte tenu : '+A.court+' et '+B.court+' ont joué propre, comme promis.')}
