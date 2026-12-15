@@ -201,13 +201,16 @@ async def main():
         await pg.select_option('[data-sel="reg:mode"]', 'valid'); await pg.wait_for_timeout(500)
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.mode") == 'valid' and 'Délai maximal' in await txt(), 'rythme « dès que tout le monde a validé »')
         verifier(await pg.locator('[data-l="onglet"][data-v="mercato"]').count() == 0 and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0, 'plus d\'onglets Ligue et Mercato en double'); await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(400); await clic('nav [data-act="vue"][data-v="marche"]'); await pg.wait_for_timeout(300)
+        verifier(await pg.locator('[data-l="valider"]').count() == 0 and await pg.locator('.lg-ou-valider').count() == 1, 'au marché, pas de bouton de validation : il est dans l\'onglet Match')
+        await clic('nav [data-act="vue"][data-v="vestiaire"]'); await pg.wait_for_timeout(300)
+        if await pg.locator('[data-act="sous"][data-v="vestiaire:match"]').count(): await clic('[data-act="sous"][data-v="vestiaire:match"]'); await pg.wait_for_timeout(300)
         if await pg.locator('[data-l="valider"][data-v="mercato"]').count():
             await pg.wait_for_timeout(1600)  # un appui dans la 1re seconde et demie après l'apparition de l'étape est ignoré (double appui)
             await clic('[data-l="valider"][data-v="mercato"]'); await pg.wait_for_timeout(300)
             if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]')
             await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
             verifier(await pg.evaluate("(__B.etats[LG.L.id].etat.srv.valides||[]).length") >= 1 or await pg.evaluate("__B.etats[LG.L.id].etat.srv.etape") != 'mercato', 'mercato validé')
-        else: verifier(False, 'bouton « J\'ai fini mon mercato »')
+        else: verifier(False, 'bouton « Mercato et équipe prêts » dans l\'onglet Match')
         await clic('[data-l="sortirClub"]'); await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="reg:mode"]', 'fixe'); await pg.wait_for_timeout(400)
         # pause / reprise, puis une journée complète en deux clics
         await clic('[data-l="onglet"][data-v="commissaire"]'); await clic('[data-l="pause"]'); await pg.wait_for_timeout(400)

@@ -376,6 +376,14 @@ function blocValiderDraft(D,moi){if(LG.L.phase==='pause'||!moi)return'';noterEta
     :'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>J\'ai fini mes mises</button><p class="note">Quand tout le monde a fini, le tour se clôt tout de suite, sans attendre l\'heure limite.</p>')+'</div>'}
 /* un double appui ne doit pas valider l'étape qui vient de s'ouvrir : on note quand chaque étape apparaît à l'écran */
 function noterEtape(cle){if(LG.etapeCle!==cle){LG.etapeCle=cle;LG.etapeDepuis=Date.now()}}
+/* 15/12 : la validation en version courte, pour la barre fixée en bas : l'heure, le compte des coachs prêts, le bouton */
+function barreValider(etape){const L=LG.L,h=(L.etat&&L.etat.horaires)||{};if(L.phase==='pause')return'<p class="lg-barre-l"><b>Ligue en pause</b></p>';
+  if(uneEtapeCli()&&etape==='preparation')etape='mercato';const ici=L.phase==='inter'?'inter':L.etape,v=modeValid()&&ici===etape;if(v)noterEtape(etape+'-'+L.version);
+  const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape(),vN=L.etat&&L.etat.nbPrets;
+  const lab={mercato:uneEtapeCli()?'Mercato et équipe prêts':"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
+  const ligne='<p class="lg-barre-l">'+(modeValid()?'Coup d\'envoi au plus tard ':'Coup d\'envoi ')+'<b>'+quand(h.match)+'</b>'+(v&&vN&&vN.tot?' · <b>'+vN.n+' / '+vN.tot+'</b> prêts':'')+'</p>';
+  if(!v)return ligne;
+  return ligne+(ok?'<p class="lg-barre-ok">✓ Validé : on attend les autres (vous pouvez encore tout modifier)</p>':'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>'+(LG.occupe?'Envoi…':lab)+'</button>')}
 function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';if(uneEtapeCli()&&etape==='preparation')etape='mercato';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';noterEtape(etape+'-'+L.version);
   const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape();
   const lab={mercato:uneEtapeCli()?'Mercato et équipe prêts':"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
@@ -475,7 +483,7 @@ function vueMercato(){
   const priv=(moi.gest&&moi.gest.marcheP)||[];
   let h='<div class="sous lg-merc" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(LG.mercOng!=='prive')+'">Enchères</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(LG.mercOng==='prive')+'">Offres privées'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button></div>';
   if(LG.mercOng==='prive')return h+vueOffres(moi,priv);
-  h+=blocValider('mercato');
+  h+=uneEtapeCli()?(L.phase==='saison'&&L.etape==='mercato'?'<p class="note lg-ou-valider">Quand vos mises et votre équipe sont prêtes : bouton « Mercato et équipe prêts », dans Mon club, onglet Match.</p>':''):blocValider('mercato'); /* 15/12 (Juju) : un seul bouton de validation, dans l'onglet Match */
   h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):'Le marché rouvre après le prochain match, avec de nouveaux joueurs.')+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mêmes règles qu\'à la draft : mises secrètes, le plus offrant paie la deuxième offre + 1 po. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.</p>':'')+'</div>';
@@ -615,6 +623,8 @@ window.LigueSolo={
       +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
+    /* 15/12 : dans la barre fixée en bas de l'écran, une version courte (une ligne + le bouton), pour ne pas cacher l'écran */
+    html=html.replace(/<div class="barre-jouer">([\s\S]*?)<button class="gros" data-act="jouer">[^<]*<\/button><\/div>/g,(m,avant)=>avant.trim()?'<div class="barre-jouer lg-barre">'+avant+barreValider('preparation')+'</div>':m);
     return html.replace(/<div class="barre-jouer">(<button class="gros" data-act="jouer">[^<]*<\/button>)<\/div>/g,'$1').replace(/<button class="gros" data-act="jouer">[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>'+(LG.L.phase==='pause'?'Ligue en pause':(modeValid()?'Coup d\'envoi au plus tard : ':'Coup d\'envoi : ')+quand((LG.L.etat.horaires||{}).match))+'</b><p class="note">Vos réglages sont enregistrés à chaque changement. '+(modeValid()?'Le match se joue dès que tout le monde est prêt, ou à cette heure-là.':'Le match se joue tout seul à l\'heure dite, pour tout le monde en même temps.')+'</p></div>'+blocValider('preparation'))
       .replace(/<button class="gros" data-act="lancer"[^>]*>[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>Reprise : '+quand((LG.L.etat.horaires||{}).reprise)+'</b><p class="note">La nouvelle saison démarre toute seule à cette date, pour tout le monde.</p></div>'+blocValider('inter'));
   },
