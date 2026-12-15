@@ -913,7 +913,7 @@ function vueClubComplet(){
     +'<li><b>Le piège</b><span>Un joueur qui progresse demandera plus à la fin de la saison. Un gros effectif coûte cher : 7 ou 8 joueurs suffisent souvent.</span></li>'
     +'<li><b>Pour s\'en sortir</b><span>Jeunes du pays gratuits au marché, prêt du banquier, rebondissements (supporters, vétérans, mécènes) plus fréquents quand le club va mal. Les clubs de l\'ordinateur suivent les mêmes règles : eux aussi ne reçoivent que des jeunes quand ils perdent des joueurs.</span></li><li><b>La dette</b><span>Caisse négative : les huissiers bloquent recrutements payants, embauches et pots-de-vin. Sous '+DETTE_MAX+' po, ils vendent un joueur.</span></li></ul></details></div></section>';
   h+='<section class="bloc"><h2>Le stade <small>investissements durables</small></h2><div class="panneau stade">'+STADE_IDS.map(k=>{const B=STADE[k],n=nivStade(moi,k);
-    return'<div class="batiment"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div><b>'+B.nom+'</b> <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span><p>'+esc(B.effet(n))+'</p>'+(n<3?'<p class="note" style="margin:2px 0 0">Prochain niveau, '+esc(B.niv[n+1])+' : '+esc(B.effet(n+1))+'</p>':'<p class="note" style="margin:2px 0 0">Niveau maximum.</p>')+'</div>'
+    return'<div class="batiment"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div><b>'+B.nom+'</b> <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span><p>'+esc(B.effet(n))+'</p>'+(n<B.cout.length?'<p class="note" style="margin:2px 0 0">Prochain niveau, '+esc(B.niv[n+1])+' : '+esc(B.effet(n+1))+'</p>':'<p class="note" style="margin:2px 0 0">Niveau maximum.</p>')+'</div>'
       +(n<B.niv.length-1?'<button class="discret or" data-act="stade" data-v="'+k+'"'+(moi.or<B.cout[n]||huissiers(S)?' disabled':'')+'>'+B.cout[n]+' po</button>':'')+'</div>'}).join('')+'<p class="note" style="margin:6px 0 0">Les travaux sont définitifs et ne coûtent rien à l\'entretien : c\'est là que va l\'argent des bonnes saisons.</p></div></section>';
   h+=museeHTML()+medaillesHTML();
   if(typeof rivalitesHTML==='function')h+=rivalitesHTML(moi,moi.id);
@@ -1311,6 +1311,7 @@ function feuilleDeMatch(brut){
   if(!L.some(x=>x.startsWith('<li class="alerte')))L.unshift('<li class="ok"><span>Équipe complète et en état de jouer.</span></li>');
   {const o=S.objPres;if(o&&o.s===S.saison&&!o.fait){const r=rangDe(S,moiT().id);L.push('<li class="'+(r<=o.rang?'ok':'conseil')+'"><span>Objectif du président : <b>'+esc(o.txt)+'</b> Vous êtes '+r+(r===1?'er':'e')+'.</span></li>')}}
   if(essai()){const moi2=moiT();ROLE_IDS.filter(r=>!moi2.staff[r]&&(S.candidats[r]||[]).length).slice(0,1).forEach(r=>it('conseil','Le poste de <b>'+ROLES[r].nom.toLowerCase()+'</b> est vacant.','<button class="discret" data-act="vue-club" data-v="staff">Embaucher</button>'))}
+  if(essai()){const a=argentQuiDort(moiT());if(a)it('conseil',a.t,a.b)}
   if(brut)return L;
   if(modeSimple()){const A=L.filter(x=>x.startsWith('<li class="alerte')||x.startsWith('<li class="ok')||x.includes('Objectif du président')),nC=L.length-A.length;
     return'<div class="feuille"><span class="t">'+(S.enLigue?'Vérification de l\'équipe':'Prêt pour le match ?')+'</span><ul>'+A.join('')+'</ul><button class="discret or coach" data-act="coach">Régler comme le coach</button>'+(nC?'<p class="note" style="margin:6px 0 0">'+pl(nC,'conseil')+' de plus en mode expert.</p>':'')+'</div>'}
@@ -1350,6 +1351,15 @@ function ligneDefi(){const T=moiT(),g=G(S,T);let h='';
   else if((T.serie||0)>=1)h+='<span class="aj-feu tiede">'+(T.serie===1?'1 victoire':'2 victoires')+' de suite : encore '+(SERIE_FEU-T.serie)+' pour être en feu</span>';
   if(g&&g.sponsor){const d=g.defi&&DEFIS.find(x=>x.k===g.defi.k);h+=d?'<span class="aj-defi">Défi du sponsor : '+esc(d.t.toLowerCase())+' · <b>+'+d.prime+' po</b> <small>(encore '+pl(Math.max(1,g.defi.fin-(S.jour||0)),'match')+')</small></span>':'<span class="aj-defi">Votre sponsor vous lancera un défi après le prochain match.</span>'}
   return h?'<div class="auj-defi">'+h+'</div>':''}
+/* LABO (15/12, axe économie) : « l'argent qui dort ». Au-dessus de 150 po, Barnabus propose UN investissement concret, avec ce qu'il rapporte :
+   d'abord l'encadrement (poste vacant, ou bien meilleur candidat abordable), sinon la tribune ou la buvette qui se rembourse le plus vite. */
+function argentQuiDort(moi){if(!moi||moi.or<=150||S.phase!=='saison'||huissiers(S))return null;const or=moi.or,tete='<b>'+or+' po qui dorment</b> : ';
+  let best=null;ROLE_IDS.forEach(r=>{const cur=moi.staff[r],C=(S.candidats&&S.candidats[r])||[];C.forEach(c=>{if(c.prime>or-30)return;const gain=c.niv-(cur?cur.niv:-2);if(gain<2)return;if(!best||gain>best.gain||(gain===best.gain&&c.prime<best.c.prime))best={r,c,gain}})});
+  if(best)return{t:tete+(moi.staff[best.r]?'un meilleur '+ROLES[best.r].nom.toLowerCase():'un '+ROLES[best.r].nom.toLowerCase())+' '+NIV[best.c.niv].toLowerCase()+' ('+effetSimple(best.r,best.c.niv)+'), pour '+best.c.prime+' po.',b:'<button class="discret or" data-act="vue-club" data-v="staff">Encadrement</button>'};
+  const nJ=(S.calendrier&&S.calendrier.length)||14;let st=null;
+  [['tribunes',GAIN_TRIB(),nJ/2,'à domicile'],['buvette',GAIN_BUV(),nJ,'par match']].forEach(([k,G0,m,ou])=>{const n=nivStade(moi,k),B=STADE[k];if(n>=B.cout.length||B.cout[n]>or-30)return;const d=G0[n+1]-G0[n],sais=B.cout[n]/(d*m);if(!st||sais<st.sais)st={k,n,d,sais,ou,B}});
+  if(st)return{t:tete+(st.k==='tribunes'?'les tribunes':'la buvette')+' ('+st.B.niv[st.n+1]+') '+(st.k==='tribunes'?'rapporteraient':'rapporterait')+' +'+st.d+' po '+(st.k==='tribunes'?'par match à domicile':'par match')+', '+(st.k==='tribunes'?'remboursées':'remboursée')+' en '+(st.sais<=1.05?'une saison':'environ '+fr(Math.round(st.sais*2)/2)+' saisons')+' ('+st.B.cout[st.n]+' po).',b:'<button class="discret or" data-act="vue-club" data-v="club">Le club</button>'};
+  return null}
 /* LABO (15/12) : « Cette semaine », le carnet de Barnabus : les 3 choses à faire, chacune avec son bouton (remplace la carte « Aujourd'hui » et la feuille de match) */
 let carnetTout=false;
 function carnetSemaine(){const L=feuilleDeMatch(true),rang=x=>x.startsWith('<li class="alerte')?0:x.startsWith('<li class="idee')?1:x.startsWith('<li class="conseil')?2:x.startsWith('<li class="calc')?4:3;
@@ -2188,7 +2198,7 @@ function ongletStaff(moi){
     return x}).join('')+'<p class="note" style="margin:8px 0 0">Les candidats changent à chaque intersaison. Touchez « ? » pour le rôle de chacun.</p></div></section>'}
 function ongletLeClub(moi){
   let h='<section class="bloc"><h2>Le stade <small>travaux définitifs</small></h2><div class="panneau stade-c">'+STADE_IDS.map(k=>{const B=STADE[k],n=nivStade(moi,k);
-    return'<div class="st-r"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div class="st-c"><b>'+B.nom+' <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span></b><small>'+esc(B.effet(n))+'</small>'+(n<3?'<small class="st-n">Ensuite ('+esc(B.niv[n+1])+') : '+esc(B.effet(n+1))+'</small>':'')+'</div>'
+    return'<div class="st-r"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div class="st-c"><b>'+B.nom+' <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span></b><small>'+esc(B.effet(n))+'</small>'+(n<B.cout.length?'<small class="st-n">Ensuite ('+esc(B.niv[n+1])+') : '+esc(B.effet(n+1))+'</small>':'')+'</div>'
       +(n<B.niv.length-1?'<button class="discret or" data-act="stade" data-v="'+k+'"'+(moi.or<B.cout[n]||huissiers(S)?' disabled':'')+'>'+B.cout[n]+' po</button>':'<span class="note">max</span>')+'</div>'}).join('')+'</div></section>';
   const pli=(k,t,c)=>c?'<details class="regles club-pli"'+(clubOuv===k?' open':'')+'><summary>'+t+'</summary>'+c.replace(/<h2>[\s\S]*?<\/h2>/,'')+'</details>':'';
   const AL=albumDe(moi),VG=vignettesAlbum(AL);

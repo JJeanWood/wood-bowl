@@ -1716,22 +1716,24 @@ function normPret(T){if(T&&T.pret&&T.pret.po===undefined){T.pret={po:(T.pret.res
 const pretPossible=(S,T)=>!normPret(T)&&T.pretS!==S.saison;
 const huissiers=(S,T)=>moiDe(S,T).or<0;
 /* ---------- Le stade : investissements durables ---------- */
+/* les gains du stade par niveau ; LABO (15/12, axe économie) : tribunes et buvette plus rentables */
+const GAIN_TRIB=()=>essai()?[0,5,11,18,26]:[0,3,7,12,18],GAIN_BUV=()=>essai()?[0,2,4,7,10]:[0,1,2,4,6];
 const STADE={
-  tribunes:{nom:'Tribunes',niv:['Talus en terre battue','Gradins en bois','Tribune couverte','Arène de pierre','Colisée des Royaumes'],cout:[45,95,170,320],effet:n=>n?'+'+[0,3,7,12,18][n]+' po de billetterie à domicile':'Aucun bonus pour l\'instant'},
-  buvette:{nom:'Buvette',niv:['Tonneau sur tréteaux','Comptoir de planches','Taverne du stade','Brasserie royale','Grande Taverne des Légendes'],cout:[35,75,140,280],effet:n=>n?'+'+[0,1,2,4,6][n]+' po par match'+(n>=2?', et la ferveur baisse moins après une défaite':''):'Aucun bonus pour l\'instant'},
+  tribunes:{nom:'Tribunes',niv:['Talus en terre battue','Gradins en bois','Tribune couverte','Arène de pierre','Colisée des Royaumes'],cout:[45,95,170,320],effet:n=>n?'+'+GAIN_TRIB()[n]+' po de billetterie à domicile':'Aucun bonus pour l\'instant'},
+  buvette:{nom:'Buvette',niv:['Tonneau sur tréteaux','Comptoir de planches','Taverne du stade','Brasserie royale','Grande Taverne des Légendes'],cout:[35,75,140,280],effet:n=>n?'+'+GAIN_BUV()[n]+' po par match'+(n>=2?', et la ferveur baisse moins après une défaite':''):'Aucun bonus pour l\'instant'},
   infirmerie:{nom:'Infirmerie',niv:['Seau et éponge','Cabane du rebouteux','Infirmerie','Hospice des champions','Temple des guérisseurs'],cout:[40,90,160,300],effet:n=>!n?'Aucun bonus pour l\'instant':[0,10,20,30,40][n]+' % de chances par semaine d\'écourter chaque blessure (en plus du préparateur)'},
   terrain:{nom:"Terrain d'entraînement",niv:['Champ de patates','Pré clôturé','Terrain damé','Centre de formation','Académie royale'],cout:[50,110,190,340],effet:n=>n?'Progrès ×'+[1,1.06,1.12,1.2,1.28][n].toString().replace('.',',')+' à l\'entraînement':'Aucun bonus pour l\'instant'}
 };
 const STADE_IDS=Object.keys(STADE);
 const nivStade=(T,k)=>(T.stade&&T.stade[k])||0;
-function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=3)return'Niveau maximum atteint.';const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
-function billetterie(T,dom,buts){const L0=loiAct(),ph=philoDe(T),k=(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0));return Math.round((dom?12+T.pop*.3+[0,3,7,12,18][nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
+function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=STADE[k].cout.length)return'Niveau maximum atteint.'; /* 15/12 : le 4e niveau était bloqué (n>=3) */const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
+function billetterie(T,dom,buts){const L0=loiAct(),ph=philoDe(T),k=(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0));return Math.round((dom?12+T.pop*.3+GAIN_TRIB()[nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
 function masseSalariale(T){return T.joueurs.filter(p=>!p.mort).reduce((s,p)=>s+p.sal,0)}
 function coutStaff(T){return ROLE_IDS.reduce((s,r)=>s+(T.staff[r]?T.staff[r].sal:0),0)}
 function previsionParMatch(S,M){
   const T=moiDe(S,M);const sp=sponsorDe(G(S,T).sponsor);
   const bil=Math.round((billetterie(T,true,1.5)+billetterie(T,false,1.5))/2);
-  const pr=0,tv=droitsTV(S,T);const bv=[0,1,2,4,6][nivStade(T,'buvette')];return{buvette:bv,billetterie:bil,tv,sponsor:sp?sp.fixe:0,salaires:-masseSalariale(T),staff:-coutStaff(T),pret:pr,solde:bil+bv+tv+(sp?sp.fixe:0)-masseSalariale(T)-coutStaff(T)+pr};
+  const pr=0,tv=droitsTV(S,T);const bv=GAIN_BUV()[nivStade(T,'buvette')];return{buvette:bv,billetterie:bil,tv,sponsor:sp?sp.fixe:0,salaires:-masseSalariale(T),staff:-coutStaff(T),pret:pr,solde:bil+bv+tv+(sp?sp.fixe:0)-masseSalariale(T)-coutStaff(T)+pr};
 }
 /* LABO (13/12) : la projection de caisse. Combien de matchs de salaires tient la caisse, hors primes de victoire ? */
 const REVENU_TYPE=20; /* recettes d'un match moyen d'un club qui débute (billetterie, droits télé, sponsor) : sert avant le premier match */
@@ -2200,7 +2202,7 @@ function bilanClub(S,moi,x){
   /* LABO (10/12) : la prime d'un match de revanche */
   let popRev=0;if(Array.isArray(moi._rev)){moi._rev.forEach(x=>{comptes.push([x.lib,x.po]);popRev+=x.pop||0});delete moi._rev}
   {const rv=rivNiv(S,monMatch.dom,monMatch.ext);if(rv&&i===0)comptes.push(['Recette du derby ('+RIV.noms[rv].toLowerCase()+')',Math.round(RIV.recette[rv]*AR)])}
-  if(nivStade(moi,'buvette'))comptes.push(['Buvette',[0,1,2,4,6][nivStade(moi,'buvette')]]);
+  if(nivStade(moi,'buvette'))comptes.push(['Buvette',GAIN_BUV()[nivStade(moi,'buvette')]]);
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
   comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
@@ -2817,15 +2819,44 @@ const pPop=(T,n)=>{T.pop=clamp((T.pop||40)+n,0,100)};
 function tirerPetit(S,T,g){const vus=g.petitsVus||[];const L=PETITS.filter(x=>!vus.includes(x.id));const x=pick(L.length?L:PETITS);const J=pVest(T);if(!J.length)return null;
   const p=pick(J),q=pick(J.filter(o=>o!==p))||null;g.petitsVus=vus.concat(x.id).slice(-25);
   return{k:'petit',id:x.id,titre:x.titre,pid:p.id,texte:x.t(p,T,q),oui:x.oui,non:x.non}}
-function resoudrePetit(S,T,e,oui){const x=PETITS.find(y=>y.id===e.id);if(!x)return null;const p=T.joueurs.find(q=>q.id===e.pid)||pVest(T)[0];return(oui?x.o:x.n)(S,T,p)}
+/* LABO (15/12) : chaque choix d'un petit événement a un léger effet ; ceux qui n'en avaient pas en reçoivent un ici */
+const tous=(T,f)=>pVest(T).forEach(f),vx=p=>p&&p.sexe==='f'?'e':'';
+const PETITS_NON={interview:[(S,T)=>pPop(T,-1),()=>' (−1 de ferveur)'],potion:[(S,T)=>pPop(T,1),()=>' Le public a bien ri (+1 de ferveur).'],chope:[(S,T)=>tous(T,p=>pForme(p,1)),()=>' Eau plate : +1 de forme pour tous.'],
+  chien:[(S,T)=>tous(T,p=>camar(p,-1)),()=>' (camaraderie en légère baisse)'],peintre:[(S,T,p)=>camar(p,-1),(p)=>' '+p.nom+' est un peu vexé'+vx(p)+'.'],rival:[(S,T)=>tous(T,p=>pForme(p,2)),()=>' Concentrés : +2 de forme pour tous.'],
+  vieux:[(S,T)=>pPop(T,-1),()=>' Il raconte partout que le club oublie ses anciens (−1 de ferveur).'],marchand:[(S,T)=>tous(T,p=>pForme(p,1)),()=>' On respire mieux : +1 de forme pour tous.'],
+  barde:[(S,T)=>pPop(T,-1),()=>' (−1 de ferveur)'],statue:[(S,T)=>pPop(T,-1),()=>' Les supporters sont déçus (−1 de ferveur).'],masseur:[(S,T)=>tous(T,p=>camar(p,1)),()=>' Vos joueurs se massent entre eux, fous rires compris (+camaraderie).'],
+  pari:[(S,T,p)=>camar(p,-1),()=>' (camaraderie en légère baisse)'],nouvellebague:[(S,T)=>pPop(T,1),()=>' Les anciens adorent la tradition (+1 de ferveur).'],guerisseuse:[(S,T)=>pPop(T,-1),()=>' Le village jase (−1 de ferveur).'],
+  cheval:[(S,T)=>tous(T,p=>pForme(p,-1)),()=>' Terrain abîmé : −1 de forme pour tous.'],concurrent:[(S,T)=>tous(T,p=>pForme(p,1)),()=>' (+1 de forme pour tous)'],portefaix:[(S,T)=>pPop(T,-1),()=>' (−1 de ferveur)'],
+  tatouage:[(S,T,p)=>camar(p,-1),(p)=>' '+p.nom+' est un peu déçu'+vx(p)+'.'],loterie:[(S,T)=>{T.or+=1},()=>' Et vous trouvez 1 po dans la doublure de votre veste.'],collection:[(S,T)=>pPop(T,-1),()=>' (−1 de ferveur)'],
+  peinture:[(S,T)=>pPop(T,-1),()=>' (−1 de ferveur)'],admirateur:[(S,T,p)=>camar(p,-2),(p)=>' '+p.nom+' est mortifié'+vx(p)+' (camaraderie en baisse).'],record:[(S,T,p)=>pForme(p,2),(p)=>' '+p.nom+' garde ses forces (+2 de forme).']};
+const PETITS_OUI={espion:[(S,T)=>tous(T,p=>camar(p,1)),()=>' Le vestiaire s\'est serré les coudes (+camaraderie).']};
+function resoudrePetit(S,T,e,oui){const x=PETITS.find(y=>y.id===e.id);if(!x)return null;const p=T.joueurs.find(q=>q.id===e.pid)||pVest(T)[0];let r=(oui?x.o:x.n)(S,T,p);
+  const fx=essai()&&(oui?PETITS_OUI:PETITS_NON)[x.id];if(fx&&typeof r==='string'&&!/^Pas assez/.test(r)){fx[0](S,T,p);r+=fx[1](p)}return r}
+/* LABO (15/12) : refuser un grand rebondissement a aussi un léger effet */
+function refusEvt(S,T,e){const tit=T.joueurs.filter(p=>p.titulaire&&!p.mort&&!p.temp);
+  switch(e.k){
+    case'veteran':tit.forEach(p=>pForme(p,3));return'Le vétéran repart, mais laisse quelques conseils : +3 de forme pour vos titulaires.';
+    case'mercenaire':pVest(T).forEach(p=>camar(p,1));return'Vos joueurs apprécient votre confiance (+camaraderie).';
+    case'barnabus':pPop(T,1);return'Barnabus retourne à ses fûts et offre une tournée au public (+1 de ferveur).';
+    case'collecte':pPop(T,2);return'Les supporters admirent votre fierté (+2 de ferveur).';
+    case'guerisseur':{const p=T.joueurs.find(x=>x.id===e.cible);if(p){pForme(p,8);return p.nom+' se repose sagement (+8 de forme pour sa reprise).'}return null}
+    case'transfuge':pPop(T,1);return'Le public salue votre loyauté envers vos joueurs (+1 de ferveur).';
+    case'mecene':pPop(T,2);return'Dignité préservée, plumes au placard : +2 de ferveur.';
+    case'armes':pPop(T,1);return'Club propre, réputation propre : +1 de ferveur.';
+    case'banquier':pVest(T).forEach(p=>camar(p,1));return'Le vestiaire admire votre fierté (+camaraderie).';
+    case'invite':pPop(T,-1);return'Le public aurait adoré le voir jouer (−1 de ferveur).';
+  }return null}
 function resoudreEvenement(S,oui,M){
   const T=moiDe(S,M),g=G(S,T);
-  const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return null;
+  const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return essai()?refusEvt(S,T,e):null;
   if(e.k==='veteran'){if(effectifPlein(T))return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
   if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(effectifPlein(T))return'Effectif complet.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
   if(e.k==='barnabus'){if(T.joueurs.some(p=>p.mythe==='barnabus'))return'Il est déjà là.';ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);return'Barnabus Crâne-Fêlé jouera le prochain match au poste de pilier, puis retournera à ses fûts.'}
   if(e.k==='collecte'||e.k==='mecene'){T.or+=e.po;if(e.k==='mecene')g.plumes=true;return'+'+e.po+' po dans la caisse.'}
-  if(e.k==='guerisseur'){const p=T.joueurs.find(x=>x.id===e.cible);if(p){p.blesse=0;p.forme=Math.max(40,p.forme-10)}return p?p.nom+' est guéri (et sent la pommade).':null}
+  if(e.k==='guerisseur'){const p=T.joueurs.find(x=>x.id===e.cible);if(!p)return null;p.blesse=0;p.forme=Math.max(40,p.forme-10);
+    /* LABO (15/12) : une fois sur 6, la pommade a un petit effet secondaire */
+    if(essai()&&R()<1/6){p.forme=Math.max(30,p.forme-10);return p.nom+' est guéri'+(p.sexe==='f'?'e':'')+'… mais la pommade sent si fort que personne ne veut s\'entraîner à côté '+(p.sexe==='f'?'d\'elle':'de lui')+' (−10 de forme en plus).'}
+    return p.nom+' est guéri (et sent la pommade).'}
   if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";if(effectifPlein(T))return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
   if(e.k==='invite'){if(effectifPlein(T)){g.evt=e;return"Effectif complet : libérez une place, il attend à la porte."}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);T.joueurs.push(e.p);return e.p.nom+' rejoint le club.'}
   if(e.k==='banquier'){return emprunter(S,T)?'+'+PRET.montant+' po. Remboursement : '+PRET.parVictoire+' po après chaque victoire.':null}

@@ -780,3 +780,10 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Mesure (60 ligues de 8 clubs, 3 saisons, /tmp/sim/ratt.js) : classement d'une saison à l'autre 0,50 → 0,40 ; champion qui conserve 31 % → 26 % ; dernier dans les 4 premiers la saison suivante 18 % → 23 %.
 - E, la cible dans le dos : face au premier quand il a au moins 4 points d'avance, +5 % en attaque et en défense (page « Pourquoi ? » de la gazette). Effet mesuré faible : écart 1er-dernier 21,9 → 20,3 points.
 - Repère : avec le hasard seul (8 clubs égaux, 14 journées), corrélation mi-saison → fin 0,62 et écart 1er-dernier 14,8 points. Mesuré : 0,74 et 21,9. Le gros de la persistance est d'une saison à l'autre (0,50).
+
+## 15/12 : économie, stade, rebouteux, happenings
+- Bug corrigé (Labo et appli à venir) : le 4e niveau du stade était bloqué (3 achats au plus alors que 4 prix existent).
+- Économie A (essai) : « l'argent qui dort » dans le carnet « Cette semaine » : au-dessus de 150 po, Barnabus propose un investissement (meilleur encadrement abordable, sinon la tribune ou la buvette qui se rembourse le plus vite).
+- Économie B (essai) : tribunes +5/+11/+18/+26 po par match à domicile (au lieu de +3/+7/+12/+18), buvette +2/+4/+7/+10 (au lieu de +1/+2/+4/+6).
+- Rebouteux (essai) : une fois sur 6, la pommade guérit mais coûte 10 de forme de plus (l'odeur).
+- Happenings (essai) : chaque choix a maintenant un léger effet. 23 petits événements avaient un « non » sans effet, l'espion un « oui » sans effet ; les 10 grands rebondissements n'avaient aucun effet au refus.
