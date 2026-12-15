@@ -2550,3 +2550,11 @@ nav.onglets.cinq div{grid-template-columns:repeat(5,1fr)}
 nav.onglets button.nouveau{position:relative}nav.onglets button.nouveau::after{content:'Nouveau';position:absolute;top:2px;right:4px;font-size:9px;letter-spacing:0;background:#3f7fbf;color:#fff;border-radius:6px;padding:1px 4px}
 .lg-case{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:15px}.lg-case small{display:block;color:var(--creme-sourde)}
 .sigc-niv.xpn{display:block;width:100%}.sigc-niv.xpn .xp-l{min-width:0;font-size:11px}
+/* LABO (15/12) : les cartes d'accueil d'un ami qui entre dans la ligue */
+.fiche.accueil-lg{max-width:360px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.accueil-lg .acc-k{font-family:var(--etroit);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--creme-sourde)}
+.accueil-lg .acc-img{width:150px;height:150px;object-fit:cover;border-radius:10px;border:2px solid var(--or);box-shadow:0 2px 8px #0008}
+.accueil-lg .acc-t{font-size:19px;color:var(--creme);line-height:1.25}
+.accueil-lg .acc-x{margin:0;font-size:15px;color:var(--creme);line-height:1.4}
+.accueil-lg .acc-pts{display:flex;gap:6px;margin:4px 0}.accueil-lg .acc-pts i{width:8px;height:8px;border-radius:50%;background:var(--trait)}.accueil-lg .acc-pts i.on{background:var(--or)}
+.accueil-lg .acc-b{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:4px}

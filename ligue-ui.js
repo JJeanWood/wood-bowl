@@ -586,12 +586,26 @@ function reconstruire(){
   if(LG.L.phase==='saison'&&!LG.ordres)synchroniser(true); /* ouvrir son club vaut présence : sinon, pilote automatique complet */
   try{if(typeof instantane==='function')localStorage.setItem('wb-snap-'+LG.id,JSON.stringify(instantane()))}catch(e){}
 }
+/* LABO (15/12) : les cartes d'accueil d'un ami qui entre dans la ligue : quatre cartes, une phrase et une image chacune, vues une seule fois par ligue */
+const ACCUEIL=[['img/guide_barnabus_grand.jpg','Tu diriges un club.','Les matchs se jouent tout seuls, à heure fixe : pas besoin d\'être là au coup d\'envoi.'],
+  ['img/embl/verrou.webp','Avant chaque match : ton plan et ta consigne.','Le reste (équipe, entraînement) se règle tout seul si tu n\'y touches pas.'],
+  ['img/orque_s3.jpg','Au marché, tu mises en secret.','Le plus offrant emporte le joueur ; personne ne voit ta mise.'],
+  ['img/tableau/orque1.jpg','Après le match, la gazette raconte tout.','Les buts, les blessés, les coups bas… et de quoi chambrer les copains.']];
+const cleAccueil=()=>'wb-accueil:'+((LG.L&&LG.L.id)||'');
+function accueilVu(){try{return!!localStorage.getItem(cleAccueil())}catch(e){return true}}
+function finAccueil(){try{localStorage.setItem(cleAccueil(),'1')}catch(e){}LG.accueil=null}
+function accueilHTML(){const k=LG.accueil;if(typeof k!=='number'||!ACCUEIL[k])return'';const[im,t,x]=ACCUEIL[k];
+  return'<div class="voile haut"><div class="fiche accueil-lg" role="dialog" aria-label="Bienvenue dans la ligue"><span class="acc-k">Bienvenue dans la ligue · '+(k+1)+' / '+ACCUEIL.length+'</span>'
+    +'<img class="acc-img" alt="" src="'+im+'"><b class="acc-t">'+t+'</b><p class="acc-x">'+x+'</p>'
+    +'<div class="acc-pts">'+ACCUEIL.map((_,i)=>'<i class="'+(i===k?'on':'')+'"></i>').join('')+'</div>'
+    +'<div class="acc-b"><button class="lien petit" data-l="accPasser">Passer</button><button class="discret or" data-l="accSuiv">'+(k<ACCUEIL.length-1?'Suivant':'C\'est parti')+'</button></div></div></div>'}
 function entrerClub(v){
   LG.ecoute=false;reconstruire();if(!enClub())return;
   vue=v||'vestiaire';numero=-1;pageG=0;fiche=null;clubVu=null;offre=null;prono=false;guide=false;tuto=-1;tiroir=false;pretVu=false;legVue=null;
   window.scrollTo(0,0);try{Son.ambiance(AMB[vue])}catch(e){}
   /* première fois dans son club en ligue : le mode simple par défaut, et la visite guidée de Barnabus */
   try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode','simple')}catch(e){}
+  if(essai()&&!accueilVu()){LG.accueil=0;rendre();return} /* LABO (15/12) : quatre cartes d'accueil au lieu de la longue visite guidée */
   if(typeof tutoVu==='function'&&!tutoVu()&&typeof tutoAller==='function'){tutoAller(0);return}
   rendre();
 }
@@ -631,6 +645,7 @@ window.LigueSolo={
       +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
+    if(essai()&&typeof LG.accueil==='number')html+=accueilHTML();
     /* 15/12 : dans la barre fixée en bas de l'écran, une version courte (une ligne + le bouton), pour ne pas cacher l'écran */
     html=html.replace(/<div class="barre-jouer">([\s\S]*?)<button class="gros" data-act="jouer">[^<]*<\/button><\/div>/g,(m,avant)=>avant.trim()?'<div class="barre-jouer lg-barre">'+avant+barreValider('preparation')+'</div>':m);
     return html.replace(/<div class="barre-jouer">(<button class="gros" data-act="jouer">[^<]*<\/button>)<\/div>/g,'$1').replace(/<button class="gros" data-act="jouer">[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>'+(LG.L.phase==='pause'?'Ligue en pause':(modeValid()?'Coup d\'envoi au plus tard : ':'Coup d\'envoi : ')+quand((LG.L.etat.horaires||{}).match))+'</b><p class="note">Vos réglages sont enregistrés à chaque changement. '+(modeValid()?'Le match se joue dès que tout le monde est prêt, ou à cette heure-là.':'Le match se joue tout seul à l\'heure dite, pour tout le monde en même temps.')+'</p></div>'+blocValider('preparation'))
@@ -907,6 +922,8 @@ document.addEventListener('click',ev=>{
   Son.toucher();Son.jouer('clic');
   switch(a){
     case'reessayer':connecter();break;
+    case'accSuiv':if(typeof LG.accueil==='number'&&LG.accueil<ACCUEIL.length-1)LG.accueil++;else finAccueil();break;
+    case'accPasser':finAccueil();break;
     case'aller':LG.ecran=v;if(v==='accueil'){LG.id=null;LG.L=null;if(LG.uid)API.ligues(LG.uid).then(x=>{LG.ligues=x;redessiner()},()=>{})}break;
     case'onglet':if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='gazette'){const g=(LG.gazettes||[])[LG.gazettes.length-1];if(g)marquerVu('g'+g.saison+'-'+g.jour)}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break;
     case'couleur':f.couleur=v;break;

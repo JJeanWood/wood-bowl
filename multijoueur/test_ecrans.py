@@ -44,6 +44,7 @@ async def main():
         async def changer(uid):
             await pg.evaluate("(u)=>{window.__uid=u;try{localStorage.removeItem('woodbowl-code')}catch(e){};Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,code:null,onglet:'ligue',mises:{},saisie:{}});ecran='multi';rendre()}", uid)
             await pg.wait_for_timeout(300)
+        ACCUEIL_VU = []
         async def clic(sel):
             # LABO : l'après-match (niveau supérieur, bilan d'entraînement) peut s'ouvrir par-dessus : on le referme
             for _ in range(4):
@@ -54,6 +55,10 @@ async def main():
             if 'lettre' not in sel and 'evt' not in sel:
                 b = await pg.query_selector('.lettre [data-act="evtPlusTard"]')
                 if b: await b.click(); await pg.wait_for_timeout(150)
+            # LABO : les cartes d'accueil de la ligue, à la première entrée dans son club
+            if 'acc' not in sel:
+                b = await pg.query_selector('[data-l="accPasser"]')
+                if b: ACCUEIL_VU.append(1); await b.click(); await pg.wait_for_timeout(200)
             await pg.click(sel); await pg.wait_for_timeout(250)
         # --- u0 crée la ligue
         await clic('[data-act="ecran"][data-v="multi"]')
@@ -119,6 +124,8 @@ async def main():
         # --- Mon club : en ligue, ce sont les écrans du solo
         solo = lambda: pg.evaluate("!!(S&&S.enLigue)")
         async def trouver_et_cliquer(sel):
+            b = await pg.query_selector('[data-l="accPasser"]')
+            if b: ACCUEIL_VU.append(1); await b.click(); await pg.wait_for_timeout(200)
             b = await pg.query_selector('.lettre [data-act="evtPlusTard"]')
             if b: await b.click(); await pg.wait_for_timeout(150)
             if await pg.locator(sel).count() == 0:
