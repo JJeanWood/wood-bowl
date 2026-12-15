@@ -838,3 +838,25 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - 15/12 : thèmes du Labo réduits à Stade de nuit, Fer et sang, Nuit d'orage, La Forge (L'Arène et La Taverne retirées) ; fêtes repliées dans les réglages (2,83 → 2,27 écrans). Marché (solo, enchères et offres privées en ligue) rangé par poste (le poste qui manque en premier, « il vous en manque »), trié par note au poste, avec un rang de pastilles de peuple ; le filtre de cadre est replié.
 ## 15/12 : la langue des noms de clubs (gazette)
 - corrigerClubs (gazette.js) : contractions « de Les » → « des », « à Les » → « aux », « de Le » → « du », « à Le » → « au », élision devant voyelle (« d'Orques »), accord du verbe après un nom pluriel (« Les Pigeons fringants prennent »), participe en fin de titre (« Les Gros Bras humiliés », « La Horde humiliée »). Appliqué après coup sur gazette() et editionCommune() et sur les nouvelles des reliques : le hasard des matchs ne change pas (test de non-régression identique). Pluriel : nom en « Les … », ou nom de plusieurs mots dont le premier est au pluriel ; un nom d'un seul mot reste au singulier.
+
+### Le marqueur agit selon son poste (15/12, essai)
+- **Cogneur** : il cogne la star qu'il marque. Il charge plus souvent (×1,8) et la vise 8 fois sur 10, ses coups sont plus forts (×1,3), et il risque plus de cartons (+5 points). Son marquage est un peu moins serré (×0,9).
+- **Pilier** : il colle la star, avec le marquage le plus fort (×1,2). Il charge moins (×0,6), mais garde toute sa défense.
+- **Autres postes** : rien ne change.
+- Quand la star quitte le terrain (blessée, tuée, expulsée), son marqueur reprend son jeu normal.
+- **Où ça se voit** :
+  - dans le direct et la gazette (« X colle Y », « X est chargé de Y. Pas pour lui faire des guillis », « Y ne se relève pas du marquage de X », « Plus personne à marquer ») ;
+  - dans le « Pourquoi ? » (« avec X, qui l'a cogné ») ;
+  - dans une note sous le choix du marqueur.
+- **Mesure** (`/tmp/sim/marq2.js` : 134 situations, 150 matchs par réglage) :
+
+| Marqueur | Star blessée ou tuée par match | Buts encaissés | Victoires (par rapport à sans marquage) | Meilleur choix |
+|---|---|---|---|---|
+| Sans marquage | 4,2 % | 1,76 | — | 46 % |
+| Cogneur | **15,0 %** (avant : 5,5 %) | 1,65 | +0,6 | 43 % |
+| Pilier | 5,3 % | **1,62** | **+3,2** | 71 % des 17 cas avec pilier (avant : 87 %) |
+| Coureur ou passeur | 4,4 % | 1,65 | −5,0 | 3 % |
+
+- Le cogneur blesse la star 2,8 fois plus souvent que le pilier. Le gain se voit surtout sur les matchs suivants, quand la star est absente.
+- Le pilier reste le meilleur pour éteindre la star.
+- Ne pas marquer reste le meilleur choix dans près d'une situation sur deux.
