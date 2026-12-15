@@ -2695,3 +2695,5 @@ html.labo.theme-fete-noel body::before{animation:neige-tombe 24s linear infinite
 .carnet-noel{margin:0 0 8px;font-size:13.5px;font-style:italic;color:var(--creme)}
 html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.10),transparent);border-color:#d63a2f}
 .tournant .tq-pts{color:#2f6418}.tournant.contre .tq-pts{color:#9a3420}
+.carnet.compact{padding:8px 12px}.carnet.compact .carnet-t small .lien{margin-left:2px}
+.marche-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:0 0 8px;font-size:14.5px}
