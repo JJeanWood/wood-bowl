@@ -811,3 +811,5 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Grands rebondissements : poids rapprochés (EVTS_ESSAI), chacun espacé de 4 journées ; vétéran et transfuge possibles même avec un effectif complet (place en attente, sinon ils attendent la réponse) ; le mercenaire ne reste qu'un match.
 - Au moins une légende par saison : à mi-saison, si aucune ne s'est présentée, la prochaine fournée du marché en contient une (legendeGarantie).
 - Moins d'écrasements : qui mène de 2 buts tire 30 % moins bien (LEVE). Matchs à 3 buts d'écart ou plus : 32 % → 22 %.
+
+- 15/12 : Avatar du Chaos (essai) : cadre MYTHIQUE (pourpre, rouge et or, lueur qui pulse) au-dessus du légendaire, aussi pour Barnabus ; carte « ✦ MYTHIQUE ✦ » ; un peu plus fort à l'arrivée ; +3 sur chaque note et +15 de forme à chaque âme dévorée (mesuré sur 30 saisons : note au poste 70 à l'arrivée, 78 en fin de saison, 1,3 âme par saison, max 87).

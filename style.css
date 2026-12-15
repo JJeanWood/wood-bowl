@@ -2558,3 +2558,13 @@ nav.onglets button.nouveau{position:relative}nav.onglets button.nouveau::after{c
 .accueil-lg .acc-x{margin:0;font-size:15px;color:var(--creme);line-height:1.4}
 .accueil-lg .acc-pts{display:flex;gap:6px;margin:4px 0}.accueil-lg .acc-pts i{width:8px;height:8px;border-radius:50%;background:var(--trait)}.accueil-lg .acc-pts i.on{background:var(--or)}
 .accueil-lg .acc-b{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:4px}
+
+/* ===== LABO (15/12) : le cadre MYTHIQUE (Avatar du Chaos, Barnabus), au-dessus du légendaire ===== */
+.cad-mythe{--cad:linear-gradient(120deg,#1a0408,#8a1730 18%,#f2c94c 30%,#5a1470 45%,#d4263f 60%,#f2c94c 72%,#1a0408 90%);background-size:300% 300%;animation:cadre-luit 4s linear infinite,mythe-pulse 2.4s ease-in-out infinite;box-shadow:0 0 0 1px #f2c94c,0 0 10px 2px rgba(212,38,63,.75)}
+@keyframes mythe-pulse{0%,100%{box-shadow:0 0 0 1px #f2c94c,0 0 8px 1px rgba(212,38,63,.6)}50%{box-shadow:0 0 0 2px #ffe08a,0 0 18px 5px rgba(150,30,170,.85)}}
+.c80.mythique{border-color:#d4263f!important;box-shadow:0 0 0 4px #1a0408,0 0 0 8px #8a1730,0 0 0 10px #f2c94c,0 0 36px rgba(212,38,63,.75)}
+.c80.mythique .haut .marque{color:#ffcf5a;letter-spacing:.18em;text-shadow:0 0 8px rgba(212,38,63,.9)}
+@media (prefers-reduced-motion:reduce){.cad-mythe{animation:none}}
+.c80.mythique .haut{background:linear-gradient(90deg,#1a0408,#5a0f1e 50%,#1a0408);border-radius:4px;padding:4px 8px;margin:-2px -2px 6px}
+.c80.mythique .haut .marque{white-space:nowrap}.c80.mythique .haut .peuple{color:#f3e6c8}
+.c80.mythique .haut .peuple{white-space:nowrap;font-size:.85em}

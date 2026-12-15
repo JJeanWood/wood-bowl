@@ -79,7 +79,7 @@ function joueurDuPacte(S,old){const p=nouveauJoueur(S,'chaos',0,{poste:old.poste
   if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
 function creerAvatar(S){const p=nouveauJoueur(S,'chaos',0,{poste:'Passeur',sexe:'m'});p.nom=AVATAR_NOM;(S._sexe||(S._sexe={}))[p.nom]='m';
   p.mut='possede';p.f=45;p.v=70;p.t=80;p.sp=72;STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});p.cap.sp=Math.max(p.cap.sp||0,90);
-  ajusterNote(p,Math.min(90,noteMediane(S)+PACTE.avatar)); /* très fort, mais à l'échelle de la ligue (réglé par simulation) */
+  ajusterNote(p,Math.min(essai()?95:90,noteMediane(S)+PACTE.avatar+(essai()?5:0))); /* LABO (15/12) : un peu plus fort à l'arrivée, c'est un mythique */ /* très fort, mais à l'échelle de la ligue (réglé par simulation) */
   p.pv='avatar';p.mythe=true;p.chaos=true;p.trait='aucun';p.age=27;p.sal=0;p.salFixe=0;p.tete='leg/avatar_chaos';if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
 const aAvatar=T=>T&&T.joueurs.find(p=>p.pv==='avatar'&&!p.mort);
 function signerPacte(S,T,ids){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';
@@ -100,7 +100,9 @@ function refuserPacte(S,T){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)re
 function festinAvatar(S,jour){S.teams.forEach(T=>{const a=aAvatar(T);if(!a||R()>=PACTE.devore)return;
   const V=T.joueurs.filter(p=>p!==a&&!p.leg&&!p.temp&&!p.pret&&!p.mercenaire&&!p.mort);if(V.length<=6)return;const v=pick(V);
   v.mort=true;v.mortInfo={par:AVATAR_NOM,devore:true,club:T.court,clubNom:T.nom};const g=G(S,T);
-  if(estH(T))(g.lignesGaz=g.lignesGaz||[]).push('Au retour du match, '+AVATAR_NOM+' avait faim. '+v.nom+' n\'est jamais ressorti du vestiaire.');
+  const fort=essai(); /* LABO (15/12) : chaque âme dévorée le rend plus fort (+3 partout, de la forme) */
+  if(fort){STATS.forEach(k=>{a[k]=Math.min(99,a[k]+3);a.cap[k]=Math.max(a.cap[k]||0,Math.min(99,a[k]+2))});a.forme=Math.min(100,(a.forme||0)+15);a.ames=(a.ames||0)+1}
+  if(estH(T))(g.lignesGaz=g.lignesGaz||[]).push('Au retour du match, '+AVATAR_NOM+' avait faim. '+v.nom+' n\'est jamais ressorti du vestiaire.'+(fort?' L\'Avatar en sort plus fort : +3 partout, et l\'œil qui brille.':''));
   if(S.multi)ligueNews(S,'Horreur chez '+T.court+' : l\'Avatar du Chaos a dévoré '+v.nom+'. Le pacte a un prix.')})}
 
 /* les cinq créatures du Chaos : retouches de notes, poids selon le poste, pouvoir en match */
