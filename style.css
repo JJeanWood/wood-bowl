@@ -841,10 +841,10 @@ i.mini-img{width:26px;height:26px;margin-right:6px}
 .coupe-ordre{border-left:4px solid var(--or)}
 /* ---------- Profil caché ---------- */
 .savoir.cache .pc{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
-.savoir.cache .pips{color:#16643a;font-weight:700;letter-spacing:1px}
+.savoir.cache .pips{color:#0f5530;font-weight:700;letter-spacing:1px}
 .savoir.cache .pips i{font-style:normal;opacity:.25}
 .savoir.cache .pips.n0,.savoir.cache .pips.n1{color:#9b2c12}
-.savoir.cache .pc-inc{color:#6b5d48;font-style:italic}
+.savoir.cache .pc-inc{color:#4f4230;font-style:italic}
 .puce.cache-bon{border-color:#3fbf74;color:var(--txt-bon)}
 .puce.cache-mal{border-color:#e0412a;color:var(--txt-mal)}
 /* ---------- Avis de décès ---------- */
@@ -2435,7 +2435,7 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .e-det summary small{color:var(--creme-sourde);font-weight:400;margin-left:6px}
 .vest-net{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:2px 0 6px;font-size:15px}
 .vest-det{margin-top:8px}
-.savoir.atout b{color:var(--creme)}
+.savoir.atout b{color:#3a1a10}
 .atout-niv{color:var(--creme-sourde);font-size:.9em}
 /* LABO (15/12) : les morts de la journée à la une de la gazette */
 .une-morts{margin:10px 0;padding:8px;border:2px solid #1c1a17;background:rgba(0,0,0,.08);box-shadow:3px 3px 0 rgba(0,0,0,.25)}
@@ -2568,3 +2568,94 @@ nav.onglets button.nouveau{position:relative}nav.onglets button.nouveau::after{c
 .c80.mythique .haut{background:linear-gradient(90deg,#1a0408,#5a0f1e 50%,#1a0408);border-radius:4px;padding:4px 8px;margin:-2px -2px 6px}
 .c80.mythique .haut .marque{white-space:nowrap}.c80.mythique .haut .peuple{color:#f3e6c8}
 .c80.mythique .haut .peuple{white-space:nowrap;font-size:.85em}
+/* ================= LABO (15/12) : quatre thèmes dans l'esprit de « Fer et sang » =================
+   Même architecture que Fer et sang (panneaux de pierre ou de bois, titres gothiques, gros bouton rouge sang),
+   chaque thème ne change que ses variables : fond, panneaux, accent, police des titres. */
+html.theme-forge{--fond:#0d0806;--planche:#1d1310;--planche-haut:#2b1b14;--trait:#6b3a1f;--creme:#f5e4cc;--creme-sourde:#bfa48b;--or:#ff9d45;--rouge:#c2361a;--bon:#9ed46f;
+  --pa:#2a1a13;--pb:#160d0a;--bd:#5c3018;--ti:#ff9d45;--tf:'New Rocker','Pirata One',serif;--ga:#e0471f;--gb:#7a1a08;--aa:#3a170b;--ab:#170a06;--halo:rgba(255,120,40,.30)}
+html.theme-arene{--fond:#1a1815;--planche:#34312c;--planche-haut:#433f38;--trait:#8a7a5c;--creme:#f4ecda;--creme-sourde:#c4b89c;--or:#ecc985;--rouge:#a5402a;--bon:#a2cf74;
+  --pa:#3d3934;--pb:#26231f;--bd:#8a7a5c;--ti:#ecc985;--tf:'Cinzel','New Rocker',serif;--ga:#b8452c;--gb:#5e1e10;--aa:#46403a;--ab:#24211d;--halo:rgba(236,201,133,.25)}
+html.theme-taverne{--fond:#140a05;--planche:#3a2112;--planche-haut:#4a2b17;--trait:#8a5530;--creme:#f7e6cc;--creme-sourde:#cba57f;--or:#e0975a;--rouge:#9a2f1c;--bon:#a2cf74;
+  --pa:#4a2a16;--pb:#28150a;--bd:#8a5530;--ti:#e0975a;--tf:'Pirata One','New Rocker',serif;--ga:#a83522;--gb:#56170c;--aa:#52301a;--ab:#21110a;--halo:rgba(224,151,90,.25)}
+html.theme-orage{--fond:#090d15;--planche:#141b28;--planche-haut:#1c2536;--trait:#3d4e6c;--creme:#eaeef6;--creme-sourde:#a9b4c8;--or:#ecd96e;--rouge:#c8463a;--bon:#8fd47a;
+  --pa:#1b2435;--pb:#0d121c;--bd:#3a4a66;--ti:#ecd96e;--tf:'New Rocker','Pirata One',serif;--ga:#b8392c;--gb:#5c150f;--aa:#1e2a40;--ab:#0b0f18;--halo:rgba(236,217,110,.20)}
+html.theme-forge body{background:radial-gradient(ellipse at 50% 115%,rgba(255,110,30,.30),transparent 55%),radial-gradient(ellipse at 50% -10%,rgba(194,54,26,.18),transparent 60%),#0d0806;background-attachment:fixed}
+html.theme-arene body{background:radial-gradient(ellipse at 50% -10%,rgba(227,185,108,.16),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 46px),#14110d;background-attachment:fixed}
+html.theme-taverne body{background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,rgba(255,200,140,.025) 0 1px,transparent 1px 7px),radial-gradient(ellipse at 50% 0,rgba(219,166,94,.18),transparent 60%),#120b07;background-attachment:fixed}
+html.theme-orage body{background:linear-gradient(160deg,transparent 46%,rgba(236,217,110,.06) 47%,transparent 48%),radial-gradient(ellipse at 30% -10%,rgba(120,150,210,.22),transparent 60%),#090d15;background-attachment:fixed}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .panneau,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .carte,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .fiche{background:linear-gradient(180deg,var(--pa),var(--pb));border:2px solid var(--bd);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.07),0 8px 18px rgba(0,0,0,.6)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .bloc>h2{font-family:var(--tf);font-style:normal;text-transform:none;font-size:27px;font-weight:400;color:var(--ti);text-shadow:0 2px 0 #000,0 0 10px var(--halo);border-bottom:2px solid var(--bd)}
+html.theme-arene .bloc>h2{font-weight:900;font-size:24px;letter-spacing:.02em}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .bloc>h2::before{background:var(--rouge);width:80px}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .entete::after{background:linear-gradient(90deg,transparent,var(--or) 20%,var(--rouge) 50%,var(--or) 80%,transparent)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .affiche{background:linear-gradient(180deg,var(--aa),var(--ab));border-top:3px solid var(--or)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .affiche .duel{background:none;border:0;font-family:var(--tf);font-style:normal;text-transform:none;color:var(--creme);font-size:30px;text-shadow:0 2px 0 #000}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .seg button,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .discret,
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .icone{background:rgba(0,0,0,.35);border:1px solid var(--trait);border-radius:2px}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--or),color-mix(in srgb,var(--or) 60%,#000));color:#160e06;border-color:var(--or)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) button.gros{background:linear-gradient(180deg,var(--ga),var(--gb));border:2px solid var(--or);border-radius:2px;font-family:var(--tf);font-style:normal;text-transform:none;font-size:26px;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) nav.onglets{background:linear-gradient(180deg,var(--planche-haut),var(--fond));border-top:2px solid var(--or)}
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) nav.onglets button[aria-current="page"]{color:var(--or);border-top-color:var(--rouge)}
+/* LABO (15/12) : le bouton sur le papier de la gazette garde un fond d'encre, quel que soit le thème */
+:is(html.theme-forge,html.theme-arene,html.theme-taverne,html.theme-orage) .gazette .discret{background:#1c1a17;border-color:#1c1a17;color:#f3e6c8}
+/* LABO (15/12) : lisibilité sur les thèmes clairs (Pâques, 1er avril) et le coucher de soleil de la Fête de la musique */
+.fp-v{color:var(--txt-bon,#97c459)}.fp-r{color:var(--txt-mal,#f09595)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.b,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.mieux{color:#1f6b3a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.m{color:#7a5600}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.f,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.moins,:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .neg{color:#a3301a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .pos{color:#1f6b3a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .pm.age{color:#4d4438;border-color:rgba(0,0,0,.2)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-s.r1,:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-p{color:var(--rouge-fonce)}
+html.theme-fete-ete body{background:linear-gradient(180deg,#8a3a3a 0,#6e2a52 22%,#3e1a52 52%,#1d0f2a 85%) fixed}
+:is(html.theme-fete-noel,html.theme-fete-stpatrick) .prev .neg{color:#ff9a8a}
+/* LABO (15/12) : Pâques et 1er avril passent en version de nuit (mêmes couleurs vives en accent) : les thèmes clairs restaient illisibles par endroits */
+html.theme-fete-paques{color-scheme:dark;--txt-bon:#8fd47a;--txt-mal:#ff9a9a;--txt-niv0:#c9bcd6;--txt-niv1:#e8def2;--txt-niv3:#9fd8ff;--sur-or:#1a1222;--fond:#1a1424;--planche:#251d33;--planche-haut:#302641;--trait:#5d4a78;--creme:#f6eefb;--creme-sourde:#c4b6d4;--or:#f6a8c4;--rouge:#e36a9a;--rouge-fonce:#7d2149;--laiton:#8fd8c4;--bon:#8fd47a;--moyen:#f7e08a;--mauvais:#ff8a7a;--repere:#8fd8c4}
+html.theme-fete-paques body{background:#1a1424;background-image:radial-gradient(rgba(246,168,196,.10) 1.2px,transparent 1.6px);background-size:12px 12px}
+html.theme-fete-poisson{color-scheme:dark;--txt-bon:#8fd47a;--txt-mal:#ff9a9a;--txt-niv0:#b8c6dc;--txt-niv1:#e2ebf7;--txt-niv3:#9fd8ff;--sur-or:#0d1630;--fond:#0d1630;--planche:#15213f;--planche-haut:#1d2b50;--trait:#3d5488;--creme:#eef4fc;--creme-sourde:#aebfda;--or:#ff7aa8;--rouge:#ff5f95;--rouge-fonce:#9b1849;--laiton:#5bb8f0;--bon:#8fd47a;--moyen:#f2c12e;--mauvais:#ff8a7a;--repere:#5bb8f0}
+html.theme-fete-poisson body{background:#0d1630;background-image:repeating-linear-gradient(-45deg,rgba(91,184,240,.07) 0 12px,transparent 12px 24px)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .panneau,:is(html.theme-fete-paques,html.theme-fete-poisson) .carte,:is(html.theme-fete-paques,html.theme-fete-poisson) .fiche,
+:is(html.theme-fete-paques,html.theme-fete-poisson) .affiche,:is(html.theme-fete-paques,html.theme-fete-poisson) .lj,:is(html.theme-fete-paques,html.theme-fete-poisson) .auj,:is(html.theme-fete-paques,html.theme-fete-poisson) .rapport{background:var(--planche);border-color:var(--trait);color:var(--creme)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .bloc>h2,:is(html.theme-fete-paques,html.theme-fete-poisson) .affiche .duel{color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .bloc>h2 small{color:var(--creme-sourde)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .seg button,:is(html.theme-fete-paques,html.theme-fete-poisson) .discret,:is(html.theme-fete-paques,html.theme-fete-poisson) .icone,
+:is(html.theme-fete-paques,html.theme-fete-poisson) select,:is(html.theme-fete-paques,html.theme-fete-poisson) input[type=text]{background:var(--planche-haut);border-color:var(--trait);color:var(--creme)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .seg button[aria-pressed="true"]{background:var(--or);color:#1a1222;border-color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) nav.onglets{background:var(--planche);border-top-color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) nav.onglets button{color:var(--creme-sourde)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) nav.onglets button[aria-current="page"]{color:var(--or)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .puce.poste{background:var(--moyen);color:#1a1222}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .lj-c .nom{color:var(--creme)}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.b,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.mieux,:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .pos{color:#8fd47a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.m{color:#f7e08a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-fo.f,:is(html.theme-fete-paques,html.theme-fete-poisson) .cmp.moins,:is(html.theme-fete-paques,html.theme-fete-poisson) .prev .neg{color:#ff9a8a}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .pm.age{color:#d8cde6;border-color:#ffffff30}
+:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-s.r1,:is(html.theme-fete-paques,html.theme-fete-poisson) .rc-p{color:var(--or)}
+html.theme-fete-poisson .bloc>h2{text-shadow:2px 2px 0 #000}
+/* LABO (15/12) : trois tailles de boutons. Gros (Jouer) ; normal (44 px de haut au moins) ; lien (le dessin ne change pas,
+   mais la zone qu'on peut toucher est agrandie à 44 px par un cadre invisible). */
+html.labo button.discret,html.labo .seg button,html.labo .m-et,html.labo .ligne-boutons button,html.labo select,html.labo .barre-sous button,html.labo .sous button{min-height:44px}
+html.labo button.lien,html.labo .qm,html.labo a.lien-cal,html.labo .classement button.lien{position:relative}
+html.labo button.lien::after,html.labo .qm::after,html.labo a.lien-cal::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%);min-width:44px}
+html.labo .qm::after{left:50%;right:auto;width:44px;transform:translate(-50%,-50%)}
+html.labo .m-pa{min-width:44px;min-height:44px}html.labo .barre-jouer .alertes-jouer{min-height:44px}
+/* LABO (15/12) : onglet Match plus ramassé */
+html.labo .carnet{padding:8px 10px}
+html.labo .carnet-l{gap:4px;margin:6px 0 2px}
+html.labo .carnet-l li{padding:4px 8px;font-size:13.5px;line-height:1.3}
+html.labo .carnet-t .coach{min-height:44px}
+html.labo .m-nv .seg button{font-size:13px;text-transform:none;letter-spacing:0;padding:6px 8px}
+html.labo .m-nv .affiche .duel{font-size:18px}
+html.labo .m-plan-c .effet,html.labo .m-cons .effet{margin:4px 0 0;font-size:13px}
+html.labo .vue>.bloc{margin-bottom:10px}
+.m-pas-vide{margin:4px 2px 0;font-size:13px;color:var(--creme-sourde)}
+html.labo .m-adv-b .t{white-space:nowrap;margin:0}html.labo .m-adv-b small{text-align:right;flex:1}
+
+/* LABO (15/12) : dos de la carte (beige) : étoiles en or foncé ; boutons sombres posés sur la gazette, texte clair */
+.dos .etoiles{color:#5e3f04}
+html.labo .gazette button.discret{background:#1c1a17;border-color:#1c1a17}
+html.labo .gazette button.discret:not(.or){color:#f3e6c8}
+html.theme-fete-ete .cmp.moins,html.theme-fete-ete .note.alerte,html.theme-fete-ete .prev .neg{color:#ffa091}
+html.labo .entete .icone{min-width:44px;min-height:44px}html.labo .m-adv-b{min-height:44px}
