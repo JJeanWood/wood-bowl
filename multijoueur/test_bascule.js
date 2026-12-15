@@ -90,6 +90,24 @@ async function scenario(nom,arret,nAmis,graine,taille){
   console.log((erreurs?'✗ ':'✓ ')+nom+' ('+S.teams.length+' clubs dont '+S.teams.filter(T=>T.humain).length+' amis) : bascule à '+avant.phase+', puis '+n+' étapes avec le nouveau code, jusqu\'à la saison '+S.saison+' journée '+S.jour+(S.reliques?' · reliques : '+S.reliques.liste.map(r=>r.k+'→'+S.teams[r.club].court).join(', '):''));
   return ordres0}
 
+/* --- le solo : une partie sauvegardée avec l'ancien code se recharge (migrer) et se joue avec le nouveau --- */
+function moteurSolo(lire){return new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].map(f=>lire(f)).join('\n')+
+  '\nreturn{nouvellePartie,courant,migrer,graine,setR:f=>{R=f},jouerJournee,choisirTitulaires,conseilEntr,resoudreEvenement,passerIntersaison:typeof passerIntersaison!=="undefined"?passerIntersaison:null,nouvelleSaison:typeof nouvelleSaison!=="undefined"?nouvelleSaison:null};')()}
+function soloJouer(E,S,n,alea){const T=S.teams[0];let k=0;
+  while(k++<n){if(S.phase==='saison'&&!S.fini){T.joueurs.forEach(p=>{if(!p.mort)p.entr=p.forme<55?'repos':E.conseilEntr(p)});E.choisirTitulaires(T);if(S.evt)E.resoudreEvenement(S,alea()<.5);E.jouerJournee(S)}
+    else if(S.fini&&S.phase==='saison'&&E.passerIntersaison)E.passerIntersaison(S);else if(S.phase==='inter'&&E.nouvelleSaison)E.nouvelleSaison(S);else break}}
+function solo(){if(!ANCIEN)return;const A=moteurSolo(lireAncien),N=moteurSolo(lireNouveau);let n=0;
+  ['humain','orque','elfe','nain','gobelin','elfenoir'].forEach((race,i)=>{[6,20].forEach(jours=>{n++;
+    const alea=A.graine(100+i);A.setR(A.graine(7+i));const S=A.nouvellePartie('Test',race);A.courant(S);
+    try{soloJouer(A,S,jours,alea)}catch(e){verifier(false,'solo, ancien code : '+e.message);return}
+    const txt=JSON.stringify(S);let S2;
+    try{S2=N.migrer(JSON.parse(txt));N.courant(S2)}catch(e){verifier(false,'solo : la sauvegarde ne se recharge pas : '+e.message);return}
+    verifier(S2.teams[0].or===S.teams[0].or&&S2.teams[0].joueurs.length===S.teams[0].joueurs.length&&S2.saison===S.saison&&S2.jour===S.jour,'solo ('+race+', '+jours+' journées) : caisse, effectif et calendrier gardés');
+    verifier(S2.entrMode==='conseil','solo : entraînement « Conseillé » pour une partie d\'avant');
+    N.setR(N.graine(3+i));try{soloJouer(N,S2,40,alea)}catch(e){verifier(false,'solo ('+race+'), nouveau code après rechargement : '+e.message+' '+String(e.stack).split('\n')[1])}
+    const tr=[];nombresSains(S2,'solo',tr);verifier(!tr.length,'solo : nombre cassé '+tr.join(', '))})});
+  console.log((erreurs?'✗ ':'✓ ')+'solo : '+n+' parties sauvegardées avec l\'ancien code, rechargées et jouées 40 étapes de plus avec le nouveau')}
+
 async function fichierReel(f){
   const x=JSON.parse(fs.readFileSync(f,'utf8'));const S=x.etat||x;verifier(x.format==='wood-bowl-ligue'&&S&&S.teams&&S.srv,'fichier de ligue Wood Bowl');if(erreurs)return;
   const db=fausseBase(),B=db.B,id=x.ligue||'L1',s=S.srv;
@@ -108,6 +126,7 @@ async function fichierReel(f){
 (async()=>{
   if(fichier)await fichierReel(fichier);
   else{
+    solo();
     /* le cas de la ligue de Juju : 8 clubs (6 amis + 2 de l'ordinateur), bascule avec 5 journées à jouer */
     await scenario('ligue de Juju : bascule à 5 journées de la fin',S=>S.phase==='saison'&&S.calendrier&&S.jour>=S.calendrier.length-5&&S.srv.etape==='preparation',6,7,8);
     await scenario('ligue de Juju, autre tirage : bascule pendant le mercato, à 5 journées de la fin',S=>S.phase==='saison'&&S.calendrier&&S.jour>=S.calendrier.length-5&&S.srv.etape==='mercato',6,99,8);
