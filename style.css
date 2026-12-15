@@ -2446,3 +2446,7 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .une-mort figcaption{font-size:12px;line-height:1.2;margin-top:4px;color:#1c1a17}
 .une-mort figcaption b{display:block}.une-mort figcaption small{opacity:.75}
 .une-mort.moi img{border-color:#7a5a10}
+
+/* 15/12 : la validation du coup d'envoi, en version courte dans la barre du bas (ligue entre amis) */
+.lg-barre .lg-barre-l{max-width:512px;margin:0 auto 6px;text-align:center;font-size:14px;color:var(--creme)}
+.lg-barre .lg-barre-ok{max-width:512px;margin:0 auto;text-align:center;font-weight:700;color:#7fcf7f;background:rgba(20,40,24,.92);border:1px solid #3f9b4f;border-radius:12px;padding:8px 10px;font-size:14px}
