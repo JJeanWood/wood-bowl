@@ -164,7 +164,7 @@ const placeDe=p=>p&&p.race==='rat'&&!p.temp?.5:(p&&p.temp&&p.race==='rat'?.5:1);
 const placeBanc=p=>p&&p.race==='rat'?((p.sp||0)>=RAT_SP_TIERS?1/3:.5):1;
 const places=(L,f)=>L.reduce((s,p)=>s+(f||placeDe)(p),0);
 const tientDans=(L,p,max,f)=>places(L,f)+(f||placeDe)(p)<=(max==null?NB_TIT:max)+EPS_PL;
-const effPlaces=T=>places(T.joueurs.filter(p=>!p.mort),placeBanc);
+const effPlaces=T=>places(T.joueurs.filter(p=>!p.mort&&!p.krom),placeBanc); /* 15/12 : Krom vient en plus */
 const effectifPlein=(T,p)=>effPlaces(T)+(p?placeBanc(p):1)>MAX_EFFECTIF+EPS_PL;
 /* LABO (15/12, idée de Juju) : la place « en attente ». Un joueur acheté avec un effectif complet attend, réservé au club,
    sans salaire et sans limite de temps. Il rejoint l'équipe dès qu'une place se libère (renvoi, vente, départ, décès).
@@ -1251,6 +1251,10 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(t.length){c.mage=best(t);c.mageBanc=false}else if(b.length){c.mage=best(b);c.mageBanc=true}});
   C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
   /* LABO (13/12) : « Rien à perdre » : le dernier du classement qui affronte un club du podium joue libéré (+5 % en attaque) */
+  /* 15/12 : Krom, divin. L'Offrande décide de son humeur ; le Jugement et la Résurrection jouent toujours */
+  C.forEach((c,i)=>{const k=c.terrain.find(p=>p.krom&&!p.temp);if(!k)return;c.kromK=k;c.kromPaye=(c.T.or||0)>=KROM_K.offrande;
+    if(c.kromPaye){c.mAtt*=KROM_K.dieu;c.mDef*=KROM_K.dieu;c.etats=c.etats.concat(['Le Dieu du Wood Bowl'])}else c.etats=c.etats.concat(['Krom boude'])});
+  C.forEach((c,i)=>{const o=C[1-i];if(o.kromK&&o.kromPaye){c.mAtt*=KROM_K.effroi;c.poss-=KROM_K.poss;c.etats=c.etats.concat(['Effroi'])}});
   C.forEach(c=>{if(c.terrain.some(p=>p.pv==='avatar')){c.mAtt*=PACTE.att;c.etats=c.etats.concat(['Le Grand Dessein']);c.avatarPh=R()<PACTE.but?ri(2,8):-1}});
   C.forEach(c=>{if(S&&S._traitre&&S._traitre[c.T.id]){c.mAtt*=1.05;c.etats=c.etats.concat(['Coup de poignard'])}});
   C.forEach((c,i)=>{if(rienAPerdre(S,c.T,C[1-i].T)){c.mAtt*=1.05;c.etats=c.etats.concat(['Rien à perdre'])}});
@@ -1361,6 +1365,10 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(r!==p){ev.push({m,k:'raleurJaune',c:i,j:r.nom,v:p.nom});jaune(C[i],i,r,m)}return false};
   const infliger=(h,o,fr,vi,sev,e)=>{
     e.vid=vi.id;
+    if(vi.krom){e.sev=e.k='sonne';e.krom=true;return} /* Krom : déjà mort, rien ne l'abîme */
+    if(sev==='mort'&&!vi.temp&&C[o].kromK&&C[o].kromK!==vi&&C[o].terrain.includes(C[o].kromK)){delete vi.mortInfo;const K=C[o].kromK;K.resus=(K.resus||0)+1; /* Résurrection (compte dans les stats de Krom) */
+      if(SQUELETTES_PRETS&&vi.race!=='mortvivant'){ressusciter(_S,vi);sig.push({m:e.m,c:o,k:'kromResu',j:K.nom,v:vi.nom,squelette:true});e.sev=e.k='sonne';e.resu=true;return} /* il se relève, os et rage */
+      sev=e.k='grave';sig.push({m:e.m,c:o,k:'kromResu',j:K.nom,v:vi.nom})}
     fr.victimes++;if(!fr.temp)fr.sv++;P(fr).sort++;P(vi).bl++;if(sev==='mort')P(vi).mort=1;C[h].st.blInfl++;C[o].st.blSubies++;
     if(!vi.temp){
       if(C[o].rune&&(sev==='grave'||sev==='mort')){sev='blesse';C[o].rune=false;e.rune=true} /* LABO : rune de bouclier */
@@ -1492,6 +1500,11 @@ function simMatch(S,TA,TB,opts){_S=S;
     for(const h of[0,1]){
       const o=1-h;if(!C[h].terrain.length||!C[o].terrain.length)continue;
       /* LABO (15/12) : le démolisseur, une fois par match : il met hors de combat le meilleur adversaire ; une fois sur trois, l'arbitre le voit */
+      if(C[h].kromK&&!C[h].kromAnnonce){C[h].kromAnnonce=true;sig.push({m:0,c:h,k:C[h].kromPaye?'kromDieu':'kromBoude',j:C[h].kromK.nom})}
+      /* 15/12 : le Jugement de Krom, une fois par match : la star adverse (ou sa cible) est foudroyée, sonnée, et sort */
+      if(C[h].kromK&&!C[h].kromFait&&ph>=1&&C[h].terrain.includes(C[h].kromK)&&R()<KROM_K.foudre){C[h].kromFait=true;const k=C[h].kromK,od=C[h].ordres&&C[h].ordres[k.id];
+        const t=(od&&od.k==='cible'&&C[o].terrain.find(q=>q.id===od.id))||C[o].terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0];
+        if(t){sortir(C[o],t);const r=remplacer(C[o]);sig.push({m,c:h,k:'kromFoudre',j:k.nom,v:t.nom,r:r||''});P(k).sort=(P(k).sort||0);if(!C[h].terrain.length||!C[o].terrain.length)continue}}
       if(essai()&&!C[h].demoFait&&ph>=1){const dm=C[h].terrain.find(p=>p.pv==='demolisseur'&&!p.temp);
         if(dm&&R()<SUPER_K.demoP){C[h].demoFait=true;const t=C[o].terrain.filter(q=>!q.temp&&q.pv!=='filou').sort((a,b)=>puissance(b)-puissance(a))[0];
           if(t){/* une seule tentative : elle peut rater (défenses de la star, garde du corps, roc, ou simplement manquée) ; l'arbitre ne sanctionne que si le coup porte */
@@ -1565,6 +1578,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(sev==='mort'&&!vi.temp&&R()<kk(C[o].T,'prep','sauvetage')){sev='grave';ev.push({m,k:'sauvetage',c:o,j:vi.nom})}
         if(inter&&sev)sev='sonne';
         if(vi.pv==='maitre'&&sev)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev];
+        if(vi.krom&&sev)sev='sonne'; /* Krom est déjà mort */
         if(vi.pv==='maitre'&&sev==='sonne'){ev.push({m,k:'jambeRate',c:h,j:vi.nom,f:fr.nom});sev=null}
         if(vi.pv==='maitre'&&sev==='mort')sev='grave';
         if(sev)(C[o].touches||(C[o].touches=new Set())).add(vi.id);
@@ -1889,7 +1903,7 @@ function jouerJournee(S,ordres){
     if((r.ev||[]).some(x=>x.k==='blesse'&&x.c===1-s)&&!e.mem.rancune.includes(adv))e.mem.rancune.push(adv)}));
   /* LABO : l'album du club (clubs humains) — la meilleure note de chaque joueur, sans toucher au hasard */
   resultats.forEach(r=>[0,1].forEach(i=>{const T=S.teams[i?r.ext:r.dom];if(T&&estH(T))try{albumMatch(S,T,r,i,jour)}catch(e){}}));
-  suitesVestiaire(S,resultats,jour);suitesLabo3(S,resultats,mes);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);if(essai())suitesReliques(S,resultats);
+  suitesVestiaire(S,resultats,jour);suitesLabo3(S,resultats,mes);primesApres(S,resultats);if(happActif(S))suitesArtefact(S,resultats);if(essai()){suitesReliques(S,resultats);kromApres(S,resultats)}
   resultats.forEach(res=>apresStrat(S,res,id=>S.teams[id]));rumeurs(S);
   const matchDe={};
   resultats.forEach(res=>{
@@ -2368,39 +2382,64 @@ function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S
    Le club qui réunit les cinq réveille Krom : Krom joue pour lui jusqu'à la fin de la saison suivante, les reliques se dispersent (la chasse
    recommence, une relique par saison), et les morts-vivants sont débloqués pour toute la ligue (en attente des portraits). */
 const RELIQUES=[
-  {k:'tete',nom:'la Tête de Krom',court:'Tête',ico:'☠',effet:'+2 % en attaque',att:()=>1.02,def:()=>1},
+  {k:'casque',nom:'le Casque de Krom',court:'Casque',ico:'⛑',effet:'+6 % en défense',att:()=>1,def:()=>1.06}, /* 15/12 (Juju) : le Casque est la tête de Krom, première des cinq pièces */
   {k:'buste',nom:'le Buste de Krom',court:'Buste',ico:'⛨',effet:'+2 % en défense',att:()=>1,def:()=>1.02},
   {k:'brasg',nom:'le Bras gauche de Krom',court:'Bras gauche',ico:'⚒',effet:'+3 % en défense à l\'extérieur',att:()=>1,def:c=>c.dom?1:1.03},
   {k:'brasd',nom:'le Bras droit de Krom',court:'Bras droit',ico:'⚔',effet:'+3 % en attaque à l\'extérieur',att:c=>c.dom?1:1.03,def:()=>1},
   {k:'jambes',nom:'les Jambes de Krom',court:'Jambes',ico:'⚡',effet:'+1 % en attaque et en défense',att:()=>1.01,def:()=>1.01}];
 const relique=k=>RELIQUES.find(r=>r.k===k);
-const reliquesDe=(S,id)=>((S.reliques&&S.reliques.liste)||[]).filter(r=>r.club===id).map(r=>relique(r.k)).filter(Boolean);
-const KROM_NOM='Krom, le Dieu endormi';
+const reliquesDe=(S,id)=>(kromMig(S),(S.reliques&&S.reliques.liste)||[]).filter(r=>r.club===id).map(r=>relique(r.k)).filter(Boolean);
+const KROM_NOM='Krom, le Dieu endormi',KROM_TETE='leg/krom';
+/* 15/12 (Juju) : Krom est DIVIN. Ses pouvoirs (réglés par simulation, /tmp/sim/krom_force.js) ; l'Offrande se paie après chaque match joué */
+const KROM_K={dieu:1.04,effroi:.96,poss:.02,offrande:10,foudre:1,note:16,max:97}; /* mesuré : ~75 % de victoires contre un club de même niveau (55 % sans lui), 64 % s'il boude */
+const krPouvoirs=()=>[['Le Dieu du Wood Bowl','toute son équipe joue +4 % en attaque et en défense'],['Déjà mort','il ne peut être ni blessé ni tué : au pire, sonné'],['Effroi','l\'adversaire perd 4 % en attaque et ses passeurs tremblent (moins de possession)'],['Jugement de Krom','une fois par match, il foudroie la star adverse (ou sa cible) : sonnée, elle sort pour le reste du match, sans blessure durable'],['Résurrection',SQUELETTES_PRETS?'si un coéquipier meurt pendant le match, Krom le relève en squelette : mort-vivant, il reste au club pour toujours':'si un coéquipier meurt pendant le match, Krom le relève : la mort devient une blessure grave'],['L\'Offrande','10 po par match joué. Si la caisse ne peut pas payer, il boude : ni Dieu du Wood Bowl ni Effroi ce jour-là']];
+/* un seul système : l'ancien artefact « Casque de Krom » et l'ancienne relique « Tête » deviennent la pièce « Casque » */
+function migrerKrom(S){if(!S)return;const A=S.artefact,R0=S.reliques;if(!(A&&A.id==='krom')&&!(R0&&R0.liste&&R0.liste.some(r=>r.k==='tete')))return;
+  const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});R.liste=R.liste||[];
+  if(A&&A.id==='krom'&&S.teams[A.club]){R.liste=R.liste.filter(r=>r.k!=='tete');if(!R.liste.some(r=>r.k==='casque'))R.liste.push({k:'casque',club:A.club,nom:S.teams[A.club].court,t:++R.n,j:A.n||0});R.prochaine=Math.max(R.prochaine||0,1);R.log=(S.artefactLog||[]).slice(0,2).concat(R.log||[]).slice(0,8)}
+  R.liste.forEach(r=>{if(r.k==='tete')r.k=R.liste.some(x=>x.k==='casque')?null:'casque'});R.liste=R.liste.filter(r=>r.k);
+  delete S.artefact;delete S.artefactLog}
+/* 15/12 (Juju) : le coéquipier tué sous les yeux de Krom revient en squelette, pour toujours. Exception voulue : son portrait change.
+   Tant que les 8 portraits (img/mv/<poste>_<m|f>.jpg) manquent, la mort devient une blessure grave. */
+const SQUELETTES_PRETS=false;
+const MV_POSTE={Cogneur:'cogneur',Coureur:'coureur',Passeur:'passeur',Pilier:'pilier',Magicien:'passeur'};
+function ressusciter(S,p){p.race='mortvivant';delete p.espece;p.tete='mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m');p.ressuscite={s:(S&&S.saison)||1};p.mort=false;delete p.mortInfo}
+function kromMig(S){if(essai())migrerKrom(S)}
+/* après chaque journée : Krom ne fatigue pas, ne se blesse pas ; l'Offrande est prélevée */
+function kromApres(S,resultats){
+  resultats.forEach(res=>{(res.sig||[]).forEach(x=>{if(x.k!=='kromDieu')return;const T=S.teams[x.c===0?res.dom:res.ext];if(T)T.or-=KROM_K.offrande})});
+  S.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.krom&&!p.mort){p.forme=100;p.blesse=0}}))} /* portrait choisi par Juju (15/12). Son rang (mythique ou divin) se branche dans creerKrom : p.mythe aujourd'hui */
+/* Juju (15/12) : le premier du classement de la saison régulière (la Semaine du Gourdin ne compte pas) */
+const premierSaison=S=>{const id=S.po&&S.po.cl&&S.po.cl.length?S.po.cl[0]:null;return id!=null&&S.teams[id]?S.teams[id]:classement(S)[0]};
 function evtRelique(S,e){if(typeof corrigerClubs==='function')e.t=corrigerClubs(S,e.t);(S._relEvts=S._relEvts||[]).push(e);const R=S.reliques;(R.log=R.log||[]).unshift(e.t);R.log=R.log.slice(0,8)}
-function suitesReliques(S,resultats){const R=S.reliques;if(!essai()||!R||!R.liste.length)return;validerReliques(S);
+function suitesReliques(S,resultats){kromMig(S);const R=S.reliques;if(!essai()||(!R)||!R.liste.length)return;validerReliques(S);
+  {const c=R.liste.find(r=>r.k==='casque'),P=c&&S.teams[c.club];if(c&&P&&resultats.some(res=>res.dom===c.club||res.ext===c.club)){c.j=(c.j||0)+1;const f=Math.min(10,1+c.j); /* la malédiction cachée du casque : il pèse sur ceux qui jouent sous ses couleurs */
+    P.joueurs.forEach(p=>{if(p.dj===1&&!p.mort&&!p.krom)p.forme=clamp(p.forme-f,5,100)})}}
   resultats.forEach(res=>{if(!res||!res.score)return;const[a,b]=res.score;if(a===b)return;const W=a>b?res.dom:res.ext,P=a>b?res.ext:res.dom;
-    const L=R.liste.filter(r=>r.club===P).sort((x,y)=>(y.t||0)-(x.t||0));if(!L.length)return;const r=L[0];r.club=W;r.nom=S.teams[W].court;r.t=++R.n;
+    const L=R.liste.filter(r=>r.club===P).sort((x,y)=>(y.t||0)-(x.t||0));if(!L.length)return;const r=L[0];r.club=W;r.nom=S.teams[W].court;r.t=++R.n;r.j=0;
     evtRelique(S,{k:'vol',r:r.k,de:S.teams[P].court,vers:S.teams[W].court,t:S.teams[W].court+' arrache '+relique(r.k).nom+' à '+S.teams[P].court+' (journée '+(S.jour+1)+').'})});
   reveilKrom(S)}
 /* en solo, un club peut quitter la division (montée, descente) : sa relique reste dans la division, chez un cador (sinon un club de l'ordinateur) */
 function validerReliques(S){const R=S.reliques;if(!R)return;R.liste.forEach(r=>{const T=S.teams[r.club];if(T&&(!r.nom||T.court===r.nom)){r.nom=T.court;return}
   const N=S.teams.find(X=>X.cador&&!estH(X))||S.teams.find(X=>!estH(X))||S.teams[0];if(!N)return;r.club=N.id;r.nom=N.court;evtRelique(S,{k:'transfert',r:r.k,vers:N.court,t:relique(r.k).nom.charAt(0).toUpperCase()+relique(r.k).nom.slice(1)+' a quitté la division avec son détenteur ; elle échoit à '+N.court+'.'})})}
-function attribuerRelique(S){if(!essai())return;const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});
-  departKrom(S);if(R.prochaine>=RELIQUES.length)return;
-  const id=S.po&&S.po.cl&&S.po.cl.length?S.po.cl[0]:classement(S)[0].id,T=S.teams[id]; /* Juju : le premier du classement de la saison régulière */if(!T)return;
+function attribuerRelique(S){if(!essai())return;kromMig(S);const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});
+  departKrom(S); /* Juju : fin de saison 1, le Casque ; puis une pièce du corps par saison ; après un réveil, la chasse recommence au Casque */if(R.prochaine>=RELIQUES.length)return;
+  const T=premierSaison(S),id=T&&T.id; /* Juju : le premier du classement de la saison régulière */if(!T)return;
   const k=RELIQUES[R.prochaine].k;R.prochaine++;R.liste.push({k,club:id,nom:T.court,t:++R.n});
-  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:T.court+' remporte '+relique(k).nom+' ('+relique(k).effet+'). Qui le battra la lui prendra.'});
+  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:T.court+' remporte '+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur lui prendra cette pièce.'});
   reveilKrom(S)}
-function creerKrom(S){const p=nouveauJoueur(S,'nain',0,{poste:'Cogneur',sexe:'m'});p.nom=KROM_NOM;(S._sexe||(S._sexe={}))[p.nom]='m';
-  ajusterNote(p,Math.min(95,noteMediane(S)+18));STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});
+function creerKrom(S){const p=nouveauJoueur(S,'nain',0,{poste:'Cogneur',sexe:'m'});p.nom=KROM_NOM;p.tete=KROM_TETE;(S._sexe||(S._sexe={}))[p.nom]='m';
+  ajusterNote(p,Math.min(KROM_K.max,noteMediane(S)+KROM_K.note));p.divin=true;STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});
   p.mythe=true;p.krom=true;p.trait='aucun';p.age=33;p.sal=0;p.salFixe=0;p.kromFin=S.saison+1;if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
 function reveilKrom(S){const R=S.reliques;if(!R)return;
   const T=S.teams.find(X=>new Set(R.liste.filter(r=>r.club===X.id).map(r=>r.k)).size>=RELIQUES.length);if(!T)return;
-  const p=creerKrom(S);p.titulaire=false;
-  if(estH(T)&&peutRecruter(S,T,p)){arriver(p,0);recruter(S,T,p)}
-  else{if(effectifPlein(T,p)){const f=T.joueurs.filter(x=>!x.leg&&!x.mythe&&!x.mort).sort((x,y)=>puissance(x)-puissance(y))[0];if(f)T.joueurs=T.joueurs.filter(x=>x!==f)}arriver(p,0);T.joueurs.push(p)}
-  R.liste=[];R.prochaine=0;R.reveils++;S.mvDebloques=true;
-  evtRelique(S,{k:'reveil',vers:T.court,t:'KROM SE RÉVEILLE ! '+T.court+' a réuni les cinq reliques. '+KROM_NOM+' joue pour eux jusqu\'à la fin de la saison prochaine. Les reliques se dispersent : la chasse recommence. Et dans les catacombes, les morts-vivants s\'agitent…'+(MORTS_VIVANTS_PRETS?'':' (bientôt)')})}
+  /* 15/12 (Juju) : Krom vient EN PLUS, hors limite d'effectif (comme le mercenaire d'un soir) : il ne chasse personne et ne prend pas la place en attente */
+  const p=creerKrom(S);p.titulaire=false;arriver(p,0);T.joueurs.push(p);
+  R.liste=[];R.prochaine=0;R.reveils++;S.mvDebloques=true; /* les cinq pièces sont consommées : la chasse recommence au Casque */
+  if(estH(T)){const g=G(S,T),e={k:'krom',titre:'Krom se réveille !',p,perso:true,oui:'Accueillir Krom',non:'',
+    texte:'Le Casque, le Buste, les deux Bras et les Jambes tremblent dans votre vitrine, puis s\'assemblent. Les runes s\'embrasent, une lueur verte envahit le vestiaire. '+KROM_NOM+', le dieu du Wood Bowl, se dresse devant vous : « Vous m\'avez rendu mon corps. Je jouerai pour vous jusqu\'à la fin de la saison '+p.kromFin+'. Ne m\'oubliez pas à l\'offrande. » Il vient en plus de votre effectif : placez-le dans l\'équipe.'};
+    if(g.evt)g.evtSuite=e;else g.evt=e}
+  evtRelique(S,{k:'reveil',vers:T.court,t:'KROM SE RÉVEILLE ! '+T.court+' a réuni les cinq pièces de son corps. '+KROM_NOM+' joue pour eux jusqu\'à la fin de la saison '+p.kromFin+'. Les pièces se dispersent : la chasse recommence au Casque. Et dans les catacombes, les morts-vivants s\'agitent…'+(MORTS_VIVANTS_PRETS?'':' (bientôt)')})}
 function departKrom(S){S.teams.forEach(T=>{const k=T.joueurs.find(p=>p.krom&&!p.mort&&p.kromFin<=S.saison);if(!k)return;T.joueurs=T.joueurs.filter(p=>p!==k);
   if(S.reliques)evtRelique(S,{k:'depart',vers:T.court,t:KROM_NOM+' quitte '+T.court+' et retourne à son sommeil.'})})}
 /* l'artefact maudit : un seul en jeu. Il passe au club qui bat son détenteur ; plus on le garde, plus il blesse. */
@@ -2516,7 +2555,7 @@ function ambitionReussie(S,T,k){
   if(k==='sansmort')return!(S.morts||[]).some(m=>m.club===T.court&&m.saison===S.saison);
   if(k==='buteur')return bp>=20;
   if(k==='jeunes')return T.joueurs.filter(p=>p.age<=21&&(p.mS||0)>=5).length>=2;
-  if(k==='casque')return!!(S.artefact&&S.artefact.club===T.id);
+  if(k==='casque')return!!(S.artefact&&S.artefact.club===T.id)||(S.reliques&&reliquesDe(S,T.id).some(r=>r.k==='casque'));
   if(k==='coupe')return!!(S.coupe&&S.coupe.vainqueur===T.id);
   if(k==='honnete')return!(S.hist||[]).some(h=>h.s===S.saison&&((h.d===T.id&&h.o[0].p)||(h.e===T.id&&h.o[1].p)));
   return false;
@@ -2995,9 +3034,11 @@ function refusEvt(S,T,e){const tit=T.joueurs.filter(p=>p.titulaire&&!p.mort&&!p.
     case'banquier':pVest(T).forEach(p=>camar(p,1));return'Le vestiaire admire votre fierté (+camaraderie).';
     case'invite':pPop(T,-1);return'Le public aurait adoré le voir jouer (−1 de ferveur).';
   }return null}
-function resoudreEvenement(S,oui,M){
+/* 15/12 : un rebondissement peut en attendre un autre (le réveil de Krom pendant qu'une décision est en cours) */
+function resoudreEvenement(S,oui,M){const r=resoudreEvenement0(S,oui,M),T=moiDe(S,M),g=G(S,T);if(!g.evt&&g.evtSuite){g.evt=g.evtSuite;delete g.evtSuite}return r}
+function resoudreEvenement0(S,oui,M){
   const T=moiDe(S,M),g=G(S,T);
-  const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return essai()?refusEvt(S,T,e):null;
+  const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='krom')return KROM_NOM+' prend place dans votre vestiaire. Les runes ne s\'éteindront qu\'à la fin de la saison '+((e.p&&e.p.kromFin)||'prochaine')+'.';if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return essai()?refusEvt(S,T,e):null;
   if(e.k==='veteran'){if(essai()){if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
   if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';if(effectifPlein(T)&&!essai())return'Effectif complet.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
   if(e.k==='barnabus'){if(T.joueurs.some(p=>p.mythe==='barnabus'))return'Il est déjà là.';ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);return'Barnabus Crâne-Fêlé jouera le prochain match au poste de pilier, puis retournera à ses fûts.'}
@@ -3084,7 +3125,7 @@ function passerIntersaison(S){
   if(essai())attribuerRelique(S); /* LABO (15/12) : la relique de Krom de la saison */
   /* LABO : trois lois sont proposées pour la saison prochaine */
   if(S.saison+1>=2||S.laboHapp)tirerLois(S);
-  if(!S.artefact)poserArtefact(S,classement(S)[0]);
+  if(!S.artefact&&!essai())poserArtefact(S,classement(S)[0]); /* au Labo, le Casque est la 1re relique */
   S.classFinal=classement(S).map(T=>({id:T.id,nom:T.nom,court:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts}));S.classFinalDiv=divDe(S).nom;
   hautIntersaison(S);
   /* les cartons et suspensions s'effacent dès la fin de la saison */
@@ -3327,14 +3368,14 @@ function convertirPortraits(o){
   /* doublons : on redistribue les visages */
   /* règle d'or : le visage d'un joueur d'un club humain ne change JAMAIS. Seuls les clubs de l'ordinateur cèdent le leur en cas de doublon. */
   const vus={};o.teams.forEach(T=>{if(estH(T))T.joueurs.forEach(p=>{vus[p.tete]=1})});
-  o.teams.forEach(T=>{if(estH(T))return;T.joueurs.forEach(p=>{if(vus[p.tete]&&!p.leg){p.tete=null;p.tete=choisirPortrait(o,p.race,p.poste==='Magicien'?'mage':p.veteran?'veteran':'std',p.sexe,p.espece,p.mut)}vus[p.tete]=1})});
+  o.teams.forEach(T=>{if(estH(T))return;T.joueurs.forEach(p=>{if(vus[p.tete]&&!p.leg&&!p.ressuscite){p.tete=null;p.tete=choisirPortrait(o,p.race,p.poste==='Magicien'?'mage':p.veteran?'veteran':'std',p.sexe,p.espece,p.mut)}vus[p.tete]=1})});
   /* réparation des parties abîmées par l'ancien défaut : une joueuse retrouve un portrait de joueuse (et un joueur, de joueur) */
   const estF=k=>/_f[sjv]\d+$/.test(k);
   const reparer=p=>{if(!p||p.leg||typeof p.tete!=='string'||!tous.has(p.tete))return;const f=p.sexe==='f';
     if(f!==estF(p.tete)&&(!f||aPortraitF(p.race,'std'))){p.tete=null;p.tete=choisirPortrait(o,p.race,typePortrait(p),p.sexe,p.espece,p.mut)}};
   o.teams.forEach(T=>T.joueurs.forEach(reparer));(o.marche||[]).forEach(reparer);
   /* une légende retrouve toujours son portrait (réparation : celles des amis perdaient le leur à l'ouverture de la partie) */
-  const portraitLeg=p=>{if(!p||!p.leg||typeof legendeDe!=='function')return;const L=legendeDe(p.leg);if(!L)return;const t=L.img||('leg/'+L.id);if(p.tete!==t)p.tete=t};
+  const portraitLeg=p=>{if(p&&p.krom&&p.tete!==KROM_TETE)p.tete=KROM_TETE; /* Krom retrouve son portrait (15/12) */if(!p||!p.leg||typeof legendeDe!=='function')return;const L=legendeDe(p.leg);if(!L)return;const t=L.img||('leg/'+L.id);if(p.tete!==t)p.tete=t};
   o.teams.forEach(T=>T.joueurs.forEach(portraitLeg));(o.marche||[]).forEach(portraitLeg);(o.legAttente||[]).forEach(x=>portraitLeg(x&&x.p));
 }
 function vedettesV2(o){const f=p=>{if(p&&p.trait==='vedette'&&!p.vedV2&&!p.leg){p.vedV2=1;p.f=clamp(p.f+8,10,99);p.v=clamp(p.v+2,10,99);p.t=clamp(p.t+2,10,99);STATS.forEach(k=>{p.cap[k]=clamp(Math.max(p.cap[k]+8,p[k]),p[k],99)})}};(o.teams||[]).forEach(T=>T.joueurs.forEach(f));(o.marche||[]).forEach(f);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>f(a&&a.p?a.p:a))}
