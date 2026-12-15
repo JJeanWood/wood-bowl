@@ -2506,3 +2506,6 @@ nav.onglets.cinq div{grid-template-columns:repeat(5,1fr)}
 .gal-c.grand{border-color:var(--or)}
 .gal-c.cachee{justify-content:center;cursor:default;opacity:.7}.gal-c.cachee .sil{font:800 26px var(--etroit);color:var(--creme-sourde)}
 .stade-c .st-c small{font-size:13px;color:var(--creme);line-height:1.3}.stade-c .st-c small.st-n{color:var(--creme-sourde)}
+
+/* 15/12 : dans la gazette (papier crème), les petits titres en brun foncé, lisibles */
+.gazette .t,.choix-comptes .t{color:#4a3214}
