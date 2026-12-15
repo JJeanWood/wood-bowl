@@ -208,7 +208,7 @@ function marcheCommun(S){
   for(let i=0;i<n;i++)out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bl+(i>=n-2?4:0),{poste:i<3?POSTE_IDS[i]:pick(POSTE_IDS),jeune:R()<.25}));
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
-  if(S.reglages&&S.reglages.legendes!==false&&tard&&R()<.05){const L=tirerLegende(S);if(L)out.push(L)}
+  if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
   out.forEach(p=>{
     p.plancher=plancherDe(p);p.vuPar={};
     H.forEach(T=>{const b=kk(T,'chin','bruit');const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vuPar[T.id]=v});

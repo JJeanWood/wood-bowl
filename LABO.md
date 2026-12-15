@@ -798,3 +798,9 @@ Mesuré : orques 1,36 pt/match, nains 1,35, humains 1,48, elfes 1,29 (900 matchs
 - Découverte progressive en ligue : case à la création de la ligue (et réglage du commissaire pendant les inscriptions), réglage decouverte (serveur : reglagesPropres). Première saison : J1 équipe + consigne, J2 entraînement, J3 marché, J4 encadrement, J5 signatures ; onglets cachés avant, pastille « Nouveau », phrase de Barnabus dans le carnet.
 - Barre d'expérience des plans : barre qui se remplit avec les matchs, trois crans, nom du palier, sans nombre de matchs (roue, fiche du plan, bandeau de signature, album, après-match « Votre plan progresse » avec la barre qui avance).
 - Barnabus apprend une chose à la fois dans le carnet (première saison) ; option « Conseils de Barnabus : oui / non » dans ⚙.
+
+## 15/12 : moteur (essai)
+- Marquage : effet sur le joueur marqué ×1,5 (plancher 0,45), coût pour sa propre attaque 2 % au lieu de 3 %. Mesuré : +0,4 → +2,5 points de chances face à leur menace (36 situations, 300 matchs par levier, /tmp/sim/choix.js).
+- Grands rebondissements : poids rapprochés (EVTS_ESSAI), chacun espacé de 4 journées ; vétéran et transfuge possibles même avec un effectif complet (place en attente, sinon ils attendent la réponse) ; le mercenaire ne reste qu'un match.
+- Au moins une légende par saison : à mi-saison, si aucune ne s'est présentée, la prochaine fournée du marché en contient une (legendeGarantie).
+- Moins d'écrasements : qui mène de 2 buts tire 30 % moins bien (LEVE). Matchs à 3 buts d'écart ou plus : 32 % → 22 %.
