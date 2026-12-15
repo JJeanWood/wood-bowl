@@ -701,9 +701,6 @@ function pagesGazette(g){
   lg+='<p class="breve">'+esc(g.breve)+'</p>';
   if(g===S.gazettes[S.gazettes.length-1])lg+=conseilSemaine()+semaineProchaine();
   P.push({id:'ligue',court:'La ligue',html:lg});
-  /* LABO (15/12) : variante B de l'onglet Match : les nouvelles du vestiaire deviennent une page de la gazette */
-  if(varMatchEff()==='B'&&g===S.gazettes[S.gazettes.length-1]&&S.phase==='saison'&&!S.fini){const moi=moiT(),pm=prochainMatch(S,moi);if(pm){const{P:E}=collectePastilles(moi,pm.adv);
-    P.push({id:'echos',court:'Les échos',titre:'Les échos du vestiaire',html:tete('Les échos du vestiaire')+'<h2 class="gz-echos-t">Les échos du vestiaire</h2>'+(E.length?E.map(x=>'<section class="gz-echo'+(x.action?' act':'')+'"><h3>'+picto(x.ico,18)+' '+esc(x.rub)+(x.action?' <small>à décider</small>':'')+'</h3><div class="gz-echo-c">'+x.html+'</div></section>').join(''):'<p class="note">Rien de neuf au vestiaire cette semaine. Barnabus s\'ennuie.</p>')})}}
   return P;
 }
 /* LABO : les coulisses de la gazette */
@@ -1542,16 +1539,10 @@ function carteAujourdhui(F,nA,nC){let k='ok',titre,texte='',btn='';
 function blocMarqueur(moi,c){const T=onzeDe(moi).tit.filter(p=>!p.temp),auto=marqueurDe(T,null),q=p=>Math.round(qualiteMarqueur(p)*100);
   return'<label style="display:block;margin-top:6px">Marqué par <select data-act="marqueur" aria-label="Votre joueur qui le marque"><option value="">Le coach choisit'+(auto?' ('+esc(auto.nom.split(' ')[0])+')':'')+'</option>'
     +T.slice().sort((a,b)=>q(b)-q(a)).map(p=>'<option value="'+p.id+'"'+(c.marqueur===p.id?' selected':'')+'>'+esc(p.nom)+' · '+p.poste.toLowerCase()+' · marquage '+(q(p)>=110?'excellent':q(p)>=95?'bon':q(p)>=80?'moyen':'faible')+'</option>').join('')+'</select></label>'}
-/* LABO (15/12) : les nouvelles du vestiaire (pastilles), ramassées une fois ; servent à l'onglet Match et à la page « Les échos » de la gazette */
-function collectePastilles(moi,adv){PASTILLES=[];let alertes='';try{alertes=alertesVestiaire();pas('rancune','rancune','Comptes à régler',false,blocRancunes(moi,adv));if(typeof blocRevanche==='function')pas('revanche','rancune','Match de revanche',false,blocRevanche(moi,adv));if(essai()){pas('coupe','epees','Match de coupe juste après',true,encartCoupe());pas('taverne','chope','La taverne',false,blocTaverne().replace('<details class="panneau taverne"','<details open class="panneau taverne"'))} /* LABO (15/12) : coupe et taverne rangées dans les nouvelles */}finally{}const P=PASTILLES;PASTILLES=null;return{P,alertes}}
-/* LABO (15/12) : trois variantes de l'onglet Match à essayer (réglages ⚙), mémorisées sur l'appareil */
-function varMatch(){if(!essai())return'actuel';try{const v=localStorage.getItem('wb-varmatch');return['A','B','C'].includes(v)?v:'actuel'}catch(e){return'actuel'}}
-function varMatchEff(){return essai()&&!modeSimple()?varMatch():'actuel'}
-function pageEchos(){if(typeof document==='undefined')return-1;const g=S.gazettes[S.gazettes.length-1];return g?pagesGazette(g).findIndex(x=>x.id==='echos'):-1}
 function ongletMatch(){astuceBas='';const moi=moiT();let h=blocNouveau()+blocMission()+(S.saison===1&&!(S.jour||0)&&!S.decouverte?blocPhilo():'')+blocOffresClub()+'';const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   /* LABO : onglet Match compact. Les nouvelles, rebondissements et décisions deviennent des pastilles ; une seule s'affiche à la fois. */
-  const{P,alertes}=collectePastilles(moi,adv);const V=varMatchEff(),echosG=V==='B'&&S.gazettes.length>0; /* LABO (15/12) : variante B, les nouvelles partent dans la gazette (page « Les échos ») */
+  PASTILLES=[];let alertes='';try{alertes=alertesVestiaire();pas('rancune','rancune','Comptes à régler',false,blocRancunes(moi,adv));if(typeof blocRevanche==='function')pas('revanche','rancune','Match de revanche',false,blocRevanche(moi,adv));if(essai()){pas('coupe','epees','Match de coupe juste après',true,encartCoupe());pas('taverne','chope','La taverne',false,blocTaverne().replace('<details class="panneau taverne"','<details open class="panneau taverne"'))} /* LABO (15/12) : coupe et taverne rangées dans les nouvelles */}finally{}const P=PASTILLES;PASTILLES=null;
   h+=alertes+proposerModeSimple();
   if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div></section>';
   /* l'affiche en une ligne, et le sac de bonus */
@@ -1562,22 +1553,20 @@ function ongletMatch(){astuceBas='';const moi=moiT();let h=blocNouveau()+blocMis
     +(mUI.aff?'<div class="panneau m-aff-det">'+'<p><b>'+adv.nom+'</b>, '+rang+(rang===1?'er':'e')+' de la '+divDe(S).nom+'. '+adv.rep+(adv.cador&&!S.multi&&!S.enLigue?' <b>Un cador de la division</b> : mieux entouré, il se renforce chaque été et joue plus malin.':'')+' <button class="lien" data-act="club" data-id="'+adv.id+'">Observer</button></p>'+(()=>{const D=adv.joueurs.filter(p=>dangerDe(p.id)).sort((x,y)=>dangerDe(y.id)-dangerDe(x.id));return D.length?'<p class="note" style="margin:4px 0 0">Dans votre viseur : '+D.map(p=>'<button class="lien" data-act="danger" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+cranes(p.id)+(dispo(p)?'':' <small>(absent)</small>')).join(', ')+'</p>':''})()
     +(r?'<details class="rap-det"><summary>Le rapport de votre stratège'+(r.tacPrediction&&!r.inconnue?' <small>ils devraient jouer '+esc(nomTacPour(moi,r.tacPrediction).toLowerCase())+'</small>':'')+'</summary>'+rapportHTML(adv)+'</details>':'<p class="note" style="margin:6px 0 0">Sans stratège, vous ignorez leurs plans. <button class="lien" data-act="vue-club" data-v="staff">En embaucher un</button></p>')+'</div>':'')
     +(sac&&mUI.sac?blocBonus().replace(/^<section class="bloc"><h2>.*?<\/h2>/,'').replace(/<\/section>$/,''):'')+'</section>';
-  const apresTete=h.length;
   h+=affichesRecherche();
   /* les pastilles */
   const avantNv=h.length;
-  if(P.length&&!echosG){if(essai()){/* LABO (15/12) : les nouvelles restent fermées ; un toucher ouvre, un second referme */P.forEach(x=>pasConnus.add(x.k));const s0=mUI.pas&&P.find(x=>x.k===mUI.pas||x.k.startsWith(mUI.pas+':'));mUI.pas=s0?s0.k:null}else{const neuve=P.find(x=>x.action&&!pasConnus.has(x.k));P.forEach(x=>pasConnus.add(x.k));if(neuve)mUI.pas=neuve.k;else if(!P.some(x=>x.k===mUI.pas))mUI.pas=(P.find(x=>x.action)||P[0]).k}const sel=P.find(x=>x.k===mUI.pas);
+  if(P.length){if(essai()){/* LABO (15/12) : les nouvelles restent fermées ; un toucher ouvre, un second referme */P.forEach(x=>pasConnus.add(x.k));const s0=mUI.pas&&P.find(x=>x.k===mUI.pas||x.k.startsWith(mUI.pas+':'));mUI.pas=s0?s0.k:null}else{const neuve=P.find(x=>x.action&&!pasConnus.has(x.k));P.forEach(x=>pasConnus.add(x.k));if(neuve)mUI.pas=neuve.k;else if(!P.some(x=>x.k===mUI.pas))mUI.pas=(P.find(x=>x.action)||P[0]).k}const sel=P.find(x=>x.k===mUI.pas);
     h+='<section class="bloc m-nv"><div class="m-pas" role="tablist">'+P.map(x=>'<button class="m-pa'+(x.k===mUI.pas?' on':'')+(x.action?' act':'')+'" role="tab" aria-selected="'+(x.k===mUI.pas)+'" data-act="mPas" data-v="'+esc(x.k)+'" title="'+esc(x.rub)+'">'+picto(x.ico,19)+((x.action||!pasVus.has(x.k))&&x.k!==mUI.pas?'<span class="m-pt"></span>':'')+'</button>').join('')+'</div>'
       +(sel?'<div class="m-pas-c"><span class="m-rub">'+esc(sel.rub)+'</span>'+sel.html+'</div>':'<p class="m-pas-vide">'+pl(P.length,'nouvelle','nouvelles')+' : touchez une icône pour la lire.</p>')+'</section>';if(sel)noterPasVu(sel.k)}
-  let nvH='';const teteH=h.slice(avantTete,apresTete),rechH=h.slice(apresTete,avantNv),pasH=h.slice(avantNv);if(essai()){nvH=h.slice(avantTete);h=h.slice(0,avantTete)} /* LABO (15/12) : les nouvelles passent sous la consigne */
+  let nvH='';if(essai()){nvH=h.slice(avantTete);h=h.slice(0,avantTete)} /* LABO (15/12) : les nouvelles passent sous la consigne */
   const num=n=>'<i class="m-num">'+n+'</i>';
   const consS=n=>'<section class="bloc m-cons"><span class="t">'+num(n)+'Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+(r&&r.conseil&&r.conseil!==c.consigne?' <span class="m-conseil">Votre stratège conseille : '+r.conseil+'.</span>':'')+'</p></section>';
   if(!(essai()&&!modeSimple()))h+=consS(1);
   if(S.decouverte&&!modeSimple()&&prochainPalier())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+prochainPalier().titre.toLowerCase()+', après la '+prochainPalier().j+'e journée.</p>';
   const fin=()=>essai()?'':'<section class="bloc">'+feuilleDeMatch()+'</section>'+encartCoupe(); /* LABO : coupe et taverne sont dans les nouvelles */
   if(modeSimple())return h+blocModeSimple(c,r)+(blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'')+fin();
-  const pre=h;
-  if(essai())h+=(V==='C'?planBande(moi,c,r,num):planCompact(moi,c,r,num))+consS(2)+nvH; /* LABO (15/12) : deux décisions à l'écran (l'équipe se règle dans l'onglet Équipe) */
+  if(essai())h+=planCompact(moi,c,r,num)+consS(2)+nvH; /* LABO (15/12) : deux décisions à l'écran (l'équipe se règle dans l'onglet Équipe) */
   else h+='<section class="bloc m-plan"><span class="t">'+num(2)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'+planDeJeu(moi,c,r)+'</section>';
   /* les ordres, en étiquettes */
   const nbO=Object.keys(ordresValides(S)).length,mt=c.mt||{},nbMt=['devant','egal','mene'].filter(k=>mt[k]).length,oj=blocOrdresJoueurs(moi,cible,adv);
@@ -1592,41 +1581,8 @@ function ongletMatch(){astuceBas='';const moi=moiT();let h=blocNouveau()+blocMis
       +(ouv?'<p class="note" style="margin:6px 0">Marquage, arbitre, ordres aux joueurs et plan de mi-temps : pour les passionnés. On peut très bien s\'en passer.</p><div class="m-etiq">'+E.map(e=>'<button class="m-et'+(mUI.ord===e[0]?' on':'')+'" data-act="mOrd" data-v="'+e[0]+'" aria-expanded="'+(mUI.ord===e[0])+'">'+picto(e[1],15)+'<span>'+e[2]+' : <b>'+e[3]+'</b></span></button>').join('')+'</div>'+(mUI.ord?'<div class="m-ord-p">'+panneauO[mUI.ord]()+'</div>':''):'')+'</section>'}
   else h+='<section class="bloc m-ord"><span class="t">'+num(3)+'Ordres</span><div class="m-etiq">'+E.map(e=>'<button class="m-et'+(mUI.ord===e[0]?' on':'')+'" data-act="mOrd" data-v="'+e[0]+'" aria-expanded="'+(mUI.ord===e[0])+'">'+picto(e[1],15)+'<span>'+e[2]+' : <b>'+e[3]+'</b></span></button>').join('')+'</div>'
     +(mUI.ord?'<div class="m-ord-p">'+panneauO[mUI.ord]()+'</div>':'')+'</section>';
-  if(V==='A'||V==='B'){const advH=h.slice(h.lastIndexOf('<section class="bloc m-ord m-adv">'));
-    if(V==='B')return pre+teteH+rechH+planCompact(moi,c,r,num)+consS(2)+advH+pasH+(blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'')
-      +(echosG&&P.length?'<section class="bloc fb-echos"><button class="fa-pli-b" data-act="versEchos">'+picto('chope',18)+'<span>'+pl(P.length,'nouvelle','nouvelles')+' du vestiaire : <b>Les échos</b>, dans la gazette</span><span class="m-chev">›</span></button></section>':'')+astuceBas;
-    return feuilleA(moi,c,r,{pre,teteH,rechH,pasH,advH,nP:P.length,nAct:(c.marque?1:0)+(c.pot?1:0)+nbO+nbMt})}
   h+=blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'';
   return h+fin()+(essai()?astuceBas:'')}
-/* LABO (15/12) : variante A « Feuille de match » : tout sur un écran. L'affiche, deux grandes tuiles (plan, consigne), le carnet, les chances, Jouer ;
-   les nouvelles et les ordres avancés repliés sur une ligne en bas */
-function feuilleA(moi,c,r,X){const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';const pred=predEux(moi,r),ec=etatContre(cur,pred);
-  const vs=pred?(ec==='v'?'<span class="fp-v">avantage</span>':ec==='r'?'<span class="fp-r">désavantage</span>':'neutre'):'inconnu';
-  const cons=c.consigne||'normal',fa=mUI.fa;
-  let h=X.teteH+'<section class="bloc fa-tuiles"><button class="fa-tuile'+(fa==='plan'?' on':'')+'" data-act="faOuv" data-v="plan" aria-expanded="'+(fa==='plan')+'" style="--c:'+coulHex(cur)+'"><span class="fa-k">Plan de jeu</span><span class="fa-v">'+pointCoul(cur)+'<b>'+esc(nomCourt(cur))+'</b></span><small>contre eux : '+vs+'</small></button>'
-    +'<button class="fa-tuile fa-c-'+cons+(fa==='cons'?' on':'')+'" data-act="faOuv" data-v="cons" aria-expanded="'+(fa==='cons')+'"><span class="fa-k">Consigne</span><span class="fa-v"><b>'+cons.charAt(0).toUpperCase()+cons.slice(1)+'</b></span><small>'+({prudent:'moins de fautes',normal:'le juste milieu',brutal:'ça cogne'}[cons]||'')+'</small></button></section>';
-  if(fa==='plan')h+='<section class="bloc fa-pan"><span class="t">Choisir le plan <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button><button class="lien petit fa-x" data-act="faOuv" data-v="plan">Fermer</button></span>'+planDeJeu(moi,c,r)+'</section>';
-  if(fa==='cons')h+='<section class="bloc fa-pan m-cons"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(cons===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[cons]+(r&&r.conseil&&r.conseil!==cons?' <span class="m-conseil">Votre stratège conseille : '+r.conseil+'.</span>':'')+'</p></section>';
-  h+=mUI.carA?carnetSemaine().replace('<section class="bloc carnet','<section class="bloc fa-carnet-o carnet'):carnetLigneA();
-  const pr=pronosticCourant();if(pr){const v=Math.round(pr.v*100),d=Math.round(pr.d*100);h+='<section class="bloc fa-ch"><button class="fa-ch-b" data-act="prono"><span class="fa-ch-k">Vos chances</span>'+(chancesEnMots()?'<b>'+motChance(pr.v)+'</b>':'<b>'+v+' %</b> <small>victoire · '+(100-v-d)+' % nul · '+d+' % défaite</small>')+'<span class="m-chev">›</span></button></section>'}
-  h+=X.pre;
-  const ouv=!!mUI.pli;
-  h+='<section class="bloc fa-pli"><button class="fa-pli-b" data-act="faPli" aria-expanded="'+ouv+'"><span>'+(X.nP?pl(X.nP,'nouvelle','nouvelles'):'Pas de nouvelles')+' · Ordres avancés'+(X.nAct?' ('+X.nAct+')':'')+'</span><span class="m-chev">'+(ouv?'▴':'▾')+'</span></button></section>';
-  if(ouv)h+=X.rechH+X.pasH+X.advH;
-  return h+astuceBas}
-/* le carnet de Barnabus en une ligne (variante A) : un toucher l'ouvre */
-function carnetLigneA(){const L=feuilleDeMatch(true),nA=L.filter(x=>x.startsWith('<li class="alerte')).length+(S.evt&&!S.evt.fait?1:0),nC=L.filter(x=>x.startsWith('<li class="idee')||x.startsWith('<li class="conseil')).length;
-  return'<section class="bloc fa-carnet"><button class="fa-carnet-b" data-act="faCar" aria-expanded="false"><img src="img/guide_barnabus.jpg" alt="" width="28" height="28"><span><b>Cette semaine</b> '+(S.evt&&!S.evt.fait?'<span class="fp-r">✉ une lettre'+(nA>1?' + '+pl(nA-1,'point','points'):'')+'</span>':nA?'<span class="fp-r">'+pl(nA,'chose à régler','choses à régler')+'</span>':'<span class="fp-v">✓ équipe prête</span>')+(nC?' <small>· '+pl(nC,'conseil')+'</small>':'')+'</span><span class="m-chev">›</span></button><button class="discret or coach fa-coach" data-act="coach">Coach</button></section>'}
-/* le plan d'en face : lu par le stratège, ou votre propre pronostic */
-function predEux(moi,r){const lu=r&&r.tacPrediction&&r.tacPrediction!=='?'&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null,pmx=prochainMatch(S,moi),prono=pmx?pronoEux(pmx.adv):null;return prono||lu}
-/* LABO (15/12) : variante C « Plans au doigt » : une bande de cartes, une par plan jouable ce soir ; un toucher choisit */
-function planBande(moi,c,r,num){const L=[...new Set(tacDispo())];let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';const pred=predEux(moi,r);
-  const nomE=pred?(connaitTac(moi,pred)?nomCourt(pred):'leur plan'):'';
-  const carte=k=>{const ec=etatContre(k,pred);let xp='';try{xp=barreXP(moi,k)}catch(e){}
-    return'<button class="fc-carte'+(k===cur?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(k===cur)+'" style="--c:'+coulHex(k)+'"><span class="fc-n">'+pointCoul(k)+'<b>'+esc(nomCourt(k))+'</b></span>'+xp
-      +'<small class="'+(ec==='v'?'fp-v':ec==='r'?'fp-r':'')+'">'+(!pred?'leur plan : inconnu':ec==='v'?'contre '+esc(nomE)+' : +'+PCT_CONTRE+' %':ec==='r'?'contré par '+esc(nomE)+' : −'+PCT_CONTRE+' %':'face à '+esc(nomE)+' : neutre')+'</small>'+(k===cur?'<i class="fc-ok">✓ choisi</i>':'')+'</button>'};
-  return'<section class="bloc m-plan fc-plans"><span class="t">'+num(1)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button><button class="lien petit" data-act="mPlan" aria-expanded="'+!!mUI.plan+'">'+(mUI.plan?'Fermer la roue':'La roue')+'</button></span>'
-    +'<div class="fc-bande">'+L.map(carte).join('')+'</div>'+((mUI.plan||(S.guide&&S.guide.e===0))?planDeJeu(moi,c,r):'')+'</section>'}
 /* LABO (15/12) : « trois décisions par défaut ». 1. l'équipe en une ligne (compo du coach ou la vôtre) */
 function blocEquipeMatch(moi,num){const{tit}=onzeDe(moi),P=tit.filter(p=>!p.temp),pl6=places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire)),fat=P.filter(p=>p.forme<55);
   const chip=p=>{const fc=p.forme>=65?'b':p.forme>=55?'m':'f';return'<button class="m-tj" data-act="fiche" data-id="'+p.id+'"><span class="m-tj-po p-'+p.poste.toLowerCase()+'">'+POSTES[p.poste].court+'</span>'+esc(p.nom.split(' ')[0])+'<i class="m-tj-fo '+fc+'" title="forme '+Math.round(p.forme)+'"></i></button>'};
@@ -1796,7 +1752,7 @@ function roueStatique(){const pos=[[170,6],[282,108],[246,236],[94,236],[58,108]
     +'<circle cx="170" cy="150" r="34" fill="#2c2c2a" stroke="#888780"/><text x="170" y="154" fill="#d3d1c7" font-size="12">Équilibré</text>'
     +ROUE5.map((f,i)=>{const C=COUL[f],[x,y]=pos[i];return'<rect x="'+(x-56)+'" y="'+y+'" width="112" height="32" rx="9" fill="'+C.f+'" stroke="'+C.c+'" stroke-width="2"/><text x="'+x+'" y="'+(y+21)+'" fill="'+C.t+'" font-size="14" font-weight="800">'+esc(nomCourt(f))+'</text>'}).join('')+'</svg>'}
 /* LABO : l'état des volets de l'onglet Match (affiche, sac, pastille choisie, ordre ouvert) */
-const mUI={aff:false,sac:false,pas:null,ord:null,autres:false,fan:null,plan:false,adv:false,fa:null,pli:false};const pasVus=new Set(),pasConnus=new Set();
+const mUI={aff:false,sac:false,pas:null,ord:null,autres:false,fan:null,plan:false,adv:false};const pasVus=new Set(),pasConnus=new Set();
 /* LABO (13/12) : les pastilles déjà lues le restent d'une visite à l'autre */
 try{JSON.parse(localStorage.getItem('wb-pasvus')||'[]').forEach(k=>pasVus.add(k))}catch(e){}
 function noterPasVu(k){if(pasVus.has(k))return;pasVus.add(k);try{localStorage.setItem('wb-pasvus',JSON.stringify([...pasVus].slice(-200)))}catch(e){}}
@@ -2351,7 +2307,7 @@ function vueVestiaire(){
   if(!tabs.some(t=>t[0]===sous.vestiaire))sous.vestiaire=tabs[0][0];
   let h=barreSous('vestiaire',tabs)+carnetBarnabusHTML();
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
-  else if(sous.vestiaire==='match'&&essai())h+=(varMatchEff()==='A'?'':carnetSemaine())+ongletMatch();
+  else if(sous.vestiaire==='match'&&essai())h+=carnetSemaine()+ongletMatch();
   else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1(),F=feuilleDeMatch();h+=carteAujourdhui(F,(F.match(/<li class="alerte/g)||[]).length,(F.match(/<li class="conseil/g)||[]).length)+cj+(cj?'':bulleSimple('match'))+ongletMatch()}
   else if(sous.vestiaire==='equipe')h+=bulleSimple('equipe')+ongletEquipe();
   else h+=bulleSimple('entr')+ongletEntr();
@@ -2418,7 +2374,6 @@ function optionsClubHTML(){let h='';
   h+='<section class="bloc"><div class="panneau"><span class="t">Son</span><div class="seg"><button data-act="son" data-v="musique" aria-pressed="'+Son.reg.musique+'">Musique</button><button data-act="son" data-v="sons" aria-pressed="'+Son.reg.sons+'">Bruitages</button></div>'+curseursSon()+'</div></section>';
   h+='<section class="bloc"><div class="panneau"><span class="t">Conseils de Barnabus</span><div class="seg"><button data-act="conseilsB" data-v="oui" aria-pressed="'+conseilsBarnabus2()+'">Oui</button><button data-act="conseilsB" data-v="non" aria-pressed="'+!conseilsBarnabus2()+'">Non</button></div><p class="note" style="margin:4px 0 0">Ses petites leçons dans le carnet « Cette semaine », pendant la première saison. Les alertes utiles restent.</p></div></section>';
   h+='<section class="bloc"><div class="panneau"><span class="t">Taille du texte</span>'+blocTexte()+'</div></section>';
-  if(essai())h+='<section class="bloc"><div class="panneau"><span class="t">Onglet Match <small>(essai)</small></span><div class="seg seg-var">'+[['actuel','Actuel'],['A','A Feuille de match'],['B','B Sans les nouvelles'],['C','C Plans au doigt']].map(x=>'<button data-act="varMatch" data-v="'+x[0]+'" aria-pressed="'+(varMatch()===x[0])+'">'+x[1]+'</button>').join('')+'</div><p class="note" style="margin:6px 0 0">Trois façons de ranger l\'onglet Match, à comparer. Mémorisé sur cet appareil.</p></div></section>';
   {const bt=([k,n,d])=>'<button data-act="theme" data-v="'+k+'" aria-pressed="'+(themeActuel()===k)+'">'+n+'<small>'+d+'</small></button>',F=THEMES.filter(t=>t[0].startsWith('fete-')),N=THEMES.filter(t=>!t[0].startsWith('fete-')),enFete=themeActuel().startsWith('fete-');
   h+='<section class="bloc"><div class="panneau"><span class="t">Apparence</span><div class="themes">'+N.map(bt).join('')+'</div>'+(F.length?'<details class="regles themes-fetes"'+(enFete?' open':'')+'><summary>Les fêtes <small>purement visuel</small></summary><div class="themes">'+F.map(bt).join('')+'</div></details>':'')+'</div></section>'} /* 15/12 : les fêtes repliées */
   if(!S.enLigue)h+='<section class="bloc"><div class="panneau"><span class="t">Labo : essais</span><div class="ligne-boutons"><button class="discret or" data-act="labo-pacte">Invoquer l\'Avatar</button><button class="discret or" data-act="labo-barnabus">Faire venir Barnabus</button>'+(typeof LEG_AMIS!=='undefined'?LEG_AMIS.map(l=>'<button class="discret" data-act="labo-leg" data-v="'+l.id+'">'+esc(l.nom)+'</button>').join(''):'')+'</div></div></section>';
@@ -2880,14 +2835,9 @@ function action0(b,ev){
     case'mAff':mUI.aff=!mUI.aff;break;
     case'mSac':mUI.sac=!mUI.sac;break;
     case'mPas':mUI.pas=essai()&&mUI.pas===v?null:v;break;
-    case'aujVoir':if(varMatchEff()==='B'&&pageEchos()>=0){const i=pageEchos();vue='gazette';numero=-1;pageG=i;fiche=null;clubVu=null;window.scrollTo(0,0);break}if(varMatchEff()==='A'&&v==='evt'){mUI.pli=true}mUI.pas=v;rendre();setTimeout(()=>{const e=document.querySelector('.m-nv');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return;
+    case'aujVoir':mUI.pas=v;rendre();setTimeout(()=>{const e=document.querySelector('.m-nv');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60);return;
     case'mOrd':mUI.ord=mUI.ord===v?null:v;break;
     case'mPlan':mUI.plan=!mUI.plan;break;
-    case'faOuv':mUI.fa=mUI.fa===v?null:v;break;
-    case'faPli':mUI.pli=!mUI.pli;break;
-    case'faCar':mUI.carA=!mUI.carA;break;
-    case'varMatch':try{localStorage.setItem('wb-varmatch',v)}catch(e){}mUI.fa=null;mUI.pli=false;mUI.carA=false;break;
-    case'versEchos':{const i=pageEchos();if(i>=0){vue='gazette';numero=-1;pageG=i;fiche=null;clubVu=null;window.scrollTo(0,0);Son.ambiance(AMB.gazette)}break}
     case'mAdv':mUI.adv=!(mUI.adv||!!mUI.ord);if(!mUI.adv)mUI.ord=null;break;
     case'mAutres':mUI.autres=!mUI.autres;break;
     case'roueC':{const R=rangement(v),pk=presetDe(v),k=jouable(pk,R)?pk:R.base,cur=S.choix.tactique||'equilibre';
