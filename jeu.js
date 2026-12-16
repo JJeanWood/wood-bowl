@@ -671,11 +671,11 @@ function pagesGazette(g){
   if(g.deuils&&g.deuils.length)P.push({id:'necro',court:'† Carnet noir',html:pageNecro(g)});
   /* 2 bis. La Coupe du Gourdin */
   if(g.coupe){const c=g.coupe,m=c.mien;let h=tete('La coupe')+'<h3 class="rub">'+nomCoupe()+' · '+esc(c.tour)+'</h3>';
-    if(m)h+='<h2>'+(m.gagne?(c.fin?'Vous remportez la '+nomCoupe()+' !':'Qualifiés !'):'Éliminés de la coupe')+'</h2><p class="chapo">'+esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (coups de pied au but '+m.tab[0]+'-'+m.tab[1]+')':'')+'.'+(m.buts.length?' Buts : '+m.buts.map(esc).join(', ')+'.':'')+(m.blesses.length?' Touchés chez vous : '+m.blesses.map(esc).join(', ')+'.':'')+(m.rot?' L\'équipe bis a démarré la rencontre.':'')+'</p>';
+    if(m)h+='<h2>'+(m.gagne?(c.fin?'Vous remportez la '+nomCoupe()+' !':'Qualifiés !'):(c.finaliste?'Finalistes, la tête haute':'Éliminés de la coupe'))+'</h2><p class="chapo">'+esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (coups de pied au but '+m.tab[0]+'-'+m.tab[1]+')':'')+'.'+(m.buts.length?' Buts : '+m.buts.map(esc).join(', ')+'.':'')+(m.blesses.length?' Touchés chez vous : '+m.blesses.map(esc).join(', ')+'.':'')+(m.rot?' L\'équipe bis a démarré la rencontre.':'')+'</p>';
     else h+='<p class="chapo">Vous n\'êtes plus en course. Les résultats du tour :</p>';
     h+='<ul>'+c.matchs.filter(x=>!x.moi).map(x=>'<li>'+esc(x.a)+' '+x.score[0]+' – '+x.score[1]+' '+esc(x.b)+(x.tab?' (t.a.b. '+x.tab[0]+'-'+x.tab[1]+')':'')+'</li>').join('')+'</ul>';
     if(c.fin)h+='<p class="homme">🏆 '+esc(c.fin.vainqueur)+' remporte la Coupe du Gourdin.</p>';
-    if(c.gain)h+='<p class="petit">Prime de coupe : +'+c.gain+' po.</p>';
+    if(c.finaliste)h+='<p>La coupe vous échappe d\'un rien, mais le club entre au palmarès : <b>finaliste de la '+nomCoupe()+'</b>.</p>';if(c.gain)h+='<p class="petit">Prime de coupe : +'+c.gain+' po.</p>';
     P.push({id:'coupe',court:'La coupe',html:h})}
   /* 3. Le récit, coupé en deux mi-temps s'il est long */
   const para=p=>'<p class="'+(p.but?'but':'')+(p.bl?' bl'+(p.bl>1?' mort':''):'')+(p.sig?' sig-p':'')+'">'+(p.m?'<span class="min">'+p.m+'</span>':'')+(p.sig?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>';

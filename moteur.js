@@ -1856,7 +1856,7 @@ function optsHumain(S,T,pr){
 /* ce qu'un tour de coupe a donné pour un club humain précis */
 function vueCoupe(S,cup,T){
   const p=cup.par[T.id]||{};const mien=p.mien||null;
-  return{tour:cup.tour,matchs:S.multi?cup.matchs.map(m=>Object.assign({},m,{moi:m.ida===T.id||m.idb===T.id})):cup.matchs,mien,gain:p.gain||0,libelle:cup.libelle,
+  return{tour:cup.tour,matchs:S.multi?cup.matchs.map(m=>Object.assign({},m,{moi:m.ida===T.id||m.idb===T.id})):cup.matchs,mien,gain:p.gain||0,finaliste:!!p.finaliste,libelle:cup.libelle,
     fin:cup.fin?{vainqueur:cup.fin.vainqueur,moi:cup.fin.id===T.id}:null,elimine:!!(mien&&!mien.gagne)};
 }
 /* En solo : jouerJournee(S). En ligue : jouerJournee(S,ordres), où ordres[id du club] contient les ordres de ce club

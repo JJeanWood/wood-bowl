@@ -206,6 +206,7 @@ function cadreDe(S,p,vu){
 /* ---------- 5. La Coupe du Gourdin ---------- */
 const TOURS_COUPE=[{apres:2,nom:'Quarts de finale',gain:6},{apres:5,nom:'Demi-finales',gain:12},{apres:8,nom:'Finale',gain:25}];
 const COUPE_VICTOIRE=30;
+const COUPE_FINALISTE=12; /* 16/12 (Juju) : le finaliste malheureux repart avec un lot de consolation */
 function equipeInvitee(S,id,d,archChoisi){
   const D=DIVS[d],arch=archChoisi!==undefined?archChoisi:ri(0,4),c=CLUBS_IA[arch],n=nomClubDiv(arch,d);
   const T={id,nom:n.nom,court:n.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:{},liste:[],invite:true,div:d};
@@ -312,6 +313,11 @@ function jouerCoupe(S,jour,mes){
     if(estH(W)){const moi=W,gw=G(S,W);gw.coupes=(gw.coupes||0)+1;par[W.id].gain+=Math.round(COUPE_VICTOIRE*divDe(S).argent);moi.pop=clamp(moi.pop+6,5,100);
       const cap=moi.joueurs.slice().sort((a,b)=>b.sb-a.sb||b.matchs-a.matchs)[0]||{};const e={titre:'Coupe du Gourdin',grand:true,nom:cap.nom||moi.nom,race:cap.race||'humain',tete:cap.tete,poste:cap.poste||'',club:moi.court,couleur:moi.couleur,moi:true,saison:S.saison,detail:'capitaine de l\'équipe victorieuse de la Coupe du Gourdin'};if(S.multi)e.cid=moi.id;S.fame.push(e)}
     fin={vainqueur:W.nom,id:W.id};
+    /* 16/12 : lot du finaliste (prime, palmarès, mur) */
+    {const mf=matchs[matchs.length-1],idL=mf?(mf.v===mf.ida?mf.idb:mf.ida):null,L=idL!=null?equipeCoupe(S,idL):null;
+      if(L&&estH(L)&&par[L.id]){const gl=G(S,L);gl.finales=(gl.finales||0)+1;par[L.id].gain+=Math.round(COUPE_FINALISTE*divDe(S).argent*(S.coupe.royaumes?2:1));par[L.id].finaliste=true;L.pop=clamp(L.pop+2,5,100);
+        const cap=L.joueurs.slice().sort((a,b)=>b.sb-a.sb||b.matchs-a.matchs)[0]||{};const e={titre:'Finaliste de la Coupe du Gourdin',nom:cap.nom||L.nom,race:cap.race||'humain',tete:cap.tete,poste:cap.poste||'',club:L.court,couleur:L.couleur,moi:true,saison:S.saison,detail:'capitaine de l\'équipe finaliste de la Coupe du Gourdin'};if(S.multi)e.cid=L.id;S.fame.push(e);
+        fin.finaliste=L.nom}}
   }
   S.teams.forEach(T=>{if(!estH(T)&&!T.invite)choisirTitulaires(T)});
   return{tour:t.nom,matchs,par,libelle:'Coupe du Gourdin : '+(n===PLAN.length-1?'victoire finale':'qualification'),fin};
