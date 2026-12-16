@@ -2426,7 +2426,7 @@ function attribuerRelique(S){if(!essai())return;kromMig(S);const R=S.reliques||(
   departKrom(S); /* Juju : fin de saison 1, le Casque ; puis une pièce du corps par saison ; après un réveil, la chasse recommence au Casque */if(R.prochaine>=RELIQUES.length)return;
   const T=premierSaison(S),id=T&&T.id; /* Juju : le premier du classement de la saison régulière */if(!T)return;
   const k=RELIQUES[R.prochaine].k;R.prochaine++;R.liste.push({k,club:id,nom:T.court,t:++R.n});
-  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:T.court+' remporte '+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur lui prendra cette pièce.'});
+  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:T.court+' remporte '+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur le lui prendra.'});
   reveilKrom(S)}
 function creerKrom(S){const p=nouveauJoueur(S,'nain',0,{poste:'Cogneur',sexe:'m'});p.nom=KROM_NOM;p.tete=KROM_TETE;(S._sexe||(S._sexe={}))[p.nom]='m';
   ajusterNote(p,Math.min(KROM_K.max,noteMediane(S)+KROM_K.note));p.divin=true;STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});
