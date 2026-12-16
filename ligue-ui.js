@@ -390,7 +390,8 @@ function barreValider(etape){const L=LG.L,h=(L.etat&&L.etat.horaires)||{};if(L.p
   if(uneEtapeCli()&&etape==='preparation')etape='mercato';const ici=L.phase==='inter'?'inter':L.etape,v=modeValid()&&ici===etape;if(v)noterEtape(etape+'-'+L.version);
   const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape(),vN=L.etat&&L.etat.nbPrets;
   const lab={mercato:uneEtapeCli()?'Mercato et équipe prêts':"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
-  const ligne='<p class="lg-barre-l">'+(modeValid()?'Coup d\'envoi au plus tard ':'Coup d\'envoi ')+'<b>'+quand(h.match)+'</b>'+(v&&vN&&vN.tot?' · <b>'+vN.n+' / '+vN.tot+'</b> prêts':'')+'</p>';
+  const qc=(()=>{try{const d=new Date(h.match);if(isNaN(d))return quand(h.match);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(e){return quand(h.match)}})(); /* 16/12 : version courte, la barre du bas tient sur une ligne */
+  const ligne='<p class="lg-barre-l">'+(modeValid()?'Coup d\'envoi au plus tard ':'Coup d\'envoi ')+'<b>'+qc+'</b>'+(v&&vN&&vN.tot?' · <b>'+vN.n+' / '+vN.tot+'</b> prêts':'')+'</p>';
   if(!v)return ligne;
   return ligne+(ok?'<p class="lg-barre-ok">✓ Validé : on attend les autres (vous pouvez encore tout modifier)</p>':'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>'+(LG.occupe?'Envoi…':lab)+'</button>')}
 function blocValider(etape){if(!modeValid()||LG.L.phase==='pause')return'';if(uneEtapeCli()&&etape==='preparation')etape='mercato';const L=LG.L;const ici=L.phase==='inter'?'inter':L.etape;if(ici!==etape)return'';noterEtape(etape+'-'+L.version);
