@@ -356,7 +356,7 @@ function vueEquilibre(){const E=LG.L.etat,H=(E.hist||[]).filter(h=>h.s===E.saiso
     +'<table class="comptes lg-class" style="margin-top:8px"><tr><th>Plan de jeu</th><th>Matchs</th><th>Victoires</th></tr>'+pl2+'</table><p class="note">Les schémas secrets restent anonymes, même pour le commissaire. Si un plan gagne nettement plus de la moitié de ses matchs sur une saison entière, il mérite un rééquilibrage.</p></details>'}
 /* une carte de joueur aux enchères (draft : notes exactes ; mercato : notes estimées par votre chineur) */
 /* LABO (15/12) : le marché en liste courte : une ligne par joueur, la carte complète s'ouvre d'un toucher */
-function ligneLg(p,moi,k){const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;const q=vu&&!p.leg?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;
+function ligneLg(p,moi,k){const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;const q=vu&&!p.leg?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;if(!q.cap)q.cap={f:q.f||0,v:q.v||0,t:q.t||0,sp:q.sp||0}; /* 16/12 : une légende du marché arrivait sans plafond (bug « p.cap[k] ») */
   const mise=k==='ench'?LG.mises[p.id]:undefined,cmp=(()=>{try{return S&&S.enLigue&&typeof flecheCompare==='function'?flecheCompare(q,vu):''}catch(e){return''}})();
   const prix=k==='ench'?'<span class="lm-p">'+(mise!==undefined?'<span class="fp-v">misé '+mise+'</span>':'dès '+(p.plancher||1)+' po')+'</span>':'<span class="lm-p">'+p.prixP+' po</span>';
   return'<button class="ligne-marche'+(p.leg?' leg':'')+(mise!==undefined?' misee':'')+'" data-l="lgOuvrir" data-id="'+p.id+'"><span class="lm-img '+cad(q,vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b><small>'+p.poste+' · '+RACES[p.race].nom+' · '+p.age+' ans'+(p.annonce?' · réponse à votre annonce':'')+'</small>'+cmp+'</span><span class="lm-n"><b>'+(b?'~':'')+notePoste(q)+'</b><small>poste</small></span>'+prix+'</button>'}
@@ -364,7 +364,7 @@ const lgCarteOuLigne=(p,moi,k)=>(LG.lgOuvert!==p.id)?ligneLg(p,moi,k):(k==='ench
 function carteEnchere(p,moi){
   const mise=LG.mises[p.id],min=p.plancher||1,val=LG.saisie[p.id]!==undefined?LG.saisie[p.id]:(mise!==undefined?mise:'');
   const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;
-  const q=vu&&!p.leg?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;
+  const q=vu&&!p.leg?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;if(!q.cap)q.cap={f:q.f||0,v:q.v||0,t:q.t||0,sp:q.sp||0}; /* 16/12 : une légende du marché arrivait sans plafond (bug « p.cap[k] ») */
   return'<div class="carte lg-carte'+(mise!==undefined?' misee':'')+(p.leg?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Légende de passage au marché ✦</div>':'')+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span>'+(p.brume?'<span class="puce"'+aide(CADRES_SPE.brume.desc)+'>Pierre de brume</span>':'')+(p.rumeur?'<span class="puce" style="color:var(--or)">la rumeur disait vrai</span>':'')+'</div>'
     +(()=>{try{return S&&S.enLigue&&typeof flecheCompare==='function'?flecheCompare(q,vu):''}catch(e){return''}})()
@@ -414,7 +414,7 @@ function vueOffres(moi,priv){const g=moi.gest||{},an=g.annonce;if(!LG.annPoste)L
 const ANNONCE_PRIX_UI={1:8,2:20};
 /* LABO : une offre privée, achetable tout de suite au prix affiché */
 function carteOffre(p,moi){const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;
-  const q=vu?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;const attP=!!(moi.gest&&moi.gest.attente),plein=effectifPlein(moi,p);const peut=moi.or>=p.prixP&&(!plein||!attP); /* LABO (15/12) : place en attente */
+  const q=vu?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;if(!q.cap)q.cap={f:q.f||0,v:q.v||0,t:q.t||0,sp:q.sp||0}; /* 16/12 : une légende du marché arrivait sans plafond (bug « p.cap[k] ») */const attP=!!(moi.gest&&moi.gest.attente),plein=effectifPlein(moi,p);const peut=moi.or>=p.prixP&&(!plein||!attP); /* LABO (15/12) : place en attente */
   /* LABO (07/12) : une légende qui frappe à votre porte, à vous seul */
   return'<div class="carte lg-carte'+(p.leg?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Une légende frappe à votre porte, rien que pour vous ✦</div>':'')+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span></div>'
