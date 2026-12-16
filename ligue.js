@@ -454,7 +454,7 @@ function vuePour(S,id){
   V.marche=(V.marche||[]).map(p=>{
     const vu=(p.vuPar&&p.vuPar[id])||null;cacher(p);
     const q={id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,leg:p.leg,pv:p.pv,brume:p.brume,sp:p.sp,forme:p.forme,plancher:p.plancher,vu,h:p.h};
-    if(p.leg){q.f=p.f;q.v=p.v;q.t=p.t} /* une légende est connue de tous */
+    if(p.leg){q.f=p.f;q.v=p.v;q.t=p.t;q.cap=p.cap?Object.assign({},p.cap):{f:p.f,v:p.v,t:p.t,sp:p.sp||0}} /* une légende est connue de tous (plafond compris : sa carte en a besoin) */
     return q;
   });
   /* LABO : balayage final, pour ne rien oublier (dilemmes du vestiaire, arrivées, joueurs cités…) */
