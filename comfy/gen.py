@@ -15,8 +15,9 @@ def prompt(k):
   if f: t+="Keep her hair, braids and feminine silhouette so she is clearly a woman. "
   t+=("Keep exactly the same art style as the original image: the same fine ink line work, the same subtle shading, the same muted vintage color palette, the same background, framing and pose, "
       "the same helmet design and the same shoulder pads. 1980s trading card illustration. No text, no border, no frame.")
-  if tour>=2: t+=(" Important: remove all skin, muscle and flesh from the neck, arms and hands: show only bare skeletal arm bones (two thin bones per forearm, visible elbow joints) and bony skeletal fingers."
-                 " The picture stays full bleed to the very edges exactly like the original: do not add any border, frame, margin or rounded card edge. Do not add thick outlines or flat saturated colors.")
+  if tour>=2: t+=(" Important: keep exactly the same close-up head-and-shoulders framing, the same camera distance and the same composition as the original: do not zoom out and do not show more of the body."
+                 " Every visible part of the body is bare bone: skull, bony neck vertebrae and collarbones; if hands or arms are visible they are skeletal bones with bony fingers. No skin anywhere."
+                 " The picture stays full bleed to the very edges exactly like the original: no border, no frame, no margin, no card edge.")
   return t
 for k,img in REF.items():
   W={
@@ -30,7 +31,7 @@ for k,img in REF.items():
    "7":{"class_type":"TextEncodeQwenImageEditPlus","inputs":{"clip":["2",0],"prompt":"","vae":["3",0],"image1":["21",0]}},
    "8":{"class_type":"VAEEncode","inputs":{"pixels":["21",0],"vae":["3",0]}},
    "12":{"class_type":"RepeatLatentBatch","inputs":{"samples":["8",0],"amount":2}},
-   "9":{"class_type":"KSampler","inputs":{"model":["5",0],"positive":["6",0],"negative":["7",0],"latent_image":["12",0],"seed":31000+tour*100+list(REF).index(k),"steps":4,"cfg":1.0,"sampler_name":"euler","scheduler":"simple","denoise":1.0}},
+   "9":{"class_type":"KSampler","inputs":{"model":["5",0],"positive":["6",0],"negative":["7",0],"latent_image":["12",0],"seed":31000+tour*100+list(REF).index(k),"steps":4,"cfg":1.0,"sampler_name":"euler","scheduler":"simple","denoise":(0.85 if tour==4 else 1.0)}},
    "10":{"class_type":"VAEDecode","inputs":{"samples":["9",0],"vae":["3",0]}},
    "11":{"class_type":"SaveImage","inputs":{"images":["10",0],"filename_prefix":f"wb_squelette2_{k}" + ("" if tour==1 else f"_t{tour}")}}}
   json.dump(W,open(f'squelette_t{tour}_{k}.json','w'),ensure_ascii=False,indent=1)
