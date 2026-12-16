@@ -2760,3 +2760,12 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 
 /* 16/12 : médaille du Traînaillon */
 .escargot{font-size:.95em;cursor:help}
+/* LABO 10/10 (ligue) : tribune des coachs, réactions, préréglages du rythme */
+.lg-tribune p{margin:6px 0}
+.lg-enjeux{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lg-reac{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px 8px 8px}
+.lg-reac button{min-width:42px;min-height:40px;font-size:1.15em;padding:2px 6px}
+.lg-reac-n{margin-left:6px;font-size:.95em}
+.lg-presets-l{display:grid;gap:8px;margin-top:8px}
+.lg-presets .menu-btn.actif{outline:2px solid var(--or)}
+.lg-prets{margin:4px 0 0}

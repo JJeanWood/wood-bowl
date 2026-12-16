@@ -37,6 +37,7 @@ jobs:
           node multijoueur/test_draft_auto.js
           node multijoueur/test_barnabus.js
           node multijoueur/test_push.js
+          node multijoueur/test_tribune.js
       - uses: supabase/setup-cli@v1
         with:
           version: latest
