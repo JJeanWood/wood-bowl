@@ -26,6 +26,7 @@ const envoyes=[];W.envoyer=async(abo,msg)=>{envoyes.push({ep:abo.endpoint,msg});
   verifier(priv().srv.echeance===debut+2*H&&echFixe>debut+2*H,'clôture avancée à l\'ouverture + 2 h');
   verifier(envoyes.filter(e=>e.msg.titre==='Tout le monde est prêt !').length===6,'les 6 amis sont prévenus que ça part');
   now=debut+2*H+60000;let t=await J.tick(db,now);verifier(t[0]&&t[0].fait==='mercato'&&pub().etape==='preparation','mercato clos en avance');
+  verifier(priv().srv.echeance===now+2*H&&pub().etat.nbPrets.n===6,'« prêt pour la journée » : la validation passe au match, qui part 2 h après la clôture du mercato');
   /* --- défi d'honneur sur le prochain match --- */
   const S=priv(),M=S.calendrier[S.jour].find(m=>m.includes(0)),adv=M[0]===0?M[1]:M[0];
   verifier((await D('u0',{action:'gestion',ligue:L,geste:{k:'defi',vers:(adv+1)%6===0?1:(adv+1)%6,enjeu:'bonnet'}})).erreur,'on ne défie que son prochain adversaire');

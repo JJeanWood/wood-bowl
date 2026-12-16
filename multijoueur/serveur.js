@@ -149,7 +149,13 @@ async function avancer(db,id,now,force){
       nouvelleSaison(S);
       const h=planifier(S,now);s.phase='saison';s.etape='mercato';s.echeance=uneEtape(reg)?h.match:h.mercato;S.encheres={tour:'mercato-'+(s.version+1)};
     }else if(bilan.quoi===null)return{rien:true};
-    s.valides=[];s.debut=now;ajusterTacite(S,now,reg);
+    /* LABO 10/10 : en départ anticipé, « prêt pour la journée » vaut pour le mercato ET le match : la validation du mercato est reportée sur la préparation.
+       Si tout le monde était prêt, le match part departMinH heures après la clôture du mercato (le temps de placer ses recrues), sans attendre l'heure fixe. */
+    const portes=(reg.anticipe&&reg.mode!=='valid'&&!(reg.rythmeMin>0)&&bilan.quoi==='mercato'&&s.etape==='preparation')?(s.valides||[]).filter(x=>x.cle==='mercato-'+s.version).map(x=>x.club):null;
+    s.valides=[];s.debut=now;
+    if(portes&&portes.length){const cle='preparation-'+s.version;portes.forEach(c=>{s.valides.push({cle,club:c});const T=S.teams[c];if(T&&estH(T))G(S,T).valide=cle});
+      if(humains(S).every(T=>portes.includes(T.id))){const t=sansNuit(now+Math.max(.25,reg.departMinH||0)*HEURE,reg);if(t<s.echeance){s.echeance=t;S.horaires=Object.assign({},S.horaires,{match:iso(t)})}}}
+    ajusterTacite(S,now,reg);
     if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
     /* LABO : une sauvegarde de la ligue après chaque étape jouée (les 10 dernières sont gardées) ; sans la table, on continue sans */
@@ -408,7 +414,7 @@ async function demande(db,uid,q,now){
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
       if(r.tous&&(validOuvert(reg)||r.draft)){
         /* LABO 10/10 : en départ anticipé, pas avant departMinH heures après l'ouverture de l'étape ; on prévient tout le monde de l'heure */
-        const t0=!r.draft&&reg.mode!=='valid'&&reg.departMinH>0&&r.debut?r.debut+reg.departMinH*HEURE:0;
+        const t0=!r.draft&&reg.mode!=='valid'&&reg.departMinH>0&&r.debut&&r.debut+reg.departMinH*HEURE>now?sansNuit(r.debut+reg.departMinH*HEURE,reg):0; /* un départ programmé ne tombe pas la nuit (23 h-8 h) si la ligue dort la nuit */
         if(t0>now){const m=await modifier(db,L.id,S=>{const s=S.srv;if(s.echeance>t0){s.echeance=t0;if(S.horaires&&S.phase==='saison')S.horaires[s.etape==='mercato'?'mercato':'match']=iso(t0)}return{ok:true,echeance:s.echeance}});
           try{if(db.marquerEnvoi&&await db.marquerEnvoi(L.id+':prets:'+r.cle)){const q=heureLocale(m.echeance||t0,reg.fuseau,now),match=r.etape==='preparation';
             await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,type:'match',titre:'Tout le monde est prêt !',corps:(match?'Coup d\'envoi avancé : ':'Clôture du mercato avancée : ')+q+'.'})))}}catch(e){}
