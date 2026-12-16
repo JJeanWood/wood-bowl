@@ -1574,7 +1574,7 @@ function ongletMatch(){astuceBas='';const moi=moiT();let h=(blocNouveau()||blocN
   const num=n=>'<i class="m-num">'+n+'</i>';
   const consS=n=>'<section class="bloc m-cons"><span class="t">'+num(n)+'Consigne</span><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+k.charAt(0).toUpperCase()+k.slice(1)+'</button>').join('')+'</div><p class="effet">'+CONSIGNES[c.consigne]+(r&&r.conseil&&r.conseil!==c.consigne?' <span class="m-conseil">Votre stratège conseille : '+r.conseil+'.</span>':'')+'</p></section>';
   if(!((!modeSimple())))h+=consS(1);
-  {const B=notionsCachees().sort((a,b)=>a.j-b.j)[0];if(B&&!modeSimple())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+B.titre.toLowerCase()+', après la '+B.j+'e journée. <button class="lien petit" data-act="toutAfficher">Tout afficher</button></p>'}
+  {const B=notionsCachees().sort((a,b)=>a.j-b.j)[0];if(B&&!modeSimple())h+='<p class="note prochain-palier" style="margin:0 14px 10px"><b>Bientôt :</b> '+minus1(B.titre)+', après la '+B.j+'e journée. <button class="lien petit" data-act="toutAfficher">Tout afficher</button></p>'}
   const fin=()=>''; /* LABO : coupe et taverne sont dans les nouvelles */
   if(modeSimple())return h+blocModeSimple(c,r)+(blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'')+fin();
   h+=planCompact(moi,c,r,num)+consS(2)+nvH;
@@ -2153,6 +2153,7 @@ const NOTIONS={
   staff:{j:4,titre:'L\'encadrement',fac:'strat',t:'Un <b>stratège</b> espionne l\'adversaire, un <b>préparateur</b> soigne vos jambes, un <b>chineur</b> déniche les bonnes affaires. Onglet Club, « Encadrement ».',declic:'Samedi, le stratège adverse vous a joué un tour.'}
 };
 const NOTIONS_BASE=['Titulaires et banc','Postes','Note au poste','Forme','Blessures','Plan de jeu','Consigne','Adversaire et terrain','Vos chances','Entraînement conseillé','Caisse','Classement'];
+const minus1=t=>t.charAt(0).toLowerCase()+t.slice(1);
 function toutAfficher(){try{return localStorage.getItem('wb-tout')==='1'}catch(e){return false}}
 function decSolo(){return!!S&&!!S.decouverte&&!S.multi&&!S.enLigue&&(S.saison||1)===1&&!toutAfficher()}
 function notionVue(k){if(!decSolo())return true;const N=NOTIONS[k];if(!N)return ouvert(k);return(S.jour||0)>=N.j||!!(S.notions&&S.notions[k])}
@@ -2182,7 +2183,7 @@ function blocNotion(){const k=notionAPresenter();if(!k)return'';const N=NOTIONS[
 /* ce qui reste caché, en une ligne (pour la carte « Bientôt ») */
 function notionsCachees(){if(!decSolo())return[];return Object.keys(NOTIONS).filter(k=>!notionVue(k)).map(k=>NOTIONS[k]).concat(DEC_PALIERS.filter(p=>decouv()<p.n).map(p=>({titre:p.titre,j:p.j})))}
 /* les chiffres de la liste d'équipe : note, forme, état (par défaut) ou toutes les notes (au choix, sur cet appareil) */
-function notesDetaillees(){if(!notionVue('notes'))return false;try{return localStorage.getItem('wb-chiffres')==='tous'}catch(e){return false}}
+function notesDetaillees(){try{return localStorage.getItem('wb-chiffres')==='tous'}catch(e){return false}}
 /* l'indicateur d'état d'un joueur, un seul symbole : la chose la plus urgente */
 function etatJ(p){
   if(p.blesse>0)return{c:'bl',s:'✚',t:'Blessé : encore '+pl(p.blesse,'match')+' sans jouer.'};
@@ -2445,6 +2446,9 @@ function ongletLeClub(moi){
 function optionsClubHTML(){let h='';
   h+='<section class="bloc"><div class="panneau"><span class="t">Son</span><div class="seg"><button data-act="son" data-v="musique" aria-pressed="'+Son.reg.musique+'">Musique</button><button data-act="son" data-v="sons" aria-pressed="'+Son.reg.sons+'">Bruitages</button></div>'+curseursSon()+'</div></section>';
   h+='<section class="bloc"><div class="panneau"><span class="t">Conseils de Barnabus</span><div class="seg"><button data-act="conseilsB" data-v="oui" aria-pressed="'+conseilsBarnabus2()+'">Oui</button><button data-act="conseilsB" data-v="non" aria-pressed="'+!conseilsBarnabus2()+'">Non</button></div><p class="note" style="margin:4px 0 0">Ses petites leçons dans le carnet « Cette semaine », pendant la première saison. Les alertes utiles restent.</p></div></section>';
+  {const d=(()=>{try{return localStorage.getItem('wb-chiffres')==='tous'}catch(e){return false}})();
+   h+='<section class="bloc"><div class="panneau"><span class="t">Listes de joueurs</span><div class="seg"><button data-act="chiffres" data-v="simple" aria-pressed="'+!d+'">Simples</button><button data-act="chiffres" data-v="tous" aria-pressed="'+d+'">Détaillées</button></div><p class="note" style="margin:4px 0 0">Simples : la note au poste, la forme et un symbole d\'état. Détaillées : aussi la force, la vitesse, l\'adresse, la spécialité et l\'âge. Tout reste sur la fiche du joueur.</p>'
+     +(decSolo()?'<p class="note" style="margin:8px 0 4px">Saison découverte : '+pl(notionsCachees().length,'règle attend','règles attendent')+' son tour (elles jouent déjà, seul l\'affichage attend).</p><button class="discret" data-act="toutAfficher">Je connais : tout afficher</button>':'')+'</div></section>'}
   h+='<section class="bloc"><div class="panneau"><span class="t">Taille du texte</span>'+blocTexte()+'</div></section>';
   {const bt=([k,n,d])=>'<button data-act="theme" data-v="'+k+'" aria-pressed="'+(themeActuel()===k)+'">'+n+'<small>'+d+'</small></button>',F=THEMES.filter(t=>t[0].startsWith('fete-')),N=THEMES.filter(t=>!t[0].startsWith('fete-')),enFete=themeActuel().startsWith('fete-');
   h+='<section class="bloc"><div class="panneau"><span class="t">Apparence</span><div class="themes">'+N.map(bt).join('')+'</div>'+(F.length?'<details class="regles themes-fetes"'+(enFete?' open':'')+'><summary>Les fêtes <small>purement visuel</small></summary><div class="themes">'+F.map(bt).join('')+'</div></details>':'')+'</div></section>'} /* 15/12 : les fêtes repliées */
