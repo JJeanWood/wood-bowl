@@ -14,7 +14,11 @@
 
 /* LABO (13/12, idée de Juju) : 250 po pour la draft, et une réserve de 20 po qu'on ne peut pas miser (le club ne finit jamais la draft à sec) */
 const BUDGET_DRAFT=250,RESERVE_DRAFT=20,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
-const REGLAGES_LIGUE={budget:BUDGET_DRAFT,reserve:RESERVE_DRAFT /* 15/12 : réserve de draft passée dans l'appli (250 po à miser + 20 po gardés) */,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false};
+const REGLAGES_LIGUE={budget:BUDGET_DRAFT,reserve:RESERVE_DRAFT /* 15/12 : réserve de draft passée dans l'appli (250 po à miser + 20 po gardés) */,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false,
+  /* LABO 10/10 (17/12) : pour une NOUVELLE ligue, les clubs de l'ordinateur sont des « sparring-partners » : fair-play (Prudent, sans ciblage)
+     et un peu moins forts au départ. Mesuré (labo10/mesure_ia.js, 30 ligues de 8) : un ami blessé 0,61 fois par match face à l'ordinateur → 0,25 ;
+     l'ordinateur gagne 34 % de ses matchs contre les amis en saison 1 → 27 %. Une ligue déjà lancée garde ses réglages. */
+  iaFairplay:true,iaDouce:true};
 
 /* le tiroir de gestion d'un club humain (en solo, tout cela est rangé directement dans S) */
 function nouvelleGestion(){
@@ -51,7 +55,7 @@ function nouvelleLigue(cfg){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
     const T={id:i,humain:false,arch,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
     /* un peu plus forts qu'en solo : en face, les amis ont choisi leurs joueurs à la draft */
-    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,ri(0,5),{poste:POSTES_DEPART[k]})));
+    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-5,0):ri(0,5),{poste:POSTES_DEPART[k]}))); /* LABO 10/10 : sparring-partners un cran en dessous */
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
@@ -339,6 +343,10 @@ function appliquerAction(S,T,a){
     case'tacite':{g.tacite=!!a.v;return ok(g.tacite?'Noté : sans geste de votre part, vous serez compté comme prêt 6 h après le début de chaque étape.':'Noté : on attendra votre validation.')}
     case'courrier':{/* LABO (15/12) : une lettre par ami et par journée, pour la gazette du prochain match */const txt=String(a.txt||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);if(!txt)return ko('Lettre vide.');
       S.courrier=(S.courrier||[]).filter(l=>!(l.j===(S.jour||0)&&l.club===T.court));S.courrier.push({j:S.jour||0,club:T.court,pseudo:T.pseudo||T.court,txt});S.courrier=S.courrier.filter(l=>l.j>=(S.jour||0)-2).slice(-40);g.courrierJ=S.jour||0;return ok()}
+    /* LABO 10/10 (17/12) : la tribune des coachs (défis d'honneur et réactions), sans argent, sans effet sur les matchs */
+    case'defi':{const e=lancerDefi(S,T,Math.floor(Number(a.vers)),String(a.enjeu||''));return e?ko(e):ok('Défi lancé ! La gazette en parlera.')}
+    case'defiRep':{const e=repondreDefi(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok(a.oui?'Défi relevé !':'Défi décliné.')}
+    case'reagir':{const e=reagir(S,T,Math.floor(Number(a.m)),String(a.r||''));return e?ko(e):ok()}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
@@ -424,7 +432,9 @@ function vuePour(S,id){
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */
-  try{const s=S.srv;if(s&&s.phase!=='draft'){const cle=(s.phase==='inter'?'inter':s.etape)+'-'+s.version,H=humains(S);V.nbPrets={n:H.filter(T=>(s.valides||[]).some(x=>x.cle===cle&&x.club===T.id)).length,tot:H.length}}}catch(e){}
+  try{const s=S.srv;if(s&&s.phase!=='draft'){const cle=(s.phase==='inter'?'inter':s.etape)+'-'+s.version,H=humains(S);const P=H.filter(T=>(s.valides||[]).some(x=>x.cle===cle&&x.club===T.id));V.nbPrets={n:P.length,tot:H.length,
+    /* LABO 10/10 : qui est déjà au vestiaire (les noms de ceux qui ont validé, jamais la liste des retardataires ni les heures) */
+    noms:P.map(T=>T.court)}}}catch(e){}
   delete V.usage;delete V.bilans;if(V.vote){V.vote.nb=Object.keys(V.vote.voix||{}).length;V.vote.moi=(V.vote.voix||{})[id]||null;delete V.vote.voix} /* LABO (13/12) : statistiques, bilans et voix restent au serveur */
   delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
@@ -575,4 +585,66 @@ function happening(S,T,h){
   const e=EVTS[h.k].cree(S,T);if(!e)return'Ce happening n\'a pas de sens pour ce club en ce moment.';
   g.evt=Object.assign({k:h.k,titre:EVTS[h.k].titre},e);return null;
 }
+
+/* ================= LABO 10/10 (17/12) : la tribune des coachs =================
+   Pour patienter entre deux matchs, des gestes d'un seul toucher, sans argent et sans effet sur les matchs (le moteur n'en sait rien),
+   qui nourrissent la gazette (rubrique « La tribune des coachs ») et les notifications.
+   - Défi d'honneur : avant un match officiel contre un ami, on le défie avec un enjeu de prestige (bonnet d'âne, éloge public, tournée).
+     Il relève ou décline d'un toucher. Le résultat du match tranche ; le compteur des rancunes garde la trace de chaque duel.
+     En fin de saison régulière, le Gant de l'honneur va au club qui a gagné le plus de défis (au moins 2).
+   - Réactions : sur chaque match de la dernière journée où l'on ne jouait pas, un emoji (😂 🔥 👏 🤡 😱). Elles paraissent dans le numéro suivant.
+   Tout est public dans la ligue (c'est fait pour chambrer) ; rien ne dévoile un plan, une composition ou une note cachée. */
+const ENJEUX={bonnet:{nom:'le bonnet d\'âne',perd:p=>p+' portera le bonnet d\'âne 🫏 jusqu\'au prochain numéro'},
+  eloge:{nom:'l\'éloge public',perd:(p,g)=>p+' doit écrire l\'éloge de '+g+' au courrier des lecteurs'},
+  tournee:{nom:'la tournée',perd:p=>p+' paie la tournée à la prochaine soirée entre amis (en vrai !)'}};
+const REACTIONS={rire:'😂',feu:'🔥',bravo:'👏',clown:'🤡',choc:'😱'};
+const cleRancune=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
+function defiOuvert(S,id){return(S.defis||[]).find(d=>(d.de===id||d.vers===id)&&d.s===S.saison&&d.j===(S.jour||0)&&(d.etat==='propose'||d.etat==='accepte'))||null}
+function lancerDefi(S,T,vers,enjeu){
+  if(S.phase!=='saison'||S.fini)return'Pas de défi pendant la pause.';if(!ENJEUX[enjeu])return'Enjeu inconnu.';
+  if(S.po&&(S.jour||0)>=S.po.debut)return'Pendant la Semaine du Gourdin, l\'honneur se joue sur le terrain.';
+  const pm=prochainMatch(S,T);if(!pm||pm.adv.id!==vers)return'On ne défie que son prochain adversaire.';if(!estH(pm.adv))return'L\'ordinateur ne relève pas les défis : il n\'a pas d\'honneur.';
+  if(defiOuvert(S,T.id)||defiOuvert(S,vers))return'Un défi est déjà en cours pour ce match.';
+  (S.defis=S.defis||[]).push({de:T.id,vers,enjeu,s:S.saison,j:S.jour||0,etat:'propose'});S.defis=S.defis.slice(-40);return null}
+function repondreDefi(S,T,de,oui){const d=(S.defis||[]).find(x=>x.de===de&&x.vers===T.id&&x.etat==='propose'&&x.s===S.saison&&x.j===(S.jour||0));
+  if(!d)return'Ce défi n\'est plus valable.';d.etat=oui?'accepte':'refuse';return null}
+function reagir(S,T,m,r){if(S.phase==='draft')return'Rien à commenter pour l\'instant.';const x=S.dernJ;if(!x||!x.matchs||!x.matchs[m])return'Ce match n\'est plus commentable.';
+  const M=x.matchs[m];if(M.dom===T.id||M.ext===T.id)return'On ne commente pas son propre match : la tribune s\'en charge.';
+  if(r&&!REACTIONS[r])return'Réaction inconnue.';const R_=S.reactions=S.reactions&&S.reactions.cle===x.cle?S.reactions:{cle:x.cle,par:{}};
+  const mien=R_.par[T.id]=R_.par[T.id]||{};if(!r||mien[m]===r)delete mien[m];else mien[m]=r;return null}
+/* appelé par le serveur juste après chaque journée jouée (out = résultat de jouerJournee). Renvoie les notifications à envoyer.
+   Range dans chaque gazette du numéro la rubrique « tribune » : [lignes]. */
+function tribuneApres(S,out){
+  if(!S.multi||!out||!out.commune)return[];const notifs=[],lignes=[],H=humains(S),nom=id=>S.teams[id]?S.teams[id].court:'?';
+  /* 1. les réactions à la journée précédente */
+  const x=S.dernJ,R_=S.reactions;
+  if(x&&R_&&R_.cle===x.cle){const par={};Object.entries(R_.par||{}).forEach(([qui,L])=>Object.entries(L).forEach(([m,r])=>{(par[m]=par[m]||[]).push({qui:+qui,r})}));
+    Object.keys(par).sort((a,b)=>par[b].length-par[a].length).slice(0,4).forEach(m=>{const M=x.matchs[+m];if(!M)return;const n={};par[m].forEach(o=>{n[o.r]=(n[o.r]||0)+1});
+      lignes.push(M.dom_+' '+M.score[0]+'-'+M.score[1]+' '+M.ext_+' : '+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([r,k])=>REACTIONS[r]+(k>1?' ×'+k:'')).join('  ')+' ('+par[m].map(o=>nom(o.qui)).join(', ')+')')})}
+  S.reactions=null;
+  /* 2. les défis d'honneur de la journée */
+  const hist=(S.hist||[]).filter(h=>h.s===S.saison);let fini=false;
+  (S.defis||[]).forEach(d=>{if(d.etat==='joue'||d.etat==='clos')return;
+    const h=hist.find(h=>h.j===d.j&&((h.d===d.de&&h.e===d.vers)||(h.d===d.vers&&h.e===d.de)));
+    if(!h){if(d.s!==S.saison||(S.jour||0)>d.j||S.phase!=='saison'){d.etat='clos'}return}
+    fini=true;const A=d.de,B=d.vers,e=ENJEUX[d.enjeu];
+    if(d.etat!=='accepte'){d.etat='clos';lignes.push(nom(B)+' a décliné le défi d\'honneur de '+nom(A)+' ('+e.nom+'). Prudence ou sagesse ? La tribune hésite encore.');return}
+    d.etat='joue';const a=h.d===A?h.sc[0]:h.sc[1],b=h.d===A?h.sc[1]:h.sc[0];d.score=[a,b];
+    const k=cleRancune(A,B),rc=(S.rancunes=S.rancunes||{})[k]=S.rancunes[k]||{};rc.n=(rc.n||0)+1;
+    let t='Défi d\'honneur : '+nom(A)+' avait défié '+nom(B)+' ('+e.nom+'). '+a+'-'+b+' : ';
+    if(a===b){t+='match nul, l\'honneur est sauf des deux côtés.';d.gagnant=null}
+    else{const g=a>b?A:B,p=a>b?B:A;d.gagnant=g;rc[g]=(rc[g]||0)+1;t+=e.perd(nom(p),nom(g))+'.';(S.gants=S.gants||{})[g]=S.gants[g]&&S.gants[g].s===S.saison?S.gants[g]:{s:S.saison,n:0};S.gants[g].n++;
+      if(d.enjeu==='bonnet')S.bonnet={club:p,s:S.saison,j:S.jour||0};if(d.enjeu==='eloge'){const P=S.teams[p];if(P&&estH(P))G(S,P).eloge={pour:nom(g),j:S.jour||0}}}
+    if(rc.n>=2)t+=' Compteur des rancunes : '+nom(A)+' '+(rc[A]||0)+' – '+(rc[B]||0)+' '+nom(B)+'.';
+    lignes.push(t);[A,B].forEach(id=>notifs.push({club:id,type:'social',titre:'Défi d\'honneur : '+(d.gagnant===null?'match nul':d.gagnant===id?'gagné !':'perdu…'),corps:t.slice(0,170)}))});
+  if(S.defis)S.defis=S.defis.filter(d=>d.etat==='propose'||d.etat==='accepte'||(d.s===S.saison&&(S.jour||0)-d.j<=3));
+  /* 3. fin de saison régulière : le Gant de l'honneur */
+  if(S.phase==='inter'&&S.gants){const L=Object.entries(S.gants).filter(([id,v])=>v.s===S.saison&&v.n>=2).sort((a,b)=>b[1].n-a[1].n);
+    if(L.length&&(L.length===1||L[0][1].n>L[1][1].n)){const T=S.teams[+L[0][0]];palmares(S,T,'Gant de l\'honneur');ligueNews(S,'Le Gant de l\'honneur de la saison '+S.saison+' revient à '+T.court+' : '+L[0][1].n+' défis gagnés.');lignes.push('🥊 Le Gant de l\'honneur de la saison va à '+T.court+' ('+L[0][1].n+' défis d\'honneur gagnés).')}
+    S.gants=null}
+  /* 4. la journée qu'on vient de jouer devient commentable (on garde de quoi l'afficher sans relire la gazette) */
+  const ms=(out.commune.matchs||[]).map(m=>({dom:m.dom,ext:m.ext,score:(m.score||[0,0]).slice(),dom_:nom(m.dom),ext_:nom(m.ext)}));
+  S.dernJ=ms.length?{cle:S.saison+'-'+(out.commune.jour||0)+(out.commune.amical?'a':''),matchs:ms}:null;
+  if(lignes.length){Object.keys(out.par||{}).forEach(k=>{const g=out.par[k];if(!g)return;g.rubriques=g.rubriques||{};g.rubriques.tribune=lignes.slice()});out.commune.tribune=lignes.slice()}
+  return notifs}
 if(typeof module!=='undefined')module.exports={};
