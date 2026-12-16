@@ -97,7 +97,7 @@ Le bruit d'un lot à l'autre est d'environ ±1,5 point. (Cette mesure compte le 
 ## Fonctions exposées pour l'interface et la gazette
 - `rapportEclaireur(S,T,adv?)` → `{lignes[], tendances{plan:%}, probable, conseil, conseilNom, consigne{k,t}|null, menace, postes, peuple, matchsVus, fiabilite}`. `lignes` est prêt à afficher (5 à 9 phrases).
 - `bilanPlan(S,res,i)` → `{plan, nomPlan, contre:'pour'|'contre'|null, lignes[], verdict, conseil}` (aussi dans `expliquerMatch(...).plan`).
-- `reputationCoach(S,T)` → `{plan, consigne, bete, rancunier, texte}` (null pour un ami).
+- `reputationCoach(S,T)` → `{plan, consigne, bete, rancunier, texte}` (null pour un ami, ou tant que l'entraîneur n'a pas encore choisi). Aucune de ces fonctions ne tire au sort : les appeler depuis l'interface ne change pas les matchs (vérifié).
 - `tendancesAdv(S,adv,T)`, `noterObs` (interne), `T.obs` (6 derniers matchs, public).
 - Événements : but ou occasion `eclair:true` ; `res.st[i].eclairs`, `butsEclair`, `blocs` (attaques repoussées par le mur).
 - Constantes : `MATCH_K`, `CONS_K`, `PLAN_K`, `PEUPLE_K`, `ECO_IA`, `GLOIRE`, `TRESOR`, `BALLET_K`, `VERROU_K`, `OBS_SIG`.
@@ -113,3 +113,6 @@ Le bruit d'un lot à l'autre est d'environ ±1,5 point. (Cette mesure compte le 
 - Un club qui n'achète rien accumule encore ; la vraie réponse est dans l'interface (montrer le monument, l'usage de l'argent).
 - L'éclaireur est un texte : à l'interface de lui donner une place (écran de préparation du match), et à la gazette de raconter les contres éclairs, les murs qui repoussent, la réputation des entraîneurs.
 - En ligue, l'ordinateur avec 140 po peut désormais remplacer un mort aux enchères (seuil de ligue.js) : vérifier avec Juju que ça lui va.
+
+## Remarque pour le chef d'orchestre (hors de mon chantier)
+`vuePour` (ligue.js) envoie à chaque ami `S.hist`, où `h.o[].t` contient le plan de base joué par chaque club, amis compris (seules les formations secrètes inconnues sont masquées). Le stratège (`enquete`) s'en sert. Si la règle « jamais le plan d'un ami » doit être stricte, il faudrait masquer `h.o[].t` des autres amis dans `vuePour` (l'éclaireur, lui, n'en a pas besoin).

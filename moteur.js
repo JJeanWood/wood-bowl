@@ -1853,7 +1853,7 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
     fiabilite:Math.min(85,30+10*td.n)};
 }
 /* la réputation d'un entraîneur de l'ordinateur (pour la fiche du club, la gazette ou l'éclaireur) : ses habitudes, publiques. null pour un club d'ami. */
-function reputationCoach(S,T){if(!T||estH(T))return null;const c=coachDe(S,T),G0=Object.keys(c.regles);const cnt={};G0.forEach(g=>{const t=c.regles[g].t;cnt[t]=(cnt[t]||0)+1});
+function reputationCoach(S,T){if(!T||estH(T)||!T.coach)return null;const c=T.coach, /* jamais coachDe ici : il tirerait au sort et changerait les matchs */G0=Object.keys(c.regles);const cnt={};G0.forEach(g=>{const t=c.regles[g].t;cnt[t]=(cnt[t]||0)+1});
   const fond=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],bete=G0.find(g=>c.regles[g].t!==fond),nomG={Cogneur:'les équipes de cogneurs',Coureur:'les équipes de coureurs',Passeur:'les équipes de passeurs',equilibre:'les équipes classiques'};
   const cons=c.regles[G0.find(g=>c.regles[g].t===fond)].c;
   const t='Chez '+T.court+', l\'entraîneur '+(fond==='equilibre'?'ne prend pas de risques (Équilibré)':'ne jure que par '+(fond==='mur'?'le Mur défensif':fond==='contre'?'la Contre-attaque':fond==='sol'?'le Jeu au sol':fond==='aerien'?'le Jeu aérien':'le Pressing'))
