@@ -882,9 +882,10 @@ function vueRythme(){
   const P=[['tranquille','Tranquille','2 matchs par semaine (mar. et ven.). Ça part plus tôt si tout le monde est prêt, au plus tôt 12 h après l\'ouverture.'],
     ['normal','Normal','3 matchs par semaine (lun., mer., ven.). Ça part plus tôt si tout le monde est prêt, au plus tôt 2 h après l\'ouverture.'],
     ['soiree','Soirée','Tout le monde est là : chaque journée part dès que tous ont validé, 1 h au plus. Une seule validation par journée.']];
-  let h='<div class="panneau lg-presets"><b>Rythme en un toucher</b><div class="lg-presets-l">'+P.map(([k,t,d])=>'<button class="menu-btn'+(pr===k?' actif':'')+'" data-l="preset" data-v="'+k+'" aria-pressed="'+(pr===k)+'"><b>'+t+(pr===k?' ✓':'')+'</b><small>'+d+'</small></button>').join('')+'</div>'
+  let h='<div class="panneau lg-presets"><b>Rythme de la ligue</b><p class="note" style="margin:4px 0 0">En un toucher :</p><div class="lg-presets-l">'+P.map(([k,t,d])=>'<button class="menu-btn'+(pr===k?' actif':'')+'" data-l="preset" data-v="'+k+'" aria-pressed="'+(pr===k)+'"><b>'+t+(pr===k?' ✓':'')+'</b><small>'+d+'</small></button>').join('')+'</div>'
     +'<p class="note">L\'heure du coup d\'envoi ne change pas ('+(r.heure||21)+' h). Les clubs de l\'ordinateur passent fair-play. Valider reste facultatif en « tranquille » et « normal » : sans validation de tous, l\'heure prévue reste la règle.</p></div>';
-  h+='<details class="panneau"><summary><b>Réglages détaillés</b></summary><span class="lab">Jours de match</span><div class="seg lg-jours">'+JOURS.map((j,i)=>'<button data-l="jour" data-v="'+i+'" aria-pressed="'+r.jours.includes(i)+'">'+j+'</button>').join('')+'</div>'
+  const ouvert=LG.regOuvert!==undefined?LG.regOuvert:L.phase==='inscriptions'; /* avant le départ, tout est déplié */
+  h+='<details class="panneau lg-reg"'+(ouvert?' open':'')+'><summary><b>Réglages détaillés</b></summary><span class="lab">Jours de match</span><div class="seg lg-jours">'+JOURS.map((j,i)=>'<button data-l="jour" data-v="'+i+'" aria-pressed="'+r.jours.includes(i)+'">'+j+'</button>').join('')+'</div>'
     +'<label class="lg-mini large">Rythme des matchs'+sel('reg:mode',[['fixe','jours et heure fixes'],['valid','dès que tout le monde a validé']],r.mode||'fixe')+'</label>'
     +(r.mode==='valid'?'<label class="lg-mini large">Délai maximal par étape'+sel('reg:delaiH',[[6,'6 h'],[12,'12 h'],[24,'24 h'],[48,'48 h']],r.delaiH||24)+'</label><label class="lg-mini large">La nuit (23 h à 8 h)'+sel('reg:nuit',[[1,'on attend 8 h'],[0,'on ne s\'arrête pas']],r.nuit===false?0:1)+'</label><p class="note">Chaque étape (mercato, préparation du match) se termine dès que tous les amis ont validé, sinon au bout du délai. Si tout le monde a validé, ça part tout de suite, même la nuit. Les jours et l\'heure ci-dessous ne servent plus.</p>':'')
     +'<label class="lg-mini large">Heure du coup d\'envoi'+sel('reg:heure',Array.from({length:24},(_,i)=>[i,i+' h']),r.heure)+'</label>'
@@ -962,6 +963,7 @@ document.addEventListener('change',ev=>{
   if(c==='reg:ia'){faire({action:'reglages',ligue:L.id,reglages:{iaFairplay:v!=='normal',iaDouce:v==='sparring'}});return}
   if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'||k==='anticipe'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
 });
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.classList&&d.classList.contains('lg-reg'))LG.regOuvert=d.open},true);
 function clubSaisi(){const f=LG.form;return{nom:f.club.trim(),couleur:f.couleur,peuple:f.peuple}}
 async function ouvrir(id){LG.id=id;LG.L=null;LG.clubs=[];LG.vue=null;LG.mises={};LG.saisie={};LG.signature='';LG.ordres=null;LG.gaz=null;LG.gazettes=[];LG.dernierEnvoi='';LG.ecran='ligue';LG.onglet='ligue';redessiner();await recharger(false)}
 document.addEventListener('click',ev=>{
