@@ -40,25 +40,16 @@
    "shift": 3.1
   }
  },
- "20": {
-  "class_type": "VHS_LoadImagePath",
-  "inputs": {
-   "image": "https://raw.githubusercontent.com/jjeanwood/wood-bowl/main/img/humain_s1.jpg",
-   "custom_width": 0,
-   "custom_height": 0
-  }
- },
  "21": {
-  "class_type": "ImageScale",
+  "class_type": "LoadImagesFromFolderKJ",
   "inputs": {
-   "image": [
-    "20",
-    0
-   ],
-   "upscale_method": "lanczos",
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\coureur_m",
    "width": 1024,
    "height": 1024,
-   "crop": "center"
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
   }
  },
  "6": {
