@@ -223,6 +223,18 @@ const H=3600000;
     const v0=su().version;await D('u1',{action:'valider',ligue:LU,etape:'mercato'});verifier(su().version===v0&&su().etape==='mercato','une étape : un seul a validé, on attend');
     const ru=await D('u0',{action:'valider',ligue:LU,etape:'mercato'});verifier(ru.avance&&su().version===v0+1&&su().etape==='mercato','une étape : tout le monde a validé, mercato dépouillé et match joué d\'un coup');
     verifier(B.gazettes.some(g=>g.ligue_id===LU),'une étape : la gazette est sortie');
+    /* 16/12 : la médaille du Traînaillon : Hugo valide toujours en dernier */
+    {let k=0;while(su().phase==='saison'&&k++<40){const e=su().etape;await D('u0',{action:'valider',ligue:LU,etape:e});await D('u1',{action:'valider',ligue:LU,etape:e})}
+     const E=B.etats[LU].etat,H=E.teams.find(T=>T.nom==='Les Seconds'),U=E.teams.find(T=>T.nom==='Les Uniques');
+     verifier(su().phase==='inter','traînaillon : la saison va au bout ('+su().phase+')');
+     verifier(H&&H.escargot===E.saison&&(H.medTraine||[]).includes(E.saison)&&!(U&&U.escargot),'traînaillon : le dernier à valider reçoit la médaille et l\'escargot');
+     verifier(B.gazettes.some(g=>g.ligue_id===LU&&g.club_index===H.id&&g.contenu&&g.contenu.rubriques&&g.contenu.rubriques.traine&&g.contenu.rubriques.traine.medaille),'traînaillon : la gazette raconte la remise');
+     verifier(B.gazettes.some(g=>g.ligue_id===LU&&g.contenu&&g.contenu.rubriques&&g.contenu.rubriques.traine&&g.contenu.rubriques.traine.peloton),'traînaillon : le peloton des escargots passe dans la gazette');
+     await D('u0',{action:'valider',ligue:LU,etape:'inter'});await D('u1',{action:'valider',ligue:LU,etape:'inter'});
+     if(su().phase==='inter'){now=su().echeance+60000;await J.tick(db,now)}
+     const e2=su().etape;await D('u0',{action:'valider',ligue:LU,etape:e2});await D('u1',{action:'valider',ligue:LU,etape:e2});
+     const E2=B.etats[LU].etat,H2=E2.teams.find(T=>T.nom==='Les Seconds');
+     verifier(E2.saison===E.saison+1&&H2.grasse===E2.saison,'traînaillon : grasse matinée au premier match de la saison suivante (saison '+E2.saison+', grasse '+H2.grasse+')')}
     /* 15/12 : la validation tacite est en essai (Labo seulement) : ses vérifications reviendront quand elle passera dans l'appli */
     if(false){    /* tacite : Hugo coche la case, Juju valide : l'étape se clôt 6 h après son début au lieu de 12 h */
     const debut=su().debut,ech0=su().echeance;verifier((await D('u1',{action:'gestion',ligue:LU,geste:{k:'tacite',v:true}})).ok,'tacite : la case se coche');

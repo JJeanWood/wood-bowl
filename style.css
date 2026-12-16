@@ -2756,3 +2756,6 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .barre-jouer.lg-barre .lg-barre-l{margin:0;font-size:12.5px;line-height:1.25;max-width:none}
 .barre-jouer.lg-barre .gros,.barre-jouer.lg-barre .lg-barre-ok{flex-basis:100%;margin:2px auto 0}
 #app:has(.lg-barre){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+
+/* 16/12 : médaille du Traînaillon */
+.escargot{font-size:.95em;cursor:help}
