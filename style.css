@@ -2746,3 +2746,6 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .krom-revele{display:flex;justify-content:center;margin:12px 0 4px}
 .krom-revele .c80{width:min(78vw,300px);padding:8px}
 .krom-revele img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+
+/* 16/12 : légende au marché, en clair dans la liste */
+.lm-leg{display:block;margin-top:2px;font:700 12.5px var(--etroit);letter-spacing:.03em;color:var(--or);text-transform:uppercase}
