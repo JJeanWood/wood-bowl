@@ -673,6 +673,7 @@ function pagesGazette(g){
     if(g.final.objPres){const o=g.final.objPres;h+='<h3>L\'objectif du président</h3><p>« '+esc(o.txt)+' » '+(o.ok?'<b>Atteint</b> ('+o.rang+(o.rang===1?'er':'e')+') : +'+o.prime+' po et le public vous adore.':o.furieux?'<b>Manqué de loin</b> ('+o.rang+'e) : le président est furieux, la popularité baisse.':'<b>Manqué de peu</b> ('+o.rang+'e). Le président fronce les sourcils, sans plus.')+'</p>'}
     if(g.final.ambitions&&g.final.ambitions.length)h+='<h3>'+(g.final.ambitions.length>1?'Les défis secrets, enfin révélés':'Votre ambition')+'</h3><ul>'+g.final.ambitions.map(a=>'<li>'+(g.final.ambitions.length>1?'<b>'+esc(a.club)+'</b> : ':'')+'« '+esc(a.nom)+' » ('+esc(a.but.replace(/\.$/,'').toLowerCase())+') : '+(a.ok?'<b>réussi</b>, +'+AMB_PRIME+' po':'raté')+'.</li>').join('')+'</ul>';
     if(g.final.mouv){const mv=g.final.mouv;h+='<div class="encadre mouv '+mv.k+'"><h3>'+({monte:'Promus !',descend:'Relégués',reste:'Maintien',sacre:'Champions de l\'élite !'}[mv.k])+'</h3><p>'+({monte:'Votre club quitte la '+esc(g.final.division)+' pour la <b>'+esc(g.final.vers)+'</b>. Adversaires plus forts, recettes plus grosses'+(g.final.primeMontee?', et une prime de montée de '+g.final.primeMontee+' po':'')+'.',descend:'Dernier de la '+esc(g.final.division)+', votre club redescend en <b>'+esc(g.final.vers)+'</b>. On se refait la cerise, et on remonte.',reste:'Votre club reste en '+esc(g.final.division)+'. Il faut finir dans les 2 premiers pour monter.',sacre:'Vous dominez le Grand Bol de Bois, le sommet du Wood Bowl. Restez-y.'}[mv.k])+'</p></div>'}
+    {const gi=BREF?P.findIndex(x=>x.id==='gourdin'):-1;if(gi>=0)h+=P.splice(gi,1)[0].html.replace(tete('La Semaine du Gourdin'),'')} /* LABO 10/10 (t2) : 8 pages au plus, même en fin de saison */
     P.push({id:'saison',court:'Palmarès',html:h})}
   /* 1 bis. Le carnet noir */
   if(g.deuils&&g.deuils.length)P.push({id:'necro',court:'† Carnet noir',html:pageNecro(g)});
@@ -688,7 +689,7 @@ function pagesGazette(g){
   const para=p=>'<p class="'+(p.but?'but':'')+(p.bl?' bl'+(p.bl>1?' mort':''):'')+(p.sig?' sig-p':'')+'">'+(p.m?'<span class="min">'+p.m+'</span>':'')+(p.sig?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>';
   /* récit long : coupé en deux pages de longueur voisine */
   const ps=a.paras,tot=ps.reduce((x,p)=>x+p.t.length,0);let coupe=-1;
-  if(tot>900&&ps.length>3){let c=0;coupe=ps.findIndex(p=>(c+=p.t.length)>=tot/2);coupe=Math.min(ps.length-1,Math.max(1,coupe+1))}
+  if(tot>900&&ps.length>3&&!BREF){let c=0;coupe=ps.findIndex(p=>(c+=p.t.length)>=tot/2);coupe=Math.min(ps.length-1,Math.max(1,coupe+1))} /* LABO 10/10 (t2) : 8 pages au plus : le récit tient en une page (on fait défiler) */
   if(coupe>0&&coupe<ps.length){
     P.push({id:'r1',court:'Le récit',html:tete('Le récit · 1')+'<h3 class="rub">Le récit du match</h3>'+ps.slice(0,coupe).map(para).join('')+'<p class="suite">Suite page suivante ›</p>'});
     P.push({id:'r2',court:'Récit, suite',html:tete('Le récit · 2')+'<h3 class="rub">Le récit, suite et fin</h3>'+ps.slice(coupe).map(para).join('')});
@@ -696,24 +697,25 @@ function pagesGazette(g){
   /* 4. L'analyse et les notes */
   let an='';
   if(g.analyse)an+='<div class="encadre"><h3>L\'analyse de notre expert, qui était à la buvette</h3><ul>'+g.analyse.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>';
-  if(an)P.push({id:'analyse',court:'L\'analyse',html:tete('L\'analyse')+an});
+  {const pq=BREF&&P.find(x=>x.id==='pourquoi');if(an&&pq)pq.html+=an;else if(an)P.push({id:'analyse',court:'L\'analyse',html:tete('L\'analyse')+an})} /* LABO 10/10 (t2) : l'analyse rejoint « Pourquoi ? » */
   if(g.notes&&g.notes.length){let h=tete('Les notes')+'<h3 class="rub">Les notes de la rédaction</h3><table class="notes">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+(n.surnom?' <i class="surnom-n">« '+esc(n.surnom)+' »</i>':'')+'<small>'+n.poste+'</small></td><td class="c">'+esc(n.com)+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>';
     if(g.homme)h+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
-    P.push({id:'notes',court:'Les notes',html:h})}
+    P.push({id:'notes',court:'Les notes',html:h,_notes:h})}
   /* LABO (10/12) : feuilletons de saison et rivalités */
   if(g.recits&&typeof recitsHTML==='function'){P.push({id:'feuilleton',court:'Feuilletons',html:tete('Feuilletons et rivalités')+recitsHTML(g.recits)});
     if(!BREF){const r=g.recits,ev=r.fils.find(f=>f.fin&&f.moi)||r.fils.find(f=>f.annonce&&f.moi)||r.fils.find(f=>f.fin)||r.fils.find(f=>f.annonce),rv=r.riv.find(x=>x.moi&&x.k!=='monte'),ix=P.length-1;
     if(ev||rv||r.avenir)P[0].html+='<button class="une-feuil" data-act="pageG" data-v="'+ix+'"><span class="k">'+(ev?(ev.fin?'Dénouement':'Nouveau feuilleton'):rv?(rv.k==='nait'?'Rivalité':'Match de revanche'):'Revanche à venir')+'</span><b>'+esc(ev?ev.titre:rv?(rv.k==='nait'?'Une rivalité est née':rv.k==='venge'?'Revanche prise !':rv.k==='tient'?'Revanche manquée':'Rien n\'est réglé'):'Contre '+r.avenir.adv+', journée '+r.avenir.jour)+'</b><span class="s">Lire en page Feuilletons ›</span></button>'}}
   /* LABO : les coulisses (interview et rubriques tournantes) */
   if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
-  if(g.rubriques)P.push({id:'rubriques',court:'Rubriques',html:tete('Les rubriques')+rubriquesHTML(g.rubriques)}); /* LABO (15/12) : le billet du Vieux Gaspard et l'horoscope */
+  if(g.rubriques){const co=BREF&&P.find(x=>x.id==='coulisses');if(co){co.html+=rubriquesHTML(g.rubriques);co.court='Coulisses et rubriques';co._rub=true}else P.push({id:'rubriques',court:'Rubriques',html:tete('Les rubriques')+rubriquesHTML(g.rubriques)})} /* LABO 10/10 (t2) : une page de moins */ /* LABO (15/12) : le billet du Vieux Gaspard et l'horoscope */
   /* 5. La vie du club */
   if(!g.amical){let cl=tete('La vie du club');
   if(g.vente)cl+='<h3>Huissiers</h3><p>Les huissiers ont vendu <b>'+esc(g.vente.nom)+'</b> pour '+g.vente.prix+' po afin de renflouer la caisse.</p>';
   if(g.infirmerie.length)cl+='<h3>Infirmerie et tribune du club</h3><ul>'+g.infirmerie.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>';
   cl+='<h3>Les comptes du club</h3><table class="comptes">'+g.comptes.map(c=>'<tr><td>'+esc(c[0])+'</td><td>'+(c[1]>0?'+':'')+c[1]+' po</td></tr>').join('')+(g.final&&g.final.prix?'<tr><td>Prime de fin de saison</td><td>+'+g.final.prix+' po</td></tr>':'')+(g.final&&g.final.bonusSp?'<tr><td>Sponsor, fin de saison</td><td>'+(g.final.bonusSp>0?'+':'')+g.final.bonusSp+' po</td></tr>':'')+'<tr class="total"><td>En caisse</td><td>'+g.solde+' po</td></tr></table>';
   if(g.pop)cl+='<p class="petit">Ferveur du public : '+g.pop[0]+' → <b>'+g.pop[1]+'</b> sur 100.</p>';
-  P.push({id:'club',court:'Le club',html:cl})}
+  {const nt=BREF&&P.findIndex(x=>x.id==='notes');if(BREF&&nt>=0){const N=P.splice(nt,1)[0];cl=N._notes.replace(tete('Les notes'),tete('Votre club'))+cl.replace(tete('La vie du club'),'<h3 class="rub">La vie du club</h3>')} /* LABO 10/10 (t2) : les notes et la vie du club, sur la même page */
+  P.push({id:'club',court:BREF&&nt>=0?'Votre club':'Le club',html:cl,_nt:BREF&&nt>=0})}}
   /* 6. La ligue */
   let lg=tete('La ligue')+'<h3 class="rub">Ailleurs dans la ligue</h3>'+(g.matchs?g.matchs.map(m=>'<article class="autre-match"><h4>'+esc(m.titre)+'</h4><p class="am-score"><span style="--c:'+m.cd+'">'+esc(m.dom)+'</span> '+m.score[0]+' – '+m.score[1]+' <span style="--c:'+m.ce+'">'+esc(m.ext)+'</span></p>'+(m.texte?'<p class="am-txt">'+esc(m.texte)+'</p>':'')+carteHomme(m.homme)+'</article>').join(''):'<ul>'+g.ailleurs.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>');
   if(g.mini)lg+='<h3>Le classement</h3><table class="classt">'+g.mini.map(t=>'<tr class="'+(t.moi?'moi':'')+'"><td>'+t.rang+'. '+esc(t.nom)+'</td><td>'+pl(t.pts,'pt')+'</td></tr>').join('')+'</table>';
@@ -787,10 +789,10 @@ function interetPage(g,x){const a=g.article,r=g.recits,c=g.coulisses,ru=g.rubriq
     case'feuilleton':return{n:evMoi?85:62,neuf:ev&&(ev.fin||ev.annonce)?1:0,t:ev?(ev.fin?'Dénouement : ':ev.annonce?'Nouveau feuilleton : ':'')+esc(ev.titre):(r.riv||[]).length?'Rivalités : la ligue s\'échauffe':'Les feuilletons de la saison'};
     case'r1':case'recit':return{n:75,t:'Le récit du match'+(nbBut||nbBl?' ('+[nbBut?pl(nbBut,'but'):'',nbBl?pl(nbBl,'civière'):''].filter(Boolean).join(', ')+')':'')};
     case'ligue':{const m=(g.mini||[]).find(t=>t.moi);return{n:60,t:'Ailleurs dans la ligue'+(m?' · vous êtes '+m.rang+(m.rang===1?'er':'e'):'')}}
-    case'coulisses':return{n:58,t:c&&c.itw?'L\'interview de '+esc(c.itw.nom):'Les coulisses'};
+    case'coulisses':return x._rub&&ami?{n:85,neuf:1,t:'Courrier des lecteurs : une lettre de '+esc(ami.de)}:{n:58,t:(c&&c.itw?'L\'interview de '+esc(c.itw.nom):'Les coulisses')+(x._rub?', le Vieux Gaspard et l\'horoscope':'')};
     case'notes':{const n=(g.notes||[])[0];return{n:55,t:'Les notes'+(n?' · '+esc(n.nom)+' en tête ('+fr(n.note)+')':'')}}
     case'rubriques':return{n:ami?85:48,neuf:ami?1:0,t:ami?'Courrier des lecteurs : une lettre de '+esc(ami.de):'Le billet du Vieux Gaspard et l\'horoscope'};
-    case'club':return{n:g.vente?88:45,neuf:g.vente?1:0,t:g.vente?'Les huissiers ont vendu '+esc(g.vente.nom):'Les comptes du club · '+g.solde+' po en caisse'};
+    case'club':{const n0=x._nt&&(g.notes||[])[0];return{n:g.vente?88:n0?55:45,neuf:g.vente?1:0,t:g.vente?'Les huissiers ont vendu '+esc(g.vente.nom):n0?'Les notes · '+esc(n0.nom)+' en tête ('+fr(n0.note)+'), et les comptes':'Les comptes du club · '+g.solde+' po en caisse'}}
     case'analyse':return{n:35,t:'L\'analyse de l\'expert'};
   }return{n:40,t:x.court}}
 function classerPages(g,P){
