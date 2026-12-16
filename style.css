@@ -2812,3 +2812,23 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .lg-presets-l{display:grid;gap:8px;margin-top:8px}
 .lg-presets .menu-btn.actif{outline:2px solid var(--or)}
 .lg-prets{margin:4px 0 0}
+/* LABO 10/10 : la liste d'équipe à trois repères (note, forme, état) */
+.compo-liste.trois .rj,.compo-liste.trois .rj-tete{grid-template-columns:20px 40px minmax(0,1fr) 40px 40px 34px 30px}
+@container compo (min-width:470px){.compo-liste.trois .rj{grid-template-columns:20px 44px minmax(90px,1fr) 88px 46px 46px 40px 32px}}
+.compo-liste.trois .rj:not(.rj-tete) .rc-s{font-size:15px}.compo-liste.trois .rj-tete .rc-s{font-size:9.5px;overflow:visible;white-space:nowrap}
+.rc-et{font-size:13px;line-height:1}.rc-et.e-b{color:#7fcf7f}.rc-et.e-m{color:#f0b54a}.rc-et.e-f,.rc-et.e-bl{color:#ff8a78}
+.bulle-barn.notion{border:1px dashed var(--or,#f2b81c)}
+.e-compacte .e-c1{display:grid;grid-template-columns:40px minmax(64px,1fr) 30px 44px 24px 64px;align-items:center;gap:6px;padding:4px 0}
+.e-compacte .e-img{width:40px;height:40px}
+.e-compacte .e-fo{display:block;height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.e-compacte .e-fo i{display:block;height:100%}
+.e-tr{justify-self:end;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px;border-radius:12px;background:var(--or,#f2b81c);color:#1a1206}
+.e-tr.rep{background:#ffffff1f;color:inherit}.e-tr.soins{background:#8a2a2a;color:#fff}
+.e-compacte .e-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:none}
+.barre-jouer .gros .pret-res{display:block;font-family:var(--etroit,inherit);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.9;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.lg-prochain .pret-res{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.m-eclaireur .m-ecl{margin:0 0 8px;padding:8px 12px}.m-eclaireur .m-ecl summary{cursor:pointer;list-style:none}.m-eclaireur .m-ecl summary::-webkit-details-marker{display:none}
+.m-eclaireur .m-ecl summary::before{content:"▸ ";color:var(--or)}.m-eclaireur .m-ecl[open] summary::before{content:"▾ "}
+.m-eclaireur .m-ecl summary small{opacity:.8;font-size:12px}.m-eclaireur .m-ecl ul{margin:6px 0 4px;padding-left:18px}.m-eclaireur .m-ecl p{margin:6px 0}
+.m-eclaireur .m-ecl summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.m-eclaireur .m-ecl summary .t{display:inline;margin:0;padding:0;border:0;font-size:13.5px}.m-eclaireur .m-ecl summary .t::before{display:none}
+.m-eclaireur .m-ecl summary::before{order:-1}
