@@ -2760,3 +2760,44 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 
 /* 16/12 : médaille du Traînaillon */
 .escargot{font-size:.95em;cursor:help}
+
+/* ===== LABO 10/10 (17/12, chantier gazette) : la une qui tient en un écran, le sommaire classé, le carnet du club ===== */
+.manchette.compacte{padding-bottom:4px}
+.manchette.compacte .titre{font-size:32px}
+.manchette.compacte .devise{display:none}
+.gazette .manchette.compacte+.dateline+h2,.gazette .manchette.compacte~h2{font-size:23px;margin:10px 0 2px}
+.gazette .manchette.compacte~.score{font-size:19px;margin:0 0 6px}
+.une-bref{display:flex;gap:10px;align-items:flex-start;margin:6px 0 8px;padding:8px;border:2px solid var(--encre);background:rgba(0,0,0,.045);box-shadow:3px 3px 0 rgba(0,0,0,.2)}
+.une-bref.r-v{border-left:8px solid #2f6418}.une-bref.r-d{border-left:8px solid #9a3420}.une-bref.r-n{border-left:8px solid #6a5a3a}
+.ub-photo{flex:none;width:78px;margin:0;text-align:left}
+.ub-photo img{display:block;width:78px;height:88px;object-fit:cover;object-position:50% 20%;border:2px solid #1c1a17;filter:contrast(1.06) saturate(.92) sepia(.12)}
+.ub-photo figcaption{font:800 10.5px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#7a2416;margin-top:3px;line-height:1.15}
+.ub-photo.moi figcaption{color:#5e4508}
+.ub-photo figcaption b{display:block;font-family:var(--article);text-transform:none;letter-spacing:0;font-size:12.5px;color:#1c1a17}
+.ub-photo figcaption small{display:block;font-family:var(--texte);font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;color:#3a2c1c}
+.ub-l{list-style:none;margin:0;padding:0;flex:1;min-width:0}
+.ub-l li{margin:0 0 5px;font-size:14px;line-height:1.28;color:#1c1a17}
+.ub-l li:last-child{margin-bottom:0}
+.gazette .ub-k,.ub-pq .ub-k{display:block;font:800 10.5px var(--etroit);letter-spacing:.09em;text-transform:uppercase;color:#4a3214}
+.ub-coup.mort,.ub-coup.bl,.ub-coup.cr{color:#7a2416}
+.gazette .ub-pq{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 10px;padding:8px 10px;text-align:left;background:#f6ecd2;color:#1c120a;border:2px solid #1c120a;border-left:8px solid #6a5a3a;border-radius:4px;box-shadow:3px 3px 0 #1c120a;cursor:pointer;font:inherit}
+.gazette .ub-pq.v{border-left-color:#2f6418}.gazette .ub-pq.d{border-left-color:#9a3420}
+.gazette .ub-pq b{font-family:var(--article);font-weight:700;font-size:16px;line-height:1.25;color:#1c120a}
+.gazette .ub-pq .ub-plan{font-size:13.5px;color:#3a2c1c}
+.gazette .ub-pq .s{font-size:12.5px;font-weight:700;color:#5e4508}
+.une-som{display:flex;flex-direction:column;gap:5px;margin:10px 0;padding-top:6px;border-top:3px double var(--encre)}
+.une-som .us-t{font:800 11px var(--etroit);letter-spacing:.12em;text-transform:uppercase;color:#4a3214}
+.gazette .une-som button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;text-align:left;background:transparent;color:#1c1a17;border:1px solid rgba(28,26,23,.5);border-radius:3px;font:inherit;font-size:14.5px;line-height:1.25;cursor:pointer}
+.gazette .une-som button.neuf{border:2px solid #7a2416;background:rgba(154,43,28,.07)}
+.une-som .us-l{flex:1;min-width:0}
+.une-som .us-p{flex:none;font:700 12px var(--etroit);color:#5e4508}
+.une-som .us-neuf{flex:none;font:800 10px var(--etroit);letter-spacing:.08em;text-transform:uppercase;background:#7a2416;color:#fff4dc;padding:2px 5px;border-radius:2px}
+.une-som .us-plus{font-size:12.5px;color:#3a2c1c;font-style:italic}
+.carnet-club{margin:10px 0;padding:8px 10px;border:1px dashed rgba(28,26,23,.6);background:rgba(255,240,200,.25)}
+.carnet-club .cc-t{display:block;font:800 11px var(--etroit);letter-spacing:.12em;text-transform:uppercase;color:#4a3214;margin-bottom:4px}
+.carnet-club ul{margin:0;padding-left:18px}
+.carnet-club li{font-size:14px;line-height:1.35;margin:3px 0;color:#1c1a17}
+.carnet-club li.cc-surnom,.carnet-club li.cc-record,.carnet-club li.cc-adieu{font-weight:700}
+.pq-phrase{font-family:var(--article);font-weight:700;font-size:18px;line-height:1.25;margin:6px 0 10px;padding-left:10px;border-left:6px solid #6a5a3a}
+.pq-phrase.v{border-left-color:#2f6418}.pq-phrase.d{border-left-color:#9a3420}
+.choix-comptes.pq-choix{margin-bottom:12px}
