@@ -930,7 +930,8 @@ li.mien{color:var(--creme)}
 .lg-liste{display:grid;gap:8px}
 @media (min-width:860px){
   .lg .effectif{position:relative;left:50%;transform:translateX(-50%);width:min(1220px,calc(100vw - 48px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-  .lg .effectif>.soustitre,.lg .effectif>.panneau{grid-column:1/-1;margin:6px 0 0}
+  .lg .effectif>.soustitre,.lg .effectif>.panneau,.lg .effectif>.gp-t{grid-column:1/-1;margin:6px 0 0} /* 16/12 : les intertitres de poste du marché prennent toute la largeur sur ordinateur */
+  .lg .effectif>.gp-t{margin:14px 2px 2px}
 }
 @media (min-width:1180px){.lg .effectif{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* saison en ligue */
