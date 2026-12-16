@@ -1,0 +1,5 @@
+fixe (actuel)                                  saison : 37.5 j · par journée : 56.2 h · attente moyenne après validation : 22.7 h · étapes parties en avance : 0 %
+normal (fixe + départ anticipé, 2 h min.)      saison : 22.7 j · par journée : 34.1 h · attente moyenne après validation : 14.7 h · étapes parties en avance : 46 %
+tranquille (mar.+ven., anticipé 12 h min.)     saison : 35.0 j · par journée : 52.5 h · attente moyenne après validation : 20.2 h · étapes parties en avance : 41 %
+dès que tout le monde a validé (24 h max.)     saison : 21.5 j · par journée : 32.2 h · attente moyenne après validation : 24.4 h · étapes parties en avance : 52 %
+soirée (tous présents, 1 h max.)               saison : 1.1 j · par journée : 1.6 h · attente moyenne après validation : 1.2 h · étapes parties en avance : 38 %
