@@ -696,7 +696,7 @@ function pagesGazette(g){
   let an='';
   if(g.analyse)an+='<div class="encadre"><h3>L\'analyse de notre expert, qui était à la buvette</h3><ul>'+g.analyse.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></div>';
   if(an)P.push({id:'analyse',court:'L\'analyse',html:tete('L\'analyse')+an});
-  if(g.notes&&g.notes.length){let h=tete('Les notes')+'<h3 class="rub">Les notes de la rédaction</h3><table class="notes">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+'<small>'+n.poste+'</small></td><td class="c">'+esc(n.com)+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>';
+  if(g.notes&&g.notes.length){let h=tete('Les notes')+'<h3 class="rub">Les notes de la rédaction</h3><table class="notes">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+(n.surnom?' <i class="surnom-n">« '+esc(n.surnom)+' »</i>':'')+'<small>'+n.poste+'</small></td><td class="c">'+esc(n.com)+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>';
     if(g.homme)h+=g.homme.race?carteHomme(g.homme):'<p class="homme">'+(g.homme.f?'Femme':'Homme')+' du match : <b>'+esc(g.homme.nom)+'</b> ('+esc(g.homme.club)+'), '+fr(g.homme.note)+' sur 10.</p>';
     P.push({id:'notes',court:'Les notes',html:h})}
   /* LABO (10/12) : feuilletons de saison et rivalités */
@@ -1172,7 +1172,7 @@ function vueFiche(){
   let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Carte du joueur"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button>'
     +'<div class="c80'+(p.divin?' legendaire mythique divin':p.mythe?' legendaire mythique':p.leg?' legendaire':'')+'" style="--c:'+(p.divin?'#1f6b3a':p.mythe?'#8a1730':p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.divin?'✦ DIVIN ✦':p.mythe?'✦ MYTHIQUE ✦':p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
-    +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b></div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
+    +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b>'+(p.surnom&&p.surnom.t?'<small class="surnom" title="Surnom gagné en saison '+p.surnom.s+'">« '+esc(p.surnom.t)+' »</small>':'')+'</div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
     +(ficheDosEssai(p,T,mien,vu,b,note4));
   /* LABO : le chemin vers la légende maison */
   

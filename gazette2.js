@@ -43,7 +43,7 @@ const TITRES_COMPO={
   m1:[["Courte victoire {dW}","{W} s'impose d'un rien","{W} gagne sur le fil","{W} passe de justesse","Victoire étriquée {dW}","{W} l'emporte d'un souffle","Un but d'écart, et la joie {dW}","{W} gagne à l'économie"],[" face {aL}"," contre {L}"," devant {L}",""]],
   m2:[["Nette victoire {dW}","{W} s'impose sans trembler","Succès solide {dW}","{W} fait le travail","{W} maîtrise son sujet","Victoire propre {dW}"],[" face {aL}"," contre {L}",", {L} sans réponse",""]],
   m3:[["Démonstration {dW}","{W} sans pitié","Correction en règle","{W} roule sur tout le monde","Leçon de jeu {dW}","{W} déroule","Carnage signé {W}"],[" : {L} en charrette"," face {aL}",", {L} humilié"," : {L} rentre à pied",""]],
-  nul:[["Dos à dos","Partage des points","Ni vainqueur ni vaincu","Statu quo","Match nul"],[" entre {A} et {B}",", {s}"," : seuls les guérisseurs ont gagné",""]]
+  nul:[["Dos à dos","Partage des points","Ni vainqueur ni vaincu","Statu quo","Match nul",'Match nul : j\'ai économisé ma voix pour la semaine prochaine.','Un partout, balle au centre, et moi au lit. Quelle soirée.','Le nul, c\'est la soupe tiède du Wood Bowl. On la mange, mais on râle.'],[" entre {A} et {B}",", {s}"," : seuls les guérisseurs ont gagné",""]]
 };
 const TITRES_PLUS={
   mort:["Le stade pleure {v}","{v} rejoint la grande tribune céleste","Adieu {v}, briseur de lignes","Larmes et chopes levées pour {v}","La ligue en deuil après la chute de {v}","Un dernier plaquage pour {v}"],
@@ -60,11 +60,11 @@ const CHAPOS_PLUS=["{n} spectateurs, deux bagarres en tribune et un match : {A} 
 const BREVES_PLUS=["Recherche : bénévoles pour ramasser les dents après les matchs. Gants fournis.","L'école de brancardiers recrute. Bras solides exigés, estomac aussi.","Un nain a déposé une réclamation : la balle est « trop ronde ».","Avis aux supporters : les catapultes restent interdites en tribune.","Le comité rappelle que l'arbitre n'est pas une cible. Officiellement.","Vente aux enchères d'un casque ayant appartenu à une légende. Odeur incluse.","Nouveau à la buvette : la saucisse de troll. Ne demandez pas.","Un elfe a écrit au journal pour se plaindre de la boue. Nous lui avons répondu par écrit, avec de la boue.","Les gobelins de la tribune sud ont volé le panneau de score. Retour espéré d'ici la fin de saison.","Rappel : il est interdit de parier sur son propre carton rouge.","Mariage en tribune samedi dernier. Le marié est reparti sur une civière, comme le veut la tradition.","Le guérisseur de la ligue est en vacances. Évitez de vous blesser jusqu'à mardi.","Concours du plus beau coquard : les inscriptions sont ouvertes.","Le stade va être repeint. En rouge, par économie.","Un ballon a été retrouvé dans la rivière. Personne ne le réclame.","Horoscope des cogneurs : Taureau, frappez. Bélier, frappez aussi.","La taverne du Gourdin Fêlé offre une chope à tout joueur qui marque. Les défenseurs boivent de l'eau.","Erratum : le joueur décédé la semaine dernière allait très bien. Il dormait.","Les bardes de la ligue annoncent un album. Douze chansons sur les genoux brisés.","Petite annonce : arbitre cherche amis. Sérieux s'abstenir.","Un supporter orque a appris à lire grâce à notre gazette. Il demande plus d'images.","Météo des tribunes : averses de bière en fin de match.","La ligue étudie l'interdiction des épées. Les orques étudient la ligue.","On recherche le propriétaire d'une jambe de bois oubliée au vestiaire visiteur.","Le vendeur de soupe propose une nouvelle recette : la soupe. Encore.","Club de lecture : ce mois-ci, « Mille façons de plaquer un elfe ».","Un gobelin a été élu supporter de l'année. Le jury était composé de gobelins.","Un nain réclame la propriété du terrain : son arrière-grand-père y aurait creusé un trou en 112.","Rubrique jardinage : comment faire repousser une pelouse piétinée par six orques.","Les mères des joueurs se sont constituées en association. Les arbitres tremblent."];
 const VERDICTS_PLUS={
   victoireDomine:["Vous gagnez sans briller. Retenez le score, oubliez le reste.","Une victoire de voleur, mais les voleurs aussi ont des points.","Le match était à eux, le résultat est à vous. Ça arrive, et ça fait du bien."],
-  victoire:["Bonne copie : du sérieux, de l'impact et ce qu'il fallait de réussite.","Victoire construite et méritée. L'entraîneur peut se servir une chope.","Une équipe qui joue juste et cogne au bon moment : c'était vous."],
+  victoire:["Bonne copie : du sérieux, de l'impact et ce qu'il fallait de réussite.","Victoire construite et méritée. L'entraîneur peut se servir une chope.","Une équipe qui joue juste et cogne au bon moment : c'était vous.",'Quelle victoire ! J\'ai crié si fort que mon âne s\'est enfui. Si vous le voyez, il s\'appelle Gustave.','Gagner, c\'est bien. Gagner contre {Eux}, c\'est mieux. Je retourne à mon champ en chantant.','Je n\'ai pas vu le match, j\'étais à la buvette. Mais d\'après les cris, c\'était beau.','Victoire ! Ce soir, je paie ma tournée. Enfin, ma femme paie ma tournée.'],
   victoireLarge:["Écrasant. Même vos remplaçants se sont amusés.","Vous avez joué avec eux comme un chat avec une souris un peu lente."],
   nul:["Ni gloire ni honte. Un nul qui laisse un léger goût de bière tiède.","Chacun son point, chacun ses bleus.","Un nul honnête, ce qui est rare dans ce stade."],
   defaiteDomine:["Le jeu était chez vous, la chance chez eux. Rien à changer, tout à recommencer.","Vous méritiez au moins le nul. Le destin avait d'autres projets."],
-  defaite:["Ils étaient meilleurs, il faut le reconnaître en serrant les dents.","Défaite sans appel, mais sans drame. On repart au travail.","Un jour sans. Il y en a dans toutes les saisons."],
+  defaite:["Ils étaient meilleurs, il faut le reconnaître en serrant les dents.","Défaite sans appel, mais sans drame. On repart au travail.","Un jour sans. Il y en a dans toutes les saisons.",'J\'ai vu des limaces défendre mieux que ça. Et j\'ai beaucoup observé les limaces.','Défaite. Je reste fidèle, mais je boude jusqu\'à mardi.','Avec ce que coûte le billet, je demande au moins un but par moitié de saucisse.','Perdre, passe encore. Mais perdre contre {Eux}, devant ma belle-mère…'],
   defaiteLarge:["Sévère leçon. Le vestiaire risque d'être silencieux ce soir.","Une soirée à oublier très vite, et à analyser très longtemps."]
 };
 
@@ -330,18 +330,21 @@ Object.assign(GAB,{
    Le billet du Vieux Gaspard (chroniqueur attitré, toujours les mêmes tics) et l'horoscope du Wood Bowl.
    Leur propre graine (saison, journée, club) : elles ne touchent jamais au hasard des matchs. */
 const GASPARD={nom:'Gaspard Plume-de-Corbeau',sig:'Gaspard Plume-de-Corbeau, quarante-trois ans de tribune et pas une dent de devant'};
-const GASPARD_DEBUT=['Moi qui vous parle, ','Je l\'ai déjà dit et je le redirai : ','Croyez-en un vieux de la tribune : ','Ma défunte mère le disait déjà : ','Entre deux gorgées de cervoise tiède, je vous le dis : '];
-const GASPARD_FIN=['Et je ne dis pas ça pour rien.','Et je ne dis pas ça pour rien, je dis ça pour ma pension.','Et je ne dis pas ça pour rien. Enfin, presque.','Et je ne dis pas ça pour rien : on me paie à la ligne.'];
+const GASPARD_DEBUT=['Moi qui vous parle, ','Je l\'ai déjà dit et je le redirai : ','Croyez-en un vieux de la tribune : ','Ma défunte mère le disait déjà : ','Entre deux gorgées de cervoise tiède, je vous le dis : ',
+  'Écoutez un homme qui a vu jouer votre grand-père : ','Je vais être franc, comme toujours : ','Notez bien ce que je vais dire : ','Après mûre réflexion et trois chopes : ','Mes rhumatismes me l\'avaient annoncé : '];
+const GASPARD_FIN=['Et je ne dis pas ça pour rien.','Et je ne dis pas ça pour rien, je dis ça pour ma pension.','Et je ne dis pas ça pour rien. Enfin, presque.','Et je ne dis pas ça pour rien : on me paie à la ligne.',
+  'Voilà. Maintenant, qu\'on me rende ma chaise.','J\'ai parlé. Quelqu\'un peut me resservir ?','C\'est tout pour cette semaine, j\'ai rendez-vous chez le rebouteux.','Retenez bien ça, je ne le répéterai pas. Enfin si, la semaine prochaine.',
+  'Mes respects aux brancardiers, les vrais héros du dimanche.','Sur ce, je retourne à ma tribune. Elle penche, mais elle tient.','Je signe, je persiste, et je demande une augmentation.','Et que personne ne vienne me contredire : je suis sourd de l\'oreille gauche.'];
 const GASPARD_COEUR={
-  v_large:['un {s} comme ça, on le fêtait trois jours et on enterrait l\'arbitre le quatrième. Chez {moi}, on a joué comme avant : sans réfléchir.','une volée pareille ({s}), je n\'en avais plus vu depuis l\'incendie de la buvette. En face, on devrait changer de sport, ou de pays.'],
-  v:['victoire {s} pour {moi}, et le public rentre content. Moi aussi : j\'avais parié une chèvre.','{s} pour {moi} : ce n\'était pas beau, mais le beau, ça ne remplit pas l\'armoire à trophées.'],
-  n:['un nul {s}, on appelait ça une sieste payante. Personne n\'a gagné, sauf le vendeur de saucisses.','nul {s} entre {moi} et {eux} : deux équipes, zéro vainqueur, un vieux chroniqueur qui s\'endort.'],
-  d:['défaite {s} pour {moi}, et ça ne m\'étonne pas : on ne met plus de clous dans les crampons, voilà le problème.','{s} pour {eux} : j\'ai vu des défenses de moulin mieux tenues. Chez {moi}, il faut se reprendre, et vite.'],
-  d_large:['une raclée pareille ({s}), on la cachait à sa famille. Chez {moi}, on a joué comme un troupeau de moutons sans berger, et sans moutons.','{s}… Je cherche encore un point positif chez {moi}. Ah si : la pluie n\'est pas venue.']};
+  v_large:['un {s} comme ça, on le fêtait trois jours et on enterrait l\'arbitre le quatrième. Chez {moi}, on a joué comme avant : sans réfléchir.','une volée pareille ({s}), je n\'en avais plus vu depuis l\'incendie de la buvette. En face, on devrait changer de sport, ou de pays.','un {s}, on appelait ça une leçon. Chez {moi}, on a donné le cours, et même les devoirs.','une démonstration ({s}) : {eux} n\'a rien vu passer, et moi non plus, j\'étais au comptoir.'],
+  v:['victoire {s} pour {moi}, et le public rentre content. Moi aussi : j\'avais parié une chèvre.','{s} pour {moi} : ce n\'était pas beau, mais le beau, ça ne remplit pas l\'armoire à trophées.','{s} pour {moi} : une victoire à l\'ancienne, sale et méritée.','victoire de {moi}, {s}. Je n\'ai rien compris à la tactique, mais j\'ai tout compris au score.','{s}, et {moi} repart avec les points. Le reste, c\'est de la littérature.'],
+  n:['un nul {s}, on appelait ça une sieste payante. Personne n\'a gagné, sauf le vendeur de saucisses.','nul {s} entre {moi} et {eux} : deux équipes, zéro vainqueur, un vieux chroniqueur qui s\'endort.','{s} : un nul. Ni pain ni sel, juste la soupe.','partage des points entre {moi} et {eux}, {s}. Tout le monde râle, donc c\'est juste.'],
+  d:['défaite {s} pour {moi}, et ça ne m\'étonne pas : on ne met plus de clous dans les crampons, voilà le problème.','{s} pour {eux} : j\'ai vu des défenses de moulin mieux tenues. Chez {moi}, il faut se reprendre, et vite.','défaite {s} pour {moi}. De mon temps, on perdait aussi, mais avec du panache.','{s} pour {eux}, et {moi} rentre bredouille. On a vu pire. Hier, par exemple.','perdre {s}, ça arrive. Le refaire, ce serait une habitude.'],
+  d_large:['une raclée pareille ({s}), on la cachait à sa famille. Chez {moi}, on a joué comme un troupeau de moutons sans berger, et sans moutons.','{s}… Je cherche encore un point positif chez {moi}. Ah si : la pluie n\'est pas venue.','{s} : j\'ai cru que le tableau d\'affichage avait le hoquet. Chez {moi}, il faut tout revoir, même les chaussettes.','une déroute ({s}). Chez {moi}, on a défendu comme on range un grenier : en laissant tout traîner.']};
 const GASPARD_DETAIL={
-  heros:['Mention à {h}, qui jouait comme mon grand-oncle : vite, fort et sans demander la permission.','{h} mérite sa chope : un match à l\'ancienne.'],
-  casse:['Et {c} sur civière : de mon temps, on appelait ça une petite soirée.','Avec {c} sur le carreau, l\'infirmerie va devoir pousser les murs.'],
-  calme:['Pas un blessé : on se ramollit, je vous le dis.','Aucun blessé, aucun scandale : à mon âge, le cœur ne tient plus ces émotions-là… ni leur absence.']};
+  heros:['Mention à {h}, qui jouait comme mon grand-oncle : vite, fort et sans demander la permission.','{h} mérite sa chope : un match à l\'ancienne.','Je tire mon chapeau à {h}. Enfin, je le tirerais si on ne me l\'avait pas volé à la mi-temps.','{h} a joué comme on jouait avant : avec le cœur, les coudes et un peu les dents.','Un mot pour {h} : bravo. Deux mots : bravo, gamin.','{h}, si tu me lis : ma fille est célibataire.'],
+  casse:['Et {c} sur civière : de mon temps, on appelait ça une petite soirée.','Avec {c} sur le carreau, l\'infirmerie va devoir pousser les murs.','{c} sorti sur civière : les brancardiers ont fait des heures supplémentaires.','Et {c} à l\'infirmerie. Le kiné m\'a dit qu\'il n\'avait plus de bandes. Il lui reste de la ficelle.','{c} évacué : je souhaite un prompt rétablissement, et une meilleure défense.'],
+  calme:['Pas un blessé : on se ramollit, je vous le dis.','Aucun blessé, aucun scandale : à mon âge, le cœur ne tient plus ces émotions-là… ni leur absence.','Pas une civière de tout le match. Les brancardiers ont joué aux osselets.','Zéro blessé. De mon temps, on aurait remboursé les billets.','Un match propre. Trop propre. Je me méfie.']};
 const HOROSCOPE=[
   'Une rencontre importante vous attend. Probablement un poteau.',
   'Vénus est en Bélier, votre pilier aussi : évitez de le contrarier.',
@@ -362,7 +365,46 @@ const HOROSCOPE=[
   'Votre étoile brille. Ce n\'est peut-être qu\'une torche de supporter.',
   'Le hasard fait bien les choses. L\'arbitre, beaucoup moins.',
   'Chance au jeu, malchance aux vestiaires : cachez vos bottes.',
-  'Une surprise vous attend à la mi-temps. Elle est verte et elle sautille.'];
+  'Une surprise vous attend à la mi-temps. Elle est verte et elle sautille.',
+  'Saturne vous conseille de lacer vos bottes. Les deux.',
+  'Un ami vous doit de l\'argent. Un ennemi aussi. Devinez lequel paiera.',
+  'La lune est pleine, votre infirmerie aussi.',
+  'Jupiter vous promet la gloire. Jupiter promet beaucoup de choses.',
+  'Méfiez-vous des passes en retrait et des beaux-frères.',
+  'Votre couleur porte-bonheur : le bleu. Comme les bleus de lundi.',
+  'Les planètes approuvent votre plan de jeu. Votre arrière gauche, moins.',
+  'Un voyage est à prévoir. Sur civière, de préférence en descente.',
+  'Votre charme opère. Sur l\'arbitre, hélas, pas du tout.',
+  'Semaine idéale pour se faire des amis. Évitez le cogneur d\'en face.',
+  'Mercure rétrograde : vos passes aussi.',
+  'Un secret sera révélé. Il concerne la recette de la tourte.',
+  'Les astres sont formels : il pleuvra. Ils se trompent rarement sur la pluie.',
+  'Évitez les décisions hâtives. Et les chopes hâtives.',
+  'Un nouveau talent se révèle. C\'est le vendeur de saucisses.',
+  'Votre patience sera récompensée. Vers la 79e minute.',
+  'Vous croiserez un chat noir. Il jouera pour l\'adversaire.',
+  'Votre énergie est au sommet. Votre classement, un peu moins.',
+  'Prenez soin de vos genoux, ils ont des choses à vous dire.',
+  'Une dispute éclate au vestiaire. Elle portera sur les chaussettes.',
+  'Le vent tourne. Il emporte aussi le chapeau du président.',
+  'Bonne période pour les cogneurs. Mauvaise pour ceux qu\'ils croisent.',
+  'Votre étoile filante est en fait le ballon, dégagé très haut.',
+  'Les astres vous déconseillent de compter sur la chance. Comptez sur vos cogneurs.',
+  'Un rêve étrange vous visitera : un arbitre qui s\'excuse.',
+  'Votre élan est irrésistible. Votre souffle, lui, résiste mal.',
+  'La fortune sourit aux audacieux. Elle grimace devant les imprudents.',
+  'Votre nombre de la semaine : 7. Le nombre de points de suture : aussi.',
+  'Un admirateur secret vous observe depuis la tribune. Il a une fourche.',
+  'Les astres vous voient en tête du classement. Les astres ont bu.',
+  'Évitez le poisson vendredi et le pressing défensif samedi.',
+  'Vous recevrez un cadeau inattendu. Un carton jaune, sans doute.',
+  'Neptune vous recommande l\'eau. La buvette recommande le contraire.',
+  'Votre intuition est bonne. Votre jeu de tête, à revoir.',
+  'Les augures annoncent un match serré. Comme vos crampons.',
+  'Un vieux grimoire vous conseille la prudence. Il a été écrit par un défenseur.',
+  'Une alliance inattendue se noue. Entre votre pilier et le poteau.',
+  'Votre moral remonte. Votre défense, elle, redescend.',
+  'Le grand sorcier de Mornebouse vous voit champion. Il voit aussi des fées.'];
 function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S.teams[i===0?res.ext:res.dom];
   let h=2166136261;('rub|'+S.saison+'|'+x.jour+'|'+moi+'|'+M.nom).split('').forEach(c=>{h=Math.imul(h^c.charCodeAt(0),16777619)});
   const rg=graine(h>>>0),pk=a=>a[Math.floor(rg()*a.length)];
@@ -372,14 +414,14 @@ function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S
   const sortis=(res.ev||[]).filter(e=>['blesse','grave','mort'].includes(e.k)).map(e=>e.j).filter(Boolean);
   const mi=n=>String(n).replace(/^(Les|La|Le) /,m=>m.toLowerCase());
   const rem=t=>t.replace(/\{Moi\}/g,M.court).replace(/\{moi\}/g,mi(M.court)).replace(/\{Eux\}/g,A.court).replace(/\{eux\}/g,mi(A.court)).replace(/\{s\}/g,s).replace(/\{h\}/g,meil?meil.nom.split(' ')[0]:'le capitaine').replace(/\{c\}/g,sortis.length>1?sortis.length+' joueurs':(sortis[0]||'').split(' ')[0]);
-  let coeur=rem(pk(GASPARD_COEUR[r]));
-  const det=sortis.length?pk(GASPARD_DETAIL.casse):meil&&rg()<.6?pk(GASPARD_DETAIL.heros):pk(GASPARD_DETAIL.calme);
-  const debut=/^(un|une) /.test(coeur)?'De mon temps, ':pk(GASPARD_DEBUT); /* son tic : « de mon temps » devant les souvenirs */
-  const texte=debut+coeur+' '+rem(det)+' '+pk(GASPARD_FIN);
+  let coeur=rem(gzTire(S,'gc'+r+moi,GASPARD_COEUR[r],rg));
+  const det=sortis.length?gzTire(S,'gdc'+moi,GASPARD_DETAIL.casse,rg):meil&&rg()<.6?gzTire(S,'gdh'+moi,GASPARD_DETAIL.heros,rg):gzTire(S,'gdk'+moi,GASPARD_DETAIL.calme,rg);
+  const debut=/^(un|une) /.test(coeur)?'De mon temps, ':gzTire(S,'gdeb'+moi,GASPARD_DEBUT,rg); /* son tic : « de mon temps » devant les souvenirs */
+  const texte=debut+coeur+' '+rem(det)+' '+gzTire(S,'gfin'+moi,GASPARD_FIN,rg);
   /* l'horoscope : une ligne par peuple de la ligue, tirées sans remise */
-  const L=HOROSCOPE.map((_,k)=>k);for(let k=L.length-1;k>0;k--){const j=Math.floor(rg()*(k+1));[L[k],L[j]]=[L[j],L[k]]}
+  /* LABO 10/10 : 60 prédictions, aucune ne revient avant que la réserve soit épuisée (gzTire) */
   const peuples=(typeof RACE_IDS!=='undefined'?RACE_IDS:[]).filter(k=>RACES[k]);
-  const horo=peuples.map((k,n)=>[RACES[k].pl,HOROSCOPE[L[n%L.length]]]);
+  const horo=peuples.map(k=>[RACES[k].pl,gzTire(S,'horo'+moi,HOROSCOPE,rg)]);
   /* LABO (15/12) : le courrier des lecteurs. 1 ou 2 lettres de supporters fictifs (même graine que les rubriques), parfois une réponse sèche
      de la rédaction ; en ligue, les lettres envoyées par les amis pour cette journée passent en premier, signées de leur pseudo. */
   const courrier=[];
@@ -392,8 +434,8 @@ function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S
   if(S.evt)sujets.push('rebondissement');
   const nb=amis.length?(rg()<.5?1:0):(rg()<.5?1:2);
   for(let k=0;k<nb;k++){const suj=k===0?sujets[0]:pk(sujets.length>1?sujets.slice(1):sujets);
-    const t=rem(pk(COURRIER[suj]).replace(/\{b\}/g,blesses.length?String(blesses[0]).split(' ')[0]:'notre gars').replace(/\{r\}/g,recrue?recrue.nom.split(' ')[0]:'le nouveau'));
-    courrier.push({de:pk(LECTEURS),lieu:pk(LIEUX),txt:cap(t),rep:rg()<.4?pk(COURRIER_REP):null})}
+    const t=rem(gzTire(S,'cour'+suj+moi,COURRIER[suj],rg).replace(/\{b\}/g,blesses.length?String(blesses[0]).split(' ')[0]:'notre gars').replace(/\{r\}/g,recrue?recrue.nom.split(' ')[0]:'le nouveau'));
+    courrier.push({de:gzTire(S,'lect'+moi,LECTEURS,rg),lieu:pk(LIEUX),txt:cap(t),rep:rg()<.4?gzTire(S,'crep'+moi,COURRIER_REP,rg):null})}
   return{chron:{nom:GASPARD.nom,sig:GASPARD.sig,texte:cap(texte)},horo,courrier}}
 const LECTEURS=['Gontran Pied-de-Cochon','Mémé Berthe','Un abonné depuis toujours','Firmin le Charron','Les jumeaux Tabourin','Ursule Trois-Mentons','Un nain en colère','Anonyme (mais je signe quand même)','Hector, ancien porteur d\'eau','La tante d\'un remplaçant','Léonce Cache-Bière','Un elfe qui préfère rester discret'];
 const LIEUX=['de la taverne du Gourdin','du village de Mornebouse','de la tribune Est','de Groslard-sur-Boue','du marché aux bestiaux','de la buvette du stade','de la ferme des Trois-Chèvres','de la rue des Tonneliers'];
@@ -401,11 +443,11 @@ const COURRIER={
   victoire:['Enfin ! {Moi} a gagné et j\'ai embrassé mon voisin. Je ne le connaissais pas. Il s\'en souviendra.','Une victoire, ça va. Mais la prochaine fois, prévenez avant : j\'avais déjà vendu mon billet.','Bravo à {Moi}. Ma femme dit que je crie trop fort. Ma femme n\'y connaît rien.'],
   defaite:['Encore perdu. J\'ai rangé mon écharpe au fond du tiroir, à côté de mes espoirs.','Perdre contre {Eux}… Je demande le remboursement de mes cris.','Je ne dis pas que l\'entraîneur est nul. Je le pense très fort, c\'est tout.'],
   nul:['Un nul. Ni joie ni peine. Comme ma soupe.','Match nul : j\'ai dormi à la mi-temps et je n\'ai rien raté.','Un point, c\'est un point, répète mon beau-frère. Mon beau-frère se trompe sur tout.'],
-  blessure:['Prompt rétablissement à {b} ! Je lui envoie une tourte. Qu\'il ne la partage pas avec l\'infirmier.','{b} sur civière, et personne n\'a puni le coupable ? Je réclame justice, ou au moins une chope.','Mon fils a pleuré en voyant {b} sortir. Moi aussi, mais j\'ai dit que c\'était le vent.'],
-  recrue:['Ce {r}, d\'où il sort ? Il a l\'air costaud. Ou alors c\'est le maillot.','Bienvenue à {r} ! Qu\'il sache que la tribune Est ne pardonne rien. Mais elle applaudit fort.','On m\'a dit que {r} coûtait une fortune. J\'espère qu\'il sait au moins faire une passe.'],
-  premier:['Premiers ! Je l\'avais dit dès la première journée. Bon, je l\'avais dit à mon chien, mais je l\'avais dit.','Premiers du classement : je fais encadrer la page. Et l\'arbitre, je le fais encadrer aussi.'],
-  dernier:['Derniers. J\'ai l\'habitude, je suis supporter depuis trente ans.','Derniers du classement : au moins, on ne peut que monter. C\'est ce que je dis chaque année.'],
-  rebondissement:['Ce qui se passe au vestiaire en ce moment, c\'est mieux qu\'au théâtre. Et c\'est moins cher.','On me raconte des choses sur les coulisses du club. Je n\'y crois pas. Racontez-m\'en d\'autres.']};
+  blessure:['Prompt rétablissement à {b} ! Je lui envoie une tourte. Qu\'il ne la partage pas avec l\'infirmier.','{b} sur civière, et personne n\'a puni le coupable ? Je réclame justice, ou au moins une chope.','Mon fils a pleuré en voyant {b} sortir. Moi aussi, mais j\'ai dit que c\'était le vent.','Pour {b} : courage. Pour celui qui l\'a blessé : on se reverra.','{b} à l\'infirmerie, et moi qui avais brodé son nom sur mon bonnet.'],
+  recrue:['Ce {r}, d\'où il sort ? Il a l\'air costaud. Ou alors c\'est le maillot.','Bienvenue à {r} ! Qu\'il sache que la tribune Est ne pardonne rien. Mais elle applaudit fort.','On m\'a dit que {r} coûtait une fortune. J\'espère qu\'il sait au moins faire une passe.','{r} a l\'air gentil. On va vite lui apprendre à ne plus l\'être.','Bienvenue {r} ! Le vestiaire sent mauvais, mais on s\'y fait.'],
+  premier:['Premiers ! Je l\'avais dit dès la première journée. Bon, je l\'avais dit à mon chien, mais je l\'avais dit.','Premiers du classement : je fais encadrer la page. Et l\'arbitre, je le fais encadrer aussi.','Premiers ! J\'en ai renversé ma soupe sur le chat. Le chat est content aussi.','Tout en haut du classement. Le vertige, c\'est agréable, finalement.'],
+  dernier:['Derniers. J\'ai l\'habitude, je suis supporter depuis trente ans.','Derniers du classement : au moins, on ne peut que monter. C\'est ce que je dis chaque année.','Derniers. Mais derniers avec panache, c\'est ce qui compte.','Le fond du classement a ses avantages : on voit bien les étoiles d\'en bas.'],
+  rebondissement:['Ce qui se passe au vestiaire en ce moment, c\'est mieux qu\'au théâtre. Et c\'est moins cher.','On me raconte des choses sur les coulisses du club. Je n\'y crois pas. Racontez-m\'en d\'autres.','Il se passe tellement de choses dans ce club qu\'on devrait vendre des billets pour le vestiaire.']};
 const COURRIER_REP=['La rédaction : nous transmettons.','La rédaction : non.','La rédaction : nous avons ri. Puis nous avons pleuré.','La rédaction : merci pour la tourte, elle était délicieuse.','La rédaction : écrivez plus lisiblement, cher lecteur.','La rédaction : le courrier des lecteurs n\'est pas un bureau des plaintes. Enfin, si.'];
 
 /* ================= LABO (10/12/2026) : FEUILLETONS DE SAISON ET RIVALITÉS =================
@@ -885,7 +927,7 @@ const GZ_JAL={
   b:['{n} atteint les {x} buts sous nos couleurs. Les tribunes scandent son nom.','{x} buts pour {n} ! Le comptable du club a dû acheter un nouveau boulier.','{n} passe la barre des {x} buts. On commence à graver une plaque.'],
   m:['{n} dispute son {x}e match. On lui doit une chope.','{x} matchs au compteur pour {n}. Le club lui offre un tabouret à son nom à la buvette.','{n} fête son {x}e match. {Il} a encore toutes ses dents, ou presque.'],
   retour:['Retour de {n} après {x} matchs à l\'infirmerie. Le kiné a pleuré, de soulagement ou de fatigue.','{n} est de retour sur le terrain après {x} matchs d\'absence. Le public lui a réservé une ovation, et une soupe.','Après {x} matchs sur le flanc, {n} rejoue enfin. {Il} jure que la cicatrice lui donne du charme.'],
-  adieu:['Dernière journée de championnat pour {n}, qui raccroche en fin de saison : {m} matchs et {b} buts sous le maillot. La tribune s\'est levée.','{n} a joué sa dernière journée de championnat avant la retraite. {m} matchs, {b} buts, et pas un regret. Enfin, peut-être un ou deux.'],
+  adieu:['Dernière journée de championnat pour {n}, qui raccroche en fin de saison : {m} et {b} sous le maillot. La tribune s\'est levée.','{n} a joué sa dernière journée de championnat avant la retraite. {m}, {b}, et pas un regret. Enfin, peut-être un ou deux.'],
   record:['{n} devient le meilleur buteur de l\'histoire du club ({x} buts) et dépasse {d}. Le club refait la peinture de la plaque.','Record ! Avec {x} buts, {n} passe devant {d} : personne n\'a marqué autant sous ce maillot.']};
 function gzCarnet(S,res,i,x){
   const M=S.teams[i===0?res.dom:res.ext];if(!M||x.amical)return null;const J=(res.joueurs&&res.joueurs[i])||[];
@@ -904,7 +946,7 @@ function gzCarnet(S,res,i,x){
     const sn=gzSurnom(S,p,j,M);if(sn)L.push({k:'surnom',t:sn,id:p.id});
     if(album&&pf.b){const autres=Object.values(album).filter(a=>a.id!==p.id&&a.id!==String(p.id));const best=autres.sort((a,b)=>(b.b||0)-(a.b||0))[0];
       if(best&&(best.b||0)>=8&&p.buts>best.b&&p.buts-pf.b<=best.b)L.push({k:'record',t:F('record',{n:p.nom,x:p.buts,d:best.nom},p),id:p.id})}
-    if(p.retraite&&!x.po&&(S.calendrier||[]).length&&jour===(S.calendrier||[]).length)L.push({k:'adieu',t:F('adieu',{n:p.nom,m:p.matchs||0,b:p.buts||0},p),id:p.id})});
+    if(p.retraite&&!x.po&&(S.calendrier||[]).length&&jour===(S.calendrier||[]).length)L.push({k:'adieu',t:F('adieu',{n:p.nom,m:pl(p.matchs||0,'match'),b:pl(p.buts||0,'but')},p),id:p.id})});
   /* l'infirmerie du club : ceux qui partent pour 2 matchs ou plus seront fêtés à leur retour */
   Object.keys(C.inf).forEach(id=>{if(!(M.joueurs||[]).some(q=>String(q.id)===id&&!q.mort))delete C.inf[id]});
   (M.joueurs||[]).forEach(p=>{if(!p.temp&&!p.mort&&p.blesse>=3&&!C.inf[p.id])C.inf[p.id]=p.blesse});
@@ -914,13 +956,26 @@ function gzCarnet(S,res,i,x){
 const GZ_VERDICTS={
   'Un nul surprenant.':['Un nul surprenant.','Un nul que personne n\'avait vu venir.','Un nul qui a fait tousser les parieurs.','Match nul, et quelques sourcils levés en tribune.'],
   'Un nul très inattendu.':['Un nul très inattendu.','Un nul tombé du ciel.','Un nul que même la voyante de la buvette n\'avait pas prédit.']};
-function gzVerdict(S,pq,cle){if(!pq||!pq.verdict)return;const k=Object.keys(GZ_VERDICTS).find(v=>pq.verdict.indexOf(v)===0);if(!k)return;
-  pq.verdict=gzTire(S,'verd'+k.length,GZ_VERDICTS[k],hasardDe('verdict',cle))+pq.verdict.slice(k.length)}
+Object.assign(GZ_VERDICTS,{
+  'Le marquage vous a plutôt coûté.':['Le marquage vous a plutôt coûté.','Le jeu du chat et de la souris a tourné en leur faveur.','Ce duel-là, vous l\'avez perdu.','Au petit jeu du marquage, ils ont été plus malins.','Le marquage a penché de leur côté.','Sur ce duel, l\'avantage était pour eux.'],
+  'Le marquage a tourné à votre avantage.':['Le marquage a tourné à votre avantage.','Ce duel-là, vous l\'avez gagné.','Au petit jeu du marquage, vous avez été plus malins.','Le marquage a penché de votre côté.'],
+  'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.':['Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.','Leurs atouts de peuple et leurs piliers faisaient pencher la balance.','Côté atouts (peuples, piliers, légendes), ils étaient mieux armés.','Leurs atouts naturels valaient plus que les vôtres.'],
+  'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':['Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.','Vos atouts de peuple et vos piliers faisaient pencher la balance.','Côté atouts (peuples, piliers, légendes), vous étiez mieux armés.','Vos atouts naturels valaient plus que les leurs.'],
+  'Vous jouiez à domicile : +5 % devant votre public.':['Vous jouiez à domicile : +5 % devant votre public.','À domicile, votre public vaut 5 % de plus.','Chez vous, la tribune pousse : +5 %.'],
+  'Ils jouaient à domicile : +5 % devant leur public.':['Ils jouaient à domicile : +5 % devant leur public.','Chez eux, leur public vaut 5 % de plus.','Leur tribune poussait : +5 % pour eux.'],
+  'Un résultat logique : c\'était l\'issue la plus probable.':['Un résultat logique : c\'était l\'issue la plus probable.','Le papier l\'avait prévu, le terrain a confirmé.','Logique : c\'était l\'issue la plus probable.'],
+  'Rien d\'étonnant : c\'est ce qui arrivait le plus souvent.':['Rien d\'étonnant : c\'est ce qui arrivait le plus souvent.','Sans surprise : ce résultat sortait le plus souvent.'],
+  'Le match a suivi la logique du papier.':['Le match a suivi la logique du papier.','Pas de miracle : le favori a tenu son rang.'],
+  'Pas de surprise : c\'était le résultat le plus attendu.':['Pas de surprise : c\'était le résultat le plus attendu.','Les parieurs ont encaissé sans trembler : résultat attendu.']});
+/* même sens, autres mots : appliqué au verdict et aux phrases de « Ce qui a pesé » (le premier mot du dictionnaire trouvé est remplacé) */
+function gzVarie(S,t,cle){if(!t)return t;for(const k of Object.keys(GZ_VERDICTS)){const at=t.indexOf(k);if(at>=0)return t.slice(0,at)+gzTire(S,'v_'+k.slice(0,24),GZ_VERDICTS[k],hasardDe('verdict',cle,k.length))+t.slice(at+k.length)}return t}
+function gzVerdict(S,pq,cle){if(!pq)return;pq.verdict=gzVarie(S,pq.verdict,cle);(pq.fac||[]).forEach((f,n)=>{f.t=gzVarie(S,f.t,cle+'|'+n)})}
 /* branché sur la gazette : la une en bref, le carnet, les jalons réécrits */
 {const g1=gazette;gazette=function(S,res,ailleurs,x){const g=g1(S,res,ailleurs,x);try{
   const moi=(x&&x.moi)||0,i=res.dom===moi?0:1;
   gzVerdict(S,g.pourquoi,S.saison+'|'+(x.jour||0)+'|'+moi);
   g.bref=gzBref(S,res,i,g.pourquoi,g.article&&g.article.choix);
   const c=gzCarnet(S,res,i,x||{});if(c){g.carnet=c.L;if(Array.isArray(g.infirmerie))g.infirmerie=g.infirmerie.filter(l=>!c.enlever.includes(l))}
+  {const M=S.teams[i===0?res.dom:res.ext];(g.notes||[]).forEach(n=>{const p=(M.joueurs||[]).find(q=>q.nom===n.nom);if(p&&p.surnom&&p.surnom.t)n.surnom=p.surnom.t})}
   if(typeof corrigerObjet==='function'){if(g.bref)corrigerObjet(S,g.bref);if(g.carnet)corrigerObjet(S,g.carnet)}
 }catch(e){if(typeof console!=='undefined')console.warn('une en bref',e)}return g}}

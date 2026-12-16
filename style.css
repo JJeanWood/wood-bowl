@@ -2801,3 +2801,5 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .pq-phrase{font-family:var(--article);font-weight:700;font-size:18px;line-height:1.25;margin:6px 0 10px;padding-left:10px;border-left:6px solid #6a5a3a}
 .pq-phrase.v{border-left-color:#2f6418}.pq-phrase.d{border-left-color:#9a3420}
 .choix-comptes.pq-choix{margin-bottom:12px}
+.c80 .bandeau-nom .surnom{display:block;font-family:var(--article);font-style:italic;font-size:13px;line-height:1.1;text-transform:none;opacity:.95}
+.gazette .surnom-n{font-size:.9em;color:#5e4508}
