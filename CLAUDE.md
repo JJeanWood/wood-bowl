@@ -14,10 +14,27 @@ Matchs simulés, gazette « L'Écho du Gourdin », portraits façon cartes de ba
 - **Le Labo** : brouillon du jeu où Juju essaie ses idées avant l'appli. Branche `labo` (jamais déployée) + artefact Claude privé ; mode d'emploi et liste des idées dans `LABO.md` sur cette branche. Ne rien mettre sur `main` tant que Juju n'a pas dit « passe-le dans l'appli ».
 - Une copie de test existe aussi comme artefact Claude (slug c334b891-b0fb-4f92-ae2b-a14971b98965, public : republier avec `shared_live:"public"` et `artifact_title:"Wood Bowl"`).
 
-## En pause / en essai (15/12)
-- Un seul Labo : la branche `labo` (l'artefact n'est qu'une copie publiée).
-- En tête de `moteur.js` : `PEUPLES_EN_PAUSE`, `MAGES_EN_PAUSE`, `PACTES_COACHS_EN_PAUSE`, `LEG_EN_PAUSE` (ni Labo ni appli) et `essai()` (vrai seulement dans le Labo, `window.LABO` posé avant moteur.js). Une nouveauté à tester s'écrit derrière `essai()` ; elle passe dans l'appli quand Juju le dit, en retirant la condition.
-- L'appli se construit à partir des mêmes fichiers que le Labo, avec l'`index.html` de l'appli (sans `window.LABO`, sans `recits.js`).
+## État au 16/12 (après la grande mise à jour)
+- L'appli (`main`) contient désormais presque tout le Labo : les conditions `essai()` ont été retirées pour ce qui est passé. Il ne reste derrière `essai()` que : « Ses grands moments » sur la fiche (refusé), le panneau « Labo : essais » (Invoquer l'Avatar…), et ce qui dépend de `window.LABO` (feuilletons `recits.js`).
+- La branche `labo` a gardé ses `essai()` : elle diverge de `main` dans la forme, pas dans le fond. Proposition en attente de Juju : refaire partir le Labo de `main` pour ne plus coder en double.
+- L'artefact du Labo (slug 8120da6d-f7a7-44d5-b5ff-27a0ba3b7c29) montre en ce moment « l'appli de demain » : les fichiers de `main` avec l'`index.html` de l'appli et `multijoueur/config.js` neutralisé (copie locale `/home/claude/demain`). Pour le republier : `publish_files` avec `base_version` = la version en ligne (via `get_artifact`).
+- `main` et `labo` : toute correction de l'appli se fait aussi dans le Labo.
+- En tête de `moteur.js` : `PEUPLES_EN_PAUSE`, `MAGES_EN_PAUSE`, `PACTES_COACHS_EN_PAUSE`, `LEG_EN_PAUSE`, `MORTS_VIVANTS_PRETS=false`, `SQUELETTES_PRETS=false`.
+
+### Ligue réelle « La Ligue "HEIN?!" »
+- 8 clubs (6 amis + 2 ordinateur : Groslard, Sylvebrune), Juju commissaire, saison 1, mise à jour passée après la 9e journée (5 restantes).
+- Avant toute mise à jour risquée : demander à Juju de télécharger la ligue (onglet Commissaire → « Sauvegardes de la ligue » → « Télécharger la ligue » → bouton doré « Enregistrer le fichier »), puis `node multijoueur/test_bascule.js <fichier.json>` sur ce fichier. Le serveur garde aussi les 10 dernières étapes (« Revenir ici ») et « Restaurer depuis un fichier ».
+- Le déploiement du serveur (workflow « Serveur de ligue ») échoue parfois pour une raison passagère (limite GitHub, test de notification `test_push` capricieux) : relancer avec `gh run rerun <id> --failed`.
+
+### Décisions récentes (dans l'appli)
+- Marché de ligue : réglé poste par poste à 5 points sous la moyenne de la ligue à ce poste (`refLigue`, `NOTE_MARCHE`), pépite garantie 1 mercato sur 4 ; prix selon le cadre RÉEL (fer ×0,85 … mythril ×1,7) avec ±8 % de flou ; les faux cadres (chineur) restent voulus.
+- Marqueur selon son poste (cogneur cogne, pilier colle) ; Démolisseur (1 tentative/match, ~1/3, rouge seulement si réussi 1 fois sur 4) ; Garde du corps ; nouveaux traits Chambreur, Râleur ; capacités Pointe de vitesse, Passe millimétrée, Intimidant, Bulldozer. Ils ne viennent qu'avec les nouveaux joueurs.
+- Krom (divin, cogneur, portrait `img/leg/krom.jpg`) : SURPRISE ABSOLUE, rien d'écrit avant la première pièce. Cinq pièces : Casque (= sa tête, au premier de la saison régulière à la fin de la saison 1), puis Buste, Bras gauche, Bras droit, Jambes, une par saison ; chacune se vole en battant le détenteur ; la vitrine ne montre que les pièces déjà gagnées ; réunir les 5 → carte « Krom se réveille ! », Krom hors effectif, +4 %/−4 %, Jugement, invulnérable, Offrande 10 po. Résurrection en squelette prête mais attend les 8 portraits `img/mv/<poste>_<m|f>.jpg` (réglages ComfyUI `wb_squelette_*.json` dans `output/_reglages_woodbowl`, modèle « edit » seul disponible) puis `SQUELETTES_PRETS=true`.
+- Coupe : lot du finaliste (+12 po, +2 popularité, mur). Médaille du Traînaillon 🐌 (dernier à valider le plus souvent ; −5 forme au 1er match suivant, escargot une saison).
+- Elfes noirs et humains : on ne touche pas, on attend les retours de la vraie saison. Rattrapage, économie, boucle : idem.
+
+### À faire plus tard
+Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; autres fêtes ; retours de fin de saison (rattrapage, économie, équilibre des peuples) ; découper `jeu.js` (trop gros, coûteux à relire).
 
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
@@ -41,6 +58,7 @@ Décisions prises avec Juju :
 Notes cachées en ligue : une dévoilée par saison (camaraderie, mental, régularité, robustesse ; `revele` dans carriere.js, `vuePour` n'envoie que celles-là). Pas de légendes au départ (elles arrivent plus tard, par surprise) ; stats cachées toujours cachées en multi ; une seule division ; formats ligue / tournoi éclair / grand événement (chacun avec son club, renforts « de passage » qui repartent à la fin).
 Taille : 6 à 8 amis au départ, 10 au maximum (ligue de 6 à 10 clubs, l'ordinateur complète si impair). Rythme de départ proposé : voir MULTIJOUEUR.md.
 
+Test de bascule (ancienne version → nouvelle, ou sur un fichier de ligue réel) : `node multijoueur/test_bascule.js [fichier.json]`. Écrans solo et contrastes : `python3 multijoueur/test_solo.py . --strict --themes stade,fer`.
 Plan détaillé, base de données et suivi du chantier : `multijoueur/MULTIJOUEUR.md` et `multijoueur/supabase.sql`.
 Le moteur est déterministe avec `R=graine(seed)` ; `estH(T)` distingue un club humain (`T.humain`) d'un club de l'ordinateur.
 En ligue (`S.multi`), la gestion de chaque club humain est dans `T.gest` (en solo : dans `S`) ; toujours passer par `G(S,T)`. Attention : `T.g` est le nombre de victoires.
