@@ -2749,3 +2749,10 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 
 /* 16/12 : légende au marché, en clair dans la liste */
 .lm-leg{display:block;margin-top:2px;font:700 12.5px var(--etroit);letter-spacing:.03em;color:var(--or);text-transform:uppercase}
+
+/* 16/12 : la barre du bas en ligue, compacte (Juju : le bandeau rouge prenait trop de place) */
+.barre-jouer.lg-barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,var(--fond) 45%)}
+.barre-jouer.lg-barre .alertes-jouer,html.ui2 .barre-jouer.lg-barre .alertes-jouer{display:inline-flex;align-items:center;width:auto;max-width:none;margin:0;min-height:32px;padding:3px 12px;font-size:13px;border-radius:16px}
+.barre-jouer.lg-barre .lg-barre-l{margin:0;font-size:12.5px;line-height:1.25;max-width:none}
+.barre-jouer.lg-barre .gros,.barre-jouer.lg-barre .lg-barre-ok{flex-basis:100%;margin:2px auto 0}
+#app:has(.lg-barre){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
