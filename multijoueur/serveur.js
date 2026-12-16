@@ -68,6 +68,35 @@ async function publier(db,id,S){
   await db.majVues(id,humains(S).map(T=>({club_index:T.id,vue:vueClub(S,T.id)})));
 }
 
+
+/* ===== 16/12 (Juju) : la médaille du Traînaillon 🐌 =====
+   En mode « dès que tout le monde a validé », à chaque étape close, le dernier coach à avoir validé (ou ceux qui n'ont pas validé à temps)
+   prend un point de traîne (T.traine, sur l'équipe : il suit le club partout). Aucun tirage : les matchs n'en dépendent pas. */
+const TRAINE_PHRASES=[
+  (a)=>a+' ferment la marche du peloton des escargots. On les attend avec une tasse de thé.',
+  (a)=>'Au vestiaire, on a fini par installer une chaise longue pour '+a+'. Au cas où.',
+  (a)=>'Le Gourdin tapote sa montre : '+a+' sont souvent les derniers à valider. Rien de grave, mais le public s\'impatiente.',
+  (a)=>'Un escargot a été vu doubler '+a+' dans la file des validations. Témoignage invérifiable.'];
+function compterTraine(S,reg){const s=S.srv;
+  if(!s||s.pause||S.phase!=='saison'||reg.mode!=='valid'||reg.rythmeMin>0||s.etape==null)return;
+  const cle=s.etape+'-'+s.version;
+  const H=humains(S);if(H.length<2)return;
+  const V=(s.valides||[]).filter(x=>x.cle===cle).map(x=>x.club);
+  const non=H.filter(T=>!V.includes(T.id)&&((G(S,T).absent)||0)<3); /* un club confié à Barnabus (absent depuis 3 matchs) ne compte pas */
+  if(!V.length)return; /* personne n'a validé : pas de coupable */
+  const der=non.length?non:H.filter(T=>T.id===V[V.length-1]);
+  der.forEach(T=>{T.traine=(T.traine||0)+1;T.traineDer=s.version})}
+function traineTexte(S){const H=humains(S).filter(T=>(T.traine||0)>=2).sort((a,b)=>b.traine-a.traine||(b.traineDer||0)-(a.traineDer||0)).slice(0,2);
+  if(!H.length)return null;const a=H.map(T=>T.court).join(' et ');const f=TRAINE_PHRASES[((S.saison||1)*7+(S.jour||0))%TRAINE_PHRASES.length];
+  let t=f(a);if(H.length===1)t=t.replace(/ ferment /,' ferme ').replace(/ sont souvent /,' est souvent ');return t}
+function decernerTraine(S){const H=humains(S);const max=Math.max(0,...H.map(T=>T.traine||0));
+  let res=null;
+  if(max>=3){const ex=H.filter(T=>(T.traine||0)===max);
+    const gagnants=ex.length>1?ex.filter(T=>(T.traineDer||0)===Math.max(...ex.map(U=>U.traineDer||0))):ex;
+    gagnants.forEach(T=>{T.escargot=S.saison;(T.medTraine=T.medTraine||[]).push(S.saison)});
+    res={clubs:gagnants.map(T=>T.court),ids:gagnants.map(T=>T.id),n:max,saison:S.saison}}
+  H.forEach(T=>{T.traine=0;delete T.traineDer});return res}
+function ajouterTraineGazettes(out,cle,val){Object.keys(out.par||{}).forEach(k=>{const g=out.par[k];if(!g)return;g.rubriques=g.rubriques||{};g.rubriques[cle]=val});if(out.commune)out.commune[cle]=val}
 /* ---------- Faire avancer une ligue d'une étape ---------- */
 async function avancer(db,id,now,force){
   for(let essai=0;essai<3;essai++){
@@ -80,6 +109,7 @@ async function avancer(db,id,now,force){
     const reg=Object.assign({},RYTHME,S.reglages||{});
     const avantPush=photoPush(S);
     const bilan={quoi:null,gazettes:null,tour:null,courrier:false};let out_=null,ventes_=null;
+    try{compterTraine(S,reg)}catch(e){} /* 16/12 : la médaille du Traînaillon */
     if(S.phase==='draft'){
       bilan.tour='draft-'+S.draft.tour;bilan.quoi=bilan.tour;
       const r=depouillerDraft(S,await db.encheres(id,bilan.tour));bilan.ventes=r.ventes.length;ventes_=r.ventes;bilan.finDraft=!!r.fin;
@@ -98,6 +128,8 @@ async function avancer(db,id,now,force){
     if(S.phase==='saison'&&(s.etape==='enchaine'||(s.etape!=='mercato'&&bilan.quoi!=='mercato'))){
       bilan.quoi=bilan.quoi==='mercato'?'mercato+journee':'journee';
       const out=jouerJournee(S,await db.ordres(id,s.version+1));s.version++;out_=out;
+      try{if(S.phase==='inter'){const m=decernerTraine(S);if(m)ajouterTraineGazettes(out,'traine',{medaille:m})}
+        else if(S.jour>0&&S.jour%3===0){const t=traineTexte(S);if(t)ajouterTraineGazettes(out,'traine',{peloton:t})}}catch(e){}
       const lettres=await db.courrier(id);if(lettres.length){out.commune.courrier=lettres.slice(0,12);bilan.courrier=true}
       bilan.gazettes=Object.keys(out.par).map(k=>({saison:out.par[k].saison,journee:out.par[k].jour,club_index:+k,contenu:out.par[k]}))
         .concat([{saison:out.commune.saison,journee:out.commune.jour,club_index:-1,contenu:out.commune}]);

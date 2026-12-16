@@ -1888,6 +1888,8 @@ function jouerJournee(S,ordres){
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   if(essai())H.forEach(T=>entrSelonMode(S,T)); /* LABO (15/12) : l'entraînement en un seul choix */
   S.teams.forEach(T=>entrainer(T));
+  /* 16/12 (Juju) : la médaille du Traînaillon 🐌, grasse matinée au premier match de la saison suivante (ligue entre amis) */
+  if(S.multi&&jour===0)H.forEach(T=>{if(T.escargot&&T.escargot===S.saison-1&&T.grasse!==S.saison){T.grasse=S.saison;T.joueurs.forEach(p=>{if(!p.mort)p.forme=clamp(p.forme-5,5,100)});echo(G(S,T),'🐌 Grasse matinée : porteurs de la médaille du Traînaillon, vos joueurs démarrent la saison à −5 de forme.')}});
   S.teams.forEach(T=>{if(!estH(T))choisirTitulaires(T)});
   const pr=po||jour>=S.calendrier.length-2; /* les deux dernières journées (et les playoffs) se jouent sous pression */
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
