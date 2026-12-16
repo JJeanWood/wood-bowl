@@ -1,0 +1,1 @@
+Outils ComfyUI pour Wood Bowl (réglages des portraits). Branche de travail, sans effet sur l'appli.
