@@ -6,7 +6,7 @@ Tous les chiffres « avant » sont mesurés avec les mêmes outils sur `/home/cl
 
 ## 1. Le cœur du match : moins de loterie, plus de logique
 **Constat.** Chaque temps fort tirait l'attaque ET la défense dans ±45 % : un club nettement supérieur (10 à 35 % plus fort au coup d'envoi) gagnait 61-66 % et perdait 17-20 %.
-**Choix.** Bruit des duels ramené à ±32 % (`MK.bruit`), et la possession suit davantage le rapport de forces (`MK.poss` = 1,5 : l'écart à 50 % est amplifié de moitié). Le nombre de buts ne change pas (3,8-3,9 par match).
+**Choix.** Bruit des duels ramené à ±32 % (`MATCH_K.bruit`), et la possession suit davantage le rapport de forces (`MATCH_K.poss` = 1,5 : l'écart à 50 % est amplifié de moitié). Le nombre de buts ne change pas (3,8-3,9 par match).
 **Courbe « Pourquoi ? »** recalée sur 2 220 matchs du nouveau moteur (`chancesZ` : −0,58 + 9,1 z au lieu de −0,47 + 6,2 z).
 
 | Le plus fort au coup d'envoi | avant : gagne / perd | après : gagne / perd |
@@ -52,7 +52,7 @@ Mesure (club qui suit le conseil, 80 parties × 2 saisons) : plan annoncé juste
 ## 4. Les consignes : un vrai effet, un vrai prix (`CONS_K`)
 **Constat.** Brutal ne servait à rien dans le match (46,9 % contre 50,2 % en normal) ; prudent était le meilleur choix partout.
 **Choix.**
-- **Brutal** : l'adversaire hésite (−7 % en attaque, sauf avec La Jambe en face). Prix : ça riposte (charges adverses ×1,2), cartons un peu moins fréquents qu'avant mais toujours ×2,5, +5 de fatigue après le match.
+- **Brutal** : l'adversaire hésite (−7 % en attaque, sauf avec La Jambe en face). Prix : ça riposte (charges adverses ×1,2), l'arbitre voit 22 % des coups (normal 15 %, prudent 7 % ; avant 28 %), +5 de fatigue après le match.
 - **Prudent** : −12 % en attaque, +5 % en défense ; prix payé en échange : on vous blesse moins (×0,8), −5 de fatigue (des jambes fraîches au match suivant).
 
 | | avant (match) | après (match) | après (consigne tenue toute la saison) |
@@ -100,7 +100,7 @@ Le bruit d'un lot à l'autre est d'environ ±1,5 point. (Cette mesure compte le 
 - `reputationCoach(S,T)` → `{plan, consigne, bete, rancunier, texte}` (null pour un ami).
 - `tendancesAdv(S,adv,T)`, `noterObs` (interne), `T.obs` (6 derniers matchs, public).
 - Événements : but ou occasion `eclair:true` ; `res.st[i].eclairs`, `butsEclair`, `blocs` (attaques repoussées par le mur).
-- Constantes : `MK`, `CONS_K`, `PLAN_K`, `PEUPLE_K`, `ECO_IA`, `GLOIRE`, `TRESOR`, `BALLET_K`, `VERROU_K`, `OBS_SIG`.
+- Constantes : `MATCH_K`, `CONS_K`, `PLAN_K`, `PEUPLE_K`, `ECO_IA`, `GLOIRE`, `TRESOR`, `BALLET_K`, `VERROU_K`, `OBS_SIG`.
 
 ## Tests
 - 60 parties × 4 saisons (et 80 × 4, 3 lots) sans erreur.
