@@ -1827,7 +1827,7 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   const P=onzeDe(adv).tit.filter(p=>!p.temp),cp=compterPostes(P);const nb={};P.forEach(p=>{nb[p.race]=(nb[p.race]||0)+1});
   const peuple=Object.keys(nb).sort((a,b)=>nb[b]-nb[a])[0]||null;const td=tendancesAdv(S,adv,T);
   const tri=Object.keys(td.p).sort((a,b)=>td.p[b]-td.p[a]);const top=tri[0],p1=td.p[top];
-  const nomP=k=>TACTIQUES[k].secret?(connaitTac(T,k)?'la formation « '+TACTIQUES[k].nom+' »':'une formation spéciale encore inconnue'):ECL_NOMS[k];
+  const nomP=k=>TACTIQUES[k].secret?(connaitTac(T,k)?'la formation « '+TACTIQUES[k].nom+' »':'une formation spéciale encore inconnue'):'le plan « '+TACTIQUES[k].nom+' »';
   const menace=menaceDe(adv);
   /* le conseil : le plan qui rapporte le plus EN MOYENNE contre ces chances (contrer leur plan probable, sans tomber dans ce qui le bat) */
   const gain=k=>tri.reduce((s,x)=>s+td.p[x]*(batT(k,x)?1:batT(x,k)?-1:0),0);
@@ -1838,11 +1838,11 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   if(!td.n)lignes.push('Aucun match d\'eux observé : l\'éclaireur ne juge que sur la composition.');
   else{const I=['contre','sol','aerien','pressing','mur'].filter(k=>td.ind[k]);const sur=td.n>1?'Sur leurs '+td.n+' derniers matchs':'Sur leur dernier match';lignes.push(I.length?sur+' : '+I.map(k=>td.ind[k]).join(' ; ')+(td.ind.genre?' ('+td.ind.genre+')':'')+'.':sur+', rien de marquant : un jeu sans signature.')}
   if(td.ind.schema){const sk=tri.filter(k=>TACTIQUES[k].secret),con=sk.filter(k=>connaitTac(T,k)),inc=sk.length-con.length;lignes.push('Leur composition leur permet '+[con.map(nomP).join(', '),inc?(inc>1?inc+' formations spéciales que vous ne connaissez pas encore':'une formation spéciale que vous ne connaissez pas encore'):''].filter(Boolean).join(' et ')+'.')}
-  if(td.ind.coach)lignes.push('Leur entraîneur a sa réputation : contre les équipes comme la vôtre, il aime '+(TACTIQUES[td.ind.coach].secret?nomP(td.ind.coach):'jouer '+nomP(td.ind.coach))+'.');
-  if(td.ind.aller)lignes.push(td.ind.aller.gagne?'Invaincus lors de votre dernière rencontre, ils referont sans doute la même chose.':'Battus lors de votre dernière rencontre, leur entraîneur est rancunier : il voudra contrer votre plan de ce jour-là.');
+  if(td.ind.coach)lignes.push('Leur entraîneur a sa réputation : contre les équipes comme la vôtre, il aime '+nomP(td.ind.coach)+'.');
+  if(td.ind.aller)lignes.push(td.ind.aller.gagne?'Invaincus lors de votre dernière rencontre, ils referont sans doute la même chose.':(td.ind.aller.t==='equilibre'?'Battus lors de votre dernière rencontre, leur entraîneur est rancunier ; mais votre Équilibré ne se contre pas : il devrait jouer Équilibré lui aussi.':'Battus lors de votre dernière rencontre, leur entraîneur est rancunier : il voudra contrer votre plan de ce jour-là.'));
   if(td.ind.ruse)lignes.push('Ils ont vu votre dernier match (vous jouiez '+TACTIQUES[td.ind.ruse].nom.toLowerCase()+') : un entraîneur rusé chercherait à le contrer.');
   if(td.ind.leader)lignes.push('En tête du classement, ils pourraient fermer le jeu.');
-  lignes.push(p1>=30?'Le plus probable : '+(TACTIQUES[top].secret?nomP(top):'jouer '+nomP(top))+' ('+p1+' chances sur 100).':'Difficile de dire comment ils joueront : '+tri.slice(0,2).map(k=>nomP(k)+' ('+td.p[k]+' %)').join(' ou ')+'.');
+  lignes.push(p1>=30?'Le plus probable : '+nomP(top)+' ('+p1+' chances sur 100).':'Difficile de dire comment ils joueront : '+tri.slice(0,2).map(k=>nomP(k)+' ('+td.p[k]+' %)').join(' ou ')+'.');
   lignes.push(conseil==='equilibre'?'Conseil : rien ne se dégage, l\'Équilibré ne prend aucun risque.':'Conseil : '+TACTIQUES[conseil].nom+' (il contre '+tri.filter(x=>batT(conseil,x)).map(nomP).join(' et ')+').');
   const obs3=(adv.obs||[]).slice(-3),durs=obs3.reduce((s,x)=>s+x.bl+x.cr,0)/Math.max(1,obs3.length);
   const fragiles=P.filter(p=>p.race==='elfe'||p.race==='gobelin').length;
@@ -1852,6 +1852,13 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
     tendances:td.p,indices:td.ind,matchsVus:td.n,probable:p1>=30?top:null,conseil,conseilNom:TACTIQUES[conseil].nom,consigne:cons,lignes,
     fiabilite:Math.min(85,30+10*td.n)};
 }
+/* la réputation d'un entraîneur de l'ordinateur (pour la fiche du club, la gazette ou l'éclaireur) : ses habitudes, publiques. null pour un club d'ami. */
+function reputationCoach(S,T){if(!T||estH(T))return null;const c=coachDe(S,T),G0=Object.keys(c.regles);const cnt={};G0.forEach(g=>{const t=c.regles[g].t;cnt[t]=(cnt[t]||0)+1});
+  const fond=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],bete=G0.find(g=>c.regles[g].t!==fond),nomG={Cogneur:'les équipes de cogneurs',Coureur:'les équipes de coureurs',Passeur:'les équipes de passeurs',equilibre:'les équipes classiques'};
+  const cons=c.regles[G0.find(g=>c.regles[g].t===fond)].c;
+  const t='Chez '+T.court+', l\'entraîneur '+(fond==='equilibre'?'ne prend pas de risques (Équilibré)':'ne jure que par '+(fond==='mur'?'le Mur défensif':fond==='contre'?'la Contre-attaque':fond==='sol'?'le Jeu au sol':fond==='aerien'?'le Jeu aérien':'le Pressing'))
+    +(cons==='brutal'?', et il aime que ça cogne':cons==='prudent'?', en ménageant ses joueurs':'')+'.'+(bete?' Mais contre '+nomG[bete]+', il change de plan.':'')+(c.rancunier?' Rancunier : battez-le à l\'aller, il voudra se venger au retour.':'');
+  return{plan:fond,consigne:cons,bete:bete||null,rancunier:!!c.rancunier,texte:t}}
 /* après le match : pourquoi votre plan a marché ou non (privé au club i ; le nom du plan d'un AMI adverse n'est jamais écrit) */
 function bilanPlan(S,res,i){if(!res||!res.tactique)return null;const o=1-i,t=res.tactique[i],u=res.tactique[o],st=res.st[i]||{},so=res.st[o]||{};
   const advT=S.teams[i===0?res.ext:res.dom],moiT=S.teams[i===0?res.dom:res.ext];
@@ -1920,6 +1927,8 @@ const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
 function prixFin(rang,n){if(!n||n===6)return PRIX_FIN[rang-1]||0;if(rang<1||rang>n)return 0;const x=(rang-1)*5/(n-1),i=Math.floor(x),f=x-i;return Math.round(PRIX_FIN[i]+(i<5?(PRIX_FIN[i+1]-PRIX_FIN[i])*f:0))}
 const DROITS_TV=4;
+const TRESOR={seuil:500,textes:['Les supporters râlent : « '+'{or} po dans les caisses, et on joue avec des bouts de ficelle ! Construisez quelque chose ! »','Un tag sur le mur du stade : « Le trésor dort, la tribune pleure ». La ferveur baisse un peu ({or} po en caisse).','L\'Écho du Gourdin ironise : « Le club le plus riche du quartier ({or} po) investit… dans un coffre plus grand. » Les supporters grognent.']};
+const vr0=(L,k)=>L[Math.abs(k||0)%L.length];
 /* Labo 10/10 (économie) : le prix de la gloire. Un club populaire paie ses joueurs plus cher (ils savent ce qu'ils valent) : jusqu'à +20 % à 100 de popularité.
    Pas de règle à apprendre : la hausse apparaît dans la liste des salaires de l'intersaison. */
 const GLOIRE={dès:50,pente:1/250};
@@ -2452,6 +2461,8 @@ function bilanClub(S,moi,x){
   // ferveur du public
   const avant=moi.pop;let dp=bm>be?3:bm===be?1:-2;if(bm>=3)dp++;if(monMatch.st[i].blInfl>=2)dp++;if(mortsMatch)dp+=2;if(monMatch.st[i].scandale)dp-=4;
   if(dp<0&&nivStade(moi,'buvette')>=2)dp+=1;dp+=popRev;if(monMatch.idole&&monMatch.idole[i])dp+=1;
+  /* Labo 10/10 (économie) : le trésor qui dort. Au-delà de TRESOR.seuil po en caisse, les supporters râlent (−1 de popularité un match sur deux) : l'argent est fait pour servir. */
+  if(moi.or>TRESOR.seuil&&!x.amical&&(jour%2===1)){dp-=1;infirmerie.push(vr0(TRESOR.textes,jour+moi.id).replace('{or}',moi.or))}
   moi.pop=clamp(moi.pop+dp,5,100);
   // dettes
   let vente=null;
