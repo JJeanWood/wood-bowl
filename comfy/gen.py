@@ -15,7 +15,8 @@ def prompt(k):
   if f: t+="Keep her hair, braids and feminine silhouette so she is clearly a woman. "
   t+=("Keep exactly the same art style as the original image: the same fine ink line work, the same subtle shading, the same muted vintage color palette, the same background, framing and pose, "
       "the same helmet design and the same shoulder pads. 1980s trading card illustration. No text, no border, no frame.")
-  if tour>=2: t+=" Do not add thick outlines or flat saturated colors; do not change the background color."
+  if tour>=2: t+=(" Important: remove all skin, muscle and flesh from the neck, arms and hands: show only bare skeletal arm bones (two thin bones per forearm, visible elbow joints) and bony skeletal fingers."
+                 " The picture stays full bleed to the very edges exactly like the original: do not add any border, frame, margin or rounded card edge. Do not add thick outlines or flat saturated colors.")
   return t
 for k,img in REF.items():
   W={

@@ -1,0 +1,173 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "20": {
+  "class_type": "VHS_LoadImagePath",
+  "inputs": {
+   "image": "https://raw.githubusercontent.com/jjeanwood/wood-bowl/main/img/humain_fs6.jpg",
+   "custom_width": 0,
+   "custom_height": 0
+  }
+ },
+ "21": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "20",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": 1024,
+   "height": 1024,
+   "crop": "center"
+  }
+ },
+ "6": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "prompt": "Transform this American football player into an undead skeleton player. Replace her face and head with a bare bone skull with glowing green eye sockets and grinning teeth, inside the same helmet. Her neck, arms and hands become bare yellowed bones: no skin and no flesh anywhere. The jersey is the same but slightly torn and dirty. The player is the team quarterback; if a football is visible keep it, held by bony skeletal fingers. Keep her hair, braids and feminine silhouette so she is clearly a woman. Keep exactly the same art style as the original image: the same fine ink line work, the same subtle shading, the same muted vintage color palette, the same background, framing and pose, the same helmet design and the same shoulder pads. 1980s trading card illustration. No text, no border, no frame. Important: remove all skin, muscle and flesh from the neck, arms and hands: show only bare skeletal arm bones (two thin bones per forearm, visible elbow joints) and bony skeletal fingers. The picture stays full bleed to the very edges exactly like the original: do not add any border, frame, margin or rounded card edge. Do not add thick outlines or flat saturated colors.",
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "21",
+    0
+   ]
+  }
+ },
+ "7": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "prompt": "",
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "21",
+    0
+   ]
+  }
+ },
+ "8": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "21",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "12": {
+  "class_type": "RepeatLatentBatch",
+  "inputs": {
+   "samples": [
+    "8",
+    0
+   ],
+   "amount": 2
+  }
+ },
+ "9": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "6",
+    0
+   ],
+   "negative": [
+    "7",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ],
+   "seed": 31206,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "10": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "11": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "10",
+    0
+   ],
+   "filename_prefix": "wb_squelette2_passeur_f_t2"
+  }
+ }
+}
