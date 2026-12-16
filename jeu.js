@@ -2236,11 +2236,11 @@ function blocEclaireur(moi,adv){let h='';
       const L=(brut||[]).filter(t=>!precis.test(t));let tete='',c=null,cons='';
       if(strat){const rp=S.rapport,lu=rp&&rp.tacPrediction&&rp.tacPrediction!=='?'&&!rp.inconnue&&TACTIQUES[rp.tacPrediction]?rp.tacPrediction:null;
         const T0=r.tendances||{},tri=Object.keys(T0).sort((a,b)=>T0[b]-T0[a]),pred=lu||tri[0]||null,pc=pred&&!lu?T0[pred]:null;
-        const nomE=k=>connaitTac(moi,k)?nomCourt(k):'une formation inconnue';
+        const nomE=k=>connaitTac(moi,k)?nomTacPour(moi,k):'une formation inconnue';
         c=pred&&couleurPlan(pred)&&pred!=='chaos'?(TACTIQUE_IDS.find(k=>!TACTIQUES[k].secret&&batT(k,pred)&&tacDispo().includes(k))||'equilibre'):'equilibre';
         cons='<p class="ecl-strat"><b>Votre stratège :</b> '+(pred?'ils devraient jouer <b>'+esc(nomE(pred).toLowerCase())+'</b>'+(pc?' ('+pc+' chances sur 100)':lu?' (sa lecture du match)':'')+'. ':'leur plan reste flou. ')
-          +(c==='equilibre'?(pred?'Rien de votre roue ne le contre sans risque : l\'Équilibré.':'Dans le doute, l\'Équilibré.'):'Pour les contrer : <b>'+esc(nomCourt(c))+'</b> (+'+PCT_CONTRE+' %).')+'</p>';
-        tete=pred?'ils devraient jouer '+esc(nomE(pred).toLowerCase())+(c!=='equilibre'?' · conseil : '+esc(nomCourt(c).toLowerCase()):''):'plan flou'}
+          +(c==='equilibre'?(pred?'Rien de votre roue ne le contre sans risque : l\'Équilibré.':'Dans le doute, l\'Équilibré.'):'Pour les contrer : <b>'+esc(nomTacPour(moi,c))+'</b> (+'+PCT_CONTRE+' %).')+'</p>';
+        tete=pred?'ils devraient jouer '+esc(nomE(pred).toLowerCase())+(c!=='equilibre'?' · conseil : '+esc(nomTacPour(moi,c).toLowerCase()):''):'plan flou'}
       else{tete=pl(L.length,'indice')+' · sans stratège, pas de pronostic';
         cons='<p class="ecl-strat">L\'éclaireur rapporte ce qu\'il a vu, pas ce qu\'ils joueront. <b>Un stratège</b> en tirerait leur plan probable et le plan qui le contre. <button class="lien" data-act="vue-club" data-v="staff">Encadrement</button></p>'}
       const ok=c&&c!==(S.choix.tactique||'equilibre');
