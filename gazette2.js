@@ -157,7 +157,7 @@ const IMPERS=/\b([Ii]l)( (?:était temps|est temps|faisait|fait (?:froid|chaud|b
 function auFeminin(t){
   t=t.replace(IMPERS,(m,a,b)=>(a==='Il'?'§I':'§i')+b);
   t=t.replace(/s'il\b/g,'§S');
-  t=t.replace(/\bIl\b/g,'Elle').replace(/\bil\b/g,'elle').replace(/\blui-même\b/g,'elle-même').replace(/\bSeul\b/g,'Seule');
+  t=t.replace(/(^|[^\wÀ-ÿŒœ'-])Il(?![\wÀ-ÿ])/g,'$1Elle').replace(/(^|[^\wÀ-ÿŒœ'])il(?![\wÀ-ÿ])/g,'$1elle').replace(/-il(?![\wÀ-ÿ])/g,'-elle') /* LABO 10/10 (t2) : pas dans « Mauvais-Œil » */.replace(/\blui-même\b/g,'elle-même').replace(/\bSeul\b/g,'Seule');
   PART_F.forEach(w=>{const f=FEM_IRR[w]||(w.endsWith('é')||w.endsWith('i')||w.endsWith('u')||w.endsWith('t')||w.endsWith('l')?w+'e':w.endsWith('s')?w+'e':w);t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])'+w+'(?=[ .,!;:]|$)','g'),(x,a)=>a+f)}); /* LABO 10/10 (t2) : \\b ne marche pas devant « é » */
   t=t.replace(/§I/g,'Il').replace(/§i/g,'il').replace(/§S/g,"s'il");
   return t.replace(/\bce joueur\b/g,'cette joueuse').replace(/\bun joueur\b/g,'une joueuse');
