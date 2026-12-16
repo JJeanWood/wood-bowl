@@ -116,10 +116,11 @@ function phraseEvt(S,res,e,prev){
     if(a+b===1)k='ctx_ouvre';else if(nous===eux)k='ctx_egalise';else if(nous===eux+1&&prev.nous===prev.eux)k=e.m>=70?'ctx_tardif':'ctx_avantage';else if(nous>eux)k='ctx_ecart';else k='ctx_reduit';
     t+=' '+ph(S,k,Object.assign(o,{s:sc}));
   }
-  if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.','Il le cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
+  const fJ=typeof sexeDe==='function'&&sexeDe(S,e.j)==='f',eJ=fJ?'e':''; /* LABO 10/10 (t2) : « l' » désigne l'auteur du coup */
+  if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.',(fJ?'Elle':'Il')+' '+(typeof sexeDe==='function'&&sexeDe(S,e.v)==='f'?'la':'le')+' cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
   if(e.susp)t+=" C'est son troisième jaune de la saison : suspendu au prochain match.";
   /* LABO : les rancunes et le supporter fou */
-  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?pick(['Il n\'avait pas oublié : '+e.v+' l\'avait envoyé à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.']):pick(['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.']));
+  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?pick([(fJ?'Elle':'Il')+' n\'avait pas oublié : '+e.v+' l\'avait envoyé'+eJ+' à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+eJ+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.']):pick(['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.']));
   if(e.k==='supporter'&&e.sup)t+=' Le score en reste là : '+e.sup[0]+' – '+e.sup[1]+'.';
   if(e.r)t+=' '+remplir(choisir(S,'remplacant',REMPLACANT),{r:e.r});else if(e.r===null&&['blesse','grave','mort'].includes(e.k))t+=' '+choisir(S,'personne',PERSONNE);
   return t;
@@ -426,18 +427,26 @@ function verbePl(v){if(VERBES_PL[v])return VERBES_PL[v];
 function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
   /* contractions et élisions (les noms et prénoms commencent par une majuscule) */
   t=t.replace(/\bd'Les\b/g,'des').replace(/\bd'Le /g,'du ').replace(/\bqu'Les\b/g,'que Les').replace(/\bqu'Le /g,'que Le ')
-    .replace(/\bde Les\b/g,'des').replace(/\bDe Les\b/g,'Des').replace(/\bà Les\b/g,'aux').replace(/\bÀ Les\b/g,'Aux')
-    .replace(/\bde Le /g,'du ').replace(/\bDe Le /g,'Du ').replace(/\bà Le /g,'au ').replace(/\bÀ Le /g,'Au ')
+    .replace(/\bde Les\b/g,'des').replace(/\bDe Les\b/g,'Des').replace(/(^|[^\wÀ-ÿ])à Les\b/g,'$1aux').replace(/(^|[^\wÀ-ÿ])À Les\b/g,'$1Aux')
+    .replace(/\bde Le /g,'du ').replace(/\bDe Le /g,'Du ').replace(/(^|[^\wÀ-ÿ])à Le /g,'$1au ').replace(/(^|[^\wÀ-ÿ])À Le /g,'$1Au ')
     .replace(/\b(les|des|aux) Les\b/g,'$1').replace(/\b(le|du|au) Le /g,'$1 ').replace(/\b(la) La /g,'$1 ')
     .replace(/\b([Dd]e|[Qq]ue|[Jj]usque|[Ll]orsque|[Pp]uisque) ([AEIOUÉÈÊÂÎÔÛ])/g,(m,a,b)=>a.slice(0,-1)+"'"+b);
   /* accord du verbe après un nom de club pluriel */
   const N=new Set();(S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(n&&pluriel(n))N.add(n)})});
   N.forEach(n=>{const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')((?:\\s+(?:ne|n\'|se|s\'|y|en|lui|leur|l\'|qui))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
-    t=t.replace(re,(m,av,nom,cl,v)=>{const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
+    t=t.replace(re,(m,av,nom,cl,v,off,tout)=>{if(/(?:^|[^\wÀ-ÿ])(?:de|des|du|à|au|aux|et|entre|contre|chez|pour|sur|par|avec|face à|devant|derrière|sans|vers|un|le|la|les|battre|bat|reçoit|recevez|affronte|affronter)\s*$/i.test(tout.slice(Math.max(0,off-14),off+av.length)))return m; /* LABO 10/10 (t2) : le nom n'est pas le sujet */
+      const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
   /* participe en fin de groupe (« Les Gros Bras humilié » → « humiliés », « La Horde humilié » → « humiliée ») */
   (S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(!n)return;const pl=pluriel(n),fe=/^La\s/.test(n);if(!pl&&!fe)return;
     const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')\\s+([a-zàâçéèêëîïôûùüÿœ-]+é)(?=$|[\\s]*[,.;:!?»"])','g');
     t=t.replace(re,(m,av,nom,p)=>av+nom+' '+p+(fe?'e':'')+(pl?'s':''))})});
+  /* LABO 10/10 (t2) : article en minuscule au milieu d'une phrase (« chez les Tanneurs de Groslard »), et rien devant un duel (« un Gourdins Fous – Trouvase ») */
+  t=t.replace(/\bde les (?=[A-ZÀ-Ý])/g,'des ').replace(/\bDe les (?=[A-ZÀ-Ý])/g,'Des ').replace(/(^|[^\wÀ-ÿ])à les (?=[A-ZÀ-Ý])/g,'$1aux ').replace(/(^|[^\wÀ-ÿ])À les (?=[A-ZÀ-Ý])/g,'$1Aux ')
+    .replace(/\bde le (?=[A-ZÀ-Ý])/g,'du ').replace(/(^|[^\wÀ-ÿ])à le (?=[A-ZÀ-Ý])/g,'$1au ');
+  (S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{const m=n&&n.match(/^(Les |Le |La |L')(.+)$/);if(!m)return;
+    t=t.replace(new RegExp('(?<=[a-zà-ÿ0-9,;)] )'+echapRe(n)+'(?=\\s+(\\d+\\s+)?[–-]\\s)','g'),m[2]).replace(new RegExp('(?<=(?:^|[^\\wÀ-ÿ])(?:un|le|choc|rencontre|duel|derby) )'+echapRe(n),'g'),m[2])
+     .replace(new RegExp('(?<=[a-zà-ÿ0-9,;:)] )'+echapRe(n)+'(?![\\wÀ-ÿ])','g'),m[1].toLowerCase()+m[2])})});
+  if(typeof accordsFem==='function')t=accordsFem(S,t);
   return t}
 function corrigerObjet(S,o,vus){if(!o||typeof o!=='object')return o;vus=vus||new Set();if(vus.has(o))return o;vus.add(o);
   if(Array.isArray(o)){for(let k=0;k<o.length;k++){if(typeof o[k]==='string')o[k]=corrigerClubs(S,o[k]);else corrigerObjet(S,o[k],vus)}return o}

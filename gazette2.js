@@ -158,19 +158,47 @@ function auFeminin(t){
   t=t.replace(IMPERS,(m,a,b)=>(a==='Il'?'§I':'§i')+b);
   t=t.replace(/s'il\b/g,'§S');
   t=t.replace(/\bIl\b/g,'Elle').replace(/\bil\b/g,'elle').replace(/\blui-même\b/g,'elle-même').replace(/\bSeul\b/g,'Seule');
-  PART_F.forEach(w=>{const f=FEM_IRR[w]||(w.endsWith('é')||w.endsWith('i')||w.endsWith('u')||w.endsWith('t')||w.endsWith('l')?w+'e':w.endsWith('s')?w+'e':w);t=t.replace(new RegExp('\\b'+w+'(?=[ .,!;:]|$)','g'),f)});
+  PART_F.forEach(w=>{const f=FEM_IRR[w]||(w.endsWith('é')||w.endsWith('i')||w.endsWith('u')||w.endsWith('t')||w.endsWith('l')?w+'e':w.endsWith('s')?w+'e':w);t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])'+w+'(?=[ .,!;:]|$)','g'),(x,a)=>a+f)}); /* LABO 10/10 (t2) : \\b ne marche pas devant « é » */
   t=t.replace(/§I/g,'Il').replace(/§i/g,'il').replace(/§S/g,"s'il");
   return t.replace(/\bce joueur\b/g,'cette joueuse').replace(/\bun joueur\b/g,'une joueuse');
 }
+/* LABO 10/10 (t2) : une joueuse face à un joueur : on n'accorde que les tournures dont on sait qui elles désignent ({j} : l'auteur, {v} : la victime) */
+function accordsMixtes(t,fj,fv){if(fj)t=t.replace(/dit-il\b/g,'dit-elle').replace(/Quand il revient/g,'Quand elle revient').replace(/qui jure qu'il visait/g,'qui jure qu\'elle visait').replace(/Il le cherchait/g,'Elle le cherchait');
+  if(fv)t=t.replace(/ et le secoue/g,' et la secoue').replace(/On le reverra/g,'On la reverra').replace(/s'il a de la famille/g,'si elle a de la famille').replace(/Sonné, /g,'Sonnée, ').replace(/(Il|Elle) le cherchait/g,'$1 la cherchait');
+  return t}
+/* LABO 10/10 (t2) : relecture des accords au féminin sur tous les textes de la gazette (passe finale, sans hasard).
+   1. collé au nom d'une joueuse : « Kettla la Têtue est évacué » → « évacuée », « Rikika : blessé » → « blessée » ;
+   2. phrase qui commence par une joueuse : « …, qui l'a blessé » → « blessée » ;
+   3. phrase où toutes les personnes nommées sont des joueuses (et rien d'autre qui puisse être « il ») : « dit-il » → « dit-elle », etc. */
+const _femCache=new WeakMap();
+function nomsSexes(S){const cle=(S.saison||0)+'|'+(S.jour||0)+'|'+(S.teams||[]).length;let c=_femCache.get(S);if(c&&c.cle===cle)return c;
+  const F=new Set(),M=new Set();(S.teams||[]).forEach(T=>(T.joueurs||[]).forEach(p=>{if(p&&p.nom)(p.sexe==='f'?F:M).add(p.nom)}));(S.morts||[]).forEach(p=>{if(p&&p.nom)(p.sexe==='f'?F:M).add(p.nom)});
+  if(S._sexe)Object.keys(S._sexe).forEach(n=>(S._sexe[n]==='f'?F:M).add(n));
+  const pm=new Set([...M].map(n=>n.split(' ')[0]));const pf=[...F].map(n=>n.split(' ')[0]).filter(x=>x.length>=3&&!pm.has(x));
+  const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  c={cle,F:[...F].sort((a,b)=>b.length-a.length),M:[...M],re:F.size?new RegExp('('+[...F].concat(pf).sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![\\wÀ-ÿ])'):null,reM:M.size?new RegExp('(^|[^\\wÀ-ÿ])('+[...M].concat([...pm].filter(x=>x.length>=3)).map(esc).join('|')+')(?![\\wÀ-ÿ-])'):null};
+  _femCache.set(S,c);return c}
+const PART_RE=PART_F.concat(['marqué','cogné','touché','remplacé','chargé','visé','oublié','pris','lâché','vendu','acheté','prêté','titularisé','élu','nommé','surnommé']).filter(w=>!/ /.test(w)).sort((a,b)=>b.length-a.length).join('|');
+const femW=w=>FEM_IRR[w]||(w==='prêt'?'prête':w.endsWith('s')||/[éiutl]$/.test(w)?w+'e':w);
+const AUTRES_IL=/\b(arbitre|entraîneur|coach|kiné|public|ballon|président|sponsor|médecin|journaliste|Barnabus|Gaspard|chroniqueur|supporter|cuisinier|loup|troll|dieu|Krom)\b/i;
+function accordsFem(S,t){if(typeof t!=='string'||t.length<6)return t;let c;try{c=nomsSexes(S)}catch(e){return t}if(!c.re||!c.re.test(t))return t;
+  return t.split(/(?<=[.!?…])\s+/).map(ph=>{const m=ph.match(c.re);if(!m)return ph;
+    const tous=[...new Set((ph.match(new RegExp(c.re.source,'g'))||[]))];
+    tous.forEach(n=>{const reAdj=new RegExp('('+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')((?:,| :| est| a été| était| soit| sera| sort| reste| finit| repart| file)?(?: (?:gravement|légèrement|sérieusement|vite|encore|déjà|bien))? )('+PART_RE+')(?![\\wÀ-ÿ])','g');
+      ph=ph.replace(reAdj,(x,n,mid,w)=>n+mid+femW(w))});
+    if(ph.indexOf(m[1])===0)ph=ph.replace(/(qui l'a (?:gravement )?)(blessé|envoyé|sorti)(?![\wÀ-ÿ])/g,(x,a,w)=>a+w+'e').replace(/(a payé pour ce qu')il /g,'$1elle ');
+    tous.forEach(n=>{ph=ph.replace(new RegExp('([Jj])oueur '+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'$1oueuse '+n)});
+    if(!(c.reM&&c.reM.test(ph))&&!AUTRES_IL.test(ph)&&!/Quelqu'un|[Cc]hacun|[Pp]ersonne ne/.test(ph)&&/(^|[^\wÀ-ÿ])([Ii]l|lui-même)(?![\wÀ-ÿ])|-il\b/.test(ph))ph=auFeminin(ph);
+    return ph}).join(' ')}
 (function(){
   const base=phraseEvt;
   phraseEvt=function(S,res,e,prev){
     const t=base(S,res,e,prev);
-    const sj=sexeDe(S,e.j),autres=[e.v,e.f].filter(Boolean).map(n=>sexeDe(S,n));
+    const sj=sexeDe(S,e.j),autres=[e.v,e.f].filter(Boolean).filter(n=>!/^(un|une|le|la) /.test(n)).map(n=>sexeDe(S,n));
     /* on n'accorde que si toutes les personnes nommées sont des joueuses, pour ne pas fausser un « il » qui désigne l'autre */
     if(sj==='f'&&autres.every(x=>x==='f'))return auFeminin(t);
     if(!e.j&&e.v&&sexeDe(S,e.v)==='f')return auFeminin(t);
-    return t;
+    return accordsMixtes(t,sj==='f',!!e.v&&sexeDe(S,e.v)==='f');
   };
 })();
 
@@ -803,11 +831,11 @@ function recitsHTML(r){
   if(r.fils.length&&r.enCours&&r.enCours.length)h+='<p class="petit">Toujours en cours : '+r.enCours.map(E).join(', ')+'.</p>';
   if(r.riv.length||r.avenir){h+='<h3>Rivalités</h3>';
     h+=r.riv.map(x=>'<p class="riv-l '+x.k+(x.moi?' moi':'')+'"><span class="riv-ico" aria-hidden="true">'+({nait:'⚔',venge:'✊',tient:'🛡',nul:'＝',monte:'🔥'}[x.k]||'⚔')+'</span><span>'+E(x.t)+'</span></p>').join('');
-    if(r.avenir){const a=r.avenir;h+='<div class="encadre revanche-gz"><h3>Match de revanche · journée '+a.jour+'</h3><p>'+(a.nous?'Contre <b>'+E(a.adv)+'</b>, l\'heure de la revanche ('+E(a.txt)+'). Si vous gagnez : <b>+'+a.po+' po</b> et <b>+'+a.pop+' de ferveur</b>.':'<b>'+E(a.adv)+'</b> veut sa revanche ('+E(a.txt)+'). Si vous tenez bon et gagnez encore : <b>+'+a.po+' po</b> et <b>+'+a.pop+' de ferveur</b>.')+'</p></div>'}}
+    if(r.avenir){const a=r.avenir;h+='<div class="encadre revanche-gz"><h3>Match de revanche · journée '+a.jour+'</h3><p>'+(a.nous?'Contre <b>'+E(a.adv)+'</b>, l\'heure de la revanche ('+E(a.txt)+'). Si vous gagnez : <b>+'+a.po+' po</b> et <b>+'+a.pop+' de ferveur</b>.':'<b>'+E(a.adv)+'</b> veut sa revanche ('+E(a.txt)+'). Si vous tenez bon et l\'emportez : <b>+'+a.po+' po</b> et <b>+'+a.pop+' de ferveur</b>.')+'</p></div>'}}
   return h}
 /* le bandeau d'avant-match */
 function blocRevanche(moi,adv){if(!S||S.phase!=='saison')return'';const x=revancheEntre(S,moi.id,adv.id);if(!x)return'';const nous=x.vn===moi.nom,g=rcPrime(S,nous?'venge':'tient');
-  return'<section class="bloc"><div class="panneau revanche-bloc"><b class="rev-titre">⚔ Match de revanche !</b><p>'+(nous?'Ils vous doivent quelque chose : '+esc(x.txt)+'. ':''+esc(adv.court)+' vous en veut : '+esc(x.txt)+'. ')+'</p><p class="note" style="margin:0">Enjeu : '+(nous?'si vous gagnez, prime de revanche de <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b>.':'si vous gagnez encore, <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b> pour avoir tenu bon.')+' Le match lui-même se joue normalement.</p></div></section>'}
+  return'<section class="bloc"><div class="panneau revanche-bloc"><b class="rev-titre">⚔ Match de revanche !</b><p>'+(nous?'Ils vous doivent quelque chose : '+esc(x.txt)+'. ':''+esc(adv.court)+' vous en veut : '+esc(x.txt)+'. ')+'</p><p class="note" style="margin:0">Enjeu : '+(nous?'si vous gagnez, prime de revanche de <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b>.':'si vous l\'emportez, <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b> pour avoir tenu bon.')+' Le match lui-même se joue normalement.</p></div></section>'}
 /* la section « Rivalités » d'une fiche de club (la vôtre, onglet Club › Stade ; celle d'un adversaire, en fenêtre) */
 function rivalitesCorps(T,moiId){const R=rivalitesDe(S,T);const E=esc;let h='';
   if(!R.clubs.length&&!R.revanches.length&&!R.duels.length)return'<p class="note" style="margin:0">Aucune rivalité pour l\'instant. Elles naissent toutes seules : une vedette blessée, deux défaites contre le même club, un match perdu d\'un rien…</p>';
