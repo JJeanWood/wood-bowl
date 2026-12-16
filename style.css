@@ -2774,3 +2774,9 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .e-compacte .e-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:none}
 .barre-jouer .gros .pret-res{display:block;font-family:var(--etroit,inherit);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.9;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .lg-prochain .pret-res{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.m-eclaireur .m-ecl{margin:0 0 8px;padding:8px 12px}.m-eclaireur .m-ecl summary{cursor:pointer;list-style:none}.m-eclaireur .m-ecl summary::-webkit-details-marker{display:none}
+.m-eclaireur .m-ecl summary::before{content:"▸ ";color:var(--or)}.m-eclaireur .m-ecl[open] summary::before{content:"▾ "}
+.m-eclaireur .m-ecl summary small{opacity:.8;font-size:12px}.m-eclaireur .m-ecl ul{margin:6px 0 4px;padding-left:18px}.m-eclaireur .m-ecl p{margin:6px 0}
+.m-eclaireur .m-ecl summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.m-eclaireur .m-ecl summary .t{display:inline;margin:0;padding:0;border:0;font-size:13.5px}.m-eclaireur .m-ecl summary .t::before{display:none}
+.m-eclaireur .m-ecl summary::before{order:-1}

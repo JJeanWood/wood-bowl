@@ -883,7 +883,7 @@ function flecheCompare(p,vu){const moi=moiT();if(!moi)return'';const v=notePoste
 /* 16/12 : une légende au marché se voit en clair dans la liste (mot « Légende » et son pouvoir, expliqué d'un toucher) */
 function legLigne(p){if(!p||!p.leg)return'';const P=(typeof POUVOIRS!=='undefined'&&p.pv&&POUVOIRS[p.pv])||null;return'<span class="lm-leg"'+(P?aide(P.nom+' : '+P.desc):'')+'>✦ Légende'+(P?' · '+esc(P.nom):'')+'</span>'}
 function ligneMarche(p){const prix=prixMarche(S,p),v=p.vu||p;
-  return'<button class="ligne-marche'+(p.leg||p.espece?' leg':'')+'" data-act="ouvrirMarche" data-id="'+p.id+'"><span class="lm-img '+cad(p,p.vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b>'+cranes(p.id)+'<small>'+p.poste+' · '+nomPeuple(p)+' · '+ageCourt(p)+(p.coeur?' · coup de cœur':'')+(p.rumeur?' · <span style="color:var(--or)">la rumeur disait vrai</span>':'')+'</small>'+legLigne(p)+flecheCompare(p,p.vu)+'</span><span class="lm-n"><b>'+notePoste(p,v)+'</b><small>poste</small></span><span class="lm-p">'+(prix?prix+' po':'Gratuit')+'</span></button>'}
+  return'<button class="ligne-marche'+(p.leg||p.espece?' leg':'')+'" data-act="ouvrirMarche" data-id="'+p.id+'"><span class="lm-img '+cad(p,p.vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b>'+cranes(p.id)+'<small>'+p.poste+' · '+nomPeuple(p)+(notesDetaillees()||(p.age||25)>=30?' · '+ageCourt(p):'')+(p.coeur?' · coup de cœur':'')+(p.rumeur?' · <span style="color:var(--or)">la rumeur disait vrai</span>':'')+'</small>'+legLigne(p)+flecheCompare(p,p.vu)+'</span><span class="lm-n"><b>'+notePoste(p,v)+'</b><small>poste</small></span><span class="lm-p">'+(prix?prix+' po':'Gratuit')+'</span></button>'}
 function filtresMarche(){
   const sel=(v,cur,L)=>'<select data-act="filtreSel" data-v="'+v+'">'+L.map(([k,l])=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   return'<div class="filtres trois"><label>Poste '+sel('poste',filtre,[['tous','Tous']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])))+'</label>'
@@ -2165,8 +2165,14 @@ function notionAPresenter(){if(!decSolo())return null;const vus=S.notionsVues||[
    s'affichent seulement si le moteur fournit rapportEclaireur(S,moi,adv) / explicationPlan(S,moi) (texte, HTML ou liste de lignes) */
 function lignesDe(x){if(!x)return'';if(Array.isArray(x))return x.length?'<ul class="raisons">'+x.map(l=>'<li>'+(typeof l==='string'?l:esc(l.t||l.texte||''))+'</li>').join('')+'</ul>':'';if(typeof x==='object')return lignesDe(x.lignes||x.L||[x.t||x.texte||'']);return'<p>'+x+'</p>'}
 function blocEclaireur(moi,adv){let h='';
-  try{if(typeof rapportEclaireur==='function'){const x=lignesDe(rapportEclaireur(S,moi,adv));if(x)h+='<details class="panneau m-ecl"><summary><span class="t">🔭 Rapport d\'éclaireur</span></summary>'+x+'</details>'}}catch(e){}
-  try{const f=typeof explicationPlan==='function'?explicationPlan:typeof pourquoiPlan==='function'?pourquoiPlan:null;if(f&&(S.jour||0)>0){const x=lignesDe(f(S,moi));if(x)h+='<details class="panneau m-ecl"><summary><span class="t">Votre plan, la semaine dernière</span></summary>'+x+'</details>'}}catch(e){}
+  try{if(typeof rapportEclaireur==='function'){const r=rapportEclaireur(S,moi,adv),x=r&&lignesDe(r.lignes||r);
+    if(x){const c=r.conseil,ok=c&&c!==(S.choix.tactique||'equilibre')&&tacDispo().includes(c);
+      h+='<details class="panneau m-ecl"><summary><span class="t">🔭 Rapport d\'éclaireur</span>'+(r.conseilNom?' <small>conseil : '+esc(r.conseilNom.toLowerCase())+(r.fiabilite?' · fiable à '+r.fiabilite+' %':'')+'</small>':'')+'</summary>'+x
+        +(ok?'<div class="ligne-boutons"><button class="discret or" data-act="tactique" data-v="'+esc(c)+'">Jouer '+esc(nomTacPour(moi,c).toLowerCase())+'</button></div>':'')+'</details>'}}}catch(e){}
+  /* après un match : « votre plan, la semaine dernière » (le bilan privé du moteur, s'il existe) */
+  try{const g=(S.gazettes||[])[S.gazettes.length-1],b=g&&g.pourquoi&&g.pourquoi.plan;
+    const f=!b&&(typeof explicationPlan==='function'?explicationPlan:null),x=b?'<p><b>'+esc(b.verdict||'')+'</b></p>'+lignesDe(b.lignes||[])+(b.conseil?'<p class="note">'+esc(b.conseil)+'</p>':''):f?lignesDe(f(S,moi)):'';
+    if(x&&(S.jour||0)>0)h+='<details class="panneau m-ecl"><summary><span class="t">Votre plan, la semaine dernière</span>'+(b&&b.verdict?' <small>'+esc(b.verdict.toLowerCase().replace(/\.$/,''))+'</small>':'')+'</summary>'+x+'</details>'}catch(e){}
   return h?'<section class="bloc m-eclaireur">'+h+'</section>':''}
 /* LABO 10/10 : ce qui est réglé, en une ligne, sous « Jouer la journée » (plan · consigne · titulaires · entraînement) */
 function resumePret(){try{const moi=moiT(),c=S.choix||{},T=TACTIQUES[c.tactique||'equilibre'];const n=fmtPlaces(places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp)));
