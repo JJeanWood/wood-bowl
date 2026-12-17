@@ -366,7 +366,7 @@ const CONSIGNES={prudent:'On ferme : l\'arbitre a leurs brutes à l\'œil, la d�
 const NOM_CONSIGNE={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const CITATIONS=[["« J'ai rêvé de ce match cette nuit. Faites-moi confiance. »","« Mon petit doigt me dit des choses. Il se trompe parfois. »"],["« J'ai jeté un œil à leurs derniers matchs, entre deux chopes. »","« Rien de sûr, mais je sens quelque chose. »"],["« J'ai mes informateurs à la buvette adverse. »","« Le vent tourne, et je sais dans quel sens. »"],["« J'ai lu leurs carnets d'entraînement. Ne me demandez pas comment. »","« Tout est écrit. Il suffit de savoir lire les bleus. »"],["« Je connais ce match. Je l'ai déjà gagné trois fois dans ma tête. »","« Ils ne le savent pas encore, mais ils ont déjà perdu. »"]];
 /* ce qui fait dire au stratège ce qu'il dit */
-const DIT_TAC=t=>!t||t==='?'||!TACTIQUES[t]?'un plan tenu secret':nomTacPour(moiT(),t).toLowerCase(); /* LABO 10/10 (t3) : le plan d'un ami ne sort jamais du serveur */
+const DIT_TAC=t=>!t||t==='?'||!TACTIQUES[t]?'une formation inconnue':nomTacPour(moiT(),t).toLowerCase();
 function raisonsHTML(r){
   const L=[];
   if(r.vide)L.push('Aucun match à étudier : il se fie à leur réputation.');
@@ -384,7 +384,7 @@ function rapportHTML(adv){
     +'<li>Ils devraient jouer de façon <b>'+NOM_CONSIGNE[r.prediction]+'</b>.</li>'
     +(r.pot!==null?'<li>Pot-de-vin adverse : <b>'+(r.pot?'probable':'peu probable')+'</b>.</li>':'')
     +(men?'<li>Homme à surveiller : <b>'+esc(men.nom)+'</b> ('+men.poste.toLowerCase()+', '+pl(men.sb,'but')+' cette saison).</li>':'')
-    +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+(r.inconnue?'une formation inconnue'+(r.genre?', plutôt '+r.genre:''):nomTacPour(moi,r.tacPrediction).toLowerCase())+'</b>'+(r.devine?' (il l\'a reconnue : un schéma secret, notez-le dans votre carnet)':'')+(r.inconnue?(r.tacConseil?'. Il a une idée de la parade':'. Il ne sait pas comment la contrer'):'')+(r.maitAdv?'. C\'est leur signature : ils la jouent les yeux fermés':'')+(clubAmi(adv)?'. Leur plan est tenu secret : il le devine à leur jeu':'')+'.</li>':'')
+    +(r.tacPrediction?'<li>Plan de jeu adverse attendu : <b>'+(r.inconnue?'une formation inconnue'+(r.genre?', plutôt '+r.genre:''):nomTacPour(moi,r.tacPrediction).toLowerCase())+'</b>'+(r.devine?' (il l\'a reconnue : un schéma secret, notez-le dans votre carnet)':'')+(r.inconnue?(r.tacConseil?'. Il a une idée de la parade':'. Il ne sait pas comment la contrer'):'')+(r.maitAdv?'. C\'est leur signature : ils la jouent les yeux fermés':'')+'.</li>':'')
     +((r.froids||[]).map(id=>moi.joueurs.find(p=>p.id===id)).filter(Boolean).length?'<li>Dans le vestiaire : <b>'+listeEt((r.froids||[]).map(id=>moi.joueurs.find(p=>p.id===id)).filter(Boolean).map(p=>esc(p.nom)))+'</b> '+((r.froids||[]).length>1?'ne s\'entendent':'ne s\'entend')+' avec personne. Trop de joueurs comme ça parmi les titulaires, et c\'est le vestiaire glacial.</li>':'')
     +'<li>Conseil : consigne <b>'+NOM_CONSIGNE[r.conseil]+'</b>'+(r.tacConseil?', plan <b>'+TACTIQUES[r.tacConseil].nom.toLowerCase()+'</b>':'')+(men?', marquer '+esc(men.nom):'')+'.</li></ul>'
     +raisonsHTML(r)
@@ -1903,10 +1903,9 @@ function eventail(f,pred){const R=rangement(f),moi=moiT(),pm=prochainMatch(S,moi
 /* LABO : ce que tout le monde peut voir sans stratège, comme on regarde les matchs d'un adversaire : ses derniers plans de jeu */
 function derniersPlans(A,n){return(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).slice(-(n||3)).reverse().map(h=>{const k=h.d===A.id?0:1,o=S.teams[k?h.d:h.e];
   return{t:h.o[k].t,c:h.o[k].c,club:o?o.court:'?',r:h.sc[k]>h.sc[1-k]?'gagné':h.sc[k]<h.sc[1-k]?'perdu':'nul',j:h.j,s:h.s}})}
-/* LABO 10/10 (t3) : en ligue, le plan d'un club ami n'est jamais transmis (serveur) : on l'écrit « plan tenu secret » */
-const clubAmi=A=>!!A&&((S.enLigue&&A.enLigueHumain)||(S.multi&&estH(A)));
-function derniersPlansHTML(A){const L=derniersPlans(A,3);if(!L.length)return'';const ami=clubAmi(A);
-  return'<p class="note derniers-plans"><b>Leurs derniers matchs :</b> '+L.map(x=>'<span>'+(ami?'plan tenu secret':x.t==='?'||!TACTIQUES[x.t]||(TACTIQUES[x.t].secret&&!connaitTac(moiT(),x.t))?'une formation inconnue':esc(nomCourt(x.t)))+' <small>(contre '+esc(x.club)+', '+x.r+')</small></span>').join(' · ')+'</p>'}
+/* Labo 10/10 (t8, décision de Juju) : les plans sont publics après le match, amis compris (le stratège les apprend) */
+function derniersPlansHTML(A){const L=derniersPlans(A,3);if(!L.length)return'';
+  return'<p class="note derniers-plans"><b>Leurs derniers matchs :</b> '+L.map(x=>'<span>'+(x.t==='?'||!TACTIQUES[x.t]||(TACTIQUES[x.t].secret&&!connaitTac(moiT(),x.t))?'une formation inconnue':esc(nomCourt(x.t)))+' <small>(contre '+esc(x.club)+', '+x.r+')</small></span>').join(' · ')+'</p>'}
 /* ce que donne un plan face au plan supposé d'en face */
 function etatContre(k,pred){if(!pred||!couleurPlan(k)||!couleurPlan(pred)||k==='chaos'||pred==='chaos')return null;if(batT(k,pred))return'v';if(batT(pred,k))return'r';return null}
 /* la maîtrise du plan choisi, en une ligne */
@@ -2418,7 +2417,7 @@ function blocEclaireur(moi,adv){let h='';
       if(strat){const ps=planStratege(moi,r),lu=ps.lu,pred=ps.pred,pc=ps.pc;
         const nomE=k=>connaitTac(moi,k)?nomTacPour(moi,k):'une formation inconnue';
         c=ps.c;
-        cons='<p class="ecl-strat"><b>Votre stratège :</b> '+(pred?'ils devraient jouer <b>'+esc(nomE(pred).toLowerCase())+'</b>'+(pc?' ('+pc+' chances sur 100)':lu?' (sa lecture du match)':'')+'. ':'leur plan reste flou. ')+(clubAmi(adv)?'<small>(Le plan d\'un ami est tenu secret : il le devine à son jeu.)</small> ':'')
+        cons='<p class="ecl-strat"><b>Votre stratège :</b> '+(pred?'ils devraient jouer <b>'+esc(nomE(pred).toLowerCase())+'</b>'+(pc?' ('+pc+' chances sur 100)':lu?' (sa lecture du match)':'')+'. ':'leur plan reste flou. ')
           +(c==='equilibre'?(pred?'Rien de votre roue ne le contre sans risque : l\'Équilibré.':'Dans le doute, l\'Équilibré.'):'Pour les contrer : <b>'+esc(nomTacPour(moi,c))+'</b> (+'+PCT_CONTRE+' %).')+'</p>';
         tete=pred?'ils devraient jouer '+esc(nomE(pred).toLowerCase())+(c!=='equilibre'?' · conseil : '+esc(nomTacPour(moi,c).toLowerCase()):''):'plan flou'}
       else{tete=pl(L.length,'indice')+' · sans stratège, pas de pronostic';

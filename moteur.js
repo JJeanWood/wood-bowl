@@ -1046,17 +1046,14 @@ function enquete(S,T,adv,n){
   let L=n<=2?tous.filter(h=>h.s===S.saison):tous;
   L=L.slice(-[1,3,99,99,99][n]);
   const votes={c:{},t:{},p:{}};let total=0;const traces=[];
-  /* Labo 10/10 (tour 2) : en ligue, le plan et le pot-de-vin d'un ami restent secrets, même pour le stratège : il lit sa consigne (elle se voit sur le terrain)
-     et devine son plan par son jeu observé, comme l'éclaireur (tendancesAdv). */
-  const ami=!!(S.multi&&estH(adv)&&adv!==T);
+  /* Labo 10/10 (t8) : retour à l'appli : le stratège lit les plans joués (ils sont publics après le match), amis compris */
   L.forEach(h=>{const k=h.d===adv.id?0:1;const face=h.x[1-k];const contreMoi=(k===0?h.e:h.d)===T.id;
     const age=(S.saison-h.s)*S.calendrier.length+(S.jour-h.j);
     let w=Math.pow(.93,age)*(n>=2?ressemblance(moi,face,n>=3):1);if(contreMoi)w*=n>=4?3:1.5;
-    const o=ami?{c:h.o[k].c,t:'?'}:h.o[k];votes.c[o.c]=(votes.c[o.c]||0)+w;if(!ami){votes.t[o.t]=(votes.t[o.t]||0)+w;votes.p[o.p]=(votes.p[o.p]||0)+w}total+=w;
+    const o=h.o[k];votes.c[o.c]=(votes.c[o.c]||0)+w;votes.t[o.t]=(votes.t[o.t]||0)+w;votes.p[o.p]=(votes.p[o.p]||0)+w;total+=w;
     traces.push({w,o,contreMoi,club:S.teams[k===0?h.e:h.d].court,genre:face.genre,j:h.j,s:h.s})});
   const top=v=>{const k=Object.keys(v).sort((a,b)=>v[b]-v[a])[0];return k===undefined?null:{k,part:v[k]/(total||1)}};
   let c=top(votes.c),t=top(votes.t),p=top(votes.p);
-  if(ami&&total){const td=tendancesAdv(S,adv,T);const k=Object.keys(td.p).sort((a,b)=>td.p[b]-td.p[a])[0];if(k)t={k,part:td.p[k]/100}}
   /* le légendaire lit aussi le classement : en bas de tableau, on s'énerve */
   let humeur=null;
   if(n>=4&&S.jour>=S.calendrier.length/2&&rangActuel(S,adv)>S.teams.length/2){humeur='mal classés, ils risquent de durcir le jeu';if(!c||c.k!=='brutal')c={k:'brutal',part:Math.max(.5,c?c.part*.8:.5)}}
@@ -1916,8 +1913,8 @@ function expliquerMatch(S,res,i){
 /* ---------- Labo 10/10 : l'éclaireur et le bilan du plan ----------
    Pour choisir un plan en connaissance de cause, il faut lire l'adversaire. L'éclaireur ne regarde QUE ce qui est public :
    la composition probable (postes, peuples), et le style vu dans ses derniers comptes rendus (qui marque, sur passe ou non,
-   les buts en contre, les cartons, les blessés, le nombre de buts). Il ne connaît JAMAIS le nom du plan joué (en ligue, un ami ne
-   peut pas espionner un autre ami) : il en déduit des tendances, comme le ferait un observateur dans la tribune. */
+   les buts en contre, les cartons, les blessés, le nombre de buts). Il en déduit des tendances, comme un observateur
+   dans la tribune ; la précision (le plan probable, appris des plans joués, publics après le match) est l'affaire du stratège. */
 const OBS_MAX=6;
 /* le résumé public d'un match, gardé pour chaque club (T.obs, 6 derniers matchs officiels) */
 function noterObs(S,T,res,k){if(!T||!res||!res.ev)return;const o=1-k;

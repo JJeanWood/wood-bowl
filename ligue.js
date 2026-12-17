@@ -444,11 +444,7 @@ function vuePour(S,id){
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
-  /* Labo 10/10 (tour 2) : règle de Juju, le plan joué par un ami n'est jamais dévoilé aux autres amis (ni son pot-de-vin).
-     Restent publics : le score, son jeu observé (T.obs : buts des coureurs, passes, contres éclairs, cartons) et les plans des clubs de l'ordinateur.
-     Le commissaire garde un bilan anonyme des plans de la saison (V.plansSaison : nom du plan → matchs, victoires), sans dire qui a joué quoi. */
-  {const ps={};(S.hist||[]).filter(h=>h.s===S.saison).forEach(h=>[0,1].forEach(k=>{const t=h.o[k]&&h.o[k].t;if(!t)return;const nom=TACTIQUES[t]?(TACTIQUES[t].secret?'Schéma secret':TACTIQUES[t].nom):t;const P=ps[nom]||(ps[nom]={m:0,v:0});P.m++;if(h.sc[k]>h.sc[1-k])P.v++}));V.plansSaison=ps;
-   (V.hist||[]).forEach(h=>[0,1].forEach(k=>{const cid=k?h.e:h.d,x=h.o&&h.o[k];if(!x||cid===id)return;const C=S.teams[cid];if(C&&C.humain){x.t='?';delete x.p;if(x.mt)delete x.mt}}))}
+  /* Labo 10/10 (t8, décision de Juju) : les plans de chacun sont visibles APRÈS le match (comme dans l'appli) ; seule la gazette ne nomme pas le plan d'un ami. */
   V.teams.forEach(T=>{if(T.id!==id)delete T.strat});
   /* LABO : le commanditaire d'une prime reste secret, sauf pour lui-même */
   (V.primes||[]).forEach(x=>{if(x.par!==id)delete x.par});

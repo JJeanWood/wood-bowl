@@ -348,14 +348,12 @@ function vueCommissaire(){
 function vueEquilibre(){const E=LG.L.etat,H=(E.hist||[]).filter(h=>h.s===E.saison);if(!H.length)return'';
   const st={};const plans={};
   H.forEach(h=>[0,1].forEach(k=>{const id=k?h.e:h.d,me=h.sc[k],eux=h.sc[1-k];const x=st[id]||(st[id]={v:0,n:0,d:0,bp:0});x.bp+=me;if(me>eux)x.v++;else if(me<eux)x.d++;else x.n++;
-    if(E.plansSaison)return; /* LABO 10/10 (t3) : les plans des amis arrivent masqués ; le bilan anonyme du serveur sert de colonne des plans */
     const t=h.o[k].t,nom=t==='?'?'Schéma secret':TACTIQUES[t]?(TACTIQUES[t].secret?'Schéma secret':TACTIQUES[t].nom):t;const P=plans[nom]||(plans[nom]={m:0,v:0});P.m++;if(me>eux)P.v++}));
-  if(E.plansSaison)Object.entries(E.plansSaison).forEach(([n,P])=>{if(P&&P.m)plans[n]={m:P.m,v:P.v||0}});
   const peuple=T=>{const c={};onzeDe(T).tit.forEach(p=>{if(!p.temp)c[p.race]=(c[p.race]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k&&RACES[k]?RACES[k].pl:'—'};
   const lignes=E.teams.filter(T=>st[T.id]).sort((a,b)=>(st[b.id].v*3+st[b.id].n)-(st[a.id].v*3+st[a.id].n)).map(T=>{const x=st[T.id];return'<tr><td>'+esc(T.court)+'</td><td>'+peuple(T)+'</td><td>'+x.v+'-'+x.n+'-'+x.d+'</td><td>'+x.bp+'</td></tr>'}).join('');
   const pl2=Object.entries(plans).sort((a,b)=>b[1].m-a[1].m).map(([n,P])=>'<tr><td>'+esc(n)+'</td><td>'+P.m+'</td><td>'+Math.round(P.v/P.m*100)+' %</td></tr>').join('');
   return'<details class="panneau"><summary><b>Équilibre de la saison</b> <small>pour repérer ce qui domine</small></summary><table class="comptes lg-class"><tr><th>Club</th><th>Peuple dominant</th><th>V-N-D</th><th>Buts</th></tr>'+lignes+'</table>'
-    +'<table class="comptes lg-class" style="margin-top:8px"><tr><th>Plan de jeu</th><th>Matchs</th><th>Victoires</th></tr>'+pl2+'</table><p class="note">'+(E.plansSaison?'Bilan anonyme : on voit combien chaque plan a gagné, jamais qui l\'a joué (le plan d\'un ami reste secret, même pour le commissaire). ':'')+'Les schémas secrets restent anonymes, même pour le commissaire. Si un plan gagne nettement plus de la moitié de ses matchs sur une saison entière, il mérite un rééquilibrage.</p></details>'}
+    +'<table class="comptes lg-class" style="margin-top:8px"><tr><th>Plan de jeu</th><th>Matchs</th><th>Victoires</th></tr>'+pl2+'</table><p class="note">'+'Les schémas secrets restent anonymes, même pour le commissaire. Si un plan gagne nettement plus de la moitié de ses matchs sur une saison entière, il mérite un rééquilibrage.</p></details>'}
 /* une carte de joueur aux enchères (draft : notes exactes ; mercato : notes estimées par votre chineur) */
 /* LABO (15/12) : le marché en liste courte : une ligne par joueur, la carte complète s'ouvre d'un toucher */
 function ligneLg(p,moi,k){const vu=p.vu||null,b=vu&&!p.leg?kk(moi,'chin','bruit'):0;const q=vu&&!p.leg?Object.assign({},p,{f:vu.f,v:vu.v,t:vu.t,cap:{f:vu.f,v:vu.v,t:vu.t,sp:p.sp||0}}):p;if(!q.cap)q.cap={f:q.f||0,v:q.v||0,t:q.t||0,sp:q.sp||0}; /* 16/12 : une légende du marché arrivait sans plafond (bug « p.cap[k] ») */
