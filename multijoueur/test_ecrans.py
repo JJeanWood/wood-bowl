@@ -280,7 +280,7 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran_lg_equipe.png', full_page=True)
         await clic('[data-act="sous"][data-v="vestiaire:match"]'); await pg.wait_for_timeout(300); await pg.screenshot(path=SORTIE + '/ecran_lg_match.png', full_page=True)
         dp = await pg.evaluate("(()=>{const A=S.teams.find(T=>T.enLigueHumain&&derniersPlans(T,3).length);return A?derniersPlansHTML(A):'aucun'})()")
-        verifier(dp == 'aucun' or ('plan tenu secret' in dp and 'formation inconnue' not in dp), 'roue « leurs derniers matchs » : plan d\'un ami tenu secret')
+        verifier(dp == 'aucun' or ('plan tenu secret' not in dp and 'formation inconnue' not in dp), 'roue « leurs derniers matchs » : plans des amis visibles après le match (décision de Juju, 17/12)')
         await pg.evaluate("vue='club';sous.club='options';rendre()"); await pg.wait_for_timeout(300)
         verifier(await pg.locator('[data-act="presMode"]').count() == 2, 'réglage du président en ligue (2 choix)')
         await clic('[data-act="presMode"][data-v="non"]'); await pg.wait_for_timeout(700)
