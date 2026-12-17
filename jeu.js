@@ -2221,12 +2221,21 @@ const NOTIONS_BASE=['Titulaires et banc','Postes','Note au poste','Forme','Bless
 const minus1=t=>t.charAt(0).toLowerCase()+t.slice(1);
 function toutAfficher(){try{return localStorage.getItem('wb-tout')==='1'}catch(e){return false}}
 function decSolo(){return!!S&&!!S.decouverte&&!S.multi&&!S.enLigue&&(S.saison||1)===1&&!toutAfficher()}
-function notionVue(k){if(!decSolo())return true;const N=NOTIONS[k];if(!N)return ouvert(k);return(S.jour||0)>=N.j||!!(S.notions&&S.notions[k])}
+/* LABO 10/10 (t2) : le même dévoilement en ligue entre amis (première saison, sur cet appareil : l'état de ligue est reconstruit à chaque ouverture,
+   donc ce qui est vu est gardé dans le navigateur). Une ligue déjà avancée (7e journée passée, ou saison 2 et plus) voit tout : la vraie ligue n'est pas touchée. */
+function cleNotL(){let id='';try{id=(typeof LG!=='undefined'&&LG.L&&(LG.L.id||LG.L.code))||''}catch(e){}return'wb-notionsL:'+(id||(S&&S.nom)||'?')}
+function notL(){try{return JSON.parse(localStorage.getItem(cleNotL())||'{}')||{}}catch(e){return{}}}
+function ecrireNotL(o){try{localStorage.setItem(cleNotL(),JSON.stringify(o))}catch(e){}}
+function decLigueN(){return!!S&&!!S.enLigue&&(S.saison||1)===1&&(S.jour||0)<7&&!toutAfficher()&&!notL().tout}
+function decNot(){return decSolo()||decLigueN()}
+const notionsDe=()=>S.enLigue?(notL().dec||{}):(S.notions||{}),notionsVuesDe=()=>S.enLigue?(notL().vues||[]):(S.notionsVues||[]);
+const NOT_DEC_L={marche:1,staff:1}; /* en ligue « découverte » (réglage du commissaire), ces deux-là sont déjà annoncées par DEC_L */
+function notionVue(k){if(!decNot())return true;const N=NOTIONS[k];if(!N)return ouvert(k);if(S.enLigue&&(NOT_DEC_L[k]||k==='marche'))return true;return(S.jour||0)>=N.j||!!notionsDe()[k]}
 /* après un match : une règle cachée qui a pesé (≥ 4 points de chances dans « Pourquoi ? ») se dévoile tout de suite */
 function declicsNotions(){if(!decSolo())return;const g=S.gazettes&&S.gazettes[S.gazettes.length-1],F=g&&g.pourquoi&&g.pourquoi.fac;if(!F)return;
   Object.keys(NOTIONS).forEach(k=>{const N=NOTIONS[k];if(!N.fac||notionVue(k))return;const f=F.find(x=>x.c===N.fac);if(f&&Math.abs(f.pts||0)>=4){S.notions=S.notions||{};S.notions[k]='declic'}})}
 /* la présentation par Barnabus : une notion à la fois, une seule fois */
-function notionAPresenter(){if(!decSolo())return null;const vus=S.notionsVues||[];return Object.keys(NOTIONS).find(k=>notionVue(k)&&!vus.includes(k))||null}
+function notionAPresenter(){if(!decNot())return null;const vus=notionsVuesDe();return Object.keys(NOTIONS).find(k=>notionVue(k)&&!vus.includes(k))||null}
 /* LABO 10/10 : l'emplacement du rapport d'éclaireur (tendances de l'adversaire) et du « pourquoi votre plan a marché » ;
    s'affichent seulement si le moteur fournit rapportEclaireur(S,moi,adv) / explicationPlan(S,moi) (texte, HTML ou liste de lignes) */
 function lignesDe(x){if(!x)return'';if(Array.isArray(x))return x.length?'<ul class="raisons">'+x.map(l=>'<li>'+(typeof l==='string'?l:esc(l.t||l.texte||''))+'</li>').join('')+'</ul>':'';if(typeof x==='object')return lignesDe(x.lignes||x.L||[x.t||x.texte||'']);return'<p>'+x+'</p>'}
@@ -2259,7 +2268,7 @@ function resumePret(){try{const moi=moiT(),c=S.choix||{},T=TACTIQUES[c.tactique|
 function blocNotion(){const k=notionAPresenter();if(!k)return'';const N=NOTIONS[k],dec=S.notions&&S.notions[k]==='declic'&&N.declic;
   return'<section class="bloc"><div class="bulle-barn notion"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Barnabus vous présente : '+minus1(N.titre)+'</b><p>'+(dec?'<i>'+N.declic+'</i> ':'')+N.t+'</p><div class="ligne-boutons"><button class="discret or" data-act="notionOk" data-v="'+k+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></div></section>'}
 /* ce qui reste caché, en une ligne (pour la carte « Bientôt ») */
-function notionsCachees(){if(!decSolo())return[];return Object.keys(NOTIONS).filter(k=>!notionVue(k)).map(k=>NOTIONS[k]).concat(DEC_PALIERS.filter(p=>decouv()<p.n).map(p=>({titre:p.titre,j:p.j})))}
+function notionsCachees(){if(!decNot())return[];return Object.keys(NOTIONS).filter(k=>!notionVue(k)).map(k=>NOTIONS[k]).concat(DEC_PALIERS.filter(p=>decouv()<p.n).map(p=>({titre:p.titre,j:p.j})))}
 /* les chiffres de la liste d'équipe : note, forme, état (par défaut) ou toutes les notes (au choix, sur cet appareil) */
 function notesDetaillees(){try{return localStorage.getItem('wb-chiffres')==='tous'}catch(e){return false}}
 /* l'indicateur d'état d'un joueur, un seul symbole : la chose la plus urgente */
@@ -2526,7 +2535,7 @@ function optionsClubHTML(){let h='';
   h+='<section class="bloc"><div class="panneau"><span class="t">Conseils de Barnabus</span><div class="seg"><button data-act="conseilsB" data-v="oui" aria-pressed="'+conseilsBarnabus2()+'">Oui</button><button data-act="conseilsB" data-v="non" aria-pressed="'+!conseilsBarnabus2()+'">Non</button></div><p class="note" style="margin:4px 0 0">Ses petites leçons dans le carnet « Cette semaine », pendant la première saison. Les alertes utiles restent.</p></div></section>';
   {const d=(()=>{try{return localStorage.getItem('wb-chiffres')==='tous'}catch(e){return false}})();
    h+='<section class="bloc"><div class="panneau"><span class="t">Listes de joueurs</span><div class="seg"><button data-act="chiffres" data-v="simple" aria-pressed="'+!d+'">Simples</button><button data-act="chiffres" data-v="tous" aria-pressed="'+d+'">Détaillées</button></div><p class="note" style="margin:4px 0 0">Simples : la note au poste, la forme et un symbole d\'état. Détaillées : aussi la force, la vitesse, l\'adresse, la spécialité et l\'âge. Tout reste sur la fiche du joueur.</p>'
-     +(decSolo()?'<p class="note" style="margin:8px 0 4px">Saison découverte : '+pl(notionsCachees().length,'règle attend','règles attendent')+' son tour (elles jouent déjà, seul l\'affichage attend).</p><button class="discret" data-act="toutAfficher">Je connais : tout afficher</button>':'')+'</div></section>'}
+     +(decNot()?'<p class="note" style="margin:8px 0 4px">Saison découverte : '+pl(notionsCachees().length,'règle attend','règles attendent')+' son tour (elles jouent déjà, seul l\'affichage attend).</p><button class="discret" data-act="toutAfficher">Je connais : tout afficher</button>':'')+'</div></section>'}
   h+='<section class="bloc"><div class="panneau"><span class="t">Taille du texte</span>'+blocTexte()+'</div></section>';
   {const bt=([k,n,d])=>'<button data-act="theme" data-v="'+k+'" aria-pressed="'+(themeActuel()===k)+'">'+n+'<small>'+d+'</small></button>',F=THEMES.filter(t=>t[0].startsWith('fete-')),N=THEMES.filter(t=>!t[0].startsWith('fete-')),enFete=themeActuel().startsWith('fete-');
   h+='<section class="bloc"><div class="panneau"><span class="t">Apparence</span><div class="themes">'+N.map(bt).join('')+'</div>'+(F.length?'<details class="regles themes-fetes"'+(enFete?' open':'')+'><summary>Les fêtes <small>purement visuel</small></summary><div class="themes">'+F.map(bt).join('')+'</div></details>':'')+'</div></section>'} /* 15/12 : les fêtes repliées */
@@ -2964,9 +2973,9 @@ function action0(b,ev){
     case'conseilsB':try{localStorage.setItem('wb-conseils',v)}catch(e){}break;
     case'voirFeuille':{vue='vestiaire';sous.vestiaire='match';rendre();window.scrollTo({top:0,behavior:'smooth'});return}vue='vestiaire';sous.vestiaire='match';feuilleOuverte=true;rendre();setTimeout(()=>{const f=document.querySelector('details.feuille');if(f){f.open=true;f.scrollIntoView({behavior:'smooth',block:'center'})}},60);return;
     case'decOk':if(S){S.decAnn=+v;sauver()}break;
-    case'notionForce':if(S){S.notions=S.notions||{};S.notions[v]='force';S.notionsVues=(S.notionsVues||[]).concat(v);sauver()}break;
-    case'notionOk':if(S){S.notionsVues=(S.notionsVues||[]).concat(v);sauver()}Son.jouer('clic');break;
-    case'toutAfficher':if(S){S.decouverte=false;S.decAnn=9;S.notionsVues=Object.keys(NOTIONS);sauver()}informer('Tout est affiché','Ordres, signatures, coups bas, bonus d\'équipe, caractères, notes détaillées : plus rien n\'est caché. Les règles, elles, jouaient déjà toutes.');break;
+    case'notionForce':if(S&&S.enLigue){const o=notL();o.dec=o.dec||{};o.dec[v]='force';o.vues=(o.vues||[]).concat(v);ecrireNotL(o);break}if(S){S.notions=S.notions||{};S.notions[v]='force';S.notionsVues=(S.notionsVues||[]).concat(v);sauver()}break;
+    case'notionOk':if(S&&S.enLigue){const o=notL();o.vues=(o.vues||[]).concat(v);ecrireNotL(o);Son.jouer('clic');break}if(S){S.notionsVues=(S.notionsVues||[]).concat(v);sauver()}Son.jouer('clic');break;
+    case'toutAfficher':if(S&&S.enLigue){const o=notL();o.tout=true;o.vues=Object.keys(NOTIONS);ecrireNotL(o)}else if(S){S.decouverte=false;S.decAnn=9;S.notionsVues=Object.keys(NOTIONS);sauver()}informer('Tout est affiché','Ordres, signatures, coups bas, bonus d\'équipe, caractères, notes détaillées : plus rien n\'est caché. Les règles, elles, jouaient déjà toutes.');break;
     case'chiffres':try{localStorage.setItem('wb-chiffres',v)}catch(e){}Son.jouer('bascule');break;
     case'creer':{const guide1=accueil.guide!==false,decouv=accueil.decouv!==false&&!HERITAGE;try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode',decouv?'expert':'simple')}catch(e){}const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(accueil.diff&&accueil.diff!=='normal'){S.diff=accueil.diff;S.teams[0].or+=accueil.diff==='tranquille'?60:-30;delete S.objPres;S.teams[0].objPres&&delete S.teams[0].objPres;fixerObjectif(S,S.teams[0])}if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}if(decouv){S.decouverte=true;S.decAnn=1}partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}{if(guide1){S.guide={e:0};sauver()}}vue='vestiaire';sous.vestiaire='match';fiche=null;clubVu=null;offre=null;suite=[];decouvertes=[];ceremonie=null;direct=null;window.scrollTo(0,0);Son.jouer('fanfare');break} /* LABO : un club neuf s'ouvre en haut de l'onglet Match (avant : l'écran gardait le défilement du formulaire) */
     case'sous-vue':{const[a,b2]=v.split(':');vue=a;sous[a]=b2;window.scrollTo(0,0);Son.ambiance(AMB[a]);break}

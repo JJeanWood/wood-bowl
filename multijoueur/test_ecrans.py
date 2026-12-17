@@ -143,6 +143,10 @@ async def main():
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
+        if await pg.evaluate("typeof decLigueN==='function'&&decLigueN()"):  # LABO 10/10 (t2) : début de ligue, les règles se dévoilent aussi en ligue
+            verifier(await pg.evaluate("notionsCachees().length>0"), 'ligue neuve : des notions attendent leur tour (dévoilement progressif)')
+            await pg.evaluate("ecrireNotL(Object.assign(notL(),{tout:true}));rendre()"); await pg.wait_for_timeout(300)
+            verifier(await pg.evaluate("!decLigueN()&&notionsCachees().length===0"), '« Je connais : tout afficher » fonctionne en ligue')
         premier = await pg.evaluate("S.teams[0].joueurs[0].id"); await trouver_et_cliquer('[data-act="entrMode"][data-v="libre"]'); await trouver_et_cliquer('[data-act="entr"][data-id="%d"][data-v="repos"]' % premier); await pg.wait_for_timeout(700)
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and tit[0] not in o['titulaires'] and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}))
