@@ -3,6 +3,9 @@
 const deN=n=>/^Les /.test(n)?'des '+n.slice(4):/^Le /.test(n)?'du '+n.slice(3):/^La /.test(n)?'de la '+n.slice(3):'de '+n;
 const aN=n=>/^Les /.test(n)?'aux '+n.slice(4):/^Le /.test(n)?'au '+n.slice(3):/^La /.test(n)?'à la '+n.slice(3):'à '+n;
 const elide=t=>t.replace(/\b([Dd])e ([AEÉÈIOUYaeéèiouy])/g,"$1'$2").replace(/\b([Qq])ue ([AEÉÈIOUYaeéèiouy])/g,"$1u'$2").replace(/\b([Ll])e ([AEÉÈIOUaeéèiou])/g,"$1'$2");
+/* LABO 10/10 (t2) : en ligue, la gazette ne nomme jamais le plan d'un club ami (il est lu par les autres) ; le bonus de contre est lu dans le moteur */
+const planCache=(S,T)=>!!(S&&(S.amicalMasque||(S.multi&&T&&typeof estH==='function'&&estH(T))));
+const pctContre=()=>typeof CONTRE_BONUS!=='undefined'?Math.round((CONTRE_BONUS-1)*100):8;
 function remplir(g,o){return g.replace(/\{(\w+)\}/g,(_,k)=>o[k]!==undefined&&o[k]!==null?o[k]:'')}
 function choisir(S,cat,pool){ // parcourt toute la réserve d'une catégorie avant de reprendre une tournure
   if(!pool||!pool.length)return'';
@@ -74,7 +77,7 @@ function histoDuel(S,A,B){const H=(S.hist||[]).filter(h=>(h.d===A.id&&h.e===B.id
   if(!a&&!b)return H.length+'e confrontation : que des nuls jusqu\'ici ('+H.length+').';const v=x=>x?pl(x,'victoire'):'aucune victoire';return H.length+'e confrontation : '+A.court+' '+v(a)+', '+B.court+' '+v(b)+(n?', '+pl(n,'nul')+'':'')+'.'}
 /* LABO : ce que les choix de l'entraîneur ont changé pendant le match (une ligne par choix, + ou −) */
 function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext]||null;const nt=k=>S.amicalMasque?'un plan tenu secret':typeof nomTacPour==='function'?nomTacPour(vw,k):(TACTIQUES[k]||{}).nom||k;
-  if(res.duel){if(res.duel[i])L.push(['+','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') a contré le leur : +8 %.']);else if(res.duel[o])L.push(['−','Leur plan a contré le vôtre ('+nt(res.tactique[i]).toLowerCase()+').'])}
+  if(res.duel){if(res.duel[i])L.push(['+','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') a contré le leur : +'+pctContre()+' %.']);else if(res.duel[o])L.push(['−','Leur plan a contré le vôtre ('+nt(res.tactique[i]).toLowerCase()+').'])}
   (res.ev||[]).filter(e=>(e.k==='miTemps'||e.k==='ballet')&&e.c===i).forEach(e=>L.push(['·',(e.k==='ballet'?'Le Ballet a changé de figure':'Votre plan de mi-temps est entré en jeu')+' : '+nt(e.t).toLowerCase()+'.']));
   (res.marques||[]).filter(m=>m.c===i).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
   /* LABO : le bonus à usage unique joué */
@@ -103,7 +106,7 @@ const BREVES=["Petites annonces : échange bouclier peu servi contre béquilles.
 /* ---------- Construction d'un numéro ---------- */
 function phraseEvt(S,res,e,prev){
   const A=S.teams[res.dom],B=S.teams[res.ext];const eq=e.c===0?A:B,ad=e.c===0?B:A;
-  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':S.amicalMasque?'un autre plan, tenu secret':(e.nt||'').toLowerCase()};
+  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':planCache(S,eq)?'un autre plan, tenu secret':(e.nt||'').toLowerCase()};
   let cat=e.k;if(e.k==='but')cat=e.p?'butPasse':e.poste==='Cogneur'?'butCogneur':'but';
   if(e.jambe)cat=e.feu>=3?'jambeFeu':'jambe';
   if(e.demo)cat='demolisseur';if(e.demoRate)cat='demoRate_'+e.demoRate;
@@ -113,10 +116,11 @@ function phraseEvt(S,res,e,prev){
     if(a+b===1)k='ctx_ouvre';else if(nous===eux)k='ctx_egalise';else if(nous===eux+1&&prev.nous===prev.eux)k=e.m>=70?'ctx_tardif':'ctx_avantage';else if(nous>eux)k='ctx_ecart';else k='ctx_reduit';
     t+=' '+ph(S,k,Object.assign(o,{s:sc}));
   }
-  if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.','Il le cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
+  const fJ=typeof sexeDe==='function'&&sexeDe(S,e.j)==='f',eJ=fJ?'e':''; /* LABO 10/10 (t2) : « l' » désigne l'auteur du coup */
+  if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.',(fJ?'Elle':'Il')+' '+(typeof sexeDe==='function'&&sexeDe(S,e.v)==='f'?'la':'le')+' cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
   if(e.susp)t+=" C'est son troisième jaune de la saison : suspendu au prochain match.";
   /* LABO : les rancunes et le supporter fou */
-  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?pick(['Il n\'avait pas oublié : '+e.v+' l\'avait envoyé à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.']):pick(['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.']));
+  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?pick([(fJ?'Elle':'Il')+' n\'avait pas oublié : '+e.v+' l\'avait envoyé'+eJ+' à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+eJ+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.']):pick(['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.']));
   if(e.k==='supporter'&&e.sup)t+=' Le score en reste là : '+e.sup[0]+' – '+e.sup[1]+'.';
   if(e.r)t+=' '+remplir(choisir(S,'remplacant',REMPLACANT),{r:e.r});else if(e.r===null&&['blesse','grave','mort'].includes(e.k))t+=' '+choisir(S,'personne',PERSONNE);
   return t;
@@ -187,12 +191,12 @@ function analyse(S,res,x){
   else if(c==='prudent')L.push('Consigne prudente : '+pl(st.blSubies,'blessé')+' dans vos rangs, au prix d\'une attaque plus timide.');
   else if(st.jaunes||st.expuls)L.push('Discipline : '+cart+' contre vous.');
   // plan de jeu
-  if(res.tactique){const vw=S.teams[x.moi||0],tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),to=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase();
+  if(res.tactique){const vw=S.teams[x.moi||0],cacheO=planCache(S,S.teams[i===0?res.ext:res.dom]),tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),to=(cacheO?'un plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase(); /* LABO 10/10 (t2) : en ligue, jamais le plan d'un club ami */
     /* noms des plans avec le bon déterminant : « votre lecture du jeu », « leur chaos », « vos cousins ennemis »… */
     const poss=(n,mien)=>{const v=mien?'votre':'leur',m=n.match(/^(le|la|un|une) (.*)$/)||n.match(/^(l')(.*)$/);if(n==='équilibré')return v+' plan équilibré';if(/^les /.test(n))return v+' plan des '+n.slice(4);return v+' '+(m?m[2]:n)};
-    const va=poss(tn,true),lb=poss(to,false),maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
+    const va=poss(tn,true),lb=cacheO?'leur plan':poss(to,false),maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
     const rem=t=>maj(t.replace(/\{va\}/g,va).replace(/\{lb\}/g,lb).replace(/\{a\}/g,tn).replace(/\{b\}/g,to));
-    if(res.duel[i])L.push(rem(choisir(S,'tacG',["{va} a pris le dessus sur {lb} : bonus de 7 % pour vous.","Bien vu : {va} a désarmé {lb}.","Pas de réponse en face : {lb} n'a rien pu contre {va}."])));
+    if(res.duel[i])L.push(rem(choisir(S,'tacG',["{va} a pris le dessus sur {lb} : bonus de "+pctContre()+" % pour vous.","Bien vu : {va} a désarmé {lb}.","Pas de réponse en face : {lb} n'a rien pu contre {va}."])));
     else if(res.duel[o])L.push(rem(choisir(S,'tacP',["{lb} a contré {va} : avantage pour eux.","Pas de chance : {va} a croisé {lb}, son pire ennemi.","Mauvaise pioche : {lb} avait tout pour battre {va}."])));
     else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(rem(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","{va} contre {lb} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni {va} ni {lb} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."])));}
   // stratège
@@ -242,7 +246,14 @@ function tournantDe(S,res,i,pq){if(!pq)return null;
   else if(best){t=best.t;pour=best.pts>0;tag=(pour?'+':'−')+Math.abs(best.pts)+' chances de victoire sur 100 · '+best.nom.toLowerCase()}
   else return{t:pq.verdict,tag:'Le verdict',pour:pq.r!=='d',verdict:null,lecon:pq.r==='d'&&pq.lecon&&!/^L'écart de talent/.test(pq.lecon)?pq.lecon:null};
   const lec=pq.r==='d'&&pq.lecon&&!/^L'écart de talent/.test(pq.lecon)?pq.lecon:null;return{t,tag,pour,verdict:pq.verdict,lecon:lec}}
-function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j=x.j||'',v=x.v||'';
+/* LABO 10/10 (t2) : en ligue, les moments de signature d'un club ami se racontent sans nommer son plan */
+const MASQUE_SIG=[[/Le Chaos de /g,'La folie de '],[/[Ll]e grand bazar de /g,m=>m[0]==='L'?'La folie de ':'la folie de '],[/le bazar de /g,'la folie de '],[/Le Bélier de /g,'La charge de '],[/charge du Bélier de /g,'charge de '],
+  [/Le verrou de /g,'La défense de '],[/le verrou tient/g,'la défense tient'],[/le commando de /g,'l\'équipe de '],[/le blitz est lancé/g,'la riposte est lancée'],[/le septième homme (est entré en jeu|fait des siennes)/g,'le public $1'],
+  [/Les danseurs de /g,'Les joueurs de '],[/Le ballet reprend\./g,'Le jeu reprend.'],[/meute de /g,'bande de ']];
+function phraseSig(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],U=S.teams[x.c===0?res.ext:res.dom];
+  if(x.k==='balletLu'&&planCache(S,U))x=Object.assign({},x,{t:'plan adverse'});
+  let t=phraseSig0(S,res,x);if(typeof t==='string'&&S.multi&&planCache(S,T))MASQUE_SIG.forEach(([a,b])=>{t=t.replace(a,b)});return t}
+function phraseSig0(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,j=x.j||'',v=x.v||'';
   switch(x.k){
     case'gadgets':return choisir(S,'sgad',['{c} ouvre sa boîte à malices : {t}.','Dans le sac de {c}, ce soir : {t}.','{c} a apporté ses jouets : {t}.']).replace('{c}',c).replace('{t}',x.t.toLowerCase());
     case'chaos':return x.v>=5?choisir(S,'schaos+',['Le Chaos de {c} tourne bien : tout leur réussit (+{v} %).','Jour de chance pour le grand bazar de {c} (+{v} %).']).replace('{c}',c).replace('{v}',x.v):x.v<0?choisir(S,'schaos-',['Le Chaos de {c} tourne mal : rien ne va ({v} %).','Le grand bazar de {c} part dans tous les sens ({v} %).']).replace('{c}',c).replace('{v}',x.v):'Le Chaos de '+c+' reste sage, pour une fois.';
@@ -337,7 +348,7 @@ function articleDe(S,res,C){
   res.pre.forEach(e=>paras.push({m:'Avant-match',t:phraseEvt(S,res,e,prev)}));
   /* LABO : les signatures entrent en scène */
   /* match amical : on ne dévoile ni les plans ni les signatures */
-  if(!S.amicalMasque)[0,1].forEach(k=>{const t=(res.tac0||[])[k];if(!t||!SCHEMAS[t])return;const T=k===0?A:B,n=(res.sigN||[])[k]||0;
+  if(!S.amicalMasque)[0,1].forEach(k=>{const t=(res.tac0||[])[k];if(!t||!SCHEMAS[t])return;const T=k===0?A:B,n=(res.sigN||[])[k]||0;if(planCache(S,T))return;
     paras.push({m:'Avant-match',sig:true,c:k,t:n>=3?SCHEMAS[t].surnom.charAt(0).toUpperCase()+SCHEMAS[t].surnom.slice(1)+' de '+T.court+' sont de sortie : « '+SCHEMAS[t].nom+' », leur signature.':T.court+' joue « '+SCHEMAS[t].nom+' »'+(n>=2?', une signature maîtrisée.':'.')})});
   const SG=S.amicalMasque?[]:(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);
@@ -416,18 +427,26 @@ function verbePl(v){if(VERBES_PL[v])return VERBES_PL[v];
 function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
   /* contractions et élisions (les noms et prénoms commencent par une majuscule) */
   t=t.replace(/\bd'Les\b/g,'des').replace(/\bd'Le /g,'du ').replace(/\bqu'Les\b/g,'que Les').replace(/\bqu'Le /g,'que Le ')
-    .replace(/\bde Les\b/g,'des').replace(/\bDe Les\b/g,'Des').replace(/\bà Les\b/g,'aux').replace(/\bÀ Les\b/g,'Aux')
-    .replace(/\bde Le /g,'du ').replace(/\bDe Le /g,'Du ').replace(/\bà Le /g,'au ').replace(/\bÀ Le /g,'Au ')
+    .replace(/\bde Les\b/g,'des').replace(/\bDe Les\b/g,'Des').replace(/(^|[^\wÀ-ÿ])à Les\b/g,'$1aux').replace(/(^|[^\wÀ-ÿ])À Les\b/g,'$1Aux')
+    .replace(/\bde Le /g,'du ').replace(/\bDe Le /g,'Du ').replace(/(^|[^\wÀ-ÿ])à Le /g,'$1au ').replace(/(^|[^\wÀ-ÿ])À Le /g,'$1Au ')
     .replace(/\b(les|des|aux) Les\b/g,'$1').replace(/\b(le|du|au) Le /g,'$1 ').replace(/\b(la) La /g,'$1 ')
     .replace(/\b([Dd]e|[Qq]ue|[Jj]usque|[Ll]orsque|[Pp]uisque) ([AEIOUÉÈÊÂÎÔÛ])/g,(m,a,b)=>a.slice(0,-1)+"'"+b);
   /* accord du verbe après un nom de club pluriel */
   const N=new Set();(S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(n&&pluriel(n))N.add(n)})});
   N.forEach(n=>{const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')((?:\\s+(?:ne|n\'|se|s\'|y|en|lui|leur|l\'|qui))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
-    t=t.replace(re,(m,av,nom,cl,v)=>{const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
+    t=t.replace(re,(m,av,nom,cl,v,off,tout)=>{if(/(?:^|[^\wÀ-ÿ])(?:de|des|du|à|au|aux|et|entre|contre|chez|pour|sur|par|avec|face à|devant|derrière|sans|vers|un|le|la|les|battre|bat|reçoit|recevez|affronte|affronter)\s*$/i.test(tout.slice(Math.max(0,off-14),off+av.length)))return m; /* LABO 10/10 (t2) : le nom n'est pas le sujet */
+      const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
   /* participe en fin de groupe (« Les Gros Bras humilié » → « humiliés », « La Horde humilié » → « humiliée ») */
   (S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(!n)return;const pl=pluriel(n),fe=/^La\s/.test(n);if(!pl&&!fe)return;
     const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')\\s+([a-zàâçéèêëîïôûùüÿœ-]+é)(?=$|[\\s]*[,.;:!?»"])','g');
     t=t.replace(re,(m,av,nom,p)=>av+nom+' '+p+(fe?'e':'')+(pl?'s':''))})});
+  /* LABO 10/10 (t2) : article en minuscule au milieu d'une phrase (« chez les Tanneurs de Groslard »), et rien devant un duel (« un Gourdins Fous – Trouvase ») */
+  t=t.replace(/\bde les (?=[A-ZÀ-Ý])/g,'des ').replace(/\bDe les (?=[A-ZÀ-Ý])/g,'Des ').replace(/(^|[^\wÀ-ÿ])à les (?=[A-ZÀ-Ý])/g,'$1aux ').replace(/(^|[^\wÀ-ÿ])À les (?=[A-ZÀ-Ý])/g,'$1Aux ')
+    .replace(/\bde le (?=[A-ZÀ-Ý])/g,'du ').replace(/(^|[^\wÀ-ÿ])à le (?=[A-ZÀ-Ý])/g,'$1au ');
+  (S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{const m=n&&n.match(/^(Les |Le |La |L')(.+)$/);if(!m)return;
+    t=t.replace(new RegExp('(?<=[a-zà-ÿ0-9,;)] )'+echapRe(n)+'(?=\\s+(\\d+\\s+)?[–-]\\s)','g'),m[2]).replace(new RegExp('(?<=(?:^|[^\\wÀ-ÿ])(?:un|le|choc|rencontre|duel|derby) )'+echapRe(n),'g'),m[2])
+     .replace(new RegExp('(?<=[a-zà-ÿ0-9,;:)] )'+echapRe(n)+'(?![\\wÀ-ÿ])','g'),m[1].toLowerCase()+m[2])})});
+  if(typeof accordsFem==='function')t=accordsFem(S,t);
   return t}
 function corrigerObjet(S,o,vus){if(!o||typeof o!=='object')return o;vus=vus||new Set();if(vus.has(o))return o;vus.add(o);
   if(Array.isArray(o)){for(let k=0;k<o.length;k++){if(typeof o[k]==='string')o[k]=corrigerClubs(S,o[k]);else corrigerObjet(S,o[k],vus)}return o}

@@ -2832,3 +2832,7 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .m-eclaireur .m-ecl summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .m-eclaireur .m-ecl summary .t{display:inline;margin:0;padding:0;border:0;font-size:13.5px}.m-eclaireur .m-ecl summary .t::before{display:none}
 .m-eclaireur .m-ecl summary::before{order:-1}
+
+/* LABO 10/10 (t2, interface) */
+.barre-jouer .gros .pret-res .fp-r,.pret-res .pret-manque{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.m-ecl .ecl-strat{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--or,#f2c230);background:rgba(242,194,48,.08);border-radius:4px}
