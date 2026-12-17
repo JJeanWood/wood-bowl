@@ -167,7 +167,7 @@ const VERDICTS={
 };
 function analyse(S,res,x){
   const i=res.dom===(x.moi||0)?0:1,o=1-i;const st=res.st[i],so=res.st[o];const L=[];
-  const K=[],tag=k=>{while(K.length<L.length)K.push(k)};const nous=res.score[i],eux=res.score[o];const ra=res.rapport[i],rd=res.rapport[o];
+  const KL=[],tag=k=>{while(KL.length<L.length)KL.push(k)};const nous=res.score[i],eux=res.score[o];const ra=res.rapport[i],rd=res.rapport[o];
   const dom=st.occ-so.occ;
   let v;if(nous>eux)v=nous-eux>=3?'victoireLarge':dom<=-2?'victoireDomine':'victoire';else if(nous<eux)v=eux-nous>=3?'defaiteLarge':dom>=2?'defaiteDomine':'defaite';else v='nul';
   L.push(choisir(S,'V'+v,VERDICTS[v]));tag('verdict');
@@ -224,7 +224,7 @@ function analyse(S,res,x){
   if(st.scandale)L.push('Votre pot-de-vin a été découvert : arbitre remplacé, amende, et argent perdu.');
   else if(res.pot[i])L.push(st.aveugle?'L\'arbitre acheté vous a rendu service '+pl(st.aveugle,'fois','fois')+(st.penalty?', pénalité comprise.':'.'):'Pot-de-vin perdu : l\'arbitre n\'a rien eu à ignorer.');
   if(res.pot[o]&&so.aveugle&&!so.scandale)L.push('Méfiance : l\'arbitre semblait très ami avec vos adversaires.');
-  tag('arbitre');L.k=K; /* LABO 10/10 (t5) : la nature de chaque ligne (g.analyseK), pour ne pas répéter dans « Pourquoi ? » ce qui y est déjà dit */
+  tag('arbitre');L.k=KL; /* LABO 10/10 (t5) : la nature de chaque ligne (g.analyseK), pour ne pas répéter dans « Pourquoi ? » ce qui y est déjà dit */
   return L;
 }
 const COMMENTS={10:['Monstrueux','Intenable','Légendaire'],8.5:['Le patron','Tout bon','Héroïque','Impérial'],7:['Solide','Précieux','Efficace','Utile'],5.5:['Correct','Discret','Appliqué','Honnête','Sans plus'],4:['Transparent','Dans le dur','Fébrile','Hors du coup'],0:['Naufrage','Catastrophique','À oublier','Coupable']};

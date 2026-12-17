@@ -1581,7 +1581,7 @@ function boutonsEffectif(sol){const mkt=(typeof ouvertL!=='function'||ouvertL('m
 function alerteEffectif(){const sol=solutionEff();const n=besoinPret(S);
   if(sol&&sol.phrase){ /* LABO 10/10 (t5) : une phrase courte (le détail est dans les boutons), lisible en 390 */
     const A=sol.absents||[],prn=x=>esc(String(x.nom).split(' ')[0]),qui=A.length?' ('+A.slice(0,3).map(prn).join(', ')+(A.length>3?' et '+pl(A.length-3,'autre'):'')+(A.every(a=>/bless/.test(a.pourquoi))?', à l\'infirmerie':'')+')':'';
-    const t=sol.manque>0?'il manque '+pl(sol.manque,'joueur valide','joueurs valides')+qui+'. '+((sol.options||[]).length?'Une seule touche suffit :':'Sans renfort, des stagiaires joueront.'):'des titulaires manquent'+qui+' : le banc peut les remplacer.';
+    const t=sol.manque>0?'il manque '+pl(sol.manque,'joueur valide','joueurs valides')+qui+'. '+((sol.options||[]).length?(sol.manque>1?'Sans renfort, des stagiaires joueront. Pour commencer :':'Une seule touche suffit :'):'Sans renfort, des stagiaires joueront.'):'des titulaires manquent'+qui+' : le banc peut les remplacer.';
     return{t:'<b>Effectif '+(sol.manque>0?'trop court':'à compléter')+'</b> : '+t,b:boutonsEffectif(sol),banc:!(sol.manque>0)}}
   if(!n)return null;
   return{t:'<b>Effectif trop court</b> : il manque '+pl(n,'joueur valide','joueurs valides')+'. Sans renfort, des stagiaires (40 partout) joueront.',b:boutonsEffectif(null)}}
@@ -1697,9 +1697,10 @@ function argentQuiDort(moi){if(!moi||moi.or<=150||S.phase!=='saison'||huissiers(
 /* LABO (15/12) : « Cette semaine », le carnet de Barnabus : les 3 choses à faire, chacune avec son bouton (remplace la carte « Aujourd'hui » et la feuille de match) */
 let carnetTout=false;
 function carnetSemaine(){const L=feuilleDeMatch(true),rang=x=>x.startsWith('<li class="alerte')?0:x.startsWith('<li class="idee')?1:x.startsWith('<li class="conseil')?2:x.startsWith('<li class="calc')?4:3;
-  const A=L.filter(x=>!x.startsWith('<li class="ok')||x.includes('Objectif du président')).sort((a,b)=>rang(a)-rang(b)),obj=A.filter(x=>x.includes('Objectif du président')),T=A.filter(x=>!x.includes('Objectif du président')),nA=T.filter(x=>rang(x)===0).length;
+  const A=L.filter(x=>!x.startsWith('<li class="ok')||x.includes('Objectif du président')).sort((a,b)=>rang(a)-rang(b)),obj=A.filter(x=>x.includes('Objectif du président')),T=A.filter(x=>!x.includes('Objectif du président'));let nA=T.filter(x=>rang(x)===0).length;
   if(decLigue()){const p=DEC_L.filter(x=>x.j<=(S.jour||0)).pop();if(p){const[a,b]=(p.b||'').split(':');T.unshift('<li class="nouveau"><span><b>Nouveau cette semaine :</b> '+p.t+'</span>'+(p.b?'<button class="discret or" data-act="'+(b?(a==='club'?'vue-club':'sous-vue'):'vue')+'" data-v="'+(b?(a==='club'?b:p.b):a)+'">Voir</button>':'')+'</li>')}} /* LABO (15/12) : découverte progressive en ligue */
   if(S.evt&&!S.evt.fait)T.unshift('<li class="alerte"><span>Une lettre attend votre réponse : <b>'+esc(S.evt.titre)+'</b></span><button class="discret or" data-act="aujVoir" data-v="evt">Lire</button></li>');
+  nA=T.filter(x=>rang(x)===0).length; /* LABO 10/10 (t5) : la lettre compte parmi les choses à régler (elle est affichée comme telle) */
   if((!carnetTout)){/* LABO (15/12) : sans alerte, le carnet tient en une ligne ; avec une alerte, seulement les alertes */
     const AL0=T.filter(x=>rang(x)===0),AL=AL0.slice(0,2),nC=T.length-AL.length+(aApprendre()?1:0); /* deux alertes au plus, le reste d'un toucher */
     return'<section class="bloc carnet compact"><div class="carnet-t"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Cette semaine</b><small>'+(nA?'<span class="fp-r">'+pl(nA,'chose à régler','choses à régler')+'</span>':'<span class="fp-v">✓ équipe prête</span>')+(nC?'<button class="lien petit" data-act="carnetTout">'+(AL0.length>AL.length?'+'+pl(nC,'autre point','autres points'):pl(nC,'conseil'))+' ›</button>':'')+'</small></div><button class="discret or coach" data-act="coach">Régler comme le coach</button></div>'
