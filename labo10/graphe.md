@@ -25,4 +25,36 @@ Signatures (contre les 8 plans de référence) : de 44,9 (Pacte) à 51,0 (Comman
 Liens pleins : 66 à 75 points pour qui contre. Liens de joker : 49 à 54 (le demi-bonus se noie dans les effets propres du Chaos et de la Lecture ; écart type de la mesure ≈ 2 points).
 Aucun réglage nécessaire : rien ne dépasse ~55.
 
+**Correction (étape 2)** : dans cette première mesure, les signatures et les jokers dont la composition n'était pas réunie étaient joués… en Équilibré par le moteur (`tacPermise`). La mesure de l'étape 2 lève les conditions de composition : ce sont ses chiffres qui font foi.
+
 Test : `node multijoueur/test_graphe.js`.
+
+# Étape 2 (17/12, validée par Juju) : 4 signatures par sommet, conditions à 2, six nouvelles
+
+## Rangement (FAMILLE)
+- vert (sol) : Septième Homme, Orchestre, **Pelote**, Bélier
+- bleu (contre) : Ballet, **Feinte**, Commando, Ombres
+- rouge (pressing) : Curée, **Capitaine**, **Banc qui chante**, Pacte Sale
+- jaune (aérien) : **Catapulte**, Cousins Ennemis, Nuée, Académie
+- gris (mur) : Verrou, Muraille, Vieille Garde, **Bouclier**
+
+## Conditions de peuple à 2
+Septième 2 humains, Ballet 2 elfes, Nuée 2 gobelins, Curée 2 orques, Verrou 2 nains, Ombres 2 elfes noirs, Muraille 2 mastodontes ;
+Pacte Sale : au moins 1 orque et 1 gobelin ; Cousins Ennemis : au moins 1 elfe et 1 elfe noir.
+
+## Les six nouvelles (réglages dans `SIG2_K`, moteur.js)
+- **La Pelote** (2 passeurs + 2 coureurs) : +5 pts de possession (+7 au palier 2), +6 de fatigue pour l'adversaire ; prix : une attaque sur dix se perd (1 sur 20 au palier 3).
+- **La Feinte** (2 coureurs + 2 piliers) : 1re mi-temps +6 % déf / −6 % att et le rapport du stratège annonce « Mur défensif » ; 2e mi-temps +8 % att (+10 % au palier 2).
+- **Le Capitaine** (un titulaire à 20 matchs au club ; une légende au pouvoir Capitaine prend le brassard d'office) : +3 % att/déf par but de retard (max +9 %), un quart de cartons en moins ; capitaine sorti sur blessure : −10 %.
+- **Le Banc qui chante** (3 remplaçants valides) : un pressing (+3 %/+3 %, possession du pressing) à fatigue moitié moindre ; chaque remplaçant resté sur le banc perd 1 de camaraderie. NB : les clubs de l'ordinateur à 8 joueurs n'ont que 2 remplaçants.
+- **La Catapulte** (un cogneur de force ≥ 20 et un coureur) : une fois par mi-temps, sa première attaque devient un lancer du coureur, défense comptée à 75 % (65 % au palier 2) ; 1 fois sur 6 le coureur atterrit mal (sonné ou blessé). *Réglé* : 30 % de défense ignorée et un tir en plus donnaient 68 % ; le lancer remplace désormais une attaque normale et ignore 25 %.
+- **Le Bouclier** (2 piliers) : ciblages adverses ratés 1 fois sur 2 (2 sur 3), coups d'un cran moins graves. *Réglé* : prix −5 % → −2 % en attaque et +3 % en défense (36 % mesurés avec −5 %).
+- Gazette : 3 à 5 phrases par moment (pelote, feinte, capBrassard, capCri, capSorti, bancChante, catapulteBut/Rate/Sonne/Blesse, bouclierPare), sans nommer le plan.
+- Emblèmes : dessinés en SVG (`EMBLEMES`) en attendant des images `img/embl/<id>.webp`.
+
+## Mesure (labo10/mesure_graphe.js, conditions de composition levées, 60 × 2 × 4 = 480 matchs par paire, 28 plans)
+Points (V 1, N ½) contre les 8 plans de référence : Sol 52,4 · Contre 47,9 · Pressing 53,7 · Aérien 50,8 · Mur 43,9 · Équilibré 53,2 · Chaos 46,4 · Lecture 51,7.
+Contre les 28 plans : la Lecture monte à 59,8 (elle lit toutes les signatures et prend le bonus entier : Juju a demandé de ne pas toucher à la Lecture pour l'instant, `LECTURE_K`), Pressing 55,6, les autres ≤ 53,3.
+Liens : pleins 63 à 74 ; jokers (demi-bonus) 60 à 67.
+Signatures (contre les 8 de référence) : Pelote 47,5 · Feinte 50,3 · Capitaine 47,0 · Banc 51,6 · Catapulte 51,9 (après réglage) · Bouclier 45,4 (après réglage) ;
+anciennes : de 38 (Verrou, Pacte) à 52 (Muraille). Les anciennes signatures ont été réglées dans leur vraie composition (peuples, postes) : sans elle, certaines (Verrou, Pacte, Ballet, Nuée) tombent sous 45 ; elles ne sont pas retouchées ici.

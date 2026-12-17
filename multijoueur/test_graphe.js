@@ -21,11 +21,15 @@ BASE.forEach(x=>{ok(!E.forceBat('equilibre',x)&&!E.forceBat(x,'equilibre'),'Équ
   if(x!=='sol')ok(!E.forceBat(x,'chaos'),x+' ne bat pas le Chaos');if(x!=='mur')ok(!E.forceBat('chaos',x),'le Chaos ne bat pas '+x);
   ok(!E.forceBat(x,'lecture')&&!E.forceBat('lecture',x),'Lecture neutre face à '+x)});
 /* les signatures colorées : 14, mêmes liens que leur couleur (contre les plans de base, les jokers et entre elles) */
-const SIG=E.SCHEMA_IDS.filter(k=>E.FAMILLE[k]);ok(SIG.length===14,'14 signatures colorées ('+SIG.length+')');
+const SIG=E.SCHEMA_IDS.filter(k=>E.FAMILLE[k]);ok(SIG.length===20,'20 signatures colorées ('+SIG.length+')');
+BASE.forEach(f=>{const L=SIG.filter(k=>E.FAMILLE[k]===f);ok(L.length===4,'4 signatures pour '+f+' ('+L+')')});
+['pelote','feinte','capitaine','banc','catapulte','bouclier'].forEach(k=>ok(E.TACTIQUES[k]&&E.TACTIQUES[k].secret,'nouvelle signature '+k));
+const ATT={sol:['septieme','orchestre','pelote','belier'],contre:['ballet','feinte','commando','ombres'],pressing:['curee','capitaine','banc','pacte'],aerien:['catapulte','cousins','nuee','academie'],mur:['verrou','troupeau','vieillegarde','bouclier']};
+Object.keys(ATT).forEach(f=>ATT[f].forEach(k=>ok(E.FAMILLE[k]===f,k+' rangé dans '+f)));
 SIG.forEach(s=>{const f=E.FAMILLE[s];
   BASE.concat(JOK).forEach(x=>{ok(E.forceBat(s,x)===(x===f?0:E.forceBat(f,x)),s+'>'+x);ok(E.forceBat(x,s)===(x===f?0:E.forceBat(x,f)),x+'>'+s)});
   SIG.forEach(t=>{if(t!==s)ok(E.forceBat(s,t)===(E.FAMILLE[t]===f?0:E.forceBat(f,E.FAMILLE[t])),s+'>'+t)});
   ok((E.TACTIQUES[s].bats||[]).length===BASE.concat(JOK).filter(x=>E.forceBat(s,x)>0).length,s+' : liste « bats » complète');
   ok(E.contreDe(s)===E.contreDe(f),'contreDe('+s+') = celui de sa couleur')});
 ok(E.contreDe('chaos')==='sol'&&E.contreDe('lecture')==='equilibre','contreDe des jokers');
-console.log(err?'ÉCHEC : '+err+' erreur(s)':'OK : graphe complet (5 plans de base à 2 victoires / 2 défaites, jokers à demi-bonus, 14 signatures héritées)');process.exit(err?1:0);
+console.log(err?'ÉCHEC : '+err+' erreur(s)':'OK : graphe complet (5 plans de base à 2 victoires / 2 défaites, jokers à demi-bonus, 20 signatures héritées, 4 par sommet)');process.exit(err?1:0);

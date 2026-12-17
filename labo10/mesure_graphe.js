@@ -1,8 +1,11 @@
 // Graphe complet des plans (17/12) : chaque plan contre chaque plan, symétrisé (chaque plan joue des deux côtés, à domicile et à l'extérieur).
 // node sim.js [N par côté] [dossier]
 const fs=require('fs');const dir=process.argv[3]||'.';
-const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{nouvellePartie,jouerJournee,courant,conseilEntr,choisirTitulaires,graine,simMatch,setR:f=>{R=f},TACTIQUES,SCHEMA_IDS,FAMILLE,forceBat,puissance};')();
+const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{nouvellePartie,jouerJournee,courant,conseilEntr,choisirTitulaires,graine,simMatch,setR:f=>{R=f},TACTIQUES,SCHEMA_IDS,SCHEMAS,FAMILLE,forceBat,puissance};')();
 const N=+process.argv[2]||40;
+// les conditions de composition sont levées pour la mesure (sinon un schéma non permis devient Équilibré)
+E.SCHEMA_IDS.forEach(k=>{E.SCHEMAS[k].test=()=>true});
+const OUT=process.argv[4]||'resultat.json';
 const REF=['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'];
 const SIG=E.SCHEMA_IDS.filter(k=>E.FAMILLE[k]);
 const ALL=REF.concat(SIG);
@@ -12,7 +15,8 @@ function etat(seed){E.setR(E.graine(seed));const S=E.nouvellePartie('Test',['orq
   S.teams.forEach(t=>E.choisirTitulaires(t));
   // deux clubs les plus proches en puissance
   const pw=t=>t.joueurs.filter(p=>p.titulaire&&!p.mort).reduce((s,p)=>s+E.puissance(p),0);
-  let best=null;for(let a=0;a<S.teams.length;a++)for(let b=a+1;b<S.teams.length;b++){const d=Math.abs(pw(S.teams[a])-pw(S.teams[b]));if(!best||d<best[2])best=[a,b,d]}
+  const mixte=t=>{const q=t.joueurs.filter(p=>p.titulaire&&!p.mort).map(p=>p.poste);return q.includes('Cogneur')&&q.includes('Coureur')&&q.includes('Passeur')};
+  let best=null;for(let a=0;a<S.teams.length;a++)for(let b=a+1;b<S.teams.length;b++){if(!mixte(S.teams[a])||!mixte(S.teams[b]))continue;const d=Math.abs(pw(S.teams[a])-pw(S.teams[b]));if(!best||d<best[2])best=[a,b,d]}
   return{js:JSON.stringify(S),a:best[0],b:best[1]}}
 const ETATS=[21,22,23,24].map(etat);
 const pts=sc=>sc[0]>sc[1]?1:sc[0]===sc[1]?.5:0,vic=sc=>sc[0]>sc[1]?1:0;
@@ -32,5 +36,5 @@ SIG.forEach(x=>{out.sig[x]=+(moy(x,REF)*100).toFixed(1);out.sigVsTout[x]=+(moy(x
 REF.forEach(x=>REF.forEach(y=>{if(x!==y&&E.forceBat(x,y))out.liens[x+'>'+y]=+(M[x+'|'+y]*100).toFixed(1)}));
 const neutres=[];REF.forEach((x,i)=>REF.forEach((y,j)=>{if(j>i&&!E.forceBat(x,y)&&!E.forceBat(y,x))neutres.push(+(M[x+'|'+y]*100).toFixed(1))}));out.neutres=neutres;
 out.refAll={};REF.forEach(x=>{out.refAll[x]=+(moy(x,ALL)*100).toFixed(1)});
-fs.writeFileSync(__dirname+'/resultat.json',JSON.stringify({out,M},null,1));
+fs.writeFileSync(__dirname+'/'+OUT,JSON.stringify({out,M},null,1));
 console.log(JSON.stringify(out,null,1));

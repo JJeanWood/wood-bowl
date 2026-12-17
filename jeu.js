@@ -510,7 +510,7 @@ const CONSEILS=[
   ['L\'encadrement','Préparateur, chineur, stratège : chacun coûte un salaire mais rapporte sur la durée. Le préparateur est souvent le premier à prendre.','club:staff','Encadrement'],
   ['Le marché','Regardez le potentiel (étoiles) autant que les notes : un jeune à 4 étoiles devient vite meilleur qu\'un vieux briscard.','marche','Marché'],
   ['La consigne','Un cycle : la prudente bat la brutale, la brutale bat la normale, la normale bat la prudente. Brutale aussi contre des frêles ou en outsider (plus de cartons) ; normale contre les nains et les orques ; prudente pour garder une avance.','vestiaire:match','Match'],
-  ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 3 elfes, 3 orques, 2 passeurs, un bric et broc de peuples… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
+  ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 2 elfes, 2 orques, 2 piliers, 2 passeurs, un bric et broc de peuples… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
   ['L\'argent','Les salaires augmentent quand les joueurs progressent. 7 ou 8 joueurs suffisent souvent : un gros effectif coûte cher.','club:finances','Finances'],
   ['La fin de saison','Les deux premiers montent, le dernier descend. Le président juge sur son objectif, pas sur le titre.','ligue','Classement']];
 function conseilSemaine(){if(S.enLigue||S.saison!==1||modeExpertVeteran())return'';const c=CONSEILS[(S.jour||1)-1];if(!c)return'';
@@ -1869,7 +1869,7 @@ function roueMatch(cur,pred,devine){const mf=couleurPlan(cur),mk=FAM_K(cur),ef=p
     if(mt>=3)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+6)+'" class="mr-cour"/>';
     if(mt>=1)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+3)+'" class="mr-mt mt'+mt+'"/>';
     g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+rr+'" '+(f==='centre'?'class="mr-c mr-cc"':'fill="'+COUL[f].c+'" class="mr-c"')+'/>';
-    if(sig)g+='<g transform="translate('+n(x)+' '+n(y)+')"><image href="img/embl/'+pk+'.webp" x="-'+(rr-2)+'" y="-'+(rr-2)+'" width="'+(2*rr-4)+'" height="'+(2*rr-4)+'" clip-path="url(#mrclip'+(moiIci?'g':'')+')" preserveAspectRatio="xMidYMid slice"/></g>'
+    if(sig)g+='<g transform="translate('+n(x)+' '+n(y)+')">'+(EMBL_IMG.has(pk)?'<image href="img/embl/'+pk+'.webp" x="-'+(rr-2)+'" y="-'+(rr-2)+'" width="'+(2*rr-4)+'" height="'+(2*rr-4)+'" clip-path="url(#mrclip'+(moiIci?'g':'')+')" preserveAspectRatio="xMidYMid slice"/>':'<svg x="-'+(rr-6)+'" y="-'+(rr-6)+'" width="'+(2*rr-12)+'" height="'+(2*rr-12)+'" viewBox="0 0 24 24" fill="none" stroke="#2a1d10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(EMBLEMES[pk]||'')+'</svg>')+'</g>'
       +'<text x="'+n(x)+'" y="'+n(y+rr+13)+'" class="mr-l">'+esc(nomCourt(pk))+'</text>';
     else{const lab=nomCourt(pk),lim=moiIci?6:7; /* LABO 10/10 (t2) : un nom long (« Pressing ») reste dans sa pastille */
       g+='<text x="'+n(x)+'" y="'+n(y+4)+'"'+(moiIci?' class="mr-big"':'')+(lab.length>=lim?' textLength="'+(2*rr-7)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(lab)+'</text>'}
@@ -1926,21 +1926,27 @@ function compteAlbum(T){const c=(T&&T.strat&&T.strat.carnet)||[],n=SECRET_IDS.fi
 function preuveSig(k,P0){const P=P0.filter(p=>!p.temp),nR=r=>P.filter(p=>p.race===r).length,nPo=po=>P.filter(p=>p.poste===po).length,pr=p=>esc(String(p.nom).split(' ')[0]);
   const c=(n,b,mot,mots)=>[n>=b,(n>=b?'':n+' sur ')+b+' '+(b>1?mots:mot)];
   const R3={ballet:['elfe','elfes'],curee:['orque','orques'],verrou:['nain','nains'],septieme:['humain','humains'],ombres:['elfe noir','elfes noirs'],nuee:['gobelin','gobelins']},RID={ballet:'elfe',curee:'orque',verrou:'nain',septieme:'humain',ombres:'elfenoir',nuee:'gobelin'};
-  if(R3[k])return[c(nR(RID[k]),3,...R3[k])];
+  if(R3[k])return[c(nR(RID[k]),2,...R3[k])]; /* 17/12 : deux du même peuple suffisent */
   switch(k){
     case'belier':return[c(nPo('Cogneur'),3,'cogneur','cogneurs'),c(nPo('Pilier'),1,'pilier','piliers')];
     case'commando':{const pi=nPo('Pilier');return[[pi===0,pi?pi+' pilier'+(pi>1?'s':'')+' : il n\'en faut aucun':'aucun pilier'],c(nPo('Coureur'),3,'coureur','coureurs')]}
     case'academie':return[c(P.filter(p=>(p.age||25)<=21).length,4,'titulaire de 21 ans ou moins','titulaires de 21 ans ou moins')];
     case'lecture':return[c(nPo('Passeur'),2,'passeur','passeurs')];
     case'vieillegarde':return[c(P.filter(p=>(p.age||25)>=30).length,3,'titulaire de 30 ans ou plus','titulaires de 30 ans ou plus')];
-    case'pacte':{const autres=P.filter(p=>p.race!=='orque'&&p.race!=='gobelin').length;return[[P.length>=NB_TIT&&!autres,autres?autres+' titulaire'+(autres>1?'s':'')+' ni orque ni gobelin':'que des orques et des gobelins'],[nR('orque')>0,'au moins un orque'],[nR('gobelin')>0,'au moins un gobelin']]}
+    case'pacte':return[[nR('orque')>0,'au moins un orque'],[nR('gobelin')>0,'au moins un gobelin']];
     case'troupeau':return[c(nR('mastodonte'),2,'mastodonte','mastodontes')];
     case'chaos':{const np=new Set(P.map(p=>p.race)).size,nc=nR('chaos');return nc>=2?[[true,'2 joueurs du Chaos']]:[c(np,4,'peuple différent','peuples différents')].concat(nc?[[false,'ou '+nc+' joueur du Chaos sur 2']]:[])}
     case'orchestre':{const Q=P.filter(p=>p.poste==='Passeur'),out=[];
       if(Q.length===1){const n=notePoste(Q[0]);out.push([true,'un seul passeur : '+pr(Q[0])]);out.push([n>=60,'sa note de poste : '+n+(n>=60?'':', il faut 60')])}
       else out.push([false,Q.length?Q.length+' passeurs : il en faut un seul':'aucun passeur : il en faut un']);
       out.push(c(nPo('Coureur'),3,'coureur','coureurs'));return out}
-    case'cousins':return[c(nR('elfe'),2,'elfe','elfes'),c(nR('elfenoir'),2,'elfe noir','elfes noirs')];
+    case'cousins':return[[nR('elfe')>0,'au moins un elfe'],[nR('elfenoir')>0,'au moins un elfe noir']];
+    case'pelote':return[c(nPo('Passeur'),2,'passeur','passeurs'),c(nPo('Coureur'),2,'coureur','coureurs')];
+    case'feinte':return[c(nPo('Coureur'),2,'coureur','coureurs'),c(nPo('Pilier'),2,'pilier','piliers')];
+    case'bouclier':return[c(nPo('Pilier'),2,'pilier','piliers')];
+    case'capitaine':{const cp=capitaineDe(P);return[[!!cp,cp?pr(cp)+' porte le brassard ('+pl(cp.matchs||0,'match')+' au club)':'aucun titulaire n\'a 20 matchs au club']]}
+    case'banc':{const n=bancValide(moiT(),P);return[[n>=3,(n>=3?'':n+' sur ')+'3 remplaçants valides']]}
+    case'catapulte':{const cg=P.some(p=>p.poste==='Cogneur'&&(p.f||0)>=20);return[[cg,'un cogneur de force 20 ou plus'],c(nPo('Coureur'),1,'coureur','coureurs')]}
   }
   return[[!!(SCHEMAS[k]&&SCHEMAS[k].test(P0,{})),(SCHEMAS[k]||{}).cond||'']]}
 const preuveHTML=L=>'<span class="m-preuve">'+L.map(([ok,t])=>'<span class="'+(ok?'ok':'ko')+'">'+(ok?'✓':'✗')+' '+t+'</span>').join('')+'</span>';
@@ -2265,6 +2271,13 @@ function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'e
 /* le carnet des schémas : des cases vides pour tout ce qui reste à découvrir */
 /* LABO : les emblèmes des 13 signatures (dessins simples, nets en petit comme en grand) */
 const EMBLEMES={
+  /* 17/12 (étape 2) : en attendant leurs images, les six nouvelles signatures ont un emblème dessiné */
+  pelote:'<circle cx="12" cy="12" r="8"/><path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0M9 4.5c-2 5-2 10 0 15M15 4.5c2 5 2 10 0 15"/>',
+  feinte:'<path d="M4 6h16v5H4z"/><path d="M8 11v3M16 11v3"/><path d="M6 19l6-4 6 4"/><path d="M15 17l3 2-1-3"/>',
+  capitaine:'<path d="M4 9h16v6H4z"/><path d="M9 12h6"/><path d="M12 3l1.5 3h3l-2.5 2 1 3-3-2-3 2 1-3-2.5-2h3z"/>',
+  banc:'<path d="M3 17h18M5 17v3M19 17v3M4 14h16"/><path d="M8 4v6a2 2 0 1 1-2-2M16 4v6a2 2 0 1 1-2-2M8 4h8"/>',
+  catapulte:'<path d="M4 20h16M7 20l5-8 5 8"/><path d="M12 12L5 5"/><circle cx="5" cy="5" r="2"/><path d="M17 4l2 2M19 3l1 3"/>',
+  bouclier:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 7v10M8 11h8"/>',
   ballet:'<path d="M12 3c4 0 6 3 5 6-1 3-5 3-6 1s1-4 3-3M12 21c-4 0-6-3-5-6 1-3 5-3 6-1s-1 4-3 3"/>',
   curee:'<path d="M6 4l3 16M11 3l2 17M16 4l2 15"/>',
   troupeau:'<path d="M4 8c0-3 3-4 5-2M20 8c0-3-3-4-5-2M7 8h10v6a5 5 0 0 1-10 0z"/><circle cx="10" cy="12" r="1" fill="currentColor"/><circle cx="14" cy="12" r="1" fill="currentColor"/>',
