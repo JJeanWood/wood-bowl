@@ -2490,6 +2490,10 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .carnet-l li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
 .carnet-l li.alerte{border-left:3px solid #e0705a}.carnet-l li.conseil,.carnet-l li.idee{border-left:3px solid var(--or)}.carnet-l li.calc{opacity:.7}
 .carnet-l li .discret{flex:none}
+/* LABO 10/10 (t5) : une alerte à plusieurs boutons ne compresse plus son texte : le texte prend la ligne, les boutons passent dessous */
+.carnet-l li{flex-wrap:wrap}.carnet-l li>span{flex:1 1 200px;min-width:0}
+.carnet-l li .discret{max-width:100%;white-space:normal}
+.carnet-l li.multi>span{flex-basis:100%}.carnet-l li.multi .lb{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .carnet-l.obj li{background:none;padding:2px 0;font-size:13px;color:var(--creme-sourde)}
 .fiche.lettre{background:#efe3c4;color:#2a2117;border:3px double #7a5a10}
 .fiche.lettre h2{color:#2a2117}.fiche.lettre .lettre-k{font-family:var(--etroit);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a5a10}
@@ -2861,3 +2865,23 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .pq-phrase{font-family:var(--titre,serif);font-size:18px;line-height:1.35;margin:4px 0 10px;font-weight:700}.pq-phrase.surprise{border-left:4px solid var(--rouge,#b8392c);padding-left:8px}
 .fiche.decouverte.retour{overflow-x:hidden;overflow-y:auto}
 .toast-med{pointer-events:none}.toast-med button{pointer-events:auto}
+
+/* LABO 10/10 (t5) : « N choses à régler » et « +N autres points » côte à côte, ou l'un sous l'autre, sans point orphelin */
+.carnet-t small{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+/* LABO 10/10 (t5) : la page qui tourne (gazette) glissait de 40 px vers la droite : sur portable, la mise en page s'élargissait à 438 px
+   et la barre du bas sortait de l'écran. On rogne ce qui dépasse dans la gazette elle-même. */
+.gz-cadre{overflow-x:clip;overflow-clip-margin:12px}
+.pq-vc{font-size:10px;letter-spacing:.04em;text-transform:none;font-weight:600;background:#1c120a;color:#ffd84a;padding:1px 5px;border-radius:2px;margin-left:4px;vertical-align:1px}
+/* LABO 10/10 (t5) : le rond du poste ne rogne plus « COGNEUR » ni « MAGICIEN » ; le numéro du club reste sur une ligne */
+.c80 .rond{font-size:10.5px;letter-spacing:0;padding:0 3px;box-sizing:border-box;text-align:center;line-height:1.05;overflow:hidden}
+.c80 .club span:last-child{white-space:nowrap;flex:none;margin-left:8px}
+/* LABO 10/10 (t5) : « À revoir », le plus beau match d'un joueur en trois lignes (album du club) */
+.alb-revoir{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--or,#e9b949);border-radius:10px;background:rgba(233,185,73,.07)}
+.alb-revoir .ar-k{font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--or,#e9b949)}
+.alb-revoir .ar-tete{display:flex;gap:10px;align-items:center;margin:6px 0}
+.alb-revoir .ar-tete img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--or,#e9b949);flex:none}
+.alb-revoir .ar-tete div{display:flex;flex-direction:column;min-width:0}.alb-revoir .ar-tete small{font-size:12px;color:var(--creme-sourde)}
+.alb-revoir .ar-l{margin:4px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.35}
+.alb-revoir .ar-l li{padding-left:8px;border-left:3px solid var(--trait,#5a4a3a)}.alb-revoir .ar-l li.but{border-left-color:var(--or,#e9b949)}
+.alb-revoir .min{font-weight:700;color:var(--or,#e9b949);margin-right:6px}
+.alb-carte button.alb-top{font-size:12px;text-align:left;padding:0;background:none;border:0;color:var(--or,#e9b949);cursor:pointer;text-decoration:underline dotted}
