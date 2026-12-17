@@ -24,7 +24,7 @@ function partie(E,seed,nH,taille,o){
   /* --- draft : chaque faux ami mise sur une douzaine de joueurs, parfois trop --- */
   const misesDraft=tour=>{const M=[];H.forEach(T=>{const lot=S.draft.vivier.slice().sort(()=>alea()-.5).slice(0,tour===1?ri(8,14):ri(2,6));
     lot.forEach(p=>{const m=Math.round(E.plancherDe(p)*(1+alea()*1.6));M.push({club:T.id,joueur:p.id,montant:m})})});
-    M.push({club:99,joueur:1,montant:50},{club:0,joueur:-4,montant:50},{club:0,joueur:S.draft.vivier[0].id,montant:'abc'},{club:S.teams.length-1,joueur:S.draft.vivier[0].id,montant:1e9});return M};
+    M.push({club:99,joueur:1,montant:50},{club:0,joueur:-4,montant:50});if(S.draft.vivier.length)M.push({club:0,joueur:S.draft.vivier[0].id,montant:'abc'},{club:S.teams.length-1,joueur:S.draft.vivier[0].id,montant:1e9});return M}; /* 17/12 : avec 14 places, un ami seul peut vider le vivier au 1er tour */
   const orAvant=H.map(T=>T.or);
   const r1=E.depouillerDraft(S,misesDraft(1));
   verifier(r1&&r1.fin===false&&S.phase==='draft'&&S.draft.tour===2,'après le 1er tour, on passe au 2e');

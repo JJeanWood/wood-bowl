@@ -57,7 +57,7 @@ function nouvelleLigue(cfg){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
     const T={id:i,humain:false,arch,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
     /* un peu plus forts qu'en solo : en face, les amis ont choisi leurs joueurs à la draft */
-    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-7,-2):ri(0,5),{poste:POSTES_DEPART[k]}))); /* LABO 10/10 : sparring-partners un cran en dessous */
+    racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-7,-2):ri(0,5),{poste:POSTES_DEPART[k]}))); /* 17/12 : 10 joueurs (6 + un banc de 4) */ /* LABO 10/10 : sparring-partners un cran en dessous */
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
@@ -280,7 +280,7 @@ function misesBarnabus(S,mises){const out=[];
     const p=lot.find(p=>Math.round(plancherDe(p)*1.2)<=T.or-80);if(!p)return;
     const m=Math.round(plancherDe(p)*1.2);mises.push({club:T.id,joueur:p.id,montant:m});out.push({club:T.id,joueur:p.id,nom:p.nom,poste:p.poste,montant:m,f:p.sexe==='f'})});
   return out}
-/* o = {titulaires:[ids], banc:[ids dans l'ordre d'entrée], entr:{id:'f'|'v'|'t'|'sp'|'repos'}, consigne, tactique, pot, marque,
+/* o = {titulaires:[ids], banc:[ids dans l'ordre d'entrée], reserve:[ids] (17/12, 4 au plus), entr:{id:'f'|'v'|'t'|'sp'|'repos'}, consigne, tactique, pot, marque,
         ordres:{id du joueur:{k:'cible'|'garde', id}}, coupeRot}
    Tout est vérifié : un ordre impossible est ignoré, jamais bloquant. Sans ordres du tout : pilote automatique. */
 function appliquerOrdres(S,T,o){
@@ -294,7 +294,9 @@ function appliquerOrdres(S,T,o){
     T.joueurs.forEach(p=>{p.titulaire=tit.includes(p.id);delete p.auBanc;if(banc&&!p.titulaire&&!banc.includes(p.id))p.auBanc=true});
     if(banc){const rang=p=>p.titulaire?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
       T.joueurs=T.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0])}
+    if(Array.isArray(o.reserve)){const R=o.reserve.filter(id=>ids.has(id)&&!tit.includes(id)).slice(0,RESERVE_MAX);T.joueurs.forEach(p=>{if(R.includes(p.id))p.reserve=true;else delete p.reserve})} /* 17/12 : la réserve */
   }else choisirTitulairesSiVide(T);
+  rangerReserve(T);
   if(o.entr&&typeof o.entr==='object')T.joueurs.forEach(p=>{const e=o.entr[p.id];if(e&&ENTR[e])p.entr=(e!=='repos'&&p[e]>=p.cap[e])?conseilEntr(p):e});
   const c=g.choix;
   if(['prudent','normal','brutal'].includes(o.consigne))c.consigne=o.consigne;
