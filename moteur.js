@@ -1248,7 +1248,7 @@ function notes(c,rec){
     if(aPouvoir(P,'marionnette')){att*=B.mario;def*=B.mario}}      /* les fils invisibles : chacun est à sa place */                           /* le danger rôde : l'adversaire n'ose plus s'avancer */                     /* la peur qu'il inspire */
   if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
   /* La Jambe : plus on s'acharne sur lui (adversaires sur le terrain qui le ciblent), plus son équipe en profite */
-  if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||((q.rancunes||[]).some(r=>r.sev==='serment'&&r.id===J.id&&rancuneActive(r)))).length;if(n)c.jambeCible=true;else{const s=Math.min(LEG_K.maitreSereinMax,J.serein||0);att*=1+LEG_K.maitreSerein*s;def*=1+LEG_K.maitreSerein*s} /* la sérénité : laissé tranquille match après match, il brille de plus en plus */const k=(1+LEG_K.maitreAtt*n)*(1+LEG_K.maitreFeu*Math.min(c.feu||0,8));att*=k;def*=k}}
+  if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||((q.rancunes||[]).some(r=>r.sev==='serment'&&r.id===J.id&&rancuneActive(r)))).length;if(n)c.jambeCible=true;else{const s=Math.min(LEG_K.maitreSereinMax,J.serein||0);att*=(1+LEG_K.maitreSerein*s)*(1+LEG_K.maitreSereinAtt*s);def*=1+LEG_K.maitreSerein*s} /* la sérénité : laissé tranquille match après match, il brille de plus en plus */const k=(1+LEG_K.maitreAtt*n)*(1+LEG_K.maitreFeu*Math.min(c.feu||0,8));att*=k;def*=k}}
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
   /* LABO (15/12, axe rattrapage) : la cible dans le dos. Face au premier du classement, quand il a au moins CIBLE.ecart points d'avance (4 points, +5 %), on se sublime. */
@@ -1317,7 +1317,7 @@ let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
 const LEG_OMBRE=.17;
 const LEG_B={esquive:1.04,punk:1.11,charmeur:1.03,idoleDom:1.05,idoleExt:1.02,souffle:1.10,artificier:1.04,boucher:1.04,roc:1.04,sang:1.07,sangAtt2:1.04,quartier:1.05,ombre:1.03,mario:1.03};
-const LEG_K={memoireVu:1.04,memoireRancune:1.03,memoireBrutal:.98,memoireTrompe:2,delire:1.155,sangAtt:1.10,sangCast:1.2,folieAtt:1.15,foliePoss:.005,carapaceDef:1.16,carapaceAtt:1.025,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:0,chapReussite:.15,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1,maitrePoss:0,maitreSerein:.005,maitreSereinMax:6,maitreFeu:.04,marioSwitch:.7};
+const LEG_K={memoireVu:1.04,memoireRancune:1.03,memoireBrutal:.98,memoireTrompe:2,delire:1.155,sangAtt:1.10,sangCast:1.2,folieAtt:1.15,foliePoss:.005,carapaceDef:1.16,carapaceAtt:1.025,carapaceInter:.25,punkAtt:.08,punkCast:1.3,punkCoup:2.09,quartierCast:1.12,quartierCoup:1.88,chapPoss:.015,chapReussite:.33,envolDef:.65,envolEsq:.25,maitreAtt:.03,maitreEsq:.5,maitreNul:1,maitreBase:1,maitrePoss:0,maitreSerein:.007,maitreSereinAtt:.003,maitreSereinMax:6,maitreFeu:.04,marioSwitch:.7};
 const possAmis=P=>(aPouvoir(P,'chapardage')?LEG_K.chapPoss:0)+(aPouvoir(P,'maitre')?LEG_K.maitrePoss:0)-(aPouvoir(P,'folie')?LEG_K.foliePoss:0);
 /* ---------- LABO (08/12) : les magiciens et leurs sorts ----------
    Un sort est un moment du match (raconté par la gazette) : sur le terrain, un sort à chaque mi-temps (2e et 6e temps forts) ;
@@ -1723,7 +1723,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     for(const i of[0,1]){
       const bo=C[i].terrain.find(p=>p.pv==='chapardage');
       if(bo&&!C[i].chap&&ph>=C[i].chapPh){C[i].chap=true;
-        if(R()<LEG_K.chapReussite){if(!C[i].pot&&R()<1/3){ev.push({m:m+2,k:'douceAnnule',c:i,j:bo.nom});jaune(C[i],i,bo,m+2)}else{if(C[i].pot)C[i].st.aveugle++;butDe(i,bo,m+2,'douce')}}
+        if(R()<LEG_K.chapReussite){if(!C[i].pot&&R()<1/4){ev.push({m:m+2,k:'douceAnnule',c:i,j:bo.nom});jaune(C[i],i,bo,m+2)}else{if(C[i].pot)C[i].st.aveugle++;butDe(i,bo,m+2,'douce')}}
         else ev.push({m:m+2,k:'occasion',c:i,j:bo.nom})}
       const rb=C[i].terrain.find(p=>p.pv==='roublard');
       if(rb&&R()<.06){if(C[i].pot||R()<.5){if(C[i].pot)C[i].st.aveugle++;butDe(i,rb,m+2,'douce')}else ev.push({m:m+2,k:'douceAnnule',c:i,j:rb.nom});continue}
