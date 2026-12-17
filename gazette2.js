@@ -193,7 +193,9 @@ function accordsFem(S,t){if(typeof t!=='string'||t.length<6)return t;let c;try{c
 (function(){
   const base=phraseEvt;
   phraseEvt=function(S,res,e,prev){
-    const t=base(S,res,e,prev);
+    let t=base(S,res,e,prev);
+    if(e.k==='raleurAnnule'&&e.j&&e.j===e.v)t=['{j} se plante devant l\'arbitre et proteste si fort que son propre carton retourne dans la poche.','L\'arbitre sort le jaune pour {j}… qui lui tombe dessus, les bras au ciel. Le carton disparaît. Personne ne sait comment.','{j} conteste, argumente, supplie. L\'arbitre cède : pas de carton.'][(e.m||0)%3].replace(/\{j\}/g,e.j); /* LABO 10/10 (t2) : le râleur qui se défend lui-même */
+    if(e.v&&sexeDe(S,e.v)==='f')t=t.replace(/pour le remplacer/g,'pour la remplacer');
     const sj=sexeDe(S,e.j),autres=[e.v,e.f].filter(Boolean).filter(n=>!/^(un|une|le|la) /.test(n)).map(n=>sexeDe(S,n));
     /* on n'accorde que si toutes les personnes nommées sont des joueuses, pour ne pas fausser un « il » qui désigne l'autre */
     if(sj==='f'&&autres.every(x=>x==='f'))return auFeminin(t);
