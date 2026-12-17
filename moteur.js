@@ -2652,9 +2652,11 @@ function bilanClub(S,moi,x){
   {const rv=rivNiv(S,monMatch.dom,monMatch.ext);if(rv&&i===0)comptes.push(['Recette du derby ('+RIV.noms[rv].toLowerCase()+')',Math.round(RIV.recette[rv]*AR)])}
   if(nivStade(moi,'buvette'))comptes.push(['Buvette',GAIN_BUV()[nivStade(moi,'buvette')]]);
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
-  comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
+  /* 17/12 (Juju) : la Semaine du Gourdin (playoffs) : la ligue paie les salaires (joueurs et encadrement) ; recettes et primes restent au club */
+  const poPaye=!!(S.po&&jour>=S.po.debut&&!x.amical);
+  if(poPaye)comptes.push(['Salaires de la Semaine du Gourdin : payés par la ligue',0]);else comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
-  const cs=coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
+  const cs=poPaye?0:coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   if(x.potPaye){const cp=coutPot(moi,S);comptes.push([potsSaison(S,moi)?'Pot-de-vin (l\'arbitre a pris goût à vos pièces)':'Pot-de-vin',-cp]);compterPot(S,moi)}
   if(x.primePayee){const c=coutPrime(S,moi);if(!PRIME.siVictoire||(bm>be&&!x.amical))comptes.push(['Prime de match'+(PRIME.siVictoire?' (victoire)':''),-c]);compterPrime(S,moi);G(S,moi).choix.prime=false} /* t7 : versée seulement si on gagne ; le prix monte à chaque prime PROMISE */
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
