@@ -43,6 +43,13 @@ function verifie(S,res){
     if(typo)ko('typographie : « '+typo[0]+' »',{phrase:tout.slice(0,300)});
     /* un écart de forme minime n'est jamais présenté comme une cause */
     pq.fac.filter(x=>x.c==='forme').forEach(x=>{const m=x.t.match(/(\d+) chez vous, (\d+) chez eux/);if(m&&Math.abs(m[1]-m[2])<=3)ko('écart de forme minime présenté comme une cause',{phrase:x.t})});
+    /* t7 : ordinaux, écart nul, favori à 50, nul arraché mais « vous avez mené », accord sorti/sortie */
+    if(/\b1e minute/.test(tout))ko('« 1e minute » au lieu de « 1re »',{phrase:tout.slice(0,300)});
+    if(/\((\d+) contre \1\)/.test(tout))ko('écart nul cité (« X contre X »)',{phrase:tout.slice(0,300)});
+    {const m=ph.match(/favoris \((\d+) chances sur 100\)/);if(m&&+m[1]<55)ko('« favoris » à '+m[1]+' chances sur 100',pq)}
+    if(titre==='arrache'&&/vous avez même mené/.test(ph))ko('nul arraché alors que vous meniez',pq);
+    if(f.k==='blessure'&&/ est sortie? /.test(t)){const ev0=evs[0],k=ev0.c===0?1:0,T=S.teams[k===0?res.dom:res.ext],pj=T&&T.joueurs.find(q=>q.nom===ev0.v);
+      if(pj&&(pj.sexe==='f')!==/ est sortie /.test(t))ko('accord « sorti(e) » faux pour '+ev0.v,pq);if(pj)vus['accord:'+(pj.sexe||'m')]=(vus['accord:'+(pj.sexe||'m')]||0)+1}
     if(ex.length<12&&r==='n')ex.push(ph);
   }
 }
