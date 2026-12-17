@@ -2885,3 +2885,10 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .alb-revoir .ar-l li{padding-left:8px;border-left:3px solid var(--trait,#5a4a3a)}.alb-revoir .ar-l li.but{border-left-color:var(--or,#e9b949)}
 .alb-revoir .min{font-weight:700;color:var(--or,#e9b949);margin-right:6px}
 .alb-carte button.alb-top{font-size:12px;text-align:left;padding:0;background:none;border:0;color:var(--or,#e9b949);cursor:pointer;text-decoration:underline dotted}
+/* LABO 10/10 (t6) : la prime de match sous la consigne, le fait du match seul, le défi du président */
+.m-prime{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.18)}
+.m-prime .t{display:block;font-size:14px;margin-bottom:4px}
+.m-prime .seg button{white-space:normal}
+.pq-fait{margin:-4px 0 10px;padding-left:10px;font-style:italic;border-left:3px solid #6a5a3a}
+.pq-fait.pour{border-left-color:#2f6418}.pq-fait.contre{border-left-color:#9a3420}
+.cer-defi{margin-top:6px;font-style:italic}

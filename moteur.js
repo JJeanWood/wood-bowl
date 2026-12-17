@@ -2917,7 +2917,7 @@ function solderObjectif(S,T,rangFinal,AR){const g=G(S,T),o=g.objPres;if(!o||o.s!
   if(rangFinal<=o.rang){T.or+=prime;T.pop=clamp((T.pop||50)+5,5,100);res={ok:true,txt:o.txt,rang:rangFinal,prime}}
   else if(rangFinal>o.rang+2){T.pop=clamp((T.pop||50)-5,5,100);res={ok:false,txt:o.txt,rang:rangFinal,furieux:true}}
   else res={ok:false,txt:o.txt,rang:rangFinal};
-  if(o.defi){const d=o.defi;res.txt=o.txt0||res.txt;res.defi={ok:!!(d.v>=d.n),nom:d.nom,v:d.v,n:d.n,race:d.race};if(res.defi.ok){T.or+=30;T.pop=clamp((T.pop||50)+3,5,100)}}
+  if(o.defi){const d=o.defi;res.txt=o.txt0||res.txt;res.defi={ok:!!(d.v>=d.n),nom:d.nom,v:d.v,n:d.n,race:d.race,u:d.u,us:d.us}; /* t6 : u/us pour l'affichage */if(res.defi.ok){T.or+=30;T.pop=clamp((T.pop||50)+3,5,100)}}
   g.objDernier=res;return res}
 /* l'ambition d'un club humain : en solo, celle de S ; en ligue, celle de chaque ami (secrète) */
 function ambitionReussie(S,T,k){
