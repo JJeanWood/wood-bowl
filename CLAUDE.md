@@ -44,6 +44,15 @@ Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; au
 - Nouveau fichier `effets.js` (petits effets, interrupteur « Animations »).
 - **Nom du lot : « MAJ inter saison 1-2 »** (branche `maj-inter-saison-1-2` = `labo-10`). À passer dans l'appli entre la saison 1 et la saison 2 de la ligue « HEIN?! » ; si Juju oublie de le demander, le lui rappeler à l'intersaison. Test de bascule réussi sur le vrai fichier de ligue du 17/12 (J13/14). Déjà dans l'appli le 17/12 : la ligue paie les salaires des playoffs ; barre « Vos chances » en ligue qui envisage les ordres inconnus d'un ami ; courbe des chances de la gazette recalée au-dessus de 75 %. Dans le Labo seulement : tir moins comprimé (`MATCH_K.comp` .9) pour que les vrais favoris gagnent (et puissent mettre 5-0).
 
+### Retours des amis sur la saison 1 (à traiter dans la MAJ inter saison 1-2)
+- Adore les plans de jeu mais bloqué par l'effectif (10 joueurs) → une seule stratégie, toujours les mêmes joueurs : idée de RÉSERVE de joueurs.
+- Gazette excellente, mais phrases qui reviennent et contradictions (« votre plan était moins fort que le leur » puis l'inverse une page après) : une seule source de vérité pour le verdict du plan.
+- Le chineur n'apporte que du médiocre : à revoir.
+- Rythme OK, impatience en fin de saison (un joueur qui traîne).
+- Envie d'une draft entre les saisons.
+- Envie de morts-vivants qui reprennent les joueurs décédés (lien avec la résurrection de Krom).
+- Juju (17/12) : consignes Normal/Brutal/Prudent sans cycle (identités, pas de pierre-feuille-ciseaux) ; méta à diversifier sur plus d'axes ; stratégies à glisser du doigt (jetons, son, vibration) ; vampires comme idée de joueurs ; pas de « mercato coup de poker ».
+
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
 - `ligue.js` : ligue entre amis (draft, enchères, marché commun, ordres, pilote automatique, vue de chaque joueur). Utilisé par le serveur ; pas chargé par `index.html`.
