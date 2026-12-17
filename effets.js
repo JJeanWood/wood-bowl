@@ -59,7 +59,9 @@ function bordsDefil(){D.querySelectorAll('.sous[role=tablist], .sommaire, .seg-m
 
 /* ---------- 4. la une de la gazette : coup de tampon sur le score, confettis de papier journal si victoire ---------- */
 const tamponsVus=new Set();
-function tamponUne(){const gz=D.querySelector('.gazette.pages');if(!gz)return;const sc=gz.querySelector(':scope > p.score'),br=gz.querySelector('.une-bref');
+function tamponUne(){const gz=D.querySelector('.gazette.pages');if(!gz)return;
+  /* 17/12 (Juju) : pendant la cinématique du match, rien (ni tampon ni confettis) : le suspense d'abord */
+  if(D.querySelector('.direct-voile,.fiche.direct'))return;const sc=gz.querySelector(':scope > p.score'),br=gz.querySelector('.une-bref');
   if(!sc||!br||sc.querySelector('.fx-tampon'))return;
   const r=br.classList.contains('r-v')?'v':br.classList.contains('r-d')?'d':br.classList.contains('r-n')?'n':null;if(!r)return;
   const k=(typeof S!=='undefined'&&S?S.saison+':'+(numero<0?(S.gazettes||[]).length:numero):'')+gz.querySelector('.dateline').textContent;
