@@ -160,7 +160,8 @@ function auFeminin(t){
   t=t.replace(/(^|[^\wÀ-ÿŒœ'-])Il(?![\wÀ-ÿ])/g,'$1Elle').replace(/(^|[^\wÀ-ÿŒœ'])il(?![\wÀ-ÿ])/g,'$1elle').replace(/-il(?![\wÀ-ÿ])/g,'-elle') /* LABO 10/10 (t2) : pas dans « Mauvais-Œil » */.replace(/\blui-même\b/g,'elle-même').replace(/\bSeul\b/g,'Seule');
   PART_F.forEach(w=>{const f=FEM_IRR[w]||(w.endsWith('é')||w.endsWith('i')||w.endsWith('u')||w.endsWith('t')||w.endsWith('l')?w+'e':w.endsWith('s')?w+'e':w);t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])'+w+'(?=[ .,!;:]|$)','g'),(x,a)=>a+f)}); /* LABO 10/10 (t2) : \\b ne marche pas devant « é » */
   t=t.replace(/§I/g,'Il').replace(/§i/g,'il').replace(/§S/g,"s'il");
-  return t.replace(/\bce joueur\b/g,'cette joueuse').replace(/\bun joueur\b/g,'une joueuse');
+  t=t.replace(/([Qq]u)'il(?![\wÀ-ÿ])/g,"$1'elle") /* LABO 10/10 (t4) : « qui jure qu'il visait » */;
+  return t.replace(/\bce joueur\b/g,'cette joueuse').replace(/\bun joueur\b/g,'une joueuse').replace(/\ble même joueur\b/g,'la même joueuse').replace(/\b([Ll])e joueur\b/g,'$1a joueuse').replace(/\bdu joueur\b/g,'de la joueuse');
 }
 /* LABO 10/10 (t2) : une joueuse face à un joueur : on n'accorde que les tournures dont on sait qui elles désignent ({j} : l'auteur, {v} : la victime) */
 function accordsMixtes(t,fj,fv){if(fj)t=t.replace(/dit-il\b/g,'dit-elle').replace(/Quand il revient/g,'Quand elle revient').replace(/qui jure qu'il visait/g,'qui jure qu\'elle visait').replace(/Il le cherchait/g,'Elle le cherchait');
@@ -181,8 +182,18 @@ function nomsSexes(S){const cle=(S.saison||0)+'|'+(S.jour||0)+'|'+(S.teams||[]).
 const PART_RE=PART_F.concat(['marqué','cogné','touché','remplacé','chargé','visé','oublié','pris','lâché','vendu','acheté','prêté','titularisé','élu','nommé','surnommé']).filter(w=>!/ /.test(w)).sort((a,b)=>b.length-a.length).join('|');
 const femW=w=>FEM_IRR[w]||(w==='prêt'?'prête':w.endsWith('s')||/[éiutl]$/.test(w)?w+'e':w);
 const AUTRES_IL=/\b(arbitre|entraîneur|coach|kiné|public|ballon|président|sponsor|médecin|journaliste|Barnabus|Gaspard|chroniqueur|supporter|cuisinier|loup|troll|dieu|Krom)\b/i;
+/* LABO 10/10 (t4) : de qui parle une phrase sans nom qui commence par « Il » ? Du sujet de la phrase d'avant (« X se fait plier par Y. Il ne sera plus
+   jamais le même joueur. »), ou du sujet de sa dernière proposition (« A lance ; B n'a qu'à courir. Il court. »). On ne tranche que si c'est sûr :
+   sujet au début, et pas d'homme nommé ensuite, sauf comme complément d'agent (« par Y ») ou de mission (« avait Y pour mission »). */
+function refPhrase(c,ph){const prop=ph.split(/ ; /).pop().replace(/^[«"\s]+/,'');const nF=c.F.find(n=>prop.indexOf(n)===0);
+  if(!nF){const nM=c.M.find(n=>prop.indexOf(n)===0);return nM?'m':null}
+  const reste=prop.slice(nF.length);if(!(c.reM&&c.reM.test(reste)))return'f';
+  if(/^ (?:se fait|s'est fait|est|a été|était|finit) [^ ,.;]+(?: [^ ,.;]+)? par /.test(reste)||/^ avait .+ pour mission/.test(reste))return'f';return null}
 function accordsFem(S,t){if(typeof t!=='string'||t.length<6)return t;let c;try{c=nomsSexes(S)}catch(e){return t}if(!c.re||!c.re.test(t))return t;
-  return t.split(/(?<=[.!?…])\s+/).map(ph=>{const m=ph.match(c.re);if(!m)return ph;
+  let ref=null;
+  return t.split(/(?<=[.!?…])\s+/).map(ph=>{const m=ph.match(c.re);
+    if(!m){const avant=ref;if(!(c.reM&&c.reM.test(ph))&&/^(?:[«"]\s*)?Il /.test(ph)){if(avant==='f'&&!AUTRES_IL.test(ph))ph=auFeminin(ph)}else ref=c.reM&&c.reM.test(ph)?refPhrase(c,ph):null;return ph}
+    ref=refPhrase(c,ph);
     const tous=[...new Set((ph.match(new RegExp(c.re.source,'g'))||[]))];
     tous.forEach(n=>{const reAdj=new RegExp('('+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')((?:,| :| est| a été| était| soit| sera| sort| reste| finit| repart| file)?(?: (?:gravement|légèrement|sérieusement|vite|encore|déjà|bien))? )('+PART_RE+')(?![\\wÀ-ÿ])','g');
       ph=ph.replace(reAdj,(x,n,mid,w)=>n+mid+femW(w))});
@@ -338,7 +349,8 @@ function coulisses(S,res,x,i){
       const L=[];
       L.push((m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+adv.nom.replace(/^(Les|La|Le) /,x=>x.toLowerCase())+', '+(cl.findIndex(T=>T.id===adv.id)+1)+'e du classement.');
       if(forme.length)L.push('Leur forme : '+forme.join(' ')+' (du plus ancien au plus récent).');
-      if(ab&&ab.sb)L.push('Leur danger numéro un : '+ab.nom+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
+      if(ab&&ab.sb)L.push('Leur danger numéro un : '+ab.nom+(typeof surnomH==='function'&&surnomH(ab,moi)?', « '+surnomH(ab,moi)+' » pour nos tribunes':'')+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
+      if(typeof surnomH==='function'){const bn=adv.joueurs.find(p=>!p.mort&&p!==(ab&&ab.sb?ab:null)&&surnomH(p,moi));if(bn)L.push('Il y aura aussi '+bn.nom+', « '+surnomH(bn,moi)+' » : préparez les sifflets.')}
       if(aller){const k=aller.d===moi?0:1;L.push('Au match aller : '+(aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul')+' '+aller.sc[k]+' – '+aller.sc[1-k]+(aller.sc[k]<aller.sc[1-k]?'. '+pk(['Ils s\'en souviennent, vous aussi.','Une revanche à prendre.','Vous avez encore la défaite en travers de la gorge.','L\'heure de la revanche a sonné.']):aller.sc[k]>aller.sc[1-k]?'. '+pk(['Ils voudront se venger.','Ils n\'ont pas digéré.','Attention, ils ont la rancune tenace.']):'.'))}
       if(!S.multi&&S.nemesis===adv.id)L.push('Attention : c\'est votre ennemi juré. Il jouera dur.');
       if(typeof comptesARegler==='function')comptesARegler(S,S.teams.find(T=>T.id===moi),adv).slice(0,3).forEach(x=>L.push(x.t));
@@ -866,6 +878,7 @@ const gzG=p=>p&&p.sexe==='f';
 function gzTire(S,cat,pool,r){const M=S.memoG||(S.memoG={});const vus=M[cat]||(M[cat]=[]);let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));
   if(!L.length){const der=vus[vus.length-1];vus.length=0;L=pool.map((_,k)=>k).filter(k=>k!==der);if(!L.length)L=[0]}const k=L[Math.floor(r()*L.length)];vus.push(k);return pool[k]}
 const GZ_COUP_OK=['Aucun blessé chez vous : tout le monde rentre entier.','Pas un bobo chez vous : l\'infirmier a fait des mots croisés.','Personne sur civière chez vous. Les brancardiers s\'ennuient.','Tout le monde rentre sur ses deux jambes. C\'est rare, profitez-en.','Infirmerie vide après le match : le kiné rentre tôt.'];
+const GZ_COUP_OK2=['Pas de nouveau blessé chez vous. L\'infirmerie garde ses pensionnaires : {N}.','Personne de plus sur civière. À l\'infirmerie, on attend toujours le retour de {N}.','Aucun nouveau bobo. Le kiné, lui, a toujours du travail : {N}.'];
 const GZ_COURT={
   talent:['vos titulaires étaient plus forts','leurs titulaires étaient plus forts'],
   forme:['vos joueurs avaient plus de jambes','vos joueurs manquaient de fraîcheur'],
@@ -886,7 +899,13 @@ const GZ_COURT={
   cumul:['leurs bonus s\'empilaient sans effet','vos bonus s\'empilaient sans effet']};
 /* la phrase qui dit pourquoi, en une ligne */
 function gzRaison(S,res,i,pq){
-  if(!pq)return null;const o=1-i,r=pq.r,p=r==='v'?pq.v:r==='d'?pq.d:pq.n;
+  if(!pq)return null;
+  /* Labo 10/10 (t4) : si le moteur écrit lui-même la phrase (champ-phrase d'expliquerMatch), c'est elle qui fait foi */
+  {const ph=[pq.phrase,pq.unePhrase,pq.enUnePhrase,pq.resume].find(x=>typeof x==='string'&&x.trim());if(ph)return ph.trim()}
+  const o=1-i,r=pq.r,p=r==='v'?pq.v:r==='d'?pq.d:pq.n;
+  /* un nul ne s'explique pas par un facteur pris au hasard : on dit l'écart entre ce qui était attendu et ce qui est arrivé */
+  if(r==='n'&&pq.v!=null&&pq.d!=null){const e=pq.v-pq.d,ch=' ('+pq.v+' chances sur 100 de gagner, '+pq.d+' de perdre)';
+    return(p>=18?'Match nul':'Match nul inattendu')+' : '+(e>=12?'vous étiez favoris'+ch+', ils ont tenu bon.':e<=-12?'ils étaient favoris ('+pq.d+' chances sur 100 de vous battre, '+pq.v+' pour vous), vous avez tenu bon.':'les deux équipes se valaient'+ch+' : le partage était dans l\'ordre des choses.')}
   const st=res.st[i],so=res.st[o];
   const large=Math.abs(res.score[i]-res.score[o])>=3;
   const tete=r==='v'?(p>=50?(large?'Large victoire, logique':'Victoire logique'):p>=30?(large?'Large victoire':'Victoire'):p>=18?'Victoire arrachée':'Exploit'):r==='d'?(p>=50?(large?'Lourde défaite, logique':'Défaite logique'):p>=30?(large?'Lourde défaite':'Défaite'):p>=18?'Défaite contre le cours du jeu':'Coup du sort'):(p>=18?'Match nul':'Match nul inattendu');
@@ -921,11 +940,14 @@ function gzBref(S,res,i,pq,choix){
   const heros={nom:h.nom,id:h.id,note:h.note,f:h.sexe==='f',faits:faits(h.perf),surnom:hp&&hp.surnom?hp.surnom.t:null};
   /* le coup dur : un mort, sinon la plus longue blessure, sinon une expulsion */
   let coup=null;const morts=J.filter(j=>j.perf&&j.perf.mort),bl=J.filter(j=>j.perf&&j.perf.bl&&!j.perf.mort),cr=J.filter(j=>j.perf&&j.perf.cr);
-  if(morts.length)coup={k:'mort',t:morts.map(j=>j.nom).join(' et ')+(morts.length>1?' sont tombés':' est tombé'+(morts[0].sexe==='f'?'e':''))+' au combat.'};
+  if(morts.length)coup={k:'mort',t:morts.map(j=>j.nom).join(' et ')+(morts.length>1?' sont tombé'+(morts.every(j=>j.sexe==='f')?'es':'s'):' est tombé'+(morts[0].sexe==='f'?'e':''))+' au combat.'};
   else if(bl.length){const L=bl.map(j=>({j,n:(joueur(j.id)||{}).blesse||0})).sort((a,b)=>b.n-a.n);const x=L[0];
     coup={k:'bl',t:x.j.nom+' sort sur civière'+(x.n?' : '+pl(x.n,'match')+' d\'absence':'')+(L.length>1?', et '+pl(L.length-1,'autre blessé','autres blessés')+'.':'.')}}
   else if(cr.length)coup={k:'cr',t:cr[0].nom+' a été expulsé'+(cr[0].sexe==='f'?'e':'')+(cr.length>1?', avec '+pl(cr.length-1,'autre','autres'):'')+'.'};
-  else coup={k:'ok',t:gzTire(S,'coupOk',GZ_COUP_OK,hasardDe('coupok',S.saison,S.jour,M.id))};
+  else{/* Labo 10/10 (t4) : pas de nouveau blessé, mais l'infirmerie n'est pas forcément vide */
+    const restent=(M.joueurs||[]).filter(q=>!q.mort&&!q.temp&&(q.blesse||0)>0);
+    coup=restent.length?{k:'ok',t:gzTire(S,'coupOk2',GZ_COUP_OK2,hasardDe('coupok',S.saison,S.jour,M.id)).replace('{N}',restent.length>1?pl(restent.length,'pensionnaire'):restent[0].nom)}
+      :{k:'ok',t:gzTire(S,'coupOk',GZ_COUP_OK,hasardDe('coupok',S.saison,S.jour,M.id))}}
   let plan=null;try{if(typeof pourquoiPlan==='function'){const x=pourquoiPlan(S,res,i);plan=typeof x==='string'?x:x&&x.t?x.t:null}}catch(e){plan=null}
   const ch=choix||[],pos=ch.filter(c=>c[0]==='+').length,neg=ch.filter(c=>c[0]==='−').length;
   return{r,sc:[nous,eux],adv:A.court,dom:i===0,heros,coup,raison:gzRaison(S,res,i,pq),plan,choix:[pos,neg]}}
@@ -950,6 +972,29 @@ function gzSurnom(S,p,j,T){if(!p||p.surnom||p.temp||p.mort)return null;const pf=
   const pris=new Set((T.joueurs||[]).map(q=>q.surnom&&q.surnom.t).filter(Boolean));const libres=L.filter(s=>!pris.has(s));if(!libres.length)return null;
   const s=gzPk(r,libres);p.surnom={t:s,k,s:S.saison,j:S.jour+1};
   return elide(remplir(gzPk(r,GZ_SURNOM_TXT[k]),{n:p.nom,s,x,lui:gzG(p)?'elle':'lui',seul:gzG(p)?'seule':'seul'}))}
+/* ---------- LABO 10/10 (t4) : les vedettes d'en face qu'on aime détester ----------
+   Un adversaire qui vous fait très mal (deux buts ou plus contre vous, deux de vos joueurs sortis, ou 9 sur 10) reçoit un surnom
+   de VOS tribunes (p.surnomsH[votre club], le sien reste intact). Il revient dans la gazette : carnet du club, avant-match, récit.
+   Aucune règle : c'est pour chambrer. Tirages par hasardDe (le match ne change pas). */
+const GZ_SURNOMS_H={
+  buts:{m:['le Cauchemar','la Plaie','le Fléau','l\'Empoisonneur'],f:['le Cauchemar','la Plaie','la Peste','l\'Empoisonneuse']},
+  casse:{m:['le Boucher d\'en face','la Bête','le Croque-Mitaine'],f:['la Bouchère d\'en face','la Bête','la Croque-Mitaine']},
+  note:{m:['l\'Insupportable','le Poison','le Sans-Gêne'],f:['l\'Insupportable','la Vipère','la Sans-Gêne']}};
+const GZ_SURNOMS_H_TXT=['{x} : nos tribunes ont trouvé un nom à {n} ({c}). Ce sera « {s} », et on adore {le} détester.',
+  'Chez nous, on ne dit plus {n} : on dit « {s} ». {x}, ça ne s\'oublie pas. Les sifflets sont prêts pour le match retour.',
+  'La buvette a voté : {n} ({c}) sera désormais « {s} ». {x}. On {le} hait cordialement.'];
+function gzSurnomH(S,res,i,M,A){const o=1-i,J=(res.joueurs&&res.joueurs[o])||[];let best=null;
+  J.forEach(j=>{const p=(A.joueurs||[]).find(q=>q.id===j.id);if(!p||p.temp||p.mort||p.leg)return;if(p.surnomsH&&p.surnomsH[M.id])return;const pf=j.perf||{};
+    let k=null,x='',w=0;if((pf.b||0)>=2){k='buts';x=pl(pf.b,'but')+' contre nous';w=pf.b*2}else if((pf.sort||0)>=2){k='casse';x=pl(pf.sort,'des nôtres','des nôtres')+' sur civière';w=pf.sort*2}else if((j.note||0)>=9){k='note';x=String(j.note).replace('.',',')+' sur 10 sur notre pelouse';w=j.note-7}
+    if(k&&(!best||w>best.w))best={p,k,x,w}});
+  if(!best)return null;const p=best.p,r=hasardDe('surnomH',p.id,M.id,S.saison,S.jour);
+  const pris=new Set();(A.joueurs||[]).forEach(q=>{if(q.surnomsH&&q.surnomsH[M.id])pris.add(q.surnomsH[M.id].t)});
+  const L=GZ_SURNOMS_H[best.k][gzG(p)?'f':'m'].filter(t=>!pris.has(t));if(!L.length)return null;const sn=gzPk(r,L);
+  (p.surnomsH||(p.surnomsH={}))[M.id]={t:sn,s:S.saison,j:(S.jour||0)+1};
+  const x=best.x.charAt(0).toUpperCase()+best.x.slice(1);
+  return{id:p.id,t:elide(remplir(gzPk(r,GZ_SURNOMS_H_TXT),{n:p.nom,c:A.court,s:sn,x:best.k==='note'?'Un '+best.x:x,le:gzG(p)?'la':'le'}))}}
+/* le surnom « maison » d'un adversaire, vu par le club moiId */
+function surnomH(p,moiId){return p&&p.surnomsH&&p.surnomsH[moiId]?p.surnomsH[moiId].t:null}
 /* ---------- le carnet du club ---------- */
 const GZ_JAL={
   b1:['{n} marque son tout premier but ! Le ballon est déjà sous verre.','{n} marque pour la première fois. {Il} a embrassé le poteau, puis l\'arbitre, qui n\'a pas apprécié.','Premier but en carrière pour {n} : le club a fait sonner la cloche de la buvette.','Premier but pour {n} ! {Il} a fait le tour du terrain en courant, puis un deuxième tour parce que personne ne l\'arrêtait.','{n} ouvre enfin son compteur. Sa mère, en tribune, a perdu sa voix et son chapeau.','Premier but de {n}. Le filet a été découpé et vendu aux enchères à la buvette.'],
@@ -1006,6 +1051,11 @@ function gzVerdict(S,pq,cle){if(!pq)return;pq.verdict=gzVarie(S,pq.verdict,cle);
   gzVerdict(S,g.pourquoi,S.saison+'|'+(x.jour||0)+'|'+moi);
   g.bref=gzBref(S,res,i,g.pourquoi,g.article&&g.article.choix);
   const c=gzCarnet(S,res,i,x||{});if(c){g.carnet=c.L;if(Array.isArray(g.infirmerie))g.infirmerie=g.infirmerie.filter(l=>!c.enlever.includes(l))}
+  /* LABO 10/10 (t4) : la vedette d'en face qu'on aime détester (surnom de nos tribunes), et les surnoms déjà donnés, à leur première mention dans le récit */
+  try{const M=S.teams[i===0?res.dom:res.ext],A=S.teams[i===0?res.ext:res.dom];if(M&&A&&!(x&&x.amical)){
+    const h=gzSurnomH(S,res,i,M,A);if(h)g.carnet=[{k:'surnomH',t:h.t,id:h.id}].concat(g.carnet||[]).slice(0,5);
+    const vus=new Set();if(!S.multi)/* en ligue, le récit est le même pour les deux clubs : le surnom reste dans le carnet et l'avant-match */(A.joueurs||[]).forEach(p=>{const sn=surnomH(p,M.id);if(!sn||vus.has(p.nom))return;
+      ((g.article&&g.article.paras)||[]).some(pa=>{if(!pa||typeof pa.t!=='string'||pa.t.indexOf(p.nom)<0)return false;if(pa.t.indexOf('« '+sn+' »')>=0)return true;pa.t=pa.t.replace(p.nom,p.nom+' « '+sn+' »');vus.add(p.nom);return true})})}}catch(e){}
   /* LABO 10/10 (t3) : le président a sorti le chéquier avant ce match : une brève dans le carnet du club */
   try{const M=S.teams[i===0?res.dom:res.ext],gg=M&&typeof G==='function'?G(S,M):null,pr=gg&&gg.president,jour=(x&&x.jour)||((S.jour||0)+1);
     if(pr&&pr.s===S.saison&&pr.j===jour-1&&!(x&&x.amical)){const fait=String(pr.t||'').replace(/^.*? dans les caisses : /,'').replace(/ « Un club, ça se construit ! »$/,'');g.carnet=(g.carnet||[]).concat([{k:'president',t:'Le président a sorti le chéquier : '+fait+' « Un club, ça se construit ! », a-t-il lancé à la buvette.'}]).slice(0,5)}}catch(e){}

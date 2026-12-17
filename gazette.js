@@ -4,7 +4,8 @@ const deN=n=>/^Les /.test(n)?'des '+n.slice(4):/^Le /.test(n)?'du '+n.slice(3):/
 const aN=n=>/^Les /.test(n)?'aux '+n.slice(4):/^Le /.test(n)?'au '+n.slice(3):/^La /.test(n)?'à la '+n.slice(3):'à '+n;
 const elide=t=>t.replace(/\b([Dd])e ([AEÉÈIOUYaeéèiouy])/g,"$1'$2").replace(/\b([Qq])ue ([AEÉÈIOUYaeéèiouy])/g,"$1u'$2").replace(/\b([Ll])e ([AEÉÈIOUaeéèiou])/g,"$1'$2");
 /* LABO 10/10 (t2) : en ligue, la gazette ne nomme jamais le plan d'un club ami (il est lu par les autres) ; le bonus de contre est lu dans le moteur */
-const planCache=(S,T)=>!!(S&&(S.amicalMasque||(S.multi&&T&&typeof estH==='function'&&estH(T))));
+/* LABO 10/10 (t4) : « tenu secret » seulement pour un club AMI en ligue (y compris en amical) ; jamais pour l'ordinateur, jamais en solo */
+const planCache=(S,T)=>!!(S&&(S.multi||S.amicalMasque)&&T&&typeof estH==='function'&&estH(T));
 const pctContre=()=>typeof CONTRE_BONUS!=='undefined'?Math.round((CONTRE_BONUS-1)*100):8;
 function remplir(g,o){return g.replace(/\{(\w+)\}/g,(_,k)=>o[k]!==undefined&&o[k]!==null?o[k]:'')}
 function choisir(S,cat,pool){ // parcourt toute la réserve d'une catégorie avant de reprendre une tournure
