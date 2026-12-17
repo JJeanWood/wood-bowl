@@ -1807,7 +1807,8 @@ function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='
     if(top&&n[top]>=2)add('eclat',18+6*(n[top]-2),W,(n[top]>=3?'le triplé':'le doublé')+' de '+top+de(W,' a fait la différence',' a fait la différence pour eux'),bw.filter(e=>e.j===top));
     const dl=(fac||[]).find(f=>f.c==='duel'&&(W===i?f.pts>0:f.pts<0));if(dl)add('plan',14,W,de(W,'votre plan contrait le leur','leur plan contrait le vôtre'));
     const sW=res.st[W],sL=res.st[1-W];if(sW&&sW.aveugle&&!sW.scandale)add('arbitre',16,W,'l\'arbitre a fermé les yeux sur '+pl(sW.aveugle,'faute')+de(W,' (pour vous)',' (pour eux)'));
-    const fin=k=>{const x=res.st[k];return x&&x.occ?res.score[k]/x.occ:0};if(sW&&sL&&sW.occ&&fin(W)>fin(1-W)+.25)add('realisme',12,W,de(W,'vous avez été plus réalistes','ils ont été plus réalistes')+' ('+pl(res.score[W],'but')+' sur '+pl(sW.occ,'occasion')+')')}
+    const fin=k=>{const x=res.st[k];return x&&x.occ?res.score[k]/x.occ:0};if(sW&&sL&&sL.occ>sW.occ&&res.score[W]-res.score[1-W]<=2)add('domination',11,W,de(W,'ils ont eu plus d\'occasions ('+sL.occ+' contre '+sW.occ+') mais vous avez été plus tranchants devant','vous avez eu plus d\'occasions ('+sL.occ+' contre '+sW.occ+') mais ils ont été plus tranchants devant : '+pl(res.score[W],'but')+' sur '+pl(sW.occ,'occasion')));
+    if(sW&&sL&&sW.occ&&fin(W)>fin(1-W)+.15)add('realisme',12,W,de(W,'vous avez été plus réalistes','ils ont été plus réalistes')+' ('+pl(res.score[W],'but')+' sur '+pl(sW.occ,'occasion')+')')}
   /* les buts : le décisif (victoire/défaite), l'égalisation et l'ouverture du score (nul) */
   {let a=0,b=0,dec=null,eg=null,ouv=null;buts.slice().sort((x,y)=>(x.m||0)-(y.m||0)).forEach(e=>{if(!ouv)ouv=e;if(e.c===0)a++;else b++;if(a===b)eg=e;if(W!=null&&((W===0&&a===res.score[1]+1&&e.c===0)||(W===1&&b===res.score[0]+1&&e.c===1)))dec=dec||e});
     if(dec)add('but',5,W,'le but de '+dec.j+' à la '+ordM(dec.m)+' minute'+de(W,' a fait la différence',' a fait la différence pour eux'),[dec]);
@@ -1901,9 +1902,9 @@ function expliquerMatch(S,res,i){
   if(r==='n'){phrase=(att==='v'?'Match nul décevant : vous étiez favoris ('+P(ch.v)+' chances sur 100 de gagner, '+P(ch.d)+' de perdre)':att==='d'?'Match nul arraché : ils étaient favoris ('+P(ch.d)+' chances sur 100 de vous battre, '+P(ch.v)+' de perdre)':'Match nul entre deux équipes proches ('+(P(ch.v)===P(ch.d)?P(ch.v)+' chances sur 100 de gagner de chaque côté':P(ch.v)+' contre '+P(ch.d))+')')+(fait?' ; '+fait.t:'')+'.'}
   else{const pr=P(pRes),vic=r==='v';
     phrase=(pRes>=.55?(vic?'Victoire logique':'Défaite logique')+' : '+(vic?'vous étiez favoris':'ils étaient favoris')+' ('+pr+' chances sur 100)'
-      :pRes>=.3?(vic?'Victoire':'Défaite')+' : on vous la donnait '+pr+' fois sur 100'
-      :(vic?(pRes<.18?'Exploit':'Victoire arrachée'):(pRes<.18?'Coup du sort':'Défaite contre le cours du jeu'))+' : on ne vous la donnait que '+pr+' fois sur 100')
-      +(fait?' ; '+fait.t:'')+'.'}
+      :pRes>=.3?(vic?'Victoire':'Défaite')+(vic?' : on vous la donnait '+pr+' fois sur 100':' : on vous voyait perdre '+pr+' fois sur 100')
+      :(vic?(pRes<.18?'Exploit':'Victoire arrachée'):(pRes<.18?'Coup du sort':'Défaite contre le cours du jeu'))+(vic?' : on ne vous la donnait que '+pr+' fois sur 100':' : on ne vous voyait perdre que '+pr+' fois sur 100'))
+      +(fait?' ; '+fait.t:'')+(pRes<.18&&(!fait||fait.k==='but')?' : rien de grave dans votre jeu, juste un de ces soirs qui arrivent environ une fois sur '+Math.max(2,Math.round(100/Math.max(1,pr))):'')+'.'}
   /* Labo 10/10 (t5) : toute la typographie passe par typoFr() (élisions, majuscule en tête de phrase) ; fait.phrase = le fait seul, en phrase */
   fac.forEach(f=>{f.t=typoFr(f.t)});pend.forEach(x=>{x.t=typoFr(x.t)});verdict=typoFr(verdict);phrase=typoFr(phrase);
   if(fait){fait.t=elid(fait.t);fait.phrase=typoFr(fait.t)+'.';fait.sens=fait.pour==null?0:fait.pour===i?1:-1;fait.titre=r==='n'?(att==='v'?'decevant':att==='d'?'arrache':'proches'):r}
