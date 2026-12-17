@@ -3481,7 +3481,9 @@ function pronostic(S,choix,N,modif,M){
     bp+=a;bc+=b;if(a>b)v++;else if(a<b)d++;else n++;
     bl+=r.st[dom?0:1].blSubies;
   }}finally{R=vraiR;EXPL_OFF=false}
-  return{v:v/N,n:n/N,d:d/N,bp:bp/N,bc:bc/N,bl:bl/N,N};
+  /* 17/12 (Juju) : la barre était un peu trop optimiste au-dessus de 50 % (84 % annoncés, 73 % réels) : léger recalage mesuré */
+  let pv=v/N,pd=d/N;if(pv>.4){const nv=.4+(pv-.4)*.9;pd=Math.min(1-nv,pd+(pv-nv)*.7);pv=nv}
+  return{v:pv,n:Math.max(0,1-pv-pd),d:pd,bp:bp/N,bc:bc/N,bl:bl/N,N};
 }
 /* Rapport de forces : attaque et défense moyennes de chaque camp, avec et sans bonus */
 function rapportForces(S,choix,M){
