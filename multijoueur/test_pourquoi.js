@@ -39,8 +39,10 @@ function verifie(S,res){
     if(/^leur égalisation|^ils ont même mené/.test(t)&&f.pour!==o)ko('« leur » but compté pour vous',pq);
     /* typographie */
     const tout=[ph,pq.verdict,pq.lecon,f.phrase,...pq.fac.map(x=>x.t),...pq.pend.map(x=>x.t)].filter(Boolean).join(' | ');
-    const typo=tout.match(/\b[Dd]e (un|une|[AEÉÈIOUaeéèiou])|\b1 (buts|occasions|expulsions|fautes)\b|expulsions [^|.;]*? a (coûté|pesé|privé)|(^|[.!?] )\p{Ll}|\b[Dd]e (Le|Les) |\bà (Le|Les) /u);
+    const typo=tout.match(/\b[Dd]e (un|une|[AEÉÈIOUaeéèiou])|\b1 (buts|occasions|expulsions|fautes)\b|expulsions [^|.;]*? a (coûté|pesé|privé)|(^|[.!?] )\p{Ll}|\b[Dd]e (Le|Les) |\bà (Le|Les) |(^|[^\d,])0 (but|carton|adversaire|blessé|occasion|faute|expulsion|contre)|: 0 chez/u);
     if(typo)ko('typographie : « '+typo[0]+' »',{phrase:tout.slice(0,300)});
+    /* un écart de forme minime n'est jamais présenté comme une cause */
+    pq.fac.filter(x=>x.c==='forme').forEach(x=>{const m=x.t.match(/(\d+) chez vous, (\d+) chez eux/);if(m&&Math.abs(m[1]-m[2])<=3)ko('écart de forme minime présenté comme une cause',{phrase:x.t})});
     if(ex.length<12&&r==='n')ex.push(ph);
   }
 }
