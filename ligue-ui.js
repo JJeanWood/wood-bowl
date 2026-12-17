@@ -590,7 +590,7 @@ function reconstruire(){
     if(!localStorage.getItem(k+'-init')){localStorage.setItem(k+'-init','1');localStorage.setItem(k,cle)}
     else if(g&&avant!==cle){localStorage.setItem(k,cle);
       /* LABO : l'après-match (niveau de maîtrise gagné, bilan d'entraînement), par rapport à ce que cet appareil avait vu la dernière fois */
-      try{const o=JSON.parse(localStorage.getItem('wb-snap-'+LG.id)||'null');if(o&&typeof apresMatch==='function')apresMatch(o)}catch(e){}
+      try{const o=JSON.parse(localStorage.getItem('wb-snap-'+LG.id)||'null');if(o&&typeof apresMatch==='function')apresMatch(o);if(o&&o.ent&&typeof entAvant!=='undefined')entAvant=o.ent}catch(e){} /* LABO 10/10 (t5) : l'en-tête d'avant le match pendant le direct */
       /* combien de matchs depuis le dernier vu sur cet appareil */
       const cles=S.gazettes.map(x=>x.saison+'-'+x.jour+(x.amical?'a':''));const i=cles.indexOf(avant);const manques=i>=0?S.gazettes.slice(i+1).filter(x=>x.article).length:avant==='aucun'?S.gazettes.filter(x=>x.article).length:0;
       /* à la fin du direct (ou si on le passe), on arrive sur la gazette de ce match, à la une */

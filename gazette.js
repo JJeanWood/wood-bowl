@@ -167,30 +167,33 @@ const VERDICTS={
 };
 function analyse(S,res,x){
   const i=res.dom===(x.moi||0)?0:1,o=1-i;const st=res.st[i],so=res.st[o];const L=[];
-  const nous=res.score[i],eux=res.score[o];const ra=res.rapport[i],rd=res.rapport[o];
+  const K=[],tag=k=>{while(K.length<L.length)K.push(k)};const nous=res.score[i],eux=res.score[o];const ra=res.rapport[i],rd=res.rapport[o];
   const dom=st.occ-so.occ;
   let v;if(nous>eux)v=nous-eux>=3?'victoireLarge':dom<=-2?'victoireDomine':'victoire';else if(nous<eux)v=eux-nous>=3?'defaiteLarge':dom>=2?'defaiteDomine':'defaite';else v='nul';
-  L.push(choisir(S,'V'+v,VERDICTS[v]));
+  L.push(choisir(S,'V'+v,VERDICTS[v]));tag('verdict');
   // attaque et défense
   const att=ra>1.15?choisir(S,'att+',["Votre attaque a pris le dessus sur leur défense ({o}).","Vos porteurs de balle ont trouvé des trous partout : {o}.","Devant, ça a fonctionné : {o}."]):ra<.87?choisir(S,'att-',["Votre attaque a buté sur leur mur : seulement {o}.","Vos porteurs de balle ont tourné en rond face à leur défense ({o}).","Peu de danger créé : {o}, c'est maigre."]):choisir(S,'att=',["Votre attaque et leur défense se sont neutralisées ({o}).","Duel équilibré entre votre attaque et leur défense : {o}."]);
-  L.push(remplir(att,{o:pl(st.occ,'occasion')}));
+  L.push(remplir(att,{o:pl(st.occ,'occasion')}));tag('att');
   const def=rd>1.15?choisir(S,'def-',["Derrière, ça a craqué : ils ont eu {o}.","Leur attaque a débordé votre défense, {o} à la clé.","Votre défense a pris l'eau : {o}."]):rd<.87?choisir(S,'def+',["Votre défense a tenu bon : {o} seulement.","Vos cogneurs ont fermé la boutique ({o}).","Rien ne passait derrière : {o}."]):choisir(S,'def=',["Leur attaque et votre défense se sont rendu coup pour coup ({o}).","Défense correcte, sans plus : {o}."]);
-  L.push(remplir(def,{o:pl(so.occ,'occasion')}));
+  L.push(remplir(def,{o:pl(so.occ,'occasion')}));tag('def');
   // postes
   const po=st.postes;const compo=(po.Pilier?pl(po.Pilier,'pilier')+', ':'')+(po.Magicien?pl(po.Magicien,'magicien')+', ':'')+pl(po.Cogneur,'cogneur')+', '+pl(po.Coureur,'coureur')+', '+pl(po.Passeur,'passeur');
   if(res.etatsMal[i].length)L.push('Composition déséquilibrée ('+compo+') : '+res.etatsMal[i].map(n=>'« '+n+' »').join(' et ')+' vous a coûté cher.');
   else if(res.etats[i].length)L.push(choisir(S,'etats',["Vos titulaires ({c}) ont profité de : {e}.","Avec {c}, vous aviez {e} en votre faveur.","Composition : {c}. États actifs : {e}."]).replace('{c}',compo).replace('{e}',res.etats[i].join(', ')));
-  else L.push('Composition : '+compo+', sans état d\'équipe particulier.');
-  if(res.etats[o].length&&R()<.7)L.push('En face, ils jouaient avec : '+res.etats[o].join(', ')+'.');
+  else L.push('Composition : '+compo+', sans état d\'équipe particulier.');tag('compo');
+  if(res.etats[o].length&&R()<.7)L.push('En face, ils jouaient avec : '+res.etats[o].join(', ')+'.');tag('compoAdv');
   // forme
   if(st.formeMoy<48)L.push(choisir(S,'fat',["Vos titulaires étaient éreintés (forme moyenne {f}) : l'entraînement de la semaine les a rincés.","Jambes lourdes : forme moyenne de {f} au coup d'envoi. Un peu de repos ne ferait pas de mal."]).replace('{f}',st.formeMoy));
   else if(st.formeMoy>=75&&R()<.6)L.push(choisir(S,'frais',['Vos titulaires étaient frais (forme moyenne {f}), et ça s\'est vu en fin de match.','Forme moyenne de {f} au coup d\'envoi : vos joueurs couraient encore à la dernière minute.','Des titulaires reposés (forme {f}) : l\'entraînement a payé.','Avec une forme moyenne de {f}, vos joueurs avaient du jus jusqu\'au bout.']).replace('{f}',st.formeMoy));
+  tag('forme');
   if(res.stag[i])L.push('Faute de joueurs valides, vous avez aligné '+pl(res.stag[i],'stagiaire')+'. '+choisir(S,'stag',['Ils ont fait ce qu\'ils ont pu, c\'est-à-dire pas grand-chose.','Ils ont surtout appris à quoi ressemble une civière.','On leur a expliqué les règles à la mi-temps.','Ils ont couru partout, parfois dans le bon sens.','Ils garderont un souvenir ému de ce match. Et quelques bleus.']));
+  tag('stag');
   // consigne
   const c=res.consigne[i];const cart=pl(st.jaunes,'jaune')+' et '+pl(st.expuls,'rouge');
   if(c==='brutal')L.push(choisir(S,'brut',["Consigne brutale : {b} hors de combat en face, pour {c} chez vous.","Vous avez joué les bouchers : {b} sorti(s) en face, {c} reçus.","La manière forte : {b} en face, et {c} pour vous."]).replace('{b}',pl(st.blInfl,'adversaire')).replace('{c}',cart));
   else if(c==='prudent')L.push('Consigne prudente : '+pl(st.blSubies,'blessé')+' dans vos rangs, au prix d\'une attaque plus timide.');
   else if(st.jaunes||st.expuls)L.push('Discipline : '+cart+' contre vous.');
+  tag('consigne');
   // plan de jeu
   if(res.tactique){const vw=S.teams[x.moi||0],cacheO=planCache(S,S.teams[i===0?res.ext:res.dom]),tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),to=(cacheO?'un plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase(); /* LABO 10/10 (t2) : en ligue, jamais le plan d'un club ami */
     /* noms des plans avec le bon déterminant : « votre lecture du jeu », « leur chaos », « vos cousins ennemis »… */
@@ -200,6 +203,7 @@ function analyse(S,res,x){
     if(res.duel[i])L.push(rem(choisir(S,'tacG',["{va} a pris le dessus sur {lb} : bonus de "+pctContre()+" % pour vous.","Bien vu : {va} a désarmé {lb}.","Pas de réponse en face : {lb} n'a rien pu contre {va}."])));
     else if(res.duel[o])L.push(rem(choisir(S,'tacP',["{lb} a contré {va} : avantage pour eux.","Pas de chance : {va} a croisé {lb}, son pire ennemi.","Mauvaise pioche : {lb} avait tout pour battre {va}."])));
     else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(rem(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","{va} contre {lb} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni {va} ni {lb} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."])));}
+  tag('plan');
   // stratège
   const r=x.rapStrat;
   if(r){
@@ -209,15 +213,18 @@ function analyse(S,res,x){
     else if(!r.suivi&&r.fiable)L.push('Votre stratège conseillait de jouer '+r.conseil+' et il avait raison. Vous avez laissé un petit bonus sur la table.');
     else L.push('Vous avez ignoré votre stratège, et vous avez bien fait : son rapport était à côté de la plaque.');
   }
+  tag('strat');
   // marquage
   res.marques.forEach(m=>{
     if(m.c===i)L.push(m.b?m.nom+' a échappé à votre marquage : '+pl(m.b,'but')+' quand même.':choisir(S,'marqOk',["Le marquage de {n} a tenu : pas un but de sa part.","{n} a passé le match avec un de vos joueurs collé à ses basques. Muet.","Bien vu : {n}, marqué de près, n'a rien pu faire."]).replace('{n}',m.nom));
     else L.push(m.nom+' était marqué de près par l\'adversaire'+(m.b?', mais a marqué quand même.':' et n\'a rien pu faire.'));
   });
+  tag('marque');
   // arbitre
   if(st.scandale)L.push('Votre pot-de-vin a été découvert : arbitre remplacé, amende, et argent perdu.');
   else if(res.pot[i])L.push(st.aveugle?'L\'arbitre acheté vous a rendu service '+pl(st.aveugle,'fois','fois')+(st.penalty?', pénalité comprise.':'.'):'Pot-de-vin perdu : l\'arbitre n\'a rien eu à ignorer.');
   if(res.pot[o]&&so.aveugle&&!so.scandale)L.push('Méfiance : l\'arbitre semblait très ami avec vos adversaires.');
+  tag('arbitre');L.k=K; /* LABO 10/10 (t5) : la nature de chaque ligne (g.analyseK), pour ne pas répéter dans « Pourquoi ? » ce qui y est déjà dit */
   return L;
 }
 const COMMENTS={10:['Monstrueux','Intenable','Légendaire'],8.5:['Le patron','Tout bon','Héroïque','Impérial'],7:['Solide','Précieux','Efficace','Utile'],5.5:['Correct','Discret','Appliqué','Honnête','Sans plus'],4:['Transparent','Dans le dur','Fébrile','Hors du coup'],0:['Naufrage','Catastrophique','À oublier','Coupable']};
@@ -244,7 +251,9 @@ function tournantDe(S,res,i,pq){if(!pq)return null;
   if(best&&poids(best)>=8){t=best.t;pour=best.pts>0;tag=(pour?'+':'−')+Math.abs(best.pts)+' chances de victoire sur 100 · '+best.nom.toLowerCase()}
   else if(mien.length&&ph(mien[mien.length-1])){t=ph(mien[mien.length-1]);pour=true;tag='Votre signature'}
   else if(leur.length&&ph(leur[leur.length-1])){t=ph(leur[leur.length-1]);pour=false;tag='Leur signature'}
-  else if(best){t=best.t;pour=best.pts>0;tag=(pour?'+':'−')+Math.abs(best.pts)+' chances de victoire sur 100 · '+best.nom.toLowerCase()}
+  else if(best||(pq.fac||[]).length){ /* LABO 10/10 (t5) : faute de choix qui pèse, le fait le plus lourd (un « −3 » ne fait pas un tournant quand le talent pèse −12) */
+    const top=(pq.fac||[]).slice().sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts))[0],f=best&&(!top||Math.abs(best.pts)>=Math.abs(top.pts)/2)?best:top;
+    t=f.t;pour=f.pts>0;tag=(pour?'+':'−')+Math.abs(f.pts)+' chances de victoire sur 100 · '+f.nom.toLowerCase()}
   else return{t:pq.verdict,tag:'Le verdict',pour:pq.r!=='d',verdict:null,lecon:pq.r==='d'&&pq.lecon&&!/^L'écart de talent/.test(pq.lecon)?pq.lecon:null};
   const lec=pq.r==='d'&&pq.lecon&&!/^L'écart de talent/.test(pq.lecon)?pq.lecon:null;return{t,tag,pour,verdict:pq.verdict,lecon:lec}}
 /* LABO 10/10 (t2) : en ligue, les moments de signature d'un club ami se racontent sans nommer son plan */
@@ -366,7 +375,7 @@ function gazette(S,res,ailleurs,x){
   const f=faitsDuMatch(res);
   const art=articleDe(S,res,C);const chapo=art.chapo;
   const paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}if(p.k){q.k=p.k;q.nous=p.c===i}return q});
-  const memo=(k,fn)=>C?(C[k]!==undefined?C[k]:(C[k]=fn())):fn();
+  let an0=null;const memo=(k,fn)=>C?(C[k]!==undefined?C[k]:(C[k]=fn())):fn();
   const notes=res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)}));
   const cl=classement(S);
   const mini=cl.map((T,k)=>({rang:k+1,nom:T.court,pts:T.pts,moi:T.id===moi})).filter((t,k)=>k<3||t.moi);
@@ -375,7 +384,7 @@ function gazette(S,res,ailleurs,x){
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
   const pq0=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null;
   return{saison:S.saison,jour:x.jour,article:{titre:C?titreM(res):titreDe(S,res,f),score:A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court,chapo,paras,bilan:bilanCasse(res),choix:choixComptes(S,res,i),histo:histoDuel(S,A,B)},
-    analyse:analyse(S,res,x),pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,rubriques:(typeof rubriquesGazette==='function')?(()=>{try{return rubriquesGazette(S,res,x,i)}catch(e){return null}})():null,notes,homme:hommeDe(S,res,moi),
+    analyse:(an0=analyse(S,res,x)),analyseK:an0.k,pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,rubriques:(typeof rubriquesGazette==='function')?(()=>{try{return rubriquesGazette(S,res,x,i)}catch(e){return null}})():null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
     breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,
@@ -448,6 +457,10 @@ function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
     t=t.replace(new RegExp('(?<=[a-zà-ÿ0-9,;)] )'+echapRe(n)+'(?=\\s+(\\d+\\s+)?[–-]\\s)','g'),m[2]).replace(new RegExp('(?<=(?:^|[^\\wÀ-ÿ])(?:un|le|choc|rencontre|duel|derby) )'+echapRe(n),'g'),m[2])
      .replace(new RegExp('(?<=[a-zà-ÿ0-9,;:)] )'+echapRe(n)+'(?![\\wÀ-ÿ])','g'),m[1].toLowerCase()+m[2])})});
   if(typeof accordsFem==='function')t=accordsFem(S,t);
+  /* LABO 10/10 (t5) : « un stagiaire » sert de nom : élisions (« le but d'un stagiaire »), majuscule en début de phrase, toujours au masculin */
+  if(t.indexOf('n stagiaire')>=0)t=t.replace(/\b([Dd])e (un stagiaire)/g,"$1'$2").replace(/\b([Qq])ue (un stagiaire)/g,"$1u'$2")
+    .replace(/(\b[Uu]n stagiaire (?:est|a été|sort|reste) [a-zàâçéèêëîïôûùü]+é)e\b/g,'$1');
+  t=t.replace(/((?:^|[^.…])[.!?] )([a-zàâçéèêîôû])(?=[a-zàâçéèêëîïôûùü' ])/g,(m,a,c)=>a+c.toUpperCase()); /* majuscule en début de phrase (pas après « … ») */
   return t}
 function corrigerObjet(S,o,vus){if(!o||typeof o!=='object')return o;vus=vus||new Set();if(vus.has(o))return o;vus.add(o);
   if(Array.isArray(o)){for(let k=0;k<o.length;k++){if(typeof o[k]==='string')o[k]=corrigerClubs(S,o[k]);else corrigerObjet(S,o[k],vus)}return o}

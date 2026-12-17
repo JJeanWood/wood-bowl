@@ -77,7 +77,8 @@ Object.keys(VERDICTS).forEach(k=>VERDICTS[k]=VERDICTS[k].map(t=>t.replace(/le br
 /* assemble une phrase morceau par morceau, en évitant les morceaux vus récemment */
 function composer(S,cat,table){
   const parts=(table||COMPO)[cat];
-  return parts.map((pool,k)=>choisir(S,'C'+cat+k+'_',pool)).join('');
+  /* LABO 10/10 (t5) : une citation déjà finie (« …on râle. ») ne reçoit pas de suffixe (« entre A et B ») : on tire quand même, pour garder le hasard */
+  return parts.map((pool,k)=>choisir(S,'C'+cat+k+'_',pool)).reduce((t,x,k)=>k&&table===TITRES_COMPO&&/[.!?…»]\s*$/.test(t)?t:t+x,'');
 }
 function variante(S,cat,pool,table,part){
   const T=table||COMPO;
@@ -326,7 +327,7 @@ function coulisses(S,res,x,i){
   if(jal.length)R0.push({id:'carnet',titre:'Le carnet des records',lignes:jal.slice(0,3),poids:2.2});
   /* l'horoscope */
   const HORO={humain:['Humains : Mars est dans votre camp, Vénus dans celui d\'en face. Prévoyez un casque.','Humains : une rencontre importante. Probablement un poing.'],orque:['Orques : journée idéale pour tout casser. Comme hier. Comme demain.','Orques : Jupiter vous conseille la subtilité. Ignorez Jupiter.'],nain:['Nains : un trésor vous attend. Il est au fond d\'une chope.','Nains : évitez les escaliers et les elfes, dans cet ordre.'],elfe:['Elfes : votre beauté vous ouvrira des portes. Les défenses adverses, moins.','Elfes : la lune vous conseille de ne pas vous salir. La boue n\'est pas d\'accord.'],elfenoir:['Elfes noirs : une vengeance se prépare. Pour une fois, ce n\'est pas la vôtre.','Elfes noirs : le destin vous sourit. Méfiez-vous, c\'est souvent un piège.'],gobelin:['Gobelins : ce qui brille n\'est pas de l\'or. Volez-le quand même.','Gobelins : un objet perdu revient vers vous. Son propriétaire aussi, armé.'],halfelin:['Halfelins : une part de tarte vous attend quelque part. Trouvez-la avant le match.','Halfelins : votre appétit sera votre force. Et votre faiblesse.']};
-  const peuples=Object.keys(HORO);const hp=[];const pp=peuples.slice();for(let k=0;k<3;k++)hp.push(pk(HORO[pp.splice(Math.floor(rg()*pp.length),1)[0]]));
+  const peuples=Object.keys(HORO).filter(k=>typeof RACE_IDS==='undefined'||RACE_IDS.includes(k));const hp=[];const pp=peuples.slice();for(let k=0;k<3;k++)hp.push(pk(HORO[pp.splice(Math.floor(rg()*pp.length),1)[0]]));
   R0.push({id:'horoscope',titre:'L\'horoscope de Madame Grumelle',lignes:hp,poids:.8});
   /* le dessin de la semaine */
   const DESSIN={v:['On y voit {best} porté en triomphe par ses coéquipiers, qui l\'ont lâché dans la fontaine juste après. Légende : « La gloire, ça mouille. »','Un supporter {de} explique à son fils : « Tu vois, petit, un jour, tout ça sera à toi. » Le petit regarde la buvette.'],
