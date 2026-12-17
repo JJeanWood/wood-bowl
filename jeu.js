@@ -877,7 +877,7 @@ function vueLigueComplet(){
   const fige=S.phase==='inter'&&S.classFinal;const cl=fige?S.classFinal:classement(S);const d=S.div||4;const nT=cl.length;
   const zone=i=>{if(fige&&S.inter&&S.inter.mouv){const dd=S.inter.mouv.de;return i<MONTEES&&dd>1?' monte':i===nT-1&&dd<4?' descend':''}return i<MONTEES&&d>1?' monte':i===nT-1&&d<4?' descend':''};
   let h='<section class="bloc"><h2>Classement <small>'+(fige?'final · '+esc(S.classFinalDiv||''):'touchez un club pour l\'observer')+'</small></h2>'+(fige?'':bandeauDivision())+'<div class="panneau" style="padding:6px 10px"><table class="classement"><thead><tr><th></th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead><tbody>'
-    +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td>'+blason(T,16)+' '+(fige?esc(T.court):'<button class="lien" data-act="club" data-id="'+T.id+'">'+esc(T.court)+'</button>')+medailleHTML(T)+relPastille(T)+flamme(T)+'<span class="forme" aria-label="Forme récente">'+formeClub(T)+'</span></td><td>'+T.j+'</td><td>'+T.g+'</td><td>'+T.n+'</td><td>'+T.p+'</td><td>'+(T.bp-T.bc>0?'+':'')+(T.bp-T.bc)+'</td><td class="pts">'+T.pts+'</td></tr>').join('')+'</tbody></table></div></section>';
+    +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td>'+blason(T,16)+' '+(fige?esc(T.court):'<button class="lien" data-act="club" data-id="'+T.id+'">'+esc(T.court)+'</button>')+medailleHTML(T)+bonnetHTML(T)+relPastille(T)+flamme(T)+'<span class="forme" aria-label="Forme récente">'+formeClub(T)+'</span></td><td>'+T.j+'</td><td>'+T.g+'</td><td>'+T.n+'</td><td>'+T.p+'</td><td>'+(T.bp-T.bc>0?'+':'')+(T.bp-T.bc)+'</td><td class="pts">'+T.pts+'</td></tr>').join('')+'</tbody></table></div></section>';
   h+='<section class="bloc"><h2>De qui se méfier <small>cette saison</small></h2><div class="panneau palmares">'
     +podium('Meilleures notes',p=>p.snb?Math.round(p.sn/p.snb*10)/10:0,x=>fr(x)+' de moyenne',3)
     +podium('Buteurs',p=>p.sb,x=>pl(x,'but'))+podium('Passeurs décisifs',p=>p.spd,x=>pl(x,'passe','passes'))
@@ -1545,6 +1545,30 @@ function feuilleDeMatch(brut){
 function amicalAVenir(S){return!!S&&(S.enLigue||S.multi)&&S.phase==='saison'&&(S.jour||0)===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false)}
 /* LABO : la mission du premier match, trois gestes cochés un à un */
 const mission={equipe:false,plan:false,chances:false};
+/* ---------- LABO 10/10 (t2) : le défi d'honneur en solo ----------
+   La version solo de la tribune des coachs (ligue) : avant votre match contre l'ennemi juré (ou un club avec qui la rivalité est née),
+   le club de l'ordinateur vous lance un défi d'honneur. Aucun argent, aucun effet sur le match : le perdant porte le bonnet d'âne 🫏
+   (classement, gazette) jusqu'au match suivant, ou doit écrire un éloge public de l'autre (la gazette s'en charge). Décliner se paie en moqueries.
+   Rien n'est tiré au hasard du moteur : l'enjeu dépend de la journée. Données : S.defiH (facultatif), S.bonnet (même forme qu'en ligue). */
+const ENJEUX_H={bonnet:{ico:'🫏',t:'le perdant porte le bonnet d\'âne (au classement et dans la gazette) jusqu\'au match suivant'},eloge:{ico:'✍️',t:'le perdant publie un éloge du vainqueur au courrier des lecteurs'}};
+function defiHonneur(){if(!S||S.enLigue||S.multi||S.phase!=='saison'||S.fini||amicalAVenir(S)||(S.saison===1&&(S.jour||0)<2))return null;const moi=moiT(),pm=prochainMatch(S,moi);if(!pm||!pm.adv||estH(pm.adv))return null;
+  const adv=pm.adv,j=S.jour||0,ennemi=S.nemesis===adv.id,riv=typeof rivNiv==='function'?rivNiv(S,moi.id,adv.id):0;if(!ennemi&&riv<1)return null;
+  if(!S.defiH||S.defiH.j!==j||S.defiH.s!==S.saison||S.defiH.adv!==adv.id)S.defiH={s:S.saison,j,adv:adv.id,enjeu:(j+adv.id)%2?'eloge':'bonnet',etat:'propose',ennemi};
+  return S.defiH}
+function blocDefiHonneur(adv){const d=defiHonneur();if(!d)return'';const E=ENJEUX_H[d.enjeu];
+  const tete='<b>'+esc(adv.court)+'</b>'+(d.ennemi?', votre ennemi juré,':'')+' vous lance un défi d\'honneur. Enjeu : '+E.ico+' '+E.t+'.';
+  if(d.etat==='propose')return'<p>'+tete+'</p><p class="note" style="margin:4px 0">Pas d\'argent, pas d\'effet sur le match : seulement l\'honneur, et la gazette.</p><div class="ligne-boutons"><button class="discret or" data-act="defiH" data-v="releve">Relever le défi</button><button class="discret" data-act="defiH" data-v="decline">Décliner</button></div>';
+  return'<p>'+tete+'</p><p class="note" style="margin:4px 0">'+(d.etat==='releve'?'<b>Défi relevé.</b> Le Vieux Gaspard a déjà sorti son crayon.':'<b>Défi décliné.</b> On en parlera à la taverne, et pas en bien.')+'</p>'}
+/* après le match : le défi est tranché, la gazette le publie (rubrique « La tribune des coachs ») */
+function trancherDefiH(g){const d=S.defiH;if(!d||!g||d.s!==(g.saison||S.saison)||d.j!==(S.jour||0)-1||d.etat==='propose'||d.fait)return;d.fait=true;const A=S.teams[d.adv];if(!A)return;const moi=moiT(),v=g.victoire;let t;
+  if(d.etat==='decline')t=moi.court+' a décliné le défi d\'honneur de '+A.court+'. '+['Le Vieux Gaspard parle de « prudence de gallinacé ».','À la buvette, on a imité la poule pendant tout le match.','Les supporters adverses ont chanté « Cot cot » jusqu\'au coup de sifflet.'][(S.jour||0)%3];
+  else if(!v)t='Défi d\'honneur entre '+moi.court+' et '+A.court+' : match nul, chacun garde sa tête et sa plume. Personne n\'est content.';
+  else{const W=v>0?moi:A,L=v>0?A:moi;
+    if(d.enjeu==='bonnet'){S.bonnet={club:L.id,s:S.saison,j:S.jour||0};t='Défi d\'honneur : '+W.court+' l\'emporte. '+L.court+' porte le bonnet d\'âne 🫏 jusqu\'au prochain match'+(v>0?', et le porte mal.':'. Le Vieux Gaspard a fait une photo.')}
+    else t='Défi d\'honneur : '+W.court+' l\'emporte. '+(v>0?'Éloge public de '+A.court+', arraché à la plume : « '+['Vous êtes les meilleurs. Cette fois. Peut-être.','Bravo. Voilà, c\'est dit, on n\'en parle plus.','Respect. Et rendez-nous notre fierté au match retour.'][(S.jour||0)%3]+' »':'Votre éloge public de '+A.court+' paraît au courrier : « '+['Vous êtes les meilleurs. Cette fois. Peut-être.','Bravo. Voilà, c\'est dit, on n\'en parle plus.','Respect. Et rendez-nous notre fierté au match retour.'][(S.jour||0)%3]+' »')}
+  if(typeof corrigerClubs==='function')t=corrigerClubs(S,t);g.rubriques=g.rubriques||{};(g.rubriques.tribune=g.rubriques.tribune||[]).push(t);
+  if(g.bref){g.carnet=g.carnet||[];g.carnet.push({t,k:'defi'})}}
+const bonnetHTML=T=>S&&S.bonnet&&S.bonnet.club===T.id&&S.bonnet.s===S.saison&&(S.jour||0)<=S.bonnet.j?' <span class="bonnet"'+aide('Bonnet d\'âne : '+T.court+' a perdu un défi d\'honneur. Il le porte jusqu\'au prochain match.')+'>🫏</span>':'';
 /* LABO : la philosophie du club, choisie à l'intersaison (ou avant le premier match) */
 function blocPhilo(){if(S.enLigue||S.multi)return'';const libre=S.phase==='inter'||(S.saison===1&&!(S.jour||0));
   const cur=PHILOS[S.philo];
@@ -1617,7 +1641,7 @@ function blocMarqueur(moi,c){const T=onzeDe(moi).tit.filter(p=>!p.temp),auto=mar
 function ongletMatch(){astuceBas='';const moi=moiT();const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0); /* LABO 10/10 (t2) : au tout premier match, l'onglet ne montre que l'essentiel (le reste arrive après) */let h=(blocNouveau()||blocNotion())+blocMission()+(S.saison===1&&!(S.jour||0)&&!S.decouverte?blocPhilo():'')+blocOffresClub()+'';const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   /* LABO : onglet Match compact. Les nouvelles, rebondissements et décisions deviennent des pastilles ; une seule s'affiche à la fois. */
-  PASTILLES=[];let alertes='';try{alertes=alertesVestiaire();pas('rancune','rancune','Comptes à régler',false,blocRancunes(moi,adv));if(typeof blocRevanche==='function')pas('revanche','rancune','Match de revanche',false,blocRevanche(moi,adv));{pas('coupe','epees','Match de coupe juste après',true,encartCoupe());pas('taverne','chope','La taverne',false,blocTaverne().replace('<details class="panneau taverne"','<details open class="panneau taverne"'))} /* LABO (15/12) : coupe et taverne rangées dans les nouvelles */}finally{}const P=debut?[]:PASTILLES;PASTILLES=null;
+  PASTILLES=[];let alertes='';try{alertes=alertesVestiaire();pas('rancune','rancune','Comptes à régler',false,blocRancunes(moi,adv));pas('defiH','epees','Défi d\'honneur',!!(S.defiH&&S.defiH.etat==='propose'&&defiHonneur()),blocDefiHonneur(adv));if(typeof blocRevanche==='function')pas('revanche','rancune','Match de revanche',false,blocRevanche(moi,adv));{pas('coupe','epees','Match de coupe juste après',true,encartCoupe());pas('taverne','chope','La taverne',false,blocTaverne().replace('<details class="panneau taverne"','<details open class="panneau taverne"'))} /* LABO (15/12) : coupe et taverne rangées dans les nouvelles */}finally{}const P=debut?[]:PASTILLES;PASTILLES=null;
   h+=alertes+proposerModeSimple();
   if(amicalAVenir(S))h+='<section class="bloc"><div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div></section>';
   /* l'affiche en une ligne, et le sac de bonus */
@@ -2789,7 +2813,7 @@ function lancerJournee(){
   const carnetAvant=((moiT().strat||{}).carnet||[]).slice(),avMatch=instantane();
   if(S.saison===1&&!(S.jour||0))try{localStorage.setItem('wb-mission','ok')}catch(e){}
   completerEquipe(moiT()); /* LABO 10/10 (t2) : les remplaçants que le moteur aurait fait entrer deviennent titulaires (annoncé avant, dans le carnet et sous « Jouer ») */
-  const g=jouerJournee(S);vue='gazette';numero=-1;pageG=0;tombe=true;
+  const g=jouerJournee(S);try{trancherDefiH(S.gazettes[S.gazettes.length-1])}catch(e){}vue='gazette';numero=-1;pageG=0;tombe=true;
   if(S.guide&&S.guide.e<=2){S.guide.e=3;const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.pourquoi)pageG=1}window.scrollTo(0,0);Son.ambiance('gazette');
   decouvertes=((moiT().strat||{}).carnet||[]).filter(k=>!carnetAvant.includes(k));apresMatch(avMatch);try{declicsNotions()}catch(e){}
   {const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.final){const E=etapesCeremonie(gz.final);if(E.length)ceremonie={E,i:0,s:gz.saison||S.saison}}}
@@ -3117,6 +3141,7 @@ function action0(b,ev){
     case'labo-barnabus':{const moi=moiT(),e=EVTS.barnabus.cree(S,moi);if(!e){informer('Déjà là','Barnabus joue déjà.','refus');break}G(S,moi).evt=Object.assign({k:'barnabus',titre:EVTS.barnabus.titre},e);sauver();informer('Barnabus arrive','Sa proposition vous attend dans le Vestiaire.');break}
     case'labo-leg':{const L=LEG_AMIS.find(x=>x.id===v);if(!L)break;if(S.teams.some(t=>t.joueurs.some(p=>p.leg===L.id&&!p.mort))){informer('Déjà là',esc(L.nom)+' joue déjà dans la ligue.','refus');break}
       const p=creerLegende(S,L);p.perso=true;S.evt={k:'invite',titre:'Une légende frappe à la porte',p,cout:0,texte:p.nom+' a entendu parler de votre club. '+L.bio,oui:"L'accueillir",non:'Refuser',perso:true};vue='vestiaire';sous.vestiaire='match';informer('Rebondissement envoyé','Allez voir le Vestiaire.');break}
+    case'defiH':{const d=defiHonneur();if(d&&d.etat==='propose'){d.etat=v==='releve'?'releve':'decline';sauver()}Son.jouer(v==='releve'?'fanfare':'clic');break}
     case'completer':completerEquipe(moi);Son.jouer('bascule');break;
     case'auto':choisirTitulaires(moi);moi.ordreLibre=false;Son.jouer('bascule');break;
     case'coach':{choisirTitulaires(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});G(S,moi).entrMode='conseil';

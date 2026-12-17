@@ -534,6 +534,7 @@ function construireSolo(){
   E.histCal=(E.hist||[]).map(h=>({s:h.s,j:h.j,d:perm(h.d),e:perm(h.e),sc:h.sc})); /* les scores de toutes les journées, dans la numérotation de mon écran */
   if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */
   if(E.classFinal)E.classFinal=E.classFinal.map(perm);
+  if(E.bonnet&&E.bonnet.club!=null)E.bonnet=Object.assign({},E.bonnet,{club:perm(E.bonnet.club)}); /* LABO 10/10 (t2) : le bonnet d'âne au classement de Mon club */
   /* LABO (13/12, lot 4) : déclarations et pactes, dans la numérotation de mon écran */
   if(E.decl){const D={};Object.entries(E.decl).forEach(([j,o])=>{D[j]={};Object.entries(o||{}).forEach(([id,d])=>{D[j][perm(+id)]=d})});E.decl=D}
   (E.pactes||[]).forEach(x=>{x.a=perm(x.a);x.b=perm(x.b);if(x.traitres)x.traitres=x.traitres.map(perm)});
