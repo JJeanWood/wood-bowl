@@ -168,8 +168,21 @@ AFF.rat=[1.6,4.5,2.2,0,.5]; /* LABO (13/12) : les rats, surtout des coureurs */
 Object.assign(AFF.humain,{4:.5});Object.assign(AFF.orque,{4:.35});Object.assign(AFF.nain,{4:.35});Object.assign(AFF.elfe,{4:.45});Object.assign(AFF.elfenoir,{4:.45});Object.assign(AFF.gobelin,{4:.45});Object.assign(AFF.halfelin,{4:.6});AFF.chaos[4]=0;AFF.mastodonte[4]=0;
 POSTES.Magicien={pl:'Magiciens',court:'MAG',mod:{f:-16,v:-10,t:2},role:"Lance un sort à chaque mi-temps (un seul sort depuis le banc, au risque d'être vu par l'arbitre). Sa magie (la spécialité) grandit avec l'âge. Pour le reste, il casse comme du verre."};
 if(!MAGES_EN_PAUSE)POSTE_IDS.push('Magicien');
+/* LABO (17/12, idée de Juju) : le TROIS-QUARTS, polyvalent. Au coup d'envoi il joue le rôle du poste qui manque le plus (titulaire absent, sinon
+   le poste le plus faible), à TROISQ_K.eff de l'apport d'un spécialiste aux mêmes notes ; entré du banc, il prend le rôle du sortant.
+   Contrepartie voulue : il ne compte JAMAIS pour les conditions de poste des signatures (il compte pour les peuples, l'âge, l'ancienneté, le banc).
+   part : environ 13 % des nouveaux joueurs. labo10/troisquarts.md */
+const TQ='Trois-quarts';
+const TROISQ_K={eff:.88,part:.13};
+POSTES[TQ]={pl:'Trois-quarts',court:'3/4',mod:{f:1,v:1,t:1},role:"Bouche-trou de luxe : il prend la place qui manque. Au coup d'envoi, il joue le poste qui manque le plus à l'équipe (celui d'un titulaire absent, sinon le plus faible), presque aussi bien qu'un spécialiste (environ 88 %) ; s'il entre en cours de match, il prend le rôle de celui qui sort. Mais il ne compte pour aucune combinaison de postes des signatures."};
+POSTE_IDS.push(TQ);
+const AFF_IDX={Cogneur:0,Coureur:1,Passeur:2,Pilier:3,Magicien:4};
+/* l'affinité d'un peuple pour un poste (par nom : POSTE_IDS n'a pas toujours le magicien) ; jamais de trois-quarts mastodonte */
+function affDe(race,po){const A=AFF[race]||[1,1,1,0,0];if(po===TQ){if(race==='mastodonte')return 0;const s=POSTE_IDS.filter(x=>x!==TQ).reduce((t,x)=>t+(A[AFF_IDX[x]]||0),0);return s*TROISQ_K.part/(1-TROISQ_K.part)}return A[AFF_IDX[po]]||0}
+/* un poste au hasard, uniforme entre les postes de spécialiste, un trois-quarts de temps en temps */
+function posteAuHasard(){return R()<TROISQ_K.part?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))}
 /* ce que les clubs cherchent : 3 cogneurs (ou 2 et un pilier), 2 coureurs, 1 passeur. Le marché en propose dans les mêmes proportions, pour qu'aucun poste ne soit plus dur à trouver qu'un autre. */
-const DEMANDE={Cogneur:3,Coureur:2,Passeur:1,Pilier:.65,Magicien:.35};
+const DEMANDE={Cogneur:3,Coureur:2,Passeur:1,Pilier:.65,Magicien:.35,'Trois-quarts':.9};
 /* LABO : 7 joueurs sur le terrain, à 7 places fixes ; l'effectif monte à 11 */
 const NB_TIT=6,EFF_IA=8;
 /* LABO (13/12, idée de Juju) : les rats ne prennent qu'une demi-place sur le terrain (jusqu'à 12 rats en jeu),
@@ -191,7 +204,7 @@ function recruter(S,T,p){if(effectifPlein(T,p)){p.titulaire=false;G(S,T).attente
 function rangerAttente(S,T){if(!S||!T)return null;const g=G(S,T),p=g.attente;if(!p||effectifPlein(T,p))return null;delete g.attente;p.titulaire=false;T.joueurs.push(p);varierTetes(T,p);return p}
 function renoncerAttente(S,T){const g=G(S,T),p=g.attente;if(!p)return'Personne en attente.';delete g.attente;return p.nom+' repart sans rien demander.'}
 const fmtPlaces=x=>{const r=Math.round(x*6)/6;return Number.isInteger(r)?String(r):(Math.abs(r-Math.round(r*2)/2)<.01?String(Math.round(r*2)/2).replace('.',','):r.toFixed(1).replace('.',','))};
-const MIN_POSTE={Cogneur:3,Coureur:2,Passeur:1};
+const MIN_POSTE={Cogneur:3,Coureur:2,Passeur:1,'Trois-quarts':0};
 const PLACES=['Passeur','Coureur','Coureur','Cogneur','Cogneur','Cogneur'];
 const TRAITS={
   aucun:{nom:'',desc:'Rien à signaler.'},
@@ -278,7 +291,7 @@ function nomsUtilises(S){
 }
 function nouveauJoueur(S,race,bonus,opts){
   opts=opts||{};
-  let poste=opts.poste||wpick(POSTE_IDS,(x,i)=>AFF[race][i]);
+  let poste=opts.poste||wpick(POSTE_IDS,x=>affDe(race,x));
   /* un pilier est toujours un mastodonte, d'une espèce tirée au hasard */
   let espece=null;if(poste==='Pilier'||race==='mastodonte'){poste='Pilier';race='mastodonte';espece=opts.espece||pick(ESPECE_IDS)}
   const b=RACES[race].base,m=POSTES[poste].mod,E=espece?ESPECES[espece]:null;
@@ -640,16 +653,31 @@ const ETATS=[
   {id:'mine',nom:'Dette de la mine',cond:'un nain et un gobelin alignés ensemble',effet:'−4 % en défense : le nain surveille ses poches au lieu du ballon',def:.96,mal:true,rival:true,test:x=>x.r.nain&&x.r.gobelin},
   {id:'mediateur',nom:'Médiateur',cond:'un humain titulaire alors qu\'une rivalité est active',effet:"+3 % partout : l'humain calme les esprits, la rivalité pèse moitié moins",att:1.03,def:1.03,test:x=>x.r.humain&&((x.r.elfe&&x.r.elfenoir)||(x.r.nain&&x.r.orque)||(x.r.nain&&x.r.gobelin)||(x.r.rat&&x.r.halfelin))},
   {id:'bouchon',nom:'Embouteillage',cond:'3 piliers titulaires ou plus',effet:'−6 % en attaque : ils se marchent dessus au milieu',att:.94,mal:true,test:x=>x.p.Pilier>=3}, /* 17/12 (étape 3) : deux piliers, c'est un choix défensif, plus un embouteillage */
-  {id:'sanspas',nom:'Sans passeur',cond:'aucun passeur titulaire',effet:"−8 % en attaque : personne pour distribuer",att:.92,mal:true,test:x=>!x.p.Passeur&&!x.st},
-  {id:'sanscog',nom:'Sans cogneur',cond:'aucun cogneur titulaire',effet:'−10 % en défense : la porte est ouverte',def:.9,mal:true,test:x=>!x.p.Cogneur&&!x.st},
-  {id:'sanscou',nom:'Sans coureur',cond:'aucun coureur titulaire',effet:'−8 % en attaque : personne pour finir les actions',att:.92,mal:true,test:x=>!x.p.Coureur&&!x.st}
+  {id:'sanspas',nom:'Sans passeur',cond:'aucun passeur titulaire',effet:"−8 % en attaque : personne pour distribuer",att:.92,mal:true,test:x=>!x.pr.Passeur&&!x.st},
+  {id:'sanscog',nom:'Sans cogneur',cond:'aucun cogneur titulaire',effet:'−10 % en défense : la porte est ouverte',def:.9,mal:true,test:x=>!x.pr.Cogneur&&!x.st},
+  {id:'sanscou',nom:'Sans coureur',cond:'aucun coureur titulaire',effet:'−8 % en attaque : personne pour finir les actions',att:.92,mal:true,test:x=>!x.pr.Coureur&&!x.st}
 ];
-function compterPostes(P){const p={Cogneur:0,Coureur:0,Passeur:0,Pilier:0,Magicien:0};P.forEach(j=>{if(!j.temp)p[j.poste]+=placeDe(j)});return p} /* un rat compte pour une demi-place */
+function compterPostes(P){const p={Cogneur:0,Coureur:0,Passeur:0,Pilier:0,Magicien:0,'Trois-quarts':0};P.forEach(j=>{if(!j.temp)p[j.poste]+=placeDe(j)});return p} /* un rat compte pour une demi-place */
+/* LABO (17/12) : le rôle de chaque trois-quarts d'une composition (sans hasard). Ordre : un poste sous le minimum (3 cogneurs, un pilier compte
+   pour un cogneur ; 2 coureurs ; 1 passeur) qui est aussi celui d'un titulaire absent ; puis le plus gros manque ; puis le poste d'un titulaire absent ;
+   sinon le poste le plus faible (note moyenne de ses spécialistes). Un trois-quarts placé compte ensuite à ce poste pour le suivant. */
+const avantK=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]<b[j];return false};
+const baseRole=po=>po==='Pilier'?'Cogneur':po==='Magicien'?'Passeur':po;
+function rolesTQ(P,T){const out={};const Q=P.filter(p=>p.poste===TQ&&!p.temp).sort((a,b)=>a.id-b.id);if(!Q.length)return out;
+  const cp=compterPostes(P),n={Cogneur:cp.Cogneur+cp.Pilier,Coureur:cp.Coureur,Passeur:cp.Passeur};
+  const abs=T&&T.joueurs?T.joueurs.filter(p=>(p.titulaire||p.etaitTit)&&!p.mort&&!p.temp&&p.poste!==TQ&&!P.includes(p)&&!dispo(p)).map(p=>baseRole(p.poste)):[];
+  const moy={};POSTES_BASE.forEach(po=>{const L=P.filter(p=>!p.temp&&baseRole(p.poste)===po&&p.poste!==TQ);moy[po]=L.length?L.reduce((s,p)=>s+notePoste(p),0)/L.length:0});
+  Q.forEach(q=>{let best=null,bk=null;POSTES_BASE.forEach(po=>{const def=MIN_POSTE[po]-n[po],a=abs.includes(po);const k=[def>0&&a?0:1,def>0?-def:1,a?0:1,moy[po]];
+      if(!bk||avantK(k,bk)){best=po;bk=k}});
+    out[q.id]=best;n[best]+=placeDe(q);const i=abs.indexOf(best);if(i>=0)abs.splice(i,1)});
+  return out}
+/* les postes tenus (spécialistes + rôles des trois-quarts) : pour les malus « sans passeur / cogneur / coureur » seulement, jamais pour les signatures */
+function postesTenus(P,T){const cp=compterPostes(P),r=rolesTQ(P,T);P.forEach(p=>{if(r[p.id])cp[r[p.id]]+=placeDe(p)});return cp}
 function etatsDe(T,P){
   const r={};P.forEach(j=>{if(j.temp||j.race==='mastodonte')return;r[j.race]=(r[j.race]||0)+placeDe(j)}); /* un rat compte une demi-place */
   const vals=Object.values(r);const ids=P.map(j=>j.id).sort((a,b)=>a-b).join(',');
   const cp=compterPostes(P);const avecH=P.filter(j=>!j.temp&&j.h&&typeof j.h.k==='number');
-  const x={st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!(j.blesse>0)&&!(j.suspendu>0))};
+  const x={pr:postesTenus(P,T),st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!(j.blesse>0)&&!(j.suspendu>0))};
   const out=ETATS.filter(e=>e.test(x));
   /* les amitiés et les brouilles nées au fil des matchs ne comptent que si les deux joueurs sont alignés ensemble */
   (T.liens||[]).forEach(L=>{const a=P.find(j=>j.id===L.a),b2=P.find(j=>j.id===L.b);if(!a||!b2)return;
@@ -688,7 +716,7 @@ function onzeDe(T){
   /* LABO : remplaçant automatique plus malin (club humain), place par place */
   const voulus=T.joueurs.filter(p=>(p.titulaire||p.etaitTit)&&!dispo(p)&&!p.mort).map(p=>p.poste);
   while(places(tit)<NB_TIT-EPS_PL&&reste.some(p=>tientDans(tit,p))){const q=meilleurRemplacant(tit,reste.filter(p=>tientDans(tit,p)),voulus);
-    const k=voulus.indexOf(q.poste);if(k>=0)voulus.splice(k,1);reste.splice(reste.indexOf(q),1);tit.push(q)}
+    const k=voulus.indexOf(q.poste);if(k>=0)voulus.splice(k,1);else if(q.poste===TQ&&voulus.length)voulus.shift();reste.splice(reste.indexOf(q),1);tit.push(q)}
   return{tit,reste};
 }
 /* Ordre de préférence : 1. ne crée pas de rivalité entre peuples avec les titulaires (elfe / elfe noir, nain / orque, nain / gobelin) ;
@@ -696,7 +724,7 @@ function onzeDe(T){
    Si personne n'évite la rivalité, on prend quand même quelqu'un : mieux vaut un malus qu'une place vide. */
 function creeRivalite(p,tit){if(p.temp)return false;const rv=(RACES[p.race]||{}).rivaux||[];
   return tit.some(q=>!q.temp&&rv.includes(q.race))&&!tit.some(q=>!q.temp&&q.race===p.race)}
-function cleRemplacant(p,tit,voulus,i){return[creeRivalite(p,tit)?1:0,p.poste==='Pilier'&&tit.some(q=>q.poste==='Pilier')?1:0,voulus.includes(p.poste)?0:1,p.auBanc?1:0,i]}
+function cleRemplacant(p,tit,voulus,i){return[creeRivalite(p,tit)?1:0,p.poste==='Pilier'&&tit.some(q=>q.poste==='Pilier')?1:0,voulus.includes(p.poste)?0:p.poste===TQ&&voulus.length?.5:1,p.auBanc?1:0,i]} /* 17/12 : un trois-quarts convient à n'importe quel poste manquant, après un spécialiste */
 function meilleurRemplacant(tit,reste,voulus){let best=null,bk=null;
   const avant=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]<b[j];return false};
   reste.forEach((p,i)=>{const k=cleRemplacant(p,tit,voulus,i);if(!bk||avant(k,bk)){best=p;bk=k}});
@@ -706,7 +734,7 @@ function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordi
   T.joueurs.forEach(p=>p.titulaire=false);
   const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tientDans(tit,p))tit.push(p)});
   if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p)&&tientDans(tit,p));if(x)tit.push(x)});
-  d.forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)});
+  d.filter(p=>p.poste===TQ).concat(d.filter(p=>p.poste!==TQ)).forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)}); /* 17/12 : une place restée vide (poste introuvable) revient d'abord à un trois-quarts */
   if(estH(T))tournerFatigues(T,tit); /* Labo 10/10 (t5) : la compo automatique d'un club humain fait souffler les épuisés */
   tit.forEach(p=>p.titulaire=true);
 }
@@ -973,7 +1001,7 @@ function entrainer(T){
     if(e==='sp'&&p.race==='humain'){let n=0;STATS.forEach(k=>{if(p[k]<p.cap[k]&&R()<.35+p.sp/200){p[k]++;n++}});if(n)p.gain.tout=n}
   });
 }
-const STAT_POSTE={Cogneur:'f',Coureur:'v',Passeur:'t',Pilier:'f',Magicien:'t'};
+const STAT_POSTE={Cogneur:'f',Coureur:'v',Passeur:'t',Pilier:'f',Magicien:'t','Trois-quarts':'v'};
 function iaEntrPour(p){const r=R();const k=r<.5?STAT_POSTE[p.poste]:r<.75?'sp':pick(STATS);return p[k]>=p.cap[k]?pick(STATS.filter(x=>p[x]<p.cap[x]).concat(['sp'])):k}
 function iaEntrainement(T){const r=R();return r<.5?T.ia.focus:r<.75?'sp':pick(STATS)}
 
@@ -1170,7 +1198,9 @@ function preparerRapport(S,T){
 /* ---------- Match ---------- */
 const eff=(p,k)=>p[k]*(.8+.2*p.forme/100)*(p._marque||1)*(p._jour||1);
 /* la place occupée pendant le match (sinon, le poste du joueur) */
-const pj=p=>p.poste;
+const pj=p=>p._role||(p.poste===TQ?roleLibreTQ(p):p.poste); /* 17/12 : un trois-quarts joue le rôle qu'on lui a donné au coup d'envoi (_role) */
+/* hors match (aucun rôle donné), un trois-quarts est compté à son meilleur poste de base */
+function roleLibreTQ(p){let b='Coureur',bv=-1;POSTES_BASE.forEach(po=>{const v=notePoste(p,null,po);if(v>bv){bv=v;b=po}});return b}
 function apport(p,place){
   const f=eff(p,'f'),v=eff(p,'v'),t=eff(p,'t');place=place||pj(p);
   if(place==='Cogneur')return{a:(v+t)/2*.55,d:(2*f+v)/3*1.2};
@@ -1180,7 +1210,10 @@ function apport(p,place){
   return{a:(v+3*t)/4*.93,d:(f+v)/2*.67};
 }
 /* LABO : un joueur qui vient de changer de poste réapprend (−10 % pendant trois matchs) */
-const apport0=apport;apport=function(p,place){const r=apport0(p,place);return p.reapp>0?{a:r.a*.9,d:r.d*.9}:r};
+const apport0=apport;apport=function(p,place){if(p.poste===TQ&&(!place||place===TQ))place=pj(p);const r=apport0(p,place);
+  let k=p.reapp>0?.9:1;if(p.poste===TQ&&POSTES_BASE.includes(place))k*=TROISQ_K.eff; /* 17/12 : le trois-quarts, presque un spécialiste */
+  if(p.apprend>0)k*=1-RECONV.malus*p.apprend/RECONV.matchs; /* 17/12 : reconversion, −15 % qui fond match après match */
+  return k===1?r:{a:r.a*k,d:r.d*k}};
 /* qui joue où : on essaie toutes les répartitions des 7 places et on garde celle où l'équipe est la plus forte */
 function placer(tit){
   /* à valeur presque égale, chacun reste à son poste : ce petit coup de pouce ne sert qu'à choisir les places, il ne change rien aux notes en match */
@@ -1198,8 +1231,8 @@ function placer(tit){
 /* la place prévue de chaque titulaire, pour l'afficher au vestiaire */
 function placesPrevues(T){const{tit}=onzeDe(T);const sol=placer(tit);const out={};tit.forEach((p,i)=>{out[p.id]=sol[i]});return out}
 /* ---------- Ce qui compte pour chaque poste (tiré directement des formules ci-dessus) ---------- */
-const POIDS_POSTE={Cogneur:{f:.667,v:.608,t:.275},Coureur:{v:1.107,t:.333,f:.22},Passeur:{t:.75,v:.585,f:.335},Pilier:{f:.79,v:.44,t:.175},Magicien:{t:.5,v:.4,f:.2}};
-const ORDRE_POSTE={Cogneur:['f','v','t'],Coureur:['v','t','f'],Passeur:['t','v','f'],Pilier:['f','v','t'],Magicien:['t','v','f']};
+const POIDS_POSTE={Cogneur:{f:.667,v:.608,t:.275},Coureur:{v:1.107,t:.333,f:.22},Passeur:{t:.75,v:.585,f:.335},Pilier:{f:.79,v:.44,t:.175},Magicien:{t:.5,v:.4,f:.2},'Trois-quarts':{f:.5,v:.5,t:.5}}; /* le trois-quarts : toutes ses notes comptent autant */
+const ORDRE_POSTE={Cogneur:['f','v','t'],Coureur:['v','t','f'],Passeur:['t','v','f'],Pilier:['f','v','t'],Magicien:['t','v','f'],'Trois-quarts':['v','f','t']};
 const rangStat=(p,k)=>{const w=POIDS_POSTE[p.poste],o=ORDRE_POSTE[p.poste];return!w[k]?4:w[k]>=w[o[0]]-.001?1:o.indexOf(k)+1}; /* 1 principale, 2 secondaire, 3 moins importante, 4 ne sert pas à ce poste */
 function notePoste(p,vu,place){const w=POIDS_POSTE[place||p.poste],s=vu||p;let n=0,d=0;STATS.forEach(k=>{n+=w[k]*s[k];d+=w[k]});return Math.round(n/d)}
 function conseilEntr(p){
@@ -1219,6 +1252,7 @@ function camp(T,opt,dom){
   tit.concat(reste).forEach(p=>{p._jour=formeDuJour(p);if(p.levePied&&!EXPL_OFF&&_S&&p.levePied===_S.saison*100+_S.jour)p._jour*=.6;
     delete p._mutJ;if(p.pv==='metamorphose'&&!p.temp)p.mut=pick(['demon','tentacule','bouc','possede']);
     if((p.mut==='instable'||p.pv==='metamorphose')&&!p.temp){const d=(MUT_K.instMin+(MUT_K.instMax-MUT_K.instMin)*R())*(p.pv==='metamorphose'?1:Math.min(1.5,kMut(p)));p._mutJ=p.pv==='metamorphose'?1+d:R()<.5?1+d:1-d;p._jour*=p._mutJ}}); /* LABO (12/12) : le corps instable du Chaos */
+  tit.concat(reste).forEach(p=>{delete p._role});{const ro=rolesTQ(tit,T);tit.forEach(p=>{if(ro[p.id])p._role=ro[p.id]})} /* 17/12 : le rôle des trois-quarts au coup d'envoi */
   let stag=0;while(places(tit)<NB_TIT-EPS_PL){const s=stagiaire();if(places(tit)>NB_TIT-1+EPS_PL){s.race='rat';s.nom='un raton stagiaire'}tit.push(s);stag++}
   /* LABO : un schéma secret n'est joué que s'il est découvert et que les titulaires le permettent */
   const P0=tit.filter(p=>!p.temp),ctx={dom,T};
@@ -1474,7 +1508,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>{const o=C[1-i];c.terrain.filter(p=>p.don==='intimidant'&&!p.temp).forEach(p=>{const oc=c.ordres[p.id];let t=oc&&oc.k==='cible'?o.terrain.find(q=>q.id===oc.id):null;
     if(!t||t._intim)t=o.terrain.filter(q=>!q.temp&&!q._intim).sort((a,b)=>puissance(b)-puissance(a))[0];if(t){t._intim=DONS_K.intim;sig.push({m:0,c:i,k:'intimide',j:p.nom,v:t.nom})}})});
   /* LABO : le sorcier de passage (bonus à usage unique) foudroie le meilleur adversaire avant le coup d'envoi */
-  C.forEach((c,i)=>{if(c.bonus!=='sorcier')return;const o=C[1-i];const zap=(cc,p)=>{cc.terrain=cc.terrain.filter(x=>x!==p);if(cc.banc.length){const r=cc.banc.shift();cc.terrain.push(r);cc.joue.add(r)}};
+  C.forEach((c,i)=>{if(c.bonus!=='sorcier')return;const o=C[1-i];const zap=(cc,p)=>{cc.terrain=cc.terrain.filter(x=>x!==p);if(cc.banc.length){const r=cc.banc.shift();if(r.poste===TQ)r._role=baseRole(pj(p));cc.terrain.push(r);cc.joue.add(r)}};
     const t=o.terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0],x=R();
     if(t&&x<.6){zap(o,t);pre.push({k:'sorcier',c:i,v:t.nom})}else if(x<.9||!c.terrain.length)pre.push({k:'sorcierRate',c:i,v:t?t.nom:''});else{const p=pick(c.terrain.filter(q=>!q.temp))||c.terrain[0];zap(c,p);pre.push({k:'sorcierRetour',c:i,v:p.nom})}});
   C.forEach((c,i)=>{
@@ -1513,8 +1547,8 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>{if(penaltyPhase[i]<0&&c.tactique==='pacte'&&c.sigN>=2&&R()<.5){penaltyPhase[i]=ri(0,7);sig.push({m:0,c:i,k:'penaltyOffert'})}});
   const sc=()=>[C[0].score,C[1].score];
   const blitzPoss=(c,ph)=>c.tactique==='commando'&&c.sigN>=3&&c.blitzFin!=null&&ph<=c.blitzFin?.03:0;
-  const sortir=(c,p)=>{c.terrain=c.terrain.filter(x=>x!==p);if(p.poste==='Pilier'&&!c.terrain.some(x=>x.poste==='Pilier'))c.effondre=true};
-  const remplacer=c=>{if(c.banc.length){const r=c.banc.shift();c.terrain.push(r);c.joue.add(r);return r.nom}return null};
+  const sortir=(c,p)=>{c.terrain=c.terrain.filter(x=>x!==p);c._sortRole=baseRole(pj(p));if(p.poste==='Pilier'&&!c.terrain.some(x=>x.poste==='Pilier'))c.effondre=true};
+  const remplacer=c=>{if(c.banc.length){const r=c.banc.shift();if(r.poste===TQ)r._role=c._sortRole||roleLibreTQ(r); /* 17/12 : il prend le rôle du sortant */c.terrain.push(r);c.joue.add(r);return r.nom}return null};
   const rouge=(c,i,p,m,k,honte)=>{if(p.pv==='punk'&&!honte)c.punk=(c.punk||0)+1;c.st.expuls++;sortir(c,p);P(p).cr++;if(!p.temp){p.cr++;p.suspendu=1;p.frais2=true}ev.push({m,k,c:i,j:p.nom})};
   /* honte : un carton pris pour avoir raté La Jambe ne compte pas pour le Punk (on ne s'enflamme pas d'avoir frappé dans le vide) */
   const jaune=(c,i,p,m,honte)=>{
@@ -1832,7 +1866,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   ev.sort((x,y)=>x.m-y.m);
   // marquage : bilan avant de retirer l'effet
   const bilanMarq=marques.map(x=>{const pf=perf[x.id]||{};return Object.assign(x,{b:pf.b||0,pd:pf.pd||0,occ:pf.occ||0})});
-  C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{delete p._intim;delete p._marque;delete p._jour;delete p._marqueur;delete p._mrole;delete p._mcible}));
+  C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{delete p._intim;delete p._marque;delete p._jour;delete p._marqueur;delete p._mrole;delete p._mcible;delete p._role}));
   const placeDe={};C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{if(p._pl)placeDe[p.id]=p._pl;delete p._pl}));
   // notes de la rédaction
   const res=[C[0].score,C[1].score];const notesM={};
@@ -2526,8 +2560,8 @@ DONS.intimidant={nom:'Intimidant',desc:'Le joueur qu\'il cible (à défaut, la s
 DONS.bulldozer={nom:'Bulldozer',desc:'Ouvre la voie : +2 % en attaque pour toute l\'équipe.'};
 DONS.pointe={nom:'Pointe de vitesse',desc:'Bien reposé (forme 80 ou plus), il apporte nettement plus en attaque.'};
 const DONS_K={milli:.97,intim:.96,bull:1.02,pointe:1.15};
-const DONS_POSTE={Coureur:['finition','esquive','cuir','increvable'],Passeur:['finition','esquive','cuir','increvable'],Cogneur:['cogne','cuir','discipline','increvable'],Pilier:['cogne','cuir','discipline','increvable'],Magicien:['esquive','cuir','increvable','finition']};
-const SUPER_POSTE={Magicien:['souffle','idole','sangfroid','capitaine'],Coureur:['eclair','finisseur','sangfroid','esquive','roublard'],Passeur:['meneur','capitaine','souffle','sangfroid','idole'],Cogneur:['rempart','terreur','boucher','roc'],Pilier:['rempart','roc','terreur','capitaine']};
+const DONS_POSTE={Coureur:['finition','esquive','cuir','increvable'],Passeur:['finition','esquive','cuir','increvable'],Cogneur:['cogne','cuir','discipline','increvable'],Pilier:['cogne','cuir','discipline','increvable'],Magicien:['esquive','cuir','increvable','finition'],'Trois-quarts':['cuir','increvable','esquive','discipline']}; /* 17/12 : le trois-quarts, des capacités génériques */
+const SUPER_POSTE={Magicien:['souffle','idole','sangfroid','capitaine'],Coureur:['eclair','finisseur','sangfroid','esquive','roublard'],Passeur:['meneur','capitaine','souffle','sangfroid','idole'],Cogneur:['rempart','terreur','boucher','roc'],Pilier:['rempart','roc','terreur','capitaine'],'Trois-quarts':['sangfroid','capitaine','souffle','roc']};
 const STAGES={
   f:{nom:'Stage de force',cout:30,note:'f',lieu:'chez les forgerons nains'},
   v:{nom:'Stage de vitesse',cout:30,note:'v',lieu:'avec les messagers elfes'},
@@ -2563,6 +2597,37 @@ function envoyerEnStage(S,k,id,T){
     else if(t<.6&&!p.don){p.don=pick(donsPoste(po));msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
     else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
   return{ok:true,msg:msg+' '+il+' manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'.'}}
+/* LABO (17/12, idée d'un ami, validée par Juju) : LA RECONVERSION. Une fois par carrière, définitive : un stage (RECONV.mois salaires, RECONV.min po au moins),
+   un match d'absence, puis RECONV.matchs matchs à apprendre le poste (−15 %, puis −11 %, −8 %, −4 %). Un mastodonte reste pilier ; personne d'autre ne devient pilier.
+   La note au poste suit d'office (calculée avec les notes du joueur et la formule du nouveau poste). */
+const RECONV={matchs:4,malus:.15,mois:4,min:15};
+const coutReconv=p=>Math.max(RECONV.min,Math.round(RECONV.mois*(p.sal||0)));
+function postesReconv(p){if(!p||p.race==='mastodonte'||p.espece)return[];return POSTE_IDS.filter(po=>po!==p.poste&&po!=='Pilier'&&po!=='Magicien')}
+function reconvRefus(S,T,p,vers){
+  if(!p||!T||!T.joueurs.includes(p))return'Joueur introuvable.';if(p.temp||p.pret||p.mercenaire)return'Il ne fait que passer au club.';
+  if(p.leg||p.mythe||p.krom)return'Une légende ne change pas de poste : c\'est le poste qui s\'adapte à elle.';
+  if(p.reconverti)return(p.sexe==='f'?'Elle':'Il')+' a déjà changé de poste une fois : c\'est définitif.';
+  if(p.race==='mastodonte'||p.espece)return'Un mastodonte reste pilier : on ne le fera pas courir.';
+  if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de reconversion pour l\'instant.';
+  if(p.mort)return'Trop tard.';if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';if(p.conge>0)return'Il est déjà absent.';
+  if(vers!==undefined&&!postesReconv(p).includes(vers))return'Ce poste ne lui est pas ouvert.';
+  if(huissiers(S,T))return'Les huissiers bloquent les dépenses.';
+  const c=coutReconv(p);if(T.or<c)return'Il vous faut '+c+' po.';return null}
+const BREVES_RECONV=[
+  (n,de,vers,e)=>n+', ex-'+de+', se découvre '+vers+'. « J\'ai toujours su que c\'était ma vocation », jure-t-'+(e?'elle':'il')+', sans convaincre personne.',
+  (n,de,vers,e)=>'Reconversion express : '+n+' range sa tenue de '+de+' et part apprendre le métier de '+vers+'. Ses coéquipiers parient déjà sur la date du retour en arrière (il n\'y en aura pas).',
+  (n,de,vers,e)=>'On a vu '+n+' courir dans le mauvais sens à l\'entraînement. Normal : '+(e?'elle':'il')+' passe de '+de+' à '+vers+'. Le coach parle de « période d\'adaptation ».',
+  (n,de,vers,e)=>n+' a signé sa reconversion au dos d\'une note de taverne : '+de+' hier, '+vers+' demain. Les supporters ont déjà commandé le maillot (avec une faute d\'orthographe).',
+  (n,de,vers,e)=>'Stage de reconversion pour '+n+' : de '+de+' à '+vers+'. « Le ballon est rond partout », philosophe '+(e?'l\'intéressée':'l\'intéressé')+'. Le ballon est ovale.'];
+function reconvertir(S,id,vers,T){
+  T=T||S.teams[0];const p=T.joueurs.find(x=>x.id===id);const e=reconvRefus(S,T,p,vers===undefined?null:vers);if(e)return{erreur:e};
+  if(!postesReconv(p).includes(vers))return{erreur:'Ce poste ne lui est pas ouvert.'};
+  const c=coutReconv(p),de=p.poste;T.or-=c;p.reconverti={de,vers,saison:S.saison||1};p.poste=vers;delete p._role;delete p.reapp;
+  p.conge=Math.max(p.conge||0,1);p.enStage=true;p.apprend=RECONV.matchs;if(p.entr&&p.entr!=='repos'&&typeof conseilEntr==='function')p.entr=conseilEntr(p);
+  const f=p.sexe==='f',lo=x=>String(x).toLowerCase();
+  const t=BREVES_RECONV[Math.floor(R()*BREVES_RECONV.length)](p.nom,lo(de),lo(vers),f);
+  const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t);if(S.multi&&typeof ligueNews==='function')ligueNews(S,T.court+' : '+t);
+  return{ok:true,cout:c,msg:p.nom+' part en stage de reconversion ('+c+' po) : '+lo(de)+' hier, '+lo(vers)+' demain. '+(f?'Elle':'Il')+' manquera le prochain match, puis jouera '+RECONV.matchs+' matchs à apprendre son nouveau poste (−15 %, de moins en moins). Au poste de '+lo(vers)+', '+(f?'elle':'il')+' vaut '+notePoste(p)+'.'}}
 /* LABO : le défi entre amis. Chacun exporte son équipe en code ; le match se joue sur le téléphone de celui qui colle le code.
    Sans enjeu : tout se passe sur des copies. Même paire de codes = même match (graine tirée des deux équipes). */
 function equipeDefi(S,T){T=T||S.teams[0];const g=G(S,T),c=g.choix||{};const x=JSON.parse(JSON.stringify(T));
@@ -2868,7 +2933,7 @@ function migrerKrom(S){if(!S)return;const A=S.artefact,R0=S.reliques;if(!(A&&A.i
 /* 15/12 (Juju) : le coéquipier tué sous les yeux de Krom revient en squelette, pour toujours. Exception voulue : son portrait change.
    Tant que les 8 portraits (img/mv/<poste>_<m|f>.jpg) manquent, la mort devient une blessure grave. */
 const SQUELETTES_PRETS=true;
-const MV_POSTE={Cogneur:'cogneur',Coureur:'coureur',Passeur:'passeur',Pilier:'pilier',Magicien:'passeur'};
+const MV_POSTE={Cogneur:'cogneur',Coureur:'coureur',Passeur:'passeur',Pilier:'pilier',Magicien:'passeur','Trois-quarts':'coureur'};
 function ressusciter(S,p){p.race='mortvivant';delete p.espece;p.tete=(typeof p.tete==='string'&&/^(leg|amis)\//.test(p.tete)&&!/^leg\/(krom|avatar)/.test(p.tete))?'mv/'+p.tete:'mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m'); /* 17/12 : une légende revient avec SON squelette (img/mv/leg, img/mv/amis) */p.ressuscite={s:(S&&S.saison)||1};p.mort=false;delete p.mortInfo}
 function kromMig(S){if(true)migrerKrom(S)}
 /* après chaque journée : Krom ne fatigue pas, ne se blesse pas ; l'Offrande est prélevée */
@@ -3236,7 +3301,7 @@ function pairePlaces(T){
   return null;
 }
 function candidatPoste(T){
-  for(const p of jVest(T)){if(p.poste==='Pilier'||p.reapp||p.posteDemande)continue;
+  for(const p of jVest(T)){if(p.poste==='Pilier'||p.reapp||p.posteDemande||p.reconverti||p.apprend>0)continue;
     const best=STATS.reduce((a,k)=>p[k]>p[a]?k:a,'f');const n={f:'Cogneur',v:'Coureur',t:'Passeur'}[best];
     if(n!==p.poste&&p[best]-p[STAT_POSTE[p.poste]]>=6)return[p,n]}
   return null;
@@ -3430,7 +3495,7 @@ function suitesVestiaire(S,resultats,jour){
       if(p.pacte&&p.dj===1&&res.score[k]>res.score[1-k]){T.or-=PACTE_PART;echo(g,p.nom+' prélève sa part du pacte : '+PACTE_PART+' po.')}
       if(p.douleur!=null){if(R()<.35){p.blesse=p.douleur+2;echo(g,'La blessure '+deNom(p.nom)+' s\'est aggravée : '+pl(p.blesse,'match','matchs')+' d\'absence.')}else echo(g,p.nom+' a tenu bon malgré la douleur.');delete p.douleur}
       if(p.exige>0){if(p.dj===0){camar(p,-3);echo(g,p.nom+' a passé le match sur le banc : le mentor fait la tête.')}p.exige--}
-      if(p.mentore>0)p.mentore--;if(p.reapp>0)p.reapp--;if(p.accepte>0)p.accepte--;
+      if(p.mentore>0)p.mentore--;if(p.reapp>0)p.reapp--;if(p.apprend>0&&!p.enStage)p.apprend--; /* 17/12 : la reconversion s'apprend en jouant les matchs suivants */if(p.accepte>0)p.accepte--;
       if(p.cygne&&der){if(p.dj===1){p.cygneOk=true;echo(g,p.nom+' a joué son dernier match. Ovation debout.')}else{camar(p,-10);echo(g,p.nom+' n\'a pas eu son dernier match. Promesse non tenue.')}delete p.cygne}
     })}));
 }
@@ -3970,8 +4035,8 @@ function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Bo
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
   /* on fouille toute la sauvegarde : joueurs, marché, coupe, intersaison, styles de club, filtres… */
   const vus=new Set();const fouille=x=>{if(!x||typeof x!=='object'||vus.has(x))return;vus.add(x);
-    if(x.poste==='Trois-quarts')x.poste=typeof x.f==='number'&&typeof x.v==='number'?(x.f>=x.v?'Cogneur':'Coureur'):'Cogneur';
-    ['style','filtrePoste','fPoste','posteFiltre'].forEach(k=>{if(x[k]==='Trois-quarts')x[k]='Cogneur'});
+    /* 17/12 : le trois-quarts est revenu (nouveau poste, polyvalent) : un ancien trois-quarts redevient simplement un trois-quarts. Seul le style d'un club de l'ordinateur est corrigé. */
+    if(x.style==='Trois-quarts')x.style='Cogneur';
     (Array.isArray(x)?x:Object.values(x)).forEach(fouille)};
   fouille(o);
   /* LABO : les anciens tableaux comptent pour la légende maison */

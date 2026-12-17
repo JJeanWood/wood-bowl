@@ -699,6 +699,7 @@ window.LigueSolo={
       case'stade':geste({k:'stade',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'embaucher':geste({k:'embaucher',role:v,i:id},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'licencier':{const c=moi.staff[v];if(c)demander('Remercier '+c.nom+' ?','Le poste sera vacant. La prime versée n\'est pas rendue.','Remercier',()=>{geste({k:'licencier',role:v})});return true}
+      case'reconv-go':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&v&&POSTES[v])demander('Reconvertir '+p.nom+' en '+v.toLowerCase()+' ?',texteReconv(p,v),'Payer '+coutReconv(p)+' po',()=>{geste({k:'reconversion',id:p.id,v},(r,ok)=>{if(ok){Son.jouer('piece');if(r.msg)informer('Reconversion',esc(r.msg))}})});return true} /* 17/12 : la reconversion passe par le serveur */
       case'stage-go':{const pid=(typeof stageVu!=='undefined'&&stageVu!==null)?stageVu:fiche;if(typeof stageVu!=='undefined')stageVu=null;const p=moi.joueurs.find(p=>p.id===pid),x=STAGES[v];if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Il manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'. Un seul stage par saison.','Payer '+x.cout+' po',()=>{geste({k:'stage',v,id:p.id},(r,ok)=>{if(ok){Son.jouer('piece');informer('Retour de stage',esc(r.msg||''))}})});return true}
       case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{geste({k:'soigner',id:p.id},(r,ok)=>{if(ok)Son.jouer('piece')})});return true}
       case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. Vous récupérez '+indemnite(p)+' po et économisez '+p.sal+' po par match.','Renvoyer',()=>{geste({k:'renvoyer',id:p.id},(r,ok)=>{if(ok)fiche=null})});return true}
@@ -816,7 +817,8 @@ function conseillerDraft(D,moi){
   const L=[];
   POSTE_IDS.filter(po=>BESOIN_DRAFT[po]).forEach(po=>{const a=compte(po),m=mise(po),b=BESOIN_DRAFT[po];
     L.push('<li class="'+(a>=b?'ok':a+m>=b?'moyen':'manque')+'"><b>'+POSTES[po].pl+'</b> : '+a+' sur '+b+(m?' · '+pl(m,'mise','mises')+' en cours':'')+(a>=b?' ✓':a+m>=b?'':' · <span>il en manque '+(b-a-m)+'</span>')+'</li>')});
-  const pil=compte('Pilier'),mp=mise('Pilier');L.push('<li class="ok"><b>Piliers</b> : '+pil+(mp?' · '+pl(mp,'mise','mises'):'')+' <small>(facultatif : il protège vos passeurs et encaisse les coups)</small></li>');
+  const pil=compte('Pilier'),mp=mise('Pilier');L.push('<li class="ok"><b>Piliers</b> : '+pil+(mp?' · '+pl(mp,'mise','mises'):'')+' <small>(facultatif : il garde le ballon et protège toute l\'équipe)</small></li>');
+  {const tq=compte('Trois-quarts'),mt=mise('Trois-quarts');if(tq||mt)L.push('<li class="ok"><b>Trois-quarts</b> : '+tq+(mt?' · '+pl(mt,'mise','mises'):'')+' <small>(bouche-trou de luxe : il prend la place qui manque, mais ne compte pour aucune combinaison de postes)</small></li>')}
   const manque=Math.max(0,8-moi.joueurs.length),parJ=manque?Math.round(Math.max(0,moi.or-35)/manque):0;
   const totMises=mises.reduce((a,p)=>a+LG.mises[p.id],0);
   const conseils=[];

@@ -74,8 +74,8 @@ function vivierDraft(S,nH,parClub){
   const gabarit=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',null];
   const compte={};RACE_IDS.forEach(r=>compte[r]=0);const out=[];
   for(let c=0;c<nH;c++)for(let k=0;k<parClub;k++){
-    const poste=gabarit[k%gabarit.length]||pick(POSTE_IDS);const ip=POSTE_IDS.indexOf(poste);
-    const race=wpick(RACE_IDS,r=>(AFF[r][ip]/(AFF[r][0]+AFF[r][1]+AFF[r][2]))/(1+compte[r]));compte[race]++;
+    const poste=gabarit[k%gabarit.length]||(R()<.85?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))); /* 17/12 : la 12e place du gabarit, le plus souvent un trois-quarts */
+    const race=wpick(RACE_IDS,r=>(affDe(r,poste)/(AFF[r][0]+AFF[r][1]+AFF[r][2]))/(1+compte[r]));compte[race]++;
     const p=nouveauJoueur(S,race,ri(-5,6),{poste,jeune:R()<.2});
     p.plancher=plancherDe(p);out.push(p);
   }
@@ -194,13 +194,13 @@ function refLigue(S){const H=humains(S);if(!H.length)return 0;let s=0,n=0;H.forE
 /* 15/12 (Juju) : le marché se règle POSTE PAR POSTE, 5 points sous la moyenne de la ligue à ce poste (tout l'effectif des amis ;
    moins de 3 joueurs à un poste : la moyenne générale). NOTE_MARCHE : note moyenne au poste d'un joueur créé avec un bonus de 0, 5, 10, 15, 20
    (3 000 tirages par case, /tmp/mkt/base2.js) : à remesurer si la création des joueurs change. Le bonus reste entre 0 et 20. */
-const ECART_MARCHE=5,NOTE_MARCHE={Cogneur:[53.4,58.1,62.9,67.4,71.8],Coureur:[59.2,64.6,69.3,74.1,77.9],Passeur:[54.5,59.5,64.4,69.4,74.1],Pilier:[61.5,65.1,68.1,70.5,72.7]};
+const ECART_MARCHE=5,NOTE_MARCHE={Cogneur:[53.4,58.1,62.9,67.4,71.8],Coureur:[59.2,64.6,69.3,74.1,77.9],Passeur:[54.5,59.5,64.4,69.4,74.1],Pilier:[61.5,65.1,68.1,70.5,72.7],'Trois-quarts':[51.4,56.3,61.6,66.4,71.2]}; /* 17/12 : le trois-quarts (3 000 tirages par case) */
 function refPostes(S){const r={tous:{s:0,n:0}};humains(S).forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.race==='rat'||p.leg)return;const x=notePoste(p);r.tous.s+=x;r.tous.n++;const o=r[p.poste]||(r[p.poste]={s:0,n:0});o.s+=x;o.n++}));return r}
 function refPoste(S,poste,R0){R0=R0||refPostes(S);const o=R0[poste];return o&&o.n>=3?o.s/o.n:(R0.tous.n?R0.tous.s/R0.tous.n:0)}
 function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math.round(cible-MARCHE_BASE);if(cible<=t[0])return 0;
   for(let i=1;i<t.length;i++)if(cible<=t[i])return Math.round(5*(i-1)+5*(cible-t[i-1])/(t[i]-t[i-1]));return 20}
 function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;const ref=refPoste(S,poste,R0);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),0,20)}
-function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.poste:pick(POSTE_IDS) /* le poste d'abord : le niveau visé en dépend */;const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S,po)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:po,jeune:R()<.25});if(vise)p.annonce=true;
+function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.poste:posteAuHasard() /* le poste d'abord : le niveau visé en dépend */;const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S,po)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:po,jeune:R()<.25});if(vise)p.annonce=true;
   p.prixP=prixPrive(T,p,S);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
 function marchePrive(S,T){
   const g=G(S,T),an=g.annonce;delete g.annonce;
@@ -220,9 +220,9 @@ function marcheCommun(S){
   const H=humains(S);let n=clamp(H.length+3,6,12);if(S.phase==='inter')n=Math.min(16,n+Math.ceil(H.length/2));
   const out=[];
   const R0=refPostes(S); /* 15/12 : chaque joueur est réglé sur la moyenne de la ligue à son poste, 5 points en dessous ; le dernier du lot est un cran au-dessus */
-  for(let i=0;i<n;i++){const po=i<3?POSTE_IDS[i]:pick(POSTE_IDS);out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bonusLigue(S,po,R0)+(i>=n-1?3:0),{poste:po,jeune:R()<.25}))}
+  for(let i=0;i<n;i++){const po=i<3?POSTE_IDS[i]:posteAuHasard();out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bonusLigue(S,po,R0)+(i>=n-1?3:0),{poste:po,jeune:R()<.25}))}
   /* 15/12 (Juju) : le marché reste sous votre niveau, mais une vraie pépite passe de temps en temps (environ un mercato sur quatre) */
-  if(S.phase!=='draft'&&!out.some(p=>notePoste(p)>=72)&&R()<PEPITE){const vise=R()<.15?80:72,po=pick(POSTE_IDS),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}
+  if(S.phase!=='draft'&&!out.some(p=>notePoste(p)>=72)&&R()<PEPITE){const vise=R()<.15?80:72,po=pick(POSTE_IDS.filter(x=>x!==TQ)),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
   if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
@@ -376,6 +376,7 @@ function appliquerAction(S,T,a){
     case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}
     case'bonus':{const r=utiliserBonus(S,String(a.v),T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'stage':{const r=envoyerEnStage(S,String(a.v),a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
+    case'reconversion':{const p=T.joueurs.find(x=>x.id===a.id);if(!p)return ko('Ce joueur n\'est pas à vous.');const r=reconvertir(S,a.id,String(a.v||''),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 17/12 : la reconversion (une fois par carrière, payée en po) */
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(dejaSoigne(S,p))return ko('Le guérisseur est déjà passé pour ce joueur : revenez après le prochain match.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;p.soinJ=cleSoin(S);return ok()}
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
