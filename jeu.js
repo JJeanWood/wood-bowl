@@ -1591,7 +1591,7 @@ function completerEquipe(T){const a=aCompleter(T);if(!a||!a.L.length)return[];a.
    Ne touche ni à la caisse ni à l'effectif : en ligue, la composition part au serveur comme toute composition. */
 function fraisPour(T,p,pris){const banc=T.joueurs.filter(q=>dispo(q)&&!q.temp&&!q.titulaire&&!pris.has(q)&&q.forme>=Math.max(55,p.forme+25));
   return banc.filter(q=>q.poste===p.poste).sort((a,b)=>puissance(b)-puissance(a))[0]||null}
-function epuisesRemplacables(T){const pris=new Set();return T.joueurs.filter(p=>p.titulaire&&dispo(p)&&!p.temp&&p.forme<50).sort((a,b)=>a.forme-b.forme).map(p=>{const q=fraisPour(T,p,pris);if(q)pris.add(q);return q?[p,q]:null}).filter(Boolean)}
+function epuisesRemplacables(T){/* Labo 10/10 (t5, agent moteur) : une seule règle, celle du moteur (planRotation) : l'alerte, « Faire tourner », « Régler comme le coach » et le coach automatique disent la même chose */if(typeof planRotation==='function')return planRotation(T,onzeDe(T).tit).sw.map(x=>[x.sort,x.entre]);const pris=new Set();return T.joueurs.filter(p=>p.titulaire&&dispo(p)&&!p.temp&&p.forme<50).sort((a,b)=>a.forme-b.forme).map(p=>{const q=fraisPour(T,p,pris);if(q)pris.add(q);return q?[p,q]:null}).filter(Boolean)}
 function faireTourner(T){const L=epuisesRemplacables(T);L.forEach(([p,q])=>{p.titulaire=false;q.titulaire=true;delete q.auBanc});return L}
 function feuilleDeMatch(brut){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];

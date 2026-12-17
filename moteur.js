@@ -650,12 +650,13 @@ function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordi
   tit.forEach(p=>p.titulaire=true);
 }
 /* Labo 10/10 (t5) : la rotation. Un titulaire sous FRAIS.seuil de forme laisse sa place à un remplaçant frais (≥ FRAIS.frais), du même poste
-   de préférence, si ce remplaçant vaut au moins FRAIS.ratio de ce que vaudrait le titulaire reposé (sinon on garde le titulaire, et l'alerte reste juste).
+   de préférence, avec au moins FRAIS.ecart de forme de plus, si ce remplaçant vaut au moins FRAIS.ratio de ce que vaudrait le titulaire reposé (sinon on garde le titulaire, et l'alerte reste juste).
    Le titulaire au banc regagne de la forme (+8, plus le repos à l'entraînement) et revient frais deux journées plus tard. */
-const FRAIS={seuil:50,frais:65,ratio:.72};
+const FRAIS={seuil:50,frais:55,ecart:25,ratio:.72};
 function planRotation(T,tit){tit=tit.slice();const banc=T.joueurs.filter(p=>dispo(p)&&!tit.includes(p)&&!p.temp&&p.forme>=FRAIS.frais),sw=[];
+  /* le remplaçant doit être nettement plus frais : au moins FRAIS.frais et FRAIS.ecart de plus que le titulaire (même règle que le bouton « Faire tourner ») */
   tit.filter(p=>!p.temp&&p.forme<FRAIS.seuil).sort((a,b)=>a.forme-b.forme).forEach(p=>{const k=tit.indexOf(p);if(k<0)return;const sans=tit.filter(x=>x!==p);
-    const ok=banc.filter(q=>!tit.includes(q)&&tientDans(sans,q)&&puissance(q)>=FRAIS.ratio*somme3(p)).sort((a,b)=>(b.poste===p.poste)-(a.poste===p.poste)||puissance(b)-puissance(a));
+    const ok=banc.filter(q=>!tit.includes(q)&&q.forme>=p.forme+FRAIS.ecart&&tientDans(sans,q)&&puissance(q)>=FRAIS.ratio*somme3(p)).sort((a,b)=>(b.poste===p.poste)-(a.poste===p.poste)||puissance(b)-puissance(a));
     if(ok.length){tit[k]=ok[0];sw.push({sort:p,entre:ok[0]})}});return{tit,sw}}
 function tournerFatigues(T,tit){const r=planRotation(T,tit);r.sw.forEach(x=>{x.sort.entr='repos';tit[tit.indexOf(x.sort)]=x.entre})}
 /* Labo 10/10 (t5) : l'alerte « épuisé » n'est une chose À RÉGLER que s'il y a quelque chose à faire : un remplaçant frais qui vaut la place
