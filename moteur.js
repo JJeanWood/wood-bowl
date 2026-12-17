@@ -380,7 +380,7 @@ const IA_NEUTRE={brutal:.2,prudent:.2,pot:.1,focus:'v'};
 
 /* ---------- Plans de jeu : chacun en contre un autre (cycle) ---------- */
 const TACTIQUES={
-  equilibre:{nom:'Équilibré',court:'Équilibré',desc:"+1 % partout, sans risque : ne contre rien et n'est contré par rien.",att:1.01,def:1.01,bat:null},
+  equilibre:{nom:'Équilibré',court:'Équilibré',desc:"+1 % partout, sans risque : aucun plan de base ne le contre et il n'en contre aucun ; il déjoue seulement le Chaos et la Lecture du jeu (demi-bonus).",att:1.01,def:1.01,bat:null},
   sol:{nom:'Jeu au sol',court:'Au sol',desc:'+5 % en attaque si vous alignez 2 coureurs ou plus. Vos coureurs marquent presque tous les buts, mais ce sont eux qui prennent les coups.',att:1.05,cond:x=>x.Coureur>=2,bat:'contre'},
   aerien:{nom:'Jeu aérien',court:'Aérien',desc:'+5 % en attaque si vous alignez un passeur. Presque tous vos buts viennent d\'une passe : si le passeur est marqué ou sort, ça se voit.',att:1.05,cond:x=>x.Passeur>=1,bat:'mur'},
   pressing:{nom:'Pressing',court:'Pressing',desc:'+3 % en attaque et en défense, on récupère le ballon haut. Mais plus de fautes et de cartons, et des joueurs épuisés.',att:1.03,def:1.03,bat:'aerien'},
@@ -394,6 +394,15 @@ const LECTURE_K=1; /* 15/12 : Juju ne veut pas toucher à la Lecture pour l'inst
 const LECTURE_K_ESSAI=.6;
 /* Labo 10/10 : le Ballet lit tout, il ne prend donc qu'une partie du bonus de contre ; le Verrou serre un peu moins (ils dépassaient 56 % de victoires) */
 const BALLET_K=.35,VERROU_K=[.99,.975]; /* t7 : .97/.94 → .98/.96, et +2 % → +1 % en défense avant de mener (Verrou 55 %) */
+/* 17/12 (Juju) : le graphe complet des plans, façon pierre-feuille-ciseaux-lézard-Spock. Chaque plan de base bat DEUX plans et en craint deux :
+   le cercle (TACTIQUES[x].bat : sol→contre→pressing→aerien→mur→sol) et l'étoile (ETOILE), à force égale (CONTRE_BONUS).
+   Les jokers n'ont que des liens à demi-bonus (JOKER_K) : le Chaos bat la Lecture et le Mur, craint le Jeu au sol et l'Équilibré ;
+   la Lecture craint le Chaos et l'Équilibré (et garde sa lecture en cours de match) ; l'Équilibré ne touche à aucun plan de base mais bat les deux jokers.
+   Les signatures héritent de leur couleur (FAMILLE), y compris signature contre signature. */
+const ETOILE={sol:'pressing',contre:'aerien',pressing:'mur',aerien:'sol',mur:'contre'};
+const JOKER_K=.5;
+const LIENS_JOKERS=[['chaos','lecture'],['chaos','mur'],['sol','chaos'],['equilibre','chaos'],['equilibre','lecture']];
+Object.keys(ETOILE).forEach(k=>{TACTIQUES[k].etoile=ETOILE[k]});
 const contreDe=t=>TACTIQUES[t]&&TACTIQUES[t].secret?((TACTIQUES[t].faible||[])[0]||'equilibre'):(TACTIQUE_IDS.find(k=>TACTIQUES[k].bat===t)||'equilibre');
 /* ---------- LABO : schémas secrets, états secrets et maîtrise des stratégies ---------- */
 /* Un schéma se choisit à la place du plan de jeu, mais seulement si les titulaires le permettent,
@@ -468,7 +477,7 @@ const SCHEMAS={
     surnom:'la Muraille',test:P=>nbR(P,'mastodonte')>=2,rumeur:'Quand deux mastodontes chargent ensemble au coup d\'envoi, raconte-t-on, l\'adversaire oublie tout ce qu\'il avait prévu.'},
   chaos:{profil:{style:'Flambeur',puiss:3,diff:4,hasard:5},moment:'tout',nom:'Le Chaos',court:'Chaos',cond:'2 joueurs du Chaos, ou 4 peuples différents parmi les titulaires',genre:'imprévisible',embleme:'chaos',couleur:'#a04a9a',
     desc:'Des coups de folie : personne ne sait ce qui va se passer. L\'arme de l\'outsider et des équipes menées.',
-    paliers:['Une chance sur cinq par temps fort : ballon fou (un but pour un camp), mêlée générale (un blessé), retournement (l\'élan change de camp). Pile ou face pour savoir qui en profite, mais quand vous êtes menés, la pièce penche de votre côté. Le Chaos échappe au pierre-feuille-ciseaux.','Les coups de folie tournent en votre faveur 6 fois sur 10.','7 fois sur 10.'],
+    paliers:['Une chance sur cinq par temps fort : ballon fou (un but pour un camp), mêlée générale (un blessé), retournement (l\'élan change de camp). Pile ou face pour savoir qui en profite, mais quand vous êtes menés, la pièce penche de votre côté. Joker hors de la roue : le Chaos bat la Lecture du jeu et le Mur, mais craint le Jeu au sol et l\'Équilibré (demi-bonus).','Les coups de folie tournent en votre faveur 6 fois sur 10.','7 fois sur 10.'],
     prix:'L\'imprévisible joue aussi contre vous.',parade:'Une avance de deux buts protège.',fx:{chaos:1},bats:[],faible:[],
     surnom:'le Grand Bazar',test:P=>nbR(P,'chaos')>=2||new Set(P.filter(p=>!p.temp).map(p=>p.race)).size>=4,rumeur:'Quatre peuples sur un même terrain : on dit que même l\'entraîneur ne sait pas comment ils vont jouer.'},
   orchestre:{profil:{style:'Tacticien',puiss:4,diff:4,hasard:2},moment:'tout',nom:'L\'Orchestre',court:'Orchestre',cond:'un seul vrai passeur (note de poste 60 ou plus) et 3 coureurs titulaires',genre:'offensive',embleme:'orchestre',couleur:'#d9a520',
@@ -485,7 +494,17 @@ const SCHEMAS={
 /* LABO : la roue des cinq couleurs. Chaque signature prend la couleur d'un plan de base : elle bat et craint exactement ce qu'il bat et craint.
    Le Chaos et la Lecture restent neutres, comme Équilibré. */
 const FAMILLE={septieme:'sol',commando:'sol',orchestre:'sol',nuee:'contre',ballet:'contre',academie:'contre',curee:'pressing',vieillegarde:'pressing',ombres:'aerien',belier:'aerien',troupeau:'aerien',verrou:'mur',pacte:'mur',cousins:'mur'};
-Object.keys(SCHEMAS).forEach(k=>{const f=FAMILLE[k];if(f){SCHEMAS[k].bats=[TACTIQUES[f].bat];SCHEMAS[k].faible=[Object.keys(TACTIQUES).find(x=>TACTIQUES[x].bat===f)]}else{SCHEMAS[k].bats=[];SCHEMAS[k].faible=[]}});
+/* la teinte d'un plan pour le graphe : sa couleur, ou lui-même (Équilibré, Chaos, Lecture) */
+const teintePlan=k=>FAMILLE[k]||(TACTIQUES[k]||SCHEMAS[k]?k:null);
+/* force du lien « A bat B » entre deux teintes : 1 (cercle ou étoile), JOKER_K (liens des jokers), 0 sinon */
+const forceTeinte=(A,B)=>{if(!A||!B||A===B)return 0;const t=TACTIQUES[A];if(t&&!t.secret&&A!=='equilibre'&&(t.bat===B||ETOILE[A]===B))return 1;return LIENS_JOKERS.some(([x,y])=>x===A&&y===B)?JOKER_K:0};
+const forceBat=(a,b)=>a===b||!(TACTIQUES[a]||SCHEMAS[a])||!(TACTIQUES[b]||SCHEMAS[b])?0:forceTeinte(teintePlan(a),teintePlan(b));
+/* les plans de référence (de base et jokers) qu'un plan bat ou craint, le cercle d'abord (contreDe prend le premier « faible ») */
+const PLANS_REF=['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'];
+const listeLiens=k=>{const T0=teintePlan(k),cyc=T0&&TACTIQUES[T0]&&!TACTIQUES[T0].secret?PLANS_REF.find(x=>TACTIQUES[x]&&TACTIQUES[x].bat===T0):null;
+  const bats=PLANS_REF.filter(x=>forceTeinte(T0,x)>0),faible=PLANS_REF.filter(x=>forceTeinte(x,T0)>0),rg=x=>x===cyc||(T0==='lecture'&&x==='equilibre')?0:1;faible.sort((a,b)=>rg(a)-rg(b));return{bats,faible}};
+Object.keys(SCHEMAS).forEach(k=>{Object.assign(SCHEMAS[k],listeLiens(k))});
+['sol','contre','pressing','aerien','mur','equilibre'].forEach(k=>{Object.assign(TACTIQUES[k],listeLiens(k))});
 Object.assign(SCHEMAS.ballet,{parade:'Jouer Équilibré (rien à contrer) ou le Jeu au sol.'});
 Object.keys(SCHEMAS).forEach(k=>{TACTIQUES[k]=Object.assign({secret:true},SCHEMAS[k])});
 const SCHEMA_IDS=Object.keys(SCHEMAS);
@@ -507,8 +526,9 @@ function delaisser(T,k){const st=stratDe(T);st.adopt=(st.adopt||[]).filter(x=>x!
 /* LABO : entre signatures, l'ordre des genres (même boucle que les stratégies de base ; le Chaos, imprévisible, reste au centre) */
 /* la couleur d'un plan : lui-même pour un plan de base, sa famille pour une signature (null : neutre) */
 const couleurPlan=k=>FAMILLE[k]||(TACTIQUES[k]&&!TACTIQUES[k].secret&&k!=='equilibre'?k:null);
-const genreBat=(a,b)=>{const A=couleurPlan(a),B=couleurPlan(b);return!!(SCHEMAS[a]&&SCHEMAS[b]&&A&&B&&TACTIQUES[A].bat===B)};
-const batT=(a,b)=>{const A=TACTIQUES[a],B=TACTIQUES[b];if(!A||!B||a===b)return false;return A.bat===b||(A.bats||[]).includes(b)||(B.faible||[]).includes(a)||genreBat(a,b)};
+const genreBat=(a,b)=>!!(SCHEMAS[a]&&SCHEMAS[b]&&forceBat(a,b)>0);
+/* 17/12 : tout passe par le graphe (forceBat) */
+const batT=(a,b)=>forceBat(a,b)>0;
 /* les états secrets : passifs, ils s'activent tout seuls et se découvrent en jouant */
 const ETATS_SECRETS={
   briscards:{nom:'Les Briscards',cond:'4 vétérans titulaires',effet:'+3 % en défense, et +8 % partout dans le dernier quart d\'heure : ils savent finir un match',def:1.03,rumeur:'Les vieux briscards, dit-on, ne valent rien pendant une heure. Puis le dernier quart d\'heure arrive.'},
@@ -1414,11 +1434,11 @@ function simMatch(S,TA,TB,opts){_S=S;
   /* LABO : le Marionnettiste corrige le plan à la volée, une fois sur trois */
   C.forEach((c,i)=>{const o=C[1-i];if(aPouvoir(c.terrain,'marionnette')&&!(TACTIQUES[c.tactique]||{}).secret&&!batT(c.tactique,o.tactique)&&R()<LEG_K.marioSwitch){c.tactique=contreDe(o.tactique);pre.push({k:'marionnette',c:i,j:c.terrain.find(p=>p.pv==='marionnette').nom})}});
   const coupAvance=()=>C.forEach((c,i)=>{const o=C[1-i];if(duel[i]&&c.tacMult>1&&aPouvoir(o.terrain,'maitre')){c.tacMult=1+(c.tacMult-1)/2;if(!o.coupAv){o.coupAv=1;ev.push({m:1,k:'coupAvance',c:1-i,j:o.terrain.find(p=>p.pv==='maitre').nom})}}}); /* La Jambe : l'adversaire qui le contre n'en tire que la moitié */
-  /* LABO : le duel des plans, recalculé à chaque temps fort (le Ballet et la Lecture du jeu lisent l'adversaire en cours de match ; le Chaos échappe à la règle) */
+  /* LABO : le duel des plans, recalculé à chaque temps fort (le Ballet et la Lecture du jeu lisent l'adversaire en cours de match ; 17/12 : le Chaos suit le graphe, à demi-bonus) */
   /* la minute (en temps forts) où la Lecture de c perce le plan de o */
   const luDe=(c,o)=>{const chg=o.chgPh!=null?o.chgPh:-9;let l=Math.max((c.sigN||0)>=2?1:2,(c.sigN||0)>=3?-9:chg+2);if(o.terrain.some(p=>p.pv==='memoire'&&!p.temp))l+=LEG_K.memoireTrompe;return l}; /* « Ça trompe énormément » : 20 minutes de plus */
   const duelPh=ph=>{duel[0]=duel[1]=0;C.forEach(c=>{c.tacMult=1});
-    C.forEach((c,i)=>{const o=C[1-i];if(c.tactique==='chaos'||o.tactique==='chaos')return;if(batT(c.tactique,o.tactique)){c.tacMult=CONTRE_BONUS+(o.maitN>=3?.03:0);duel[i]=1}}); /* contrer une signature rapporte un peu plus */
+    C.forEach((c,i)=>{const o=C[1-i],f=forceBat(c.tactique,o.tactique);if(f){c.tacMult=1+(CONTRE_BONUS-1+(o.maitN>=3?.03:0))*f;duel[i]=f}}); /* contrer une signature rapporte un peu plus ; 17/12 : les liens des jokers à demi-bonus (duel = force du lien) */
     C.forEach((c,i)=>{const o=C[1-i],chg=o.chgPh!=null?o.chgPh:-9;
       if(c.tactique==='ballet'&&TACTIQUES[o.tactique]&&!['equilibre','mur','chaos'].includes(o.tactique)){
         const lu=Math.max(1,chg+((c.sigN||0)>=2?.5:1));const k=ph>=lu?1:(ph>=1&&ph>=lu-.5?.5:0);
@@ -1846,7 +1866,7 @@ function expliquerMatch(S,res,i){
         return pour?(res.etats[i].length?'Votre composition vous donnait : '+[...new Set(res.etats[i])].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+[...new Set(res.etatsMal[o])].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+[...new Set(res.etatsMal[i])].join(', ')+'.':'Leur composition leur donnait : '+[...new Set(res.etats[o])].join(', ')+'.');
       case'strat':return pour?'Votre stratège avait vu juste sur leur consigne, et vous l\'avez suivi.':'Leur stratège avait vu juste sur votre consigne.';
       case'plan':{const vw=S.teams[i===0?res.dom:res.ext],t={nom:S.amicalMasque?'tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[i])},u={nom:(S.amicalMasque||S.multi)&&estH(S.teams[i===0?res.ext:res.dom])?'tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[o])};return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
-      case'duel':{const vw=S.teams[i===0?res.dom:res.ext],cacheU=(S.amicalMasque||S.multi)&&estH(S.teams[i===0?res.ext:res.dom]) /* Labo 10/10 (t4) : le secret ne vaut que pour un ami, jamais pour l'ordinateur (même à l'amical) */,t=(S.amicalMasque?'plan tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[i])).toLowerCase(),u=(cacheU?'plan':nomTacPour(vw,(res.tac0||res.tactique)[o])).toLowerCase(); /* Labo 10/10 : le plan d'un ami n'est jamais nommé */const pc=Math.round((CONTRE_BONUS-1)*100);return pour?'Votre '+t+' contrait leur '+u+' : +'+pc+' % pour vous.':'Leur '+u+' contrait votre '+t+' : +'+pc+' % pour eux.'}
+      case'duel':{const vw=S.teams[i===0?res.dom:res.ext],cacheU=(S.amicalMasque||S.multi)&&estH(S.teams[i===0?res.ext:res.dom]) /* Labo 10/10 (t4) : le secret ne vaut que pour un ami, jamais pour l'ordinateur (même à l'amical) */,t=(S.amicalMasque?'plan tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[i])).toLowerCase(),u=(cacheU?'plan':nomTacPour(vw,(res.tac0||res.tactique)[o])).toLowerCase(); /* Labo 10/10 : le plan d'un ami n'est jamais nommé */const fq=res.duel&&res.duel[pour?i:o],pc=Math.round((CONTRE_BONUS-1)*100*(fq>0&&fq<1?fq:1));return pour?'Votre '+t+' contrait leur '+u+' : +'+pc+' % pour vous.':'Leur '+u+' contrait votre '+t+' : +'+pc+' % pour eux.'}
       case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
@@ -2008,7 +2028,7 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   const nomP=k=>TACTIQUES[k].secret?(connaitTac(T,k)?'la formation « '+TACTIQUES[k].nom+' »':'une formation spéciale encore inconnue'):'le plan « '+TACTIQUES[k].nom+' »';
   const menace=menaceDe(adv);
   /* le conseil : le plan qui rapporte le plus EN MOYENNE contre ces chances (contrer leur plan probable, sans tomber dans ce qui le bat) */
-  const gain=k=>tri.reduce((s,x)=>s+td.p[x]*(batT(k,x)?1:batT(x,k)?-1:0),0);
+  const gain=k=>tri.reduce((s,x)=>s+td.p[x]*(forceBat(k,x)-forceBat(x,k)),0);
   const choix=TACTIQUE_IDS.filter(k=>!TACTIQUES[k].secret).sort((a,b)=>gain(b)-gain(a));const conseil=gain(choix[0])>6?choix[0]:'equilibre';
   const lignes=[];
   lignes.push('Composition probable : '+[cp.Cogneur&&pl(cp.Cogneur,'cogneur'),cp.Coureur&&pl(cp.Coureur,'coureur'),cp.Passeur&&pl(cp.Passeur,'passeur'),cp.Pilier&&pl(cp.Pilier,'pilier')].filter(Boolean).join(', ')+(peuple&&nb[peuple]>=3?' ; surtout des '+(RACES[peuple]?RACES[peuple].pl.toLowerCase():peuple)+' ('+nb[peuple]+')':'')+'.');
@@ -2051,10 +2071,10 @@ function reputationCoach(S,T){if(!T||estH(T)||!T.coach)return null;const c=T.coa
 function bilanPlan(S,res,i){if(!res||!res.tactique)return null;const o=1-i,t=res.tactique[i],u=res.tactique[o],st=res.st[i]||{},so=res.st[o]||{};
   const advT=S.teams[i===0?res.ext:res.dom],moiT=S.teams[i===0?res.dom:res.ext];
   const cache=!!(S.multi&&estH(advT))||!!S.amicalMasque;const nomU=cache?'leur plan':'leur '+nomTacPour(moiT,u).toLowerCase(),nomT=(TACTIQUES[t]||TACTIQUES.equilibre).nom;
-  const pct=Math.round((CONTRE_BONUS-1)*100);const L=[];let s=0;
+  const pctF=f=>Math.round((CONTRE_BONUS-1)*100*(f>0&&f<1?f:1));const L=[];let s=0;
   {const t0=(res.tac0||[])[i],u0=(res.tac0||[])[o];if(t0&&u0&&(t0!==t||u0!==u)){if(batT(t0,u0)&&!(res.duel&&res.duel[i]))L.push('Au coup d\'envoi, votre plan contrait le leur ; '+(u0!==u?'ils ont changé à la pause.':'vous avez changé à la pause.'));else if(batT(u0,t0)&&!(res.duel&&res.duel[o]))L.push('Au coup d\'envoi, leur plan contrait le vôtre ; '+(t0!==t?'votre changement à la pause a rétabli l\'équilibre.':'leur changement à la pause vous a libérés.'))}}
-  if(res.duel&&res.duel[i]){L.push('Votre '+nomT.toLowerCase()+' contrait '+nomU+' : +'+pct+' % en attaque et en défense pour vous.');s+=2}
-  else if(res.duel&&res.duel[o]){L.push(majInit(nomU)+' contrait votre '+nomT.toLowerCase()+' : +'+pct+' % pour eux.');s-=2}
+  if(res.duel&&res.duel[i]){L.push('Votre '+nomT.toLowerCase()+' contrait '+nomU+' : +'+pctF(res.duel[i])+' % en attaque et en défense pour vous.');s+=2*res.duel[i]}
+  else if(res.duel&&res.duel[o]){L.push(majInit(nomU)+' contrait votre '+nomT.toLowerCase()+' : +'+pctF(res.duel[o])+' % pour eux.');s-=2*res.duel[o]}
   const buts=res.ev.filter(e=>e.c===i&&(e.k==='but'||e.k==='penalty'||e.k==='douce'));
   if(t==='contre'){const n=st.eclairs||0,b=st.butsEclair||0;if(n)L.push('Contre éclair : '+pl(n,'contre lancé','contres lancés')+', '+nbTxt(b,'but','buts')+'.');else L.push('Ils ont peu attaqué : votre contre-attaque n\'a pas trouvé d\'espace.');s+=b-(n?0:.5)}
   if(t==='sol'){const bc=buts.filter(e=>e.poste==='Coureur').length,bl=res.ev.filter(e=>e.c===o&&['blesse','grave','mort'].includes(e.k)&&e.vposte==='Coureur').length;L.push('Au sol : '+(bc?pl(bc,'but','buts')+' de vos coureurs':'vos coureurs n\'ont pas marqué')+(bl?', mais '+pl(bl,'coureur','coureurs')+' sorti'+(bl>1?'s':'')+' sur blessure (au sol, on prend les coups)':'')+'.');s+=bc*.7-bl*.7}

@@ -2962,3 +2962,6 @@ nav.onglets svg.fx-saut{animation:fxSaut .42s cubic-bezier(.3,1.7,.5,1);transfor
 /* 17/12 : la lettre du courrier s'ouvre sur place */
 .lettre-d summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.lettre-d summary::-webkit-details-marker{display:none}
 .lettre-d[open] summary .discret{visibility:hidden}.lettre-d .panneau{margin-top:8px}
+/* 17/12 : le graphe complet des plans : l'étoile, en pointillés (même force que le tour) */
+.roue5 .rc-f path.etoile{stroke-dasharray:5 4}
+.m-roue .mr-f.etoile{stroke-dasharray:5 4}

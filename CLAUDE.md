@@ -52,6 +52,7 @@ Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; au
 - Envie d'une draft entre les saisons.
 - Envie de morts-vivants qui reprennent les joueurs décédés (lien avec la résurrection de Krom).
 - 2e ami : gazette adorée (Juju veut une variété de textes TRÈS conséquente, ne plus retomber sur les mêmes phrases) ; enchères à l'aveugle appréciées ; idée : un joueur vendu part au mercato avec un prix de départ fixé par le club vendeur, qui touche la vente (aujourd'hui on ne récupère presque rien) ; adore les stratégies mais certaines « sortent du cercle » ; rythme très bon ; progression des joueurs un poil trop rapide (trop vite mythril, on ne sait plus comment progresser).
+- Graphe complet des plans (17/12) : étoile à force égale, jokers à demi-bonus (`ETOILE`, `JOKER_K`, `forceBat` ; compte rendu `labo10/graphe.md`, test `test_graphe.js`).
 - Juju (17/12) : consignes Normal/Brutal/Prudent sans cycle (identités, pas de pierre-feuille-ciseaux) ; méta à diversifier sur plus d'axes ; stratégies à glisser du doigt (jetons, son, vibration) ; vampires comme idée de joueurs ; pas de « mercato coup de poker ».
 
 ## Architecture

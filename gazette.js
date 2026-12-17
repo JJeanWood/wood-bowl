@@ -6,7 +6,7 @@ const elide=t=>t.replace(/\b([Dd])e ([AEÉÈIOUYaeéèiouy])/g,"$1'$2").replace(
 /* LABO 10/10 (t2) : en ligue, la gazette ne nomme jamais le plan d'un club ami (il est lu par les autres) ; le bonus de contre est lu dans le moteur */
 /* LABO 10/10 (t4) : « tenu secret » seulement pour un club AMI en ligue (y compris en amical) ; jamais pour l'ordinateur, jamais en solo */
 const planCache=(S,T)=>!!(S&&(S.multi||S.amicalMasque)&&T&&typeof estH==='function'&&estH(T));
-const pctContre=()=>typeof CONTRE_BONUS!=='undefined'?Math.round((CONTRE_BONUS-1)*100):8;
+const pctContre=f=>Math.round((typeof CONTRE_BONUS!=='undefined'?CONTRE_BONUS-1:.08)*100*(f>0&&f<1?f:1)); /* 17/12 : f = force du lien (demi-bonus des jokers) */
 function remplir(g,o){return g.replace(/\{(\w+)\}/g,(_,k)=>o[k]!==undefined&&o[k]!==null?o[k]:'')}
 function choisir(S,cat,pool){ // parcourt toute la réserve d'une catégorie avant de reprendre une tournure
   if(!pool||!pool.length)return'';
@@ -78,7 +78,7 @@ function histoDuel(S,A,B){const H=(S.hist||[]).filter(h=>(h.d===A.id&&h.e===B.id
   if(!a&&!b)return H.length+'e confrontation : que des nuls jusqu\'ici ('+H.length+').';const v=x=>x?pl(x,'victoire'):'aucune victoire';return H.length+'e confrontation : '+A.court+' '+v(a)+', '+B.court+' '+v(b)+(n?', '+pl(n,'nul')+'':'')+'.'}
 /* LABO : ce que les choix de l'entraîneur ont changé pendant le match (une ligne par choix, + ou −) */
 function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext]||null;const nt=k=>S.amicalMasque?'un plan tenu secret':typeof nomTacPour==='function'?nomTacPour(vw,k):(TACTIQUES[k]||{}).nom||k;
-  if(res.duel){if(res.duel[i])L.push(['+','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') a contré le leur : +'+pctContre()+' %.']);else if(res.duel[o])L.push(['−','Leur plan a contré le vôtre ('+nt(res.tactique[i]).toLowerCase()+').'])}
+  if(res.duel){if(res.duel[i])L.push(['+','Votre plan ('+nt(res.tactique[i]).toLowerCase()+') a contré le leur : +'+pctContre(res.duel[i])+' %.']);else if(res.duel[o])L.push(['−','Leur plan a contré le vôtre ('+nt(res.tactique[i]).toLowerCase()+').'])}
   (res.ev||[]).filter(e=>(e.k==='miTemps'||e.k==='ballet')&&e.c===i).forEach(e=>L.push(['·',(e.k==='ballet'?'Le Ballet a changé de figure':'Votre plan de mi-temps est entré en jeu')+' : '+nt(e.t).toLowerCase()+'.']));
   (res.marques||[]).filter(m=>m.c===i).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
   /* LABO : le bonus à usage unique joué */
@@ -200,7 +200,7 @@ function analyse(S,res,x){
     const poss=(n,mien)=>{const v=mien?'votre':'leur',m=n.match(/^(le|la|un|une) (.*)$/)||n.match(/^(l')(.*)$/);if(n==='équilibré')return v+' plan équilibré';if(/^les /.test(n))return v+' plan des '+n.slice(4);return v+' '+(m?m[2]:n)};
     const va=poss(tn,true),lb=cacheO?'leur plan':poss(to,false),maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
     const rem=t=>maj(t.replace(/\{va\}/g,va).replace(/\{lb\}/g,lb).replace(/\{a\}/g,tn).replace(/\{b\}/g,to));
-    if(res.duel[i])L.push(rem(choisir(S,'tacG',["{va} a pris le dessus sur {lb} : bonus de "+pctContre()+" % pour vous.","Bien vu : {va} a désarmé {lb}.","Pas de réponse en face : {lb} n'a rien pu contre {va}."])));
+    if(res.duel[i])L.push(rem(choisir(S,'tacG',["{va} a pris le dessus sur {lb} : bonus de "+pctContre(res.duel[i])+" % pour vous.","Bien vu : {va} a désarmé {lb}.","Pas de réponse en face : {lb} n'a rien pu contre {va}."])));
     else if(res.duel[o])L.push(rem(choisir(S,'tacP',["{lb} a contré {va} : avantage pour eux.","Pas de chance : {va} a croisé {lb}, son pire ennemi.","Mauvaise pioche : {lb} avait tout pour battre {va}."])));
     else if(res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(rem(choisir(S,'tacN',["Plans de jeu : {a} pour vous, {b} pour eux. Aucun des deux n'a pris l'ascendant.","{va} contre {lb} : match nul sur le tableau noir.","{a} d'un côté, {b} de l'autre : les deux plans se sont regardés en chiens de faïence.","Ni {va} ni {lb} n'a fait la différence.","Duel de plans sans vainqueur : {a} contre {b}."])));}
   tag('plan');
