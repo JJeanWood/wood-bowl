@@ -302,6 +302,7 @@ function appliquerOrdres(S,T,o){
   /* LABO : le plan de mi-temps */
   c.mt=null;if(o.mt&&typeof o.mt==='object'){const m={};['devant','egal','mene'].forEach(k=>{const t=o.mt[k];if(typeof t==='string'&&TACTIQUES[t]&&tacPermise(T,t))m[k]=t});if(Object.keys(m).length)c.mt=m}
   c.pot=!!o.pot&&T.or>=coutPot(T,S)&&!huissiers(S,T);
+  c.prime=!!o.prime&&T.or>=coutPrime(S,T); /* Labo 10/10 (t5) : la prime de match */
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
   c.marqueur=(o.marqueur&&T.joueurs.some(p=>p.id===o.marqueur))?o.marqueur:null; /* LABO (15/12) : qui le marque */

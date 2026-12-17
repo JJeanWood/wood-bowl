@@ -1760,7 +1760,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     c.joue.forEach(p=>{if(!p.temp&&!p.mort)p.forme=clamp(p.forme+bonus,5,100)});c.cuisine=bonus});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{bonus:[C[0].bonus||null,C[1].bonus||null],rival:C[0].rival||0,sig,sigN:[C[0].sigN||0,C[1].sigN||0],dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
-    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],mtT:[C[0].mtT||null,C[1].mtT||null],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,
+    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],prime:[!!opts[0].prime,!!opts[1].prime],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],mtT:[C[0].mtT||null,C[1].mtT||null],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,
     facteurs:rec0,styles:[C[0].fam,C[1].fam],marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
 }
 
@@ -1860,6 +1860,7 @@ function expliquerMatch(S,res,i){
   const vol=k=>res.ev.filter(e=>e.c===k&&(e.k==='penalty'||e.k==='douce')).length;
   if(res.pot[i]&&!st.scandale)pend.push({s:vol(i)+st.aveugle*.3,t:st.aveugle?'L\'arbitre acheté a fermé les yeux '+pl(st.aveugle,'fois','fois')+(vol(i)?', dont '+pl(vol(i),'but litigieux','buts litigieux'):'')+'.':'Votre pot-de-vin n\'a servi à rien : l\'arbitre n\'a rien eu à ignorer.'});
   if(st.scandale)pend.push({s:-1,t:'Votre pot-de-vin a été découvert : pas d\'arbitre complice ce jour-là.'});
+  if(res.prime&&res.prime[i])pend.push({s:.5,t:'La prime de match a fait son effet : +'+PRIME.forme+' de forme au coup d\'envoi et un vestiaire remonté (+'+Math.round((PRIME.plan-1)*100)+' %).'});
   if(res.pot[o]&&so.aveugle&&!so.scandale)pend.push({s:-vol(o)-so.aveugle*.3,t:'L\'arbitre semblait très ami avec eux : '+pl(so.aveugle,'faute oubliée','fautes oubliées')+'.'});
   /* le verdict : logique, ou coup du sort ? */
   const nous=res.score[i],eux=res.score[o];const r=nous>eux?'v':nous<eux?'d':'n';
@@ -1986,7 +1987,8 @@ function reglagesConseilles(S,T){T=moiDe(S,T);const g=G(S,T),rc=g&&g.rapport,e=r
   const consigne=(rcOk&&rc.conseil)||(e&&e.consigne&&e.consigne.k)||'normal';
   let effectif=null;try{effectif=solutionEffectif(S,T)}catch(x){effectif=null}
   let rotation=null;try{rotation=alerteFatigue(S,T)}catch(x){rotation=null}
-  return{tactique,consigne,source:rc&&rc.tacConseil?'strat':'eclaireur',consSource:rcOk?'strat':e&&e.consigne?'eclaireur':null,pourquoi:e&&e.consigne?e.consigne.t:null,pourquoiCourt:e&&e.consigne?e.consigne.c||null:null,effectif,rotation}}
+  let prime=null;try{prime=primeConseillee(S,T)}catch(x){prime=null}
+  return{tactique,consigne,source:rc&&rc.tacConseil?'strat':'eclaireur',consSource:rcOk?'strat':e&&e.consigne?'eclaireur':null,pourquoi:e&&e.consigne?e.consigne.t:null,pourquoiCourt:e&&e.consigne?e.consigne.c||null:null,effectif,rotation,prime}}
 /* la consigne qu'un club joue le plus souvent (3 derniers matchs ; visible sur le terrain, donc connue de tous) */
 function habitudeConsigne(S,T){const L=(S.hist||[]).filter(h=>h.o&&(h.d===T.id||h.e===T.id)).slice(-3).map(h=>h.o[h.d===T.id?0:1].c);if(L.length<2)return null;
   const n={};L.forEach(c=>{n[c]=(n[c]||0)+1});const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return n[k]>=2?k:null}
@@ -2175,6 +2177,7 @@ function optsHumain(S,T,pr){
   if(rap&&rap.humain&&S.teams[rap.adv]&&estH(S.teams[rap.adv]))rap.fiable=G(S,S.teams[rap.adv]).choix.consigne===rap.prediction;
   if(rap&&rap.fiable&&g.choix.consigne===rap.conseil)o.plan=1+K.plan[rap.niv+1]/100;
   if(g.galva)o.plan=(o.plan||1)*1.03;
+  if(g.choix.prime&&T.or>=coutPrime(S,T)){o.prime=true;o.plan=(o.plan||1)*PRIME.plan}
   if(g.fantome)o.plan=(o.plan||1)*1.06;
   if(g.greve)o.plan=(o.plan||1)*.95;
   if(S.multi&&g.auto){o.ordres=null;o.ordresAuto=true} /* pilote automatique : les cogneurs reçoivent parfois des ordres, comme chez l'ordinateur */
@@ -2223,6 +2226,7 @@ function jouerJournee0(S,ordres){
   S.teams.forEach(T=>{if(!estH(T))choisirTitulaires(T)});
   const pr=po||jour>=S.calendrier.length-2; /* les deux dernières journées (et les playoffs) se jouent sous pression */
   const mes={};H.forEach(T=>{mes[T.id]=optsHumain(S,T,pr)});
+  H.forEach(T=>{if(mes[T.id].prime)onzeDe(T).tit.forEach(p=>{if(!p.temp)p.forme=clamp(p.forme+PRIME.forme,5,100)})}); /* t5 : la prime de match */
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   if(S.multi&&!PACTES_COACHS_EN_PAUSE)preparerPactes(S,jour);
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
@@ -2276,7 +2280,7 @@ function jouerJournee0(S,ordres){
   /* LABO (10/12) : feuilletons de saison et matchs de revanche (récits.js) — sans tirage du moteur */
   if(typeof suitesRecits==='function')try{suitesRecits(S,resultats,jour,po)}catch(e){if(typeof console!=='undefined')console.warn('récits',e)}
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
-  H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,cache})});
+  H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,primePayee:mes[T.id].prime,cache})});
   {const M=(S.morts||[]).filter(m=>m.saison===S.saison&&m.jour===jour+1).map(m=>({nom:m.nom,club:m.club,race:m.race,tete:m.tete,leg:m.leg,par:m.par,moi:m.moi,cid:m.cid}));if(M.length)H.forEach(T=>{nums[T.id].morts=M.map(m=>Object.assign({},m,{moi:S.multi?m.cid===T.id:m.moi}))})} /* LABO (15/12) : les morts de la journée, en portrait gris à la une */
   H.forEach(T=>{const res=matchDe[T.id];if(res)missionsApres(S,T,res,mes[T.id],optsDe(res.dom===T.id?res.ext:res.dom),res.dom===T.id?0:1)});
   if(!po)clubsIA(S).forEach(T=>{T.or=(T.or||0)+recetteIA(S,T)}); /* Labo 10/10 : la recette des clubs de l'ordinateur */
@@ -2642,6 +2646,7 @@ function bilanClub(S,moi,x){
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   if(x.potPaye){const cp=coutPot(moi,S);comptes.push([potsSaison(S,moi)?'Pot-de-vin (l\'arbitre a pris goût à vos pièces)':'Pot-de-vin',-cp]);compterPot(S,moi)}
+  if(x.primePayee){comptes.push(['Prime de match',-coutPrime(S,moi)]);compterPrime(S,moi);G(S,moi).choix.prime=false}
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
   const exp=monMatch.st[i].expuls;if(exp)comptes.push(['Amendes pour carton rouge',-5*exp]);
   moi.or+=comptes.reduce((s,c)=>s+c[1],0);
@@ -2706,6 +2711,20 @@ const loiAct=()=>_S&&_S.loi;
 const POT_HAUSSE=5;
 const potsSaison=(S,T)=>{if(!S||!T||false)return 0;const g=G(S,T),p=g.potS;return p&&p.s===S.saison?p.n:0};
 const coutPot=(T,S0)=>{const S=S0||_S;const base=S&&aMise(S,'arbitres')?99999:(S&&S.loi)==='arbitres'?Math.ceil(COUT_POT/2):COUT_POT;return base>=99999?base:base+POT_HAUSSE*potsSaison(S,T)};
+/* Labo 10/10 (t5) : la PRIME DE MATCH. Le trésor sert à motiver les joueurs avant un match qui compte : +10 de forme pour les titulaires et
+   +3 % de préparation (comme un vestiaire galvanisé). Le prix monte à chaque prime de la saison (25, 30, 35…), remis à zéro chaque saison :
+   on ne la verse pas à chaque match, on choisit LES matchs (coupe, rival, haut de tableau, équipe fatiguée). Solo et ligue. */
+const PRIME={forme:10,plan:1.03,base:25,hausse:5};
+const primesSaison=(S,T)=>{const p=G(S,T).primeS;return p&&p.s===S.saison?p.n:0};
+const coutPrime=(S,T)=>PRIME.base+PRIME.hausse*primesSaison(S,T);
+function compterPrime(S,T){const g=G(S,T);if(!g.primeS||g.primeS.s!==S.saison)g.primeS={s:S.saison,n:0};g.primeS.n++}
+/* le conseil : verser la prime quand le match compte et que la caisse le permet sans se priver (au moins 4 fois le prix) */
+function primeConseillee(S,T){T=moiDe(S,T);const c=coutPrime(S,T);if(T.or<4*c)return null;const pm=prochainMatch(S,T);if(!pm||!pm.adv)return null;
+  const tit=onzeDe(T).tit.filter(p=>!p.temp),fm=tit.length?tit.reduce((a,p)=>a+p.forme,0)/tit.length:100;
+  const cl=S.teams.slice().sort((a,b)=>(b.pts||0)-(a.pts||0)),rgA=cl.indexOf(pm.adv)+1,rgM=cl.indexOf(T)+1;
+  const derniers=(S.calendrier&&S.jour>=S.calendrier.length-3);
+  const raison=fm<70?'vos titulaires sont fatigués (forme '+Math.round(fm)+')':rgA<=2&&rgA!==rgM?'un choc contre le '+(rgA===1?'leader':'deuxième'):derniers&&rgM<=3?'la fin de saison se joue maintenant':null;
+  return raison?{cout:c,raison,t:'Prime de match conseillée ('+c+' po) : '+raison+'.'}:null}
 function compterPot(S,T){const g=G(S,T);if(!g.potS||g.potS.s!==S.saison)g.potS={s:S.saison,n:0};g.potS.n++}
 const happActif=S=>S.saison>=2||!!S.laboHapp;
 function tirerLois(S){const ids=Object.keys(LOIS).filter(k=>k!==S.loi).sort(()=>R()-.5);S.loisChoix=ids.slice(0,3)}
