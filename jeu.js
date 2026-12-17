@@ -120,7 +120,7 @@ const LEXIQUE=[
   ['Potentiel','Les étoiles : la marge de progression qui lui reste. Un jeune à 5 étoiles peut devenir très bon.'],
   ['Titulaires','Les 6 joueurs qui commencent le match. Les autres attendent sur le banc et entrent en cas de blessure ou d\'expulsion.'],
   ['Postes',"Cogneur (défend et fait mal), coureur (marque), passeur (fait jouer les autres), pilier (protège les passeurs). Repère : 3 cogneurs, 2 coureurs, 1 passeur."],
-  ['Consigne','Prudent quand vous êtes favori, face à des brutes, ou pour tenir la saison ; normal contre les durs à cuire (nains, orques) ; brutal contre des joueurs frêles (elfes, gobelins) ou en outsider. Le réglage le plus simple, et l\'un des plus forts.'],
+  ['Consigne','Un cycle : prudent bat brutal, brutal bat normal, normal bat prudent. Prudent aussi pour garder une avance ; normal contre les durs à cuire (nains, orques) ; brutal contre des joueurs frêles (elfes, gobelins) ou en outsider. Le réglage le plus simple, et l\'un des plus forts.'],
   ['Tactique avancée','Le plan de jeu (chaque plan en bat un autre), le marquage d\'un adversaire, l\'arbitre et les ordres aux cogneurs. Facultatif : « Équilibré » et rien d\'autre, ça marche très bien.'],
   ['Consigne, plan, ordres','Les trois niveaux de réglage du match. La consigne dit à quel point on cogne (prudent, normal, brutal). Le plan de jeu dit comment on joue (une tactique classique ou votre signature). Les ordres visent des joueurs précis (marquage, cibler, garde du corps).'],
   ['Signature','Un plan de jeu spécial (16 en tout), jouable dès que vos titulaires le permettent : il apparaît alors sous la roue de l\'onglet Match, avec ce qu\'il demande. La première fois qu\'on le joue en match officiel, il entre dans l\'album des signatures. Il change une règle du match et gagne un pouvoir à chaque palier de maîtrise.'],
@@ -154,7 +154,7 @@ const LEXIQUE_ESSAI=[
   ['Postes',"Cogneur (défend et fait mal), coureur (marque), passeur (fait jouer les autres), pilier (protège les passeurs). Repère : 3 cogneurs, 2 coureurs, 1 passeur."],
   ['Effectif',"10 places au plus (un rat prend une demi-place, parfois un tiers), 6 au moins. Un joueur prêté n'occupe une place que le temps de son match."],
   ['Entraînement',"Conseillé (chacun suit le conseil du coach, repos sous 55 de forme), tout au repos (une journée), ou au cas par cas. Travailler une note fatigue."],
-  ['Consigne',"Prudent (favori, face à des brutes, ou pour durer), normal (contre les nains et les orques), ou brutal (contre les frêles, ou en outsider ; plus de cartons et de fatigue). Le réglage le plus simple."],
+  ['Consigne',"Prudent (contre une équipe brutale, ou pour garder une avance), normal (contre une équipe prudente, ou les nains et les orques), ou brutal (contre une équipe normale, les frêles, ou en outsider ; plus de cartons). Le réglage le plus simple."],
   ['Plan',"La façon de jouer, choisie sur la roue des couleurs : chaque couleur bat une autre (+8 % pour qui contre). « Équilibré » ne gagne ni ne perd ce duel."],
   ['Signature',"Un plan spécial, jouable quand vos titulaires le permettent. Joué une première fois en match officiel, il entre dans l'album des signatures."],
   ['Maîtrise',"Plus vous jouez un plan, plus il devient efficace : une barre d'expérience se remplit, de Brouillon à Rodée, Maîtrisée puis Parfaite. Un plan délaissé toute une saison redescend."],
@@ -360,7 +360,7 @@ function entete(){
     +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+('<button class="icone" data-act="reglages" aria-label="Réglages"><b style="font:400 20px sans-serif">⚙</b></button>')+'</div></div>'
     +'<div><h1>'+esc(moi.nom)+'</h1><div class="sous">Saison '+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+' · '+divDe(S).court+'</div></div></header>';
 }
-const CONSIGNES={prudent:'On ferme : 35 % de coups reçus en moins, l\'arbitre a leurs brutes à l\'œil, la défense se resserre quand on mène. Mais l\'attaque est timide (−11 %). <b>Le bon choix</b> si vous êtes favori, face à des brutes, ou pour tenir toute une saison.',normal:'On joue, on cogne un peu. Ni fou ni sage. <b>Le bon choix</b> contre des durs à cuire (nains, orques) : le brutal ne les impressionne pas, et ils rendent les coups.',brutal:"On vise les genoux : les frêles hésitent (jusqu'à −10 % en attaque), les nains et les orques s'en moquent. Ça riposte, l'arbitre sort les cartons, les jambes paient au match suivant. <b>Le bon choix</b> contre des frêles (elfes, gobelins, halfelins) ou en outsider, pour un gros match : pas toute la saison."}; /* LABO 10/10 (t3) : chaque consigne dit QUAND elle est la bonne (situations mesurées : labo10/moteur2.md, § 3) */
+const CONSIGNES={prudent:'On ferme : l\'arbitre a leurs brutes à l\'œil, la défense se resserre, surtout quand on mène. Mais l\'attaque reste timide tant qu\'on ne mène pas. <b>Le bon choix</b> contre une équipe brutale, et pour garder une avance quand vous êtes favori.',normal:'On joue, on cogne un peu. Ni fou ni sage. <b>Le bon choix</b> contre une équipe prudente (elle n\'ose pas attaquer) ou contre des durs à cuire (nains, orques).',brutal:"On vise les genoux : les frêles hésitent, et quand on est mené, la rage pousse à l'attaque. Mais la défense s'ouvre et l'arbitre sort les cartons : chaque carton rouge coûte un joueur. <b>Le bon choix</b> contre une équipe normale, contre des frêles (elfes, gobelins, halfelins) ou en outsider."}; /* LABO 10/10 (t3) : chaque consigne dit QUAND elle est la bonne (situations mesurées : labo10/moteur2.md, § 3) */
 const NOM_CONSIGNE={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const CITATIONS=[["« J'ai rêvé de ce match cette nuit. Faites-moi confiance. »","« Mon petit doigt me dit des choses. Il se trompe parfois. »"],["« J'ai jeté un œil à leurs derniers matchs, entre deux chopes. »","« Rien de sûr, mais je sens quelque chose. »"],["« J'ai mes informateurs à la buvette adverse. »","« Le vent tourne, et je sais dans quel sens. »"],["« J'ai lu leurs carnets d'entraînement. Ne me demandez pas comment. »","« Tout est écrit. Il suffit de savoir lire les bleus. »"],["« Je connais ce match. Je l'ai déjà gagné trois fois dans ma tête. »","« Ils ne le savent pas encore, mais ils ont déjà perdu. »"]];
 /* ce qui fait dire au stratège ce qu'il dit */
@@ -507,7 +507,7 @@ const CONSEILS=[
   ['L\'entraînement','Chaque joueur travaille une note. Le conseil du coach vise la note la plus utile à son poste ; les jeunes progressent plus vite.','vestiaire:entrainement','Entraînement'],
   ['L\'encadrement','Préparateur, chineur, stratège : chacun coûte un salaire mais rapporte sur la durée. Le préparateur est souvent le premier à prendre.','club:staff','Encadrement'],
   ['Le marché','Regardez le potentiel (étoiles) autant que les notes : un jeune à 4 étoiles devient vite meilleur qu\'un vieux briscard.','marche','Marché'],
-  ['La consigne','Brutale contre des joueurs frêles (plus de cartons et de fatigue chez vous). Normale contre les nains et les orques. Prudente quand vous êtes favori, face à des brutes, ou pour durer.','vestiaire:match','Match'],
+  ['La consigne','Un cycle : la prudente bat la brutale, la brutale bat la normale, la normale bat la prudente. Brutale aussi contre des frêles ou en outsider (plus de cartons) ; normale contre les nains et les orques ; prudente pour garder une avance.','vestiaire:match','Match'],
   ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 3 elfes, 3 orques, 2 passeurs, 4 peuples différents… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
   ['L\'argent','Les salaires augmentent quand les joueurs progressent. 7 ou 8 joueurs suffisent souvent : un gros effectif coûte cher.','club:finances','Finances'],
   ['La fin de saison','Les deux premiers montent, le dernier descend. Le président juge sur son objectif, pas sur le titre.','ligue','Classement']];
@@ -741,11 +741,11 @@ function coulissesHTML(c){
 /* LABO : l'explication d'après-match */
 function pourquoiHTML(x){
   const lib={v:'la victoire',n:'le nul',d:'la défaite'};
-  let h='<h3 class="rub">Pourquoi ce résultat ?</h3>'
+  let h='<h3 class="rub">Pourquoi ce résultat ?</h3>'+(typeof x.phrase==='string'&&x.phrase?'<p class="pq-phrase'+(x.surprise?' surprise':'')+'">'+esc(x.phrase)+'</p>':'') /* LABO 10/10 (t4) : la phrase du moteur (attendu → arrivé → un fait), en tête */
     +'<p class="pq-intro">Au coup d\'envoi, avec les choix réels des deux camps, ce match se terminait :</p>'
     +'<div class="pq-barre"><i class="v" style="width:'+x.v+'%">'+(x.v>=14?x.v+' %':'')+'</i><i class="n" style="width:'+x.n+'%">'+(x.n>=14?x.n+' %':'')+'</i><i class="d" style="width:'+x.d+'%">'+(x.d>=14?x.d+' %':'')+'</i></div>'
     +'<div class="pq-leg"><span>Victoire '+x.v+' %</span><span>Nul '+x.n+' %</span><span>Défaite '+x.d+' %</span></div>'
-    +'<p class="pq-verdict">'+esc(x.verdict)+'</p>';
+    +(x.phrase?'':'<p class="pq-verdict">'+esc(x.verdict)+'</p>');
   if(x.fac.length)h+='<h3>Ce qui a pesé avant le coup d\'envoi</h3><ul class="pq-fac">'+x.fac.map(f=>'<li class="'+(f.pts>0?'pour':'contre')+'"><span class="pq-pts">'+(f.pts>0?'+':'−')+Math.abs(f.pts)+'</span><div><b>'+esc(f.nom)+'</b> '+esc(f.t)+'</div></li>').join('')+'</ul>'
     +'<p class="petit">Le chiffre : combien de chances de victoire sur 100 ce point vous a fait gagner (+) ou perdre (−).</p>';
   else h+='<p>Rien ne séparait vraiment les deux équipes avant le match : tout s\'est joué sur le terrain.</p>';
@@ -1512,16 +1512,19 @@ let bilanSaisie={},bilanEnvoye=false;
 /* LABO 10/10 (t2) : l'équipe incomplète. Le moteur complète déjà avec les meilleurs remplaçants (onzeDe) : on le dit, et « Compléter » les rend titulaires. */
 function aCompleter(T){if(!T||besoinPret(S))return null;const ch=T.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp);if(places(ch)>=NB_TIT-EPS_PL)return null;
   const{tit}=onzeDe(T);return{n:fmtPlaces(places(ch)),L:tit.filter(p=>!p.titulaire&&!p.temp)}}
-/* LABO 10/10 (t4) : effectif trop court (moins de 6 joueurs valides). Si le moteur sait proposer une solution
-   (solutionEffectif(S,T) → {t:'phrase', bouton:'libellé', appliquer()} ou null ; noms acceptés : solutionEffectif, solutionEffectifCourt, solEffectif),
-   l'alerte porte un bouton qui l'applique ; sinon : prêt d'urgence et joueurs libres du marché. */
-function fnSolEff(){for(const n of['solutionEffectif','solutionEffectifCourt','solEffectif']){try{const f=(typeof window!=='undefined'?window:globalThis)[n];if(typeof f==='function')return f}catch(e){}}return null}
-let solEffCache=null;
-function solutionEff(){const f=fnSolEff();if(!f||!S)return null;try{const T=moiT(),x=f(S,T);if(!x)return null;const o=typeof x==='string'?{t:x}:x;if(S.enLigue&&!o.act)return{t:o.t||o.texte||o.phrase}; /* en ligue, l'effectif ne change que par le serveur : pas de bouton qui toucherait l'effectif en local */solEffCache=o;return o}catch(e){return null}}
+/* LABO 10/10 (t4) : effectif trop court. Le moteur propose les solutions (solutionEffectif(S,T) → {phrase, options:[{k:'banc'|'pret'|'marche',id,nom,prix,t}]},
+   aussi dans reglagesConseilles().effectif) : une alerte avec un bouton par option. banc → appliquerSolutionEffectif ; pret → « emprunter » (même geste que
+   le prêt d'urgence, routé vers le serveur en ligue) ; marche → l'achat habituel (fiche de confirmation). Sans moteur : prêt d'urgence et marché. */
+function solutionEff(){if(!S)return null;try{if(typeof solutionEffectif==='function')return solutionEffectif(S,moiT())||null}catch(e){}return null}
 function boutonsEffectif(sol){const mkt=(typeof ouvertL!=='function'||ouvertL('marche'))?'<button class="discret" data-act="vue" data-v="marche">Au marché</button>':'';
-  return(sol&&(sol.appliquer||sol.act||typeof appliquerSolutionEffectif==='function'&&!S.enLigue)?'<button class="discret or" data-act="solEff">'+esc(sol.bouton||sol.label||'Régler ça')+'</button>':'<button class="discret or" data-act="pret">Prêt d\'urgence</button>')+mkt}
-function alerteEffectif(){const n=besoinPret(S);if(!n)return null;const sol=solutionEff();
-  return{t:'<b>Effectif trop court</b> : il manque '+pl(n,'joueur valide','joueurs valides')+'. Sans renfort, des stagiaires (40 partout) joueront.'+(sol&&(sol.t||sol.texte||sol.phrase)?' <i>'+esc(sol.t||sol.texte||sol.phrase)+'</i>':''),b:boutonsEffectif(sol)}}
+  const O=(sol&&sol.options)||[];if(!O.length)return'<button class="discret or" data-act="pret">Prêt d\'urgence</button>'+mkt;
+  return O.slice(0,3).map((o,k)=>{const lib=o.k==='banc'?'Aligner '+esc(String(o.nom).split(' ')[0]):o.k==='pret'?'Emprunter '+esc(String(o.nom).split(' ')[0])+(o.prix?' ('+o.prix+' po)':''):'Recruter '+esc(String(o.nom).split(' ')[0])+' ('+o.prix+' po)';
+    const act=o.k==='banc'?'data-act="solEff" data-v="banc" data-id="'+o.id+'"':o.k==='pret'?'data-act="emprunter" data-id="'+o.id+'"':'data-act="acheter" data-id="'+o.id+'"';
+    return'<button class="discret'+(k===0?' or':'')+'" '+act+' title="'+esc(o.t||'')+'">'+lib+'</button>'}).join('')+(O.some(o=>o.k==='marche')?'':mkt)}
+function alerteEffectif(){const sol=solutionEff();const n=besoinPret(S);
+  if(sol&&sol.phrase)return{t:'<b>Effectif '+(sol.manque>0?'trop court':'à compléter')+'</b> : '+esc(sol.phrase.replace(/^Il /,'il ').replace(/^Des /,'des ')),b:boutonsEffectif(sol)};
+  if(!n)return null;
+  return{t:'<b>Effectif trop court</b> : il manque '+pl(n,'joueur valide','joueurs valides')+'. Sans renfort, des stagiaires (40 partout) joueront.',b:boutonsEffectif(null)}}
 function completerEquipe(T){const a=aCompleter(T);if(!a||!a.L.length)return[];a.L.forEach(p=>{p.titulaire=true;delete p.auBanc});return a.L}
 function feuilleDeMatch(brut){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];
@@ -2291,7 +2294,7 @@ function conseilCoach(){const moi=moiT();let rc=null;try{rc=typeof reglagesConse
   rc=rc||{tactique:'equilibre',consigne:'normal'};let t=rc.tactique||'equilibre',pqT='';
   try{if(niv(moi,'strat')>=0){const ps=planStratege(moi,rapportEclaireur(S,moi));if(ps.c){t=ps.c;pqT=ps.c==='equilibre'?'rien ne contre leur plan sans risque':'il contre leur plan probable'}}else pqT=t==='equilibre'?'rien ne se dégage':'d\'après ce que l\'éclaireur a vu de leur jeu'}catch(e){}
   if(!tacDispo().includes(t)||(TACTIQUES[t]&&TACTIQUES[t].secret&&!connaitTac(moi,t)))t='equilibre';
-  let pqC='';if(rc.consSource==='strat')pqC='conseil du stratège';else if(rc.pourquoi){const m=COURT_CONS.find(([re])=>re.test(rc.pourquoi));pqC=m?m[1]:''}
+  let pqC='';if(rc.consSource==='strat')pqC='conseil du stratège';else if(rc.pourquoiCourt)pqC=rc.pourquoiCourt; /* LABO 10/10 (t4) : le libellé court vient du moteur */else if(rc.pourquoi){const m=COURT_CONS.find(([re])=>re.test(rc.pourquoi));pqC=m?m[1]:''}
   return{tactique:t,consigne:rc.consigne||'normal',pqT,pqC,src:rc.consSource||null}}
 /* la ligne sous la consigne : le conseil du coach (le même que le bouton), s'il diffère du réglage en cours */
 function ligneConseilConsigne(c){try{const cc=conseilCoach();if(!cc.src||cc.consigne===c.consigne)return'';
@@ -2775,7 +2778,7 @@ const TUTO_ALL=[
   {ch:'Repères',vue:'vestiaire',sous:['vestiaire','match'],cible:'.entete',titre:'Le tableau noir',texte:"Tout en haut, l'essentiel : votre <b>caisse</b> en pièces d'or (po), la <b>journée</b> et votre <b>rang</b>. Le <b>?</b> ouvre le grand livre des règles, à tout moment. Les deux autres boutons font taire la fanfare ou les bruitages, si les voisins se plaignent."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-affiche, .affiche',titre:'L\'affiche de la semaine',texte:"Voilà qui on va cogner cette semaine. À domicile, le public vous donne <b>+5 %</b> (et il lance des choux sur l'arbitre). « Observer cette équipe » montre leurs joueurs. Embauchez un <b>stratège</b> (onglet Club) et il glissera ici son rapport : il devine leur plan et marque ses conseils d'une étoile ★."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.vos-chances',titre:'Ma boule de cristal',texte:"Mon outil préféré. Le jeu <b>rejoue le match 300 fois</b> en cachette : <b style=\"color:#3d7a1f\">vert</b> victoire, <b style=\"color:#9a7a00\">jaune</b> nul, <b style=\"color:#b3261e\">rouge</b> défaite.<br>Changez un ordre et <b>la barre bouge aussitôt</b> : tâtonnez, regardez-la grimper. Le bouton en dessous classe tous vos réglages, du meilleur au pire."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-cons .seg, .choix .seg',titre:'Ce qu\'on crie au vestiaire',texte:"<b>Prudent</b> : moins de bosses et de cartons chez nous, mais −11 % en attaque.<br><b>Normal</b> : on joue proprement… enfin, presque.<br><b>Brutal</b> : on cogne fort, l'adversaire perd des joueurs… et l'arbitre sort ses cartons.<br>Conseil d'ancien : brutal contre les frêles (les elfes pleurent vite), normal contre les nains et les orques (ils adorent ça), prudent quand on est favori ou qu'en face on cogne."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-cons .seg, .choix .seg',titre:'Ce qu\'on crie au vestiaire',texte:"<b>Prudent</b> : moins de bosses et de cartons chez nous, mais une attaque timide tant qu'on ne mène pas.<br><b>Normal</b> : on joue proprement… enfin, presque.<br><b>Brutal</b> : on cogne fort, l'adversaire perd des joueurs… et l'arbitre sort ses cartons.<br>Conseil d'ancien : prudent contre ceux qui cognent, normal contre ceux qui reculent, brutal contre ceux qui jouent normal… et contre les frêles (les elfes pleurent vite)."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',titre:'Le plan de jeu',texte:"La roue des couleurs : <b>chaque couleur bat celle vers laquelle pointe sa flèche</b>. Touchez une couleur pour jouer ce plan, le centre pour Équilibré. Si le vôtre contre le leur : <b>+8 %</b> en attaque et en défense.<br>Certains plans demandent des postes : le Jeu au sol veut 2 coureurs, le Jeu aérien un passeur. Pas de stratège pour deviner leur plan ? « Équilibré » ne vous trahira jamais."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',n:2,titre:'Les bottes secrètes',texte:"Avec certains titulaires (trois orques, trois nains, deux mastodontes…), une <b>signature</b> devient jouable. Elle se range dans le <b>rond de sa couleur</b> : touchez un rond une fois pour le jouer, une deuxième fois pour ouvrir son éventail et choisir le plan rangé dedans. Les plans neutres (comme la Lecture du jeu) sont au centre. Le petit badge rouge montre les signatures que les titulaires d'en face leur permettent, et dans l'éventail, vous pouvez noter ce que vous pensez qu'ils joueront."},
   {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.feuille',titre:'Pressé ? Laissez faire le vieux',texte:"« <b>Prêt pour le match ?</b> » vérifie tout et s'ouvre tout seul s'il manque quelque chose. Et si vous avez un ragoût sur le feu : <b>Régler comme le coach</b>, et je choisis titulaires, repos et consigne à votre place. Pas parfait, mais jamais idiot."},
@@ -2915,7 +2918,7 @@ function apresMatch(av){try{if(!av)return;const T=moiT();if(!T)return;
    barre d'expérience, progrès de la semaine, médailles) tient dans une seule fenêtre, avec un seul bouton. Le plus beau moment
    (découverte, sinon palier) garde sa mise en scène en tête ; le reste suit, en petit, dans la même fenêtre. */
 let retourJoue=null;
-function retourEnAttente(){return vue==='gazette'&&!direct&&!ceremonie&&(decouvertes.length>0||suite.length>0)}
+function retourEnAttente(){return vue==='gazette'&&!direct&&!ceremonie&&!deuil&&(decouvertes.length>0||suite.length>0)}
 function fermerRetour(){decouvertes=[];suite=[];medNouv=[];clearTimeout(medT);medT=null}
 function vueSuite(){return vueRetour()}
 function vueDecouverte(){return vueRetour()}
@@ -2945,7 +2948,7 @@ function vueRetour(){
       +'<div class="decouv-embl">'+(sc?embleme(k,96):'<span class="decouv-q">✦</span>')+'</div>'
       +'<div class="carte-flip"><div class="cf-dos">?</div><div class="cf-face'+(sc?' sig':'')+'" style="'+(sc?'--sc:'+sc.couleur:'')+'">'+(sc?embleme(k,52):'')+'<span class="cf-type">'+(sc?'Nouvelle signature':'État secret')+'</span><b class="cf-nom" aria-label="'+nom+'">'+lettres+'</b><i>'+esc((sc||e).cond)+'</i><p>'+esc(sc?sc.paliers[0]:e.effet+'.')+'</p></div></div></div>'
       +'<p class="note decouv-pied" style="text-align:center">'+(sc?'Elle entre dans l\'album. Rejouez-la pour la maîtriser : elle gagne un pouvoir à « Maîtrisée » et à « Signature ».':'Il jouera tout seul, chaque fois que la situation se présentera.')+'</p>'
-      +(r?'<div class="decouv-pied rp">'+r+'</div>':'')+'<div class="decouv-pied">'+bout+'</div></div></div>'}
+      +(r?'<div class="decouv-pied rp">'+r+'</div>':'')+bout.replace('class="actions"','class="actions decouv-pied"')+'</div></div>'}
   if(main.t==='niveau'){const x=main,sc=SCHEMAS[x.k],t=TACTIQUES[x.k],coul=sc?sc.couleur:coulHex(x.k);
     const pouv=sc?(sc.paliers[x.n]||''):x.n>=3&&SIGNATURE[x.k]?'Pouvoir de signature : '+SIGNATURE[x.k]:'Ce plan vous donne désormais +'+x.n+' % en attaque et en défense.';
     return voile('niveau','--sc:'+coul)+'<div class="fiche niveau-sup retour" role="dialog" aria-label="Niveau supérieur">'
@@ -3154,7 +3157,7 @@ function action0(b,ev){
     case'finDirect':finirDirect();return true;
     case'texte':try{localStorage.setItem('wb-texte',v)}catch(e){}appliquerTexte(v);break;
     case'philo':if(!S.enLigue){if(v)S.philo=v;else delete S.philo;Son.jouer('confirme')}break;
-    case'solEff':{const o=solEffCache||solutionEff();if(o){try{let ok=false;if(typeof o.appliquer==='function'){o.appliquer();ok=true}else if(typeof appliquerSolutionEffectif==='function'){appliquerSolutionEffectif(S,moiT(),o);ok=true}else if(o.act){solEffCache=null;return action0({dataset:{act:o.act,v:o.v==null?'':String(o.v)}},ev)}if(ok){sauver();informer('C\'est réglé',o.fait||o.t||'Barnabus a complété l\'effectif.')}}catch(e){console.error(e)}}else{pretVu=true}solEffCache=null;break}
+    case'solEff':{const sol=solutionEff(),o=sol&&(sol.options||[]).find(x=>x.k===v&&x.id===id);if(!o)break;const err=typeof appliquerSolutionEffectif==='function'?appliquerSolutionEffectif(S,moiT(),o):'Rien à faire.';if(err)informer('Pas possible',esc(err));else Son.jouer('clic');sauver();break}
     case'medOk':medNouv.shift();clearTimeout(medT);medT=null;medFixe=null;break;
     case'cerSuiv':if(ceremonie){ceremonie.i++;if(ceremonie.i>=ceremonie.E.length)ceremonie=null;else Son.jouer(ceremonie.i===1?'fanfare':'piece')}break;
     case'cerFin':ceremonie=null;break;
@@ -3198,8 +3201,8 @@ function action0(b,ev){
     case'tiroir':tiroir=true;break;
     case'pret':pretVu=true;break;
     case'emprunter':{const err=emprunterJoueur(S,id);if(err)informer('Prêt impossible',esc(err));else{Son.jouer('carte');if(!besoinPret(S))pretVu=false}sauver();break}
-    case'deuil-ok':deuil.vu=true;deuilSuivant();sauver();break;
-    case'deuil-fun':if(moi.or>=10){moi.or-=10;moi.pop=clamp(moi.pop+3,5,100);deuil.vu=true;deuil.fun=true;informer('Funérailles','Tout le club suit le cortège. Les supporters ont apprécié le geste : +3 de ferveur.','triste')}deuilSuivant();sauver();break;
+    case'deuil-ok':deuil.vu=true;deuilSuivant();if(!deuil)fermerRetour(); /* LABO 10/10 (t4) : un jour de deuil, pas de fête : un seul geste */sauver();break;
+    case'deuil-fun':if(moi.or>=10){moi.or-=10;moi.pop=clamp(moi.pop+3,5,100);deuil.vu=true;deuil.fun=true;informer('Funérailles','Tout le club suit le cortège. Les supporters ont apprécié le geste : +3 de ferveur.','triste')}deuilSuivant();if(!deuil)fermerRetour();sauver();break;
     case'coupe-rot':S.choix.coupeRot=v==='1';sauver();break;
     case'oui':{const f=confirmation&&confirmation.fn;confirmation=null;if(f)f();Son.jouer('confirme');break}
     case'non':confirmation=null;break;

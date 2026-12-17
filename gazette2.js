@@ -150,7 +150,7 @@ Object.assign(GAB,{
 })();
 
 /* --- accords au féminin : quand le joueur principal est une joueuse --- */
-const PART_F=['évacué','sonné','suspendu','expulsé','renvoyé','averti','aplati','plié','piétiné','surpris','blessé','guéri','vexé','désolé','assommé','démoli','retourné','fracassé','cueilli','remarqué','marqué de près','sorti','parti','reparti','arrivé','aperçu','déguisé','épuisé','rincé','privé','seul','condamné','étendu','couché','retrouvé','resté','tombé','coiffé','fatigué','furieux','heureux','prêt'];
+const PART_F=['évacué','sonné','suspendu','expulsé','renvoyé','averti','aplati','plié','piétiné','surpris','blessé','guéri','vexé','désolé','assommé','démoli','retourné','fracassé','cueilli','remarqué','marqué de près','sorti','parti','reparti','arrivé','aperçu','déguisé','épuisé','rincé','privé','seul','condamné','étendu','couché','retrouvé','resté','tombé','coiffé','fatigué','furieux','heureux','prêt','content','mécontent'];
 const FEM_IRR={furieux:'furieuse',heureux:'heureuse'};
 function sexeDe(S,nom){if(!nom)return null;if(S._sexe&&S._sexe[nom])return S._sexe[nom];for(const T of S.teams){const p=T.joueurs.find(x=>x.nom===nom);if(p)return p.sexe||'m'}return 'm'}
 const IMPERS=/\b([Ii]l)( (?:était temps|est temps|faisait|fait (?:froid|chaud|beau|nuit)|pleuvait|pleut|neigeait|y a|y avait|y eut|faut|fallait|faudra|reste|restait|paraît|semble que|s'agit|vaut mieux|suffit))/g;
@@ -158,7 +158,7 @@ function auFeminin(t){
   t=t.replace(IMPERS,(m,a,b)=>(a==='Il'?'§I':'§i')+b);
   t=t.replace(/s'il\b/g,'§S');
   t=t.replace(/(^|[^\wÀ-ÿŒœ'-])Il(?![\wÀ-ÿ])/g,'$1Elle').replace(/(^|[^\wÀ-ÿŒœ'])il(?![\wÀ-ÿ])/g,'$1elle').replace(/-il(?![\wÀ-ÿ])/g,'-elle') /* LABO 10/10 (t2) : pas dans « Mauvais-Œil » */.replace(/\blui-même\b/g,'elle-même').replace(/\bSeul\b/g,'Seule');
-  PART_F.forEach(w=>{const f=FEM_IRR[w]||(w.endsWith('é')||w.endsWith('i')||w.endsWith('u')||w.endsWith('t')||w.endsWith('l')?w+'e':w.endsWith('s')?w+'e':w);t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])'+w+'(?=[ .,!;:]|$)','g'),(x,a)=>a+f)}); /* LABO 10/10 (t2) : \\b ne marche pas devant « é » */
+  PART_F.forEach(w=>{const f=FEM_IRR[w]||(w.endsWith('é')||w.endsWith('i')||w.endsWith('u')||w.endsWith('t')||w.endsWith('l')?w+'e':w.endsWith('s')?w+'e':w);t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])'+w+'(?=[ .,!;:]|$)','g'),(x,a,off,tout)=>/(?:^|[^\wÀ-ÿ])(?:a|ai|as|avait|aura|avoir|ayant|ont|avez|avons)(?: (?:déjà|encore|bien|vite|enfin|jamais|pas|plus|toujours|tout))? $/.test(tout.slice(Math.max(0,off-22),off+a.length))?x:a+f)}); /* LABO 10/10 (t4) : pas d'accord après « avoir » (« elle a retrouvé ») */ /* LABO 10/10 (t2) : \\b ne marche pas devant « é » */
   t=t.replace(/§I/g,'Il').replace(/§i/g,'il').replace(/§S/g,"s'il");
   t=t.replace(/([Qq]u)'il(?![\wÀ-ÿ])/g,"$1'elle") /* LABO 10/10 (t4) : « qui jure qu'il visait » */;
   return t.replace(/\bce joueur\b/g,'cette joueuse').replace(/\bun joueur\b/g,'une joueuse').replace(/\ble même joueur\b/g,'la même joueuse').replace(/\b([Ll])e joueur\b/g,'$1a joueuse').replace(/\bdu joueur\b/g,'de la joueuse');
@@ -901,7 +901,7 @@ const GZ_COURT={
 function gzRaison(S,res,i,pq){
   if(!pq)return null;
   /* Labo 10/10 (t4) : si le moteur écrit lui-même la phrase (champ-phrase d'expliquerMatch), c'est elle qui fait foi */
-  {const ph=[pq.phrase,pq.unePhrase,pq.enUnePhrase,pq.resume].find(x=>typeof x==='string'&&x.trim());if(ph)return ph.trim()}
+  {const ph=[pq.phrase,pq.unePhrase,pq.enUnePhrase,pq.resume].find(x=>typeof x==='string'&&x.trim());if(ph)return ph.trim().replace(/\bils avez\b/g,'ils ont').replace(/\bvous ont\b/g,'vous avez')}
   const o=1-i,r=pq.r,p=r==='v'?pq.v:r==='d'?pq.d:pq.n;
   /* un nul ne s'explique pas par un facteur pris au hasard : on dit l'écart entre ce qui était attendu et ce qui est arrivé */
   if(r==='n'&&pq.v!=null&&pq.d!=null){const e=pq.v-pq.d,ch=' ('+pq.v+' chances sur 100 de gagner, '+pq.d+' de perdre)';

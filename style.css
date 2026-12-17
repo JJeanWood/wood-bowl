@@ -2705,7 +2705,7 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .plus-filtres{margin:2px 0 8px}.plus-filtres select{margin-top:6px}
 .gp-t{margin:12px 2px 6px;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--creme)}
 .gp-t small{color:var(--creme-sourde);font-weight:600;margin-left:4px}
-.gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--rouge,#b8392c);color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}
+.gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:#c0392b;color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}
 
 /* La une : le joueur du match en grand, comme une photo de journal (15/12) */
 .gazette .une-photo{margin:12px -4px 14px;padding:0}
@@ -2858,3 +2858,6 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .toast-med>span:nth-child(2){flex:1;min-width:0}
 @keyframes medIn2{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:none}}
 .rp-haut{margin:2px 0 10px}
+.pq-phrase{font-family:var(--titre,serif);font-size:18px;line-height:1.35;margin:4px 0 10px;font-weight:700}.pq-phrase.surprise{border-left:4px solid var(--rouge,#b8392c);padding-left:8px}
+.fiche.decouverte.retour{overflow-x:hidden;overflow-y:auto}
+.toast-med{pointer-events:none}.toast-med button{pointer-events:auto}
