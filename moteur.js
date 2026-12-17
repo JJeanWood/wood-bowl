@@ -1856,8 +1856,10 @@ function tendancesAdv(S,adv,T){const P=onzeDe(adv).tit.filter(p=>!p.temp),cp=com
 function reglagesConseilles(S,T){T=moiDe(S,T);const g=G(S,T),rc=g&&g.rapport,e=rapportEclaireur(S,T);
   const okT=t=>t&&TACTIQUES[t]&&(!TACTIQUES[t].secret||connaitTac(T,t));
   const tactique=(rc&&okT(rc.tacConseil)&&rc.tacConseil)||(e&&okT(e.conseil)&&e.conseil)||'equilibre';
-  const consigne=(e&&e.consigne&&e.consigne.k)||(rc&&rc.conseil)||'normal';
-  return{tactique,consigne,source:rc&&rc.tacConseil?'strat':'eclaireur',pourquoi:e&&e.consigne?e.consigne.t:null}}
+  /* Labo 10/10 (tour 3) : la consigne du stratège d'abord (il lit la vraie consigne adverse, et la suivre donne son bonus de préparation), puis la situation vue par l'éclaireur */
+  const rcOk=rc&&rc.conseil&&e&&rc.adv===e.adv;
+  const consigne=(rcOk&&rc.conseil)||(e&&e.consigne&&e.consigne.k)||'normal';
+  return{tactique,consigne,source:rc&&rc.tacConseil?'strat':'eclaireur',consSource:rcOk?'strat':e&&e.consigne?'eclaireur':null,pourquoi:e&&e.consigne?e.consigne.t:null}}
 function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=prochainMatch(S,T);adv=pm&&pm.adv}if(!adv||adv===T)return null;
   const P=onzeDe(adv).tit.filter(p=>!p.temp),cp=compterPostes(P);const nb={};P.forEach(p=>{nb[p.race]=(nb[p.race]||0)+1});
   const peuple=Object.keys(nb).sort((a,b)=>nb[b]-nb[a])[0]||null;const td=tendancesAdv(S,adv,T);
@@ -3110,9 +3112,11 @@ function presidentUnAchat(S,T,g){
   {const C=S.multi?g.candidats:S.candidats;if(C)for(const r of ['prep','strat','chin']){const cur=T.staff&&T.staff[r];const c=(C[r]||[]).filter(x=>x.niv>(cur?cur.niv:-1)&&x.niv>=1&&x.prime<=budget).sort((a,b)=>b.niv-a.niv)[0];
     if(c){const avant=T.or;T.or-=c.prime;T.staff=T.staff||{};T.staff[r]=c;C[r]=C[r].filter(x=>x!==c);if(r==='chin'&&!S.multi)S.marche=nouveauMarche(S);
       fait='il a engagé lui-même '+c.nom+', '+ROLES[r].nom.toLowerCase()+' '+NIV[c.niv].toLowerCase()+(cur?' (à la place de '+cur.nom+')':'')+' pour '+c.prime+' po';break}}}
-  if(!fait&&!S.multi){const vivants=T.joueurs.filter(p=>!p.mort&&!p.temp);
+  if(!fait&&!S.multi&&(g.presAuto||!g.presRefus)){const vivants=T.joueurs.filter(p=>!p.mort&&!p.temp);
     const best=(S.marche||[]).filter(p=>!p.leg&&!p.mythe&&!p.pret).map(p=>{const prix=prixMarche(S,p);const pire=vivants.filter(q=>q.poste===p.poste).sort((a,b)=>notePoste(a)-notePoste(b))[0];return{p,prix,gain:notePoste(p)-(pire?notePoste(pire):40)}})
       .filter(x=>x.prix>0&&x.prix<=budget&&x.gain>=PRESIDENT.gain&&!effectifPlein(T,x.p)&&peutRecruter(S,T,x.p)).sort((a,b)=>b.gain-a.gain||a.prix-b.prix)[0];
+    /* Labo 10/10 (tour 3) : par défaut, le président PROPOSE la recrue (le joueur garde la main : bouton « D'accord » dans l'onglet Match) ; g.presAuto : il signe seul */
+    if(best&&!g.presAuto){const p=best.p;g.presProp={s:S.saison,j:S.jour,id:p.id,nom:p.nom,poste:p.poste,prix:best.prix,gain:Math.round(best.gain)};return'PROP'}
     if(best){const p=best.p;T.or-=best.prix;g.depense=(g.depense||0)+best.prix;['vu','coeur','flou','demande','club','libre','promesse','pepite'].forEach(k=>delete p[k]);p.titulaire=false;p.sal=salaire(p);S.marche=S.marche.filter(x=>x!==p);arriver(p,best.prix);recruter(S,T,p);
       fait='il a signé lui-même '+p.nom+' ('+p.poste.toLowerCase()+', '+best.prix+' po)'}}
   if(!fait){const k=STADE_IDS.map(k=>({k,c:STADE[k].cout[nivStade(T,k)]})).filter(x=>x.c&&x.c<=budget).sort((a,b)=>a.c-b.c)[0];
@@ -3121,14 +3125,18 @@ function presidentUnAchat(S,T,g){
 function presidentInvestit(S,T){if(!S||!T||S.phase!=='saison'||S.fini||!estH(T)||S.enLigue)return null;const g=G(S,T);if(!g||g.presNon||(S.jour||0)<1)return null;
   /* la patience du président : chaque journée passée au-dessus du seuil sans dépenser la compte ; dépenser (la caisse baisse) la remet à zéro */
   const dep=g.presDep;delete g.presDep;g.presVu=T.or;
+  if(g.presProp){delete g.presProp;if(!dep)g.presRefus=true} /* une proposition restée sans réponse : la prochaine fois, il ira au stade */
   if(T.or<=PRESIDENT.seuil||huissiers(S,T)||dep){g.presN=0;return null}
   g.presN=(g.presN||0)+1;
-  if(g.presN===PRESIDENT.avertir){const t='Le président s\'impatiente : « '+T.or+' po qui dorment dans les caisses ! Si rien ne bouge d\'ici '+(PRESIDENT.agir-PRESIDENT.avertir)+' journées, j\'investirai moi-même. »';g.presAvert={s:S.saison,j:S.jour,t};echo(g,t);return null}
+  if(g.presN===PRESIDENT.avertir){const t='Le président s\'impatiente : « '+T.or+' po qui dorment dans les caisses ! Si rien ne bouge d\'ici '+(PRESIDENT.agir-PRESIDENT.avertir)+' journées, j\'investirai moi-même'+(g.presAuto||S.multi?'':' (encadrement ou stade ; pour une recrue, je vous demanderai votre accord)')+'. »';g.presAvert={s:S.saison,j:S.jour,t};echo(g,t);return null}
   if(g.presN<PRESIDENT.agir)return null;
   const faits=[];const avant0=T.or;
-  for(let tour=0;tour<3&&T.or>PRESIDENT.seuil;tour++){const f=presidentUnAchat(S,T,g);if(!f)break;faits.push(f)}
+  let prop=false;
+  for(let tour=0;tour<3&&T.or>PRESIDENT.seuil;tour++){const f=presidentUnAchat(S,T,g);if(!f)break;if(f==='PROP'){prop=true;break}faits.push(f)}
   const fait=faits.length?'Le président en avait assez de voir dormir '+avant0+' po dans les caisses : '+faits.join(' ; ')+'. « Un club, ça se construit ! »':null;
-  if(fait){g.presN=0;g.presVu=T.or;g.president={s:S.saison,j:S.jour,t:fait};echo(g,fait)}
+  if(fait){g.presVu=T.or;g.president={s:S.saison,j:S.jour,t:fait};echo(g,fait)}
+  if(prop){const x=g.presProp;echo(g,'Le président a repéré '+x.nom+' ('+x.poste.toLowerCase()+', +'+x.gain+' au poste) au marché, pour '+x.prix+' po. « Un mot de vous et je signe ! » (onglet Match, « Cette semaine »)')}
+  if(fait||prop){g.presN=prop?PRESIDENT.avertir:0;if(fait)delete g.presRefus}
   return fait}
 function journeeVestiaire(S,T){
   const g=G(S,T);

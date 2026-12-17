@@ -342,6 +342,7 @@ function appliquerAction(S,T,a){
     /* LABO (13/12) : la validation tacite (« si je ne touche à rien, je suis d'accord ») */
     /* LABO (14/12) : le pacte du Chaos */
     case'pacteChaos':{const e=a.refus?refuserPacte(S,T):signerPacte(S,T,a.ids);return e?ko(e):ok(a.refus?'Pacte refusé.':'Pacte signé.')}
+    case'president':{g.presNon=a.v==='non';delete g.presAuto;return ok(g.presNon?'Le président ne touchera plus à la caisse.':'Le président veillera sur la caisse.')} /* Labo 10/10 (t3) : réglage « Le président et la caisse » */
     case'tacite':{g.tacite=!!a.v;return ok(g.tacite?'Noté : sans geste de votre part, vous serez compté comme prêt 6 h après le début de chaque étape.':'Noté : on attendra votre validation.')}
     case'courrier':{/* LABO (15/12) : une lettre par ami et par journée, pour la gazette du prochain match */const txt=String(a.txt||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);if(!txt)return ko('Lettre vide.');
       S.courrier=(S.courrier||[]).filter(l=>!(l.j===(S.jour||0)&&l.club===T.court));S.courrier.push({j:S.jour||0,club:T.court,pseudo:T.pseudo||T.court,txt});S.courrier=S.courrier.filter(l=>l.j>=(S.jour||0)-2).slice(-40);g.courrierJ=S.jour||0;return ok()}

@@ -2836,3 +2836,5 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 /* LABO 10/10 (t2, interface) */
 .barre-jouer .gros .pret-res .fp-r,.pret-res .pret-manque{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .m-ecl .ecl-strat{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--or,#f2c230);background:rgba(242,194,48,.08);border-radius:4px}
+/* LABO 10/10 (t3) : les bruits des boutons passent à la ligne (ils élargissaient la page sur portable) */
+.seg.clics{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.seg.clics button{min-width:0;font-size:14px}

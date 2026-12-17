@@ -1006,6 +1006,9 @@ function gzVerdict(S,pq,cle){if(!pq)return;pq.verdict=gzVarie(S,pq.verdict,cle);
   gzVerdict(S,g.pourquoi,S.saison+'|'+(x.jour||0)+'|'+moi);
   g.bref=gzBref(S,res,i,g.pourquoi,g.article&&g.article.choix);
   const c=gzCarnet(S,res,i,x||{});if(c){g.carnet=c.L;if(Array.isArray(g.infirmerie))g.infirmerie=g.infirmerie.filter(l=>!c.enlever.includes(l))}
+  /* LABO 10/10 (t3) : le président a sorti le chéquier avant ce match : une brève dans le carnet du club */
+  try{const M=S.teams[i===0?res.dom:res.ext],gg=M&&typeof G==='function'?G(S,M):null,pr=gg&&gg.president,jour=(x&&x.jour)||((S.jour||0)+1);
+    if(pr&&pr.s===S.saison&&pr.j===jour-1&&!(x&&x.amical)){const fait=String(pr.t||'').replace(/^.*? dans les caisses : /,'').replace(/ « Un club, ça se construit ! »$/,'');g.carnet=(g.carnet||[]).concat([{k:'president',t:'Le président a sorti le chéquier : '+fait+' « Un club, ça se construit ! », a-t-il lancé à la buvette.'}]).slice(0,5)}}catch(e){}
   {const M=S.teams[i===0?res.dom:res.ext];(g.notes||[]).forEach(n=>{const p=(M.joueurs||[]).find(q=>q.nom===n.nom);if(p&&p.surnom&&p.surnom.t)n.surnom=p.surnom.t})}
   if(typeof corrigerObjet==='function'){if(g.bref)corrigerObjet(S,g.bref);if(g.carnet)corrigerObjet(S,g.carnet)}
 }catch(e){if(typeof console!=='undefined')console.warn('une en bref',e)}return g}}

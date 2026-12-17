@@ -276,6 +276,17 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
         await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances').count() == 1, 'vestiaire de la journée suivante')
         await clic('[data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
+        # LABO 10/10 (t3) : écrans de mon club en ligue (équipe, match), plan d'un ami « tenu secret », réglage du président transmis au serveur
+        await pg.screenshot(path=SORTIE + '/ecran_lg_equipe.png', full_page=True)
+        await clic('[data-act="sous"][data-v="vestiaire:match"]'); await pg.wait_for_timeout(300); await pg.screenshot(path=SORTIE + '/ecran_lg_match.png', full_page=True)
+        dp = await pg.evaluate("(()=>{const A=S.teams.find(T=>T.enLigueHumain&&derniersPlans(T,3).length);return A?derniersPlansHTML(A):'aucun'})()")
+        verifier(dp == 'aucun' or ('plan tenu secret' in dp and 'formation inconnue' not in dp), 'roue « leurs derniers matchs » : plan d\'un ami tenu secret')
+        await pg.evaluate("vue='club';sous.club='options';rendre()"); await pg.wait_for_timeout(300)
+        verifier(await pg.locator('[data-act="presMode"]').count() == 2, 'réglage du président en ligue (2 choix)')
+        await clic('[data-act="presMode"][data-v="non"]'); await pg.wait_for_timeout(700)
+        verifier(await pg.evaluate("!!(LG.vue&&LG.vue.club&&LG.vue.club.gest&&LG.vue.club.gest.presNon)"), 'le président se tait : réglage gardé au serveur')
+        await pg.screenshot(path=SORTIE + '/ecran_lg_options.png', full_page=True)
+        await clic('[data-act="presMode"][data-v="conseil"]'); await pg.wait_for_timeout(700); await pg.evaluate("vue='vestiaire';sous.vestiaire='match';rendre()")
         # le carnet de Barnabus (club géré pendant l'absence), rangé par « Merci Barnabus »
         await pg.evaluate("()=>{S.barnabus=['Journée 3 : j\\'ai composé l\\'équipe et réglé l\\'entraînement, consigne normale.'];sous.vestiaire='match';rendre()}"); await pg.wait_for_timeout(200)
         verifier(await pg.locator('.carnet-barnabus').count() == 1 and 'Content de vous revoir' in await txt(), 'carnet de Barnabus affiché au retour')
