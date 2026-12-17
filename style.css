@@ -2892,3 +2892,17 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .pq-fait{margin:-4px 0 10px;padding-left:10px;font-style:italic;border-left:3px solid #6a5a3a}
 .pq-fait.pour{border-left-color:#2f6418}.pq-fait.contre{border-left-color:#9a3420}
 .cer-defi{margin-top:6px;font-style:italic}
+/* LABO 10/10 (t7) : trois repères par joueur (bourse aux échanges) */
+.rep3{display:inline-flex;gap:8px;align-items:center;margin-left:auto;font-size:12.5px;color:var(--creme-sourde);white-space:nowrap}
+.rep3 b{color:var(--creme);font-variant-numeric:tabular-nums}.rep3 b.f{color:#e8735c}.rep3 b.m{color:var(--or)}
+.rep3 .et{min-width:1.2em;text-align:center}.rep3 .et.bl{color:#e8735c}.rep3 .et.f{color:#e8735c;font-weight:700}.rep3 .et.m{color:var(--or)}
+.carte .rep3{display:flex;margin:6px 0 2px}
+.cases label{flex-wrap:wrap}
+/* LABO 10/10 (t7) : le défi du peuple, une ligne sous le carnet */
+.carnet-defi{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0 0;padding:6px 8px;border-left:3px solid var(--or);background:rgba(232,184,78,.07);font-size:13.5px}
+.carnet-defi b{color:var(--or);font-variant-numeric:tabular-nums}.carnet-defi small{color:var(--creme-sourde)}
+.carnet-defi.ok b{color:#7fc97f}
+.carnet-l li.lettre{border-left:3px solid var(--or)}
+/* LABO 10/10 (t7) : la pagination de la gazette tient sur une ligne, même en 390 px */
+.gz-nav .points{flex-wrap:nowrap;gap:0;min-width:0}
+@media (max-width:480px){.gz-nav{gap:6px;padding:8px 6px}.gz-nav>button{min-width:0;padding:9px 8px}.gz-nav .points button.pt{width:13px;margin:0 1px}}
