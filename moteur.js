@@ -2550,7 +2550,7 @@ function migrerKrom(S){if(!S)return;const A=S.artefact,R0=S.reliques;if(!(A&&A.i
   delete S.artefact;delete S.artefactLog}
 /* 15/12 (Juju) : le coéquipier tué sous les yeux de Krom revient en squelette, pour toujours. Exception voulue : son portrait change.
    Tant que les 8 portraits (img/mv/<poste>_<m|f>.jpg) manquent, la mort devient une blessure grave. */
-const SQUELETTES_PRETS=false;
+const SQUELETTES_PRETS=true;
 const MV_POSTE={Cogneur:'cogneur',Coureur:'coureur',Passeur:'passeur',Pilier:'pilier',Magicien:'passeur'};
 function ressusciter(S,p){p.race='mortvivant';delete p.espece;p.tete='mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m');p.ressuscite={s:(S&&S.saison)||1};p.mort=false;delete p.mortInfo}
 function kromMig(S){if(true)migrerKrom(S)}
