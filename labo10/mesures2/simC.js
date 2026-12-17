@@ -14,8 +14,8 @@ for(const seed of [31,32,33,34,35,36,37,38,39,40]){const js=etat(seed,2);const S
  for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(a===b)continue;if((a+b+seed)%2)continue;
   const r0=jouer(js,a,b,base(),base(),seed*7+a);const q=Math.sqrt(r0.rap[0]/r0.rap[1]);
   const force=q>1.12?'fort':q<1/1.12?'faible':'egal';const nd=S.teams[b].joueurs.filter(p=>p.titulaire&&!p.mort&&(p.race==='nain'||p.race==='orque')).length;const fr=frag(S.teams[b])>=3?'frele':nd>=3?'dur':'mixte';
-  for(const cb of ['normal','brutal'])for(const c of ['prudent','normal','brutal'])for(let k=0;k<K;k++){const x=jouer(js,a,b,base('equilibre',c),base('equilibre',cb),k*977+seed*13+a*7+b);
+  for(const cb of ['prudent','normal','brutal'])for(const c of ['prudent','normal','brutal'])for(let k=0;k<K;k++){const x=jouer(js,a,b,base('equilibre',c),base('equilibre',cb),k*977+seed*13+a*7+b);
     const w=W(x.sc),bs=x.bl[1],bi=x.bl[0],cj=x.cj[0];
-    add('tous',c,w,bs,bi,cj);add('adv '+cb,c,w,bs,bi,cj);add(force,c,w,bs,bi,cj);if(cb==='normal')add(fr,c,w,bs,bi,cj)}}}
+    add('tous',c,w,bs,bi,cj);add('adv '+cb,c,w,bs,bi,cj);if(cb!=='prudent')add(force,c,w,bs,bi,cj);if(cb==='normal'){add(fr,c,w,bs,bi,cj);add(force+'/n',c,w,bs,bi,cj)}}}}
 const ks=Object.keys(R).map(k=>k.split('|')[0]).filter((v,i,a)=>a.indexOf(v)===i);
 ks.forEach(ctx=>{console.log(ctx.padEnd(12),['prudent','normal','brutal'].map(c=>{const r=R[ctx+'|'+c];return c.slice(0,4)+' '+(r.w/r.n*100).toFixed(1)+'% bl '+(r.bs/r.n).toFixed(2)+'/'+(r.bi/r.n).toFixed(2)+' cj '+(r.cj/r.n).toFixed(2)}).join(' | '),' n',R[ctx+'|normal'].n)});

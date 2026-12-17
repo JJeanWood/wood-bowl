@@ -1,8 +1,8 @@
 /* Mesure de l'effet des clubs de l'ordinateur dans une ligue de 8 (6 amis au pilote automatique + 2 ordinateurs).
    node labo10/mesure_ia.js [nLigues] [reglagesJSON] */
-const fs=require('fs'),dir='/home/claude/wt-moteur';
+const fs=require('fs'),dir=process.env.DIR||'/home/claude/wt-moteur';
 const F=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
-const E=new Function(F.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{reglerIA:typeof reglerIA=="function"?reglerIA:null,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,humains,estH,graine,classement,setR:f=>{R=f}}')();
+const E=new Function(F.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{notePoste,onzeDe,retardIA:typeof retardIA=="function"?retardIA:null,reglerIA:typeof reglerIA=="function"?reglerIA:null,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,humains,estH,graine,classement,setR:f=>{R=f}}')();
 const N=+process.argv[2]||6,reg=JSON.parse(process.argv[3]||'{}'),SAISONS=+process.argv[4]||1;
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 const st={iaH:{v:0,n:0,d:0,m:0},bIA:0,bH:0,mIA:0,mH:0,mHH:0,rangIA:[],parS:[]};
@@ -18,6 +18,7 @@ for(let k=0;k<N;k++){
     const avant={};S.teams.forEach(T=>T.joueurs.forEach(p=>{avant[p.id]=p.blesse||0}));const morts0=(S.morts||[]).length;
     const h0=(S.hist||[]).length;
     if(process.env.CAP)S.teams.forEach(T=>{if(E.estH(T))return;const adv=cal.find(m=>m.includes(T.id));if(!adv)return;const o=S.teams[adv[0]===T.id?adv[1]:adv[0]];if(!E.estH(o))return;T.joueurs.forEach(p=>{p.forme=Math.min(p.forme,+process.env.CAP)})});
+    if(process.env.DIAG&&(jour===1||jour===12)){const m=T=>{const t=E.onzeDe(T).tit.filter(p=>!p.temp&&!p.mort);return t.reduce((x,p)=>x+E.notePoste(p),0)/Math.max(1,t.length)};const mh=S.teams.filter(E.estH),mi=S.teams.filter(T=>!E.estH(T));const q='n'+s+'_'+jour;st[q]=st[q]||[0,0,0,0,0];st[q][0]+=mh.reduce((x,T)=>x+m(T),0)/mh.length;st[q][1]+=mi.reduce((x,T)=>x+m(T),0)/mi.length;st[q][2]++;st[q][3]+=mi.reduce((x,T)=>x+(E.retardIA?E.retardIA(S,T):0),0)/mi.length;st[q][4]+=mi.reduce((x,T)=>x+T.joueurs.filter(p=>!p.mort&&!(p.blesse>0)).length,0)/mi.length}
     E.jouerJournee(S,{});
     if(S.jour===jour&&S.phase==='saison')break;
     const res=(S.hist||[]).filter(h=>h.s===S.saison&&h.j===jour);
@@ -33,6 +34,7 @@ for(let k=0;k<N;k++){
   }
 }
 const p=x=>Math.round(x*1000)/10;
+if(process.env.DIAG)console.log(Object.keys(st).filter(k=>/^n\d/.test(k)).map(k=>k+' H'+(st[k][0]/st[k][2]).toFixed(1)+' IA'+(st[k][1]/st[k][2]).toFixed(1)+' ret'+(st[k][3]/st[k][2]).toFixed(1)+' val'+(st[k][4]/st[k][2]).toFixed(1)).join(' | '));
 console.log(Object.keys(st).filter(k=>/deb|fin/.test(k)).map(k=>k+" "+(100*st[k].v/st[k].n).toFixed(0)+"%").join(" "));console.log(JSON.stringify(reg),'ligues',N,
  '| ordi contre amis : V',p(st.iaH.v/st.iaH.n)+'%','N',p(st.iaH.m/st.iaH.n)+'%','D',p(st.iaH.d/st.iaH.n)+'%','(',st.iaH.n,'matchs)',
  '| blessés d\'un ami par match : face à l\'ordi',(st.bIA/st.mIA).toFixed(2),'face à un ami',(st.bH/st.mH).toFixed(2),
