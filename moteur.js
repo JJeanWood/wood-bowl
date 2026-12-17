@@ -393,7 +393,7 @@ const CONTRE_BONUS=1.08; /* Labo 10/10 : 1,07 → 1,08, et le bruit du match div
 const LECTURE_K=1; /* 15/12 : Juju ne veut pas toucher à la Lecture pour l'instant (essai précédent : .6) */
 const LECTURE_K_ESSAI=.6;
 /* Labo 10/10 : le Ballet lit tout, il ne prend donc qu'une partie du bonus de contre ; le Verrou serre un peu moins (ils dépassaient 56 % de victoires) */
-const BALLET_K=.35,VERROU_K=[.97,.94];
+const BALLET_K=.35,VERROU_K=[.98,.96]; /* t7 : .97/.94 → .98/.96, et +2 % → +1 % en défense avant de mener (Verrou 55 %) */
 const contreDe=t=>TACTIQUES[t]&&TACTIQUES[t].secret?((TACTIQUES[t].faible||[])[0]||'equilibre'):(TACTIQUE_IDS.find(k=>TACTIQUES[k].bat===t)||'equilibre');
 /* ---------- LABO : schémas secrets, états secrets et maîtrise des stratégies ---------- */
 /* Un schéma se choisit à la place du plan de jeu, mais seulement si les titulaires le permettent,
@@ -413,7 +413,7 @@ const SCHEMAS={
     surnom:'les Bouchers',test:P=>nbR(P,'orque')>=3,rumeur:'Les anciens de Groslard parlent d\'une meute d\'orques qui devenait plus forte à chaque civière.'},
   verrou:{profil:{style:'Défensif',puiss:2,diff:2,hasard:1},moment:'fin',nom:'Le Verrou',court:'Verrou',cond:'3 nains titulaires',genre:'défensive',embleme:'verrou',couleur:'#5a6a7a',
     desc:'Avant de mener, la patience. Dès qu\'on mène, on ferme tout.',
-    paliers:['Avant de mener : +2 % en défense. Dès que vous menez : l\'attaque adverse perd 3 %.','Le verrou se ferme aussi à égalité dans le dernier quart d\'heure.','L\'attaque adverse perd 6 %.'],
+    paliers:['Avant de mener : +1 % en défense. Dès que vous menez : l\'attaque adverse perd 2 %.','Le verrou se ferme aussi à égalité dans le dernier quart d\'heure.','L\'attaque adverse perd 4 %.'],
     prix:'Votre attaque perd 30 % quand vous menez.',parade:'Marquer le premier.',fx:{verrou:1},bats:['sol'],faible:['aerien'],
     surnom:'la Forteresse',test:P=>nbR(P,'nain')>=3,rumeur:'On raconte qu\'à Barbefer, trois nains ont tenu un 1-0 pendant soixante-dix minutes.'},
   septieme:{profil:{style:'Populaire',puiss:2,diff:2,hasard:2},moment:'tout',nom:'Le Septième Homme',court:'Septième Homme',cond:'3 humains titulaires',genre:'offensive',embleme:'septieme',couleur:'#c8a24a',
@@ -550,8 +550,8 @@ function nomTacPour(T,k){const t=TACTIQUES[k];if(!t)return'une formation inconnu
 /* ---------- États d'équipe ---------- */
 const ETATS=[
   {id:'pur',nom:'Sang pur',cond:'6 titulaires du même peuple',effet:'+8 % en attaque et en défense',att:1.08,def:1.08,test:x=>x.max>=6-EPS_PL},
-  {id:'clan',nom:'Esprit de clan',cond:'4 ou 5 titulaires du même peuple',effet:'+4 % en attaque et en défense',att:1.04,def:1.04,test:x=>x.max>=4-EPS_PL&&x.max<6-EPS_PL},
-  {id:'bric',nom:'Bric et broc',cond:'4 peuples différents ou plus sur le terrain',effet:"+7 % en attaque : personne ne sait ce qu'ils vont faire",att:1.07,test:x=>x.nb>=4},
+  {id:'clan',nom:'Esprit de clan',cond:'4 ou 5 titulaires du même peuple, ou deux peuples à 3 titulaires chacun',effet:'+4 % en attaque et en défense',att:1.04,def:1.04,test:x=>(x.max>=4-EPS_PL&&x.max<6-EPS_PL)||Object.values(x.r).filter(v=>v>=3-EPS_PL).length>=2}, /* t7 : le « 3 + 3 » (deux clans) n'avait aucun bonus : 37 % à force égale */
+  {id:'bric',nom:'Bric et broc',cond:'3 peuples différents ou plus sur le terrain, aucun à 4 titulaires',effet:"+5 % en attaque et +3 % en défense : personne ne sait ce qu'ils vont faire",att:1.05,def:1.03,test:x=>x.nb>=3&&x.max<4-EPS_PL}, /* t7 : un club mélangé vaut un clan (avant : 4 peuples, +7 % en attaque ; mélangés 42 % à force égale) */
   {id:'mur',nom:'Mur de brutes',cond:'4 cogneurs titulaires',effet:'+8 % en défense, charges plus fréquentes',def:1.08,cast:1.12,test:x=>x.p.Cogneur===4},
   {id:'feu',nom:'Jambes de feu',cond:'3 coureurs titulaires',effet:'+3 % en attaque, −4 % en défense',att:1.03,def:.96,test:x=>x.p.Coureur===3},
   {id:'leche',nom:'Jeu léché',cond:'2 ou 3 passeurs titulaires',effet:'+2 % en attaque',att:1.02,test:x=>x.p.Passeur>=2&&x.p.Passeur<=3},
@@ -879,18 +879,21 @@ const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};
 /* LABO (13/12) : l'aperçu de l'entraînement, avant de valider : la forme au coup d'envoi et le progrès espéré */
 function apercuEntr(T,p,k){const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup');
-  const base=clamp(p.forme+10+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+18,5,100),min:0,max:0};
+  const base=clamp(p.forme+FATIGUE.recup+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+18,5,100),min:0,max:0};
   const reste=(p.cap[k]||0)-(p[k]||0);const f=clamp(base-(p.espece==='golem'?0:fat),5,100);if(reste<=0)return{forme:f,min:0,max:0};
   const gx=x=>Math.min(reste,Math.max(1,Math.min(5,Math.round(reste/4*x*g))));let mn=gx(.6),mx=gx(1.2);
   if(p.trait==='vedette'){mn=Math.round(mn*1.25);mx=Math.round(mx*1.25+1)}if(p.race==='humain')mx++;if(p.mentore>0){mn=Math.round(mn*1.5);mx=Math.round(mx*1.5+1)}
   return{forme:f,min:Math.min(mn,reste),max:Math.min(mx,reste)}}
 function texteApercu(T,p,k){const a=apercuEntr(T,p,k);return(k==='repos'||!k?'Repos':ENTR[k].court+' '+(a.max?'+'+a.min+(a.max>a.min?' à +'+a.max:''):'au plafond'))+' · forme '+a.forme+' au coup d\'envoi'}
+/* t7 : l'équilibre fatigue/récupération. Un match coûtait 16 de forme (nain 13) et la semaine en rendait 10 : un titulaire bien géré par défaut
+   jouait toute la saison vers 61-65 de forme et la prime « fatigue » était conseillée une journée sur trois. Un match coûte 14 (nain 12), la semaine rend 12. */
+const FATIGUE={match:14,nain:12,recup:12};
 function entrainer(T){
   const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup'),gue=Math.min(.8,kk(T,'prep','guerison')+INFIRM_K[nivStade(T,'infirmerie')]);
   T.joueurs.forEach(p=>{
     if(p.mort)return;
     p.gain=null;
-    p.forme=clamp(p.forme+10+rec,5,100);
+    p.forme=clamp(p.forme+FATIGUE.recup+rec,5,100);
     if(p.blesse>0){if(gue&&R()<gue){p.blesse--;p.soigne=true}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
@@ -1202,7 +1205,7 @@ function notes(c,rec){
     if(fx.belier)ta*=ph<=1?1.16:ph>=6?.88:1;
     if(fx.curee&&c.st){const v=Math.min(4,c.st.blInfl);ta*=1+(sn>=2?.08:.07)*v;td*=.97}
     if(fx.orchestre){ta*=1.005*(1+.04*Math.min(4,c.pdec||0)); /* t5 : 1,02 et +5 % → 1,005 et +4 % (57,9 % mesurés) */ /* Labo 10/10 tour 2 : 1,04 et +7 % par passe décisive → 1,02 et +5 % (58-59 % de victoires, hors cible) */if(!P.some(p=>pj(p)==='Passeur'))ta*=.85}
-    if(fx.verrou&&c.adv){if(dSc>0||(dSc===0&&ph>=6&&sn>=2))ta*=.7;else td*=1.02}
+    if(fx.verrou&&c.adv){if(dSc>0||(dSc===0&&ph>=6&&sn>=2))ta*=.7;else td*=1.01}
     if(fx.septieme){const b=Math.min(3,c.butsSept||0);ta*=1+(c.dom?1:.5)*(sn>=2?.05:.04)*b;if(sn>=3&&ph>=6&&dSc===-1)ta*=1.10}
     if(fx.commando)ta*=c.blitzFin!=null&&ph<=c.blitzFin?1.35:.97;
     if(fx.academie){if(ph<=1)td*=.97;if(ph>=(sn>=3?5:6))ta*=sn>=2?1.10:1.08}
@@ -1751,7 +1754,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?13:16)+(c.consigne==='brutal'?CONS_K.fatBrutal:c.consigne==='prudent'?CONS_K.fatPrudent:0)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?FATIGUE.nain:FATIGUE.match)+(c.consigne==='brutal'?CONS_K.fatBrutal:c.consigne==='prudent'?CONS_K.fatPrudent:0)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   /* LABO (12/12) : après le match, un joueur du Chaos peut encore muter (plus souvent avec la spécialité) */
   C.forEach((c,i)=>[...c.joue].forEach(p=>{if(p.race!=='chaos'||p.temp||p.mort||p.leg||!(R()<MUT_K.muter*kMut(p)))return;
     if(!p.don&&R()<MUT_K.muterBon){p.don=pick(donsPoste(posteDon(p)));sig.push({m:90,c:i,k:'mutationDon',j:p.nom,v:DONS[p.don].nom})}
@@ -1783,6 +1786,9 @@ const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages'
 /* Labo 10/10 (t5) : chaque fait porte le camp qu'il AVANTAGE (pour) et ses événements (evs). On ne retient que les faits qui vont dans le sens
    du titre : victoire → un fait pour vous ; défaite → pour eux ; nul décevant (vous étiez favoris) → pour eux ; nul arraché → pour vous ;
    nul entre équipes proches → n'importe lequel. Il y en a toujours un (à défaut : ouverture du score, réalisme, défenses). Vérifié par multijoueur/test_pourquoi.js. */
+/* t7 : « la 1re minute » (et non « 1e ») ; le sexe d'un joueur cité dans un événement (camp k du match res), pour accorder « sorti(e) » */
+const ordM=m=>{m=m||1;return m===1?'1re':m+'e'};
+function sexeEv(S,res,k,nom){const T=S&&S.teams&&S.teams[k===0?res.dom:res.ext];const p=T&&T.joueurs.find(q=>q.nom===nom);return p?p.sexe:null}
 function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='v'?i:r==='d'?o:null;
   if(want===undefined)want=W;
   const vous=k=>k===i,de=(k,a,b)=>vous(k)?a:b;
@@ -1793,9 +1799,9 @@ function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='
   /* ce que le fait a coûté au camp k (qui l'a subi) */
   const cout=(k,plur)=>W!=null?de(k,plur?' vous ont coûté le match':' vous a coûté le match',plur?' leur ont coûté le match':' leur a coûté le match')
     :want===o&&k===i?(plur?' vous ont privés de la victoire':' vous a privés de la victoire'):want===i&&k===o?(plur?' les ont privés de la victoire':' les a privés de la victoire'):(plur?' ont pesé':' a pesé');
-  [i,o].forEach(k=>{const R_=rg(k);if(R_.length)add('rouge',30-Math.min(R_[0].m,60)/4+(R_.length-1)*10+(W==null?0:5),1-k,(R_.length>1?pl(R_.length,'expulsion')+' '+de(k,'chez vous','chez eux'):'l\'expulsion de '+R_[0].j+' ('+(R_[0].m||1)+'e minute)')+cout(k,R_.length>1),R_);
+  [i,o].forEach(k=>{const R_=rg(k);if(R_.length)add('rouge',30-Math.min(R_[0].m,60)/4+(R_.length-1)*10+(W==null?0:5),1-k,(R_.length>1?pl(R_.length,'expulsion')+' '+de(k,'chez vous','chez eux'):'l\'expulsion de '+R_[0].j+' ('+ordM(R_[0].m)+' minute)')+cout(k,R_.length>1),R_);
     const C_=civ(k),G_=C_.filter(e=>e.k==='grave'||e.k==='mort');const Co=civ(1-k).length;
-    if(G_.length)add('blessure',24,1-k,G_[0].v+' est sorti'+(G_[0].k==='mort'?' pour ne plus revenir':' sur civière')+' à la '+(G_[0].m||1)+'e minute'+(W==null?de(k,' (chez vous)',' (chez eux)'):de(k,' et vous ne vous en êtes pas remis',' et ils ne s\'en sont pas remis')),[G_[0]]);
+    if(G_.length)add('blessure',24,1-k,G_[0].v+' est sorti'+(sexeEv(S,res,k,G_[0].v)==='f'?'e':'')+(G_[0].k==='mort'?' pour ne plus revenir':' sur civière')+' à la '+ordM(G_[0].m)+' minute'+(W==null?de(k,' (chez vous)',' (chez eux)'):de(k,' et vous ne vous en êtes pas remis',' et ils ne s\'en sont pas remis')),[G_[0]]);
     else if(C_.length>=Co+2)add('blessure',20,1-k,de(k,'vous avez','ils ont')+' fini à bout de bras ('+C_.length+' sortis sur blessure, dont '+C_[0].v+')',C_);
     /* occasions manquées par un joueur du camp k */
     {const rat={};ev.filter(e=>e.k==='occasion'&&e.c===k&&e.j).forEach(e=>{rat[e.j]=(rat[e.j]||0)+1});const mal=Object.keys(rat).sort((a,b)=>rat[b]-rat[a])[0];
@@ -1807,9 +1813,9 @@ function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='
     const fin=k=>{const x=res.st[k];return x&&x.occ?res.score[k]/x.occ:0};if(sW&&sL&&sW.occ&&fin(W)>fin(1-W)+.25)add('realisme',12,W,de(W,'vous avez été plus réalistes','ils ont été plus réalistes')+' ('+pl(res.score[W],'but')+' sur '+pl(sW.occ,'occasion')+')')}
   /* les buts : le décisif (victoire/défaite), l'égalisation et l'ouverture du score (nul) */
   {let a=0,b=0,dec=null,eg=null,ouv=null;buts.slice().sort((x,y)=>(x.m||0)-(y.m||0)).forEach(e=>{if(!ouv)ouv=e;if(e.c===0)a++;else b++;if(a===b)eg=e;if(W!=null&&((W===0&&a===res.score[1]+1&&e.c===0)||(W===1&&b===res.score[0]+1&&e.c===1)))dec=dec||e});
-    if(dec)add('but',5,W,'le but de '+dec.j+' à la '+(dec.m||1)+'e minute'+de(W,' a fait la différence',' a fait la différence pour eux'),[dec]);
-    if(W==null&&eg)add('but',5,eg.c,(eg.c===i?'votre':'leur')+' égalisation, signée '+eg.j+' à la '+(eg.m||1)+'e minute',[eg]);
-    if(W==null&&ouv&&eg&&ouv.c!==eg.c)add('ouverture',4,ouv.c,(ouv.c===i?'vous avez':'ils ont')+' même mené au score (but de '+ouv.j+' à la '+(ouv.m||1)+'e minute)',[ouv])}
+    if(dec)add('but',5,W,'le but de '+dec.j+' à la '+ordM(dec.m)+' minute'+de(W,' a fait la différence',' a fait la différence pour eux'),[dec]);
+    if(W==null&&eg)add('but',5,eg.c,(eg.c===i?'votre':'leur')+' égalisation, signée '+eg.j+' à la '+ordM(eg.m)+' minute',[eg]);
+    if(W==null&&ouv&&eg&&ouv.c!==eg.c&&!(want===i&&ouv.c===i))add('ouverture',4,ouv.c,(ouv.c===i?'vous avez':'ils ont')+' même mené au score (but de '+ouv.j+' à la '+ordM(ouv.m)+' minute)',[ouv])}
   /* le réalisme et les défenses (toujours disponibles pour un nul) */
   if(W==null){const sa=res.st[i]||{},sb=res.st[o]||{},oa=sa.occ||0,ob=sb.occ||0;
     if(!buts.length&&want==null)add('defense',4,null,'les deux défenses ont tout fermé ('+nbTxt(oa+ob,'occasion','occasions','aucune occasion')+' en tout)');
@@ -1832,7 +1838,7 @@ function expliquerMatch(S,res,i){
     switch(c){
       case'talent':return pour?vr(['Joueur pour joueur, vos titulaires étaient '+fort(x)+'plus forts que les leurs.','Sur le papier, votre équipe était '+fort(x)+'meilleure que la leur.','Poste par poste, vos joueurs avaient '+(Math.abs(x)>=.12?'nettement ':'')+'l\'avantage.','Vos titulaires valaient '+(Math.abs(x)>=.12?'bien ':'un peu ')+'plus que les leurs.']):vr(['Joueur pour joueur, leurs titulaires étaient '+fort(x)+'plus forts que les vôtres.','Sur le papier, leur équipe était '+fort(x)+'meilleure que la vôtre.','Poste par poste, leurs joueurs avaient '+(Math.abs(x)>=.12?'nettement ':'')+'l\'avantage.','Leurs titulaires valaient '+(Math.abs(x)>=.12?'bien ':'un peu ')+'plus que les vôtres.']);
       case'forme':{/* t5 : l'écart de forme moyenne n'est cité comme cause que s'il dépasse 3 points ; sinon, c'est la forme DU JOUR qui a parlé */const df=st.formeMoy-so.formeMoy,net=Math.abs(df)>3;
-        if(!net)return'Forme moyenne presque égale au coup d\'envoi ('+st.formeMoy+' contre '+so.formeMoy+') : '+(pour?'vos joueurs étaient plus en jambes ce jour-là.':'les leurs étaient plus en jambes ce jour-là.');
+        if(!net)return(df===0?'Même forme moyenne au coup d\'envoi ('+st.formeMoy+' de chaque côté) : ':'Forme moyenne presque égale au coup d\'envoi ('+st.formeMoy+' contre '+so.formeMoy+') : ')+(pour?(df<0?'vos joueurs ont pourtant mieux tenu physiquement ce jour-là.':'vos joueurs ont mieux tenu physiquement ce jour-là.'):(df>0?'les leurs ont pourtant mieux tenu physiquement ce jour-là.':'les leurs ont mieux tenu physiquement ce jour-là.'));
         return'Forme moyenne au coup d\'envoi : '+st.formeMoy+' chez vous, '+so.formeMoy+' chez eux. '+(pour?(df<0?'Mais vos joueurs étaient dans un grand jour, eux moins.':vr(['Vos jambes étaient plus fraîches.','Vos joueurs avaient plus de souffle.','Ils ont fini le match en tirant la langue, pas vous.','La fraîcheur était de votre côté.'])):(df>0?'Mais vos joueurs n\'étaient pas dans un grand jour.':vr(['Vos joueurs étaient plus fatigués.','Vos jambes étaient plus lourdes que les leurs.','Ils avaient plus de souffle que vous.','La fatigue a pesé dans votre camp.'])))}
       case'marque':{const L=res.marques.map(m=>m.c===i?'vous avez marqué '+m.nom+(m.parNom?' (avec '+m.parNom+(m.role==='cogne'?', qui l\'a cogné':m.role==='colle'?', qui l\'a collé':'')+')':''):'votre joueur '+m.nom+' était '+(m.role==='cogne'?'cogné':m.role==='colle'?'collé':'marqué')+(m.parNom?' par '+m.parNom:' par eux'));return(L.length?L.join(', ').replace(/^./,x=>x.toUpperCase())+'. ':'')+(pour?'Le marquage a tourné à votre avantage.':'Le marquage vous a plutôt coûté.')}
       case'effectif':return pour?'Ils ont dû aligner '+pl(res.stag[o],'stagiaire')+' faute de joueurs valides.':'Vous avez dû aligner '+pl(res.stag[i],'stagiaire')+' faute de joueurs valides.';
@@ -1895,9 +1901,9 @@ function expliquerMatch(S,res,i){
   /* Labo 10/10 (tour 4) : la phrase-résumé part de l'écart entre l'attendu et ce qui s'est passé, et nomme un fait du match */
   const P=x=>Math.round(x*100),att=ch.v>ch.d+.12?'v':ch.d>ch.v+.12?'d':'=';
   const fait=faitDuMatch(S,res,i,r,fac,r==='v'?i:r==='d'?o:att==='v'?o:att==='d'?i:null);let phrase;
-  if(r==='n'){phrase=(att==='v'?'Match nul décevant : vous étiez favoris ('+P(ch.v)+' chances sur 100 de gagner)':att==='d'?'Match nul arraché : ils étaient favoris ('+P(ch.d)+' chances sur 100 de vous battre)':'Match nul entre deux équipes proches ('+P(ch.v)+' contre '+P(ch.d)+')')+(fait?' ; '+fait.t:'')+'.'}
+  if(r==='n'){phrase=(att==='v'?'Match nul décevant : vous étiez favoris ('+P(ch.v)+' chances sur 100 de gagner, '+P(ch.d)+' de perdre)':att==='d'?'Match nul arraché : ils étaient favoris ('+P(ch.d)+' chances sur 100 de vous battre, '+P(ch.v)+' de perdre)':'Match nul entre deux équipes proches ('+(P(ch.v)===P(ch.d)?P(ch.v)+' chances sur 100 de gagner de chaque côté':P(ch.v)+' contre '+P(ch.d))+')')+(fait?' ; '+fait.t:'')+'.'}
   else{const pr=P(pRes),vic=r==='v';
-    phrase=(pRes>=.5?(vic?'Victoire logique':'Défaite logique')+' : '+(vic?'vous étiez favoris':'ils étaient favoris')+' ('+pr+' chances sur 100)'
+    phrase=(pRes>=.55?(vic?'Victoire logique':'Défaite logique')+' : '+(vic?'vous étiez favoris':'ils étaient favoris')+' ('+pr+' chances sur 100)'
       :pRes>=.3?(vic?'Victoire':'Défaite')+' : on vous la donnait '+pr+' fois sur 100'
       :(vic?(pRes<.18?'Exploit':'Victoire arrachée'):(pRes<.18?'Coup du sort':'Défaite contre le cours du jeu'))+' : on ne vous la donnait que '+pr+' fois sur 100')
       +(fait?' ; '+fait.t:'')+'.'}
@@ -2653,7 +2659,7 @@ function bilanClub(S,moi,x){
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   if(x.potPaye){const cp=coutPot(moi,S);comptes.push([potsSaison(S,moi)?'Pot-de-vin (l\'arbitre a pris goût à vos pièces)':'Pot-de-vin',-cp]);compterPot(S,moi)}
-  if(x.primePayee){comptes.push(['Prime de match',-coutPrime(S,moi)]);compterPrime(S,moi);G(S,moi).choix.prime=false}
+  if(x.primePayee){const c=coutPrime(S,moi);if(!PRIME.siVictoire||(bm>be&&!x.amical))comptes.push(['Prime de match'+(PRIME.siVictoire?' (victoire)':''),-c]);compterPrime(S,moi);G(S,moi).choix.prime=false} /* t7 : versée seulement si on gagne ; le prix monte à chaque prime PROMISE */
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
   const exp=monMatch.st[i].expuls;if(exp)comptes.push(['Amendes pour carton rouge',-5*exp]);
   moi.or+=comptes.reduce((s,c)=>s+c[1],0);
@@ -2721,7 +2727,8 @@ const coutPot=(T,S0)=>{const S=S0||_S;const base=S&&aMise(S,'arbitres')?99999:(S
 /* Labo 10/10 (t5) : la PRIME DE MATCH. Le trésor sert à motiver les joueurs avant un match qui compte : +10 de forme pour les titulaires et
    +3 % de préparation (comme un vestiaire galvanisé). Le prix monte à chaque prime de la saison (25, 30, 35…), remis à zéro chaque saison :
    on ne la verse pas à chaque match, on choisit LES matchs (coupe, rival, haut de tableau, équipe fatiguée). Solo et ligue. */
-const PRIME={forme:10,plan:1.03,base:25,hausse:5};
+/* t7 : la prime n'est VERSÉE qu'en cas de victoire (comme une vraie prime de match) ; le conseil est plus rare et ciblé (voir labo10/moteur7.md) */
+const PRIME={forme:15,plan:1.05,base:25,hausse:10,siVictoire:true,fatigue:58,ecartPts:6};
 const primesSaison=(S,T)=>{const p=G(S,T).primeS;return p&&p.s===S.saison?p.n:0};
 const coutPrime=(S,T)=>PRIME.base+PRIME.hausse*primesSaison(S,T);
 function compterPrime(S,T){const g=G(S,T);if(!g.primeS||g.primeS.s!==S.saison)g.primeS={s:S.saison,n:0};g.primeS.n++}
@@ -2729,9 +2736,13 @@ function compterPrime(S,T){const g=G(S,T);if(!g.primeS||g.primeS.s!==S.saison)g.
 function primeConseillee(S,T){T=moiDe(S,T);const c=coutPrime(S,T);if(T.or<4*c)return null;const pm=prochainMatch(S,T);if(!pm||!pm.adv)return null;
   const tit=onzeDe(T).tit.filter(p=>!p.temp),fm=tit.length?tit.reduce((a,p)=>a+p.forme,0)/tit.length:100;
   const cl=S.teams.slice().sort((a,b)=>(b.pts||0)-(a.pts||0)),rgA=cl.indexOf(pm.adv)+1,rgM=cl.indexOf(T)+1;
-  const derniers=(S.calendrier&&S.jour>=S.calendrier.length-3);
-  const raison=fm<70?'vos titulaires sont fatigués (forme '+Math.round(fm)+')':rgA<=2&&rgA!==rgM?'un choc contre le '+(rgA===1?'leader':'deuxième'):derniers&&rgM<=3?'la fin de saison se joue maintenant':null;
-  return raison?{cout:c,raison,t:'Prime de match conseillée ('+c+' po) : '+raison+'.'}:null}
+  const proche=Math.abs((pm.adv.pts||0)-(T.pts||0))<=PRIME.ecartPts,nJ=S.calendrier?S.calendrier.length:0,j=S.jour||0;
+  const derniers=nJ&&j>=nJ-3,mi=nJ&&j>=Math.floor(nJ/2);
+  /* t7 : seulement les matchs qui comptent : choc direct contre un voisin de tête (au moins à mi-saison), fin de saison serrée, ou équipe vraiment fatiguée */
+  const raison=fm<PRIME.fatigue?'vos titulaires sont à bout (forme '+Math.round(fm)+')'
+    :mi&&rgA<=2&&rgA!==rgM&&proche&&rgM<=4?'un choc direct contre le '+(rgA===1?'leader':'deuxième')+', à '+nbTxt(Math.abs((pm.adv.pts||0)-(T.pts||0)),'point','points','égalité de points')
+    :derniers&&rgM<=3&&proche?'la fin de saison se joue maintenant, contre un voisin de classement':null;
+  return raison?{cout:c,raison,t:'Prime de match conseillée ('+c+' po, versée seulement en cas de victoire) : '+raison+'.'}:null}
 function compterPot(S,T){const g=G(S,T);if(!g.potS||g.potS.s!==S.saison)g.potS={s:S.saison,n:0};g.potS.n++}
 const happActif=S=>S.saison>=2||!!S.laboHapp;
 function tirerLois(S){const ids=Object.keys(LOIS).filter(k=>k!==S.loi).sort(()=>R()-.5);S.loisChoix=ids.slice(0,3)}
