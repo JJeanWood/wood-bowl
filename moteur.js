@@ -2775,7 +2775,7 @@ function migrerKrom(S){if(!S)return;const A=S.artefact,R0=S.reliques;if(!(A&&A.i
    Tant que les 8 portraits (img/mv/<poste>_<m|f>.jpg) manquent, la mort devient une blessure grave. */
 const SQUELETTES_PRETS=true;
 const MV_POSTE={Cogneur:'cogneur',Coureur:'coureur',Passeur:'passeur',Pilier:'pilier',Magicien:'passeur'};
-function ressusciter(S,p){p.race='mortvivant';delete p.espece;p.tete='mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m');p.ressuscite={s:(S&&S.saison)||1};p.mort=false;delete p.mortInfo}
+function ressusciter(S,p){p.race='mortvivant';delete p.espece;p.tete=(typeof p.tete==='string'&&/^(leg|amis)\//.test(p.tete)&&!/^leg\/(krom|avatar)/.test(p.tete))?'mv/'+p.tete:'mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m'); /* 17/12 : une légende revient avec SON squelette (img/mv/leg, img/mv/amis) */p.ressuscite={s:(S&&S.saison)||1};p.mort=false;delete p.mortInfo}
 function kromMig(S){if(true)migrerKrom(S)}
 /* après chaque journée : Krom ne fatigue pas, ne se blesse pas ; l'Offrande est prélevée */
 function kromApres(S,resultats){
