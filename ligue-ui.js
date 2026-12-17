@@ -82,13 +82,15 @@ function redessiner(){if((!S&&ecran==='multi')||enClub())rendre()}
 async function recharger(silencieux){
   if(!LG.id)return;
   try{const d=await API.charger(LG.id,LG.uid);const sig=JSON.stringify([d.L.phase,d.L.etape,d.L.echeance,d.L.version,d.clubs,d.mises,d.vue&&d.vue.club&&[d.vue.club.or,d.vue.club.joueurs.length],d.L.etat&&d.L.etat.draft&&d.L.etat.draft.vivier.length,d.vue&&d.vue.club&&d.vue.club.gest&&[d.vue.club.gest.evt&&d.vue.club.gest.evt.titre,d.vue.club.gest.sponsor,d.vue.club.staff,d.vue.club.stade],d.vue&&d.vue.marche&&d.vue.marche.length,d.gaz&&d.gaz.commune&&[d.gaz.commune.saison,d.gaz.commune.jour],d.vue&&d.vue.club&&d.vue.club.joueurs.map(p=>[p.id,p.nom,p.blesse,p.forme])]);
-    const change=sig!==LG.signature;Object.assign(LG,d);LG.signature=sig;
-    if(S&&S.enLigue){if(!silencieux||(change&&!LG.envoi))reconstruire()}
+    const change=sig!==LG.signature;Object.assign(LG,d);LG.signature=sig;if(LG.enVol)LG.ordres=LG.enVol; /* des ordres en cours d'envoi priment sur la copie du serveur */
+    if(S&&S.enLigue){if(!silencieux||(change&&!LG.envoi&&!LG.enVol))reconstruire()}
     if(!silencieux||(change&&!saisieEnCours()))redessiner();
   }catch(e){if(!silencieux){informer('Oups',String(e.message||e));redessiner()}}
 }
 const saisieEnCours=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'))};
-setInterval(()=>{if(((!S&&ecran==='multi'&&LG.ecran==='ligue')||enClub())&&LG.id&&!document.hidden&&!LG.occupe)recharger(true)},20000);
+/* 17/12 : pas de rafraîchissement pendant qu'on manipule l'écran (menus déroulants qui se refermaient, ordre du banc écrasé) */
+const toucheRecente=()=>Date.now()-(LG.touche||0)<15000;['pointerdown','keydown','input','change','focusin'].forEach(t=>document.addEventListener(t,()=>{LG.touche=Date.now()},true));
+setInterval(()=>{if(((!S&&ecran==='multi'&&LG.ecran==='ligue')||enClub())&&LG.id&&!document.hidden&&!LG.occupe&&!saisieEnCours()&&!toucheRecente()&&!LG.envoi&&!LG.enVol)recharger(true)},20000);
 
 /* une demande au serveur, avec message d'erreur et rafraîchissement */
 async function faire(q,apres){
@@ -623,7 +625,7 @@ function synchroniser(tout){
   LG.envoi=setTimeout(async()=>{
     LG.envoi=null;if(!enClub())return;
     const c=contenuDepuisSolo(),j=JSON.stringify(c);if(!tout&&j===LG.dernierEnvoi)return;
-    const r=await API.envoyerOrdres(LG.L.id,S.monIndex,LG.L.version+1,c);
+    LG.enVol=c;let r;try{r=await API.envoyerOrdres(LG.L.id,S.monIndex,LG.L.version+1,c)}catch(e){r={erreur:String(e)}}LG.enVol=null;
     if(r.erreur){LG.statutOrdres='erreur';informer('Ordres non enregistrés','Vérifiez votre connexion : vos derniers réglages n\'ont pas été transmis au serveur.','refus');redessiner()}
     else{LG.ordres=c;LG.dernierEnvoi=j;LG.statutOrdres='ok'}
   },tout?0:350);
