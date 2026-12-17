@@ -685,6 +685,7 @@ window.LigueSolo={
       case'pacteRefus':geste({k:'pacteChaos',refus:true});return true;
       case'attente-renoncer':{const p=S.attente;if(p)demander('Laisser partir '+p.nom+' ?','La place en attente se libère. La somme payée n\'est pas rendue.','Le laisser partir',()=>geste({k:'attenteRenoncer'}));return true} /* LABO (15/12) */
       case'evt':geste({k:'evenement',oui:v==='1'},(r,ok)=>{if(ok&&r.msg)informer('Rebondissement',esc(r.msg))});return true;
+      case'defiSaison':geste({k:'defiSaison',v},(r,ok)=>{if(ok&&r.msg)informer('Défi de la saison',esc(r.msg))});return true;
       case'ambition':geste({k:'ambition',v},(r,ok)=>{if(ok&&r.msg)informer('Votre défi secret',esc(r.msg)+' Les autres ne le découvriront qu\'à la fin de la saison.')});return true;
       case'bonus':geste({k:'bonus',v},(r,ok)=>{if(ok&&r.msg)informer('Le sac de bonus',esc(r.msg))});return true;
       case'vest':geste({k:'vestiaire',v},(r,ok)=>{if(ok&&r.msg)informer('Dans le vestiaire',esc(r.msg))});return true;

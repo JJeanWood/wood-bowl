@@ -370,6 +370,7 @@ function appliquerAction(S,T,a){
     case'licencier':{if(!T.staff[a.role])return ko('Ce poste est déjà vacant.');delete T.staff[a.role];if(a.role==='strat')g.rapport=null;return ok()}
     case'sponsor':{if(g.sponsor)return ko('Vous avez déjà un sponsor pour cette saison.');if(!(g.offresSponsor||[]).includes(a.id))return ko('Cette offre n\'existe plus.');g.sponsor=a.id;return ok()}
     case'evenement':{if(!g.evt)return ko('Rien à décider pour l\'instant.');const m=resoudreEvenement(S,!!a.oui,T);return ok(m)}
+    case'defiSaison':{const m=choisirDefi(S,String(a.v),T);return m?ok(m):ko('Ce défi n\'est plus proposé.')} /* Labo 10/10 (t8) : le défi de saison au choix */
     case'ambition':{const m=choisirAmbition(S,String(a.v),T);return m?ok(m):ko('Ce défi n\'est plus proposé.')}
     case'prime':{const e=poserPrime(S,T,+a.cible,+a.montant);return e?ko(e):ok()}
     case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}

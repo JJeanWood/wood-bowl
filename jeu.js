@@ -413,7 +413,7 @@ function blocEtats(T){
     +'<li><b>La base</b><span>Six titulaires : 3 cogneurs, 2 coureurs, 1 passeur. Ou, si vous en avez un, 1 pilier, 2 cogneurs, 2 coureurs, 1 passeur. Sans cogneur, coureur ou passeur, vous prenez un malus de 8 à 10 %.</span></li><li><b>Le pilier</b><span>Facultatif. '+POSTES.Pilier.role.replace(/'/g,'’')+' Il prend en général la place d\'un cogneur.</span></li>'
     +'<li><b>Le pari du sang pur</b><span>6 titulaires du même peuple : +8 % partout. Simple et fort, mais vous héritez de toutes les faiblesses du peuple (des elfes purs se cassent vite, des nains purs n\'avancent pas).</span></li>'
     +'<li><b>Le jeu des alliances</b><span>Mélangez des alliés pour cumuler les petits bonus : un humain avec un nain et un elfe active la Vieille alliance et le Pacte de l\'Ouest. Un orque, un gobelin et un elfe noir activent la Horde et les Coups tordus.'+(typeof PEUPLES_EN_PAUSE!=='undefined'&&PEUPLES_EN_PAUSE.includes('halfelin')?'':' Un nain titulaire et un halfelin, même sur le banc, font le Banquet.')+'</span></li>'
-    +'<li><b>Le joyeux bazar</b><span>4 peuples différents : +7 % en attaque. Pensez à glisser un humain pour calmer une éventuelle rivalité.</span></li>'
+    +'<li><b>Bric et broc</b><span>'+bonusTxt('bric')+'</span></li>'
     +'<li><b>Les rivalités</b><span>Elfe et elfe noir, nain et orque, nain et gobelin se gênent sur le terrain. Évitez-les, ou alignez un humain médiateur.</span></li>'
     +'<li><b>Les formations</b><span>4 cogneurs (Mur de brutes) pour un plan Mur défensif ; 3 coureurs (Jambes de feu) pour le Jeu au sol ; 2 passeurs (Jeu léché) pour le Jeu aérien.</span></li>'+LI_STYLES+'</ul></details>'
     +'<details class="regles"><summary>Le rôle de chaque poste</summary><ul>'+POSTE_IDS.map(po=>'<li><b>'+po+'</b><span>'+POSTES[po].role+'</span></li>').join('')+'</ul></details>';
@@ -510,7 +510,7 @@ const CONSEILS=[
   ['L\'encadrement','Préparateur, chineur, stratège : chacun coûte un salaire mais rapporte sur la durée. Le préparateur est souvent le premier à prendre.','club:staff','Encadrement'],
   ['Le marché','Regardez le potentiel (étoiles) autant que les notes : un jeune à 4 étoiles devient vite meilleur qu\'un vieux briscard.','marche','Marché'],
   ['La consigne','Un cycle : la prudente bat la brutale, la brutale bat la normale, la normale bat la prudente. Brutale aussi contre des frêles ou en outsider (plus de cartons) ; normale contre les nains et les orques ; prudente pour garder une avance.','vestiaire:match','Match'],
-  ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 3 elfes, 3 orques, 2 passeurs, 4 peuples différents… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
+  ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 3 elfes, 3 orques, 2 passeurs, un bric et broc de peuples… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
   ['L\'argent','Les salaires augmentent quand les joueurs progressent. 7 ou 8 joueurs suffisent souvent : un gros effectif coûte cher.','club:finances','Finances'],
   ['La fin de saison','Les deux premiers montent, le dernier descend. Le président juge sur son objectif, pas sur le titre.','ligue','Classement']];
 function conseilSemaine(){if(S.enLigue||S.saison!==1||modeExpertVeteran())return'';const c=CONSEILS[(S.jour||1)-1];if(!c)return'';
@@ -1708,9 +1708,13 @@ function argentQuiDort(moi){if(!moi||moi.or<=150||S.phase!=='saison'||huissiers(
   [['tribunes',GAIN_TRIB(),nJ/2,'à domicile'],['buvette',GAIN_BUV(),nJ,'par match']].forEach(([k,G0,m,ou])=>{const n=nivStade(moi,k),B=STADE[k];if(n>=B.cout.length||B.cout[n]>or-30)return;const d=G0[n+1]-G0[n],sais=B.cout[n]/(d*m);if(!st||sais<st.sais)st={k,n,d,sais,ou,B}});
   if(st)return{t:tete+(st.k==='tribunes'?'les tribunes':'la buvette')+' ('+st.B.niv[st.n+1]+') '+(st.k==='tribunes'?'rapporteraient':'rapporterait')+' +'+st.d+' po '+(st.k==='tribunes'?'par match à domicile':'par match')+', '+(st.k==='tribunes'?'remboursées':'remboursée')+' en '+(st.sais<=1.05?'une saison':'environ '+fr(Math.round(st.sais*2)/2)+' saisons')+' ('+st.B.cout[st.n]+' po).',b:'<button class="discret or" data-act="vue-club" data-v="club">Le club</button>'};
   return null}
-/* LABO 10/10 (t7) : le défi du peuple de la saison 1, en une ligne courte sous le carnet (progression v / n), visible sans « tout afficher » */
-function ligneDefiSaison(){const o=S&&G(S,moiT()).objPres,d=o&&o.defi;if(!d||o.s!==S.saison||o.fait||S.phase!=='saison')return'';const v=Math.min(d.v||0,d.n);
-  return'<p class="carnet-defi'+(d.ok?' ok':'')+'"'+aide('Défi des '+RACES[d.race].pl+' : '+pl(d.n,d.u,d.us)+' avant la fin de la saison. Réussi : +30 po et +3 de popularité, versés en fin de saison.')+'><span>🎯 Défi « '+esc(d.nom)+' »</span><b>'+(d.ok?'réussi !':v+' / '+d.n)+'</b><small>'+(d.ok?'+30 po en fin de saison':esc(d.n>1?d.us:d.u))+'</small></p>'}
+/* Labo 10/10 (t8) : le défi de saison au choix, en une ligne : 3 boutons avant le 1er match, puis la progression */
+function ligneDefiSaison(){const o=S&&G(S,moiT()).objPres;if(!o||o.s!==S.saison||o.fait||S.phase!=='saison')return'';const d=o.defi;
+  if(!d||(d.nm||0)===0&&!d.race&&o.defiChoix&&!d.choisi){const L=o.defiChoix||[];if(!L.length||typeof DEFIS_SAISON==='undefined')return'';
+    return'<div class="carnet-defi choix"><span>🎯 Défi de la saison (+'+DEFI_PO+' po) :</span>'+L.map(k=>{const D=DEFIS_SAISON[k],x=nouveauDefiSaison(S,k);return'<button class="discret" data-act="defiSaison" data-v="'+k+'"'+aide(D.nom+' : '+butDefi(x)+'.')+'>'+D.ico+' '+esc(D.nom)+' <small>'+esc(butDefi(x))+'</small></button>'}).join('')+'<small>Sans choix, le coach prend le premier.</small></div>'}
+  if(d.race){const v=Math.min(d.v||0,d.n);return'<p class="carnet-defi'+(d.ok?' ok':'')+'"><span>🎯 Défi « '+esc(d.nom)+' »</span><b>'+(d.ok?'réussi !':v+' / '+d.n)+'</b></p>'}
+  const D=DEFIS_SAISON[d.k]||{},jam=D.sorte==='jamais',fichu=jam&&d.v>d.n;
+  return'<p class="carnet-defi'+(d.ok?' ok':'')+'"'+aide(d.nom+' : '+butDefi(d)+' avant la fin de la saison. Réussi : +'+DEFI_PO+' po et +'+DEFI_POP+' de popularité, versés en fin de saison.')+'><span>'+(d.ico||'🎯')+' Défi « '+esc(d.nom)+' »</span><b>'+(d.ok?'réussi !':fichu?'raté':jam?(d.v||0)+' / '+d.n+' max':Math.min(d.v||0,d.n)+' / '+d.n)+'</b><small>'+esc(butDefi(d))+'</small></p>'}
 /* LABO (15/12) : « Cette semaine », le carnet de Barnabus : les 3 choses à faire, chacune avec son bouton (remplace la carte « Aujourd'hui » et la feuille de match) */
 let carnetTout=false;
 function carnetSemaine(){const L=feuilleDeMatch(true),rang=x=>x.startsWith('<li class="alerte')?0:x.startsWith('<li class="idee')?1:x.startsWith('<li class="conseil')?2:x.startsWith('<li class="calc')?4:3;
@@ -1720,7 +1724,7 @@ function carnetSemaine(){const L=feuilleDeMatch(true),rang=x=>x.startsWith('<li 
      une ligne de courrier, visible d'office, qui ne compte pas dans l'alerte. */
   const lettre=S.evt&&!S.evt.fait?'<li class="lettre"><span>✉️ Courrier : <b>'+esc(S.evt.titre)+'</b></span><button class="discret" data-act="aujVoir" data-v="evt">Lire</button></li>':'';
   nA=T.filter(x=>rang(x)===0).length;
-  const defiP=ligneDefiSaison(); /* LABO 10/10 (t7) : le défi du peuple, visible d'office (une ligne, avec la progression) */
+  const defiP=ligneDefiSaison(); /* Labo 10/10 (t8) : le défi de saison, visible d'office */
   if((!carnetTout)){/* LABO (15/12) : sans alerte, le carnet tient en une ligne ; avec une alerte, seulement les alertes */
     const AL0=T.filter(x=>rang(x)===0),AL=AL0.slice(0,2),nC=T.length-AL.length+(aApprendre()?1:0); /* deux alertes au plus, le reste d'un toucher */
     return'<section class="bloc carnet compact"><div class="carnet-t"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Cette semaine</b><small>'+(nA?'<span class="fp-r">'+pl(nA,'chose à régler','choses à régler')+'</span>':'<span class="fp-v">✓ équipe prête</span>')+(nC?'<button class="lien petit" data-act="carnetTout">'+(AL0.length>AL.length?'+'+pl(nC,'autre point','autres points'):pl(nC,'conseil'))+' ›</button>':'')+'</small></div><button class="discret or coach" data-act="coach">Régler comme le coach</button></div>'
@@ -1793,14 +1797,17 @@ function blocPrimeMatch(moi,c){if(typeof coutPrime!=='function'||typeof PRIME===
   const cp=coutPrime(S,moi),ok=moi.or>=cp&&!huissiers(S,moi);if(c.prime&&!ok)c.prime=false;
   let rc=null;try{rc=reglagesConseilles(S,moi).prime}catch(e){rc=null}
   const eff='+'+PRIME.forme+' de forme et +'+Math.round((PRIME.plan-1)*100)+' %';
-  return'<div class="m-prime"><span class="t">Prime de match ('+cp+' po) : '+eff+'</span><div class="seg"><button data-act="primeMatch" data-v="0" aria-pressed="'+!c.prime+'">Pas de prime</button><button data-act="primeMatch" data-v="1" aria-pressed="'+!!c.prime+'"'+(ok?'':' disabled')+'>Verser '+cp+' po'+(rc?' ★':'')+'</button></div>'
-    +'<p class="effet">'+(c.prime?'Vos titulaires toucheront leur bourse avant le coup d\'envoi. Le président grimace, les joueurs sourient.':rc&&rc.t?esc(rc.t):!ok?(huissiers(S,moi)?'Les huissiers surveillent votre caisse : pas de prime.':'Caisse trop maigre pour motiver qui que ce soit.'):'Le prix monte à chaque prime de la saison : gardez-la pour les matchs qui comptent.')+'</p></div>'}
-/* LABO 10/10 (t6) : le défi de peuple du président, soldé en fin de saison (objDernier.defi / final.objPres.defi) */
+  return'<div class="m-prime"><span class="t">Prime de match ('+cp+' po) : '+eff+'</span><div class="seg"><button data-act="primeMatch" data-v="0" aria-pressed="'+!c.prime+'">Pas de prime</button><button data-act="primeMatch" data-v="1" aria-pressed="'+!!c.prime+'"'+(ok?'':' disabled')+'>Promettre '+cp+' po'+(rc?' ★':'')+'</button></div>'
+    +'<p class="effet">'+(c.prime?'Promis : vos titulaires toucheront la bourse s\'ils gagnent. Le président croise les doigts, les joueurs crachent dans leurs mains.':rc&&rc.t?esc(rc.t):!ok?(huissiers(S,moi)?'Les huissiers surveillent votre caisse : pas de prime.':'Caisse trop maigre pour motiver qui que ce soit.'):'Versée seulement en cas de victoire ; le prix monte à chaque prime promise : gardez-la pour les matchs qui comptent.')+'</p></div>'}
+/* Labo 10/10 (t8) : le défi de saison, soldé en fin de saison (objDernier.defi / final.objPres.defi) ; vieux défis du peuple compris */
+/* le texte d'un bonus d'équipe, lu dans le moteur (ETATS) : « 3 peuples différents… : +5 % en attaque… » */
+function bonusTxt(id){try{const L=typeof ETATS!=='undefined'?ETATS:[];const e=(Array.isArray(L)?L:Object.values(L)).find(x=>x.id===id);return e?esc(e.cond.charAt(0).toUpperCase()+e.cond.slice(1))+' : '+esc(e.effet)+'.':''}catch(x){return''}}
 const DEFI_RATE=['Le président a soupiré, puis offert une tournée : « L\'an prochain, on le fera exprès. »','Les supporters ont chanté quand même. Faux, mais avec cœur.','Le Gourdin note : « Raté, mais avec panache. Enfin, avec un peu de panache. »'];
-function ligneDefiPeuple(d){if(!d||!d.nom)return'';const v=d.v||0,u=d.us||d.u?(v>1?(d.us||d.u):(d.u||d.us)):'';
-  const compte=v+(u?' '+u:'')+' sur '+d.n;
-  return d.ok?'Défi « '+d.nom+' » réussi : '+compte+' (+30 po, +3 popularité).'
-    :'Défi « '+d.nom+' » échoué : '+compte+'. '+DEFI_RATE[(v+d.n+String(d.nom).length)%DEFI_RATE.length]}
+function ligneDefiPeuple(d){if(!d||!d.nom)return'';const v=d.v||0,po=d.po||30;
+  if(d.sorte==='jamais')return d.ok?'Défi « '+d.nom+' » réussi ('+d.but+') : +'+po+' po, +3 popularité.':'Défi « '+d.nom+' » échoué ('+pl(v,d.quoi,d.quoiS)+'). '+(d.rate||DEFI_RATE[v%3]);
+  const u=d.us||d.u?(v>1?(d.us||d.u):(d.u||d.us)):'';const compte=v+(u?' '+u:'')+' sur '+d.n;
+  return d.ok?'Défi « '+d.nom+' » réussi : '+compte+' (+'+po+' po, +3 popularité).'
+    :'Défi « '+d.nom+' » échoué : '+compte+'. '+(d.rate||DEFI_RATE[(v+d.n+String(d.nom).length)%DEFI_RATE.length])}
 /* LABO (15/12) : « trois décisions par défaut ». 1. l'équipe en une ligne (compo du coach ou la vôtre) */
 function blocEquipeMatch(moi,num){const{tit}=onzeDe(moi),P=tit.filter(p=>!p.temp),pl6=places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire)),fat=P.filter(p=>p.forme<55);
   const chip=p=>{const fc=p.forme>=65?'b':p.forme>=55?'m':'f';return'<button class="m-tj" data-act="fiche" data-id="'+p.id+'"><span class="m-tj-po p-'+p.poste.toLowerCase()+'">'+POSTES[p.poste].court+'</span>'+esc(p.nom.split(' ')[0])+'<i class="m-tj-fo '+fc+'" title="forme '+Math.round(p.forme)+'"></i></button>'};
@@ -2362,7 +2369,7 @@ const NOTIONS={
   coupe:{j:2,titre:'La Coupe du Gourdin',t:'À côté du championnat, une <b>coupe</b> à élimination directe : un match de coupe se glisse après certaines journées. Perdre ne coûte rien… sauf l\'honneur, et la gazette n\'oublie jamais.'},
   stade:{j:5,titre:'Le stade et le public',t:'Vos tribunes sont un talus en terre battue. Les <b>travaux</b> (Club › Le club) rapportent chaque match, et la <b>ferveur</b> du public monte avec les victoires. Les supporters, eux, ne remboursent jamais.'},
   legendes:{j:6,titre:'Les légendes',t:'Certains joueurs sortent de l\'ordinaire : chacun a un <b>pouvoir</b> qui peut retourner un match. Ligue › Légendes les présente. Si vous en croisez un, saluez-le poliment.'},
-  prime:{j:4,titre:'La prime de match',t:'Une bourse avant le coup d\'envoi, et vos gars courent comme si leur mère était en tribune : la <b>prime de match</b> (onglet Match, sous la consigne) donne +10 de forme aux titulaires et +3 % de préparation. Son prix monte à chaque prime de la saison : gardez-la pour les matchs qui comptent.'},
+  prime:{j:4,titre:'La prime de match',t:'Une bourse avant le coup d\'envoi, et vos gars courent comme si leur mère était en tribune : la <b>prime de match</b> (onglet Match, sous la consigne) se <b>promet</b> : +'+(typeof PRIME!=='undefined'?PRIME.forme:15)+' de forme aux titulaires et +'+(typeof PRIME!=='undefined'?Math.round((PRIME.plan-1)*100):5)+' % de préparation. Elle n\'est versée qu\'en cas de victoire, et son prix monte de '+(typeof PRIME!=='undefined'?PRIME.hausse:10)+' po à chaque prime promise : gardez-la pour les matchs qui comptent.'},
   staff:{j:4,titre:'L\'encadrement',fac:'strat',t:'Un <b>stratège</b> espionne l\'adversaire, un <b>préparateur</b> soigne vos jambes, un <b>chineur</b> déniche les bonnes affaires. Onglet Club, « Encadrement ».',declic:'Samedi, le stratège adverse vous a joué un tour.'}
 };
 const NOTIONS_BASE=['Titulaires et banc','Postes','Note au poste','Forme','Blessures','Plan de jeu','Consigne','Adversaire et terrain','Vos chances','Entraînement conseillé','Caisse','Classement'];
@@ -2803,7 +2810,7 @@ function vueGuide(){
       +'<li><b>La base</b><span>3 cogneurs, 2 coureurs, 1 passeur (ou 1 pilier et 2 cogneurs). Sans cogneur, coureur ou passeur : malus de 8 à 10 %.</span></li>'+LI_STYLES+''
       +'<li><b>Sang pur</b><span>6 titulaires du même peuple : +8 % partout, mais toutes les faiblesses du peuple.</span></li>'
       +'<li><b>Alliances</b><span>Humain + nain + elfe : Vieille alliance et Pacte de l\'Ouest. Orque + gobelin + elfe noir : la Horde et les Coups tordus.'+(typeof PEUPLES_EN_PAUSE!=='undefined'&&PEUPLES_EN_PAUSE.includes('halfelin')?'':' Nain + halfelin (même sur le banc) : le Banquet.')+'</span></li>'
-      +'<li><b>Joyeux bazar</b><span>4 peuples différents : +7 % en attaque. Glissez un humain pour calmer les rivalités.</span></li>'
+      +'<li><b>Bric et broc</b><span>'+bonusTxt('bric')+'</span></li>'
       +'<li><b>Rivalités</b><span>Elfe et elfe noir, nain et orque, nain et gobelin se gênent. Un humain médiateur atténue.</span></li>'
       +'<li><b>Formations</b><span>4 cogneurs pour le Mur défensif, 3 coureurs pour le Jeu au sol, 2 passeurs pour le Jeu aérien.</span></li></ul>',guide==='compo')
     +sec('Tous les états d\'équipe','<ul>'+ETATS.filter(etatVu).map(e=>'<li class="'+(ids.has(e.id)?'actif':'')+'"><b>'+e.nom+(ids.has(e.id)?' · actif':'')+'</b><span>'+e.cond+' : '+e.effet+'.</span></li>').join('')+'</ul>')
@@ -2814,7 +2821,7 @@ function vueGuide(){
 }
 /* LABO (15/12) : le guide avec les mots du Labo, et ce qui a changé */
 function guideEssai(h){
-  [[/Tous les états d\'équipe/g,'Tous les bonus d\'équipe'],[/États d\'équipe \(/g,'Bonus d\'équipe ('],[/<b>Formations<\/b>/g,'<b>Plans</b>'],[/<b>Joyeux bazar<\/b><span>4 peuples différents/g,'<b>Bric et broc</b><span>4 peuples différents'],
+  [[/Tous les états d\'équipe/g,'Tous les bonus d\'équipe'],[/États d\'équipe \(/g,'Bonus d\'équipe ('],[/<b>Formations<\/b>/g,'<b>Plans</b>'],
    [/jouer à domicile \(\+5 %\),/g,'jouer à domicile (+5 %), la cible dans le dos (+5 % face au premier quand il a 4 points d\'avance ou plus),']].forEach(([r,t])=>{h=h.replace(r,t)});return h}
 
 
@@ -3366,6 +3373,7 @@ function action0(b,ev){
     case'vest':{const r=resoudreVestiaire(S,v);if(r)informer('Dans le vestiaire',esc(r),'piece');preparerOpts();break}
     case'laboHapp':{S.laboHapp=true;essaisTaverne(S);if(!S.loi&&!S.loisChoix)tirerLois(S);if(S.coupe&&!S.coupe.tours.length&&!S.coupe.invites.some(T=>T.gloires)){const k=S.coupe.invites.length-1;S.coupe.invites[k]=equipeGloires(S,S.coupe.invites[k].id)}informer('Labo','Les happenings sont actifs dès maintenant : choisissez la loi de la saison dans le vestiaire. Les Vieilles Gloires sont invitées à la coupe.','piece');break}
     case'loi':{const r=choisirLoi(S,v);if(r)informer('Loi de la saison',esc(r),'piece');break}
+    case'defiSaison':{const r=choisirDefi(S,v);if(r)informer('Défi de la saison',esc(r),'piece');break}
     case'ambition':{const r=choisirAmbition(S,v);if(r)informer('Ambition',esc(r),'piece');break}
     case'mise':{const r=choisirMise(S,v);if(r)informer('La mise',esc(r),'piece');break}
     case'dynastie':demander('Fonder une nouvelle dynastie ?','Votre club actuel reste sauvegardé. Vous repartez en quatrième division avec un nouveau club, mais pas les mains vides : votre musée vous suit, votre plus grand joueur devient votre préparateur, et vous recevez 40 po de plus.','Fonder',()=>{const moi=moiT();const best=moi.joueurs.filter(p=>!p.mort).sort((a,b)=>valeur(b)-valeur(a))[0];HERITAGE={club:moi.nom,court:moi.court,musee:(S.musee||[]).slice(),retires:(S.retires||[]).slice(),records:S.records||null,ancien:best?best.nom:null,titres:S.titresD1||0};quitterPartie();ecran='nouvelle';rendre()});break;

@@ -2893,26 +2893,65 @@ function matchDesLegendes(S,T){try{
 /* LABO : l'objectif du président, fixé en début de saison d'après la force de l'effectif.
    Atteint : prime et popularité. Manqué de loin : le public gronde. */
 function forceClub(T){return onzeDe(T).tit.filter(p=>!p.temp).reduce((s,p)=>s+puissance(p),0)}
-/* Labo 10/10 (t5) : LE DÉFI DU PEUPLE (solo, saison 1). Le peuple dominant du club de départ reçoit un défi qui pousse vers son identité
-   (les orques cognent, les nains ferment, les elfes marquent, les gobelins trichent, les humains enchaînent, les elfes noirs frappent dans l'ombre).
-   Rien à apprendre : il s'ajoute à la ligne « Objectif du président », avec le compteur. Réussi en fin de saison : +30 po et +3 de popularité.
-   Cible selon la difficulté (tranquille ×0,8, coriace ×1,2). Ne tire aucun hasard. Calé sur 60 saisons 1 du coach automatique (labo10/moteur5.md). */
-const DEFIS_PEUPLE={orque:{nom:'Terreur des Tavernes',n:6,u:'adversaire sorti sur blessure',us:'adversaires sortis sur blessure',c:'bl'},
-  nain:{nom:'La Muraille',n:5,u:'match à 1 but encaissé ou moins',us:'matchs à 1 but encaissé ou moins',c:'mur'},
-  elfe:{nom:'Le Ballet',n:23,u:'but marqué',us:'buts marqués',c:'buts'},
-  gobelin:{nom:'Les Fourbes',n:2,u:'but en douce',us:'buts en douce',c:'douce'},
-  humain:{nom:'Les Réguliers',n:3,u:'victoire d\'affilée',us:'victoires d\'affilée',c:'serie'},
-  elfenoir:{nom:'La Lame dans l\'ombre',n:5,u:'adversaire sorti sur blessure',us:'adversaires sortis sur blessure',c:'bl'}};
-function peupleDominant(T){const n={};T.joueurs.filter(p=>!p.mort&&!p.temp).forEach(p=>{n[p.race]=(n[p.race]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||null}
-const texteDefi=d=>'Défi des '+RACES[d.race].pl+', « '+d.nom+' » : '+pl(d.n,d.u,d.us)+' ('+(d.v||0)+' pour l\'instant).';
-function poserDefi(S,T,o){if(S.multi||S.enLigue||S.saison!==1||T!==S.teams[0])return;const race=peupleDominant(T),D=DEFIS_PEUPLE[race];if(!D)return;
-  const n=Math.max(1,Math.round(D.n*(S.diff==='tranquille'?.8:S.diff==='coriace'?1.2:1)));o.defi={race,nom:D.nom,n,u:D.u,us:D.us,c:D.c,v:0,serie:0};o.txt0=o.txt;o.txt=o.txt0+' '+texteDefi(o.defi)}
-function majDefi(S,T,res){const o=G(S,T).objPres,d=o&&o.defi;if(!d||o.fait||!res||o.s!==S.saison)return;const k=res.dom===T.id?0:1,ev=res.ev||[],sc=res.score;
-  if(d.c==='bl')d.v+=ev.filter(e=>e.c===k&&['blesse','grave','mort'].includes(e.k)&&!e.ami).length;
-  else if(d.c==='mur')d.v+=sc[1-k]<=1?1:0;else if(d.c==='buts')d.v+=sc[k];else if(d.c==='douce')d.v+=ev.filter(e=>e.c===k&&e.k==='douce').length;
-  else if(d.c==='serie'){d.serie=sc[k]>sc[1-k]?(d.serie||0)+1:0;d.v=Math.max(d.v,d.serie)}
-  if(!d.ok&&d.v>=d.n){d.ok=true;echo(G(S,T),'Défi des '+RACES[d.race].pl+' réussi : « '+d.nom+' » ! Le président versera 30 po et le public en redemande (+3 de popularité) en fin de saison.')}
-  o.txt=(o.txt0||o.txt)+' '+(d.ok?'Défi « '+d.nom+' » réussi !':texteDefi(d))}
+/* Labo 10/10 (t8, décision de Juju) : LE DÉFI DE SAISON AU CHOIX (remplace le défi du peuple : les équipes sont mixtes).
+   Chaque saison, solo ET ligue, le président tire 3 défis (sans hasard du moteur : tirage par la saison et le club) ; l'entraîneur en choisit 1 d'un geste
+   (choisirDefi ; en ligue, l'action « defi » du serveur). Sans choix, le coach prend le premier au coup d'envoi de la 1re journée.
+   Réussi en fin de saison : +DEFI_PO po, +DEFI_POP de popularité et une ligne au palmarès. Raté : une phrase drôle et consolante.
+   Sortes : cumul (compter v jusqu'à n), serie (n d'affilée), jamais (au plus n fois, jugé en fin de saison), noms (n joueurs différents),
+   hist (calculé sur l'historique). Les cibles marquées ech suivent la longueur de la saison (base 14 matchs). Réglé sur le coach automatique : labo10/moteur8.md. */
+const DEFI_PO=25,DEFI_POP=3;
+const DEFIS_SAISON={
+  cadenas:{nom:'Le Cadenas',ico:'🔒',n:2,sorte:'cumul',u:'victoire sans encaisser',us:'victoires sans encaisser',f:x=>x.gagne&&x.eux===0?1:0,rate:'Le cadenas a sauté. Le serrurier du club est en arrêt maladie, paraît-il.'},
+  choral:{nom:'Tout le monde marque',ico:'🎶',n:6,sorte:'noms',u:'buteur différent',us:'buteurs différents',rate:'Toujours les mêmes qui marquent. Les autres ont promis de tirer l\'an prochain. Promis.'},
+  saint:{nom:'Le Saint du Bol',ico:'😇',n:0,sorte:'jamais',u:'expulsion permise',us:'expulsions permises',quoi:'expulsion',quoiS:'expulsions',f:x=>x.rouges,rate:'L\'auréole a glissé. Elle a fini dans la buvette, comme tout le monde.'},
+  remontada:{nom:'La Remontada',ico:'🔄',n:1,sorte:'cumul',u:'victoire après avoir été mené à la pause',us:'victoires après avoir été mené à la pause',f:x=>x.gagne&&x.mt[0]<x.mt[1]?1:0,rate:'Menés à la pause, menés à la fin. Au moins, c\'était cohérent.'},
+  enchainement:{nom:'L\'Enchaînement',ico:'⛓️',n:3,sorte:'serie',u:'victoire d\'affilée',us:'victoires d\'affilée',f:x=>x.gagne,rate:'La chaîne a cassé. Le forgeron accuse la qualité du fer, le fer ne dit rien.'},
+  increvables:{nom:'Les Increvables',ico:'🪨',n:4,sorte:'serie',u:'match d\'affilée sans défaite',us:'matchs d\'affilée sans défaite',f:x=>!x.perd,rate:'Crevés, finalement. Une bonne sieste et ça repart.'},
+  artifice:{nom:'Feu d\'artifice',ico:'🎆',n:4,sorte:'cumul',u:'match à 3 buts marqués ou plus',us:'matchs à 3 buts marqués ou plus',f:x=>x.nous>=3?1:0,rate:'Pétard mouillé. Le comité des fêtes garde les fusées pour l\'an prochain.'},
+  fessee:{nom:'La Fessée',ico:'👋',n:1,sorte:'cumul',u:'victoire par 3 buts d\'écart',us:'victoires par 3 buts d\'écart',f:x=>x.nous-x.eux>=3?1:0,rate:'Pas de fessée cette saison. Les adversaires ont gardé leur dignité ; vous, votre bonne humeur.'},
+  forteresse:{nom:'La Forteresse',ico:'🏰',n:1,sorte:'jamais',u:'défaite à domicile permise',us:'défaites à domicile permises',quoi:'défaite à domicile',quoiS:'défaites à domicile',f:x=>x.dom&&x.perd?1:0,rate:'Le pont-levis est resté ouvert. Le gardien jure qu\'il n\'a vu passer personne.'},
+  sorteurs:{nom:'Les Déménageurs',ico:'🚑',n:6,sorte:'cumul',ech:true,u:'adversaire sorti sur blessure',us:'adversaires sortis sur blessure',f:x=>x.sortis,rate:'Trop gentils. Les brancardiers d\'en face vous envoient une carte de remerciement.'},
+  tombeur:{nom:'Tombeur de géants',ico:'🪓',n:2,sorte:'hist',u:'victoire contre un club du podium',us:'victoires contre un club du podium',rate:'Les géants dorment tranquilles. Pour l\'instant.'},
+  canonnade:{nom:'La Canonnade',ico:'💥',n:27,sorte:'cumul',ech:true,u:'but marqué',us:'buts marqués',f:x=>x.nous,rate:'Les canons ont toussé. Le Gourdin parle de « poudre mouillée » ; vous, de « malchance ».'},
+  rempart:{nom:'Le Rempart',ico:'🧱',n:5,sorte:'cumul',ech:true,u:'match à 1 but encaissé ou moins',us:'matchs à 1 but encaissé ou moins',f:x=>x.eux<=1?1:0,rate:'Le rempart avait des trous. Les maçons ont promis du mortier plus épais.'}
+};
+const DEFI_IDS=Object.keys(DEFIS_SAISON);
+/* les 3 défis proposés : sans tirer de hasard (le moteur reste identique), d'après la saison et le club */
+function defisProposes(S,T){const s=(S.saison||1)*7919+(T.id||0)*104729+((Number(S.seed)||0)%9973);const L=DEFI_IDS.slice().sort((a,b)=>((DEFI_IDS.indexOf(a)*2654435761+s)%1009)-((DEFI_IDS.indexOf(b)*2654435761+s)%1009));return L.slice(0,3)}
+const cibleDefi=(S,k)=>{const D=DEFIS_SAISON[k];if(!D)return 1;const nJ=(S.calendrier&&S.calendrier.length)||14;return D.n===0?0:Math.max(1,Math.round(D.n*(D.ech?nJ/14:1)*(D.ech?(S.diff==='tranquille'?.85:S.diff==='coriace'?1.15:1):1)))};
+/* le texte du défi : « 3 victoires sans encaisser » ; pour un « jamais » : « au plus 1 expulsion » */
+function butDefi(d){const D=DEFIS_SAISON[d.k]||{};if(D.sorte==='jamais')return d.n?'au plus '+pl(d.n,D.quoi,D.quoiS):'aucune '+D.quoi;return pl(d.n,d.u,d.us)}
+const texteDefi=d=>d.k?'🎯 Défi « '+d.nom+' » : '+butDefi(d)+' ('+(DEFIS_SAISON[d.k].sorte==='jamais'?pl(d.v||0,DEFIS_SAISON[d.k].quoi,DEFIS_SAISON[d.k].quoiS)+' pour l\'instant':(d.v||0)+' pour l\'instant')+').':'Défi « '+d.nom+' » : '+pl(d.n,d.u,d.us)+' ('+(d.v||0)+' pour l\'instant).';
+function nouveauDefiSaison(S,k){const D=DEFIS_SAISON[k];return{k,nom:D.nom,ico:D.ico,n:cibleDefi(S,k),u:D.u,us:D.us,sorte:D.sorte,v:0,serie:0,noms:D.sorte==='noms'?[]:undefined}}
+function poserDefi(S,T,o){if(!estH(T))return;o.defiChoix=defisProposes(S,T);o.defi=null}
+/* le choix de l'entraîneur (un geste) ; possible jusqu'au premier match de la saison */
+function choisirDefi(S,k,T){T=T||humains(S)[0];const o=G(S,T).objPres;if(!o||o.s!==S.saison||o.fait)return null;if(!(o.defiChoix||[]).includes(k))return null;
+  if(o.defi&&(o.defi.nm||0)>0)return null;o.defi=nouveauDefiSaison(S,k);o.defi.choisi=true;return'Défi de la saison : « '+o.defi.nom+' » ('+butDefi(o.defi)+'). Réussi : +'+DEFI_PO+' po et +'+DEFI_POP+' de popularité.'}
+/* le point de vue d'un club sur un match, pour les défis */
+function vueMatchDefi(res,k){const ev=res.ev||[],sc=res.score,o=1-k;let mt=[0,0];ev.forEach(e=>{if(e.s&&e.m<40)mt=k===0?[e.s[0],e.s[1]]:[e.s[1],e.s[0]]});
+  return{nous:sc[k],eux:sc[o],gagne:sc[k]>sc[o],perd:sc[k]<sc[o],dom:k===0,mt,rouges:ev.filter(e=>e.c===k&&(e.k==='rouge'||e.k==='rouge2')).length,
+    sortis:ev.filter(e=>e.c===k&&['blesse','grave','mort'].includes(e.k)&&!e.ami).length,buteurs:ev.filter(e=>e.c===k&&e.s&&e.j&&!e.csc).map(e=>e.j)}}
+function valeurHist(S,T,k){if(k!=='tombeur')return 0;const cl=classement(S).filter(x=>x.id!==T.id).slice(0,3).map(x=>x.id);
+  return(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).filter(h=>{const i=h.d===T.id?0:1,adv=i?h.d:h.e;return cl.includes(adv)&&h.sc[i]>h.sc[1-i]}).length}
+function defiReussi(S,T,d){const D=DEFIS_SAISON[d.k];if(!D)return d.v>=d.n;if(D.sorte==='jamais')return(d.v||0)<=d.n;if(D.sorte==='hist')return valeurHist(S,T,d.k)>=d.n;return(d.v||0)>=d.n}
+function majDefi(S,T,res){const g=G(S,T),o=g.objPres;if(!o||o.fait||!res||o.s!==S.saison)return;
+  /* sans choix, le coach prend le premier proposé (au premier match) */
+  if(!o.defi&&o.defiChoix&&o.defiChoix.length){o.defi=nouveauDefiSaison(S,o.defiChoix[0]);o.defi.coach=true;echo(g,'Pas de défi choisi : le coach a pris « '+o.defi.nom+' » ('+butDefi(o.defi)+').')}
+  const d=o.defi;if(!d)return;const k=res.dom===T.id?0:1,ev=res.ev||[],sc=res.score;d.nm=(d.nm||0)+1;
+  if(d.race){ /* vieux défi du peuple (sauvegardes d'avant le 17/12) */
+    if(d.c==='bl')d.v+=ev.filter(e=>e.c===k&&['blesse','grave','mort'].includes(e.k)&&!e.ami).length;
+    else if(d.c==='mur')d.v+=sc[1-k]<=1?1:0;else if(d.c==='buts')d.v+=sc[k];else if(d.c==='douce')d.v+=ev.filter(e=>e.c===k&&e.k==='douce').length;
+    else if(d.c==='serie'){d.serie=sc[k]>sc[1-k]?(d.serie||0)+1:0;d.v=Math.max(d.v,d.serie)}
+    if(!d.ok&&d.v>=d.n){d.ok=true;echo(g,'Défi « '+d.nom+' » réussi ! Le président versera 30 po et le public en redemande (+3 de popularité) en fin de saison.')}
+    o.txt=(o.txt0||o.txt)+' '+(d.ok?'Défi « '+d.nom+' » réussi !':texteDefi(d));return}
+  avancerDefi(S,T,d,res,k,g)}
+function avancerDefi(S,T,d,res,k,g){const D=DEFIS_SAISON[d.k];if(!D)return;const x=vueMatchDefi(res,k);const avant=d.ok;const echo_=(g2,t)=>{if(g)echo(g2,t)};
+  if(D.sorte==='cumul')d.v+=D.f(x);
+  else if(D.sorte==='serie'){d.serie=D.f(x)?(d.serie||0)+1:0;d.v=Math.max(d.v||0,d.serie)}
+  else if(D.sorte==='jamais'){d.v+=D.f(x);if(d.v>d.n&&!d.rate){d.rate=true;echo_(g,'Défi « '+d.nom+' » : c\'est fichu. '+D.rate)}}
+  else if(D.sorte==='noms'){x.buteurs.forEach(n=>{if(!d.noms.includes(n))d.noms.push(n)});d.v=d.noms.length}
+  else if(D.sorte==='hist')d.v=valeurHist(S,T,d.k);
+  if(D.sorte!=='jamais'&&D.sorte!=='hist'&&!avant&&d.v>=d.n){d.ok=true;echo_(g,'Défi « '+d.nom+' » réussi ! Le président versera '+DEFI_PO+' po en fin de saison, et le public en redemande (+'+DEFI_POP+' de popularité).')}}
 function fixerObjectif(S,T){const g=G(S,T);if(g.objPres&&g.objPres.s===S.saison)return;
   const L=S.teams.slice().sort((a,b)=>forceClub(b)-forceClub(a)||a.id-b.id);let attendu=L.indexOf(T)+1;const n=S.teams.length;
   /* on tient aussi compte du classement de la saison passée (même division) : 2/3 la force de l'effectif, 1/3 le passé */
@@ -2925,7 +2964,10 @@ function solderObjectif(S,T,rangFinal,AR){const g=G(S,T),o=g.objPres;if(!o||o.s!
   if(rangFinal<=o.rang){T.or+=prime;T.pop=clamp((T.pop||50)+5,5,100);res={ok:true,txt:o.txt,rang:rangFinal,prime}}
   else if(rangFinal>o.rang+2){T.pop=clamp((T.pop||50)-5,5,100);res={ok:false,txt:o.txt,rang:rangFinal,furieux:true}}
   else res={ok:false,txt:o.txt,rang:rangFinal};
-  if(o.defi){const d=o.defi;res.txt=o.txt0||res.txt;res.defi={ok:!!(d.v>=d.n),nom:d.nom,v:d.v,n:d.n,race:d.race,u:d.u,us:d.us}; /* t6 : u/us pour l'affichage */if(res.defi.ok){T.or+=30;T.pop=clamp((T.pop||50)+3,5,100)}}
+  if(o.defi&&o.defi.race){const d=o.defi;res.txt=o.txt0||res.txt;res.defi={ok:!!(d.v>=d.n),nom:d.nom,v:d.v,n:d.n,race:d.race,u:d.u,us:d.us,po:30};if(res.defi.ok){T.or+=30;T.pop=clamp((T.pop||50)+3,5,100)}}
+  else if(o.defi&&DEFIS_SAISON[o.defi.k]){const d=o.defi,D=DEFIS_SAISON[d.k];if(D.sorte==='hist')d.v=valeurHist(S,T,d.k);const ok=defiReussi(S,T,d);
+    res.defi={ok,k:d.k,nom:d.nom,ico:d.ico,v:d.v||0,n:d.n,u:d.u,us:d.us,sorte:D.sorte,quoi:D.quoi,quoiS:D.quoiS,but:butDefi(d),coach:!!d.coach,rate:ok?null:D.rate,po:DEFI_PO};
+    if(ok){T.or+=DEFI_PO;T.pop=clamp((T.pop||50)+DEFI_POP,5,100);palmares(S,T,(d.ico||'🎯')+' Défi « '+d.nom+' » réussi ('+butDefi(d)+')')}}
   g.objDernier=res;return res}
 /* l'ambition d'un club humain : en solo, celle de S ; en ligue, celle de chaque ami (secrète) */
 function ambitionReussie(S,T,k){
