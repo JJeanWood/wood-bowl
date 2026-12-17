@@ -644,8 +644,30 @@ function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordi
   const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tientDans(tit,p))tit.push(p)});
   if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p)&&tientDans(tit,p));if(x)tit.push(x)});
   d.forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)});
+  if(estH(T))tournerFatigues(T,tit); /* Labo 10/10 (t5) : la compo automatique d'un club humain fait souffler les épuisés */
   tit.forEach(p=>p.titulaire=true);
 }
+/* Labo 10/10 (t5) : la rotation. Un titulaire sous FRAIS.seuil de forme laisse sa place à un remplaçant frais (≥ FRAIS.frais), du même poste
+   de préférence, si ce remplaçant vaut au moins FRAIS.ratio de ce que vaudrait le titulaire reposé (sinon on garde le titulaire, et l'alerte reste juste).
+   Le titulaire au banc regagne de la forme (+8, plus le repos à l'entraînement) et revient frais deux journées plus tard. */
+const FRAIS={seuil:50,frais:65,ratio:.72};
+function planRotation(T,tit){tit=tit.slice();const banc=T.joueurs.filter(p=>dispo(p)&&!tit.includes(p)&&!p.temp&&p.forme>=FRAIS.frais),sw=[];
+  tit.filter(p=>!p.temp&&p.forme<FRAIS.seuil).sort((a,b)=>a.forme-b.forme).forEach(p=>{const k=tit.indexOf(p);if(k<0)return;const sans=tit.filter(x=>x!==p);
+    const ok=banc.filter(q=>!tit.includes(q)&&tientDans(sans,q)&&puissance(q)>=FRAIS.ratio*somme3(p)).sort((a,b)=>(b.poste===p.poste)-(a.poste===p.poste)||puissance(b)-puissance(a));
+    if(ok.length){tit[k]=ok[0];sw.push({sort:p,entre:ok[0]})}});return{tit,sw}}
+function tournerFatigues(T,tit){const r=planRotation(T,tit);r.sw.forEach(x=>{x.sort.entr='repos';tit[tit.indexOf(x.sort)]=x.entre})}
+/* Labo 10/10 (t5) : l'alerte « épuisé » n'est une chose À RÉGLER que s'il y a quelque chose à faire : un remplaçant frais qui vaut la place
+   (swaps), ou un épuisé qui s'entraîne au lieu de se reposer (repos). Sinon c'est une information (« il jouera fatigué, pas de remplaçant frais »). */
+function alerteFatigue(S,T){T=moiDe(S,T);const tit=onzeDe(T).tit,las=tit.filter(p=>!p.temp&&p.forme<FRAIS.seuil);if(!las.length)return null;
+  const{sw}=planRotation(T,tit),repos=las.filter(p=>p.entr&&p.entr!=='repos'&&!sw.some(x=>x.sort===p));const prenom=p=>p.nom.split(' ')[0];
+  const aRegler=sw.length>0||repos.length>0;
+  const t=sw.length?sw.map(x=>prenom(x.sort)+' (forme '+Math.round(x.sort.forme)+') peut souffler : '+prenom(x.entre)+' (forme '+Math.round(x.entre.forme)+') prendrait sa place').join(' ; ')+'.'
+    :repos.length?pl(repos.length,'épuisé')+' à l\'entraînement ('+repos.map(prenom).join(', ')+') : le repos leur rendrait de la forme.'
+    :las.map(prenom).join(', ')+(las.length>1?' jouent':' joue')+' fatigué'+(las.length>1?'s':'')+' : aucun remplaçant frais à la hauteur, le repos à l\'entraînement est déjà réglé.';
+  return{las,swaps:sw,repos,aRegler,t}}
+function appliquerRotation(S,T){T=moiDe(S,T);const a=alerteFatigue(S,T);if(!a)return 0;a.swaps.forEach(x=>{x.sort.titulaire=false;x.sort.auBanc=true;x.entre.titulaire=true;delete x.entre.auBanc;x.sort.entr='repos'});a.repos.forEach(p=>{p.entr='repos'});return a.swaps.length+a.repos.length}
+/* la compo et l'entraînement du coach (bouton « Régler comme le coach », coach automatique du débutant) */
+function compoCoach(S,T){T=moiDe(S,T);T.joueurs.forEach(p=>{if(p.temp)return;p.entr=p.forme<55?'repos':(typeof conseilEntr==='function'?conseilEntr(p):p.entr)});choisirTitulaires(T);T.ordreLibre=false}
 function postesManquants(T){const n=compterPostes(T.joueurs.filter(p=>!p.mort));
   if(T.style&&!estH(T))return n[T.style]<(T.styleTotal?7:5)?[T.style]:[]; /* un club à style recrute dans son poste */
   return POSTE_IDS.filter(po=>n[po]<MIN_POSTE[po])}
@@ -1963,7 +1985,8 @@ function reglagesConseilles(S,T){T=moiDe(S,T);const g=G(S,T),rc=g&&g.rapport,e=r
   const rcOk=rc&&rc.conseil&&e&&rc.adv===e.adv;
   const consigne=(rcOk&&rc.conseil)||(e&&e.consigne&&e.consigne.k)||'normal';
   let effectif=null;try{effectif=solutionEffectif(S,T)}catch(x){effectif=null}
-  return{tactique,consigne,source:rc&&rc.tacConseil?'strat':'eclaireur',consSource:rcOk?'strat':e&&e.consigne?'eclaireur':null,pourquoi:e&&e.consigne?e.consigne.t:null,pourquoiCourt:e&&e.consigne?e.consigne.c||null:null,effectif}}
+  let rotation=null;try{rotation=alerteFatigue(S,T)}catch(x){rotation=null}
+  return{tactique,consigne,source:rc&&rc.tacConseil?'strat':'eclaireur',consSource:rcOk?'strat':e&&e.consigne?'eclaireur':null,pourquoi:e&&e.consigne?e.consigne.t:null,pourquoiCourt:e&&e.consigne?e.consigne.c||null:null,effectif,rotation}}
 /* la consigne qu'un club joue le plus souvent (3 derniers matchs ; visible sur le terrain, donc connue de tous) */
 function habitudeConsigne(S,T){const L=(S.hist||[]).filter(h=>h.o&&(h.d===T.id||h.e===T.id)).slice(-3).map(h=>h.o[h.d===T.id?0:1].c);if(L.length<2)return null;
   const n={};L.forEach(c=>{n[c]=(n[c]||0)+1});const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return n[k]>=2?k:null}
@@ -2165,7 +2188,14 @@ function vueCoupe(S,cup,T){
 }
 /* En solo : jouerJournee(S). En ligue : jouerJournee(S,ordres), où ordres[id du club] contient les ordres de ce club
    (voir appliquerOrdres dans ligue.js) ; un club sans ordres passe en pilote automatique. */
-function jouerJournee(S,ordres){return avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres))}
+function jouerJournee(S,ordres){const r=avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres));try{coachEntreMatchs(S)}catch(e){}return r}
+/* Labo 10/10 (t5) : le coach automatique (débutant, ou après « Régler comme le coach ») compose aussi : après chaque journée, il refait la compo
+   (rotation des épuisés) et l'entraînement, tant que l'entraîneur n'a pas retouché lui-même la compo du coach (S.compoCoach = ses titulaires). */
+const idsTit=T=>T.joueurs.filter(p=>p.titulaire&&!p.temp).map(p=>p.id).sort((a,b)=>a-b).join(',');
+function coachEntreMatchs(S){if(!S||S.multi||S.enLigue||!S.coachAuto||S.fini)return;const T=S.teams[0];if(!T)return;
+  if(S.compoCoach){const vus=new Set(S.compoCoach.split(',').map(Number)),now=T.joueurs.filter(p=>p.titulaire&&!p.temp);
+    if(now.some(p=>!vus.has(p.id)))return} /* un titulaire que le coach n'avait pas choisi : l'entraîneur a pris la main */
+  compoCoach(S,T);S.compoCoach=idsTit(T)}
 function jouerJournee0(S,ordres){
   courant(S);
   if(S.fini||S.phase!=='saison')return null;
