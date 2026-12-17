@@ -2945,7 +2945,12 @@ function vueTuto(){const t=tutoListe()[tuto];
 const ONGLETS=[['vestiaire','Vestiaire'],['gazette','Gazette'],['ligue','Ligue'],['legendes','Légendes'],['marche','Marché'],['club','Club']];
 /* LABO : si un écran plante, on l'affiche au lieu de rester bloqué en silence */
 function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font:14px sans-serif';d.textContent='Oups, un bug ('+ou+') : '+(e&&e.message||e)+'. Fais une capture et envoie-la à Juju.';document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}catch(_){}}
-function rendre(){try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}}
+/* 17/12 (Juju) : les volets ouverts ou fermés à la main restent dans cet état quand l'écran se redessine (actualisation de la ligue toutes les 20 s, action…) */
+const VOLETS=new Map();const cleVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').trim().slice(0,30);return(d.className||'')+'|'+t};
+document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.tagName==='DETAILS')sm.parentElement._user=1},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=cleVolet(d);if(k)VOLETS.set(k,d.open)},true);
+function rendre(){try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+  try{if(VOLETS.size)document.querySelectorAll('#app details').forEach(d=>{const k=cleVolet(d);if(k&&VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}catch(e){}}
 /* LABO : les chiffres qui roulent. Quand la caisse change, le nombre défile de l'ancienne valeur à la nouvelle (vert si ça monte, rouge si ça baisse). */
 const rouleVals={};let rouleAnims={};
 function rouler(){document.querySelectorAll('[data-roule]').forEach(el=>{const k=el.dataset.roule,v=+el.dataset.v,a=rouleVals[k];rouleVals[k]=v;
