@@ -37,10 +37,10 @@ const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,e
 const RACES={
   humain:{nom:'Humain',pl:'Humains',base:{f:50,v:50,t:50},atout:"Bosseurs : progressent plus vite à l'entraînement.",faible:"Aucun don particulier : ni très forts, ni très rapides.",pouvoir:"Polyvalents : chaque humain titulaire renforce un peu l'attaque et la défense. Médiateurs : un humain apaise les rivalités entre peuples.",allies:['nain','elfe'],rivaux:[]},
   orque:{nom:'Orque',pl:'Orques',base:{f:70,v:44,t:36},atout:'Cogneurs nés : leurs charges blessent plus souvent, et chaque orque titulaire intimide l\'adversaire.',faible:"Indisciplinés : l'arbitre les remarque plus souvent.",pouvoir:'',allies:['gobelin'],rivaux:['nain']},
-  nain:{nom:'Nain',pl:'Nains',base:{f:65,v:39,t:49},atout:'Coriaces : rarement blessés, récupèrent vite, et chaque nain titulaire renforce la défense.',faible:'Lents : peu dangereux balle en main.',pouvoir:'',allies:['humain','halfelin'],rivaux:['orque','gobelin']},
+  nain:{nom:'Nain',pl:'Nains',base:{f:64,v:39,t:48},atout:'Coriaces : rarement blessés, récupèrent vite, et chaque nain titulaire renforce la défense.',faible:'Lents : peu dangereux balle en main.',pouvoir:'',allies:['humain','halfelin'],rivaux:['orque','gobelin']},
   elfe:{nom:'Elfe',pl:'Elfes',base:{f:32,v:59,t:61},atout:"Virtuoses : les meilleurs passeurs et coureurs-nés du royaume.",faible:'Délicats : ils se blessent facilement.',pouvoir:'',allies:['humain'],rivaux:['elfenoir']},
   elfenoir:{nom:'Elfe noir',pl:'Elfes noirs',base:{f:42,v:58,t:52},atout:'Cruels : leurs coups visent le meilleur joueur adverse.',faible:"Sournois mais repérés : l'arbitre les surveille.",pouvoir:'',allies:['gobelin'],rivaux:['elfe']},
-  gobelin:{nom:'Gobelin',pl:'Gobelins',base:{f:31,v:66,t:49},atout:'Fourbes : tentent des buts en douce.',faible:'Petits : un coup bien placé les envoie à l\'infirmerie.',pouvoir:'',allies:['orque','elfenoir'],rivaux:['nain']}
+  gobelin:{nom:'Gobelin',pl:'Gobelins',base:{f:31,v:65,t:48},atout:'Fourbes : tentent des buts en douce.',faible:'Petits : un coup bien placé les envoie à l\'infirmerie.',pouvoir:'',allies:['orque','elfenoir'],rivaux:['nain']}
 };
 /* LABO (08/12) : les halfelins, petits cuisiniers. Sans rivaux ni alliés : tout le monde les aime, personne ne les craint. */
 /* 15/12 (décision de Juju) : un seul Labo, et ce qui est EN PAUSE ou EN ESSAI.
@@ -382,7 +382,7 @@ const TACTIQUES={
   sol:{nom:'Jeu au sol',court:'Au sol',desc:'+5 % en attaque si vous alignez 2 coureurs ou plus. Vos coureurs marquent presque tous les buts, mais ce sont eux qui prennent les coups.',att:1.05,cond:x=>x.Coureur>=2,bat:'contre'},
   aerien:{nom:'Jeu aérien',court:'Aérien',desc:'+5 % en attaque si vous alignez un passeur. Presque tous vos buts viennent d\'une passe : si le passeur est marqué ou sort, ça se voit.',att:1.05,cond:x=>x.Passeur>=1,bat:'mur'},
   pressing:{nom:'Pressing',court:'Pressing',desc:'+3 % en attaque et en défense, on récupère le ballon haut. Mais plus de fautes et de cartons, et des joueurs épuisés.',att:1.03,def:1.03,bat:'aerien'},
-  mur:{nom:'Mur défensif',court:'Mur',desc:'+10 % en défense, −10 % en attaque, et une attaque adverse sur cinq se casse les dents sans pouvoir tirer. Peu de buts : idéal pour tenir un plus fort que soi.',att:.9,def:1.10,bat:'sol'},
+  mur:{nom:'Mur défensif',court:'Mur',desc:'+8 % en défense, −10 % en attaque, et une attaque adverse sur cinq se casse les dents sans pouvoir tirer. Peu de buts : idéal pour tenir un plus fort que soi.',att:.9,def:1.08,bat:'sol'},
   contre:{nom:'Contre-attaque',court:'Contre',desc:'+3 % en défense, −2 % en attaque. Chaque attaque adverse ratée peut lancer un contre éclair à l\'autre bout du terrain.',att:.98,def:1.03,bat:'pressing'}
 };
 const TACTIQUE_IDS=Object.keys(TACTIQUES);
@@ -471,7 +471,7 @@ const SCHEMAS={
     surnom:'le Grand Bazar',test:P=>nbR(P,'chaos')>=2||new Set(P.filter(p=>!p.temp).map(p=>p.race)).size>=4,rumeur:'Quatre peuples sur un même terrain : on dit que même l\'entraîneur ne sait pas comment ils vont jouer.'},
   orchestre:{profil:{style:'Tacticien',puiss:4,diff:4,hasard:2},moment:'tout',nom:'L\'Orchestre',court:'Orchestre',cond:'un seul vrai passeur (note de poste 60 ou plus) et 3 coureurs titulaires',genre:'offensive',embleme:'orchestre',couleur:'#d9a520',
     desc:'Le crescendo : toutes les balles passent par le passeur.',
-    paliers:['+2 % en attaque, et +5 % de plus à chaque passe décisive (jusqu\'à 4 fois).','Chaque passe décisive donne aussi plus de ballons.','Votre passeur ne peut plus être marqué ni ciblé.'],
+    paliers:['+1 % en attaque, et +4 % de plus à chaque passe décisive (jusqu\'à 4 fois).','Chaque passe décisive donne aussi plus de ballons.','Votre passeur ne peut plus être marqué ni ciblé.'],
     prix:'Si le passeur sort, −15 %.',parade:'Marquer le passeur, ou le cibler.',fx:{orchestre:1},bats:['contre'],faible:['pressing'],
     surnom:'l\'Orchestre',test:P=>{const Q=P.filter(p=>!p.temp&&p.poste==='Passeur');return Q.length===1&&notePoste(Q[0])>=60&&nbP(P,'Coureur')>=3},rumeur:'Un seul grand passeur et trois coureurs : on dit que plus le match avance, plus la musique s\'accélère.'},
   cousins:{profil:{style:'Fourbe',puiss:4,diff:5,hasard:3},moment:'tout',nom:'Les Cousins Ennemis',court:'Cousins',cond:'2 elfes et 2 elfes noirs titulaires',genre:'fourbe',embleme:'cousins',couleur:'#5a7ab0',
@@ -1198,7 +1198,7 @@ function notes(c,rec){
     if(fx.ballet)ta*=1+.02*(c.lectures||0);
     if(fx.belier)ta*=ph<=1?1.16:ph>=6?.88:1;
     if(fx.curee&&c.st){const v=Math.min(4,c.st.blInfl);ta*=1+(sn>=2?.08:.07)*v;td*=.97}
-    if(fx.orchestre){ta*=1.02*(1+.05*Math.min(4,c.pdec||0)); /* Labo 10/10 tour 2 : 1,04 et +7 % par passe décisive → 1,02 et +5 % (58-59 % de victoires, hors cible) */if(!P.some(p=>pj(p)==='Passeur'))ta*=.85}
+    if(fx.orchestre){ta*=1.005*(1+.04*Math.min(4,c.pdec||0)); /* t5 : 1,02 et +5 % → 1,005 et +4 % (57,9 % mesurés) */ /* Labo 10/10 tour 2 : 1,04 et +7 % par passe décisive → 1,02 et +5 % (58-59 % de victoires, hors cible) */if(!P.some(p=>pj(p)==='Passeur'))ta*=.85}
     if(fx.verrou&&c.adv){if(dSc>0||(dSc===0&&ph>=6&&sn>=2))ta*=.7;else td*=1.02}
     if(fx.septieme){const b=Math.min(3,c.butsSept||0);ta*=1+(c.dom?1:.5)*(sn>=2?.05:.04)*b;if(sn>=3&&ph>=6&&dSc===-1)ta*=1.10}
     if(fx.commando)ta*=c.blitzFin!=null&&ph<=c.blitzFin?1.35:.97;
@@ -1279,7 +1279,7 @@ const attTir=(att,def)=>def*Math.pow(att/def,MATCH_K.comp); /* avant : bruit ±4
 /* Labo 10/10 : les consignes ont un effet net sur le match ET un prix lisible.
    Brutal : l'adversaire hésite (−intim en attaque), mais ça répond (riposte : ses charges sont plus fréquentes), plus de cartons, fatigue en plus.
    Prudent : on ferme et on se ménage (moins de fatigue, moins de coups reçus), mais on attaque moins. */
-const CONS_K={prudIntim:0,intim:.98,intimFrag:.045,intimDur:.03,intimMin:.88,intimMax:1.10,prudMene:1.35,prudAttMene:.96,prudEsquive:1.18,prudArb:3.5,brutCoup:.24,brutMult:1.25,riposte:1.2,fatBrutal:5,fatPrudent:-5,prudProt:.65,vuBrutal:.30,prudAtt:.86,prudDef:1.04,brutRage:1.12,brutDef:.92,prudDurs:.93};
+const CONS_K={prudIntim:0,intim:.98,intimFrag:.045,intimDur:.03,intimMin:.88,intimMax:1.10,prudMene:1.28,prudAttMene:.96,prudEsquive:1.13,prudArb:3.5,brutCoup:.24,brutMult:1.25,riposte:1.2,fatBrutal:5,fatPrudent:-5,prudProt:.65,vuBrutal:.30,prudAtt:.86,prudDef:1.04,brutRage:1.12,brutDef:.92,prudDurs:.93};
 /* Labo 10/10 (tour 2) : l'intimidation dépend de ceux qu'on veut intimider. Elfes, gobelins, halfelins et joueurs « en verre » hésitent ;
    nains et orques ne bronchent pas ; une équipe prudente, qui ne cherche pas le contact, hésite moitié moins. */
 const FRELE=p=>p.race==='elfe'||p.race==='gobelin'||p.race==='halfelin'||p.trait==='verre',DUR=p=>p.race==='nain'||p.race==='orque';
