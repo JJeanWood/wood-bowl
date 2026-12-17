@@ -36,6 +36,13 @@ Matchs simulés, gazette « L'Écho du Gourdin », portraits façon cartes de ba
 ### À faire plus tard
 Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; autres fêtes ; retours de fin de saison (rattrapage, économie, équilibre des peuples) ; découper `jeu.js` (trop gros, coûteux à relire).
 
+## Nuit « Labo 10/10 » (17/12) — branche `labo-10`
+- Branche `labo-10` partie de `main` (la branche `labo` d'origine n'est pas touchée). Artefact du Labo = `labo-10` + `multijoueur/config.js` neutralisé. « Passe-le dans l'appli » = fusionner `labo-10` dans `main` (après téléchargement de la ligue et `test_bascule`).
+- Comptes rendus par tour dans `labo10/*.md` (moteur, interface, gazette, ligue, finition). Tests ajoutés : `test_tribune`, `test_pourquoi`, `test_plans_visibles`.
+- Décisions de Juju du 17/12 : les plans de chacun restent visibles APRÈS le match (le stratège les apprend) ; seule la gazette ne nomme pas le plan d'un ami. Paris de taverne en po : voulus. « En feu » : à garder. Pas de défi lié au peuple (équipes mixtes) → défi de saison au choix (3 sur 13).
+- Squelettes : `img/mv/*.jpg` tirés des vraies cartes (modèle edit + carte de référence), `SQUELETTES_PRETS=true` dans le Labo.
+- Nouveau fichier `effets.js` (petits effets, interrupteur « Animations »).
+
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
 - `ligue.js` : ligue entre amis (draft, enchères, marché commun, ordres, pilote automatique, vue de chaque joueur). Utilisé par le serveur ; pas chargé par `index.html`.
