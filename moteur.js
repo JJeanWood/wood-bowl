@@ -16,16 +16,16 @@ const pick=a=>a[Math.floor(R()*a.length)];
 const U=(a,b)=>a+R()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pl=(n,mot,mots)=>n+' '+(Math.abs(n)>1?(mots||mot+'s'):mot);
-/* t5 : jamais de compteur à 0 dans un texte : nb(0,…) donne « aucun … » */
-const nb=(n,mot,mots,aucun)=>n?pl(n,mot,mots):(aucun||'aucun '+mot);
-/* Labo 10/10 (t5) : la typographie des textes générés. propre() élide (de un → d'un, de Le → du, à Les → aux, que il → qu'il),
+/* t5 : jamais de compteur à 0 dans un texte : nbTxt(0,…) donne « aucun … » */
+const nbTxt=(n,mot,mots,aucun)=>n?pl(n,mot,mots):(aucun||'aucun '+mot);
+/* Labo 10/10 (t5) : la typographie des textes générés. typoFr() élide (de un → d'un, de Le → du, à Les → aux, que il → qu'il),
    et met une majuscule en début de phrase (« un stagiaire » devient « Un stagiaire » après un point). deNom/aNom pour accoler un nom. */
 const VOY='AEÉÈÊIÎOÔUÛYaeéèêiîoôuûy';
 const elid=t=>t==null?t:String(t)
   .replace(new RegExp("(^|[^\\p{L}'’])([Dd])e (L|l)es ",'gu'),'$1$2es ').replace(new RegExp("(^|[^\\p{L}'’])([Dd])e (L|l)e ",'gu'),'$1$2u ')
   .replace(new RegExp("(^|[^\\p{L}'’])([àÀ]) (L|l)es ",'gu'),(m,a,b)=>a+(b==='à'?'aux ':'Aux ')).replace(new RegExp("(^|[^\\p{L}'’])([àÀ]) (L|l)e ",'gu'),(m,a,b)=>a+(b==='à'?'au ':'Au '))
   .replace(new RegExp("(^|[^\\p{L}'’])([Dd])e (["+VOY+"])",'gu'),"$1$2'$3").replace(new RegExp("(^|[^\\p{L}'’])([Qq])ue (["+VOY+"])",'gu'),"$1$2u'$3");
-const propre=t=>t==null?t:elid(t).replace(/^(\s*[«"(]?\s*)(\p{Ll})/u,(m,a,b)=>a+b.toUpperCase()).replace(/([.!?…] +[«"(]?\s*)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
+const typoFr=t=>t==null?t:elid(t).replace(/^(\s*[«"(]?\s*)(\p{Ll})/u,(m,a,b)=>a+b.toUpperCase()).replace(/([.!?…] +[«"(]?\s*)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
 const deNom=n=>elid('de '+n);
 const aNom=n=>elid('à '+n);
 const maj1=t=>t?String(t).replace(/^(\s*)(\p{Ll})/u,(m,a,b)=>a+b.toUpperCase()):t;
@@ -1812,7 +1812,7 @@ function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='
     if(W==null&&ouv&&eg&&ouv.c!==eg.c)add('ouverture',4,ouv.c,(ouv.c===i?'vous avez':'ils ont')+' même mené au score (but de '+ouv.j+' à la '+(ouv.m||1)+'e minute)',[ouv])}
   /* le réalisme et les défenses (toujours disponibles pour un nul) */
   if(W==null){const sa=res.st[i]||{},sb=res.st[o]||{},oa=sa.occ||0,ob=sb.occ||0;
-    if(!buts.length&&want==null)add('defense',4,null,'les deux défenses ont tout fermé ('+nb(oa+ob,'occasion','occasions','aucune occasion')+' en tout)');
+    if(!buts.length&&want==null)add('defense',4,null,'les deux défenses ont tout fermé ('+nbTxt(oa+ob,'occasion','occasions','aucune occasion')+' en tout)');
     add('realisme',3,o,(res.score[i]?'vous n\'avez marqué que '+pl(res.score[i],'but')+' sur '+pl(oa,'occasion'):(oa?'leur défense a tenu ('+pl(oa,'occasion')+' pour vous, aucune au fond)':'leur défense ne vous a laissé aucune occasion')));
     add('realisme',3,i,(res.score[o]?'ils n\'ont marqué que '+pl(res.score[o],'but')+' sur '+pl(ob,'occasion'):(ob?'votre défense a tenu ('+pl(ob,'occasion')+' pour eux, aucune au fond)':'votre défense ne leur a laissé aucune occasion')))}
   const ok=L.filter(f=>want==null?true:f.pour===want);ok.sort((x,y)=>y.p-x.p);return ok[0]||null}
@@ -1901,10 +1901,10 @@ function expliquerMatch(S,res,i){
       :pRes>=.3?(vic?'Victoire':'Défaite')+' : on vous la donnait '+pr+' fois sur 100'
       :(vic?(pRes<.18?'Exploit':'Victoire arrachée'):(pRes<.18?'Coup du sort':'Défaite contre le cours du jeu'))+' : on ne vous la donnait que '+pr+' fois sur 100')
       +(fait?' ; '+fait.t:'')+'.'}
-  /* Labo 10/10 (t5) : toute la typographie passe par propre() (élisions, majuscule en tête de phrase) ; fait.phrase = le fait seul, en phrase */
-  fac.forEach(f=>{f.t=propre(f.t)});pend.forEach(x=>{x.t=propre(x.t)});verdict=propre(verdict);phrase=propre(phrase);
-  if(fait){fait.t=elid(fait.t);fait.phrase=propre(fait.t)+'.';fait.sens=fait.pour==null?0:fait.pour===i?1:-1;fait.titre=r==='n'?(att==='v'?'decevant':att==='d'?'arrache':'proches'):r}
-  return{v:Math.round(ch.v*100),n:Math.round(ch.n*100),d:Math.round(ch.d*100),fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:propre(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
+  /* Labo 10/10 (t5) : toute la typographie passe par typoFr() (élisions, majuscule en tête de phrase) ; fait.phrase = le fait seul, en phrase */
+  fac.forEach(f=>{f.t=typoFr(f.t)});pend.forEach(x=>{x.t=typoFr(x.t)});verdict=typoFr(verdict);phrase=typoFr(phrase);
+  if(fait){fait.t=elid(fait.t);fait.phrase=typoFr(fait.t)+'.';fait.sens=fait.pour==null?0:fait.pour===i?1:-1;fait.titre=r==='n'?(att==='v'?'decevant':att==='d'?'arrache':'proches'):r}
+  return{v:Math.round(ch.v*100),n:Math.round(ch.n*100),d:Math.round(ch.d*100),fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
 }
 
 /* ---------- Labo 10/10 : l'éclaireur et le bilan du plan ----------
@@ -2052,11 +2052,11 @@ function bilanPlan(S,res,i){if(!res||!res.tactique)return null;const o=1-i,t=res
   if(res.duel&&res.duel[i]){L.push('Votre '+nomT.toLowerCase()+' contrait '+nomU+' : +'+pct+' % en attaque et en défense pour vous.');s+=2}
   else if(res.duel&&res.duel[o]){L.push(majInit(nomU)+' contrait votre '+nomT.toLowerCase()+' : +'+pct+' % pour eux.');s-=2}
   const buts=res.ev.filter(e=>e.c===i&&(e.k==='but'||e.k==='penalty'||e.k==='douce'));
-  if(t==='contre'){const n=st.eclairs||0,b=st.butsEclair||0;if(n)L.push('Contre éclair : '+pl(n,'contre lancé','contres lancés')+', '+nb(b,'but','buts')+'.');else L.push('Ils ont peu attaqué : votre contre-attaque n\'a pas trouvé d\'espace.');s+=b-(n?0:.5)}
+  if(t==='contre'){const n=st.eclairs||0,b=st.butsEclair||0;if(n)L.push('Contre éclair : '+pl(n,'contre lancé','contres lancés')+', '+nbTxt(b,'but','buts')+'.');else L.push('Ils ont peu attaqué : votre contre-attaque n\'a pas trouvé d\'espace.');s+=b-(n?0:.5)}
   if(t==='sol'){const bc=buts.filter(e=>e.poste==='Coureur').length,bl=res.ev.filter(e=>e.c===o&&['blesse','grave','mort'].includes(e.k)&&e.vposte==='Coureur').length;L.push('Au sol : '+(bc?pl(bc,'but','buts')+' de vos coureurs':'vos coureurs n\'ont pas marqué')+(bl?', mais '+pl(bl,'coureur','coureurs')+' sorti'+(bl>1?'s':'')+' sur blessure (au sol, on prend les coups)':'')+'.');s+=bc*.7-bl*.7}
   if(t==='aerien'){const bp=buts.filter(e=>e.p).length;L.push('Par les airs : '+(bp?pl(bp,'but','buts')+' sur une passe de vos passeurs':'aucun but sur une passe de vos passeurs')+'.');s+=bp*.6}
   if(t==='pressing'){const cj=res.ev.filter(e=>e.c===i&&e.k==='jaune').length;L.push('Le pressing a récupéré des ballons haut'+(cj?', au prix de '+pl(cj,'carton jaune','cartons jaunes'):'')+'. Vos joueurs finissent épuisés.');s+=.3-cj*.3}
-  if(t==='mur'){L.push(res.score[o]<=1?'Le mur a tenu : '+nb(res.score[o],'but encaissé','buts encaissés')+'.':'Le mur a cédé '+res.score[o]+' fois.');s+=res.score[o]<=1?1:-1}
+  if(t==='mur'){L.push(res.score[o]<=1?'Le mur a tenu : '+nbTxt(res.score[o],'but encaissé','buts encaissés')+'.':'Le mur a cédé '+res.score[o]+' fois.');s+=res.score[o]<=1?1:-1}
   if(u==='contre'&&(so.butsEclair||0))L.push('Attention : '+pl(so.butsEclair,'but encaissé','buts encaissés')+' en contre éclair, après vos attaques manquées.');
   const c=res.consigne[i],co=res.consigne[o];
   if(c==='brutal'){const bi=res.ev.filter(e=>e.c===i&&['blesse','grave','mort'].includes(e.k)).length,bs=res.ev.filter(e=>e.c===o&&['blesse','grave','mort'].includes(e.k)).length,cr=res.ev.filter(e=>e.c===i&&(e.k==='jaune'||e.k==='rouge'||e.k==='rouge2')).length;
@@ -3012,7 +3012,7 @@ const vestActif=S=>S.saison>=2||!!S.laboHapp;
 const jVest=T=>T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.mercenaire&&!p.pret);
 const ieV=(p,M,f)=>p.sexe==='f'?f:M;
 const camar=(p,d)=>{if(p.h&&typeof p.h.k==='number')p.h.k=clamp(p.h.k+d,1,99)};
-const echo=(g,t)=>{(g.vestEcho=g.vestEcho||[]).push(propre(t))};
+const echo=(g,t)=>{(g.vestEcho=g.vestEcho||[]).push(typoFr(t))};
 const VEST={
   offre:{titre:"L'offre du siècle",cond:(S,T)=>clubsIA(S).length&&jVest(T).length>NB_TIT,cree(S,T){
     const p=jVest(T).filter(x=>x.offreS!==S.saison).sort((a,b)=>valeur(b)-valeur(a))[0];if(!p)return null;
