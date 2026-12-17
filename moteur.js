@@ -1669,7 +1669,8 @@ function simMatch(S,TA,TB,opts){_S=S;
    On compare les deux camps famille par famille, on traduit chaque écart en points de chances de victoire
    (courbe mesurée sur 6 660 matchs simulés), puis on ajoute ce qui s'est passé pendant le match et une leçon. */
 const sigm=x=>1/(1+Math.exp(-x));
-const chancesZ=z=>{const v=sigm(-.47+6.2*z),d=sigm(-.47-6.2*z);return{v,d,n:Math.max(0,1-v-d)}};
+const chancesZ=z=>{const a=Math.abs(z),zz=Math.sign(z)*(a<.25?a:.25+(a-.25)*.4); /* 17/12 (Juju) : au-delà de ~75 %, la courbe était trop sûre d'elle (88 % annoncés pour 75 % réels) */
+  const v=sigm(-.47+6.2*zz),d=sigm(-.47-6.2*zz);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',reliques:'Les reliques de Krom',consigne:'La consigne',casque:'Le Casque de Krom',bonus:'Le bonus du jour'};
