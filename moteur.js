@@ -3450,7 +3450,10 @@ if(typeof module!=='undefined')module.exports={};
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
 function optsAdvPronostic(S,adv,M){
-  const rap=G(S,moiDe(S,M)).rapport;const o=S.opts&&S.opts[adv.id]?Object.assign({},S.opts[adv.id]):optsIA(S,adv.id,moiDe(S,M).id);
+  const rap=G(S,moiDe(S,M)).rapport;const connu=!!(S.opts&&S.opts[adv.id]);const o=connu?Object.assign({},S.opts[adv.id]):optsIA(S,adv.id,moiDe(S,M).id);
+  /* 17/12 (Juju) : en ligue, on ne connaît pas les ordres d'un ami : la barre de chances envisage tous ses plans et toutes ses consignes,
+     au lieu de supposer qu'il jouera comme l'ordinateur (c'est ce qui donnait des 85 % trop sûrs d'eux) */
+  if(!connu&&typeof estH==='function'&&estH(adv)){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
   /* la barre de chances croit le stratège à hauteur de sa confiance */
   if(rap&&rap.adv===adv.id&&R()<(rap.conf||0)){if(rap.tacPrediction)o.tactique=rap.tacPrediction;o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
   return o;
