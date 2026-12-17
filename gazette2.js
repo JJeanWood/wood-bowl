@@ -386,7 +386,7 @@ const GASPARD_COEUR={
   d_large:['une raclée pareille ({s}), on la cachait à sa famille. Chez {moi}, on a joué comme un troupeau de moutons sans berger, et sans moutons.','{s}… Je cherche encore un point positif chez {moi}. Ah si : la pluie n\'est pas venue.','{s} : j\'ai cru que le tableau d\'affichage avait le hoquet. Chez {moi}, il faut tout revoir, même les chaussettes.','une déroute ({s}). Chez {moi}, on a défendu comme on range un grenier : en laissant tout traîner.']};
 const GASPARD_DETAIL={
   heros:['Mention à {h}, qui jouait comme mon grand-oncle : vite, fort et sans demander la permission.','{h} mérite sa chope : un match à l\'ancienne.','Je tire mon chapeau à {h}. Enfin, je le tirerais si on ne me l\'avait pas volé à la mi-temps.','{h} a joué comme on jouait avant : avec le cœur, les coudes et un peu les dents.','Un mot pour {h} : bravo. Deux mots : bravo, gamin.','{h}, si tu me lis : ma fille est célibataire.'],
-  casse:['Et {c} sur civière : de mon temps, on appelait ça une petite soirée.','Avec {c} sur le carreau, l\'infirmerie va devoir pousser les murs.','{c} sorti sur civière : les brancardiers ont fait des heures supplémentaires.','Et {c} à l\'infirmerie. Le kiné m\'a dit qu\'il n\'avait plus de bandes. Il lui reste de la ficelle.','{c} évacué : je souhaite un prompt rétablissement, et une meilleure défense.'],
+  casse:['Et {c} sur civière : de mon temps, on appelait ça une petite soirée.','Avec {c} sur le carreau, l\'infirmerie va devoir pousser les murs.','{c} sorti{x} sur civière : les brancardiers ont fait des heures supplémentaires.','Et {c} à l\'infirmerie. Le kiné m\'a dit qu\'il n\'avait plus de bandes. Il lui reste de la ficelle.','{c} évacué{x} : je souhaite un prompt rétablissement, et une meilleure défense.'],
   calme:['Pas un blessé : on se ramollit, je vous le dis.','Aucun blessé, aucun scandale : à mon âge, le cœur ne tient plus ces émotions-là… ni leur absence.','Pas une civière de tout le match. Les brancardiers ont joué aux osselets.','Zéro blessé. De mon temps, on aurait remboursé les billets.','Un match propre. Trop propre. Je me méfie.']};
 const HOROSCOPE=[
   'Une rencontre importante vous attend. Probablement un poteau.',
@@ -456,7 +456,7 @@ function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S
   const meil=(res.joueurs&&res.joueurs[i]||[]).slice().sort((a,b)=>b.note-a.note)[0];
   const sortis=(res.ev||[]).filter(e=>['blesse','grave','mort'].includes(e.k)).map(e=>e.j).filter(Boolean);
   const mi=n=>String(n).replace(/^(Les|La|Le) /,m=>m.toLowerCase());
-  const rem=t=>t.replace(/\{Moi\}/g,M.court).replace(/\{moi\}/g,mi(M.court)).replace(/\{Eux\}/g,A.court).replace(/\{eux\}/g,mi(A.court)).replace(/\{s\}/g,s).replace(/\{h\}/g,meil?meil.nom.split(' ')[0]:'le capitaine').replace(/\{c\}/g,sortis.length>1?sortis.length+' joueurs':(sortis[0]||'').split(' ')[0]);
+  const rem=t=>t.replace(/\{Moi\}/g,M.court).replace(/\{moi\}/g,mi(M.court)).replace(/\{Eux\}/g,A.court).replace(/\{eux\}/g,mi(A.court)).replace(/\{s\}/g,s).replace(/\{h\}/g,meil?meil.nom.split(' ')[0]:'le capitaine').replace(/\{c\}/g,sortis.length>1?sortis.length+' joueurs':(sortis[0]||'').split(' ')[0]).replace(/\{x\}/g,sortis.length>1?'s':''); /* t7 : « 4 joueurs évacués » */
   let coeur=rem(gzTire(S,'gc'+r+moi,GASPARD_COEUR[r],rg));
   const det=sortis.length?gzTire(S,'gdc'+moi,GASPARD_DETAIL.casse,rg):meil&&rg()<.6?gzTire(S,'gdh'+moi,GASPARD_DETAIL.heros,rg):gzTire(S,'gdk'+moi,GASPARD_DETAIL.calme,rg);
   const debut=/^(un|une) /.test(coeur)?'De mon temps, ':gzTire(S,'gdeb'+moi,GASPARD_DEBUT,rg); /* son tic : « de mon temps » devant les souvenirs */
@@ -879,7 +879,7 @@ const gzG=p=>p&&p.sexe==='f';
 function gzTire(S,cat,pool,r){const M=S.memoG||(S.memoG={});const vus=M[cat]||(M[cat]=[]);let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));
   if(!L.length){const der=vus[vus.length-1];vus.length=0;L=pool.map((_,k)=>k).filter(k=>k!==der);if(!L.length)L=[0]}const k=L[Math.floor(r()*L.length)];vus.push(k);return pool[k]}
 const GZ_COUP_OK=['Aucun blessé chez vous : tout le monde rentre entier.','Pas un bobo chez vous : l\'infirmier a fait des mots croisés.','Personne sur civière chez vous. Les brancardiers s\'ennuient.','Tout le monde rentre sur ses deux jambes. C\'est rare, profitez-en.','Infirmerie vide après le match : le kiné rentre tôt.'];
-const GZ_COUP_OK2=['Pas de nouveau blessé chez vous. L\'infirmerie garde ses pensionnaires : {N}.','Personne de plus sur civière. À l\'infirmerie, on attend toujours le retour de {N}.','Aucun nouveau bobo. Le kiné, lui, a toujours du travail : {N}.'];
+const GZ_COUP_OK2=['Pas de nouveau blessé chez vous. L\'infirmerie ne désemplit pas pour autant : {N}.','Personne de plus sur civière. À l\'infirmerie, on attend toujours le retour de {N}.','Aucun nouveau bobo. Le kiné, lui, a toujours du travail : {N}.'];
 const GZ_COURT={
   talent:['vos titulaires étaient plus forts','leurs titulaires étaient plus forts'],
   forme:['vos joueurs avaient plus de jambes','vos joueurs manquaient de fraîcheur'],
@@ -947,7 +947,7 @@ function gzBref(S,res,i,pq,choix){
   else if(cr.length)coup={k:'cr',t:cr[0].nom+' a été expulsé'+(cr[0].sexe==='f'?'e':'')+(cr.length>1?', avec '+pl(cr.length-1,'autre','autres'):'')+'.'};
   else{/* Labo 10/10 (t4) : pas de nouveau blessé, mais l'infirmerie n'est pas forcément vide */
     const restent=(M.joueurs||[]).filter(q=>!q.mort&&!q.temp&&(q.blesse||0)>0);
-    coup=restent.length?{k:'ok',t:gzTire(S,'coupOk2',GZ_COUP_OK2,hasardDe('coupok',S.saison,S.jour,M.id)).replace('{N}',restent.length>1?pl(restent.length,'pensionnaire'):restent[0].nom)}
+    coup=restent.length?{k:'ok',t:gzTire(S,'coupOk2',GZ_COUP_OK2,hasardDe('coupok',S.saison,S.jour,M.id)).replace('{N}',restent.length>3?pl(restent.length,'blessé'):restent.length>1?restent.slice(0,-1).map(p=>p.nom.split(' ')[0]).join(', ')+' et '+restent[restent.length-1].nom.split(' ')[0]:restent[0].nom).replace(/\bde ([AEIOUYÉÈÊÂÎÔ][a-zà-ÿ])/g,'d\'$1')} /* t7 : plus de « pensionnaires : 2 pensionnaires » */
       :{k:'ok',t:gzTire(S,'coupOk',GZ_COUP_OK,hasardDe('coupok',S.saison,S.jour,M.id))}}
   let plan=null;try{if(typeof pourquoiPlan==='function'){const x=pourquoiPlan(S,res,i);plan=typeof x==='string'?x:x&&x.t?x.t:null}}catch(e){plan=null}
   const ch=choix||[],pos=ch.filter(c=>c[0]==='+').length,neg=ch.filter(c=>c[0]==='−').length;
