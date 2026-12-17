@@ -153,7 +153,7 @@ const POSTES={
   Coureur:{pl:'Coureurs',court:'COU',mod:{f:-5,v:13,t:-4},role:"Porte la balle et marque la plupart des buts. Vit de sa vitesse."},
   Passeur:{pl:'Passeurs',court:'PAS',mod:{f:-8,v:-3,t:13},role:"Fait jouer les autres : sans lui, l'attaque tourne en rond. Vit de son adresse."},
   /* LABO : le gros du milieu. Un seul sert à la fois ; personne n'est obligé d'en avoir un. */
-  Pilier:{pl:'Piliers',court:'PIL',mod:{f:19,v:-15,t:-12},role:"Le gros du milieu de terrain. Tant qu'il est debout, il encaisse les coups destinés à vos passeurs et ouvre les côtés à vos coureurs (+10 % pour eux). Il frappe très fort. Mais il est très lent, coûte cher en salaire, et s'il sort, l'équipe s'effondre (−7 % jusqu'à la fin du match). Un seul pilier sert à la fois."}
+  Pilier:{pl:'Piliers',court:'PIL',mod:{f:19,v:-15,t:-12},role:"Le gros du milieu de terrain. Tant qu'il est debout : +4,5 points de possession (deux piliers au plus), il se jette devant les coups destinés à ses coéquipiers (même les coups visés, parfois) et les encaisse d'un cran moins grave, ses coéquipiers fatiguent 15 % moins vite, et il ouvre les côtés à vos coureurs (+10 % pour eux). Il frappe très fort. Mais il est très lent, et s'il sort, l'équipe s'effondre (−7 % jusqu'à la fin du match). À trois piliers, ils se marchent dessus."} /* 17/12 (étape 3) : la refonte du pilier (labo10/pilier.md) */
 };
 const POSTE_IDS=['Cogneur','Coureur','Passeur','Pilier'];
 /* les quatre postes de base : ceux qui comptent pour les styles et pour « il vous manque un… » */
@@ -263,7 +263,7 @@ const somme3=p=>p.f+p.v+p.t;
 const marge=p=>Math.max(0,Math.round(STATS.reduce((s,k)=>s+(p.cap[k]-p[k]),0)/STATS.length));
 const valeurBase=p=>somme3(p)/5+(p.sp||0)/15+(p.trait==='vedette'?4:0)+3*(p.etoiles||0)-2*(p.cicatrices||0);
 const valeur=p=>Math.max(5,Math.round(valeurBase(p)+marge(p)/3));
-const salaire=p=>Math.max(1,Math.round(valeurBase(p)/9*.72*(p.trait==='vedette'?1.4:1)*(p.poste==='Pilier'?1.3:1)*(p.race==='rat'?.5:1))); /* un rat coûte la moitié */
+const salaire=p=>Math.max(1,Math.round(valeurBase(p)/9*.72*(p.trait==='vedette'?1.4:1)*(p.race==='rat'?.5:1))); /* un rat coûte la moitié */
 const etoilesPot=m=>m<=3?1:m<=7?2:m<=12?3:m<=17?4:5;
 
 /* tous les noms déjà portés dans la partie : deux joueurs ne doivent jamais s'appeler pareil.
@@ -525,6 +525,9 @@ const SCHEMAS={
 /* LABO : la roue des cinq couleurs. Chaque signature prend la couleur d'un plan de base : elle bat et craint exactement ce qu'il bat et craint.
    Le Chaos et la Lecture restent des jokers. 17/12 (étape 2, validée par Juju) : quatre signatures par sommet. */
 const FAMILLE={septieme:'sol',orchestre:'sol',pelote:'sol',belier:'sol',ballet:'contre',feinte:'contre',commando:'contre',ombres:'contre',curee:'pressing',capitaine:'pressing',banc:'pressing',pacte:'pressing',catapulte:'aerien',cousins:'aerien',nuee:'aerien',academie:'aerien',verrou:'mur',troupeau:'mur',vieillegarde:'mur',bouclier:'mur'};
+/* 17/12 (étape 3) : le pilier. Possession par pilier debout (deux au plus), coups détournés sur lui (visés / non visés), fatigue des coéquipiers */
+const PILIER_K={poss:.045,nbMax:2,proteVise:1/3,prote:.5,fatigue:.85};
+const possPilier=P=>PILIER_K.poss*Math.min(PILIER_K.nbMax,P.filter(p=>p.poste==='Pilier'&&!p.temp).length);
 /* 17/12 (étape 2) : réglages des six nouvelles signatures (mesurés : labo10/graphe.md) */
 const SIG2_K={pelotePoss:.05,pelotePoss2:.07,pelotePerd:.10,pelotePerd3:.05,peloteFat:6,feinteAtt1:.94,feinteDef1:1.06,feinteDef3:1.08,feinteAtt2:1.08,feinteAtt2b:1.10,
   capBut:.03,capBut2:.04,capSorti:.9,capSorti3:.95,capCartons:.75,bancFat:4,catIgn:.25,catIgn2:.35,catMal:1/6,catMal3:.1,boucPare:.5,boucPare2:2/3};
@@ -636,7 +639,7 @@ const ETATS=[
   {id:'nid',nom:'Le Nid',cond:'6 rats titulaires ou plus',effet:'+4 % en attaque et en défense : ils sont partout à la fois',att:1.04,def:1.04,test:x=>(x.nbRat||0)>=6},
   {id:'mine',nom:'Dette de la mine',cond:'un nain et un gobelin alignés ensemble',effet:'−4 % en défense : le nain surveille ses poches au lieu du ballon',def:.96,mal:true,rival:true,test:x=>x.r.nain&&x.r.gobelin},
   {id:'mediateur',nom:'Médiateur',cond:'un humain titulaire alors qu\'une rivalité est active',effet:"+3 % partout : l'humain calme les esprits, la rivalité pèse moitié moins",att:1.03,def:1.03,test:x=>x.r.humain&&((x.r.elfe&&x.r.elfenoir)||(x.r.nain&&x.r.orque)||(x.r.nain&&x.r.gobelin)||(x.r.rat&&x.r.halfelin))},
-  {id:'bouchon',nom:'Embouteillage',cond:'2 piliers titulaires ou plus',effet:'−6 % en attaque : ils se marchent dessus au milieu. Un seul pilier sert à la fois',att:.94,mal:true,test:x=>x.p.Pilier>=2},
+  {id:'bouchon',nom:'Embouteillage',cond:'3 piliers titulaires ou plus',effet:'−6 % en attaque : ils se marchent dessus au milieu',att:.94,mal:true,test:x=>x.p.Pilier>=3}, /* 17/12 (étape 3) : deux piliers, c'est un choix défensif, plus un embouteillage */
   {id:'sanspas',nom:'Sans passeur',cond:'aucun passeur titulaire',effet:"−8 % en attaque : personne pour distribuer",att:.92,mal:true,test:x=>!x.p.Passeur&&!x.st},
   {id:'sanscog',nom:'Sans cogneur',cond:'aucun cogneur titulaire',effet:'−10 % en défense : la porte est ouverte',def:.9,mal:true,test:x=>!x.p.Cogneur&&!x.st},
   {id:'sanscou',nom:'Sans coureur',cond:'aucun coureur titulaire',effet:'−8 % en attaque : personne pour finir les actions',att:.92,mal:true,test:x=>!x.p.Coureur&&!x.st}
@@ -1645,7 +1648,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     }
     duelPh(ph);
     const N=[notes(C[0]),notes(C[1])];
-    const pA=clamp(.5+((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)-.5)*MATCH_K.poss+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss-(C[0].possMoins||0)+(C[1].possMoins||0)+possAmis(C[0].terrain)-possAmis(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
+    const pA=clamp(.5+((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)-.5)*MATCH_K.poss+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss-(C[0].possMoins||0)+(C[1].possMoins||0)+possAmis(C[0].terrain)-possAmis(C[1].terrain)+possPilier(C[0].terrain)-possPilier(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
     const a=R()<pA?0:1,d=1-a;
     const murBloque=C[d].tactique==='mur'&&!((C[d].planOff||0)>ph)&&R()<PLAN_K.murBloc; /* Labo 10/10 : le mur repousse l'attaque avant le tir */
     const pelotePerd=!murBloque&&C[a].tactique==='pelote'&&!((C[a].planOff||0)>ph)&&R()<(C[a].sigN>=3?SIG2_K.pelotePerd3:SIG2_K.pelotePerd); /* 17/12 : la Pelote tricote, et oublie parfois de tirer */
@@ -1726,11 +1729,16 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(!vise&&!asn&&C[h].tactique==='curee'){const L=C[o].terrain.filter(p=>!C[o].terrain.some(g=>g!==p&&C[o].ordres[g.id]&&C[o].ordres[g.id].k==='garde'&&C[o].ordres[g.id].id===p.id));if(L.length)vi=pick(L)}
         /* LABO (15/12) : le chambreur attire les coups */
         if(!vise&&!asn){const ch=C[o].terrain.find(p=>p.trait==='chambreur'&&!p.temp);if(ch&&ch!==vi&&R()<TRAITS_K.chambVise)vi=ch}
+        /* 17/12 (étape 3) : La Jambe. Ce qui compte, c'est l'INTENTION de le frapper : on compte ici, sur la cible voulue, avant toute redirection
+           (garde du corps, pilier, carapace) ; un ordre de ciblage sur lui compte même si le coup part ailleurs, ou est détourné par un Bouclier. */
+        const voulu=vi,ocJ=oc&&oc.k==='cible'&&C[o].terrain.find(p=>p.id===oc.id&&p.pv==='maitre');
+        const jambe=!!(ocJ||(voulu.pv==='maitre'&&(vise||asn||ranc)));if(jambe)C[o].feu=(C[o].feu||0)+1;
         /* le garde du corps s'interpose */
         const g=C[o].terrain.find(p=>p!==vi&&C[o].ordres[p.id]&&C[o].ordres[p.id].k==='garde'&&C[o].ordres[p.id].id===vi.id);
         if(g&&R()<(asn?.25:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});vi=g;garde=true}
-        /* le pilier encaisse les coups destinés à ses passeurs */
-        if(!asn&&!vise&&!garde&&(vi.poste==='Passeur'||(vi.poste==='Coureur'&&fxPilier(C[o].terrain).protegeCou))&&R()<.6){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp);if(pil)vi=pil}
+        /* le pilier encaisse les coups destinés à ses coéquipiers */
+        /* 17/12 (étape 3) : il protège tout le monde, même des coups visés (une fois sur trois) */
+        if(!garde&&vi.poste!=='Pilier'){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp&&p!==vi);if(pil&&R()<(vise||asn||ranc?PILIER_K.proteVise:PILIER_K.prote)){if(vise||asn)ev.push({m,k:'garde',c:o,j:pil.nom,v:vi.nom,f:fr.nom,pilier:true});vi=pil}}
         /* LABO (15/12) : la super-capacité Garde du corps : même les coups ciblés sur son passeur ou sa star sont détournés une fois sur deux */
         if(!garde){const gc=C[o].terrain.find(p=>p.pv==='gardecorps'&&!p.temp&&p!==vi);if(gc){const star=C[o].terrain.filter(q=>!q.temp&&q!==gc).sort((a,b)=>puissance(b)-puissance(a))[0];
           if((vi.poste==='Passeur'||vi===star)&&R()<(asn?SUPER_K.gardeAsn:SUPER_K.garde)){ev.push({m,k:'garde',c:o,j:gc.nom,v:vi.nom,f:fr.nom});vi=gc;garde=true}}}
@@ -1738,7 +1746,6 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(tor&&tor!==vi&&!asn&&R()<LEG_K.carapaceInter){vi=tor;inter=true;ev.push({m,k:'carapace',c:o,j:tor.nom,f:fr.nom})}
         C[h].st.coups++;
         /* LABO : La Jambe déjoue l'acharnement */
-        const jambe=vi.pv==='maitre'&&(vise||asn||ranc);if(jambe)C[o].feu=(C[o].feu||0)+1;
         if(vi.pv==='maitre'&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m,true);continue}
         if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
@@ -1761,6 +1768,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(inter&&sev)sev='sonne';
         if(sev&&C[o].tactique==='bouclier'&&!((C[o].planOff||0)>ph))sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:null}[sev]; /* 17/12 : le Bouclier amortit d'un cran */
         if(vi.pv==='maitre'&&sev)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev];
+        if(sev&&vi.poste==='Pilier'&&!vi.temp)sev={mort:'grave',grave:'blesse',blesse:'sonne',sonne:'sonne'}[sev]; /* 17/12 (étape 3) : le pilier encaisse d'un cran moins grave */
         if(vi.krom&&sev)sev='sonne'; /* Krom est déjà mort */
         if(vi.pv==='maitre'&&sev==='sonne'){ev.push({m,k:'jambeRate',c:h,j:vi.nom,f:fr.nom});sev=null}
         if(vi.pv==='maitre'&&sev==='mort')sev='grave';
@@ -1834,7 +1842,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?FATIGUE.nain:FATIGUE.match)+(c.consigne==='brutal'?CONS_K.fatBrutal:c.consigne==='prudent'?CONS_K.fatPrudent:0)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='banc'?SIG2_K.bancFat:0)+(C[1-C.indexOf(c)].tactique==='pelote'?SIG2_K.peloteFat:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?FATIGUE.nain:FATIGUE.match)+(c.consigne==='brutal'?CONS_K.fatBrutal:c.consigne==='prudent'?CONS_K.fatPrudent:0)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='banc'?SIG2_K.bancFat:0)+(C[1-C.indexOf(c)].tactique==='pelote'?SIG2_K.peloteFat:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.poste!=='Pilier'&&[...c.joue].some(q=>q.poste==='Pilier'&&!q.temp)?PILIER_K.fatigue:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   /* 17/12 (étape 2) : Le Banc qui chante. Chaque remplaçant resté sur le banc boude un peu (un sur deux à partir de « Rodée ») */
   C.forEach((c,i)=>{if(c.tac0!=='banc'&&c.tactique!=='banc')return;let n=0;(c.banc||[]).forEach(p=>{if(p.temp||p.mort||c.joue.has(p))return;n++;if(c.sigN>=2&&n%2===0)return;camar(p,-1)})});
   /* LABO (12/12) : après le match, un joueur du Chaos peut encore muter (plus souvent avec la spécialité) */
