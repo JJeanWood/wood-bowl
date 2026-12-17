@@ -991,6 +991,19 @@ function texteApercu(T,p,k){const a=apercuEntr(T,p,k);return(k==='repos'||!k?'Re
 /* t7 : l'équilibre fatigue/récupération. Un match coûtait 16 de forme (nain 13) et la semaine en rendait 10 : un titulaire bien géré par défaut
    jouait toute la saison vers 61-65 de forme et la prime « fatigue » était conseillée une journée sur trois. Un match coûte 14 (nain 12), la semaine rend 12. */
 const FATIGUE={match:14,nain:12,recup:12};
+/* 17/12 (étape 3, proposition à valider par Juju) : LA VITESSE DE PROGRESSION. Les plafonds ne bougent pas ; seule la vitesse change.
+   Chaque séance a un gain ATTENDU e = base × staff/terrain × (reste / ref, au plus 1) × les bonus (humain, vedette, jeunesse, parrain, mentor,
+   philosophie, loi), multipliés entre eux au lieu de s'ajouter (+1 ici, +1 là : c'est ce qui faisait les +5 à +8). Le gain réel est e arrondi
+   au hasard (1,3 → 1 sept fois sur dix, 2 trois fois sur dix), jamais plus de PROG_K.max. Mesures : labo10/progression.md. */
+const PROG_K={on:true,base:1.5,ref:12,max:4,humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
+function gainEntr(T,p,reste,g){if(reste<=0)return{gain:0,mentor:null};const K=PROG_K;
+  let e=K.base*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0);let mentor=null;
+  if(ph==='formation'&&p.age&&p.age<=22)e*=K.formation;else if(ph==='vitrine')e*=K.vitrine;
+  if(p.trait==='vedette')e*=K.vedette;if(p.race==='humain')e*=K.humain;if(p.mentore>0)e*=K.mentore;if(loiAct()==='jeunes'&&p.age<23)e*=K.loiJeunes;
+  if(a<=22){e*=K.jeune;const m=T.joueurs.find(x=>x!==p&&!x.mort&&x.blesse===0&&(x.age||0)>=29&&x.poste===p.poste);if(m&&R()<.45){e*=K.parrain;mentor=m.nom}}
+  else if(a>=30)e*=K.age30;else if(a>=28)e*=K.age28;
+  const b=Math.floor(e);let gain=b+(R()<e-b?1:0);
+  return{gain:Math.max(0,Math.min(gain,K.max,reste)),mentor:gain>0?mentor:null}}
 function entrainer(T){
   const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup'),gue=Math.min(.8,kk(T,'prep','guerison')+INFIRM_K[nivStade(T,'infirmerie')]);
   T.joueurs.forEach(p=>{
@@ -1002,14 +1015,17 @@ function entrainer(T){
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
     if(p.espece!=='golem')p.forme=clamp(p.forme-fat,5,100);
     const reste=p.cap[e]-p[e];
-    let gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
+    let gain,pa={mentor:null};
+    if(PROG_K.on){const r=gainEntr(T,p,reste,g);gain=r.gain;pa.mentor=r.mentor}
+    else{ /* l'ancien réglage (avant le 17/12), gardé pour comparer : PROG_K.on=false */
+    gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
     {const ph=philoDe(T);if(gain&&ph==='formation'&&p.age&&p.age<=22)gain=Math.round(gain*1.35+.3);else if(gain&&ph==='vitrine')gain=Math.max(1,Math.round(gain*.75))}
     if(gain&&p.trait==='vedette')gain=Math.round(gain*1.25+(R()<.25?1:0));
     if(gain&&p.race==='humain'&&R()<.5)gain++;
     if(gain&&p.mentore>0)gain=Math.round(gain*1.5+(R()<.5?1:0));
     if(gain&&loiAct()==='jeunes'&&p.age<23)gain*=2;
     gain=Math.min(gain,reste);
-    const pa=progresAge(T,p,gain,reste);gain=pa.gain;
+    pa=progresAge(T,p,gain,reste);gain=pa.gain}
     p[e]+=gain;p.gain={k:e,n:gain};if(pa.mentor)p.gain.mentor=pa.mentor;
     if(estH(T)&&p[e]>=p.cap[e]){const n=conseilEntr(p);p.gain.max={de:e,vers:n};p.entr=n}
     if(e==='sp'&&p.race==='humain'){let n=0;STATS.forEach(k=>{if(p[k]<p.cap[k]&&R()<.35+p.sp/200){p[k]++;n++}});if(n)p.gain.tout=n}
@@ -2605,12 +2621,12 @@ function envoyerEnStage(S,k,id,T){
   const x=STAGES[k];T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
   const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
-    if(R()<.75){const g=ri(4,7),c=ri(3,6);p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
-    else{p.cap[n]=Math.min(99,p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+3);msg+=il+' a surtout découvert les tavernes du coin. +3 en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}
+    if(R()<.75){const g=PROG_K.on?ri(2,4):ri(4,7),c=ri(3,6); /* 17/12 : un stage fait gagner +2 à +4 (avant +4 à +7) ; le plafond monte pareil */p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
+    else{const g1=PROG_K.on?1:3;p.cap[n]=Math.min(99,p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+g1);msg+=il+' a surtout découvert les tavernes du coin. +'+g1+' en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}
   else{const t=R(),po=posteDon(p);
     if(t<.1&&!p.pv){p.pv=pick(superPoste(po));p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
     else if(t<.6&&!p.don){p.don=pick(donsPoste(po));msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
-    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
+    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=PROG_K.on?ri(3,5):ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
   return{ok:true,msg:msg+' '+il+' manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'.'}}
 /* LABO (17/12, idée d'un ami, validée par Juju) : LA RECONVERSION. Une fois par carrière, définitive : un stage (RECONV.mois salaires, RECONV.min po au moins),
    un match d'absence, puis RECONV.matchs matchs à apprendre le poste (−15 %, puis −11 %, −8 %, −4 %). Un mastodonte reste pilier ; personne d'autre ne devient pilier.
