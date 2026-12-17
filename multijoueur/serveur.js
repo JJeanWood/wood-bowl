@@ -78,6 +78,8 @@ const TRAINE_PHRASES=[
   (a)=>'Le Gourdin tapote sa montre : '+a+' sont souvent les derniers à valider. Rien de grave, mais le public s\'impatiente.',
   (a)=>'Un escargot a été vu doubler '+a+' dans la file des validations. Témoignage invérifiable.'];
 function compterTraine(S,reg){const s=S.srv;
+  /* 17/12 (Juju, commissaire) : retards d'avant le compteur, constatés par lui : Hugo +4, Akoli +3 (une seule fois) */
+  if(s&&!s.traineRattrapage17){s.traineRattrapage17=1;humains(S).forEach(T=>{const add=T.pseudo==='Hugo'?4:T.pseudo==='Akoli'?3:0;if(add)T.traine=(T.traine||0)+add})}
   if(!s||s.pause||S.phase!=='saison'||reg.mode!=='valid'||reg.rythmeMin>0||s.etape==null)return;
   const cle=s.etape+'-'+s.version;
   const H=humains(S);if(H.length<2)return;
