@@ -57,7 +57,7 @@ function nouvelleLigue(cfg){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
     const T={id:i,humain:false,arch,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
     /* un peu plus forts qu'en solo : en face, les amis ont choisi leurs joueurs à la draft */
-    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-4,0):ri(0,5),{poste:POSTES_DEPART[k]}))); /* LABO 10/10 : sparring-partners un cran en dessous */
+    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-7,-2):ri(0,5),{poste:POSTES_DEPART[k]}))); /* LABO 10/10 : sparring-partners un cran en dessous */
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
