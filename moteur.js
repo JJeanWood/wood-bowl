@@ -1754,7 +1754,7 @@ function faitDuMatch(S,res,i,r,fac){const o=1-i,ev=res.ev||[];const W=r==='v'?i:
   camps.forEach(k=>{const R_=rg(k);if(R_.length)L.push({k:'rouge',p:30-Math.min(R_[0].m,60)/4+(R_.length-1)*10+(W==null?0:5),t:(R_.length>1?pl(R_.length,'expulsion')+' '+de(k,'chez vous','chez eux'):'l\'expulsion de '+R_[0].j+' ('+(R_[0].m||1)+'e minute)')+(W==null?' a pesé':de(k,' vous a coûté le match',' leur a coûté le match'))});
     const C_=civ(k),G_=C_.filter(e=>e.k==='grave'||e.k==='mort');const Co=civ(1-k).length;
     if(G_.length)L.push({k:'blessure',p:24,t:G_[0].v+' est sorti'+(G_[0].k==='mort'?' pour ne plus revenir':' sur civière')+' à la '+(G_[0].m||1)+'e minute'+(W==null?de(k,' (chez vous)',' (chez eux)'):de(k,' et vous ne vous en êtes pas remis',' et ils ne s\'en sont pas remis'))});
-    else if(C_.length>=Co+2)L.push({k:'blessure',p:20,t:de(k,'vous','ils')+' avez fini à bout de bras ('+C_.length+' sortis sur blessure, dont '+C_[0].v+')'})});
+    else if(C_.length>=Co+2)L.push({k:'blessure',p:20,t:de(k,'vous avez','ils ont')+' fini à bout de bras ('+C_.length+' sortis sur blessure, dont '+C_[0].v+')'})});
   if(W!=null){const bw=buts.filter(e=>e.c===W),n={};bw.forEach(e=>{n[e.j]=(n[e.j]||0)+1});const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
     if(top&&n[top]>=2)L.push({k:'eclat',p:18+6*(n[top]-2),t:(n[top]>=3?'le triplé':'le doublé')+' de '+top+de(W,' a fait la différence',' a fait la différence pour eux')});
     const dl=(fac||[]).find(f=>f.c==='duel'&&(W===i?f.pts>0:f.pts<0));if(dl)L.push({k:'plan',p:14,t:de(W,'votre plan contrait le leur','leur plan contrait le vôtre')});
