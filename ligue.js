@@ -15,7 +15,9 @@
 /* LABO (13/12, idée de Juju) : 250 po pour la draft, et une réserve de 20 po qu'on ne peut pas miser (le club ne finit jamais la draft à sec) */
 const BUDGET_DRAFT=250,RESERVE_DRAFT=20,VIVIER_PAR_CLUB=12,EFFECTIF_MIN_DRAFT=6,SEUIL_JEUNE=6;
 const REGLAGES_LIGUE={budget:BUDGET_DRAFT,reserve:RESERVE_DRAFT /* 15/12 : réserve de draft passée dans l'appli (250 po à miser + 20 po gardés) */,vivierParClub:VIVIER_PAR_CLUB,allerSimple:false,legendes:true,caissesVisibles:false,
-  /* LABO 10/10 (17/12) : pour une NOUVELLE ligue, les clubs de l'ordinateur sont des « sparring-partners » : fair-play (Prudent, sans ciblage)
+  /* LABO 10/10 (tour 2) : sparring = fair-play (consigne normale, coups retenus, sans ciblage), départ un tout petit cran en dessous (−2…+2),
+     renfort d'été à 3 points sous la moyenne des amis (labo10/moteur2.md). Avant (tour 1) : Prudent et −5…0, l'ordinateur ne gagnait plus que 11 à 17 %.
+     Ancienne note : pour une NOUVELLE ligue, les clubs de l'ordinateur sont des « sparring-partners » : fair-play (Prudent, sans ciblage)
      et un peu moins forts au départ. Mesuré (labo10/mesure_ia.js, 30 ligues de 8) : un ami blessé 0,61 fois par match face à l'ordinateur → 0,25 ;
      l'ordinateur gagne 34 % de ses matchs contre les amis en saison 1 → 27 %. Une ligue déjà lancée garde ses réglages. */
   iaFairplay:true,iaDouce:true};
@@ -55,7 +57,7 @@ function nouvelleLigue(cfg){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
     const T={id:i,humain:false,arch,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
     /* un peu plus forts qu'en solo : en face, les amis ont choisi leurs joueurs à la draft */
-    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-5,0):ri(0,5),{poste:POSTES_DEPART[k]}))); /* LABO 10/10 : sparring-partners un cran en dessous */
+    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-4,0):ri(0,5),{poste:POSTES_DEPART[k]}))); /* LABO 10/10 : sparring-partners un cran en dessous */
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
@@ -440,6 +442,11 @@ function vuePour(S,id){
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
+  /* Labo 10/10 (tour 2) : règle de Juju, le plan joué par un ami n'est jamais dévoilé aux autres amis (ni son pot-de-vin).
+     Restent publics : le score, son jeu observé (T.obs : buts des coureurs, passes, contres éclairs, cartons) et les plans des clubs de l'ordinateur.
+     Le commissaire garde un bilan anonyme des plans de la saison (V.plansSaison : nom du plan → matchs, victoires), sans dire qui a joué quoi. */
+  {const ps={};(S.hist||[]).filter(h=>h.s===S.saison).forEach(h=>[0,1].forEach(k=>{const t=h.o[k]&&h.o[k].t;if(!t)return;const nom=TACTIQUES[t]?(TACTIQUES[t].secret?'Schéma secret':TACTIQUES[t].nom):t;const P=ps[nom]||(ps[nom]={m:0,v:0});P.m++;if(h.sc[k]>h.sc[1-k])P.v++}));V.plansSaison=ps;
+   (V.hist||[]).forEach(h=>[0,1].forEach(k=>{const cid=k?h.e:h.d,x=h.o&&h.o[k];if(!x||cid===id)return;const C=S.teams[cid];if(C&&C.humain){x.t='?';delete x.p;if(x.mt)delete x.mt}}))}
   V.teams.forEach(T=>{if(T.id!==id)delete T.strat});
   /* LABO : le commanditaire d'une prime reste secret, sauf pour lui-même */
   (V.primes||[]).forEach(x=>{if(x.par!==id)delete x.par});
