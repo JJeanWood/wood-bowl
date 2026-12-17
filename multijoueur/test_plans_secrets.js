@@ -24,7 +24,7 @@ for(const seed of [11,12]){
       else if(S.teams[cid].humain){nMasques++;ok(x.t==='?','plan d\'un ami masqué (club '+cid+' vu par '+T.id+') : '+x.t);ok(!('p' in x),'pot-de-vin d\'un ami masqué')}
       else{nIA++;ok(x.t==='?'||x.t===vrai.t,'plan de l\'ordinateur public')}}));
     ok(V.plansSaison&&typeof V.plansSaison==='object','bilan anonyme des plans pour le commissaire');
-    ok(!JSON.stringify(V.plansSaison).match(/FC |club/),'bilan des plans anonyme');
+    ok(!JSON.stringify(V.plansSaison||{}).match(/FC |club/),'bilan des plans anonyme');
     /* le stratège (serveur) sur un ami : aucune trace de son plan */
     H.forEach(A=>{if(A===T)return;const r=E.enquete(S,T,A,4);nStrat++;ok(r&&(r.traces||[]).every(x=>x.o.t==='?'),'le stratège ne lit pas le plan d\'un ami');
       ok(!r.tactique||typeof r.tactique==='string','le stratège devine quand même un plan (jeu observé)')});
