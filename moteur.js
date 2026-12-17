@@ -1277,7 +1277,7 @@ function notes(c,rec){
   return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(RIV.cast[c.rival||0]||1)*(TACTIQUES[c.tactique].cast||1)*(c.tactique==='pressing'?PLAN_K.pressCast:1)*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1)};
 }
 /* Labo 10/10 : réglages du cœur du match (bruit des duels, poids de la possession) */
-const MATCH_K={bruit:.25,poss:3,comp:.6,seuil:1.04}; /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
+const MATCH_K={bruit:.25,poss:3,comp:.9,seuil:1.04}; /* 17/12 (Juju) : comp .6 → .9, une équipe vraiment plus forte peut de nouveau en mettre 5 */ /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
 const attTir=(att,def)=>def*Math.pow(att/def,MATCH_K.comp); /* avant : bruit ±45 %, possession ×1 */
 /* Labo 10/10 : les consignes ont un effet net sur le match ET un prix lisible.
    Brutal : l'adversaire hésite (−intim en attaque), mais ça répond (riposte : ses charges sont plus fréquentes), plus de cartons, fatigue en plus.
