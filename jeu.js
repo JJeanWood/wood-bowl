@@ -2036,8 +2036,7 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
   const chip=k=>{const e=etatContre(k,pred),neuf=!carnet.includes(k);return'<button class="m-sig'+(cur===k?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span><b class="m-sig-n">'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(e?'<small class="'+e+'">'+(e==='v'?'les contre':'contré')+'</small>':'')+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></button>'};
   const nSig=sigs.length;
   return'<p class="m-eux">'+eux+'</p>'+roueMatch(cur,pred,devine)
-    +indexSigs(moi)
-    +(mUI.fan?eventail(mUI.fan,pred):'<p class="m-roue-aide">'+(ouvert('sig')?'Touchez un rond pour jouer le plan rangé dedans, touchez-le encore pour en ranger un autre.'+(nSig?' <b>'+pl(nSig,'signature jouable','signatures jouables')+'</b> ce soir.':''):'Touchez une couleur pour la jouer, le centre pour Équilibré.')+'</p>')
+    +plateauStrat(c,L,cur,r) /* 18/12 (étape 9) : le plateau des disques remplace l'éventail des ronds ; la roue reste visible au-dessus (qui bat qui) */
     +'<p class="m-roue-p">'+phrase+'</p>'+maitriseLigne(moi,cur)
     +(ouvert('sig')?('')
       +'<button class="m-et m-album" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+compteAlbum(moi)+'</b></span></button>':'')
@@ -2267,7 +2266,7 @@ function roueCouleurs(moi,L,cur,r){const pred=r&&r.tacPrediction&&r.tacPredictio
   const ligne=(k,x,y,big,coul)=>{const on=cur===k;return'<g class="rc-p'+(on?' on':'')+'" data-act="tactique" data-v="'+k+'" role="button" aria-pressed="'+on+'"><rect x="'+(x-50)+'" y="'+(y-13)+'" width="100" height="18" rx="5" fill="'+(on?'#f2b81c':'transparent')+'"/><text x="'+x+'" y="'+y+'" fill="'+(on?'#2a1d10':big?coul.t:coul.s)+'" font-size="'+(big?14:12)+'"'+(big||on?' font-weight="800"':'')+'>'+(on?'✓ ':'')+esc(nomCourt(k))+(maitrise(moi,k)?' '+'★'.repeat(maitrise(moi,k)):'')+'</text></g>'};
   const hauts=[];const boites=ROUE5.map((f,i)=>{const C=COUL[f],[x,y]=pos[i],sig=L.filter(k=>SCHEMAS[k]&&couleurPlan(k)===f),h=30+18*sig.length;H=Math.max(H,y+h+16);hauts[i]=h;
     const jo=jouerL.includes(f),ev=eviterL.includes(f),mark=f===cp?'eux':jo?'à jouer':ev?'à éviter':'';
-    return'<g class="rc-b'+(jo?' jouer':f===cp?' eux':'')+'"><rect x="'+(x-56)+'" y="'+y+'" width="112" height="'+h+'" rx="10" fill="'+C.f+'" stroke="'+C.c+'" stroke-width="'+(jo?4:2)+'"'+(f===cp?' stroke-dasharray="6 4"':'')+'/>'
+    return'<g class="rc-b'+(jo?' jouer':f===cp?' eux':'')+'" data-f="'+f+'"><rect x="'+(x-56)+'" y="'+y+'" width="112" height="'+h+'" rx="10" fill="'+C.f+'" stroke="'+C.c+'" stroke-width="'+(jo?4:2)+'"'+(f===cp?' stroke-dasharray="6 4"':'')+'/>'
       +(mark?'<text class="rc-m" x="'+x+'" y="'+(y+h+13)+'" fill="'+(jo?'#f2b81c':ev?'#f09595':C.c)+'">'+mark+'</text>':'')
       +ligne(f,x,y+20,true,C)+sig.map((k,j)=>ligne(k,x,y+38+18*j,false,C)).join('')+'</g>'});
   const neutres=L.filter(k=>!couleurPlan(k));H=Math.max(H,320);
@@ -2322,15 +2321,64 @@ function cartesPlans(){const moi=S&&moiT();if(!moi)return'';const J=new Set(sigs
     +ROUE5.map(rang).join('')
     +'<p class="note" style="margin:6px 0 4px">Hors de la roue, des liens plus légers (+'+Math.round(PCT_CONTRE*JOKER_K)+' % seulement) :</p>'+['equilibre','chaos','lecture'].map(joker).join('')
     +'<p class="note" style="margin:6px 0 0">En jaune : les signatures que vos titulaires permettent ce soir. « ? » : pas encore découverte. Un trois-quarts ne compte pour aucune condition de poste.</p>'}
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 9) : LE PLATEAU DES STRATÉGIES ----------
+   Chaque plan est un DISQUE (jeton rond, emblème et couleur de son sommet). On le GLISSE du doigt sur un emplacement : le coup d'envoi, ou l'un des trois
+   emplacements de mi-temps (si on mène, à égalité, si on est mené). Il s'enclenche avec un « clac » (son.js : enclenche), une vibration (réglage « Vibrations »)
+   et un petit effet (interrupteur « Animations »). Toucher = choisir l'emplacement actif, puis toucher un disque (accessibilité, clavier).
+   Quand on survole ou porte un disque, ses victimes (vert) et ses bourreaux (rouge) s'illuminent, sur les disques et sur le pentagone. Une signature découverte
+   mais injouable avec ces titulaires est un disque verrouillé, grisé, avec sa condition. */
+let slotActif='envoi',slotFlash=null;
+const SLOTS=[['envoi','Coup d\'envoi'],['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']];
+function couleurDisque(k){const f=couleurPlan(k);if(f&&COUL[f])return{c:COUL[f].c,f:COUL[f].f};if(SCHEMAS[k]&&SCHEMAS[k].couleur)return{c:SCHEMAS[k].couleur,f:'#2c2c2a'};return{c:'#b4b2a9',f:'#2c2c2a'}}
+function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t)return'';const C=couleurDisque(k),moi=moiT(),n=maitrise(moi,k);
+  const inner=(SCHEMAS[k]?embleme(k,26):'<span class="dq-l">'+esc(t.court||t.nom)+'</span>')+(n?'<span class="dq-g">'+galons(n)+'</span>':'');
+  if(o.verrou)return'<button class="disque verrou" data-act="disqueVerrou" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="'+esc(t.nom)+' : verrouillée ('+esc(t.cond||'')+')"><span class="dq-r">'+inner+'<span class="dq-cad" aria-hidden="true">🔒</span></span><small>'+esc(t.court||t.nom)+'</small><i>'+esc(t.cond||'')+'</i></button>';
+  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+'" data-act="disque" data-v="'+k+'" data-cible="'+slotActif+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small></button>'}
+function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);if(!SLOTS.some(s=>s[0]===slotActif))slotActif='envoi';
+  const base=L.filter(k=>!SCHEMAS[k]),sig=L.filter(k=>SCHEMAS[k]),verr=carnet.filter(k=>SCHEMAS[k]&&!L.includes(k));
+  const val=s=>s==='envoi'?cur:mt[s]||null;
+  const slot=([s,lib])=>{const k=val(s),C=k?couleurDisque(k):null,t=k?(TACTIQUES[k]||SCHEMAS[k]):null;
+    return'<div class="slot'+(s==='envoi'?' principal':'')+(slotActif===s?' actif':'')+(k?' plein':'')+'" data-slot="'+s+'"><button class="slot-b" data-act="slotActif" data-v="'+s+'" aria-pressed="'+(slotActif===s)+'" aria-label="Emplacement : '+lib+(t?' — '+esc(t.nom):' — vide')+'">'
+      +(k?'<span class="dq-r" style="--dc:'+C.c+';--df:'+C.f+'">'+(SCHEMAS[k]?embleme(k,s==='envoi'?34:22):'<span class="dq-l">'+esc(t.court||t.nom)+'</span>')+'</span>':'<span class="slot-vide">'+(s==='envoi'?'Glissez un disque ici':'—')+'</span>')
+      +'</button><small>'+lib+(k&&s!=='envoi'?' : '+esc(t.court||t.nom):k?' : <b>'+esc(t.nom)+'</b>':'')+'</small>'+(k&&s!=='envoi'?'<button class="slot-x" data-act="disqueVide" data-v="'+s+'" aria-label="Vider l\'emplacement '+lib+'">×</button>':'')+'</div>'};
+  return'<div class="plateau" data-plateau><div class="slots">'+slot(SLOTS[0])+'<div class="slots-mt"><span class="t">À la pause</span>'+SLOTS.slice(1).map(slot).join('')+'</div></div>'
+    +'<p class="note pl-aide">Glissez un disque sur un emplacement, ou touchez un emplacement puis un disque. Emplacement actif : <b>'+SLOTS.find(s=>s[0]===slotActif)[1]+'</b>.</p>'
+    +'<p class="pl-liens" aria-live="polite"></p>'
+    +'<div class="disques"><span class="t">Plans de base</span><div class="dq-ligne">'+base.map(k=>disqueHTML(k,{on:val(slotActif)===k,conseil:r&&r.tacConseil===k})).join('')+'</div>'
+    +(sig.length?'<span class="t">Vos signatures</span><div class="dq-ligne">'+sig.map(k=>disqueHTML(k,{on:val(slotActif)===k,neuf:!carnet.includes(k),conseil:r&&r.tacConseil===k})).join('')+'</div>':'')
+    +(verr.length?'<span class="t">Verrouillées avec ces titulaires</span><div class="dq-ligne">'+verr.map(k=>disqueHTML(k,{verrou:true})).join('')+'</div>':'')+'</div></div>'}
+/* victimes et bourreaux d'un disque, sur les disques et sur le pentagone */
+function surligner(k){effacerSurl();const t=teintePlan(k);if(!t)return;const o=liensDe(t),V=o.b.concat(o.bh),B=o.c.concat(o.ch);
+  document.querySelectorAll('.disque[data-v]').forEach(d=>{const u=teintePlan(d.dataset.v);if(d.dataset.v===k)d.classList.add('porte');else if(V.includes(u))d.classList.add('victime');else if(B.includes(u))d.classList.add('bourreau')});
+  document.querySelectorAll('.roue5 .rc-b[data-f],.m-roue .mr-n[data-v]').forEach(g=>{const f=g.dataset.f||g.dataset.v;if(V.includes(f))g.classList.add('victime');else if(B.includes(f))g.classList.add('bourreau')});
+  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(V.map(nm).join(', ')||'personne')+'</span> · craint <span class="b">'+(B.map(nm).join(', ')||'personne')+'</span>'}}
+function effacerSurl(){document.querySelectorAll('.disque.victime,.disque.bourreau,.disque.porte,.roue5 .victime,.roue5 .bourreau,.m-roue .victime,.m-roue .bourreau').forEach(e=>e.classList.remove('victime','bourreau','porte'))}
+let dq=null;
+document.addEventListener('pointerover',ev=>{if(dq)return;const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d)surligner(d.dataset.v)});
+document.addEventListener('pointerout',ev=>{if(dq)return;const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d&&!(ev.relatedTarget&&d.contains(ev.relatedTarget)))effacerSurl()});
+document.addEventListener('focusin',ev=>{const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d)surligner(d.dataset.v)});
+document.addEventListener('pointerdown',ev=>{const d=ev.target.closest&&ev.target.closest('.disque[data-act="disque"]');if(!d||ev.button>0)return;dq={k:d.dataset.v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,el:d,actif:false}});
+document.addEventListener('pointermove',ev=>{if(!dq||ev.pointerId!==dq.pid)return;const dx=ev.clientX-dq.x0,dy=ev.clientY-dq.y0;
+  if(!dq.actif){if(Math.hypot(dx,dy)<8)return;dq.actif=true;const r=dq.el.querySelector('.dq-r').getBoundingClientRect();const g=dq.el.querySelector('.dq-r').cloneNode(true);g.classList.add('dq-fantome');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);dq.g=g;dq.w=r.width;
+    document.body.classList.add('en-glisse');dq.el.classList.add('souleve');surligner(dq.k);Son.jouer('prise');vibrer(10)}
+  ev.preventDefault();dq.g.style.transform='translate('+(ev.clientX-dq.w/2)+'px,'+(ev.clientY-dq.w/2)+'px) scale(1.12)';
+  if(ev.clientY<70&&dy<0)window.scrollBy(0,-8);else if(ev.clientY>innerHeight-120&&dy>0)window.scrollBy(0,8);
+  document.querySelectorAll('.slot.cible').forEach(e=>e.classList.remove('cible'));const el=document.elementFromPoint(ev.clientX,ev.clientY);const s=el&&el.closest&&el.closest('.slot[data-slot]');if(s)s.classList.add('cible')},{passive:false});
+function finDisque(ev){if(!dq||ev.pointerId!==dq.pid)return;const d=dq;dq=null;if(!d.actif)return;d.g.remove();document.body.classList.remove('en-glisse');d.el.classList.remove('souleve');dragFini=Date.now();
+  document.querySelectorAll('.slot.cible').forEach(e=>e.classList.remove('cible'));effacerSurl();
+  const el=ev.type==='pointerup'?document.elementFromPoint(ev.clientX,ev.clientY):null,s=el&&el.closest&&el.closest('.slot[data-slot]');
+  if(s){const b={dataset:{act:'disque',v:d.k,cible:s.dataset.slot}};if(action(b)!==false){if(S)sauver();rendre()}}}
+document.addEventListener('pointerup',finDisque);document.addEventListener('pointercancel',finDisque);
+/* l'effet « clac » sur l'emplacement, après l'affichage */
+function flashSlot(){if(!slotFlash)return;const s=document.querySelector('.slot[data-slot="'+slotFlash+'"]');slotFlash=null;if(s){s.classList.remove('enclenche');void s.offsetWidth;s.classList.add('enclenche')}}
 function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
   if(!L.includes(cur))cur='equilibre';
   const neuf=k=>SCHEMAS[k]&&!((moi.strat||{}).carnet||[]).includes(k);
   const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<span class="ecusson">'+galons(n)+'</span>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
-  let h=roueCouleurs(moi,L,cur,r)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():'');
+  let h=plateauStrat(c,L,cur,r)+roueCouleurs(moi,L,cur,r)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():''); /* 18/12 : le plateau des disques */
   const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
-  h+='<details class="avance mi-temps"'+(nbMt?' open':'')+'><summary>Plan de mi-temps <small>'+(nbMt?pl(nbMt,'consigne'):'aucun')+'</small></summary><p class="note" style="margin:4px 0 6px">Ce que votre équipe fera à la pause, selon le score. Chaque plan joué, au coup d\'envoi comme après la pause, gagne autant de maîtrise qu\'un match entier. Une stratégie délaissée pendant toute une saison perd un niveau (jamais sous « Rodée »).</p>'
-    +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')+'</details>';
+  /* 18/12 : le plan de mi-temps se règle sur le plateau (trois emplacements) ; les menus d'avant sont retirés */
   h+='<p style="margin:8px 0 0"><button class="discret or" data-act="carnet">Album des signatures ('+compteAlbum(moi)+')</button></p>';
   return h}
 /* le carnet des schémas : des cases vides pour tout ce qui reste à découvrir */
@@ -3240,7 +3288,7 @@ function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:nu
   if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');direct.tic=tic0()}else Son.jouer('clic');rendre()},1000)}
   else direct.tic=tic0();
   return true}
-function vibrer(m){try{if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}}
+function vibrer(m){try{if(window.FX&&FX.vibreOk&&!FX.vibreOk())return;if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}} /* 18/12 : réglage « Vibrations » */
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);const a=direct.apres;direct=null;if(a)a();rendre()}
 function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;const der=!d.fini&&vus[vus.length-1],but=der&&der.but;
   const pct=d.fini?100:Math.round(100*d.i/Math.max(1,d.L.length+1));
@@ -3352,6 +3400,12 @@ function action0(b,ev){
       vue=v;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(v);numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;S.coachAuto=false;break;
     case'tactique':S.choix.tactique=v;mission.plan=true;S.coachAuto=false;break;
+    case'disque':{const c=(b.dataset&&b.dataset.cible)||slotActif;if(!tacDispo().includes(v))return false; /* 18/12 : le plateau des disques */
+      if(c==='envoi'){S.choix.tactique=v;mission.plan=true;S.coachAuto=false}else{const M=S.choix.mt||(S.choix.mt={});M[c]=v}
+      slotFlash=c;Son.jouer('enclenche');vibrer(25);setTimeout(flashSlot,30);break}
+    case'slotActif':slotActif=v;break;
+    case'disqueVide':{const M=S.choix.mt||{};delete M[v];break}
+    case'disqueVerrou':{const t=SCHEMAS[v]||TACTIQUES[v];if(t)informer(t.nom+' : verrouillée','Avec vos titulaires actuels, cette signature n\'est pas jouable. Il faut : <b>'+esc(t.cond||'?')+'</b>.');break}
     case'mAff':mUI.aff=!mUI.aff;break;
     case'mSac':mUI.sac=!mUI.sac;break;
     case'mPas':mUI.pas=(mUI.pas===v)?null:v;break;
@@ -3612,7 +3666,7 @@ document.addEventListener('click',ev=>{
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
   const compoAct=['titulaire','auto','selJ','basculeJ'].includes(b.dataset.act)&&S,avantC=compoAct?photoCompo():null;flashJ=[];
   const fait=action(b,ev);if(fait===false)return;if(compoAct)suivreCompo(avantC);
-  if(!['oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
   if(S)sauver();
   rendre();

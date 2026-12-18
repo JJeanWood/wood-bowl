@@ -2988,3 +2988,44 @@ nav.onglets svg.fx-saut{animation:fxSaut .42s cubic-bezier(.3,1.7,.5,1);transfor
 .tombe img.mort{width:52px;height:52px;object-fit:cover;border-radius:6px;filter:grayscale(1) brightness(.75)}.tombe.releve img.mort{filter:grayscale(.3) hue-rotate(60deg)}
 .tombe .barre{text-decoration:line-through}.tombe small{display:block;font-size:12px;opacity:.85}.tombe i{display:block;font-size:13px;opacity:.9}.tombe .mv{color:#8fd18f;font-weight:700}
 .chine-fourchette{font-size:13px;margin-top:4px;color:var(--creme,#f3e6c8)}
+/* 18/12 (MAJ inter saison 1-2) : le plateau des stratégies, des disques à glisser */
+.plateau{margin:8px 0 12px}
+.plateau .t{display:block;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--creme-sourde,#cbbf9f);margin:10px 0 4px}
+.slots{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.slot small{font-size:12px;line-height:1.2;max-width:120px}
+.slot-b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px dashed rgba(243,230,200,.45);background:rgba(0,0,0,.22);color:inherit;padding:0;touch-action:none}
+.slot.principal .slot-b{width:96px;height:96px}
+.slot.actif .slot-b{border-color:var(--or,#f2b81c);border-style:solid;box-shadow:0 0 0 3px rgba(242,184,28,.25)}
+.slot.cible .slot-b{border-color:#9fe09f;border-style:solid;box-shadow:0 0 14px rgba(140,230,140,.7);transform:scale(1.06)}
+.slot.plein .slot-b{border-style:solid}
+.slot-vide{font-size:11px;opacity:.75;padding:6px}
+.slot-x{position:absolute;top:-4px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:#6e1c1c;color:#fcebeb;font-weight:800;line-height:22px;padding:0}
+.slots-mt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:start}.slots-mt .t{grid-column:1/-1;margin:0}
+.pl-aide{margin:6px 0 2px}.pl-liens{min-height:1.3em;font-size:13px;margin:2px 0}.pl-liens .v{color:#9fe09f;font-weight:700}.pl-liens .b{color:#f09595;font-weight:700}
+.dq-ligne{display:flex;flex-wrap:wrap;gap:8px}
+.disque{display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;padding:2px;border:none;background:none;color:inherit;touch-action:none;-webkit-user-select:none;user-select:none}
+.disque small{font-size:11.5px;line-height:1.15;text-align:center}
+.disque i{font-size:10px;line-height:1.15;opacity:.8;text-align:center;font-style:normal}
+.dq-r{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--dc) 55%,#fff 0%),var(--df) 75%);border:3px solid var(--dc);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.25);color:#fff}
+.slot.principal .dq-r{width:86px;height:86px}
+.dq-l{font:800 9.5px/1.05 var(--etroit);letter-spacing:-.01em;text-align:center;padding:0 2px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}.slot.principal .dq-l{font-size:15px}
+.dq-g{position:absolute;right:-6px;bottom:-6px}.dq-g .galons{width:14px;height:20px}
+.dq-cad{position:absolute;right:-4px;top:-4px;font-size:14px}
+.disque.on .dq-r{box-shadow:0 0 0 3px var(--or,#f2b81c),0 3px 0 rgba(0,0,0,.45)}
+.disque.neuf small::after{content:' ·  nouveau';color:var(--or,#f2b81c)}
+.disque.verrou{filter:grayscale(1);opacity:.6}
+.disque.victime .dq-r{box-shadow:0 0 0 3px #9fe09f,0 0 14px rgba(140,230,140,.8)}
+.disque.bourreau .dq-r{box-shadow:0 0 0 3px #f09595,0 0 14px rgba(240,120,120,.8)}
+.disque.porte .dq-r{box-shadow:0 0 0 3px var(--or,#f2b81c)}
+.disque.souleve{opacity:.35}
+.dq-fantome{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;box-shadow:0 10px 18px rgba(0,0,0,.55)}
+.roue5 .rc-b.victime rect{stroke:#9fe09f;stroke-width:5;filter:drop-shadow(0 0 6px rgba(140,230,140,.9))}
+.roue5 .rc-b.bourreau rect{stroke:#f09595;stroke-width:5;filter:drop-shadow(0 0 6px rgba(240,120,120,.9))}
+@keyframes clac{0%{transform:scale(1.25)}45%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes onde{0%{box-shadow:0 0 0 0 rgba(242,184,28,.8)}100%{box-shadow:0 0 0 22px rgba(242,184,28,0)}}
+.slot.enclenche .dq-r{animation:clac .28s ease-out}.slot.enclenche .slot-b{animation:onde .45s ease-out}
+html.fx-off .slot.enclenche .dq-r,html.fx-off .slot.enclenche .slot-b{animation:none}
+@media (prefers-reduced-motion:reduce){.slot.enclenche .dq-r,.slot.enclenche .slot-b{animation:none}.slot.cible .slot-b{transform:none}}
+.m-roue .mr-n.victime circle:first-of-type{stroke:#9fe09f;stroke-width:5;filter:drop-shadow(0 0 6px rgba(140,230,140,.9))}
+.m-roue .mr-n.bourreau circle:first-of-type{stroke:#f09595;stroke-width:5;filter:drop-shadow(0 0 6px rgba(240,120,120,.9))}

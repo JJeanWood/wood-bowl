@@ -9,5 +9,6 @@ MAJ="pouvoir_secret verdict_plan vente espoirs cohesion necro chineur consignes"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer
+run plateau python3 multijoueur/test_plateau.py .
 run ecrans python3 multijoueur/test_ecrans.py
 echo "== $ok réussis, $ko en échec :$liste"

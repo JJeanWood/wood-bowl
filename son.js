@@ -118,6 +118,9 @@ const Son=(()=>{
   };
   const SFX={
     clic(t){(CLICS[reg.clic]||CLICS.ancien)(t)},
+    /* 18/12 : le disque de stratégie qui s'enclenche (un « clac » de bois et un petit tintement) */
+    enclenche(t){souffle(t,.05,.35,sfx,'bandpass',900,1.2);osc('square',240,t,.05,.18,sfx,{vers:120,lp:1400});osc('triangle',1180,t+.045,.12,.16,sfx,{vers:1480,verb:1})},
+    prise(t){osc('triangle',420,t,.04,.14,sfx,{vers:560})},
     bascule(t){osc('triangle',520,t,.05,.3,sfx,{vers:300});osc('triangle',780,t+.05,.06,.25,sfx,{vers:500})},
     piece(t){osc('triangle',1320,t,.09,.3,sfx);osc('triangle',1760,t+.08,.24,.3,sfx,{verb:1})},
     carte(t){souffle(t,.13,.3,sfx,'bandpass',1600,.8,{vers:3800})},

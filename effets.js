@@ -21,17 +21,20 @@ if(FX.mmOrig)window.matchMedia=function(q){const m=FX.mmOrig(q);
   return m};
 
 /* ---------- l'interrupteur dans les Réglages ---------- */
+/* 18/12 : les vibrations (disques de stratégie, buts en direct…), réglables (clé locale wb-vibre : 'oui' ou 'non') */
+const vibreOk=()=>{try{return localStorage.getItem('wb-vibre')!=='non'}catch(e){return true}};FX.vibreOk=vibreOk;
 function blocAnim(){const a=lire();return'<div class="panneau reglages fx-reg"><span class="t">Animations</span><div class="seg">'
   +'<button data-fx="anim" data-v="auto" aria-pressed="'+(a==='auto')+'">Vivantes</button><button data-fx="anim" data-v="reduites" aria-pressed="'+(a==='reduites')+'">Réduites</button></div>'
-  +'<p class="note" style="margin:4px 0 0">'+(systemeCalme()?'Votre téléphone demande déjà moins de mouvement : le jeu reste sage quoi qu\'il arrive.':'Tampons, confettis, cartes qui s\'impriment… « Réduites » garde tout le jeu, sans le mouvement.')+'</p></div>'}
+  +'<p class="note" style="margin:4px 0 0">'+(systemeCalme()?'Votre téléphone demande déjà moins de mouvement : le jeu reste sage quoi qu\'il arrive.':'Tampons, confettis, cartes qui s\'impriment… « Réduites » garde tout le jeu, sans le mouvement.')+'</p>'
+  +'<span class="t" style="display:block;margin-top:10px">Vibrations</span><div class="seg"><button data-fx="vibre" data-v="oui" aria-pressed="'+vibreOk()+'">Oui</button><button data-fx="vibre" data-v="non" aria-pressed="'+!vibreOk()+'">Non</button></div><p class="note" style="margin:4px 0 0">Un petit frisson du téléphone quand un disque de stratégie s\'enclenche, quand vous marquez… (si l\'appareil sait vibrer).</p></div>'}
 function poserReglage(){if(D.querySelector('.fx-reg'))return;
   /* écran titre → Réglages : après le premier panneau ; dans le club (Options) : après « Taille du texte » */
   const pan=[...D.querySelectorAll('.panneau')].find(p=>{const t=p.querySelector('.t');return t&&/Taille du texte|Niveau de détail/.test(p.textContent)&&p.querySelector('[data-act="texte"]')});
   if(!pan)return;const bloc=pan.closest('section.bloc');
   if(bloc&&bloc.parentNode&&!bloc.classList.contains('ecran-menu'))bloc.insertAdjacentHTML('afterend','<section class="bloc">'+blocAnim()+'</section>');
   else pan.insertAdjacentHTML('afterend',blocAnim())}
-D.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fx="anim"]');if(!b)return;
-  try{localStorage.setItem(cle,b.dataset.v)}catch(e){}appliquer();const r=D.querySelector('.fx-reg');if(r)r.outerHTML=blocAnim();
+D.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fx="anim"],[data-fx="vibre"]');if(!b)return;
+  try{if(b.dataset.fx==='vibre')localStorage.setItem('wb-vibre',b.dataset.v);else localStorage.setItem(cle,b.dataset.v)}catch(e){}appliquer();const r=D.querySelector('.fx-reg');if(r)r.outerHTML=blocAnim();
   try{Son.jouer('clic')}catch(e){}});
 
 /* ---------- 1. le bouton touché rebondit après l'affichage (même bouton retrouvé dans le nouvel écran) ---------- */
