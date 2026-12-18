@@ -1266,9 +1266,10 @@ const MEDAILLES=[
   ['peuples','Melting-pot','Aligner 4 peuples différents parmi vos titulaires.',S=>new Set(onzeDe(moiT()).tit.filter(p=>!p.temp).map(p=>p.race)).size>=4],
   ['fidele','Les vieux de la vieille','Entamer une 5e saison avec le même club.',S=>(S.saison||1)>=5],
   ['legendes','Le gala','Battre la sélection des légendes.',S=>fin(S)&&fin(S).legendes&&fin(S).legendes.victoire]];
-const fin=S=>{const g=S.gazettes[S.gazettes.length-1];return g&&g.final};
-function serieV(S){const id=moiT().id;let n=0;for(let i=(S.hist||[]).length-1;i>=0;i--){const h=S.hist[i];if(h.d!==id&&h.e!==id)continue;const a=h.d===id?h.sc[0]:h.sc[1],b=h.d===id?h.sc[1]:h.sc[0];if(a>b)n++;else break}return n}
-function dernierEcart(S){const id=moiT().id;for(let i=(S.hist||[]).length-1;i>=0;i--){const h=S.hist[i];if(h.d!==id&&h.e!==id)continue;return(h.d===id?h.sc[0]:h.sc[1])-(h.d===id?h.sc[1]:h.sc[0])}return 0}
+const histMoi=S=>(S.enLigue?S.histCal:S.hist)||[]; /* 18/12 : en ligue, l'historique dans la numérotation de mon écran */
+const fin=S=>{const g=(S.gazettes||[])[(S.gazettes||[]).length-1];return g&&g.final};
+function serieV(S){const id=moiT().id;let n=0;for(let i=(histMoi(S)).length-1;i>=0;i--){const h=histMoi(S)[i];if(h.d!==id&&h.e!==id)continue;const a=h.d===id?h.sc[0]:h.sc[1],b=h.d===id?h.sc[1]:h.sc[0];if(a>b)n++;else break}return n}
+function dernierEcart(S){const id=moiT().id;for(let i=(histMoi(S)).length-1;i>=0;i--){const h=histMoi(S)[i];if(h.d!==id&&h.e!==id)continue;return(h.d===id?h.sc[0]:h.sc[1])-(h.d===id?h.sc[1]:h.sc[0])}return 0}
 function medaillesGagnees(){try{return JSON.parse(localStorage.getItem('wb-medailles')||'{}')||{}}catch(e){return{}}}
 let medNouv=[];
 function verifierMedailles(){if(!S||S.multi)return;const M=medaillesGagnees();let n=0;
