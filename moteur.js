@@ -1095,13 +1095,11 @@ function conseilIdeal(S,adv,o,T){
   const pm=a.reduce((s,p)=>s+puissance(p),0),pa=b.reduce((s,p)=>s+puissance(p),0)||1;
   /* Labo 10/10 (tour 2) : le conseil suit les situations mesurées de chaque consigne */
   const frelesEux=b.filter(FRELE).length,dursEux=b.filter(DUR).length;
-  /* Labo 10/10 (tour 4) : le cycle prudent > brutal > normal > prudent ; le stratège lit leur vraie consigne */
-  if(o.consigne==='brutal')return'prudent';             /* contre des brutes : ne pas répondre, l'arbitre les sanctionne */
-  if(o.consigne==='prudent')return'normal';             /* contre une équipe qui recule : ni coups (l'arbitre ne voit que vous) ni recul */
+  /* 18/12 : plus de cycle (le stratège ne « contre » plus leur consigne) : il conseille selon les joueurs des deux équipes */
   if(dursEux>=3)return'normal';                         /* des durs à cuire ne s'impressionnent pas */
   if(frelesEux>=3||pm<pa*.9)return'brutal';             /* des frêles, ou un outsider qui doit bousculer */
   if(pm>pa*1.12)return'prudent';                        /* favori : ménager ses vedettes, fermer quand on mène */
-  return'brutal';                                       /* contre une consigne normale, un peu de rudesse paie (au prix des cartons) */
+  return'normal';                                       /* rien de particulier : l'équilibre */
 }
 /* ---------- Prêt d'urgence : quand il vous reste moins de 7 joueurs valides ---------- */
 const PRIX_PRET=6,PRIME_SOLIDARITE=5;
@@ -1436,7 +1434,11 @@ function notes(c,rec){
   {const ph=philoDe(c.T);if(ph==='forteresse'){const k=c.dom?1.04:.96;att*=k;def*=k;X('philo',k,k)}}
   /* Labo 10/10 (tour 4) : chaque consigne a ses situations. Prudent : on ferme la boutique quand on mène (et on contre-attaque), on esquive les brutes ; mais des durs à cuire (3 nains ou orques) enfoncent une défense qui recule.
      Brutal : la rage de celui qui est mené ; mais on se découvre. Normal : rien de spécial, le bon choix quand aucune de ces situations ne se présente. */
-  if(c.consigne==='prudent'){const mene=c.adv&&(c.score||0)>(c.adv.score||0),esq=c.adv&&c.adv.consigne==='brutal'?CONS_K.prudEsquive:1,durs=c.adv&&(c.adv.terrain||[]).filter(p=>!p.temp&&DUR(p)).length>=3?CONS_K.prudDurs:1;const ka=mene?CONS_K.prudAttMene:CONS_K.prudAtt,kd=CONS_K.prudDef*(mene?CONS_K.prudMene:1)*esq*durs;att*=ka;def*=kd;X('consigne',ka,kd)}
+  /* 18/12 (MAJ inter saison 1-2, étape 8, décision de Juju) : les consignes ne se battent plus en pierre-feuille-ciseaux : aucun bonus « consigne contre consigne ».
+     Ce sont des IDENTITÉS : Prudent (moins de coups reçus et donnés, défense, attaque timide, plus frais), Brutal (coups, blessures, cartons, rage quand on est mené,
+     défense découverte, plus de fatigue ; l'adversaire hésite, quelle que soit sa consigne), Normal (équilibré : un peu plus de maîtrise du ballon, CONS_K.norm). */
+  if(c.consigne==='normal'){const k=CONS_K.norm;att*=k;def*=k;X('consigne',k,k)}
+  if(c.consigne==='prudent'){const mene=c.adv&&(c.score||0)>(c.adv.score||0),esq=1,durs=c.adv&&(c.adv.terrain||[]).filter(p=>!p.temp&&DUR(p)).length>=3?CONS_K.prudDurs:1;const ka=mene?CONS_K.prudAttMene:CONS_K.prudAtt,kd=CONS_K.prudDef*(mene?CONS_K.prudMene:1)*esq*durs;att*=ka;def*=kd;X('consigne',ka,kd)}
   if(c.consigne==='brutal'){const mene=c.adv&&(c.score||0)<(c.adv.score||0)?CONS_K.brutRage:1;att*=mene;def*=CONS_K.brutDef;X('consigne',mene,CONS_K.brutDef)}
   if(c.adv&&c.adv.consigne==='brutal'&&!c.T.joueurs.some(p=>p.pv==='maitre'&&!p.temp)){const k=intimDe(c);att*=k;X('consigne',k,1)} /* Labo 10/10 : on hésite face à des brutes (les frêles beaucoup, les durs à cuire pas du tout ; une équipe prudente garde ses distances) */
   const mal=1-.03*P.filter(p=>p.trait==='maladroit').length;att*=mal;X('atouts',mal,1);
@@ -1461,7 +1463,7 @@ const attTir=(att,def)=>def*Math.pow(att/def,MATCH_K.comp); /* avant : bruit ±4
 /* Labo 10/10 : les consignes ont un effet net sur le match ET un prix lisible.
    Brutal : l'adversaire hésite (−intim en attaque), mais ça répond (riposte : ses charges sont plus fréquentes), plus de cartons, fatigue en plus.
    Prudent : on ferme et on se ménage (moins de fatigue, moins de coups reçus), mais on attaque moins. */
-const CONS_K={prudIntim:0,intim:.98,intimFrag:.045,intimDur:.03,intimMin:.88,intimMax:1.10,prudMene:1.28,prudAttMene:.96,prudEsquive:1.13,prudArb:3.5,brutCoup:.24,brutMult:1.25,riposte:1.2,fatBrutal:5,fatPrudent:-5,prudProt:.65,vuBrutal:.30,prudAtt:.86,prudDef:1.04,brutRage:1.12,brutDef:.92,prudDurs:.93};
+const CONS_K={norm:1.005,prudIntim:0,intim:.98,intimFrag:.045,intimDur:.03,intimMin:.88,intimMax:1.10,prudMene:1.28,prudAttMene:.96,prudEsquive:1.13,prudArb:3.5,brutCoup:.24,brutMult:1.25,riposte:1.2,fatBrutal:5,fatPrudent:-5,prudProt:.65,vuBrutal:.30,prudAtt:.91,prudDef:1.06,brutRage:1.12,brutDef:.925,prudDurs:.93};
 /* Labo 10/10 (tour 2) : l'intimidation dépend de ceux qu'on veut intimider. Elfes, gobelins, halfelins et joueurs « en verre » hésitent ;
    nains et orques ne bronchent pas ; une équipe prudente, qui ne cherche pas le contact, hésite moitié moins. */
 const FRELE=p=>p.race==='elfe'||p.race==='gobelin'||p.race==='halfelin'||p.trait==='verre',DUR=p=>p.race==='nain'||p.race==='orque';
@@ -1486,7 +1488,7 @@ function renfortEteIA(S,nb){if(!S.multi)return;nb=nb||IA_FAIRPLAY.nbEte;const H=
       let q=null;for(let b=0;b<=24;b+=2){q=nouveauJoueur(S,m.race,b,{poste:m.poste});if(notePoste(q)>=cible-2)break}q.titulaire=false;T.joueurs.push(q);varierTetes(T,q)}
     choisirTitulaires(T)});
 }
-function intimDe(c){const P=(c.terrain||[]).filter(p=>!p.temp);const k=clamp(CONS_K.intim-CONS_K.intimFrag*Math.min(3,P.filter(FRELE).length)+CONS_K.intimDur*Math.min(2,P.filter(DUR).length),CONS_K.intimMin,CONS_K.intimMax);return c.consigne==='prudent'?1-(1-k)*CONS_K.prudIntim:k}
+function intimDe(c){const P=(c.terrain||[]).filter(p=>!p.temp);const k=clamp(CONS_K.intim-CONS_K.intimFrag*Math.min(3,P.filter(FRELE).length)+CONS_K.intimDur*Math.min(2,P.filter(DUR).length),CONS_K.intimMin,CONS_K.intimMax);return k} /* 18/12 : plus d'exception pour une équipe prudente (pas de consigne contre consigne) */
 /* Labo 10/10 : l'identité des plans de base, visible dans le match.
    Contre : après une attaque adverse ratée, une chance de « contre éclair ». Sol : les coureurs marquent, mais prennent les coups.
    Pressing : le ballon se récupère haut (possession), au prix de fautes. Aérien : le passeur fait marquer (passes longues). Mur : peu de buts des deux côtés. */
@@ -1813,7 +1815,7 @@ function simMatch(S,TA,TB,opts){_S=S;
               if(R()<SUPER_K.demoRouge*(dm.don==='discipline'?.5:1)){if(C[h].pot){C[h].st.aveugle++;ev.push({m,k:'aveugle',c:h,j:dm.nom})}else{ev.push({m,k:'demoVu',c:h,j:dm.nom,v:t.nom});rouge(C[h],h,dm,m,'rouge')}}}}
           if(!C[h].terrain.length||!C[o].terrain.length)continue}}
       const cous=C[h].tactique==='cousins'?1+.06*(C[h].cousE||0):1;
-      const base=({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0))*cous*(C[h].rage>ph?1+C[h].rageK:1)*(C[o].consigne==='brutal'&&C[h].consigne!=='prudent'?CONS_K.riposte:1)*(iaFairplay(C[h])?IA_FAIRPLAY.coups:1); /* Labo 10/10 : la riposte face aux brutes ; l'ordinateur fair-play de la ligue retient ses coups */
+      const base=({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0))*cous*(C[h].rage>ph?1+C[h].rageK:1)*(iaFairplay(C[h])?IA_FAIRPLAY.coups:1); /* Labo 10/10 : la riposte face aux brutes ; l'ordinateur fair-play de la ligue retient ses coups */
       /* spécialité elfe noir : l'assassinat */
       let asn=null;if((C[h].nAsn||0)<2)C[h].terrain.forEach(p=>{const om=C[h].tactique==='ombres',spe=om?Math.max(25,p.sp||0):(p.sp||0);if(!asn&&!p.temp&&p.race==='elfenoir'&&spe>=20&&R()<spe/SPE.asn*cous)asn=p});
       if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<LEG_OMBRE)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* au plus 2 assassinats tentés par match et par équipe */
@@ -1898,7 +1900,7 @@ function simMatch(S,TA,TB,opts){_S=S;
           ev.push(e);
         }
         const grave=sev==='grave'||sev==='mort';
-        let vu={prudent:.07,normal:.15,brutal:CONS_K.vuBrutal*(C[o].consigne==='prudent'?CONS_K.prudArb:1)}[C[h].consigne]+(fr.trait==='brute'?.08:0)+(sev&&sev!=='sonne'?.1:0)+(fr.race==='elfenoir'?.04:0)+(fr.race==='orque'?.03+(fr.sp||0)/700:0)+(fr.mut==='demon'||fr.pv==='fournaise'?MUT_K.demonCarton:0)+(mc?MARQ_ROLE.Cogneur.carton:0);
+        let vu={prudent:.07,normal:.15,brutal:CONS_K.vuBrutal}[C[h].consigne]+(fr.trait==='brute'?.08:0)+(sev&&sev!=='sonne'?.1:0)+(fr.race==='elfenoir'?.04:0)+(fr.race==='orque'?.03+(fr.sp||0)/700:0)+(fr.mut==='demon'||fr.pv==='fournaise'?MUT_K.demonCarton:0)+(mc?MARQ_ROLE.Cogneur.carton:0);
         if(asn)vu=.25-asn.sp/800;
         if(asn&&C[h].tactique==='ombres'&&C[h].sigN>=3)vu=0;
         if(fr.pv==='charmeur')vu=0;else if(fr.don==='discipline')vu*=.5;else if(fr.pv==='punk')vu=Math.min(.9,vu*1.5);
@@ -2267,15 +2269,13 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   /* Labo 10/10 (tour 2) : chaque consigne a SA situation (mesurée : voir labo10/moteur2.md) */
   const fragiles=P.filter(FRELE).length,coriaces=P.filter(DUR).length;
   const moiP=T?onzeDe(T).tit.reduce((x,p)=>x+puissance(p),0):0,euxP=P.reduce((x,p)=>x+puissance(p),0)||1,favori=moiP>euxP*1.12;
-  /* Labo 10/10 (tour 4) : le cycle des consignes (mesuré, labo10/moteur4.md) : prudent bat brutal, brutal bat normal, normal bat prudent. L'éclaireur regarde leur habitude. */
+  /* 18/12 (étape 8) : plus de cycle des consignes : l'éclaireur conseille selon les joueurs et le rapport de forces, et dit ce qu'il attend d'eux (leur habitude), sans « contre » */
   const hab=habitudeConsigne(S,adv),outsider=euxP>moiP*1.12;
-  const cons=durs>=2.2||hab==='brutal'?{k:'prudent',c:hab==='brutal'?'ils jouent brutal':'ils cognent fort',t:hab==='brutal'?'Ils jouent brutal d\'habitude : en prudent, vos joueurs esquivent, l\'arbitre a leurs brutes à l\'œil, et c\'est eux qui finissent à dix.':'Ils cognent fort ces temps-ci : en prudent, vos joueurs ne répondent pas aux provocations, l\'arbitre a leurs brutes à l\'œil et vous évitez la casse.'}
-    :hab==='prudent'?{k:'normal',c:'ils jouent prudent',t:'Ils jouent prudent d\'habitude : n\'allez pas cogner (l\'arbitre ne verra que vous) ni reculer (on s\'endormirait). Jeu normal.'}
-    :fragiles>=3?{k:'brutal',c:'leurs joueurs sont frêles',t:'Leurs joueurs sont frêles : une consigne brutale peut les faire douter (gare aux cartons, à la riposte et à la fatigue).'}
-    :coriaces>=3?{k:'normal',c:'des durs à cuire en face',t:'Des durs à cuire : la consigne brutale ne les impressionnera pas et ils rendent les coups. Restez en normal.'}
+  const cons=fragiles>=3?{k:'brutal',c:'leurs joueurs sont frêles',t:'Leurs joueurs sont frêles : une consigne brutale peut les faire douter (gare aux cartons et à la fatigue).'}
+    :coriaces>=3||durs>=2.2?{k:'normal',c:'des durs à cuire en face',t:'Des durs à cuire : la consigne brutale ne les impressionnera pas. Restez en normal, et gardez le ballon.'}
     :favori?{k:'prudent',c:'vous êtes favoris',t:'Sur le papier, vous êtes favoris : la consigne prudente ménage vos vedettes et ferme la boutique dès que vous menez.'}
     :outsider?{k:'brutal',c:'ils sont plus forts',t:'Sur le papier, ils sont plus forts : en brutal, vos joueurs jettent leurs tripes quand ils sont menés (gare aux cartons).'}
-    :hab==='normal'?{k:'brutal',c:'ils jouent normal',t:'Ils jouent normal d\'habitude : un peu de rudesse les fera douter. Mais chaque carton vous coûte un joueur.'}:null;
+    :hab==='brutal'?{k:'prudent',c:'ils jouent brutal',t:'Ils jouent brutal d\'habitude : en prudent, vos joueurs prennent moins de coups (et vos vedettes finissent le match).'}:null;
   if(cons)lignes.push(cons.t);
   return{adv:adv.id,nom:adv.nom,court:adv.court,postes:cp,peuple,nbPeuple:peuple?nb[peuple]:0,menace:menace?{id:menace.id,nom:menace.nom,poste:menace.poste}:null,
     tendances:td.p,indices:td.ind,matchsVus:td.n,probable:p1>=30?top:null,conseil,conseilNom:TACTIQUES[conseil].nom,consigne:cons,lignes,
@@ -2307,7 +2307,7 @@ function bilanPlan(S,res,i){if(!res||!res.tactique)return null;const o=1-i,t=res
     const cout=[cr?pl(cr,'carton','cartons'):null,bs?pl(bs,'blessé','blessés')+' chez vous (ça a répondu)':null].filter(Boolean);
     L.push('Consigne brutale : '+(bi?'ils ont plié ('+pl(bi,'adversaire sorti','adversaires sortis')+')':'vos coups n\'ont fait sortir personne')+(cout.length?(bi?', mais ':', et ')+cout.join(' et '):'')+'. Vos joueurs récupéreront moins vite.')}
   else if(c==='prudent')L.push('Consigne prudente : moins de coups reçus et des joueurs plus frais, mais une attaque timide.');
-  if(co==='brutal'&&c!=='brutal')L.push('Ils ont joué dur : votre attaque a hésité.');
+  if(co==='brutal')L.push('Ils ont joué dur : votre attaque a hésité.'); /* 18/12 : l'hésitation face aux brutes vaut pour tout le monde (plus de consigne contre consigne) */
   const r=res.score[i]>res.score[o]?'v':res.score[i]<res.score[o]?'d':'n';
   const verdict=vv.etat==='pour'?(s>-1.5?'Le plan a marché.':'Le plan était le bon ; le match, beaucoup moins.'):vv.etat==='contre'?(s<1.5?'Le plan s\'est retourné contre vous.':'Leur plan pesait plus lourd, mais vos joueurs ont fait le reste.'):(s>=1.5?'Le plan a bien servi vos joueurs, sans écraser le leur.':s<=-1.5?'Les plans se valaient, mais le vôtre vous a coûté sur le terrain.':'Le plan n\'a pas fait la différence.');
   const conseil=vv.contre==='contre'?'L\'éclaireur lit leur style avant le match : choisissez le plan qui contre leur plan probable.':t==='mur'&&r!=='v'?'Le mur sert à tenir un plus fort : contre un égal, osez un plan qui attaque.':null;
