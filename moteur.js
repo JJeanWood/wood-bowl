@@ -4147,7 +4147,7 @@ function necroApres(S,resultats,jour){const N=necroDe(S);
   if(N.reliques>=N.N)nuitNecromancien(S)}
 /* le relevé : un mort devient mort-vivant (sans passer par Krom ni son pouvoir : on reprend la règle des squelettes) */
 function releverMort(S,c){const p=JSON.parse(JSON.stringify(c.p));ressusciter(S,p);
-  p.tete='mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m'); /* les portraits génériques (img/mv/leg et img/mv/amis n'existent pas encore) */
+  /* 18/12 : une légende ou une légende de copain garde son squelette à elle (img/mv/leg, img/mv/amis) ; les autres prennent le portrait de leur poste */
   delete p.ressuscite;p.mortVivant={s:S.saison,club:c.club,clubNom:c.clubNom};p.mvOrigine=c.club;
   p.f=clamp((p.f||40)+NECRO.f,15,Math.max(p.f||0,95));p.v=clamp((p.v||40)+NECRO.v,10,99);p.cap=p.cap||{};STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k]||0,p[k])});
   if(p.h&&typeof p.h.c==='number')p.h.c=clamp(p.h.c+NECRO.rob,1,99);p.fatigueMV=1.25;p.forme=80;p.blesse=0;p.suspendu=0;p.titulaire=false;delete p.mort;
