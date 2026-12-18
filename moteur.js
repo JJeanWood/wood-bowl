@@ -1998,19 +1998,32 @@ function vpDe(res,i){if(res&&res.vp&&res.vp[i])return res.vp[i];const o=1-i,d=(r
   return{etat:c||'egal',x:0,contre:c,f:c==='pour'?d[i]:c==='contre'?d[o]:0,envoi:c,fin:c}}
 const VP_TXT={pour:'votre plan a pesé plus lourd que le leur',contre:'leur plan a pesé plus lourd que le vôtre',egal:'les deux plans se sont neutralisés'};
 /* le texte canonique : { court, long, signe } ; masque le nom du plan d'un ami (ligue) */
+/* 18/12 (étape 4) : une tournure SANS HASARD (les matchs ne bougent pas) : la première de la réserve que CE lecteur n'a pas encore lue (mémoire de la gazette) */
+function gzTour(S,cat,pool){if(!pool||!pool.length)return'';if(!S)return pool[0];const M=S.memo||(S.memo={});const ck=typeof gzCle==='function'?gzCle('T'+cat):'T'+cat;const v=M[ck]||(M[ck]=[]);
+  const d=((S.saison||1)*7+(S.jour||0)*3)%pool.length;let i=-1;for(let k=0;k<pool.length;k++){const j=(d+k)%pool.length;if(!v.includes(j)){i=j;break}}
+  if(i<0){v.length=0;i=d}v.push(i);return pool[i]}
+/* « votre verrou », « vos ombres », « leur plan équilibré » */
+function possPlan(n,qui){const pl=qui==='votre'?'vos':'leurs';if(!n||n==='plan')return qui+' plan';if(n==='équilibré')return qui+' plan équilibré';
+  let m=n.match(/^les (.*)$/);if(m)return pl+' '+m[1];m=n.match(/^(le|la|un|une) (.*)$/);if(m)return qui+' '+m[2];m=n.match(/^l'(.*)$/);if(m)return qui+' '+m[1];return qui+' '+n}
+const VP_TOTAL={pour:['Au total, votre plan a pesé plus lourd que le leur.','Sur la balance du tableau noir : avantage pour vous.','Additionnez tout, et c\'est avantage pour vous.','Bilan de la craie : votre plan a pesé plus lourd que le leur.','Quand la poussière retombe, avantage pour vous sur le plan de jeu.','Le tableau noir rend son verdict : avantage pour vous.','Tout compte fait, votre plan a pesé plus lourd que le leur.','À la pesée finale, avantage pour vous.','Le duel des plans se solde par un avantage pour vous.','Les gribouillis de votre entraîneur ont payé : avantage pour vous.','Fin de partie au tableau noir : votre plan a pesé plus lourd que le leur.','Les stratèges de la tribune de presse sont formels : avantage pour vous.'],
+  contre:['Au total, leur plan a pesé plus lourd que le vôtre.','Sur la balance du tableau noir : avantage pour eux.','Additionnez tout, et c\'est avantage pour eux.','Bilan de la craie : leur plan a pesé plus lourd que le vôtre.','Quand la poussière retombe, avantage pour eux sur le plan de jeu.','Le tableau noir rend son verdict : avantage pour eux.','Tout compte fait, leur plan a pesé plus lourd que le vôtre.','À la pesée finale, avantage pour eux.','Le duel des plans se solde par un avantage pour eux.','Leurs gribouillis valaient mieux que les vôtres : avantage pour eux.','Fin de partie au tableau noir : leur plan a pesé plus lourd que le vôtre.','Les stratèges de la tribune de presse sont formels : avantage pour eux.'],
+  egal:['Au total, les deux plans se sont neutralisés.','Match nul sur le tableau noir.','Sur la craie, aucun des deux n\'a pris l\'ascendant.','Duel de plans sans vainqueur : tout s\'est joué ailleurs.','Les deux tableaux noirs se valaient : les plans se sont neutralisés.','Ni d\'un côté ni de l\'autre, aucun des deux n\'a pris l\'ascendant.','Les deux entraîneurs peuvent ranger leur craie : les plans se sont neutralisés.','Égalité parfaite entre les deux plans.']};
 function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
   const vw=S.teams[i===0?res.dom:res.ext],adv=S.teams[i===0?res.ext:res.dom];const cache=!!((S.multi||S.amicalMasque)&&adv&&estH(adv));
   const tac=res.tac0||res.tactique||[];const nm=k=>{try{return(nomTacPour(vw,k)||'').toLowerCase()}catch(e){return(TACTIQUES[k]||{nom:k}).nom.toLowerCase()}};
   const t=S.amicalMasque?'plan':nm(tac[i]),u=cache?'plan':nm(tac[o]);
   const pc=Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1));
+  const mt=possPlan(t,'votre'),lu=possPlan(u,'leur'),plur=/^vos /.test(mt);
   const L=[];
-  if(v.contre==='pour')L.push('Votre '+t+' a contré leur '+u+' (+'+pc+' % pour vous)');
-  else if(v.contre==='contre')L.push('Leur '+u+' a contré votre '+t+' (+'+pc+' % pour eux)');
+  const VC={pour:['{Mt} {a} contré {lu} (+{p} % pour vous)','Contre réussi : {mt} {a} contré {lu} (+{p} % pour vous)','Bien vu : {mt} {a} contré {lu} (+{p} % pour vous)','Au tableau noir, {mt} {a} contré {lu} (+{p} % pour vous)','Piège refermé : {mt} {a} contré {lu} (+{p} % pour vous)','Sur le papier comme sur l\'herbe, {mt} {a} contré {lu} (+{p} % pour vous)'],
+    contre:['{Lu} {b} contré {mt} (+{p} % pour eux)','Aïe : {lu} {b} contré {mt} (+{p} % pour eux)','Pris à revers : {lu} {b} contré {mt} (+{p} % pour eux)','Mauvaise pioche : {lu} {b} contré {mt} (+{p} % pour eux)','Au tableau noir, {lu} {b} contré {mt} (+{p} % pour eux)','Sur le papier comme sur l\'herbe, {lu} {b} contré {mt} (+{p} % pour eux)']};
+  const fv=y=>y.replace(/\{Mt\}/g,majInit(mt)).replace(/\{mt\}/g,mt).replace(/\{Lu\}/g,majInit(lu)).replace(/\{lu\}/g,lu).replace(/\{a\}/g,plur?'ont':'a').replace(/\{b\}/g,/^leurs /.test(lu)?'ont':'a').replace(/\{p\}/g,pc);
+  if(v.contre==='pour'||v.contre==='contre')L.push(fv(gzTour(S,'vpC'+v.contre,VC[v.contre])));
   if(v.envoi&&v.envoi!==v.contre)L.push(v.envoi==='pour'?'au coup d\'envoi, c\'est vous qui les contriez':'au coup d\'envoi, ce sont eux qui vous contraient');
   else if(!v.envoi&&v.contre)L.push('le contre est venu en cours de match');
   const court=majInit(VP_TXT[v.etat])+'.';
   const nuance=v.contre&&v.contre!==v.etat&&v.etat!=='egal'?(v.etat==='pour'?' Votre plan servait si bien vos joueurs qu\'il l\'a emporté quand même.':' Leur plan servait si bien leurs joueurs qu\'il l\'a emporté quand même.'):'';
-  const long=(L.length?majInit(L.join(' ; '))+'. ':'')+'Au total, '+VP_TXT[v.etat]+'.'+nuance;
+  const long=(L.length?L.join(' ; ')+'. ':'')+gzTour(S,'vpTot'+v.etat,VP_TOTAL[v.etat])+nuance;
   return{court,long,signe:v.etat==='pour'?'+':v.etat==='contre'?'−':'·',v}}
 
 /* ---------- LABO : l'explication d'après-match ----------
@@ -2132,7 +2145,7 @@ function expliquerMatch(S,res,i){
   /* la leçon : le levier le plus coûteux que l'entraîneur pouvait toucher */
   const LECON={forme:'Faites souffler vos titulaires fatigués : repos à l\'entraînement, ou un remplaçant frais.',
     duel:'Changez de plan de jeu : l\'éclaireur lit leur style avant le match (qui marque, comment), et « Qui bat qui ? » dit lequel le contre.',
-    plan:'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
+    plan:gzTour(S,'leconPlan',['Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.','Changez de plan : celui-ci n\'allait pas à vos titulaires.','Ce plan-là ne servait guère vos joueurs : piochez-en un autre sur le tableau noir.','Le plan ne collait pas à votre équipe : regardez lequel profite à vos titulaires avant le match.','Votre plan était un costume trop grand pour vos titulaires : changez de tailleur.','Vos joueurs ne savaient pas quoi faire de ce plan : essayez-en un qui leur ressemble.','Ce plan tirait peu de vos titulaires : la roue des plans vous en propose d\'autres.','Plan mal taillé pour vos titulaires : la prochaine fois, choisissez-en un qui met leurs forces en avant.']),
     etats:res.etatsMal[i].length?vr(['Revoyez la composition : « '+res.etatsMal[i][0]+' » vous a coûté cher (onglet Équipe).','La composition est à revoir : « '+res.etatsMal[i][0]+' » vous a plombés (onglet Équipe).','Changez un ou deux titulaires : « '+res.etatsMal[i][0]+' » a pesé contre vous (onglet Équipe).','« '+res.etatsMal[i][0]+' » vous a coûté des points : la composition se corrige dans l\'onglet Équipe.']):'Leurs états d\'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).',
     effectif:'Il vous manquait des joueurs : recrutez, ou empruntez un joueur (prêt d\'urgence) avant le match.',
     styles:'Votre style tombait mal contre le leur : mélangez davantage les postes, ou choisissez le style qui bat le leur.',

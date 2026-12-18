@@ -762,6 +762,7 @@ function pagesGazette(g){
     if(!BREF){const r=g.recits,ev=r.fils.find(f=>f.fin&&f.moi)||r.fils.find(f=>f.annonce&&f.moi)||r.fils.find(f=>f.fin)||r.fils.find(f=>f.annonce),rv=r.riv.find(x=>x.moi&&x.k!=='monte'),ix=P.length-1;
     if(ev||rv||r.avenir)P[0].html+='<button class="une-feuil" data-act="pageG" data-v="'+ix+'"><span class="k">'+(ev?(ev.fin?'Dénouement':'Nouveau feuilleton'):rv?(rv.k==='nait'?'Rivalité':'Match de revanche'):'Revanche à venir')+'</span><b>'+esc(ev?ev.titre:rv?(rv.k==='nait'?'Une rivalité est née':rv.k==='venge'?'Revanche prise !':rv.k==='tient'?'Revanche manquée':'Rien n\'est réglé'):'Contre '+r.avenir.adv+', journée '+r.avenir.jour)+'</b><span class="s">Lire en page Feuilletons ›</span></button>'}}
   /* LABO : les coulisses (interview et rubriques tournantes) */
+  if(g.tableau&&g.tableau.paras&&g.tableau.paras.length)P.push({id:'tableau',court:'Tableau noir',html:tete('Le tableau noir')+'<h3 class="rub">'+esc(g.tableau.titre)+'</h3>'+g.tableau.paras.map(p=>'<p class="tn-'+p.k+'">'+(p.k==='signature'?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>').join('')}); /* 18/12 (étape 4) : la chronique des stratégies */
   if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
   if(g.rubriques){const co=BREF&&P.find(x=>x.id==='coulisses');if(co){co.html+=rubriquesHTML(g.rubriques);co.court='Coulisses et rubriques';co._rub=true}else P.push({id:'rubriques',court:'Rubriques',html:tete('Les rubriques')+rubriquesHTML(g.rubriques)})} /* LABO 10/10 (t2) : une page de moins */ /* LABO (15/12) : le billet du Vieux Gaspard et l'horoscope */
   /* 5. La vie du club */
@@ -891,6 +892,7 @@ function interetPage(g,x){const a=g.article,r=g.recits,c=g.coulisses,ru=g.rubriq
     case'rubriques':return{n:ami?85:48,neuf:ami?1:0,t:ami?'Courrier des lecteurs : une lettre de '+esc(ami.de):'Le billet du Vieux Gaspard et l\'horoscope'};
     case'club':{const n0=x._nt&&(g.notes||[])[0];return{n:g.vente?88:n0?55:45,neuf:g.vente?1:0,t:g.vente?'Les huissiers ont vendu '+esc(g.vente.nom):n0?'Les notes · '+esc(n0.nom)+' en tête ('+fr(n0.note)+'), et les comptes':'Les comptes du club · '+g.solde+' po en caisse'}}
     case'analyse':return{n:35,t:'L\'analyse de l\'expert'};
+    case'tableau':return{n:g.tableau&&g.tableau.neuf?80:50,neuf:g.tableau&&g.tableau.neuf?1:0,t:g.tableau&&g.tableau.neuf?'Nouvelle signature au carnet !':'Le tableau noir : la chronique des plans'};
   }return{n:40,t:x.court}}
 function classerPages(g,P){
   const une=P[0],pq=P.find(x=>x.id==='pourquoi'),r2=P.find(x=>x.id==='r2');

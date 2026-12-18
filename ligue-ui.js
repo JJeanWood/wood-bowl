@@ -814,6 +814,7 @@ function vueMatchs(){
     if(k===0)h+=reactionsMatch(C,i,m,mien);
     h+='</div>'});
   if(C.tribune&&C.tribune.length)h+='<div class="panneau"><b>Dans ce numéro : la tribune des coachs</b>'+C.tribune.map(t=>'<p class="note" style="margin-top:4px">'+esc(t)+'</p>').join('')+'</div>';
+  if(C.tableau&&C.tableau.length)h+='<div class="panneau"><b>Le tableau noir de la journée</b>'+C.tableau.map(t=>'<p class="note" style="margin-top:4px">'+esc(t)+'</p>').join('')+'</div>'; /* 18/12 (étape 4) */
   if(C.breve)h+='<div class="panneau"><b>La brève</b><p class="note" style="margin-top:4px">'+esc(C.breve)+'</p></div>';
   return h;
 }
