@@ -2966,3 +2966,8 @@ nav.onglets svg.fx-saut{animation:fxSaut .42s cubic-bezier(.3,1.7,.5,1);transfor
 /* 17/12 : le graphe complet des plans : l'étoile, en pointillés (même force que le tour) */
 .roue5 .rc-f path.etoile{stroke-dasharray:5 4}
 .m-roue .mr-f.etoile{stroke-dasharray:5 4}
+/* 18/12 (MAJ inter saison 1-2) : vendre un joueur au mercato */
+.bandeau-vente{grid-column:1/-1;text-align:center;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--creme,#f3e6c8);border-radius:3px;padding:3px;background:#5a3b1c;border:1px solid #a8743a}
+.lg-vente{color:var(--or,#e0a526);font-weight:700}
+.vente-bloc input[type=range]{width:100%;margin:6px 0}
+.vente-l{display:block;margin-top:8px;font-size:14px}

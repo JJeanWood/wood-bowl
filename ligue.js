@@ -68,7 +68,7 @@ function nouvelleLigue(cfg){
 
 /* ---------- Draft d'ouverture ---------- */
 /* prix plancher d'un joueur aux enchères : celui qui est seul à miser paie ce prix */
-const plancherDe=p=>p.gratuit?0:Math.max(1,Math.round(valeur(p)*.5*PRIX_MARCHE*coefPrix(p)*(p.leg?1.6:1))); /* LABO (15/12) : -20 % */
+const plancherDe=p=>p.vente?p.vente.prix /* 18/12 : un joueur mis en vente par un club : son prix de départ */:p.gratuit?0:Math.max(1,Math.round(valeur(p)*.5*PRIX_MARCHE*coefPrix(p)*(p.leg?1.6:1))); /* LABO (15/12) : -20 % */
 /* vivier commun : environ 12 joueurs par club humain, assez de monde à chaque poste, peuples mélangés, aucune légende */
 function vivierDraft(S,nH,parClub){
   const gabarit=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',null];
@@ -88,6 +88,7 @@ function miseValide(S,T,joueurId,montant){
   const p=lot.find(x=>x.id===joueurId);
   if(!T||!estH(T))return'Club inconnu.';
   if(!p)return'Ce joueur n\'est plus proposé.';
+  if(p.vente&&T&&p.vente.club===T.id)return'C\'est votre joueur : vous ne pouvez pas miser sur lui (retirez-le de la vente si vous voulez le garder).';
   if(!Number.isInteger(montant)||montant<0)return'La mise doit être un nombre entier de po.';
   if(montant<plancherDe(p))return'Mise minimale pour ce joueur : '+plancherDe(p)+' po.';
   if(montant>T.or)return'Vous ne pouvez pas miser plus que votre caisse ('+T.or+' po).';
@@ -109,6 +110,7 @@ function depouiller(S,lot,mises){
   (mises||[]).forEach(m=>{
     if(!m)return;const T=S.teams[m.club],p=lot.find(x=>x.id===m.joueur),montant=Math.floor(Number(m.montant));
     if(!T||!estH(T)||!p||!(montant>=plancherDe(p)))return;
+    if(p.vente&&p.vente.club===T.id)return; /* 18/12 : pas de mise sur son propre joueur */
     (offres[p.id]||(offres[p.id]={}))[T.id]=montant; /* une seule mise par club et par joueur : la dernière reçue */
   });
   const restants=lot.slice(),ventes=[];
@@ -122,6 +124,13 @@ function depouiller(S,lot,mises){
     const p=best.p;
     const ordre=best.v.map(o=>Object.assign(o,{dep:G(S,o.T).dep||0,sort:R()})).sort((a,b)=>b.montant-a.montant||(prioLanterne(S,b.T)-prioLanterne(S,a.T))||a.dep-b.dep||a.sort-b.sort); /* LABO : la Lanterne rouge passe devant aux égalités */
     const g=ordre[0],second=ordre[1]||null;
+    if(p.vente){ /* 18/12 : un joueur mis en vente par un club ami */
+      const V=S.teams[p.vente.club],vrai=V&&V.joueurs.find(x=>x.id===p.id&&x.enVente&&!x.mort);restants.splice(restants.indexOf(p),1);
+      if(!vrai||V.joueurs.filter(x=>!x.mort).length-1<MIN_EFFECTIF)continue;
+      const prix=Math.max(p.vente.prix,Math.min(g.montant,second?second.montant+1:p.vente.prix));const T=g.T;G(S,T).dep=(G(S,T).dep||0)+prix;
+      const r=conclureVente(S,V,T,vrai,prix);
+      ventes.push({id:vrai.id,nom:vrai.nom,race:vrai.race,poste:vrai.poste,tete:vrai.tete,club:T.id,clubNom:T.court,prix,mise:g.montant,nb:ordre.length,attente:G(S,T).attente===vrai,second:second?{club:second.T.id,clubNom:second.T.court}:null,vendeur:V.id,vendeurNom:V.court,net:r.net});
+      continue}
     let prix=Math.min(g.montant,second?second.montant+1:plancherDe(p));
     const remise=kk(g.T,'chin','remise');if(remise&&prix>1)prix=Math.max(1,Math.round(prix*(1-remise/100)));
     const T=g.T;T.or-=prix;G(S,T).dep=(G(S,T).dep||0)+prix;
@@ -216,6 +225,11 @@ function marchePrive(S,T){
 const LEG_PRIVEE=.025;
 const ANNONCE_PRIX={1:8,2:20};
 function renouvelerPrives(S){humains(S).forEach(T=>{G(S,T).marcheP=marchePrive(S,T)})}
+/* 18/12 : l'annonce d'un joueur mis en vente : une copie pour le marché (le vrai joueur reste dans son club jusqu'au dépouillement) */
+function annonceVente(S,T,p){const q=JSON.parse(JSON.stringify(p));['enVente','offreV','titulaire','auBanc','reserve','entr','gain','tj','impat','depart'].forEach(k=>delete q[k]);
+  q.vente={club:T.id,clubNom:T.court,prix:p.enVente.prix};q.plancher=p.enVente.prix;q.vuPar={};
+  humains(S).forEach(X=>{const b=X.id===T.id?0:kk(X,'chin','bruit');const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+(b?ri(-b,b):0),10,99)});v.m=Math.max(0,marge(p)+(b?ri(-Math.ceil(b/2),Math.ceil(b/2)):0));q.vuPar[X.id]=v});
+  return q}
 function marcheCommun(S){
   const H=humains(S);let n=clamp(H.length+3,6,12);if(S.phase==='inter')n=Math.min(16,n+Math.ceil(H.length/2));
   const out=[];
@@ -226,7 +240,10 @@ function marcheCommun(S){
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
   if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
+  /* 18/12 : les joueurs mis en vente par les clubs amis */
+  H.forEach(T=>enVenteDe(T).forEach(p=>{if(!venteImpossible(S,T,p)||p.enVente)out.push(annonceVente(S,T,p))}));
   out.forEach(p=>{
+    if(p.vente)return; /* son annonce a déjà ses vues */
     p.plancher=plancherDe(p);p.vuPar={};
     H.forEach(T=>{const b=kk(T,'chin','bruit');const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vuPar[T.id]=v});
   });
@@ -380,6 +397,8 @@ function appliquerAction(S,T,a){
     case'stage':{const r=envoyerEnStage(S,String(a.v),a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'reconversion':{const p=T.joueurs.find(x=>x.id===a.id);if(!p)return ko('Ce joueur n\'est pas à vous.');const r=reconvertir(S,a.id,String(a.v||''),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 17/12 : la reconversion (une fois par carrière, payée en po) */
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(dejaSoigne(S,p))return ko('Le guérisseur est déjà passé pour ce joueur : revenez après le prochain match.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;p.soinJ=cleSoin(S);return ok()}
+    case'mettreEnVente':{if(S.phase!=='saison'&&S.phase!=='inter')return ko('Pas de mercato en ce moment.');const r=mettreEnVente(S,a.id,Math.floor(Number(a.prix)),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : vendre au mercato */
+    case'retirerVente':{const r=retirerVente(S,a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
     case'pret':{const e=emprunterJoueur(S,a.id,T);return e?ko(e):ok()}
@@ -469,6 +488,7 @@ function vuePour(S,id){
   V.marche=(V.marche||[]).map(p=>{
     const vu=(p.vuPar&&p.vuPar[id])||null;cacher(p);
     const q={id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,leg:p.leg,pv:p.pv,brume:p.brume,sp:p.sp,forme:p.forme,plancher:p.plancher,vu,h:p.h};
+    if(p.vente){q.vente={club:p.vente.club,clubNom:p.vente.clubNom,prix:p.vente.prix,moi:p.vente.club===id};q.salV=p.sal}
     if(p.leg){q.f=p.f;q.v=p.v;q.t=p.t;q.cap=p.cap?Object.assign({},p.cap):{f:p.f,v:p.v,t:p.t,sp:p.sp||0}} /* une légende est connue de tous (plafond compris : sa carte en a besoin) */
     return q;
   });

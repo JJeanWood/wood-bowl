@@ -2564,6 +2564,7 @@ function jouerJournee0(S,ordres){
   if(S.multi){commune=gazetteAPart(S,'c',jour*131+999,()=>editionCommune(S,resultats,cache,jour+1));if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true;
     if(S.po&&(po||S.po.tour===1&&!po)){commune.po=vuePO(S,{id:-1},po?jour:null);if(po&&S.po.fin)commune.poFin=vuePOFin(S,{id:-1})}}
   delete S.annonceEchelle; /* 18/12 : la brève de la nouvelle échelle des cadres ne paraît qu'une fois */
+  if(!S.multi)ventesSolo(S); /* 18/12 : les offres de l'ordinateur pour vos joueurs en vente */
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
   rumeurMarche(S);
   avancerChine(S);majLivre(S);
@@ -4026,6 +4027,65 @@ function executerEchange(S,cibleId,donneIds,po,M){
    du club (qu'il les ait joués ou non) ; un joueur venu gratuitement, dès qu'il a joué un match pour le club.
    Un joueur qui n'a pas encore joué pour le club ne peut pas non plus être mis sur la liste des transferts. */
 const MATCHS_AVANT_REVENTE=5;
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 3) : VENDRE UN JOUEUR AU MERCATO, À SON PRIX ----------
+   Avant, on ne récupérait presque rien (renvoi : la moitié de la valeur ; vente forcée). Désormais, depuis la fiche d'un de ses joueurs :
+   « Mettre en vente » avec un prix de départ choisi entre 50 % et 150 % de sa valeur au marché (valeurVente).
+   - LIGUE : le joueur entre au marché commun, aux enchères à l'aveugle, marqué « mis en vente par <club> » ; mise minimale = prix de départ ;
+     il reste dans l'effectif (il joue) jusqu'au dépouillement ; on peut le retirer avant la clôture ; on ne mise pas sur son propre joueur.
+     Au dépouillement : le gagnant (règle habituelle : 2e offre + 1, au moins le prix de départ) le reçoit, le VENDEUR touche le prix moins la commission
+     de la ligue (VENTE.comm, 10 %). Sans mise valable, il reste au club (et reste en vente).
+   - SOLO : les clubs de l'ordinateur font une offre de temps en temps, au prix ou en dessous selon sa valeur ; au prix, la vente se fait ; en dessous,
+     l'offre attend votre réponse sur la fiche jusqu'au match suivant.
+   Limites : 2 joueurs en vente à la fois, l'effectif minimum reste garanti, ni légende de copain, ni prêté, ni joueur de passage, ni joueur arrivé il y a moins d'un match. */
+const VENTE={min:.5,max:1.5,comm:.1,maxEnVente:2,chance:.55,offre:[.8,1.15]};
+const valeurVente=p=>Math.max(5,Math.round(valeur(p)*PRIX_MARCHE*coefPrix(p)));
+const bornesVente=p=>{const v=valeurVente(p);return[Math.max(1,Math.ceil(v*VENTE.min)),Math.max(2,Math.round(v*VENTE.max))]};
+const enVenteDe=T=>(T&&T.joueurs||[]).filter(p=>p.enVente&&!p.mort);
+const legCopain=p=>!!(p&&p.leg&&typeof LEG_AMIS!=='undefined'&&LEG_AMIS.some(l=>l.id===p.leg));
+function venteImpossible(S,T,p){if(!T||!p||!T.joueurs.includes(p))return'Ce joueur n\'est pas à vous.';
+  if(p.mort||p.pret||p.temp||p.mercenaire||p.krom||p.divin||p.pv==='avatar'||p.nouveau)return'Ce joueur ne peut pas être mis en vente.';
+  if(legCopain(p))return'Une légende de copain ne se vend pas : elle est trop attachée au club.';
+  if(tropRecent(p))return'Arrivé trop récemment : attendez au moins un match avant de le revendre.';
+  if(!p.enVente&&enVenteDe(T).length>=VENTE.maxEnVente)return'Deux joueurs en vente au plus à la fois.';
+  if(!p.enVente&&T.joueurs.filter(x=>!x.mort).length-enVenteDe(T).length-1<MIN_EFFECTIF)return'Il vous faut au moins '+MIN_EFFECTIF+' joueurs qui ne sont pas en vente.';
+  if(typeof huissiers==='function'&&huissiers(S,T))return'Les huissiers ont la main sur vos joueurs : pas de vente pour l\'instant.';
+  return null}
+function mettreEnVente(S,id,prix,T){T=T||humains(S)[0];const p=T.joueurs.find(x=>x.id===id);const e=venteImpossible(S,T,p);if(e)return{erreur:e};
+  const[a,b]=bornesVente(p);const px=clamp(Math.round(Number(prix)||valeurVente(p)),a,b);
+  p.enVente={prix:px,s:S.saison,j:S.jour||0};delete p.offreV;
+  if(S.multi&&Array.isArray(S.marche)&&S.marche.length&&typeof annonceVente==='function'){S.marche=S.marche.filter(x=>!(x.vente&&x.id===p.id));S.marche.push(annonceVente(S,T,p))}
+  return{ok:true,msg:p.nom+' est en vente : '+(S.multi?'mise minimale '+px+' po au marché commun.':'les clubs de l\'ordinateur ont jusqu\'aux prochains matchs pour faire une offre ('+px+' po demandés).')}}
+function retirerVente(S,id,T){T=T||humains(S)[0];const p=T.joueurs.find(x=>x.id===id);if(!p||!p.enVente)return{erreur:'Ce joueur n\'est pas en vente.'};
+  delete p.enVente;delete p.offreV;if(Array.isArray(S.marche))S.marche=S.marche.filter(x=>!(x.vente&&x.id===id));return{ok:true,msg:p.nom+' est retiré de la vente.'}}
+const BREVES_VENTE=[
+  (n,a,b,px)=>n+' quitte '+a+' pour '+b+' contre '+px+' po. Au vestiaire, on a organisé un pot de départ ; il n\'est resté que le pot.',
+  (n,a,b,px)=>'Vente conclue : '+n+' passe de '+a+' à '+b+' pour '+px+' po. Le trésorier de '+a+' a compté les pièces trois fois.',
+  (n,a,b,px)=>a+' encaisse '+px+' po : '+n+' file chez '+b+'. Les supporters ont gardé son maillot, par principe.',
+  (n,a,b,px)=>n+' fait ses valises : '+b+' a sorti '+px+' po. '+a+' promet de bien dépenser l\'argent, c\'est-à-dire à la buvette.',
+  (n,a,b,px)=>'Mercato : '+n+' change de vestiaire ('+a+' → '+b+', '+px+' po). Personne n\'a pleuré, sauf sa logeuse.',
+  (n,a,b,px)=>b+' s\'offre '+n+' pour '+px+' po. Chez '+a+', on parle d\'une « affaire » ; chez '+b+', aussi. L\'un des deux se trompe.'];
+function breveVente(S,n,a,b,px,k){return BREVES_VENTE[Math.abs((k|0)+(S.jour||0)+(S.saison||0)*7)%BREVES_VENTE.length](n,a,b,px)}
+/* une vente conclue (ligue ou solo) : l'acheteur paie, le vendeur touche le prix moins la commission */
+function conclureVente(S,V,A,p,prix){const comm=Math.round(prix*VENTE.comm),net=prix-comm;
+  V.joueurs=V.joueurs.filter(x=>x!==p);V.liste=(V.liste||[]).filter(i=>i!==p.id);V.or+=net;A.or-=prix;
+  delete p.enVente;delete p.offreV;delete p.reserve;delete p.auBanc;p.titulaire=false;p.entr='repos';if(!p.gratuit&&!p.leg)p.sal=salaire(p);arriver(p,prix);
+  if(estH(A)){if(S.multi)recruter(S,A,p);else{A.joueurs.push(p);varierTetes(A,p)}}else A.joueurs.push(p);
+  const t=breveVente(S,p.nom,V.court,A.court,prix,p.id);
+  if(estH(V)){const g=G(S,V);(g.lignesGaz=g.lignesGaz||[]).push(t+' (vous touchez '+net+' po, commission '+(S.multi?'de la ligue':'de l\'agent')+' : '+comm+' po)')}
+  if(estH(A)&&A!==V){const g=G(S,A);(g.lignesGaz=g.lignesGaz||[]).push(t)}
+  if(S.multi&&typeof ligueNews==='function')ligueNews(S,t);
+  return{net,comm,t}}
+/* SOLO : les offres des clubs de l'ordinateur, une fois par journée (hasard à part : les matchs ne bougent pas) */
+function ventesSolo(S){if(S.multi)return;const T=humains(S)[0];if(!T)return;
+  enVenteDe(T).forEach(p=>{const r=graine(((S.saison||1)*7919+(S.jour||0)*131+p.id*17+4242)>>>0);delete p.offreV;
+    if(T.joueurs.filter(x=>!x.mort).length-1<MIN_EFFECTIF)return;
+    const ach=S.teams.filter(X=>!estH(X)&&X.joueurs.length<(typeof EFF_IA!=='undefined'?EFF_IA+2:12));if(!ach.length||r()>=VENTE.chance)return;
+    const A=ach[Math.floor(r()*ach.length)],off=Math.round(valeurVente(p)*(VENTE.offre[0]+(VENTE.offre[1]-VENTE.offre[0])*r()));
+    if(off>=p.enVente.prix)conclureVente(S,T,A,p,p.enVente.prix);
+    else if(off>=p.enVente.prix*.7)p.offreV={club:A.id,clubNom:A.court,montant:off,s:S.saison,j:S.jour||0}})}
+function accepterOffreVente(S,id,T){T=T||humains(S)[0];const p=T.joueurs.find(x=>x.id===id);if(!p||!p.offreV)return{erreur:'Plus d\'offre pour ce joueur.'};
+  const A=S.teams.find(X=>X.id===p.offreV.club);if(!A)return{erreur:'Le club acheteur a disparu.'};if(T.joueurs.filter(x=>!x.mort).length-1<MIN_EFFECTIF)return{erreur:'Il vous faut au moins '+MIN_EFFECTIF+' joueurs.'};
+  const r=conclureVente(S,T,A,p,p.offreV.montant);return{ok:true,msg:r.t}}
 function arriver(p,cout){p.arr=0;p.jc=0;p.cout=Math.max(0,Math.round(cout||0));return p}
 /* un joueur venu gratuitement : il suffit qu'il ait joué un match pour le club ; les autres attendent 5 matchs du club */
 const gratuitDe=p=>!!p&&p.cout===0;
