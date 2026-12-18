@@ -2208,8 +2208,8 @@ function blocCoupe(){
   const C=S.coupe;if(!C)return'<section class="bloc"><h2>'+nomCoupe()+'</h2><div class="panneau"><p class="note" style="margin:0">La prochaine '+nomCoupe()+' commencera avec la prochaine saison.</p></div></section>';
   const nom=id=>{const T=equipeCoupe(S,id);return T?(id===0?'<b>'+esc(T.court)+'</b>':esc(T.court)+(T.invite?' <small>('+DIVS[T.div].court+')</small>':'')):'?'};
   let h='<section class="bloc"><h2>'+nomCoupe()+' <small>à élimination directe</small></h2><div class="panneau coupe">';
-  h+='<p class="note" style="margin:0 0 8px">Les 6 clubs de la ligue et 2 invités d\'autres divisions. Un seul match par tour, joué juste après la journée de championnat : vos joueurs enchaînent deux matchs. En cas d\'égalité, coups de pied au but. Victoire finale : '+Math.round(COUPE_VICTOIRE*divDe(S).argent)+' po, et un trophée.</p>';
-  TOURS_COUPE.forEach((t,n)=>{const fait=C.tours[n],pr=C.tableau[n];
+  const nbC=(C.tableau[0]||[]).length,nbI=(C.invites||[]).length;h+='<p class="note" style="margin:0 0 8px">Les '+(nbC-nbI)+' clubs de la ligue'+(nbI?' et '+nbI+' invité'+(nbI>1?'s':'')+' d\'autres divisions':'')+'. Un seul match par tour, joué juste après la journée de championnat : vos joueurs enchaînent deux matchs. En cas d\'égalité, coups de pied au but. Victoire finale : '+Math.round(COUPE_VICTOIRE*divDe(S).argent)+' po, et un trophée.</p>';
+  toursCoupe(S).forEach((t,n)=>{const fait=C.tours[n],pr=C.tableau[n]; /* 18/12 : le vrai plan de la coupe (en ligue, les tours ne tombent pas après les mêmes journées qu'en solo) */
     h+='<div class="tour-c"><span class="t">'+t.nom+' · après la journée '+(t.apres+1)+'</span>';
     if(fait)h+=fait.matchs.map(m=>'<div class="mc'+(m.moi?' moi':'')+'"><span class="'+(m.v===m.ida?'g':'')+'">'+nom(m.ida)+'</span><b>'+m.score[0]+' – '+m.score[1]+(m.tab?' <small>(t.a.b. '+m.tab[0]+'-'+m.tab[1]+')</small>':'')+'</b><span class="'+(m.v===m.idb?'g':'')+'">'+nom(m.idb)+'</span></div>').join('');
     else if(pr){for(let i=0;i<pr.length;i+=2)h+='<div class="mc'+(pr[i]===0||pr[i+1]===0?' moi':'')+'"><span>'+nom(pr[i])+'</span><b>contre</b><span>'+nom(pr[i+1])+'</span></div>'}

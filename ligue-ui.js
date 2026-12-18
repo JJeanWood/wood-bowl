@@ -542,6 +542,9 @@ function construireSolo(){
   /* LABO (13/12, lot 4) : déclarations et pactes, dans la numérotation de mon écran */
   if(E.decl){const D={};Object.entries(E.decl).forEach(([j,o])=>{D[j]={};Object.entries(o||{}).forEach(([id,d])=>{D[j][perm(+id)]=d})});E.decl=D}
   (E.pactes||[]).forEach(x=>{x.a=perm(x.a);x.b=perm(x.b);if(x.traitres)x.traitres=x.traitres.map(perm)});
+  /* 18/12 : la Semaine du Gourdin (playoffs) suit aussi la numérotation de mon écran (onglet Coupe et gazette montraient le mauvais match / le mauvais score) */
+  if(E.po){const P=E.po=JSON.parse(JSON.stringify(E.po)),pm=m=>{['dom','ext','v','p'].forEach(c=>{if(m[c]!=null)m[c]=perm(m[c])})};if(P.cl)P.cl=P.cl.map(perm);(P.matchs||[]).forEach(pm);(P.res||[]).forEach(pm);if(P.fin)['champion','finaliste','bronze','cuillere'].forEach(c=>{if(P.fin[c]!=null)P.fin[c]=perm(P.fin[c])})}
+  if(E.lanterne&&E.lanterne.club!=null)E.lanterne=Object.assign({},E.lanterne,{club:perm(E.lanterne.club)});
   if(E.coupe){E.coupe.tableau=E.coupe.tableau.map(t=>t.map(perm));E.coupe.tours.forEach(t=>t.matchs.forEach(m=>{m.ida=perm(m.ida);m.idb=perm(m.idb);m.v=perm(m.v);m.moi=m.ida===0||m.idb===0}))}
   (E.fame||[]).forEach(f=>{if(f.cid!==undefined)f.moi=f.cid===k});(E.morts||[]).forEach(m=>{if(m.cid!==undefined)m.moi=m.cid===k});
   /* ma gestion, rangée comme en solo */
