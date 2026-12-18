@@ -63,6 +63,7 @@ Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; au
 ### Lot du 18/12 (Juju : « tout ce qui a été décidé mais pas encore codé ») — branche `labo-10`, un commit par étape
 Toute la suite : `bash multijoueur/tous_les_tests.sh [fichier de ligue]` (tests du lot dans la variable `MAJ` du script).
 - Étape 0 : mythril un peu moins rare (~3 % après 4 saisons d'une ligue neuve, 0 après 1 saison, max 94) : `PROG_K.ref` 20 → 9, `PROG_K.haut` [[90,.85]], `CAP_K.tiers` prometteurs [40,50] et pépites [50,60] — `labo10/progression.md` (étape 0), `labo10/mesure_cadres_mythril3.txt`.
+- Étape 1 : pouvoir secret (La Jambe, tout pouvoir `secret`) « ??? » partout sauf pour son club (`pvCache`/`pvVu` dans jeu.js : marché, enchères, vivier, échanges, album, fiche) — `labo10/pouvoir_secret.md`, test `test_pouvoir_secret`.
 
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).

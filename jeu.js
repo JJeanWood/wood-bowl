@@ -246,7 +246,12 @@ function blocReconv(p,moi){if(p.temp||p.pret||p.mercenaire)return'';const f=p.se
     +'<div class="actions">'+L.map(po=>'<button class="discret" data-act="reconv-go" data-v="'+po+'"'+(e?' disabled title="'+esc(e)+'"':'')+(po==='Trois-quarts'?' title="'+esc(POSTES[po].role)+'"':'')+'>'+po+' · '+notePoste(p,null,po)+'</button>').join('')+'</div>'
     +(e?'<p class="note">'+esc(e)+'</p>':'')+'</details>'}
 /* LABO : un pouvoir secret ne se dévoile qu'à son propriétaire */
-function pvVu(pv,p){const P=POUVOIRS[pv]||{nom:'?',desc:''};if(P.secret&&!(S&&moiT()&&moiT().joueurs.some(x=>x.id===p.id)))return{nom:'???',desc:'Un pouvoir secret. Il a toujours un plan.'};return P}
+/* 18/12 (MAJ inter saison 1-2) : un pouvoir SECRET (La Jambe, tout pouvoir secret d'ami) reste « ??? » partout (marché, enchères, vivier de draft, échanges,
+   fiche d'un autre club, album, gazette), sauf pour le club qui possède le joueur. */
+const PV_SECRET={nom:'???',desc:'Un pouvoir secret. Il a toujours un plan.'};
+function pvCache(pv,p){const P=typeof POUVOIRS!=='undefined'&&POUVOIRS[pv];if(!P||!P.secret)return false;
+  try{const T=typeof S!=='undefined'&&S&&S.teams&&moiT();return!(T&&p&&T.joueurs.some(x=>(p.id!==undefined&&x.id===p.id)||(p.leg&&x.leg===p.leg)))}catch(e){return true}}
+function pvVu(pv,p){const P=POUVOIRS[pv]||{nom:'?',desc:''};return pvCache(pv,p)?PV_SECRET:P}
 function aidePuce(k,p){
   if(k==='conge'){const il=p.sexe==='f'?'elle':'il';return p.enStage?'En stage : '+il+' manque encore '+pl(p.conge,'match')+', puis '+il+' revient avec ses progrès.':'Absent'+(p.sexe==='f'?'e':'')+' : '+il+' manque encore '+pl(p.conge,'match')+'.'}
   if(k==='blesse')return(p.sexe==='f'?'Blessée : elle':'Blessé : il')+' manquera encore '+pl(p.blesse,'match')+' (le chiffre baisse de 1 à chaque journée). '+(p.sexe==='f'?'Elle':'Il')+' ne joue pas et ne s\'entraîne pas. Un guérisseur (10 po, dans sa fiche) peut '+(p.sexe==='f'?'la':'le')+' faire revenir un match plus tôt, une fois entre deux matchs.';
@@ -897,13 +902,13 @@ function albumLegendes(){
   let h='<section class="bloc"><h2>Les légendes du Wood Bowl <small>'+vus.size+' sur '+LEGENDES.filter(legendeActive).length+' rencontrées</small></h2><p class="note" style="margin-top:0">Des joueurs et joueuses de légende, uniques, chacun avec son pouvoir. On les croise au marché, à l\'intersaison ou chez un adversaire. Chacun n\'existe qu\'une fois par partie.</p><div class="album">';
   RACE_IDS.concat(LEGENDES.some(l=>l.race==='mastodonte')?['mastodonte']:[]).forEach(r=>{h+='<h3 class="album-r">'+(r==='mastodonte'?'Mastodontes':RACES[r].pl)+'</h3><div class="album-l">'+LEGENDES.filter(l=>l.race===r&&legendeActive(l)).map(L=>{
     if(!vus.has(L.id))return'<div class="leg-carte cachee"><div class="sil">?</div><b>???</b><small>'+L.poste+'</small></div>';
-    const T=ou[L.id];return'<button class="leg-carte" data-act="legende" data-v="'+L.id+'"><img alt="" src="img/leg/'+L.id+'.jpg"><b>'+esc(L.nom)+'</b><small>'+L.poste+' · '+POUVOIRS[L.pv].nom+'</small><small class="ou">'+(T?(T.id===0?'Dans votre club':esc(T.court)):'Libre')+'</small></button>'}).join('')+'</div>'});
+    const T=ou[L.id];return'<button class="leg-carte" data-act="legende" data-v="'+L.id+'"><img alt="" src="img/leg/'+L.id+'.jpg"><b>'+esc(L.nom)+'</b><small>'+L.poste+' · '+pvVu(L.pv,{leg:L.id}).nom+'</small><small class="ou">'+(T?(T.id===0?'Dans votre club':esc(T.court)):'Libre')+'</small></button>'}).join('')+'</div>'});
   return h+'</div></section>';
 }
 function vueFicheLegende(){
   const L=legendeDe(legVue);if(!L){legVue=null;return''}
   return'<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Légende"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><div class="c80 legendaire" style="--c:#c99a2e"><div class="haut"><span class="marque">✦ LÉGENDE ✦</span><span class="peuple">'+RACES[L.race].nom+'</span></div><div class="photo"><img alt="Portrait de '+esc(L.nom)+'" src="img/leg/'+L.id+'.jpg"><div class="rond">'+L.poste+'</div></div><div class="bandeau-nom"><b>'+esc(L.nom)+'</b></div><div class="club"><span>'+RACES[L.race].nom+'</span><span>'+L.id+'</span></div></div>'
-    +'<div class="dos"><div class="pouvoir"><small>Pouvoir légendaire</small><b>'+POUVOIRS[L.pv].nom+'</b> : '+POUVOIRS[L.pv].desc+'<p class="bio">'+L.bio+'</p></div></div><div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
+    +'<div class="dos"><div class="pouvoir"><small>Pouvoir légendaire</small><b>'+pvVu(L.pv,{leg:L.id}).nom+'</b> : '+pvVu(L.pv,{leg:L.id}).desc+'<p class="bio">'+L.bio+'</p></div></div><div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
 }
 /* LABO (15/12) : les Légendes, sous-onglet de Ligue, en galerie serrée */
 /* LABO (15/12) : les reliques de Krom, à l'écran */
@@ -999,7 +1004,7 @@ function flecheCompare(p,vu){const moi=moiT();if(!moi)return'';const v=notePoste
   const b=L.reduce((a,x)=>notePoste(x)>notePoste(a)?x:a),d=v-notePoste(b);
   return'<span class="cmp '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="Comparé à '+esc(b.nom)+', votre meilleur '+p.poste.toLowerCase()+' ('+notePoste(b)+')">'+(d>=3?'↑ +'+d+' sur ':d<=-3?'↓ '+d+' sur ':'≈ ')+esc(String(b.nom).split(' ')[0])+'</span>'}
 /* 16/12 : une légende au marché se voit en clair dans la liste (mot « Légende » et son pouvoir, expliqué d'un toucher) */
-function legLigne(p){if(!p||!p.leg)return'';const P=(typeof POUVOIRS!=='undefined'&&p.pv&&POUVOIRS[p.pv])||null;return'<span class="lm-leg"'+(P?aide(P.nom+' : '+P.desc):'')+'>✦ Légende'+(P?' · '+esc(P.nom):'')+'</span>'}
+function legLigne(p){if(!p||!p.leg)return'';const P=(typeof POUVOIRS!=='undefined'&&p.pv&&POUVOIRS[p.pv])?pvVu(p.pv,p):null;return'<span class="lm-leg"'+(P?aide(P.nom+' : '+P.desc):'')+'>✦ Légende'+(P?' · '+esc(P.nom):'')+'</span>'}
 function ligneMarche(p){const prix=prixMarche(S,p),v=p.vu||p;
   return'<button class="ligne-marche'+(p.leg||p.espece?' leg':'')+'" data-act="ouvrirMarche" data-id="'+p.id+'"><span class="lm-img '+cad(p,p.vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b>'+cranes(p.id)+'<small>'+p.poste+' · '+nomPeuple(p)+(notesDetaillees()||(p.age||25)>=30?' · '+ageCourt(p):'')+(p.coeur?' · coup de cœur':'')+(p.rumeur?' · <span style="color:var(--or)">la rumeur disait vrai</span>':'')+'</small>'+legLigne(p)+flecheCompare(p,p.vu)+'</span><span class="lm-n"><b>'+notePoste(p,v)+'</b><small>poste</small></span><span class="lm-p">'+(prix?prix+' po':'Gratuit')+'</span></button>'}
 function filtresMarche(){
