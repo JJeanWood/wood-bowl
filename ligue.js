@@ -399,6 +399,7 @@ function appliquerAction(S,T,a){
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(dejaSoigne(S,p))return ko('Le guérisseur est déjà passé pour ce joueur : revenez après le prochain match.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;p.soinJ=cleSoin(S);return ok()}
     case'mettreEnVente':{if(S.phase!=='saison'&&S.phase!=='inter')return ko('Pas de mercato en ce moment.');const r=mettreEnVente(S,a.id,Math.floor(Number(a.prix)),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : vendre au mercato */
     case'retirerVente':{const r=retirerVente(S,a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
+    case'espoirs':{if(S.phase!=='inter')return ko('La draft des espoirs a lieu à l\'intersaison.');const e=voeuxEspoirs(S,T,a.liste,!!a.passe);return e?ko(e):ok(a.passe?'Vous passez votre tour.':'Vos vœux sont enregistrés.')} /* 18/12 */
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
     case'pret':{const e=emprunterJoueur(S,a.id,T);return e?ko(e):ok()}
@@ -494,6 +495,7 @@ function vuePour(S,id){
   });
   /* LABO : balayage final, pour ne rien oublier (dilemmes du vestiaire, arrivées, joueurs cités…) */
   (function balayer(o,d){if(!o||typeof o!=='object'||d>9)return;if(Array.isArray(o)){o.forEach(x=>balayer(x,d+1));return}if(o.h&&typeof o.h==='object'&&o.nom!==undefined)cacher(o);Object.keys(o).forEach(k=>{if(k!=='h')balayer(o[k],d+1)})})(V,0);
+  if(V.draftE){const D=V.draftE;D.monVoeu=D.listes?D.listes[id]||null:null;D.nbVoeux=D.listes?Object.keys(D.listes).length:0;delete D.listes} /* 18/12 : chacun ne voit que ses vœux */
   V.moi=id;
   return V;
 }

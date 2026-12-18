@@ -537,6 +537,7 @@ function construireSolo(){
   E.histCal=(E.hist||[]).map(h=>({s:h.s,j:h.j,d:perm(h.d),e:perm(h.e),sc:h.sc})); /* les scores de toutes les journées, dans la numérotation de mon écran */
   if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */
   if(E.classFinal)E.classFinal=E.classFinal.map(perm);
+  if(E.draftE){E.draftE.ordre=(E.draftE.ordre||[]).map(perm);(E.draftE.faits||[]).forEach(f=>{f.club=perm(f.club)});E.draftE.listes={};if(E.draftE.monVoeu)E.draftE.listes[0]=E.draftE.monVoeu} /* 18/12 : la draft des espoirs, dans ma numérotation */
   if(E.bonnet&&E.bonnet.club!=null)E.bonnet=Object.assign({},E.bonnet,{club:perm(E.bonnet.club)}); /* LABO 10/10 (t2) : le bonnet d'âne au classement de Mon club */
   /* LABO (13/12, lot 4) : déclarations et pactes, dans la numérotation de mon écran */
   if(E.decl){const D={};Object.entries(E.decl).forEach(([j,o])=>{D[j]={};Object.entries(o||{}).forEach(([id,d])=>{D[j][perm(+id)]=d})});E.decl=D}
@@ -704,6 +705,7 @@ window.LigueSolo={
       case'stage-go':{const pid=(typeof stageVu!=='undefined'&&stageVu!==null)?stageVu:fiche;if(typeof stageVu!=='undefined')stageVu=null;const p=moi.joueurs.find(p=>p.id===pid),x=STAGES[v];if(p&&x)demander(x.nom+' pour '+p.nom+' ?',texteStage(v)+' Coût : <b>'+x.cout+' po</b>. Il manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'. Un seul stage par saison.','Payer '+x.cout+' po',()=>{geste({k:'stage',v,id:p.id},(r,ok)=>{if(ok){Son.jouer('piece');informer('Retour de stage',esc(r.msg||''))}})});return true}
       case'soigner':{const p=moi.joueurs.find(p=>p.id===fiche);if(p)demander('Payer le guérisseur ?',esc(p.nom)+' reviendra un match plus tôt. Coût : '+COUT_SOIN+' po.','Payer '+COUT_SOIN+' po',()=>{geste({k:'soigner',id:p.id},(r,ok)=>{if(ok)Son.jouer('piece')})});return true}
       case'renvoyer':{const p=moi.joueurs.find(p=>p.id===fiche);if(p&&!p.pret)demander('Renvoyer '+p.nom+' ?',(p.sexe==='f'?'Elle':'Il')+' quitte le club définitivement. Vous récupérez '+indemnite(p)+' po et économisez '+p.sal+' po par match.','Renvoyer',()=>{geste({k:'renvoyer',id:p.id},(r,ok)=>{if(ok)fiche=null})});return true}
+      case'espVoeu':case'espPasse':case'espVider':{const r=voeuEspoir(act,id);geste({k:'espoirs',liste:Array.isArray(r)?r:[],passe:r==='passe'});return true} /* 18/12 : la draft des espoirs passe par le serveur */
       case'venteGo':{const p=moi.joueurs.find(p=>p.id===fiche);const px=Math.floor(Number((document.getElementById('vente-prix')||{}).value)||0);if(p)demander('Mettre '+p.nom+' en vente ?','Prix de départ : <b>'+px+' po</b>. '+(p.sexe==='f'?'Elle':'Il')+' entre au marché commun, aux enchères à l\'aveugle, et continue de jouer chez vous jusqu\'au dépouillement. Si un club mise au moins ce prix, vous touchez le prix final moins 10 % de commission de la ligue.','Mettre en vente',()=>{geste({k:'mettreEnVente',id:p.id,prix:px},(r,ok)=>{if(ok){Son.jouer('piece');if(r.msg)informer('En vente',esc(r.msg))}})});return true} /* 18/12 */
       case'venteRetirer':{const p=moi.joueurs.find(p=>p.id===(fiche||id));if(p)geste({k:'retirerVente',id:p.id},(r,ok)=>{if(ok&&r.msg)informer('Vente',esc(r.msg))});return true}
       case'renommer':{const p=moi.joueurs.find(p=>p.id===fiche);const n=(document.getElementById('renom').value||'').trim();fiche=null;if(p&&n&&n!==p.nom)geste({k:'renommer',id:p.id,nom:n});return true}
@@ -751,6 +753,7 @@ function avisLigue(){
     const ge=moi.gest||{};
     if(ge.evt)A.push({k:'evt',t:'Rebondissement : « '+ge.evt.titre+' ». Une décision vous attend.',n:'urgent',b:['club','Décider']});
     if(ge.vest)A.push({k:'vest',t:'Dans le vestiaire : « '+(ge.vest.titre||'un dilemme')+' ». À vous de trancher.',n:'urgent',b:['club','Trancher']});
+    if(E.phase==='inter'&&E.draftE&&!E.draftE.fini&&!E.draftE.monVoeu&&(E.draftE.ordre||[]).includes(moi.id)){const r=(E.draftE.ordre||[]).indexOf(moi.id)+1;A.push({k:'espoirs'+E.saison,t:'Draft des espoirs : vous choisissez en '+(r===1?'premier':r+'e position')+'. Faites votre liste de vœux avant la reprise (sinon votre intendant choisira pour vous).',n:'info',b:['club','Choisir']})} /* 18/12 */
     if(E.phase==='inter'&&!ge.sponsor&&ge.offresSponsor&&ge.offresSponsor.length)A.push({k:'sponsor',t:'Intersaison : choisissez votre sponsor pour la saison prochaine.',n:'info',b:['club','Choisir']});
   }
   return A;

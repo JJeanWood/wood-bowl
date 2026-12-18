@@ -3911,7 +3911,54 @@ function passerIntersaison0(S){
   g.candidats=candidatsStaff(3+attractivite(S,moi).palier);
   g.rapport=null;if(S.multi)g.dep=0});
   S.opts={};
+  try{creerDraftEspoirs(S)}catch(e){if(typeof console!=='undefined')console.warn('espoirs',e)} /* 18/12 : la draft des espoirs */
 }
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 4) : LA DRAFT DES ESPOIRS, entre les saisons ----------
+   À l'intersaison, un vivier d'espoirs (17 à 20 ans, notes modestes mais gros potentiel, trois-quarts possibles, tous les peuples actifs).
+   Ordre de choix : l'inverse du classement final (le dernier choisit en premier) ; 1 tour (2 si la ligue le règle : reglages.espoirs2).
+   Chaque club envoie une LISTE de vœux (jusqu'à 5 espoirs, dans l'ordre) ou passe son tour ; à la reprise (nouvelleSaison), on dépouille dans l'ordre :
+   chacun reçoit son premier vœu encore libre. Sans liste (ami absent, ordinateur) : le pilote automatique prend le meilleur potentiel au poste qui manque.
+   L'espoir rejoint l'effectif (en réserve s'il n'y a plus de place au banc : rangerReserve) ; effectif complet (MAX_EFFECTIF) : le tour passe.
+   Salaire d'espoir : ESPOIRS.sal × le salaire normal (la première saison). Ligue : geste « espoirs » ; la gazette raconte « la soirée de la draft ». */
+const ESPOIRS={parClub:2,age:[17,20],bonus:[-13,-7],marge:4,sal:.5,voeux:5};
+function creerDraftEspoirs(S){if(!S.classFinal||!S.classFinal.length)return;
+  const ids=S.classFinal.map(x=>x.id).filter(id=>{const T=S.teams.find(X=>X.id===id);return T&&(!S.multi||estH(T))});if(!ids.length)return;
+  const tours=S.multi&&S.reglages&&S.reglages.espoirs2?2:1,n=ids.length*tours+Math.max(3,Math.ceil(ids.length/2))+2;
+  const vivier=[];const postes=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',TQ];
+  for(let i=0;i<n;i++){const po=i<postes.length?postes[i]:R()<.12?TQ:pick(['Cogneur','Coureur','Passeur','Cogneur','Coureur']);
+    const p=nouveauJoueur(S,pick(RACE_IDS),ri(ESPOIRS.bonus[0],ESPOIRS.bonus[1]),{poste:po,jeune:true});
+    p.age=ri(ESPOIRS.age[0],ESPOIRS.age[1]);poserPlafonds(p,margeTiree(p,{jeune:true})+ESPOIRS.marge);p.espoir=S.saison+1;
+    p.sal=Math.max(1,Math.round(salaire(p)*ESPOIRS.sal));p.titulaire=false;delete p.gratuit;vivier.push(p)}
+  S.draftE={saison:S.saison,tours,vivier,ordre:ids.slice().reverse(),listes:{},faits:[],fini:false}}
+/* un vœu de club : liste d'identifiants d'espoirs, ou « passe » */
+function voeuxEspoirs(S,T,liste,passe){const D=S.draftE;if(!D||D.fini)return'La draft des espoirs n\'est pas ouverte.';if(!D.ordre.includes(T.id))return'Votre club ne participe pas à cette draft.';
+  if(passe){D.listes[T.id]='passe';return null}
+  const L=(Array.isArray(liste)?liste:[]).map(Number).filter((id,i,a)=>D.vivier.some(p=>p.id===id)&&a.indexOf(id)===i).slice(0,ESPOIRS.voeux);
+  if(!L.length){delete D.listes[T.id];return null}D.listes[T.id]=L;return null}
+/* le pilote automatique : le meilleur potentiel au poste qui manque, sinon le meilleur potentiel */
+function choixAutoEspoir(S,T,libres){if(!libres.length)return null;const manque=postesManquants(T);
+  const sc=p=>(manque.includes(p.poste)?1000:0)+marge(p)*2+notePoste(p);return libres.slice().sort((a,b)=>sc(b)-sc(a)||a.id-b.id)[0]}
+function depouillerEspoirs(S){const D=S.draftE;if(!D||D.fini)return null;
+  for(let t=1;t<=D.tours;t++)D.ordre.forEach((cid,k)=>{const T=S.teams.find(X=>X.id===cid);if(!T)return;const L=D.listes[cid];
+    const libres=D.vivier.filter(p=>!p.pris);
+    if(L==='passe'){D.faits.push({club:cid,clubNom:T.court,tour:t,rang:k+1,passe:true});return}
+    if(effectifPlein(T)){D.faits.push({club:cid,clubNom:T.court,tour:t,rang:k+1,passe:true,plein:true});return}
+    let p=Array.isArray(L)?L.map(id=>libres.find(x=>x.id===id)).find(Boolean):null,auto=false;
+    if(!p&&!(Array.isArray(L)&&L.length&&estH(T)&&t>1)){p=choixAutoEspoir(S,T,libres);auto=true}
+    if(!p){D.faits.push({club:cid,clubNom:T.court,tour:t,rang:k+1,passe:true});return}
+    p.pris=cid;const q=p;delete q.pris;D.vivier=D.vivier.filter(x=>x!==q);
+    q.titulaire=false;q.entr=typeof conseilEntr==='function'?conseilEntr(q):'repos';arriver(q,0);T.joueurs.push(q);if(typeof varierTetes==='function')varierTetes(T,q);if(estH(T))rangerReserve(T);
+    D.faits.push({club:cid,clubNom:T.court,tour:t,rang:k+1,id:q.id,nom:q.nom,poste:q.poste,race:q.race,age:q.age,sexe:q.sexe,auto:auto&&estH(T)})});
+  D.fini=true;
+  /* la soirée de la draft, dans la gazette et les nouvelles de la ligue */
+  const t=soireeDraft(S,D);humains(S).forEach(T=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)});if(S.multi&&typeof ligueNews==='function')ligueNews(S,t);
+  D.resume=t;return D.faits}
+const SOIREE_DRAFT=['La soirée de la draft, à la taverne du Gourdin, sous les lampions : ','Grande soirée de la draft des espoirs, entre deux tonneaux : ','Draft des espoirs : les jeunes pousses ont trouvé preneur, dans une ambiance de foire aux bestiaux. ','Les recruteurs ont tiré leurs plus beaux chapeaux pour la draft des espoirs. '];
+const SOIREE_FIN=[' Les recalés sont repartis consoler leur mère.',' On a fini la soirée en chansons, puis en bagarre, puis en chansons.',' Le premier choix a reçu une chope gravée ; il l\'a déjà perdue.',' Les parents des espoirs ont réclamé un autographe aux recruteurs.'];
+function soireeDraft(S,D){const L=D.faits.filter(f=>!f.passe);const k=(S.saison*7+L.length)%SOIREE_DRAFT.length;
+  if(!L.length)return'Draft des espoirs : personne n\'a choisi personne. Les jeunes sont rentrés à la ferme.';
+  return SOIREE_DRAFT[k]+L.slice(0,8).map(f=>f.clubNom+' choisit '+f.nom+' ('+f.poste.toLowerCase()+', '+f.age+' ans'+(f.auto?', choix de l\'intendant':'')+')').join(' ; ')+'.'+SOIREE_FIN[(k+L.length)%SOIREE_FIN.length]}
+
 /* ---------- Intersaison : ça bouge au club ---------- */
 const RAISONS={
   legende:["a lu dans la gazette le récit de votre saison et veut finir sa carrière « là où ça cogne pour de vrai »","a perdu un pari contre votre mascotte et doit jouer une saison chez vous","fuit un créancier gobelin et cherche un club discret, loin de sa banque","dit avoir reçu en rêve la visite de son grand-père, qui lui a montré votre écusson","veut prouver à son ancien entraîneur qu'il n'est pas « fini »","a été chassé de son village pour avoir mangé le gâteau du mariage, et a besoin d'un nouveau foyer","prétend que votre buvette sert la meilleure bière du royaume","veut battre le record de buts de son père avant ses vieux jours","a été banni de sa ligue pour avoir mordu un arbitre, et la vôtre est moins regardante","s'ennuie dans son château et cherche un peu d'animation","a entendu vos supporters chanter depuis l'autre bout de la vallée et veut savoir d'où vient ce boucan","doit de l'argent à votre président, et propose de rembourser en buts","a été viré de son club pour avoir peint le terrain en rose, et vous trouve « ouverts d'esprit »","cherche un dernier défi avant d'ouvrir une taverne","s'est fâché avec sa fanfare officielle et en veut une nouvelle","dit que les étoiles se sont alignées sur votre stade. Il est très sérieux."],
@@ -4126,6 +4173,7 @@ function accepterOffre(S,k,M){
 }
 function nouvelleSaison(S){return avecGraine(S,'nouvelleSaison',()=>nouvelleSaison0(S))}
 function nouvelleSaison0(S){try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}catch(e){}
+  try{if(S.draftE&&!S.draftE.fini)depouillerEspoirs(S)}catch(e){if(typeof console!=='undefined')console.warn('espoirs',e)} /* 18/12 : la soirée de la draft, juste avant la reprise */
   if((S.vote&&S.multi))depouillerVote(S); /* LABO (13/12) : l'action de la saison, votée par les coachs */ /* LABO : l'album constate les départs de l'intersaison */
   const H=humains(S);
   S.saison++;S.jour=0;S.fini=false;S.phase='saison';delete S.po;

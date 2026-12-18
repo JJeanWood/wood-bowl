@@ -2971,3 +2971,9 @@ nav.onglets svg.fx-saut{animation:fxSaut .42s cubic-bezier(.3,1.7,.5,1);transfor
 .lg-vente{color:var(--or,#e0a526);font-weight:700}
 .vente-bloc input[type=range]{width:100%;margin:6px 0}
 .vente-l{display:block;margin-top:8px;font-size:14px}
+/* 18/12 : la draft des espoirs */
+.espoirs .esp-ordre span{display:inline-block;margin:2px 6px 2px 0;font-size:13px}.espoirs .esp-ordre span.moi{font-weight:800;color:var(--or,#e0a526)}
+.esp-liste{display:grid;gap:6px;margin-top:8px}
+.esp{display:grid;grid-template-columns:22px 44px 1fr;align-items:center;gap:8px;text-align:left;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:inherit}
+.esp.on{border-color:var(--or,#e0a526);background:rgba(224,165,38,.14)}.esp img{width:44px;height:44px;object-fit:cover;border-radius:4px}
+.esp .esp-n{font:800 16px var(--etroit);color:var(--or,#e0a526);text-align:center}.esp .esp-c small{display:block;font-size:12px;opacity:.85}

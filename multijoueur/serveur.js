@@ -251,7 +251,7 @@ async function rappels(db,now){
       if(!bon||!(await db.marquerEnvoi(L.id+':'+type+':'+L.echeance)))continue;
       const q=heureLocale(Date.parse(L.echeance),reg.fuseau,now);
       const it=type==='match'?{titre:'Coup d\'envoi '+q,corps:'Dernière heure pour vérifier votre composition et vos ordres.'}
-        :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:uneEtape(reg)&&L.phase==='saison'?'Plus que deux heures pour vos mises et votre équipe : le match suit la clôture.':'Plus que deux heures pour placer vos mises.'};
+        :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:uneEtape(reg)&&L.phase==='saison'?'Plus que deux heures pour vos mises et votre équipe : le match suit la clôture.':L.phase==='inter'?'Plus que deux heures pour vos mises et vos vœux de la draft des espoirs.' /* 18/12 */:'Plus que deux heures pour placer vos mises.'};
       const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>Object.assign({club:c.club_index,type},it)))}}
   return n;
 }
