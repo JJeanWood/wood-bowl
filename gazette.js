@@ -11,9 +11,20 @@ function remplir(g,o){return g.replace(/\{(\w+)\}/g,(_,k)=>o[k]!==undefined&&o[k
 /* 18/12 (MAJ inter saison 1-2) : la mémoire anti-répétition est PAR LECTEUR. En ligue, bilanClub (moteur.js) indique le club dont on écrit la gazette
    (GZ_LEC = son id ; 'c' pour l'édition commune) : chaque ami fait le tour de toutes les tournures avant d'en relire une. En solo : une seule mémoire. */
 let GZ_LEC=null;const gzCle=cat=>GZ_LEC==null?cat:cat+'@'+GZ_LEC;
+/* 18/12 (gazette en ligue) : un texte partagé (le récit d'un match, lu par les deux clubs ET par l'édition commune) puise dans la mémoire de la ligue,
+   mais il évite d'abord ce que SES lecteurs (GZ_LECT : les clubs amis du match) ont déjà lu : chaque ami ne relit pas une tournure de son propre match
+   tant que la réserve n'est pas épuisée pour lui, même si les autres matchs de la journée l'ont déjà servie. */
+let GZ_LECT=null;
 function choisir(S,cat,pool){ // parcourt toute la réserve d'une catégorie avant de reprendre une tournure
   if(!pool||!pool.length)return'';
   const M=S.memo||(S.memo={});const ck=gzCle(cat);const vus=M[ck]||(M[ck]=[]);
+  if(GZ_LECT&&GZ_LECT.length&&pool.length>1){
+    const LM=GZ_LECT.map(l=>{const k=cat+'@'+l;let v=M[k]||(M[k]=[]);if(pool.every((_,i)=>v.includes(i))){v.length=0}return v});
+    const neuf=i=>LM.every(v=>!v.includes(i));
+    let L=pool.map((t,i)=>i).filter(i=>!vus.includes(i)&&neuf(i));
+    if(!L.length){const N=pool.map((t,i)=>i).filter(neuf);if(N.length){const pos=i=>{const k=vus.indexOf(i);return k<0?-1:k};const m=Math.min(...N.map(pos));L=N.filter(i=>pos(i)===m)}}
+    if(L.length){const i=pick(L);const k=vus.indexOf(i);if(k>=0)vus.splice(k,1);vus.push(i);if(pool.every((_,j)=>vus.includes(j)))vus.splice(0,vus.length-1);LM.forEach(v=>v.push(i));return pool[i]}
+  }
   let libres=pool.map((t,i)=>i).filter(i=>!vus.includes(i));
   if(!libres.length){const dernier=vus[vus.length-1];vus.length=0;libres=pool.map((t,i)=>i).filter(i=>i!==dernier);if(!libres.length)libres=[0]}
   const i=pick(libres);vus.push(i);return pool[i];
@@ -44,12 +55,12 @@ const GAB={
   blesse:["{j} plie {v} dans un sens que la nature n'avait pas prévu. Sortie sur civière.","{v} ne se relève pas après la charge de {j}. Les guérisseurs annoncent {n} d'absence.","Vilain tampon de {j} sur {v}, évacué en brouette.","{j} marche sur {v}. Deux fois. {v} sort, absent pour {n}.","{v} quitte le terrain sur une porte de grange après un contact avec {j}.","Le genou de {v} fait un bruit de fagot sous la charge de {j}. {n} d'arrêt."],
   grave:["Choc terrible : {j} démolit {v}, qui quitte le terrain en plusieurs voyages. Absence longue à prévoir.","{v} est piétiné par {j}. Le guérisseur a fait la grimace, ce qui n'est jamais bon signe.","{j} fracasse {v} contre la palissade. On parle de plusieurs semaines, et d'une cicatrice.","{v} se fait plier par {j}. Il ne sera plus jamais tout à fait le même joueur."],
   mort:["Drame : {v} ne se relève pas de la charge de {j}. Le stade observe une minute de silence, puis réclame la reprise.","{v} a fini sa carrière, et le reste, sous les crampons de {j}. Ses coéquipiers lui dédient la suite du match.","{j} percute {v} une fois de trop. Les pompes funèbres, assises au premier rang, se lèvent sans un mot.","Silence glacial : {v} ne bouge plus après le passage de {j}. On rapporte qu'il souriait."],
-  sauvetage:["{j} ne respire plus... jusqu'à ce que le préparateur lui verse un seau d'eau et une potion douteuse. Il vivra, mais pas cette saison.","On croyait {j} perdu. Son kiné l'a ramené à coups de bandages et d'insultes. Longue absence, mais vivant."],
+  sauvetage:["{j} ne respire plus… jusqu'à ce que le préparateur lui verse un seau d'eau et une potion douteuse. Il vivra, mais pas cette saison.","On croyait {j} perdu. Son kiné l'a ramené à coups de bandages et d'insultes. Longue absence, mais vivant."],
   miracle:["{f} charge {j} de toutes ses forces. {j} se relève, s'époussette et réclame la balle. Un miracle.","{j} disparaît sous {f}, puis ressort de l'autre côté sans une égratignure.","{f} percute {j} à pleine vitesse. {j} n'a rien. {f}, lui, cherche ses dents."],
   jaune:["Carton jaune pour {j}, qui jure qu'il visait la balle.","L'arbitre avertit {j}. {j} lui demande s'il a de la famille.","Jaune pour {j}, qui applaudit l'arbitre avec un peu trop d'insistance.","{j} prend un jaune et le contemple comme une invitation à recommencer.","Avertissement pour {j}, qui jure sur la tête de sa grand-mère, déjà sortie sur civière la saison dernière."],
   rouge2:["Deuxième jaune pour {j} : rouge, douche, et suspension au prochain match.","{j} récidive. L'arbitre sort le second jaune, puis le rouge, pour être bien compris.","Jaune, re-jaune, rouge : {j} a fait le tour du nuancier. Suspendu au prochain match."],
   rouge:["Carton rouge direct pour {j}. Il sera suspendu au prochain match, et {e} paie l'amende.","Rouge pour {j}, qui quitte le terrain en expliquant que « c'est l'autre qui a commencé ».","L'arbitre brandit le rouge sous le nez de {j}, puis court se cacher derrière un poteau.","{j} est renvoyé au vestiaire. Il y casse un banc, par habitude."],
-  aveugle:["L'arbitre, soudain passionné par ses chaussures, ne voit rien du geste de {j}.","Agression caractérisée de {j}. L'arbitre regarde ailleurs en tâtant sa bourse.","L'arbitre cherche son carton, trouve une pièce d'or à la place, et laisse jouer.","{j} assomme un adversaire sous le nez de l'arbitre, qui siffle... une faute contre la victime.","L'arbitre se mouche longuement pendant la faute de {j}. Quel rhume opportun."],
+  aveugle:["L'arbitre, soudain passionné par ses chaussures, ne voit rien du geste de {j}.","Agression caractérisée de {j}. L'arbitre regarde ailleurs en tâtant sa bourse.","L'arbitre cherche son carton, trouve une pièce d'or à la place, et laisse jouer.","{j} assomme un adversaire sous le nez de l'arbitre, qui siffle… une faute contre la victime.","L'arbitre se mouche longuement pendant la faute de {j}. Quel rhume opportun."],
   penalty:["Pénalité généreuse pour {e} : personne n'a vu la faute, sauf l'arbitre. {j} la passe entre les poteaux.","L'arbitre accorde une pénalité à {e} pour « regard menaçant ». {j} botte entre les poteaux.","Pénalité pour {e}, parce que l'arbitre a « entendu une insulte en elfique ». {j} ne se fait pas prier : entre les poteaux."],
   penaltyRate:["Pénalité très généreuse pour {e}. {j} réussit l'exploit de botter à côté des poteaux.","Pénalité offerte à {e} : {j} botte dans la tribune. L'arbitre a l'air vexé."],
   douce:["{j} marque en douce pendant que tout le monde regarde une bagarre.","But de {j}, qui avait caché la balle sous son maillot. L'arbitre valide.","{j} passe sous les jambes de la mêlée et marque avant qu'on remarque son absence.","{j} déguisé en ramasseur de balle marque. L'arbitre ne trouve rien dans le règlement contre."],
@@ -91,8 +102,8 @@ function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext
   {const k=res.bonus&&res.bonus[i];if(k&&typeof BONUS!=='undefined'&&BONUS[k]){const pr=(res.pre||[]).concat(res.ev||[]),x=pr.find(e=>e.c===i&&/^(sorcier|supporter)/.test(e.k));
     const ok=k==='sorcier'?(x&&x.k==='sorcier'?'+':'−'):k==='supporter'?(x&&x.k==='supporter'?'+':'−'):'+';
     L.push([ok,BONUS[k].nom+' : '+(k==='sorcier'?(x&&x.k==='sorcier'?x.v+' foudroyé avant le match.':x&&x.k==='sorcierRetour'?'l\'éclair est revenu sur '+x.v+'.':'raté.'):k==='supporter'?(x&&x.k==='supporter'?'match arrêté alors que vous meniez.':'il n\'a jamais trouvé le bon moment.'):'+12 % en attaque, −6 % en défense.')])}}
-  const vises=(res.ev||[]).filter(e=>e.vise&&e.c===i&&['blesse','grave','mort'].includes(e.k));if(vises.length)L.push(['+','Vos ordres ont été suivis : '+vises.map(e=>e.v).join(', ')+' sorti'+(vises.length>1?'s':'')+'.']);
-  (res.ev||[]).filter(e=>e.k==='garde'&&e.c===i).slice(0,1).forEach(e=>L.push(['+','Votre garde du corps '+e.j+' a protégé '+e.v+'.']));
+  const vises=(res.ev||[]).filter(e=>e.vise&&e.c===i&&['blesse','grave','mort'].includes(e.k));if(vises.length)L.push(['+',typeof GZV!=='undefined'&&GZV.visesC?remplir(choisir(S,'ccvises',GZV.visesC),{x:vises.map(e=>e.v).join(', ')}):'Vos ordres ont été suivis : '+vises.map(e=>e.v).join(', ')+' sorti'+(vises.length>1?'s':'')+'.']);
+  (res.ev||[]).filter(e=>e.k==='garde'&&e.c===i).slice(0,1).forEach(e=>L.push(['+',typeof GZV!=='undefined'&&GZV.gardeC?remplir(choisir(S,'ccgarde',GZV.gardeC),{j:e.j,v:e.v}):'Votre garde du corps '+e.j+' a protégé '+e.v+'.']));
   if(res.plan&&res.plan[i]>1)L.push(['+','Votre stratège avait vu juste, et vous l\'avez suivi : +'+Math.round((res.plan[i]-1)*100)+' %.']);
   if(res.pot&&res.pot[i]){const st=res.st[i];L.push(st.scandale?['−','Le pot-de-vin a été découvert : scandale.']:['+','L\'arbitre acheté a fermé les yeux '+pl(st.aveugle||0,'fois')+'.'])}
   if(res.tac0&&TACTIQUES[res.tac0[i]]&&TACTIQUES[res.tac0[i]].secret&&!vp.contre)L.push(['·','Votre signature : '+TACTIQUES[res.tac0[i]].nom+'.']);
@@ -105,7 +116,7 @@ function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext
   else if(res.consigne&&res.consigne[i]==='prudent')L.push([st.blSubies?'·':'+',st.blSubies?Vx('consP1',{b:pl(st.blSubies,'blessé')},'Consigne prudente : '+pl(st.blSubies,'blessé')+' quand même chez vous.'):Vx('consP0',{},'Consigne prudente : aucun blessé chez vous.')])}
   if(res.etats&&res.etats[i]){const mal=(res.etatsMal&&res.etatsMal[i])||[],bons=res.etats[i].filter(e=>!mal.includes(e));
     if(bons.length)L.push(['+',Vx('compoBon',{x:bons.slice(0,3).join(', ')},'Votre composition : '+bons.slice(0,3).join(', ')+'.')]);if(mal.length)L.push(['−',Vx('compoMal',{x:mal.slice(0,2).join(', ')},'Point faible de la composition : '+mal.slice(0,2).join(', ')+'.')])}
-  if(st.formeMoy!=null){const f=st.formeMoy;L.push([f>=70?'+':f<50?'−':'·','Forme de vos titulaires : '+f+(f>=70?', '+Vx('formeH',{},'l\'entraînement et le repos ont payé.'):f<50?', '+Vx('formeB',{},'ils étaient fatigués (pensez au repos).'):Vx('formeM',{},'.'))])}
+  if(st.formeMoy!=null){const f=st.formeMoy;L.push([f>=70?'+':f<50?'−':'·',Vx('formeL',{f},'Forme de vos titulaires : '+f)+(f>=70?', '+Vx('formeH',{},'l\'entraînement et le repos ont payé.'):f<50?', '+Vx('formeB',{},'ils étaient fatigués (pensez au repos).'):Vx('formeM',{},'.'))])}
   return L.slice(0,6)}
 /* le bilan de casse du match, glissé discrètement sous la une */
 function bilanCasse(res){const morts=res.ev.filter(e=>e.k==='mort'||e.sev==='mort').length;const bl=Math.max(0,(res.st[0].blSubies||0)+(res.st[1].blSubies||0)-morts);return{bl,morts}}
@@ -126,10 +137,10 @@ function phraseEvt(S,res,e,prev){
     t+=' '+ph(S,k,Object.assign(o,{s:sc}));
   }
   const fJ=typeof sexeDe==='function'&&sexeDe(S,e.j)==='f',eJ=fJ?'e':''; /* LABO 10/10 (t2) : « l' » désigne l'auteur du coup */
-  if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+pick(['Une victime désignée : les ordres ont été suivis à la lettre.',(fJ?'Elle':'Il')+' '+(typeof sexeDe==='function'&&sexeDe(S,e.v)==='f'?'la':'le')+' cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
-  if(e.susp)t+=" C'est son troisième jaune de la saison : suspendu au prochain match.";
+  if(e.vise&&['blesse','grave','mort'].includes(e.k))t+=' '+choisir(S,'evVise',['Rien d\'un accident : le banc avait désigné la cible.','Le contrat est rempli : la cible désignée quitte le terrain.','Un coup prémédité : les ordres venaient du banc.','Cible désignée, cible atteinte.','L\'entraîneur peut rayer un nom sur sa liste.','Le banc avait montré la cible du doigt ; le message est passé.','Une victime désignée : les ordres ont été suivis à la lettre.',(fJ?'Elle':'Il')+' '+(typeof sexeDe==='function'&&sexeDe(S,e.v)==='f'?'la':'le')+' cherchait depuis le coup d\'envoi.','Ce n\'était pas un hasard : la consigne venait du banc.']);
+  if(e.susp)t+=' '+choisir(S,'evSusp',["C'est son troisième jaune de la saison : suspendu au prochain match.",'Troisième jaune de la saison : suspension au prochain match.','Trois jaunes cette saison, et donc une suspension pour le prochain match.','C\'est le troisième jaune de la saison : la tribune pour le prochain match.','Le carnet de l\'arbitre est formel : troisième jaune de la saison, suspension au prochain match.']);
   /* LABO : les rancunes et le supporter fou */
-  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?pick([(fJ?'Elle':'Il')+' n\'avait pas oublié : '+e.v+' l\'avait envoyé'+eJ+' à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+eJ+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.']):pick(['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.']));
+  if(e.ranc&&['blesse','grave','mort'].includes(e.k))t+=' '+(e.ranc.perso?choisir(S,'evRancP',[(fJ?'Elle':'Il')+' n\'avait pas oublié : '+e.v+' l\'avait envoyé'+eJ+' à l\'infirmerie. Dette réglée.','Une vieille dette : '+e.v+' l\'avait blessé'+eJ+(e.ranc.s?' en saison '+e.ranc.s:'')+'. C\'est réglé.','Ce n\'était pas un hasard : ces deux-là avaient un compte à régler.','Un vieux compte vient d\'être soldé entre '+e.j+' et '+e.v+'.','La rancune avait de la mémoire : '+e.v+' vient de payer l\'ardoise.']):choisir(S,'evRancC',['Tout le vestiaire attendait ce moment depuis la mort de '+(e.ranc.nom||'l\'un des leurs')+'.','On n\'oublie pas '+(e.ranc.nom||'les siens')+' : '+e.v+' l\'apprend à ses dépens.','Pour '+(e.ranc.nom||'les leurs')+', tout le vestiaire avait juré : '+e.v+' vient de régler la note.','Le souvenir de '+(e.ranc.nom||'l\'un des leurs')+' a guidé ce coup-là.']));
   if(e.k==='supporter'&&e.sup)t+=' Le score en reste là : '+e.sup[0]+' – '+e.sup[1]+'.';
   if(e.r)t+=' '+remplir(choisir(S,'remplacant',REMPLACANT),{r:e.r});else if(e.r===null&&['blesse','grave','mort'].includes(e.k))t+=' '+choisir(S,'personne',PERSONNE);
   return t;
@@ -237,7 +248,7 @@ function analyse(S,res,x){
   // marquage
   res.marques.forEach(m=>{
     if(m.c===i)L.push(m.b?m.nom+' a échappé à votre marquage : '+pl(m.b,'but')+' quand même.':choisir(S,'marqOk',["Le marquage de {n} a tenu : pas un but de sa part.","{n} a passé le match avec un de vos joueurs collé à ses basques. Muet.","Bien vu : {n}, marqué de près, n'a rien pu faire."]).replace('{n}',m.nom));
-    else L.push(m.nom+' était marqué de près par l\'adversaire'+(m.b?', mais a marqué quand même.':' et n\'a rien pu faire.'));
+    else L.push(typeof GZV!=='undefined'&&GZV.marqueSubi?remplir(choisir(S,m.b?'anmarqB':'anmarq',m.b?GZV.marqueSubiB:GZV.marqueSubi),{n:m.nom}):m.nom+' était marqué de près par l\'adversaire'+(m.b?', mais a marqué quand même.':' et n\'a rien pu faire.'));
   });
   tag('marque');
   // arbitre
@@ -390,7 +401,8 @@ function hommeDe(S,res,moi){
 }
 /* l'article d'un match : écrit une seule fois par journée en ligue (x.cache), pour que tous les amis lisent le même récit */
 /* 18/12 : le récit d'un match, son titre et son résumé sont partagés (les deux clubs, l'édition commune) : ils puisent dans une mémoire commune à la ligue */
-const gzPartage=f=>function(S){const L0=GZ_LEC;if(S&&S.multi)GZ_LEC='art';try{return f.apply(this,arguments)}finally{GZ_LEC=L0}};
+const gzPartage=(f,lecteurs)=>function(S,res){const L0=GZ_LEC,X0=GZ_LECT;if(S&&S.multi){GZ_LEC='art';GZ_LECT=lecteurs&&res&&typeof estH==='function'?[res.dom,res.ext].filter(id=>S.teams[id]&&estH(S.teams[id])):null}
+  try{return f.apply(this,arguments)}finally{GZ_LEC=L0;GZ_LECT=X0}};
 function articleDe(S,res,C){
   const k='a'+res.dom;if(C&&C[k])return C[k];
   const A=S.teams[res.dom],B=S.teams[res.ext];
@@ -409,7 +421,7 @@ function articleDe(S,res,C){
   const chapo=remplir(choisir(S,'chapo',CHAPOS),{n:res.public.toLocaleString('fr-FR'),A:A.court,B:B.court});
   const art={paras,chapo};if(C)C[k]=art;return art;
 }
-articleDe=gzPartage(articleDe);titreDe=gzPartage(titreDe);resume=gzPartage(resume);
+articleDe=gzPartage(articleDe,true);titreDe=gzPartage(titreDe);resume=gzPartage(resume);
 function gazette(S,res,ailleurs,x){
   const moi=x.moi||0,C=x.cache||null;
   const A=S.teams[res.dom],B=S.teams[res.ext];const i=res.dom===moi?0:1;

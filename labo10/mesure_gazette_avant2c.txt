@@ -1,0 +1,81 @@
+
+=== LIGUE de 8 clubs, 3 saison(s) : la gazette de chaque ami ===
+  article         7399 phrases,  11.3 % déjà lues
+  rubriques       3709 phrases,  10.2 % déjà lues
+  coulisses       3673 phrases,  15.0 % déjà lues
+  analyse         1974 phrases,  14.5 % déjà lues
+  recits          1121 phrases,  10.0 % déjà lues
+  ailleurs         899 phrases,   8.2 % déjà lues
+  matchs           846 phrases,  13.4 % déjà lues
+  carnet           776 phrases,  16.6 % déjà lues
+  tournant         656 phrases,  11.7 % déjà lues
+  bref             655 phrases,  15.3 % déjà lues
+  breve            360 phrases,   0.8 % déjà lues
+  reliques          36 phrases,   0.0 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 451)
+  TOTAL          22104 phrases,  12.0 % déjà lues dans la saison (par lecteur)
+
+=== LIGUE : l'édition commune ===
+  commune         4452 phrases,  25.8 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 13)
+  TOTAL           4452 phrases,  25.8 % déjà lues dans la saison (par lecteur)
+
+=== SOLO, 3 saison(s) ===
+  article          642 phrases,   1.9 % déjà lues
+  rubriques        364 phrases,   1.1 % déjà lues
+  coulisses        363 phrases,   5.8 % déjà lues
+  analyse          221 phrases,   6.8 % déjà lues
+  recits           122 phrases,   0.0 % déjà lues
+  matchs           121 phrases,   0.0 % déjà lues
+  tournant          92 phrases,  32.6 % déjà lues
+  bref              62 phrases,   3.2 % déjà lues
+  ailleurs          60 phrases,   0.0 % déjà lues
+  carnet            60 phrases,   5.0 % déjà lues
+  breve             33 phrases,   0.0 % déjà lues
+  reliques           6 phrases,   0.0 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 73)
+  TOTAL           2146 phrases,   4.1 % déjà lues dans la saison (par lecteur)
+
+RÉSUMÉ : ligue (par ami) 12.0 % · édition commune 25.8 % · solo 4.1 %
+
+LES PLUS RÉPÉTÉES :
+  18  rubriques | Le kiné m'a dit qu'il n'avait plus de bandes.
+  18  rubriques | Il lui reste de la ficelle.
+  17  rubriques | Et je ne dis pas ça pour rien.
+  15  article | # creuse l'écart : 0-0.
+  14  analyse | Devant, vous avez fait mal : 0 occasions.
+  14  coulisses | Attention : # en veut à #.
+  13  rubriques | Avec # sur le carreau, l'infirmerie va devoir pousser les murs.
+  13  matchs | # s'impose sans trembler
+  13  article | Votre garde du corps # a protégé #.
+  12  analyse | Ils sont passés comme ils voulaient : 0 occasions.
+  12  recits | Une rivalité est née : # (#) a tué #, de #.
+  12  recits | À #, on a mis les maillots en berne, et la rancune en bouteille.
+  12  carnet | # (#) ?
+  12  carnet | La rancune a de la mémoire.
+  12  commune | # ajoute une ligne au tableau : 0-0.
+  12  article | # ajoute une ligne au tableau : 0-0.
+  12  coulisses | Ou rentrer de la taverne.
+  12  ailleurs | # était mené, puis plus du tout.
+  11  commune | # creuse l'écart : 0-0.
+  11  commune | # cherche ses jambes.
+  11  commune | # ne sait plus où donner de la tête.
+  11  analyse | Derrière, il manquait du muscle : 0 occasions.
+  11  carnet | Ce n'est pas un compliment.
+  11  commune | # fauche # à hauteur de genoux.
+  11  rubriques | Et # sur civière : de mon temps, on appelait ça une petite soirée.
+  11  tournant | L'équilibre attaque-défense penchait de votre côté.
+  10  commune | Les mouchoirs s'agitent en tribune.
+  10  commune | Les tribunes sortent de leur sieste.
+  10  commune | # broie # dans un plaquage.
+  10  commune | Les supporters de # regardent leurs chaussures.
+  10  commune | Les parieurs déchirent leurs tickets.
+  10  commune | On efface tout et on recommence.
+  10  commune | Enfin quelque chose à raconter.
+  10  coulisses | Attention, ils ont la rancune tenace.
+  10  commune | Le gardien du stade commence à ranger les bancs.
+  10  analyse | Votre attaque a joué juste et vite, 0 occasions à la clé.
+  10  article | # fauche # à hauteur de genoux.
+  10  matchs | # se fait remonter, # jubile
+   9  article | La composition avait un talon d'Achille : Guerre des montagnes.
+   9  rubriques | Le reste, c'est de la littérature.

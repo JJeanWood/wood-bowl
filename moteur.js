@@ -2819,6 +2819,7 @@ function jouerAmical(S,ordres){
   const C=JSON.parse(JSON.stringify(S));C.amicalDu=S.saison;C.amicalMasque=true; /* la gazette de l'amical ne nomme ni plans ni signatures */C.calendrier[0]=C.calendrier[C.calendrier.length-1].map(x=>x.slice());
   const out=jouerJournee(C,ordres);courant(S);
   if(!out)return null;
+  ['memo','memoC','memoG','memoR'].forEach(k=>{if(C[k])S[k]=C[k]}); /* 18/12 (gazette 2c) : ce que les amis ont lu dans la gazette de l'amical compte dans leur mémoire anti-répétition */
   if(S.multi&&typeof marcheCommun==='function'){S.marche=marcheCommun(S);if(typeof renouvelerPrives==='function')renouvelerPrives(S)} /* le mercato de la journée 1 rouvre après l'amical */
   const H=humains(S);
   H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];if(o){g.derniersOrdres=o;g.absent=0}});

@@ -51,3 +51,49 @@ Par rubrique (ligue, gazette de chaque ami) :
 
 ### Ce qui reste (objectif < 5 % atteint en solo, pas encore en ligue)
 En ligue, un ami lit beaucoup plus (son match raconté en entier, les résumés de trois autres matchs, l'édition commune) : la répétition restante est une longue traîne (aucune phrase ne revient plus de 16 fois sur 18 lecteurs × 14 journées) répartie sur des dizaines de petites réserves (fins de phrase des buts et des coups qui contiennent une deuxième phrase, analyse de l'attaque et de la défense, marquage, chiffres de la journée, bruits de taverne, courrier). Pour descendre sous 5 % en ligue, il faudrait encore environ ×3 sur ces réserves-là (liste : `TOP=80 node labo10/mesure_gazette.js . 3`).
+
+## Étape 2c (18/12) — la gazette en LIGUE sous 5 % de phrases déjà lues, par lecteur
+Objectif de Juju : moins de 5 % de phrases répétées dans une saison, par lecteur, AUSSI en ligue (gazette de chaque ami), et le plus bas possible pour l'édition commune (viser < 8 %).
+
+### Avant / après (`node labo10/mesure_gazette.js . 3` ; avant = commit c0253d0, `mesure_gazette_avant2c.txt` ; après = `mesure_gazette_apres2c.txt`)
+| Phrases déjà lues dans la saison, par lecteur | Avant | Après |
+|---|---|---|
+| **Ligue, gazette de chaque ami** | 12,0 % | **1,1 %** |
+| **Ligue, édition commune** | 25,8 % | **3,3 %** |
+| Solo | 4,1 % | **1,5 %** |
+Sur 8 saisons (graines) au lieu de 3 : 1,1 % / 3,5 % / 0,9 %.
+
+Par rubrique (ligue, gazette de chaque ami) :
+| Rubrique | Avant | Après |
+|---|---|---|
+| Récit du match (article + comptes de la une) | 11,3 % | 0,4 % |
+| Rubriques (chronique de Gaspard, horoscope, courrier) | 10,2 % | 0,0 % |
+| Coulisses (interview, bruits, chiffres, avant-match) | 15,0 % | 2,4 % |
+| Buvette (analyse) | 14,5 % | 0,4 % |
+| Feuilletons et rivalités | 10,0 % | 2,4 % |
+| Résumés des autres matchs | 8,2 % | 0,3 % |
+| Titres des matchs | 13,4 % | 2,2 % |
+| Carnet | 16,6 % | 2,8 % |
+| Tournant | 11,7 % | 4,2 % |
+| La une en bref | 15,3 % | 2,2 % |
+
+### Ce qui a été fait
+1. **Un vrai bug de mémoire** (le plus gros gain) : le match amical d'ouverture de chaque saison est joué sur une COPIE de la ligue (`jouerAmical`, moteur.js) ; tout ce que les amis lisaient dans la gazette de l'amical était oublié, et la journée 1 resservait les mêmes tournures (horoscope, chronique, courrier…). Les mémoires de la gazette (`memo`, `memoC`, `memoG`, `memoR`) sont maintenant recopiées après l'amical. Aucun effet sur les matchs.
+2. **Le récit partagé d'un match pense à SES lecteurs** (`GZ_LECT`, `choisir` dans gazette.js) : le récit est lu par les deux clubs et par l'édition commune ; il puise toujours dans la mémoire de la ligue, mais évite d'abord ce que les deux amis du match ont déjà lu (avant, un ami relisait des tournures servies aux trois autres matchs de la journée).
+3. **Les phrases assemblées ne redonnent plus une phrase déjà servie** (`composer` dans gazette2.js) : une petite empreinte de chaque phrase servie (sans noms ni chiffres, les 160 dernières par catégorie, 60 par lecteur) ; si l'assemblage retombe sur une phrase déjà lue, on retire les morceaux (6 essais).
+4. **Les fins de phrase tiennent en une phrase** : contexte du score (ouverture, égalisation, avantage, écart, réduction : 25 à 36 fins chacun, 15 à 20 débuts), blessures (16 débuts de plus, 20 fins sans répéter le nom), coups (12 débuts, 10 fins), cartons, passes ; les vieilles réserves en deux phrases ne servent plus que 3 à 5 % du temps.
+5. **`GZC` : des petites réserves deviennent des phrases assemblées** (début × milieu × fin, avec la mémoire du lecteur) : remplaçants (15 × 18), fêtards, attaque et défense de la buvette (6 réserves), composition déséquilibrée, sans état, états, en face, fraîcheur, fatigue, discipline, marquage, prudence ; comptes de la une (composition, forme, consignes normale / brutale / prudente). Nouvelles réserves `GZV` : forme du jour, garde du corps, cible désignée, marquage subi, danger d'en face, match aller, réception / déplacement.
+6. **Les coulisses tirées avec mémoire** (au lieu du hasard pur) : interviews (+15 victoire, +11 nul, +15 défaite, situations spéciales), courrier des coulisses et 18 signatures, bruits de taverne (10 à 18 par sorte), chiffres de la journée, rappel du match aller, horoscope par peuple (+6 par peuple), dessin de la semaine, « X en veut à Y » (9 tournures).
+7. **Chronique, courrier, horoscope** : cœur de la chronique de Gaspard (+5 à +9 par résultat), détails (héros, casse, calme), 15 fins et 5 débuts de plus (plus de « Et je ne dis pas ça pour rien. » en double), courrier des lecteurs (+10 victoire, +10 défaite, +7 nul…), 8 réponses de la rédaction, 36 horoscopes.
+8. **Titres, résumés, feuilletons, carnet** : titres assemblés pour la remontée, la surprise, le but tardif, le triplé d'un match nul (+ débuts de m1/m2/m3) ; résumés (remontée +12, triplé +9…) ; rivalités (mort, vedette, deux défaites, défaite d'un rien) ; jalons du carnet ; surnoms d'en face tirés avec mémoire.
+9. **« Pourquoi ? », tournant, une en bref : même sens, autres mots** (`GZ_VERDICTS`, `gzVarie` remplace maintenant CHAQUE passage connu, pas seulement le premier) : écart de talent (6 tournures par intensité, « nettement / un peu » respectés), équilibre attaque-défense, consignes, stratège, victoire arrachée, défaite contre le cours des choses, composition déséquilibrée, « Défaite logique / Victoire logique », « a fait la différence », « plus réalistes ». Le tournant tiré d'un facteur reprend les mots de la page « Pourquoi ? ».
+10. Corrigés en passant : « {Eux} » restait tel quel dans deux verdicts de la buvette ; deux « ... » remplacés par « … ».
+
+### La mesure
+`labo10/mesure_gazette.js` : `DUMP=fichier.json` écrit toutes les phrases répétées ; le titre d'un feuilleton (en-tête qui revient à chaque épisode, comme le nom d'une rubrique) est ignoré dans l'édition commune comme il l'était déjà dans la gazette de l'ami (sans cela : 4,0 % au lieu de 3,3 % pour l'édition commune).
+
+### Garanties
+- **Les matchs ne changent pas** : mêmes scores, mêmes caisses, mêmes effectifs sur 2 saisons de ligue et 2 saisons solo, avant / après (empreinte identique).
+- **Aucun texte cassé** : nouveau test `node multijoueur/test_gazette_textes.js [graines]` (dans `tous_les_tests.sh`) : saisons complètes en ligue (gazette de chaque ami + édition commune) et en solo, 516 gazettes et ~88 000 textes sur 4 graines : pas de « undefined / null / NaN », pas d'accolade oubliée, pas de double espace, pas d'espace avant une virgule ou un point, pas de « de le / à les » devant un nom, élisions faites, pas de ponctuation doublée, et KROM n'apparaît jamais avant la première pièce.
+- Verdict du plan toujours cohérent (`test_verdict_plan`), « Pourquoi ? » cohérent (`test_pourquoi`), toute la suite passe (22 tests).
+- Taille : les mémoires de la gazette pèsent ~70 Ko après une saison de ligue (contre ~15 Ko) ; l'état de la ligue passe de ~270 à ~320 Ko. Elles ne sont jamais envoyées aux amis (`vuePour` les retire).

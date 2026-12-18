@@ -15,9 +15,10 @@ const echap=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* données chiffrées (en-têtes de score, bilans de confrontation, chiffres, primes) : identiques par nature, comptées à part */
 const DONNEES=[/^# 0 – 0 #\.?$/,/^0e confrontation/,/^Forme moyenne au coup d'envoi : 0 chez vous/,/buts cette saison pour # \(#\), meilleur/,/^matchs sans victoire pour/,/^#\.?$/,/^(# )?(empoche|savoure)[^]*\+0 po/,/monte d'un cran : /,/^\+0 po/];
 function normer(t,re){return t.replace(re,'#').replace(/\d+([,.]\d+)?/g,'0').replace(/\s+/g,' ').trim()}
-function phrases(o,rub,out,vus){if(o==null)return;if(typeof o==='string'){o.replace(/<[^>]+>/g,' ').split(/(?<=[.!?…])\s+/).forEach(s=>{s=s.trim();if(s.length>=25)out.push([rub,s])});return}
-  if(typeof o!=='object'||vus.has(o))return;vus.add(o);if(Array.isArray(o)){o.forEach(x=>phrases(x,rub,out,vus));return}
-  Object.keys(o).forEach(k=>{if(rub===null&&IGN.has(k))return;if(IGN2.has(k)||(rub==='recits'&&k==='titre'))return;phrases(o[k],rub===null?k:rub,out,vus)})}
+/* 18/12 (2c) : le titre d'un feuilleton est un en-tête qui revient à chaque épisode (comme le nom d'une rubrique) : ignoré dans la gazette de l'ami ET dans l'édition commune */
+function phrases(o,rub,out,vus,rec){if(o==null)return;if(typeof o==='string'){o.replace(/<[^>]+>/g,' ').split(/(?<=[.!?…])\s+/).forEach(s=>{s=s.trim();if(s.length>=25)out.push([rub,s])});return}
+  if(typeof o!=='object'||vus.has(o))return;vus.add(o);if(Array.isArray(o)){o.forEach(x=>phrases(x,rub,out,vus,rec));return}
+  Object.keys(o).forEach(k=>{if(rub===null&&IGN.has(k))return;if(IGN2.has(k)||((rub==='recits'||rec)&&k==='titre'))return;phrases(o[k],rub===null?k:rub,out,vus,rec||k==='recits')})}
 /* la « pourquoi » est mesurée à part (c'est une explication, pas un article) */
 const TOPS={};function lecteur(){return{vus:new Set(),tot:{},rep:{}}}
 function lire(L,gaz,re,rubFixe){const out=[];phrases(gaz,rubFixe||null,out,new Set());const ed=new Set();out.forEach(([r,s])=>{const n=normer(s,re);if(ed.has(n))return;ed.add(n);if(DONNEES.some(x=>x.test(n))){L.don=(L.don||0)+1;return} /* une même phrase deux fois dans la même édition (résumé + fiche du match) : comptée une fois */L.tot[r]=(L.tot[r]||0)+1;if(L.vus.has(r+'|'+n)){L.rep[r]=(L.rep[r]||0)+1;TOPS[r+' | '+n]=(TOPS[r+' | '+n]||0)+1}else L.vus.add(r+'|'+n)})}
@@ -42,4 +43,5 @@ const a=rapport(Lg,'LIGUE de 8 clubs, '+NG+' saison(s) : la gazette de chaque am
 console.log(a.txt+'\n'+b.txt+'\n'+c.txt);
 console.log('\nRÉSUMÉ : ligue (par ami) '+a.pc.toFixed(1)+' % · édition commune '+b.pc.toFixed(1)+' % · solo '+c.pc.toFixed(1)+' %');
 if(process.env.TOP)console.log('\nLES PLUS RÉPÉTÉES :\n'+Object.entries(TOPS).sort((a,b)=>b[1]-a[1]).slice(0,+process.env.TOP||60).map(([k,v])=>String(v).padStart(4)+'  '+k.slice(0,190)).join('\n'));
-/* option : TOP=1 affiche les phrases les plus répétées (ligue, par ami) */
+if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify(TOPS));
+/* option : DUMP=fichier.json écrit toutes les phrases répétées ; TOP=1 affiche les phrases les plus répétées (ligue, par ami) */
