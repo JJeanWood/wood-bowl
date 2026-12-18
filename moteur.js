@@ -1054,6 +1054,7 @@ function entrainer(T){
     p.gain=null;bornerJoueur(p); /* 18/12 : plafond d'un joueur normal ≤ CAP_K.max */
     p.forme=clamp(p.forme+FATIGUE.recup+rec,5,100);
     if(p.blesse>0){if(gue&&R()<gue){p.blesse--;p.soigne=true}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
+    if(p.cohesion>0){p.cohesion--;p.forme=clamp(p.forme+8,5,100);return} /* 18/12 : en stage de cohésion, pas d'entraînement cette semaine */
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
     if(p.espece!=='golem')p.forme=clamp(p.forme-fat,5,100);
@@ -2712,6 +2713,45 @@ function envoyerEnStage(S,k,id,T){
     else if(t<.6&&!p.don){p.don=pick(donsPoste(po));msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
     else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=PROG_K.on?ri(3,5):ri(5,8),c=ri(4,6);p.cap[m]=Math.min(Math.max(p.cap[m]||0,p[m]||0,capMax(p)),Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
   return{ok:true,msg:msg+' '+il+' manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'.'}}
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 5) : LE STAGE DE COHÉSION, en duo ou en trio ----------
+   Depuis l'écran Équipe : 2 ou 3 joueurs partent ensemble (COHESION.prix : 12 po à deux, 18 po à trois). Ils manquent l'entraînement de la semaine
+   (pas le match). Effet : leur camaraderie monte (+COHESION.k chacun), celle du reste de l'équipe un peu (+1) : ça peut dégeler un « vestiaire glacial » ;
+   les brouilles entre eux s'effacent et ils deviennent « Inséparables » (lien d'amitié, +1,5 % alignés ensemble). Une fois sur six, ça tourne mal :
+   deux d'entre eux reviennent brouillés (lien « Brouille »). Un stage tous les COHESION.periode matchs. Hasard à part (les matchs ne changent pas). */
+const COHESION={prix:{2:12,3:18},k:[4,8],equipe:1,rate:1/6,periode:3};
+function cohesionRefus(S,T,ids){const g=G(S,T);if(!Array.isArray(ids))return'Choisissez 2 ou 3 joueurs.';const P=[...new Set(ids)].map(id=>T.joueurs.find(p=>p.id===id));
+  if(P.length<2||P.length>3||P.some(p=>!p))return'Choisissez 2 ou 3 joueurs de votre club.';
+  if(P.some(p=>p.mort||p.temp||p.pret||p.mercenaire||p.enStage||p.cohesion>0))return'Un de ces joueurs n\'est pas disponible pour un stage.';
+  const prix=COHESION.prix[P.length];if(T.or<prix)return'Il vous faut '+prix+' po.';if(typeof huissiers==='function'&&huissiers(S,T))return'Les huissiers bloquent les dépenses.';
+  const c=g.cohesionJ;if(c&&c.s===S.saison&&(S.jour||0)-c.j<COHESION.periode)return'Un stage de cohésion tous les '+COHESION.periode+' matchs : le prochain dans '+pl(COHESION.periode-((S.jour||0)-c.j),'match')+'.';
+  return null}
+const COHESION_OK=[
+  (n,l)=>n+' sont partis '+l+'. Ils reviennent en se tapant dans le dos, avec des surnoms que personne d\'autre ne comprend.',
+  (n,l)=>'Stage de cohésion '+l+' pour '+n+'. Ils ont construit une cabane, l\'ont brûlée, et en sont très fiers.',
+  (n,l)=>n+' rentrent '+l.replace(/^(à|au|aux|dans|en|sur) /,'de ')+' soudés comme les doigts d\'un gant de cogneur.',
+  (n,l)=>'Trois jours '+l+' : '+n+' ont partagé une tente, une marmite et une chanson à boire. Le vestiaire n\'est plus le même.',
+  (n,l)=>n+' reviennent du stage '+l+' en finissant les phrases les uns des autres. C\'est touchant, et un peu inquiétant.'];
+const COHESION_RATE=[
+  (a,b,l)=>'Stage de cohésion '+l+' : '+a+' a mangé la part de '+b+'. Ils ne se parlent plus.',
+  (a,b,l)=>a+' et '+b+' sont revenus du stage '+l+' par deux chemins différents. Une histoire de canoë renversé.',
+  (a,b,l)=>'Le stage de cohésion '+l+' a tourné au pugilat : '+a+' accuse '+b+' d\'avoir triché aux osselets.',
+  (a,b,l)=>a+' et '+b+' rentrent brouillés : il paraît que l\'un ronfle et que l\'autre parle en dormant.'];
+const COHESION_LIEUX=['au bord du lac de Mornebouse','dans les grottes des Trois-Chèvres','à la ferme du père Tabourin','en forêt, sans carte ni boussole','au monastère des Moines Cogneurs','dans une auberge de montagne'];
+function stageCohesion(S,ids,T){T=T||humains(S)[0];const e=cohesionRefus(S,T,ids);if(e)return{erreur:e};
+  const P=[...new Set(ids)].map(id=>T.joueurs.find(p=>p.id===id)),prix=COHESION.prix[P.length];
+  const r=graine(((S.saison||1)*7919+(S.jour||0)*131+P.reduce((s,p)=>s+p.id*13,0)+777)>>>0),rk=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+  T.or-=prix;G(S,T).cohesionJ={s:S.saison,j:S.jour||0};const lieu=pk(COHESION_LIEUX);
+  P.forEach(p=>{p.cohesion=1;camar(p,rk(COHESION.k[0],COHESION.k[1]))});T.joueurs.forEach(p=>{if(!P.includes(p)&&!p.mort)camar(p,COHESION.equipe)});
+  T.liens=T.liens||[];const paire=(a,b)=>L=>(L.a===a.id&&L.b===b.id)||(L.a===b.id&&L.b===a.id);
+  const nomsDe=L=>L.length===2?L[0]+' et '+L[1]:L[0]+', '+L[1]+' et '+L[2];const noms=nomsDe(P.map(p=>p.nom.split(' ')[0]));
+  let msg,rate=r()<COHESION.rate;
+  if(rate){const a=P[0],b=P[1+Math.floor(r()*(P.length-1))];T.liens=T.liens.filter(L=>!paire(a,b)(L));T.liens.push({a:a.id,b:b.id,k:'brouille'});camar(a,-5);camar(b,-5);
+    msg=pk(COHESION_RATE)(a.nom.split(' ')[0],b.nom.split(' ')[0],lieu)}
+  else{for(let i=0;i<P.length;i++)for(let k=i+1;k<P.length;k++){const a=P[i],b=P[k];T.liens=T.liens.filter(L=>!paire(a,b)(L));if(k===i+1)T.liens.push({a:a.id,b:b.id,k:'ami'})}
+    while(T.liens.length>5)T.liens.shift();msg=pk(COHESION_OK)(noms,lieu)}
+  const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(msg);
+  return{ok:true,rate,msg:msg+(rate?'':' '+(P.every(p=>p.sexe==='f')?'Elles':'Ils')+' manqueront l\'entraînement de la semaine, pas le match.')}}
+
 /* LABO (17/12, idée d'un ami, validée par Juju) : LA RECONVERSION. Une fois par carrière, définitive : un stage (RECONV.mois salaires, RECONV.min po au moins),
    un match d'absence, puis RECONV.matchs matchs à apprendre le poste (−15 %, puis −11 %, −8 %, −4 %). Un mastodonte reste pilier ; personne d'autre ne devient pilier.
    La note au poste suit d'office (calculée avec les notes du joueur et la formule du nouveau poste). */

@@ -400,6 +400,7 @@ function appliquerAction(S,T,a){
     case'mettreEnVente':{if(S.phase!=='saison'&&S.phase!=='inter')return ko('Pas de mercato en ce moment.');const r=mettreEnVente(S,a.id,Math.floor(Number(a.prix)),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : vendre au mercato */
     case'retirerVente':{const r=retirerVente(S,a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'espoirs':{if(S.phase!=='inter')return ko('La draft des espoirs a lieu à l\'intersaison.');const e=voeuxEspoirs(S,T,a.liste,!!a.passe);return e?ko(e):ok(a.passe?'Vous passez votre tour.':'Vos vœux sont enregistrés.')} /* 18/12 */
+    case'cohesion':{const r=stageCohesion(S,Array.isArray(a.ids)?a.ids.map(Number):[],T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : stage de cohésion */
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
     case'pret':{const e=emprunterJoueur(S,a.id,T);return e?ko(e):ok()}

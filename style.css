@@ -2977,3 +2977,7 @@ nav.onglets svg.fx-saut{animation:fxSaut .42s cubic-bezier(.3,1.7,.5,1);transfor
 .esp{display:grid;grid-template-columns:22px 44px 1fr;align-items:center;gap:8px;text-align:left;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:inherit}
 .esp.on{border-color:var(--or,#e0a526);background:rgba(224,165,38,.14)}.esp img{width:44px;height:44px;object-fit:cover;border-radius:4px}
 .esp .esp-n{font:800 16px var(--etroit);color:var(--or,#e0a526);text-align:center}.esp .esp-c small{display:block;font-size:12px;opacity:.85}
+/* 18/12 : le stage de cohésion */
+.coh-liste{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.coh{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:inherit;font-size:12px}
+.coh img{width:44px;height:44px;object-fit:cover;border-radius:4px}.coh.on{border-color:var(--or,#e0a526);background:rgba(224,165,38,.16)}.coh:disabled{opacity:.45}
