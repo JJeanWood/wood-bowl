@@ -32,3 +32,30 @@ Mesures (solo, milieu de saison, 390 × 844, haut de page en px) :
 | Cibles < 40 px sur l'écran du match | 6 | 1 (une puce de forme sans texte) |
 
 Tests : `test_ecrans.py` adapté (« Les matchs » : ligne compacte, puis « Tout le récit »).
+
+## Étape 2 : l'écran du match en 4 étapes repliables (maquette A_match) + plateau des plans « dans un seul écran »
+
+- **Contre qui ?** en tête, sur papier (crème, filet double, « Prochain match · à l'extérieur ») : l'affiche et l'éclaireur (`.m-papier`).
+- Puis **① Plan de jeu · ② Composition · ③ Ordres · ④ Consigne** (`.m-etapes`, `.m-etape[data-e]`). Chaque étape fermée = une ligne (rond : numéro = rien d'urgent, ✓ vert = réglé, ! rouge = à régler ; titre ; valeur choisie en or) + une ligne de résumé :
+  - ① « Contre » · « Vous contrez leur Pressing (+6 %) · à la pause : Mur si on est mené » (! si leur plan probable vous contre, ✓ si vous les contrez) ;
+  - ② « 2 / 6 » · « Il manque 4 titulaires. Compléter comme le coach » (le lien règle tout d'un toucher) ; les alertes de l'équipe (titulaires manquants, épuisés, poste vide) sont DANS cette étape, plus dans le carnet ; ouverte : la liste des alertes, les titulaires en puces, « Compo du coach » / « Changer » (la compo complète sur place viendra avec l'étape 4 de l'audit) ;
+  - ③ « aucun » / « 2 actifs » · « marquage de Ugluk · 1 ordre aux joueurs » ; ouverte : marquage, arbitre, ordres aux joueurs (cibler, garde du corps) ;
+  - ④ « Normal » · la phrase de la consigne, ou « Le stratège conseille brutal » (sans ✓), + « pas de prime / prime promise » ; ouverte : les trois boutons et la prime.
+- Une seule étape ouverte à la fois (`mUI.etape`, action `etape`) ; en l'ouvrant, elle monte en haut de l'écran, sous les sous-onglets (`apresDessinMatch`). La visite guidée et le guide ouvrent l'étape qu'ils montrent.
+- Le bouton JOUER garde le % de victoire (étape 1). Solo et ligue : en ligue, `LigueSolo.habiller()` n'a rien eu à changer de plus (le bouton est remplacé par l'heure du coup d'envoi, avec le %).
+
+### Plateau des plans (retour de Juju : « les disques sont très loin sous la roue, il faut défiler, ça ne marche pas »)
+- L'étape ① ouverte = **roue (224 px) + réceptacles (coup d'envoi + les 3 de la pause sur UNE rangée) + MAIN de disques**, le tout dans un seul écran de 390 × 844 une fois l'étape montée en haut (mesuré : tout entre 57 px, bas des sous-onglets, et 718 px, haut de la barre Jouer).
+- La **main** (`.main-dq`) : une bande collée en bas de l'écran (`position:sticky`), les disques sur UNE ligne qui défile de gauche à droite (`.dq-strip`), groupés par sommet avec des pastilles de couleur pour sauter à un sommet (`.dq-onglets`, action `mainFam`) ; la position de la bande est gardée d'un dessin à l'autre (`mUI.dqX`). Au doigt : un geste horizontal fait défiler la main (`touch-action:pan-x`), un geste vers le haut soulève le disque. Le toucher-toucher reste possible.
+- **Les flèches de la roue** (qui bat qui) ne sont plus dessinées en permanence : seulement les 4 flèches du disque POSÉ (2 victimes en vert, 2 bourreaux en rouge) ; pendant qu'on tient ou survole un disque, ce sont les siennes. Plan Équilibré (roue « vide ») : aucune flèche, juste les nœuds.
+- `test_plateau.py` : vérifie que roue + réceptacles + main sont visibles ensemble après l'ouverture de ①, glisse réellement un disque de la main vers un réceptacle puis vers un nœud de la roue **sans que la page défile** (`scrollY` inchangé), compte les flèches (0 roue vide, 4 pour « sol » posé, 2 vertes + 2 rouges au survol). Captures `apres/plateau_un_ecran.jpg`, `plateau_glisser.jpg`, `plateau_pose.jpg`, `plateau_roue.jpg`.
+
+Mesures (solo, 390 × 844) :
+| | avant (labo-10) | étape 1 | étape 2 |
+|---|---|---|---|
+| Page du match, tout fermé | 1 453 px | 1 333 | 1 377 |
+| Les 4 décisions visibles sans défiler | non (plan à 388, ordres à 1 078) | non | oui : ① 455, ② 545, ③ 653, ④ 743 (la barre Jouer commence à 780) |
+| Plan ouvert : page | 2 832 | 2 713 | roue + disques dans un écran |
+| Préparer un match (plan, compo, ordres, consigne, jouer) | ≈ 12-16 touchers, 2 changements d'onglet, 4 à 6 hauteurs d'écran défilées | | ≈ 9-10 touchers (① 1 + glisser 1, ② « Compléter » 1, ③ 1 + 1 + 2, ④ 1 + 1, Jouer 1), 0 changement d'onglet, l'étape ouverte monte toute seule |
+
+Tests adaptés : `test_ecrans.py` (étapes fermées au départ, ④ puis ① ouvertes, une seule à la fois ; résumé « Brutal » sur la ligne de ④), `test_plateau.py` (ci-dessus).

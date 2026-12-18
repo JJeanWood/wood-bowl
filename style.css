@@ -3109,3 +3109,68 @@ details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:ce
 .lg-match.l1 .lg-match-tete .m-chev{position:absolute;right:10px;font-style:normal;opacity:.6}
 .lg-match.l1 .lg-recit{padding:0 12px 10px}
 .rj-b{position:relative}.rj-b::after{content:'';position:absolute;inset:-8px}
+
+/* ===== 18/12 · ERGONOMIE, étape 2 : l'écran du match en 4 étapes repliables ===== */
+.m-etapes{display:flex;flex-direction:column;gap:8px}
+.m-etape{border:1px solid rgba(236,230,214,.16);border-radius:10px;background:#17231f;color:#ece6d6;overflow:visible}
+.m-etape.alerte{border-color:rgba(226,75,74,.55)}
+.m-etape.ouverte{border-color:rgba(242,184,28,.6)}
+.m-et-b{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
+.m-rond{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid #ece6d6;display:grid;place-items:center;font:800 14px var(--etroit);font-style:normal;color:#ece6d6}
+.m-rond.ok{background:#3f8f4a;border-color:#3f8f4a;color:#fff}
+.m-rond.al{background:#c0392b;border-color:#c0392b;color:#fff}
+.m-et-t{flex:1 1 auto;font:800 15px var(--etroit);letter-spacing:.07em;text-transform:uppercase}
+.m-et-v{flex:0 1 auto;font:800 15px var(--etroit);color:var(--or,#f2b81c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.m-etape.alerte .m-et-v{color:#ff9b8c}
+.m-et-b .m-chev{flex:0 0 auto;opacity:.75}
+.m-et-res{margin:0;padding:0 12px 10px 50px;font-size:13.5px;line-height:1.35;color:#d9d2c1}
+.m-et-res .fp-v{color:#9fe09f}.m-et-res .fp-r{color:#ff9b8c}
+.m-et-res .lien{min-height:36px;display:inline-flex;align-items:center}
+.m-et-corps{padding:0 10px 12px;border-top:1px dashed rgba(236,230,214,.18)}
+.m-et-corps .m-cons,.m-et-corps .m-eq{padding:8px 0 0}
+.m-et-corps .m-et-al{margin:8px 0}
+.m-et-aide{margin:4px 0 0;text-align:right}
+/* ① ouvert : roue + réceptacles + main de disques dans un seul écran */
+.plan-table{display:flex;flex-direction:column}
+.plan-table .m-roue.rangee{max-width:224px;margin:0 auto}
+.plan-table .plateau{margin:2px 0 4px}
+.plan-table .slots{grid-template-columns:auto 1fr;gap:8px}
+.plan-table .slot.principal .slot-b{width:64px;height:64px}.plan-table .plateau .slot.principal .dq-r{width:58px;height:58px}
+.plan-table .slot-b{width:48px;height:48px}.plan-table .plateau .slots-mt .dq-r{width:40px;height:40px}
+.plan-table .slot small{font-size:11px;max-width:96px}
+.plan-table .pl-aide{font-size:12px;margin:4px 0 0;line-height:1.25}
+.plan-table .pl-liens{font-size:12.5px;min-height:1.25em;margin:2px 0}
+.main-dq{position:sticky;bottom:calc(128px + env(safe-area-inset-bottom));z-index:3;background:#101a17;border:1px solid rgba(236,230,214,.18);border-radius:12px;padding:4px 4px 2px;box-shadow:0 -6px 16px rgba(0,0,0,.45)}
+.dq-onglets{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.dq-onglets::-webkit-scrollbar{display:none}
+.dq-on{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid rgba(236,230,214,.25);background:rgba(0,0,0,.25);color:#ece6d6;font:700 12.5px var(--etroit);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.dq-on i{width:10px;height:10px;border-radius:50%;background:var(--dc)}
+.dq-on.on{border-color:var(--dc);box-shadow:inset 0 0 0 1px var(--dc)}
+.dq-strip{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 4px;scrollbar-width:thin}
+.dq-strip .dq-fam{flex:0 0 auto;margin:0;padding:3px 4px 2px;scroll-snap-align:start;border-left-width:3px}
+.dq-strip .fam-t{font-size:10px;margin:0 0 1px}
+.dq-strip .dq-ligne{flex-wrap:nowrap;gap:2px}
+.dq-strip .disque{width:62px;touch-action:pan-x}
+.dq-strip .disque small{font-size:10.5px;white-space:nowrap;max-width:62px;overflow:hidden;text-overflow:ellipsis}
+.dq-strip .disque i{display:none}
+.dq-strip .dq-r,.plateau .dq-strip .dq-r{width:50px;height:50px}
+/* les flèches de la roue : seulement celles du disque posé, et celles du disque tenu ou survolé */
+.m-roue .mr-f.n{display:none}
+.m-roue.survol .mr-f:not(.tv):not(.tr){display:none}
+.m-roue .mr-f.tv{display:inline;stroke:#9fd36b}.m-roue .mr-f.tr{display:inline;stroke:#f09595}
+/* l'affiche et l'éclaireur sur papier (la matière de la gazette) */
+.m-papier{margin:4px 12px 10px;padding:8px 10px 2px;background:#efe7d2;color:#1d1b18;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.m-papier .bloc{margin:0;padding:0}
+.m-pap-k{display:flex;justify-content:space-between;margin:0 0 6px;padding-bottom:3px;border-bottom:3px double #1d1b18;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:#1d1b18}
+.m-papier .m-aff,.m-papier .panneau,.m-papier details.m-ecl{background:transparent;border:0;border-radius:0;box-shadow:none;color:#1d1b18}
+.m-papier .m-aff{padding:2px 0 6px;min-height:44px}
+.m-papier .m-aff-t b{color:#1d1b18}
+.m-papier small,.m-papier .note,.m-papier .m-aff-t small,.m-papier .m-aff-s{color:#4a4033}
+.m-papier .t,.m-papier .m-eclaireur .m-ecl summary .t{color:#7a1f12}
+.m-papier .m-eclaireur .m-ecl{padding:6px 0;margin:0;border-top:1px solid #c9bb98}
+.m-papier .m-eclaireur .m-ecl summary::before{color:#7a1f12}
+.m-papier .fp-v{color:#2f6b2f}.m-papier .fp-r{color:#9b2a1c}
+.m-papier .lien{color:#7a1f12}
+.m-papier .m-chev{color:#1d1b18}
+.m-papier p,.m-papier li,.m-papier b,.m-papier span:not(.m-aff-rev){color:inherit}
+.m-papier .m-sac{color:#1d1b18;border-color:#8a7a5a;background:#e3d8bd}

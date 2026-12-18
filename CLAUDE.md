@@ -83,6 +83,7 @@ Toute la suite : `bash multijoueur/tous_les_tests.sh [fichier de ligue]` (tests 
 
 ### Ergonomie (18/12, d'après l'audit `labo10/ergonomie.md`) — compte rendu `labo10/ergonomie_mise_en_oeuvre.md`, captures `labo10/ergonomie/apres/`
 - Étape 1 : affiche + éclaireur en tête du match, ordres juste sous le plan, mi-temps seulement sur le plateau, carnet en une ligne (`.carnet.c1`), consigne courte (`CONS_COURT` + « ? »), prime en une ligne, % de victoire dans le bouton Jouer (`pctJouer`, barre 64 px), en-tête d'une ligne (`.entete.e1`, 58 px), cibles ≥ 44 px, « Préparer le prochain match › » en fin de gazette (`preparer`), « Les matchs » de la ligue en lignes (`edRecit`).
+- Étape 2 : match en 4 étapes repliables (`.m-etapes`, `mUI.etape`, action `etape`, rond numéro/✓/!, résumé d'une ligne, alertes de l'équipe dans ②), affiche + éclaireur sur papier (`.m-papier`) ; plateau des plans dans UN écran (roue 224 px, réceptacles en une rangée, main de disques collée en bas qui défile à l'horizontale `.main-dq`/`.dq-strip`, pastilles `mainFam`) ; flèches de la roue seulement pour le disque posé / tenu / survolé (`data-a`/`data-b`, `.tv`/`.tr`).
 
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).

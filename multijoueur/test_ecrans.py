@@ -139,7 +139,11 @@ async def main():
         verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
         verifier(await pg.locator('[data-act="jouer"]').count() == 0 and 'coup d\'envoi' in t, 'le bouton « Jouer la journée » est remplacé par l\'heure du match')
         verifier(await pg.evaluate("__B.ordres.length") == 1, 'ouvrir son club vaut présence : des ordres sont déposés')
-        await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]'); (await clic('[data-act="mPlan"]') if await pg.locator('[data-act="mPlan"]').count() else None); verifier(await pg.locator('.m-plan [data-act="roueC"]').count() >= 6, 'plan de jeu : la roue rangée (dans le Labo, derrière « Changer de plan »)'); await trouver_et_cliquer('[data-act="roueC"][data-v="mur"]')
+        # 18/12 (ergonomie, étape 2) : l'écran du match en 4 étapes repliables, une seule ouverte à la fois
+        verifier(await pg.locator('.m-etape[data-e]').count() >= 3 and await pg.locator('.m-etape.ouverte').count() == 0, 'match en étapes repliables (%d), toutes fermées au départ' % await pg.locator('.m-etape[data-e]').count())
+        await clic('[data-act="etape"][data-v="cons"]'); await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]')
+        verifier('Brutal' in await pg.locator('.m-etape[data-e="cons"] .m-et-v').inner_text(), 'la ligne de l\'étape ④ résume la consigne choisie')
+        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.m-etape.ouverte').count() == 1 and await pg.locator('.m-etape[data-e="plan"] [data-act="roueC"]').count() >= 6, 'plan de jeu : la roue dans l\'étape ① (une seule étape ouverte)'); await trouver_et_cliquer('[data-act="roueC"][data-v="mur"]')
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
@@ -153,9 +157,9 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)
         # 18/12 : mes consignes permanentes (plan de jeu), envoyées avec les ordres
         await pg.evaluate("sous.vestiaire='match';rendre()"); await pg.wait_for_timeout(300)
-        if not await pg.locator('details.perm').count() and await pg.locator('[data-act="mPlan"]').count(): await clic('[data-act="mPlan"]')
+        if not await pg.locator('details.perm').count() and await pg.locator('[data-act="etape"][data-v="plan"]').count(): await clic('[data-act="etape"][data-v="plan"]')
         await pg.evaluate("document.querySelectorAll('details.perm').forEach(d=>d.open=true)")
-        verifier(await pg.locator('select[data-act="perm"][data-v="plan"]').count() == 1, 'les consignes permanentes sont dans le plan de jeu ' + str(await pg.evaluate("[S.enLigue,!!document.querySelector('.m-plan'),document.querySelectorAll('[data-act=mPlan]').length,typeof blocPermanentes,sous&&sous.vestiaire,(document.querySelector('main')||document.body).innerText.slice(0,200)]")))
+        verifier(await pg.locator('select[data-act="perm"][data-v="plan"]').count() == 1, 'les consignes permanentes sont dans le plan de jeu ' + str(await pg.evaluate("[S.enLigue,!!document.querySelector('.m-etape[data-e=plan]'),document.querySelectorAll('[data-act=etape]').length,typeof blocPermanentes,sous&&sous.vestiaire,(document.querySelector('main')||document.body).innerText.slice(0,200)]")))
         if await pg.locator('select[data-act="perm"][data-v="plan"]').count():
             await pg.locator('select[data-act="perm"][data-v="plan"]').select_option('contre'); await pg.wait_for_timeout(300)
             await pg.evaluate("document.querySelectorAll('details.perm').forEach(d=>d.open=true)")

@@ -16,16 +16,24 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},has_touch=True)
         pg.on('pageerror',lambda e:errs.append(str(e)[:300]));pg.on('console',lambda m:print('console:',m.text[:200]) if m.type=='error' else None)
         await pg.goto('http://127.0.0.1:%d/index.html'%port);await pg.wait_for_timeout(1200)
-        await pg.evaluate("()=>{localStorage.setItem('wb-tuto','fini');R=graine(5);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}sauver();vue='vestiaire';sous.vestiaire='match';mUI.plan=true;rendre()}")
+        await pg.evaluate("()=>{localStorage.setItem('wb-tuto','fini');R=graine(5);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}sauver();vue='vestiaire';sous.vestiaire='match';rendre()}")
         await pg.wait_for_timeout(300)
+        # 0. (18/12, ergonomie, demande de Juju) on ouvre l'étape ① Plan : la roue, les réceptacles et la main de disques tiennent ENSEMBLE dans l'écran (390×844), sans défiler
+        await pg.click('[data-act="etape"][data-v="plan"]');await pg.wait_for_timeout(400)
+        vis=await pg.evaluate("""(()=>{const H=innerHeight,haut=(document.querySelector('.vue>.sous')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom,bas=Math.min(...[...document.querySelectorAll('.barre-jouer,nav.onglets')].map(e=>e.getBoundingClientRect().top));
+          const dans=sel=>{const L=[...document.querySelectorAll(sel)];return L.length>0&&L.every(e=>{const r=e.getBoundingClientRect();return r.top>=haut-1&&r.bottom<=bas+1})};
+          return {roue:dans('.m-roue .mr-n[data-v] .mr-c'),slots:dans('.slot .slot-b'),main:dans('.main-dq .dq-strip'),haut:Math.round(haut),bas:Math.round(bas),scroll:scrollY,fleches:document.querySelectorAll('.m-roue .mr-f.n').length,flechesVues:[...document.querySelectorAll('.m-roue .mr-f')].filter(l=>getComputedStyle(l).display!=='none').length}})()""")
+        print('un seul écran :',vis)
+        ko0=[] if vis['roue'] and vis['slots'] and vis['main'] else ['un-seul-ecran']
+        if vis['flechesVues']!=0: ko0.append('fleches-roue-vide')  # plan équilibré : roue « vide », aucune flèche
+        await pg.screenshot(path=CAPT+'/plateau_un_ecran.png')
         # 1. glisser le disque « sol » sur l'emplacement « Si on est mené »
         ko_g=[]
         st=await pg.evaluate("(()=>{const d=document.querySelector('.disque[data-v=\"sol\"] .dq-r');const i=d&&d.querySelector('.dq-img');return [!!i&&/img\\/embl\\/sol\\.webp/.test(i.getAttribute('src')),d?d.textContent.trim():'?',document.querySelectorAll('.dq-fam').length,getComputedStyle(d).borderTopColor]})()")
         print('disque « sol » :',st)
         if not st[0] or st[1]!='' or st[2]<2: ko_g.append('disque-embleme')
         await pg.screenshot(path=CAPT+'/plateau2_ecran.png',full_page=True)
-        d=await pg.query_selector('.disque[data-v="sol"] .dq-r');await d.scroll_into_view_if_needed()
-        bd=await d.bounding_box();await pg.evaluate("window.scrollBy(0,-260)");await pg.wait_for_timeout(100)
+        y0=await pg.evaluate("scrollY")
         bd=await (await pg.query_selector('.disque[data-v="sol"] .dq-r')).bounding_box();bs=await (await pg.query_selector('.slot[data-slot="mene"] .slot-b')).bounding_box()
         await pg.mouse.move(bd['x']+bd['width']/2,bd['y']+bd['height']/2);await pg.mouse.down()
         for i in range(1,16):
@@ -36,6 +44,7 @@ async def main():
                 print('fantôme :',fa)
                 if not fa or not fa[0] or not fa[1] or fa[2]!='1' or fa[3]!=4: ko_g.append('fantome')
         await pg.mouse.up();await pg.wait_for_timeout(200)
+        if await pg.evaluate("scrollY")!=y0: ko0.append('glisser-sans-defiler')
         r1=await pg.evaluate("JSON.stringify(S.choix.mt||{})+' envoi='+S.choix.tactique")
         print('après glisser sur « si on est mené » :',r1);ko=[]
         if '"mene":"sol"' not in r1: ko.append('glisser')
@@ -52,6 +61,9 @@ async def main():
         # 4. survol : victimes et bourreaux
         await pg.hover('.disque[data-v="pressing"]');await pg.wait_for_timeout(100)
         print('survol pressing :',await pg.evaluate("[...document.querySelectorAll('.disque.victime')].map(d=>d.dataset.v).join(',')+' | bourreaux '+[...document.querySelectorAll('.disque.bourreau')].map(d=>d.dataset.v).join(',')+' | roue '+document.querySelectorAll('.m-roue .victime').length+'/'+document.querySelectorAll('.m-roue .bourreau').length+' | '+document.querySelector('.pl-liens').textContent"))
+        fs=await pg.evaluate("[...document.querySelectorAll('.m-roue .mr-f')].filter(l=>getComputedStyle(l).display!=='none').map(l=>[...l.classList].filter(c=>c==='tv'||c==='tr').join('')).sort().join(',')")
+        print('flèches au survol de « pressing » :',fs)
+        if fs!='tr,tr,tv,tv': ko0.append('fleches-survol')
         sv=await pg.evaluate("document.querySelectorAll('.disque.victime').length+'/'+document.querySelectorAll('.disque.bourreau').length")
         if sv.startswith('0') or sv.endswith('/0'): ko.append('survol')
         # 5. glisser le disque « mur » sur le rond gris de la roue : choisi pour le coup d'envoi, rangé dans le rond
@@ -60,8 +72,13 @@ async def main():
             await pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);await pg.mouse.down()
             for i in range(1,n+1): await pg.mouse.move(a['x']+a['width']/2+(z['x']+z['width']/2-a['x']-a['width']/2)*i/n,a['y']+a['height']/2+(z['y']+z['height']/2-a['y']-a['height']/2)*i/n);await pg.wait_for_timeout(16)
             await pg.mouse.up();await pg.wait_for_timeout(350)
-        await pg.evaluate("(()=>{const r=document.querySelector('.m-roue .mr-n[data-v=sol]').getBoundingClientRect();window.scrollBy(0,r.top-110)})()");await pg.wait_for_timeout(100)
+        y1=await pg.evaluate("scrollY")
         await glisse('.disque[data-v="sol"] .dq-r','.m-roue .mr-n[data-v="sol"] .mr-c')
+        if await pg.evaluate("scrollY")!=y1: ko0.append('roue-sans-defiler')
+        fl=await pg.evaluate("[...document.querySelectorAll('.m-roue .mr-f')].filter(l=>getComputedStyle(l).display!=='none').map(l=>l.dataset.a+'>'+l.dataset.b+':'+l.dataset.k)")
+        print('flèches visibles, « sol » posé :',fl)
+        if len(fl)!=4 or not all(('sol>' in f and f.endswith(':v')) or ('>sol' in f and f.endswith(':r')) for f in fl): ko0.append('fleches-disque-pose')
+        await pg.screenshot(path=CAPT+'/plateau_pose.png')
         t=await pg.evaluate("S.choix.tactique+' | rond : '+(presets().sol||'')");print('glisser sur la roue :',t)
         if not t.startswith('sol'): ko.append('roue')
         await pg.screenshot(path=CAPT+'/plateau2_roue.png')
@@ -83,7 +100,7 @@ async def main():
         apres=await pg.evaluate("JSON.stringify([S.choix.tactique,S.choix.mt||{}])+' fantômes '+document.querySelectorAll('.dq-fantome').length")
         print('lâché ailleurs :',apres)
         if not apres.startswith(avant) or not apres.endswith(' 0'): ko.append('retour')
-        ko.extend(ko_g)
+        ko.extend(ko_g);ko.extend(ko0)
         print('erreurs :',errs)
         await b.close()
         if errs or ko: print('ÉCHEC',ko,errs); sys.exit(1)
