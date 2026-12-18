@@ -68,6 +68,7 @@ Toute la suite : `bash multijoueur/tous_les_tests.sh [fichier de ligue]` (tests 
 - Étape 3 : vendre un joueur au mercato à son prix (fiche : curseur 50-150 % de `valeurVente`) ; ligue : annonce au marché commun « mis en vente par », enchères à l'aveugle, le vendeur touche le prix − 10 %, 2 en vente au plus, pas de mise sur soi, gestes `mettreEnVente`/`retirerVente` ; solo : offres de l'ordinateur (`ventesSolo`) — `labo10/vente.md`, test `test_vente`.
 - Étape 4 : draft des espoirs à l'intersaison (`ESPOIRS`, vivier 17-20 ans à gros potentiel, ordre inverse du classement, liste de vœux ou « passer », intendant pour l'absent, dépouillée au début de `nouvelleSaison`, geste `espoirs`, soirée de la draft dans la gazette) — `labo10/espoirs.md`, test `test_espoirs`.
 - Étape 5 : stage de cohésion en duo/trio (`COHESION` : 12/18 po, entraînement manqué, camaraderie ↑, « Inséparables », 1 sur 6 brouille, un stage tous les 3 matchs, peut dégeler le vestiaire glacial ; geste `cohesion`) — `labo10/cohesion.md`, test `test_cohesion`.
+- Étape 6 : Cimetière (`S.cimetiere`, épitaphes) + nécromancien « Vorgath l'Exhumeur » (`NECRO`, reliques : décès, matchs violents, trouvailles ; jauge 5) → Nuit du Nécromancien → morts-vivants (portraits génériques `img/mv`, F+6/V−6, salaire bas) au mercato suivant (`S.mvAttente`, rabais 30 % pour l'ancien club) — `labo10/necro.md`, test `test_necro`.
 
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).

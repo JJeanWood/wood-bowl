@@ -133,6 +133,7 @@ function depouiller(S,lot,mises){
       continue}
     let prix=Math.min(g.montant,second?second.montant+1:plancherDe(p));
     const remise=kk(g.T,'chin','remise');if(remise&&prix>1)prix=Math.max(1,Math.round(prix*(1-remise/100)));
+    if(p.mortVivant&&p.mvOrigine===g.T.id&&prix>1)prix=Math.max(1,Math.round(prix*(1-NECRO.rabais))); /* 18/12 : le rabais de l'ancien club */
     const T=g.T;T.or-=prix;G(S,T).dep=(G(S,T).dep||0)+prix;
     delete p.vuPar;delete p.plancher;delete p.vu;delete p.coeur;p.titulaire=false;p.entr='repos';if(!p.gratuit)p.sal=salaire(p);
     arriver(p,prix);const ou=S.phase==='draft'?(T.joueurs.push(p),varierTetes(T,p),'equipe'):recruter(S,T,p);
@@ -240,6 +241,9 @@ function marcheCommun(S){
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
   if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
+  /* 18/12 : les morts-vivants du nécromancien (une copie par mercato ; rabais pour leur ancien club) */
+  S.mvAttente=(S.mvAttente||[]).filter(p=>!S.teams.some(X=>X.joueurs.some(q=>q.id===p.id))&&(p.mvTours=(p.mvTours||NECRO.tours)-1)>=0);
+  S.mvAttente.forEach(p=>out.push(JSON.parse(JSON.stringify(p))));
   /* 18/12 : les joueurs mis en vente par les clubs amis */
   H.forEach(T=>enVenteDe(T).forEach(p=>{if(!venteImpossible(S,T,p)||p.enVente)out.push(annonceVente(S,T,p))}));
   out.forEach(p=>{
@@ -263,7 +267,7 @@ function depouillerMercato(S,mises){
       delete y.gratuit;y.titulaire=false;y.entr=conseilEntr(y);arriver(y,0);T.joueurs.push(y);varierTetes(T,y);r.jeunes.push({id:y.id,nom:y.nom,club:T.id});
     }
   });
-  S.marche=[];
+  S.marche=[];if(S.mvAttente)S.mvAttente=S.mvAttente.filter(p=>!r.ventes.some(v=>v.id===p.id)); /* 18/12 : un mort-vivant vendu ne revient plus */
   S.mercato={saison:S.saison,jour:S.jour,ventes:r.ventes,jeunes:r.jeunes};
   preparerPrets(S);
   return r;

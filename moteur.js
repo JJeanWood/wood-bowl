@@ -1057,7 +1057,7 @@ function entrainer(T){
     if(p.cohesion>0){p.cohesion--;p.forme=clamp(p.forme+8,5,100);return} /* 18/12 : en stage de cohésion, pas d'entraînement cette semaine */
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
-    if(p.espece!=='golem')p.forme=clamp(p.forme-fat,5,100);
+    if(p.espece!=='golem')p.forme=clamp(p.forme-fat*(p.fatigueMV||1),5,100); /* 18/12 : un mort-vivant se fatigue plus vite (os raides) */
     const reste=p.cap[e]-p[e];
     let gain,pa={mentor:null};
     if(PROG_K.on){const r=gainEntr(T,p,reste,g,e);gain=r.gain;pa.mentor=r.mentor}
@@ -2509,7 +2509,7 @@ function jouerJournee0(S,ordres){
   const infPar={};
   S.teams.forEach(T=>{
     const infirmerie=infPar[T.id]=[];
-    T.joueurs.filter(p=>p.mort).forEach(p=>{const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T)});
+    T.joueurs.filter(p=>p.mort).forEach(p=>{const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T);try{enterrer(S,T,p,jour+1)}catch(e){} /* 18/12 : le cimetière et la relique du nécromancien */});
     T.joueurs=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.pret);
     /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
     T.joueurs.forEach(p=>{if(p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
@@ -2530,6 +2530,7 @@ function jouerJournee0(S,ordres){
   if(S.lanterne)revancheFaite(S,resultats);
   /* LABO (10/12) : feuilletons de saison et matchs de revanche (récits.js) — sans tirage du moteur */
   if(typeof suitesRecits==='function')try{suitesRecits(S,resultats,jour,po)}catch(e){if(typeof console!=='undefined')console.warn('récits',e)}
+  try{necroApres(S,resultats,jour)}catch(e){if(typeof console!=='undefined')console.warn('nécromancien',e)} /* 18/12 : le nécromancien */
   const cache=S.multi?{}:null;const nums={},vueCoupeDe={};
   H.forEach(T=>{vueCoupeDe[T.id]=cup?vueCoupe(S,cup,T):null;nums[T.id]=bilanClub(S,T,{jour,res:matchDe[T.id],ailleurs:resultats.filter(r=>r!==matchDe[T.id]),infirmerie:infPar[T.id],cup:vueCoupeDe[T.id],potPaye:mes[T.id].pot,primePayee:mes[T.id].prime,cache})});
   {const M=(S.morts||[]).filter(m=>m.saison===S.saison&&m.jour===jour+1).map(m=>({nom:m.nom,club:m.club,race:m.race,tete:m.tete,leg:m.leg,par:m.par,moi:m.moi,cid:m.cid}));if(M.length)H.forEach(T=>{nums[T.id].morts=M.map(m=>Object.assign({},m,{moi:S.multi?m.cid===T.id:m.moi}))})} /* LABO (15/12) : les morts de la journée, en portrait gris à la une */
@@ -2567,6 +2568,7 @@ function jouerJournee0(S,ordres){
   delete S.annonceEchelle; /* 18/12 : la brève de la nouvelle échelle des cadres ne paraît qu'une fois */
   if(!S.multi)ventesSolo(S); /* 18/12 : les offres de l'ordinateur pour vos joueurs en vente */
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
+  if(!S.multi)mvAuMarcheSolo(S); /* 18/12 : les morts-vivants du nécromancien */
   rumeurMarche(S);
   avancerChine(S);majLivre(S);
   preparerJournee(S);
@@ -4114,6 +4116,51 @@ function executerEchange(S,cibleId,donneIds,po,M){
    du club (qu'il les ait joués ou non) ; un joueur venu gratuitement, dès qu'il a joué un match pour le club.
    Un joueur qui n'a pas encore joué pour le club ne peut pas non plus être mis sur la liste des transferts. */
 const MATCHS_AVANT_REVENTE=5;
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 6) : LE CIMETIÈRE, LE NÉCROMANCIEN ET LES MORTS-VIVANTS ----------
+   Chaque joueur mort va au Cimetière (S.cimetiere : sa fiche complète, son épitaphe). Le NÉCROMANCIEN de la ligue (NECRO.nom) cherche des RELIQUES :
+   une à chaque décès (laissée sur le terrain), et d'autres au fil de la saison (match très violent, trouvaille de vestiaire ; hasard à part, les matchs ne bougent pas).
+   Jauge commune « Reliques réunies X / NECRO.N ». Quand elle est pleine et que le cimetière n'est pas vide : LA NUIT DU NÉCROMANCIEN. Les morts reviennent
+   en MORTS-VIVANTS (race « mortvivant », portraits img/mv/<poste>_<m|f>.jpg ; même poste, force et robustesse en hausse, vitesse en baisse, fatigue plus lourde,
+   salaire bas) et passent au mercato suivant (ligue : enchères du marché commun ; solo : le marché) ; leur ancien club a un rabais (NECRO.rabais).
+   Puis la jauge repart à zéro. Un mort-vivant qui remeurt ne revient plus (on ne tue pas deux fois un mort… sauf au Wood Bowl). */
+const NECRO={nom:'Vorgath l\'Exhumeur',N:5,violent:4,pViolent:.35,pTrouve:.05,rabais:.3,f:6,v:-6,rob:12,sal:.5,tours:4};
+const EPITAPHES=['Il est mort comme il a joué : la tête la première.','Ici repose un joueur qui n\'a jamais reculé. Il n\'a jamais esquivé non plus.','Parti trop tôt, plaqué trop fort.','Il voulait finir sa carrière en beauté. Il l\'a finie en morceaux.','« J\'ai touché le ballon, monsieur l\'arbitre. » Ses derniers mots.','À notre regretté, qui a enfin trouvé un adversaire à sa taille : la mort.','Le vestiaire ne sera plus jamais aussi mal rangé.','Mort au champ d\'honneur, entre la ligne des 22 et la buvette.','Il a donné son corps au Wood Bowl. Le Wood Bowl l\'a gardé.','Un dernier plaquage, et puis plus rien.'];
+const EPITAPHES_F=['Elle est morte comme elle a joué : la tête la première.','Ici repose une joueuse qui n\'a jamais reculé. Elle n\'a jamais esquivé non plus.','Partie trop tôt, plaquée trop fort.','Elle a donné son corps au Wood Bowl. Le Wood Bowl l\'a gardé.','« J\'ai touché le ballon, monsieur l\'arbitre. » Ses derniers mots.','Morte au champ d\'honneur, entre la ligne des 22 et la buvette.','Elle voulait finir sa carrière en beauté. Elle l\'a finie en morceaux.'];
+const RELIQUES_NECRO=[(n)=>'la dent de '+n,(n)=>'le crampon gauche de '+n,(n)=>'une mèche de cheveux de '+n,(n)=>'le protège-tibia fendu de '+n,(n)=>'le dernier soupir de '+n+' (en bocal)'];
+const RELIQUES_TROUVEES=['un tibia de l\'ancien stade, déterré par les taupes','un crâne qui servait de chope à la buvette','la clé rouillée du vieux caveau des arbitres','un os de la main du premier champion de la ligue','une tombe vide derrière les tribunes, avec un mot d\'excuse'];
+const hNecro=(S,sel)=>graine(((S.saison||1)*7919+(S.jour||0)*131+(sel|0)*17+9001)>>>0);
+function necroDe(S){return S.necro||(S.necro={reliques:0,N:NECRO.N,log:[],nuits:0})}
+function necroLigne(S,t){const N=necroDe(S);N.log.unshift({s:S.saison,j:(S.jour||0)+1,t});N.log=N.log.slice(0,10);humains(S).forEach(T=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)});if(S.multi&&typeof ligueNews==='function')ligueNews(S,t)}
+function enterrer(S,T,p,jour){if(!p||p.temp||p.pret||p.mercenaire||p.krom||p.divin||p.pv==='avatar')return;
+  const r=hNecro(S,p.id);const f=p.sexe==='f';const ep=(f?EPITAPHES_F:EPITAPHES)[Math.floor(r()*(f?EPITAPHES_F:EPITAPHES).length)];
+  const fiche=JSON.parse(JSON.stringify(p));['titulaire','auBanc','reserve','entr','gain','tj','impat','depart','enVente','offreV','cohesion','mortInfo'].forEach(k=>delete fiche[k]);
+  (S.cimetiere=S.cimetiere||[]).push({p:fiche,club:T.id,clubNom:T.court,s:S.saison,j:jour,ep,deja:p.race==='mortvivant'});
+  if(p.race==='mortvivant')return; /* un mort-vivant qui retombe : il reste au cimetière pour de bon, sans relique */
+  const N=necroDe(S);N.reliques=Math.min(N.N,N.reliques+1);const rel=RELIQUES_NECRO[Math.floor(r()*RELIQUES_NECRO.length)](p.nom);
+  necroLigne(S,NECRO.nom+', le nécromancien, a ramassé '+rel+' sur la pelouse. Reliques réunies : '+N.reliques+' / '+N.N+'.')}
+function necroApres(S,resultats,jour){const N=necroDe(S);
+  if(N.reliques<N.N){const r=hNecro(S,jour*7+3);
+    (resultats||[]).forEach(res=>{if(N.reliques>=N.N)return;const bl=((res.st&&res.st[0]&&res.st[0].blSubies)||0)+((res.st&&res.st[1]&&res.st[1].blSubies)||0);
+      if(bl>=NECRO.violent&&r()<NECRO.pViolent){N.reliques++;const A=S.teams[res.dom],B=S.teams[res.ext];necroLigne(S,'Après la boucherie '+(A?A.court:'?')+' – '+(B?B.court:'?')+' ('+bl+' joueurs sur civière), '+NECRO.nom+' a rôdé autour des brancards. Il est reparti avec un sac qui cliquetait. Reliques réunies : '+N.reliques+' / '+N.N+'.')}});
+    if(N.reliques<N.N&&r()<NECRO.pTrouve){N.reliques++;necroLigne(S,'On a vu '+NECRO.nom+' emporter '+RELIQUES_TROUVEES[Math.floor(r()*RELIQUES_TROUVEES.length)]+'. Reliques réunies : '+N.reliques+' / '+N.N+'.')}}
+  if(N.reliques>=N.N)nuitNecromancien(S)}
+/* le relevé : un mort devient mort-vivant (sans passer par Krom ni son pouvoir : on reprend la règle des squelettes) */
+function releverMort(S,c){const p=JSON.parse(JSON.stringify(c.p));ressusciter(S,p);
+  p.tete='mv/'+(MV_POSTE[p.poste]||'cogneur')+'_'+(p.sexe==='f'?'f':'m'); /* les portraits génériques (img/mv/leg et img/mv/amis n'existent pas encore) */
+  delete p.ressuscite;p.mortVivant={s:S.saison,club:c.club,clubNom:c.clubNom};p.mvOrigine=c.club;
+  p.f=clamp((p.f||40)+NECRO.f,15,Math.max(p.f||0,95));p.v=clamp((p.v||40)+NECRO.v,10,99);p.cap=p.cap||{};STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k]||0,p[k])});
+  if(p.h&&typeof p.h.c==='number')p.h.c=clamp(p.h.c+NECRO.rob,1,99);p.fatigueMV=1.25;p.forme=80;p.blesse=0;p.suspendu=0;p.titulaire=false;delete p.mort;
+  p.sal=Math.max(1,Math.round(salaire(p)*NECRO.sal));p.age=(p.age||25);p.mvTours=NECRO.tours;return p}
+function nuitNecromancien(S){const N=necroDe(S);const C=(S.cimetiere||[]).filter(c=>!c.releve&&!c.deja);if(!C.length)return null; /* il attend des âmes */
+  const L=C.map(c=>{c.releve=S.saison;return releverMort(S,c)});(S.mvAttente=S.mvAttente||[]).push(...L);N.reliques=0;N.nuits++;
+  const noms=L.map(p=>p.nom).join(', ');
+  necroLigne(S,'LA NUIT DU NÉCROMANCIEN. Cette nuit, un brouillard vert a recouvert le cimetière du Wood Bowl. '+NECRO.nom+' a posé ses reliques sur les tombes, prononcé des mots qu\'on ne répétera pas, et la terre a craché ses morts : '+noms+' marche'+(L.length>1?'nt':'')+' de nouveau, os et rancune compris. Ils seront au prochain mercato. Leurs anciens clubs ont un rabais ; les autres, des cauchemars.');
+  return L}
+/* SOLO : les morts-vivants s'ajoutent au marché (rabais pour leur ancien club), quelques tours au plus */
+function mvAuMarcheSolo(S){if(!S.mvAttente||!S.mvAttente.length)return;const T=S.teams[0];
+  S.mvAttente=S.mvAttente.filter(p=>!S.teams.some(X=>X.joueurs.some(q=>q.id===p.id))&&(p.mvTours=(p.mvTours||NECRO.tours)-1)>=0);
+  S.mvAttente.forEach(p=>{const q=JSON.parse(JSON.stringify(p));q.libre=true;q.flou=0;q.vu={f:q.f,v:q.v,t:q.t,m:marge(q)};q.demande=Math.max(5,Math.round(valeur(q)*.7*(q.mvOrigine===T.id?1-NECRO.rabais:1)));(S.marche=S.marche||[]).push(q)})}
+
 /* ---------- 18/12 (MAJ inter saison 1-2, étape 3) : VENDRE UN JOUEUR AU MERCATO, À SON PRIX ----------
    Avant, on ne récupérait presque rien (renvoi : la moitié de la valeur ; vente forcée). Désormais, depuis la fiche d'un de ses joueurs :
    « Mettre en vente » avec un prix de départ choisi entre 50 % et 150 % de sa valeur au marché (valeurVente).
