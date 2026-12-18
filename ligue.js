@@ -209,7 +209,25 @@ function refPostes(S){const r={tous:{s:0,n:0}};humains(S).forEach(T=>T.joueurs.f
 function refPoste(S,poste,R0){R0=R0||refPostes(S);const o=R0[poste];return o&&o.n>=3?o.s/o.n:(R0.tous.n?R0.tous.s/R0.tous.n:0)}
 function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math.round(cible-MARCHE_BASE);if(cible<=t[0])return 0;
   for(let i=1;i<t.length;i++)if(cible<=t[i])return Math.round(5*(i-1)+5*(cible-t[i-1])/(t[i]-t[i-1]));return 20}
-function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;const ref=refPoste(S,poste,R0);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),0,20)}
+/* ---------- 18/12 (MAJ inter saison 1-2, décision de Juju) : LE MERCATO CONTRE LE POWER CREEP ----------
+   « On doit garder ses joueurs et s'y attacher ; il ne faut pas que ce soit tout le temps des joueurs meilleurs que ce qu'on a. »
+   - En ligue, plus de marché commun à chaque journée (réglable par le commissaire : reglages.marcheQuotidien, non par défaut).
+     Toute la saison : les offres privées et le chineur (même rythme, une fournée par journée).
+   - Un GRAND MERCATO à la mi-saison (après la journée reglages.jourGM, par défaut la moitié du calendrier) : une fenêtre de reglages.joursGM jours
+     (3 par défaut, serveur : planifier), beaucoup plus de joueurs (2 par club + 4, 12 à 20), enchères à l'aveugle, les joueurs mis en vente, les morts-vivants,
+     les échanges entre amis mis en avant ; une pépite (cadre or) 6 fois sur 10, une 2e 1 fois sur 5 ; une légende 15 % du temps.
+   - L'intersaison garde son mercato (et la draft des espoirs).
+   - Le NIVEAU des joueurs proposés (marché, offres privées, chineur) ne suit plus la moyenne de la ligue : il est ANCRÉ (S.refMarche) sur la moyenne
+     au poste des amis la première fois que le marché est fixé après la draft, +MERCATO_K.parSaison par saison. */
+const MERCATO_K={joursGM:3,parSaison:1.5,pepGM:[.6,.2],pepInter:.5,legGM:.15};
+const marcheQuotidien=S=>!!(S&&S.reglages&&S.reglages.marcheQuotidien);
+function jourGrandMercato(S){const n=(S.calendrier||[]).length;const j=S.reglages&&+S.reglages.jourGM;return clamp(Number.isInteger(j)&&j>0?j:Math.floor(n/2),1,Math.max(1,n-1))}
+const estGrandMercato=S=>!!(S&&S.multi&&S.phase==='saison'&&!S.fini&&!S.po&&(S.jour||0)===jourGrandMercato(S));
+/* 'grand' | 'inter' | 'quotidien' | null (marché fermé) */
+function fenetreMercato(S){if(S.phase==='inter')return'inter';if(estGrandMercato(S))return'grand';return marcheQuotidien(S)?'quotidien':null}
+function ancreMarche(S){if(S.refMarche)return S.refMarche;const R0=refPostes(S);if(!R0.tous.n)return null;const A={s:S.saison||1};POSTE_IDS.forEach(po=>{A[po]=Math.round(refPoste(S,po,R0)*10)/10});A.tous=Math.round(R0.tous.s/R0.tous.n*10)/10;return(S.refMarche=A)}
+function refMarchePoste(S,poste){const A=ancreMarche(S);if(!A)return 0;return(A[poste]||A.tous)+MERCATO_K.parSaison*Math.max(0,(S.saison||1)-A.s)}
+function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;const ref=refMarchePoste(S,poste);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),0,20)}
 /* 18/12 (MAJ inter saison 1-2, étape 7) : LE CHINEUR REVU. Avant, ses offres étaient sous le niveau de la ligue et 15 % plus chères que le marché :
    aucune bonne affaire (mesure : labo10/chineur.md). Désormais, chaque trouvaille a un PROFIL, tiré selon le niveau du chineur (CHINE_K.poids) :
    - « normal » : au niveau de la ligue à ce poste (refPoste), au prix de ce que le chineur en voit ;
@@ -224,7 +242,7 @@ function profilChine(T){const i=Math.max(0,niv(T,'chin')+1),P=CHINE_K.poids;cons
 /* la fourchette affichée : note au poste estimée ± l'incertitude du chineur */
 function fourchetteChine(T,p){const b=Math.round(kk(T,'chin','bruit')*.6);const e=p.vu?notePoste(p,p.vu):notePoste(p);return[Math.max(10,e-b),Math.min(99,e+b)]}
 function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.poste:posteAuHasard() /* le poste d'abord : le niveau visé en dépend */;
-  const pr=profilChine(T),nv=Math.max(0,niv(T,'chin'));const ref=S.multi&&S.phase!=='draft'?refPoste(S,po):0;
+  const pr=profilChine(T),nv=Math.max(0,niv(T,'chin'));const ref=S.multi&&S.phase!=='draft'?refMarchePoste(S,po):0; /* 18/12 : niveau ancré, plus la moyenne du moment */
   const cible={normal:ri(-3,2),bonne:ri(-1,4),prometteur:-3,pepite:-6,flop:-8}[pr]+Math.round(nv*CHINE_K.niv)+(vise&&an.niv>1?4:0);
   const bonus=ref?bonusPourNote(po,ref+cible):ri(-3,2)+divDe(S).marche+Math.max(0,nv);
   const jeune=pr==='pepite'||pr==='prometteur'||R()<.25;
@@ -255,15 +273,20 @@ function annonceVente(S,T,p){const q=JSON.parse(JSON.stringify(p));['enVente','o
   humains(S).forEach(X=>{const b=X.id===T.id?0:kk(X,'chin','bruit');const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+(b?ri(-b,b):0),10,99)});v.m=Math.max(0,marge(p)+(b?ri(-Math.ceil(b/2),Math.ceil(b/2)):0));q.vuPar[X.id]=v});
   return q}
 function marcheCommun(S){
-  const H=humains(S);let n=clamp(H.length+3,6,12);if(S.phase==='inter')n=Math.min(16,n+Math.ceil(H.length/2));
+  const H=humains(S);const fen=S.phase==='draft'?'quotidien':fenetreMercato(S);
+  propEch(S); /* 18/12 : les propositions d'échange périmées s'effacent */
+  if(fen==='grand')ligueNews(S,'LE GRAND MERCATO DE MI-SAISON EST OUVERT ! '+clamp(2*H.length+4,12,20)+' joueurs aux enchères, les joueurs mis en vente par les clubs, et le moment idéal pour les échanges entre amis. Les agents ont sorti leurs costumes à paillettes.');
+  if(!fen)return[]; /* 18/12 : entre deux grands mercatos, le marché commun est fermé (offres privées et chineur seulement) ; ventes et morts-vivants attendent */
+  let n=clamp(H.length+3,6,12);if(fen==='inter')n=Math.min(16,n+Math.ceil(H.length/2));if(fen==='grand')n=clamp(2*H.length+4,12,20);
   const out=[];
-  const R0=refPostes(S); /* 15/12 : chaque joueur est réglé sur la moyenne de la ligue à son poste, 5 points en dessous ; le dernier du lot est un cran au-dessus */
-  for(let i=0;i<n;i++){const po=i<3?POSTE_IDS[i]:posteAuHasard();out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bonusLigue(S,po,R0)+(i>=n-1?3:0),{poste:po,jeune:R()<.25}))}
-  /* 15/12 (Juju) : le marché reste sous votre niveau, mais une vraie pépite passe de temps en temps (environ un mercato sur quatre) */
-  if(S.phase!=='draft'&&!out.some(p=>notePoste(p)>=minCadre('or'))&&R()<PEPITE){const vise=R()<.15?minCadre('or')+5:minCadre('or') /* 18/12 : une pépite a toujours le cadre or (80 ; parfois 85), jamais le mythril, réservé */,po=pick(POSTE_IDS.filter(x=>x!==TQ)),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}
+  const R0=refPostes(S); /* 15/12 : chaque joueur est réglé 5 points sous le niveau de référence de son poste ; le dernier du lot est un cran au-dessus (18/12 : référence ancrée, refMarchePoste) */
+  for(let i=0;i<n;i++){const po=i<POSTE_IDS.length-1?POSTE_IDS[i]:posteAuHasard();out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bonusLigue(S,po,R0)+(i>=n-1?3:0),{poste:po,jeune:R()<.25}))}
+  /* 15/12 (Juju) : le marché reste sous votre niveau, mais une vraie pépite passe de temps en temps (18/12 : surtout au grand mercato) */
+  const pep=fen==='grand'?MERCATO_K.pepGM:fen==='inter'?[MERCATO_K.pepInter]:[PEPITE];
+  pep.forEach((ch,ip)=>{if(S.phase!=='draft'&&(ip>0||!out.some(p=>notePoste(p)>=minCadre('or')))&&R()<ch){const vise=R()<.15?minCadre('or')+5:minCadre('or') /* 18/12 : une pépite a toujours le cadre or (80 ; parfois 85), jamais le mythril, réservé */,po=pick(POSTE_IDS.filter(x=>x!==TQ)),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}});
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
-  if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<.05||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
+  if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<(fen==='grand'?MERCATO_K.legGM:.05)||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}
   /* 18/12 : les morts-vivants du nécromancien (une copie par mercato ; rabais pour leur ancien club) */
   S.mvAttente=(S.mvAttente||[]).filter(p=>!S.teams.some(X=>X.joueurs.some(q=>q.id===p.id))&&(p.mvTours=(p.mvTours||NECRO.tours)-1)>=0);
   S.mvAttente.forEach(p=>out.push(JSON.parse(JSON.stringify(p))));
@@ -427,6 +450,8 @@ function appliquerAction(S,T,a){
     case'mettreEnVente':{if(S.phase!=='saison'&&S.phase!=='inter')return ko('Pas de mercato en ce moment.');const r=mettreEnVente(S,a.id,Math.floor(Number(a.prix)),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : vendre au mercato */
     case'retirerVente':{const r=retirerVente(S,a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'espoirs':{if(S.phase!=='inter')return ko('La draft des espoirs a lieu à l\'intersaison.');const e=voeuxEspoirs(S,T,a.liste,!!a.passe);return e?ko(e):ok(a.passe?'Vous passez votre tour.':'Vos vœux sont enregistrés.')} /* 18/12 */
+    case'echPropose':{const r=proposerEchangeAmi(S,T,a);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : échanges entre amis */
+    case'echRepond':{const r=repondreEchangeAmi(S,T,String(a.id||''),a.annule?null:!!a.oui);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'cohesion':{const r=stageCohesion(S,Array.isArray(a.ids)?a.ids.map(Number):[],T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : stage de cohésion */
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
@@ -452,7 +477,7 @@ function appliquerAction(S,T,a){
 /* ---------- Échange entre deux amis ---------- */
 /* e = {de, vers, donne:{joueurs:[ids], po}, recoit:{joueurs:[ids], po}} : « de » donne, « vers » donne en retour.
    À appeler quand « vers » a accepté. Renvoie null si l'échange est fait, sinon la raison du refus. */
-function appliquerEchange(S,e){
+function appliquerEchange(S,e,essai){
   const A=S.teams[e.de],B=S.teams[e.vers];
   if(!A||!B||A===B||!estH(A)||!estH(B))return'Échange impossible entre ces clubs.';
   const liste=(T,x)=>{const ids=(x&&Array.isArray(x.joueurs)?x.joueurs:[]);const L=T.joueurs.filter(p=>ids.includes(p.id)&&!p.pret&&!p.mercenaire);return L.length===new Set(ids).size?L:null};
@@ -464,6 +489,8 @@ function appliquerEchange(S,e){
   const nA=effPlaces(A)-places(dA,placeBanc)+places(dB,placeBanc),nB=effPlaces(B)-places(dB,placeBanc)+places(dA,placeBanc);
   if(nA>MAX_EFFECTIF+EPS_PL||nB>MAX_EFFECTIF+EPS_PL)return'Un effectif dépasserait '+MAX_EFFECTIF+' places.';
   if(nA<MIN_EFFECTIF||nB<MIN_EFFECTIF)return'Un effectif tomberait sous '+MIN_EFFECTIF+' joueurs.';
+  if(dA.concat(dB).some(p=>p.ami||p.krom||p.temp))return'Les légendes des copains (et les joueurs de passage) ne s\'échangent pas.';
+  if(essai)return null; /* 18/12 : simple vérification (proposition d'échange) */
   courant(S);
   A.joueurs=A.joueurs.filter(p=>!dA.includes(p)).concat(dB);B.joueurs=B.joueurs.filter(p=>!dB.includes(p)).concat(dA);
   dA.concat(dB).forEach(p=>{p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
@@ -474,6 +501,31 @@ function appliquerEchange(S,e){
   if(S.echanges.length>30)S.echanges.shift();
   return null;
 }
+
+/* ---------- 18/12 (MAJ inter saison 1-2, mercato) : LES ÉCHANGES ENTRE AMIS, dans l'appli ----------
+   Un ami propose à un autre : ses joueurs (3 au plus), les joueurs de l'autre (3 au plus), et des po dans un sens ou dans l'autre (po > 0 : c'est lui qui paie).
+   L'autre accepte ou refuse ; une proposition vit ECH_K.duree journées ; 3 propositions envoyées au plus. Mis en avant au grand mercato de mi-saison,
+   mais possible toute la saison et à l'intersaison (c'est un jeu à somme nulle : pas de power creep). La ligue l'annonce dans ses nouvelles. */
+const ECH_K={max:3,duree:3,joueurs:3,po:500};
+function propEch(S){S.propEch=(S.propEch||[]).filter(e=>e.etat==='propose'&&e.s===S.saison&&(S.jour||0)-e.j<=ECH_K.duree&&S.teams[e.de]&&S.teams[e.vers]);return S.propEch}
+const echVersAppli=e=>({de:e.de,vers:e.vers,donne:{joueurs:e.donne,po:Math.max(0,e.po)},recoit:{joueurs:e.recoit,po:Math.max(0,-e.po)}});
+function proposerEchangeAmi(S,T,a){if(S.phase!=='saison'&&S.phase!=='inter')return{erreur:'Pas d\'échange en ce moment.'};
+  const vers=Math.floor(Number(a.vers));const B=S.teams[vers];if(!B||B===T||!estH(B))return{erreur:'Choisissez le club d\'un ami.'};
+  const ids=x=>[...new Set((Array.isArray(x)?x:[]).map(Number).filter(Number.isInteger))].slice(0,ECH_K.joueurs);
+  const e={id:'e'+(S.nextEch=(S.nextEch||0)+1),de:T.id,vers,donne:ids(a.donne),recoit:ids(a.recoit),po:clamp(Math.round(Number(a.po)||0),-ECH_K.po,ECH_K.po),s:S.saison,j:S.jour||0,etat:'propose'};
+  if(propEch(S).filter(x=>x.de===T.id).length>=ECH_K.max)return{erreur:'Vous avez déjà '+ECH_K.max+' propositions en attente : attendez les réponses ou annulez-en une.'};
+  const err=appliquerEchange(S,echVersAppli(e),true);if(err)return{erreur:err};
+  e.noms={donne:e.donne.map(id=>T.joueurs.find(p=>p.id===id).nom),recoit:e.recoit.map(id=>B.joueurs.find(p=>p.id===id).nom)};
+  S.propEch.push(e);return{ok:true,msg:'Proposition envoyée à '+B.court+'. Elle reste valable '+ECH_K.duree+' journées.'}}
+function repondreEchangeAmi(S,T,id,oui){const e=propEch(S).find(x=>x.id===id);if(!e)return{erreur:'Cette proposition n\'est plus valable.'};
+  if(e.vers!==T.id&&!(e.de===T.id&&oui===null))return{erreur:'Cette proposition ne vous est pas adressée.'};
+  if(oui===null){e.etat='annulee';return{ok:true,msg:'Proposition annulée.'}}
+  if(!oui){e.etat='refusee';return{ok:true,msg:'Proposition refusée.'}}
+  const err=appliquerEchange(S,echVersAppli(e));if(err){e.etat='caduque';return{erreur:err}}
+  e.etat='faite';const A=S.teams[e.de],B=S.teams[e.vers];
+  const l=x=>x.length?x.join(' et '):'rien';
+  if(typeof ligueNews==='function')ligueNews(S,'ÉCHANGE ENTRE AMIS : '+A.court+' envoie '+l(e.noms.donne)+' chez '+B.court+', qui envoie '+l(e.noms.recoit)+(e.po>0?' (et '+A.court+' ajoute '+e.po+' po)':e.po<0?' (et '+B.court+' ajoute '+(-e.po)+' po)':'')+'. Poignée de main ferme, regards en coin.');
+  return{ok:true,msg:'Échange conclu !'}}
 
 /* les prêts d'urgence sont tirés par le serveur, à l'avance, pour les clubs qui n'ont plus 5 joueurs valides */
 function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEach(T=>{if(besoinPret(S,T))offresPret(S,T)})}
@@ -498,6 +550,7 @@ function vuePour(S,id){
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
   /* Labo 10/10 (t8, décision de Juju) : les plans de chacun sont visibles APRÈS le match (comme dans l'appli) ; seule la gazette ne nomme pas le plan d'un ami. */
   V.teams.forEach(T=>{if(T.id!==id)delete T.strat});
+  V.propEch=(S.propEch||[]).filter(e=>e.etat==='propose'&&(e.de===id||e.vers===id)); /* 18/12 : chacun ne voit que ses propositions d'échange */
   /* LABO : le commanditaire d'une prime reste secret, sauf pour lui-même */
   (V.primes||[]).forEach(x=>{if(x.par!==id)delete x.par});
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>{delete T.strat});

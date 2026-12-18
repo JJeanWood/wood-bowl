@@ -36,7 +36,7 @@ if(S.evt)S.evt=null;E.G(S,T).evt=null;E.G(S,T).evtSuite=null;T.joueurs=T.joueurs
 const enMarche=S.marche.filter(p=>p.mortVivant);ok(enMarche.length>=nRel,'ils sont au marché (solo) : '+enMarche.length);
 {const q=enMarche.find(p=>p.mvOrigine===T.id);ok(q&&E.prixMarche(S,q)<=Math.round(q.demande/0.7*.85)+2,'rabais pour l\'ancien club')}
 /* --- ligue --- */
-E.setR(E.graine(8));const L=E.nouvelleLigue({nom:'N',taille:6,clubs:['A','B','C'].map((x,i)=>({nom:'FC '+x,peuple:['nain','orque','elfe'][i]}))});
+E.setR(E.graine(8));const L=E.nouvelleLigue({nom:'N',taille:6,reglages:{marcheQuotidien:true},clubs:['A','B','C'].map((x,i)=>({nom:'FC '+x,peuple:['nain','orque','elfe'][i]}))});
 for(let t=0;t<3&&L.phase==='draft';t++){const M=[];E.humains(L).forEach((X,i)=>{L.draft.vivier.filter((p,j)=>j%3===i).slice(0,10).forEach(p=>M.push({club:X.id,joueur:p.id,montant:E.plancherDe(p)}))});E.depouillerDraft(L,M)}
 if(L.phase==='draft'){L.draft=null;E.demarrerSaison(L)}
 const [A,B]=E.humains(L);const morts=A.joueurs.slice(-2);morts.forEach(p=>E.enterrer(L,A,p,1));A.joueurs=A.joueurs.filter(p=>!morts.includes(p));

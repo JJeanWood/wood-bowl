@@ -13,7 +13,7 @@ const LG={etat:'debut',erreur:null,uid:null,code:null,ligues:null,ecran:'accueil
   ordres:null,gaz:null,gazettes:[],statutOrdres:'',envoi:null,dernierEnvoi:'',ecoute:false,
   cs:{club:'',po:'10',motif:''},suivi:null,
   hap:{club:'',k:'don',po:'30',titre:'',texte:'',nom:'',sexe:'m',race:'humain',poste:'Coureur',f:'60',v:'60',t:'60',sp:'30',prime:'0'}};
-window.LG=LG;
+window.LG=LG;window.ligueRecharger=s=>recharger(s); /* 18/12 : pour les tests d'écrans */
 
 /* ---------- Accès au serveur ---------- */
 let sb=null;
@@ -495,15 +495,42 @@ function vueSaison(){
   return h;
 }
 const sel=(cle,options,val,extra)=>'<select data-sel="'+cle+'"'+(extra||'')+'>'+options.map(([v,l])=>'<option value="'+esc(String(v))+'"'+(String(v)===String(val===null||val===undefined?'':val)?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
+/* 18/12 (MAJ inter saison 1-2) : le grand mercato de mi-saison, côté appli (même calcul que jourGrandMercato, ligue.js n'est pas chargé ici) */
+const jourGMCli=()=>{const E=LG.L.etat,r=regLigue(),n=(E.calendrier||[]).length,j=+r.jourGM;return Math.min(Math.max(1,Number.isInteger(j)&&j>0?j:Math.floor(n/2)),Math.max(1,n-1))};
+const grandCli=()=>{const E=LG.L&&LG.L.etat;return!!E&&E.phase==='saison'&&!E.fini&&!E.po&&(E.jour||0)===jourGMCli()};
+const marcheQuotCli=()=>!!regLigue().marcheQuotidien;
+function texteMarcheFerme(){const E=LG.L.etat,j=jourGMCli(),r=regLigue(),nj=r.joursGM||3;
+  return E.phase==='saison'&&(E.jour||0)<j?'Le marché commun est fermé jusqu\'au <b>grand mercato de mi-saison</b>, après la journée '+j+' ('+nj+' jour'+(nj>1?'s':'')+' pour miser, vendre et échanger). D\'ici là : vos offres privées, votre chineur et les échanges entre amis.'
+    :'Le marché commun est fermé jusqu\'à l\'<b>intersaison</b>. D\'ici là : vos offres privées, votre chineur et les échanges entre amis.'}
+/* les échanges entre amis (gestes echPropose / echRepond, ligue.js) */
+function vueEchangesAmis(moi){const E=LG.L.etat,P=E.propEch||[],T=E.teams||[];LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};const f=LG.ech;
+  const amis=T.filter(X=>X.humain&&X.id!==moi.id);if(f.vers===null&&amis.length)f.vers=amis[0].id;const B=T[f.vers];
+  const l=x=>x&&x.length?x.map(esc).join(', '):'rien';const poTxt=(e,pourMoi)=>e.po?(e.po>0===(e.de===moi.id)?' + '+Math.abs(e.po)+' po de '+(e.de===moi.id?'votre part':'leur part'):' + '+Math.abs(e.po)+' po de '+(e.de===moi.id?'leur part':'votre part')):'';
+  let h='<div class="panneau lg-ech"><b>Échanges entre amis</b><p class="note" style="margin-top:4px">Proposez un échange à un ami : vos joueurs contre les siens, avec des po dans un sens ou dans l\'autre. Il accepte ou refuse ; une proposition reste valable 3 journées. Les légendes des copains ne s\'échangent pas.'+(grandCli()?' <b>C\'est le grand mercato : le meilleur moment pour négocier !</b>':'')+'</p></div>';
+  const rec=P.filter(e=>e.vers===moi.id),env=P.filter(e=>e.de===moi.id);
+  if(rec.length)h+='<div class="panneau"><b>On vous propose</b>'+rec.map(e=>'<p style="margin:6px 0"><b>'+esc((T[e.de]||{}).court||'?')+'</b> : vous recevez '+l(e.noms.donne)+' contre '+l(e.noms.recoit)+poTxt(e)+'.</p><div class="ligne-boutons"><button class="or" data-l="echRep" data-v="oui" data-id="'+esc(e.id)+'">Accepter</button><button class="discret" data-l="echRep" data-v="non" data-id="'+esc(e.id)+'">Refuser</button></div>').join('')+'</div>';
+  if(env.length)h+='<div class="panneau"><b>Vos propositions</b>'+env.map(e=>'<p style="margin:6px 0">À <b>'+esc((T[e.vers]||{}).court||'?')+'</b> : '+l(e.noms.donne)+' contre '+l(e.noms.recoit)+poTxt(e)+'. <button class="discret" data-l="echRep" data-v="annule" data-id="'+esc(e.id)+'">Annuler</button></p>').join('')+'</div>';
+  if(!amis.length)return h+'<div class="panneau">Aucun autre ami dans la ligue.</div>';
+  const btn=(p,k,on)=>'<button class="coh'+(on?' on':'')+'" data-l="'+k+'" data-id="'+p.id+'" aria-pressed="'+on+'"><span>'+esc(p.nom)+'</span><small>'+esc(POSTES[p.poste]?POSTES[p.poste].court:p.poste)+(typeof notePoste==='function'?' · '+notePoste(p):'')+'</small></button>';
+  const mes=moi.joueurs.filter(p=>!p.mort&&!p.pret&&!p.ami&&!p.krom&&!p.temp),leurs=B?B.joueurs.filter(p=>!p.mort&&!p.pret&&!p.ami&&!p.krom&&!p.temp):[];
+  h+='<div class="panneau"><b>Nouvelle proposition</b><label class="lg-mini large">Avec'+sel('ech:vers',amis.map(X=>[X.id,X.nom]),f.vers)+'</label>'
+    +'<span class="lab">Vous donnez (3 au plus)</span><div class="coh-liste">'+mes.map(p=>btn(p,'echDonne',f.donne.includes(p.id))).join('')+'</div>'
+    +'<span class="lab">Vous recevez (3 au plus)</span><div class="coh-liste">'+leurs.map(p=>btn(p,'echRecoit',f.recoit.includes(p.id))).join('')+'</div>'
+    +'<label class="lg-mini large">Po (positif : vous payez ; négatif : il paie)<input type="number" data-ech="po" min="-500" max="500" step="5" value="'+(f.po||0)+'"></label>'
+    +'<div class="actions"><button class="or" data-l="echEnvoyer"'+(LG.occupe||!(f.donne.length||f.recoit.length)?' disabled':'')+'>Proposer l\'échange</button></div></div>';
+  return h}
 function vueMercato(){
   const L=LG.L,E=L.etat,moi=monEquipe();if(!moi)return'';
   const lot=(LG.vue&&LG.vue.marche)||[],ouvert=!!(E.encheres&&E.encheres.tour)&&lot.length>0;
   const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
   const priv=(moi.gest&&moi.gest.marcheP)||[];
-  let h='<div class="sous lg-merc" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(LG.mercOng!=='prive')+'">Enchères</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(LG.mercOng==='prive')+'">Offres privées'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button></div>';
+  const nEch=(E.propEch||[]).filter(e=>e.vers===moi.id).length;
+  let h='<div class="sous lg-merc" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(LG.mercOng!=='prive'&&LG.mercOng!=='ech')+'">'+(grandCli()?'Grand mercato':'Enchères')+'</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(LG.mercOng==='prive')+'">Offres privées'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button><button role="tab" data-l="mercOng" data-v="ech" aria-selected="'+(LG.mercOng==='ech')+'">Échanges'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div>';
   if(LG.mercOng==='prive')return h+vueOffres(moi,priv);
+  if(LG.mercOng==='ech')return h+vueEchangesAmis(moi);
+  if(ouvert&&grandCli())h+='<div class="panneau lg-grand"><b>Le grand mercato de mi-saison</b><p class="note" style="margin-top:4px">La seule grande fenêtre de la saison : beaucoup de joueurs aux enchères, les joueurs mis en vente par les clubs, et le bon moment pour les <button class="lien" data-l="mercOng" data-v="ech">échanges entre amis</button>. Ensuite, le marché commun ferme jusqu\'à l\'intersaison.</p></div>';
   h+=uneEtapeCli()?(L.phase==='saison'&&L.etape==='mercato'?'<p class="note lg-ou-valider">Quand vos mises et votre équipe sont prêtes : bouton « Mercato et équipe prêts », dans Mon club, onglet Match.</p>':''):blocValider('mercato'); /* 15/12 (Juju) : un seul bouton de validation, dans l'onglet Match */
-  h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):'Le marché rouvre après le prochain match, avec de nouveaux joueurs.')+'</p>'
+  h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):(E.phase==='saison'&&!marcheQuotCli()?texteMarcheFerme():'Le marché rouvre après le prochain match, avec de nouveaux joueurs.'))+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mêmes règles qu\'à la draft : mises secrètes, le plus offrant paie la deuxième offre + 1 po. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.</p>':'')+'</div>';
   if(ouvert)h+='<p class="note lg-ench-t"><b>Mise secrète</b> : souvent moins cher qu\'une offre privée, mais un autre club peut miser plus. Touchez une ligne pour voir le joueur et miser.</p>';
@@ -848,7 +875,7 @@ function vueGuideLigue(){
   const liste=jours.length>1?jours.slice(0,-1).join(', ')+' et '+jours[jours.length-1]:jours[0];
   const sec=(t,c,ouvert)=>'<details class="lg-guide panneau"'+(ouvert?' open':'')+'><summary>'+t+'</summary>'+c+'</details>';
   return'<div class="panneau"><b>Le Wood Bowl entre amis, en deux minutes</b><p class="note">Chacun dirige un club. Les matchs se jouent tout seuls, à heure fixe : votre travail, c\'est de préparer votre équipe avant. Pas besoin d\'être là au moment du match.</p></div>'
-    +sec('1. Le calendrier','<ul><li><b>La draft</b> ouvre la ligue : '+r.draftH+' h d\'enchères, puis un second tour de '+r.draft2H+' h pour les invendus. Chacun part avec '+r.budget+' po à miser, plus une réserve de '+(r.reserve||0)+' po qui reste au club.</li><li><b>Les matchs</b> : le '+liste+' à '+r.heure+' h.</li><li><b>Le mercato</b> rouvre après chaque match et se clôt '+(r.mercatoAvantH?r.mercatoAvantH+' h avant le match suivant':'au coup d\'envoi')+'. Ensuite, il reste du temps pour régler son équipe.</li><li><b>L\'intersaison</b> dure '+pl(r.interJ,'jour')+' : retraites, jeunes, offres de transfert, sponsor.</li></ul>',true)
+    +sec('1. Le calendrier','<ul><li><b>La draft</b> ouvre la ligue : '+r.draftH+' h d\'enchères, puis un second tour de '+r.draft2H+' h pour les invendus. Chacun part avec '+r.budget+' po à miser, plus une réserve de '+(r.reserve||0)+' po qui reste au club.</li><li><b>Les matchs</b> : le '+liste+' à '+r.heure+' h.</li>'+(r.marcheQuotidien?'<li><b>Le mercato</b> rouvre après chaque match et se clôt '+(r.mercatoAvantH?r.mercatoAvantH+' h avant le match suivant':'au coup d\'envoi')+'. Ensuite, il reste du temps pour régler son équipe.</li>':'<li><b>Le grand mercato</b> ouvre à la mi-saison, pendant '+pl(r.joursGM||3,'jour')+' : beaucoup de joueurs aux enchères, les joueurs mis en vente, les échanges entre amis. Le reste de la saison, chacun a ses <b>offres privées</b> et son chineur (et les échanges restent possibles).</li>')+'<li><b>L\'intersaison</b> dure '+pl(r.interJ,'jour')+' : retraites, jeunes, offres de transfert, sponsor.</li></ul>',true)
     +sec('2. Les enchères secrètes','<ul><li>Personne ne voit vos mises. À la clôture, chaque joueur va au plus offrant.</li><li>Le gagnant paie <b>la deuxième offre + 1 po</b> (ou la mise minimale s\'il est seul) : misez ce que le joueur vaut pour vous, sans peur de trop payer.</li><li>En cas d\'égalité, le club qui a le moins dépensé l\'emporte.</li><li>Vous pouvez miser sur plus de joueurs que vous n\'en voulez : une mise que votre caisse ne peut plus payer au moment de l\'attribution est simplement ignorée.</li></ul>')
     +sec('3. Avant chaque match (« Mon club »)','<ul><li><b>Équipe</b> : 6 titulaires. Repère : 3 cogneurs, 2 coureurs, 1 passeur. Un pilier protège vos passeurs.</li><li><b>Entraînement</b> : chaque joueur progresse dans une note, ou se repose. Un joueur fatigué joue mal et se blesse plus.</li><li><b>Consigne</b> (prudente, normale, brutale), <b>plan de jeu</b> (chaque plan en bat un autre), <b>pot-de-vin</b> à l\'arbitre, <b>marquage</b> de leur meilleur joueur.</li><li>La barre <b>« Vos chances »</b> simule le match et vous dit quel réglage aide le plus.</li><li>Tout est enregistré dès que vous touchez à quelque chose. <b>Si vous oubliez</b>, vos derniers réglages sont repris (pendant deux matchs), puis le pilote automatique joue à votre place, honnêtement mais sans génie.</li><li>Pressé ? Le bouton <b>« Régler comme le coach »</b> fait tout en un clic : titulaires, entraînement, consigne.</li><li><b>Le premier match de chaque saison est amical</b> : il ne compte pas, profitez-en pour essayer.</li></ul>')
     +sec('4. Après le match : la gazette','<ul><li><b>L\'Écho du Gourdin</b> raconte votre match, avec les notes de vos joueurs.</li><li>La page <b>« Pourquoi ? »</b> explique le résultat : vos chances au coup d\'envoi, ce qui a pesé, et une leçon pour la suite.</li><li>Les <b>coulisses</b> : interview, courrier des lecteurs, rumeurs, records.</li></ul>')
@@ -910,6 +937,11 @@ function vueRythme(){
     +(r.mode!=='valid'?'<label class="lg-mini large">Départ anticipé'+sel('reg:anticipe',[[1,'oui : ça part dès que tout le monde a validé'],[0,'non : toujours à l\'heure prévue']],r.anticipe?1:0)+'</label>'+(r.anticipe?'<label class="lg-mini large">Au plus tôt'+sel('reg:departMinH',[[0,'tout de suite'],[1,'1 h après l\'ouverture de l\'étape'],[2,'2 h après'],[6,'6 h après'],[12,'12 h après']],r.departMinH===undefined?2:r.departMinH)+'</label>':''):'')
     +(L.phase==='inscriptions'?'<label class="lg-mini large">Clubs de l\'ordinateur'+sel('reg:ia',[['normal','jouent comme ils veulent'],['fairplay','fair-play (Prudent, ne ciblent personne)'],['sparring','sparring-partners : fair-play et un cran en dessous']],r.iaDouce?'sparring':r.iaFairplay?'fairplay':'normal')+'</label>'
       :'<label class="lg-mini large">Clubs de l\'ordinateur'+sel('reg:iaFairplay',[[0,'jouent comme ils veulent'],[1,'fair-play (Prudent, ne ciblent personne)']],r.iaFairplay?1:0)+'</label><p class="note">Fair-play : un ami se blesse environ deux fois moins souvent contre l\'ordinateur (mesuré sur 40 ligues).</p>')
+    +(()=>{const n=((L.etat&&L.etat.calendrier)||[]).length||14,auto=Math.floor(n/2); /* 18/12 : le mercato contre le power creep */
+      return'<label class="lg-mini large">Marché commun'+sel('reg:marcheQuotidien',[[0,'au grand mercato de mi-saison seulement (conseillé)'],[1,'ouvert à chaque journée (comme avant)']],r.marcheQuotidien?1:0)+'</label>'
+      +'<label class="lg-mini large">Grand mercato de mi-saison'+sel('reg:jourGM',[[0,'automatique : après la journée '+auto]].concat(Array.from({length:Math.max(0,n-2)},(_,i)=>[i+2,'après la journée '+(i+2)])),r.jourGM||0)+'</label>'
+      +'<label class="lg-mini large">Durée du grand mercato'+sel('reg:joursGM',[[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[5,'5 jours'],[7,'1 semaine']],r.joursGM||3)+'</label>'
+      +'<p class="note">Toute la saison, chacun garde ses offres privées et son chineur. Le grand mercato de mi-saison est la seule grande fenêtre (beaucoup plus de joueurs, ventes, échanges entre amis) ; l\'intersaison garde son mercato et la draft des espoirs. Le niveau des joueurs proposés ne suit plus celui de vos équipes : on garde ses joueurs et on s\'y attache.</p>'})()
     +'<label class="lg-mini large">Mercato de fin de saison (la pause entre deux saisons)'+sel('reg:interJ',[[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[5,'5 jours'],[7,'1 semaine'],[10,'10 jours'],[14,'2 semaines'],[21,'3 semaines']],r.interJ)+'</label>';
   if(L.phase==='inscriptions'){const nH=(LG.clubs||[]).filter(c=>c.user_id).length||1;h+='<label class="lg-mini large">Nombre de clubs'+sel('reg:taille',[[6,'6 clubs'],[8,'8 clubs'],[10,'10 clubs']],r.taille||6)+'</label><p class="note">Pour l\'instant '+nH+' ami'+(nH>1?'s':'')+' inscrit'+(nH>1?'s':'')+' : l\'ordinateur dirigera les autres clubs. S\'il y a plus d\'amis que de places, la ligue s\'agrandit d\'elle-même.</p>'}
   if((L.phase==='inscriptions'))h+='<label class="lg-mini large">Découverte progressive (première saison)'+sel('reg:decouverte',[[0,'non : tout le jeu dès le départ'],[1,'oui : une nouveauté par journée']],r.decouverte?1:0)+'</label>';
@@ -965,6 +997,7 @@ document.addEventListener('input',ev=>{
   if(b.dataset.sup)LG.supNom=b.value;
   if(b.dataset.hap&&b.tagName==='INPUT')LG.hap[b.dataset.hap]=b.value;
   if(b.dataset.cs)LG.cs[b.dataset.cs]=b.value;
+  if(b.dataset.ech==='po'){LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};LG.ech.po=Math.round(Number(b.value)||0)} /* 18/12 : échanges entre amis */
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;if(!b||!b.dataset||(S&&!S.enLigue)||(!S&&ecran!=='multi'))return;
@@ -977,8 +1010,9 @@ document.addEventListener('change',ev=>{
   if(c==='ann:poste'){LG.annPoste=v;return}
   if(c==='draft:race'){LG.filtreR=v;rendre();return}
   if(c.startsWith('cs:')){LG.cs[c.slice(3)]=v;return}
+  if(c==='ech:vers'){LG.ech={vers:Number(v),donne:(LG.ech&&LG.ech.donne)||[],recoit:[],po:(LG.ech&&LG.ech.po)||0};rendre();return}
   if(c==='reg:ia'){faire({action:'reglages',ligue:L.id,reglages:{iaFairplay:v!=='normal',iaDouce:v==='sparring'}});return}
-  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'||k==='anticipe'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
+  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'||k==='anticipe'||k==='marcheQuotidien'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
 });
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.classList&&d.classList.contains('lg-reg'))LG.regOuvert=d.open},true);
 function clubSaisi(){const f=LG.form;return{nom:f.club.trim(),couleur:f.couleur,peuple:f.peuple}}
@@ -1042,6 +1076,11 @@ document.addEventListener('click',ev=>{
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;LG.lgOuvert=null;break;
+    case'echDonne':case'echRecoit':{const f=LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0},k=a==='echDonne'?'donne':'recoit';if(f[k].includes(id))f[k]=f[k].filter(x=>x!==id);else if(f[k].length<3)f[k].push(id);break}
+    case'echEnvoyer':{const f=LG.ech;if(!f)break;geste({k:'echPropose',vers:f.vers,donne:f.donne,recoit:f.recoit,po:f.po},(r,ok)=>{if(ok){LG.ech={vers:f.vers,donne:[],recoit:[],po:0};Son.jouer('carte');informer('Échange',esc(r.msg||'Proposition envoyée.'))}});break}
+    case'echRep':{const e=((L.etat&&L.etat.propEch)||[]).find(x=>x.id===b.dataset.id);if(!e)break;
+      if(v==='oui')demander('Accepter l\'échange ?','Vous recevez '+(e.noms.donne.length?e.noms.donne.map(esc).join(', '):'aucun joueur')+' contre '+(e.noms.recoit.length?e.noms.recoit.map(esc).join(', '):'aucun joueur')+(e.po?(e.po>0?' et '+e.po+' po de leur part':' et vous payez '+(-e.po)+' po'):'')+'. C\'est définitif.','Conclure',()=>geste({k:'echRepond',id:e.id,oui:true},(r,ok)=>{if(ok){Son.jouer('fanfare');informer('Échange conclu',esc(r.msg||''))}}));
+      else geste({k:'echRepond',id:e.id,oui:false,annule:v==='annule'});break}
     case'lgOuvrir':LG.lgOuvert=id;break;
     case'venteRetirer':geste({k:'retirerVente',id},(r,ok)=>{if(ok&&r.msg)informer('Vente',esc(r.msg))});break; /* 18/12 */
     case'agenda':try{fichierAgenda()}catch(e){informer('Impossible','Le fichier d\'agenda n\'a pas pu être créé.')}return;

@@ -7,7 +7,7 @@ const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gaze
   '\nreturn{VENTE,valeurVente,bornesVente,mettreEnVente,retirerVente,ventesSolo,accepterOffreVente,nouvellePartie,nouvelleLigue,nouveauJoueur,depouillerDraft,depouillerMercato,demarrerSaison,miseValide,marcheCommun,appliquerAction,vuePour,jouerJournee,humains,estH,graine,setR:f=>{R=f},plancherDe,MIN_EFFECTIF,LEG_AMIS,migrer,courant};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else if(process.env.V)console.log('  ✓',m)};
 /* --- ligue --- */
-E.setR(E.graine(31));const L=E.nouvelleLigue({nom:'V',taille:6,clubs:['A','B','C','D'].map((n,i)=>({nom:'FC '+n,peuple:['nain','orque','elfe','humain'][i]}))});
+E.setR(E.graine(31));const L=E.nouvelleLigue({nom:'V',taille:6,reglages:{marcheQuotidien:true} /* 18/12 : le mécanisme de vente, marché ouvert à chaque journée */,clubs:['A','B','C','D'].map((n,i)=>({nom:'FC '+n,peuple:['nain','orque','elfe','humain'][i]}))});
 const [A,B,C]=E.humains(L);
 for(let t=0;t<3&&L.phase==='draft';t++){const M=[];E.humains(L).forEach(T=>{L.draft.vivier.filter((p,i)=>i%4===E.humains(L).indexOf(T)).slice(0,10).forEach(p=>M.push({club:T.id,joueur:p.id,montant:E.plancherDe(p)}))});E.depouillerDraft(L,M)}
 if(L.phase==='draft'){L.draft=null;E.demarrerSaison(L)}

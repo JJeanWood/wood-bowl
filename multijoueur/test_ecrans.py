@@ -8,7 +8,7 @@ source = subprocess.run(['node', '-e', "process.stdout.write(require('./multijou
 fausse = open(os.path.join(RACINE, 'multijoueur/fausse_base.js'), encoding='utf-8').read()
 INIT = "window.__SRC=" + json.dumps(source) + ";\n" + fausse + r"""
 (function(){
-  const Jeu=new Function(window.__SRC+'\nreturn {tick,demande,graine}')();
+  const Jeu=new Function(window.__SRC+'\nreturn {tick,demande,graine,marcheCommun,publier}')();
   const db=fausseBase(),B=db.B;window.__B=B;window.__uid='u0';window.__now=Date.now();window.__Jeu=Jeu;window.__db=db;
   const copie=x=>JSON.parse(JSON.stringify(x));
   window.__API_LIGUE={
@@ -171,6 +171,10 @@ async def main():
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("S.teams[0].or") < or0 and await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].or") == await pg.evaluate("S.teams[0].or"), 'amélioration du stade payée côté serveur')
         # --- mercato : l'onglet Marché du solo montre les enchères
+        await clic('[data-act="vue"][data-v="marche"]'); verifier('grand mercato de mi-saison' in (await txt()).lower(), 'marché commun fermé en début de saison : le grand mercato est annoncé')
+        await clic('[data-l="mercOng"][data-v="ech"]'); verifier('nouvelle proposition' in (await txt()).lower(), 'onglet des échanges entre amis'); await pg.screenshot(path=SORTIE + '/ecran8b_echanges.png', full_page=True); await clic('[data-l="mercOng"][data-v="ench"]')
+        # 18/12 : pour la suite (enchères), le commissaire ouvre le marché à chaque journée
+        await pg.evaluate("(async()=>{const E=__B.etats[LG.L.id].etat;E.reglages.marcheQuotidien=true;E.marche=__Jeu.marcheCommun(E);await __Jeu.publier(__db,LG.L.id,E);await ligueRecharger()})()"); await pg.wait_for_timeout(800)
         await clic('[data-act="vue"][data-v="marche"]'); verifier('mercato ouvert' in (await txt()).lower(), 'mercato ouvert dans l\'onglet Marché')
         await clic('[data-l="mercOng"][data-v="prive"]'); await pg.wait_for_timeout(300)
         if await pg.locator('.ligne-marche[data-l="lgOuvrir"]').count(): await pg.locator('.ligne-marche[data-l="lgOuvrir"]').first.click(); await pg.wait_for_timeout(300)  # Labo : liste courte, on ouvre la première offre

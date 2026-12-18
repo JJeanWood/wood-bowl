@@ -946,8 +946,13 @@ function attractivite(S,T){
   const score=clamp(stade+ferveur+fid+style,0,100);
   return{score,palier:score>=60?2:score>=32?1:0,detail:[['Stade',stade,35],['Ferveur du public',ferveur,25],['Fidélité (ancienneté des joueurs)',fid,20],['Jeu de caractère (style ou état de peuple)',style,10]]};
 }
+/* 18/12 (MAJ inter saison 1-2, décision de Juju, version solo) : contre le power creep, le marché complet n'ouvre qu'au GRAND MERCATO de mi-saison
+   (après la journée du milieu, 4 joueurs de plus) et à l'intersaison ; le reste de la saison, seulement les trouvailles du chineur (2 + son niveau),
+   sa pépite, le jeune prometteur et le centre de formation. S.marcheQuotidien (réglage) rend l'ancien marché de chaque journée. */
+function fenetreSolo(S){if(S.fini||S.phase==='inter'||!(S.jour>0))return'inter';if(!S.po&&(S.jour||0)===Math.floor((S.calendrier||[]).length/2))return'grand';return S.marcheQuotidien?'quotidien':null}
 function nouveauMarche(S){
-  const T=S.teams[0];const attr=attractivite(S,T);const n=kk(T,'chin','marche')+attr.palier+(petitAFaim(S,T)?1:0);const nv=niv(T,'chin');const manque=postesManquants(T);const out=[];
+  const T=S.teams[0];const attr=attractivite(S,T);const fen=fenetreSolo(S);let n=kk(T,'chin','marche')+attr.palier+(petitAFaim(S,T)?1:0);
+  if(fen==='grand')n+=4;else if(!fen)n=Math.min(n,2+Math.max(0,niv(T,'chin')));const nv=niv(T,'chin');const manque=postesManquants(T);const out=[];
   for(let i=0;i<n;i++){
     /* tirés selon la demande ; les trois premiers sont de postes différents, pour qu'on ait toujours le choix */
     let poste=nv>=1&&i>=3&&manque.length&&R()<.6?pick(manque):wpick(POSTE_IDS,x=>DEMANDE[x]);
@@ -3628,13 +3633,17 @@ function missionsApres(S,T,res,moi,eux,k){defiSponsor(S,T,res,k);const g=G(S,T);
 /* ---------- LABO : la rumeur de la veille ----------
    Une fois sur quatre environ, la gazette annonce qu'un joueur de grand talent se présentera au prochain marché, sans dire lequel (seulement son poste et son peuple).
    Il arrive au marché suivant, notes sûres (tout le monde l'a vu jouer). Tiré avec son propre hasard : les matchs ne changent pas. */
+/* 18/12 : le marché (commun en ligue, complet en solo) est-il ouvert à ce moment-là ? */
+function marcheOuvertA(S,jour){const j0=S.jour;S.jour=jour;try{return S.multi?(typeof fenetreMercato==='function'?!!fenetreMercato(S):true):fenetreSolo(S)!==null}finally{S.jour=j0}}
 function rumeurMarche(S){
+  if(S.rumeurP&&(S.phase==='saison'||S.phase==='inter')&&!marcheOuvertA(S,S.jour))return; /* 18/12 : marché fermé, le grand talent attend son mercato */
   if(S.rumeurP){const p=S.rumeurP;delete S.rumeurP;p.rumeur=true;
     if(S.phase==='saison'||S.phase==='inter'){
       if(S.multi){p.plancher=plancherDe(p);p.vuPar={};humains(S).forEach(T=>{const v={};STATS.forEach(k=>{v[k]=p[k]});v.m=marge(p);p.vuPar[T.id]=v})}
       else{p.vu={m:marge(p)};STATS.forEach(k=>{p.vu[k]=p[k]})}
       S.marche.unshift(p)}}
   if(S.fini||S.phase!=='saison'||S.jour>=S.calendrier.length-1)return;
+  if(!marcheOuvertA(S,S.jour+1))return; /* 18/12 : la rumeur n'annonce que le prochain mercato ouvert */
   const R0=R;R=graine(((S.saison*977+S.jour*131+(S.nextId%1009))*7919)|0);
   try{if(R()<.25){const poste=wpick(POSTE_IDS,x=>DEMANDE[x]);
     const p=nouveauJoueur(S,pick(RACE_IDS),ri(6,9)+divDe(S).marche,{poste});S.rumeurP=p;

@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');
 const racine=path.join(__dirname,'..');
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js','multijoueur/webpush.js','multijoueur/serveur.js'];
-const EXPORTS='tick,avancer,demande,publier,planifier,prochainCreneau,instantLocal,RYTHME,vuePour,vueClub,nouvelleLigue,graine,estH,humains,G,Webpush,messagesEtape,rappels,notifier,tribuneApres,PRESETS,validOuvert,notifsSociales,appliquerAction,jouerJournee';
+const EXPORTS='marcheCommun,tick,avancer,demande,publier,planifier,prochainCreneau,instantLocal,RYTHME,vuePour,vueClub,nouvelleLigue,graine,estH,humains,G,Webpush,messagesEtape,rappels,notifier,tribuneApres,PRESETS,validOuvert,notifsSociales,appliquerAction,jouerJournee';
 function source(){return FICHIERS.map(f=>'/* ---- '+f+' ---- */\n'+fs.readFileSync(path.join(racine,f),'utf8').replace(/^'use strict';\s*/,'')).join('\n')}
 function charger(){return new Function(source()+'\nreturn {'+EXPORTS+',setR:f=>{R=f}};')()}
 if(require.main===module){

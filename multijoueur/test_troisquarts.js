@@ -69,7 +69,7 @@ const sig=(k,P,T)=>E.SCHEMAS[k].test(P,{T:T||club(P)});
   /* le malus qui fond : −15 %, −11,25 %, −7,5 %, −3,75 %, puis plus rien */
   const k=n=>{p.apprend=n;const a=E.apport(p,'Passeur'),b=E.apport0(p,'Passeur');return a.a/b.a};ok(Math.abs(k(4)-.85)<1e-9&&Math.abs(k(3)-.8875)<1e-9&&Math.abs(k(1)-.9625)<1e-9&&k(0)===1,'malus −15 % décroissant');p.apprend=4;
   /* en vrai : un match d'absence, puis 4 matchs à apprendre */
-  p.titulaire=true;const seq=[];for(let j=0;j<6&&!S3.fini;j++){E.jouerJournee(S3);seq.push((p.conge||0)+':'+(p.apprend||0))}
+  p.titulaire=true;const seq=[];for(let j=0;j<6&&!S3.fini;j++){p.titulaire=true;p.blesse=0;p.suspendu=0;p.forme=Math.max(p.forme,80);if(S3.evt)S3.evt=null;E.jouerJournee(S3);if(p.mort){p.mort=false;if(!T.joueurs.includes(p))T.joueurs.push(p)}seq.push((p.conge||0)+':'+(p.apprend||0))}
   ok(seq.join(' ')==='0:4 0:3 0:2 0:1 0:0 0:0','stage puis apprentissage : '+seq.join(' '));
   ok(E.migrer(JSON.parse(JSON.stringify(S3))).teams[0].joueurs.find(x=>x.id===p.id).poste==='Passeur','la sauvegarde garde le nouveau poste')}
 /* 8) un 3/4 survit au chargement d'une sauvegarde (l'ancienne conversion des trois-quarts d'avant est retirée) */

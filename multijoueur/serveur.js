@@ -55,10 +55,12 @@ function ajusterTacite(S,now,reg){const s=S.srv; /* 15/12 : en essai (jamais sur
 /* fixe la clôture du mercato et l'heure du prochain match */
 function planifier(S,now){
   const reg=Object.assign({},RYTHME,S.reglages||{});let mercato,match;
-  if(reg.mode==='valid'&&!(reg.rythmeMin>0)){mercato=delaiEtape(now,reg);match=delaiEtape(mercato,reg)}
-  else if(reg.rythmeMin>0){match=now+reg.rythmeMin*60000;mercato=now+Math.round(reg.rythmeMin*30000)}
-  else{const avant=Math.max(0,reg.mercatoAvantH)*HEURE;match=prochainCreneau(now+avant+HEURE,reg);mercato=match-avant}
-  S.horaires={mercato:new Date(mercato).toISOString(),match:new Date(match).toISOString()};
+  /* 18/12 : le GRAND MERCATO de mi-saison dure plus longtemps (reglages.joursGM jours, 3 par défaut) : le match qui suit est repoussé d'autant */
+  const gm=typeof estGrandMercato==='function'&&estGrandMercato(S)?Math.max(1,reg.joursGM||MERCATO_K.joursGM)*24*HEURE:0;
+  if(reg.mode==='valid'&&!(reg.rythmeMin>0)){mercato=delaiEtape(now+Math.max(0,gm-Math.max(1,reg.delaiH)*HEURE),reg);match=delaiEtape(mercato,reg)}
+  else if(reg.rythmeMin>0){match=now+reg.rythmeMin*60000;mercato=now+Math.round(reg.rythmeMin*30000)} /* soirée éclair : pas de rallonge, on enchaîne */
+  else{const avant=Math.max(0,reg.mercatoAvantH)*HEURE;match=prochainCreneau(now+gm+avant+HEURE,reg);mercato=match-avant}
+  S.horaires={mercato:new Date(mercato).toISOString(),match:new Date(match).toISOString(),grand:!!gm};
   return{mercato,match};
 }
 const iso=ms=>ms===null||ms===undefined?null:new Date(ms).toISOString();
@@ -221,6 +223,7 @@ function messagesEtape(S,bilan,av,out,reg){
       let corps=miens.length?(miens.length>1?miens.length+' joueurs signent chez vous : ':'Signe chez vous : ')+noms:'Personne ne signe chez vous ce tour-ci.';
       if(draft&&!bilan.finDraft)corps+=' · Deuxième tour ouvert.';else if(!/journee/.test(bilan.quoi||''))corps+=quand('match')?' · Coup d\'envoi '+quand('match')+'.':'';
       L.push({club:T.id,type:'mercato',titre,corps})})}
+  if(/journee/.test(bilan.quoi||'')&&S.phase==='saison'&&S.horaires&&S.horaires.grand)H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'Le grand mercato de mi-saison est ouvert !',corps:'Enchères, ventes et échanges entre amis'+(quand('mercato')?' jusqu\'au '+quand('mercato'):'')+'. C\'est le moment de renforcer (ou de dégraisser) votre effectif.'})); /* 18/12 */
   if(bilan.quoi==='reprise')H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'La saison '+S.saison+' commence !',corps:'Le mercato est ouvert'+(quand('mercato')?', clôture '+quand('mercato'):'')+'.'}));
   H.forEach(T=>{const g=G(S,T)||{},a=av[T.id]||{b:0,evt:null};
     if(g.evt&&(g.evt.k+'|'+g.evt.titre)!==a.evt)L.push({club:T.id,type:'happening',titre:String(g.evt.titre||'Un happening').slice(0,60),corps:'Une décision vous attend dans votre club.'});
@@ -248,6 +251,7 @@ async function rappels(db,now){
     const ls=await db.liguesProches(iso(now+h*HEURE-10*60000),iso(now+h*HEURE));
     for(const L of ls||[]){const reg=Object.assign({},RYTHME,L.reglages||{});if(reg.rythmeMin>0)continue;
       const bon=type==='match'?(L.phase==='saison'&&L.etape==='preparation'):(L.phase==='draft'||L.phase==='inter'||(L.phase==='saison'&&L.etape==='mercato'));
+      if(type==='mercato'&&L.phase==='saison'&&!uneEtape(reg)&&L.etat&&Array.isArray(L.etat.marche)&&!L.etat.marche.length)continue; /* 18/12 : marché commun fermé (hors grand mercato) : pas de rappel */
       if(!bon||!(await db.marquerEnvoi(L.id+':'+type+':'+L.echeance)))continue;
       const q=heureLocale(Date.parse(L.echeance),reg.fuseau,now);
       const it=type==='match'?{titre:'Coup d\'envoi '+q,corps:'Dernière heure pour vérifier votre composition et vos ordres.'}
@@ -298,6 +302,7 @@ function reglagesPropres(src,avantDepart){
   if(r.legendes!==undefined)o.legendes=!!r.legendes;
   if(r.iaFairplay!==undefined)o.iaFairplay=!!r.iaFairplay; /* clubs de l'ordinateur fair-play : Prudent, sans ciblage */
   if(r.anticipe!==undefined)o.anticipe=!!r.anticipe;ent('departMinH',0,24); /* LABO 10/10 : départ anticipé */
+  if(r.marcheQuotidien!==undefined)o.marcheQuotidien=!!r.marcheQuotidien;ent('jourGM',0,40);ent('joursGM',1,7); /* 18/12 : le grand mercato de mi-saison */
   if(avantDepart&&r.iaDouce!==undefined){o.iaDouce=!!r.iaDouce;if(o.iaDouce)o.iaFairplay=true} /* LABO 10/10 : sparring-partners (fixé à la création) */
   if(r.amical!==undefined)o.amical=!!r.amical;
   if(r.decouverte!==undefined)o.decouverte=!!r.decouverte; /* LABO (15/12) : découverte progressive pour les nouveaux joueurs */

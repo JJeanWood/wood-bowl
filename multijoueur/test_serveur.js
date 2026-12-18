@@ -133,8 +133,8 @@ const H=3600000;
   verifier(priv().loi===lois[2],'la loi choisie par le commissaire est en vigueur');
   /* --- soirée éclair : un match toutes les 12 minutes --- */
   verifier((await D('u0',{action:'reglages',ligue:L,reglages:{rythmeMin:12}})).ok,'réglage « soirée éclair »');
-  const t0=now;let m=0;for(let k=0;k<8;k++){now=new Date(pub().echeance).getTime()+1000;await J.tick(db,now);if(pub().etape==='mercato')m++}
-  verifier(m>=3&&now-t0<4*24*H,'les journées s\'enchaînent');
+  const t0=now;let t1=now,m=0;for(let k=0;k<8;k++){now=new Date(pub().echeance).getTime()+1000;await J.tick(db,now);if(pub().etape==='mercato')m++;if(k===1)t1=now} /* 18/12 : on mesure à partir de la 2e étape (la 1re était programmée avant la soirée éclair, à un jour de match qui dépend du calendrier) */
+  verifier(m>=3&&now-t1<2*H,'les journées s\'enchaînent ('+m+' mercatos, '+Math.round((now-t1)/60000)+' min)');
   const d1=new Date(pub().echeance).getTime()-now;verifier(d1>0&&d1<=12*60000,'prochaine étape dans moins de 12 minutes');
   /* --- LABO : le vestiaire (une copie du club, réutilisée dans une autre ligue) --- */
   {verifier((await D('u0',{action:'vestiaire'})).liste.length===0,'vestiaire vide au départ');
