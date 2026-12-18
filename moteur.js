@@ -3133,9 +3133,8 @@ function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S
   if(S.phase==='saison'&&!S.loi){S.loi=k;S.loiProchaine=null;return'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}
   return'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'.'}
 /* ---------- LABO (15/12, idée de Juju) : les reliques de Krom ----------
-   18/12 (Juju) : SIX pièces (Casque, Buste, Bras gauche, Bras droit, Jambe gauche, Jambe droite). À la fin de chaque saison, le premier du classement
-   de la saison régulière gagne une pièce (le Casque d'abord), et le vainqueur de la Coupe du Gourdin en reçoit DEUX, tirées au hasard parmi celles qui restent :
-   3 à la fin de la saison 1, les 6 en jeu à la fin de la saison 2 (attribuerRelique). On vole une relique (la plus récemment acquise) au club qui la détient en le battant en match officiel.
+   18/12 (Juju) : SIX pièces (Casque, Buste, Bras gauche, Bras droit, Jambe gauche, Jambe droite), UNE PAR TITRE à chaque fin de saison (premier de la saison
+   régulière, vainqueur de la Coupe du Gourdin, champion de la Semaine du Gourdin) : 3 en jeu à la fin de la saison 1, les 6 à la fin de la saison 2 (attribuerRelique). On vole une relique (la plus récemment acquise) au club qui la détient en le battant en match officiel.
    Le club qui réunit les six réveille Krom : Krom joue pour lui jusqu'à la fin de la saison suivante, les reliques se dispersent (la chasse
    recommence, une relique par saison), et les morts-vivants sont débloqués pour toute la ligue (en attente des portraits). */
 const RELIQUES=[
@@ -3181,23 +3180,31 @@ function suitesReliques(S,resultats){kromMig(S);const R=S.reliques;if((!R)||!R.l
 /* en solo, un club peut quitter la division (montée, descente) : sa relique reste dans la division, chez un cador (sinon un club de l'ordinateur) */
 function validerReliques(S){const R=S.reliques;if(!R)return;R.liste.forEach(r=>{const T=S.teams[r.club];if(T&&(!r.nom||T.court===r.nom)){r.nom=T.court;return}
   const N=S.teams.find(X=>X.cador&&!estH(X))||S.teams.find(X=>!estH(X))||S.teams[0];if(!N)return;r.club=N.id;r.nom=N.court;evtRelique(S,{k:'transfert',r:r.k,vers:N.court,t:relique(r.k).nom.charAt(0).toUpperCase()+relique(r.k).nom.slice(1)+' a quitté la division avec son détenteur ; elle échoit à '+N.court+'.'})})}
+/* 18/12 (étape 8, règle de Juju) : UNE PIÈCE PAR TITRE. Fin de saison : le premier de la saison régulière (le Casque s'il est libre, sinon une pièce au hasard),
+   le vainqueur de la Coupe du Gourdin et le champion de la Semaine du Gourdin (playoffs) reçoivent chacun une pièce tirée au hasard parmi celles qui restent.
+   Un club qui gagne plusieurs titres reçoit une pièce par titre. Fin de saison 1 : 3 pièces en jeu ; fin de saison 2 : les 6. Un titre sans détenteur
+   dans la ligue (coupe gagnée par un invité, pas de playoffs) ne donne rien. Après un réveil de Krom, tout recommence au Casque. */
+const titresSaison=S=>{const P=premierSaison(S);const C=S.coupe&&S.coupe.vainqueur?S.teams.find(X=>X.court===S.coupe.vainqueur||X.nom===S.coupe.vainqueurNom)||null:null;
+  const id=S.po&&S.po.fin&&S.po.fin.champion!=null?S.po.fin.champion:(S.champPO&&S.champPO.s===S.saison?S.champPO.id:null);const Q=id!=null&&S.teams[id]?S.teams[id]:null;
+  return[{k:'premier',T:P},{k:'coupe',T:C},{k:'po',T:Q}]};
+const RELIQUE_BREVE={premier:['Dans la vitrine de {c}, à côté du trophée, un objet que personne n\'a commandé : {r}. Il est froid au toucher.','Le soir du sacre, un vieux colporteur sans visage a laissé un paquet à {c} : {r}. Il est reparti sans se faire payer.','On a retrouvé {r} dans le vestiaire de {c}, posé sur le banc. Personne n\'a la clé du vestiaire. Personne.'],
+  coupe:['La Coupe du Gourdin de {c} pèse plus lourd que prévu : au fond, enveloppé dans un vieux drap, {r}.','En soulevant la Coupe du Gourdin, {c} a entendu quelque chose cliqueter dedans : {r}.','Le lendemain de la victoire en coupe, un corbeau a déposé {r} sur le toit du stade de {c}.'],
+  po:['Le champion de la Semaine du Gourdin, {c}, a trouvé {r} au milieu des confettis. Les confettis, eux, ont noirci.','Après la finale de la Semaine du Gourdin, un brouillard vert est resté un moment sur la pelouse ; quand il s\'est levé, {r} attendait {c}.','On raconte qu\'en rentrant de la Semaine du Gourdin, le car de {c} a crevé devant un tumulus. Dans le fossé : {r}.']};
+function donnerPieceTitre(S,R,titre,T,h){const L=RELIQUES.map(r=>r.k).filter(k=>!R.liste.some(x=>x.k===k));if(!L.length||!T)return null;
+  const k=titre==='premier'&&L.includes('casque')?'casque':L[Math.floor(h()*L.length)];R.liste.push({k,club:T.id,nom:T.court,t:++R.n});R.prochaine=(R.prochaine||0)+1;
+  const B=RELIQUE_BREVE[titre],tx=B[Math.floor(h()*B.length)].replace('{c}',T.court).replace('{r}',relique(k).nom);
+  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:tx+' ('+relique(k).effet+' tant qu\'il la garde ; qui le battra la lui prendra.)'});return k}
 function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});
-  departKrom(S); /* Juju (18/12) : fin de saison, une pièce au premier de la saison régulière (le Casque d'abord), DEUX au vainqueur de la Coupe du Gourdin (au hasard parmi celles qui restent) ; après un réveil, la chasse recommence au Casque */
-  const libres=()=>RELIQUES.map(r=>r.k).filter(k=>!R.liste.some(x=>x.k===k));if(!libres().length)return;
-  const donner=(T,k,pourquoi)=>{R.liste.push({k,club:T.id,nom:T.court,t:++R.n});R.prochaine=(R.prochaine||0)+1;
-    evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:(pourquoi==='remporte'?T.court+' remporte ':'Pour '+T.court+', '+pourquoi+' : ')+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur le lui prendra.'})};
-  const T=premierSaison(S);if(T){const L=libres();donner(T,L.includes('casque')?'casque':L[0],'remporte')}
-  /* le vainqueur de la Coupe du Gourdin (un club de la ligue ; sinon le deuxième de la saison régulière) */
-  let W=S.coupe&&S.coupe.vainqueur?S.teams.find(X=>X.court===S.coupe.vainqueur||X.nom===S.coupe.vainqueurNom):null;
-  if(!W){const cl=classement(S);W=cl.find(X=>X!==T)||null}
-  if(W){const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);for(let n=0;n<2;n++){const L=libres();if(!L.length)break;donner(W,L[Math.floor(h()*L.length)],S.coupe&&S.coupe.vainqueur&&(W.court===S.coupe.vainqueur||W.nom===S.coupe.vainqueurNom)?'vainqueur de la Coupe du Gourdin':'deuxième de la saison')}}
+  departKrom(S);if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion}; /* le champion des playoffs reste connu après l'intersaison */
+  const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);R.titres=R.titres||{};
+  titresSaison(S).forEach(x=>{if(donnerPieceTitre(S,R,x.k,x.T,h))R.titres[S.saison+':'+x.k]=1});
   R.regle6=S.saison;reveilKrom(S)}
-/* 18/12 (étape 8) : la mise à jour passe pendant l'intersaison, APRÈS la remise des pièces avec l'ancienne règle (une seule pièce) : on complète
-   (les deux pièces du vainqueur de la coupe) et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
+/* la mise à jour passe pendant l'intersaison, après une remise à l'ancienne (le Casque seul, au premier) : on donne les pièces des autres titres,
+   et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
 function completerIntersaison(S){if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
-  const T=premierSaison(S);let W=S.coupe&&S.coupe.vainqueur?S.teams.find(X=>X.court===S.coupe.vainqueur||X.nom===S.coupe.vainqueurNom):null;if(!W){const cl=classement(S);W=cl.find(X=>X!==T)||null}
-  R.regle6=S.saison;if(W){const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);for(let n=0;n<2;n++){const L=RELIQUES.map(r=>r.k).filter(k=>!R.liste.some(x=>x.k===k));if(!L.length)break;const k=L[Math.floor(h()*L.length)];
-    R.liste.push({k,club:W.id,nom:W.court,t:++R.n});R.prochaine=(R.prochaine||0)+1;evtRelique(S,{k:'gagnee',r:k,vers:W.court,t:'Pour '+W.court+', '+(S.coupe&&S.coupe.vainqueur&&(W.court===S.coupe.vainqueur||W.nom===S.coupe.vainqueurNom)?'vainqueur de la Coupe du Gourdin':'deuxième de la saison')+' : '+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur le lui prendra.'})}}
+  if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion};
+  R.regle6=S.saison;const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);
+  titresSaison(S).forEach(x=>{if(x.k==='premier')return; /* déjà servi par l'ancienne règle */donnerPieceTitre(S,R,x.k,x.T,h)});
   if(S.multi&&!S.teams.some(X=>X.adjoint))try{poserAdjoints(S)}catch(e){}
   reveilKrom(S)}
 function creerKrom(S){const p=nouveauJoueur(S,'nain',0,{poste:'Cogneur',sexe:'m'});p.nom=KROM_NOM;p.tete=KROM_TETE;(S._sexe||(S._sexe={}))[p.nom]='m';
@@ -3607,7 +3614,7 @@ function resoudreVestiaire(S,v,M){
       T.joueurs=T.joueurs.filter(x=>x!==p);const s=nouveauStaff(e.role,e.niv);s.nom=p.nom;s.sal=0;s.ancien=true;T.staff[e.role]=s;T.staffAncien=S.saison;
       (S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,club:T.nom});
       return p.nom+' raccroche les crampons sous les applaudissements et devient '+ROLES[e.role].nom.toLowerCase()+' du club. Sans salaire cette saison : '+ieV(p,'il','elle')+' fait ça pour le maillot.'}
-    case'formation':if(v==='oui'){if(effectifPlein(T))return'Effectif complet : '+ieV(e.p,'le gamin','la gamine')+' reviendra.';e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le centre de formation. Les anciens lui ont déjà trouvé un surnom.'}return e.p.nom+' repart en promettant de revenir.';
+    case'formation':if(v==='oui'){if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le centre de formation. Les anciens lui ont déjà trouvé un surnom.')}return e.p.nom+' repart en promettant de revenir.';
     case'mentor':{const j=T.joueurs.find(x=>x.id===e.jid);if(v==='oui'&&j){j.mentore=8;j.mentorNom=p.nom;p.exige=8;return j.nom+' suit '+p.nom+' comme son ombre. Progrès ×1,5 pendant huit journées.'}
       camar(p,-2);return p.nom+' est un peu vexé'+(p.sexe==='f'?'e':'')+'.'}
     case'places':{const b=T.joueurs.find(x=>x.id===e.bid);if(!b)return null;
@@ -3629,10 +3636,10 @@ function resoudreVestiaire(S,v,M){
       if(v==='payer'){T.or-=e.prix;J.forEach(x=>{x.forme=clamp(x.forme+5,5,100)});return'Prime versée. Le vestiaire chante.'}
       if(v==='negocier'){if(R()<.5){T.or-=Math.ceil(e.prix/2);return'Accord trouvé à '+Math.ceil(e.prix/2)+' po. Tout le monde sauve la face.'}g.greve=true;return'Les négociations échouent : ils joueront sans entrain (−5 % sur ce match).'}
       J.forEach(x=>camar(x,-4));g.greve=true;return'Refus net. Les joueurs traînent les pieds (−5 % sur ce match), et l\'ambiance s\'en ressent.'}
-    case'gloire':{if(v!=='oui')return e.p.nom+' salue et repart vers sa retraite.';if(effectifPlein(T))return'Effectif complet : '+e.p.nom+' ne peut pas vous rejoindre.';
-      T.or-=20;const q=e.p;q.retraite=true;arriver(q,20);T.joueurs.push(q);return q.nom+' rejoint le club pour une dernière saison de légende.'}
+    case'gloire':{if(v!=='oui')return e.p.nom+' salue et repart vers sa retraite.';if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;
+      T.or-=20;const q=e.p;q.retraite=true;arriver(q,20);return q.nom+(recruter(S,T,q)==='attente'?' attend une place dans l\'effectif, pour une dernière saison de légende.':' rejoint le club pour une dernière saison de légende.')}
     case'essais':return choisirEssai(S,T,e,v);
-    case'releve':(g.releves=g.releves||[]).push(e.parent);if(v==='oui'){if(effectifPlein(T))return'Effectif complet.';e.p.sal=1;e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club, sous le regard ému des anciens.'}return'Le centre de formation est plein.';
+    case'releve':(g.releves=g.releves||[]).push(e.parent);if(v==='oui'){if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;e.p.sal=1;e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club, sous le regard ému des anciens.')}return'Le centre de formation est plein.';
   }
   return null;
 }
@@ -3910,7 +3917,7 @@ function resoudreEvenement(S,oui,M){const r=resoudreEvenement0(S,oui,M),T=moiDe(
 function resoudreEvenement0(S,oui,M){
   const T=moiDe(S,M),g=G(S,T);
   const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='krom')return KROM_NOM+' prend place dans votre vestiaire. Les runes ne s\'éteindront qu\'à la fin de la saison '+((e.p&&e.p.kromFin)||'prochaine')+'.';if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return refusEvt(S,T,e);
-  if(e.k==='veteran'){{if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
+  if(e.k==='veteran'){{if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}
   if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
   if(e.k==='barnabus'){if(T.joueurs.some(p=>p.mythe==='barnabus'))return'Il est déjà là.';ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);return'Barnabus Crâne-Fêlé jouera le prochain match au poste de pilier, puis retournera à ses fûts.'}
   if(e.k==='collecte'||e.k==='mecene'){T.or+=e.po;if(e.k==='mecene')g.plumes=true;return'+'+e.po+' po dans la caisse.'}
@@ -3919,7 +3926,7 @@ function resoudreEvenement0(S,oui,M){
     if((R()<1/6)){p.forme=Math.max(30,p.forme-10);return p.nom+' est guéri'+(p.sexe==='f'?'e':'')+'… mais la pommade sent si fort que personne ne veut s\'entraîner à côté '+(p.sexe==='f'?'d\'elle':'de lui')+' (−10 de forme en plus).'}
     return p.nom+' est guéri (et sent la pommade).'}
   if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";{if(!peutRecruter(S,T,p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);return p.nom+(recruter(S,T,p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
-  if(e.k==='invite'){if(effectifPlein(T)){g.evt=e;return"Effectif complet : libérez une place, il attend à la porte."}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);T.joueurs.push(e.p);return e.p.nom+' rejoint le club.'}
+  if(e.k==='invite'){if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend à la porte.'}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}
   if(e.k==='banquier'){return emprunter(S,T)?'+'+PRET.montant+' po. Remboursement : '+PRET.parVictoire+' po après chaque victoire.':null}
   if(e.k==='armes'){T.or+=e.po;G(S,T).surveille=3;return'+'+e.po+' po. L\'arbitre vous a à l\'œil pour trois matchs.'}
   return null;
@@ -4149,14 +4156,14 @@ function reponseArrivee(S,idx,oui,M){
     if(!peutRecruter(S,moi,a.p))return MSG_ATTENTE;a.p.titulaire=false;a.p.entr='repos';a.p.sal=salaire(a.p);arriver(a.p,0);const ou=recruter(S,moi,a.p);
     {const reste=I.arrivees.filter(x=>x.k==='loterie'&&x!==a);if(a.deux&&reste.length){reste.forEach(x=>{x.deux=false;x.texte=x.texte.replace('Lanterne rouge, vous en prenez deux. ','Lanterne rouge, votre second choix. ').replace('Deux des trois.','Un des deux restants.')});I.arrivees=I.arrivees.filter(x=>x!==a)}else I.arrivees=I.arrivees.filter(x=>x.k!=='loterie')}I.journal.push(a.p.nom+' (loterie des jeunes) '+(ou==='attente'?'attend une place':'rejoint le club'));
     return a.p.nom+(ou==='attente'?' attend une place dans l\'effectif : libérez-en une, '+(a.p.sexe==='f'?'elle':'il')+' arrive tout de suite.':' rejoint le club !')}
-  if(effectifPlein(moi,a.p))return'Effectif complet : libérez une place d\'abord.';
+  if(!peutRecruter(S,moi,a.p))return MSG_ATTENTE; /* 18/12 (Juju) : une arrivée peut prendre la place en attente */
   if(moi.or<a.prime)return'Il vous faut '+a.prime+' po.';
   if(a.k==='migrant'){const T=S.teams[a.de];if(!T||!T.joueurs.includes(a.p)){I.arrivees.splice(idx,1);return'Il a déjà signé ailleurs.'}T.joueurs=T.joueurs.filter(x=>x!==a.p)}
   moi.or-=a.prime;a.p.titulaire=false;a.p.entr='repos';if(a.k!=='migrant')a.p.sal=salaire(a.p);
-  arriver(a.p,a.prime);moi.joueurs.push(a.p);varierTetes(moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club'+(a.k==='joker'?' (le joker de la Cuillère de bois)':''));
+  arriver(a.p,a.prime);const ouA=recruter(S,moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club'+(a.k==='joker'?' (le joker de la Cuillère de bois)':''));
   if(a.k==='joker')I.arrivees=I.arrivees.filter(x=>x.k!=='joker');
   if(a.k==='loterie')I.arrivees=I.arrivees.filter(x=>x.k!=='loterie');
-  return a.p.nom+' rejoint le club !';
+  return a.p.nom+(ouA==='attente'?' attend une place dans l\'effectif : libérez-en une, '+(a.p.sexe==='f'?'elle':'il')+' arrive tout de suite.':' rejoint le club !');
 }
 function equipeDe(S,id){return S.teams.find(T=>T.joueurs.some(p=>p.id===id))||null}
 function evalIA(T,donnes,recus,po){
@@ -4352,6 +4359,7 @@ function nouvelleSaison0(S){try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}c
   try{if(S.draftE&&!S.draftE.fini)depouillerEspoirs(S)}catch(e){if(typeof console!=='undefined')console.warn('espoirs',e)} /* 18/12 : la soirée de la draft, juste avant la reprise */
   if((S.vote&&S.multi))depouillerVote(S); /* LABO (13/12) : l'action de la saison, votée par les coachs */ /* LABO : l'album constate les départs de l'intersaison */
   const H=humains(S);
+  if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion}; /* 18/12 : le champion des playoffs reste connu */
   S.saison++;S.jour=0;S.fini=false;S.phase='saison';delete S.po;
   /* LABO : l'ancien joueur devenu entraîneur touche son salaire à partir de sa deuxième saison */
   S.teams.forEach(T=>ROLE_IDS.forEach(r=>{const s=T.staff&&T.staff[r];if(s&&s.ancien&&!s.sal)s.sal=STAFF_SAL[s.niv]}));

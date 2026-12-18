@@ -8,20 +8,23 @@ const log=console.log;console.log=()=>{};
 ok(E.RELIQUES.length===6&&['casque','buste','brasg','brasd','jambeg','jambed'].every(k=>E.RELIQUES.some(r=>r.k===k)),'six pièces : Casque, Buste, deux Bras, deux Jambes');
 function ligue(seed){E.setR(E.graine(seed));const L=E.nouvelleLigue({nom:'K',taille:8,reglages:{amical:false},clubs:['A','B','C','D','E','F'].map((n,i)=>({nom:'FC '+n,pseudo:n,peuple:['nain','orque','elfe','humain','gobelin','elfenoir'][i]}))});
   for(let t=0;t<3&&L.phase==='draft';t++){const M=[];E.humains(L).forEach((X,i)=>{L.draft.vivier.filter((p,j)=>j%6===i).slice(0,10).forEach(p=>M.push({club:X.id,joueur:p.id,montant:E.plancherDe(p)}))});E.depouillerDraft(L,M)}E.courant(L);return L}
-/* distribution : fin de saison 1 → Casque au premier, deux pièces au vainqueur de la coupe ; fin de saison 2 → les six en jeu */
-{const L=ligue(3);const cl=E.classement(L);L.coupe=L.coupe||{};L.coupe.vainqueur=cl[3].court;L.coupe.vainqueurNom=cl[3].nom;
-  E.attribuerRelique(L);const R=L.reliques;
+/* distribution : une pièce par titre (premier de la saison régulière, vainqueur de la Coupe du Gourdin, champion de la Semaine du Gourdin) */
+const titres=(L,c,p)=>{L.coupe=L.coupe||{};L.coupe.vainqueur=c.court;L.coupe.vainqueurNom=c.nom;L.po={cl:E.classement(L).map(T=>T.id),fin:{champion:p.id}}};
+{const L=ligue(3);const cl=E.classement(L);titres(L,cl[3],cl[5]);
+  E.attribuerRelique(L);const R=L.reliques;const de=T=>R.liste.filter(r=>r.club===T.id).map(r=>r.k);
   ok(R.liste.length===3,'fin de saison 1 : trois pièces en jeu ('+R.liste.map(r=>r.k+'→'+r.nom).join(', ')+')');
-  ok(R.liste.some(r=>r.k==='casque'&&r.club===cl[0].id),'le Casque au premier de la saison régulière');
-  ok(R.liste.filter(r=>r.club===cl[3].id).length===2,'deux pièces au vainqueur de la Coupe du Gourdin');
-  ok((R.log||[]).some(t=>/Coupe du Gourdin/.test(t)),'la brève dit pourquoi');
-  L.saison++;const cl2=E.classement(L);L.coupe.vainqueur=cl2[5].court;L.coupe.vainqueurNom=cl2[5].nom;E.attribuerRelique(L);
+  ok(de(cl[0]).join()==='casque','le Casque au premier de la saison régulière');
+  ok(de(cl[3]).length===1&&de(cl[5]).length===1,'une pièce au vainqueur de la coupe, une au champion de la Semaine du Gourdin');
+  ok((R.log||[]).length>=3,'des brèves pour annoncer les pièces : « '+R.log[0]+' »');
+  L.saison++;L.po.cl=E.classement(L).map(T=>T.id);titres(L,cl[2],cl[4]);E.attribuerRelique(L);
   ok(new Set(R.liste.map(r=>r.k)).size===6,'fin de saison 2 : les six pièces sont en jeu');
-  /* réveil : un club réunit les six */
   R.liste.forEach(r=>{r.club=cl[1].id;r.nom=cl[1].court});E.reveilKrom(L);ok(R.reveils===1&&L.mvDebloques&&R.liste.length===0,'les six réunies : Krom se réveille, les morts-vivants sont débloqués, la chasse recommence');
-  L.saison++;E.attribuerRelique(L);ok(R.liste.length===3&&R.liste.some(r=>r.k==='casque'),'après le réveil : la distribution recommence au Casque');}
-/* coupe gagnée par un invité (pas un club de la ligue) : le deuxième de la saison régulière */
-{const L=ligue(4);L.coupe={vainqueur:'Les Invités du Nord',vainqueurNom:'Les Invités du Nord'};const cl=E.classement(L);E.attribuerRelique(L);ok(L.reliques.liste.filter(r=>r.club===cl[1].id).length===2,'vainqueur de la coupe hors ligue : les deux pièces vont au deuxième')}
+  L.saison++;E.attribuerRelique(L);ok(R.liste.some(r=>r.k==='casque'),'après le réveil : la distribution recommence au Casque');}
+/* un même club qui gagne plusieurs titres : une pièce par titre */
+{const L=ligue(4);const cl=E.classement(L);titres(L,cl[0],cl[0]);E.attribuerRelique(L);ok(L.reliques.liste.filter(r=>r.club===cl[0].id).length===3,'trois titres pour le même club : trois pièces')}
+{const L=ligue(9);const cl=E.classement(L);titres(L,cl[2],cl[2]);E.attribuerRelique(L);ok(L.reliques.liste.filter(r=>r.club===cl[2].id).length===2,'les deux coupes pour le même club : deux pièces (comme Juju)')}
+/* coupe gagnée par un invité, pas de playoffs : le Casque seul */
+{const L=ligue(10);L.coupe={vainqueur:'Les Invités du Nord',vainqueurNom:'Les Invités du Nord'};delete L.po;E.attribuerRelique(L);ok(L.reliques.liste.length===1,'coupe gagnée hors ligue et pas de playoffs : le Casque seul')}
 /* ancienne sauvegarde : « les Jambes » */
 {const S={teams:[],reliques:{liste:[{k:'jambes',club:0,nom:'X',t:1}],prochaine:5,n:1,reveils:0,log:[]}};E.migrerKrom(S);ok(S.reliques.liste[0].k==='jambeg','ancienne sauvegarde : les Jambes deviennent la Jambe gauche')}
 /* l'entraîneur adjoint : seconde moitié du classement final, progression ×2 */
@@ -39,8 +42,8 @@ function ligue(seed){E.setR(E.graine(seed));const L=E.nouvelleLigue({nom:'K',tai
   ok(E.retardIA(L,ia)===0,'battu 8 fois par les derniers : l\'ordinateur ne se renforce pas');
   L.hist=L.hist.map((h,k)=>Object.assign({},h,{d:haut[k%haut.length].id}));ok(E.retardIA(L,ia)>0,'battu par les premiers : il se renforce ('+E.retardIA(L,ia)+')')}
 /* MAJ passée pendant l'intersaison, après l'ancienne remise (Casque seul) */
-{const L=ligue(8);const cl=E.classement(L);L.reliques={liste:[{k:'casque',club:cl[0].id,nom:cl[0].court,t:1}],prochaine:1,n:1,reveils:0,log:[]};L.phase='inter';L.coupe={vainqueur:cl[2].court,vainqueurNom:cl[2].nom};
-  E.completerIntersaison(L);ok(L.reliques.liste.length===3&&L.reliques.liste.filter(r=>r.club===cl[2].id).length===2,'MAJ pendant l\'intersaison : les deux pièces de la coupe sont remises');ok(L.teams.some(T=>T.adjoint),'et les adjoints posés');
+{const L=ligue(8);const cl=E.classement(L);L.reliques={liste:[{k:'casque',club:cl[0].id,nom:cl[0].court,t:1}],prochaine:1,n:1,reveils:0,log:[]};L.phase='inter';titres(L,cl[2],cl[4]);
+  E.completerIntersaison(L);const de=T=>L.reliques.liste.filter(r=>r.club===T.id).length;ok(L.reliques.liste.length===3&&de(cl[2])===1&&de(cl[4])===1,'MAJ pendant l\'intersaison : une pièce au vainqueur de la coupe, une au champion des playoffs');ok(L.teams.some(T=>T.adjoint),'et les adjoints posés');
   E.completerIntersaison(L);ok(L.reliques.liste.length===3,'une seule fois')}
 ok(E.TERRAIN_K[2]===1.24&&E.TERRAIN_K[5]===1.6,'terrain doublé (niveau 2 : ×1,24)');
 /* une saison entière sans erreur */

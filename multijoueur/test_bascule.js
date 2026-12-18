@@ -123,8 +123,24 @@ async function fichierReel(f){
   const alea=NOUVEAU.graine(5);let now=Math.max(Date.now(),s.echeance||0);const s0=S.saison;let n=0,fin=false;
   while(!fin&&n++<200){now=await etape(NOUVEAU,db,id,alea,{now,nouveau:true});controles(db,id,'vraie ligue, nouveau code');const E=B.etats[id].etat;fin=E.saison>s0&&E.phase==='saison'&&E.jour>=3}
   const E=B.etats[id].etat;verifier(fin,'vraie ligue : la saison suivante n\'a pas été atteinte ('+E.phase+' saison '+E.saison+' jour '+E.jour+')');
-  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===3&&E.reliques.liste.some(r=>r.k==='casque'),'vraie ligue : fin de saison 1, trois pièces de Krom en jeu (le Casque au premier, deux au vainqueur de la Coupe du Gourdin ; 18/12, étape 8)');
-    console.log('   Krom : '+((E.reliques&&E.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
+  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===3&&E.reliques.liste.some(r=>r.k==='casque'),'vraie ligue : fin de saison 1, trois pièces de Krom en jeu (une par titre ; 18/12, étape 8)');
+    console.log('   Krom (nouveau code dès J13) : '+((E.reliques&&E.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
+  /* 18/12 (étape 8) : le vrai scénario. La saison 1 se finit (dernière journée + Semaine du Gourdin) avec le code de l'appli (main), PUIS la mise à jour passe à l'intersaison :
+     le Casque au premier (ancienne règle), puis une pièce au vainqueur de la Coupe du Gourdin et une au champion des playoffs (completerIntersaison). */
+  if(ANCIEN&&s0<2){const db2=fausseBase(),B2=db2.B;B2.ligues.push(Object.assign({},B.ligues[0],{etat:null}));B2.etats[id]={etat:JSON.parse(JSON.stringify(S)),rev:1};B.clubs.forEach(c=>B2.clubs.push(Object.assign({},c)));
+    if(s.pause){B2.ligues[0].phase=s.phase;B2.etats[id].etat.srv.pause=false}
+    let now2=Math.max(Date.now(),s.echeance||0),m=0;const al2=NOUVEAU.graine(6);
+    while(B2.etats[id].etat.phase!=='inter'&&m++<60){now2=await etape(ANCIEN,db2,id,al2,{now:now2,nouveau:false})}
+    const I=B2.etats[id].etat;verifier(I.phase==='inter','vraie ligue, code de l\'appli : la saison 1 se termine (phase '+I.phase+')');
+    const prem=I.po&&I.po.cl?I.po.cl[0]:null,coupe=I.coupe&&I.coupe.vainqueur?(I.teams.find(T=>T.court===I.coupe.vainqueur)||{}).id:null,champ=I.po&&I.po.fin?I.po.fin.champion:null;
+    const nom=i=>i!=null&&I.teams[i]?I.teams[i].court:'?';
+    verifier(I.reliques&&I.reliques.liste.length===1&&I.reliques.liste[0].k==='casque','code de l\'appli : le Casque seul à la fin de la saison 1');
+    now2=await etape(NOUVEAU,db2,id,al2,{now:now2,nouveau:true});const N2=B2.etats[id].etat,L2=(N2.reliques&&N2.reliques.liste)||[];const de=i=>L2.filter(r=>r.club===i).length;
+    const attendu={};[prem,coupe,champ].forEach(i=>{if(i!=null)attendu[i]=(attendu[i]||0)+1});
+    verifier(L2.length===Object.values(attendu).reduce((a,b)=>a+b,0)&&Object.entries(attendu).every(([i,n])=>de(+i)===n)&&L2.some(r=>r.k==='casque'&&r.club===prem),
+      'bascule à l\'intersaison : Casque au premier ('+nom(prem)+'), une pièce au vainqueur de la coupe ('+nom(coupe)+'), une au champion des playoffs ('+nom(champ)+') — obtenu : '+L2.map(r=>r.k+'→'+r.nom).join(', '));
+    verifier(N2.teams.some(T=>T.adjoint===2),'bascule à l\'intersaison : les entraîneurs adjoints sont posés pour la saison 2');
+    console.log('   Krom (fin de saison avec l\'appli, puis MAJ) : '+((N2.reliques&&N2.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
   console.log((erreurs?'✗ ':'✓ ')+'vraie ligue « '+(x.nom||'?')+' » : '+S.teams.filter(T=>T.humain).length+' amis, lue à l\'identique, puis '+n+' étapes jouées avec le nouveau code (jusqu\'à la saison '+E.saison+', journée '+E.jour+')');
 }
 
