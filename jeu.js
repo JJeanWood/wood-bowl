@@ -2407,7 +2407,7 @@ const EMBLEMES={
   vieillegarde:'<path d="M6 4h12l-1 7a5 5 0 0 1-10 0z"/><path d="M9 20h6M12 16v4"/>',
   cousins:'<path d="M7 4l3 8-3 8M17 4l-3 8 3 8"/>',
   chaos:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
-const EMBL_IMG=new Set(['ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins']);
+const EMBL_IMG=new Set(['pelote','feinte','capitaine','banc','catapulte','bouclier','ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins']);
 const embleme=(k,t)=>EMBL_IMG.has(k)?'<img class="embleme embl-img" width="'+(t||28)+'" height="'+(t||28)+'" src="img/embl/'+k+'.webp" alt="" aria-hidden="true" loading="lazy">':embSvg(k,t);
 const embSvg=(k,t)=>'<svg class="embleme" width="'+(t||28)+'" height="'+(t||28)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EMBLEMES[k]||'')+'</svg>';
 let albumF='tout';
