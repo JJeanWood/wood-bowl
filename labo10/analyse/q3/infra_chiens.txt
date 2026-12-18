@@ -1,0 +1,24 @@
+Matchs par saison (amical, ligue, coupe, Semaine du Gourdin) : 18.7 dont 9.3 à domicile (30 graines × 3 saisons)
+
+Rendement en argent (par niveau, en plus du niveau précédent) :
+installation | niveau | coût | gain en plus     | po par saison | remboursé en
+tribunes     | 1      |   45 | +5 po par match à domicile |   46          | 1.0 saisons
+tribunes     | 2      |   95 | +6 po par match à domicile |   56          | 1.7 saisons
+tribunes     | 3      |  170 | +7 po par match à domicile |   65          | 2.6 saisons
+tribunes     | 4      |  320 | +8 po par match à domicile |   74          | 4.3 saisons
+tribunes     | 5      |  600 | +10 po par match à domicile |   93          | 6.5 saisons
+buvette      | 1      |   35 | +2 po par match            |   37          | 0.9 saisons
+buvette      | 2      |   75 | +2 po par match            |   37          | 2.0 saisons
+buvette      | 3      |  140 | +3 po par match            |   56          | 2.5 saisons
+buvette      | 4      |  280 | +3 po par match            |   56          | 5.0 saisons
+buvette      | 5      |  520 | +4 po par match            |   75          | 6.9 saisons
+terrain      : progrès ×1.06 / ×1.12 / ×1.2 / ×1.28 / ×1.36 (coûts 50 / 110 / 190 / 340 / 640)
+infirmerie   : +10 % / +20 % / +30 % / +40 % / +50 % de chances par semaine d'écourter chaque blessure (coûts 40 / 90 / 160 / 300 / 560)
+
+Jumeaux (club 2, 30 graines) : écart avec « garder l'argent pour des joueurs », moyenne ± erreur type
+variante (coût)        | pts S2        | pts S3        | pts S4        | pts cumulés 3 saisons | caisse fin S4  | note titulaires fin S4 | jours de blessure/saison
+rien (0 po)            | 14.3          | 17.1          | 20.0          | 51.4                  | 256.7          | 82.4                   | 23.1
+tribunes (140 po)      | +0.9 ± 0.9    | +0.7 ± 1.3    | +1.3 ± 1.3    | +2.9 ± 1.9            | +122.7 ± 27.9  | +0.8 ± 0.4             | +0.1 ± 1.8   
+buvette (110 po)       | +3.0 ± 1.0    | +1.0 ± 1.0    | +2.1 ± 1.0    | +6.1 ± 1.9            | +69.9 ± 23.8   | +0.5 ± 0.3             | -1.2 ± 1.5   
+infirmerie (130 po)    | +1.1 ± 0.9    | +1.9 ± 1.0    | +0.5 ± 1.0    | +3.5 ± 1.7            | -40.6 ± 25.0   | +0.4 ± 0.3             | -3.3 ± 1.7   
+terrain (160 po)       | +1.1 ± 0.9    | +1.2 ± 1.0    | +0.9 ± 1.2    | +3.2 ± 2.1            | -76.3 ± 18.5   | +0.3 ± 0.4             | -1.7 ± 2.1   
