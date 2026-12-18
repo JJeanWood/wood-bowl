@@ -136,7 +136,8 @@ const LEXIQUE=[
 LEXIQUE.push(
   ['Caisse',"L'argent du club pour toute la saison : il paie les salaires à chaque match, les recrues, le staff et le stade. En ligue, la caisse de la draft est la même : ce qui n'est pas dépensé reste au club."],
   ['Réserve de draft',"En ligue, une petite somme mise à part pendant la draft : on ne peut pas la miser, elle reste au club pour payer les premiers salaires."],
-  ['Effectif',"10 places au plus (un rat prend une demi-place, parfois un tiers). Un joueur prêté n'en occupe une que le temps de son unique match."],
+  ['Effectif',"14 places au plus : 6 titulaires, un banc de 4 (eux seuls peuvent entrer en jeu) et une réserve de 4 (un rat prend une demi-place, parfois un tiers). Un joueur prêté n'en occupe une que le temps de son unique match."],
+  ['Réserve',"4 joueurs au plus. Ils s'entraînent avec tout le monde et touchent leur salaire, mais ne jouent pas le match, n'entrent jamais en remplacement et n'apportent aucun bonus d'équipe. Comme un remplaçant qui ne joue jamais, un joueur trop longtemps en réserve finit par râler."],
   ['Joueur prêté',"Prêté par un autre club pour un seul match, quand il vous reste moins de 7 joueurs valides. Il repart juste après le match."],
   ['Prêt de la ligue',"40 po avancés sans intérêts, une fois par saison. On rembourse 10 po après chaque victoire, rien après un nul ou une défaite."],
   ['Huissiers',"Quand la caisse passe dans le rouge : plus de recrutement payant, d'embauche ni de pot-de-vin. Sous -60 po, ils vendent un joueur."],
@@ -152,7 +153,8 @@ const LEXIQUE_ESSAI=[
   ['Potentiel',"Les étoiles : la marge de progression qui lui reste. Un jeune à 5 étoiles peut devenir très bon."],
   ['Titulaires',"Les 6 joueurs qui commencent le match. Le banc entre, dans l'ordre choisi, en cas de blessure ou d'expulsion."],
   ['Postes',"Cogneur (défend et fait mal), coureur (marque), passeur (fait jouer les autres), pilier (protège les passeurs). Repère : 3 cogneurs, 2 coureurs, 1 passeur."],
-  ['Effectif',"10 places au plus (un rat prend une demi-place, parfois un tiers), 6 au moins. Un joueur prêté n'occupe une place que le temps de son match."],
+  ['Effectif',"14 places au plus (6 titulaires, un banc de 4, une réserve de 4 ; un rat prend une demi-place, parfois un tiers), 6 au moins. Un joueur prêté n'occupe une place que le temps de son match."],
+  ['Réserve',"4 joueurs au plus : ils s'entraînent et sont payés, mais ne jouent pas, n'entrent jamais en remplacement et n'apportent aucun bonus. Trop longtemps en réserve, ils râlent."],
   ['Entraînement',"Conseillé (chacun suit le conseil du coach, repos sous 55 de forme), tout au repos (une journée), ou au cas par cas. Travailler une note fatigue."],
   ['Consigne',"Prudent (on défend plus, on attaque moins, moins de coups), normal, ou brutal (plus de coups, plus de cartons). Le réglage le plus simple."],
   ['Plan',"La façon de jouer, choisie sur la roue des couleurs : chaque couleur bat une autre (+7 % pour qui contre). « Équilibré » ne gagne ni ne perd ce duel."],
@@ -1128,7 +1130,7 @@ function vueFiche(){
     h+=tjBloc(p,true);
     h+=('<details class="regles fe-renom"><summary>Renommer</summary>')+'<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
-      +'</div>'+('</details>')+blocStage(p,moi)+'<div class="actions">'
+      +'</div>'+('</details>')+blocStage(p,moi)+'<div class="actions">'+(!p.pret&&!p.temp&&!p.krom&&!p.mercenaire?'<button class="discret" data-act="reserveJ" data-id="'+p.id+'">'+(p.reserve&&!p.titulaire?'Remonter au banc':'Mettre en réserve')+'</button>':'')
       +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }
@@ -2156,8 +2158,9 @@ function astuce(cle,texte){try{if(localStorage.getItem('wb-astuce-'+cle))return'
 let selJ=null;
 function echangerJ(T,a,b){/* a et b : deux joueurs disponibles ; on échange leurs rôles (titulaire ou place sur le banc) */
   const ia=T.joueurs.indexOf(a),ib=T.joueurs.indexOf(b);
-  const ra={t:a.titulaire,b:a.auBanc},rb={t:b.titulaire,b:b.auBanc};
+  const ra={t:a.titulaire,b:a.auBanc,r:a.reserve},rb={t:b.titulaire,b:b.auBanc,r:b.reserve};
   a.titulaire=!!rb.t;b.titulaire=!!ra.t;if(rb.b)a.auBanc=true;else delete a.auBanc;if(ra.b)b.auBanc=true;else delete b.auBanc;
+  if(rb.r)a.reserve=true;else delete a.reserve;if(ra.r)b.reserve=true;else delete b.reserve; /* 19/12 : la réserve s'échange aussi */
   if(a.titulaire)delete a.auBanc;if(b.titulaire)delete b.auBanc;
   [T.joueurs[ia],T.joueurs[ib]]=[T.joueurs[ib],T.joueurs[ia]];
   /* LABO : un joueur entier qui remplace un rat prend aussi la place d'un second rat (le plus faible sort) */
@@ -2241,11 +2244,11 @@ function ligneCompo(p,zone,rang){const out=!dispo(p),fo=p.forme>=65?'b':p.forme>
     +'<button class="rj-img '+cad(p)+(brille(p)?' brille':'')+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"'+(p.blesse>0?' title="Blessé : encore '+pl(p.blesse,'match')+'"':p.suspendu>0?' title="Suspendu : encore '+pl(p.suspendu,'match')+'"':'')+'><span class="rj-clip"><img alt="" src="'+img(p.race,p.tete)+'">'+(out?'<span class="bandeau-bl'+(p.blesse>0?'':' susp')+'">'+(p.blesse>0?'Blessé':'Suspendu')+'</span>':'')+'</span></button>'
     +'<button class="rj-nom" data-act="fiche" data-id="'+p.id+'"><b>'+esc(p.nom.split(' ')[0])+'</b><small>'+(rang&&!out?'<em class="rj-rang">#'+rang+'</em> ':'')+'<span class="rj-pc">'+POSTES[p.poste].court+' · </span>'+(out?(p.blesse>0?'soins '+p.blesse+' j':'tribune'):'<span class="rj-peuple">'+esc(nomPeuple(p))+'</span>')+'</small></button>'
     +'<span class="rj-poste p-'+p.poste.toLowerCase()+'">'+p.poste+'</span><span class="rc-s rc-p">'+notePoste(p)+'</span>'+c('f',p.f)+c('v',p.v)+c('t',p.t)+'<span class="rc-s">'+(p.sp||0)+'</span><span class="rc-s rc-fo '+fo+'">'+p.forme+'</span>'
-    +(out?'<span class="rj-b"></span>':'<button class="rj-b" data-act="basculeJ" data-id="'+p.id+'" aria-label="'+(zone==='jeu'?'Mettre au banc':'Faire entrer')+'">'+(zone==='jeu'?'▼':'▲')+'</button>')+pucesMini(p)+'</div>'}
+    +(out&&zone!=='reserve'?'<span class="rj-b"></span>':'<button class="rj-b" data-act="basculeJ" data-id="'+p.id+'" aria-label="'+(zone==='jeu'?'Mettre au banc':zone==='reserve'?'Remonter au banc':'Faire entrer')+'">'+(zone==='jeu'?'▼':'▲')+'</button>')+pucesMini(p)+'</div>'}
 const enteteCompo='<div class="rj rj-tete" aria-hidden="true"><span></span><span></span><span></span><span class="rj-poste"></span><span class="rc-s">Poste</span><span class="rc-s">FOR</span><span class="rc-s">VIT</span><span class="rc-s">ADR</span><span class="rc-s">SPÉ</span><span class="rc-s">Forme</span><span></span></div>';
 function ongletEquipe(){
-  const moi=moiT();const vrais=moi.joueurs.filter(p=>!p.temp);
-  const jeu=vrais.filter(p=>dispo(p)&&p.titulaire),banc=vrais.filter(p=>dispo(p)&&!p.titulaire),out=vrais.filter(p=>!dispo(p));
+  const moi=moiT();const desc=rangerReserve(moi);if(desc.length&&!compoMsg)compoMsg='Banc complet ('+BANC_MAX+' au plus) : '+desc.map(p=>esc(p.nom.split(' ')[0])).join(', ')+' '+(desc.length>1?'passent':'passe')+' en réserve.';const vrais=moi.joueurs.filter(p=>!p.temp);
+  const jeu=vrais.filter(p=>dispo(p)&&p.titulaire),banc=vrais.filter(p=>dispo(p)&&!p.titulaire&&!p.reserve),out=vrais.filter(p=>!dispo(p)&&!p.reserve),rsv=vrais.filter(p=>p.reserve&&!p.titulaire);
   let h='<section class="bloc"><div class="compo-barre"><button class="discret or" data-act="auto">Compo du coach</button>'+(annulCompo?'<button class="discret" data-act="annulCompo">↶ Annuler</button>':'')+'<button class="discret" data-act="guide" data-v="compo">Conseils</button></div>';
   h+='<div class="compo-liste">';
   h+='<div class="zone zone-jeu"><div class="zone-t">En jeu '+((qm('Touchez ▲ ou ▼ pour faire entrer ou sortir un joueur, ou glissez-le par sa poignée ⠿ (aussi pour changer l\'ordre). Touchez son portrait pour sa fiche.')+' '))+'<b class="'+(Math.abs(places(jeu)-NB_TIT)<EPS_PL?'ok':'')+'">'+fmtPlaces(places(jeu))+' / '+NB_TIT+'</b></div>'+enteteCompo
@@ -2253,10 +2256,12 @@ function ongletEquipe(){
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';
   else if(places(jeu)<NB_TIT-EPS_PL&&S.phase!=='inter')h+='<p class="compo-msg doux">'+(NB_TIT-places(jeu)<1-EPS_PL?'Une demi-place vide (assez pour un rat)':pl(Math.round((NB_TIT-places(jeu))*2)/2,'place vide','places vides').replace('.',','))+' : au coup d\'envoi, '+(banc.length?entrantsAuto(moi):'des stagiaires compléteront.')+'</p>';
   compoMsg='';
-  h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée</small></div>'
+  h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée, '+BANC_MAX+' au plus</small> <b class="'+(banc.length<=BANC_MAX?'ok':'')+'">'+banc.length+' / '+BANC_MAX+'</b></div>'
     +(banc.length||out.length?banc.map((p,i)=>ligneCompo(p,'banc',i+1)).join('')+out.map(p=>ligneCompo(p,'banc',0)).join(''):'<p class="zone-vide">Personne sur le banc.</p>')+'</div>';
+  h+='<div class="zone zone-reserve"><div class="zone-t">Réserve '+qm('La réserve ('+RESERVE_MAX+' au plus) ne joue pas le match et n\'entre jamais en remplacement : seul le banc remplace. Elle n\'apporte aucun bonus d\'équipe, mais s\'entraîne avec tout le monde et touche son salaire. Trop longtemps sans jouer, un joueur râle.')+' <b class="ok">'+rsv.length+' / '+RESERVE_MAX+'</b></div>'
+    +(rsv.length?rsv.map(p=>ligneCompo(p,'reserve',0)).join(''):'<p class="zone-vide">Personne en réserve. Votre effectif peut monter à '+MAX_EFFECTIF+' joueurs : glissez ici un remplaçant, ou recrutez.</p>')+'</div>';
   h+='</div>'+blocAttente(moi)+('');
-  if(S.phase==='saison'&&places(moi.joueurs.filter(dispo))<NB_TIT-EPS_PL)h+='<p class="note alerte">Moins de 6 joueurs disponibles : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
+  if(S.phase==='saison'&&places(moi.joueurs.filter(p=>dispo(p)&&!p.reserve))<NB_TIT-EPS_PL)h+='<p class="note alerte">Moins de 6 joueurs disponibles'+(rsv.some(dispo)?' hors réserve (la réserve ne joue pas : remontez-en un au banc)':'')+' : des stagiaires compléteront. <button class="discret or" data-act="pret">Prêt d\'urgence</button></p>';
   h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';
   return h+'</section>';
 }
@@ -2897,7 +2902,8 @@ function action0(b,ev){
     case'annulCompo':annulerCompo();Son.jouer('bascule');break;
     case'ferFiche':selJ=null;break;
     case'selJ':choisirJ(id);break;
-    case'basculeJ':{const p=moi.joueurs.find(x=>x.id===id);if(p&&(p.titulaire?mettreBanc(moi,p):mettreJeu(moi,p)))Son.jouer('confirme');break}
+    case'basculeJ':{const p=moi.joueurs.find(x=>x.id===id);if(p&&(p.reserve&&!p.titulaire?sortirReserve(moi,p):p.titulaire?mettreBanc(moi,p):mettreJeu(moi,p)))Son.jouer('confirme');break}
+    case'reserveJ':{const p=moi.joueurs.find(x=>x.id===(id||fiche));if(p&&(p.reserve&&!p.titulaire?sortirReserve(moi,p):mettreReserve(moi,p)))Son.jouer('confirme');else if(compoMsg)informer('Réserve',compoMsg),compoMsg='';break}
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
     case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(p)p.entr=v;G(S,moi).entrMode='libre';break}
@@ -3012,21 +3018,28 @@ function action0(b,ev){
 /* LABO : glisser un joueur du terrain au banc (et inversement), au doigt comme à la souris */
 let drag=null,dragFini=0,compoMsg='',annulCompo=null,flashJ=[];
 /* une photo de la composition, pour pouvoir annuler le dernier changement */
-const photoCompo=()=>{const m=S&&moiT();return m?m.joueurs.map(p=>[p.id,!!p.titulaire,!!p.auBanc]):null};
+const photoCompo=()=>{const m=S&&moiT();return m?m.joueurs.map(p=>[p.id,!!p.titulaire,!!p.auBanc,!!p.reserve]):null};
 function suivreCompo(avant){const apres=photoCompo();if(!avant||JSON.stringify(avant)===JSON.stringify(apres))return;annulCompo=avant;
   flashJ=apres.filter((x,i)=>{const y=avant.find(z=>z[0]===x[0]);return y&&(y[1]!==x[1]||avant.indexOf(y)!==i)}).map(x=>x[0])}
 function annulerCompo(){const m=moiT(),A=annulCompo;if(!A)return;annulCompo=null;const byId=Object.fromEntries(m.joueurs.map(p=>[p.id,p]));
-  const L=A.map(([id,t,b])=>{const p=byId[id];if(!p)return null;p.titulaire=t;if(b)p.auBanc=true;else delete p.auBanc;return p}).filter(Boolean);
+  const L=A.map(([id,t,b,r])=>{const p=byId[id];if(!p)return null;p.titulaire=t;if(b)p.auBanc=true;else delete p.auBanc;if(r)p.reserve=true;else delete p.reserve;return p}).filter(Boolean);
   m.joueurs.forEach(p=>{if(!L.includes(p))L.push(p)});m.joueurs.length=0;L.forEach(p=>m.joueurs.push(p));selJ=null}
+/* 19/12 : la réserve (4 au plus) et le banc (4 au plus) */
+function mettreReserve(T,p){if(!p||p.temp||p.pret||p.mercenaire||p.krom||(p.reserve&&!p.titulaire))return false;
+  if(T.joueurs.filter(x=>x.reserve&&!x.titulaire).length>=RESERVE_MAX){compoMsg='Réserve complète ('+RESERVE_MAX+' au plus) : remontez d\'abord un joueur au banc.';return false}
+  p.titulaire=false;delete p.auBanc;p.reserve=true;return true}
+function sortirReserve(T,p){if(!p||!p.reserve)return false;
+  if(T.joueurs.filter(x=>!x.titulaire&&!x.reserve&&!x.temp&&!x.mort&&dispo(x)).length>=BANC_MAX&&dispo(p)){compoMsg='Banc complet ('+BANC_MAX+' au plus) : glissez ce joueur sur un remplaçant pour les échanger, ou descendez-en un en réserve.';return false}
+  delete p.reserve;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreBanc(T,p){if(!p||!p.titulaire)return false;p.titulaire=false;p.auBanc=true;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreJeu(T,p){if(!p||!dispo(p)||p.titulaire)return false;
   if(!tientDans(T.joueurs.filter(x=>dispo(x)&&x.titulaire),p)){compoMsg='Plus de place sur le terrain : glissez-le sur celui qu\'il doit remplacer, ou sortez-en un d\'abord (▼).';return false}
-  p.titulaire=true;delete p.auBanc;return true}
+  p.titulaire=true;delete p.auBanc;delete p.reserve;return true}
 function placerAvant(T,p,c){const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.splice(T.joueurs.indexOf(c),0,p);return true}
 const versBanc=mettreBanc;
 function cibleSous(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
   const r=el.closest('.compo-liste .rj[data-id]');if(r&&!r.classList.contains('out'))return{type:'ligne',el:r,id:+r.dataset.id,zone:r.dataset.zone};
-  const z=el.closest('.zone-jeu,.zone-banc');if(z)return{type:z.classList.contains('zone-jeu')?'jeu':'banc',el:z};return null}
+  const z=el.closest('.zone-jeu,.zone-banc,.zone-reserve');if(z)return{type:z.classList.contains('zone-jeu')?'jeu':z.classList.contains('zone-reserve')?'reserve':'banc',el:z};return null}
 document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.compo-liste .poignee[data-id]');if(!b||ev.button>0)return;
   const r=b.closest('.rj');drag={id:+b.dataset.id,x0:ev.clientX,y0:ev.clientY,src:r,zone:r.dataset.zone,actif:false,pid:ev.pointerId}});
 document.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.pid)return;const dx=ev.clientX-drag.x0,dy=ev.clientY-drag.y0;
@@ -3054,11 +3067,13 @@ function deposer(id,zone,c){const moi=moiT(),p=moi.joueurs.find(x=>x.id===id);if
     if(c.zone!==zone){echangerJ(moi,p,q);return true}
     if(zone==='banc')return placerAvant(moi,p,q);return false}
   if(c.type==='banc'&&zone==='jeu')return mettreBanc(moi,p);
-  if(c.type==='jeu'&&zone==='banc')return mettreJeu(moi,p);return false}
+  if(c.type==='jeu'&&(zone==='banc'||zone==='reserve'))return mettreJeu(moi,p);
+  if(c.type==='reserve'&&zone!=='reserve')return mettreReserve(moi,p); /* 19/12 */
+  if(c.type==='banc'&&zone==='reserve')return sortirReserve(moi,p);return false}
 function finGlisse(ev){if(!drag||ev.pointerId!==drag.pid)return;const d=drag;drag=null;if(!d.actif)return;
   d.g.remove();document.body.classList.remove('en-glisse');dragFini=Date.now();const avant=photoCompo();
   const c=ev.type==='pointerup'?cibleSous(ev.clientX,ev.clientY):null;let ok;
-  if(d.reord&&ev.type==='pointerup'&&(!c||c.type==='ligne'&&c.zone===d.zone||c.type===(d.zone==='jeu'?'jeu':'banc'))){const m=moiT();ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu')m.ordreLibre=true}
+  if(d.reord&&ev.type==='pointerup'&&(!c||c.type==='ligne'&&c.zone===d.zone||c.type===d.zone)){const m=moiT();ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu')m.ordreLibre=true}
   else ok=deposer(d.id,d.zone,c);
   if(ok)Son.jouer('confirme');suivreCompo(avant);if(S)sauver();rendre()}
 document.addEventListener('pointerup',finGlisse);document.addEventListener('pointercancel',finGlisse);

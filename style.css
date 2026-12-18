@@ -1263,6 +1263,7 @@ body.en-glisse .banc-rang{outline:2px dashed var(--creme-sourde);outline-offset:
 .compo-liste{display:flex;flex-direction:column;gap:10px}
 .zone{border-radius:10px;padding:6px 6px 4px;background:rgba(0,0,0,.22);border:2px solid transparent;transition:border-color .15s,background .15s}
 .zone-jeu{background:rgba(70,140,70,.16)}
+.zone-reserve{background:rgba(60,60,90,.22)}.zone-reserve .rj{opacity:.9}
 .zone-t{font-family:var(--etroit);text-transform:uppercase;font-weight:800;font-size:15px;padding:2px 4px 4px;display:flex;gap:8px;align-items:baseline}
 .zone-t b{font-size:13px;color:#e8a040}.zone-t b.ok{color:#7fcf7f}.zone-t small{font-family:inherit;text-transform:none;font-weight:400;font-size:12px;opacity:.75}
 .rj{display:grid;grid-template-columns:20px 40px minmax(0,1fr) repeat(6,29px) 30px;align-items:center;gap:2px;padding:3px 0;border-top:1px solid rgba(255,255,255,.06);background:transparent}

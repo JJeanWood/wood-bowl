@@ -71,7 +71,7 @@ async function etape(J,db,L,alea,opts){
   const t=await J.tick(db,now);(t||[]).forEach(r=>verifier(!r.erreur,(opts.nouveau?'nouveau':'ancien')+' code : erreur du serveur : '+r.erreur));
   return now}
 function controles(db,L,quand){const S=db.B.etats[L].etat;const trouves=[];nombresSains(S,'etat',trouves);verifier(!trouves.length,quand+' : nombre cassé '+trouves.join(', '));
-  S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire&&!p.krom).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=10.01,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
+  S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire&&!p.krom).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=(/nouveau/.test(quand)?14:10)+.01 /* 19/12 : 14 places avec la réserve */,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
     verifier(typeof T.or==='number',quand+' : caisse de '+T.nom)})}
 
 async function scenario(nom,arret,nAmis,graine,taille){

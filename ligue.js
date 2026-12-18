@@ -51,7 +51,7 @@ function nouvelleLigue(cfg){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
     const T={id:i,humain:false,arch,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
     /* un peu plus forts qu'en solo : en face, les amis ont choisi leurs joueurs à la draft */
-    c.races.forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,ri(0,5),{poste:POSTES_DEPART[k]})));
+    racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,ri(0,5),{poste:POSTES_DEPART[k]}))); /* 19/12 : 10 joueurs (6 + un banc de 4) */
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
@@ -274,7 +274,7 @@ function misesBarnabus(S,mises){const out=[];
     const p=lot.find(p=>Math.round(plancherDe(p)*1.2)<=T.or-80);if(!p)return;
     const m=Math.round(plancherDe(p)*1.2);mises.push({club:T.id,joueur:p.id,montant:m});out.push({club:T.id,joueur:p.id,nom:p.nom,poste:p.poste,montant:m,f:p.sexe==='f'})});
   return out}
-/* o = {titulaires:[ids], banc:[ids dans l'ordre d'entrée], entr:{id:'f'|'v'|'t'|'sp'|'repos'}, consigne, tactique, pot, marque,
+/* o = {titulaires:[ids], banc:[ids dans l'ordre d'entrée], reserve:[ids] (19/12, 4 au plus), entr:{id:'f'|'v'|'t'|'sp'|'repos'}, consigne, tactique, pot, marque,
         ordres:{id du joueur:{k:'cible'|'garde', id}}, coupeRot}
    Tout est vérifié : un ordre impossible est ignoré, jamais bloquant. Sans ordres du tout : pilote automatique. */
 function appliquerOrdres(S,T,o){
@@ -288,7 +288,9 @@ function appliquerOrdres(S,T,o){
     T.joueurs.forEach(p=>{p.titulaire=tit.includes(p.id);delete p.auBanc;if(banc&&!p.titulaire&&!banc.includes(p.id))p.auBanc=true});
     if(banc){const rang=p=>p.titulaire?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
       T.joueurs=T.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0])}
+    if(Array.isArray(o.reserve)){const R=o.reserve.filter(id=>ids.has(id)&&!tit.includes(id)).slice(0,RESERVE_MAX);T.joueurs.forEach(p=>{if(R.includes(p.id))p.reserve=true;else delete p.reserve})} /* 19/12 : la réserve */
   }else choisirTitulairesSiVide(T);
+  rangerReserve(T);
   if(o.entr&&typeof o.entr==='object')T.joueurs.forEach(p=>{const e=o.entr[p.id];if(e&&ENTR[e])p.entr=(e!=='repos'&&p[e]>=p.cap[e])?conseilEntr(p):e});
   const c=g.choix;
   if(['prudent','normal','brutal'].includes(o.consigne))c.consigne=o.consigne;
@@ -402,7 +404,7 @@ function appliquerEchange(S,e){
   if(nA<MIN_EFFECTIF||nB<MIN_EFFECTIF)return'Un effectif tomberait sous '+MIN_EFFECTIF+' joueurs.';
   courant(S);
   A.joueurs=A.joueurs.filter(p=>!dA.includes(p)).concat(dB);B.joueurs=B.joueurs.filter(p=>!dB.includes(p)).concat(dA);
-  dA.concat(dB).forEach(p=>{p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
+  dA.concat(dB).forEach(p=>{p.titulaire=false;delete p.auBanc;delete p.reserve;p.entr='repos';p.sal=salaire(p)});
   A.or+=poB-poA;B.or+=poA-poB;
   [A,B].forEach(T=>{T.liste=(T.liste||[]).filter(id=>T.joueurs.some(p=>p.id===id));const c=G(S,T).choix;if(c.ordres)c.ordres={};choisirTitulairesSiVide(T)});
   dB.forEach(p=>varierTetes(A,p));dA.forEach(p=>varierTetes(B,p));
@@ -438,7 +440,7 @@ function vuePour(S,id){
     T.joueurs.forEach(cacher);
     if(T.humain&&T.id!==id){
       delete T.gest;if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
-      T.joueurs.forEach(p=>{delete p.entr;delete p.titulaire;delete p.auBanc;delete p.gain});
+      T.joueurs.forEach(p=>{delete p.entr;delete p.titulaire;delete p.auBanc;delete p.reserve;delete p.gain});
     }
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});

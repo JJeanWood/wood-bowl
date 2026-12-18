@@ -156,7 +156,19 @@ if(!MAGES_EN_PAUSE)POSTE_IDS.push('Magicien');
 /* ce que les clubs cherchent : 3 cogneurs (ou 2 et un pilier), 2 coureurs, 1 passeur. Le marché en propose dans les mêmes proportions, pour qu'aucun poste ne soit plus dur à trouver qu'un autre. */
 const DEMANDE={Cogneur:3,Coureur:2,Passeur:1,Pilier:.65,Magicien:.35};
 /* LABO : 7 joueurs sur le terrain, à 7 places fixes ; l'effectif monte à 11 */
-const NB_TIT=6,EFF_IA=8;
+const NB_TIT=6,EFF_IA=10; /* 19/12 (la réserve, du Labo) : l'ordinateur aligne 6 titulaires et 4 remplaçants */
+/* 19/12 (décision de Juju, passée du Labo) : LA RÉSERVE. L'effectif monte à 14 : 6 titulaires, un banc de BANC_MAX au plus (la feuille de match),
+   une réserve de RESERVE_MAX au plus. La réserve ne joue pas, n'entre jamais en remplacement, n'apporte aucun bonus d'équipe,
+   s'entraîne avec tout le monde, touche son salaire plein, et râle comme un remplaçant qui ne joue pas. */
+const BANC_MAX=4,RESERVE_MAX=4;
+/* range un club humain : jamais plus de BANC_MAX remplaçants valides sur la feuille (les derniers du banc descendent en réserve s'il y a de la place),
+   jamais plus de RESERVE_MAX en réserve, jamais titulaire et en réserve à la fois. Renvoie les joueurs descendus en réserve. */
+function rangerReserve(T){if(!T||!T.joueurs)return[];const out=[];
+  T.joueurs.forEach(p=>{if(p.reserve&&(p.titulaire||p.mort||p.temp||p.pret||p.mercenaire||p.krom))delete p.reserve});
+  let R0=T.joueurs.filter(p=>p.reserve);while(R0.length>RESERVE_MAX){delete R0.pop().reserve}
+  const banc=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom&&!p.titulaire&&!p.reserve&&dispo(p));
+  while(banc.length>BANC_MAX&&R0.length<RESERVE_MAX){const p=banc.pop();p.reserve=true;delete p.auBanc;R0.push(p);out.push(p)}
+  return out}
 /* LABO (13/12, idée de Juju) : les rats ne prennent qu'une demi-place sur le terrain (jusqu'à 12 rats en jeu),
    et une demi-place dans l'effectif, voire un tiers quand leur spécialité est haute. Tout ce qui comptait des joueurs compte désormais des places. */
 const RAT_SP_TIERS=60,EPS_PL=1e-6;
@@ -172,7 +184,7 @@ const effectifPlein=(T,p)=>effPlaces(T)+(p?placeBanc(p):1)>MAX_EFFECTIF+EPS_PL;
 const attenteDe=(S,T)=>(S&&T&&G(S,T).attente)||null;
 const peutRecruter=(S,T,p)=>!effectifPlein(T,p)||!attenteDe(S,T);
 const MSG_ATTENTE='Effectif complet, et votre place en attente est déjà prise : libérez une place d\'abord.';
-function recruter(S,T,p){if(effectifPlein(T,p)){p.titulaire=false;G(S,T).attente=p;return'attente'}T.joueurs.push(p);varierTetes(T,p);return'equipe'}
+function recruter(S,T,p){delete p.reserve; /* 19/12 : une recrue n'arrive jamais en réserve */if(effectifPlein(T,p)){p.titulaire=false;G(S,T).attente=p;return'attente'}T.joueurs.push(p);varierTetes(T,p);return'equipe'}
 function rangerAttente(S,T){if(!S||!T)return null;const g=G(S,T),p=g.attente;if(!p||effectifPlein(T,p))return null;delete g.attente;p.titulaire=false;T.joueurs.push(p);varierTetes(T,p);return p}
 function renoncerAttente(S,T){const g=G(S,T),p=g.attente;if(!p)return'Personne en attente.';delete g.attente;return p.nom+' repart sans rien demander.'}
 const fmtPlaces=x=>{const r=Math.round(x*6)/6;return Number.isInteger(r)?String(r):(Math.abs(r-Math.round(r*2)/2)<.01?String(Math.round(r*2)/2).replace('.',','):r.toFixed(1).replace('.',','))};
@@ -356,7 +368,7 @@ const CLUBS_IA=[
   {nom:'Les Enclumes de Barbefer',court:'Barbefer',couleur:'#2f6b4a',races:['nain','nain','nain','nain','nain','humain','halfelin'],ia:{brutal:.25,prudent:.25,pot:.1,focus:'f'},rep:'On ne passe pas. Ils ne courent pas non plus. Et leur cuisinier halfelin nourrit tout le monde.'},
   {nom:'Les Lames de Nuitamère',court:'Nuitamère',couleur:'#6f2f6c',races:['elfenoir','elfenoir','elfenoir','elfenoir','elfenoir','gobelin','elfenoir'],ia:{brutal:.45,prudent:0,pot:.2,focus:'v'},rep:"Ils choisissent leur victime avant le coup d'envoi."}
 ];
-const POSTES_DEPART=['Cogneur','Cogneur','Cogneur','Coureur','Coureur','Passeur',null,null];
+const POSTES_DEPART=['Cogneur','Cogneur','Cogneur','Coureur','Coureur','Passeur',null,null,null,null]; /* 19/12 : 10 pour l'ordinateur (un club humain solo n'en prend que 8) */
 /* le modèle d'un club de l'ordinateur (en solo : le club n° i suit le modèle i-1 ; en ligue : T.arch) */
 const archDe=T=>CLUBS_IA[T.arch!==undefined?T.arch:T.id-1];
 /* 15/12 : un peuple en pause ne sort plus chez les clubs de l'ordinateur (Barbefer tirait parfois un halfelin, sans portrait dans l'appli) */
@@ -571,7 +583,7 @@ function etatsDe(T,P){
   const r={};P.forEach(j=>{if(j.temp||j.race==='mastodonte')return;r[j.race]=(r[j.race]||0)+placeDe(j)}); /* un rat compte une demi-place */
   const vals=Object.values(r);const ids=P.map(j=>j.id).sort((a,b)=>a-b).join(',');
   const cp=compterPostes(P);const avecH=P.filter(j=>!j.temp&&j.h&&typeof j.h.k==='number');
-  const x={st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!(j.blesse>0)&&!(j.suspendu>0))};
+  const x={st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!j.reserve&&!(j.blesse>0)&&!(j.suspendu>0))};
   const out=ETATS.filter(e=>e.test(x));
   /* les amitiés et les brouilles nées au fil des matchs ne comptent que si les deux joueurs sont alignés ensemble */
   (T.liens||[]).forEach(L=>{const a=P.find(j=>j.id===L.a),b2=P.find(j=>j.id===L.b);if(!a||!b2)return;
@@ -602,8 +614,9 @@ const puissance=p=>somme3(p)*(.8+.2*p.forme/100);
 /* un mercenaire ou un joueur prêté prend la place du titulaire le plus faible : jamais 7 titulaires */
 function ceder(T,nouveau){const t=T.joueurs.filter(p=>p!==nouveau&&dispo(p)&&p.titulaire);t.sort((a,b)=>puissance(a)-puissance(b));
   while(t.length&&places(t)+placeDe(nouveau)>NB_TIT+EPS_PL){const f=t.shift();f.titulaire=false;f.auBanc=true;f.cedePour=nouveau.id}}
-function onzeDe(T){
-  const d=T.joueurs.filter(dispo);
+function onzeDe(T){const r=onzeDe0(T);r.reste=r.reste.slice(0,BANC_MAX);return r} /* 19/12 : la feuille de match, 4 remplaçants au plus */
+function onzeDe0(T){
+  const d=T.joueurs.filter(p=>dispo(p)&&!p.reserve); /* 19/12 : la réserve ne joue pas */
   let tit=[];d.filter(p=>p.titulaire).sort((a,b)=>puissance(b)-puissance(a)).forEach(p=>{if(tientDans(tit,p))tit.push(p)});
   let reste=d.filter(p=>!tit.includes(p));
   if(!estH(T)){reste.sort((a,b)=>puissance(b)-puissance(a));reste.slice().forEach(p=>{if(tientDans(tit,p)){tit.push(p);reste.splice(reste.indexOf(p),1)}});return{tit,reste}}
@@ -624,12 +637,12 @@ function meilleurRemplacant(tit,reste,voulus){let best=null,bk=null;
   reste.forEach((p,i)=>{const k=cleRemplacant(p,tit,voulus,i);if(!bk||avant(k,bk)){best=p;bk=k}});
   return best}
 function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordinateur : les meilleurs, en gardant au moins un joueur de chaque poste si possible
-  const d=T.joueurs.filter(dispo).sort((a,b)=>puissance(b)-puissance(a));
+  const d=T.joueurs.filter(p=>dispo(p)&&!p.reserve).sort((a,b)=>puissance(b)-puissance(a)); /* 19/12 : jamais la réserve */
   T.joueurs.forEach(p=>p.titulaire=false);
   const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tientDans(tit,p))tit.push(p)});
   if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p)&&tientDans(tit,p));if(x)tit.push(x)});
   d.forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)});
-  tit.forEach(p=>p.titulaire=true);
+  tit.forEach(p=>p.titulaire=true);if(estH(T))rangerReserve(T);
 }
 function postesManquants(T){const n=compterPostes(T.joueurs.filter(p=>!p.mort));
   if(T.style&&!estH(T))return n[T.style]<(T.styleTotal?7:5)?[T.style]:[]; /* un club à style recrute dans son poste */
@@ -723,7 +736,7 @@ function legendeIA(S){
   T.joueurs.push(p);return{T,p};
 }
 /* un club de l'ordinateur démarre avec 9 joueurs : ses 7 peuples d'origine, placés pour que ses peuples favoris tiennent leurs postes de prédilection */
-function racesDepart(c){const r=c.races;return[r[0],r[1],r[5%r.length],r[2],r[3],r[4],r[6%r.length],r[0]]}
+function racesDepart(c){const r=c.races;return[r[0],r[1],r[5%r.length],r[2],r[3],r[4],r[6%r.length],r[0],r[1],r[2]]} /* 19/12 : 10 joueurs (EFF_IA) */
 function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
   const S={v:3,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
     choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null,missions:{}};
@@ -1264,7 +1277,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(M.rancune.includes(o.T.id)){c.mAtt*=LEG_K.memoireRancune;c.mDef*=LEG_K.memoireRancune;c.etats=c.etats.concat(["Rancune d'éléphant"])}});
   /* LABO : le magicien du match (le plus puissant sur le terrain, sinon le plus puissant du banc) */
   C.forEach(c=>{const dispo=p=>p.poste==='Magicien'&&!p.temp&&!p.mort&&!(p.blesse>0)&&!(p.suspendu>0);const best=L=>L.sort((a,b)=>puissanceMage(b)-puissanceMage(a))[0];
-    const t=c.terrain.filter(dispo),b=c.T.joueurs.filter(p=>dispo(p)&&!c.terrain.includes(p));c.tmp=[];
+    const t=c.terrain.filter(dispo),b=c.T.joueurs.filter(p=>dispo(p)&&!p.reserve&&!c.terrain.includes(p));c.tmp=[];
     if(t.length){c.mage=best(t);c.mageBanc=false}else if(b.length){c.mage=best(b);c.mageBanc=true}});
   C.forEach((c,i)=>{if(revancheDue(S,c.T.id,C[1-i].T.id)){c.mAtt*=1.05;c.mDef*=1.05;c.etats=c.etats.concat(['Esprit de revanche'])}});
   /* LABO (13/12) : « Rien à perdre » : le dernier du classement qui affronte un club du podium joue libéré (+5 % en attaque) */
@@ -1477,7 +1490,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       if(ph===4&&!c.gouterFait){const mt=c.T.joueurs.find(q=>q.pv==='festin'&&!q.mort&&!(q.blesse>0)&&!(q.suspendu>0));if(mt){c.gouterFait=true;
         if(R()<.05){c.tmp.push({j:8,a:.97});sig.push({m,c:i,k:'gouterLourd',j:mt.nom})}else{c.terrain.forEach(q=>{q.forme=clamp((q.forme||70)+8,5,100)});c.tmp.push({j:8,a:1.03,d:1.03});sig.push({m,c:i,k:'gouter',j:mt.nom})}}}
       /* LABO (10/12) : le goûter des halfelins du banc (deux cuisiniers au plus), sans tirage au sort */
-      if(ph===4&&!c.cuisineFaite){c.cuisineFaite=true;const cu=c.T.joueurs.filter(q=>q.race==='halfelin'&&!q.temp&&!q.mort&&!(q.blesse>0)&&!(q.suspendu>0)&&!c.terrain.includes(q)&&!c.joue.has(q)).sort((a,b)=>(b.sp||0)-(a.sp||0)).slice(0,2);
+      if(ph===4&&!c.cuisineFaite){c.cuisineFaite=true;const cu=c.T.joueurs.filter(q=>q.race==='halfelin'&&!q.temp&&!q.mort&&!q.reserve&&!(q.blesse>0)&&!(q.suspendu>0)&&!c.terrain.includes(q)&&!c.joue.has(q)).sort((a,b)=>(b.sp||0)-(a.sp||0)).slice(0,2);
         if(cu.length){const k=cu.reduce((x,q)=>x*(1.02+.005*Math.min(3,Math.floor((q.sp||0)/25))),1);c.tmp.push({j:8,a:k,d:k});c.cuisineK=k;sig.push({m,c:i,k:'cuisine',j:cu.map(q=>q.nom).join(' et '),n:cu.length})}}
       /* LABO (08/12) : Filou file entre les jambes (une fois par mi-temps) */
       if(ph===1||ph===5){const fi=c.terrain.find(q=>q.pv==='filou');if(fi){if(R()<.05){const pil=o.terrain.find(q=>q.poste==='Pilier'||q.poste==='Cogneur');if(pil){const e={m,k:'blesse',c:oi,j:pil.nom,fid:pil.id,v:fi.nom,vposte:fi.poste};infliger(oi,i,pil,fi,'blesse',e);ev.push(e)}sig.push({m,c:i,k:'filouChute',j:fi.nom})}
@@ -1675,7 +1688,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     else if(p.trait==='aucun'&&R()<.5){p.trait=pick(['maladroit','verre','brute','coriace']);sig.push({m:90,c:i,k:'mutationTrait',j:p.nom,v:TRAITS[p.trait].nom})}
     else{const k=pick(STATS),d=R()<.6?ri(3,6):-ri(2,5);p[k]=clamp(p[k]+d,15,97);p.cap[k]=clamp(Math.max(p.cap[k],p[k]),p[k],99);sig.push({m:90,c:i,k:'mutationStat',j:p.nom,v:ENTR[k].nom.toLowerCase(),n:d})}}));
   /* LABO (08/12) : la cuisine des halfelins du banc (deux cuisiniers au plus) et le festin de Mère Tartine (banc ou terrain) */
-  C.forEach(c=>{const cu=c.T.joueurs.filter(p=>!p.mort&&!(p.blesse>0)&&!(p.suspendu>0)&&((p.race==='halfelin'&&!c.joue.has(p))||p.pv==='festin'));if(!cu.length)return;
+  C.forEach(c=>{const cu=c.T.joueurs.filter(p=>!p.mort&&!p.reserve&&!(p.blesse>0)&&!(p.suspendu>0)&&((p.race==='halfelin'&&!c.joue.has(p))||p.pv==='festin')); /* 19/12 : la réserve ne cuisine pas */if(!cu.length)return;
     const bonus=cu.map(p=>p.pv==='festin'?8:3+Math.floor((p.sp||0)/25)).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
     c.joue.forEach(p=>{if(!p.temp&&!p.mort)p.forme=clamp(p.forme+bonus,5,100)});c.cuisine=bonus});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
@@ -1804,14 +1817,14 @@ function decisionDepart(S,p,choix,M){
   const prix=choix==='vendre'?Math.round(valeur(p)*.6):0;
   T.joueurs=T.joueurs.filter(x=>x!==p);T.or+=prix;T.liste=(T.liste||[]).filter(id=>id!==p.id);
   /* il ira tenter sa chance ailleurs : on le revoit parfois au marché */
-  delete p.depart;delete p.impat;delete p.tj;p.titulaire=false;p.libre=true;
+  delete p.depart;delete p.impat;delete p.tj;delete p.reserve;p.titulaire=false;p.libre=true;
   return choix==='vendre'?p.nom+' est vendu à un autre club pour '+prix+' po.':p.nom+' quitte le club, libre de tout contrat.';
 }
 
 /* ---------- Une journée ---------- */
 /* guérisseur : une seule visite par joueur entre deux matchs */
 const cleSoin=S=>(S.saison||0)+'-'+(S.jour||0),dejaSoigne=(S,p)=>p.soinJ===cleSoin(S);
-const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=10,MIN_EFFECTIF=6,MAX_ECHANGES=3;
+const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=14 /* 19/12 : 6 + banc de 4 + réserve de 4 */,MIN_EFFECTIF=6,MAX_ECHANGES=3;
 const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
 function prixFin(rang,n){if(!n||n===6)return PRIX_FIN[rang-1]||0;if(rang<1||rang>n)return 0;const x=(rang-1)*5/(n-1),i=Math.floor(x),f=x-i;return Math.round(PRIX_FIN[i]+(i<5?(PRIX_FIN[i+1]-PRIX_FIN[i])*f:0))}
@@ -1891,6 +1904,7 @@ function vueCoupe(S,cup,T){
 function jouerJournee(S,ordres){
   courant(S);
   if(S.fini||S.phase!=='saison')return null;
+  S.teams.forEach(T=>{if(estH(T))rangerReserve(T);else T.joueurs.forEach(p=>{delete p.reserve})}); /* 19/12 : la feuille de match (4 remplaçants au plus), le reste en réserve ; l'ordinateur n'a pas de réserve (un joueur venu d'un ami la quitte) */
   /* LABO : en ligue, chaque saison commence par un match amical qui ne compte pas */
   if(S.multi&&S.jour===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false))return jouerAmical(S,ordres);
   const H=humains(S);const jour=S.jour;
@@ -3366,7 +3380,7 @@ function accepterClub(S,id){const k=S.teams.findIndex(T=>T.id===id);if(k<1||!S.o
   S.coachCarriere=S.coachCarriere||[];S.coachCarriere.push({saison:S.saison,de:B.nom,vers:A.nom,type:off.type});
   S.offresClub=null;S.objPres=null;humains(S).forEach(T=>fixerObjectif(S,T));
   S.calendrier[S.jour].forEach(m=>m.forEach((id,i)=>{if(!estH(S.teams[id]))S.opts[id]=optsIA(S,id,m[1-i])}));humains(S).forEach(T=>preparerRapport(S,T));return true}
-function choisirTitulairesSiVide(T){if(places(T.joueurs.filter(p=>p.titulaire&&dispo(p)))<NB_TIT-EPS_PL)choisirTitulaires(T)}
+function choisirTitulairesSiVide(T){if(places(T.joueurs.filter(p=>p.titulaire&&dispo(p)&&!p.reserve))<NB_TIT-EPS_PL)choisirTitulaires(T)}
 
 /* ---------- Ancienne sauvegarde (Brutball) ---------- */
 function convertirPortraits(o){
