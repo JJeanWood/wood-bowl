@@ -3065,8 +3065,24 @@ function bilanClub(S,moi,x){
   if(S.multi){o.moi=moi.id;o.cache=x.cache}
   /* 18/12 (MAJ inter saison 1-2) : la gazette a sa propre graine (écrire une phrase de plus ne change plus jamais les matchs) et, en ligue, la mémoire
      anti-répétition de CE lecteur (GZ_LEC, gazette.js) */
-  return gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>gazette(S,monMatch,x.ailleurs,o));
+  const gz=gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>gazette(S,monMatch,x.ailleurs,o));
+  try{noterProno(S,moi,gz,x)}catch(e){}
+  return gz;
 }
+/* 18/12 (ergonomie, étape 4, validé par Juju) : LE REGISTRE DES PRONOSTICS. À chaque match officiel d'un club humain, on note le pourcentage
+   victoire / nul / défaite annoncé par la gazette (expliquerMatch, page « Pourquoi ? », celui que lit le coach) et le résultat réel.
+   Solo : G(S,moi).pronos (= S.pronos). Ligue : T.gest.pronos (privé, pour « Club ») + S.registre (tous les clubs humains, pour le commissaire ;
+   vuePour n'en envoie que le tableau agrégé et les 15 derniers matchs). Aucun hasard tiré : les matchs ne changent pas. */
+const REG_TRANCHES=[0,15,30,45,60,75,90,101];
+function noterProno(S,moi,gz,x){const q=gz&&gz.pourquoi;if(!q||x.amical||q.v==null||!q.r)return;const m=x.res,i=m.dom===moi.id?0:1,adv=S.teams[i?m.dom:m.ext];
+  const e={c:moi.id,s:S.saison,j:(x.jour|0)+1,v:q.v,n:q.n,d:q.d,r:q.r,sc:[m.score[i],m.score[1-i]],a:adv?adv.court:''};if(x.cup||S.po&&(x.jour|0)>=S.po.debut)e.k=1;
+  const g=G(S,moi);(g.pronos||(g.pronos=[])).push(e);if(g.pronos.length>300)g.pronos.splice(0,g.pronos.length-300);
+  if(S.multi){(S.registre||(S.registre=[])).push(Object.assign({cl:moi.court},e));if(S.registre.length>1500)S.registre.splice(0,S.registre.length-1500)}}
+/* le tableau : par tranche de pourcentage annoncé, combien de fois c'est vraiment arrivé (victoire, nul, défaite) */
+function registreAgr(L){L=(L||[]).filter(e=>e&&e.r&&e.v!=null);const tr=k=>{const T=REG_TRANCHES.slice(0,-1).map((a,x)=>({a,b:REG_TRANCHES[x+1],n:0,ok:0,somme:0}));L.forEach(e=>{const p=e[k],t=T.find(t=>p>=t.a&&p<t.b);if(t){t.n++;t.somme+=p;if(e.r===k)t.ok++}});return T};
+  const moy=k=>L.length?Math.round(L.reduce((s,e)=>s+e[k],0)/L.length):0,reel=k=>L.length?Math.round(L.filter(e=>e.r===k).length/L.length*100):0;
+  return{n:L.length,v:tr('v'),n_:tr('n'),d:tr('d'),annonce:{v:moy('v'),n:moy('n'),d:moy('d')},reel:{v:reel('v'),n:reel('n'),d:reel('d')},
+    favori:(()=>{const F=L.filter(e=>Math.max(e.v,e.d)>=50);const ok=F.filter(e=>(e.v>=e.d?'v':'d')===e.r).length;return{n:F.length,ok}})()}}
 
 /* ---------- Rebondissements : plus fréquents et plus généreux quand le club va mal ---------- */
 function detresse(S,M){const T=moiDe(S,M);let d=0;if(T.or<20)d++;if(T.or<0)d++;if(T.joueurs.length<NB_TIT+1)d++;if(T.joueurs.filter(dispo).length<NB_TIT)d++;return d}

@@ -3014,6 +3014,20 @@ function infraLigne(k,moi){if(typeof infraBilan!=='function')return'';let b=null
   let t='';if(b.niv)t+='Cette saison : '+b.saison+'.'+(b.rembourse!==null?(b.rembourse>=100?' Déjà remboursée.':' Remboursée à '+b.rembourse+' %.'):'');
   if(b.prochain)t+=' '+(b.prochain.matchs?'Niveau suivant remboursé en '+pl(b.prochain.matchs,'match')+' environ (+'+String(b.prochain.parMatch).replace('.',',')+' po par match).':b.prochain.parSaison?'Niveau suivant : environ +'+String(b.prochain.parSaison).replace('.',',')+' '+b.prochain.unite+' par saison.':'');
   return t.trim()?'<small class="st-rap">'+esc(t.trim())+'</small>':''}
+/* 18/12 (ergonomie, étape 4) : le registre des pronostics de la gazette (moteur : noterProno, registreAgr). Utilisé par Club → Le club (le mien)
+   et par l'onglet Commissaire de la ligue (tous les amis). */
+const RES_MOT={v:'victoire',n:'nul',d:'défaite'};
+function registreHTML(A,derniers,o){o=o||{};if(!A||!A.n)return'<p class="note">Aucun match noté pour l\'instant : le registre se remplit à chaque match officiel joué'+(o.ligue?' par un ami':'')+'.</p>';
+  const pc=(a,b)=>b?Math.round(a/b*100):0;
+  const table=(T,k,lib)=>{const R=T.filter(t=>t.n);if(!R.length)return'';return'<table class="registre"><thead><tr><th>Annoncé ('+lib+')</th><th>Réel</th></tr></thead><tbody>'+R.map(t=>{const att=Math.round(t.somme/t.n),re=pc(t.ok,t.n),ec=Math.abs(re-att),peu=t.n<8;
+      return'<tr><td>'+t.a+'–'+Math.min(100,t.b)+' % <small>(en moyenne '+att+' %)</small></td><td><b>'+t.ok+' sur '+t.n+'</b> ('+re+' %)'+(peu?' <small>peu de matchs</small>':ec<=12?' <span class="fp-v">✓</span>':'')+'</td></tr>'}).join('')+'</tbody></table>'};
+  let h='<p class="reg-exp"><b>Comment lire un pourcentage ?</b> « 70 % de victoire » ne veut pas dire « on va gagner » : sur 10 matchs annoncés à 70 %, on en gagne <b>environ 7</b>, et les 3 autres finissent en nul ou en défaite. Il faut donc beaucoup de matchs pour juger : sur 5 matchs, un écart de 20 points est encore du hasard ; sur 30 matchs, la case doit tomber à une dizaine de points près.</p>';
+  h+='<p class="reg-sum">'+pl(A.n,'match noté','matchs notés')+' · annoncé en moyenne : <b>'+A.annonce.v+' %</b> de victoire, '+A.annonce.n+' % de nul, '+A.annonce.d+' % de défaite · réel : <b>'+A.reel.v+' %</b>, '+A.reel.n+' %, '+A.reel.d+' %.'+(A.favori&&A.favori.n?' Le favori annoncé (50 % ou plus) a gagné <b>'+A.favori.ok+' fois sur '+A.favori.n+'</b> ('+pc(A.favori.ok,A.favori.n)+' %).':'')+'</p>';
+  h+=table(A.v,'v','victoire')+'<details class="regles reg-plus"><summary>Les nuls et les défaites</summary>'+table(A.n_,'n','nul')+table(A.d,'d','défaite')+'</details>';
+  const D=(derniers||[]).slice(-15).reverse();
+  if(D.length)h+='<p class="reg-t"><b>'+(o.ligue?'Les 15 derniers matchs de la ligue':'Vos 15 derniers matchs')+'</b> : annoncé (victoire / nul / défaite) → résultat</p><ul class="reg-der">'+D.map(e=>{const fav=e.v>=50?'v':e.d>=50?'d':null;
+      return'<li><span>'+(o.ligue&&e.cl?'<b>'+esc(e.cl)+'</b> ':'')+'S'+e.s+' J'+e.j+(e.a?' · '+(o.ligue?'contre ':'contre ')+esc(e.a):'')+'</span><span class="reg-p">'+e.v+' / '+e.n+' / '+e.d+' %</span><span class="reg-r '+e.r+'">'+RES_MOT[e.r]+(e.sc?' '+e.sc[0]+'-'+e.sc[1]:'')+(fav?(fav===e.r?' · le favori':' · surprise'):'')+'</span></li>'}).join('')+'</ul>';
+  return h}
 function ongletLeClub(moi){
   let h=(moi.medTraine&&moi.medTraine.length?'<p class="note">'+moi.medTraine.map(x=>'🐌 Médaille du Traînaillon (saison '+x+')').join(' · ')+'</p>':'')+(notionVue('stade')?'':'<!--stade-->')+'<section class="bloc"><h2>Le stade <small>travaux définitifs</small></h2><div class="panneau stade-c">'+STADE_IDS.map(k=>{const B=STADE[k],n=nivStade(moi,k);
     return'<div class="st-r"><div class="niveaux">'+B.niv.map((_,x)=>'<i class="'+(x<=n?'ok':'')+'"></i>').join('')+'</div><div class="st-c"><b>'+B.nom+' <span class="niv niv'+Math.min(4,n+1)+'">'+esc(B.niv[n])+'</span></b><small>'+esc(B.effet(n))+'</small>'+(n<B.cout.length?'<small class="st-n">Ensuite ('+esc(B.niv[n+1])+') : '+esc(B.effet(n+1))+'</small>':'')+infraLigne(k,moi)+'</div>'
@@ -3023,7 +3037,7 @@ function ongletLeClub(moi){
   const AL=albumDe(moi),VG=vignettesAlbum(AL);
   {const L=S.reliques?reliquesDe(S,moi.id):[];if(L.length)h+='<section class="bloc"><h2>Vos reliques de Krom</h2><div class="panneau">'+L.map(r=>'<p style="margin:2px 0">'+r.ico+' <b>'+esc(r.court)+'</b> : '+esc(r.effet)+'</p>').join('')+'<p class="note">Un club qui vous bat en match officiel vous prend la plus récente.</p></div></section>'}
   h+='<section class="bloc"><h2>Souvenirs</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="album">Album <small>'+VG.filter(v=>v.a).length+' / '+VG.length+'</small></button></div>'
-    +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
+    +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=G(S,moi).pronos||[];return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
   if(!S.multi&&!S.enLigue)h+='<section class="bloc"><h2>Défi entre amis</h2><div class="panneau">'+pli('defi','Match amical contre un ami',vueDefi()+livreHTML())+'</div></section>';
   return h}
 /* LABO 10/10 (t3) : « Le président s'impatiente » (moteur : PRESIDENT, presidentInvestit). Trois réglages, par club :

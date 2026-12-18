@@ -3230,3 +3230,15 @@ html .courrier .cr-corps .seg button small{color:#d6cdb6}
 html .courrier .cr-corps .panneau .duel{color:#f2cf6b}
 html .courrier .cr-corps h2,html .courrier .cr-corps h3{color:#7a1f12}html .courrier .cr-corps .panneau h2,html .courrier .cr-corps .panneau h3{color:#f2cf6b}
 html .m-et-corps .m-tj{background:#1d1b18;color:#efe7d2;border-color:#3a342c}
+/* ===== 18/12 · ERGONOMIE, étape 4 : le registre des pronostics ===== */
+.registre-b{font-size:14px}
+.reg-exp{margin:6px 0;padding:8px 10px;border-left:3px solid var(--or,#f2b81c);background:rgba(0,0,0,.18)}
+.reg-sum{margin:6px 0}
+table.registre{width:100%;border-collapse:collapse;margin:6px 0}
+table.registre th{text-align:left;font:800 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;padding:4px 2px;border-bottom:1px solid var(--trait)}
+table.registre td{padding:5px 2px;border-bottom:1px dotted var(--trait);vertical-align:top}
+.reg-t{margin:10px 0 4px}
+.reg-der{list-style:none;margin:0;padding:0}
+.reg-der li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-bottom:1px dotted var(--trait)}
+.reg-der .reg-r{grid-column:1/-1;font-weight:700}
+.reg-der .reg-r.v{color:#8fd18f}.reg-der .reg-r.d{color:#f09595}

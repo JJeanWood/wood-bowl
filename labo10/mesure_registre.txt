@@ -1,0 +1,21 @@
+600 matchs · annoncé moyen V/N/D 54/17/29 · réel 45/17/38 · favori 323/461
+victoire :
+  annoncé 0-15 % (moy. 9) → 1/22 = 5 %
+  annoncé 15-30 % (moy. 23) → 7/82 = 9 %
+  annoncé 30-45 % (moy. 37) → 19/96 = 20 %
+  annoncé 45-60 % (moy. 52) → 55/138 = 40 %
+  annoncé 60-75 % (moy. 67) → 102/153 = 67 %
+  annoncé 75-90 % (moy. 81) → 62/79 = 78 %
+  annoncé 90-101 % (moy. 93) → 24/30 = 80 %
+nul :
+  annoncé 0-15 % (moy. 10) → 16/155 = 10 %
+  annoncé 15-30 % (moy. 19) → 81/435 = 19 %
+  annoncé 30-45 % (moy. 34) → 7/10 = 70 %
+défaite :
+  annoncé 0-15 % (moy. 9) → 17/150 = 11 %
+  annoncé 15-30 % (moy. 21) → 36/199 = 18 %
+  annoncé 30-45 % (moy. 36) → 63/119 = 53 %
+  annoncé 45-60 % (moy. 53) → 60/80 = 75 %
+  annoncé 60-75 % (moy. 66) → 38/39 = 97 %
+  annoncé 75-90 % (moy. 85) → 9/10 = 90 %
+  annoncé 90-101 % (moy. 95) → 3/3 = 100 %

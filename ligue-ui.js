@@ -340,6 +340,8 @@ function vueCommissaire(){
   h+=vueRythme();if(estChef()&&L.phase!=='inscriptions')h+=vueCreateur();
   if(estChef()&&L.etat&&L.etat.teams&&(L.etat.hist||[]).length)h+=vueEquilibre();
   if(estChef()&&L.phase!=='inscriptions')h+=vueSauvegardes();
+  /* 18/12 (ergonomie, étape 4) : le registre des pronostics de la gazette, pour tous les amis */
+  if(L.phase!=='inscriptions'&&L.etat&&typeof registreHTML==='function')h+='<details class="panneau lg-registre"><summary><b>Registre des pronostics</b> <small>la gazette a-t-elle raison ?</small></summary><div class="registre-b">'+registreHTML(L.etat.registre,(L.etat.registre||{}).derniers,{ligue:true})+'</div></details>';
   /* LABO (13/12) : ce que les coachs ne comprennent pas */
   {const sg=(L.etat&&L.etat.signaux)||[];if(estChef()&&sg.length)h+='<div class="panneau"><b>Ce que les coachs ne comprennent pas</b><p class="note">Les touches « ?! » de la saison, du plus récent au plus ancien.</p><ul class="lg-signaux">'+sg.slice().reverse().map(x=>'<li><b>'+esc(x.club)+'</b> · '+esc(x.ecran)+' <small>(saison '+x.s+', journée '+x.j+')</small>'+(x.mot?'<br>« '+esc(x.mot)+' »':'')+'</li>').join('')+'</ul></div>'}
   if(estChef())h+='<div class="panneau lg-danger"><b>Supprimer cette ligue</b><p class="note">Pour les ligues d\'essai. Tout disparaît pour tout le monde : clubs, gazettes, classement. C\'est définitif. Pour confirmer, tapez le nom exact de la ligue : <b>'+esc(L.nom)+'</b></p>'
@@ -578,6 +580,7 @@ function construireSolo(){
   const c=g.choix||{},o=LG.ordres;
   E.choix={consigne:(o&&o.consigne)||c.consigne||'normal',tactique:(o&&o.tactique)||c.tactique||'equilibre',pot:!!(o&&o.pot),prime:!!(o&&o.prime),marque:(o&&o.marque)||null,marqueur:(o&&o.marqueur)||null,ordres:Object.assign({},(o&&o.ordres)||{}),coupeRot:!!(o&&o.coupeRot),mt:(o&&o.mt)||c.mt||null,sig:JSON.parse(JSON.stringify((o&&o.sig)||c.sig||{}))}; /* les gestes de la signature (contrats des Ombres…) survivent au rafraîchissement */
   E.danger=Object.assign({},(o&&o.danger)||g.danger||{});
+  E.pronos=(g.pronos||[]).slice(); /* 18/12 : mon registre des pronostics (Club → Le club) */
   E.entrMode=(o&&o.entrMode)||g.entrMode||'conseil';
   E.permanentes=(o&&o.perm!==undefined?o.perm:g.permanentes)||null;if(E.permanentes)E.permanentes=JSON.parse(JSON.stringify(E.permanentes)); /* 18/12 : mes consignes permanentes */
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;
