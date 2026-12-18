@@ -2851,8 +2851,8 @@ function ongletEquipe(){
   compoMsg='';
   h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée, '+BANC_MAX+' au plus</small> <b class="'+(banc.length<=BANC_MAX?'ok':'')+'">'+banc.length+' / '+BANC_MAX+'</b></div>'
     +(banc.length||out.length?banc.map((p,i)=>ligneCompo(p,'banc',i+1)).join('')+out.map(p=>ligneCompo(p,'banc',0)).join(''):'<p class="zone-vide">Personne sur le banc.</p>')+'</div>';
-  if(rsv.length||vrais.length>NB_TIT+BANC_MAX)h+='<div class="zone zone-reserve"><div class="zone-t">Réserve '+qm('La réserve ('+RESERVE_MAX+' au plus) ne joue pas le match et n\'entre jamais en remplacement : seul le banc remplace. Elle n\'apporte aucun bonus d\'équipe, mais s\'entraîne avec tout le monde et touche son salaire. Trop longtemps sans jouer, un joueur râle.')+' <b class="ok">'+rsv.length+' / '+RESERVE_MAX+'</b></div>'
-    +(rsv.length?rsv.map(p=>ligneCompo(p,'reserve',0)).join(''):'<p class="zone-vide">Personne en réserve : glissez un remplaçant ici.</p>')+'</div>';
+  h+='<div class="zone zone-reserve"><div class="zone-t">Réserve '+qm('La réserve ('+RESERVE_MAX+' au plus) ne joue pas le match et n\'entre jamais en remplacement : seul le banc remplace. Elle n\'apporte aucun bonus d\'équipe, mais s\'entraîne avec tout le monde et touche son salaire. Trop longtemps sans jouer, un joueur râle.')+' <b class="ok">'+rsv.length+' / '+RESERVE_MAX+'</b></div>'
+    +(rsv.length?rsv.map(p=>ligneCompo(p,'reserve',0)).join(''):'<p class="zone-vide">Personne en réserve. Votre effectif peut monter à '+MAX_EFFECTIF+' joueurs : glissez ici un remplaçant, ou recrutez.</p>')+'</div>';
   h+='</div>'+blocAttente(moi)+('');
   if(S.phase==='saison'){const ae=alerteEffectif();if(ae)h+='<p class="note alerte alerte-eff">'+ae.t+' <span class="ligne-boutons">'+ae.b+'</span></p>'}
   if(notionVue('etats'))h+='<div class="panneau compact">'+resumeEtats(moi)+'</div>';

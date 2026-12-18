@@ -3252,3 +3252,30 @@ table.registre td{padding:5px 2px;border-bottom:1px dotted var(--trait);vertical
 .e-compacte .e-c1 .e-nom{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
 .e-compacte .e-c1 .e-nom .e-role{margin:2px 0 0}
 .e-j.g-res,.e-j.g-hors{opacity:.92}
+
+/* 18/12 (Juju) : pas de papier hors de la gazette — l'affiche du match et la boîte aux lettres reprennent le style des autres panneaux */
+.m-papier{background:linear-gradient(180deg,var(--planche-haut),var(--planche));color:var(--creme);border:1px solid var(--trait);border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 rgba(0,0,0,.25)}
+.m-papier .m-aff,.m-papier .panneau,.m-papier details.m-ecl{color:var(--creme)}
+.m-papier .m-aff-t b,.m-papier .m-chev,.m-papier p,.m-papier li,.m-papier b,.m-papier span:not(.m-aff-rev){color:var(--creme)}
+.m-papier small,.m-papier .note,.m-papier .m-aff-t small,.m-papier .m-aff-s{color:var(--creme-sourde)}
+.m-papier .t,.m-papier .m-eclaireur .m-ecl summary .t,.m-papier .m-eclaireur .m-ecl summary::before,.m-papier .lien{color:var(--or)}
+.m-papier .m-eclaireur .m-ecl{border-top:1px solid var(--trait)}
+.m-papier .fp-v{color:var(--txt-bon,#7fd17f)}.m-papier .fp-r{color:var(--txt-mal,#ff8a7a)}
+.m-papier .m-sac{color:var(--creme);border-color:var(--trait);background:var(--planche)}
+.cr-ligne{background:linear-gradient(180deg,var(--planche-haut),var(--planche));color:var(--creme);border:1px solid var(--trait)}
+.cr-ligne .cr-ouvrir{color:var(--creme-sourde)}
+.courrier-voile .courrier{background:var(--fond,#121a1c);color:var(--creme)}
+.courrier-voile .courrier h2,.courrier-voile .courrier .cr-corps b{color:var(--or)}
+.courrier-voile .courrier .cr-corps span:not([class]),.courrier-voile .courrier .cr-corps span.t{color:var(--creme)}
+.cr-vide,.cr-pied{color:var(--creme-sourde);font-family:inherit}
+.cr-titre,.cr-k{color:var(--creme)}
+.cr-k{border-top-color:var(--trait)}
+.cr-item{background:linear-gradient(180deg,var(--planche-haut),var(--planche));border:1px solid var(--trait);color:var(--creme);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.cr-item.action{border-color:#c0392b}
+.cr-rub,.cr-tampon{color:var(--or)}.cr-tampon{border-color:#c0392b;color:#ff8a7a}
+.cr-corps,.cr-corps .pas-ligne,.cr-corps .cr-p,.cr-corps p,.cr-corps li,.cr-corps span,.cr-corps small,.cr-corps label{color:var(--creme);font-family:inherit}
+.cr-corps .note,.cr-corps small{color:var(--creme-sourde)}
+.cr-corps .fp-v{color:var(--txt-bon,#7fd17f)}.cr-corps .fp-r{color:var(--txt-mal,#ff8a7a)}
+.cr-corps .lien{color:var(--or)}
+.cr-corps .panneau{background:rgba(0,0,0,.18)}
+html .courrier-voile .courrier .cr-corps h2,html .courrier-voile .courrier .cr-corps h3{color:var(--or)}
