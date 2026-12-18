@@ -3030,3 +3030,30 @@ html.fx-off .slot.enclenche .dq-r,html.fx-off .slot.enclenche .slot-b{animation:
 
 /* 18/12 (étape 5) : ce que rapporte chaque installation */
 .st-rap{display:block;margin-top:3px;font-size:12.5px;opacity:.9}
+/* 18/12 (étape 6, Juju) : le plateau « juicy » : chaque disque EST son emblème, cerclé de la couleur de son sommet */
+.plateau .dq-r{width:58px;height:58px;border:3px solid var(--dc);background:var(--df);overflow:hidden;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35);transition:transform .14s ease,box-shadow .14s ease}
+.dq-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none}
+.dq-svg{display:grid;place-items:center;width:100%;height:100%;color:var(--dc)}
+.plateau .slot.principal .dq-r{width:90px;height:90px;border-width:4px}
+.plateau .slots-mt .dq-r{width:46px;height:46px}
+.slot-b .dq-r{pointer-events:none}
+.disque{width:66px}
+.disque:active .dq-r{transform:scale(.94)}
+.disque.en-main .dq-r{transform:translateY(-4px) scale(1.08);box-shadow:0 0 0 3px var(--or,#f2b81c),0 8px 14px rgba(0,0,0,.5)}
+.dq-fam{margin:8px 0 2px;padding:6px 6px 4px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 16%,transparent),transparent 70%);border-left:4px solid var(--dc)}
+.fam-t{display:flex;align-items:center;gap:6px;font:800 11.5px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:var(--creme-sourde,#cbbf9f);margin:0 0 4px}
+.fam-t i{width:10px;height:10px;border-radius:50%;background:var(--dc);box-shadow:0 0 6px var(--dc)}
+.dq-fantome{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:1;border:3px solid var(--dc);background:var(--df);border-radius:50%;overflow:hidden;box-shadow:0 16px 26px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.25);will-change:transform}
+.dq-fantome.retour{transition:transform .26s cubic-bezier(.2,.9,.3,1.15)}
+.dq-fantome.aspire-in{transition:transform .12s ease-in,opacity .12s ease-in}
+.plateau.main .slot .slot-b,body.en-glisse .slot.cible-ok .slot-b{border-color:#9fe09f;border-style:solid;box-shadow:0 0 0 3px rgba(140,230,140,.25),0 0 12px rgba(140,230,140,.45)}
+.slot.aspire .slot-b{transform:scale(1.14);border-color:var(--or,#f2b81c)!important;box-shadow:0 0 0 4px rgba(242,184,28,.35),0 0 22px rgba(242,184,28,.75)!important;transition:transform .12s ease}
+.m-roue .mr-n.cible-ok .mr-c{stroke:#9fe09f;stroke-width:4;filter:drop-shadow(0 0 6px rgba(140,230,140,.9))}
+.m-roue .mr-n.aspire{transform-box:fill-box;transform-origin:center;transform:scale(1.16);transition:transform .12s ease}
+.m-roue .mr-n.aspire .mr-c{stroke:var(--or,#f2b81c);stroke-width:5}
+.m-roue .mr-n.enclenche{transform-box:fill-box;transform-origin:center;animation:clacNoeud .32s ease-out}
+@keyframes clacNoeud{0%{transform:scale(1.25)}55%{transform:scale(.92)}100%{transform:scale(1)}}
+.etincelle{position:fixed;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:radial-gradient(circle,#fff6c4,#f2b81c 60%,transparent 70%);pointer-events:none;z-index:9999;animation:etinc .6s ease-out forwards}
+@keyframes etinc{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+html.fx-off .etincelle{display:none}html.fx-off .m-roue .mr-n.enclenche{animation:none}
+@media (prefers-reduced-motion:reduce){.etincelle{display:none}.m-roue .mr-n.enclenche,.slot.aspire .slot-b,.m-roue .mr-n.aspire{animation:none;transform:none}}

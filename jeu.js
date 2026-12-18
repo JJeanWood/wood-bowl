@@ -1942,7 +1942,7 @@ function roueMatch(cur,pred,devine){const mf=couleurPlan(cur),mk=FAM_K(cur),ef=p
     if(mt>=3)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+6)+'" class="mr-cour"/>';
     if(mt>=1)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+3)+'" class="mr-mt mt'+mt+'"/>';
     g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+rr+'" '+(f==='centre'?'class="mr-c mr-cc"':'fill="'+COUL[f].c+'" class="mr-c"')+'/>';
-    if(sig)g+='<g transform="translate('+n(x)+' '+n(y)+')">'+(EMBL_IMG.has(pk)?'<image href="img/embl/'+pk+'.webp" x="-'+(rr-2)+'" y="-'+(rr-2)+'" width="'+(2*rr-4)+'" height="'+(2*rr-4)+'" clip-path="url(#mrclip'+(moiIci?'g':'')+')" preserveAspectRatio="xMidYMid slice"/>':'<svg x="-'+(rr-6)+'" y="-'+(rr-6)+'" width="'+(2*rr-12)+'" height="'+(2*rr-12)+'" viewBox="0 0 24 24" fill="none" stroke="#2a1d10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(EMBLEMES[pk]||'')+'</svg>')+'</g>'
+    if(sig||EMBL_IMG.has(pk))g+='<g transform="translate('+n(x)+' '+n(y)+')">'+(EMBL_IMG.has(pk)?'<image href="img/embl/'+pk+'.webp" x="-'+(rr-2)+'" y="-'+(rr-2)+'" width="'+(2*rr-4)+'" height="'+(2*rr-4)+'" clip-path="url(#mrclip'+(moiIci?'g':'')+')" preserveAspectRatio="xMidYMid slice"/>':'<svg x="-'+(rr-6)+'" y="-'+(rr-6)+'" width="'+(2*rr-12)+'" height="'+(2*rr-12)+'" viewBox="0 0 24 24" fill="none" stroke="#2a1d10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(EMBLEMES[pk]||'')+'</svg>')+'</g>'
       +'<text x="'+n(x)+'" y="'+n(y+rr+13)+'" class="mr-l">'+esc(nomCourt(pk))+'</text>';
     else{const lab=nomCourt(pk),lim=moiIci?6:7; /* LABO 10/10 (t2) : un nom long (« Pressing ») reste dans sa pastille */
       g+='<text x="'+n(x)+'" y="'+n(y+4)+'"'+(moiIci?' class="mr-big"':'')+(lab.length>=lim?' textLength="'+(2*rr-7)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(lab)+'</text>'}
@@ -2348,50 +2348,84 @@ function cartesPlans(){const moi=S&&moiT();if(!moi)return'';const J=new Set(sigs
    et un petit effet (interrupteur « Animations »). Toucher = choisir l'emplacement actif, puis toucher un disque (accessibilité, clavier).
    Quand on survole ou porte un disque, ses victimes (vert) et ses bourreaux (rouge) s'illuminent, sur les disques et sur le pentagone. Une signature découverte
    mais injouable avec ces titulaires est un disque verrouillé, grisé, avec sa condition. */
-let slotActif='envoi',slotFlash=null;
+let slotActif='envoi',slotFlash=null,slotArme=false,dqMain=null,noeudFlash=null;
+/* 18/12 (étape 6, Juju) : refonte « juicy ». Chaque disque EST son emblème (img/embl/<id>.webp qui remplit le disque, nom en petit dessous), cerclé de la couleur
+   de son sommet ; tous les disques sous les yeux, rangés par sommet (le plan de base puis ses signatures, les verrouillées grisées avec leur condition,
+   les jokers à part) ; on les dépose dans les réceptacles (coup d'envoi, et à la pause : si on mène / à égalité / si on est mené) OU sur la roue (le nœud de
+   son sommet : le plan y est rangé et choisi pour le coup d'envoi). Glisser = le disque entier sous le doigt (agrandi, ombre, il penche selon la vitesse) ;
+   les cibles valides s'allument, celle qu'on survole « aspire » ; lâché : il s'enclenche (rebond, clac, vibration, étincelles) ; ailleurs : il revient à sa place.
+   Toucher un disque puis sa place (ou une place puis un disque) marche aussi. */
 const SLOTS=[['envoi','Coup d\'envoi'],['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']];
-function couleurDisque(k){const f=couleurPlan(k);if(f&&COUL[f])return{c:COUL[f].c,f:COUL[f].f};if(SCHEMAS[k]&&SCHEMAS[k].couleur)return{c:SCHEMAS[k].couleur,f:'#2c2c2a'};return{c:'#b4b2a9',f:'#2c2c2a'}}
+function couleurDisque(k){const f=couleurPlan(k);if(f&&COUL[f])return{c:COUL[f].c,f:COUL[f].f};return{c:'#8a8880',f:'#2c2c2a'}}
+const embDisque=(k,t)=>EMBL_IMG.has(k)?'<img class="dq-img" src="img/embl/'+k+'.webp" alt="" draggable="false" loading="lazy">':'<span class="dq-svg">'+embSvg(k,t||30)+'</span>';
 function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t)return'';const C=couleurDisque(k),moi=moiT(),n=maitrise(moi,k);
-  const inner=(SCHEMAS[k]?embleme(k,26):'<span class="dq-l">'+esc(t.court||t.nom)+'</span>')+(n?'<span class="dq-g">'+galons(n)+'</span>':'');
+  const inner=embDisque(k)+(n?'<span class="dq-g">'+galons(n)+'</span>':'');
   if(o.verrou)return'<button class="disque verrou" data-act="disqueVerrou" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="'+esc(t.nom)+' : verrouillée ('+esc(t.cond||'')+')"><span class="dq-r">'+inner+'<span class="dq-cad" aria-hidden="true">🔒</span></span><small>'+esc(t.court||t.nom)+'</small><i>'+esc(t.cond||'')+'</i></button>';
-  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+'" data-act="disque" data-v="'+k+'" data-cible="'+slotActif+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small></button>'}
-function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);if(!SLOTS.some(s=>s[0]===slotActif))slotActif='envoi';
-  const base=L.filter(k=>!SCHEMAS[k]),sig=L.filter(k=>SCHEMAS[k]),verr=carnet.filter(k=>SCHEMAS[k]&&!L.includes(k));
+  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+(dqMain===k?' en-main':'')+'" data-act="disque" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" aria-label="'+esc(t.nom)+(o.on?' (choisi)':'')+'" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small></button>'}
+function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);if(!SLOTS.some(s=>s[0]===slotActif))slotActif='envoi';if(dqMain&&!L.includes(dqMain))dqMain=null;
+  const verr=carnet.filter(k=>SCHEMAS[k]&&TACTIQUES[k]&&!L.includes(k));
   const val=s=>s==='envoi'?cur:mt[s]||null;
   const slot=([s,lib])=>{const k=val(s),C=k?couleurDisque(k):null,t=k?(TACTIQUES[k]||SCHEMAS[k]):null;
-    return'<div class="slot'+(s==='envoi'?' principal':'')+(slotActif===s?' actif':'')+(k?' plein':'')+'" data-slot="'+s+'"><button class="slot-b" data-act="slotActif" data-v="'+s+'" aria-pressed="'+(slotActif===s)+'" aria-label="Emplacement : '+lib+(t?' — '+esc(t.nom):' — vide')+'">'
-      +(k?'<span class="dq-r" style="--dc:'+C.c+';--df:'+C.f+'">'+(SCHEMAS[k]?embleme(k,s==='envoi'?34:22):'<span class="dq-l">'+esc(t.court||t.nom)+'</span>')+'</span>':'<span class="slot-vide">'+(s==='envoi'?'Glissez un disque ici':'—')+'</span>')
-      +'</button><small>'+lib+(k&&s!=='envoi'?' : '+esc(t.court||t.nom):k?' : <b>'+esc(t.nom)+'</b>':'')+'</small>'+(k&&s!=='envoi'?'<button class="slot-x" data-act="disqueVide" data-v="'+s+'" aria-label="Vider l\'emplacement '+lib+'">×</button>':'')+'</div>'};
-  return'<div class="plateau" data-plateau><div class="slots">'+slot(SLOTS[0])+'<div class="slots-mt"><span class="t">À la pause</span>'+SLOTS.slice(1).map(slot).join('')+'</div></div>'
-    +'<p class="note pl-aide">Glissez un disque sur un emplacement, ou touchez un emplacement puis un disque. Emplacement actif : <b>'+SLOTS.find(s=>s[0]===slotActif)[1]+'</b>.</p>'
+    return'<div class="slot'+(s==='envoi'?' principal':'')+(slotActif===s&&slotArme?' actif':'')+(k?' plein':'')+'" data-slot="'+s+'"><button class="slot-b" data-act="slotActif" data-v="'+s+'" aria-pressed="'+(slotActif===s&&slotArme)+'" aria-label="Réceptacle : '+lib+(t?' — '+esc(t.nom):' — vide')+'">'
+      +(k?'<span class="dq-r" style="--dc:'+C.c+';--df:'+C.f+'">'+embDisque(k,s==='envoi'?48:28)+'</span>':'<span class="slot-vide">'+(s==='envoi'?'Posez un disque ici':'—')+'</span>')
+      +'</button><small>'+lib+(k&&s!=='envoi'?' : '+esc(t.court||t.nom):k?' : <b>'+esc(t.nom)+'</b>':'')+'</small>'+(k&&s!=='envoi'?'<button class="slot-x" data-act="disqueVide" data-v="'+s+'" aria-label="Vider le réceptacle '+lib+'">×</button>':'')+'</div>'};
+  /* les disques, rangés par sommet : le plan de base, puis ses signatures, puis celles qui sont verrouillées ce soir ; les jokers à part */
+  const rang=f=>{const base=f==='centre'?['equilibre','chaos','lecture'].filter(k=>L.includes(k)&&!SCHEMAS[k]):(L.includes(f)?[f]:[]);
+    const sig=L.filter(k=>SCHEMAS[k]&&FAM_K(k)===f),vr=verr.filter(k=>FAM_K(k)===f),autres=f==='centre'?L.filter(k=>!SCHEMAS[k]&&!ROUE5.includes(k)&&!base.includes(k)):[];
+    const D=base.concat(autres).map(k=>disqueHTML(k,{on:val('envoi')===k,conseil:r&&r.tacConseil===k})).concat(sig.map(k=>disqueHTML(k,{on:val('envoi')===k,neuf:!carnet.includes(k),conseil:r&&r.tacConseil===k}))).concat(vr.map(k=>disqueHTML(k,{verrou:true})));
+    if(!D.length)return'';const C=f==='centre'?{c:'#8a8880'}:COUL[f];
+    return'<div class="dq-fam" data-fam="'+f+'" style="--dc:'+C.c+'"><span class="fam-t"><i></i>'+(f==='centre'?'Jokers (hors de la roue)':esc(COUL[f].nom)+' · '+esc(TACTIQUES[f].nom))+'</span><div class="dq-ligne">'+D.join('')+'</div></div>'};
+  const enMain=dqMain?(TACTIQUES[dqMain]||SCHEMAS[dqMain]):null;
+  return'<div class="plateau'+(dqMain?' main':'')+'" data-plateau><div class="slots">'+slot(SLOTS[0])+'<div class="slots-mt"><span class="t">À la pause</span>'+SLOTS.slice(1).map(slot).join('')+'</div></div>'
+    +'<p class="note pl-aide">'+(enMain?'<b>'+esc(enMain.nom)+'</b> en main : touchez un réceptacle, ou le rond de sa couleur sur la roue.':'Glissez un disque sur la roue ou sur un réceptacle (ou touchez un disque, puis sa place).')+'</p>'
     +'<p class="pl-liens" aria-live="polite"></p>'
-    +'<div class="disques"><span class="t">Plans de base</span><div class="dq-ligne">'+base.map(k=>disqueHTML(k,{on:val(slotActif)===k,conseil:r&&r.tacConseil===k})).join('')+'</div>'
-    +(sig.length?'<span class="t">Vos signatures</span><div class="dq-ligne">'+sig.map(k=>disqueHTML(k,{on:val(slotActif)===k,neuf:!carnet.includes(k),conseil:r&&r.tacConseil===k})).join('')+'</div>':'')
-    +(verr.length?'<span class="t">Verrouillées avec ces titulaires</span><div class="dq-ligne">'+verr.map(k=>disqueHTML(k,{verrou:true})).join('')+'</div>':'')+'</div></div>'}
-/* victimes et bourreaux d'un disque, sur les disques et sur le pentagone */
+    +'<div class="disques">'+ROUE5.concat(['centre']).map(rang).join('')+'</div></div>'}
+/* victimes et bourreaux d'un disque, sur les disques et sur le pentagone ; la ligne « bat X et Y · craint Z et W » */
+const etListe=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1];
 function surligner(k){effacerSurl();const t=teintePlan(k);if(!t)return;const o=liensDe(t),V=o.b.concat(o.bh),B=o.c.concat(o.ch);
   document.querySelectorAll('.disque[data-v]').forEach(d=>{const u=teintePlan(d.dataset.v);if(d.dataset.v===k)d.classList.add('porte');else if(V.includes(u))d.classList.add('victime');else if(B.includes(u))d.classList.add('bourreau')});
   document.querySelectorAll('.roue5 .rc-b[data-f],.m-roue .mr-n[data-v]').forEach(g=>{const f=g.dataset.f||g.dataset.v;if(V.includes(f))g.classList.add('victime');else if(B.includes(f))g.classList.add('bourreau')});
-  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(V.map(nm).join(', ')||'personne')+'</span> · craint <span class="b">'+(B.map(nm).join(', ')||'personne')+'</span>'}}
+  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(etListe(V.map(nm))||'personne')+'</span> · craint <span class="b">'+(etListe(B.map(nm))||'personne')+'</span>'}}
 function effacerSurl(){document.querySelectorAll('.disque.victime,.disque.bourreau,.disque.porte,.roue5 .victime,.roue5 .bourreau,.m-roue .victime,.m-roue .bourreau').forEach(e=>e.classList.remove('victime','bourreau','porte'))}
+/* les cibles valides d'un disque : les quatre réceptacles, et le rond de sa couleur sur la roue */
+function ciblesValides(k,on){document.querySelectorAll('.slot[data-slot]').forEach(s=>s.classList.toggle('cible-ok',!!on));const f=FAM_K(k);
+  document.querySelectorAll('.m-roue .mr-n[data-v]').forEach(g=>g.classList.toggle('cible-ok',!!on&&g.dataset.v===f))}
+function cibleDisque(x,y){const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;const s=el.closest('.slot[data-slot]');if(s)return s;const g=el.closest('.m-roue .mr-n[data-v]');return g&&g.classList.contains('cible-ok')?g:null}
+const fxCalme=()=>document.documentElement.classList.contains('fx-off')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function etincelles(x,y){if(fxCalme())return;for(let i=0;i<12;i++){const e=document.createElement('span');e.className='etincelle';const a=i/12*2*Math.PI+Math.random()*.4,d=26+Math.random()*26;
+  e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',Math.round(Math.cos(a)*d)+'px');e.style.setProperty('--dy',Math.round(Math.sin(a)*d)+'px');document.body.appendChild(e);setTimeout(()=>e.remove(),700)}}
+/* déposer le disque k sur une cible (réceptacle ou rond de la roue) */
+function deposerDisque(k,cible){if(!cible)return false;if(cible.dataset.slot){const b={dataset:{act:'disque',v:k,cible:cible.dataset.slot,drop:'1'}};return action(b)!==false}
+  const f=cible.dataset.v;if(FAM_K(k)!==f)return false;action({dataset:{act:'roueMet',v:f+'|'+k}});noeudFlash=f;Son.jouer('enclenche');vibrer(25);return true}
 let dq=null;
 document.addEventListener('pointerover',ev=>{if(dq)return;const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d)surligner(d.dataset.v)});
-document.addEventListener('pointerout',ev=>{if(dq)return;const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d&&!(ev.relatedTarget&&d.contains(ev.relatedTarget)))effacerSurl()});
+document.addEventListener('pointerout',ev=>{if(dq)return;const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d&&!(ev.relatedTarget&&d.contains(ev.relatedTarget))){effacerSurl();if(dqMain)surligner(dqMain)}});
 document.addEventListener('focusin',ev=>{const d=ev.target.closest&&ev.target.closest('.disque[data-v]');if(d)surligner(d.dataset.v)});
-document.addEventListener('pointerdown',ev=>{const d=ev.target.closest&&ev.target.closest('.disque[data-act="disque"]');if(!d||ev.button>0)return;dq={k:d.dataset.v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,el:d,actif:false}});
+document.addEventListener('pointerdown',ev=>{const d=ev.target.closest&&ev.target.closest('.disque[data-act="disque"]');if(!d||ev.button>0)return;dq={k:d.dataset.v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,el:d,actif:false,vx:0,t:performance.now(),lx:ev.clientX}});
 document.addEventListener('pointermove',ev=>{if(!dq||ev.pointerId!==dq.pid)return;const dx=ev.clientX-dq.x0,dy=ev.clientY-dq.y0;
-  if(!dq.actif){if(Math.hypot(dx,dy)<8)return;dq.actif=true;const r=dq.el.querySelector('.dq-r').getBoundingClientRect();const g=dq.el.querySelector('.dq-r').cloneNode(true);g.classList.add('dq-fantome');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);dq.g=g;dq.w=r.width;
-    document.body.classList.add('en-glisse');dq.el.classList.add('souleve');surligner(dq.k);Son.jouer('prise');vibrer(10)}
-  ev.preventDefault();dq.g.style.transform='translate('+(ev.clientX-dq.w/2)+'px,'+(ev.clientY-dq.w/2)+'px) scale(1.12)';
+  if(!dq.actif){if(Math.hypot(dx,dy)<8)return;dq.actif=true;const src=dq.el.querySelector('.dq-r'),r=src.getBoundingClientRect();const g=src.cloneNode(true);g.classList.add('dq-fantome');
+    g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.setProperty('--dc',getComputedStyle(dq.el).getPropertyValue('--dc'));g.style.setProperty('--df',getComputedStyle(dq.el).getPropertyValue('--df'));
+    document.body.appendChild(g);dq.g=g;dq.w=r.width;dq.r0=r;document.body.classList.add('en-glisse');dq.el.classList.add('souleve');surligner(dq.k);ciblesValides(dq.k,true);Son.jouer('prise');vibrer(10)}
+  ev.preventDefault();const now=performance.now(),dt=Math.max(8,now-dq.t);dq.vx=dq.vx*.7+((ev.clientX-dq.lx)/dt)*.3;dq.t=now;dq.lx=ev.clientX;
+  const rot=Math.max(-14,Math.min(14,dq.vx*9));dq.g.style.transform='translate('+(ev.clientX-dq.w/2)+'px,'+(ev.clientY-dq.w/2)+'px) scale(1.15) rotate('+rot.toFixed(1)+'deg)';
   if(ev.clientY<70&&dy<0)window.scrollBy(0,-8);else if(ev.clientY>innerHeight-120&&dy>0)window.scrollBy(0,8);
-  document.querySelectorAll('.slot.cible').forEach(e=>e.classList.remove('cible'));const el=document.elementFromPoint(ev.clientX,ev.clientY);const s=el&&el.closest&&el.closest('.slot[data-slot]');if(s)s.classList.add('cible')},{passive:false});
-function finDisque(ev){if(!dq||ev.pointerId!==dq.pid)return;const d=dq;dq=null;if(!d.actif)return;d.g.remove();document.body.classList.remove('en-glisse');d.el.classList.remove('souleve');dragFini=Date.now();
-  document.querySelectorAll('.slot.cible').forEach(e=>e.classList.remove('cible'));effacerSurl();
-  const el=ev.type==='pointerup'?document.elementFromPoint(ev.clientX,ev.clientY):null,s=el&&el.closest&&el.closest('.slot[data-slot]');
-  if(s){const b={dataset:{act:'disque',v:d.k,cible:s.dataset.slot}};if(action(b)!==false){if(S)sauver();rendre()}}}
+  document.querySelectorAll('.aspire').forEach(e=>e.classList.remove('aspire'));const c=cibleDisque(ev.clientX,ev.clientY);if(c){c.classList.add('aspire');if(dq.c!==c){dq.c=c;vibrer(5)}}else dq.c=null},{passive:false});
+function finDisque(ev){if(!dq||ev.pointerId!==dq.pid)return;const d=dq;dq=null;if(!d.actif)return;document.body.classList.remove('en-glisse');dragFini=Date.now();
+  const c=ev.type==='pointerup'?cibleDisque(ev.clientX,ev.clientY):null; /* avant d'éteindre les cibles valides */
+  document.querySelectorAll('.aspire').forEach(e=>e.classList.remove('aspire'));ciblesValides(d.k,false);effacerSurl();
+  const fin=()=>{d.g.remove();d.el.classList.remove('souleve')};
+  if(c){const rc=(c.querySelector('.slot-b')||c).getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
+    if(fxCalme()){fin()}else{d.g.classList.add('aspire-in');d.g.style.transform='translate('+(cx-d.w/2)+'px,'+(cy-d.w/2)+'px) scale(.9)';setTimeout(fin,140)}
+    setTimeout(()=>{if(deposerDisque(d.k,c)){dqMain=null;if(S)sauver();rendre();etincelles(cx,cy);flashNoeud()}},fxCalme()?0:120);return}
+  /* lâché ailleurs : le disque revient en glissant à sa place */
+  if(fxCalme()){fin();return}const r0=d.el.querySelector('.dq-r').getBoundingClientRect();d.g.classList.add('retour');d.g.style.transform='translate('+r0.left+'px,'+r0.top+'px) scale(1) rotate(0deg)';
+  let ok=false;const f2=()=>{if(ok)return;ok=true;fin()};d.g.addEventListener('transitionend',f2);setTimeout(f2,400)}
 document.addEventListener('pointerup',finDisque);document.addEventListener('pointercancel',finDisque);
-/* l'effet « clac » sur l'emplacement, après l'affichage */
+/* l'effet « clac » sur le réceptacle (ou le rond de la roue), après l'affichage */
 function flashSlot(){if(!slotFlash)return;const s=document.querySelector('.slot[data-slot="'+slotFlash+'"]');slotFlash=null;if(s){s.classList.remove('enclenche');void s.offsetWidth;s.classList.add('enclenche')}}
+function flashNoeud(){if(!noeudFlash)return;const g=document.querySelector('.m-roue .mr-n[data-v="'+noeudFlash+'"]');noeudFlash=null;if(g){g.classList.remove('enclenche');void g.getBoundingClientRect();g.classList.add('enclenche')}}
+/* le disque « en main » (toucher sans glisser) : ses cibles s'allument */
+function majMain(){if(!dqMain)return;surligner(dqMain);ciblesValides(dqMain,true)}
 function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
   if(!L.includes(cur))cur='equilibre';
   const neuf=k=>SCHEMAS[k]&&!((moi.strat||{}).carnet||[]).includes(k);
@@ -2428,7 +2462,7 @@ const EMBLEMES={
   vieillegarde:'<path d="M6 4h12l-1 7a5 5 0 0 1-10 0z"/><path d="M9 20h6M12 16v4"/>',
   cousins:'<path d="M7 4l3 8-3 8M17 4l-3 8 3 8"/>',
   chaos:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
-const EMBL_IMG=new Set(['pelote','feinte','capitaine','banc','catapulte','bouclier','ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins']);
+const EMBL_IMG=new Set(['sol','contre','pressing','aerien','mur','equilibre' /* 18/12 : les plans de base ont leur image */,'pelote','feinte','capitaine','banc','catapulte','bouclier','ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins']);
 const embleme=(k,t)=>EMBL_IMG.has(k)?'<img class="embleme embl-img" width="'+(t||28)+'" height="'+(t||28)+'" src="img/embl/'+k+'.webp" alt="" aria-hidden="true" loading="lazy">':embSvg(k,t);
 const embSvg=(k,t)=>'<svg class="embleme" width="'+(t||28)+'" height="'+(t||28)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(EMBLEMES[k]||'')+'</svg>';
 let albumF='tout';
@@ -3426,10 +3460,12 @@ function action0(b,ev){
       vue=v;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(v);numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
     case'consigne':S.choix.consigne=v;S.coachAuto=false;break;
     case'tactique':S.choix.tactique=v;mission.plan=true;S.coachAuto=false;break;
-    case'disque':{const c=(b.dataset&&b.dataset.cible)||slotActif;if(!tacDispo().includes(v))return false; /* 18/12 : le plateau des disques */
+    case'disque':{if(!tacDispo().includes(v))return false; /* 18/12 : le plateau des disques */
+      let c=b.dataset&&b.dataset.cible;if(!c&&slotArme){c=slotActif;slotArme=false}
+      if(!c){dqMain=dqMain===v?null:v;Son.jouer(dqMain?'prise':'clic');vibrer(8);setTimeout(majMain,30);break} /* toucher un disque : il passe « en main » */
       if(c==='envoi'){S.choix.tactique=v;mission.plan=true;S.coachAuto=false}else{const M=S.choix.mt||(S.choix.mt={});M[c]=v}
-      slotFlash=c;Son.jouer('enclenche');vibrer(25);setTimeout(flashSlot,30);break}
-    case'slotActif':slotActif=v;break;
+      dqMain=null;slotFlash=c;Son.jouer('enclenche');vibrer(25);setTimeout(()=>{flashSlot();if(!b.dataset.drop){const s0=document.querySelector('.slot[data-slot="'+c+'"] .slot-b');if(s0){const r0=s0.getBoundingClientRect();etincelles(r0.left+r0.width/2,r0.top+r0.height/2)}}},30);break}
+    case'slotActif':if(dqMain){const k=dqMain;dqMain=null;return action({dataset:{act:'disque',v:k,cible:v}})}{const deja=slotArme&&slotActif===v;slotActif=v;slotArme=!deja}break;
     case'disqueVide':{const M=S.choix.mt||{};delete M[v];break}
     case'disqueVerrou':{const t=SCHEMAS[v]||TACTIQUES[v];if(t)informer(t.nom+' : verrouillée','Avec vos titulaires actuels, cette signature n\'est pas jouable. Il faut : <b>'+esc(t.cond||'?')+'</b>.');break}
     case'mAff':mUI.aff=!mUI.aff;break;
@@ -3440,7 +3476,8 @@ function action0(b,ev){
     case'mPlan':mUI.plan=!mUI.plan;break;
     case'mAdv':mUI.adv=!(mUI.adv||!!mUI.ord);if(!mUI.adv)mUI.ord=null;break;
     case'mAutres':mUI.autres=!mUI.autres;break;
-    case'roueC':{const R=rangement(v),pk=presetDe(v),k=jouable(pk,R)?pk:R.base,cur=S.choix.tactique||'equilibre';
+    case'roueC':if(dqMain){const k=dqMain;dqMain=null;if(FAM_K(k)===v){setPreset(v,k);const R=rangement(v);if(jouable(k,R)){S.choix.tactique=k;mission.plan=true;S.coachAuto=false}noeudFlash=v;Son.jouer('enclenche');vibrer(25);setTimeout(flashNoeud,30)}else{informer('Pas dans ce rond','« '+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+' » se range dans le rond '+(FAM_K(k)==='centre'?'du centre':esc(COUL[FAM_K(k)].nom))+' de la roue.')}break}
+      {const R=rangement(v),pk=presetDe(v),k=jouable(pk,R)?pk:R.base,cur=S.choix.tactique||'equilibre';
       if(FAM_K(cur)===v&&(cur===k||cur===pk||mUI.fan===v)){mUI.fan=mUI.fan===v?null:v;Son.jouer(mUI.fan?'carte':'clic')}
       else{S.choix.tactique=k;mission.plan=true;S.coachAuto=false;mUI.fan=null;Son.jouer('clic')}break}
     case'roueMet':{const[f,k]=v.split('|');setPreset(f,k);const R=rangement(f);if(jouable(k,R)){S.choix.tactique=k;mission.plan=true;S.coachAuto=false}Son.jouer('carte');break}
