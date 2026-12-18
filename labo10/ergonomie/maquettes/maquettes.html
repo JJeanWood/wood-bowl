@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Wood Bowl — maquettes de la refonte ergonomique (fil de fer, 390 px)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Bowlby+One&display=swap">
+<style>
+/* ======== Direction visuelle proposée : « le tableau noir et le papier » ========
+   Deux matières seulement :
+   - l'ARDOISE (décider) : fond vert-noir mat, traits à la craie, chiffres en Barlow Condensed ;
+   - le PAPIER (lire) : crème de la gazette, Alegreya, filets doubles, petites capitales.
+   Trois boutons seulement : principal (rouge plein, un seul par écran), choix (craie, l'élu passe en or), lien (souligné).
+   Quatre polices : Bowlby One (logo, score, JOUER), Barlow Condensed (étiquettes, chiffres), Alegreya Sans (interface), Alegreya (textes « avec une voix »). */
+:root{--nuit:#0b161d;--ardoise:#17231f;--ardoise2:#1f2e29;--craie:#ece6d6;--craie2:#a9b3a8;--trait:#3b4d45;
+  --papier:#efe7d2;--encre:#1d1b18;--encre2:#5a5248;--or:#f5c518;--rouge:#d9412b;--vert:#7fbf63;--bleu:#4f8fd0;
+  --titre:'Bowlby One',Impact,sans-serif;--etroit:'Barlow Condensed','Arial Narrow',sans-serif;--ui:'Alegreya Sans',system-ui,sans-serif;--serif:'Alegreya',Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2622;font-family:var(--ui);color:var(--craie);padding:24px}
+h1.doc{font-family:var(--serif);color:#f3ead2;font-size:28px;margin:0 0 6px}
+p.doc{color:#cfc6b0;max-width:1100px;margin:0 0 18px;font-size:16px}
+.rang{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.leg{width:390px;color:#e8dfc8;font-family:var(--serif);font-size:15px;margin:6px 0 0}
+.leg b{color:#fff}
+/* ---- un téléphone ---- */
+.ecran{width:390px;min-height:844px;background:var(--nuit);position:relative;overflow:hidden;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.ecran.long{min-height:0}
+.haut{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:3px double #6b5d3c;background:linear-gradient(#13201b,#0b161d)}
+.logo{font-family:var(--titre);color:var(--or);font-size:17px;letter-spacing:.5px}
+.haut .club{flex:1;min-width:0;font-family:var(--etroit);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--craie)}
+.haut .club small{display:block;color:var(--craie2);font-weight:500;font-size:12px}
+.po{font-family:var(--etroit);font-weight:700;color:var(--or);font-size:17px}
+.ico{position:relative;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--trait);display:grid;place-items:center;font-size:17px}
+.ico i{position:absolute;top:-4px;right:-4px;background:var(--rouge);color:#fff;font-style:normal;font-family:var(--etroit);font-weight:700;font-size:12px;border-radius:9px;padding:0 5px}
+.corps{flex:1;padding:10px 12px 150px}
+/* barre du bas */
+.bas{position:absolute;left:0;right:0;bottom:0}
+.jouer{margin:0 12px 6px;background:var(--rouge);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 #8a1f12}
+.jouer b{font-family:var(--titre);font-size:19px;color:#fff;letter-spacing:.5px}
+.jouer small{display:block;color:#ffe2d8;font-size:12px}
+.jouer .pct{margin-left:auto;text-align:right;font-family:var(--etroit);font-weight:700;color:#fff;font-size:20px;line-height:1}
+.jouer .pct small{font-weight:500;font-size:11px}
+.nav{display:flex;background:#120d09;border-top:3px solid #3a3226}
+.nav span{flex:1;text-align:center;padding:7px 0 9px;font-family:var(--etroit);font-weight:700;font-size:12px;text-transform:uppercase;color:#8d8576}
+.nav span::before{content:attr(data-i);display:block;font-size:18px;margin-bottom:1px}
+.nav span.on{color:var(--or)}
+/* bandeau du courrier (une ligne) */
+.courrier{display:flex;align-items:center;gap:10px;background:var(--papier);color:var(--encre);border-radius:6px;padding:7px 10px;font-family:var(--serif);font-size:15px;box-shadow:0 2px 0 #b9ab86;margin-bottom:10px}
+.courrier img{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--encre)}
+.courrier .n{margin-left:auto;font-family:var(--etroit);font-weight:700;background:var(--rouge);color:#fff;border-radius:10px;padding:0 7px}
+/* affiche (papier) */
+.affiche{background:var(--papier);color:var(--encre);border-radius:6px;padding:10px 12px;box-shadow:0 3px 0 #b9ab86;margin-bottom:12px}
+.affiche .k{font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:12px;color:var(--encre2);border-bottom:3px double var(--encre);padding-bottom:3px;display:flex}
+.affiche .k span:last-child{margin-left:auto}
+.duel{display:flex;align-items:center;justify-content:space-between;margin:8px 0 6px;font-family:var(--serif);font-weight:700;font-size:19px}
+.duel .v{font-family:var(--etroit);font-size:14px;color:var(--encre2)}
+.blason{width:34px;height:40px;border-radius:4px 4px 17px 17px;display:inline-grid;place-items:center;color:#fff;font-family:var(--etroit);font-weight:700;vertical-align:middle;margin:0 6px}
+.eclaireur{font-family:var(--serif);font-size:15px;line-height:1.35;border-top:1px solid #c9bb95;padding-top:6px}
+.eclaireur em{color:#7a1a14;font-style:normal;font-weight:700}
+/* étapes (ardoise) */
+.etape{background:var(--ardoise);border:1px solid var(--trait);border-radius:8px;margin-bottom:10px;padding:10px 12px}
+.etape.ouverte{background:var(--ardoise2);border-color:#5d7166}
+.et-t{display:flex;align-items:center;gap:8px;font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:15px;color:var(--craie)}
+.et-t .num{width:22px;height:22px;border-radius:50%;border:2px solid var(--craie);display:grid;place-items:center;font-size:13px}
+.et-t .ok{width:22px;height:22px;border-radius:50%;background:var(--vert);color:#10220b;display:grid;place-items:center;font-size:14px}
+.et-t .alerte{width:22px;height:22px;border-radius:50%;background:var(--rouge);color:#fff;display:grid;place-items:center;font-size:14px}
+.et-t .val{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--ui);font-weight:700;color:var(--or);font-size:15px}
+.et-t .chev{color:var(--craie2)}
+.et-s{color:var(--craie2);font-size:14px;margin:4px 0 0 30px}
+.et-s b{color:var(--craie)}
+.et-s .bon{color:var(--vert)}.et-s .mal{color:#f09a86}
+/* disques */
+.disques{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.dq{width:58px;text-align:center;font-size:11px;color:var(--craie2)}
+.dq img{width:52px;height:52px;border-radius:50%;border:3px solid var(--c,#888);background:#0d1512;display:block;margin:0 auto 2px}
+.dq.on img{box-shadow:0 0 0 3px var(--or)}
+.recept{display:flex;gap:8px;margin-top:8px}
+.recept div{flex:1;border:2px dashed #5d7166;border-radius:10px;padding:6px 4px;text-align:center;font-size:12px;color:var(--craie2)}
+.recept div b{display:block;color:var(--craie);font-family:var(--etroit);font-size:13px;text-transform:uppercase}
+.roue{display:flex;justify-content:center;margin:8px 0}
+/* compo */
+.terrain{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.j{background:#0f1915;border:1px solid var(--trait);border-radius:8px;padding:5px 4px;text-align:center;font-size:12px;position:relative}
+.j img{width:40px;height:40px;border-radius:50%;display:block;margin:0 auto 2px;border:2px solid #6b5d3c}
+.j b{display:block;font-size:13px;color:var(--craie)}
+.j small{color:var(--craie2);font-family:var(--etroit);font-weight:700}
+.j.vide{border:2px dashed var(--rouge);color:#f09a86;display:grid;place-items:center;min-height:78px}
+.j .ord{position:absolute;top:3px;right:3px;font-size:13px}
+.banc{display:flex;gap:6px;margin-top:6px;align-items:center;font-size:12px;color:var(--craie2)}
+.banc img{width:30px;height:30px;border-radius:50%;border:1.5px solid #555}
+/* choix */
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg span{flex:1;text-align:center;padding:9px 0;border:1.5px solid #6d7d74;border-radius:8px;font-family:var(--etroit);font-weight:700;text-transform:uppercase;font-size:15px;color:var(--craie)}
+.seg span.on{background:var(--or);color:#1d1b18;border-color:var(--or)}
+.lien{color:var(--or);text-decoration:underline;font-size:14px}
+.btn2{display:inline-block;border:1.5px solid var(--craie);border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px}
+.chances{height:12px;border-radius:6px;overflow:hidden;display:flex;margin-top:4px}
+/* papier : boîte aux lettres */
+.lettres{background:var(--papier);color:var(--encre);margin:0;min-height:100%;padding:14px 14px 150px;font-family:var(--serif)}
+.lettres h2{font-family:var(--serif);font-size:26px;text-align:center;margin:0;border-bottom:3px double var(--encre);padding-bottom:4px}
+.lettres .ss{display:flex;justify-content:space-between;font-family:var(--etroit);font-weight:700;letter-spacing:1px;font-size:12px;text-transform:uppercase;color:var(--encre2);margin:4px 0 10px}
+.pli{border:1px solid #b8a77d;background:#f6f0de;border-radius:4px;padding:8px 10px;margin-bottom:8px;box-shadow:0 2px 0 #cdbf98}
+.pli .r{font-family:var(--etroit);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:1px;color:#7a1a14}
+.pli p{margin:2px 0 0;font-size:15px;line-height:1.3}
+.pli.lu{opacity:.62}
+.tampon{display:inline-block;border:2px solid #7a1a14;color:#7a1a14;transform:rotate(-4deg);font-family:var(--etroit);font-weight:700;padding:0 6px;font-size:12px;text-transform:uppercase}
+.btnp{display:inline-block;margin-top:6px;border:1.5px solid var(--encre);border-radius:6px;padding:4px 10px;font-family:var(--ui);font-weight:700;font-size:14px}
+.sous{display:flex;gap:6px;margin:0 0 10px}
+.sous span{flex:1;text-align:center;padding:7px 0;border-bottom:3px solid transparent;font-family:var(--etroit);font-weight:700;text-transform:uppercase;font-size:14px;color:var(--craie2)}
+.sous span.on{color:var(--craie);border-color:var(--or)}
+.ligne{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--trait);font-size:14px}
+.ligne img{width:34px;height:34px;border-radius:50%}
+.ligne .n{flex:1}
+.ligne .n small{display:block;color:var(--craie2);font-family:var(--etroit)}
+.pastille{font-family:var(--etroit);font-weight:700;border-radius:10px;padding:1px 8px;font-size:12px}
+/* planche de style */
+.planche{width:820px;background:var(--papier);color:var(--encre);border-radius:8px;padding:18px 22px;font-family:var(--serif)}
+.planche h2{margin:0 0 6px;border-bottom:3px double var(--encre)}
+.planche h3{font-family:var(--etroit);text-transform:uppercase;letter-spacing:1px;font-size:14px;margin:14px 0 6px;color:var(--encre2)}
+.nuancier{display:flex;gap:8px;flex-wrap:wrap}
+.nuancier div{width:92px;font-family:var(--etroit);font-size:12px}
+.nuancier i{display:block;height:44px;border-radius:6px;border:1px solid #0003;margin-bottom:3px}
+.typo div{margin:4px 0}
+.btns{display:flex;gap:12px;align-items:center;background:var(--ardoise);padding:12px;border-radius:8px}
+</style></head><body>
+
+<h1 class="doc">Wood Bowl — refonte ergonomique : maquettes fil de fer (largeur téléphone, 390 px)</h1>
+<p class="doc">Ces écrans sont des <b>esquisses</b> (rien n'est branché). Ils montrent l'ORDRE des choses et la direction visuelle : l'<b>ardoise</b> pour décider, le <b>papier</b> (celui de la gazette) pour lire. Les vrais chiffres, portraits et emblèmes du jeu restent ceux d'aujourd'hui.</p>
+
+<div class="rang">
+
+<!-- ================= A. MATCH, replié ================= -->
+<div><div class="ecran" id="m-match">
+ <div class="haut"><span class="logo">WB</span><span class="club">Les Gros Bras<small>Saison 1 · journée 8/10 · 2e</small></span><span class="po">141 po</span><span class="ico">✉<i>3</i></span><span class="ico">⚙</span></div>
+ <div class="corps">
+  <div class="courrier"><img src="../../../img/guide_barnabus.jpg" alt=""><span>Une lettre, 2 nouvelles, le défi « Rempart » 2/4</span><span class="n">3</span></div>
+  <div class="affiche"><div class="k"><span>Prochain match · à l'extérieur</span><span>Ligue des Tavernes</span></div>
+   <div class="duel"><span><span class="blason" style="background:#3a6fb0">G</span>Gros Bras <span class="v">2e</span></span><span class="v">contre</span><span>Groslard <span class="v">4e</span><span class="blason" style="background:#b0392e">G</span></span></div>
+   <div class="eclaireur"><b>L'éclaireur :</b> ils devraient jouer <em>Pressing</em> (2 fois sur ses 4 derniers matchs). À surveiller : <u>Ugluk Brise-Menton</u> 💀💀. <span class="lien" style="color:#7a1a14">Tout le rapport ›</span></div></div>
+  <div class="etape"><div class="et-t"><span class="num">1</span>Plan de jeu<span class="val">Contre-attaque</span><span class="chev">▾</span></div><div class="et-s"><span class="bon">Vous contrez leur Pressing (+6 %)</span> · à la pause : <b>Mur si on mène</b></div></div>
+  <div class="etape"><div class="et-t"><span class="alerte">!</span>Composition<span class="val" style="color:#f09a86">3 / 6</span><span class="chev">▾</span></div><div class="et-s">Il manque 3 titulaires. <span class="lien">Compléter comme le coach</span></div></div>
+  <div class="etape"><div class="et-t"><span class="num">3</span>Ordres<span class="val" style="color:var(--craie2)">aucun</span><span class="chev">▾</span></div><div class="et-s">Marquage, cibler, garde du corps, arbitre</div></div>
+  <div class="etape"><div class="et-t"><span class="ok">✓</span>Consigne<span class="val">Normal</span><span class="chev">▾</span></div><div class="et-s">Pas de prime · <span class="lien">promettre 25 po</span></div></div>
+  <p style="text-align:center;color:var(--craie2);font-size:13px;margin:12px 0 0">Tout en un écran : les quatre décisions se lisent d'un coup d'œil, chacune s'ouvre sur place.</p>
+ </div>
+ <div class="bas"><div class="jouer"><div><b>JOUER LA J8</b><small>Contre · 6/6 · normal</small></div><div class="pct">41 %<br><small>de victoire ›</small></div></div>
+  <div class="nav"><span class="on" data-i="⚔">Match</span><span data-i="👥">Effectif</span><span data-i="📰">Gazette</span><span data-i="🏆">Ligue</span><span data-i="🛡">Club</span></div></div>
+</div><p class="leg"><b>A. Match (replié).</b> L'ordre suit la décision : <b>qui on affronte</b> (papier : affiche + éclaireur) → ① plan → ② compo → ③ ordres → ④ consigne → <b>Jouer</b>. Chaque étape dit en une ligne ce qui est choisi ; une pastille rouge dit où agir. Les nouvelles, la lettre, le défi et les conseils sont dans <b>une seule ligne</b> (le courrier ✉), qui ouvre la boîte aux lettres. « Vos chances » passe DANS le bouton Jouer.</p></div>
+
+<!-- ================= B. MATCH, plan ouvert ================= -->
+<div><div class="ecran" id="m-plan">
+ <div class="haut"><span class="logo">WB</span><span class="club">Les Gros Bras<small>Saison 1 · journée 8/10 · 2e</small></span><span class="po">141 po</span><span class="ico">✉<i>3</i></span><span class="ico">⚙</span></div>
+ <div class="corps">
+  <div class="affiche" style="padding:6px 10px"><div class="duel" style="margin:0;font-size:16px"><span>Gros Bras</span><span class="v">contre</span><span>Groslard · <em style="color:#7a1a14;font-style:normal">Pressing ?</em></span></div></div>
+  <div class="etape ouverte"><div class="et-t"><span class="num">1</span>Plan de jeu<span class="val">Contre-attaque</span><span class="chev">▴</span></div>
+   <div class="roue"><svg width="230" height="190" viewBox="0 0 230 190"><g fill="none" stroke="#ece6d6" stroke-width="1.5" stroke-dasharray="4 4"><circle cx="115" cy="95" r="70"/></g>
+    <g font-family="Barlow Condensed" font-size="11" fill="#ece6d6" text-anchor="middle">
+    <circle cx="115" cy="25" r="20" fill="#0d1512" stroke="#7fbf63" stroke-width="3"/><text x="115" y="58">Au sol</text>
+    <circle cx="182" cy="74" r="22" fill="#0d1512" stroke="#4f8fd0" stroke-width="4"/><circle cx="182" cy="74" r="26" stroke="#f5c518" stroke-width="2" fill="none"/><text x="182" y="110">NOUS</text>
+    <circle cx="157" cy="155" r="20" fill="#0d1512" stroke="#d9412b" stroke-width="3"/><text x="157" y="186">EUX ?</text>
+    <circle cx="73" cy="155" r="20" fill="#0d1512" stroke="#e0b52c" stroke-width="3"/><text x="73" y="186">Aérien</text>
+    <circle cx="48" cy="74" r="20" fill="#0d1512" stroke="#999" stroke-width="3"/><text x="48" y="108">Mur</text>
+    <path d="M175 98 L160 132" stroke="#7fbf63" stroke-width="3" marker-end="url(#f)"/></g>
+    <defs><marker id="f" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#7fbf63"/></marker></defs></svg></div>
+   <div class="et-s" style="margin:0"><span class="bon">Contre bat Pressing (+6 %).</span> Glissez un disque sur la roue, ou sur « à la pause ».</div>
+   <div class="disques">
+    <div class="dq on" style="--c:#4f8fd0"><img src="../../../img/embl/contre.webp" alt="">Contre</div>
+    <div class="dq" style="--c:#4f8fd0"><img src="../../../img/embl/ombres.webp" alt="">Ombres</div>
+    <div class="dq" style="--c:#7fbf63"><img src="../../../img/embl/sol.webp" alt="">Au sol</div>
+    <div class="dq" style="--c:#d9412b"><img src="../../../img/embl/pressing.webp" alt="">Pressing</div>
+    <div class="dq" style="--c:#e0b52c"><img src="../../../img/embl/aerien.webp" alt="">Aérien</div>
+    <div class="dq" style="--c:#999"><img src="../../../img/embl/mur.webp" alt="">Mur</div>
+   </div>
+   <div class="et-t" style="font-size:13px;margin-top:6px">À la pause <span class="val" style="font-size:12px;color:var(--craie2)">(avant : dans « Ordres avancés »)</span></div>
+   <div class="recept"><div><b>On mène</b><img src="../../../img/embl/mur.webp" alt="" width="30" style="border-radius:50%"></div><div><b>À égalité</b>—</div><div><b>On est mené</b>—</div></div>
+   <p style="margin:8px 0 0;font-size:13px"><span class="lien">Mes consignes permanentes</span> · <span class="lien">Album 3/22</span> · <span class="lien">Qui bat qui ?</span></p>
+  </div>
+  <div class="etape"><div class="et-t"><span class="alerte">!</span>Composition<span class="val" style="color:#f09a86">3 / 6</span><span class="chev">▾</span></div></div>
+  <div class="etape"><div class="et-t"><span class="num">3</span>Ordres<span class="val" style="color:var(--craie2)">aucun</span><span class="chev">▾</span></div></div>
+  <div class="etape"><div class="et-t"><span class="ok">✓</span>Consigne<span class="val">Normal</span><span class="chev">▾</span></div></div>
+ </div>
+ <div class="bas"><div class="jouer"><div><b>JOUER LA J8</b><small>Contre · 3/6 · normal</small></div><div class="pct">41 %<br><small>de victoire ›</small></div></div>
+  <div class="nav"><span class="on" data-i="⚔">Match</span><span data-i="👥">Effectif</span><span data-i="📰">Gazette</span><span data-i="🏆">Ligue</span><span data-i="🛡">Club</span></div></div>
+</div><p class="leg"><b>B. Étape ① ouverte.</b> La roue, les disques ET les trois réceptacles de la pause vivent ensemble (aujourd'hui, la mi-temps existe à deux endroits). Une seule étape ouverte à la fois : ouvrir la ② referme la ①, l'écran ne s'allonge jamais de 3 hauteurs.</p></div>
+
+<!-- ================= C. MATCH, compo + ordres ouverts ================= -->
+<div><div class="ecran" id="m-compo">
+ <div class="haut"><span class="logo">WB</span><span class="club">Les Gros Bras<small>Saison 1 · journée 8/10 · 2e</small></span><span class="po">141 po</span><span class="ico">✉<i>3</i></span><span class="ico">⚙</span></div>
+ <div class="corps">
+  <div class="etape"><div class="et-t"><span class="ok">✓</span>Plan de jeu<span class="val">Contre-attaque</span><span class="chev">▾</span></div></div>
+  <div class="etape ouverte"><div class="et-t"><span class="num">2</span>Composition<span class="val">6 / 6</span><span class="chev">▴</span></div>
+   <div class="terrain">
+    <div class="j"><img src="../../../img/humain1.jpg" alt=""><b>Héloïse</b><small>COG 53 · ⚡67</small><span class="ord">🎯</span></div>
+    <div class="j"><img src="../../../img/humain2.jpg" alt=""><b>Arnoul</b><small>COU 58 · ⚡67</small></div>
+    <div class="j"><img src="../../../img/humain3.jpg" alt=""><b>Gudule</b><small>PAS 57 · ⚡64</small><span class="ord">🛡</span></div>
+    <div class="j"><img src="../../../img/humain4.jpg" alt=""><b>Clotilde</b><small>COG 55 · ⚡59</small></div>
+    <div class="j"><img src="../../../img/humain5.jpg" alt=""><b>Frédégonde</b><small>COG 55 · ⚡81</small></div>
+    <div class="j"><img src="../../../img/elfe1.jpg" alt=""><b>Xulian</b><small>COG 57 · ⚡67</small></div>
+   </div>
+   <div class="banc">Banc :<img src="../../../img/humain6.jpg" alt=""><img src="../../../img/gobelin1.jpg" alt=""><img src="../../../img/elfe2.jpg" alt=""><img src="../../../img/gobelin2.jpg" alt=""><span class="lien" style="margin-left:auto">Effectif complet ›</span></div>
+   <div class="et-s" style="margin:6px 0 0">Touchez deux joueurs pour les échanger. Le coach a rempli les places vides.</div>
+  </div>
+  <div class="etape ouverte"><div class="et-t"><span class="num">3</span>Ordres<span class="val">2 actifs</span><span class="chev">▴</span></div>
+   <div class="ligne"><span>🎯</span><span class="n">Héloïse <b>cible</b> Ugluk Brise-Menton<small>cogneuse → leur meilleur passeur</small></span><span class="lien">changer</span></div>
+   <div class="ligne"><span>🛡</span><span class="n">Gudule est <b>protégé</b> par Clotilde<small>garde du corps</small></span><span class="lien">changer</span></div>
+   <div class="ligne"><span>👁</span><span class="n">Marquage : personne</span><span class="lien">choisir</span></div>
+   <div class="ligne" style="border:0"><span>⚖</span><span class="n">Arbitre : honnête</span><span class="lien">soudoyer (15 po)</span></div>
+  </div>
+  <div class="etape"><div class="et-t"><span class="ok">✓</span>Consigne<span class="val">Normal</span><span class="chev">▾</span></div></div>
+ </div>
+ <div class="bas"><div class="jouer"><div><b>JOUER LA J8</b><small>Contre · 6/6 · 2 ordres · normal</small></div><div class="pct">44 %<br><small>de victoire ›</small></div></div>
+  <div class="nav"><span class="on" data-i="⚔">Match</span><span data-i="👥">Effectif</span><span data-i="📰">Gazette</span><span data-i="🏆">Ligue</span><span data-i="🛡">Club</span></div></div>
+</div><p class="leg"><b>C. Compo et ordres, juste sous le plan.</b> La composition du match se règle SUR l'écran du match (6 titulaires + banc), sans changer d'onglet. Les ordres « cibler / garde du corps » s'affichent comme de petites icônes sur les cartes des joueurs concernés : on voit QUI fait QUOI.</p></div>
+
+<!-- ================= D. BOITE AUX LETTRES ================= -->
+<div><div class="ecran" id="m-courrier">
+ <div class="haut"><span class="logo">WB</span><span class="club">Le courrier du vestiaire<small>journée 8</small></span><span class="ico">✕</span></div>
+ <div class="lettres">
+  <h2>Le courrier du vestiaire</h2><div class="ss"><span>Saison 1 · journée 8</span><span>3 nouveaux</span></div>
+  <div class="pli"><span class="r">À régler · lettre</span> <span class="tampon">Réponse attendue</span><p><b>Un mercenaire à louer.</b> Hugo le Terrible propose ses services pour 3 matchs…</p><span class="btnp">Lire et répondre</span></div>
+  <div class="pli"><span class="r">Défi de la saison</span><p>« Le Rempart » : <b>2 / 4</b> matchs à 1 but encaissé ou moins (+25 po).</p></div>
+  <div class="pli"><span class="r">Nouvelles</span><p>⚡ Comptes à régler avec Groslard · 🔥 Défi d'honneur proposé · 🍺 La taverne : parier sur l'autre match</p></div>
+  <div class="pli lu"><span class="r">Le conseil de Barnabus</span><p>« Contre des durs à cuire, restez Normal. »</p></div>
+  <div class="pli lu"><span class="r">Coupe du Gourdin</span><p>Match de coupe juste après la journée.</p></div>
+  <p style="font-size:13px;color:var(--encre2);text-align:center">Ce qui demande une action est en haut ; le reste se lit quand on veut. Rien ici n'empêche de jouer.</p>
+ </div>
+</div><p class="leg"><b>D. La boîte aux lettres.</b> Tout ce qui « arrive » (lettre, nouvelles, défi, taverne, conseils de Barnabus, coupe, missions) a enfin UNE place, en papier comme la gazette. L'enveloppe ✉ du haut porte le nombre de nouveautés. Les alertes qui bloquent le match (compo incomplète…) restent à leur étape.</p></div>
+
+<!-- ================= E. EFFECTIF ================= -->
+<div><div class="ecran" id="m-effectif">
+ <div class="haut"><span class="logo">WB</span><span class="club">Les Gros Bras<small>Effectif · 10 / 14</small></span><span class="po">141 po</span><span class="ico">✉<i>3</i></span><span class="ico">⚙</span></div>
+ <div class="corps">
+  <div class="sous"><span class="on">Joueurs</span><span>Entraînement</span><span>Recruter</span></div>
+  <div class="et-t" style="font-size:13px;color:var(--craie2)">Titulaires · banc · réserve</div>
+  <div class="ligne"><img src="../../../img/humain1.jpg" alt=""><span class="n">Héloïse Trois-Doigts<small>COG · 53 · forme 67</small></span><span class="pastille" style="background:#7fbf63;color:#111">VIT</span></div>
+  <div class="ligne"><img src="../../../img/humain2.jpg" alt=""><span class="n">Arnoul Sans-Peur<small>COU · 58 · forme 67</small></span><span class="pastille" style="background:#7fbf63;color:#111">VIT</span></div>
+  <div class="ligne"><img src="../../../img/humain3.jpg" alt=""><span class="n">Gudule<small>PAS · 57 · forme 64</small></span><span class="pastille" style="background:#e0b52c;color:#111">ADR</span></div>
+  <div class="ligne" style="opacity:.55"><img src="../../../img/humain4.jpg" alt=""><span class="n">Sidonie<small>COU · blessée 1 j</small></span><span class="pastille" style="background:#7a1a14;color:#fff">SOINS</span></div>
+  <div class="ligne"><img src="../../../img/gobelin1.jpg" alt=""><span class="n">Bofur<small>PAS · réserve</small></span><span class="pastille" style="border:1px solid #888">réserve</span></div>
+  <p class="et-s" style="margin:10px 0">L'entraînement de chacun se lit sur sa ligne (pastille) ; l'onglet Entraînement sert à changer de mode.</p>
+  <div class="etape"><div class="et-t">Bonus d'équipe<span class="val">+7 % att · +16 % déf</span></div></div>
+  <div class="etape"><div class="et-t">Stage de cohésion<span class="val" style="color:var(--craie2)">12–18 po</span></div></div>
+ </div>
+ <div class="bas"><div class="nav"><span data-i="⚔">Match</span><span class="on" data-i="👥">Effectif</span><span data-i="📰">Gazette</span><span data-i="🏆">Ligue</span><span data-i="🛡">Club</span></div></div>
+</div><p class="leg"><b>E. Effectif.</b> Les gens : joueurs (titulaires, banc, réserve, fiches), entraînement, recrutement (marché, enchères, chineur, échanges). Le match n'y est plus mélangé ; le bouton Jouer n'y apparaît pas (on revient à l'onglet Match).</p></div>
+
+<!-- ================= F. LIGUE (en ligue entre amis) ================= -->
+<div><div class="ecran" id="m-ligue">
+ <div class="haut"><span class="logo">WB</span><span class="club">La Ligue « HEIN?! »<small>Saison 1 · J9/14 · match lundi 20 h</small></span><span class="ico">✉<i>1</i></span><span class="ico">⚙</span></div>
+ <div class="corps">
+  <div class="sous"><span class="on">Résultats</span><span>Classement</span><span>Coupe</span><span>Amis</span></div>
+  <div class="affiche"><div class="k"><span>Journée 8 · résultats</span><span>la gazette est sortie</span></div>
+   <div class="ligne" style="border-color:#c9bb95"><span class="n"><b>Sylvebrune 1 – 3 Gros Bras</b></span><span class="lien" style="color:#7a1a14">Lire</span></div>
+   <div class="ligne" style="border-color:#c9bb95"><span class="n">FC Hugo 3 – 0 Nuitamère</span><span>😂 👏</span></div>
+   <div class="ligne" style="border-color:#c9bb95"><span class="n">Trouvase 2 – 1 FC Léa</span><span>🔥</span></div>
+   <div class="ligne" style="border:0"><span class="n">Groslard 0 – 0 Barbefer</span></div></div>
+  <div class="etape"><div class="et-t">La tribune des coachs<span class="val" style="color:var(--craie2)">2 messages</span></div></div>
+  <div class="etape"><div class="et-t">Calendrier<span class="val" style="color:var(--craie2)">clôture du mercato dim. 21 h</span></div><div class="et-s"><span class="lien">Ajouter à mon agenda</span></div></div>
+  <div class="etape"><div class="et-t">Commissaire<span class="val" style="color:var(--craie2)">Juju</span></div><div class="et-s">Lancer, pause, sauvegardes (visible seulement par lui)</div></div>
+ </div>
+ <div class="bas"><div class="nav"><span data-i="⚔">Match</span><span data-i="👥">Effectif</span><span data-i="📰">Gazette</span><span class="on" data-i="🏆">Ligue</span><span data-i="🛡">Club</span></div></div>
+</div><p class="leg"><b>F. Ligue entre amis.</b> Plus de « deuxième appli » autour du club : la coquille de la ligue (Les matchs, Membres, Commissaire, Guide) devient l'onglet <b>Ligue</b> de la barre du bas. Les résultats sont des lignes ; le récit complet est dans la gazette (aujourd'hui il est recopié en entier : 2 600 px).</p></div>
+
+</div>
+
+<h1 class="doc" style="margin-top:40px">Planche de style proposée</h1>
+<div class="planche" id="m-style">
+ <h2>Le tableau noir et le papier</h2>
+ <p>La gazette marche parce qu'elle a <b>une matière</b> (le papier), <b>une voix</b> (le serif Alegreya, les petites capitales, les filets doubles, les tampons) et <b>une hiérarchie</b> claire (titre, chapeau, texte). On applique la même recette au reste du jeu, avec une seconde matière pour les décisions : l'ardoise du vestiaire.</p>
+ <h3>Couleurs (6 rôles, pas plus)</h3>
+ <div class="nuancier">
+  <div><i style="background:#0b161d"></i>Nuit (fond)</div><div><i style="background:#17231f"></i>Ardoise (décider)</div><div><i style="background:#efe7d2"></i>Papier (lire)</div>
+  <div><i style="background:#f5c518"></i>Or = ce qui est CHOISI</div><div><i style="background:#d9412b"></i>Rouge = à régler / JOUER</div><div><i style="background:#7fbf63"></i>Vert = avantage</div>
+ </div>
+ <p style="font-size:14px">Aujourd'hui l'or sert à la fois aux titres, aux boutons, aux liens, à l'onglet choisi et aux chiffres : l'œil ne sait plus où aller. Règle proposée : <b>l'or ne marque que le choix en cours</b>.</p>
+ <h3>Quatre polices (aujourd'hui une quinzaine chargées)</h3>
+ <div class="typo">
+  <div style="font-family:var(--titre);font-size:26px">JOUER · 3 – 1</div><div style="font-size:13px">Bowlby One : logo, score, bouton Jouer. Rien d'autre.</div>
+  <div style="font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:18px">Plan de jeu · Composition · 73 FOR</div><div style="font-size:13px">Barlow Condensed : titres d'étapes, étiquettes, chiffres.</div>
+  <div style="font-family:var(--ui);font-size:16px">Alegreya Sans : les boutons, les listes, l'interface.</div>
+  <div style="font-family:var(--serif);font-size:16px;font-style:italic">Alegreya : ce qui a une voix — gazette, Barnabus, éclaireur, lettres.</div>
+ </div>
+ <h3>Trois boutons (aujourd'hui 19 styles sur l'écran du match)</h3>
+ <div class="btns"><span class="jouer" style="margin:0"><b>JOUER</b></span><span class="seg" style="margin:0;width:220px"><span class="on">Normal</span><span>Brutal</span></span><span class="lien">un lien</span></div>
+ <h3>Titres</h3>
+ <p style="font-size:14px">Un seul modèle de titre d'étape (numéro dans un rond de craie + petites capitales + valeur choisie à droite). Les « grands titres italiques » (PHILOSOPHIE DU CLUB, CHOISISSEZ UN SPONSOR) et les titres à barre jaune sont remplacés par ce modèle.</p>
+</div>
+</body></html>
