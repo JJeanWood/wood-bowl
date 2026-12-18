@@ -101,3 +101,37 @@ Chiffres à la J13 : ils bougeront un peu d'ici l'intersaison.
 - Mythril après 4 saisons : environ 1 % en ligue neuve (cible 2-5 %), 5 % dans la vraie ligue (des joueurs déjà forts). Pour plus de mythril : `PROG_K.haut` plus doux (par ex. [[85,.85],[90,.7]]).
 - Pépite garantie du marché de ligue désormais à 80 (cadre or) au lieu de 72 : plus forte en début de ligue neuve.
 - Outils : `PK='{"base":1.8}' CK='{"max":95}' node labo10/mesure_cadres.js . 6 fichier.json` pour essayer d'autres réglages sans toucher au code ; `AGE=27` pour une cohorte plus large.
+
+## Étape 0 de la MAJ inter saison 1-2 (18/12, Juju : « assouplis un peu et vise 3 % » de mythril)
+Constat : avec le réglage du 18/12, ~1 % de mythril (note au poste ≥ 90) après 4 saisons d'une ligue neuve. Adoucir seulement `PROG_K.haut` ne change presque rien
+(essais : haut .9/.75, .95/.85, 1/.9 → 0,4 à 0,8 %) : ce qui bloque, c'est le ralentissement près du plafond (`PROG_K.ref` = 20 derniers points) et la marge des meilleurs potentiels.
+
+**Réglage retenu** (`moteur.js`) :
+- `PROG_K.ref` 20 → **9** : seuls les 9 derniers points avant le plafond ralentissent (avant : les 20 derniers) ;
+- `PROG_K.haut` [[85, ,8], [90, ,6]] → **[[90, ,85]]** : plus de frein à 85, un frein léger à 90 ;
+- `CAP_K.tiers` : prometteurs [38, 48] → **[40, 50]**, pépites [46, 56] → **[50, 60]** (les autres inchangés).
+- Rien d'autre ne bouge : plafond absolu 95, cadres 50/60/70/80/90, gains au plus +4, `PROG_K.on`.
+
+Essais (ligue de 8 clubs, mythril en fin de saison 4, 6 à 8 ligues par essai ; le bruit d'un essai à l'autre est d'environ ±1 point) :
+| Essai | Mythril S4 |
+|---|---|
+| réglage du 18/12 | 1,0 % |
+| haut adouci seul | 0,4 – 0,8 % |
+| tiers relevés seuls, ou + `tete`/`teteMin` | 0,3 – 0,8 % |
+| ref 12 | 2,5 % |
+| ref 10 + haut adouci | 2,1 – 2,4 % |
+| ref 10 + tiers relevés + haut [90, ,85] | 2,8 % |
+| ref 8 (idem) | 5,9 % (trop) |
+| **ref 9 + tiers relevés + haut [90, ,85] (retenu)** | **3,1 %** (24 parties, `mesure_cadres_mythril3.txt`) |
+
+Mesure finale (`node labo10/mesure_cadres.js . 24 <fichier de ligue>` → `labo10/mesure_cadres_mythril3.txt`) :
+| Ligue de 8 clubs (12 ligues × 4 saisons) | Bois | Fer | Bronze | Argent | Or | Mythril | Note max |
+|---|---|---|---|---|---|---|---|
+| Fin saison 1 | 1,4 % | 16,2 % | 48,9 % | 30,7 % | 2,8 % | **0** | 86 |
+| Fin saison 2 | 0,3 % | 5,1 % | 27,3 % | 50,7 % | 16,5 % | 0,1 % | 91 |
+| Fin saison 3 | 1,3 % | 5,3 % | 20,1 % | 43,8 % | 28,1 % | 1,5 % | 94 |
+| Fin saison 4 | 2,2 % | 5,3 % | 18,4 % | 37,8 % | 33,2 % | **3,1 %** | 94 |
+- Presque personne après une saison (0 mythril, 2,8 % d'or) ; aucune note de joueur normal au-dessus de 95.
+- Gains par séance (ligue) : +1 41 %, +2 50 %, +3 7 %, +4 1 % (avant : +1 58 %, +2 37 %, +3 5 %). La cohorte de départ gagne +11,5 en saison 1 (avant +10,7) et +21,1 en 4 saisons (avant +22,3 en 4 saisons avec plus de marge restante : la marge au poste restante tombe à 1,2 en fin de saison 4, contre 3,2).
+- Solo (24 parties) : cohorte +6,8 / +4,9 / +2,6 / +0,0 par saison ; or 7,6 % en fin de saison 4, pas de mythril (le solo reste plus lent : 10 journées, division 4).
+- La vraie ligue « HEIN?! » (bascule puis 3 saisons) : mythril 0 → 4 % (saison 2) → 12 % (saisons 3-4), note max 93 : c'est une ligue déjà avancée (25 % de mythril sur l'ancienne échelle avant la bascule), ses meilleurs joueurs retrouvent le haut de l'échelle en 2 à 3 saisons.

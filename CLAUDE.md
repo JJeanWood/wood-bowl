@@ -60,6 +60,10 @@ Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; au
 - Étape 6 (18/12, décision de Juju « monter plus haut, pas plus lentement ») : CADRES de dizaine en dizaine (fer 50, bronze 60, argent 70, or 80, mythril 90+ ; `CADRES`, `minCadre`) ; plafonds `CAP_K` (max 95 pour un joueur normal, marge selon le potentiel/l'âge/la hauteur, `poserPlafonds`, `bornerJoueur`) ; vitesse `PROG_K` (base 1,6, ralenti sur les 20 derniers points et au-dessus de 85/90, solo ×1,6, max +4 ; `PROG_K.on` gardé ; `conseilEntr` vise la note au poste) ; `COEF_CADRE` recalé, pépite de ligue à 80 ; joueurs d'avant relevés UNE fois sans toucher aux notes (`releverPlafonds`, `p.capV2`, dans `migrer` et au serveur) + brève « nouvelle échelle des cadres » une fois (`BREVE_ECHELLE`, `S.annonceEchelle`). Vraie ligue : 47 joueurs sur 63 changent de cadre au passage (plus aucun mythril), Juju doit l'annoncer. `labo10/progression.md`, `labo10/mesure_cadres.js`, test `test_cadres.js`.
 - Juju (17/12) : consignes Normal/Brutal/Prudent sans cycle (identités, pas de pierre-feuille-ciseaux) ; méta à diversifier sur plus d'axes ; stratégies à glisser du doigt (jetons, son, vibration) ; vampires comme idée de joueurs ; pas de « mercato coup de poker ».
 
+### Lot du 18/12 (Juju : « tout ce qui a été décidé mais pas encore codé ») — branche `labo-10`, un commit par étape
+Toute la suite : `bash multijoueur/tous_les_tests.sh [fichier de ligue]` (tests du lot dans la variable `MAJ` du script).
+- Étape 0 : mythril un peu moins rare (~3 % après 4 saisons d'une ligue neuve, 0 après 1 saison, max 94) : `PROG_K.ref` 20 → 9, `PROG_K.haut` [[90,.85]], `CAP_K.tiers` prometteurs [40,50] et pépites [50,60] — `labo10/progression.md` (étape 0), `labo10/mesure_cadres_mythril3.txt`.
+
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
 - `ligue.js` : ligue entre amis (draft, enchères, marché commun, ordres, pilote automatique, vue de chaque joueur). Utilisé par le serveur ; pas chargé par `index.html`.

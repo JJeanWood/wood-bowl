@@ -297,7 +297,7 @@ const etoilesPot=m=>m<=CAP_K.etoiles[0]?1:m<=CAP_K.etoiles[1]?2:m<=CAP_K.etoiles
    et de la hauteur déjà atteinte : plus une note est haute, moins il reste à gagner (× (100 − note) / CAP_K.tete, au moins × CAP_K.teteMin).
    Les joueurs d'avant (sans p.capV2) sont relevés une fois par releverPlafonds : + CAP_K.migr selon l'âge, même réduction en hauteur, sans toucher aux notes.
    Mesures : labo10/progression.md, labo10/mesure_cadres.js. */
-const CAP_K={max:95,tiers:[[16,24,20],[30,40,45],[38,48,25],[46,56,10]],jeune:6,vedette:8,tete:70,teteMin:.5,
+const CAP_K={max:95,tiers:[[16,24,20],[30,40,45],[40,50,25],[50,60,10]],jeune:6,vedette:8,tete:70,teteMin:.5,
   age:[[22,1],[25,1],[27,.85],[29,.6],[99,.4]],migr:[[22,28],[25,22],[27,16],[29,8],[99,3]],etoiles:[11,18,24,30],valeur:6};
 const horsEchelle=p=>!!(p&&(p.leg||p.divin||p.mythe||p.krom));
 const capMax=p=>horsEchelle(p)?99:CAP_K.max;
@@ -1030,7 +1030,9 @@ const FATIGUE={match:14,nain:12,recup:12};
 /* 18/12 (décision de Juju : « monter plus haut, pas plus lentement ») : vitesse rendue proche de l'ancienne (base 1,5 → PROG_K.base), même forme des gains
    (surtout +1/+2/+3, +4 rare, jamais +8) ; rendements décroissants près du plafond (reste / ref) ET en haut de l'échelle (PROG_K.haut : une note déjà
    très haute monte moins vite) ; le solo (saisons de 10 journées) a son coefficient PROG_K.solo. */
-const PROG_K={on:true,base:1.6,ref:20,max:4,solo:1.6,haut:[[85,.8],[90,.6]],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
+/* 18/12 (MAJ inter saison 1-2, étape 0, décision de Juju : « vise 3 % de mythril ») : ref 20 → 9 (seuls les 9 derniers points avant le plafond ralentissent),
+   haut adouci ([85,.8],[90,.6] → [90,.85]) ; et CAP_K.tiers des prometteurs/pépites relevés ([38,48]→[40,50], [46,56]→[50,60]). Mesures : labo10/progression.md (étape 0). */
+const PROG_K={on:true,base:1.6,ref:9,max:4,solo:1.6,haut:[[90,.85]],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
 /* le gain attendu d'une séance (sans le parrain, tiré au hasard) */
 function attenteEntr(T,p,k,reste,g){const K=PROG_K;if(reste<=0)return 0;
   let e=K.base*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0);

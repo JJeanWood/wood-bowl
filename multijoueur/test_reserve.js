@@ -33,5 +33,5 @@ ok(grogne>0,'un joueur trop longtemps en réserve râle');
   E.appliquerOrdres(L,A,{titulaires:ids.slice(0,6),banc:ids.slice(6,13),reserve:[]});ok(A.joueurs.filter(p=>p.reserve).length===3&&E.onzeDe(A).reste.length===4,'ligue : banc trop long, le surplus descend en réserve');
   E.appliquerOrdres(L,A,{titulaires:ids.slice(0,6),banc:[],reserve:ids.slice(6,13)});ok(A.joueurs.filter(p=>p.reserve).length===4,'ligue : 4 en réserve au plus')}
 /* sauvegarde d'avant (sans réserve) */
-{const o=E.migrer(JSON.parse(JSON.stringify(S)));ok(o&&o.teams[0].joueurs.length===14,'la sauvegarde se recharge')}
+{const n=S.teams[0].joueurs.length;const o=E.migrer(JSON.parse(JSON.stringify(S)));ok(o&&o.teams[0].joueurs.length===n&&n>=13,'la sauvegarde se recharge ('+n+' joueurs)')}
 console.log(err?err+' erreur(s)':'OK : réserve');process.exit(err?1:0);
