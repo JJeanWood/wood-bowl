@@ -687,6 +687,16 @@ async function geste(g,apres){
 const horaire=()=>{const h=(LG.L.etat.horaires)||{};return LG.L.phase==='pause'?'la ligue est en pause':LG.L.phase==='inter'?'reprise '+quand(h.reprise):'coup d\'envoi '+quand(h.match)};
 window.LigueSolo={
   marche:()=>'<section class="bloc lg">'+vueMercato()+'</section>',
+  /* 19/12 (navigation en 5 onglets) : l'onglet Ligue du club reprend les écrans de la « coquille » (Les matchs, Membres, Commissaire, Guide) */
+  coquilleOnglets(){const L=LG.L;if(!L)return[];const o=[['lg-matchs','Les matchs'],['lg-membres','Membres']];if(estAdjoint())o.push(['lg-commissaire','Commissaire']);o.push(['lg-guide','Guide'+(guideLu()?'':' ★')]);return o},
+  coquille(k){const L=LG.L;if(!L)return'';let h='';
+    if(k==='lg-matchs')h=blocAvis().replace(/<div class="avis info"><span>La ligue est en pause[^]*?<\/div>/,'')+etatSaison()+vueMatchs();
+    else if(k==='lg-membres')h=vueMembres();
+    else if(k==='lg-commissaire')h=estAdjoint()?vueCommissaire():'';
+    else if(k==='lg-guide'){h=vueGuideLigue();marquerGuide()}
+    return'<section class="bloc lg lg-club">'+h+'</section>'},
+  mercatoOuvert(){try{const E=LG.L&&LG.L.etat,moi=monEquipe();if(!E||!moi)return false;const lot=(LG.vue&&LG.vue.marche)||[];
+    return(!!(E.encheres&&E.encheres.tour)&&lot.length>0)||(E.propEch||[]).some(e=>e.vers===moi.id)}catch(e){return false}},
   /* LABO (13/12, lot 4) : un geste de gestion venu des écrans du solo (paris, pronostics, déclarations, pactes, vote, bilan) */
   geste(g,apres){geste(g,apres)},
   reelId(id){const m=monEquipe(),k=m?m.id:0;return id===k?0:id===0?k:id},

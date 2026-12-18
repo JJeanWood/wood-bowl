@@ -64,6 +64,9 @@ async def main():
             if 'acc' not in sel:
                 b = await pg.query_selector('[data-l="accPasser"]')
                 if b: ACCUEIL_VU.append(1); await b.click(); await pg.wait_for_timeout(200)
+            # 19/12 (navigation en 5 onglets) : le Marché est dans l'onglet Effectif → Recruter
+            if (sel.endswith('[data-act="vue"][data-v="marche"]') or 'vestiaire:equipe' in sel or 'vestiaire:entr' in sel) and not await pg.locator(sel).count() and await pg.locator('nav [data-v="effectif"]').count():
+                await pg.click('nav [data-v="effectif"]'); await pg.wait_for_timeout(250)
             await pg.click(sel); await pg.wait_for_timeout(250)
         # --- u0 crée la ligue
         await clic('[data-act="ecran"][data-v="multi"]')
@@ -133,6 +136,8 @@ async def main():
             if b: ACCUEIL_VU.append(1); await b.click(); await pg.wait_for_timeout(200)
             b = await pg.query_selector('.lettre [data-act="evtPlusTard"]')
             if b: await b.click(); await pg.wait_for_timeout(150)
+            if await pg.locator(sel).count() == 0 and ('basculeJ' in sel or 'fiche' in sel) and await pg.locator('nav [data-v="effectif"]').count():
+                await pg.click('nav [data-v="effectif"]'); await pg.wait_for_timeout(250)  # 19/12 : l'équipe est dans l'onglet Effectif
             if await pg.locator(sel).count() == 0:
                 for v in await pg.evaluate("[...document.querySelectorAll('[data-act=sous]')].map(b=>b.dataset.v)"):
                     if await pg.locator('[data-act="sous"][data-v="%s"]' % v).count():
@@ -188,6 +193,13 @@ async def main():
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
             if v == 'legendes' and not await pg.locator('[data-act="vue"][data-v="legendes"]').count(): await clic('[data-act="sous"][data-v="ligue:legendes"]'); continue  # Labo : les Légendes sont dans Ligue
             await clic('[data-act="vue"][data-v="%s"]' % v)
+        # 19/12 : navigation en 5 onglets ; l'onglet Ligue du club reprend Les matchs, Membres, Commissaire, Guide
+        verifier(await pg.locator('nav.onglets button').count() == 5, 'barre du bas en 5 onglets')
+        await clic('nav [data-act="vue"][data-v="ligue"]'); await clic('[data-act="sous"][data-v="ligue:lg-matchs"]'); await pg.wait_for_timeout(500)
+        verifier(await pg.locator('.lg-club').count() == 1 and await pg.locator('nav.onglets').count() == 1, 'Les matchs dans l\'onglet Ligue du club')
+        await clic('[data-act="sous"][data-v="ligue:lg-commissaire"]'); await pg.wait_for_timeout(300)
+        verifier('sauvegardes de la ligue' in (await txt()).lower(), 'Commissaire dans l\'onglet Ligue du club'); await pg.screenshot(path=SORTIE + '/ecran_nav5_commissaire.png')
+        await clic('[data-act="sous"][data-v="ligue:classement"]')
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
         await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
@@ -255,7 +267,7 @@ async def main():
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.heure") == 20, 'heure du coup d\'envoi réglée à 20 h')
         await pg.select_option('[data-sel="reg:mode"]', 'valid'); await pg.wait_for_timeout(500)
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.mode") == 'valid' and 'Délai maximal' in await txt(), 'rythme « dès que tout le monde a validé »')
-        verifier(await pg.locator('[data-l="onglet"][data-v="mercato"]').count() == 0 and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0, 'plus d\'onglets Ligue et Mercato en double'); await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(400); await clic('nav [data-act="vue"][data-v="marche"]'); await pg.wait_for_timeout(300)
+        verifier(await pg.locator('[data-l="onglet"][data-v="mercato"]').count() == 0 and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0, 'plus d\'onglets Ligue et Mercato en double'); await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(400); await clic('[data-act="vue"][data-v="marche"]'); await pg.wait_for_timeout(300)
         verifier(await pg.locator('[data-l="valider"]').count() == 0 and await pg.locator('.lg-ou-valider').count() == 1, 'au marché, pas de bouton de validation : il est dans l\'onglet Match')
         await clic('nav [data-act="vue"][data-v="vestiaire"]'); await pg.wait_for_timeout(300)
         if await pg.locator('[data-act="sous"][data-v="vestiaire:match"]').count(): await clic('[data-act="sous"][data-v="vestiaire:match"]'); await pg.wait_for_timeout(300)
@@ -306,10 +318,10 @@ async def main():
         verifier(n >= 4, 'toutes les pages de la gazette se feuillettent (%d pages)' % n)
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
         await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances').count() == 1, 'vestiaire de la journée suivante')
-        await clic('[data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
+        await clic('nav [data-v="effectif"]'); await clic('.sous-eff [data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
         # LABO 10/10 (t3) : écrans de mon club en ligue (équipe, match), plan d'un ami « tenu secret », réglage du président transmis au serveur
         await pg.screenshot(path=SORTIE + '/ecran_lg_equipe.png', full_page=True)
-        await clic('[data-act="sous"][data-v="vestiaire:match"]'); await pg.wait_for_timeout(300); await pg.screenshot(path=SORTIE + '/ecran_lg_match.png', full_page=True)
+        await clic('nav [data-act="vue"][data-v="vestiaire"]'); await pg.wait_for_timeout(300); await pg.screenshot(path=SORTIE + '/ecran_lg_match.png', full_page=True)
         dp = await pg.evaluate("(()=>{const A=S.teams.find(T=>T.enLigueHumain&&derniersPlans(T,3).length);return A?derniersPlansHTML(A):'aucun'})()")
         verifier(dp == 'aucun' or ('plan tenu secret' not in dp and 'formation inconnue' not in dp), 'roue « leurs derniers matchs » : plans des amis visibles après le match (décision de Juju, 17/12)')
         await pg.evaluate("vue='club';sous.club='options';rendre()"); await pg.wait_for_timeout(300)

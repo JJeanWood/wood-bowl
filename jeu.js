@@ -83,6 +83,9 @@ const srcLogo=k=>k==='1'?'img/logo1.webp':'img/logo_'+k+'.webp';
 function logo(cls){return cls==='grand'?'<img class="logo-img grand" alt="Wood Bowl" src="'+srcLogo(logoActuel())+'">':'<img class="logo-img" alt="Wood Bowl" src="img/titre.png">'}
 const ICO={crane:'<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M12 1.8C6.9 1.8 3 5.4 3 10.1v.6h18v-.6c0-4.7-3.9-8.3-9-8.3zM11.1 2.9h1.8v6.6h-1.8z"/><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M5.3 11.6h13.4c0 2.6-.6 4.3-1.9 5.3v3.3c0 .6-.4 1-1 1H8.2c-.6 0-1-.4-1-1v-3.3C5.9 15.9 5.3 14.2 5.3 11.6zM6.9 12.7a2.1 2.1 0 1 0 4.2 0zM12.9 12.7a2.1 2.1 0 1 0 4.2 0zM12 14.9l-1.1 1.9h2.2zM9.6 18.6h1v2h-1zM11.5 18.6h1v2h-1zM13.4 18.6h1v2h-1z"/><path stroke-width="1.3" d="M3.6 10.6v4.6c0 1.3 1 2.3 2.3 2.3h12.2c1.3 0 2.3-1 2.3-2.3v-4.6"/>',ampoule:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2V16h5v-.1c0-.8.3-1.5 1-2A6 6 0 0 0 12 3z"/>',
   vestiaire:'<path d="M3 15a9 9 0 0 1 18 0v2H3z"/><path d="M12 15h9M15 15v4h6"/>',
+  /* 19/12 (navigation en 5 onglets) : un ballon pour le Match, deux joueurs pour l'Effectif */
+  match:'<ellipse cx="12" cy="12" rx="9.5" ry="6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.2 11.4l2.4 2.4M11.6 10l2.4 2.4"/>',
+  effectif:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .1 5.5 2 5.5 5.3"/>',
   gazette:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 8h10M7 12h10M7 16h6"/>',
   ligue:'<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
   marche:'<path d="M8 7l1-3h6l1 3"/><path d="M5 9h14l-1 11H6z"/><path d="M10 13h4"/>',
@@ -3051,7 +3054,9 @@ function vueVestiaire(){
   const inter=S.phase==='inter';
   const tabs=inter?[['inter',S.enLigue?'Fin de saison':'Intersaison',(S.inter&&S.inter.arrivees&&S.inter.arrivees.length)||''],['equipe','Équipe']]:[['match','Match',S.evt?'✉':''],['equipe','Équipe'],['entr','Entraînement',nouveauL('entr')?'★':'']].filter(t=>t[0]!=='entr'||ouvertL('entr'));
   if(!tabs.some(t=>t[0]===sous.vestiaire))sous.vestiaire=tabs[0][0];
-  let h=barreSous('vestiaire',tabs);
+  /* 19/12 (navigation en 5 onglets) : le Match n'a plus de sous-onglets ; Équipe et Entraînement passent sous l'onglet Effectif */
+  const eff=sous.vestiaire==='equipe'||sous.vestiaire==='entr';if(eff)dernEff=sous.vestiaire;
+  let h=eff?barreEffectif():'';
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
   else if((sous.vestiaire==='match'))h+=ligneCourrier()+ongletMatch(); /* 18/12 (ergonomie, étape 3) : le carnet devient une ligne qui ouvre la boîte aux lettres */
   else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1(),F=feuilleDeMatch();h+=carteAujourdhui(F,(F.match(/<li class="alerte/g)||[]).length,(F.match(/<li class="conseil/g)||[]).length)+cj+(cj?'':bulleSimple('match'))+ongletMatch()}
@@ -3192,7 +3197,10 @@ function blason(T,t){t=t||18;const c=T.couleur||'#888',n=(T.court||T.nom||'?').r
   return'<svg class="blason" width="'+t+'" height="'+Math.round(t*1.15)+'" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v11c0 7-5 11-10 13C7 24 2 20 2 13z" fill="'+c+'" stroke="#f3e6c8" stroke-width="1.6"/>'+motif+'<text x="12" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#0008" stroke-width=".6" font-family="sans-serif">'+esc(n.charAt(0).toUpperCase())+'</text></svg>'}
 function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
-  if((sous.ligue==='calendrier')||!tabs.some(t=>t[0]===sous.ligue))sous.ligue='classement';
+  const LQ=S.enLigue&&window.LigueSolo&&LigueSolo.coquilleOnglets?LigueSolo.coquilleOnglets():[]; /* 19/12 : en ligue entre amis, Les matchs, Membres, Commissaire et Guide sont ici */
+  if(LQ.length){tabs.unshift(LQ[0]);tabs.push(...LQ.slice(1))}
+  if((sous.ligue==='calendrier')||!tabs.some(t=>t[0]===sous.ligue))sous.ligue=LQ.length?'lg-matchs':'classement';
+  if(String(sous.ligue).startsWith('lg-'))return barreSous('ligue',tabs)+LigueSolo.coquille(sous.ligue);
   if((sous.ligue==='legendes'))return barreSous('ligue',tabs)+vueLegendesEssai();
   if((sous.ligue==='classement')){const tout=vueLigueComplet(),cal=S.phase==='saison'?sections(tout,/calendrier/i):'';return barreSous('ligue',tabs)+affichesRecherche()+sections(tout,/Classement/)+vitrineReliques()+blocCimetiere()+(cal?'<section class="bloc"><details class="regles"><summary>Calendrier</summary>'+cal+'</details></section>':'')}
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';
@@ -3323,7 +3331,7 @@ const TUTO_ALL=[
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','entr'],cible:'.e-liste',titre:'La forme, le piège n° 1',texte:"Écoutez bien, c'est là que les débutants se plantent. La forme <b>multiplie tout</b> : à 40 de forme, un joueur perd 12 % de ses notes et casse plus facilement. Chaque match fatigue. Chaque semaine, pour chacun : <b>repos</b> (il récupère) ou une <b>note à travailler</b> (il progresse, mais s'use). Alternez ! <b>★</b> marque la note la plus utile pour son poste, ▲▲ la principale, ▲ la secondaire."},
   {ch:'Jouer',vue:'vestiaire',sous:['vestiaire','match'],cible:'.barre-jouer',titre:'Coup d\'envoi !',texte:"Tout est prêt ? Appuyez ici. Le match se joue en 8 temps forts : le plus fort a le ballon plus souvent, son attaque affronte la défense d'en face, et un peu de chance s'en mêle. À la fin, je vous dis <b>ce qui a fait basculer le match</b>, puis direction la gazette."},
   {ch:'Après le match',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="gazette"]',titre:'L\'Écho du Gourdin',texte:"Le journal du coin. Il raconte chaque journée, avec plus ou moins de bonne foi. Il se <b>feuillette</b> : rubriques en haut, flèches en bas, ou glissez le doigt. La page « L'analyse » dit <b>pourquoi</b> vous avez gagné ou perdu : c'est là qu'on apprend le métier."},
-  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="marche"]',titre:'Le marché',texte:"Pour recruter. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité). Fauché ? Les <b>jeunes du pays</b> ne coûtent rien et poussent vite, comme la mauvaise herbe."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="effectif"]',titre:'Le marché',texte:"Onglet <b>Effectif</b>, puis <b>Recruter</b>. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité). Fauché ? Les <b>jeunes du pays</b> ne coûtent rien et poussent vite, comme la mauvaise herbe."},
   {ch:'Coups bas',vue:'vestiaire',sous:['vestiaire','match'],cible:null,n:4,titre:'Les coups bas',texte:"Entre nous… Dans « <b>Ordres aux joueurs</b> », vos cogneurs peuvent <b>viser</b> un adversaire ou <b>protéger</b> un copain. Et depuis la fiche d'un adversaire, on peut <b>mettre sa tête à prix</b> (10 à 30 po) : trois journées durant, tous les cogneurs du championnat lui courent après. Prudence : certaines légendes se vengent."},
   {ch:'Clé n° 3 : le club',vue:'club',sous:['club','finances'],cible:'.caisse',n:3,titre:'La caisse',texte:"Salaires et encadrement se paient <b>à chaque match</b>. Billetterie, droits télé et sponsor remplissent la caisse. Dans le rouge, les huissiers débarquent et bloquent les achats (je les ai vus emporter un vestiaire entier).<br>Onglet Club : signez un <b>sponsor</b>, embauchez un <b>stratège</b> (conseils, pronostic plus précis), un <b>préparateur</b> (progrès, récupération) ou un <b>chineur</b> (meilleures affaires)."},
   {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Votre semaine, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les fatigués.</li><li><b>Équipe</b> : six titulaires en forme.</li><li><b>Ordres</b> : consigne et plan, l'œil sur la boule de cristal.</li><li><b>Améliorer</b> : essayez les meilleurs leviers.</li><li><b>Jouez</b>, puis lisez la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>. Allez, patron : au boulot, et pas de quartier !"},
@@ -3390,6 +3398,23 @@ const LEX_ESSAI=[[/carnet des schémas/g,'album des signatures'],[/carnet de sch
   [/une formation inconnue/g,'un plan inconnu'],[/Une formation inconnue/g,'Un plan inconnu'],[/Les formations/g,'Les plans'],
   [/Aucun état d'équipe actif/g,'Aucun bonus d\'équipe'],[/états d'équipe/g,'bonus d\'équipe'],[/état d'équipe/g,'bonus d\'équipe']];
 function lexEssai(h){LEX_ESSAI.forEach(([r,t])=>{h=h.replace(r,t)});return h}
+/* 19/12 (navigation en 5 onglets, d'après l'audit labo10/ergonomie.md) : Match · Effectif · Gazette · Ligue · Club.
+   Les écrans internes ne changent pas de nom (vue « vestiaire » + sous-onglet, vue « marche ») : chaque onglet regroupe des écrans existants,
+   donc tous les anciens boutons (« Équipe », « Au marché »…) mènent toujours au bon endroit et allument le bon onglet.
+   Match = vestiaire:match (ou la fin de saison) ; Effectif = vestiaire:equipe, vestiaire:entr et le marché (enchères en ligue). */
+const ONGLETS5=[['match','Match'],['effectif','Effectif'],['gazette','Gazette'],['ligue','Ligue'],['club','Club']];
+let dernEff='equipe';
+const estEffectif=()=>vue==='marche'||(vue==='vestiaire'&&(sous.vestiaire==='equipe'||sous.vestiaire==='entr'));
+function ongletActif(){if(vue==='vestiaire')return estEffectif()?'effectif':'match';if(vue==='marche')return'effectif';if(vue==='legendes')return'ligue';return vue}
+function mercatoAlerte(){try{if(S.enLigue&&window.LigueSolo&&LigueSolo.mercatoOuvert)return LigueSolo.mercatoOuvert();return ouvertL('marche')&&nouveauL('marche')}catch(e){return false}}
+function navOnglets(){const a=ongletActif(),m=mercatoAlerte();
+  return'<nav class="onglets cinq nav5" aria-label="Onglets"><div>'+ONGLETS5.map(([k,l])=>{const d=k==='match'?' data-v="vestiaire" data-s="match"':' data-v="'+k+'"';
+    return'<button data-act="vue"'+d+' data-o="'+k+'" class="o-'+k+(k==='effectif'&&m?' nouveau':'')+'"'+(a===k?' aria-current="page"':'')+'><span class="o-ico">'+svg(k)+(k==='effectif'&&m?'<i class="o-pt" aria-label="mercato ouvert"></i>':'')+'</span>'+l+'</button>'}).join('')+'</div></nav>'}
+/* les sous-onglets de l'Effectif : Joueurs · Entraînement · Recruter (marché, enchères, chineur, échanges) */
+function barreEffectif(){const inter=S.phase==='inter',m=mercatoAlerte();
+  const it=[['equipe','👥 Joueurs'],!inter&&ouvertL('entr')?['entr','🏋️ Entraînement',nouveauL('entr')?'★':'']:null,ouvertL('marche')?['marche','🛒 Recruter',m?'!':'']:null].filter(Boolean);
+  const cur=vue==='marche'?'marche':sous.vestiaire;
+  return'<div class="sous sous-eff" role="tablist">'+it.map(([k,l,b])=>'<button role="tab" '+(k==='marche'?'data-act="vue" data-v="marche"':'data-act="sous" data-v="vestiaire:'+k+'"')+' aria-selected="'+(cur===k)+'">'+l+(b?'<i>'+b+'</i>':'')+'</button>').join('')+'</div>'}
 function rendre0(){cacherBulle();
   if(!S){$app.innerHTML=({titre:vueTitre,solo:vueSolo,nouvelle:vueAccueil,multi:vueMulti,reglages:vueReglages}[ecran]||vueTitre)()+(message?vueMessage():'')+(confirmation?vueConfirm():'');return}
   /* en ligue entre amis (S.enLigue), on garde tous les écrans du solo ; ligue-ui.js remplace le marché par les enchères et ajoute un bandeau */
@@ -3399,7 +3424,8 @@ function rendre0(){cacherBulle();
   let v={vestiaire:vueVestiaire,gazette:vueGazette,ligue:vueLigue,legendes:vueLegendes,marche:EL?LigueSolo.marche:vueMarche,club:vueClub}[vue]();
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
-  $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div><nav class="onglets'+(' cinq')+'" aria-label="Onglets"><div>'+(ONGLETS.filter(o=>o[0]!=='legendes'&&(o[0]!=='marche'||ouvertL('marche')))).map(o=>'<button data-act="vue" data-v="'+o[0]+'" '+(vue===o[0]?'aria-current="page"':'')+((o[0]==='marche')&&nouveauL('marche')?' class="nouveau"':'')+'>'+svg(o[0])+o[1]+'</button>').join('')+'</div></nav>'
+  if(vue==='marche'){dernEff='marche';v=barreEffectif()+v}
+  $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div>'+navOnglets()
     +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
   tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
@@ -3667,7 +3693,9 @@ function action0(b,ev){
     case'bilanC':{const Q=BILAN_QUESTIONS.find(q=>q.id===id);if(!Q)break;if(Q.multi){const L=bilanSaisie[id]=bilanSaisie[id]||[];const i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v)}else bilanSaisie[id]=bilanSaisie[id]===v?null:v;break}
     case'bilanEnvoi':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'bilan',rep:bilanSaisie},(r,ok)=>{if(ok){bilanEnvoye=true;informer('Merci !','Vos réponses sont envoyées au commissaire.')}});break}
     case'vue':if(v==='club'&&sous.club==='options')sous.club='caisse'; /* sortir des réglages ⚙ quand on touche l'onglet Club */
-      vue=v;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(v);numero=-1;if(v==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[v]);break;
+      {let w=v;if(w==='effectif'){if(dernEff==='marche'&&ouvertL('marche'))w='marche';else{w='vestiaire';sous.vestiaire=dernEff==='entr'&&S.phase!=='inter'?'entr':'equipe'}} /* 19/12 : l'onglet Effectif rouvre son dernier sous-onglet */
+      else if(w==='vestiaire'&&b.dataset&&b.dataset.s)sous.vestiaire=S.phase==='inter'?'inter':b.dataset.s;
+      vue=w;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(w);numero=-1;if(w==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[w]);break}
     case'consigne':S.choix.consigne=v;S.coachAuto=false;break;
     case'tactique':S.choix.tactique=v;mission.plan=true;S.coachAuto=false;break;
     case'disque':{if(!tacDispo().includes(v))return false; /* 18/12 : le plateau des disques */
@@ -3803,7 +3831,7 @@ function action0(b,ev){
     case'filtre':filtre=v;break;
     case'reglages':vue='club';sous.club='options';fiche=null;clubVu=null;window.scrollTo(0,0);break;
     case'clubOuv':clubOuv=clubOuv===v?null:v;break;
-    case'sous':{const[a,b2]=v.split(':');sous[a]=b2;if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
+    case'sous':{const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
     case'guide':guide=v||true;Son.jouer('carte');break;
     case'fermer-guide':guide=false;break;
     case'prono':prono=true;mission.chances=true;guide=false;Son.jouer('carte');break;

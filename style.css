@@ -3325,3 +3325,17 @@ html .courrier-voile .courrier .cr-corps h2,html .courrier-voile .courrier .cr-c
 .mc-vide.large{grid-column:1/-1;min-height:44px;font-size:12.5px;font-family:inherit}
 .mc-auto{position:absolute;top:26px;left:1px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.6);font:700 9px var(--etroit);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--or)}
 .mc-v.auto{border:1.5px dashed var(--or);opacity:.9}
+/* 19/12 (navigation en 5 onglets) : Match · Effectif · Gazette · Ligue · Club, une petite icône de couleur par onglet ; l'onglet choisi a sa pastille pleine */
+nav.onglets.nav5 button{min-height:58px;justify-content:center;gap:2px;position:relative}
+nav.onglets.nav5 .o-ico{position:relative;display:grid;place-items:center;width:42px;height:28px;border-radius:14px;transition:background .15s}
+nav.onglets.nav5 .o-ico svg{width:22px;height:22px;color:var(--ic)}
+nav.onglets.nav5 .o-match{--ic:#ff8a4c}
+nav.onglets.nav5 .o-effectif{--ic:#6ad38a}
+nav.onglets.nav5 .o-gazette{--ic:#efe2b8}
+nav.onglets.nav5 .o-ligue{--ic:#f5c84a}
+nav.onglets.nav5 .o-club{--ic:#7cb8ff}
+nav.onglets.nav5 button[aria-current="page"] .o-ico{background:var(--ic)}
+nav.onglets.nav5 button[aria-current="page"] .o-ico svg{color:#16110c}
+nav.onglets.nav5 .o-pt{position:absolute;top:-2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e8402f;border:2px solid #170f09}
+.sous.sous-eff button{font-size:13.5px}
+.lg-club .lg-bandeau{margin-top:8px}
