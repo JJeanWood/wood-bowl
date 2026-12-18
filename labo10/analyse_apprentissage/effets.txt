@@ -1,0 +1,27 @@
+Matchs : 25920 (neutre 24480 vues, plein+ 7200 vues, plein- 7200 vues, joker+ 3600 vues, joker- 3600 vues)
+
+| Signal (moi − lui) | neutre | contre plein | contre joker | écart plein | bruit par match (écart type) | signal/bruit plein | signal/bruit joker | matchs pour y voir clair (plein) |
+|---|---|---|---|---|---|---|---|---|
+| points | 0,52 | 0,63 | 0,62 | +0,12 | 0,45 | 0,26 | 0,24 | 60 |
+| buts | 0,08 | 0,62 | 0,61 | +0,54 | 1,99 | 0,27 | 0,27 | 55 |
+| tirs | 0,10 | 0,69 | 0,68 | +0,59 | 3,31 | 0,18 | 0,17 | 128 |
+| occasions | 0,09 | 0,59 | 0,64 | +0,51 | 2,23 | 0,23 | 0,25 | 78 |
+| attaques (part) | 0,51 | 0,54 | 0,55 | +0,04 | 0,21 | 0,18 | 0,21 | 127 |
+| possession vraie | 0,51 | 0,55 | 0,55 | +0,04 | 0,13 | 0,30 | 0,33 | 46 |
+| fatigue infligée | -0,01 | -0,02 | -0,02 | -0,02 | 2,35 | -0,01 | -0,00 | ∞ |
+| blessures infligées | 0,00 | 0,01 | 0,01 | +0,01 | 1,16 | 0,01 | 0,01 | ∞ |
+| cartons (lui−moi) | -0,00 | -0,01 | -0,02 | -0,00 | 1,01 | -0,00 | -0,02 | ∞ |
+
+| Ce que le coach regarde | signal/bruit par match (contre plein) | matchs pour y voir clair | (contre joker) | matchs |
+|---|---|---|---|---|
+| résultat seul | 0,26 | 60 | 0,24 | 71 |
+| buts | 0,27 | 55 | 0,27 | 56 |
+| tirs + occasions | 0,23 | 77 | 0,26 | 62 |
+| tirs + occasions + attaques | 0,23 | 76 | 0,34 | 34 |
+| tout ce que la gazette peut raconter (tirs, occasions, attaques, fatigue, blessures, cartons) | 0,25 | 64 | 0,36 | 31 |
+| tout + score | 0,31 | 43 | 0,38 | 28 |
+| possession vraie (cachée, chiffre du moteur) | 0,30 | 46 | 0,33 | 38 |
+
+Points (V=1, N=½) du plan qui contre, lien par lien (moyenne, % ) :
+sol>contre 64 · sol>pressing 65 · sol>chaos (joker) 65 · contre>pressing 67 · contre>aerien 69 · pressing>aerien 68 · pressing>mur 70 · aerien>sol 55 · aerien>mur 70 · mur>sol 53 · mur>contre 52 · equilibre>chaos (joker) 67 · equilibre>lecture (joker) 68 · chaos>mur (joker) 44 · chaos>lecture (joker) 68
+Paires neutres (points du premier) : sol/equilibre 58 · sol/lecture 50 · contre/equilibre 59 · contre/chaos 60 · contre/lecture 53 · pressing/equilibre 60 · pressing/chaos 60 · pressing/lecture 53 · aerien/equilibre 59 · aerien/chaos 63 · aerien/lecture 51 · mur/equilibre 62 · mur/lecture 50
