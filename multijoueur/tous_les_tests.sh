@@ -5,7 +5,7 @@ F=${1:-/mnt/user-data/uploads/de2f9296-wood-bowl-la-ligue-hein-2026-12-17.json}
 ok=0;ko=0;liste=""
 run(){ local nom="$1";shift; local t0=$(date +%s); if "$@" > /tmp/test_$nom.log 2>&1; then ok=$((ok+1)); echo "OK  $nom ($(( $(date +%s)-t0 )) s)"; else ko=$((ko+1)); liste="$liste $nom"; echo "ÉCHEC $nom ($(( $(date +%s)-t0 )) s) : voir /tmp/test_$nom.log"; tail -5 /tmp/test_$nom.log; fi }
 # tests de la MAJ inter saison 1-2 (un par nouveauté)
-MAJ="pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra"
+MAJ="pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer

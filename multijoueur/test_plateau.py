@@ -7,6 +7,7 @@ import os,sys
 RACINE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),'..'))
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
+CAPT=os.environ.get('CAPTURES','/tmp')  # CAPTURES=labo10 pour refaire les captures du compte rendu
 s=socket.socket();s.bind(('127.0.0.1',0));port=s.getsockname()[1];s.close()
 h=http.server.ThreadingHTTPServer(('127.0.0.1',port),functools.partial(Q,directory=RACINE));threading.Thread(target=h.serve_forever,daemon=True).start()
 async def main():
@@ -22,7 +23,7 @@ async def main():
         st=await pg.evaluate("(()=>{const d=document.querySelector('.disque[data-v=\"sol\"] .dq-r');const i=d&&d.querySelector('.dq-img');return [!!i&&/img\\/embl\\/sol\\.webp/.test(i.getAttribute('src')),d?d.textContent.trim():'?',document.querySelectorAll('.dq-fam').length,getComputedStyle(d).borderTopColor]})()")
         print('disque « sol » :',st)
         if not st[0] or st[1]!='' or st[2]<2: ko_g.append('disque-embleme')
-        await pg.screenshot(path=RACINE+'/labo10/plateau2_ecran.png',full_page=True)
+        await pg.screenshot(path=CAPT+'/plateau2_ecran.png',full_page=True)
         d=await pg.query_selector('.disque[data-v="sol"] .dq-r');await d.scroll_into_view_if_needed()
         bd=await d.bounding_box();await pg.evaluate("window.scrollBy(0,-260)");await pg.wait_for_timeout(100)
         bd=await (await pg.query_selector('.disque[data-v="sol"] .dq-r')).bounding_box();bs=await (await pg.query_selector('.slot[data-slot="mene"] .slot-b')).bounding_box()
@@ -30,7 +31,7 @@ async def main():
         for i in range(1,16):
             await pg.mouse.move(bd['x']+bd['width']/2+(bs['x']+bs['width']/2-bd['x']-bd['width']/2)*i/15,bd['y']+bd['height']/2+(bs['y']+bs['height']/2-bd['y']-bd['height']/2)*i/15);await pg.wait_for_timeout(16)
             if i==8:
-                await pg.screenshot(path='/tmp/plateau_milieu.png');await pg.screenshot(path=RACINE+'/labo10/plateau2_glisser.png')
+                await pg.screenshot(path='/tmp/plateau_milieu.png');await pg.screenshot(path=CAPT+'/plateau2_glisser.png')
                 fa=await pg.evaluate("(()=>{const g=document.querySelector('.dq-fantome');return g?[!!g.querySelector('.dq-img'),/scale\\(1\\.15\\)/.test(g.style.transform),getComputedStyle(g).opacity,document.querySelectorAll('.slot.cible-ok').length]:null})()")
                 print('fantôme :',fa)
                 if not fa or not fa[0] or not fa[1] or fa[2]!='1' or fa[3]!=4: ko_g.append('fantome')
@@ -63,7 +64,7 @@ async def main():
         await glisse('.disque[data-v="sol"] .dq-r','.m-roue .mr-n[data-v="sol"] .mr-c')
         t=await pg.evaluate("S.choix.tactique+' | rond : '+(presets().sol||'')");print('glisser sur la roue :',t)
         if not t.startswith('sol'): ko.append('roue')
-        await pg.screenshot(path=RACINE+'/labo10/plateau2_roue.png')
+        await pg.screenshot(path=CAPT+'/plateau2_roue.png')
         # 6. toucher un disque, puis un réceptacle
         await pg.click('.disque[data-v="aerien"]');await pg.wait_for_timeout(150)
         em=await pg.evaluate("document.querySelectorAll('.disque.en-main').length+' '+document.querySelector('.pl-aide').textContent")

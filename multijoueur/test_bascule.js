@@ -123,8 +123,8 @@ async function fichierReel(f){
   const alea=NOUVEAU.graine(5);let now=Math.max(Date.now(),s.echeance||0);const s0=S.saison;let n=0,fin=false;
   while(!fin&&n++<200){now=await etape(NOUVEAU,db,id,alea,{now,nouveau:true});controles(db,id,'vraie ligue, nouveau code');const E=B.etats[id].etat;fin=E.saison>s0&&E.phase==='saison'&&E.jour>=3}
   const E=B.etats[id].etat;verifier(fin,'vraie ligue : la saison suivante n\'a pas été atteinte ('+E.phase+' saison '+E.saison+' jour '+E.jour+')');
-  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===1&&E.reliques.liste[0].k==='casque','vraie ligue : seul le Casque de Krom est donné à la fin de la saison 1');
-    console.log('   Casque : '+((E.reliques&&E.reliques.log||[]).slice(-1)[0]||'?'))}
+  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===3&&E.reliques.liste.some(r=>r.k==='casque'),'vraie ligue : fin de saison 1, trois pièces de Krom en jeu (le Casque au premier, deux au vainqueur de la Coupe du Gourdin ; 18/12, étape 8)');
+    console.log('   Krom : '+((E.reliques&&E.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
   console.log((erreurs?'✗ ':'✓ ')+'vraie ligue « '+(x.nom||'?')+' » : '+S.teams.filter(T=>T.humain).length+' amis, lue à l\'identique, puis '+n+' étapes jouées avec le nouveau code (jusqu\'à la saison '+E.saison+', journée '+E.jour+')');
 }
 

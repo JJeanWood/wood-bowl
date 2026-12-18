@@ -116,7 +116,7 @@ async function avancer(db,id,now,force){
     const s=S.srv;
     if(s.pause)return{pause:true};
     if(!force&&(s.echeance===null||s.echeance>now)){await publier(db,id,S);return{republie:true}}
-    courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);if(typeof releverPlafonds==='function')releverPlafonds(S); /* 18/12 : nouveaux plafonds, une fois */
+    courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);if(typeof completerIntersaison==='function')try{completerIntersaison(S)}catch(e){} /* 18/12 (étape 8) : pièces de la coupe et adjoints si la MAJ passe pendant l'intersaison */if(typeof releverPlafonds==='function')releverPlafonds(S); /* 18/12 : nouveaux plafonds, une fois */
     const reg=Object.assign({},RYTHME,S.reglages||{});
     const avantPush=photoPush(S);
     const bilan={quoi:null,gazettes:null,tour:null,courrier:false};let out_=null,ventes_=null;
@@ -315,7 +315,7 @@ function reglagesPropres(src,avantDepart){
 async function modifier(db,id,fn){
   for(let essai=0;essai<3;essai++){
     const{etat:S,rev}=await db.etat(id);if(!S)return{erreur:'La partie n\'a pas encore commencé.'};
-    courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);if(typeof releverPlafonds==='function')releverPlafonds(S); /* 18/12 : nouveaux plafonds, une fois */
+    courant(S);semer(S);if(typeof remonterLegendes==='function')remonterLegendes(S);if(typeof completerIntersaison==='function')try{completerIntersaison(S)}catch(e){} /* 18/12 (étape 8) : pièces de la coupe et adjoints si la MAJ passe pendant l'intersaison */if(typeof releverPlafonds==='function')releverPlafonds(S); /* 18/12 : nouveaux plafonds, une fois */
     if(S.phase==='saison'&&S.srv&&S.srv.etape==='mercato'&&!(S.marche&&S.marche.length)){S.marche=marcheCommun(S);renouvelerPrives(S)} /* réparation : un mercato ouvert ne doit jamais être vide (bug de l'amical, 09/12) */
     const r=await fn(S);if(r&&r.erreur)return r;
     if(await db.sauverEtat(id,S,rev)){await publier(db,id,S);return r||{ok:true}}

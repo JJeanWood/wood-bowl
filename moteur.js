@@ -1016,7 +1016,7 @@ const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*
 /* ---------- Entraînement ---------- */
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};
 /* LABO (13/12) : l'aperçu de l'entraînement, avant de valider : la forme au coup d'envoi et le progrès espéré */
-function apercuEntr(T,p,k){const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup');
+function apercuEntr(T,p,k){const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')]*(adjointActif(T)?RATTRAPAGE_K.prog:1),fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup');
   const base=clamp(p.forme+FATIGUE.recup+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+18,5,100),min:0,max:0};
   const reste=(p.cap[k]||0)-(p[k]||0);const f=clamp(base-(p.espece==='golem'?0:fat),5,100);if(reste<=0)return{forme:f,min:0,max:0};
   if(PROG_K.on){const e=attenteEntr(T,p,k,reste,g)*((p.age||25)-(p.ami?3:0)<=22?PROG_K.parrain:1); /* 18/12 : l'aperçu suit le vrai calcul */
@@ -1052,8 +1052,17 @@ function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=
   if(a<=22){const m=T.joueurs.find(x=>x!==p&&!x.mort&&x.blesse===0&&(x.age||0)>=29&&x.poste===p.poste);if(m&&R()<.45){e*=K.parrain;mentor=m.nom}}
   const b=Math.floor(e);let gain=b+(R()<e-b?1:0);
   return{gain:Math.max(0,Math.min(gain,K.max,reste)),mentor:gain>0?mentor:null}}
+/* 18/12 (étape 8, Juju) : le rattrapage. Les amis de la seconde moitié du classement final de la saison précédente progressent DEUX fois plus vite
+   à l'entraînement pendant toute la saison suivante (« un entraîneur adjoint vient prêter main-forte ») ; les plafonds ne bougent pas. Mesuré :
+   labo10/analyse_saison1.md (recommandation 2). */
+const RATTRAPAGE_K={prog:2};
+const adjointActif=T=>!!(T&&T.adjoint&&_S&&(_S.multi||_S.enLigue)&&T.adjoint===_S.saison);
+function poserAdjoints(S){if(!S.multi)return;const cl=classement(S),n=cl.length;cl.forEach((T,i)=>{if(!estH(T))return;if(i+1>n/2){T.adjoint=(S.saison||1)+1;
+  const t='Un entraîneur adjoint vient prêter main-forte à '+T.court+' pour la saison '+T.adjoint+' : à l\'entraînement, les joueurs progresseront deux fois plus vite. La ligue ne laisse personne au fond du trou.';
+  const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)}else delete T.adjoint});
+  const L=cl.filter(T=>estH(T)&&T.adjoint===(S.saison||1)+1);if(L.length&&typeof ligueNews==='function')ligueNews(S,'LE COUP DE POUCE DE LA LIGUE : '+L.map(T=>T.court).join(', ')+' reçoi'+(L.length>1?'vent':'t')+' un entraîneur adjoint pour la saison prochaine (progression deux fois plus rapide à l\'entraînement).')}
 function entrainer(T){
-  const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup'),gue=Math.min(.8,kk(T,'prep','guerison')+INFIRM_K[nivStade(T,'infirmerie')]);
+  const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')]*(adjointActif(T)?RATTRAPAGE_K.prog:1),fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup'),gue=Math.min(.8,kk(T,'prep','guerison')+INFIRM_K[nivStade(T,'infirmerie')]);
   T.joueurs.forEach(p=>{
     if(p.mort)return;
     p.gain=null;bornerJoueur(p); /* 18/12 : plafond d'un joueur normal ≤ CAP_K.max */
@@ -1480,7 +1489,8 @@ const iaFairplay=c=>!!(_S&&_S.multi&&_S.reglages&&_S.reglages.iaFairplay&&c&&c.T
 /* Labo 10/10 (tour 4) : l'ordinateur regarde ses résultats contre les amis (ses IA_FAIRPLAY.memo derniers matchs, toutes saisons).
    Les amis gagnent en force par ce que la note des titulaires ne voit pas (légendes, encadrement, stade, entraînement, plans) :
    s'il gagne moins de IA_FAIRPLAY.vise, il vise plus haut au recrutement suivant (jusqu'à +10 points) ; s'il gagne trop, il lève le pied. */
-function retardIA(S,T){const L=(S.hist||[]).filter(h=>(h.d===T.id||h.e===T.id)&&estH(S.teams[h.d===T.id?h.e:h.d])&&h.sc).slice(-IA_FAIRPLAY.memo);
+function retardIA(S,T){const n=S.teams.length,haut=id=>rangDe(S,id)<=n/2; /* 18/12 (étape 8) : l'ordinateur ne se renforce que d'après ses matchs contre les amis de la 1re moitié du classement (il n'écrase plus les derniers) */
+  const L=(S.hist||[]).filter(h=>{const adv=h.d===T.id?h.e:h.d;return(h.d===T.id||h.e===T.id)&&estH(S.teams[adv])&&haut(adv)&&h.sc}).slice(-IA_FAIRPLAY.memo);
   if(L.length<4)return 0;const v=L.filter(h=>{const k=h.d===T.id?0:1;return h.sc[k]>h.sc[1-k]}).length/L.length;
   return clamp(Math.round((IA_FAIRPLAY.vise-v)*IA_FAIRPLAY.pente),-4,10)}
 function renfortEteIA(S,nb){if(!S.multi)return;nb=nb||IA_FAIRPLAY.nbEte;const H=S.teams.filter(estH),I=S.teams.filter(T=>!estH(T));if(!H.length||!I.length)return;
@@ -2400,7 +2410,7 @@ const huissiers=(S,T)=>moiDe(S,T).or<0;
 /* ---------- Le stade : investissements durables ---------- */
 /* les gains du stade par niveau ; LABO (15/12, axe économie) : tribunes et buvette plus rentables */
 const GAIN_TRIB=()=>[0,5,11,18,26,36],GAIN_BUV=()=>[0,2,4,7,10,14]; /* Labo 10/10 : un 5e niveau, le « monument », pour l'argent des grandes années */
-const TERRAIN_K=[1,1.06,1.12,1.2,1.28,1.36],INFIRM_K=[0,.1,.2,.3,.4,.5];
+const TERRAIN_K=[1,1.12,1.24,1.36,1.48,1.60] /* 18/12 (Juju) : effet du terrain doublé (avant 1 / 1,06 / 1,12 / 1,2 / 1,28 / 1,36) */,INFIRM_K=[0,.1,.2,.3,.4,.5];
 const STADE={
   tribunes:{nom:'Tribunes',niv:['Talus en terre battue','Gradins en bois','Tribune couverte','Arène de pierre','Colisée des Royaumes','Le Chaudron des Mille Gourdins'],cout:[45,95,170,320,600],effet:n=>n?'+'+GAIN_TRIB()[n]+' po de billetterie à domicile':'Aucun bonus pour l\'instant'},
   buvette:{nom:'Buvette',niv:['Tonneau sur tréteaux','Comptoir de planches','Taverne du stade','Brasserie royale','Grande Taverne des Légendes','La Fontaine à bière éternelle'],cout:[35,75,140,280,520],effet:n=>n?'+'+GAIN_BUV()[n]+' po par match'+(n>=2?', et la ferveur baisse moins après une défaite':''):'Aucun bonus pour l\'instant'},
@@ -3123,16 +3133,18 @@ function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S
   if(S.phase==='saison'&&!S.loi){S.loi=k;S.loiProchaine=null;return'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}
   return'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'.'}
 /* ---------- LABO (15/12, idée de Juju) : les reliques de Krom ----------
-   Cinq reliques arrivent une par une : à la fin de chaque saison, le premier du classement de la saison régulière
-   gagne la relique de la saison. On vole une relique (la plus récemment acquise) au club qui la détient en le battant en match officiel.
-   Le club qui réunit les cinq réveille Krom : Krom joue pour lui jusqu'à la fin de la saison suivante, les reliques se dispersent (la chasse
+   18/12 (Juju) : SIX pièces (Casque, Buste, Bras gauche, Bras droit, Jambe gauche, Jambe droite). À la fin de chaque saison, le premier du classement
+   de la saison régulière gagne une pièce (le Casque d'abord), et le vainqueur de la Coupe du Gourdin en reçoit DEUX, tirées au hasard parmi celles qui restent :
+   3 à la fin de la saison 1, les 6 en jeu à la fin de la saison 2 (attribuerRelique). On vole une relique (la plus récemment acquise) au club qui la détient en le battant en match officiel.
+   Le club qui réunit les six réveille Krom : Krom joue pour lui jusqu'à la fin de la saison suivante, les reliques se dispersent (la chasse
    recommence, une relique par saison), et les morts-vivants sont débloqués pour toute la ligue (en attente des portraits). */
 const RELIQUES=[
   {k:'casque',nom:'le Casque de Krom',court:'Casque',ico:'⛑',effet:'+6 % en défense',att:()=>1,def:()=>1.06}, /* 15/12 (Juju) : le Casque est la tête de Krom, première des cinq pièces */
   {k:'buste',nom:'le Buste de Krom',court:'Buste',ico:'⛨',effet:'+2 % en défense',att:()=>1,def:()=>1.02},
   {k:'brasg',nom:'le Bras gauche de Krom',court:'Bras gauche',ico:'⚒',effet:'+3 % en défense à l\'extérieur',att:()=>1,def:c=>c.dom?1:1.03},
   {k:'brasd',nom:'le Bras droit de Krom',court:'Bras droit',ico:'⚔',effet:'+3 % en attaque à l\'extérieur',att:c=>c.dom?1:1.03,def:()=>1},
-  {k:'jambes',nom:'les Jambes de Krom',court:'Jambes',ico:'⚡',effet:'+1 % en attaque et en défense',att:()=>1.01,def:()=>1.01}];
+  {k:'jambeg',nom:'la Jambe gauche de Krom',court:'Jambe gauche',ico:'⚡',effet:'+1 % en attaque et en défense à domicile',att:c=>c.dom?1.01:1,def:c=>c.dom?1.01:1}, /* 18/12 (Juju) : six pièces, les Jambes deviennent deux */
+  {k:'jambed',nom:'la Jambe droite de Krom',court:'Jambe droite',ico:'⚡',effet:'+1 % en attaque et en défense à l\'extérieur',att:c=>c.dom?1:1.01,def:c=>c.dom?1:1.01}];
 const relique=k=>RELIQUES.find(r=>r.k===k);
 const reliquesDe=(S,id)=>(kromMig(S),(S.reliques&&S.reliques.liste)||[]).filter(r=>r.club===id).map(r=>relique(r.k)).filter(Boolean);
 const KROM_NOM='Krom, le Dieu endormi',KROM_TETE='leg/krom';
@@ -3140,7 +3152,8 @@ const KROM_NOM='Krom, le Dieu endormi',KROM_TETE='leg/krom';
 const KROM_K={dieu:1.04,effroi:.96,poss:.02,offrande:10,foudre:1,note:16,max:97}; /* mesuré : ~75 % de victoires contre un club de même niveau (55 % sans lui), 64 % s'il boude */
 const krPouvoirs=()=>[['Le Dieu du Wood Bowl','toute son équipe joue +4 % en attaque et en défense'],['Déjà mort','il ne peut être ni blessé ni tué : au pire, sonné'],['Effroi','l\'adversaire perd 4 % en attaque et ses passeurs tremblent (moins de possession)'],['Jugement de Krom','une fois par match, il foudroie la star adverse (ou sa cible) : sonnée, elle sort pour le reste du match, sans blessure durable'],['Résurrection',SQUELETTES_PRETS?'si un coéquipier meurt pendant le match, Krom le relève en squelette : mort-vivant, il reste au club pour toujours':'si un coéquipier meurt pendant le match, Krom le relève : la mort devient une blessure grave'],['L\'Offrande','10 po par match joué. Si la caisse ne peut pas payer, il boude : ni Dieu du Wood Bowl ni Effroi ce jour-là']];
 /* un seul système : l'ancien artefact « Casque de Krom » et l'ancienne relique « Tête » deviennent la pièce « Casque » */
-function migrerKrom(S){if(!S)return;const A=S.artefact,R0=S.reliques;if(!(A&&A.id==='krom')&&!(R0&&R0.liste&&R0.liste.some(r=>r.k==='tete')))return;
+function migrerKrom(S){if(!S)return;if(S.reliques&&S.reliques.liste)S.reliques.liste.forEach(r=>{if(r.k==='jambes')r.k=S.reliques.liste.some(x=>x.k==='jambeg')?'jambed':'jambeg'}); /* 18/12 : les Jambes deviennent la Jambe gauche */
+  const A=S.artefact,R0=S.reliques;if(!(A&&A.id==='krom')&&!(R0&&R0.liste&&R0.liste.some(r=>r.k==='tete')))return;
   const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});R.liste=R.liste||[];
   if(A&&A.id==='krom'&&S.teams[A.club]){R.liste=R.liste.filter(r=>r.k!=='tete');if(!R.liste.some(r=>r.k==='casque'))R.liste.push({k:'casque',club:A.club,nom:S.teams[A.club].court,t:++R.n,j:A.n||0});R.prochaine=Math.max(R.prochaine||0,1);R.log=(S.artefactLog||[]).slice(0,2).concat(R.log||[]).slice(0,8)}
   R.liste.forEach(r=>{if(r.k==='tete')r.k=R.liste.some(x=>x.k==='casque')?null:'casque'});R.liste=R.liste.filter(r=>r.k);
@@ -3169,10 +3182,23 @@ function suitesReliques(S,resultats){kromMig(S);const R=S.reliques;if((!R)||!R.l
 function validerReliques(S){const R=S.reliques;if(!R)return;R.liste.forEach(r=>{const T=S.teams[r.club];if(T&&(!r.nom||T.court===r.nom)){r.nom=T.court;return}
   const N=S.teams.find(X=>X.cador&&!estH(X))||S.teams.find(X=>!estH(X))||S.teams[0];if(!N)return;r.club=N.id;r.nom=N.court;evtRelique(S,{k:'transfert',r:r.k,vers:N.court,t:relique(r.k).nom.charAt(0).toUpperCase()+relique(r.k).nom.slice(1)+' a quitté la division avec son détenteur ; elle échoit à '+N.court+'.'})})}
 function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});
-  departKrom(S); /* Juju : fin de saison 1, le Casque ; puis une pièce du corps par saison ; après un réveil, la chasse recommence au Casque */if(R.prochaine>=RELIQUES.length)return;
-  const T=premierSaison(S),id=T&&T.id; /* Juju : le premier du classement de la saison régulière */if(!T)return;
-  const k=RELIQUES[R.prochaine].k;R.prochaine++;R.liste.push({k,club:id,nom:T.court,t:++R.n});
-  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:T.court+' remporte '+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur le lui prendra.'});
+  departKrom(S); /* Juju (18/12) : fin de saison, une pièce au premier de la saison régulière (le Casque d'abord), DEUX au vainqueur de la Coupe du Gourdin (au hasard parmi celles qui restent) ; après un réveil, la chasse recommence au Casque */
+  const libres=()=>RELIQUES.map(r=>r.k).filter(k=>!R.liste.some(x=>x.k===k));if(!libres().length)return;
+  const donner=(T,k,pourquoi)=>{R.liste.push({k,club:T.id,nom:T.court,t:++R.n});R.prochaine=(R.prochaine||0)+1;
+    evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:(pourquoi==='remporte'?T.court+' remporte ':'Pour '+T.court+', '+pourquoi+' : ')+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur le lui prendra.'})};
+  const T=premierSaison(S);if(T){const L=libres();donner(T,L.includes('casque')?'casque':L[0],'remporte')}
+  /* le vainqueur de la Coupe du Gourdin (un club de la ligue ; sinon le deuxième de la saison régulière) */
+  let W=S.coupe&&S.coupe.vainqueur?S.teams.find(X=>X.court===S.coupe.vainqueur||X.nom===S.coupe.vainqueurNom):null;
+  if(!W){const cl=classement(S);W=cl.find(X=>X!==T)||null}
+  if(W){const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);for(let n=0;n<2;n++){const L=libres();if(!L.length)break;donner(W,L[Math.floor(h()*L.length)],S.coupe&&S.coupe.vainqueur&&(W.court===S.coupe.vainqueur||W.nom===S.coupe.vainqueurNom)?'vainqueur de la Coupe du Gourdin':'deuxième de la saison')}}
+  R.regle6=S.saison;reveilKrom(S)}
+/* 18/12 (étape 8) : la mise à jour passe pendant l'intersaison, APRÈS la remise des pièces avec l'ancienne règle (une seule pièce) : on complète
+   (les deux pièces du vainqueur de la coupe) et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
+function completerIntersaison(S){if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
+  const T=premierSaison(S);let W=S.coupe&&S.coupe.vainqueur?S.teams.find(X=>X.court===S.coupe.vainqueur||X.nom===S.coupe.vainqueurNom):null;if(!W){const cl=classement(S);W=cl.find(X=>X!==T)||null}
+  R.regle6=S.saison;if(W){const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);for(let n=0;n<2;n++){const L=RELIQUES.map(r=>r.k).filter(k=>!R.liste.some(x=>x.k===k));if(!L.length)break;const k=L[Math.floor(h()*L.length)];
+    R.liste.push({k,club:W.id,nom:W.court,t:++R.n});R.prochaine=(R.prochaine||0)+1;evtRelique(S,{k:'gagnee',r:k,vers:W.court,t:'Pour '+W.court+', '+(S.coupe&&S.coupe.vainqueur&&(W.court===S.coupe.vainqueur||W.nom===S.coupe.vainqueurNom)?'vainqueur de la Coupe du Gourdin':'deuxième de la saison')+' : '+relique(k).nom+' ('+relique(k).effet+'). Qui battra son détenteur le lui prendra.'})}}
+  if(S.multi&&!S.teams.some(X=>X.adjoint))try{poserAdjoints(S)}catch(e){}
   reveilKrom(S)}
 function creerKrom(S){const p=nouveauJoueur(S,'nain',0,{poste:'Cogneur',sexe:'m'});p.nom=KROM_NOM;p.tete=KROM_TETE;(S._sexe||(S._sexe={}))[p.nom]='m';
   ajusterNote(p,Math.min(KROM_K.max,noteMediane(S)+KROM_K.note));p.divin=true;STATS.forEach(k=>{p.cap[k]=Math.max(p.cap[k],p[k]+2)});
@@ -3181,11 +3207,11 @@ function reveilKrom(S){const R=S.reliques;if(!R)return;
   const T=S.teams.find(X=>new Set(R.liste.filter(r=>r.club===X.id).map(r=>r.k)).size>=RELIQUES.length);if(!T)return;
   /* 15/12 (Juju) : Krom vient EN PLUS, hors limite d'effectif (comme le mercenaire d'un soir) : il ne chasse personne et ne prend pas la place en attente */
   const p=creerKrom(S);p.titulaire=false;arriver(p,0);T.joueurs.push(p);
-  R.liste=[];R.prochaine=0;R.reveils++;const premierReveil=!S.mvDebloques;S.mvDebloques=true; /* les cinq pièces sont consommées : la chasse recommence au Casque */
+  R.liste=[];R.prochaine=0;R.reveils++;const premierReveil=!S.mvDebloques;S.mvDebloques=true; /* les six pièces sont consommées : la chasse recommence au Casque */
   if(estH(T)){const g=G(S,T),e={k:'krom',titre:'Krom se réveille !',p,perso:true,oui:'Accueillir Krom',non:'',
-    texte:'Le Casque, le Buste, les deux Bras et les Jambes tremblent dans votre vitrine, puis s\'assemblent. Les runes s\'embrasent, une lueur verte envahit le vestiaire. '+KROM_NOM+', le dieu du Wood Bowl, se dresse devant vous : « Vous m\'avez rendu mon corps. Je jouerai pour vous jusqu\'à la fin de la saison '+p.kromFin+'. Ne m\'oubliez pas à l\'offrande. » Il vient en plus de votre effectif : placez-le dans l\'équipe.'};
+    texte:'Le Casque, le Buste, les deux Bras et les deux Jambes tremblent dans votre vitrine, puis s\'assemblent. Les runes s\'embrasent, une lueur verte envahit le vestiaire. '+KROM_NOM+', le dieu du Wood Bowl, se dresse devant vous : « Vous m\'avez rendu mon corps. Je jouerai pour vous jusqu\'à la fin de la saison '+p.kromFin+'. Ne m\'oubliez pas à l\'offrande. » Il vient en plus de votre effectif : placez-le dans l\'équipe.'};
     if(g.evt)g.evtSuite=e;else g.evt=e}
-  evtRelique(S,{k:'reveil',vers:T.court,t:'KROM SE RÉVEILLE ! '+T.court+' a réuni les cinq pièces de son corps. '+KROM_NOM+' joue pour eux jusqu\'à la fin de la saison '+p.kromFin+'. Les pièces se dispersent : la chasse recommence au Casque. Et dans les catacombes, les morts-vivants s\'agitent…'});
+  evtRelique(S,{k:'reveil',vers:T.court,t:'KROM SE RÉVEILLE ! '+T.court+' a réuni les six pièces de son corps. '+KROM_NOM+' joue pour eux jusqu\'à la fin de la saison '+p.kromFin+'. Les pièces se dispersent : la chasse recommence au Casque. Et dans les catacombes, les morts-vivants s\'agitent…'});
   releverCimetiere(S,premierReveil)} /* 18/12 (Juju) : Krom à la porte → les morts du Cimetière se relèvent */
 function departKrom(S){S.teams.forEach(T=>{const k=T.joueurs.find(p=>p.krom&&!p.mort&&p.kromFin<=S.saison);if(!k)return;T.joueurs=T.joueurs.filter(p=>p!==k);
   if(S.reliques)evtRelique(S,{k:'depart',vers:T.court,t:KROM_NOM+' quitte '+T.court+' et retourne à son sommeil.'})})}
@@ -3969,6 +3995,7 @@ function passerIntersaison(S){return avecGraine(S,'passerIntersaison',()=>passer
 function passerIntersaison0(S){
   S.phase='inter';
   attribuerRelique(S); /* LABO (15/12) : la relique de Krom de la saison */
+  try{poserAdjoints(S)}catch(e){} /* 18/12 (étape 8) : le rattrapage de la saison suivante */
   /* LABO : trois lois sont proposées pour la saison prochaine */
   if(S.saison+1>=2||S.laboHapp)tirerLois(S);
   S.classFinal=classement(S).map(T=>({id:T.id,nom:T.nom,court:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts}));S.classFinalDiv=divDe(S).nom;
@@ -4175,10 +4202,10 @@ function executerEchange(S,cibleId,donneIds,po,M){
    Un joueur qui n'a pas encore joué pour le club ne peut pas non plus être mis sur la liste des transferts. */
 const MATCHS_AVANT_REVENTE=5;
 /* ---------- 18/12 (MAJ inter saison 1-2, étape 6, corrigée le 18/12 avec Juju) : LE CIMETIÈRE ET LES MORTS-VIVANTS DE KROM ----------
-   Les RELIQUES, ce sont UNIQUEMENT les cinq pièces du corps de Krom (S.reliques). Le nécromancien n'a pas de reliques à lui.
+   Les RELIQUES, ce sont UNIQUEMENT les six pièces du corps de Krom (S.reliques). Le nécromancien n'a pas de reliques à lui.
    Chaque joueur mort va au Cimetière (S.cimetiere : sa fiche complète, son épitaphe). Tant que Krom dort, il ne s'y passe RIEN (aucun texte
    n'évoque de résurrection, de nécromancien ni de Krom).
-   Quand un club réunit les cinq pièces, Krom se présente à sa porte (reveilKrom) : à partir de là (S.mvDebloques, pour toujours), les morts se relèvent.
+   Quand un club réunit les six pièces, Krom se présente à sa porte (reveilKrom) : à partir de là (S.mvDebloques, pour toujours), les morts se relèvent.
    Au réveil, tout le Cimetière d'un coup ; ensuite chaque nouveau mort, la nuit qui suit sa mort. Vorgath l'Exhumeur, SERVITEUR de Krom, mène le cortège.
    Les relevés deviennent des MORTS-VIVANTS (race « mortvivant », portrait img/mv/<poste>_<m|f>.jpg, ou le squelette d'une légende img/mv/leg, img/mv/amis ;
    même poste, force et robustesse en hausse, vitesse en baisse, fatigue plus lourde, salaire bas) et passent au mercato suivant ; leur ancien club a un rabais (NECRO.rabais).
@@ -4405,7 +4432,7 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
   const fixe=c=>{if(!c)return;if(c.tactique)c.tactique=vrai(conv(c.tactique))?conv(c.tactique):'equilibre';if(c.mt)Object.keys(c.mt).forEach(k=>{const t=conv(c.mt[k]);c.mt[k]=vrai(t)?t:null});if(!c.sig)c.sig={}};
   fixe(o.choix);(o.teams||[]).forEach(T=>{if(T.gest)fixe(T.gest.choix)});
   (o.hist||[]).forEach(h=>(h.o||[]).forEach(x=>{if(x&&x.t){const t=conv(x.t);x.t=vrai(t)?t:'equilibre'}}))}
-function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */
+function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
