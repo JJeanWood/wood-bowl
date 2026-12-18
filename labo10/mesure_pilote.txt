@@ -1,0 +1,1 @@
+ligues 40 ancien : 1.74 pt/match, 53 % de victoires (640 matchs) | nouveau : 1.98 pt/match, 61 % de victoires (640 matchs) | parfait : 1.99 pt/match, 62 % de victoires (640 matchs)

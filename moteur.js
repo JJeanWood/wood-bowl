@@ -779,7 +779,7 @@ function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordi
   const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tientDans(tit,p))tit.push(p)});
   if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p)&&tientDans(tit,p));if(x)tit.push(x)});
   d.filter(p=>p.poste===TQ).concat(d.filter(p=>p.poste!==TQ)).forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)}); /* 17/12 : une place restée vide (poste introuvable) revient d'abord à un trois-quarts */
-  if(estH(T))tournerFatigues(T,tit); /* Labo 10/10 (t5) : la compo automatique d'un club humain fait souffler les épuisés */
+  if(estH(T)&&!T._sansRot)tournerFatigues(T,tit); /* 18/12 : sauf consigne permanente « ne pas faire tourner » */ /* Labo 10/10 (t5) : la compo automatique d'un club humain fait souffler les épuisés */
   tit.forEach(p=>p.titulaire=true);if(estH(T))rangerReserve(T);
 }
 /* Labo 10/10 (t5) : la rotation. Un titulaire sous FRAIS.seuil de forme laisse sa place à un remplaçant frais (≥ FRAIS.frais), du même poste
@@ -2471,8 +2471,8 @@ function jouerJournee0(S,ordres){
     /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
        la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
        Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
-    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,marqueur:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;
-      (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).')}
+    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,marqueur:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;const pt=typeof appliquerPermanentes==='function'?appliquerPermanentes(S,T):''; /* 18/12 : consignes permanentes */
+      (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).'+pt)}
     else appliquerOrdres(S,T,null)});
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   H.forEach(T=>entrSelonMode(S,T)); /* LABO (15/12) : l'entraînement en un seul choix */

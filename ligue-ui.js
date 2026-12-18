@@ -579,6 +579,7 @@ function construireSolo(){
   E.choix={consigne:(o&&o.consigne)||c.consigne||'normal',tactique:(o&&o.tactique)||c.tactique||'equilibre',pot:!!(o&&o.pot),prime:!!(o&&o.prime),marque:(o&&o.marque)||null,marqueur:(o&&o.marqueur)||null,ordres:Object.assign({},(o&&o.ordres)||{}),coupeRot:!!(o&&o.coupeRot),mt:(o&&o.mt)||c.mt||null,sig:JSON.parse(JSON.stringify((o&&o.sig)||c.sig||{}))}; /* les gestes de la signature (contrats des Ombres…) survivent au rafraîchissement */
   E.danger=Object.assign({},(o&&o.danger)||g.danger||{});
   E.entrMode=(o&&o.entrMode)||g.entrMode||'conseil';
+  E.permanentes=(o&&o.perm!==undefined?o.perm:g.permanentes)||null;if(E.permanentes)E.permanentes=JSON.parse(JSON.stringify(E.permanentes)); /* 18/12 : mes consignes permanentes */
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
@@ -607,7 +608,7 @@ function construireSolo(){
 function contenuDepuisSolo(){
   const moi=S.teams[0],c=S.choix,entr={};moi.joueurs.forEach(p=>{entr[p.id]=p.entr});
   return{libre:!!moi.ordreLibre,titulaires:moi.joueurs.filter(p=>p.titulaire).map(p=>p.id),banc:moi.joueurs.filter(p=>!p.titulaire&&!p.auBanc&&!p.reserve).map(p=>p.id),reserve:moi.joueurs.filter(p=>p.reserve&&!p.titulaire).map(p=>p.id),entr,
-    consigne:c.consigne,tactique:c.tactique||'equilibre',pot:!!c.pot,prime:!!(G(S,moi).choix||{}).prime /* Labo 10/10 (t6) : lu par appliquerOrdres */,marque:c.marque||null,marqueur:c.marqueur||null,ordres:c.ordres||{},coupeRot:!!c.coupeRot,mt:c.mt||null,danger:S.danger||{},sig:c.sig||{},entrMode:S.entrMode||'conseil'};
+    consigne:c.consigne,tactique:c.tactique||'equilibre',pot:!!c.pot,prime:!!(G(S,moi).choix||{}).prime /* Labo 10/10 (t6) : lu par appliquerOrdres */,marque:c.marque||null,marqueur:c.marqueur||null,ordres:c.ordres||{},coupeRot:!!c.coupeRot,mt:c.mt||null,danger:S.danger||{},sig:c.sig||{},entrMode:S.entrMode||'conseil',perm:S.permanentes?{plan:S.permanentes.plan||null,regles:(S.permanentes.regles||[]).filter(x=>x.si&&x.alors),consigne:S.permanentes.consigne||null,rotation:S.permanentes.rotation!==false}:null /* 18/12 : consignes permanentes */};
 }
 function reconstruire(){
   const E=construireSolo();if(!E){if(enClub())sortirClub();return}

@@ -2045,7 +2045,20 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
     +'<p class="m-roue-p">'+phrase+'</p>'+maitriseLigne(moi,cur)
     +(ouvert('sig')?('')
       +'<button class="m-et m-album" data-act="carnet">'+picto('etoile',15)+'<span>Album des signatures <b>'+compteAlbum(moi)+'</b></span></button>':'')
-    +(SCHEMAS[cur]?blocSignature():'')}
+    +(SCHEMAS[cur]?blocSignature():'')+(S.enLigue?blocPermanentes():'')}
+/* 18/12 (MAJ inter saison 1-2) : « Mes consignes permanentes », pour les amis pressés. Envoyées avec les ordres (perm) ; l'intendant s'en sert
+   quand vous n'avez rien réglé pour un match. */
+const PERM_BASES=['sol','contre','pressing','aerien','mur','equilibre'];
+function blocPermanentes(){const P=S.permanentes||{},R0=P.regles||[],L=tacDispo().filter(k=>!TACTIQUES[k].secret||(moiT().strat&&(moiT().strat.carnet||[]).includes(k)));
+  const opt=(liste,v,vide)=>(vide?'<option value="">'+vide+'</option>':'')+liste.map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(nomCourt(k))+'</option>').join('');
+  const regle=i=>{const x=R0[i]||{};return'<div class="perm-regle">Si l\'adversaire joue souvent <select data-act="perm" data-v="si'+i+'" aria-label="Plan de l\'adversaire, règle '+(i+1)+'">'+opt(PERM_BASES,x.si,'—')+'</select> je joue <select data-act="perm" data-v="alors'+i+'" aria-label="Ma réponse, règle '+(i+1)+'">'+opt(L,x.alors,'—')+'</select></div>'};
+  const n=(P.plan?1:0)+R0.length+(P.consigne?1:0)+(P.rotation===false?1:0);
+  return'<details class="regles perm"><summary>Mes consignes permanentes <small>'+(n?pl(n,'réglage'):'pour les soirs où vous oubliez')+'</small></summary>'
+    +'<p class="note" style="margin-top:6px">Si vous ne passez pas avant un match, l\'intendant reprend vos derniers réglages en suivant ces consignes ; au-delà de deux matchs, il pilote seul, avec elles. Sans consigne, il lit les derniers plans de l\'adversaire et choisit le sien.</p>'
+    +'<label class="lg-mini large">Plan par défaut<select data-act="perm" data-v="plan">'+opt(L,P.plan,'Automatique : l\'intendant lit l\'adversaire')+'</select></label>'
+    +regle(0)+regle(1)+regle(2)
+    +'<label class="lg-mini large">Consigne par défaut<select data-act="perm" data-v="consigne">'+opt([],null,'Automatique (prudente si plusieurs fatigués)')+['prudent','normal','brutal'].map(k=>'<option value="'+k+'"'+(P.consigne===k?' selected':'')+'>'+{prudent:'Prudente',normal:'Normale',brutal:'Brutale'}[k]+'</option>').join('')+'</select></label>'
+    +'<label class="lg-mini large">Les fatigués<select data-act="perm" data-v="rotation"><option value="1"'+(P.rotation!==false?' selected':'')+'>les faire souffler (rotation)</option><option value="0"'+(P.rotation===false?' selected':'')+'>garder mon équipe type</option></select></label></details>'}
 /* les signatures déjà découvertes mais pas jouables avec les titulaires de ce soir, et ce qu'il leur faut */
 function autresSignatures(moi,L){const st=moi.strat||{},A=SCHEMA_IDS.filter(k=>(st.carnet||[]).includes(k)&&!L.includes(k)),n=(st.carnet||[]).length,tot=SCHEMA_IDS.length+SECRET_IDS.length;
   return'<div class="m-autres">'+(A.length?'<span class="m-autres-t">Vos autres signatures, pas jouables ce soir :</span>'+A.map(k=>'<span class="m-sig-off">'+pointCoul(k)+'<b>'+esc(nomCourt(k))+'</b><small>il faut '+esc(SCHEMAS[k].cond)+'</small></span>').join(''):'')
@@ -3686,6 +3699,11 @@ document.addEventListener('change',ev=>{
   if(b.dataset.act==='chine-p'){chineP=b.value;if(chineP==='Pilier')chineR='';Son.toucher();rendre();return}
   if(b.dataset.act==='chine-r'){chineR=b.value;Son.toucher();return}
   if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='perm'&&S){const P=Object.assign({regles:[],rotation:true},S.permanentes||{}),k=b.dataset.v,v=b.value;P.regles=(P.regles||[]).slice();
+    if(k==='plan')P.plan=v||null;else if(k==='consigne')P.consigne=v||null;else if(k==='rotation')P.rotation=v!=='0';
+    else{const i=+k.slice(-1),c=k.slice(0,-1);const R0=[0,1,2].map(j=>Object.assign({},P.regles[j]||{}));R0[i][c]=v||undefined;P.regles=R0.filter(x=>x.si&&x.alors)
+      .concat(R0.filter(x=>!(x.si&&x.alors)&&(x.si||x.alors)));P.regles=P.regles.slice(0,3)}
+    S.permanentes=P;Son.toucher();Son.jouer('bascule');sauver();rendre();return} /* 18/12 : consignes permanentes */
   if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();return}
   if(b.dataset.act!=='marque'||!S)return;
   S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();

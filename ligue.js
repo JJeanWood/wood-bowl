@@ -325,12 +325,53 @@ function depouillerMercato(S,mises){
    Il note tout dans son carnet (g.barnabus) : le joueur le lit à son retour ; le carnet est vidé au premier match qu'il prépare lui-même. Sans hasard. */
 function carnetBarnabus(g,t){(g.barnabus=g.barnabus||[]).push(t);if(g.barnabus.length>30)g.barnabus.splice(0,g.barnabus.length-30)}
 const prenomJ=p=>String(p.nom||'').split(' ')[0];
+/* ---------- 18/12 (MAJ inter saison 1-2) : LE PILOTE AUTOMATIQUE PLUS MALIN ET LES CONSIGNES PERMANENTES ----------
+   Pour les amis qui manquent de temps. « Mes consignes permanentes » (écran Match › Plan de jeu, en ligue ; envoyées avec les ordres : o.perm → g.permanentes) :
+   un plan par défaut, jusqu'à 3 réponses « si l'adversaire joue souvent X, je joue Y », une consigne par défaut, faire souffler les fatigués ou non.
+   L'intendant s'en sert quand l'ami n'a rien réglé pour le match (reprise des derniers réglages comme pilote automatique).
+   Le pilote (PILOTE_K.malin) : rapport d'éclaireur = les PILOTE_K.vus derniers plans de l'adversaire (les plus récents comptent plus) ; il choisit le plan
+   (de base, ou une signature que ses titulaires permettent) qui les bat ou ne les craint pas ; prudente si plusieurs titulaires sont fatigués ;
+   rotation des fatigués et des blessés, réserve et banc respectés (choisirTitulaires) ; aucune dépense hors kiné (et Barnabus au mercato, inchangé).
+   Volontairement un peu moins bon qu'un coach attentif : une fois sur 4 (PILOTE_K.hasard) il prend le 2e meilleur plan, et il ne voit que les plans déjà joués. */
+const nomPlanP=k=>TACTIQUES[k]?(TACTIQUES[k].court||TACTIQUES[k].nom):String(k);
+const PILOTE_K={malin:true,vus:4,hasard:.25,fatigue:60};
+const PLANS_BASE=['sol','contre','pressing','aerien','mur','equilibre'];
+const couleurPilote=k=>couleurPlan(k)||'equilibre';
+function plansVusDe(S,adv,n){return(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id).slice(-(n||PILOTE_K.vus)).map(h=>h.o[h.d===adv.id?0:1].t).filter(t=>TACTIQUES[t])}
+/* le plan « favori » de l'adversaire : la couleur qu'il a jouée au moins une fois sur deux */
+function favoriAdv(vus){const c={};vus.forEach(v=>{const k=couleurPilote(v);c[k]=(c[k]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k&&c[k]*2>=vus.length?k:null}
+function permPropres(x){if(!x||typeof x!=='object')return null;const ok=k=>typeof k==='string'&&!!TACTIQUES[k];
+  const r={plan:ok(x.plan)?x.plan:null,regles:(Array.isArray(x.regles)?x.regles:[]).filter(y=>y&&PLANS_BASE.includes(y.si)&&ok(y.alors)).slice(0,3).map(y=>({si:y.si,alors:y.alors})),
+    consigne:['prudent','normal','brutal'].includes(x.consigne)?x.consigne:null,rotation:x.rotation!==false};
+  return r.plan||r.regles.length||r.consigne||!r.rotation?r:null}
+/* → {t, pourquoi} */
+function planPilote(S,T,adv,perm){const pm=prochainMatch(S,T);const P=onzeDe(T).tit.filter(p=>!p.temp);const x={dom:pm?pm.dom:true,S,adv};
+  const permis=k=>tacPermise(T,k,P,x);const vus=adv?plansVusDe(S,adv):[];const fav=favoriAdv(vus);
+  if(perm){const r=fav&&perm.regles.find(y=>y.si===fav&&permis(y.alors));if(r)return{t:r.alors,pourquoi:'votre consigne permanente (ils jouent souvent '+nomPlanP(fav)+')'};
+    if(perm.plan&&permis(perm.plan))return{t:perm.plan,pourquoi:'votre plan par défaut'}}
+  if(!PILOTE_K.malin)return{t:'equilibre',pourquoi:''};
+  if(!vus.length)return{t:'equilibre',pourquoi:'je ne connais pas encore leur jeu'};
+  const k=meilleurPlan(T,P,x,vus,PILOTE_K.hasard);
+  return{t:k[0],pourquoi:k[1]>0?'leurs derniers plans ('+vus.slice(-3).map(nomPlanP).join(', ')+') le craignent':'il ne craint pas leurs derniers plans'}}
+/* le meilleur plan contre une liste de plans adverses (les plus récents comptent plus) ; à score égal : la maîtrise, puis une signature */
+function meilleurPlan(T,P,x,vus,hasard){const C=PLANS_BASE.concat(schemasPossibles(T,P,x)).filter(k=>tacPermise(T,k,P,x));
+  const sc=c=>vus.reduce((s,v,i)=>s+(forceBat(c,v)-forceBat(v,c))*(1+i*.3),0)+.02*maitrise(T,c)+(SCHEMAS[c]?.05:0);
+  const L=C.map(c=>[c,sc(c)]).sort((a,b)=>b[1]-a[1]);let k=L[0];if(hasard&&L[1]&&L[1][1]>=0&&R()<hasard)k=L[1];return k}
+function consignePilote(T,perm){if(perm&&perm.consigne)return perm.consigne;if(!PILOTE_K.malin)return'normal';
+  return onzeDe(T).tit.filter(p=>!p.temp&&p.forme<PILOTE_K.fatigue).length>=2?'prudent':'normal'}
+/* l'intendant applique les consignes permanentes par-dessus des réglages repris (ami absent 1 ou 2 matchs) */
+function appliquerPermanentes(S,T){const g=G(S,T),perm=g.permanentes;if(!perm)return'';const pm=prochainMatch(S,T);
+  if(perm.rotation){const tit=T.joueurs.filter(p=>p.titulaire&&dispo(p));tournerFatigues(T,tit);T.joueurs.forEach(p=>{p.titulaire=tit.includes(p)});choisirTitulairesSiVide(T);rangerReserve(T)}
+  const pl=planPilote(S,T,pm&&pm.adv,perm);const c=g.choix;if(pl.pourquoi&&/consigne permanente|par défaut/.test(pl.pourquoi))c.tactique=pl.t;if(perm.consigne)c.consigne=perm.consigne;
+  return' Vos consignes permanentes : '+nomPlanP(c.tactique||'equilibre')+', consigne '+(c.consigne||'normal')+'.'}
 function piloteAuto(S,T){
-  const g=G(S,T);choisirTitulaires(T);
+  const g=G(S,T),perm=g.permanentes||null;T._sansRot=!!(perm&&!perm.rotation);choisirTitulaires(T);delete T._sansRot;
   const repos=[];T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p);if(p.entr==='repos'&&!p.mort&&!p.blesse)repos.push(prenomJ(p))});
-  Object.assign(g.choix,{consigne:'normal',tactique:'equilibre',pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false});
+  const pm=prochainMatch(S,T),pl=planPilote(S,T,pm&&pm.adv,perm),con=consignePilote(T,perm);
+  Object.assign(g.choix,{consigne:con,tactique:pl.t,pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false,mt:null});
   g.auto=(g.auto||0)+1;
-  let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne normale.';
+  let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne '+con+'.';
+  if(PILOTE_K.malin||perm)t+=' Plan : '+nomPlanP(pl.t)+(pl.pourquoi?' ('+pl.pourquoi+').':'.');
   t+=kineBarnabus(S,T,g); /* 15/12 : le kiné de Barnabus est en essai */
   carnetBarnabus(g,t);
 }
@@ -375,7 +416,8 @@ function appliquerOrdres(S,T,o){
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
   c.marqueur=(o.marqueur&&T.joueurs.some(p=>p.id===o.marqueur))?o.marqueur:null; /* LABO (15/12) : qui le marque */
-  if(['conseil','repos','libre'].includes(o.entrMode))g.entrMode=o.entrMode; /* l'entraînement en un seul choix */
+  if(['conseil','repos','libre'].includes(o.entrMode))g.entrMode=o.entrMode;
+  if(o.perm!==undefined)g.permanentes=permPropres(o.perm); /* 18/12 : mes consignes permanentes */ /* l'entraînement en un seul choix */
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
   c.coupeRot=!!o.coupeRot;
