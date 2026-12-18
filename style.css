@@ -3242,3 +3242,13 @@ table.registre td{padding:5px 2px;border-bottom:1px dotted var(--trait);vertical
 .reg-der li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-bottom:1px dotted var(--trait)}
 .reg-der .reg-r{grid-column:1/-1;font-weight:700}
 .reg-der .reg-r.v{color:#8fd18f}.reg-der .reg-r.d{color:#f09595}
+/* 18/12 (Juju) : l'Entraînement dit qui joue (titulaire, banc, réserve), dans cet ordre, mêmes teintes que la composition */
+.e-grp{display:flex;align-items:baseline;gap:8px;margin:10px 0 2px;padding:3px 8px;border-radius:6px;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase}
+.e-grp:first-child{margin-top:0}
+.e-grp small{font-size:12px;opacity:.85}
+.e-grp.r-tit{background:rgba(70,140,70,.22)}.e-grp.r-banc{background:rgba(160,120,40,.2)}.e-grp.r-res{background:rgba(80,80,140,.28)}.e-grp.r-soins{background:rgba(160,50,40,.25)}.e-grp.r-hors,.e-grp.r-abs{background:rgba(120,120,120,.2)}
+.e-role{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font:700 10.5px var(--etroit);letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;color:#fff;white-space:nowrap}
+.e-role.r-tit{background:#2f6f38}.e-role.r-banc{background:#7a5a1c}.e-role.r-res{background:#45457a}.e-role.r-soins{background:#8c2f25}.e-role.r-hors,.e-role.r-abs{background:#555}
+.e-compacte .e-c1 .e-nom{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.e-compacte .e-c1 .e-nom .e-role{margin:2px 0 0}
+.e-j.g-res,.e-j.g-hors{opacity:.92}

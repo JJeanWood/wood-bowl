@@ -68,7 +68,10 @@ async def main():
         if sv.startswith('0') or sv.endswith('/0'): ko.append('survol')
         # 5. glisser le disque « mur » sur le rond gris de la roue : choisi pour le coup d'envoi, rangé dans le rond
         async def glisse(sel_a,sel_b,n=14):
-            a=await (await pg.query_selector(sel_a)).bounding_box();z=await (await pg.query_selector(sel_b)).bounding_box()
+            for _ in range(10):  # le dessin peut être en cours (après une étincelle) : on attend que les deux éléments soient là
+                ea=await pg.query_selector(sel_a);eb=await pg.query_selector(sel_b);a=ea and await ea.bounding_box();z=eb and await eb.bounding_box()
+                if a and z: break
+                await pg.wait_for_timeout(200)
             await pg.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);await pg.mouse.down()
             for i in range(1,n+1): await pg.mouse.move(a['x']+a['width']/2+(z['x']+z['width']/2-a['x']-a['width']/2)*i/n,a['y']+a['height']/2+(z['y']+z['height']/2-a['y']-a['height']/2)*i/n);await pg.wait_for_timeout(16)
             await pg.mouse.up();await pg.wait_for_timeout(350)

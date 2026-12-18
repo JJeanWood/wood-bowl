@@ -90,3 +90,10 @@ Tests : `test_ecrans.py` (la lettre et le don du commissaire s'ouvrent dans la b
 
 ### Première mesure (`labo10/mesure_registre.js`, 600 matchs solo, 60 graines) — à regarder (remarque de Juju sur la gazette)
 Voir `labo10/mesure_registre.txt`. **La gazette est trop optimiste pour le club du joueur entre 15 et 60 %** : annoncé ~52 % → 40 % de victoires réelles, ~37 % → 20 %, ~23 % → 9 % ; et elle sous-estime les défaites (annoncé ~36 % → 53 %, ~53 % → 75 %, ~66 % → 97 %). En moyenne : annoncé 54 % de victoires, réel 45 %. Les nuls sont bien calibrés (19 % → 19 %). Au-dessus de 60 %, c'est juste (67 → 67 %, 81 → 78 %). Le pourcentage de la gazette est calculé APRÈS le match, à partir des facteurs notés au coup d'envoi (`chancesZ` dans `expliquerMatch`), pas par la même formule que la simulation : c'est probablement là que se loge l'écart. Rien n'a été corrigé ici (hors du périmètre) : le registre permettra de vérifier une correction.
+
+## En plus (demande de Juju) : l'Entraînement dit qui joue
+
+- Dans Vestiaire → Entraînement (modes « Conseillé », « Tout au repos » et « Au cas par cas », solo et ligue), la liste est rangée **Sur le terrain → Sur le banc → En réserve → En tribune → Absents ce soir → Aux soins**, avec un petit titre par groupe et une étiquette sur chaque joueur (« Titulaire » vert, « Banc » ambre, « Réserve » bleu-violet, « Absent » gris, « Soins » rouge), aux teintes des zones de la composition (`groupesEntr`, `GRP_ENTR`, `.e-role`, `.e-grp`).
+- « Sur le terrain » = la vraie feuille de match (`onzeDe`) : si le coach doit compléter, ceux qui entreront y sont déjà.
+- Captures `apres/avant_entr_conseil.jpg`, `e5_entr_conseil.jpg`, `e5_entr_banc.jpg` (avec banc et réserve), `avant_entr_libre.jpg`, `e5_entr_libre.jpg`. Test : `test_ecrans.py` (en ligue, autant d'étiquettes « Titulaire » que de joueurs sur la feuille, groupes dans l'ordre).
+- `test_plateau.py` : le glisser attend que la page ait fini de se redessiner (une fois sur une dizaine, l'élément n'était pas encore là).
