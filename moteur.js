@@ -1470,7 +1470,30 @@ function notes(c,rec){
     if(a0>0){const ka=att/a0;if(typeof CUMUL.mesure==='function')CUMUL.mesure(ka,'a');const ca=cap(ka);if(ca!==ka){att=a0*ca;X('cumul',ca/ka,1)}}
     if(d0>0){const kd=def/d0;if(typeof CUMUL.mesure==='function')CUMUL.mesure(kd,'d');const cd=cap(kd);if(cd!==kd){def=d0*cd;X('cumul',1,cd/kd)}}}
   if(c.tmp)for(const t of c.tmp)if(c.phase<t.j){att*=t.a||1;def*=t.d||1}
-  return{att,def,cast:F/NB_TIT*.976*comp*c.mCast*(RIV.cast[c.rival||0]||1)*(TACTIQUES[c.tactique].cast||1)*(c.tactique==='pressing'?PLAN_K.pressCast:1)*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1)};
+  const cast=F/NB_TIT*.976*comp*c.mCast*(RIV.cast[c.rival||0]||1)*(TACTIQUES[c.tactique].cast||1)*(c.tactique==='pressing'?PLAN_K.pressCast:1)*(L0==='sang'?1.25:1)*(aPouvoir(P,'sang')&&c.tactique==='pressing'?LEG_K.sangCast:1)*(aPouvoir(P,'punk')?LEG_K.punkCast:1)*(aPouvoir(P,'quartier')?LEG_K.quartierCast:1);
+  if(rec)noterHorsForce(c,P,cast,X);
+  return{att,def,cast};
+}
+/* 18/12 (bug signalé par Juju : la gazette annonçait 47 % de victoires au club du joueur pour 37 % réels, en solo).
+   Plusieurs choses pèsent sur le match sans passer par l'attaque et la défense du coup d'envoi, et la gazette les oubliait :
+   - les coups : ils coûtent des cartons et des ripostes, mais font très mal quand l'adversaire n'a pas de banc pour remplacer les blessés ;
+   - la vraie valeur des consignes (brutale, prudente) au-delà de leur effet sur l'attaque et la défense ;
+   - l'arbitre acheté (penalty, fautes oubliées) ;
+   - la possession (Fanfare, piliers, meneur, chapardage…), qui s'ajoute directement à la part de ballon ;
+   - les stagiaires alignés faute de joueurs valides (pire que leurs notes) ;
+   - un plan de rechange prévu pour la mi-temps.
+   L'ordinateur s'en sert davantage contre le joueur (consigne brutale, pot-de-vin, plan de mi-temps), et le club du joueur a souvent
+   un banc plus court : sans eux, ses chances étaient surestimées. On les note pour l'explication d'après-match SEULEMENT (rien ne change
+   dans le match) ; poids en « z » mesurés sur 77 000 matchs simulés en solo et en ligue (labo10/calibrage_gazette.md). */
+const HORS_FORCE_K={coups:-.109,coupsBanc:.0864,brutal:.0335,prudent:.0255,pot:.0379,poss:.743,stag:-.0221,mt:.0106};
+function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math.exp(z),Math.exp(z))};
+  const coups=(({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[c.consigne]||.16)*SPE.coup+(aPouvoir(P,'boucher')?.10:0))*(c.tactique==='cousins'?1+.06*(c.cousE||0):1)*(iaFairplay(c)?IA_FAIRPLAY.coups:1)*Math.pow(Math.max(cast,0)/45,.8);
+  Z('rudesse',coups*(K.coups+K.coupsBanc*Math.max(0,2-((c.adv&&c.adv.banc)||[]).length)));
+  Z('consigne',c.consigne==='brutal'?K.brutal:c.consigne==='prudent'?K.prudent:0);
+  Z('arbitre',c.pot?K.pot:0);
+  Z('possession',K.poss*((c.poss||0)+possPilier(P)+possAmis(P)-(c.possMoins||0)+(aPouvoir(P,'meneur')?.045:0)));
+  Z('effectif',K.stag*(c.stag||0));
+  Z('mitemps',c.mt&&Object.values(c.mt).some(t=>t&&TACTIQUES[t])?K.mt:0);
 }
 /* Labo 10/10 : réglages du cœur du match (bruit des duels, poids de la possession) */
 const MATCH_K={bruit:.25,poss:3,comp:.9,seuil:1.04}; /* 17/12 (Juju) : comp .6 → .9, une équipe vraiment plus forte peut de nouveau en mettre 5 */ /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
@@ -2044,10 +2067,12 @@ function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
 const sigm=x=>1/(1+Math.exp(-x));
 /* Labo 10/10 (tour 2) : la courbe tient compte de la « tension » t du match (somme des log des rapports attaque/défense) : deux équipes qui se neutralisent
    (attaques faibles contre défenses de fer) font beaucoup plus de nuls. Recalée sur 4 440 matchs du moteur du tour 2 (labo10/moteur2.md). */
-const chancesZ=(z,t)=>{t=t||0;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
+/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur actuel (tir moins comprimé du 17/12) ; mesuré avec les facteurs ci-dessus */
+const CHANCES_ECHELLE=1.14;
+const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
-  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',reliques:'Les reliques de Krom',consigne:'La consigne',casque:'Le Casque de Krom',bonus:'Le bonus du jour'};
+  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',reliques:'Les reliques de Krom',consigne:'La consigne',casque:'Le Casque de Krom',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
 /* Labo 10/10 (tour 4) : le fait du match qui explique le résultat (vu du camp i) : une expulsion, une blessure, un joueur en feu, un plan contré,
    l'arbitre, le réalisme, et à défaut le but décisif (ou l'égalisation) avec son buteur et sa minute. Jamais « le ballon a rebondi ». */
 /* Labo 10/10 (t5) : chaque fait porte le camp qu'il AVANTAGE (pour) et ses événements (evs). On ne retient que les faits qui vont dans le sens
@@ -2127,6 +2152,10 @@ function expliquerMatch(S,res,i){
       case'cible':return pour?'Face au leader, vos joueurs se sont sublimés : +'+Math.round((CIBLE.k-1)*100)+' %, la cible dans le dos.':'Le leader avait une cible dans le dos : l\'outsider s\'est sublimé (+'+Math.round((CIBLE.k-1)*100)+' %).';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
       case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(res.consigne[o]==='brutal'&&res.consigne[i]!=='brutal'?'Leurs brutes faisaient hésiter vos attaquants. ':res.consigne[i]==='brutal'&&res.consigne[o]!=='brutal'?'Vos brutes faisaient hésiter leurs attaquants. ':'')+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
+      case'rudesse':return pour?vr(['Les coups du match ont tourné à votre avantage : leur banc était trop court pour remplacer les blessés, ou leurs brutes ont pris des cartons.','Le match a été rude, et c\'est vous qui en avez profité.']):vr(['Les coups du match ont tourné à leur avantage : votre banc était trop court pour remplacer les blessés, ou vos brutes ont pris des cartons.','Le match a été rude, et c\'est eux qui en ont profité.']);
+      case'arbitre':return pour?'L\'arbitre penchait de votre côté.':'L\'arbitre semblait pencher de leur côté.';
+      case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
+      case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
       case'casque':return pour?'Vous portiez le Casque de Krom : +6 % en défense.':'Ils portaient le Casque de Krom : +6 % en défense.';
     }return''};
   const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x)}})
@@ -2163,6 +2192,7 @@ function expliquerMatch(S,res,i){
     consigne:'Une autre consigne aurait mieux équilibré votre jeu ; la barre « Vos chances » le montre avant le match.',
     marque:res.marques.some(m=>m.c===o)?'Ils ont muselé un de vos meilleurs joueurs : marquez le leur à votre tour, le duel s\'équilibre.':'Votre marquage a coûté plus qu\'il n\'a rapporté : essayez sans, ou marquez un autre joueur.',
     strat:'Un stratège plus fin aurait pu deviner leur consigne.',
+    rudesse:'Les coups vous ont coûté cher : gardez au moins deux remplaçants valides sur le banc, ou choisissez une consigne prudente.',
     talent:'L\'écart de talent se comble au marché et à l\'entraînement : visez les points forts du poste.'};
   const ok=c=>c==='forme'?st.formeMoy<so.formeMoy-3||st.formeMoy<60:c==='talent'?contrib[c]<-.06:c==='consigne'?contrib[c]<-.02:true;
   const neg=[...cles].map(c=>({c,x:contrib[c]})).filter(f=>f.x<-.015&&LECON[f.c]&&ok(f.c)).sort((a,b)=>a.x-b.x)[0];
