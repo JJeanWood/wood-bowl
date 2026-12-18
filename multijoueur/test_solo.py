@@ -70,10 +70,18 @@ async def main():
         for th in THEMES:
             await pg.evaluate("appliquerTheme(%s)" % json.dumps(th)); await pg.wait_for_timeout(200)
             parcours = [(v, s, None) for v, s in ecrans] + [('gazette', None, i) for i in range(npages)] + [('fiche', None, None)]
+            if await pg.evaluate("typeof courrierItems==='function'"):  # 18/12 (ergonomie) : chaque étape de l'écran du match ouverte, et la boîte aux lettres
+                parcours += [('etape', k, None) for k in ('plan', 'compo', 'ordres', 'cons')] + [('boite', None, None)]
             for v, s, page in parcours:
                 nom = th + ' · ' + (v if v != 'fiche' else 'fiche joueur') + (':' + s if s else '') + (' p.%d' % (page + 1) if page is not None else '')
                 ecran_courant[0] = nom
-                if v == 'fiche':
+                if v == 'etape':
+                    await pg.evaluate("fiche=null;vue='vestiaire';sous.vestiaire='match';mUI.etape=%s;mUI.plan=%s;rendre();window.scrollTo(0,0)" % (json.dumps(s), 'true' if s == 'plan' else 'false'))
+                    zone = '.vue *'
+                elif v == 'boite':
+                    await pg.evaluate("mUI.etape=null;mUI.plan=false;S.evt=S.evt||{titre:'Un mercenaire à louer',texte:'Il propose ses services.',oui:'Signer',non:'Non merci'};courrierVu=true;rendre();window.scrollTo(0,0)")
+                    zone = '.courrier *'
+                elif v == 'fiche':
                     await pg.evaluate("vue='vestiaire';sous.vestiaire='equipe';fiche=S.teams[0].joueurs[0].id;rendre();window.scrollTo(0,0)")
                     zone = '.voile *'
                 else:
@@ -85,7 +93,7 @@ async def main():
                     await pg.screenshot(path=os.path.join(CAPT, nom.replace(' · ', '_').replace(':', '_').replace(' ', '_') + '.png'), full_page=True)
                 for c in await pg.evaluate(JS_CONTRASTE, zone):
                     c['ecran'] = nom; contrastes.append(c)
-            await pg.evaluate("fiche=null;rendre()")
+            await pg.evaluate("fiche=null;try{courrierVu=false;S.evt=null}catch(e){}rendre()")
         await b.close()
     httpd.shutdown()
     # --- rapport ---

@@ -59,3 +59,21 @@ Mesures (solo, 390 × 844) :
 | Préparer un match (plan, compo, ordres, consigne, jouer) | ≈ 12-16 touchers, 2 changements d'onglet, 4 à 6 hauteurs d'écran défilées | | ≈ 9-10 touchers (① 1 + glisser 1, ② « Compléter » 1, ③ 1 + 1 + 2, ④ 1 + 1, Jouer 1), 0 changement d'onglet, l'étape ouverte monte toute seule |
 
 Tests adaptés : `test_ecrans.py` (étapes fermées au départ, ④ puis ① ouvertes, une seule à la fois ; résumé « Brutal » sur la ligne de ④), `test_plateau.py` (ci-dessus).
+
+## Étape 3 : la boîte aux lettres ✉ (maquette D_courrier)
+
+- **✉ dans l'en-tête**, avec un compteur rouge (nouveautés non lues + ce qui attend une réponse) ; action `boite` (le nom `courrier` était déjà pris par le courrier des lecteurs).
+- **Sur l'écran du match**, le carnet « Cette semaine » est remplacé par UNE ligne en papier (`ligneCourrier`, `.cr-ligne`) : « Le mot de l'intendant, une lettre, 2 nouvelles, le défi « Rempart » 2 / 4, 1 autre message » + le nombre ; un toucher ouvre la boîte. Plus rien d'autre au milieu du match (les pastilles de nouvelles, la lettre, le défi, le carnet de Barnabus en ligue ont quitté l'écran). « Régler comme le coach » devient « Tout régler comme le coach » sous les 4 étapes.
+- **La boîte** (`vueCourrier`, `courrierItems`) : une feuille de papier plein écran, titre « Le courrier du vestiaire », filet double, « Saison 1 · Journée 8 · 3 nouveaux ». Dans l'ordre : ce qui attend une réponse (tampon « Réponse attendue » : la lettre / le rebondissement, un défi de saison à choisir, un défi d'honneur proposé, la coupe juste après, le pacte, la recrue proposée par le président), puis le non-lu, puis le déjà lu (pâli). Elle rassemble :
+  - la lettre (`S.evt`, avec la carte du joueur et ses boutons),
+  - le mot de l'intendant en ligue (« je me suis occupé du club », « Merci Barnabus »),
+  - le défi de la saison,
+  - les nouvelles du match (`nouvellesDuMatch` : comptes à régler, défi d'honneur, revanche, coupe, taverne et ses paris, mission de rachat, « rien à perdre », le kiné, le pacte du Chaos),
+  - le conseil de Barnabus (conseils du carnet, découverte de la semaine, objectif du président, « Touchez le portrait… »),
+  - les avis de la ligue (`LigueSolo.avis`, sans ceux qui renvoient au club lui-même),
+  - les médailles de manager gagnées depuis moins de 14 jours (avec « Toutes mes médailles »).
+- Lu / non lu : en refermant la boîte, tout ce qui ne demande pas de réponse est marqué lu (`pasVus`, préfixe `cr:`) ; le compteur ne garde que ce qui attend une réponse.
+- Fermer : ×, toucher à côté, ou Échap.
+
+Mesures : la page du match (tout fermé) passe à 1 309 px ; les 4 étapes commencent à 430 px (au lieu de 455) et tiennent dans le premier écran avec la ligne du courrier et l'affiche.
+Tests : `test_ecrans.py` (la lettre et le don du commissaire s'ouvrent dans la boîte ; le mot de l'intendant annoncé sur la ligne puis lu dans la boîte, rangé par « Merci Barnabus ») ; `test_solo.py` parcourt désormais aussi les 4 étapes ouvertes et la boîte aux lettres pour les contrastes (stade et fer : tout bon ; les thèmes clairs gardent leurs défauts d'avant, rien de nouveau dans la boîte ni les étapes).

@@ -45,6 +45,11 @@ async def main():
             await pg.evaluate("(u)=>{window.__uid=u;try{localStorage.removeItem('woodbowl-code')}catch(e){};Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,code:null,onglet:'ligue',mises:{},saisie:{}});ecran='multi';rendre()}", uid)
             await pg.wait_for_timeout(300)
         ACCUEIL_VU = []
+        async def ouvrir_boite():
+            if not await pg.locator('.courrier').count() and await pg.locator('[data-act="boite"]').count():
+                await pg.locator('[data-act="boite"]').first.click(); await pg.wait_for_timeout(300)
+        async def fermer_boite():
+            if await pg.locator('.courrier').count(): await pg.locator('[data-act="fermerCourrier"]').click(); await pg.wait_for_timeout(250)
         async def clic(sel):
             # LABO : l'après-match (niveau supérieur, bilan d'entraînement) peut s'ouvrir par-dessus : on le referme
             for _ in range(4):
@@ -232,18 +237,18 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran_commissaire_outils.png', full_page=True)
         await pg.fill('[data-hap="po"]', '40'); await pg.fill('#lg-hap-texte', 'Merci pour tes retours.'); await clic('[data-l="happening"]'); await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500)
-        if await pg.locator('.carnet details.lettre-d summary').count(): await clic('.carnet details.lettre-d summary'); await pg.wait_for_timeout(300)  # 17/12 : la lettre s'ouvre sur place
+        await ouvrir_boite()  # 18/12 (ergonomie, étape 3) : la lettre est dans la boîte aux lettres ✉
         verifier('Merci pour tes retours.' in await txt(), 'le don attend dans le vestiaire, rubrique Rebondissement')
         av = await pg.evaluate("S.teams[0].or"); await pg.locator('[data-act="evt"][data-v="1"]:visible').first.click(); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        verifier(await pg.evaluate("S.teams[0].or") == av + 40, 'don encaissé')
+        verifier(await pg.evaluate("S.teams[0].or") == av + 40, 'don encaissé'); await fermer_boite()
         await clic('[data-l="sortirClub"]'); await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.select_option('[data-sel="hap:k"]', 'joueur'); await pg.wait_for_timeout(200)
         await pg.fill('#lg-hap-nom', 'Hugo le Terrible'); await pg.fill('[data-hap="f"]', '90'); await clic('[data-l="happening"]'); await pg.wait_for_timeout(400); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(500)
-        if await pg.locator('.carnet details.lettre-d summary').count(): await clic('.carnet details.lettre-d summary'); await pg.wait_for_timeout(300)  # 17/12 : la lettre s'ouvre sur place
+        await ouvrir_boite()  # 18/12 (ergonomie, étape 3) : la lettre est dans la boîte aux lettres ✉
         verifier('Hugo le Terrible' in await txt(), 'le joueur sur mesure frappe à la porte')
         await pg.screenshot(path=SORTIE + '/ecran9_happening.png')
         if await pg.locator('.lettre [data-act="evtPlusTard"]').count(): verifier(True, 'Labo : le rebondissement arrive comme une lettre'); await clic('.lettre [data-act="evtPlusTard"]')
-        await clic('[data-l="sortirClub"]')
+        await fermer_boite(); await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="commissaire"]'); await pg.evaluate("document.querySelector('details.lg-reg').open=true"); await pg.wait_for_timeout(200); await pg.select_option('[data-sel="reg:heure"]', '20'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.heure") == 20, 'heure du coup d\'envoi réglée à 20 h')
         await pg.select_option('[data-sel="reg:mode"]', 'valid'); await pg.wait_for_timeout(500)
@@ -313,9 +318,11 @@ async def main():
         await clic('[data-act="presMode"][data-v="conseil"]'); await pg.wait_for_timeout(700); await pg.evaluate("vue='vestiaire';sous.vestiaire='match';rendre()")
         # le carnet de Barnabus (club géré pendant l'absence), rangé par « Merci Barnabus »
         await pg.evaluate("()=>{S.barnabus=['Journée 3 : j\\'ai composé l\\'équipe et réglé l\\'entraînement, consigne normale.'];sous.vestiaire='match';rendre()}"); await pg.wait_for_timeout(200)
-        verifier(await pg.locator('.carnet-barnabus').count() == 1 and 'Content de vous revoir' in await txt(), 'carnet de Barnabus affiché au retour')
+        verifier(await pg.locator('.cr-ligne').count() == 1 and 'mot de l\'intendant' in (await pg.locator('.cr-ligne').inner_text()), 'la ligne du courrier annonce le mot de l\'intendant')
+        await ouvrir_boite()
+        verifier(await pg.locator('.courrier .carnet-barnabus').count() == 1 and 'Content de vous revoir' in await txt(), 'carnet de Barnabus affiché au retour, dans la boîte aux lettres')
         await pg.screenshot(path=SORTIE + '/ecran_barnabus.png')
-        await clic('[data-act="carnetLu"]'); await pg.wait_for_timeout(200); verifier(await pg.locator('.carnet-barnabus').count() == 0, 'carnet rangé après « Merci Barnabus »')
+        await clic('[data-act="carnetLu"]'); await pg.wait_for_timeout(200); verifier(await pg.locator('.carnet-barnabus').count() == 0, 'carnet rangé après « Merci Barnabus »'); await fermer_boite()
         await clic('[data-act="guide"]'); await pg.wait_for_timeout(200); await pg.locator('summary:has-text("Volume")').click(); await pg.fill('[data-vol="volM"]', '40'); await pg.wait_for_timeout(100); verifier(await pg.evaluate("Son.reg.volM") == 40, 'volume de la musique réglable'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-act="vue"][data-v="ligue"]'); await clic('[data-act="vue"][data-v="marche"]'); await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="matchs"]')

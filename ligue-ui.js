@@ -691,6 +691,8 @@ window.LigueSolo={
   vu(ecran){LG.vus=LG.vus||{};if(LG.vus[ecran])return;LG.vus[ecran]=1;API.demande({action:'gestion',ligue:LG.L.id,geste:{k:'vu',ecran}}).catch(()=>{})},
   courrier(txt,cb){geste({k:'courrier',txt},(r,ok)=>{if(cb)cb(ok)})},
   signaler(sig){geste({k:'signal',ecran:sig.ecran,mot:sig.mot},(r,ok)=>{if(ok)informer('Merci','Le commissaire saura que cet écran n\'est pas clair.')})},
+  /* 18/12 (ergonomie, étape 3) : les avis de la ligue, lus aussi dans la boîte aux lettres du club (sans ceux qui renvoient au club lui-même) */
+  avis(){try{return avisLigue().filter(a=>!/^(evt|vest|sponsor|g\d)/.test(a.k))}catch(e){return[]}},
   bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
     return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub">‹ '+esc(L.nom)+'</button><span>'
       +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},

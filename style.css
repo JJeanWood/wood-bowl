@@ -3112,19 +3112,19 @@ details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:ce
 
 /* ===== 18/12 · ERGONOMIE, étape 2 : l'écran du match en 4 étapes repliables ===== */
 .m-etapes{display:flex;flex-direction:column;gap:8px}
-.m-etape{border:1px solid rgba(236,230,214,.16);border-radius:10px;background:#17231f;color:#ece6d6;overflow:visible}
+.m-etape{border:1px solid var(--trait,rgba(236,230,214,.16));border-radius:10px;background:var(--planche-haut,#17231f);color:var(--creme,#ece6d6);overflow:visible}
 .m-etape.alerte{border-color:rgba(226,75,74,.55)}
 .m-etape.ouverte{border-color:rgba(242,184,28,.6)}
 .m-et-b{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
-.m-rond{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid #ece6d6;display:grid;place-items:center;font:800 14px var(--etroit);font-style:normal;color:#ece6d6}
+.m-rond{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:800 14px var(--etroit);font-style:normal;color:inherit}
 .m-rond.ok{background:#3f8f4a;border-color:#3f8f4a;color:#fff}
 .m-rond.al{background:#c0392b;border-color:#c0392b;color:#fff}
 .m-et-t{flex:1 1 auto;font:800 15px var(--etroit);letter-spacing:.07em;text-transform:uppercase}
 .m-et-v{flex:0 1 auto;font:800 15px var(--etroit);color:var(--or,#f2b81c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
-.m-etape.alerte .m-et-v{color:#ff9b8c}
+
 .m-et-b .m-chev{flex:0 0 auto;opacity:.75}
-.m-et-res{margin:0;padding:0 12px 10px 50px;font-size:13.5px;line-height:1.35;color:#d9d2c1}
-.m-et-res .fp-v{color:#9fe09f}.m-et-res .fp-r{color:#ff9b8c}
+.m-et-res{margin:0;padding:0 12px 10px 50px;font-size:13.5px;line-height:1.35;color:var(--creme-sourde,#d9d2c1)}
+
 .m-et-res .lien{min-height:36px;display:inline-flex;align-items:center}
 .m-et-corps{padding:0 10px 12px;border-top:1px dashed rgba(236,230,214,.18)}
 .m-et-corps .m-cons,.m-et-corps .m-eq{padding:8px 0 0}
@@ -3140,10 +3140,10 @@ details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:ce
 .plan-table .slot small{font-size:11px;max-width:96px}
 .plan-table .pl-aide{font-size:12px;margin:4px 0 0;line-height:1.25}
 .plan-table .pl-liens{font-size:12.5px;min-height:1.25em;margin:2px 0}
-.main-dq{position:sticky;bottom:calc(128px + env(safe-area-inset-bottom));z-index:3;background:#101a17;border:1px solid rgba(236,230,214,.18);border-radius:12px;padding:4px 4px 2px;box-shadow:0 -6px 16px rgba(0,0,0,.45)}
+.main-dq{position:sticky;bottom:calc(128px + env(safe-area-inset-bottom));z-index:3;background:var(--planche,#101a17);border:1px solid rgba(236,230,214,.18);border-radius:12px;padding:4px 4px 2px;box-shadow:0 -6px 16px rgba(0,0,0,.45)}
 .dq-onglets{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .dq-onglets::-webkit-scrollbar{display:none}
-.dq-on{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid rgba(236,230,214,.25);background:rgba(0,0,0,.25);color:#ece6d6;font:700 12.5px var(--etroit);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.dq-on{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid rgba(236,230,214,.25);background:rgba(0,0,0,.25);color:inherit;font:700 12.5px var(--etroit);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .dq-on i{width:10px;height:10px;border-radius:50%;background:var(--dc)}
 .dq-on.on{border-color:var(--dc);box-shadow:inset 0 0 0 1px var(--dc)}
 .dq-strip{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 4px;scrollbar-width:thin}
@@ -3174,3 +3174,59 @@ details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:ce
 .m-papier .m-chev{color:#1d1b18}
 .m-papier p,.m-papier li,.m-papier b,.m-papier span:not(.m-aff-rev){color:inherit}
 .m-papier .m-sac{color:#1d1b18;border-color:#8a7a5a;background:#e3d8bd}
+
+/* ===== 18/12 · ERGONOMIE, étape 3 : la boîte aux lettres ===== */
+.cr-ic{position:relative;color:var(--creme,#efe6d6)}
+.cr-ic .cr-n,.cr-ligne .cr-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c0392b;color:#fff;font:800 12px/20px var(--etroit);text-align:center;box-sizing:border-box}
+.m-courrier{padding-top:6px;padding-bottom:4px}
+.cr-ligne{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 40px 6px 8px;background:#efe7d2;color:#1d1b18;border:0;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.35);text-align:left;cursor:pointer;font-family:Alegreya,Georgia,serif;font-size:16px;line-height:1.25}
+.cr-ligne img{width:34px;height:34px;border-radius:50%;flex:0 0 34px}
+.cr-ligne .cr-t{flex:1 1 auto}
+.cr-ligne .cr-n{position:absolute;top:50%;right:10px;transform:translateY(-50%);height:24px;min-width:24px;line-height:24px;border-radius:12px;font-size:13px}
+.cr-ligne .cr-ouvrir{position:absolute;right:14px;font-size:22px;color:#4a4033}
+.cr-ligne.action{box-shadow:0 3px 0 rgba(0,0,0,.35),inset 4px 0 0 #9b2a1c}
+.m-coach{margin:8px 14px 2px;text-align:center}.m-coach .coach{min-height:44px}
+.courrier-voile{align-items:flex-start}
+.courrier{position:relative;width:100%;max-width:512px;min-height:100%;margin:0 auto;background:#efe7d2;color:#1d1b18;box-shadow:0 0 30px rgba(0,0,0,.6)}
+.cr-barre{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0f1a1d;color:#efe7d2;border-bottom:3px solid var(--or,#f2b81c)}
+.cr-wb{font:400 20px var(--titre);color:#f2b81c}
+.cr-bt{flex:1;line-height:1.1}.cr-bt b{display:block;font:800 15px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#efe7d2}.cr-bt small{font:600 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#cfc6b0}
+.cr-barre .fermer-x{position:static;width:44px;height:44px;border-radius:50%;border:1px solid rgba(239,231,210,.4);background:transparent;color:#efe7d2;font-size:24px}
+.cr-papier{padding:14px 14px 24px}
+.cr-titre{margin:0;text-align:center;font:700 28px Alegreya,Georgia,serif;color:#1d1b18;text-transform:none;letter-spacing:0}
+.cr-k{display:flex;justify-content:space-between;margin:6px 0 12px;padding-top:4px;border-top:3px double #1d1b18;font:800 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#1d1b18}
+.cr-item{margin:0 0 12px;padding:10px 12px;background:#f7f1e1;border:1px solid #c9bb98;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.12);color:#1d1b18}
+.cr-item.action{border-color:#9b2a1c;box-shadow:0 2px 0 rgba(155,42,28,.25)}
+.cr-item.lu{opacity:.72}
+.cr-rub{margin:0 0 6px;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:#7a1f12}
+.cr-tampon{display:inline-block;margin-left:6px;padding:1px 6px;border:2px solid #9b2a1c;color:#9b2a1c;transform:rotate(-3deg);font-size:11px}
+.cr-corps{font-family:Alegreya,Georgia,serif;font-size:15.5px;line-height:1.35;color:#1d1b18}
+.cr-corps .pas-ligne,.cr-corps .cr-p,.cr-corps p,.cr-corps li,.cr-corps span,.cr-corps small,.cr-corps label{color:#1d1b18}
+.cr-corps .note,.cr-corps small{color:#4a4033}
+.cr-corps .fp-v{color:#2f6b2f}.cr-corps .fp-r{color:#9b2a1c}
+.cr-corps .lien{color:#7a1f12}
+.cr-corps .panneau{background:#1d1b18;color:#efe7d2}
+.cr-corps .panneau p,.cr-corps .panneau li,.cr-corps .panneau span,.cr-corps .panneau small,.cr-corps .panneau label{color:#efe7d2}
+.cr-corps .panneau .note{color:#d6cdb6}
+.cr-corps .carnet-l{list-style:none;margin:0;padding:0}
+.cr-corps .carnet-l li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dotted #c9bb98;background:none}
+.cr-corps .carnet-l li:last-child{border-bottom:0}
+.cr-corps .carnet-defi{background:none;color:#1d1b18}
+.cr-vide,.cr-pied{text-align:center;font-family:Alegreya,Georgia,serif;color:#4a4033;font-size:14px}
+.cr-corps .discret{background:#1d1b18;color:#efe7d2;border-color:#1d1b18;min-height:40px}
+.cr-corps .discret.or{background:#1d1b18;color:#f2cf6b}
+.cr-corps .seg button{background:#1d1b18;color:#efe7d2}
+.cr-corps .carnet-defi b,.cr-corps .carnet-defi span{color:#1d1b18}.cr-corps .carnet-defi b{color:#7a1f12}
+.cr-corps .carnet-defi{border-left-color:#7a1f12}
+.cr-corps h2,.cr-corps h3{color:#7a1f12}.cr-corps .panneau h2,.cr-corps .panneau h3{color:#f2cf6b}
+.cr-corps .panneau .rev-titre{color:#ff8a78}
+
+html .courrier .cr-corps .panneau{background:#1d1b18;color:#efe7d2}
+html .courrier .cr-corps .panneau p,html .courrier .cr-corps .panneau li,html .courrier .cr-corps .panneau span,html .courrier .cr-corps .panneau small,html .courrier .cr-corps .panneau label,html .courrier .cr-corps .panneau b{color:#efe7d2}
+html .courrier .cr-corps .panneau .note{color:#d6cdb6}
+
+html .courrier .cr-corps .seg button,html .courrier .cr-corps .discret{background:#1d1b18;color:#efe7d2;border-color:#1d1b18}
+html .courrier .cr-corps .seg button small{color:#d6cdb6}
+html .courrier .cr-corps .panneau .duel{color:#f2cf6b}
+html .courrier .cr-corps h2,html .courrier .cr-corps h3{color:#7a1f12}html .courrier .cr-corps .panneau h2,html .courrier .cr-corps .panneau h3{color:#f2cf6b}
+html .m-et-corps .m-tj{background:#1d1b18;color:#efe7d2;border-color:#3a342c}
