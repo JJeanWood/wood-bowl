@@ -444,12 +444,12 @@ const TACTIQUES={
   contre:{nom:'Contre-attaque',court:'Contre',desc:'+3 % en défense, −2 % en attaque. Chaque attaque adverse ratée peut lancer un contre éclair à l\'autre bout du terrain.',att:.98,def:1.03,bat:'pressing'}
 };
 const TACTIQUE_IDS=Object.keys(TACTIQUES);
-const CONTRE_BONUS=1.08; /* Labo 10/10 : 1,07 → 1,08, et le bruit du match divisé (MATCH_K) : le bon plan pèse ~15 points sur 100 */
+const CONTRE_BONUS=1.11; /* Labo 10/10 : 1,07 → 1,08, et le bruit du match divisé (MATCH_K) : le bon plan pèse ~15 points sur 100 */
 /* LABO (13/12) : la Lecture ne prend qu'une partie du bonus de contre (elle s'adapte à tout, elle ne gagne donc pas autant qu'un vrai contre). Réglé par simulation : la Lecture n'est plus un refuge contre 5 plans sur 7. */
-const LECTURE_K=1; /* 15/12 : Juju ne veut pas toucher à la Lecture pour l'instant (essai précédent : .6) */
+const LECTURE_K=.75; /* 15/12 : Juju ne veut pas toucher à la Lecture pour l'instant (essai précédent : .6) */
 const LECTURE_K_ESSAI=.6;
 /* Labo 10/10 : le Ballet lit tout, il ne prend donc qu'une partie du bonus de contre ; le Verrou serre un peu moins (ils dépassaient 56 % de victoires) */
-const BALLET_K=.35,VERROU_K=[.99,.975]; /* t7 : .97/.94 → .98/.96, et +2 % → +1 % en défense avant de mener (Verrou 55 %) */
+const BALLET_K=.5 /* 18/12 (étape 7) : .35 → .5, le Ballet tombait à 43 % */,VERROU_K=[.97,.95],VERROU_ATT=.9,VERROU_DEF=1.05; /* 18/12 (étape 7) : le Verrou tombait à 38-41 % sur les vrais clubs (attaque −30 % dès qu'il mène) : −10 %, +5 % en défense avant de mener, l'attaque adverse perd 3 % puis 5 % */ /* t7 : .97/.94 → .98/.96, et +2 % → +1 % en défense avant de mener (Verrou 55 %) */
 /* 17/12 (Juju) : le graphe complet des plans, façon pierre-feuille-ciseaux-lézard-Spock. Chaque plan de base bat DEUX plans et en craint deux :
    le cercle (TACTIQUES[x].bat : sol→contre→pressing→aerien→mur→sol) et l'étoile (ETOILE), à force égale (CONTRE_BONUS).
    Les jokers n'ont que des liens à demi-bonus (JOKER_K) : le Chaos bat la Lecture et le Mur, craint le Jeu au sol et l'Équilibré ;
@@ -478,8 +478,8 @@ const SCHEMAS={
     surnom:'les Bouchers',test:P=>nbR(P,'orque')>=2,rumeur:'Les anciens de Groslard parlent d\'une meute d\'orques qui devenait plus forte à chaque civière.'},
   verrou:{profil:{style:'Défensif',puiss:2,diff:2,hasard:1},moment:'fin',nom:'Le Verrou',court:'Verrou',cond:'2 nains titulaires',genre:'défensive',embleme:'verrou',couleur:'#5a6a7a',
     desc:'Avant de mener, la patience. Dès qu\'on mène, on ferme tout.',
-    paliers:['Avant de mener : +1 % en défense. Dès que vous menez : l\'attaque adverse perd 2 %.','Le verrou se ferme aussi à égalité dans le dernier quart d\'heure.','L\'attaque adverse perd 4 %.'],
-    prix:'Votre attaque perd 30 % quand vous menez.',parade:'Marquer le premier.',fx:{verrou:1},bats:['sol'],faible:['aerien'],
+    paliers:['Avant de mener : +5 % en défense. Dès que vous menez : l\'attaque adverse perd 3 %.','Le verrou se ferme aussi à égalité dans le dernier quart d\'heure.','L\'attaque adverse perd 5 %.'],
+    prix:'Votre attaque perd 10 % quand vous menez.',parade:'Marquer le premier.',fx:{verrou:1},bats:['sol'],faible:['aerien'],
     surnom:'la Forteresse',test:P=>nbR(P,'nain')>=2,rumeur:'On raconte qu\'à Barbefer, deux nains ont tenu un 1-0 pendant soixante-dix minutes.'},
   septieme:{profil:{style:'Populaire',puiss:2,diff:2,hasard:2},moment:'tout',nom:'Le Septième Homme',court:'Septième Homme',cond:'2 humains titulaires',genre:'offensive',embleme:'septieme',couleur:'#c8a24a',
     desc:'Chaque but fait lever le stade.',
@@ -1380,11 +1380,11 @@ function notes(c,rec){
     if(fx.belier)ta*=ph<=1?1.16:ph>=6?.88:1;
     if(fx.curee&&c.st){const v=Math.min(4,c.st.blInfl);ta*=1+(sn>=2?.08:.07)*v;td*=.97}
     if(fx.orchestre){ta*=1.005*(1+.04*Math.min(4,c.pdec||0)); /* t5 : 1,02 et +5 % → 1,005 et +4 % (57,9 % mesurés) */ /* Labo 10/10 tour 2 : 1,04 et +7 % par passe décisive → 1,02 et +5 % (58-59 % de victoires, hors cible) */if(!P.some(p=>pj(p)==='Passeur'))ta*=.85}
-    if(fx.verrou&&c.adv){if(dSc>0||(dSc===0&&ph>=6&&sn>=2))ta*=.7;else td*=1.01}
+    if(fx.verrou&&c.adv){if(dSc>0||(dSc===0&&ph>=6&&sn>=2))ta*=VERROU_ATT;else td*=VERROU_DEF}
     if(fx.septieme){const b=Math.min(3,c.butsSept||0);ta*=1+(c.dom?1:.5)*(sn>=2?.05:.04)*b;if(sn>=3&&ph>=6&&dSc===-1)ta*=1.10}
     if(fx.commando)ta*=c.blitzFin!=null&&ph<=c.blitzFin?1.35:.97;
     if(fx.academie){if(ph<=1)td*=.97;if(ph>=(sn>=3?5:6))ta*=sn>=2?1.10:1.08}
-    if(fx.lecture&&!(ph>=(c.luPh||99)))ta*=.97;
+    if(fx.lecture&&(c.luPh||99)<99&&!(ph>=c.luPh))ta*=.97; /* 18/12 (étape 7) : contre Équilibré ou Chaos, rien à lire, donc pas de malus de lecture (c'était la cause des liens des jokers trop forts contre elle) */
     if(fx.vieille){if(ph<=1)ta*=.95;if(ph>=6&&(dSc===0||dSc===-1||(sn>=3&&dSc===-2)))ta*=sn>=2?1.14:1.10}
     if(fx.cousins){ta*=1+.05*(c.cousN||0);if(c.chamaille&&ph<=1)ta*=.95}
     /* 17/12 (étape 2) : les six nouvelles signatures */

@@ -1,0 +1,38 @@
+Paires de clubs : Les Tataneurs-Sylvebrune (0 %) ; Chaos Gringos-Groslard (0 %) ; Les Chiens d’la Casse-Chaos Gringos (2 %) ; Les Chiens d’la Casse-Groslard (3 %) ; Les pigeons fringants-Les Érudits de Vifs-Poings (3 %) ; Les pigeons fringants-Sylvebrune (8 %) · 60 matchs par côté et par paire (1440 par duel de plans, moitié à domicile)
+
+Signatures (condition supposée remplie) contre les 8 plans, et liens propres :
+ballet 45  (bat : pressing 55, aerien 58 ; craint : sol 41, mur 31)
+curee 47  (bat : aerien 59, mur 62 ; craint : sol 37, contre 37)
+verrou 38  (bat : sol 53, contre 50 ; craint : pressing 26, aerien 29, chaos 31)
+septieme 52  (bat : contre 65, pressing 63, chaos 56 ; craint : aerien 39, mur 40)
+ombres 49  (bat : pressing 61, aerien 59 ; craint : sol 40, mur 36)
+nuee 47  (bat : sol 58, mur 63 ; craint : contre 35, pressing 34)
+belier 49  (bat : contre 60, pressing 61, chaos 55 ; craint : aerien 35, mur 37)
+commando 55  (bat : pressing 63, aerien 68 ; craint : sol 48, mur 42)
+academie 50  (bat : sol 64, mur 64 ; craint : contre 35, pressing 39)
+vieillegarde 49  (bat : sol 61, contre 63 ; craint : pressing 39, aerien 41, chaos 44)
+pacte 48  (bat : aerien 60, mur 60 ; craint : sol 39, contre 39)
+troupeau 52  (bat : sol 68, contre 65 ; craint : pressing 40, aerien 42, chaos 44)
+orchestre 51  (bat : contre 63, pressing 60, chaos 60 ; craint : aerien 39, mur 39)
+pelote 54  (bat : contre 65, pressing 64, chaos 57 ; craint : aerien 43, mur 43)
+feinte 50  (bat : pressing 62, aerien 63 ; craint : sol 40, mur 39)
+capitaine 50  (bat : aerien 64, mur 64 ; craint : sol 40, contre 38)
+banc 53  (bat : aerien 66, mur 63 ; craint : sol 44, contre 44)
+catapulte 52  (bat : sol 66, mur 65 ; craint : contre 43, pressing 41)
+bouclier 47  (bat : sol 61, contre 60 ; craint : pressing 36, aerien 39, chaos 39)
+cousins 48  (bat : sol 62, mur 63 ; craint : contre 35, pressing 34)
+/home/claude/wood-bowl/labo10/mesure_plans.js:41
+fs.writeFileSync('/tmp/mesure_plans.json',JSON.stringify({M,force}));
+                                                            ^
+
+ReferenceError: force is not defined
+    at Object.<anonymous> (/home/claude/wood-bowl/labo10/mesure_plans.js:41:61)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.23.5

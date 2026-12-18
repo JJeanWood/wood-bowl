@@ -614,6 +614,7 @@ function reconstruire(){
   const E=construireSolo();if(!E){if(enClub())sortirClub();return}
   const avantG=S&&S.gazettes?S.gazettes.length+':'+JSON.stringify((S.gazettes[S.gazettes.length-1]||{}).jour):null;
   S=courant(E);partieId=null;
+  try{if(typeof verifierMedailles==='function')verifierMedailles()}catch(e){} /* 18/12 : les médailles de manager se débloquent aussi en ligue (avant : seulement en solo) */
   const apresG=S.gazettes?S.gazettes.length+':'+JSON.stringify((S.gazettes[S.gazettes.length-1]||{}).jour):null;
   if(avantG!==null&&avantG!==apresG&&typeof pageG!=='undefined'){numero=-1;pageG=0}
   /* LABO : le dernier match pas encore vu se rejoue en direct à l'ouverture du club.

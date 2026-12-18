@@ -1,0 +1,32 @@
+Paires de clubs : Chaos Gringos-Groslard (1 %) ; Les Chiens d’la Casse-Sylvebrune (1 %) ; Les Chiens d’la Casse-Groslard (2 %) ; Les Tataneurs-Sylvebrune (2 %) ; Les pigeons fringants-Les Érudits de Vifs-Poings (3 %) ; Chaos Gringos-Les Tataneurs (5 %) · 80 matchs par côté et par paire (1920 par duel de plans, moitié à domicile)
+
+Force propre (contre un tirage uniforme des 7 autres plans) :
+sol 49 · contre 49 · pressing 51 · aerien 49 · mur 48 · equilibre 51 · chaos 49 · lecture 52
+
+Liens (points de celui qui contre) :
+sol>contre 61 · sol>pressing 60 · sol>chaos (joker) 58 · contre>pressing 61 · contre>aerien 62 · pressing>aerien 64 · pressing>mur 64 · aerien>sol 64 · aerien>mur 64 · mur>sol 64 · mur>contre 63 · equilibre>chaos (joker) 56 · equilibre>lecture (joker) 59 · chaos>mur (joker) 54 · chaos>lecture (joker) 57
+Liens à l'envers : aucun
+
+Paires sans lien : sol/equilibre 50 · sol/lecture 43 · contre/equilibre 50 · contre/chaos 51 · contre/lecture 42 · pressing/equilibre 52 · pressing/chaos 53 · pressing/lecture 46 · aerien/equilibre 52 · aerien/chaos 51 · aerien/lecture 43 · mur/equilibre 51 · mur/lecture 44
+
+Signatures (condition supposée remplie) contre les 8 plans, et liens propres :
+ballet 44  (bat : pressing 56, aerien 57 ; craint : sol 35, mur 27)
+curee 45  (bat : aerien 58, mur 61 ; craint : sol 35, contre 30)
+verrou 40  (bat : sol 56, contre 55 ; craint : pressing 27, aerien 28, chaos 36)
+septieme 49  (bat : contre 59, pressing 60, chaos 57 ; craint : aerien 36, mur 35)
+ombres 47  (bat : pressing 63, aerien 63 ; craint : sol 34, mur 34)
+nuee 45  (bat : sol 62, mur 59 ; craint : contre 33, pressing 29)
+belier 46  (bat : contre 60, pressing 57, chaos 59 ; craint : aerien 33, mur 33)
+commando 50  (bat : pressing 63, aerien 62 ; craint : sol 38, mur 38)
+academie 46  (bat : sol 61, mur 61 ; craint : contre 33, pressing 34)
+vieillegarde 46  (bat : sol 63, contre 59 ; craint : pressing 30, aerien 35, chaos 42)
+pacte 43  (bat : aerien 57, mur 59 ; craint : sol 29, contre 27)
+troupeau 50  (bat : sol 64, contre 66 ; craint : pressing 37, aerien 38, chaos 45)
+orchestre 48  (bat : contre 60, pressing 59, chaos 54 ; craint : aerien 35, mur 36)
+pelote 49  (bat : contre 63, pressing 59, chaos 59 ; craint : aerien 35, mur 32)
+feinte 49  (bat : pressing 60, aerien 61 ; craint : sol 39, mur 36)
+capitaine 46  (bat : aerien 58, mur 61 ; craint : sol 33, contre 33)
+banc 50  (bat : aerien 66, mur 64 ; craint : sol 39, contre 39)
+catapulte 50  (bat : sol 64, mur 65 ; craint : contre 38, pressing 36)
+bouclier 46  (bat : sol 61, contre 62 ; craint : pressing 32, aerien 34, chaos 42)
+cousins 46  (bat : sol 61, mur 58 ; craint : contre 32, pressing 32)
