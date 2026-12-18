@@ -1,22 +1,23 @@
-# Étape 6 — Le Cimetière, le nécromancien et les morts-vivants (18/12)
+# Étape 6 — Le Cimetière et les morts-vivants de Krom (18/12, corrigée le 18/12 avec Juju)
 
-Envie d'un ami : des morts-vivants qui reprennent les joueurs décédés. Réglages : `NECRO` (moteur.js) ; fonctions `enterrer`, `necroApres`, `nuitNecromancien`, `releverMort`, `mvAuMarcheSolo` ; ligue : `marcheCommun` et `depouiller` (ligue.js) ; écran : `blocCimetiere` (jeu.js, onglet Ligue → Classement).
+Juju : « tu mélanges des choses ». Les **reliques**, ce sont **uniquement les cinq pièces du corps de Krom** (`S.reliques`, mécanisme existant). Le nécromancien n'a plus de reliques à lui.
+
+## Ce qui a été retiré
+- La jauge « Reliques réunies X / 5 » du nécromancien (`NECRO.N`, `S.necro.reliques`), les reliques ramassées à chaque décès, après les matchs violents, les trouvailles (`RELIQUES_NECRO`, `RELIQUES_TROUVEES`, `necroApres`).
+- La « Nuit du Nécromancien » (`nuitNecromancien`) déclenchée par cette jauge.
+- La jauge à l'écran (`.necro-jauge`).
 
 ## Règles
-- **Le Cimetière** (`S.cimetiere`) : à chaque décès (pas les joueurs de passage, prêtés, mercenaires, ni le joueur mythique), la fiche complète du joueur, son club, la date et une **épitaphe** (10 tournures, 7 au féminin). Écran : jauge, dernière nouvelle du nécromancien, portraits en gris, noms barrés, épitaphes ; « revenu d'entre les morts » pour ceux qui se sont relevés.
-- **Le nécromancien** : `NECRO.nom` = « Vorgath l'Exhumeur », personnage de la ligue (aucun lien écrit avec quoi que ce soit d'autre). Il cherche des **reliques** :
-  - une à chaque décès (« a ramassé la dent de X sur la pelouse ») ;
-  - après un match très violent (au moins 4 joueurs sur civière, les deux camps), une fois sur trois environ (`pViolent` .35) ;
-  - une trouvaille au fil de la saison, 5 % par journée (`pTrouve`) ;
-  - chaque relique fait une brève (gazette de chaque club, nouvelles de la ligue). Hasard à part : les matchs ne bougent pas.
-- **Jauge commune** « Reliques réunies X / 5 » (`NECRO.N`).
-- **La Nuit du Nécromancien** : jauge pleine ET au moins un mort au cimetière (sinon il attend) → brève dramatique ; tous les morts du cimetière se relèvent en **morts-vivants** (`releverMort`, qui reprend la règle existante `ressusciter` sans la toucher) :
-  race « mortvivant » (base et spécialité « Déjà mort » existantes), portrait générique `img/mv/<poste>_<m|f>.jpg` (même pour une légende, tant que `img/mv/leg` et `img/mv/amis` n'existent pas), même poste, force +6, vitesse −6, robustesse cachée +12, fatigue à l'entraînement ×1,25, salaire ×0,5.
-  Puis la jauge repart à zéro. Un mort-vivant qui remeurt reste au cimetière, sans relique.
-- **Au mercato suivant** (`S.mvAttente`, 4 mercatos au plus, ensuite ils retournent sous terre) :
-  - ligue : aux enchères du marché commun (une copie par mercato, mise minimale habituelle) ; **leur ancien club paie 30 % de moins** s'il gagne (`NECRO.rabais`) ; vendu, il ne revient plus ;
-  - solo : au marché, libre (notes exactes), prix ×0,7, encore −30 % pour l'ancien club.
-- La résurrection en squelette existante (autre mécanisme) n'est pas touchée ; aucun texte du nécromancien ne la mentionne (vérifié par le test).
+- **Le Cimetière** (`S.cimetiere`, `enterrer`) : à chaque décès (pas les joueurs de passage, prêtés, mercenaires, ni Krom), la fiche du joueur, son club, la date, une **épitaphe**. Tant que Krom dort, **il ne s'y passe rien** : aucun texte ne parle de résurrection, de nécromancien ni de Krom (écran : « Ici reposent les joueurs et joueuses tombés… »).
+- **Krom se présente à la porte** (`reveilKrom`, existant) quand un club réunit les cinq pièces. À partir de là, pour toujours (`S.mvDebloques`, `mvActifs(S)`) :
+  - au réveil, **tout le Cimetière se relève** d'un coup (`releverCimetiere(S,true)`) : brève « LA NUIT DES MORTS » où **Vorgath l'Exhumeur, serviteur de Krom**, fait le tour des tombes ; s'il n'y a encore aucun mort, il se présente simplement ;
+  - ensuite, **chaque nouveau mort se relève** la nuit qui suit (4 tournures, `MV_RELEVE`).
+- Les relevés deviennent des **morts-vivants** (`releverMort`, inchangé : règle `ressusciter`, squelette propre pour les légendes `img/mv/leg` et les légendes des copains `img/mv/amis`, sinon `img/mv/<poste>_<m|f>.jpg` ; F +6, V −6, robustesse +12, fatigue ×1,25, salaire ×0,5) et passent **au mercato suivant** (`S.mvAttente`, 4 mercatos au plus) ; leur **ancien club paie 30 % de moins** (`NECRO.rabais`). Un mort-vivant qui remeurt reste sous terre.
+- La résurrection en squelette d'un coéquipier tué sous les yeux de Krom (autre mécanisme) n'est pas touchée.
+- **Anciennes sauvegardes** (`migrerNecro`, dans `migrerLabo`) : la jauge disparaît ; si Krom ne s'est jamais réveillé, les relevés d'avant sont annulés (plus de morts-vivants en attente ni au marché, les tombes redeviennent pleines, plus de lignes du nécromancien).
+
+## Image de Krom
+Vérifié : `img/leg/krom.jpg` n'apparaît que sur la carte « Krom se réveille ! » (`evt.k==='krom'`) et sur le joueur Krom lui-même. La vitrine des reliques n'a plus son portrait ; il n'est ni dans la galerie des légendes ni dans l'aide.
 
 ## Test
-`node multijoueur/test_necro.js` : cimetière et épitaphes, une relique par décès, relique des matchs violents (~1 sur 3), pas de nuit sans morts, la Nuit (jauge remise à zéro, brève), morts-vivants (race, portrait existant, notes, salaire, fatigue), marché solo avec rabais, ligue (enchères, rabais de l'ancien club, plus jamais au marché une fois vendu, nouvelles), aucun mot sur Krom, sauvegarde. Capture de l'écran vérifiée.
+`node multijoueur/test_necro.js` : Cimetière et épitaphes ; Krom endormi = rien ne se relève, aucune ligne, gazette muette, écran neutre, plus de jauge ; réveil = tout le Cimetière se relève avec la brève du serviteur de Krom ; morts-vivants (race, portrait, notes, salaire, fatigue) ; un nouveau mort après le réveil se relève ; marché solo avec rabais ; ligue (rien avant, relevé au réveil chez un autre club, enchères, rabais, vendu = plus jamais au marché, nouvelles) ; migration des anciennes sauvegardes.
