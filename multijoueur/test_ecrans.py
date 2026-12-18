@@ -341,6 +341,18 @@ async def main():
             a0, v0 = nav.split('|'); await pg.locator('.courrier [data-act="%s"][data-v="%s"]' % (a0, v0)).first.click(); await pg.wait_for_timeout(300)
             verifier(await pg.locator('.courrier').count() == 0 and not await pg.evaluate("courrierVu"), 'courrier en ligue : « ' + v0 + ' » ferme le courrier et mène à l\'écran')
         await pg.evaluate("vue='vestiaire';sous.vestiaire='match';rendre()"); await fermer_boite()
+        # 18/12 (Juju) : la composition de dernière minute (étape ② du match) en ligue : toucher un remplaçant puis un titulaire les échange, et les ordres partent au serveur
+        await pg.evaluate("mUI.etape='compo';mUI.plan=false;rendre()"); await pg.wait_for_timeout(200)
+        if await pg.locator('.mc-banc .mc-v').count() and await pg.locator('.mc-jeu .mc-v').count():
+            ib = int(await pg.locator('.mc-banc .mc-v').first.get_attribute('data-id')); it = int(await pg.locator('.mc-jeu .mc-v').first.get_attribute('data-id'))
+            await pg.locator('.mc-banc .mc-v').first.click(); await pg.wait_for_timeout(150); await pg.locator('.mc-jeu .mc-v[data-id="%d"]' % it).click(); await pg.wait_for_timeout(900)
+            dedans = await pg.evaluate("id=>onzeDe(moiT()).tit.some(p=>p.id===id)", ib)
+            o = await pg.evaluate("__B.ordres.filter(x=>x.club_index===0).sort((a,b)=>a.journee-b.journee).pop().contenu")
+            reel = await pg.evaluate("id=>LigueSolo.reelJoueur?LigueSolo.reelJoueur(id):id", ib)
+            verifier(dedans and reel in o['titulaires'], 'composition de dernière minute en ligue : le remplaçant entre et les ordres partent au serveur')
+            await pg.screenshot(path=SORTIE + '/ecran_lg_compo_match.png')
+        else: verifier(False, 'composition de dernière minute en ligue : vignettes de terrain et de banc attendues ' + str(await pg.evaluate("[vue,sous.vestiaire,mUI.etape,document.querySelectorAll('.m-etape').length,document.querySelectorAll('.mc').length,document.querySelectorAll('.mc-jeu .mc-v').length,document.querySelectorAll('.mc-banc .mc-v').length,moiT().joueurs.length,!!courrierVu]")))
+        await pg.evaluate("mUI.etape=null;rendre()")
         await clic('[data-act="guide"]'); await pg.wait_for_timeout(200); await pg.locator('summary:has-text("Volume")').click(); await pg.fill('[data-vol="volM"]', '40'); await pg.wait_for_timeout(100); verifier(await pg.evaluate("Son.reg.volM") == 40, 'volume de la musique réglable'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-act="vue"][data-v="ligue"]'); await clic('[data-act="vue"][data-v="marche"]'); await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="matchs"]')

@@ -3294,3 +3294,34 @@ html .courrier-voile .courrier .cr-corps h2,html .courrier-voile .courrier .cr-c
 .cr-corps .carnet-l li.fait b{color:#9be29f}
 .cr-corps .rev-titre,.cr-corps .panneau.rancunes:not([class*=" riv"])>b:first-child{display:none}
 .cr-corps .raisons{margin:0;padding-left:18px}
+/* 18/12 (Juju) : la composition de dernière minute, dans l'étape ② du match — vignettes à glisser comme les disques du plan */
+.mc{margin:2px 0 0;touch-action:pan-y}
+.mc-aide{margin:0 0 6px;font-size:13px;line-height:1.3;color:var(--creme-sourde)}
+.mc.mc-pris .mc-aide{color:var(--or)}
+.mc-z{margin:0 0 6px;padding:4px 6px 6px;border-radius:8px;background:rgba(0,0,0,.18);border:1px solid var(--trait)}
+.mc-jeu{background:rgba(70,140,70,.16);border-color:rgba(110,180,110,.35)}.mc-banc{background:rgba(160,120,40,.14)}.mc-reserve{background:rgba(80,80,140,.2)}
+.mc-zt{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px;font:800 11.5px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--creme)}
+.mc-zt b{font-weight:800;color:var(--creme-sourde)}
+.mc-r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mc-v,.mc-vide{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:62px;padding:3px 2px 6px;border-radius:7px;border:1px solid var(--trait);background:rgba(0,0,0,.28);color:var(--creme);font:inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.mc-vide{justify-content:center;border:1.5px dashed var(--trait);background:transparent;color:var(--creme-sourde);font-size:20px;cursor:pointer;touch-action:auto}
+.mc-img{display:block;width:34px;height:34px;padding:2px;border-radius:50%;background:var(--cad,#6d6358)}
+.mc-img img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;pointer-events:none}
+.mc-po{margin-top:2px;font:800 10.5px var(--etroit);letter-spacing:.04em;line-height:1}
+.mc-n{position:absolute;top:2px;right:3px;font:800 11px var(--etroit);color:var(--creme);text-shadow:0 1px 2px #000}
+.mc-fo{position:absolute;left:0;bottom:0;height:3px;border-radius:0 2px 0 0;background:#6dbb5a}.mc-fo.m{background:#d9b030}.mc-fo.f{background:#d6503c}
+.mc-v.auto{border-style:dashed;opacity:.85}
+.mc-v.sel{border-color:var(--or);box-shadow:0 0 0 2px var(--or),0 0 14px rgba(242,184,28,.55);transform:translateY(-2px)}
+.mc.mc-pris .mc-v:not(.sel),.mc.mc-pris .mc-vide{border-color:rgba(242,184,28,.55)}
+.mc-v.souleve{opacity:.3}
+.mc-v.aspire,.mc-vide.aspire{transform:scale(1.1);border-color:var(--or)!important;box-shadow:0 0 0 3px rgba(242,184,28,.4),0 0 18px rgba(242,184,28,.7);transition:transform .12s ease}
+.mc-fantome{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;box-shadow:0 14px 24px rgba(0,0,0,.6),0 0 0 2px var(--or);background:var(--planche,#1d2a2c);will-change:transform}
+.mc-fantome.retour{transition:transform .26s cubic-bezier(.2,.9,.3,1.15)}
+.mc-v.bouge{animation:mcClac .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes mcClac{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.mc-abs{margin:2px 2px 4px;font-size:12.5px;color:var(--creme-sourde)}
+.mc-b{margin-top:6px}.mc-b .discret{min-height:44px}
+@media (prefers-reduced-motion:reduce){.mc-v.bouge{animation:none}.mc-v.aspire,.mc-vide.aspire{transform:none}}
+.mc-vide.large{grid-column:1/-1;min-height:44px;font-size:12.5px;font-family:inherit}
+.mc-auto{position:absolute;top:26px;left:1px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.6);font:700 9px var(--etroit);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--or)}
+.mc-v.auto{border:1.5px dashed var(--or);opacity:.9}
