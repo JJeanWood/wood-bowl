@@ -2769,7 +2769,7 @@ function resoudreVestiaire(S,v,M){
       T.joueurs=T.joueurs.filter(x=>x!==p);const s=nouveauStaff(e.role,e.niv);s.nom=p.nom;s.sal=0;s.ancien=true;T.staff[e.role]=s;T.staffAncien=S.saison;
       (S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,club:T.nom});
       return p.nom+' raccroche les crampons sous les applaudissements et devient '+ROLES[e.role].nom.toLowerCase()+' du club. Sans salaire cette saison : '+ieV(p,'il','elle')+' fait ça pour le maillot.'}
-    case'formation':if(v==='oui'){if(effectifPlein(T))return'Effectif complet : '+ieV(e.p,'le gamin','la gamine')+' reviendra.';e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le centre de formation. Les anciens lui ont déjà trouvé un surnom.'}return e.p.nom+' repart en promettant de revenir.';
+    case'formation':if(v==='oui'){if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le centre de formation. Les anciens lui ont déjà trouvé un surnom.')}return e.p.nom+' repart en promettant de revenir.';
     case'mentor':{const j=T.joueurs.find(x=>x.id===e.jid);if(v==='oui'&&j){j.mentore=8;j.mentorNom=p.nom;p.exige=8;return j.nom+' suit '+p.nom+' comme son ombre. Progrès ×1,5 pendant huit journées.'}
       camar(p,-2);return p.nom+' est un peu vexé'+(p.sexe==='f'?'e':'')+'.'}
     case'places':{const b=T.joueurs.find(x=>x.id===e.bid);if(!b)return null;
@@ -2791,10 +2791,10 @@ function resoudreVestiaire(S,v,M){
       if(v==='payer'){T.or-=e.prix;J.forEach(x=>{x.forme=clamp(x.forme+5,5,100)});return'Prime versée. Le vestiaire chante.'}
       if(v==='negocier'){if(R()<.5){T.or-=Math.ceil(e.prix/2);return'Accord trouvé à '+Math.ceil(e.prix/2)+' po. Tout le monde sauve la face.'}g.greve=true;return'Les négociations échouent : ils joueront sans entrain (−5 % sur ce match).'}
       J.forEach(x=>camar(x,-4));g.greve=true;return'Refus net. Les joueurs traînent les pieds (−5 % sur ce match), et l\'ambiance s\'en ressent.'}
-    case'gloire':{if(v!=='oui')return e.p.nom+' salue et repart vers sa retraite.';if(effectifPlein(T))return'Effectif complet : '+e.p.nom+' ne peut pas vous rejoindre.';
-      T.or-=20;const q=e.p;q.retraite=true;arriver(q,20);T.joueurs.push(q);return q.nom+' rejoint le club pour une dernière saison de légende.'}
+    case'gloire':{if(v!=='oui')return e.p.nom+' salue et repart vers sa retraite.';if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;
+      T.or-=20;const q=e.p;q.retraite=true;arriver(q,20);return q.nom+(recruter(S,T,q)==='attente'?' attend une place dans l\'effectif, pour une dernière saison de légende.':' rejoint le club pour une dernière saison de légende.')}
     case'essais':return choisirEssai(S,T,e,v);
-    case'releve':(g.releves=g.releves||[]).push(e.parent);if(v==='oui'){if(effectifPlein(T))return'Effectif complet.';e.p.sal=1;e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club, sous le regard ému des anciens.'}return'Le centre de formation est plein.';
+    case'releve':(g.releves=g.releves||[]).push(e.parent);if(v==='oui'){if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;e.p.sal=1;e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club, sous le regard ému des anciens.')}return'Le centre de formation est plein.';
   }
   return null;
 }
@@ -3025,7 +3025,7 @@ function resoudreEvenement(S,oui,M){const r=resoudreEvenement0(S,oui,M),T=moiDe(
 function resoudreEvenement0(S,oui,M){
   const T=moiDe(S,M),g=G(S,T);
   const e=g.evt;if(!e)return null;g.evt=null;if(e.k==='krom')return KROM_NOM+' prend place dans votre vestiaire. Les runes ne s\'éteindront qu\'à la fin de la saison '+((e.p&&e.p.kromFin)||'prochaine')+'.';if(e.k==='petit')return resoudrePetit(S,T,e,oui);if(!oui)return refusEvt(S,T,e);
-  if(e.k==='veteran'){{if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return"Effectif complet : renvoyez quelqu'un d'abord.";e.p.titulaire=false;arriver(e.p,0);T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' rejoint le club.'}
+  if(e.k==='veteran'){{if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(!peutRecruter(S,T,e.p))return MSG_ATTENTE;e.p.titulaire=false;arriver(e.p,0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}
   if(e.k==='mercenaire'){if(T.or<e.cout)return'Il vous faut '+e.cout+' po.';T.or-=e.cout;ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);varierTetes(T,e.p);return e.p.nom+' jouera le prochain match, puis repartira.'}
   if(e.k==='barnabus'){if(T.joueurs.some(p=>p.mythe==='barnabus'))return'Il est déjà là.';ceder(T,e.p);e.p.titulaire=true;T.joueurs.push(e.p);return'Barnabus Crâne-Fêlé jouera le prochain match au poste de pilier, puis retournera à ses fûts.'}
   if(e.k==='collecte'||e.k==='mecene'){T.or+=e.po;if(e.k==='mecene')g.plumes=true;return'+'+e.po+' po dans la caisse.'}
@@ -3034,7 +3034,7 @@ function resoudreEvenement0(S,oui,M){
     if((R()<1/6)){p.forme=Math.max(30,p.forme-10);return p.nom+' est guéri'+(p.sexe==='f'?'e':'')+'… mais la pommade sent si fort que personne ne veut s\'entraîner à côté '+(p.sexe==='f'?'d\'elle':'de lui')+' (−10 de forme en plus).'}
     return p.nom+' est guéri (et sent la pommade).'}
   if(e.k==='transfuge'){const A=S.teams[e.de];const p=A&&A.joueurs.find(x=>x.id===e.p);if(!p)return"Il a changé d'avis.";{if(!peutRecruter(S,T,p)){g.evt=e;return MSG_ATTENTE+' Il attend votre réponse.'}A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);return p.nom+(recruter(S,T,p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}if(effectifPlein(T))return'Effectif complet.';A.joueurs=A.joueurs.filter(x=>x!==p);p.titulaire=false;arriver(p,0);T.joueurs.push(p);varierTetes(T,p);return p.nom+' rejoint le club.'}
-  if(e.k==='invite'){if(effectifPlein(T)){g.evt=e;return"Effectif complet : libérez une place, il attend à la porte."}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);T.joueurs.push(e.p);return e.p.nom+' rejoint le club.'}
+  if(e.k==='invite'){if(!peutRecruter(S,T,e.p)){g.evt=e;return MSG_ATTENTE+' Il attend à la porte.'}if(T.or<(e.cout||0)){g.evt=e;return'Il vous faut '+e.cout+' po.'}T.or-=(e.cout||0);e.p.titulaire=false;arriver(e.p,e.cout||0);return e.p.nom+(recruter(S,T,e.p)==='attente'?' attend une place dans l\'effectif.':' rejoint le club.')}
   if(e.k==='banquier'){return emprunter(S,T)?'+'+PRET.montant+' po. Remboursement : '+PRET.parVictoire+' po après chaque victoire.':null}
   if(e.k==='armes'){T.or+=e.po;G(S,T).surveille=3;return'+'+e.po+' po. L\'arbitre vous a à l\'œil pour trois matchs.'}
   return null;
@@ -3215,14 +3215,14 @@ function reponseArrivee(S,idx,oui,M){
     if(!peutRecruter(S,moi,a.p))return MSG_ATTENTE;a.p.titulaire=false;a.p.entr='repos';a.p.sal=salaire(a.p);arriver(a.p,0);const ou=recruter(S,moi,a.p);
     {const reste=I.arrivees.filter(x=>x.k==='loterie'&&x!==a);if(a.deux&&reste.length){reste.forEach(x=>{x.deux=false;x.texte=x.texte.replace('Lanterne rouge, vous en prenez deux. ','Lanterne rouge, votre second choix. ').replace('Deux des trois.','Un des deux restants.')});I.arrivees=I.arrivees.filter(x=>x!==a)}else I.arrivees=I.arrivees.filter(x=>x.k!=='loterie')}I.journal.push(a.p.nom+' (loterie des jeunes) '+(ou==='attente'?'attend une place':'rejoint le club'));
     return a.p.nom+(ou==='attente'?' attend une place dans l\'effectif : libérez-en une, '+(a.p.sexe==='f'?'elle':'il')+' arrive tout de suite.':' rejoint le club !')}
-  if(effectifPlein(moi,a.p))return'Effectif complet : libérez une place d\'abord.';
+  if(!peutRecruter(S,moi,a.p))return MSG_ATTENTE; /* 18/12 (Juju) : une arrivée peut prendre la place en attente */
   if(moi.or<a.prime)return'Il vous faut '+a.prime+' po.';
   if(a.k==='migrant'){const T=S.teams[a.de];if(!T||!T.joueurs.includes(a.p)){I.arrivees.splice(idx,1);return'Il a déjà signé ailleurs.'}T.joueurs=T.joueurs.filter(x=>x!==a.p)}
   moi.or-=a.prime;a.p.titulaire=false;a.p.entr='repos';if(a.k!=='migrant')a.p.sal=salaire(a.p);
-  arriver(a.p,a.prime);moi.joueurs.push(a.p);varierTetes(moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club'+(a.k==='joker'?' (le joker de la Cuillère de bois)':''));
+  arriver(a.p,a.prime);const ouA=recruter(S,moi,a.p);I.arrivees.splice(idx,1);I.journal.push(a.p.nom+' rejoint le club'+(a.k==='joker'?' (le joker de la Cuillère de bois)':''));
   if(a.k==='joker')I.arrivees=I.arrivees.filter(x=>x.k!=='joker');
   if(a.k==='loterie')I.arrivees=I.arrivees.filter(x=>x.k!=='loterie');
-  return a.p.nom+' rejoint le club !';
+  return a.p.nom+(ouA==='attente'?' attend une place dans l\'effectif : libérez-en une, '+(a.p.sexe==='f'?'elle':'il')+' arrive tout de suite.':' rejoint le club !');
 }
 function equipeDe(S,id){return S.teams.find(T=>T.joueurs.some(p=>p.id===id))||null}
 function evalIA(T,donnes,recus,po){
