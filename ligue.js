@@ -210,8 +210,31 @@ function refPoste(S,poste,R0){R0=R0||refPostes(S);const o=R0[poste];return o&&o.
 function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math.round(cible-MARCHE_BASE);if(cible<=t[0])return 0;
   for(let i=1;i<t.length;i++)if(cible<=t[i])return Math.round(5*(i-1)+5*(cible-t[i-1])/(t[i]-t[i-1]));return 20}
 function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;const ref=refPoste(S,poste,R0);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),0,20)}
-function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.poste:posteAuHasard() /* le poste d'abord : le niveau visé en dépend */;const p=nouveauJoueur(S,pick(RACE_IDS),ri(-3,2)+divDe(S).marche+bonusLigue(S,po)+Math.max(0,niv(T,'chin'))+(vise&&an.niv>1?4:0),{poste:po,jeune:R()<.25});if(vise)p.annonce=true;
-  p.prixP=prixPrive(T,p,S);const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2)));p.vu=v;return p}
+/* 18/12 (MAJ inter saison 1-2, étape 7) : LE CHINEUR REVU. Avant, ses offres étaient sous le niveau de la ligue et 15 % plus chères que le marché :
+   aucune bonne affaire (mesure : labo10/chineur.md). Désormais, chaque trouvaille a un PROFIL, tiré selon le niveau du chineur (CHINE_K.poids) :
+   - « normal » : au niveau de la ligue à ce poste (refPoste), au prix de ce que le chineur en voit ;
+   - « bonne affaire » : un peu au-dessus, et sous-coté (prix × CHINE_K.rabais) ;
+   - « prometteur » : 19-23 ans, un peu en dessous, beaucoup de marge ;
+   - « pépite cachée » : 18-21 ans, notes modestes, très gros potentiel que le chineur SOUS-ESTIME (son prix aussi) ;
+   - « flop » : le chineur s'est fait avoir : notes réelles bien plus basses que ce qu'il voit (faux cadre voulu), prix sur ce qu'il croit voir.
+   Le prix suit TOUJOURS ce que le chineur voit (notes et potentiel estimés). Plus il est bon : plus de bonnes affaires et de pépites, moins de flops,
+   et une fourchette d'estimation plus étroite (fourchetteChine, affichée sur la carte). */
+const CHINE_K={poids:{bonne:[.12,.16,.20,.24,.28,.32],pepite:[.05,.06,.07,.09,.10,.12],prometteur:[.10,.11,.12,.13,.14,.15],flop:[.30,.24,.19,.14,.09,.05]},rabais:.7,prix:1.05,niv:.6};
+function profilChine(T){const i=Math.max(0,niv(T,'chin')+1),P=CHINE_K.poids;const r=R();let a=0;for(const k of['bonne','pepite','prometteur','flop']){a+=P[k][i];if(r<a)return k}return'normal'}
+/* la fourchette affichée : note au poste estimée ± l'incertitude du chineur */
+function fourchetteChine(T,p){const b=Math.round(kk(T,'chin','bruit')*.6);const e=p.vu?notePoste(p,p.vu):notePoste(p);return[Math.max(10,e-b),Math.min(99,e+b)]}
+function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.poste:posteAuHasard() /* le poste d'abord : le niveau visé en dépend */;
+  const pr=profilChine(T),nv=Math.max(0,niv(T,'chin'));const ref=S.multi&&S.phase!=='draft'?refPoste(S,po):0;
+  const cible={normal:ri(-3,2),bonne:ri(-1,4),prometteur:-3,pepite:-6,flop:-8}[pr]+Math.round(nv*CHINE_K.niv)+(vise&&an.niv>1?4:0);
+  const bonus=ref?bonusPourNote(po,ref+cible):ri(-3,2)+divDe(S).marche+Math.max(0,nv);
+  const jeune=pr==='pepite'||pr==='prometteur'||R()<.25;
+  const p=nouveauJoueur(S,pick(RACE_IDS),bonus,{poste:po,jeune});if(vise)p.annonce=true;
+  if(pr==='pepite'){p.age=ri(18,21);poserPlafonds(p,margeTiree(p,{jeune:true})+16)}else if(pr==='prometteur'){p.age=ri(19,23);poserPlafonds(p,margeTiree(p,{jeune:true})+8)}
+  const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b)+(pr==='flop'?ri(5,9):0),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2))-(pr==='pepite'?ri(10,16):0));p.vu=v;
+  /* le prix : ce que le chineur croit voir */
+  const vue=Object.assign({},p,{f:v.f,v:v.v,t:v.t,cap:Object.assign({},p.cap)});STATS.forEach(k=>{vue.cap[k]=Math.min(99,v[k]+Math.round(v.m))});
+  p.prixP=Math.max(5,Math.round(prixPrive(T,vue,S)/1.15*CHINE_K.prix*(pr==='bonne'?CHINE_K.rabais:1)));p.profilChine=pr;
+  return p}
 function marchePrive(S,T){
   const g=G(S,T),an=g.annonce;delete g.annonce;
   const n=nbPrives(S,T)+(an?1:0);const out=[];
@@ -380,7 +403,7 @@ function appliquerAction(S,T,a){
       T.or-=cout;G(S,T).annonce={poste:a.poste,niv};return ok('Annonce parue : les réponses arriveront avec vos prochaines offres privées.')}
     case'prive':{const L=G(S,T).marcheP||[];const p=L.find(x=>x.id===a.id);if(!p)return ko('Cette offre n\'existe plus.');
       if(huissiers(S,T))return ko('Les huissiers bloquent les achats.');if(!peutRecruter(S,T,p))return ko(MSG_ATTENTE);if(T.or<p.prixP)return ko('Il vous faut '+p.prixP+' po.');
-      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);const ou=recruter(S,T,p);return ok(ou==='attente'?p.nom+' est à vous ('+prix+' po) : effectif complet, '+(p.sexe==='f'?'elle':'il')+' attend qu\'une place se libère.':p.nom+' rejoint le club ('+prix+' po).')}
+      T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.profilChine;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);const ou=recruter(S,T,p);return ok(ou==='attente'?p.nom+' est à vous ('+prix+' po) : effectif complet, '+(p.sexe==='f'?'elle':'il')+' attend qu\'une place se libère.':p.nom+' rejoint le club ('+prix+' po).')}
     case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
     case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
@@ -487,7 +510,7 @@ function vuePour(S,id){
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});
       if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);
-      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);return{id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h,leg:p.leg,pv:p.leg?p.pv:undefined,espece:p.espece,privee:p.privee}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
+      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);const fc=fourchetteChine(T,p);return{fourchette:fc,id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h,leg:p.leg,pv:p.leg?p.pv:undefined,espece:p.espece,privee:p.privee}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
   });
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>T.joueurs.forEach(cacher));
   if(V.draft&&V.draft.vivier)V.draft.vivier.forEach(cacher);

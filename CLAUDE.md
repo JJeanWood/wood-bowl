@@ -69,6 +69,7 @@ Toute la suite : `bash multijoueur/tous_les_tests.sh [fichier de ligue]` (tests 
 - Étape 4 : draft des espoirs à l'intersaison (`ESPOIRS`, vivier 17-20 ans à gros potentiel, ordre inverse du classement, liste de vœux ou « passer », intendant pour l'absent, dépouillée au début de `nouvelleSaison`, geste `espoirs`, soirée de la draft dans la gazette) — `labo10/espoirs.md`, test `test_espoirs`.
 - Étape 5 : stage de cohésion en duo/trio (`COHESION` : 12/18 po, entraînement manqué, camaraderie ↑, « Inséparables », 1 sur 6 brouille, un stage tous les 3 matchs, peut dégeler le vestiaire glacial ; geste `cohesion`) — `labo10/cohesion.md`, test `test_cohesion`.
 - Étape 6 : Cimetière (`S.cimetiere`, épitaphes) + nécromancien « Vorgath l'Exhumeur » (`NECRO`, reliques : décès, matchs violents, trouvailles ; jauge 5) → Nuit du Nécromancien → morts-vivants (portraits génériques `img/mv`, F+6/V−6, salaire bas) au mercato suivant (`S.mvAttente`, rabais 30 % pour l'ancien club) — `labo10/necro.md`, test `test_necro`.
+- Étape 7 : chineur revu (offres privées de ligue : profils normal / bonne affaire / prometteur / pépite cachée / flop selon son niveau, au niveau de la ligue (`refPoste`), prix sur ce qu'il voit, fourchette d'estimation affichée ; bonnes affaires ~25 % avec un bon chineur, avant 0 %) — `labo10/chineur.md`, `labo10/mesure_chineur.js`, test `test_chineur`.
 
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
