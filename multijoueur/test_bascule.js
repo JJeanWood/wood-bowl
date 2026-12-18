@@ -72,7 +72,9 @@ async function etape(J,db,L,alea,opts){
   return now}
 function controles(db,L,quand){const S=db.B.etats[L].etat;const trouves=[];nombresSains(S,'etat',trouves);verifier(!trouves.length,quand+' : nombre cassé '+trouves.join(', '));
   S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire&&!p.krom).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=(/nouveau/.test(quand)?14:10)+.01 /* 17/12 : 14 places avec la réserve */,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
-    verifier(typeof T.or==='number',quand+' : caisse de '+T.nom)})}
+    verifier(typeof T.or==='number',quand+' : caisse de '+T.nom);
+    /* 18/12 : avec le nouveau code, les plafonds sont relevés une fois (capV2) et ne dépassent jamais 95 pour un joueur normal */
+    if(/nouveau/.test(quand))T.joueurs.forEach(p=>{if(p.mort||p.leg||p.divin||p.mythe||p.krom||p.temp||!p.cap)return;verifier(p.capV2===1,quand+' : plafonds de '+p.nom+' relevés');['f','v','t'].forEach(k=>verifier(p.cap[k]<=Math.max(p[k],95),quand+' : plafond de '+p.nom+' ≤ 95'))})})}
 
 async function scenario(nom,arret,nAmis,graine,taille){
   const db=fausseBase(),B=db.B;let now=Date.UTC(2026,11,4,8);const alea=NOUVEAU.graine(graine);

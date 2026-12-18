@@ -1,33 +1,103 @@
-# Vitesse de progression (17/12, étape 3 — PROPOSITION, Juju décide)
+# Progression, plafonds et cadres (18/12 — décision de Juju : « monter plus haut, pas plus lentement »)
 
-Constat des amis : des joueurs beaucoup trop forts après une saison, des gains de +5 à +8 d'un coup, puis plus moyen de progresser.
-Cause : à l'entraînement, le gain d'une séance valait « (plafond − note) / 4 », entre 1 et 5, puis s'AJOUTAIENT des +1 (humain 1 fois sur 2, jeune 4 fois sur 10, parrain, vedette, mentor…). Un joueur loin de son plafond prenait +5 à +8 par séance et touchait son plafond en une saison ; ensuite, plus rien.
+## Historique en bref
+- **Avant le 17/12** : gain d'une séance = (plafond − note) / 4, de 1 à 5, plus des +1 qui s'ajoutaient (humain, jeune, parrain, vedette…). Des +5 à +8 d'un coup, un cadre et plus dès la saison 1, puis plus rien : les joueurs touchaient leur plafond en une saison (marge moyenne d'un joueur neuf : 13).
+- **17/12 (proposition `PROG_K`)** : vitesse ralentie (gains +1/+2), plafonds inchangés. **Rejetée en partie par Juju** : la progression ne doit pas être lente ; le vrai problème, c'est qu'on ne peut pas monter plus haut et que les cadres sont mal réglés.
+- **18/12 (ce réglage)** : vitesse revenue près de l'ancienne, plafonds bien plus hauts mais bornés à 95, cadres décalés de dizaine en dizaine.
 
-## Réglage proposé (moteur.js, `PROG_K`, `gainEntr`)
-- Les plafonds et potentiels NE CHANGENT PAS ; aucun joueur existant n'est retouché.
-- Gain attendu d'une séance : `e = 1,5 × staff/terrain × min(1, reste / 12) × bonus` ; les bonus se MULTIPLIENT (humain ×1,2, vedette ×1,2, mentor ×1,4, jeune ≤ 22 ans ×1,25, parrain ×1,2, philosophie Formation ×1,3 / Vitrine ×0,8, loi des jeunes ×1,6, 28 ans ×0,85, 30 ans ×0,65).
-- Gain réel : e arrondi au hasard (1,3 → +1 sept fois sur dix, +2 trois fois sur dix), au plus +4 (`PROG_K.max`), jamais au-delà du plafond.
-- Près du plafond (moins de 12 points), on ralentit : un joueur continue de monter sur plusieurs saisons au lieu de buter d'un coup.
-- Stages : note +2 à +4 (avant +4 à +7), raté +1 (avant +3), talent sans capacité +3 à +5 (avant +5 à +8) ; les plafonds montent comme avant. Textes du stage mis à jour.
-- `PROG_K.on=false` remet l'ancien calcul (pour comparer ou revenir en arrière).
-
-## Mesures (`node labo10/mesure_progression.js . 6` : 6 parties solo × 3 saisons ; 3 ligues de 6 amis au pilote automatique × 2 saisons)
-Fichiers : `mesure_progression_avant.txt`, `mesure_progression_apres.txt`.
-
-| | Avant | Après |
+## Les règles finales
+### 1. Les cadres (`carriere.js`, `CADRES`)
+| Cadre | Avant | Maintenant |
 |---|---|---|
-| Ligue — gains par séance | +1 39 %, +2 22 %, +3 12 %, +4 8 %, **+5 à +8 : 19 %** | **+1 63 %, +2 33 %, +3 4 %**, +4 < 1 % |
-| Ligue — saison 1 : note au poste | **+9,5** | **+6,2** |
-| Ligue — saison 1 : cadres gagnés (2 cadres ou plus) | +1,1 (32 %) | +0,7 (6 %) |
-| Ligue — saison 1 : cadre moyen | Bronze 1,65 → Argent 2,73 | Bronze 1,65 → Bronze 2,36 |
-| Ligue — fin de saison 1 : or et plus / mythril | 23 % / 8 % | 14 % / 5 % |
-| Ligue — saison 2 : note au poste | +2,9 (déjà au plafond) | +3,2 (ça continue) |
-| Ligue — fin de saison 2 : or et plus / mythril | 37 % / 15 % | 25 % / 10 % |
-| Solo — gains par séance | +1 57 %, +2 24 %, +3 8 %, +4 5 %, +5/+6 7 % | +1 88 %, +2 11 %, +3 1 % |
-| Solo — note au poste saison 1 / 2 / 3 (club humain, vieillissement compris) | +4,8 / +1,6 / −1,6 | +3,3 / +0,4 / −1,8 |
+| Bois | moins de 48 | moins de 50 |
+| Fer | 48 | **50** |
+| Bronze | 56 | **60** |
+| Argent | 64 | **70** |
+| Or | 72 | **80** |
+| Mythril | 80 | **90 et plus** (rarissime) |
 
-Lecture :
-- Ligue : environ trois quarts de cadre la première saison (au lieu d'un cadre et plus, et d'un tiers des joueurs qui en prenaient deux), puis une progression qui continue la saison suivante au lieu de buter au plafond.
-- Le mythril de fin de saison 1 (5 %) vient surtout de joueurs déjà presque mythril à la draft.
-- Solo : saisons plus courtes (10 journées) et club vieillissant ; le solo progresse moins vite. Si Juju trouve le solo trop lent : `PROG_K.base` 1,5 → 1,8 (à mesurer), ou un réglage à part pour le solo.
-- Les plafonds n'ont pas bougé : un joueur de départ a en moyenne une dizaine de points de marge par note, soit à peu près UN à DEUX cadres de carrière (hors jeunes qui gagnent du plafond chaque été, déclics et stages). Pour que les joueurs du début « grandissent longtemps », il faudra aussi parler des plafonds (décision de Juju : pas maintenant).
+Ce qui suit les cadres : prix du marché selon le cadre réel (`COEF_CADRE` recalé : bois ,85 · fer ,88 · bronze ,95 · argent 1,2 · or 1,6 · mythril 2 ; à notes égales, le prix moyen du marché bouge de −2 %) ; faux cadres du chineur (calculés sur les notes estimées, donc sur la nouvelle échelle) ; pépite garantie du marché de ligue (une pépite a le cadre or : 80, parfois 85 ; jamais mythril) ; lexique, aide « Cadres », légende des cadres de l'aide.
+
+### 2. Les plafonds (`moteur.js`, `CAP_K`)
+- **Plafond absolu : 95** pour toute note d'un joueur normal (`CAP_K.max`). Légendes, Krom et mythiques à part (99). Une note déjà au-dessus de 95 (vieux joueurs de la vraie ligue) n'est pas retouchée : elle ne monte plus.
+- **Marge de départ selon le potentiel** (tirée à la création, `CAP_K.tiers`) : 20 % plafonnent tôt (+16 à +24), 45 % normaux (+30 à +40), 25 % prometteurs (+38 à +48), 10 % pépites (+46 à +56) ; jeune +6, vedette +8.
+- **Selon l'âge** (`CAP_K.age`) : jusqu'à 25 ans ×1, 26-27 ans ×0,85, 28-29 ans ×0,6, 30 ans et plus ×0,4.
+- **Selon la hauteur déjà atteinte** : × (100 − note) / 70, au moins ×0,5 (une note de 85 n'a plus que la moitié de la marge d'une note de 50).
+- Résultat : marge moyenne d'un joueur neuf ≈ 25 (avant 13) ; étoiles de potentiel recalées (`CAP_K.etoiles` 11/18/24/30) : 4 % / 19 % / 24 % / 31 % / 23 % de 1 à 5 étoiles (avant 5/17/25/29/25) ; dans le prix, la marge compte pour marge/6 (avant /3 : même valeur moyenne).
+- Les jeunes (22 ans et moins) gagnent toujours 0 à 2 de plafond par note chaque été ; le déclin avec l'âge est inchangé.
+- Autres sources de plafond remises à l'échelle : essais du village (8-12 / 15-20 / 23-29 / 32-40), loterie des jeunes (20 à 45), stages et déclics bornés à 95.
+
+### 3. La vitesse (`moteur.js`, `PROG_K`, interrupteur `PROG_K.on` gardé)
+- Gain attendu d'une séance : `1,6 × staff/terrain × min(1, reste/20) × bonus` (bonus multipliés comme le 17/12 : humain, vedette, jeune, parrain, mentor, philosophie, loi, âge).
+- **Rendements décroissants** : près du plafond (les 20 derniers points ralentissent) ET en haut de l'échelle (`PROG_K.haut` : une note de 85 et plus progresse ×0,8, de 90 et plus ×0,6).
+- Gain réel arrondi au hasard, au plus +4 : **+1 58 %, +2 37 %, +3 5 %, +4 < 1 %** en ligue ; jamais +8.
+- Solo : saisons de 10 journées, coefficient `PROG_K.solo` 1,6.
+- Le conseil d'entraînement vise la note qui fait le plus monter la NOTE AU POSTE par séance (poids × vitesse attendue), et l'aperçu (« +1 à +2 ») suit le vrai calcul.
+
+### 4. Les joueurs d'avant (migration douce, `releverPlafonds`, une seule fois par joueur, marque `p.capV2`)
+- Chaque plafond monte de **+28 (22 ans et moins), +22 (23-25), +16 (26-27), +8 (28-29), +3 (30 et plus)**, avec la même réduction en hauteur, sans jamais dépasser 95 ; un plafond au-dessus de 95 redescend à 95 (ou à la note actuelle si elle est plus haute). **Aucune note ne bouge.** L'estimation du potentiel (étoiles « estimées ») suit.
+- Appliquée dans `migrer()` (solo) et par le serveur à la première étape de la ligue avec le nouveau code (à côté de `remonterLegendes`). Vérifiée par `test_bascule` (tous les joueurs normaux relevés, plafonds ≤ 95) et `test_cadres`.
+- **Annonce** : dans une partie ou une ligue déjà commencée, la première gazette après la mise à jour publie la brève (une seule fois, solo et ligue, amical compris) et l'écran d'intersaison l'affiche : « Nouvelle échelle des cadres : la Guilde des Encadreurs, lassée de voir du mythril jusque dans les vestiaires, décale tout d'une dizaine (fer dès 50, bronze 60, argent 70, or 80, mythril 90 et plus) ; vos joueurs n'ont pas baissé, c'est le plafond qui a pris de la hauteur, et eux avec. »
+
+## Mesures (`node labo10/mesure_cadres.js . 6 <fichier de ligue>`, cohorte = joueurs de 24 ans et moins au départ)
+Fichiers : `mesure_cadres_avant.txt` (code d'avant le 17/12), `mesure_cadres_proposition17.txt` (proposition du 17/12), `mesure_cadres_apres.txt` (ce réglage).
+Pour comparer à notes égales, les cadres sont comptés sur la NOUVELLE échelle dans les trois colonnes.
+
+### Ligue de 8 clubs (6 amis au pilote automatique en entraînement conseillé + 2 ordinateur), 3 ligues × 4 saisons
+| Note au poste de la cohorte (gain dans la saison) | Avant le 17/12 | Proposition du 17/12 | **18/12** |
+|---|---|---|---|
+| Saison 1 | +13,3 | +9,1 | **+10,7** |
+| Saison 2 | +2,9 | +4,0 | **+5,8** |
+| Saison 3 | +0,5 | +1,7 | **+3,7** |
+| Saison 4 | −0,7 | +0,5 | **+2,1** |
+| Total sur 4 saisons | +16,0 | +15,3 | **+22,3** |
+| Marge restante au poste / moyenne, fin saison 4 | 0,0 / 0,1 | 0,5 / 1,4 | **3,2 / 5,4** |
+| Gains par séance | +5 à +8 : 21 % | +1 63 %, +2 34 % | **+1 58 %, +2 37 %, +3 5 %** |
+
+| Cadres de tout l'effectif des amis (nouvelle échelle) | Bois | Fer | Bronze | Argent | Or | Mythril |
+|---|---|---|---|---|---|---|
+| Début (draft) | 24 % | 47 % | 26 % | 4 % | 0 | 0 |
+| Fin saison 1 | 3 % | 21 % | 52 % | 25 % | 0 | 0 |
+| Fin saison 2 | 2 % | 9 % | 39 % | 45 % | 6 % | 0 |
+| Fin saison 3 | 2 % | 8 % | 32 % | 41 % | 17 % | 0 |
+| Fin saison 4 | 2 % | 5 % | 30 % | 35 % | 27 % | **1 %** |
+Note la plus haute en 4 saisons : 91 ; aucune note de joueur normal au-dessus de 95.
+(Avant le 17/12, sur la même échelle : or 7 % dès la saison 1, 13 % en saison 2, puis plus rien ne bouge ; mythril 0,5 %.)
+
+### Solo (6 parties × 4 saisons, club humain en entraînement conseillé)
+| Cohorte | Avant le 17/12 | Proposition du 17/12 | **18/12** |
+|---|---|---|---|
+| Saison 1 / 2 / 3 / 4 | +6,6 / +2,3 / +1,1 / −1,3 | +3,9 / +1,8 / +1,5 / −0,2 | **+6,8 / +4,6 / +3,3 / +1,4** |
+| Marge restante au poste fin saison 4 | 0,4 | 1,3 | **3,6** |
+Le solo reste plus lent que la ligue (10 journées, division 4, club vieillissant) mais progresse maintenant sur 4 saisons.
+
+### La vraie ligue « HEIN?! » (fichier du 17/12, J13 sur 14) : bascule puis 3 saisons
+| | Bois | Fer | Bronze | Argent | Or | Mythril | Note moyenne (max) |
+|---|---|---|---|---|---|---|---|
+| Avant bascule, ANCIENNE échelle | 0 | 0 | 16 % | 35 % | 25 % | **25 %** | |
+| Après bascule, nouvelle échelle | 0 | 6 % | 35 % | 35 % | 25 % | **0** | 71,8 (86) |
+| Fin saison 1 | 0 | 4 % | 31 % | 42 % | 23 % | 0 | 72,7 (87) |
+| Fin saison 2 | 2 % | 2 % | 16 % | 36 % | 42 % | 2 % | 76,4 (90) |
+| Fin saison 3 | 2 % | 4 % | 8 % | 33 % | 47 % | 6 % | 78,2 (92) |
+| Fin saison 4 | 2 % | 2 % | 7 % | 30 % | 55 % | 4,5 % | 78,8 (92) |
+Joueurs de 24 ans et moins de la vraie ligue : +2,0 à la fin de la saison 1, puis +5,0, +3,1, +0,8 (avec l'ancien code : +4,5 la saison 2, puis plus rien). Leur note principale est souvent déjà à 95-99 : ils progressent surtout par leurs notes secondaires. Marge moyenne après bascule : 8,7 → 18,6.
+
+### Changements de cadre au passage (vraie ligue, mêmes notes, nouvelle échelle) — à annoncer : « nouvelle échelle des cadres »
+| Club | Changent | Détail |
+|---|---|---|
+| Les Guiboles | 6 sur 7 | 6 Mythril → Or (+ 3 légendes, cadre doré inchangé) |
+| Les pigeons fringants | 6 sur 8 | 1 Mythril → Or, 5 Or → Argent |
+| Les Chiens d'la Casse | 7 sur 9 | 5 Argent → Bronze, 2 Or → Argent |
+| Chaos Gringos | 6 sur 7 | 3 Argent → Bronze, 2 Bronze → Fer, 1 Mythril → Or |
+| Les Érudits de Vifs-Poings | 6 sur 9 | 2 Mythril → Or, 2 Or → Argent, 2 Argent → Bronze |
+| Les Tataneurs | 8 sur 9 | 2 Mythril → Or, 3 Or → Argent, 2 Argent → Bronze, 1 Bronze → Fer |
+| Groslard (ordinateur) | 5 sur 7 | |
+| Sylvebrune (ordinateur) | 3 sur 7 | |
+| **Total** | **47 sur 63** (39 chez les amis) | plus aucun mythril au passage (il y en avait 12) |
+Chiffres à la J13 : ils bougeront un peu d'ici l'intersaison.
+
+## À surveiller
+- La forme reste « en pente » : la saison 1 va plus vite que la saison 2 (la note principale touche 95 plus vite que les autres), mais il reste des progrès en saisons 3 et 4.
+- Mythril après 4 saisons : environ 1 % en ligue neuve (cible 2-5 %), 5 % dans la vraie ligue (des joueurs déjà forts). Pour plus de mythril : `PROG_K.haut` plus doux (par ex. [[85,.85],[90,.7]]).
+- Pépite garantie du marché de ligue désormais à 80 (cadre or) au lieu de 72 : plus forte en début de ligue neuve.
+- Outils : `PK='{"base":1.8}' CK='{"max":95}' node labo10/mesure_cadres.js . 6 fichier.json` pour essayer d'autres réglages sans toucher au code ; `AGE=27` pour une cohorte plus large.

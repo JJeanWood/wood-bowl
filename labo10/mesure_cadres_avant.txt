@@ -1,0 +1,51 @@
+
+=== SOLO (6 parties, club humain, 4 saisons) ===
+gains par séance (≥1) : +1 56 % · +2 23 % · +3 6 % · +4 6 % · +5 8 % · +6 1 % (séances 1166)
+début saison 1 : note moy 53.8, max 67, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (4 joueurs ≤27 ans) : +0.0 depuis le début, cadres +0.0, marge au poste 11.5 (moyenne 11.2)
+    nouvelle échelle (toutes parties) : Bois 20.8 % · Fer 64.6 % · Bronze 14.6 % · Argent 0.0 % · Or 0.0 % · Mythril 0.0 %
+fin saison 1 : note moy 59.4, max 75, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (4 joueurs ≤27 ans) : +6.6 depuis le début, cadres +0.8, marge au poste 3.0 (moyenne 7.2)
+    nouvelle échelle (toutes parties) : Bois 2.1 % · Fer 53.9 % · Bronze 37.5 % · Argent 6.5 % · Or 0.0 % · Mythril 0.0 %
+début saison 2 : note moy 59.2, max 75, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (4 joueurs ≤27 ans) : +6.6 depuis le début, cadres +0.8, marge au poste 3.0 (moyenne 7.2)
+fin saison 2 : note moy 61.2, max 78, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (3 joueurs ≤27 ans) : +8.9 depuis le début, cadres +0.9, marge au poste 1.4 (moyenne 3.8)
+    nouvelle échelle (toutes parties) : Bois 2.8 % · Fer 43.0 % · Bronze 37.3 % · Argent 17.0 % · Or 0.0 % · Mythril 0.0 %
+début saison 3 : note moy 60.4, max 76, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (3 joueurs ≤27 ans) : +8.9 depuis le début, cadres +0.9, marge au poste 1.4 (moyenne 3.8)
+fin saison 3 : note moy 61.2, max 77, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (3 joueurs ≤27 ans) : +10.0 depuis le début, cadres +1.1, marge au poste 0.6 (moyenne 1.8)
+    nouvelle échelle (toutes parties) : Bois 10.4 % · Fer 34.0 % · Bronze 31.3 % · Argent 24.3 % · Or 0.0 % · Mythril 0.0 %
+début saison 4 : note moy 60.4, max 77, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (3 joueurs ≤27 ans) : +9.6 depuis le début, cadres +1.0, marge au poste 0.6 (moyenne 1.8)
+fin saison 4 : note moy 59.8, max 75, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (3 joueurs ≤27 ans) : +8.7 depuis le début, cadres +0.9, marge au poste 0.4 (moyenne 1.2)
+    nouvelle échelle (toutes parties) : Bois 8.5 % · Fer 47.3 % · Bronze 23.9 % · Argent 20.3 % · Or 0.0 % · Mythril 0.0 %
+
+=== LIGUE (8 clubs : 6 amis au pilote automatique + 2 ordinateur, 4 saisons) ===
+gains par séance (≥1) : +1 42 % · +2 19 % · +3 11 % · +4 8 % · +5 15 % · +6 4 % · +7 1 % · +8+ 1 % (séances 8953)
+début saison 1 : note moy 55.0, max 76, ≥80 0.0 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (54 joueurs ≤27 ans) : +0.0 depuis le début, cadres +0.0, marge au poste 15.4 (moyenne 16.0)
+    nouvelle échelle (toutes parties) : Bois 26.0 % · Fer 43.9 % · Bronze 28.5 % · Argent 1.6 % · Or 0.0 % · Mythril 0.0 %
+fin saison 1 : note moy 66.9, max 87, ≥80 7.4 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (53 joueurs ≤27 ans) : +13.3 depuis le début, cadres +1.3, marge au poste 2.1 (moyenne 4.8)
+    nouvelle échelle (toutes parties) : Bois 1.2 % · Fer 17.7 % · Bronze 47.0 % · Argent 26.7 % · Or 7.4 % · Mythril 0.0 %
+début saison 2 : note moy 66.9, max 87, ≥80 7.4 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (53 joueurs ≤27 ans) : +13.3 depuis le début, cadres +1.3, marge au poste 2.4 (moyenne 5.2)
+fin saison 2 : note moy 69.1, max 89, ≥80 13.5 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (52 joueurs ≤27 ans) : +16.2 depuis le début, cadres +1.6, marge au poste 0.4 (moyenne 1.0)
+    nouvelle échelle (toutes parties) : Bois 1.3 % · Fer 11.4 % · Bronze 41.0 % · Argent 32.9 % · Or 13.5 % · Mythril 0.0 %
+début saison 3 : note moy 68.7, max 89, ≥80 12.6 %, ≥90 0.0 %, >95 : 0 | cohorte de départ (52 joueurs ≤27 ans) : +16.2 depuis le début, cadres +1.6, marge au poste 0.5 (moyenne 1.2)
+fin saison 3 : note moy 68.3, max 90, ≥80 10.8 %, ≥90 0.4 %, >95 : 0 | cohorte de départ (48 joueurs ≤27 ans) : +16.7 depuis le début, cadres +1.7, marge au poste 0.1 (moyenne 0.2)
+    nouvelle échelle (toutes parties) : Bois 1.4 % · Fer 14.0 % · Bronze 42.5 % · Argent 31.3 % · Or 10.4 % · Mythril 0.4 %
+début saison 4 : note moy 67.8, max 90, ≥80 11.1 %, ≥90 0.5 %, >95 : 0 | cohorte de départ (48 joueurs ≤27 ans) : +16.6 depuis le début, cadres +1.7, marge au poste 0.1 (moyenne 0.2)
+fin saison 4 : note moy 67.0, max 90, ≥80 10.6 %, ≥90 0.5 %, >95 : 0 | cohorte de départ (46 joueurs ≤27 ans) : +16.0 depuis le début, cadres +1.6, marge au poste 0.0 (moyenne 0.1)
+    nouvelle échelle (toutes parties) : Bois 4.1 % · Fer 16.7 % · Bronze 39.4 % · Argent 29.2 % · Or 10.1 % · Mythril 0.5 %
+
+=== VRAIE LIGUE « La Ligue "HEIN?!" » (saison 1, journée 13) ===
+ami Les Guiboles                 6 sur 7 changent de cadre (6 Mythril → Or) · légendes : 3 (cadre doré, inchangé)
+ami Les pigeons fringants        6 sur 8 changent de cadre (1 Mythril → Or, 5 Or → Argent) · légendes : 1 (cadre doré, inchangé)
+ami Les Chiens d’la Casse        7 sur 9 changent de cadre (5 Argent → Bronze, 2 Or → Argent) · légendes : 1 (cadre doré, inchangé)
+ami Chaos Gringos                6 sur 7 changent de cadre (3 Argent → Bronze, 2 Bronze → Fer, 1 Mythril → Or) · légendes : 1 (cadre doré, inchangé)
+ami Les Érudits de Vifs-Poings   6 sur 9 changent de cadre (2 Or → Argent, 2 Mythril → Or, 2 Argent → Bronze) · légendes : 1 (cadre doré, inchangé)
+ami Les Tataneurs                8 sur 9 changent de cadre (3 Or → Argent, 2 Mythril → Or, 2 Argent → Bronze, 1 Bronze → Fer) · légendes : 1 (cadre doré, inchangé)
+IA  Groslard                     5 sur 7 changent de cadre (2 Bronze → Fer, 2 Argent → Bronze, 1 Or → Argent)
+IA  Sylvebrune                   3 sur 7 changent de cadre (2 Argent → Bronze, 1 Or → Argent)
+total : 47 joueurs sur 63 changent de cadre
+avant bascule, ancienne échelle : Bois 0.0 % · Fer 0.0 % · Bronze 16.3 % · Argent 34.7 % · Or 24.5 % · Mythril 24.5 %
+avant bascule, nouvelle échelle : Bois 0.0 % · Fer 6.1 % · Bronze 34.7 % · Argent 34.7 % · Or 24.5 % · Mythril 0.0 %
+marge moyenne (plafond − note, 3 notes) : 8.7 → 8.7 ; marge au poste 3.6
+fin saison 1 : note moy 73.3, max 88 | Bois 0.0 % · Fer 3.9 % · Bronze 29.4 % · Argent 41.2 % · Or 25.5 % · Mythril 0.0 % | cohorte +2.3, marge au poste 2.6
+fin saison 2 : note moy 76.6, max 92 | Bois 2.0 % · Fer 4.0 % · Bronze 14.0 % · Argent 40.0 % · Or 32.0 % · Mythril 8.0 % | cohorte +6.8, marge au poste 0.2
+fin saison 3 : note moy 75.7, max 91 | Bois 2.0 % · Fer 6.0 % · Bronze 18.0 % · Argent 34.0 % · Or 32.0 % · Mythril 8.0 % | cohorte +7.4, marge au poste 0.0
+fin saison 4 : note moy 74.2, max 91 | Bois 2.4 % · Fer 7.1 % · Bronze 23.8 % · Argent 31.0 % · Or 31.0 % · Mythril 4.8 % | cohorte +7.2, marge au poste 0.0
+gains par séance : +1 44 % · +2 16 % · +3 8 % · +4 8 % · +5 17 % · +6 4 % · +7 1 % · +8 1 %

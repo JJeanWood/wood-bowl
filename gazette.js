@@ -399,7 +399,7 @@ function gazette(S,res,ailleurs,x){
     analyse:(an0=analyse(S,res,x)),analyseK:an0.k,pourquoi:pq0,tournant:tournantDe(S,res,i,pq0),coulisses:typeof coulisses==='function'?coulisses(S,res,x,i):null,rubriques:(typeof rubriquesGazette==='function')?(()=>{try{return rubriquesGazette(S,res,x,i)}catch(e){return null}})():null,notes,homme:hommeDe(S,res,moi),
     ailleurs:ailleurs.map(r=>resumeM(r)),
     matchs:ailleurs.map(r=>({titre:titreM(r),dom:S.teams[r.dom].court,ext:S.teams[r.ext].court,cd:S.teams[r.dom].couleur,ce:S.teams[r.ext].couleur,score:r.score,texte:resumeM(r).slice((S.teams[r.dom].court+' '+r.score[0]+' – '+r.score[1]+' '+S.teams[r.ext].court+'.').length).trim(),homme:hommeDe(S,r,moi)})),mini,prochain,infirmerie:x.infirmerie,comptes:x.comptes,solde:x.solde,pop:x.pop,vente:x.vente,
-    breve:choisir(S,'breve',BREVES),victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,
+    breve:(b=>S.annonceEchelle?BREVE_ECHELLE:b)(choisir(S,'breve',BREVES)) /* 18/12 : la nouvelle échelle des cadres, une fois */,victoire:res.score[i]>res.score[1-i]?1:res.score[i]<res.score[1-i]?-1:0,
     recits:typeof recitsGazette==='function'?(()=>{try{return recitsGazette(S,moi,x.jour)}catch(e){return null}})():null};
 }
 /* ligue entre amis : l'édition commune, avec le récit complet de tous les matchs de la journée */
@@ -410,7 +410,7 @@ function editionCommune(S,resultats,C,jour){
       return{dom:r.dom,ext:r.ext,nomDom:A.court,nomExt:B.court,cd:A.couleur,ce:B.couleur,score:r.score,titre:C['t'+r.dom]!==undefined?C['t'+r.dom]:(C['t'+r.dom]=titreDe(S,r,faitsDuMatch(r))),chapo:a.chapo,
         paras:a.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl)q.bl=p.bl;if(p.but!==undefined){q.but=p.but;q.c=p.c}return q}),homme:hommeDe(S,r,-1),public:r.public}}),
     classement:cl.map((T,k)=>({rang:k+1,id:T.id,nom:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts})),
-    breve:choisir(S,'breve',BREVES),
+    breve:(b=>S.annonceEchelle?BREVE_ECHELLE:b)(choisir(S,'breve',BREVES)),
     recits:typeof recitsGazette==='function'?(()=>{try{return recitsGazette(S,-1,jour)}catch(e){return null}})():null};
 }
 /* LABO : phrases des pouvoirs des légendes des amis (sans jamais nommer le pouvoir secret de La Jambe) */

@@ -104,7 +104,7 @@ const AIDE={
   VIT:'Vitesse : percer la défense, filer au but, rattraper les fuyards. Essentielle pour un coureur.',
   ADR:'Adresse : passes, réceptions et lancers. Essentielle pour un passeur, utile à un coureur.',
   Forme:"Forme : l'énergie du joueur. Elle baisse à chaque match et à l'entraînement, remonte au repos. Sous 40, il joue nettement moins bien et se blesse plus.",
-  plafond:"La barre claire derrière la note est le plafond du joueur : il ne pourra pas monter au-delà, et plus il s'en approche, plus ses progrès ralentissent.",
+  plafond:"La barre claire derrière la note est le plafond du joueur : il ne pourra pas monter au-delà, et plus il s'en approche, plus ses progrès ralentissent. Tout en haut (85 et plus), chaque point se gagne plus lentement, et aucune note ne dépasse 95.",
   potentiel:"Potentiel : la marge de progression qui lui reste avant ses plafonds. 5 étoiles = beaucoup à gagner à l'entraînement.",
   repos:"Repos : pas de progrès, mais la forme remonte nettement. Idéal pour un joueur fatigué (forme sous 60) ou avant un gros match.",
   sp:'Entraînement de la spécialité de peuple (voir la jauge SPÉ). Fatigue comme les autres entraînements.',
@@ -127,7 +127,7 @@ const LEXIQUE=[
   ['Maîtrise','Plus vous jouez un plan, plus il devient efficace : Brouillon, Rodée (4 matchs), Maîtrisée (10), Signature (20). Un plan délaissé toute une saison perd un niveau.'],
   ['Pot-de-vin','Payer l\'arbitre : moins de cartons pour vous, parfois une pénalité entre les poteaux. Petit risque de scandale. Ne vaut que pour le match de championnat : l\'arbitre de la Coupe du Gourdin reste honnête.'],
   ['États d\'équipe','Des bonus ou malus selon la composition (même peuple, alliances, rivalités…). Ils s\'affichent sous « Vos chances ».'],
-  ['Cadres','La couleur du cadre du portrait dit le niveau au poste, du bois à l\'or. Doré ouvragé : une légende.'],
+  ['Cadres','La couleur du cadre du portrait dit le niveau au poste, de dizaine en dizaine : bois, fer (50), bronze (60), argent (70), or (80), et le mythril, rarissime, à partir de 90. Doré ouvragé : une légende.'],
   ['Pierres','Au coin du portrait : améthyste = expert de sa spécialité, émeraude = un atout, brume = un mystère encore caché.'],
   ['Notes cachées','Mental, régularité, robustesse, camaraderie : elles comptent dès le début, mais ne se dévoilent qu\'avec le temps.'],
   ['Stratège, staff','Le stratège devine le plan adverse et donne des conseils (★). L\'encadrement coûte un salaire à chaque match.'],
@@ -167,7 +167,7 @@ const LEXIQUE_ESSAI=[
   ['Ambiance',"La famille de bonus qui vient du groupe : camaraderie des titulaires, vestiaire soudé (les 6 mêmes qu'au match d'avant), amitiés et brouilles."],
   ['Vestiaire soudé',"Les 6 mêmes titulaires qu'au match précédent (coupe comprise) : +3 % en attaque et en défense."],
   ['Cible dans le dos',"Face au premier du classement, quand il a au moins 4 points d'avance sur vous, vos joueurs se subliment : +5 % en attaque et en défense."],
-  ['Cadres',"La couleur du cadre du portrait dit le niveau au poste, du bois à l'or. Doré ouvragé : une légende."],
+  ['Cadres',"La couleur du cadre du portrait dit le niveau au poste, de dizaine en dizaine : bois, fer (50), bronze (60), argent (70), or (80), et le mythril, rarissime, à partir de 90. Doré ouvragé : une légende."],
   ['Pierres',"Au coin du portrait : améthyste = expert de sa spécialité, émeraude = un atout, brume = un mystère encore caché."],
   ['Notes cachées',"Mental, régularité, robustesse, camaraderie : elles comptent dès le début, mais ne se dévoilent qu'avec le temps."],
   ['Encadrement',"Préparateur-kiné (progrès et soins), chineur (plus de joueurs au marché, notes plus précises) et stratège (lit le plan adverse, conseille). Chacun coûte un salaire à chaque match."],
@@ -443,6 +443,7 @@ function blocInter(){
     +'<li><div>Revoir votre encadrement : de nouveaux candidats se présentent.</div></li></ol>';
   if(I.mouv&&I.mouv.k!=='reste'){const mv=I.mouv;h+='<div class="encadre mouv '+mv.k+'" style="margin-top:12px"><b>'+({monte:'Montée en '+DIVS[mv.vers].nom+' !',descend:'Descente en '+DIVS[mv.vers].nom,sacre:'Champions du Grand Bol de Bois !'}[mv.k])+'</b><p class="note" style="margin:4px 0 0">'+(mv.k==='monte'?'Nouveaux adversaires, plus forts. Le marché propose de meilleurs joueurs et les recettes augmentent.':mv.k==='descend'?'Des adversaires plus abordables pour reprendre confiance.':'Le trophée suprême est à vous.')+'</p>'
     +(mv.k==='monte'?CACHE_IDS.filter(k=>CACHE[k].div===mv.vers&&(S.divMax||4)===mv.vers).map(k=>'<p class="note revele"><b>Nouveau : le '+CACHE[k].nom.toLowerCase()+' de chaque joueur est révélé.</b> '+CACHE[k].desc+' Regardez la fiche de vos joueurs.</p>').join(''):'')+'</div>'}
+  if(S.annonceEchelle&&typeof BREVE_ECHELLE!=='undefined')h+='<p class="note revele"><b>Nouvelle échelle des cadres</b> : '+esc(BREVE_ECHELLE.replace(/^Nouvelle échelle des cadres : /,''))+'</p>'; /* 18/12 : MAJ inter saison 1-2 */
   const ca=I.carriere;
   if(ca){
     if(ca.retraites.length)h+='<div class="encadre jubile"><b>Jubilé</b>'+ca.retraites.map(r=>'<p style="margin:4px 0 0"><b>'+esc(r.nom)+'</b> raccroche les crampons à '+r.age+' ans, après '+pl(r.matchs,'match')+' et '+pl(r.buts,'but')+'. Le public l\'ovationne (+2 de ferveur). Son portrait rejoint le mur des légendes.</p>').join('')+'</div>';
@@ -2854,7 +2855,7 @@ function vueGuide(){
       +'<li><b>L\'âge</b><span>Jusqu\'à 22 ans, un joueur progresse plus vite. Vers 28 ans, moins. Dès 30 ans, il perd quelques points chaque été, surtout en vitesse. Vers 32-35 ans, il annonce sa dernière saison puis prend sa retraite, avec un jubilé.</span></li>'
       +'<li><b>Le parrainage</b><span>Un ancien (29 ans et plus) aide un jeune (22 ans et moins) du même poste : le jeune gagne souvent un point de plus à l\'entraînement.</span></li>'
       +'<li><b>Le profil caché</b><span>Mental, régularité et robustesse existent dès le début et comptent en match, mais vous ne les voyez qu\'en montant : le mental en Ligue des Comtés, la régularité en Ligue des Royaumes, la robustesse au Grand Bol de Bois.</span></li></ul>'
-      +'<h4>Les cadres des portraits</h4><div class="legende-cadres">'+CADRES.map(c=>'<span><i class="mini-img cad-'+c.k+'"></i>'+c.nom+'<small>'+(c.min?'dès '+c.min:'moins de 48')+'</small></span>').join('')+'</div>'
+      +'<h4>Les cadres des portraits</h4><div class="legende-cadres">'+CADRES.map(c=>'<span><i class="mini-img cad-'+c.k+'"></i>'+c.nom+'<small>'+(c.min?'dès '+c.min:'moins de '+CADRES[1].min)+'</small></span>').join('')+'</div>'
       +'<p class="note">Le cadre suit <b>toujours</b> la valeur au poste. Seules les légendes ont leur propre cadre doré. Une petite pierre au coin du portrait signale en plus : <b>◆ améthyste</b>, un spécialiste de son peuple (niveau Expert ou plus) ; <b>◆ émeraude</b>, un atout caché révélé ; <b>? brume</b>, un joueur qui cache quelque chose d\'exceptionnel, à découvrir en montant.</p>'
       +'<div class="legende-cadres">'+[['cad-leg','Légende'],['cad-argent pierre pierre-spe','Améthyste'],['cad-argent pierre pierre-atout','Émeraude'],['cad-argent pierre pierre-brume','Brume']].map(([k,n])=>'<span><i class="mini-img '+k+'"></i>'+n+'</span>').join('')+'</div>')
     +sec('Comment se gagne un match','<ol class="etapes">'

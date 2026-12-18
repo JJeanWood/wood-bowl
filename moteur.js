@@ -89,7 +89,7 @@ const RACE_IDS=Object.keys(RACES).filter(r=>r!=='mastodonte'&&!PEUPLES_EN_PAUSE.
    environ, il dévore un joueur de son propre club. On peut le renvoyer quand on veut (sans indemnité). */
 const PACTE={bonus:10,max:3,devore:1/6,att:1.04,but:.25,avatar:12};
 const AVATAR_NOM="Xal'Zarath, Avatar du Chaos";
-function ajusterNote(p,cible){for(let k=0;k<60&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,97);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}}
+function ajusterNote(p,cible){for(let k=0;k<60&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,97);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}bornerJoueur(p)}
 function joueurDuPacte(S,old){const p=nouveauJoueur(S,'chaos',0,{poste:old.poste,sexe:old.sexe});ajusterNote(p,Math.min(92,notePoste(old)+PACTE.bonus));p.age=ri(22,28);p.chaos=true;p.sal=salaire(p);
   if(typeof assurerCarriere==='function')assurerCarriere(p);return p}
 function creerAvatar(S){const p=nouveauJoueur(S,'chaos',0,{poste:'Passeur',sexe:'m'});p.nom=AVATAR_NOM;(S._sexe||(S._sexe={}))[p.nom]='m';
@@ -288,9 +288,38 @@ const STATS=['f','v','t'];
 const somme3=p=>p.f+p.v+p.t;
 const marge=p=>Math.max(0,Math.round(STATS.reduce((s,k)=>s+(p.cap[k]-p[k]),0)/STATS.length));
 const valeurBase=p=>somme3(p)/5+(p.sp||0)/15+(p.trait==='vedette'?4:0)+3*(p.etoiles||0)-2*(p.cicatrices||0);
-const valeur=p=>Math.max(5,Math.round(valeurBase(p)+marge(p)/3));
+const valeur=p=>Math.max(5,Math.round(valeurBase(p)+marge(p)/CAP_K.valeur)); /* 18/12 : les marges ont doublé, la part du potentiel dans le prix est divisée d'autant */
 const salaire=p=>Math.max(1,Math.round(valeurBase(p)/9*.72*(p.trait==='vedette'?1.4:1)*(p.race==='rat'?.5:1))); /* un rat coûte la moitié */
-const etoilesPot=m=>m<=3?1:m<=7?2:m<=12?3:m<=17?4:5;
+const etoilesPot=m=>m<=CAP_K.etoiles[0]?1:m<=CAP_K.etoiles[1]?2:m<=CAP_K.etoiles[2]?3:m<=CAP_K.etoiles[3]?4:5;
+/* 18/12 (décision de Juju) : « MONTER PLUS HAUT, PAS PLUS LENTEMENT ». Les plafonds (p.cap, une par note) laissent de la marge pour 3 à 4 saisons,
+   mais jamais au-delà de CAP_K.max (95) pour un joueur normal (les légendes, Krom et les mythiques à part). La marge de départ dépend du potentiel
+   (CAP_K.tiers : [marge min, marge max, poids en %] : ceux qui plafonnent tôt, les normaux, les prometteurs, les pépites), de l'âge (CAP_K.age)
+   et de la hauteur déjà atteinte : plus une note est haute, moins il reste à gagner (× (100 − note) / CAP_K.tete, au moins × CAP_K.teteMin).
+   Les joueurs d'avant (sans p.capV2) sont relevés une fois par releverPlafonds : + CAP_K.migr selon l'âge, même réduction en hauteur, sans toucher aux notes.
+   Mesures : labo10/progression.md, labo10/mesure_cadres.js. */
+const CAP_K={max:95,tiers:[[16,24,20],[30,40,45],[38,48,25],[46,56,10]],jeune:6,vedette:8,tete:70,teteMin:.5,
+  age:[[22,1],[25,1],[27,.85],[29,.6],[99,.4]],migr:[[22,28],[25,22],[27,16],[29,8],[99,3]],etoiles:[11,18,24,30],valeur:6};
+const horsEchelle=p=>!!(p&&(p.leg||p.divin||p.mythe||p.krom));
+const capMax=p=>horsEchelle(p)?99:CAP_K.max;
+const freinHaut=x=>clamp((100-x)/CAP_K.tete,CAP_K.teteMin,1);
+const parAge=(L,a)=>(L.find(x=>(a||25)<=x[0])||L[L.length-1])[1];
+function margeTiree(p,opts){const t=wpick(CAP_K.tiers,x=>x[2]);return ri(t[0],t[1])+(p.trait==='vedette'?CAP_K.vedette:0)+(opts&&opts.jeune?CAP_K.jeune:0)}
+function poserPlafonds(p,mg){const ka=parAge(CAP_K.age,p.age);p.cap=p.cap||{};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+Math.round(mg*ka*freinHaut(p[k]))+ri(-3,3),p[k],Math.max(p[k],capMax(p)))});p.capV2=1}
+/* un joueur normal ne dépasse jamais CAP_K.max de plafond (une note déjà plus haute n'est pas retouchée : elle ne monte plus) */
+function bornerJoueur(p){if(!p||!p.cap||horsEchelle(p))return;STATS.forEach(k=>{const m=Math.max(p[k]||0,CAP_K.max);if((p.cap[k]||0)>m)p.cap[k]=m})}
+/* les joueurs d'avant le 18/12 : plafonds relevés une fois (règle claire, notes inchangées) */
+function releverUn(p){if(!p||typeof p!=='object'||!p.cap||p.capV2||horsEchelle(p))return 0;const b=parAge(CAP_K.migr,p.age);let d=0;
+  STATS.forEach(k=>{if(typeof p[k]!=='number')return;const c0=Math.max(p.cap[k]||0,p[k]);const c=Math.max(p[k],Math.min(CAP_K.max,c0+Math.round(b*freinHaut(c0))));d+=c-(p.cap[k]||0);p.cap[k]=Math.max(p[k],Math.min(c,Math.max(p[k],CAP_K.max)))});
+  const dm=Math.round(d/STATS.length);const vu=v=>{if(v&&typeof v.m==='number')v.m=Math.max(0,v.m+dm)};vu(p.vu);if(p.vuPar)Object.values(p.vuPar).forEach(vu);p.capV2=1;return 1}
+function releverPlafonds(S){if(!S||!S.teams)return null;const L=[];const add=p=>{if(p&&typeof p==='object')L.push(p)};
+  S.teams.forEach(T=>{(T.joueurs||[]).forEach(add);const g=T.gest;if(g){if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>a&&add(a.p));if(g.evt&&g.evt.p)add(g.evt.p);(g.marcheP||[]).forEach(add);if(g.prets&&g.prets.liste)g.prets.liste.forEach(add);if(g.attente)add(g.attente)}});
+  (S.marche||[]).forEach(add);if(S.inter&&S.inter.arrivees)S.inter.arrivees.forEach(a=>a&&add(a.p));if(S.evt&&S.evt.p)add(S.evt.p);if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(add);
+  if(S.coupe&&S.coupe.invites)S.coupe.invites.forEach(T=>(T.joueurs||[]).forEach(add));
+  const club=new Set();S.teams.forEach(T=>(T.joueurs||[]).forEach(p=>club.add(p)));
+  let n=0,nc=0;L.forEach(p=>{if(releverUn(p)){n++;if(club.has(p))nc++}});
+  /* l'annonce de la nouvelle échelle : une seule fois, et seulement dans une partie ou une ligue déjà commencée (des joueurs de club relevés) */
+  if(!S.echelle2){S.echelle2=S.saison||1;if(nc)S.annonceEchelle=1}
+  return{releves:n,clubs:nc}}
 
 /* tous les noms déjà portés dans la partie : deux joueurs ne doivent jamais s'appeler pareil.
    NOMS_RECENTS retient les derniers créés, pas encore rangés dans une équipe ou au marché (ils naissent souvent par paquets). */
@@ -317,21 +346,22 @@ function nouveauJoueur(S,race,bonus,opts){
     blesse:0,suspendu:0,mort:false,cicatrices:0,etoiles:0,titulaire:false,entr:'repos',gain:null,saisons:0,
     buts:0,victimes:0,matchs:0,pd:0,cj:0,cr:0,sb:0,sv:0,sm:0,sj:0,spd:0,sn:0,snb:0};
   if(trait==='vedette'){STATS.forEach(k=>{p[k]=clamp(p[k]+8,15,95)});p.vedV2=1}
-  const mg=ri(3,20)+(trait==='vedette'?8:0)+(opts.jeune?6:0);
-  p.cap={};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+mg+ri(-3,3),p[k],99)});
+  const mg=margeTiree(p,opts); /* 18/12 : la marge de départ selon le potentiel (avant : 3 à 20, +8 vedette, +6 jeune) */
+  p.cap={};
   p.sp=clamp(ri(5,25)+Math.round((bonus||0)*1.5),0,90);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99);
   p.sal=salaire(p);
   p.tete=choisirPortrait(S,race,typeT,sexe,espece);
   (S._sexe||(S._sexe={}))[p.nom]=sexe;
   NOMS_RECENTS.push(p.nom);if(NOMS_RECENTS.length>80)NOMS_RECENTS.shift();
   completerJoueur(p,opts,typeP);
+  poserPlafonds(p,mg); /* après l'âge : un joueur de 29 ans n'a plus la marge d'un gamin */
   if(race==='chaos')donnerMutation(S,p,opts.mut);
   return p;
 }
 /* LABO (12/12) : la créature d'un joueur du Chaos (et son portrait, qui va avec) */
 function donnerMutation(S,p,k){
   k=k&&MUTS[k]?k:wpick(MUT_IDS,x=>MUTS[x].poids[p.poste]||1);p.mut=k;const M=MUTS[k];
-  STATS.forEach(s=>{if(M[s]){p[s]=clamp(p[s]+M[s],15,95);p.cap[s]=clamp(Math.max(p.cap[s]+M[s],p[s]),p[s],99)}});
+  STATS.forEach(s=>{if(M[s]){p[s]=clamp(p[s]+M[s],15,95);p.cap[s]=clamp(Math.max(p.cap[s]+M[s],p[s]),p[s],Math.max(p[s],capMax(p)))}});
   if(p.h&&typeof p.h.k==='number')p.h.k=Math.max(5,p.h.k-8); /* on se méfie d'eux au vestiaire */
   p.tete=choisirPortrait(S,'chaos','std',p.sexe,null,k);
   p.sal=salaire(p);
@@ -942,7 +972,7 @@ function nouveauMarche(S){
   /* LABO : la pépite du chineur. Un jeune aux notes modestes mais au très gros potentiel, vu jouer par votre chineur
      (notes exactes), vendu au prix de ce qu'il vaut aujourd'hui. Plus le chineur est bon, plus il en trouve. */
   if(nv>=0&&R()<[.05,.12,.2,.3,.42][nv]){const y=nouveauJoueur(S,pick(RACE_IDS),ri(-3,0)+divDe(S).marche,{poste:wpick(POSTE_IDS,x=>DEMANDE[x]),jeune:true});const prix=valeurBase(y)+3;
-    STATS.forEach(k=>{y.cap[k]=clamp(y.cap[k]+10+nv*2,y[k],97)});y.pepite=T.staff.chin.nom;y.libre=true;y.flou=0;y.vu={f:y.f,v:y.v,t:y.t,m:marge(y)};y.demande=Math.max(5,Math.round(prix));out.push(y)}
+    STATS.forEach(k=>{y.cap[k]=clamp(y.cap[k]+10+nv*2,y[k],CAP_K.max)});y.pepite=T.staff.chin.nom;y.libre=true;y.flou=0;y.vu={f:y.f,v:y.v,t:y.t,m:marge(y)};y.demande=Math.max(5,Math.round(prix));out.push(y)}
   /* le centre de formation propose toujours un jeune gratuit quand l'effectif est court */
   if(T.joueurs.length<EFF_IA){const y=jeuneDuPays(S,T.joueurs.length?pick(T.joueurs).race:null);y.vu={f:y.f,v:y.v,t:y.t,m:marge(y)};out.unshift(y)}
   if(nv>=1){
@@ -956,7 +986,7 @@ function nouveauMarche(S){
 const PRIX_MARCHE=.8;
 /* 15/12 (Juju) : le prix suit le cadre RÉEL du joueur (sa note au poste, jamais le cadre affiché), avec un petit bruit propre à chaque joueur (±8 %) :
    le prix est un indice, pas une preuve. Les légendes gardent leur propre coefficient ; les salaires ne changent pas. */
-const COEF_CADRE={bois:.85,fer:.85,bronze:.9,argent:1,or:1.3,mythril:1.7};
+const COEF_CADRE={bois:.85,fer:.88,bronze:.95,argent:1.2,or:1.6,mythril:2}; /* 18/12 : recalé sur la nouvelle échelle des cadres (avant .85/.85/.9/1/1.3/1.7 sur 48/56/64/72/80) : à notes égales, prix moyen du marché quasi inchangé */
 function bruitPrix(p){let h=2166136261;const s=String(p.nom||'')+'|'+(p.race||'')+'|'+(p.poste||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%1601-800)/10000}
 function coefPrix(p){if(!p||p.leg)return 1;return(COEF_CADRE[rangCadre(notePoste(p)).k]||1)*(1+bruitPrix(p))}
 /* LABO (15/12, axe rattrapage) : « le petit a faim ». Un club de la seconde moitié du classement voit un joueur de plus au marché
@@ -984,6 +1014,8 @@ const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom
 function apercuEntr(T,p,k){const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup');
   const base=clamp(p.forme+FATIGUE.recup+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+18,5,100),min:0,max:0};
   const reste=(p.cap[k]||0)-(p[k]||0);const f=clamp(base-(p.espece==='golem'?0:fat),5,100);if(reste<=0)return{forme:f,min:0,max:0};
+  if(PROG_K.on){const e=attenteEntr(T,p,k,reste,g)*((p.age||25)-(p.ami?3:0)<=22?PROG_K.parrain:1); /* 18/12 : l'aperçu suit le vrai calcul */
+    return{forme:f,min:Math.min(reste,Math.floor(attenteEntr(T,p,k,reste,g))),max:Math.min(reste,PROG_K.max,Math.ceil(e))}}
   const gx=x=>Math.min(reste,Math.max(1,Math.min(5,Math.round(reste/4*x*g))));let mn=gx(.6),mx=gx(1.2);
   if(p.trait==='vedette'){mn=Math.round(mn*1.25);mx=Math.round(mx*1.25+1)}if(p.race==='humain')mx++;if(p.mentore>0){mn=Math.round(mn*1.5);mx=Math.round(mx*1.5+1)}
   return{forme:f,min:Math.min(mn,reste),max:Math.min(mx,reste)}}
@@ -995,20 +1027,29 @@ const FATIGUE={match:14,nain:12,recup:12};
    Chaque séance a un gain ATTENDU e = base × staff/terrain × (reste / ref, au plus 1) × les bonus (humain, vedette, jeunesse, parrain, mentor,
    philosophie, loi), multipliés entre eux au lieu de s'ajouter (+1 ici, +1 là : c'est ce qui faisait les +5 à +8). Le gain réel est e arrondi
    au hasard (1,3 → 1 sept fois sur dix, 2 trois fois sur dix), jamais plus de PROG_K.max. Mesures : labo10/progression.md. */
-const PROG_K={on:true,base:1.5,ref:12,max:4,humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
-function gainEntr(T,p,reste,g){if(reste<=0)return{gain:0,mentor:null};const K=PROG_K;
-  let e=K.base*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0);let mentor=null;
+/* 18/12 (décision de Juju : « monter plus haut, pas plus lentement ») : vitesse rendue proche de l'ancienne (base 1,5 → PROG_K.base), même forme des gains
+   (surtout +1/+2/+3, +4 rare, jamais +8) ; rendements décroissants près du plafond (reste / ref) ET en haut de l'échelle (PROG_K.haut : une note déjà
+   très haute monte moins vite) ; le solo (saisons de 10 journées) a son coefficient PROG_K.solo. */
+const PROG_K={on:true,base:1.6,ref:20,max:4,solo:1.6,haut:[[85,.8],[90,.6]],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
+/* le gain attendu d'une séance (sans le parrain, tiré au hasard) */
+function attenteEntr(T,p,k,reste,g){const K=PROG_K;if(reste<=0)return 0;
+  let e=K.base*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0);
+  if(_S&&!_S.multi&&!_S.enLigue)e*=K.solo;
+  if(k!=='sp'){const v=p[k]||0;let kh=1;K.haut.forEach(h=>{if(v>=h[0])kh=h[1]});e*=kh}
   if(ph==='formation'&&p.age&&p.age<=22)e*=K.formation;else if(ph==='vitrine')e*=K.vitrine;
   if(p.trait==='vedette')e*=K.vedette;if(p.race==='humain')e*=K.humain;if(p.mentore>0)e*=K.mentore;if(loiAct()==='jeunes'&&p.age<23)e*=K.loiJeunes;
-  if(a<=22){e*=K.jeune;const m=T.joueurs.find(x=>x!==p&&!x.mort&&x.blesse===0&&(x.age||0)>=29&&x.poste===p.poste);if(m&&R()<.45){e*=K.parrain;mentor=m.nom}}
-  else if(a>=30)e*=K.age30;else if(a>=28)e*=K.age28;
+  if(a<=22)e*=K.jeune;else if(a>=30)e*=K.age30;else if(a>=28)e*=K.age28;
+  return e}
+function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=PROG_K;
+  let e=attenteEntr(T,p,k,reste,g),mentor=null;const a=(p.age||25)-(p.ami?3:0);
+  if(a<=22){const m=T.joueurs.find(x=>x!==p&&!x.mort&&x.blesse===0&&(x.age||0)>=29&&x.poste===p.poste);if(m&&R()<.45){e*=K.parrain;mentor=m.nom}}
   const b=Math.floor(e);let gain=b+(R()<e-b?1:0);
   return{gain:Math.max(0,Math.min(gain,K.max,reste)),mentor:gain>0?mentor:null}}
 function entrainer(T){
   const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')],fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup'),gue=Math.min(.8,kk(T,'prep','guerison')+INFIRM_K[nivStade(T,'infirmerie')]);
   T.joueurs.forEach(p=>{
     if(p.mort)return;
-    p.gain=null;
+    p.gain=null;bornerJoueur(p); /* 18/12 : plafond d'un joueur normal ≤ CAP_K.max */
     p.forme=clamp(p.forme+FATIGUE.recup+rec,5,100);
     if(p.blesse>0){if(gue&&R()<gue){p.blesse--;p.soigne=true}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
@@ -1016,7 +1057,7 @@ function entrainer(T){
     if(p.espece!=='golem')p.forme=clamp(p.forme-fat,5,100);
     const reste=p.cap[e]-p[e];
     let gain,pa={mentor:null};
-    if(PROG_K.on){const r=gainEntr(T,p,reste,g);gain=r.gain;pa.mentor=r.mentor}
+    if(PROG_K.on){const r=gainEntr(T,p,reste,g,e);gain=r.gain;pa.mentor=r.mentor}
     else{ /* l'ancien réglage (avant le 17/12), gardé pour comparer : PROG_K.on=false */
     gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
     {const ph=philoDe(T);if(gain&&ph==='formation'&&p.age&&p.age<=22)gain=Math.round(gain*1.35+.3);else if(gain&&ph==='vitrine')gain=Math.max(1,Math.round(gain*.75))}
@@ -1267,8 +1308,11 @@ const rangStat=(p,k)=>{const w=POIDS_POSTE[p.poste],o=ORDRE_POSTE[p.poste];retur
 function notePoste(p,vu,place){const w=POIDS_POSTE[place||p.poste],s=vu||p;let n=0,d=0;STATS.forEach(k=>{n+=w[k]*s[k];d+=w[k]});return Math.round(n/d)}
 function conseilEntr(p){
   const w=POIDS_POSTE[p.poste];let best=null,sc=0;
-  STATS.forEach(k=>{const reste=p.cap[k]-p[k];const v=w[k]*Math.min(reste,8);if(reste>0&&v>sc){sc=v;best=k}});
-  if(best&&sc>=.6)return best;
+  /* 18/12 : le conseil vise le plus gros progrès de NOTE AU POSTE par séance (poids × vitesse attendue : rendements décroissants près du plafond et en haut de l'échelle) */
+  if(PROG_K.on){STATS.forEach(k=>{const reste=p.cap[k]-p[k];if(reste<=0)return;let kh=1;PROG_K.haut.forEach(h=>{if(p[k]>=h[0])kh=h[1]});const v=w[k]*Math.min(1,reste/PROG_K.ref)*kh*Math.min(1,reste/1.5);if(v>sc){sc=v;best=k}});
+    if(best&&sc>=.6/8)return best}
+  else STATS.forEach(k=>{const reste=p.cap[k]-p[k];const v=w[k]*Math.min(reste,8);if(reste>0&&v>sc){sc=v;best=k}});
+  if(!PROG_K.on&&best&&sc>=.6)return best;
   if((p.sp||0)<(p.cap.sp||0))return 'sp';
   return best||'repos';
 }
@@ -1913,7 +1957,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>[...c.joue].forEach(p=>{if(p.race!=='chaos'||p.temp||p.mort||p.leg||!(R()<MUT_K.muter*kMut(p)))return;
     if(!p.don&&R()<MUT_K.muterBon){p.don=pick(donsPoste(posteDon(p)));sig.push({m:90,c:i,k:'mutationDon',j:p.nom,v:DONS[p.don].nom})}
     else if(p.trait==='aucun'&&R()<.5){p.trait=pick(['maladroit','verre','brute','coriace']);sig.push({m:90,c:i,k:'mutationTrait',j:p.nom,v:TRAITS[p.trait].nom})}
-    else{const k=pick(STATS),d=R()<.6?ri(3,6):-ri(2,5);p[k]=clamp(p[k]+d,15,97);p.cap[k]=clamp(Math.max(p.cap[k],p[k]),p[k],99);sig.push({m:90,c:i,k:'mutationStat',j:p.nom,v:ENTR[k].nom.toLowerCase(),n:d})}}));
+    else{const k=pick(STATS),d=R()<.6?ri(3,6):-ri(2,5);p[k]=clamp(p[k]+d,15,Math.max(p[k],horsEchelle(p)?97:CAP_K.max));p.cap[k]=clamp(Math.max(p.cap[k],p[k]),p[k],Math.max(p[k],capMax(p)));sig.push({m:90,c:i,k:'mutationStat',j:p.nom,v:ENTR[k].nom.toLowerCase(),n:d})}}));
   /* LABO (08/12) : la cuisine des halfelins du banc (deux cuisiniers au plus) et le festin de Mère Tartine (banc ou terrain) */
   C.forEach(c=>{const cu=c.T.joueurs.filter(p=>!p.mort&&!p.reserve&&!(p.blesse>0)&&!(p.suspendu>0)&&((p.race==='halfelin'&&!c.joue.has(p))||p.pv==='festin')); /* 17/12 : la réserve ne cuisine pas */if(!cu.length)return;
     const bonus=cu.map(p=>p.pv==='festin'?8:3+Math.floor((p.sp||0)/25)).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
@@ -2481,6 +2525,7 @@ function jouerJournee0(S,ordres){
   let commune=null;
   if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true;
     if(S.po&&(po||S.po.tour===1&&!po)){commune.po=vuePO(S,{id:-1},po?jour:null);if(po&&S.po.fin)commune.poFin=vuePOFin(S,{id:-1})}}
+  delete S.annonceEchelle; /* 18/12 : la brève de la nouvelle échelle des cadres ne paraît qu'une fois */
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
   rumeurMarche(S);
   avancerChine(S);majLivre(S);
@@ -2621,12 +2666,12 @@ function envoyerEnStage(S,k,id,T){
   const x=STAGES[k];T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
   const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
-    if(R()<.75){const g=PROG_K.on?ri(2,4):ri(4,7),c=ri(3,6); /* 17/12 : un stage fait gagner +2 à +4 (avant +4 à +7) ; le plafond monte pareil */p.cap[n]=Math.min(99,p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
-    else{const g1=PROG_K.on?1:3;p.cap[n]=Math.min(99,p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+g1);msg+=il+' a surtout découvert les tavernes du coin. +'+g1+' en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}
+    if(R()<.75){const g=PROG_K.on?ri(2,4):ri(4,7),c=ri(3,6); /* 17/12 : un stage fait gagner +2 à +4 (avant +4 à +7) ; le plafond monte pareil */p.cap[n]=Math.min(Math.max(p.cap[n],n==='sp'?99:capMax(p)),p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
+    else{const g1=PROG_K.on?1:3;p.cap[n]=Math.min(Math.max(p.cap[n],n==='sp'?99:capMax(p)),p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+g1);msg+=il+' a surtout découvert les tavernes du coin. +'+g1+' en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}
   else{const t=R(),po=posteDon(p);
     if(t<.1&&!p.pv){p.pv=pick(superPoste(po));p.pvStage=true;msg+='Incroyable ! '+il+' revient avec une SUPER capacité : '+POUVOIRS[p.pv].nom+'. '+POUVOIRS[p.pv].desc}
     else if(t<.6&&!p.don){p.don=pick(donsPoste(po));msg+='Surprise ! '+il+' revient avec une nouvelle capacité : '+DONS[p.don].nom+'. '+DONS[p.don].desc}
-    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=PROG_K.on?ri(3,5):ri(5,8),c=ri(4,6);p.cap[m]=Math.min(99,Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
+    else{const m={Coureur:'v',Passeur:'t'}[p.poste]||'f';const g=PROG_K.on?ri(3,5):ri(5,8),c=ri(4,6);p.cap[m]=Math.min(Math.max(p.cap[m]||0,p[m]||0,capMax(p)),Math.max(p.cap[m]||0,p[m]||0)+c);p[m]=Math.min(p.cap[m],(p[m]||0)+g);msg+='Pas de nouvelle capacité cette fois, mais le vieux maître l\'a fait travailler dur : +'+g+' en '+ENTR[m].nom.toLowerCase()+', et son plafond monte de '+c+'.'}}
   return{ok:true,msg:msg+' '+il+' manquera '+(x.talent?'les deux prochains matchs':'le prochain match')+'.'}}
 /* LABO (17/12, idée d'un ami, validée par Juju) : LA RECONVERSION. Une fois par carrière, définitive : un stage (RECONV.mois salaires, RECONV.min po au moins),
    un match d'absence, puis RECONV.matchs matchs à apprendre le poste (−15 %, puis −11 %, −8 %, −4 %). Un mastodonte reste pilier ; personne d'autre ne devient pilier.
@@ -2702,7 +2747,7 @@ function jouerAmical(S,ordres){
     if(g.coulisses)delete g.coulisses.avant;g.prochain=prochain(+id);
     if(g.pourquoi)g.pourquoi.lecon=g.pourquoi.lecon||null});
   out.commune.amical=true;out.commune.jour=0;delete out.commune.coupe;out.commune.classement=null;
-  return out;
+  delete S.annonceEchelle; /* 18/12 : la brève de la nouvelle échelle a paru dans la gazette de l'amical */return out;
 }
 /* comptes, ferveur, dettes et gazette d'un club humain après sa journée */
 
@@ -3322,7 +3367,7 @@ const VEST={
   releve:{titre:'La relève',cond:(S,T)=>!effectifPlein(T)&&!!parentDe(S,T),cree(S,T){
     const par=parentDe(S,T);const sexe=R()<.5?'f':'m';const L=sexe==='f'?NOMS_F:NOMS;
     const p=nouveauJoueur(S,par.race,divDe(S).marche-2,{jeune:true,poste:par.poste,sexe});
-    p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=18;STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],97));p.parent=par.nom;
+    p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=18;STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],CAP_K.max));p.parent=par.nom;
     return{p,parent:par.nom,texte:(sexe==='f'?'La fille':'Le fils')+' '+deNom(par.nom)+', ancienne gloire du club, se présente au centre de formation. Même regard, même caractère. Gratuit'+(sexe==='f'?'e':'')+', 1 po par match.',
       choix:[['oui','L\'accueillir'],['non','Pas de place']]}}}
 };
@@ -3760,7 +3805,7 @@ function trophees(S){
   regles.forEach(([f,txt],k)=>{
     const o=tous.slice().sort((a,b)=>f(b)-f(a)||a.p.sm-b.p.sm)[0];if(!o||f(o)<=0)return;
     const e={titre:CRITERES[k].titre,grand:!!CRITERES[k].grand,pid:o.p.id,nom:o.p.nom,race:o.p.race,tete:o.p.tete,poste:o.p.poste,club:o.T.court,couleur:o.T.couleur,moi:estH(o.T),saison:S.saison,detail:txt(o)};if(S.multi)e.cid=o.T.id;
-    if(k===0){o.p.etoiles=(o.p.etoiles||0)+1;STATS.forEach(x=>{o.p[x]=clamp(o.p[x]+3,10,99);o.p.cap[x]=Math.max(o.p.cap[x],o.p[x])})}
+    if(k===0){o.p.etoiles=(o.p.etoiles||0)+1;STATS.forEach(x=>{o.p[x]=clamp(o.p[x]+3,10,Math.max(o.p[x],horsEchelle(o.p)?99:CAP_K.max));o.p.cap[x]=Math.max(o.p.cap[x],o.p[x])})}
     S.fame.push(e);out.push(e);
     /* LABO : chaque titre compte pour devenir une légende maison */
     o.p.tab=(o.p.tab||0)+1;(o.p.titres=o.p.titres||[]).push(k);
@@ -3859,10 +3904,10 @@ function genererArrivees(S,M){
 }
 /* la note au poste d'un titulaire « moyen » de la ligue (médiane de tous les titulaires) */
 function noteMediane(S){const N=[];S.teams.forEach(T=>onzeDe(T).tit.forEach(p=>{if(!p.temp)N.push(notePoste(p))}));N.sort((a,b)=>a-b);return N.length?N[Math.floor(N.length/2)]:60}
-function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,cible=noteMediane(S)-6+10*t,marge0=15+Math.round(25*t);const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
+function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,cible=noteMediane(S)-6+10*t,marge0=20+Math.round(25*t); /* 18/12 : 20 à 45 (avant 15 à 40) */const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
   const p=nouveauJoueur(S,pick(races),0,{poste,jeune:true});p.age=ri(18,19);
   for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(x=>{p[x]=clamp(p[x]+d,10,95)})}
-  STATS.forEach(x=>{p.cap[x]=clamp(p[x]+marge0+ri(-3,3),p[x],99)});if(typeof assurerCarriere==='function')assurerCarriere(p);p.loterie=true;return p}
+  STATS.forEach(x=>{p.cap[x]=clamp(p[x]+Math.round(marge0*freinHaut(p[x]))+ri(-3,3),p[x],CAP_K.max)});p.capV2=1;if(typeof assurerCarriere==='function')assurerCarriere(p);p.loterie=true;return p}
 function loterieJeunes(S,moi){const n=S.teams.length,rang=rangDe(S,moi.id);if(rang<=n/2)return[]; /* seulement la seconde moitié du classement */
   const deux=(rang===n); /* LABO (15/12) : la Lanterne rouge en prend deux */
   return['Cogneur','Coureur','Passeur'].map(po=>{const p=jeuneLoterie(S,rang,n,po);
@@ -4060,7 +4105,7 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
   const fixe=c=>{if(!c)return;if(c.tactique)c.tactique=vrai(conv(c.tactique))?conv(c.tactique):'equilibre';if(c.mt)Object.keys(c.mt).forEach(k=>{const t=conv(c.mt[k]);c.mt[k]=vrai(t)?t:null});if(!c.sig)c.sig={}};
   fixe(o.choix);(o.teams||[]).forEach(T=>{if(T.gest)fixe(T.gest.choix)});
   (o.hist||[]).forEach(h=>(h.o||[]).forEach(x=>{if(x&&x.t){const t=conv(x.t);x.t=vrai(t)?t:'equilibre'}}))}
-function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);if(typeof remonterLegendes==='function')remonterLegendes(o);
+function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
@@ -4209,7 +4254,7 @@ function poserDestin(p){if(!p||p.destin||p.temp||p.pret||p.mercenaire)return;
 const jeuneIncertain=p=>!!p&&!p.leg&&!p.temp&&(p.age||25)<=23&&!p.declic&&!p.plafond;
 const NOM_NOTE={f:'force',v:'vitesse',t:'adresse',sp:'spécialité'};
 function declic(S,T,p){const r=hasardDe('declicK',p.id,S.saison,S.jour),k=STAT_POSTE[p.poste]||'f';let gk=0;
-  Object.keys(p.cap).forEach(s=>{const g=s===k?hzI(r,11,16):s==='sp'?hzI(r,3,6):hzI(r,4,8);if(s===k)gk=g;p.cap[s]=clamp(p.cap[s]+g,p[s],99)});
+  Object.keys(p.cap).forEach(s=>{const g=s===k?hzI(r,11,16):s==='sp'?hzI(r,3,6):hzI(r,4,8);if(s===k)gk=g;p.cap[s]=clamp(p.cap[s]+g,p[s],Math.max(p[s],s==='sp'?99:capMax(p)))});
   p[k]=clamp(p[k]+3,10,p.cap[k]);p.forme=100;p.declic={s:S.saison,j:S.jour+1};delete p.mystere;return{k,g:gk}}
 function plafonner(S,T,p){const r=hasardDe('plafondK',p.id,S.saison,S.jour);
   Object.keys(p.cap).forEach(s=>{p.cap[s]=Math.max(p[s],Math.min(p.cap[s],p[s]+hzI(r,1,3)))});p.plafond={s:S.saison,j:S.jour+1};delete p.mystere}
@@ -4235,7 +4280,7 @@ function suitesEspoir(S,resultats){
    Une fois par saison (à partir de la saison 2, comme les autres happenings), trois gamins du coin se présentent.
    On ne connaît ni leur potentiel ni leur destin : seulement une rumeur, plus ou moins fiable selon qui la colporte,
    et, avec un chineur, une estimation large. On en prend un, gratuitement ; son potentiel se dévoile en jouant. */
-const ESSAIS_TIERS={commun:{cap:[3,6],w:38},bon:{cap:[9,13],w:34},grand:{cap:[16,21],w:20},phenomene:{cap:[25,32],w:8}};
+const ESSAIS_TIERS={commun:{cap:[8,12],w:38},bon:{cap:[15,20],w:34},grand:{cap:[23,29],w:20},phenomene:{cap:[32,40],w:8}}; /* 18/12 : à l'échelle des nouveaux plafonds (avant 3-6, 9-13, 16-21, 25-32) */
 const ESSAIS_SOURCES=[['Sa mère jure',.3],['Le forgeron, qui n\'exagère jamais, affirme',.9],['Le tavernier raconte',.6],['Son grand-père, un peu sourd, assure',.35],['Le garde champêtre a vu de ses yeux',.8],['Les gamins du village répètent',.5],['La rebouteuse du village dit',.7],['Le curé, qui ne ment pas le dimanche, affirme',.65]];
 const ESSAIS_EXPLOITS={
   Cogneur:[['a assommé un sanglier à mains nues','a déraciné le vieux chêne de la place, pour un pari','a renversé la charrette du meunier, avec le meunier dessus','a fait reculer le taureau du père Gaston d\'un coup d\'épaule'],
@@ -4253,7 +4298,7 @@ function creerEssais(S,T){
   return postes.map((poste,i)=>{const race=i===0?fav:pick(RACE_IDS);
     const p=nouveauJoueur(S,race,divDe(S).marche-7,{jeune:true,portrait:'jeune',poste});
     p.age=ri(16,18);const tier=wpick(Object.keys(ESSAIS_TIERS),x=>ESSAIS_TIERS[x].w),c=ESSAIS_TIERS[tier].cap,main=STAT_POSTE[poste];
-    Object.keys(p.cap).forEach(s=>{p.cap[s]=clamp(p[s]+ri(c[0],c[1])+(s===main?3:0)-(s==='sp'?2:0),p[s],97)});
+    Object.keys(p.cap).forEach(s=>{p.cap[s]=clamp(p[s]+ri(c[0],c[1])+(s===main?3:0)-(s==='sp'?2:0),p[s],s==='sp'?97:CAP_K.max)});
     p.sal=1;p.essai=tier;p.mystere=true;p.mystereN=clamp(6-Math.max(0,nc),2,6);delete p.destin;poserDestin(p);
     const src=pick(ESSAIS_SOURCES),honnete=R()<src[1],fort=honnete?(tier==='grand'||tier==='phenomene'||(tier==='bon'&&R()<.5)):R()<.5;
     p.rumeur=src[0]+' qu\''+(p.sexe==='f'?'elle':'il')+' '+pick(ESSAIS_EXPLOITS[poste][fort?0:1])+'.';
