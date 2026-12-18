@@ -444,7 +444,7 @@ function vuePour(S,id){
     /* LABO 10/10 : qui est déjà au vestiaire (les noms de ceux qui ont validé, jamais la liste des retardataires ni les heures) */
     noms:P.map(T=>T.court)}}}catch(e){}
   delete V.usage;delete V.bilans;if(V.vote){V.vote.nb=Object.keys(V.vote.voix||{}).length;V.vote.moi=(V.vote.voix||{})[id]||null;delete V.vote.voix} /* LABO (13/12) : statistiques, bilans et voix restent au serveur */
-  delete V.opts;delete V.legAttente;delete V.memo;delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
+  delete V.opts;delete V.legAttente;delete V.memo;delete V.memoR;delete V.memoG;delete V.memoC; /* 18/12 : mémoires de la gazette (par lecteur), inutiles au client */ delete V._recents;delete V.srv;delete V.rumeurP; /* LABO : le joueur de la rumeur reste secret jusqu'au marché */ /* srv contient la graine du hasard : elle ne sort pas du serveur */
   /* LABO : la maîtrise et le carnet de chaque club restent secrets ; les schémas inconnus du joueur sont masqués dans l'historique */
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));

@@ -1352,7 +1352,7 @@ const PHILOS={formation:{nom:'Centre de formation',effet:'Les joueurs de 22 ans 
   forteresse:{nom:'La forteresse',effet:'+4 % en attaque et en défense à domicile.',prix:'−4 % à l\'extérieur.'}};
 function philoDe(T){return T&&_S&&!_S.multi&&estH(T)&&PHILOS[_S.philo]?_S.philo:null}
 function notes(c,rec){
-  const P=c.terrain,n=places(P);if(!P.length)return{att:1,def:1,cast:1};
+  const P=c.terrain,n=places(P);c._vpP=1;c._vpD=1;if(!P.length)return{att:1,def:1,cast:1};
   const X=(k,ma,md)=>{if(rec){const r=rec[k]||(rec[k]={a:1,d:1});r.a*=ma;r.d*=md}};
   /* un pilier debout ouvre les côtés : ses coureurs attaquent mieux. Le deuxième pilier ne sert à rien de plus. */
   const pilier=P.some(p=>p.poste==='Pilier'&&!p.temp);
@@ -1388,11 +1388,11 @@ function notes(c,rec){
     if(fx.banc){if(sn>=2){ta*=1.01;td*=1.01}if(sn>=3&&ph>=6)ta*=1.04}
     if(fx.bouclier&&sn>=3)ta*=.99/.98;
     const mk=1+.01*N;ta*=mk;td*=mk; /* la maîtrise : +1 % par niveau */
-    att*=ta;def*=td;X('plan',ta,td)}
+    att*=ta;def*=td;X('plan',ta,td);c._vpP=Math.sqrt(ta*td)}
   if(c.secrets&&c.secrets.includes('briscards')&&(c.phase||0)>=6){att*=1.08;def*=1.08;X('etats',1.08,1.08)}
   {const v=c.adv;if(v&&((TACTIQUES[v.tactique]||{}).fx||{}).verrou){const d=(v.score||0)-(c.score||0);if(d>0||(d===0&&(c.phase||0)>=6&&(v.sigN||0)>=2)){const k=(v.sigN||0)>=3?VERROU_K[1]:VERROU_K[0];att*=k;X('verrou',k,1)}}}
   {const v=c.adv;if(v&&v.tactique==='septieme'&&(v.butsSept||0)>0)c.possMoins=.008*Math.min(3,v.butsSept)*(v.dom?1:.5)}
-  att*=c.tacMult;def*=c.tacMult;X('duel',c.tacMult,c.tacMult);
+  att*=c.tacMult;def*=c.tacMult;X('duel',c.tacMult,c.tacMult);c._vpD=c.tacMult; /* 18/12 : pour le verdict unique du plan (verdictsPlan) */
   if(c.effondre){att*=.93;def*=.93} /* le pilier est sorti : tout le monde recule */
   /* la particularité du mastodonte en jeu, et la peur que fait la gargouille d'en face */
   /* LABO : les styles se tiennent en respect, comme pierre-feuille-ciseaux.
@@ -1612,7 +1612,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(o.tactique==='lecture'){const lo=luDe(o,c);if(c.luPh>=lo)return}
         if(ph>=c.luPh){const ret=!!duel[1-i];if(ret){o.tacMult=1;duel[1-i]=0}c.tacMult=Math.max(c.tacMult,1+(CONTRE_BONUS-1)*LECTURE_K);duel[i]=1;if(c.luFait!==chg){c.luFait=chg;sig.push({m:ph*10+3,c:i,k:'lecture',retourne:ret})}}}});
     coupAvance()};
-  duelPh(0);
+  duelPh(0);const vpE=[duel[0],duel[1]],vpA=[{p:0,d:0,n:0,c:0,k:0},{p:0,d:0,n:0,c:0,k:0}]; /* 18/12 : le verdict unique du plan, sur tout le match */
   const rec0=EXPL_OFF?null:[{},{}];
   const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
   C.forEach((c,i)=>{c.outsider=n0[i].att+n0[i].def<(n0[1-i].att+n0[1-i].def)*.97;c.chapPh=aPouvoir(c.terrain,'chapardage')?ri(0,7):9});
@@ -1757,7 +1757,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(t){c.tactique=t;c.mtT=t;c.maitN=maitrise(c.T,t);c.chgPh=4;majSig(c);chg=true;ev.push({m:m-1,k:qui,c:i,t,secret:!!TACTIQUES[t].secret,nt:TACTIQUES[t].nom})}});
     }
     duelPh(ph);
-    const N=[notes(C[0]),notes(C[1])];
+    const N=[notes(C[0]),notes(C[1])];C.forEach((c,i)=>{const a=vpA[i];a.p+=Math.log(c._vpP||1);a.d+=Math.log(c._vpD||1);a.n++;if(duel[i]>0){a.c+=duel[i];a.k++}});
     const pA=clamp(.5+((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)-.5)*MATCH_K.poss+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss-(C[0].possMoins||0)+(C[1].possMoins||0)+possAmis(C[0].terrain)-possAmis(C[1].terrain)+possPilier(C[0].terrain)-possPilier(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
     const a=R()<pA?0:1,d=1-a;
     const murBloque=C[d].tactique==='mur'&&!((C[d].planOff||0)>ph)&&R()<PLAN_K.murBloc; /* Labo 10/10 : le mur repousse l'attaque avant le tir */
@@ -1966,9 +1966,44 @@ function simMatch(S,TA,TB,opts){_S=S;
     c.joue.forEach(p=>{if(!p.temp&&!p.mort)p.forme=clamp(p.forme+bonus,5,100)});c.cuisine=bonus});
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{bonus:[C[0].bonus||null,C[1].bonus||null],rival:C[0].rival||0,sig,sigN:[C[0].sigN||0,C[1].sigN||0],dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
-    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],prime:[!!opts[0].prime,!!opts[1].prime],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],mtT:[C[0].mtT||null,C[1].mtT||null],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,
+    st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],prime:[!!opts[0].prime,!!opts[1].prime],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],mtT:[C[0].mtT||null,C[1].mtT||null],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],duel,vp:verdictsPlan(vpA,vpE,duel),
     facteurs:rec0,styles:[C[0].fam,C[1].fam],marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
 }
+
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 2) : LE VERDICT DU PLAN, une seule source de vérité ----------
+   Les amis lisaient « votre plan était moins fort que le leur » puis l'inverse une page plus loin : chaque page lisait un instantané différent
+   (le duel au coup d'envoi, le duel de la dernière minute, le plan de base…). Désormais le verdict est calculé UNE fois, à la fin de simMatch, sur TOUT le match
+   (les 8 temps forts : bonus de base du plan × bonus de contre, des deux côtés), et rangé dans res.vp. Toutes les pages (comptes de la une, analyse, bilan du plan,
+   Pourquoi ?, Coulisses, tournant, tribune) passent par vpDe / textePlan.
+   - etat : 'pour' (votre plan a pesé plus lourd), 'contre' (le leur), 'egal' (écart < VP_K.seuil en log) ;
+   - contre : qui a contré qui le plus longtemps ('pour' / 'contre' / null) ; f : force moyenne du lien ; envoi / fin : le contre au coup d'envoi et à la fin. */
+const VP_K={seuil:.006,part:.25};
+function verdictsPlan(A,E,D){return[0,1].map(i=>{const o=1-i,a=A[i],b=A[o],n=Math.max(1,a.n);
+  const x=((a.p+a.d)-(b.p+b.d))/n,ci=a.c/n,co=b.c/n;
+  const contre=ci>co&&ci>=VP_K.part?'pour':co>ci&&co>=VP_K.part?'contre':null;
+  const f=contre==='pour'?a.c/Math.max(1,a.k):contre==='contre'?b.c/Math.max(1,b.k):0;
+  const etat=x>VP_K.seuil?'pour':x<-VP_K.seuil?'contre':'egal';
+  const sens=(u,v)=>u>0?'pour':v>0?'contre':null;
+  return{etat,x:Math.round(x*1000)/1000,contre,f:Math.round(f*100)/100,envoi:sens(E[i],E[o]),fin:sens(D[i],D[o])}})}
+/* pour un vieux résultat (sauvegarde d'avant) : on reconstruit un verdict à partir du duel de la fin */
+function vpDe(res,i){if(res&&res.vp&&res.vp[i])return res.vp[i];const o=1-i,d=(res&&res.duel)||[0,0];const c=d[i]?'pour':d[o]?'contre':null;
+  return{etat:c||'egal',x:0,contre:c,f:c==='pour'?d[i]:c==='contre'?d[o]:0,envoi:c,fin:c}}
+const VP_TXT={pour:'votre plan a pesé plus lourd que le leur',contre:'leur plan a pesé plus lourd que le vôtre',egal:'les deux plans se sont neutralisés'};
+/* le texte canonique : { court, long, signe } ; masque le nom du plan d'un ami (ligue) */
+function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
+  const vw=S.teams[i===0?res.dom:res.ext],adv=S.teams[i===0?res.ext:res.dom];const cache=!!((S.multi||S.amicalMasque)&&adv&&estH(adv));
+  const tac=res.tac0||res.tactique||[];const nm=k=>{try{return(nomTacPour(vw,k)||'').toLowerCase()}catch(e){return(TACTIQUES[k]||{nom:k}).nom.toLowerCase()}};
+  const t=S.amicalMasque?'plan':nm(tac[i]),u=cache?'plan':nm(tac[o]);
+  const pc=Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1));
+  const L=[];
+  if(v.contre==='pour')L.push('Votre '+t+' a contré leur '+u+' (+'+pc+' % pour vous)');
+  else if(v.contre==='contre')L.push('Leur '+u+' a contré votre '+t+' (+'+pc+' % pour eux)');
+  if(v.envoi&&v.envoi!==v.contre)L.push(v.envoi==='pour'?'au coup d\'envoi, c\'est vous qui les contriez':'au coup d\'envoi, ce sont eux qui vous contraient');
+  else if(!v.envoi&&v.contre)L.push('le contre est venu en cours de match');
+  const court=majInit(VP_TXT[v.etat])+'.';
+  const nuance=v.contre&&v.contre!==v.etat&&v.etat!=='egal'?(v.etat==='pour'?' Votre plan servait si bien vos joueurs qu\'il l\'a emporté quand même.':' Leur plan servait si bien leurs joueurs qu\'il l\'a emporté quand même.'):'';
+  const long=(L.length?majInit(L.join(' ; '))+'. ':'')+'Au total, '+VP_TXT[v.etat]+'.'+nuance;
+  return{court,long,signe:v.etat==='pour'?'+':v.etat==='contre'?'−':'·',v}}
 
 /* ---------- LABO : l'explication d'après-match ----------
    Au coup d'envoi, notes() a noté chaque multiplicateur par famille (talent, forme, plan de jeu…).
@@ -2008,7 +2043,7 @@ function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='
       if(mal&&rat[mal]>=2)add('manque',9+2*rat[mal],1-k,mal+de(k,' (chez vous)',' (chez eux)')+' a manqué '+rat[mal]+' occasions',ev.filter(e=>e.k==='occasion'&&e.c===k&&e.j===mal))}});
   if(W!=null){const bw=buts.filter(e=>e.c===W),n={};bw.forEach(e=>{n[e.j]=(n[e.j]||0)+1});const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
     if(top&&n[top]>=2)add('eclat',18+6*(n[top]-2),W,(n[top]>=3?'le triplé':'le doublé')+' de '+top+de(W,' a fait la différence',' a fait la différence pour eux'),bw.filter(e=>e.j===top));
-    const dl=(fac||[]).find(f=>f.c==='duel'&&(W===i?f.pts>0:f.pts<0));if(dl)add('plan',14,W,de(W,'votre plan contrait le leur','leur plan contrait le vôtre'));
+    const vv=vpDe(res,i),dl=(fac||[]).find(f=>f.c==='plan'&&(W===i?f.pts>0:f.pts<0))&&vv.contre===(W===i?'pour':'contre')&&vv.etat===vv.contre;if(dl)add('plan',14,W,de(W,'votre plan contrait le leur','leur plan contrait le vôtre')); /* 18/12 : seulement si le verdict unique le dit */
     const sW=res.st[W],sL=res.st[1-W];if(sW&&sW.aveugle&&!sW.scandale)add('arbitre',16,W,'l\'arbitre a fermé les yeux sur '+pl(sW.aveugle,'faute')+de(W,' (pour vous)',' (pour eux)'));
     const fin=k=>{const x=res.st[k];return x&&x.occ?res.score[k]/x.occ:0};if(sW&&sL&&sL.occ>sW.occ&&res.score[W]-res.score[1-W]<=2)add('domination',11,W,de(W,'ils ont eu plus d\'occasions ('+sL.occ+' contre '+sW.occ+') mais vous avez été plus tranchants devant','vous avez eu plus d\'occasions ('+sL.occ+' contre '+sW.occ+') mais ils ont été plus tranchants devant : '+pl(res.score[W],'but')+' sur '+pl(sW.occ,'occasion')));
     if(sW&&sL&&sW.occ&&fin(W)>fin(1-W)+.15)add('realisme',12,W,de(W,'vous avez été plus réalistes','ils ont été plus réalistes')+' ('+pl(res.score[W],'but')+' sur '+pl(sW.occ,'occasion')+')')}
@@ -2031,6 +2066,8 @@ function expliquerMatch(S,res,i){
   const cles=new Set(['talent']);[0,1].forEach(k=>Object.keys(F[k]).forEach(c=>{if(c!=='_talent')cles.add(c)}));
   const val=(k,c)=>c==='talent'?lg(F[k]._talent):lg(F[k][c]);
   const contrib={};let z=0;cles.forEach(c=>{contrib[c]=val(i,c)-val(o,c);z+=contrib[c]});
+  /* 18/12 : « le plan de jeu » = UN facteur (plan de base × contre, sur tout le match), lu dans le verdict unique (res.vp) */
+  if(cles.has('plan')||cles.has('duel')){const vv=vpDe(res,i);contrib.plan=res.vp?vv.x:(contrib.plan||0)+(contrib.duel||0);delete contrib.duel;cles.delete('duel');cles.add('plan')}
   const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const ch=chancesZ(z,tz);
   const st=res.st[i],so=res.st[o];const TA=S.teams[i===0?res.dom:res.ext],TB=S.teams[i===0?res.ext:res.dom];
   const F2={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};
@@ -2048,7 +2085,7 @@ function expliquerMatch(S,res,i){
           :(mal(i).length?'Votre composition était déséquilibrée : '+mal(i).join(', ')+(bon(i).length?' (malgré '+bon(i).join(', ')+')':'')+'.':'Leur composition leur donnait : '+(bon(o).length?bon(o).join(', '):'plus que la vôtre')+'.')}
         return pour?(res.etats[i].length?'Votre composition vous donnait : '+[...new Set(res.etats[i])].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+[...new Set(res.etatsMal[o])].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+[...new Set(res.etatsMal[i])].join(', ')+'.':'Leur composition leur donnait : '+[...new Set(res.etats[o])].join(', ')+'.');
       case'strat':return pour?'Votre stratège avait vu juste sur leur consigne, et vous l\'avez suivi.':'Leur stratège avait vu juste sur votre consigne.';
-      case'plan':{const vw=S.teams[i===0?res.dom:res.ext],t={nom:S.amicalMasque?'tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[i])},u={nom:(S.amicalMasque||S.multi)&&estH(S.teams[i===0?res.ext:res.dom])?'tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[o])};return pour?'Votre plan ('+t.nom.toLowerCase()+') renforçait mieux votre jeu que le leur ('+u.nom.toLowerCase()+').':'Leur plan ('+u.nom.toLowerCase()+') renforçait mieux leur jeu que le vôtre ('+t.nom.toLowerCase()+').'}
+      case'plan':return textePlan(S,res,i).long; /* 18/12 : le verdict unique */
       case'duel':{const vw=S.teams[i===0?res.dom:res.ext],cacheU=(S.amicalMasque||S.multi)&&estH(S.teams[i===0?res.ext:res.dom]) /* Labo 10/10 (t4) : le secret ne vaut que pour un ami, jamais pour l'ordinateur (même à l'amical) */,t=(S.amicalMasque?'plan tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[i])).toLowerCase(),u=(cacheU?'plan':nomTacPour(vw,(res.tac0||res.tactique)[o])).toLowerCase(); /* Labo 10/10 : le plan d'un ami n'est jamais nommé */const fq=res.duel&&res.duel[pour?i:o],pc=Math.round((CONTRE_BONUS-1)*100*(fq>0&&fq<1?fq:1));return pour?'Votre '+t+' contrait leur '+u+' : +'+pc+' % pour vous.':'Leur '+u+' contrait votre '+t+' : +'+pc+' % pour eux.'}
       case'styles':{const a=res.styles&&res.styles[i],b=res.styles&&res.styles[o];return a&&b?(pour?'Vos '+F2[a]+' avaient l\'ascendant sur leurs '+F2[b]+'.':'Leurs '+F2[b]+' avaient l\'ascendant sur vos '+F2[a]+'.'):(pour?'Votre style de jeu prenait le dessus sur le leur.':'Leur style de jeu prenait le dessus sur le vôtre.')}
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
@@ -2088,7 +2125,7 @@ function expliquerMatch(S,res,i){
   const LECON={forme:'Faites souffler vos titulaires fatigués : repos à l\'entraînement, ou un remplaçant frais.',
     duel:'Changez de plan de jeu : l\'éclaireur lit leur style avant le match (qui marque, comment), et « Qui bat qui ? » dit lequel le contre.',
     plan:'Essayez un autre plan de jeu : celui-ci profitait peu à vos titulaires.',
-    etats:res.etatsMal[i].length?'Revoyez la composition : « '+res.etatsMal[i][0]+' » vous a coûté cher (onglet Équipe).':'Leurs états d\'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).',
+    etats:res.etatsMal[i].length?vr(['Revoyez la composition : « '+res.etatsMal[i][0]+' » vous a coûté cher (onglet Équipe).','La composition est à revoir : « '+res.etatsMal[i][0]+' » vous a plombés (onglet Équipe).','Changez un ou deux titulaires : « '+res.etatsMal[i][0]+' » a pesé contre vous (onglet Équipe).','« '+res.etatsMal[i][0]+' » vous a coûté des points : la composition se corrige dans l\'onglet Équipe.']):'Leurs états d\'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).',
     effectif:'Il vous manquait des joueurs : recrutez, ou empruntez un joueur (prêt d\'urgence) avant le match.',
     styles:'Votre style tombait mal contre le leur : mélangez davantage les postes, ou choisissez le style qui bat le leur.',
     consigne:'Une autre consigne aurait mieux équilibré votre jeu ; la barre « Vos chances » le montre avant le match.',
@@ -2255,9 +2292,8 @@ function bilanPlan(S,res,i){if(!res||!res.tactique)return null;const o=1-i,t=res
   const advT=S.teams[i===0?res.ext:res.dom],moiT=S.teams[i===0?res.dom:res.ext];
   const cache=!!(S.multi&&estH(advT))||!!S.amicalMasque;const nomU=cache?'leur plan':'leur '+nomTacPour(moiT,u).toLowerCase(),nomT=(TACTIQUES[t]||TACTIQUES.equilibre).nom;
   const pctF=f=>Math.round((CONTRE_BONUS-1)*100*(f>0&&f<1?f:1));const L=[];let s=0;
-  {const t0=(res.tac0||[])[i],u0=(res.tac0||[])[o];if(t0&&u0&&(t0!==t||u0!==u)){if(batT(t0,u0)&&!(res.duel&&res.duel[i]))L.push('Au coup d\'envoi, votre plan contrait le leur ; '+(u0!==u?'ils ont changé à la pause.':'vous avez changé à la pause.'));else if(batT(u0,t0)&&!(res.duel&&res.duel[o]))L.push('Au coup d\'envoi, leur plan contrait le vôtre ; '+(t0!==t?'votre changement à la pause a rétabli l\'équilibre.':'leur changement à la pause vous a libérés.'))}}
-  if(res.duel&&res.duel[i]){L.push('Votre '+nomT.toLowerCase()+' contrait '+nomU+' : +'+pctF(res.duel[i])+' % en attaque et en défense pour vous.');s+=2*res.duel[i]}
-  else if(res.duel&&res.duel[o]){L.push(majInit(nomU)+' contrait votre '+nomT.toLowerCase()+' : +'+pctF(res.duel[o])+' % pour eux.');s-=2*res.duel[o]}
+  /* 18/12 : le verdict unique (res.vp), dit avec les mêmes mots que partout ailleurs */
+  const tp=textePlan(S,res,i),vv=tp.v;L.push(tp.long);if(vv.contre==='pour')s+=2*(vv.f||1);else if(vv.contre==='contre')s-=2*(vv.f||1);
   const buts=res.ev.filter(e=>e.c===i&&(e.k==='but'||e.k==='penalty'||e.k==='douce'));
   if(t==='contre'){const n=st.eclairs||0,b=st.butsEclair||0;if(n)L.push('Contre éclair : '+pl(n,'contre lancé','contres lancés')+', '+nbTxt(b,'but','buts')+'.');else L.push('Ils ont peu attaqué : votre contre-attaque n\'a pas trouvé d\'espace.');s+=b-(n?0:.5)}
   if(t==='sol'){const bc=buts.filter(e=>e.poste==='Coureur').length,bl=res.ev.filter(e=>e.c===o&&['blesse','grave','mort'].includes(e.k)&&e.vposte==='Coureur').length;L.push('Au sol : '+(bc?pl(bc,'but','buts')+' de vos coureurs':'vos coureurs n\'ont pas marqué')+(bl?', mais '+pl(bl,'coureur','coureurs')+' sorti'+(bl>1?'s':'')+' sur blessure (au sol, on prend les coups)':'')+'.');s+=bc*.7-bl*.7}
@@ -2272,9 +2308,9 @@ function bilanPlan(S,res,i){if(!res||!res.tactique)return null;const o=1-i,t=res
   else if(c==='prudent')L.push('Consigne prudente : moins de coups reçus et des joueurs plus frais, mais une attaque timide.');
   if(co==='brutal'&&c!=='brutal')L.push('Ils ont joué dur : votre attaque a hésité.');
   const r=res.score[i]>res.score[o]?'v':res.score[i]<res.score[o]?'d':'n';
-  const verdict=s>=1.5?'Le plan a marché.':s<=-1.5?'Le plan s\'est retourné contre vous.':'Le plan n\'a pas fait la différence.';
-  const conseil=res.duel&&res.duel[o]?'L\'éclaireur lit leur style avant le match : choisissez le plan qui contre leur plan probable.':t==='mur'&&r!=='v'?'Le mur sert à tenir un plus fort : contre un égal, osez un plan qui attaque.':null;
-  return{plan:t,nomPlan:nomT,contre:res.duel&&res.duel[i]?'pour':res.duel&&res.duel[o]?'contre':null,lignes:L,score:Math.round(s*10)/10,verdict,conseil}}
+  const verdict=vv.etat==='pour'?(s>-1.5?'Le plan a marché.':'Le plan était le bon ; le match, beaucoup moins.'):vv.etat==='contre'?(s<1.5?'Le plan s\'est retourné contre vous.':'Leur plan pesait plus lourd, mais vos joueurs ont fait le reste.'):(s>=1.5?'Le plan a bien servi vos joueurs, sans écraser le leur.':s<=-1.5?'Les plans se valaient, mais le vôtre vous a coûté sur le terrain.':'Le plan n\'a pas fait la différence.');
+  const conseil=vv.contre==='contre'?'L\'éclaireur lit leur style avant le match : choisissez le plan qui contre leur plan probable.':t==='mur'&&r!=='v'?'Le mur sert à tenir un plus fort : contre un égal, osez un plan qui attaque.':null;
+  return{plan:t,nomPlan:nomT,contre:vv.contre,etat:vv.etat,lignes:L,score:Math.round(s*10)/10,verdict,conseil}}
 const majInit=x=>x?x.charAt(0).toUpperCase()+x.slice(1):x;
 
 /* ---------- LABO : le temps de jeu ----------
@@ -2525,7 +2561,7 @@ function jouerJournee0(S,ordres){
     if(!S.multi){S.gazettes.push(num);if(S.gazettes.length>14)S.gazettes.shift()}
   });
   let commune=null;
-  if(S.multi){commune=editionCommune(S,resultats,cache,jour+1);if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true;
+  if(S.multi){commune=gazetteAPart(S,'c',jour*131+999,()=>editionCommune(S,resultats,cache,jour+1));if(cup)commune.coupe={tour:cup.tour,matchs:cup.matchs,fin:cup.fin};if(S.fini)commune.final=true;
     if(S.po&&(po||S.po.tour===1&&!po)){commune.po=vuePO(S,{id:-1},po?jour:null);if(po&&S.po.fin)commune.poFin=vuePOFin(S,{id:-1})}}
   delete S.annonceEchelle; /* 18/12 : la brève de la nouvelle échelle des cadres ne paraît qu'une fois */
   S.marche=S.multi?marcheCommun(S):nouveauMarche(S);if(S.multi&&typeof renouvelerPrives==='function')renouvelerPrives(S);
@@ -2842,6 +2878,9 @@ function nouvelleMission(S,T,g,jour){if(!S.calendrier||jour>=S.calendrier.length
   const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(r<=n-Math.max(1,Math.floor(n/3)))return;
   const m=S.calendrier[jour].find(x=>x[0]===T.id||x[1]===T.id);if(!m)return;const adv=m[0]===T.id?m[1]:m[0];
   const k=cl.slice(0,3).some(x=>x.id===adv)?'podium':pick(['victoire','zero','trois']);g.mission={k,txt:MISSIONS_RACHAT[k].txt,po:MISSIONS_RACHAT[k].po,jour}}
+function gazetteAPart(S,lecteur,sel,f){const R0=R,L0=typeof GZ_LEC!=='undefined'?GZ_LEC:null;
+  R=graine(((S.saison||1)*7919+(sel|0)*31+((S.nextId||0)%997)*7+12345)>>>0);if(typeof GZ_LEC!=='undefined')GZ_LEC=lecteur;
+  try{return f()}finally{R=R0;if(typeof GZ_LEC!=='undefined')GZ_LEC=L0}}
 function bilanClub(S,moi,x){
   const g=G(S,moi);const jour=x.jour,monMatch=x.res,cup=x.cup,infirmerie=x.infirmerie;
   const i=monMatch.dom===moi.id?0:1,bm=monMatch.score[i],be=monMatch.score[1-i];
@@ -2918,7 +2957,9 @@ function bilanClub(S,moi,x){
   const rapStrat=rap?Object.assign({},rap,{tacReel:monMatch.tactique[1-i],suivi:g.choix.consigne===rap.conseil,reel:monMatch.consigne[1-i],potReel:monMatch.pot[1-i]}):null;
   const o={infirmerie,comptes,solde:moi.or,pop:[avant,moi.pop],vente,rapStrat,marque:g.choix.marque,jour:jour+1};
   if(S.multi){o.moi=moi.id;o.cache=x.cache}
-  return gazette(S,monMatch,x.ailleurs,o);
+  /* 18/12 (MAJ inter saison 1-2) : la gazette a sa propre graine (écrire une phrase de plus ne change plus jamais les matchs) et, en ligue, la mémoire
+     anti-répétition de CE lecteur (GZ_LEC, gazette.js) */
+  return gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>gazette(S,monMatch,x.ailleurs,o));
 }
 
 /* ---------- Rebondissements : plus fréquents et plus généreux quand le club va mal ---------- */

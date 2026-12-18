@@ -817,16 +817,16 @@ function pageQuoi(g){const x=g.pourquoi,a=g.article,b=g.bref||{},tr=g.tournant;l
     +'<p class="petit">Le chiffre : les chances de victoire sur 100 que ce point vous a fait gagner (+) ou perdre (−).</p>';
   else if(!ftr)h+='<p>Rien ne séparait vraiment les deux équipes avant le match : tout s\'est joué sur le terrain.</p>';
   /* vos choix, sur le terrain : sans ce que la liste vient de dire */
-  const C=(a.choix||[]).filter(([sg,t])=>!((cats.has('etats')&&/composition/i.test(t))||(cats.has('forme')&&/^Forme de vos titulaires/.test(t))||(cats.has('duel')&&/a contré (le leur|le vôtre)/.test(t))||(cats.has('strat')&&/stratège/.test(t))));
+  const C=(a.choix||[]).filter(([sg,t])=>!((cats.has('etats')&&/composition/i.test(t))||(cats.has('forme')&&/^Forme de vos titulaires/.test(t))||((cats.has('duel')||cats.has('plan'))&&/a contré (le leur|le vôtre)|^Au total, /.test(t)) /* 18/12 : le verdict du plan (une seule source) n'est dit qu'une fois */||(cats.has('strat')&&/stratège/.test(t))));
   const consL=C.some(([sg,t])=>/^Consigne/.test(t));
   if(C.length)h+='<div class="choix-comptes pq-choix"><span class="t">Vos choix, sur le terrain</span>'+C.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(sansPct(t))+'</p>').join('')+'</div>';
   const vu=new Set();
-  const pend=(x.pend||[]).map(p=>sansPct(p.t)).filter(t=>!(cats.has('duel')&&/contr/.test(t))&&!(consL&&/^Sortis sur blessure/.test(t))&&!vu.has(t)&&vu.add(t));
+  const pend=(x.pend||[]).map(p=>sansPct(p.t)).filter(t=>!((cats.has('duel')||cats.has('plan'))&&/contr|Au total, /.test(t))&&!(consL&&/^Sortis sur blessure/.test(t))&&!vu.has(t)&&vu.add(t));
   if(pend.length)h+='<h3>Pendant le match</h3><ul>'+pend.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
   const lec=x.lecon||(tr&&tr.lecon);if(lec)h+='<div class="encadre pq-lecon"><h3>'+(x.r==='v'?'Pour la suite':'La leçon')+'</h3><p>'+esc(lec)+'</p></div>';
   /* la buvette : seulement ce qui n'a pas été dit plus haut */
   const A=g.analyse||[],K=g.analyseK;let B;
-  if(K&&K.length===A.length){const dit={verdict:1,compo:cats.has('etats')||C.some(([s0,t])=>/composition/i.test(t))||(a.choix||[]).some(([s0,t])=>/composition/i.test(t)),forme:cats.has('forme')||(a.choix||[]).some(([s0,t])=>/^Forme/.test(t)),consigne:consL,plan:cats.has('duel')||(a.choix||[]).some(([s0,t])=>/plan|signature/i.test(t)),strat:cats.has('strat')||(a.choix||[]).some(([s0,t])=>/stratège/.test(t)),marque:(a.choix||[]).some(([s0,t])=>/^Votre marquage/.test(t))};
+  if(K&&K.length===A.length){const dit={verdict:1,compo:cats.has('etats')||C.some(([s0,t])=>/composition/i.test(t))||(a.choix||[]).some(([s0,t])=>/composition/i.test(t)),forme:cats.has('forme')||(a.choix||[]).some(([s0,t])=>/^Forme/.test(t)),consigne:consL,plan:cats.has('duel')||cats.has('plan')||(a.choix||[]).some(([s0,t])=>/plan|signature/i.test(t)),strat:cats.has('strat')||(a.choix||[]).some(([s0,t])=>/stratège/.test(t)),marque:(a.choix||[]).some(([s0,t])=>/^Votre marquage/.test(t))};
     B=A.filter((l,k)=>!dit[K[k]]||(K[k]==='marque'&&!/votre marquage|Le marquage de|collé à ses basques|marqué de près, n'a/.test(l)))}
   else B=A.slice(1);
   B=B.map(sansPct);

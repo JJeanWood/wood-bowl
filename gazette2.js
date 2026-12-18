@@ -82,7 +82,7 @@ function composer(S,cat,table){
 }
 function variante(S,cat,pool,table,part){
   const T=table||COMPO;
-  const p=part||({sonne:.8,ctx_ecart:.8,ctx_ouvre:.8,ctx_egalise:.75,ctx_avantage:.75,ctx_reduit:.75,blesse:.7,jaune:.7}[cat]||.6);
+  const p=part||(T===COMPO&&COMPO[cat]?.92:({sonne:.8,ctx_ecart:.8,ctx_ouvre:.8,ctx_egalise:.75,ctx_avantage:.75,ctx_reduit:.75,blesse:.7,jaune:.7}[cat]||.6)); /* 18/12 : les phrases assemblées (des centaines de combinaisons) presque toujours */
   if(T[cat]&&R()<p)return composer(S,cat,T);
   return choisir(S,cat,pool);
 }
@@ -227,7 +227,7 @@ function coulisses(S,res,x,i){
   let h=2166136261;(S.saison+'|'+x.jour+'|'+moi+'|'+res.score.join('-')+'|'+M.nom).split('').forEach(c=>{h=Math.imul(h^c.charCodeAt(0),16777619)});
   const rg=graine(h>>>0),pk=a=>a[Math.floor(rg()*a.length)];
   const mem=S.memoC||(S.memoC={});
-  const tire=(cat,pool)=>{const vus=mem[cat]||(mem[cat]=[]);let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));if(!L.length){vus.length=0;L=pool.map((_,k)=>k)}const k=pk(L);vus.push(k);if(vus.length>40)vus.shift();return pool[k]};
+  const tire=(cat,pool)=>{cat=typeof gzCle==='function'?gzCle(cat):cat;const vus=mem[cat]||(mem[cat]=[]); /* 18/12 : par lecteur */let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));if(!L.length){vus.length=0;L=pool.map((_,k)=>k)}const k=pk(L);vus.push(k);if(vus.length>40)vus.shift();return pool[k]};
   const F=(t,v)=>elide(remplir(t,v));
   const nous=res.score[i],eux=res.score[o],r=nous>eux?'v':nous<eux?'d':'n',ecart=Math.abs(nous-eux);
   const fem=nom=>sexeDe(S,nom)==='f';
@@ -319,10 +319,11 @@ function coulisses(S,res,x,i){
   /* le carnet des records : jalons de vos joueurs */
   const jal=[];
   res.joueurs[i].forEach(j=>{const p=M.joueurs.find(q=>q.id===j.id);if(!p)return;const b=(j.perf&&j.perf.b)||0;
-    if(b&&p.buts===b)jal.push(p.nom+' marque le premier but de sa carrière. Un brin d\'herbe de l\'en-but a été mis sous verre.');
-    else if(b)[10,25,50,100].forEach(n=>{if(p.buts>=n&&p.buts-b<n)jal.push(p.nom+' passe la barre des '+n+' buts en carrière. Le club fait graver une chope.')});
-    [50,100,150].forEach(n=>{if(p.matchs===n)jal.push(p.nom+' dispute son '+n+'e match. Ses genoux demandent une médaille aussi.')});
-    if(p.victimes&&j.perf&&j.perf.sort)[10,25,50].forEach(n=>{if(p.victimes>=n&&p.victimes-j.perf.sort<n)jal.push(p.nom+' atteint '+n+' adversaires mis hors de combat. Les guérisseurs lui envoient une carte de vœux.')});
+    const JV=(k,o)=>F(tire('j'+k,GZV[k]),o); /* 18/12 : plus de tournures */
+    if(b&&p.buts===b)jal.push(JV('premierBut',{j:p.nom}));
+    else if(b)[10,25,50,100].forEach(n=>{if(p.buts>=n&&p.buts-b<n)jal.push(JV('barreButs',{j:p.nom,n}))});
+    [50,100,150].forEach(n=>{if(p.matchs===n)jal.push(JV('nbMatchs',{j:p.nom,n}))});
+    if(p.victimes&&j.perf&&j.perf.sort)[10,25,50].forEach(n=>{if(p.victimes>=n&&p.victimes-j.perf.sort<n)jal.push(JV('nbVict',{j:p.nom,n}))});
   });
   if(jal.length)R0.push({id:'carnet',titre:'Le carnet des records',lignes:jal.slice(0,3),poids:2.2});
   /* l'horoscope */
@@ -348,11 +349,11 @@ function coulisses(S,res,x,i){
       const ab=adv.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.sb||0)-(a.sb||0))[0];
       const aller=(S.hist||[]).filter(hh=>hh.s===S.saison&&((hh.d===moi&&hh.e===adv.id)||(hh.e===moi&&hh.d===adv.id))).pop();
       const L=[];
-      L.push((m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+adv.nom.replace(/^(Les|La|Le) /,x=>x.toLowerCase())+', '+(cl.findIndex(T=>T.id===adv.id)+1)+'e du classement.');
-      if(forme.length)L.push('Leur forme : '+forme.join(' ')+' (du plus ancien au plus récent).');
-      if(ab&&ab.sb)L.push('Leur danger numéro un : '+ab.nom+(typeof surnomH==='function'&&surnomH(ab,moi)?', « '+surnomH(ab,moi)+' » pour nos tribunes':'')+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
+      {const an=adv.nom.replace(/^(Les|La|Le) /,x=>x.toLowerCase());L.push(F(tire(m[0]===moi?'avRecoit':'avDeplace',m[0]===moi?GZV.recoit:GZV.deplace),{a:an,A:adv.nom,da:deN(adv.nom),r:cl.findIndex(T=>T.id===adv.id)+1}).replace(/^./,x=>x.toUpperCase()))} /* 18/12 : plus de tournures */
+      if(forme.length)L.push(F(tire('avForme',GZV.forme),{f:forme.join(' ')}));
+      if(ab&&ab.sb)L.push(F(tire('avDanger',GZV.danger),{j:ab.nom,s:typeof surnomH==='function'&&surnomH(ab,moi)?', « '+surnomH(ab,moi)+' » pour nos tribunes':'',p:ab.poste.toLowerCase(),b:pl(ab.sb,'but')}));if(false)L.push('Leur danger numéro un : '+ab.nom+(typeof surnomH==='function'&&surnomH(ab,moi)?', « '+surnomH(ab,moi)+' » pour nos tribunes':'')+' ('+ab.poste.toLowerCase()+', '+pl(ab.sb,'but')+' cette saison).');
       if(typeof surnomH==='function'){const bn=adv.joueurs.find(p=>!p.mort&&p!==(ab&&ab.sb?ab:null)&&surnomH(p,moi));if(bn)L.push('Il y aura aussi '+bn.nom+', « '+surnomH(bn,moi)+' » : préparez les sifflets.')}
-      if(aller){const k=aller.d===moi?0:1;L.push('Au match aller : '+(aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul')+' '+aller.sc[k]+' – '+aller.sc[1-k]+(aller.sc[k]<aller.sc[1-k]?'. '+pk(['Ils s\'en souviennent, vous aussi.','Une revanche à prendre.','Vous avez encore la défaite en travers de la gorge.','L\'heure de la revanche a sonné.']):aller.sc[k]>aller.sc[1-k]?'. '+pk(['Ils voudront se venger.','Ils n\'ont pas digéré.','Attention, ils ont la rancune tenace.']):'.'))}
+      if(aller){const k=aller.d===moi?0:1;L.push(F(tire('avAller',GZV.aller),{r:aller.sc[k]>aller.sc[1-k]?'victoire':aller.sc[k]<aller.sc[1-k]?'défaite':'match nul',s:aller.sc[k]+' – '+aller.sc[1-k]}).replace(/\.$/,'')+(aller.sc[k]<aller.sc[1-k]?'. '+pk(['Ils s\'en souviennent, vous aussi.','Une revanche à prendre.','Vous avez encore la défaite en travers de la gorge.','L\'heure de la revanche a sonné.']):aller.sc[k]>aller.sc[1-k]?'. '+pk(['Ils voudront se venger.','Ils n\'ont pas digéré.','Attention, ils ont la rancune tenace.']):'.'))}
       if(!S.multi&&S.nemesis===adv.id)L.push('Attention : c\'est votre ennemi juré. Il jouera dur.');
       if(typeof comptesARegler==='function')comptesARegler(S,S.teams.find(T=>T.id===moi),adv).slice(0,3).forEach(x=>L.push(x.t));
       if(typeof revancheEntre==='function'){const rv=revancheEntre(S,moi,adv.id);if(rv)L.splice(1,0,rv.vn===M.nom?'Match de revanche ! Vous leur devez ceci : '+rv.txt+'. Une victoire rapporte une prime de revanche.':'Match de revanche : ils veulent effacer l\'affront ('+rv.txt+'). Tenez bon, il y a une petite prime à la clé.')}
@@ -464,7 +465,9 @@ function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S
   /* l'horoscope : une ligne par peuple de la ligue, tirées sans remise */
   /* LABO 10/10 : 60 prédictions, aucune ne revient avant que la réserve soit épuisée (gzTire) */
   const peuples=(typeof RACE_IDS!=='undefined'?RACE_IDS:[]).filter(k=>RACES[k]);
-  const horo=peuples.map(k=>[RACES[k].pl,gzTire(S,'horo'+moi,HOROSCOPE,rg)]);
+  /* 18/12 : les peuples présents dans la ligue d'abord, quatre au plus par numéro (avant : tous, et la réserve s'épuisait en cinq numéros) */
+  const pres=new Set((S.teams||[]).map(T=>T.race||T.peuple).filter(Boolean));const pp=peuples.filter(k=>pres.has(k)).concat(peuples.filter(k=>!pres.has(k)));
+  const horo=pp.slice(0,4).map(k=>[RACES[k].pl,gzTire(S,'horo'+moi,HOROSCOPE,rg)]);
   /* LABO (15/12) : le courrier des lecteurs. 1 ou 2 lettres de supporters fictifs (même graine que les rubriques), parfois une réponse sèche
      de la rédaction ; en ligue, les lettres envoyées par les amis pour cette journée passent en premier, signées de leur pseudo. */
   const courrier=[];
@@ -479,7 +482,7 @@ function rubriquesGazette(S,res,x,i){const moi=x.moi||0,o=1-i,M=S.teams[moi],A=S
   for(let k=0;k<nb;k++){const suj=k===0?sujets[0]:pk(sujets.length>1?sujets.slice(1):sujets);
     const t=rem(gzTire(S,'cour'+suj+moi,COURRIER[suj],rg).replace(/\{b\}/g,blesses.length?String(blesses[0]).split(' ')[0]:'notre gars').replace(/\{r\}/g,recrue?recrue.nom.split(' ')[0]:'le nouveau'));
     courrier.push({de:gzTire(S,'lect'+moi,LECTEURS,rg),lieu:pk(LIEUX),txt:cap(t),rep:rg()<.4?gzTire(S,'crep'+moi,COURRIER_REP,rg):null})}
-  return{chron:{nom:GASPARD.nom,sig:GASPARD.sig,texte:cap(texte)},horo,courrier}}
+  return{chron:{nom:GASPARD.nom,sig:typeof GZV!=='undefined'?gzTire(S,'gsig'+moi,GZV.gaspardSig,rg):GASPARD.sig,texte:cap(texte)},horo,courrier}}
 const LECTEURS=['Gontran Pied-de-Cochon','Mémé Berthe','Un abonné depuis toujours','Firmin le Charron','Les jumeaux Tabourin','Ursule Trois-Mentons','Un nain en colère','Anonyme (mais je signe quand même)','Hector, ancien porteur d\'eau','La tante d\'un remplaçant','Léonce Cache-Bière','Un elfe qui préfère rester discret'];
 const LIEUX=['de la taverne du Gourdin','du village de Mornebouse','de la tribune Est','de Groslard-sur-Boue','du marché aux bestiaux','de la buvette du stade','de la ferme des Trois-Chèvres','de la rue des Tonneliers'];
 const COURRIER={
@@ -508,7 +511,8 @@ const REV={venge:{po:6,pop:2},tient:{po:3,pop:1},maxEnCours:6,points:2};
 
 /* ---------- petits outils ---------- */
 const rcR=function(){return hasardDe.apply(null,['recits'].concat(Array.prototype.slice.call(arguments)))};
-const rcPk=(r,a)=>a[Math.floor(r()*a.length)];
+/* 18/12 : les feuilletons et les rivalités ne reprennent une tournure qu'après avoir fait le tour de la réserve (mémoire dans S.memoR, posée par suitesRecits) */
+let RC_MEM=null;const rcPk=(r,a)=>{if(!RC_MEM||!a||a.length<2)return a[Math.floor(r()*a.length)];const k=String(a[0]).slice(0,40);const vus=RC_MEM[k]||(RC_MEM[k]=[]);let L=a.map((_,i)=>i).filter(i=>!vus.includes(i));if(!L.length){vus.length=0;L=a.map((_,i)=>i)}const i=L[Math.floor(r()*L.length)];vus.push(i);return a[i]};
 /* [singulier|pluriel@clé] : accord du verbe avec le nom du club (« Les Testeurs récidivent », « Trouvase récidive ») */
 const rcAcc=(t,o)=>t.replace(/\[([^|\]]*)\|([^@\]]*)@(\w+)\]/g,(_,a,b,k)=>/^(Les|Des) /.test(String(o[k]||''))?b:a);
 const rcMaj=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
@@ -795,6 +799,8 @@ function rcRivalites(S,X,resultats,jour,po){
 
 /* ================= 3. APRÈS CHAQUE JOURNÉE (appelé par jouerJournee) ================= */
 function suitesRecits(S,resultats,jour,po){
+  RC_MEM=S.memoR||(S.memoR={});try{return suitesRecits0(S,resultats,jour,po)}finally{RC_MEM=null}}
+function suitesRecits0(S,resultats,jour,po){
   const X=rcEtat(S);const nbJ=(S.calendrier||[]).length;
   let eps=[];if(!po){try{eps=rcFeuilletons(S,X,resultats,jour,nbJ)}catch(e){eps=[]}}
   let riv=[];try{riv=rcRivalites(S,X,resultats,jour,po)}catch(e){riv=[]}
@@ -876,7 +882,7 @@ function rivalitesFiche(T,moiId){const R=rivalitesDe(S,T);if(!R.clubs.length&&!R
 const gzPk=(r,a)=>a[Math.floor(r()*a.length)];
 const gzG=p=>p&&p.sexe==='f';
 /* une tournure jamais répétée avant d'avoir fait le tour de la réserve (mémoire dans S.memoG, sans toucher au hasard des matchs) */
-function gzTire(S,cat,pool,r){const M=S.memoG||(S.memoG={});const vus=M[cat]||(M[cat]=[]);let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));
+function gzTire(S,cat,pool,r){const M=S.memoG||(S.memoG={});cat=typeof gzCle==='function'?gzCle(cat):cat;const vus=M[cat]||(M[cat]=[]); /* 18/12 : par lecteur */let L=pool.map((_,k)=>k).filter(k=>!vus.includes(k));
   if(!L.length){const der=vus[vus.length-1];vus.length=0;L=pool.map((_,k)=>k).filter(k=>k!==der);if(!L.length)L=[0]}const k=L[Math.floor(r()*L.length)];vus.push(k);return pool[k]}
 const GZ_COUP_OK=['Aucun blessé chez vous : tout le monde rentre entier.','Pas un bobo chez vous : l\'infirmier a fait des mots croisés.','Personne sur civière chez vous. Les brancardiers s\'ennuient.','Tout le monde rentre sur ses deux jambes. C\'est rare, profitez-en.','Infirmerie vide après le match : le kiné rentre tôt.'];
 const GZ_COUP_OK2=['Pas de nouveau blessé chez vous. L\'infirmerie ne désemplit pas pour autant : {N}.','Personne de plus sur civière. À l\'infirmerie, on attend toujours le retour de {N}.','Aucun nouveau bobo. Le kiné, lui, a toujours du travail : {N}.'];
@@ -884,7 +890,7 @@ const GZ_COURT={
   talent:['vos titulaires étaient plus forts','leurs titulaires étaient plus forts'],
   forme:['vos joueurs avaient plus de jambes','vos joueurs manquaient de fraîcheur'],
   duel:['votre plan contrait le leur','leur plan contrait le vôtre'],
-  plan:['votre plan servait mieux vos joueurs','leur plan servait mieux leurs joueurs'],
+  plan:['votre plan a pesé plus lourd que le leur','leur plan a pesé plus lourd que le vôtre'], /* 18/12 : les mots du verdict unique (VP_TXT) */
   etats:['votre composition tournait bien','votre composition était moins soudée que la leur'],
   marque:['le marquage a tourné en votre faveur','le marquage a tourné en leur faveur'],
   consigne:['votre consigne équilibrait mieux votre jeu','votre consigne déséquilibrait votre jeu'],
@@ -943,7 +949,7 @@ function gzBref(S,res,i,pq,choix){
   let coup=null;const morts=J.filter(j=>j.perf&&j.perf.mort),bl=J.filter(j=>j.perf&&j.perf.bl&&!j.perf.mort),cr=J.filter(j=>j.perf&&j.perf.cr);
   if(morts.length)coup={k:'mort',t:morts.map(j=>j.nom).join(' et ')+(morts.length>1?' sont tombé'+(morts.every(j=>j.sexe==='f')?'es':'s'):' est tombé'+(morts[0].sexe==='f'?'e':''))+' au combat.'};
   else if(bl.length){const L=bl.map(j=>({j,n:(joueur(j.id)||{}).blesse||0})).sort((a,b)=>b.n-a.n);const x=L[0];
-    coup={k:'bl',t:x.j.nom+' sort sur civière'+(x.n?' : '+pl(x.n,'match')+' d\'absence':'')+(L.length>1?', et '+pl(L.length-1,'autre blessé','autres blessés')+'.':'.')}}
+    {const a=(x.n?' : '+pl(x.n,'match')+' d\'absence':'')+(L.length>1?', et '+pl(L.length-1,'autre blessé','autres blessés')+'.':'.');coup={k:'bl',t:typeof GZV!=='undefined'?gzTire(S,'civ',GZV.civiere,hasardDe('civ',S.saison,S.jour,M.id)).replace('{j}',x.j.nom).replace('{a}',a):x.j.nom+' sort sur civière'+a}}}
   else if(cr.length)coup={k:'cr',t:cr[0].nom+' a été expulsé'+(cr[0].sexe==='f'?'e':'')+(cr.length>1?', avec '+pl(cr.length-1,'autre','autres'):'')+'.'};
   else{/* Labo 10/10 (t4) : pas de nouveau blessé, mais l'infirmerie n'est pas forcément vide */
     const restent=(M.joueurs||[]).filter(q=>!q.mort&&!q.temp&&(q.blesse||0)>0);
@@ -1044,12 +1050,14 @@ Object.assign(GZ_VERDICTS,{
   'Le match a suivi la logique du papier.':['Le match a suivi la logique du papier.','Pas de miracle : le favori a tenu son rang.'],
   'Pas de surprise : c\'était le résultat le plus attendu.':['Pas de surprise : c\'était le résultat le plus attendu.','Les parieurs ont encaissé sans trembler : résultat attendu.']});
 /* même sens, autres mots : appliqué au verdict et aux phrases de « Ce qui a pesé » (le premier mot du dictionnaire trouvé est remplacé) */
-function gzVarie(S,t,cle){if(!t)return t;for(const k of Object.keys(GZ_VERDICTS)){const at=t.indexOf(k);if(at>=0)return t.slice(0,at)+gzTire(S,'v_'+k.slice(0,24),GZ_VERDICTS[k],hasardDe('verdict',cle,k.length))+t.slice(at+k.length)}return t}
+function gzVarie(S,t,cle){if(!t)return t;for(const k of Object.keys(GZ_VERDICTS)){const at=t.indexOf(k);if(at>=0)return t.slice(0,at)+gzTire(S,'v_'+String(GZ_VERDICTS[k][0]).slice(0,24),GZ_VERDICTS[k],hasardDe('verdict',cle,k.length))+t.slice(at+k.length)}return t}
 function gzVerdict(S,pq,cle){if(!pq)return;pq.verdict=gzVarie(S,pq.verdict,cle);(pq.fac||[]).forEach((f,n)=>{f.t=gzVarie(S,f.t,cle+'|'+n)})}
 /* branché sur la gazette : la une en bref, le carnet, les jalons réécrits */
 {const g1=gazette;gazette=function(S,res,ailleurs,x){const g=g1(S,res,ailleurs,x);try{
   const moi=(x&&x.moi)||0,i=res.dom===moi?0:1;
-  gzVerdict(S,g.pourquoi,S.saison+'|'+(x.jour||0)+'|'+moi);
+  {const v0=g.pourquoi&&g.pourquoi.verdict;gzVerdict(S,g.pourquoi,S.saison+'|'+(x.jour||0)+'|'+moi);
+   /* 18/12 : le tournant qui reprend le verdict suit la même tournure (un seul verdict, mêmes mots partout) */
+   if(g.tournant&&v0&&g.pourquoi){if(g.tournant.t===v0)g.tournant.t=g.pourquoi.verdict;if(g.tournant.verdict===v0)g.tournant.verdict=g.pourquoi.verdict}}
   g.bref=gzBref(S,res,i,g.pourquoi,g.article&&g.article.choix);
   const c=gzCarnet(S,res,i,x||{});if(c){g.carnet=c.L;if(Array.isArray(g.infirmerie))g.infirmerie=g.infirmerie.filter(l=>!c.enlever.includes(l))}
   /* LABO 10/10 (t4) : la vedette d'en face qu'on aime détester (surnom de nos tribunes), et les surnoms déjà donnés, à leur première mention dans le récit */
@@ -1063,3 +1071,128 @@ function gzVerdict(S,pq,cle){if(!pq)return;pq.verdict=gzVarie(S,pq.verdict,cle);
   {const M=S.teams[i===0?res.dom:res.ext];(g.notes||[]).forEach(n=>{const p=(M.joueurs||[]).find(q=>q.nom===n.nom);if(p&&p.surnom&&p.surnom.t)n.surnom=p.surnom.t})}
   if(typeof corrigerObjet==='function'){if(g.bref)corrigerObjet(S,g.bref);if(g.carnet)corrigerObjet(S,g.carnet)}
 }catch(e){if(typeof console!=='undefined')console.warn('une en bref',e)}return g}}
+
+/* ===== 18/12 (MAJ inter saison 1-2, étape 2b) : LA GAZETTE BEAUCOUP PLUS VARIÉE =====
+   Mesure avant/après : labo10/gazette_variete.md (node labo10/mesure_gazette.js).
+   1. Mémoire anti-répétition PAR LECTEUR (en ligue, chaque ami a la sienne : gzCle dans gazette.js) et graine propre à la gazette (bilanClub, moteur.js) :
+      écrire une phrase de plus ne change plus jamais les matchs.
+   2. Beaucoup plus de tournures pour les familles les plus lues (comptes de la une, résumés des autres matchs, avant-match, records, courrier, chronique,
+      surnoms, feuilletons, verdicts) ; certaines suivent le contexte (écart au score, série, rivalité, saison, peuple). */
+const GZV={
+  /* les comptes de la une (choixComptes) : la forme des titulaires */
+  formeH:["l'entraînement et le repos ont payé.","ils avaient des jambes de vingt ans.","frais comme des gardons du lac.","le kiné a pu prendre sa journée.","ça courait encore au coup de sifflet final.","le programme de la semaine était le bon.","de quoi courir après un lièvre, et le rattraper.","le repos a fait des miracles.","pas un n'a demandé à sortir.","même le porteur d'eau était impressionné.","des mollets de bûcheron, des poumons de forgeron.","la semaine au calme a porté ses fruits.","on aurait dit qu'ils sortaient du lit, au bon sens du terme.","ils ont gambadé jusqu'au bout."],
+  formeB:["ils étaient fatigués (pensez au repos).","ils traînaient les pieds (pensez au repos).","certains dormaient debout : un peu de repos ne ferait pas de mal.","les jambes en coton, le souffle court : repos conseillé.","on a vu des escargots plus vifs : pensez au repos.","ils ont fini à quatre pattes (le repos existe, il paraît).","l'entraînement les a essorés : une semaine au calme s'impose.","plus de souffle du tout en fin de match : pensez au repos.","le kiné a dû en porter deux jusqu'au vestiaire. Repos !"],
+  formeM:[".",", ni frais ni rincés.",", dans la moyenne.",", de quoi tenir, sans plus.",", le minimum syndical.",", correct, sans plus.",", ni sprint ni sieste.",", juste ce qu'il faut.",", sans éclat ni panne."],
+  compoBon:["Votre composition : {x}.","Ce que la composition vous a offert : {x}.","Votre composition tournait rond : {x}.","La composition a donné ses fruits : {x}.","Bien vu, la composition : {x}.","Les bons mélanges de la composition : {x}.","Dans la composition, tout s'emboîtait : {x}.","La composition a payé : {x}."],
+  compoMal:["Point faible de la composition : {x}.","Ce qui a grincé dans la composition : {x}.","La composition a boité : {x}.","Le grain de sable de votre composition : {x}.","Votre composition traînait un boulet : {x}.","Dans la composition, ça coinçait : {x}.","La composition avait un talon d'Achille : {x}.","À revoir dans la composition : {x}."],
+  consN:["Consigne normale : {b}, {c} pour vous.","Consigne normale, et pourtant : {b}, {c} pour vous.","Consigne normale respectée, à peu près : {b}, {c} pour vous.","Consigne normale : {b} en face, {c} de votre côté.","Consigne normale, match pas si normal : {b}, {c} pour vous.","Consigne normale, bilan du jour : {b}, {c} pour vous."],
+  consB:["Consigne brutale : {b}, {c} pour vous.","Consigne brutale appliquée à la lettre : {b}, {c} pour vous.","Consigne brutale : {b} en face, et {c} pour la peine.","Consigne brutale, addition salée : {b}, {c} pour vous.","Consigne brutale : {b}, {c} dans votre carnet.","Consigne brutale, et ça s'est entendu : {b}, {c} pour vous."],
+  consP0:["Consigne prudente : aucun blessé chez vous.","Consigne prudente : tout le monde rentre entier.","Consigne prudente, mission accomplie : personne sur civière.","Consigne prudente : pas une égratignure dans vos rangs.","Consigne prudente : l'infirmier s'est ennuyé, et c'est tant mieux."],
+  consP1:["Consigne prudente : {b} quand même chez vous.","Consigne prudente, mais {b} quand même chez vous.","Consigne prudente : la prudence n'a pas suffi, {b} chez vous.","Consigne prudente, et pourtant : {b} dans vos rangs."],
+  /* la buvette (analyse) */
+  desequi:["Composition déséquilibrée ({c}) : {e} vous a coûté cher.","Une composition bancale ({c}) : {e} vous a coûté cher.","Avec {c}, l'équipe penchait : {e} vous a coûté cher.","{c} sur la feuille : {e}, et ça s'est payé.","Composition mal ficelée ({c}) : {e} a pesé dans le mauvais sens.","On a aligné {c} : {e}, et le terrain a rendu la monnaie."],
+  sansEtat:["Composition : {c}, sans état d'équipe particulier.","{c} au coup d'envoi, sans mélange qui fasse la différence.","Avec {c}, pas d'état d'équipe à signaler.","Composition : {c}. Ni alchimie ni chamaille.","{c} sur le terrain, et aucun état d'équipe en jeu."],
+  enFace:["En face, ils jouaient avec : {e}.","Chez eux, la composition donnait : {e}.","Leur composition, elle, apportait : {e}.","De leur côté : {e}.","Ils avaient aussi leurs atouts : {e}."],
+  discipline:["Discipline : {c} contre vous.","Le carnet de l'arbitre : {c} contre vous.","Côté cartons : {c} contre vous.","L'arbitre a sorti la papeterie : {c} contre vous.","Discipline approximative : {c} contre vous.","Au chapitre des cartons : {c} contre vous."],
+  prudent:["Consigne prudente : {b} dans vos rangs, au prix d'une attaque plus timide.","Prudence oblige : {b} dans vos rangs, et une attaque sur la pointe des pieds.","Vous avez joué serré : {b} dans vos rangs, peu de risques devant.","La consigne prudente a protégé vos joueurs ({b}) ; l'attaque, elle, a manqué d'audace.","Pas de folies : {b} dans vos rangs, une attaque raisonnable, un match propre."],
+  /* les résumés des autres matchs (resume) */
+  rbutA:["But décisif de {j}","Dernier but signé {j}","On retiendra le but de {j}","Le dernier mot est revenu à {j}","Ultime but de {j}","La dernière réalisation est l'œuvre de {j}","Dernière banderille signée {j}","{j} a porté l'estocade","Le coup de grâce est venu de {j}","{j} a mis le point final","C'est {j} qui a fermé la boutique","{j} a signé le dernier acte","Le dernier ballon a fini chez {j}","{j} a eu le mot de la fin","Le rideau est tombé sur un but de {j}","Le tableau d'affichage a fini sur un but de {j}"],
+  rbutB:[".",", et la buvette a tremblé.",", sous les vivats.",", au nez et à la barbe de la défense.",", sans trembler.",", d'un geste sûr.",", comme à l'entraînement.",", et le public en redemandait.",", devant un gardien de chèvres médusé.",", en pleine mêlée.",", d'un coup de rein.",", et tout le monde est rentré."],
+  rbutLarge:["{w} a déroulé : le dernier but est de {j}.","Promenade de santé pour {w} ; {j} a fermé le bal.","{w} n'a pas fait de quartier, {j} a ajouté la cerise.","Démonstration de {w}, conclue par {j}.","{w} a tout raflé, jusqu'au dernier but de {j}.","Fessée générale : {w} s'est régalé, {j} en dernier."],
+  rbutSerre:["Tout s'est joué d'un rien : {j} a fait la différence.","Un but d'écart, et ce but-là porte le nom de {j}.","Il a fallu {j} pour départager tout ce petit monde.","Serré jusqu'au bout ; {j} a tranché.","Duel au couteau, et c'est {j} qui avait la lame.","Un match sur le fil, que {j} a fait basculer."],
+  rbutNul:["Tout le monde repart avec un point ; le dernier but est de {j}.","Égalité au bout du compte, malgré le but de {j}.","{j} a remis les compteurs à égalité.","Partage des points, et {j} a eu le dernier mot.","Nul, et le dernier frisson est signé {j}.","Un point chacun ; {j} a marqué le dernier but de l'après-midi."],
+  rzero:["Pas un but.","Zéro but, beaucoup de bleus.","Un match fermé à double tour.","Les poteaux n'ont pas tremblé une seule fois.","Aucun but : les filets sont rentrés secs.","Zéro partout, et le public a compté les nuages.","Pas de but, mais des bosses.","Le marqueur officiel a fait des mots croisés.","Deux défenses en béton, un tableau d'affichage endormi.","Un 0 – 0 à l'ancienne : du muscle, pas de buts."],
+  rtriple:["Triplé de {j}.","{j} en a mis trois.","Trois buts pour {j}, rien que ça.","{j} s'offre un triplé.","Récital de {j} : trois buts.","{j} a fait coup triple.","Trois fois {j}, trois fois la buvette debout.","{j} repart avec le ballon sous le bras : triplé.","Un, deux, trois : {j} a fait le compte.","Triplé de {j}, et un collier de dents en souvenir."],
+  rremo:["{c} revient de loin.","Remontada signée {c}.","{c} renverse le match.","{c} était mené, puis plus du tout.","Retournement de situation pour {c}.","{c} a ressuscité en seconde mi-temps.","Mené, {c} n'a rien lâché et a tout repris.","{c} a retourné la table, et la soupe avec.","On enterrait {c} trop tôt : remontée spectaculaire.","{c} a gagné le match qu'il était en train de perdre."],
+  rgrave:["{v} gravement blessé.","{v} sort sur une civière, pour longtemps.","Coup dur pour {v}, gravement touché.","{v} ne rejouera pas de sitôt.","{v} a quitté le terrain allongé, et pour un bout de temps.","Longue convalescence en vue pour {v}.","{v} a pris un choc qui va le clouer au lit.","Les brancardiers ont dû porter {v} jusqu'au chariot."],
+  rmort:["{v} y a laissé la vie.","Deuil : {v} ne s'est pas relevé.","{v} a joué son dernier match.","Le match a coûté la vie à {v}.","On porte le deuil de {v}.","{v} est tombé, et ne se relèvera plus.","Le Wood Bowl a pris {v}. Minute de silence au prochain coup d'envoi.","{v} est parti rejoindre les légendes du vestiaire d'en haut."],
+  rrouge:["{n}.","{n} : l'arbitre a vidé sa poche.","Match houleux : {n}.","{n}, et des échanges peu courtois.","{n} : on a frôlé l'émeute.","{n}, et l'arbitre est reparti par la porte de derrière.","{n}, dans une ambiance de foire aux bestiaux."],
+  /* l'avant-match (coulisses) */
+  recoit:["Vous recevez {a}, {r}e du classement.","{A} vient chez vous ; {r}e au classement.","À domicile contre {a}, {r}e de la ligue.","Prochaine visite : {a} ({r}e du classement), dans votre jardin.","Vous accueillez {a}, actuellement {r}e.","Match à la maison contre {a}, {r}e du classement. Sortez les tambours."],
+  deplace:["Vous vous déplacez chez {a}, {r}e du classement.","Direction le stade {da} ({r}e du classement).","Déplacement chez {a}, {r}e de la ligue. Prévoyez des navets de rechange.","Vous allez chez {a} ({r}e du classement) : chariot à l'heure, s'il vous plaît.","Match chez {a}, {r}e au classement, devant un public hostile.","On prend la route pour défier {a}, {r}e du classement."],
+  danger:["Leur danger numéro un : {j}{s} ({p}, {b} cette saison).","Celui qu'il faudra surveiller : {j}{s} ({p}, {b} cette saison).","Le nom à souligner deux fois : {j}{s} ({p}, {b} cette saison).","Méfiance avec {j}{s} ({p}, {b} cette saison).","Leur meilleure arme : {j}{s} ({p}, {b} cette saison).","À marquer à la culotte : {j}{s} ({p}, {b} cette saison).","Le joueur qui empêche votre défense de dormir : {j}{s} ({p}, {b} cette saison)."],
+  aller:["Au match aller : {r} {s}.","Souvenir du match aller : {r} {s}.","La dernière fois : {r} {s}.","Rappel du match aller : {r} {s}.","Au premier épisode : {r} {s}."],
+  /* le carnet des records (coulisses) */
+  premierBut:["{j} marque le premier but de sa carrière. Un brin d'herbe de l'en-but a été mis sous verre.","Premier but en carrière pour {j} ! Sa mère a fait encadrer la page.","{j} ouvre enfin son compteur en carrière. Le ballon est parti au musée du club.","Premier but de {j} : la buvette a offert une tournée, puis l'a fait payer.","{j} découvre la joie du premier but. Il a embrassé un poteau, par réflexe.","Il fallait bien un début : {j} marque le premier but de sa carrière.","{j} inscrit le premier but de sa vie. Le club a fait graver un petit bout de bois."],
+  barreButs:["{j} passe la barre des {n} buts en carrière. Le club fait graver une chope.","{n} buts en carrière pour {j} : la chope gravée est commandée.","{j} atteint {n} buts en carrière. Le forgeron du club grave déjà son nom.","Cap des {n} buts franchi pour {j} ; la tribune a chanté sa chanson (elle n'a qu'un couplet)."],
+  nbMatchs:["{j} dispute son {n}e match. Ses genoux demandent une médaille aussi.","{n}e match pour {j}. Le vestiaire lui a offert un tabouret neuf.","{j} fête son {n}e match. Le kiné, lui, fête ses {n} massages.","{n} matchs au compteur pour {j}, et toujours pas une dent en or."],
+  nbVict:["{j} atteint {n} adversaires mis hors de combat. Les guérisseurs lui envoient une carte de vœux.","{n} adversaires à l'infirmerie depuis ses débuts : {j} est devenu le meilleur client des guérisseurs.","{j} passe la barre des {n} victimes. Les brancardiers le saluent avec respect, et de loin.","{n} adversaires sortis pour {j} en carrière. Il dit que c'est « involontaire, à chaque fois »."],
+  /* la une en bref (gzBref) : le coup dur */
+  civiere:["{j} sort sur civière{a}","{j} quitte le terrain sur un brancard{a}","{j} a fini le match allongé{a}","Civière pour {j}{a}","{j} est reparti porté par deux brancardiers{a}","{j} a pris un mauvais coup{a}"],
+  /* la chronique : la signature de Gaspard */
+  gaspardSig:["Gaspard Plume-de-Corbeau, quarante-trois ans de tribune et pas une dent de devant","Gaspard Plume-de-Corbeau, doyen de la tribune Est","Gaspard Plume-de-Corbeau, qui a tout vu, et deux fois","Gaspard Plume-de-Corbeau, chroniqueur, ancien porteur d'eau, futur légende","Gaspard Plume-de-Corbeau, rédigé entre deux chopes","Gaspard Plume-de-Corbeau, depuis son tabouret attitré","Gaspard Plume-de-Corbeau, qui n'a jamais eu tort (sauf une fois, en 1302)","Gaspard Plume-de-Corbeau, plume acérée, genoux rouillés","Gaspard Plume-de-Corbeau, à la lueur d'une chandelle qui fume","Gaspard Plume-de-Corbeau, la mémoire du Wood Bowl","Gaspard Plume-de-Corbeau, abonné à la tribune depuis avant l'invention de la tribune","Gaspard Plume-de-Corbeau, en direct de la buvette"]
+};
+/* les compléments ajoutés aux réserves existantes */
+GZ_SURNOMS_H_TXT.push('{x} : la tribune a tranché, {n} ({c}) s\'appellera « {s} ». On {le} déteste avec affection.','Désormais, chez nous, {n} ({c}) répond au doux nom de « {s} ». {x}, ça laisse des traces.','« {s} » : c\'est ainsi que nos supporters ont rebaptisé {n} ({c}). {x}. Le prochain match sera chaud.','{x} : {n} ({c}) a gagné un surnom chez nous, « {s} ». Ce n\'est pas un compliment.','{n} ({c}) ? Chez nous, c\'est « {s} » maintenant. {x}. La rancune a de la mémoire.','Nos tribunes ont un nouveau souffre-douleur : {n} ({c}), alias « {s} ». {x}, on n\'oublie pas.');
+Object.keys(GZ_VERDICTS).forEach(k=>{const P={
+  'Rien d\'étonnant : c\'est ce qui arrivait le plus souvent.':['Rien de surprenant : c\'était l\'issue la plus fréquente.','Les dés ont roulé du côté prévu.','Aucune surprise : le scénario le plus courant s\'est joué.','Résultat attendu : la buvette n\'a même pas levé un sourcil.','La logique a eu le dernier mot.'],
+  'Le match a suivi la logique du papier.':['Le terrain a recopié le papier, sans faute d\'orthographe.','Pas de miracle : le favori a tenu son rang.','Le papier avait raison, le terrain n\'a pas discuté.','La hiérarchie a été respectée, à la lettre.','Tout s\'est passé comme écrit dans le grimoire.'],
+  'Pas de surprise : c\'était le résultat le plus attendu.':['Pas de surprise : la plupart des parieurs avaient vu juste.','Résultat conforme aux pronostics de la buvette.','Les bookmakers n\'ont rien perdu cette fois.'],
+  'Un résultat logique : c\'était l\'issue la plus probable.':['Résultat logique : c\'était le scénario le plus probable.','Le plus probable est arrivé. Ça arrive souvent, c\'est même le principe.','La logique, tout simplement.']}[k];if(P)P.forEach(t=>{if(!GZ_VERDICTS[k].includes(t))GZ_VERDICTS[k].push(t)})});
+/* les feuilletons : plus de tournures pour les étapes qui reviennent souvent */
+(()=>{const A=(chemin,L)=>{const [a,b]=chemin.split('.');if(RC_TXT[a]&&RC_TXT[a][b])L.forEach(t=>{if(!RC_TXT[a][b].includes(t))RC_TXT[a][b].push(t)})};
+  A('record.absent',['{j} n\'a pas joué cette journée : le compteur reste bloqué à {n}. {det} s\'accorde une chope de répit.','Pas de {j} sur la feuille de match, pas de but. Le record de {det} gagne une semaine de plus.','{j} a regardé le match depuis le banc ou le lit : la chasse au record attendra.','Journée sans {j}. Le graveur a rangé ses outils, en grognant.']);
+  A('record.muet',['{j} reste bloqué{e} à {n} buts cette fois. Le record de {det} respire un peu.','Pas de but pour {j} aujourd\'hui ({n} au compteur). La plaque de {det} reste accrochée, pour l\'instant.','Muet cette semaine, {j} reste à {n} buts. {Il} promet de se rattraper, et les défenseurs le croient.','Le pied de {j} est resté froid : {n} buts, pas un de plus. {det} a dormi tranquille.']);
+  A('record.but',['{j} trouve encore le chemin des filets ({k}) : {n} buts. Il en manque {r} pour atteindre {det}.','Encore un pour {j} ({k}) : {n} au compteur, {r} de moins que {det}. Le graveur affûte son burin.','{j} marque ({k}) et grimpe à {n} buts. Le record de {det} commence à suer à grosses gouttes.']);
+  A('invaincu.encore',['La série de {c} continue : {n} matchs sans défaite, le dernier contre {adv} ({s}). Le capitaine a juré de ne pas se raser avant la fin.','Toujours invaincu[|s@c] ! {c} [enchaîne|enchaînent@c] un {n}e match sans défaite contre {adv} ({s}). On commence à parler de sortilège.','{n} matchs sans perdre : {c} [a|ont@c] encore tenu contre {adv} ({s}). Les autres clubs cherchent un rebouteux.','{adv} n\'a pas trouvé la faille ({s}) : {c} [reste|restent@c] invaincu[|s@c] depuis {n} matchs. Le porte-bonheur du vestiaire (une botte) est vénéré.']);
+  A('noire.encore',['Encore une : {c} [tombe|tombent@c] contre {adv} ({s}), {n}e défaite d\'affilée. Le vestiaire a fait venir un exorciste.','{n} défaites de suite pour {c}, la dernière contre {adv} ({s}). Le président a menacé de jouer lui-même.','La série noire continue ({s} contre {adv}) : {n} défaites. On dit que le blason porte malheur ; il a été retourné.']);
+  A('retour.soins',['{j} a fait trois pas sans béquilles. Le vestiaire a sorti les tambours. Encore {b}.','L\'infirmier affirme que {j} va mieux : {il} s\'est plaint de la soupe. Encore {b}.','{j} trottine autour du terrain, très lentement. Encore {b} avant de rejouer.']);
+  A('retour.banc',['{j} est guéri{e}, mais l\'entraîneur l\'a gardé{e} au chaud. La tribune s\'impatiente.','Guéri{e}, et pourtant pas de {j} sur le terrain. On murmure que {il} a peur des cogneurs, ce qu\'{il} dément en grognant.','{j} a regardé le match en civil, guéri{e} mais pas aligné{e}. Les théories fleurissent à la buvette.'])})();
+(()=>{const A=(k,L)=>{if(RC_RIV[k])L.forEach(t=>{if(!RC_RIV[k].includes(t))RC_RIV[k].push(t)})};
+  A('vedette',['Une rivalité est née : {f} ({X}) a mis {v}, la vedette {dV}, au fond d\'un lit. {aV}, on a punaisé son portrait au mur des rancunes.','La guerre est déclarée : {f} ({X}) a envoyé {v} ({V}) à l\'infirmerie. {aV}, le nom de {f} est désormais interdit à la buvette.','{f} ({X}) a blessé {v}, la vedette {dV}. {aV}, on affûte la mémoire en attendant le match retour.']);
+  A('serre',['Une rivalité est née : {V} [s\'est|se sont@V] incliné[|s@V] d\'un souffle face à {X} ({s}){det}. Au retour, ça va cogner.','Défaite d\'un rien pour {V} contre {X} ({s}){det} : la rancune a commencé à fermenter.','{X} [a|ont@X] battu {V} sur le fil ({s}){det}. Le prochain duel entre eux se jouera au couteau.']);
+  A('deux',['Deux fois de suite que {X} [bat|battent@X] {V} ({s}). {aV}, on a décidé que c\'était personnel.','{V} [vient|viennent@V] de perdre une deuxième fois contre {X} ({s}). La rivalité est officielle, la buvette a ouvert un registre.'])})();
+(()=>{const A=(k,L)=>{if(COURRIER[k])L.forEach(t=>{if(!COURRIER[k].includes(t))COURRIER[k].push(t)})};
+  A('victoire',['Victoire ! J\'ai dansé sur la table de la taverne. La table n\'a pas survécu, mon honneur non plus.','On a gagné. Je l\'écris en grand pour que ma belle-mère le lise sans lunettes.','{Moi} gagne, et mon coq a chanté à minuit. Même lui était content.','Une victoire comme ça, je la raconterai à mes petits-enfants. Je n\'ai pas d\'enfants, mais j\'ai le temps.','Gagné ! J\'ai payé ma tournée. Deux fois, parce que j\'avais oublié la première.','Je ne dis pas que nous sommes les meilleurs. Je le crie, c\'est différent.']);
+  A('defaite',['Défaite. J\'ai donné mon écharpe au chien. Il l\'a enterrée. Il a du goût.','Perdu contre {Eux}. J\'exige qu\'on rejoue le match, mais seulement la partie où on gagnait.','Encore une défaite. Ma femme m\'a conseillé de supporter un autre club. Je lui ai conseillé un autre mari. On est quittes.','J\'ai vu le match en entier. Je voudrais rendre les deux heures, si c\'est possible.','On a perdu, mais on a bien chanté. Je propose qu\'on compte les chansons dans le classement.','Perdre, d\'accord. Mais contre {Eux} ? Ma rancune est rangée avec soin, à côté des navets.']);
+  A('nul',['Un nul. Mon voisin dit que c\'est mieux que rien. Mon voisin dit beaucoup de choses.','Match nul : j\'ai applaudi d\'une seule main, pour être juste.','Un point. J\'en ferai une soupe.','Nul ! Personne n\'a gagné, personne n\'a perdu, tout le monde a bu.','Un nul, et un mal de crâne : j\'ai crié pour rien pendant deux heures.']);
+  A('blessure',['{b} à l\'infirmerie : je propose de jouer avec son casque sur le banc, pour qu\'il soit un peu là.','Courage, {b} ! Toute la tribune Est t\'envoie une soupe. Elle est froide, mais elle est sincère.','{b} sur civière : j\'ai retrouvé un de ses crampons dans la boue. Je le garde, au cas où.']);
+  A('premier',['Premiers ! J\'ai acheté un deuxième drapeau, le premier était trop petit pour ma fierté.','En tête du classement : je l\'ai écrit sur la porte de la grange. Les vaches sont au courant.']);
+  A('dernier',['Derniers. Mais on rit plus fort que les premiers, et ça, ça ne se compte pas.','Derniers ! Je reste fidèle. Par principe, et parce que personne ne veut de moi ailleurs.'])})();
+/* la chronique de Gaspard : plus de manières de commencer et de finir */
+['Je l\'écris avec ma plus belle plume : ','Ceux qui me connaissent le savent : ','Je le dis sans détour, et sans dentier : ','Laissez parler l\'ancien : ','Retenez ceci, petits : ','Entre nous, et entre deux chopes : ','Je ne voulais pas en parler, mais : '].forEach(t=>{if(!GASPARD_DEBUT.includes(t))GASPARD_DEBUT.push(t)});
+['Je retourne à ma soupe.','Fin de la leçon. Le prochain qui bâille paie la tournée.','Qu\'on se le dise, de la tribune à la buvette.','Voilà, c\'est écrit. Maintenant, c\'est vrai.','Je pose ma plume, elle a besoin de repos, moi aussi.','Sur ce, je vais me plaindre à la buvette.'].forEach(t=>{if(!GASPARD_FIN.includes(t))GASPARD_FIN.push(t)});
+/* les buts racontés : plus de contextes de score */
+(()=>{const A=(k,L)=>{if(GAB[k])L.forEach(t=>{if(!GAB[k].includes(t))GAB[k].push(t)})};
+  A('ctx_ouvre',['{e} frappe le premier : {s}.','Le premier coup est pour {e} : {s}.','{s} : {e} montre les crocs.','Ça s\'allume pour {e} : {s}.']);
+  A('ctx_egalise',['{s} : la balance revient au milieu.','{e} recolle au score : {s}.','{s}, et tout recommence.','Égalisation {de} : {s}.']);
+  A('ctx_avantage',['{s} : {e} reprend la main.','{e} passe devant : {s}.','{s}, et {e} respire mieux.','Avantage {de} : {s}.']);
+  A('ctx_ecart',['{s} : {e} prend le large.','{e} enfonce le clou : {s}.','{s}, et {a} commence à regarder l\'horloge.','{s} : l\'écart devient un fossé.','{e} déroule : {s}.']);
+  A('ctx_reduit',['{s} : {e} n\'a pas dit son dernier mot.','{e} revient à portée : {s}.','{s}, et le suspense renaît.','{e} gratte un but : {s}.']);
+  A('ctx_tardif',['{s} à la {m} : on n\'avait plus d\'ongles.','Coup de théâtre à la {m} : {s}.','{s} au bout du suspense, à la {m}.'])})();
+/* 18/12 (étape 2b, suite) : horoscope, buvette, buts racontés */
+HOROSCOPE.push('Une vieille dette refera surface. Payez-la en navets.','Les étoiles vous conseillent de lacer vos crampons à l\'endroit.','Vous trouverez une dent dans votre soupe. Ce n\'est pas la vôtre.','Votre chance du jour : un adversaire qui glisse.','La comète passe ce soir : faites un vœu, puis un plaquage.','Mercure rétrograde ; votre ailier aussi.','Jour faste pour les passes longues et les dettes courtes.','Un corbeau se posera sur votre banc. Ne le titularisez pas.','Votre porte-bonheur : une chaussette dépareillée.','Méfiez-vous des arbitres qui sourient.','La lune conseille la défense ; le soleil, la sieste.','Vous gagnerez un pari. Vous perdrez le suivant. Arrêtez après le premier.','Un inconnu vous offrira une chope. Elle sera tiède.','Votre étoile est voilée ; votre pilier, lui, est velu.','Excellente semaine pour réconcilier deux joueurs. Ou pour les séparer à coups de seau.','Les astres disent oui. La buvette dit peut-être.','Saturne vous trouve un peu mou du genou.','Un rêve de victoire vous attend. Réveil prévu à la mi-temps.','Évitez les échelles, les chats noirs et les cogneurs adverses.','Vous retrouverez un objet perdu : probablement une dent.','Jupiter vous prête sa force ; il la voudra rendue lundi.','Les nuages annoncent de la boue. Les cogneurs annoncent pire.','Un compliment inattendu viendra de l\'arbitre. Méfiance.','Votre nombre porte-bonheur : le nombre de vos titulaires debout à la fin.','La comète vous recommande les passes en cloche.','Un vieux rival vous écrira. Ne lisez pas à voix haute.','Semaine idéale pour tenter un plan audacieux. Ou pour s\'en vanter.','Le vent tourne. Votre casque aussi, si vous ne serrez pas la sangle.','Un oiseau de malheur survolera le stade. Ce sera un pigeon, rassurez-vous.','La chance sourit aux audacieux et aux gens bien protégés.','Grosse fatigue en vue : prévoyez une sieste réglementaire.','Vos ennemis complotent. Vos amis aussi, mais pour la tournée.','Un présage : la buvette sera à court de saucisses avant la mi-temps.','Bonne semaine pour les jeunes ; les vieux, gardez vos genoux au chaud.','Un mystère sera résolu : qui a mangé le ballon de rechange.','L\'horoscope est formel : vous ferez au moins un match.','Mars vous rend irritable. Visez l\'adversaire, pas le banc.','Votre ombre sera plus rapide que vous. Ne lui confiez pas la balle.');
+Object.assign(GZV,{
+  frais:["Vos titulaires étaient frais (forme moyenne {f}), et ça s'est vu en fin de match.","Forme moyenne de {f} au coup d'envoi : vos joueurs couraient encore à la dernière minute.","Des titulaires reposés (forme {f}) : l'entraînement a payé.","Avec une forme moyenne de {f}, vos joueurs avaient du jus jusqu'au bout.","Forme {f} au coup d'envoi : des jambes neuves, et ça s'est senti.","Vos joueurs sont arrivés pimpants (forme {f}) et sont repartis pareil.","Une forme moyenne de {f} : on aurait dit des chevreaux au printemps.","Forme {f} : la fraîcheur a fait la différence dans le dernier quart d'heure.","Des jambes légères (forme {f}) : l'adversaire, lui, tirait la langue.","Forme moyenne {f} : vos titulaires ont couru comme si la bière était au bout."],
+  fat:["Vos titulaires étaient éreintés (forme moyenne {f}) : l'entraînement de la semaine les a rincés.","Jambes lourdes : forme moyenne de {f} au coup d'envoi. Un peu de repos ne ferait pas de mal.","Forme {f} au coup d'envoi : on a vu des limaces plus fringantes.","Vos joueurs ont joué avec du plomb dans les bottes (forme {f}). Pensez au repos.","Forme moyenne {f} : le dernier quart d'heure a ressemblé à une marche funèbre.","Une équipe à bout de souffle (forme {f}) : le repos n'est pas une insulte."]});
+GZ_VERDICTS['Un résultat dans l\'ordre des choses, sans être écrit d\'avance.']=['Un résultat dans l\'ordre des choses, sans être écrit d\'avance.','Rien d\'écrit, mais rien de choquant non plus.','Une issue plausible : ni surprise, ni évidence.','Ce résultat-là, on l\'imaginait sans y parier sa chemise.','Un résultat raisonnable, qui aurait pu basculer.'];
+GZ_VERDICTS['Un résultat plausible, mais qui aurait pu tourner autrement.']=['Un résultat plausible, mais qui aurait pu tourner autrement.','Plausible, sans plus : un ballon de travers et tout changeait.','Une issue possible parmi d\'autres, et c\'est celle-là qui est sortie.'];
+(()=>{const A=(cat,k,L)=>{const P=COMPO[cat]&&COMPO[cat][k];if(P)L.forEach(t=>{if(!P.includes(t))P.push(t)})};
+  A('butPasse',0,["{p} ouvre le jeu d'une passe vissée ; ","{p} sert en aveugle ; ","Long ballon de {p} ; ","{p} trouve la seule fenêtre de la défense ; ","D'un revers du poignet, {p} décale ; ","{p} feinte la passe, puis la fait vraiment ; ","{p} relance d'une passe de quarante pas ; ","Passe plongeante de {p} ; "]);
+  A('butPasse',1,["{j} file aplatir sans se retourner.","{j} conclut d'une roulade.","{j} se laisse tomber dans l'en-but, la balle sous le bras.","{j} attrape, esquive un dernier plaquage et marque.","{j} n'a qu'à courir. Il court. Il marque.","{j} reçoit, sourit, marque.","{j} conclut sans même transpirer.","{j} termine le travail en force."]);
+  A('ctx_ecart',1,[" : {s}, et ça commence à piquer pour {a}."," : {s}, l'affaire se décante."," : {s}, et la tribune d'en face se vide."," : {s}, et {a} ne sait plus où se mettre."," : {s}, sous les olés."]);
+  A('ctx_egalise',1,[" : {s}, tout est à reconstruire."," : {s}, et l'arbitre regarde sa montre."," : {s}, et chacun retient son souffle."," : {s}, retour à la case départ."]);
+  A('ctx_avantage',1,[" : {s}, et l'étau se resserre."," : {s}, sous les cris de la tribune."," : {s}, et le banc adverse s'agite."," : {s}, pour l'instant."]);
+  A('ctx_ouvre',1,[" : {s}, et la tribune s'embrase."," : {s}, premier coup de tonnerre."," : {s}, déjà."," : {s}, et ça ne fait que commencer."]);
+  A('ctx_reduit',1,[" : {s}, le suspense est relancé."," : {s}, et le banc reprend des couleurs."," : {s}, on n'abandonne pas."," : {s}, et tout le monde se rapproche du bord du siège."])})();
+/* 18/12 (étape 2b, fin) : revanches, infirmerie vide, réponses de la rédaction, leçons, verdicts « logiques » mis en commun */
+(()=>{const A=(k,L)=>{if(RC_RIV[k])L.forEach(t=>{if(!RC_RIV[k].includes(t))RC_RIV[k].push(t)})};
+  A('venge',['Affront lavé : {V} [bat|battent@V] {X} ({s}). La prime de revanche tombe : +{po} po et +{pop} de ferveur.','{V} [a|ont@V] attendu, et {V} [a|ont@V] frappé : {s} contre {X}. Revanche prise, +{po} po, +{pop} de ferveur.','La revanche est un plat qui se mange chaud : {V} [écrase|écrasent@V] {X} ({s}). +{po} po et +{pop} de ferveur au passage.']);
+  A('tient',['{X} [remet|remettent@X] ça ({s}) : la revanche {dV} tombe à l\'eau. {X} [ramasse|ramassent@X] +{po} po et +{pop} de ferveur.','Deuxième gifle : {X} [bat|battent@X] encore {V} ({s}). Pour la revanche, il faudra repasser. +{po} po et +{pop} de ferveur pour {X}.','{V} [voulait|voulaient@V] laver l\'affront ; {X} [a|ont@X] rajouté une tache ({s}). Prime pour {X} : +{po} po et +{pop} de ferveur.']);
+  A('vedette',['La rancune est née sur une civière : {f} ({X}) a mis {v}, la vedette {dV}, au tapis. {aV}, on ne l\'oubliera pas.','{f} ({X}) a envoyé {v} ({V}) se faire recoudre. {aV}, la vengeance est inscrite au tableau noir, entre deux schémas.'])})();
+GZ_COUP_OK.push('Pas une égratignure chez vous : l\'infirmier a rangé ses bandages.','Zéro blessé chez vous. Le rebouteux s\'est remis au tricot.','Aucun de vos joueurs sur le flanc : la civière a pris la poussière.','Tout le monde debout chez vous à la fin. Même le porteur d\'eau.','Pas de casse chez vous cette semaine. Touchez du bois.','Vos joueurs rentrent entiers : le kiné a fait une sieste.');
+COURRIER_REP.push('La rédaction : c\'est noté, au crayon.','La rédaction : nous avons transmis à l\'entraîneur, qui a fait semblant de lire.','La rédaction : votre lettre a été lue à voix haute à la buvette. Applaudissements.','La rédaction : non, et c\'est définitif. Sauf si vous insistez.','La rédaction : merci. Nous l\'avons punaisée au-dessus de l\'imprimerie.','La rédaction : on vous a reconnu, Gontran.','La rédaction : pas de commentaire, mais un clin d\'œil.');
+/* les verdicts du « Pourquoi ? » qui disent la même chose (résultat attendu / résultat plausible) partagent une seule grande réserve */
+(()=>{const fam={logique:['Un résultat logique : c\'était l\'issue la plus probable.','Rien d\'étonnant : c\'est ce qui arrivait le plus souvent.','Le match a suivi la logique du papier.','Pas de surprise : c\'était le résultat le plus attendu.'],
+  plausible:['Un résultat dans l\'ordre des choses, sans être écrit d\'avance.','Un résultat plausible, mais qui aurait pu tourner autrement.','Ni surprise ni évidence : une issue parmi d\'autres.']};
+  GZ_VERDICTS['Ni surprise ni évidence : une issue parmi d\'autres.']=['Ni surprise ni évidence : une issue parmi d\'autres.','Ni miracle ni formalité.','Une issue parmi d\'autres, ni plus ni moins.'];
+  Object.keys(fam).forEach(f=>{const U=[];fam[f].forEach(k=>(GZ_VERDICTS[k]||[k]).forEach(t=>{if(!U.includes(t))U.push(t)}));fam[f].forEach(k=>{GZ_VERDICTS[k]=U})})})();
+/* 18/12 (étape 2b) : plus de fins de phrase d'une seule phrase pour les buts, les coups et les écarts, plus de remplaçants */
+(()=>{const A=(cat,k,L)=>{const P=COMPO[cat]&&COMPO[cat][k];if(P)L.forEach(t=>{if(!P.includes(t))P.push(t)})};
+  A('but',2,[" et aplatit sous le nez de l'arbitre."," et marque, les bras levés vers les nuages."," et file marquer en sautillant."," et s'écroule dans l'en-but, balle comprise."," et inscrit un but qu'on racontera longtemps à la buvette."," et conclut d'un plongeon de canard."," et marque en emportant un drapeau de coin au passage."," et dépose la balle comme on pose une couronne."," et termine sa course dans l'en-but, puis dans les bras du public."," et marque sans demander la permission."," et marque, avant de mordre le ballon pour fêter ça."," et franchit la ligne au ralenti, pour le plaisir."," et marque en criant le nom de sa mère."," et va aplatir, sous une pluie de chapeaux."," et marque d'une glissade dans la boue."]);
+  A('sonne',1,[", qui réclame sa maman et un tabouret.",", qui compte jusqu'à douze sur ses doigts, et s'arrête à neuf.",", qui salue un poteau en le prenant pour l'arbitre.",", qui reste un instant à quatre pattes, puis repart.",", qui se relève en chantant une comptine.",", qui a besoin de trois essais pour retrouver son casque.",", qui demande l'heure à un pigeon.",", qui se relève les yeux en spirale."]);
+  A('ctx_ecart',1,[" : {s}, et les supporters {da} regardent leurs chaussures."," : {s}, la messe est presque dite."," : {s}, et {a} prie pour la pluie."," : {s}, le trou se creuse."," : {s}, et le banc {da} soupire en chœur."]);
+  A('ctx_avantage',1,[" : {s}, et le stade gronde."," : {s}, et personne ne s'assoit."]);
+  A('occasion',1,[", mais glisse au pire moment.",", mais un défenseur {da} se jette et sauve tout.",", mais tire droit sur la buvette.",", mais la balle rebondit sur un caillou et s'en va.",", mais l'arbitre siffle un hors-jeu imaginaire.",", mais se fait arracher la balle à deux pas de la ligne."])})();
+REMPLACANT.push('{r} enfile son casque à l\'envers et entre en jeu.','{r} se lève du banc, enfin.','{r} remplace au pied levé.','{r} quitte la chaleur du banc pour la boue du terrain.','{r} entre, avec la mission de ne pas faire pire.','{r} prend le relais, un morceau de saucisse encore à la main.','{r} s\'élance sur le terrain, plein d\'enthousiasme.','{r} entre en jeu sous les applaudissements polis.');
+Object.assign(GZV,{forme:['Leur forme : {f} (du plus ancien au plus récent).','Leurs derniers résultats : {f}, du plus ancien au plus récent.','Leur série en cours : {f} (le plus récent à droite).','Ce qu\'ils ont fait dernièrement : {f} (du plus ancien au plus récent).']});
