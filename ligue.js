@@ -599,7 +599,7 @@ function vuePour(S,id){
   V.teams.forEach(T=>{
     T.joueurs.forEach(cacher);
     if(T.humain&&T.id!==id){
-      delete T.gest;if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
+      delete T.gest;delete T.infra;delete T.infraTot; /* 18/12 : les comptes du stade restent privés */if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
       T.joueurs.forEach(p=>{delete p.entr;delete p.titulaire;delete p.auBanc;delete p.gain});
     }
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);

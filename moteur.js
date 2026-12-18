@@ -1058,7 +1058,7 @@ function entrainer(T){
     if(p.mort)return;
     p.gain=null;bornerJoueur(p); /* 18/12 : plafond d'un joueur normal ≤ CAP_K.max */
     p.forme=clamp(p.forme+FATIGUE.recup+rec,5,100);
-    if(p.blesse>0){if(gue&&R()<gue){p.blesse--;p.soigne=true}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
+    if(p.blesse>0){if(estH(T)){const I=infraDe(T);I.bl++;I.gue=gue}if(gue&&R()<gue){p.blesse--;p.soigne=true;if(estH(T)&&INFIRM_K[nivStade(T,'infirmerie')])infraAjout(T,'infirmerie',INFIRM_K[nivStade(T,'infirmerie')]/gue)}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
     if(p.cohesion>0){p.cohesion--;p.forme=clamp(p.forme+8,5,100);return} /* 18/12 : en stage de cohésion, pas d'entraînement cette semaine */
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
@@ -1075,6 +1075,7 @@ function entrainer(T){
     if(gain&&loiAct()==='jeunes'&&p.age<23)gain*=2;
     gain=Math.min(gain,reste);
     pa=progresAge(T,p,gain,reste);gain=pa.gain}
+    if(gain>0&&estH(T)){const I=infraDe(T),nT=nivStade(T,'terrain');I.gain+=gain;if(nT)infraAjout(T,'terrain',gain*(1-1/TERRAIN_K[nT]))} /* 18/12 (étape 5) : la part du terrain d'entraînement */
     p[e]+=gain;p.gain={k:e,n:gain};if(pa.mentor)p.gain.mentor=pa.mentor;
     if(estH(T)&&p[e]>=p.cap[e]){const n=conseilEntr(p);p.gain.max={de:e,vers:n};p.entr=n}
     if(e==='sp'&&p.race==='humain'){let n=0;STATS.forEach(k=>{if(p[k]<p.cap[k]&&R()<.35+p.sp/200){p[k]++;n++}});if(n)p.gain.tout=n}
@@ -2408,8 +2409,41 @@ const STADE={
 };
 const STADE_IDS=Object.keys(STADE);
 const nivStade=(T,k)=>(T.stade&&T.stade[k])||0;
+/* ---------- 18/12 (MAJ inter saison 1-2, étape 5) : LES INFRASTRUCTURES VISIBLES ----------
+   Chaque installation note ce qu'elle a rapporté cette saison (T.infra[saison]) : tribunes = la part de billetterie due aux gradins (à domicile),
+   buvette = sa recette, infirmerie = les semaines de blessure qu'elle a fait gagner, terrain = les points de progression en plus.
+   Le cumul depuis la construction (T.infraTot) dit si elle est déjà remboursée. Le délai de remboursement du PROCHAIN niveau est estimé
+   sur la saison en cours (po par match ; infirmerie en salaires de blessés épargnés, terrain en valeur des joueurs). Aucun tirage : les matchs ne bougent pas. */
+function infraDe(T,s){T.infra=T.infra||{};const k=String(s||(_S&&_S.saison)||1);Object.keys(T.infra).forEach(x=>{if(+x<+k-1)delete T.infra[x]});
+  return T.infra[k]||(T.infra[k]={tribunes:0,buvette:0,infirmerie:0,terrain:0,m:0,dom:0,bl:0,gain:0,gue:0})}
+function infraAjout(T,k,v){if(!v)return;const I=infraDe(T);I[k]=(I[k]||0)+v;T.infraTot=T.infraTot||{};T.infraTot[k]=(T.infraTot[k]||0)+v}
+/* valeur en po d'un point de progression (moyenne sur l'effectif) et d'une semaine de blessure en moins (un salaire de titulaire) */
+function poParPoint(T){const J=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.leg);if(!J.length)return 2;let d=0;J.forEach(p=>{const q=JSON.parse(JSON.stringify(p));STATS.forEach(k=>{q[k]=Math.min(99,q[k]+2);q.cap[k]=Math.min(99,(q.cap[k]||q[k])+2)});const vv=x=>valeur(x)*PRIX_MARCHE*coefPrix(x);d+=Math.max(0,vv(q)-vv(p))/(2*STATS.length)});return Math.max(.3,d/J.length)}
+function poParSemaine(T){const t=T.joueurs.filter(p=>p.titulaire&&!p.mort);return t.length?t.reduce((s,p)=>s+(p.sal||0),0)/t.length:5}
+function infraBilan(S,T){const I=infraDe(T,S.saison),m=Math.max(1,I.m),nM=(S.calendrier||[]).length||14,ppp=poParPoint(T),pps=poParSemaine(T),tot=T.infraTot||{};
+  return STADE_IDS.map(k=>{const B=STADE[k],n=nivStade(T,k),cout=B.cout.slice(0,n).reduce((a,b)=>a+b,0);let vu,po,inc=0;
+    if(k==='tribunes'){po=I.tribunes;vu=Math.round(I.tribunes)+' po de billetterie en plus';if(n<B.cout.length)inc=(GAIN_TRIB()[n+1]-GAIN_TRIB()[n])*coefBillet(T)*divDe(S).argent/2}
+    else if(k==='buvette'){po=I.buvette;vu=Math.round(I.buvette)+' po de recettes';if(n<B.cout.length)inc=GAIN_BUV()[n+1]-GAIN_BUV()[n]}
+    else if(k==='infirmerie'){const sem=I.infirmerie;po=sem*pps;vu=(sem>=.5?nbTxtInfra(sem,'semaine de blessure en moins','semaines de blessure en moins'):'aucune blessure écourtée pour l\'instant')+(sem>=.5?' (≈ '+Math.round(po)+' po de salaires qui ont servi à quelque chose)':'');
+      if(n<B.cout.length){const base=I.bl/m;inc=base*(INFIRM_K[n+1]-INFIRM_K[n])}}
+    else{const pts=I.terrain;po=pts*ppp;vu=(pts>=.5?nbTxtInfra(pts,'point de progression en plus','points de progression en plus'):'pas encore de progrès en plus')+(pts>=.5&&I.m?' (≈ '+String(Math.round(pts/Math.max(1,I.m)*10)/10).replace('.',',')+' par match)':'');
+      if(n<B.cout.length){const base=I.gain/TERRAIN_K[n]/m;inc=base*(TERRAIN_K[n+1]-TERRAIN_K[n])}}
+    /* tribunes et buvette se remboursent en po ; l'infirmerie et le terrain sont des investissements sportifs : on dit ce qu'ils apportent par saison */
+    const enPo=k==='tribunes'||k==='buvette';
+    const prochain=n<B.cout.length?(enPo?{cout:B.cout[n],parMatch:Math.round(inc*10)/10,matchs:inc>0?Math.ceil(B.cout[n]/inc):null,saisons:inc>0?Math.round(B.cout[n]/inc/nM*10)/10:null}
+      :{cout:B.cout[n],parSaison:Math.round(inc*nM*10)/10,unite:k==='terrain'?'points de progression':'semaines de blessure en moins'}):null;
+    return{k,nom:B.nom,niv:n,saison:vu,po:Math.round(po||0),parMatch:Math.round((po||0)/m*10)/10,cout,enPo,rembourse:enPo&&cout?Math.min(999,Math.round(100*(tot[k]||0)/cout)):null,prochain}})}
+const nbTxtInfra=(x,s,p)=>{const v=Math.round(x*10)/10;return String(v).replace('.',',')+' '+(v>=2?p:s)};
+/* une ligne de texte par installation, pour le bilan de fin de saison (« Votre stade vous a rapporté 34 po cette saison ») */
+function infraLignes(S,T){const B=infraBilan(S,T);const L=[];const po=B.filter(b=>b.k==='tribunes'||b.k==='buvette').reduce((s,b)=>s+b.po,0);
+  if(po>0)L.push('Votre stade vous a rapporté '+po+' po cette saison (tribunes et buvette).');
+  B.forEach(b=>{if(!b.niv)return;L.push(b.nom+' ('+STADE[b.k].niv[b.niv]+') : '+b.saison+(b.rembourse!==null?(b.rembourse>=100?' · déjà remboursée':' · remboursée à '+b.rembourse+' %'):' · un investissement sportif')+'.')});
+  const pr=B.filter(b=>b.prochain&&b.prochain.matchs).sort((a,b)=>a.prochain.matchs-b.prochain.matchs)[0];
+  if(pr)L.push('Le meilleur placement pour la suite : '+pr.nom.toLowerCase()+' ('+pr.prochain.cout+' po, remboursé en '+pl(pr.prochain.matchs,'match')+' environ).');
+  return L}
 function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=STADE[k].cout.length)return'Niveau maximum atteint.'; /* 15/12 : le 4e niveau était bloqué (n>=3) */const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
-function billetterie(T,dom,buts){const L0=loiAct(),ph=philoDe(T),k=(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0));return Math.round((dom?12+T.pop*.3+GAIN_TRIB()[nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
+function coefBillet(T){const L0=loiAct(),ph=philoDe(T);return(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0))}
+function billetterie(T,dom,buts){const k=coefBillet(T);return Math.round((dom?12+T.pop*.3+GAIN_TRIB()[nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
 function masseSalariale(T){return T.joueurs.filter(p=>!p.mort).reduce((s,p)=>s+p.sal,0)}
 function coutStaff(T){return ROLE_IDS.reduce((s,r)=>s+(T.staff[r]?T.staff[r].sal:0),0)}
 function previsionParMatch(S,M){
@@ -2568,7 +2602,7 @@ function jouerJournee0(S,ordres){
       const objPres=solderObjectif(S,T,rang,AR);
       if(rang===1)g.titres=(g.titres||0)+1;
       if(!tro)tro=trophees(S);if(!cote)cote=tropheesCote(S);
-      num.final={champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T),objPres};
+      num.final={infra:(()=>{try{return infraLignes(S,T)}catch(e){return[]}})() /* 18/12 (étape 5) */,champion:cl[0].nom,rang,prix,mouv,primeMontee,division:divDe(S).nom,vers:DIVS[mouv.vers].nom,bonusSp,sponsor:sp?sp.nom:null,podium:cl.slice(0,3).map(T=>T.nom),trophees:tro,cote:cote.map(c=>Object.assign({moi:c.id===T.id},c)),ambitions:ambitionsDuBilan(S,T),objPres};
       if(!S.multi&&rang===1&&(S.div||4)===1&&T===S.teams[0])num.final.legendes=matchDesLegendes(S,T);num.solde=T.or;
     });
     if(avecPO){lancerPO(S,cl);H.forEach(T=>{nums[T.id].final.po=vuePO(S,T,null)})}else passerIntersaison(S);
@@ -2988,6 +3022,7 @@ function bilanClub(S,moi,x){
   let popRev=0;if(Array.isArray(moi._rev)){moi._rev.forEach(x=>{comptes.push([x.lib,x.po]);popRev+=x.pop||0});delete moi._rev}
   {const rv=rivNiv(S,monMatch.dom,monMatch.ext);if(rv&&i===0)comptes.push(['Recette du derby ('+RIV.noms[rv].toLowerCase()+')',Math.round(RIV.recette[rv]*AR)])}
   if(nivStade(moi,'buvette'))comptes.push(['Buvette',GAIN_BUV()[nivStade(moi,'buvette')]]);
+  if(!x.amical){const I=infraDe(moi,S.saison);I.m++;if(i===0){I.dom++;infraAjout(moi,'tribunes',Math.round(GAIN_TRIB()[nivStade(moi,'tribunes')]*coefBillet(moi)*AR))}infraAjout(moi,'buvette',GAIN_BUV()[nivStade(moi,'buvette')])} /* 18/12 (étape 5) */
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
   /* 17/12 (Juju) : la Semaine du Gourdin (playoffs) : la ligue paie les salaires (joueurs et encadrement) ; recettes et primes restent au club */
   const poPaye=!!(S.po&&jour>=S.po.debut&&!x.amical);
