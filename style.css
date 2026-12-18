@@ -3274,7 +3274,7 @@ html .courrier-voile .courrier .cr-corps h2,html .courrier-voile .courrier .cr-c
 /* 18/12 (Juju, retouches) : les boutons du courrier et de l'affiche redeviennent des boutons du jeu (la taverne : on voit sur quoi on clique et ce qui est choisi) */
 .courrier-voile{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .cr-corps .panneau{background:rgba(0,0,0,.22);color:var(--creme)}
-.cr-corps button,.cr-corps button span,.cr-corps button small,.cr-corps button b,.m-papier button span,.m-papier button small,.m-papier button b{color:inherit}
+.cr-corps button,.cr-corps button span,.cr-corps button small,.cr-corps button b,.m-papier button span:not(.m-aff-rev),.m-papier button small,.m-papier button b{color:inherit}
 .cr-corps .discret,.cr-corps .seg button{min-height:44px}
 .cr-corps .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
 .cr-corps .seg button small{font-size:11.5px;opacity:.85;text-transform:none;letter-spacing:0}
@@ -3282,3 +3282,15 @@ html .courrier-voile .courrier .cr-corps h2,html .courrier-voile .courrier .cr-c
 .seg.tv-c button,.tv-pari .seg button{position:relative}
 .seg.tv-c button[aria-pressed="true"]::before,.tv-pari .seg button[aria-pressed="true"]::before{content:"✓";position:absolute;top:2px;left:5px;font-size:12px;font-weight:900}
 .seg.tv-c button[aria-pressed="true"] small{opacity:1}
+/* 18/12 (retouches, point 2) : le courrier plus léger — une icône de couleur par rubrique, pas de cadre dans le cadre, pas de titre en double, la trace « Fait : … » */
+.cr-emo{display:inline-block;margin-right:6px;font-size:15px;letter-spacing:0;vertical-align:-1px}
+.cr-corps .bloc{margin:0;padding:0}
+.cr-corps .bloc>h2:first-child,.cr-corps details.taverne>summary{display:none}
+.cr-corps .panneau{background:none;border:0;box-shadow:none;padding:0}
+.cr-sous+.cr-sous{margin-top:10px;padding-top:8px;border-top:1px dotted var(--trait)}
+.cr-srub{margin:0 0 4px;font:800 11.5px var(--etroit);letter-spacing:.07em;text-transform:uppercase;color:var(--creme-sourde)}
+.cr-corps .cr-aide{margin:0 0 6px;font-size:13.5px;color:var(--creme-sourde)}
+.cr-corps .carnet-l li.fait{display:block;margin:0 0 6px;padding:7px 10px;border:1px solid #3f8f4a;border-radius:6px;background:rgba(63,143,74,.18)}
+.cr-corps .carnet-l li.fait b{color:#9be29f}
+.cr-corps .rev-titre,.cr-corps .panneau.rancunes:not([class*=" riv"])>b:first-child{display:none}
+.cr-corps .raisons{margin:0;padding-left:18px}

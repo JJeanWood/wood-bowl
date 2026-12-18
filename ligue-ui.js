@@ -1071,7 +1071,7 @@ document.addEventListener('click',ev=>{
     case'edMatch':LG.edMatch=LG.edMatch===v?null:v;LG.edRecit=null;break;
     case'edRecit':LG.edRecit=LG.edRecit===v?null:v;break;
     case'avisOk':marquerVu(b.dataset.k);break;
-    case'avis':{const k=b.dataset.k;if(k&&k[0]==='g')marquerVu(k);if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break}
+    case'avis':{const k=b.dataset.k;try{if(courrierVu)fermerCourrier()}catch(e){} /* 18/12 : le bouton d'un avis lu dans le courrier mène ailleurs : le courrier se ferme */if(k&&k[0]==='g')marquerVu(k);if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break}
     case'pause':faire({action:'pause',ligue:L.id});return;
     case'suivi':faire({action:'suivi',ligue:L.id},async r=>{LG.suivi=r});return;
     case'exporter':faire({action:'exporter',ligue:L.id},async r=>{const f=r.fichier;const d=(f.date||'').slice(0,10);

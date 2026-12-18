@@ -1688,7 +1688,7 @@ function faireTourner(T){const L=epuisesRemplacables(T);L.forEach(([p,q])=>{p.ti
 function feuilleDeMatch(brut){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];
   const it=(cl,txt,btn)=>{const n=((btn||'').match(/<button/g)||[]).length;L.push('<li class="'+cl+(n>1?' multi':'')+'"><span>'+txt+'</span>'+(n>1?'<div class="lb">'+btn+'</div>':(btn||''))+'</li>')}; /* LABO 10/10 (t5) : plusieurs boutons → sous le texte */
-  const bEq='<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>';
+  const bEq='<button class="discret" data-act="sous" data-v="vestiaire:equipe">Voir l\'équipe</button>';
   const cpF=compterPostes(tit);const manque=Math.max(...POSTES_BASE.map(po=>cpF[po]))>=5?[]:POSTES_BASE.filter(po=>!tit.some(p=>p.poste===po&&!p.temp)&&!couvertTQ(tit,po));
   {const ae=alerteEffectif();if(ae&&!(ae.banc&&aCompleter(moi)))it('alerte',ae.t,ae.b)} /* LABO 10/10 (t5) : un seul message quand le banc suffit (« Compléter ») */
   {const aj=aCompleter(moi);if(aj)it('alerte','Seulement <b>'+aj.n+' '+(aj.n>1?'titulaires':'titulaire')+' sur '+NB_TIT+'</b> : '+(aj.L.length?'si vous lancez ainsi, le coach fera entrer '+aj.L.map(p=>'<b>'+esc(p.nom.split(' ')[0])+'</b>').join(', ')+'.':'personne de valide pour compléter.'),aj.L.length?'<button class="discret or" data-act="completer">Compléter</button>':bEq)} /* LABO 10/10 (t2) : jamais de faux « prête » */
@@ -1707,13 +1707,13 @@ function feuilleDeMatch(brut){
   riv.forEach(e=>it('conseil','Rivalité sur le terrain : <b>'+e.nom+'</b> ('+e.effet.split(':')[0]+').',bEq));
   const c=clePronostic();
   if(leviersCache.cle===c&&leviersCache.r){const top=leviersCache.r.leviers[0];
-    if(top&&top.dv>=.03&&top.app)it('idee','Meilleur réglage trouvé : <b>'+esc(top.nom)+'</b> ('+(Math.round(top.dv*100)>0?'+':'')+Math.round(top.dv*100)+' points de victoire).','<button class="discret or" data-act="levier" data-v="0">Appliquer</button>');
+    if(top&&top.dv>=.03&&top.app)it('idee',phraseLevier(top),'<button class="discret or" data-act="levier" data-v="0">Appliquer</button>');
     else it('ok','Vos ordres sont déjà les meilleurs trouvés par la simulation.')}
   else{it('calc','Le stratège cherche votre meilleur réglage…');if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{if(clePronostic()!==c){leviersCache.calcul=false;return}leviersCache={cle:c,r:leviersPronostic(S,S.choix,150),calcul:false};if(vue==='vestiaire'&&sous.vestiaire==='match')rendre()},400)}}
-  if(!S.sponsor&&S.saison>=1&&S.offresSponsor&&S.offresSponsor.length)it('conseil','Aucun sponsor : il paie à chaque match, sans rien vous coûter.','<button class="discret" data-act="vue-club" data-v="'+('caisse')+'">Signer</button>');
+  if(!S.sponsor&&S.saison>=1&&S.offresSponsor&&S.offresSponsor.length)it('conseil','Aucun sponsor : il paie à chaque match, sans rien vous coûter. Le bouton ouvre la Caisse, où l\'on choisit.','<button class="discret" data-act="vue-club" data-v="'+('caisse')+'">Choisir</button>');
   if(!L.some(x=>x.startsWith('<li class="alerte')))L.unshift('<li class="ok"><span>Équipe complète et en état de jouer.</span></li>');
   {const o=S.objPres;if(o&&o.s===S.saison&&!o.fait){const r=rangDe(S,moiT().id);L.push('<li class="'+(r<=o.rang?'ok':'conseil')+'"><span>Objectif du président : <b>'+esc(o.txt)+'</b> Vous êtes '+r+(r===1?'er':'e')+'.</span></li>')}}
-  {const moi2=moiT();ROLE_IDS.filter(r=>!moi2.staff[r]&&(S.candidats[r]||[]).length).slice(0,1).forEach(r=>it('conseil','Le poste de <b>'+ROLES[r].nom.toLowerCase()+'</b> est vacant.','<button class="discret" data-act="vue-club" data-v="staff">Embaucher</button>'))}
+  {const moi2=moiT();ROLE_IDS.filter(r=>!moi2.staff[r]&&(S.candidats[r]||[]).length).slice(0,1).forEach(r=>it('conseil','Le poste de <b>'+ROLES[r].nom.toLowerCase()+'</b> est vacant : le bouton montre les candidats (Club, Encadrement).','<button class="discret" data-act="vue-club" data-v="staff">Candidats</button>'))}
   lignesPresident(it);
   {const g0=G(S,moiT());const a=(g0.presProp&&!g0.presNon)?null:argentQuiDort(moiT());if(a)it('conseil',a.t,a.b)}
   if(brut)return L;
@@ -2932,22 +2932,46 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
   /* le défi de la saison */
   {const d=ligneDefiSaison();if(d){const ch=/choix/.test(d),v=(d.match(/<b>([^<]*)<\/b>/)||[])[1]||'',nm=(d.match(/Défi « ([^»]*) »/)||[])[1]||'';add('defi:'+(ch?'choix':v),'Défi de la saison',d,{action:ch,court:ch?'un défi à choisir':nm?'le défi « '+nm+' » '+v:'le défi'})}}
   /* les nouvelles du match (comptes à régler, défi d'honneur, revanche, coupe, taverne, mission, kiné, pacte…) */
-  if(pm){let P=[];try{P=nouvellesDuMatch(moi,pm.adv)}catch(e){P=[]}P.filter(x=>!/^evt\b/.test(x.k)).forEach(x=>add('nv:'+x.k,x.rub,x.html,{action:!!x.action,ico:x.ico,nv:true}))}
+  if(pm){let P=[];try{P=nouvellesDuMatch(moi,pm.adv)}catch(e){P=[]}P=P.filter(x=>!/^evt\b/.test(x.k));
+    /* 18/12 (Juju : « beaucoup de choses ») : les nouvelles qui ne demandent rien sont réunies dans un seul article ; ce qui attend une réponse et la taverne restent à part */
+    const seul=x=>x.action||x.k==='taverne',infos=P.filter(x=>!seul(x));
+    P.filter(x=>seul(x)&&x.k!=='taverne').forEach(x=>add('nv:'+x.k,x.rub,x.html,{action:!!x.action,ico:x.ico,nv:true}));
+    if(infos.length===1)add('nv:'+infos[0].k,infos[0].rub,infos[0].html,{ico:infos[0].ico,nv:true});
+    else if(infos.length>1)add('nv:groupe:'+infos.map(x=>x.k).join('|'),'Autour du match',infos.map(x=>'<div class="cr-sous"><p class="cr-srub">'+(CR_EMO[x.ico]||'📰')+' '+esc(x.rub)+'</p>'+x.html+'</div>').join(''),{ico:'journal',nv:true,nb:infos.length});
+    P.filter(x=>x.k==='taverne').forEach(x=>add('nv:'+x.k,x.rub,x.html,{ico:x.ico,nv:true}))}
   /* le conseil de Barnabus (et la découverte de la semaine, l'objectif du président) */
-  {let F=[];try{F=feuilleDeMatch(true).filter(x=>!x.startsWith('<li class="alerte')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
+  {let F=[];try{F=feuilleDeMatch(true).filter(x=>!x.startsWith('<li class="alerte')&&!x.startsWith('<li class="calc')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
     if(typeof decLigue==='function'&&decLigue()){const p0=DEC_L.filter(x=>x.j<=(S.jour||0)).pop();if(p0){const[a,b]=(p0.b||'').split(':');F.unshift('<li class="nouveau"><span><b>Nouveau cette semaine :</b> '+p0.t+'</span>'+(p0.b?'<button class="discret or" data-act="'+(b?(a==='club'?'vue-club':'sous-vue'):'vue')+'" data-v="'+(b?(a==='club'?b:p0.b):a)+'">Voir</button>':'')+'</li>')}}
     const ap=aApprendre();if(ap)F.push('<li class="conseil"><span>💡 '+ap[1]+'</span>'+ap[3]+'</li>');
-    if(F.length){const sig=F.map(x=>x.replace(/<[^>]+>/g,'')).join('|');let hh=0;for(const c of sig)hh=(hh*31+c.charCodeAt(0))|0;
-      add('conseils:'+(S.saison||1)+'-'+(S.jour||0)+':'+hh,'Le conseil de Barnabus','<ul class="carnet-l">'+F.join('')+'</ul>',{action:F.some(x=>/presRefus/.test(x)),court:pl(F.length,'conseil')})}}
+    const FT=crFaits.filter(x=>x.c===cleCr()).map(x=>'<li class="fait"><span>✅ <b>Fait :</b> '+x.t+'</span></li>');
+    if(F.length||FT.length){const sig=F.map(x=>x.replace(/<[^>]+>/g,'')).join('|');let hh=0;for(const c of sig)hh=(hh*31+c.charCodeAt(0))|0;
+      add('conseils:'+(S.saison||1)+'-'+(S.jour||0)+':'+hh,'Les conseils de Barnabus','<p class="cr-p cr-aide">Ce que Barnabus ferait avant ce match. <b>Appliquer</b> (ou « Les reposer ») le fait tout de suite pour vous ; les autres boutons ferment le courrier et vous emmènent au bon écran.</p><ul class="carnet-l">'+FT.join('')+F.join('')+'</ul>',{action:F.some(x=>/presRefus/.test(x)),court:pl(F.length,'conseil'),ico:'conseils'})}}
   /* les avis de la ligue (ligue entre amis) */
   try{if(S.enLigue&&window.LigueSolo&&LigueSolo.avis){LigueSolo.avis().forEach(a=>add('avis:'+a.k,'Avis de la ligue','<p class="cr-p">'+esc(a.t)+'</p>'+(a.b&&a.b[0]!=='club'?'<div class="ligne-boutons"><button class="discret or" data-l="avis" data-v="'+a.b[0]+'" data-k="'+esc(a.k)+'">'+a.b[1]+'</button></div>':''),{court:'un avis de la ligue'}))}}catch(e){}
   /* les médailles de manager gagnées ces deux dernières semaines */
   try{const M=medaillesGagnees(),t=Date.now();MEDAILLES.filter(m=>M[m[0]]&&t-M[m[0]]<14*864e5).forEach(m=>add('med:'+m[0],'Médaille de manager','<p class="cr-p"><b>'+esc(m[1])+'</b>'+(m[2]?' : '+esc(m[2]):'')+'</p><div class="ligne-boutons"><button class="discret" data-act="vue-club" data-v="club">Toutes mes médailles</button></div>',{court:'une médaille'}))}catch(e){}
   return I}
+/* 18/12 (retouches) : une petite icône de couleur par rubrique, et la trace de ce que les boutons du courrier ont fait */
+const CR_EMO={lettre:'✉️',chope:'🍺',rancune:'😤',epees:'⚔️',eclair:'⚡',drapeau:'🚩',casque:'⛑️',journal:'📰',conseils:'📋',plume:'🪶'};
+function crEmo(x){const k=x.k||'';return k.startsWith('evt:')?'✉️':k.startsWith('barnabus:')?'📒':k.startsWith('defi:')?'🎯':k.startsWith('avis:')?'📣':k.startsWith('med:')?'🏅':CR_EMO[x.ico]||'📰'}
+let crFaits=[];const cleCr=()=>S?(S.saison||1)+'-'+(S.jour||0)+'-'+(S.phase||''):'';
+function phraseLevier(l){const d=Math.round(l.dv*100),pts=(d>0?'+':'')+d+' '+(Math.abs(d)>1?'points':'point')+' de chances de victoire',g=l.groupe;
+  const quoi=g==='Plan de jeu'?'avec le plan <b>'+esc(l.nom)+'</b>':g==='Consigne'?'avec la <b>'+esc(l.nom.toLowerCase())+'</b>':g==='Composition'?'avec la <b>composition du coach</b>':g==='Arbitre'?'avec <b>'+esc(l.nom.toLowerCase())+'</b>':'en choisissant <b>'+esc(l.nom)+'</b>';
+  return'Le stratège a rejoué ce match : '+quoi+', '+pts+'. « Appliquer » le règle pour vous.'}
+const CR_NAV=new Set(['sous','vue','vue-club','sous-vue','reglages','preparer','voirFeuille','etape','mPlan','mAdv','aujVoir','carnet','album']);
+/* ce que chaque bouton « qui fait » laisse comme trace (texte calculé AVANT l'action) */
+function crTrace(act,b){const moi=moiT();
+  if(act==='levier'){const l=leviersCache.r&&leviersCache.r.leviers[Number(b.dataset.v)];if(!l)return null;const d=Math.round(l.dv*100);
+    return(l.groupe==='Plan de jeu'?'plan « '+esc(l.nom)+' » choisi pour ce match':l.groupe==='Consigne'?esc(l.nom.toLowerCase())+' choisie':l.groupe==='Composition'?'composition du coach appliquée':esc(l.nom)+' choisi')+' ('+(d>0?'+':'')+d+' pts de chances). Vous pouvez le changer à l\'écran du match.'}
+  if(act==='repos-fatigues'){const n=moi.joueurs.filter(p=>p.forme<55&&p.entr!=='repos').length;return pl(n,'joueur fatigué passe','joueurs fatigués passent')+' au repos à l\'entraînement.'}
+  if(act==='presRefus')return'proposition du président refusée.';
+  if(act==='presMode')return'réglage du président changé.';
+  if(act==='tourner'||act==='completer'||act==='solEff')return'composition changée (voir l\'étape ② du match).';
+  return null}
 function courrierCompte(I){return(I||courrierItems()).filter(x=>x.action||!lu(x.k)).length}
 /* la ligne de l'écran du match : « Une lettre, 2 nouvelles, le défi « Rempart » 2/4 » + le nombre */
 function ligneCourrier(){const I=courrierItems(),n=courrierCompte(I);
-  const lettre=I.find(x=>x.k.startsWith('evt:')),nv=I.filter(x=>x.nv&&!lu(x.k)).length,df=I.find(x=>x.k.startsWith('defi:')),bn=I.find(x=>x.k.startsWith('barnabus:')),autres=I.filter(x=>!x.nv&&x!==lettre&&x!==df&&x!==bn&&(x.action||!lu(x.k))).length;
+  const lettre=I.find(x=>x.k.startsWith('evt:')),nv=I.filter(x=>x.nv&&!lu(x.k)).reduce((s,x)=>s+(x.nb||1),0),df=I.find(x=>x.k.startsWith('defi:')),bn=I.find(x=>x.k.startsWith('barnabus:')),autres=I.filter(x=>!x.nv&&x!==lettre&&x!==df&&x!==bn&&(x.action||!lu(x.k))).length;
   const P=[];if(bn)P.push('le mot de l\'intendant');if(lettre)P.push('une lettre');if(nv)P.push(pl(nv,'nouvelle','nouvelles'));if(df)P.push(df.court);if(autres)P.push(pl(autres,'autre message','autres messages'));
   const t=P.length?P.join(', '):'Rien de neuf au courrier';
   return'<section class="bloc m-courrier"><button class="cr-ligne'+(I.some(x=>x.action)?' action':'')+'" data-act="boite" aria-label="Ouvrir la boîte aux lettres ('+n+' nouveau'+(n>1?'x':'')+')"><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span class="cr-t">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span>'+(n?'<b class="cr-n">'+n+'</b>':'<span class="cr-ouvrir">›</span>')+'</button></section>'}
@@ -2956,7 +2980,7 @@ function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),rang=x=>x.act
   const etat=S.phase==='inter'?'Intersaison':'Journée '+((S.jour||0)+1);
   return'<div class="voile courrier-voile" data-act="voile"><div class="courrier" role="dialog" aria-label="Le courrier du vestiaire"><div class="cr-barre"><span class="cr-wb">WB</span><span class="cr-bt"><b>Le courrier du vestiaire</b><small>'+etat+'</small></span><button class="fermer-x" data-act="fermerCourrier" aria-label="Fermer">×</button></div>'
     +'<div class="cr-papier"><h2 class="cr-titre">Le courrier du vestiaire</h2><p class="cr-k"><span>Saison '+S.saison+' · '+etat+'</span><span>'+(n?pl(n,'nouveau','nouveaux'):'tout est lu')+'</span></p>'
-    +(L.length?L.map(x=>'<article class="cr-item'+(x.action?' action':'')+(!x.action&&lu(x.k)?' lu':'')+'" data-k="'+esc(x.k)+'"><p class="cr-rub">'+(x.action?'À régler · ':'')+esc(x.rub)+(x.action?' <span class="cr-tampon">Réponse attendue</span>':'')+'</p><div class="cr-corps">'+x.html+'</div></article>').join(''):'<p class="cr-vide">Rien au courrier cette semaine. Barnabus en profite pour cirer les crampons.</p>')
+    +(L.length?L.map(x=>'<article class="cr-item'+(x.action?' action':'')+(!x.action&&lu(x.k)?' lu':'')+'" data-k="'+esc(x.k)+'"><p class="cr-rub"><span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>'+(x.action?'À régler · ':'')+esc(x.rub)+(x.action?' <span class="cr-tampon">Réponse attendue</span>':'')+'</p><div class="cr-corps">'+x.html+'</div></article>').join(''):'<p class="cr-vide">Rien au courrier cette semaine. Barnabus en profite pour cirer les crampons.</p>')
     +'<p class="cr-pied">Ce qui demande une réponse est en haut ; le reste se lit quand on veut. Rien ici n\'empêche de jouer.</p></div></div></div>'}
 function fermerCourrier(){courrierItems().forEach(x=>{if(!x.action)noterPasVu('cr:'+x.k)});courrierVu=false}
 function vueVestiaire(){
@@ -3283,7 +3307,8 @@ function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.c
 const VOLETS=new Map();const cleVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').trim().slice(0,30);return(d.className||'')+'|'+t};
 document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.tagName==='DETAILS')sm.parentElement._user=1},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=cleVolet(d);if(k)VOLETS.set(k,d.open)},true);
-function rendre(){try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+function rendre(){const cv=document.querySelector('.courrier-voile'),cy=cv?cv.scrollTop:0;try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+  if(cy){const c2=document.querySelector('.courrier-voile');if(c2)c2.scrollTop=cy}
   try{if(VOLETS.size)document.querySelectorAll('#app details').forEach(d=>{const k=cleVolet(d);if(k&&VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}catch(e){}}
 /* LABO : les chiffres qui roulent. Quand la caisse change, le nombre défile de l'ancienne valeur à la nouvelle (vert si ça monte, rouge si ça baisse). */
 const rouleVals={};let rouleAnims={};
@@ -3311,7 +3336,7 @@ function rendre0(){cacherBulle();
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
   $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div><nav class="onglets'+(' cinq')+'" aria-label="Onglets"><div>'+(ONGLETS.filter(o=>o[0]!=='legendes'&&(o[0]!=='marche'||ouvertL('marche')))).map(o=>'<button data-act="vue" data-v="'+o[0]+'" '+(vue===o[0]?'aria-current="page"':'')+((o[0]==='marche')&&nouveauL('marche')?' class="nouveau"':'')+'>'+svg(o[0])+o[1]+'</button>').join('')+'</div></nav>'
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
   tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
@@ -3513,7 +3538,7 @@ function guidePlacer(){const g=guideActif();if(!g)return;const el=document.query
   const r=el.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:Math.min(r.height+10,innerHeight*.6)+'px'});
   const bas=r.top>innerHeight/2;bx.style.bottom='';bx.style.top=(bas?Math.max(8,r.top-bx.offsetHeight-12):Math.min(innerHeight-bx.offsetHeight-80,r.bottom+12))+'px'}
 /* ce qu'on n'a pas encore appris, une chose à la fois, pendant la première saison (désactivable dans ⚙) */
-const APPRENDRE=[['fiche','Touchez le portrait d\'un joueur : sa carte dit tout de lui.',['fiche'],'<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>'],
+const APPRENDRE=[['fiche','Touchez le portrait d\'un joueur : sa carte dit tout de lui. Le bouton vous emmène à l\'Équipe.',['fiche'],'<button class="discret" data-act="sous" data-v="vestiaire:equipe">Voir l\'équipe</button>'],
   ['chances','Touchez « Vos chances » : je rejoue le match des centaines de fois pour vous.',['prono'],'<button class="discret" data-act="prono">Voir</button>'],
   ['plan','Changez de plan : chaque couleur bat les deux que montrent ses flèches.',['roueC','tactique'],''],
   ['entr','Jetez un œil à l\'entraînement : « Conseillé » s\'occupe de tout.',['sous:vestiaire:entr','entrMode','entr'],'<button class="discret" data-act="sous" data-v="vestiaire:entr">Voir</button>'],
@@ -3522,7 +3547,13 @@ const APPRENDRE=[['fiche','Touchez le portrait d\'un joueur : sa carte dit tout 
   ['pourquoi','Dans la gazette, la page « Pourquoi ? » explique chaque résultat.',['vue:gazette','pageG'],'']];
 function aApprendre(){if((!S)||!conseilsBarnabus2()||(S.saison||1)>1||S.guide)return null;const G=gestesAppris();
   return APPRENDRE.find(([k,,gestes])=>!G.has('appris:'+k)&&!gestes.some(x=>G.has(x))&&(k!=='marche'||ouvertL('marche'))&&(k!=='staff'||ouvertL('staff'))&&(k!=='entr'||ouvertL('entr')))||null}
-function action(b,ev){try{if(S&&b&&b.dataset&&b.dataset.act)noterGeste(b.dataset.act,b.dataset.v);return action0(b,ev)}catch(e){console.error(e);signalerPanne(e,'bouton '+(b&&b.dataset&&b.dataset.act||''))}}
+function action(b,ev){try{if(S&&b&&b.dataset&&b.dataset.act)noterGeste(b.dataset.act,b.dataset.v);
+  /* 18/12 (retouches) : un bouton du courrier qui mène ailleurs ferme le courrier ; un bouton qui règle quelque chose laisse « Fait : … » */
+  const cr=S&&courrierVu&&b&&b.closest&&b.closest('.courrier')&&b.dataset&&b.dataset.act,trace=cr?crTrace(cr,b):null;
+  if(cr&&CR_NAV.has(cr))fermerCourrier();
+  const r=action0(b,ev);
+  if(trace){const c=cleCr();crFaits=crFaits.filter(x=>x.c===c&&x.t!==trace).concat([{c,t:trace}]).slice(-4)}
+  return r}catch(e){console.error(e);signalerPanne(e,'bouton '+(b&&b.dataset&&b.dataset.act||''))}}
 function action0(b,ev){
   const act=b.dataset.act,v=b.dataset.v,id=Number(b.dataset.id);const moi=S&&moiT();
   /* en ligue, ce qui touche à la caisse ou à l'effectif passe par le serveur */

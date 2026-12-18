@@ -325,6 +325,22 @@ async def main():
         verifier(await pg.locator('.courrier .carnet-barnabus').count() == 1 and 'Content de vous revoir' in await txt(), 'carnet de Barnabus affiché au retour, dans la boîte aux lettres')
         await pg.screenshot(path=SORTIE + '/ecran_barnabus.png')
         await clic('[data-act="carnetLu"]'); await pg.wait_for_timeout(200); verifier(await pg.locator('.carnet-barnabus').count() == 0, 'carnet rangé après « Merci Barnabus »'); await fermer_boite()
+        # 18/12 (retouches) : les boutons des conseils de Barnabus, dans le courrier, en ligue : « Appliquer » règle et laisse « Fait : … », les autres ferment le courrier et mènent ailleurs
+        await pg.evaluate("()=>{const l=leviersPronostic(S,S.choix,40);if(l&&l.leviers[0]){l.leviers[0].dv=Math.max(l.leviers[0].dv,.05);l.leviers[0].app=l.leviers[0].app||{tactique:'mur'}}leviersCache={cle:clePronostic(),r:l,calcul:false};sous.vestiaire='match';rendre()}"); await pg.wait_for_timeout(200)
+        await ouvrir_boite()
+        if await pg.locator('.courrier [data-act="levier"]').count():
+            av = await pg.evaluate("JSON.stringify(S.choix)")
+            await pg.locator('.courrier [data-act="levier"]').first.click(); await pg.wait_for_timeout(800)
+            verifier(await pg.locator('.courrier li.fait').count() >= 1 and await pg.evaluate("JSON.stringify(S.choix)") != av, 'courrier en ligue : « Appliquer » règle le match et laisse « Fait : … »')
+            o = await pg.evaluate("__B.ordres.filter(x=>x.club_index===0).sort((a,b)=>a.journee-b.journee).pop().contenu")
+            ch = await pg.evaluate("[S.choix.tactique,S.choix.consigne]")
+            verifier(o['tactique'] == ch[0] and o['consigne'] == ch[1], 'courrier en ligue : le réglage appliqué part au serveur ' + str([o.get('tactique'), o.get('consigne')]) + ' / ' + str(ch))
+        else: verifier(False, 'courrier en ligue : un conseil « Appliquer » attendu')
+        nav = await pg.evaluate("(()=>{const b=[...document.querySelectorAll('.courrier [data-act]')].find(b=>['sous','vue','vue-club'].includes(b.dataset.act));return b?b.dataset.act+'|'+b.dataset.v:''})()")
+        if nav:
+            a0, v0 = nav.split('|'); await pg.locator('.courrier [data-act="%s"][data-v="%s"]' % (a0, v0)).first.click(); await pg.wait_for_timeout(300)
+            verifier(await pg.locator('.courrier').count() == 0 and not await pg.evaluate("courrierVu"), 'courrier en ligue : « ' + v0 + ' » ferme le courrier et mène à l\'écran')
+        await pg.evaluate("vue='vestiaire';sous.vestiaire='match';rendre()"); await fermer_boite()
         await clic('[data-act="guide"]'); await pg.wait_for_timeout(200); await pg.locator('summary:has-text("Volume")').click(); await pg.fill('[data-vol="volM"]', '40'); await pg.wait_for_timeout(100); verifier(await pg.evaluate("Son.reg.volM") == 40, 'volume de la musique réglable'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await clic('[data-act="vue"][data-v="ligue"]'); await clic('[data-act="vue"][data-v="marche"]'); await clic('[data-l="sortirClub"]')
         await clic('[data-l="onglet"][data-v="matchs"]')
