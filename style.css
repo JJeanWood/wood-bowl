@@ -3057,3 +3057,55 @@ html.fx-off .slot.enclenche .dq-r,html.fx-off .slot.enclenche .slot-b{animation:
 @keyframes etinc{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 html.fx-off .etincelle{display:none}html.fx-off .m-roue .mr-n.enclenche{animation:none}
 @media (prefers-reduced-motion:reduce){.etincelle{display:none}.m-roue .mr-n.enclenche,.slot.aspire .slot-b,.m-roue .mr-n.aspire{animation:none;transform:none}}
+
+/* ===== 18/12 · ERGONOMIE, étape 1 (labo10/ergonomie_mise_en_oeuvre.md) ===== */
+/* en-tête sur une ligne (≈ 56 px) */
+.entete.e1{padding:6px 0 8px;gap:0;flex-direction:row}
+.entete.e1 .l1{width:100%;gap:8px}
+.entete.e1 .l1 .logo-btn{flex:0 0 44px;max-width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0}
+.entete.e1 .logo-mini{width:36px;height:36px;border-radius:8px;display:block}
+.entete.e1 .e1-id{flex:1 1 auto;min-width:0}
+.entete.e1 h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entete.e1 .sous{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entete.e1 .droite{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.entete.e1 .bourse b{font-size:17px}.entete.e1 .bourse small{font-size:10.5px;display:block}
+.entete.e1 .icone{width:44px;height:44px}
+/* barre « Jouer » ramenée à ~64 px, avec vos chances dans le bouton */
+.barre-jouer{padding:4px 12px 6px}
+.barre-jouer .gros.jouer-p,button.gros.jouer-p{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;min-height:54px;margin-top:0;text-align:left}
+.gros.jouer-p .j-t{display:block;min-width:0;font-size:19px;line-height:1.1}
+.gros.jouer-p .j-t .pret-res{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.gros.jouer-p .j-pct{flex:0 0 auto;text-align:right;line-height:1}
+.gros.jouer-p .j-pct b{display:block;font-size:24px}
+.gros.jouer-p .j-pct small{display:block;font-size:11px;font-style:normal;text-transform:none;letter-spacing:0;opacity:.9}
+.lg-prochain .j-pct{display:inline-flex;gap:6px;align-items:baseline;margin-left:6px}.lg-prochain .j-pct b{font-size:18px;color:var(--or)}
+/* le carnet replié en une ligne */
+.carnet.c1{padding-top:8px;padding-bottom:8px}
+.carnet.c1 .carnet-t{align-items:center;gap:8px}
+.carnet.c1 .carnet-t img{width:32px;height:32px}
+.carnet.c1 .carnet-t small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13.5px}
+.carnet.c1 .c1-plus{min-height:44px;padding:0 6px}
+.carnet .coach{min-height:44px}
+/* consigne et prime courtes */
+.m-prime1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.m-prime1 .t{margin:0;flex:0 0 auto}
+.m-prime1 .seg{flex:1 1 220px;margin:0}
+.m-cons .effet .qm{display:inline-grid;place-items:center;min-width:28px;min-height:28px;padding:8px;margin:-8px 0;box-sizing:content-box;background-clip:content-box}
+/* vos chances : une ligne et la barre */
+.vos-chances.c1{padding:4px 0}
+.vos-chances.c1 .ch-l{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer}
+.vos-chances.c1 .score-moy{text-decoration:underline;text-underline-offset:3px}
+/* cibles tactiles ≥ 44 px */
+.m-plan .t .lien.petit,.m-plan-c .t .lien{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:-14px 0}
+details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.lj .ordre button,.ordre button{min-width:44px;min-height:44px}
+.classement td .lien,table .lien[data-act="club"]{display:inline-flex;align-items:center;min-height:44px}
+.gz-nav button{min-height:44px}
+/* fin de gazette : préparer le prochain match */
+.gz-preparer{display:block;width:100%;margin:12px 0 2px;min-height:48px;background:#1d1b18;color:#efe7d2;border:0;border-radius:4px;font-family:var(--etroit);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+/* ligue : les résultats en lignes */
+.lg-match.l1{padding:0}
+.lg-match.l1 .lg-match-tete{min-height:48px;position:relative}
+.lg-match.l1 .lg-match-tete .m-chev{position:absolute;right:10px;font-style:normal;opacity:.6}
+.lg-match.l1 .lg-recit{padding:0 12px 10px}
+.rj-b{position:relative}.rj-b::after{content:'';position:absolute;inset:-8px}

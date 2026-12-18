@@ -269,6 +269,8 @@ async def main():
         verifier('journée 1' in await txt() and await pg.locator('.lg-match').count() == 4, 'onglet « Les matchs » : les 4 matchs de la journée')
         await clic('[data-l="edition"][data-v="1"]'); verifier('match amical' in await txt(), 'le match amical dans « Les matchs »')
         await clic('.lg-match-tete'); await pg.wait_for_timeout(200)
+        verifier(await pg.locator('.lg-recit .minute').count() == 0 and await pg.locator('[data-l="edRecit"]').count() == 1, 'résultat en ligne : titre et chapeau, le récit entier sur demande (ergonomie 18/12)')
+        await clic('[data-l="edRecit"]'); await pg.wait_for_timeout(200)
         verifier(await pg.locator('.lg-recit p').count() >= 3 and 'du match' in await txt(), 'récit complet d\'un autre match')
         await pg.screenshot(path=SORTIE + '/ecran_matchs.png', full_page=True)
         await clic('[data-l="onglet"][data-v="matchs"]')

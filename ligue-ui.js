@@ -698,8 +698,8 @@ window.LigueSolo={
   habiller(html){
     if((typeof LG.accueil==='number'))html+=accueilHTML();
     /* 15/12 : dans la barre fixée en bas de l'écran, une version courte (une ligne + le bouton), pour ne pas cacher l'écran */
-    html=html.replace(/<div class="barre-jouer">([\s\S]*?)<button class="gros" data-act="jouer">[^<]*(?:<small[^>]*>[^<]*<\/small>)?<\/button><\/div>/g,(m,avant)=>avant.trim()?'<div class="barre-jouer lg-barre">'+avant+barreValider('preparation')+'</div>':m);
-    return html.replace(/<div class="barre-jouer">(<button class="gros" data-act="jouer">[^<]*(?:<small[^>]*>[^<]*<\/small>)?<\/button>)<\/div>/g,'$1').replace(/<button class="gros" data-act="jouer">[^<]*(?:<small[^>]*>[^<]*<\/small>)?<\/button>/g,'<div class="panneau lg-prochain"><b>'+(LG.L.phase==='pause'?'Ligue en pause':(modeValid()?'Coup d\'envoi au plus tard : ':'Coup d\'envoi : ')+quand((LG.L.etat.horaires||{}).match))+'</b>'+(typeof resumePret==='function'?resumePret():'')+'<p class="note">Vos réglages sont enregistrés à chaque changement. '+(modeValid()?'Le match se joue dès que tout le monde est prêt, ou à cette heure-là.':'Le match se joue tout seul à l\'heure dite, pour tout le monde en même temps.')+'</p></div>'+blocValider('preparation'))
+    html=html.replace(/<div class="barre-jouer">([\s\S]*?)<button class="gros[^"]*" data-act="jouer">[\s\S]*?<\/button><\/div>/g,(m,avant)=>avant.trim()?'<div class="barre-jouer lg-barre">'+avant+barreValider('preparation')+'</div>':m);
+    return html.replace(/<div class="barre-jouer">(<button class="gros[^"]*" data-act="jouer">[\s\S]*?<\/button>)<\/div>/g,'$1').replace(/<button class="gros[^"]*" data-act="jouer">[\s\S]*?<\/button>/g,'<div class="panneau lg-prochain"><b>'+(LG.L.phase==='pause'?'Ligue en pause':(modeValid()?'Coup d\'envoi au plus tard : ':'Coup d\'envoi : ')+quand((LG.L.etat.horaires||{}).match))+'</b>'+(typeof resumePret==='function'?resumePret():'')+(typeof pctJouer==='function'?pctJouer():'')+'<p class="note">Vos réglages sont enregistrés à chaque changement. '+(modeValid()?'Le match se joue dès que tout le monde est prêt, ou à cette heure-là.':'Le match se joue tout seul à l\'heure dite, pour tout le monde en même temps.')+'</p></div>'+blocValider('preparation'))
       .replace(/<button class="gros" data-act="lancer"[^>]*>[^<]*<\/button>/g,'<div class="panneau lg-prochain"><b>Reprise : '+quand((LG.L.etat.horaires||{}).reprise)+'</b><p class="note">La nouvelle saison démarre toute seule à cette date, pour tout le monde.</p></div>'+blocValider('inter'));
   },
   synchroniser:()=>synchroniser(false),
@@ -809,8 +809,10 @@ function vueMatchs(){
   const k=Math.min(Math.max(LG.edK||0,0),Ls.length-1),C=Ls[k],moi=monEquipe();
   let h=blocTribune()+'<div class="panneau lg-journees"><button class="discret" data-l="edition" data-v="'+(k+1)+'"'+(k>=Ls.length-1?' disabled':'')+'>‹ Avant</button><b>Saison '+C.saison+' · '+(C.amical?'match amical':'journée '+C.jour)+'</b><button class="discret" data-l="edition" data-v="'+(k-1)+'"'+(k<=0?' disabled':'')+'>Après ›</button></div>';
   C.matchs.forEach((m,i)=>{const ouvert=LG.edMatch===C.saison+'-'+C.jour+'-'+i,mien=moi&&(m.dom===moi.id||m.ext===moi.id);
-    h+='<div class="panneau lg-match'+(mien?' moi':'')+'"><button class="lg-match-tete" data-l="edMatch" data-v="'+C.saison+'-'+C.jour+'-'+i+'" aria-expanded="'+ouvert+'"><span>'+esc(m.nomDom)+'</span><b>'+m.score[0]+' – '+m.score[1]+'</b><span>'+esc(m.nomExt)+'</span></button>';
-    if(ouvert)h+='<div class="lg-recit"><h3>'+esc(m.titre||'')+'</h3>'+(m.chapo?'<p class="chapo"><b>'+esc(m.chapo)+'</b></p>':'')+(m.paras||[]).map(p=>'<p>'+(p.m?'<span class="minute">'+esc(String(p.m))+'</span> ':'')+esc(p.t)+'</p>').join('')
+    /* 18/12 (ergonomie, étape 1) : les résultats en lignes ; un toucher montre le titre, le chapeau et l'homme du match ; le récit entier (la gazette le raconte) reste derrière « Tout le récit » */
+    const cle=C.saison+'-'+C.jour+'-'+i,tout=LG.edRecit===cle;
+    h+='<div class="panneau lg-match l1'+(mien?' moi':'')+'"><button class="lg-match-tete" data-l="edMatch" data-v="'+cle+'" aria-expanded="'+ouvert+'"><span>'+esc(m.nomDom)+'</span><b>'+m.score[0]+' – '+m.score[1]+'</b><span>'+esc(m.nomExt)+'</span><i class="m-chev">'+(ouvert?'▴':'▾')+'</i></button>';
+    if(ouvert)h+='<div class="lg-recit"><h3>'+esc(m.titre||'')+'</h3>'+(m.chapo?'<p class="chapo"><b>'+esc(m.chapo)+'</b></p>':'')+(tout?(m.paras||[]).map(p=>'<p>'+(p.m?'<span class="minute">'+esc(String(p.m))+'</span> ':'')+esc(p.t)+'</p>').join(''):((m.paras||[]).length?'<div class="ligne-boutons"><button class="discret" data-l="edRecit" data-v="'+cle+'">Tout le récit ('+pl((m.paras||[]).length,'action')+')</button>'+(mien?'<button class="discret or" data-l="avis" data-v="gazette">Lire dans la gazette</button>':'')+'</div>':''))
       +(m.homme?'<p class="note"><b>'+(m.homme.f?'Femme':'Homme')+' du match :</b> '+esc(m.homme.nom||'')+(m.homme.club?' ('+esc(m.homme.club)+(m.homme.note?', '+String(m.homme.note).replace('.',',')+' sur 10':'')+')':'')+'</p>':'')+(m.public?'<p class="note">'+Number(m.public).toLocaleString('fr-FR')+' spectateurs.</p>':'')+'</div>';
     if(k===0)h+=reactionsMatch(C,i,m,mien);
     h+='</div>'});
@@ -1061,7 +1063,8 @@ document.addEventListener('click',ev=>{
     case'lancer':demander('Passer à l\'étape suivante ?','Tout ce qui n\'a pas été réglé par les joueurs absents sera joué en pilote automatique. C\'est irréversible.','Oui, maintenant',()=>{faire({action:'lancer',ligue:L.id})});break;
     case'guideLu':marquerGuide();break;
     case'edition':LG.edK=Number(v);LG.edMatch=null;break;
-    case'edMatch':LG.edMatch=LG.edMatch===v?null:v;break;
+    case'edMatch':LG.edMatch=LG.edMatch===v?null:v;LG.edRecit=null;break;
+    case'edRecit':LG.edRecit=LG.edRecit===v?null:v;break;
     case'avisOk':marquerVu(b.dataset.k);break;
     case'avis':{const k=b.dataset.k;if(k&&k[0]==='g')marquerVu(k);if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break}
     case'pause':faire({action:'pause',ligue:L.id});return;
