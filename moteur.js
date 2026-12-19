@@ -166,7 +166,7 @@ const BANC_MAX=4,RESERVE_MAX=4;
 function rangerReserve(T){if(!T||!T.joueurs)return[];const out=[];
   T.joueurs.forEach(p=>{if(p.reserve&&(p.titulaire||p.mort||p.temp||p.pret||p.mercenaire||p.krom))delete p.reserve});
   let R0=T.joueurs.filter(p=>p.reserve);while(R0.length>RESERVE_MAX){delete R0.pop().reserve}
-  const banc=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom&&!p.titulaire&&!p.reserve&&dispo(p));
+  const banc=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom&&!p.titulaire&&!p.reserve); /* 19/12 (Juju) : les blessés et suspendus du banc comptent dans ses 4 places */
   while(banc.length>BANC_MAX&&R0.length<RESERVE_MAX){const p=banc.pop();p.reserve=true;delete p.auBanc;R0.push(p);out.push(p)}
   return out}
 /* LABO (13/12, idée de Juju) : les rats ne prennent qu'une demi-place sur le terrain (jusqu'à 12 rats en jeu),

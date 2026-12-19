@@ -2256,7 +2256,7 @@ function ongletEquipe(){
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';
   else if(places(jeu)<NB_TIT-EPS_PL&&S.phase!=='inter')h+='<p class="compo-msg doux">'+(NB_TIT-places(jeu)<1-EPS_PL?'Une demi-place vide (assez pour un rat)':pl(Math.round((NB_TIT-places(jeu))*2)/2,'place vide','places vides').replace('.',','))+' : au coup d\'envoi, '+(banc.length?entrantsAuto(moi):'des stagiaires compléteront.')+'</p>';
   compoMsg='';
-  h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée, '+BANC_MAX+' au plus</small> <b class="'+(banc.length<=BANC_MAX?'ok':'')+'">'+banc.length+' / '+BANC_MAX+'</b></div>'
+  h+='<div class="zone zone-banc"><div class="zone-t">Banc <small>dans l\'ordre d\'entrée, '+BANC_MAX+' au plus</small> <b class="'+(banc.length+out.filter(p=>!p.titulaire).length<=BANC_MAX?'ok':'')+'">'+(banc.length+out.filter(p=>!p.titulaire).length)+' / '+BANC_MAX+'</b></div>'
     +(banc.length||out.length?banc.map((p,i)=>ligneCompo(p,'banc',i+1)).join('')+out.map(p=>ligneCompo(p,'banc',0)).join(''):'<p class="zone-vide">Personne sur le banc.</p>')+'</div>';
   h+='<div class="zone zone-reserve"><div class="zone-t">Réserve '+qm('La réserve ('+RESERVE_MAX+' au plus) ne joue pas le match et n\'entre jamais en remplacement : seul le banc remplace. Elle n\'apporte aucun bonus d\'équipe, mais s\'entraîne avec tout le monde et touche son salaire. Trop longtemps sans jouer, un joueur râle.')+' <b class="ok">'+rsv.length+' / '+RESERVE_MAX+'</b></div>'
     +(rsv.length?rsv.map(p=>ligneCompo(p,'reserve',0)).join(''):'<p class="zone-vide">Personne en réserve. Votre effectif peut monter à '+MAX_EFFECTIF+' joueurs : glissez ici un remplaçant, ou recrutez.</p>')+'</div>';
@@ -3029,7 +3029,7 @@ function mettreReserve(T,p){if(!p||p.temp||p.pret||p.mercenaire||p.krom||(p.rese
   if(T.joueurs.filter(x=>x.reserve&&!x.titulaire).length>=RESERVE_MAX){compoMsg='Réserve complète ('+RESERVE_MAX+' au plus) : remontez d\'abord un joueur au banc.';return false}
   p.titulaire=false;delete p.auBanc;p.reserve=true;return true}
 function sortirReserve(T,p){if(!p||!p.reserve)return false;
-  if(T.joueurs.filter(x=>!x.titulaire&&!x.reserve&&!x.temp&&!x.mort&&dispo(x)).length>=BANC_MAX&&dispo(p)){compoMsg='Banc complet ('+BANC_MAX+' au plus) : glissez ce joueur sur un remplaçant pour les échanger, ou descendez-en un en réserve.';return false}
+  if(T.joueurs.filter(x=>!x.titulaire&&!x.reserve&&!x.temp&&!x.mort).length>=BANC_MAX){compoMsg='Banc complet ('+BANC_MAX+' au plus) : glissez ce joueur sur un remplaçant pour les échanger, ou descendez-en un en réserve.';return false}
   delete p.reserve;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreBanc(T,p){if(!p||!p.titulaire)return false;p.titulaire=false;p.auBanc=true;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreJeu(T,p){if(!p||!dispo(p)||p.titulaire)return false;
