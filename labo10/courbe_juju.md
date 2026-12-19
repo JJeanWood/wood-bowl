@@ -126,4 +126,4 @@ L'entraîneur adjoint (×2 à l'entraînement) est bien posé pour la saison 2. 
   - jamais plus cher que le prix normal ;
   - les offres sont visibles dans l'appli et ferment après la 3e journée ;
   - jamais de foire dans une ligue neuve.
-- **Toute la suite de tests** : voir le rapport de livraison.
+- **Toute la suite** (`tous_les_tests.sh` avec le vrai fichier du 18/12) : **31 tests sur 31 réussis**, dont `bascule` (rien de perdu, aucune note baissée), `foire`, `solo` strict, `plateau` et `ecrans`. `test_infra` a été rendu robuste : une buvette peut changer de niveau en cours de saison.
