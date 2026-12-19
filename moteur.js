@@ -297,13 +297,13 @@ const etoilesPot=m=>m<=CAP_K.etoiles[0]?1:m<=CAP_K.etoiles[1]?2:m<=CAP_K.etoiles
    et de la hauteur déjà atteinte : plus une note est haute, moins il reste à gagner (× (100 − note) / CAP_K.tete, au moins × CAP_K.teteMin).
    Les joueurs d'avant (sans p.capV2) sont relevés une fois par releverPlafonds : + CAP_K.migr selon l'âge, même réduction en hauteur, sans toucher aux notes.
    Mesures : labo10/progression.md, labo10/mesure_cadres.js. */
-const CAP_K={max:95,tiers:[[16,24,20],[30,40,45],[40,50,25],[50,60,10]],jeune:6,vedette:8,tete:70,teteMin:.5,
+const CAP_K={max:95,tiers:[[16,24,20],[30,40,45],[40,50,25],[50,60,10]],jeune:6,vedette:8,tete:70,teteMin:.5,ligue:20,
   age:[[22,1],[25,1],[27,.85],[29,.6],[99,.4]],migr:[[22,28],[25,22],[27,16],[29,8],[99,3]],etoiles:[11,18,24,30],valeur:6};
 const horsEchelle=p=>!!(p&&(p.leg||p.divin||p.mythe||p.krom));
 const capMax=p=>horsEchelle(p)?99:CAP_K.max;
 const freinHaut=x=>clamp((100-x)/CAP_K.tete,CAP_K.teteMin,1);
 const parAge=(L,a)=>(L.find(x=>(a||25)<=x[0])||L[L.length-1])[1];
-function margeTiree(p,opts){const t=wpick(CAP_K.tiers,x=>x[2]);return ri(t[0],t[1])+(p.trait==='vedette'?CAP_K.vedette:0)+(opts&&opts.jeune?CAP_K.jeune:0)}
+function margeTiree(p,opts){const t=wpick(CAP_K.tiers,x=>x[2]);return ri(t[0],t[1])+(p.trait==='vedette'?CAP_K.vedette:0)+(opts&&opts.jeune?CAP_K.jeune:0)+(_S&&_S.multi?CAP_K.ligue:0)} /* 19/12 (courbe de Juju) : en ligue, CAP_K.ligue de marge en plus (une ligue monte de ≈ 30 points en 5 saisons) */
 function poserPlafonds(p,mg){const ka=parAge(CAP_K.age,p.age);p.cap=p.cap||{};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+Math.round(mg*ka*freinHaut(p[k]))+ri(-3,3),p[k],Math.max(p[k],capMax(p)))});p.capV2=1}
 /* un joueur normal ne dépasse jamais CAP_K.max de plafond (une note déjà plus haute n'est pas retouchée : elle ne monte plus) */
 function bornerJoueur(p){if(!p||!p.cap||horsEchelle(p))return;STATS.forEach(k=>{const m=Math.max(p[k]||0,CAP_K.max);if((p.cap[k]||0)>m)p.cap[k]=m})}
@@ -1042,7 +1042,7 @@ const FATIGUE={match:14,nain:12,recup:12};
    - PROG_K.base (vitesse de progression) et PROG_K.frein (plus une note est haute, plus elle monte lentement : c'est aussi ce qui permet aux
      derniers de rattraper les premiers) ; PROG_K.solo garde le solo à son rythme.
    Le solo n'utilise pas l'échelle ancrée : ses divisions font la montée (noteMediane). */
-const ECHELLE_K={depart:-7,ancre:-5,pas:2.5,plafond:70,loterie:[-4,10,20,25],joker:0,curieux:-8,espoir:-14,pepite:12,pepiteMax:85};
+const ECHELLE_K={depart:-7,ancre:-5,pas:4,plafond:74,loterie:[-4,10,20,25],joker:0,curieux:-8,espoir:-14,pepite:12,pepiteMax:85};
 /* de combien l'échelle s'est déplacée n saisons après son ancrage a0 : elle va vers ECHELLE_K.plafond d'au plus ECHELLE_K.pas par saison, puis n'en bouge plus.
    Une ligue neuve monte (45 → 70 en 10 saisons) ; une ligue ancrée au-dessus du plafond (la vraie ligue, vers 75) redescend doucement vers lui :
    ce sont les ARRIVÉES qui se calent, aucune note de joueur ne baisse. */
@@ -1063,15 +1063,19 @@ function calerNote(p,cible){for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++
 /* 19/12 (cap à long terme) : base 1,6 → PROG_K.base en ligue (montée progressive sur 10-15 saisons au lieu de 3) ; le solo a sa propre base PROG_K.solo (2,56 = 1,6 × 1,6 d'avant : même rythme) ;
    PROG_K.haut remplacé par PROG_K.frein = [a, m] : une note v progresse × (100 − v) / a, au plus × 1, au moins × m (avec [25, ,25] : jusqu'à 75 → ×1,
    80 → ×0,8, 85 → ×0,6, 90 → ×0,4, 94 et plus → ×0,25). Le haut de l'échelle se mérite, et les clubs déjà forts progressent moins vite que ceux qui reviennent. */
-const PROG_K={on:true,base:.4,ref:9,max:4,solo:2.56,frein:[25,.25],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
-const freinProg=v=>clamp((100-v)/PROG_K.frein[0],PROG_K.frein[1],1);
+/* 19/12 (courbe de Juju) : PROG_K.frein devient une table de paliers [note, ×] (interpolée entre deux paliers) : ×1 sous 80, net ralentissement
+   au-dessus de 80, plus fort au-dessus de 90 ; et PROG_K.ages une table [âge, ×] (jeune ×, pic, puis de plus en plus lent avec l'âge). */
+const PROG_K={on:true,base:.5,ref:9,max:4,solo:2.56,frein:[[80,1],[83,.7],[87,.45],[91,.27],[95,.12]],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,parrain:1.2,
+  ages:[[22,1.25],[27,1],[29,.85],[31,.6],[99,.45]]};
+const interpK=(L,x)=>{if(x<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(x<=L[i][0]){const[a,u]=L[i-1],[b,w]=L[i];return u+(w-u)*(x-a)/(b-a)}return L[L.length-1][1]};
+const freinProg=v=>interpK(PROG_K.frein,v);
 /* le gain attendu d'une séance (sans le parrain, tiré au hasard) */
 function attenteEntr(T,p,k,reste,g){const K=PROG_K;if(reste<=0)return 0;
   let e=(_S&&!_S.multi&&!_S.enLigue?K.solo:K.base)*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0); /* 19/12 : PROG_K.solo = la base du solo (avant : 1,6 × 1,6) */
   if(k!=='sp')e*=freinProg(p[k]||0);
   if(ph==='formation'&&p.age&&p.age<=22)e*=K.formation;else if(ph==='vitrine')e*=K.vitrine;
   if(p.trait==='vedette')e*=K.vedette;if(p.race==='humain')e*=K.humain;if(p.mentore>0)e*=K.mentore;if(loiAct()==='jeunes'&&p.age<23)e*=K.loiJeunes;
-  if(a<=22)e*=K.jeune;else if(a>=30)e*=K.age30;else if(a>=28)e*=K.age28;
+  e*=parAge(K.ages,a);
   return e}
 function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=PROG_K;
   let e=attenteEntr(T,p,k,reste,g),mentor=null;const a=(p.age||25)-(p.ami?3:0);
@@ -3373,7 +3377,8 @@ function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[
   R.regle6=S.saison;reveilKrom(S)}
 /* la mise à jour passe pendant l'intersaison, après une remise à l'ancienne (le Casque seul, au premier) : on donne les pièces des autres titres,
    et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
-function completerIntersaison(S){if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
+function completerIntersaison(S){if(S&&S.teams&&typeof foireRentree==='function')try{foireRentree(S)}catch(e){} /* 19/12 : la grande foire de la relève (une fois, ligue déjà commencée) */
+  if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
   if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion};
   R.regle6=S.saison;const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);
   titresSaison(S).forEach(x=>{if(x.k==='premier')return; /* déjà servi par l'ancienne règle */donnerPieceTitre(S,R,x.k,x.T,h)});

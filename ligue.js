@@ -256,7 +256,7 @@ function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.
   return p}
 function marchePrive(S,T){
   const g=G(S,T),an=g.annonce;delete g.annonce;
-  const n=nbPrives(S,T)+(an?1:0);const out=[];
+  const n=nbPrives(S,T)+(an?1:0);const out=[];const foire=foireOuverte(S)?(g.marcheP||[]).filter(p=>p.foire):[]; /* 19/12 : les offres de la foire restent jusqu'à sa fermeture */
   for(let i=0;i<n;i++){const vise=an&&i<2&&R()<(an.niv>1?.95:.75);out.push(offrePrivee(S,T,vise,an))}
   /* LABO (07/12) : une légende peut frapper à la porte d'un seul club, en offre privée (pas d'enchère : les plus riches ne les raflent pas toutes).
      Pas avant la mi-saison de la première année. Chance de base 2,5 % par journée et par club ; ×1,5 pour un club de la moitié basse du classement ;
@@ -264,10 +264,38 @@ function marchePrive(S,T){
   {const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
     if(S.reglages&&S.reglages.legendes!==false&&tard){const nL=T.joueurs.filter(q=>q.leg&&!q.mort&&!q.ami).length /* les légendes des amis (ajoutées par le commissaire) ne comptent pas */,bas=rangDe(S,T.id)>S.teams.length/2;
       const ch=LEG_PRIVEE*(bas?1.5:1)/Math.pow(2,nL);if(R()<ch){const L=tirerLegende(S);if(L){L.prixP=Math.max(20,Math.round(valeur(L)*1.1));const v={};STATS.forEach(k=>{v[k]=L[k]});v.m=marge(L);L.vu=v;L.privee=true;out.unshift(L)}}}}
-  return out}
+  return foire.concat(out)}
 const LEG_PRIVEE=.025;
 const ANNONCE_PRIX={1:8,2:20};
 function renouvelerPrives(S){humains(S).forEach(T=>{G(S,T).marcheP=marchePrive(S,T)})}
+/* 19/12 (Juju) : LA GRANDE FOIRE DE LA RELÈVE. Un mercato de rentrée, UNE fois, pour une ligue déjà commencée (pas une ligue neuve : S.capLT)
+   à l'intersaison 1 → 2 (ou au tout début de la saison 2 si la mise à jour passe après) : chaque ami distancé par le club le plus fort reçoit
+   des offres privées de joueurs confirmés (78-86) à ses postes les plus faibles, à des prix tenables avec SA caisse (jamais plus que le prix normal).
+   Plus l'écart est grand, plus il y a d'offres. Le club de tête n'en reçoit aucune. Il faut payer et choisir : pas un cadeau.
+   Les offres restent ouvertes pendant l'intersaison et les FOIRE_K.jours premières journées. Mesures : labo10/courbe_juju.md. */
+const FOIRE_K={seuil:2,parEcart:1.8,min:2,max:6,notes:[78,86],vise:[-1,3],reste:40,achats:.6,prixMin:8,prixMax:.9,jours:3};
+const meilleurs6=T=>{const L=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom).map(p=>notePoste(p)).sort((a,b)=>b-a).slice(0,6);return L.length?L.reduce((a,b)=>a+b,0)/L.length:0};
+const foireOuverte=S=>!!(S&&S.foire&&(S.phase==='inter'||(S.saison===S.foire.s&&(S.jour||0)<FOIRE_K.jours)));
+function foireRentree(S){if(!S||!S.multi||S.capLT||S.foire)return null;
+  const avant=S.phase==='inter'&&S.saison===1,debut=S.phase==='saison'&&S.saison===2&&!(S.jour>0);if(!avant&&!debut)return null;
+  const H=humains(S);if(H.length<2)return null;const niv=H.map(T=>({T,m:meilleurs6(T)})).sort((a,b)=>b.m-a.m);const tete=niv[0].m;
+  S.foire={s:avant?2:S.saison,tete:Math.round(tete*10)/10,clubs:{}};
+  niv.forEach(({T,m},rang)=>{const ecart=tete-m;if(rang===0||ecart<FOIRE_K.seuil)return;
+    const n=clamp(Math.round(ecart/FOIRE_K.parEcart)+1,FOIRE_K.min,FOIRE_K.max);
+    /* les postes les plus faibles parmi ses six meilleurs */
+    const six=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom).sort((a,b)=>notePoste(b)-notePoste(a)).slice(0,6).sort((a,b)=>notePoste(a)-notePoste(b));
+    const budget=Math.max(0,(T.or||0)-FOIRE_K.reste),k=Math.max(1,Math.ceil(n*FOIRE_K.achats));const L=[];
+    for(let i=0;i<n;i++){const po=(six[i%Math.max(1,six.length)]||{}).poste||posteAuHasard();
+      const cible=clamp(Math.round(tete+ri(FOIRE_K.vise[0],FOIRE_K.vise[1])),FOIRE_K.notes[0],FOIRE_K.notes[1]);
+      const p=nouveauJoueur(S,po==='Pilier'?'mastodonte':pick(RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r))),bonusPourNote(po,cible),{poste:po});
+      p.age=ri(22,28);calerNote(p,cible);poserPlafonds(p,margeTiree(p));p.sal=salaire(p);
+      const normal=prixPrive(T,p,S);p.prixP=Math.max(FOIRE_K.prixMin,Math.min(Math.round(normal*FOIRE_K.prixMax),Math.round(budget/k*(.9+.2*R()))));
+      const v={};STATS.forEach(x=>{v[x]=p[x]});v.m=marge(p);p.vu=v;p.foire=S.foire.s;L.push(p)}
+    const g=G(S,T);g.marcheP=L.concat((g.marcheP||[]).filter(p=>!p.foire));S.foire.clubs[T.id]=L.length;
+    (g.lignesGaz=g.lignesGaz||[]).push('LA GRANDE FOIRE DE LA RELÈVE : les maquignons du Wood Bowl ont planté leurs tréteaux devant votre stade. '+L.length+' joueurs confirmés (entre '+Math.min(...L.map(p=>notePoste(p)))+' et '+Math.max(...L.map(p=>notePoste(p)))+' au poste) vous attendent dans vos offres privées, à des prix pensés pour votre caisse. Ils ne repasseront pas : la foire plie bagage après la '+FOIRE_K.jours+'e journée.')});
+  const nb=Object.keys(S.foire.clubs).length;
+  if(nb&&typeof ligueNews==='function')ligueNews(S,'LA GRANDE FOIRE DE LA RELÈVE s\'installe pour la rentrée : '+nb+' club'+(nb>1?'s':'')+' reçoi'+(nb>1?'vent':'t')+' des offres de joueurs confirmés pour revenir au niveau de la tête. Une seule fois, et seulement jusqu\'à la '+FOIRE_K.jours+'e journée.');
+  return S.foire}
 /* 18/12 : l'annonce d'un joueur mis en vente : une copie pour le marché (le vrai joueur reste dans son club jusqu'au dépouillement) */
 function annonceVente(S,T,p){const q=JSON.parse(JSON.stringify(p));['enVente','offreV','titulaire','auBanc','reserve','entr','gain','tj','impat','depart'].forEach(k=>delete q[k]);
   q.vente={club:T.id,clubNom:T.court,prix:p.enVente.prix};q.plancher=p.enVente.prix;q.vuPar={};
@@ -608,7 +636,7 @@ function vuePour(S,id){
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});
       if(g.prets&&g.prets.liste)g.prets.liste.forEach(cacher);
-      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);const fc=fourchetteChine(T,p);return{fourchette:fc,id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h,leg:p.leg,pv:p.leg?p.pv:undefined,espece:p.espece,privee:p.privee}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
+      if(g.marcheP)g.marcheP=g.marcheP.map(p=>{cacher(p);const fc=fourchetteChine(T,p);return{fourchette:fc,id:p.id,nom:p.nom,sexe:p.sexe,race:p.race,poste:p.poste,trait:p.trait,tete:p.tete,age:p.age,jeune:p.jeune,brume:p.brume,sp:p.sp,forme:p.forme,prixP:p.prixP,annonce:p.annonce,vu:p.vu,h:p.h,leg:p.leg,pv:p.leg?p.pv:undefined,espece:p.espece,privee:p.privee,foire:p.foire}});(g.deuils||[]).forEach(d=>{if(d.info&&!revele(S,'c'))delete d.info.rob})}
   });
   if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>T.joueurs.forEach(cacher));
   if(V.draft&&V.draft.vivier)V.draft.vivier.forEach(cacher);

@@ -6,10 +6,10 @@ const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gaze
   '\nreturn{nouvellePartie,courant,jouerJournee,infraBilan,infraLignes,infraDe,graine,setR:f=>{R=f},GAIN_BUV,GAIN_TRIB,STADE,migrer,nouvelleLigue,depouillerDraft,humains,vuePour,plancherDe};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else if(process.env.V)console.log('  ✓',m)};
 E.setR(E.graine(4));const S=E.nouvellePartie('Infra','nain');E.courant(S);const T=S.teams[0];T.stade={tribunes:2,buvette:1,infirmerie:2,terrain:2};T.or=500;
-let dom=0,m=0;while(!S.fini&&S.phase==='saison'){if(S.evt)S.evt=null;const j=S.jour,mm=(S.calendrier[j]||[]).find(x=>x.includes(0));if(mm){m++;if(mm[0]===0)dom++}E.jouerJournee(S);if(S.jour===j)break;if(S.fini)break}
+let dom=0,m=0,buv=0; /* 19/12 : la buvette peut monter de niveau en cours de saison (événement) : on compte au niveau du jour */while(!S.fini&&S.phase==='saison'){if(S.evt)S.evt=null;const j=S.jour,mm=(S.calendrier[j]||[]).find(x=>x.includes(0));if(mm){m++;if(mm[0]===0)dom++;buv+=E.GAIN_BUV()[T.stade.buvette||0]}E.jouerJournee(S);if(S.jour===j)break;if(S.fini)break}
 const I=E.infraDe(T,S.saison);
 ok(I.m>=m-1&&I.dom>=1,'matchs comptés ('+I.m+', dont '+I.dom+' à domicile)');
-ok(I.buvette===I.m*E.GAIN_BUV()[1],'buvette : '+I.buvette+' po = '+I.m+' matchs × '+E.GAIN_BUV()[1]);
+ok(Math.abs(I.buvette-buv)<=E.GAIN_BUV()[5],'buvette : '+I.buvette+' po ≈ '+buv+' po (niveau de chaque match)');
 ok(I.tribunes>=I.dom*E.GAIN_TRIB()[2]*.8,'tribunes : '+I.tribunes+' po de billetterie en plus');
 ok(I.terrain>0&&I.gain>I.terrain,'terrain : '+I.terrain.toFixed(1)+' points de progression en plus (sur '+I.gain+')');
 const B=E.infraBilan(S,T);

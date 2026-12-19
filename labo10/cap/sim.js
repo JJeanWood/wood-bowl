@@ -5,13 +5,14 @@
 const fs=require('fs');const dir=process.env.DIR||require('path').join(__dirname,'../..'); /* labo10/cap : DIR=dossier du jeu, FICHIER=vraie ligue (départ à l'intersaison), PK/CK/EK = réglages à l'essai (JSON) */
 const SEED=+process.argv[2]||1,NS=+process.argv[3]||10;
 const F=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
-const noms=['nouvelleLigue','depouillerDraft','depouillerMercato','jouerJournee','nouvelleSaison','appliquerAction','humains','estH','G','graine','notePoste','plancherDe','valeur','classement','effPlaces','effectifPlein','estGrandMercato','dispo','conseilEntr','MAX_EFFECTIF','RESERVE_MAX','BANC_MAX','CADRES','CAP_K','PROG_K','RATTRAPAGE_K','ESPOIRS','TERRAIN_K','STADE','STADE_IDS','ROLE_IDS','mvActifs','refMarchePoste','POSTE_IDS','ECHELLE_K','courant','remonterLegendes','completerIntersaison','releverPlafonds','migrer','minCadre','nivStade','coutStade'];
+const noms=['nouvelleLigue','depouillerDraft','depouillerMercato','jouerJournee','nouvelleSaison','appliquerAction','humains','estH','G','graine','notePoste','plancherDe','valeur','classement','effPlaces','effectifPlein','estGrandMercato','dispo','conseilEntr','MAX_EFFECTIF','RESERVE_MAX','BANC_MAX','CADRES','CAP_K','PROG_K','RATTRAPAGE_K','ESPOIRS','TERRAIN_K','STADE','STADE_IDS','ROLE_IDS','mvActifs','refMarchePoste','POSTE_IDS','ECHELLE_K','courant','remonterLegendes','completerIntersaison','releverPlafonds','migrer','meilleurs6','foireRentree','minCadre','nivStade','coutStade'];
 const E=new Function(F.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn {'+noms.map(n=>n+':typeof '+n+'!=="undefined"?'+n+':null').join(',')+',setR:f=>{R=f}};')();
 E.setR(E.graine(SEED));
 const alea=E.graine(SEED*7919+13);const pick=a=>a[Math.floor(alea()*a.length)];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
+{const V=process.env;if(V.PK)Object.assign(E.PROG_K,JSON.parse(V.PK));if(V.EK)Object.assign(E.ECHELLE_K,JSON.parse(V.EK));if(V.CK)Object.assign(E.CAP_K,JSON.parse(V.CK));} /* 19/12 : les réglages à l'essai s'appliquent AVANT la création de la ligue */
 const FICH=process.env.FICHIER;let S;
-if(FICH){S=JSON.parse(fs.readFileSync(FICH,'utf8')).etat;E.courant(S);if(E.remonterLegendes)E.remonterLegendes(S);try{E.completerIntersaison&&E.completerIntersaison(S)}catch(e){}if(E.releverPlafonds)E.releverPlafonds(S);}
+if(FICH){S=JSON.parse(fs.readFileSync(FICH,'utf8')).etat;E.courant(S);if(process.env.NOFOIRE)S.foire={off:1};if(E.remonterLegendes)E.remonterLegendes(S);try{E.completerIntersaison&&E.completerIntersaison(S)}catch(e){}if(E.releverPlafonds)E.releverPlafonds(S);}
 else S=E.nouvelleLigue({nom:'Sim',taille:8,reglages:{},clubs:PEUPLES.map((p,i)=>({nom:'FC '+i,pseudo:'ami'+i,peuple:PEUPLES[(i+SEED)%6],couleur:'#123456'}))});
 const H=E.humains(S);
 const out={seed:SEED,photos:[],ev:{erreurs:[],ventes:[],prives:[],grandMercato:0,arrivees:0,legendes:0,adjoints:[],espoirs:0,cohesion:0,champions:[],premiers:[],stades:0,staff:0,mvReveil:null,reliques:[],ventesIA:0,renvois:0}};
@@ -20,7 +21,6 @@ const err=(w,e)=>{if(out.ev.erreurs.length<30)out.ev.erreurs.push(w+' : '+(e&&e.
 const V=process.env;
 if(V.NOADJ)E.RATTRAPAGE_K.prog=1;
 if(V.TERRAIN_OLD){const T0=[1,1.06,1.12,1.2,1.28,1.36];E.TERRAIN_K.forEach((x,i)=>E.TERRAIN_K[i]=T0[i])}
-if(V.PK)Object.assign(E.PROG_K,JSON.parse(V.PK));if(V.EK)Object.assign(E.ECHELLE_K,JSON.parse(V.EK));if(V.CK)Object.assign(E.CAP_K,JSON.parse(V.CK));
 /* draft « réaliste » : chaque ami mise sur une douzaine de joueurs, plutôt les meilleurs, un peu au-dessus du plancher */
 function misesDraft(tour){const M=[];H.forEach(T=>{let budget=T.or-25;const L=S.draft.vivier.map(p=>({p,w:E.valeur(p)*(0.6+alea()*0.8)})).sort((a,b)=>b.w-a.w).slice(0,tour===1?13:5);
   L.forEach(({p})=>{const m=Math.round(E.plancherDe(p)*(1.1+alea()*0.7));if(m<=budget){M.push({club:T.id,joueur:p.id,montant:m});budget-=m*0.75}})});return M}
@@ -39,12 +39,12 @@ function interet(T,p,note){const places=E.effPlaces(T);const t=titPoste(T,p.post
 function photo(quand){
   const P={saison:S.saison,quand,clubs:[]};
   S.teams.forEach(T=>{const J=T.joueurs.filter(normal);P.clubs.push({id:T.id,h:E.estH(T),or:T.or,pts:T.pts,j:T.j,pop:T.pop,adj:T.adjoint||0,
-    joueurs:J.map(p=>({o:ORIG[p.id]||(ORIG[p.id]=(quand==='debut'&&S.saison===1?'draft':'autre')),n:np(p),age:p.age,poste:p.poste,tit:!!p.titulaire,res:!!p.reserve,leg:!!p.leg,sal:p.sal,cap:p.cap?Math.max(...['f','v','t'].map(k=>p.cap[k]||0)):0,id:p.id})),
+    joueurs:J.map(p=>({o:ORIG[p.id]||(ORIG[p.id]=(quand==='debut'&&S.saison===1?'draft':'autre')),n:np(p),age:p.age,poste:p.poste,tit:!!p.titulaire,res:!!p.reserve,leg:!!p.leg,sal:p.sal,cap:p.cap?Math.max(...['f','v','t'].map(k=>p.cap[k]||0)):0,id:p.id,pc:p.cap?E.notePoste(p,p.cap):0,e:p.entr||''})),
     infra:E.STADE_IDS?Object.fromEntries(E.STADE_IDS.map(k=>[k,(T.stade&&T.stade[k])||0])):{}})});
-  P.cl=E.classement(S).map(T=>T.id);P.ref=E.refMarchePoste&&S.refMarche?E.refMarchePoste(S,'__tous'):0;P.refMarche=S.refMarche?Object.assign({},S.refMarche):null;
+  P.cl=E.classement(S).map(T=>T.id);P.top6=S.teams.map(T=>E.meilleurs6?E.meilleurs6(T):0);P.ref=E.refMarchePoste&&S.refMarche?E.refMarchePoste(S,'__tous'):0;P.refMarche=S.refMarche?Object.assign({},S.refMarche):null;
   P.cimetiere=(S.cimetiere||[]).length;P.morts=S.teams.reduce((s,T)=>s+T.joueurs.filter(p=>p.mort).length,0);
   P.reliques=S.reliques&&S.reliques.liste?S.reliques.liste.map(r=>r.k+'@'+r.club):[];P.mv=E.mvActifs?E.mvActifs(S):false;
-  P.fame=(S.fame||[]).length;
+  P.fame=(S.fame||[]).length;P.legM={};(S.fame||[]).filter(e=>e.legM).forEach(e=>{P.legM[e.cid]=(P.legM[e.cid]||0)+1});
   out.photos.push(P)}
 /* --- gestion d'un ami à chaque journée --- */
 function gestion(T,debutSaison){const g=E.G(S,T);const A=a=>{try{return E.appliquerAction(S,T,a)}catch(e){err('action '+a.k,e);return{erreur:'x'}}};
@@ -74,13 +74,22 @@ function inter(s){
   while(S.phase==='saison'&&!S.fini&&garde++<60){
     if(S.marche&&S.marche.length){if(E.estGrandMercato&&E.estGrandMercato(S))out.ev.grandMercato++;mercato()}
     H.forEach(T=>gestion(T,premier));premier=false;
-    try{E.jouerJournee(S,{})}catch(e){err('journée S'+S.saison+' J'+S.jour,e);break}
+    const bl=brider();try{E.jouerJournee(S,{})}catch(e){err('journée S'+S.saison+' J'+S.jour,e);break}debrider(bl);
+    if(S.foire&&S.saison===2&&S.jour<3)achatsFoire();
   }
   if(S.phase!=='inter'){err('fin S'+s,'phase '+S.phase);return}
   const cl=E.classement(S);out.ev.premiers.push(cl[0].id);out.ev.champions.push(S.po&&S.po.fin?S.po.fin.champion:null);
   out.ev.adjoints.push(H.filter(T=>T.adjoint===S.saison+1).map(T=>T.id));
   photo('fin');
 }
+/* 19/12 : un ami achète intelligemment à la foire de la relève (ses postes faibles, avec sa caisse) */
+function achatsFoire(){if(V.NOACHAT)return;H.forEach(T=>{const g=E.G(S,T);for(let k=0;k<6;k++){const L=(g.marcheP||[]).filter(p=>p.foire&&p.prixP<=T.or-40);if(!L.length)break;
+  const m0=E.meilleurs6(T);let best=null,bg=.3;L.forEach(p=>{T.joueurs.push(p);const d=E.meilleurs6(T)-m0;T.joueurs.pop();if(d>bg){bg=d;best=p}});if(!best)break;
+  if(E.effectifPlein(T,best)){const w=pire(T);if(!w||w.leg||!E.appliquerAction(S,T,{k:'renvoyer',id:w.id}).ok)break}
+  if(V.GRATUIT)best.prixP=1;const px=best.prixP,r=E.appliquerAction(S,T,{k:'prive',id:best.id});if(!r||!r.ok)break;tag(best.id,'foire');(out.ev.foire=out.ev.foire||[]).push({c:T.id,n:np(best),prix:px})}})}
+/* variante mesurée (pas dans le jeu) : 2 légendes au plus sur la feuille de match — les autres sont mises « blessées » le temps de la journée */
+function brider(){if(!V.LEG2)return[];const L=[];S.teams.forEach(T=>{const lg=T.joueurs.filter(p=>p.leg&&!p.mort&&!p.krom).sort((a,b)=>np(b)-np(a)).slice(2);lg.forEach(p=>{L.push(p);p.blesse=(p.blesse||0)+1})});return L}
+function debrider(L){L.forEach(p=>{p.blesse=Math.max(0,(p.blesse||0)-1)})}
 function interS(s){
   /* intersaison */
   H.forEach(T=>{const g=E.G(S,T),I=g.inter;if(!I)return;
@@ -92,8 +101,10 @@ function interS(s){
     if(!g.sponsor&&g.offresSponsor&&g.offresSponsor.length)E.appliquerAction(S,T,{k:'sponsor',id:g.offresSponsor[0]});
   });
   if(S.draftE){out.ev.espoirs+=(S.draftE.vivier||[]).length;(S.draftE.vivier||[]).forEach(p=>tag(p.id,'espoir'))}
+  achatsFoire();
   mercato();
   try{E.nouvelleSaison(S)}catch(e){err('nouvelleSaison '+s,e);return}
+  if(V.BOOST){const[c,d]=V.BOOST.split(':').map(Number);S.teams[c].joueurs.forEach(p=>{['f','v','t'].forEach(k=>{p[k]+=d;p.cap[k]=Math.max(p.cap[k],p[k])})})} /* mesure de sensibilité (pas dans le jeu) */
   photo('debut');
 }
 if(FICH){const s0=S.saison;photo('fin');interS(s0);for(let s=s0+1;s<s0+1+NS;s++){inter(s);if(s<s0+NS)interS(s)}}
