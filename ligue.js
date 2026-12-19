@@ -38,7 +38,7 @@ function nouvelleLigue(cfg){
   let n=Math.max(6,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
   const reg=Object.assign({},REGLAGES_LIGUE,cfg.reglages||{});
   const S={v:3,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
-    reglages:reg,div:4,divMax:4,calendrier:[],coupe:null,draft:null,mercato:null};
+    reglages:reg,div:4,divMax:4,calendrier:[],coupe:null,draft:null,mercato:null,capLT:1}; /* capLT : ligue créée avec le cap à long terme (19/12) */
   S._noms=new Set();courant(S);
   const pris=new Set();
   const unique=nom=>{let x=String(nom||'Club').trim().slice(0,28)||'Club',k=2;const b=x;while(pris.has(x.toLowerCase()))x=b+' '+(k++);pris.add(x.toLowerCase());return x};
@@ -57,7 +57,7 @@ function nouvelleLigue(cfg){
     const arch=modeles[(i-nH)%5],c=CLUBS_IA[arch];
     const T={id:i,humain:false,arch,nom:c.nom,court:c.court,couleur:c.couleur,ia:c.ia,rep:c.rep,or:0,pop:40,joueurs:[],dernier:'',staff:staffIA(),liste:[]};
     /* un peu plus forts qu'en solo : en face, les amis ont choisi leurs joueurs à la draft */
-    racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,reg.iaDouce?ri(-7,-2):ri(0,5),{poste:POSTES_DEPART[k]}))); /* 17/12 : 10 joueurs (6 + un banc de 4) */ /* LABO 10/10 : sparring-partners un cran en dessous */
+    racesDepart(c).forEach((r,k)=>T.joueurs.push(nouveauJoueur(S,r,(reg.iaDouce?ri(-7,-2):ri(0,5))+ECHELLE_K.depart,{poste:POSTES_DEPART[k]}))); /* 17/12 : 10 joueurs (6 + un banc de 4) */ /* LABO 10/10 : sparring-partners un cran en dessous */
     remiseAZero(T);S.teams.push(T);
   }
   S.teams.forEach(T=>{if(!estH(T)){varierTetes(T);choisirTitulaires(T)}});
@@ -76,7 +76,7 @@ function vivierDraft(S,nH,parClub){
   for(let c=0;c<nH;c++)for(let k=0;k<parClub;k++){
     const poste=gabarit[k%gabarit.length]||(R()<.85?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))); /* 17/12 : la 12e place du gabarit, le plus souvent un trois-quarts */
     const race=wpick(RACE_IDS,r=>(affDe(r,poste)/(AFF[r][0]+AFF[r][1]+AFF[r][2]))/(1+compte[r]));compte[race]++;
-    const p=nouveauJoueur(S,race,ri(-5,6),{poste,jeune:R()<.2});
+    const p=nouveauJoueur(S,race,ri(-5,6)+ECHELLE_K.depart,{poste,jeune:R()<.2}); /* 19/12 : une ligue neuve part vers 50 (ECHELLE_K.depart) */
     p.plancher=plancherDe(p);out.push(p);
   }
   return out;
@@ -207,7 +207,7 @@ function refLigue(S){const H=humains(S);if(!H.length)return 0;let s=0,n=0;H.forE
 const ECART_MARCHE=5,NOTE_MARCHE={Cogneur:[53.4,58.1,62.9,67.4,71.8],Coureur:[59.2,64.6,69.3,74.1,77.9],Passeur:[54.5,59.5,64.4,69.4,74.1],Pilier:[61.5,65.1,68.1,70.5,72.7],'Trois-quarts':[51.4,56.3,61.6,66.4,71.2]}; /* 17/12 : le trois-quarts (3 000 tirages par case) */
 function refPostes(S){const r={tous:{s:0,n:0}};humains(S).forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.race==='rat'||p.leg)return;const x=notePoste(p);r.tous.s+=x;r.tous.n++;const o=r[p.poste]||(r[p.poste]={s:0,n:0});o.s+=x;o.n++}));return r}
 function refPoste(S,poste,R0){R0=R0||refPostes(S);const o=R0[poste];return o&&o.n>=3?o.s/o.n:(R0.tous.n?R0.tous.s/R0.tous.n:0)}
-function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math.round(cible-MARCHE_BASE);if(cible<=t[0])return 0;
+function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math.round(cible-MARCHE_BASE);if(cible<=t[0])return Math.round(cible-t[0]); /* 19/12 : sous le bonus 0, un point de bonus ≈ un point de note */
   for(let i=1;i<t.length;i++)if(cible<=t[i])return Math.round(5*(i-1)+5*(cible-t[i-1])/(t[i]-t[i-1]));return 20}
 /* ---------- 18/12 (MAJ inter saison 1-2, décision de Juju) : LE MERCATO CONTRE LE POWER CREEP ----------
    « On doit garder ses joueurs et s'y attacher ; il ne faut pas que ce soit tout le temps des joueurs meilleurs que ce qu'on a. »
@@ -218,16 +218,17 @@ function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math
      les échanges entre amis mis en avant ; une pépite (cadre or) 6 fois sur 10, une 2e 1 fois sur 5 ; une légende 15 % du temps.
    - L'intersaison garde son mercato (et la draft des espoirs).
    - Le NIVEAU des joueurs proposés (marché, offres privées, chineur) ne suit plus la moyenne de la ligue : il est ANCRÉ (S.refMarche) sur la moyenne
-     au poste des amis la première fois que le marché est fixé après la draft, +MERCATO_K.parSaison par saison. */
-const MERCATO_K={joursGM:3,parSaison:1.5,pepGM:[.6,.2],pepInter:.5,legGM:.15};
+     au poste des amis la première fois que le marché est fixé après la draft, puis monte selon ECHELLE_K (moteur.js, 19/12 : montée douce jusqu'à un plafond). */
+const MERCATO_K={joursGM:3,pepGM:[.6,.2],pepInter:.5,legGM:.15};
 const marcheQuotidien=S=>!!(S&&S.reglages&&S.reglages.marcheQuotidien);
 function jourGrandMercato(S){const n=(S.calendrier||[]).length;const j=S.reglages&&+S.reglages.jourGM;return clamp(Number.isInteger(j)&&j>0?j:Math.floor(n/2),1,Math.max(1,n-1))}
 const estGrandMercato=S=>!!(S&&S.multi&&S.phase==='saison'&&!S.fini&&!S.po&&(S.jour||0)===jourGrandMercato(S));
 /* 'grand' | 'inter' | 'quotidien' | null (marché fermé) */
 function fenetreMercato(S){if(S.phase==='inter')return'inter';if(estGrandMercato(S))return'grand';return marcheQuotidien(S)?'quotidien':null}
-function ancreMarche(S){if(S.refMarche)return S.refMarche;const R0=refPostes(S);if(!R0.tous.n)return null;const A={s:S.saison||1};POSTE_IDS.forEach(po=>{A[po]=Math.round(refPoste(S,po,R0)*10)/10});A.tous=Math.round(R0.tous.s/R0.tous.n*10)/10;return(S.refMarche=A)}
-function refMarchePoste(S,poste){const A=ancreMarche(S);if(!A)return 0;return(A[poste]||A.tous)+MERCATO_K.parSaison*Math.max(0,(S.saison||1)-A.s)}
-function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;const ref=refMarchePoste(S,poste);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),0,20)}
+function ancreMarche(S){if(S.refMarche)return S.refMarche;const R0=refPostes(S);if(!R0.tous.n)return null;const A={s:S.saison||1},d=S.capLT?ECHELLE_K.ancre:0; /* 19/12 : une ligue neuve (S.capLT) ancre son échelle ECHELLE_K.ancre points sous la moyenne des amis ; une ligue déjà commencée, sur sa moyenne */
+  POSTE_IDS.forEach(po=>{A[po]=Math.round((refPoste(S,po,R0)+d)*10)/10});A.tous=Math.round((R0.tous.s/R0.tous.n+d)*10)/10;return(S.refMarche=A)}
+function refMarchePoste(S,poste){const A=ancreMarche(S);if(!A)return 0;return(A[poste]||A.tous)+monteeEchelle(A.tous,(S.saison||1)-A.s)} /* 19/12 (cap à long terme) : la montée de l'échelle ancrée (ECHELLE_K, moteur.js) remplace les +1,5 par saison sans fin */
+function bonusLigue(S,poste,R0){if(!S.multi||S.phase==='draft')return 0;const ref=refMarchePoste(S,poste);if(!ref)return 0;return clamp(bonusPourNote(poste,ref-ECART_MARCHE),-20,20)} /* 19/12 : une ligue neuve démarre vers 50 : le marché peut descendre sous le bonus 0 */
 /* 18/12 (MAJ inter saison 1-2, étape 7) : LE CHINEUR REVU. Avant, ses offres étaient sous le niveau de la ligue et 15 % plus chères que le marché :
    aucune bonne affaire (mesure : labo10/chineur.md). Désormais, chaque trouvaille a un PROFIL, tiré selon le niveau du chineur (CHINE_K.poids) :
    - « normal » : au niveau de la ligue à ce poste (refPoste), au prix de ce que le chineur en voit ;
@@ -283,7 +284,7 @@ function marcheCommun(S){
   for(let i=0;i<n;i++){const po=i<POSTE_IDS.length-1?POSTE_IDS[i]:posteAuHasard();out.push(nouveauJoueur(S,pick(RACE_IDS),ri(-3,3)+divDe(S).marche+bonusLigue(S,po,R0)+(i>=n-1?3:0),{poste:po,jeune:R()<.25}))}
   /* 15/12 (Juju) : le marché reste sous votre niveau, mais une vraie pépite passe de temps en temps (18/12 : surtout au grand mercato) */
   const pep=fen==='grand'?MERCATO_K.pepGM:fen==='inter'?[MERCATO_K.pepInter]:[PEPITE];
-  pep.forEach((ch,ip)=>{if(S.phase!=='draft'&&(ip>0||!out.some(p=>notePoste(p)>=minCadre('or')))&&R()<ch){const vise=R()<.15?minCadre('or')+5:minCadre('or') /* 18/12 : une pépite a toujours le cadre or (80 ; parfois 85), jamais le mythril, réservé */,po=pick(POSTE_IDS.filter(x=>x!==TQ)),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}});
+  pep.forEach((ch,ip)=>{if(S.phase!=='draft'&&(ip>0||!out.some(p=>notePoste(p)>=Math.min(ECHELLE_K.pepiteMax,refMarchePoste(S,'tous')+ECHELLE_K.pepite)))&&R()<ch){const el=refMarchePoste(S,'tous'),vise=Math.round(Math.min(ECHELLE_K.pepiteMax,(el||70)+ECHELLE_K.pepite+(R()<.15?5:0))) /* 19/12 (cap à long terme) : une pépite domine l'échelle ancrée de ECHELLE_K.pepite (parfois +5), jamais au-delà de 85 (jamais mythril) ; avant : toujours 80 */,po=pick(POSTE_IDS.filter(x=>x!==TQ)),b0=bonusPourNote(po,vise)-4 /* calée sur son poste, hors règle des 5 points */;let p=null;for(let k=0;k<12;k++){const q=nouveauJoueur(S,pick(RACE_IDS),Math.max(b0,0)+divDe(S).marche+2*k,{poste:po,jeune:R()<.25});if(notePoste(q)>=vise){p=q;break}p=q}if(p)out.push(p)}});
   /* pas de légende au départ : elles n'apparaissent, rarement, qu'à partir de la mi-saison de la première année */
   const tard=S.saison>1||S.phase==='inter'||S.jour>=Math.ceil((S.calendrier||[]).length/2);
   if(S.reglages&&S.reglages.legendes!==false&&tard&&(R()<(fen==='grand'?MERCATO_K.legGM:.05)||legendeGarantie(S))){const L=tirerLegende(S);if(L)out.push(L)}

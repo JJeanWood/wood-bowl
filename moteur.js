@@ -332,7 +332,7 @@ function nomsUtilises(S){
   return pris;
 }
 function nouveauJoueur(S,race,bonus,opts){
-  opts=opts||{};
+  opts=opts||{};if(race==='mortvivant'||!RACES[race])race=pick(RACE_IDS); /* 19/12 : on ne naît pas mort-vivant (un remplaçant « de la même race » qu'un squelette plantait : pas de noms pour eux) */
   let poste=opts.poste||wpick(POSTE_IDS,x=>affDe(race,x));
   /* un pilier est toujours un mastodonte, d'une espèce tirée au hasard */
   let espece=null;if(poste==='Pilier'||race==='mastodonte'){poste='Pilier';race='mastodonte';espece=opts.espece||pick(ESPECE_IDS)}
@@ -1028,6 +1028,29 @@ function texteApercu(T,p,k){const a=apercuEntr(T,p,k);return(k==='repos'||!k?'Re
 /* t7 : l'équilibre fatigue/récupération. Un match coûtait 16 de forme (nain 13) et la semaine en rendait 10 : un titulaire bien géré par défaut
    jouait toute la saison vers 61-65 de forme et la prime « fatigue » était conseillée une journée sur trois. Un match coûte 14 (nain 12), la semaine rend 12. */
 const FATIGUE={match:14,nain:12,recup:12};
+/* ================= 19/12 : LE CAP À LONG TERME (décision de Juju) =================
+   Le jeu est SANS FIN. Une ligue neuve part de 50 de moyenne, monte progressivement (≈ 55 fin S1, 62 en S3, 68 en S5, 77 en S10), puis devient STABLE
+   vers les saisons 12-15 : chaque saison ressemble à la précédente et l'effectif se renouvelle par générations (montée, pic vers 25-29 ans, déclin à
+   partir de 30-31, retraite vers 33-35 : carriere.js). À l'état stable, un club d'ami compte 2 ou 3 mythril (90 et plus), l'or (80-89) fait la colonne
+   vertébrale, aucun joueur normal ne dépasse 95 (CAP_K.max). Mesures : labo10/cap_long_terme.md.
+   Les réglages qui font ce cap (et rien d'autre) :
+   - ECHELLE_K (ci-dessous) : L'ÉCHELLE ANCRÉE de la ligue entre amis = le niveau des joueurs qui ARRIVENT (marché, offres privées, chineur, pépites,
+     loterie des jeunes, jokers, espoirs, curieux). Ancrée une fois sur la moyenne des amis (S.refMarche, ligue.js), elle monte chaque saison de
+     de ECHELLE_K.pas par saison jusqu'à ECHELLE_K.plafond, puis ne bouge plus (une ligue ancrée au-dessus redescend vers lui au même pas). Elle ne suit plus le niveau du moment :
+     c'est ce qui arrête la montée sans fin (avant : loterie et jokers calés sur noteMediane).
+   - ECHELLE_K.depart : la draft d'ouverture et l'ordinateur partent 7 points plus bas qu'avant (≈ 50 au lieu de 57). Ligues neuves seulement.
+   - PROG_K.base (vitesse de progression) et PROG_K.frein (plus une note est haute, plus elle monte lentement : c'est aussi ce qui permet aux
+     derniers de rattraper les premiers) ; PROG_K.solo garde le solo à son rythme.
+   Le solo n'utilise pas l'échelle ancrée : ses divisions font la montée (noteMediane). */
+const ECHELLE_K={depart:-7,ancre:-5,pas:2.5,plafond:70,loterie:[-4,10,20,25],joker:0,curieux:-8,espoir:-14,pepite:12,pepiteMax:85};
+/* de combien l'échelle s'est déplacée n saisons après son ancrage a0 : elle va vers ECHELLE_K.plafond d'au plus ECHELLE_K.pas par saison, puis n'en bouge plus.
+   Une ligue neuve monte (45 → 70 en 10 saisons) ; une ligue ancrée au-dessus du plafond (la vraie ligue, vers 75) redescend doucement vers lui :
+   ce sont les ARRIVÉES qui se calent, aucune note de joueur ne baisse. */
+const monteeEchelle=(a0,n)=>{const d=ECHELLE_K.plafond-a0,m=ECHELLE_K.pas*Math.max(0,n||0);return Math.sign(d)*Math.min(Math.abs(d),m)};
+/* le niveau de référence des arrivées : en ligue, l'échelle ancrée (tous postes) ; en solo (ou avant la draft), null */
+function echelleLigue(S,poste){if(!S||!S.multi||S.phase==='draft'||typeof refMarchePoste!=='function')return null;const r=refMarchePoste(S,poste||'tous');return r||null}
+/* amène la note au poste d'un joueur neuf vers une cible (sans toucher aux plafonds : on les repose ensuite) */
+function calerNote(p,cible){for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(x=>{p[x]=clamp(p[x]+d,10,95)})}return p}
 /* 17/12 (étape 3, proposition à valider par Juju) : LA VITESSE DE PROGRESSION. Les plafonds ne bougent pas ; seule la vitesse change.
    Chaque séance a un gain ATTENDU e = base × staff/terrain × (reste / ref, au plus 1) × les bonus (humain, vedette, jeunesse, parrain, mentor,
    philosophie, loi), multipliés entre eux au lieu de s'ajouter (+1 ici, +1 là : c'est ce qui faisait les +5 à +8). Le gain réel est e arrondi
@@ -1037,12 +1060,15 @@ const FATIGUE={match:14,nain:12,recup:12};
    très haute monte moins vite) ; le solo (saisons de 10 journées) a son coefficient PROG_K.solo. */
 /* 18/12 (MAJ inter saison 1-2, étape 0, décision de Juju : « vise 3 % de mythril ») : ref 20 → 9 (seuls les 9 derniers points avant le plafond ralentissent),
    haut adouci ([85,.8],[90,.6] → [90,.85]) ; et CAP_K.tiers des prometteurs/pépites relevés ([38,48]→[40,50], [46,56]→[50,60]). Mesures : labo10/progression.md (étape 0). */
-const PROG_K={on:true,base:1.6,ref:9,max:4,solo:1.6,haut:[[90,.85]],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
+/* 19/12 (cap à long terme) : base 1,6 → PROG_K.base en ligue (montée progressive sur 10-15 saisons au lieu de 3) ; le solo a sa propre base PROG_K.solo (2,56 = 1,6 × 1,6 d'avant : même rythme) ;
+   PROG_K.haut remplacé par PROG_K.frein = [a, m] : une note v progresse × (100 − v) / a, au plus × 1, au moins × m (avec [25, ,25] : jusqu'à 75 → ×1,
+   80 → ×0,8, 85 → ×0,6, 90 → ×0,4, 94 et plus → ×0,25). Le haut de l'échelle se mérite, et les clubs déjà forts progressent moins vite que ceux qui reviennent. */
+const PROG_K={on:true,base:.4,ref:9,max:4,solo:2.56,frein:[25,.25],humain:1.2,vedette:1.2,mentore:1.4,loiJeunes:1.6,formation:1.3,vitrine:.8,jeune:1.25,parrain:1.2,age28:.85,age30:.65};
+const freinProg=v=>clamp((100-v)/PROG_K.frein[0],PROG_K.frein[1],1);
 /* le gain attendu d'une séance (sans le parrain, tiré au hasard) */
 function attenteEntr(T,p,k,reste,g){const K=PROG_K;if(reste<=0)return 0;
-  let e=K.base*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0);
-  if(_S&&!_S.multi&&!_S.enLigue)e*=K.solo;
-  if(k!=='sp'){const v=p[k]||0;let kh=1;K.haut.forEach(h=>{if(v>=h[0])kh=h[1]});e*=kh}
+  let e=(_S&&!_S.multi&&!_S.enLigue?K.solo:K.base)*g*Math.min(1,reste/K.ref);const ph=philoDe(T),a=(p.age||25)-(p.ami?3:0); /* 19/12 : PROG_K.solo = la base du solo (avant : 1,6 × 1,6) */
+  if(k!=='sp')e*=freinProg(p[k]||0);
   if(ph==='formation'&&p.age&&p.age<=22)e*=K.formation;else if(ph==='vitrine')e*=K.vitrine;
   if(p.trait==='vedette')e*=K.vedette;if(p.race==='humain')e*=K.humain;if(p.mentore>0)e*=K.mentore;if(loiAct()==='jeunes'&&p.age<23)e*=K.loiJeunes;
   if(a<=22)e*=K.jeune;else if(a>=30)e*=K.age30;else if(a>=28)e*=K.age28;
@@ -1326,7 +1352,7 @@ function notePoste(p,vu,place){const w=POIDS_POSTE[place||p.poste],s=vu||p;let n
 function conseilEntr(p){
   const w=POIDS_POSTE[p.poste];let best=null,sc=0;
   /* 18/12 : le conseil vise le plus gros progrès de NOTE AU POSTE par séance (poids × vitesse attendue : rendements décroissants près du plafond et en haut de l'échelle) */
-  if(PROG_K.on){STATS.forEach(k=>{const reste=p.cap[k]-p[k];if(reste<=0)return;let kh=1;PROG_K.haut.forEach(h=>{if(p[k]>=h[0])kh=h[1]});const v=w[k]*Math.min(1,reste/PROG_K.ref)*kh*Math.min(1,reste/1.5);if(v>sc){sc=v;best=k}});
+  if(PROG_K.on){STATS.forEach(k=>{const reste=p.cap[k]-p[k];if(reste<=0)return;const v=w[k]*Math.min(1,reste/PROG_K.ref)*freinProg(p[k])*Math.min(1,reste/1.5);if(v>sc){sc=v;best=k}});
     if(best&&sc>=.6/8)return best}
   else STATS.forEach(k=>{const reste=p.cap[k]-p[k];const v=w[k]*Math.min(reste,8);if(reste>0&&v>sc){sc=v;best=k}});
   if(!PROG_K.on&&best&&sc>=.6)return best;
@@ -4207,6 +4233,7 @@ function creerDraftEspoirs(S){if(!S.classFinal||!S.classFinal.length)return;
   const vivier=[];const postes=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',TQ];
   for(let i=0;i<n;i++){const po=i<postes.length?postes[i]:R()<.12?TQ:pick(['Cogneur','Coureur','Passeur','Cogneur','Coureur']);
     const p=nouveauJoueur(S,pick(RACE_IDS),ri(ESPOIRS.bonus[0],ESPOIRS.bonus[1]),{poste:po,jeune:true});
+    {const el=echelleLigue(S);if(el)calerNote(p,el+ECHELLE_K.espoir+ri(-3,3))} /* 19/12 : en ligue, sous l'échelle ancrée (gros potentiel quand même) */
     p.age=ri(ESPOIRS.age[0],ESPOIRS.age[1]);poserPlafonds(p,margeTiree(p,{jeune:true})+ESPOIRS.marge);p.espoir=S.saison+1;
     p.sal=Math.max(1,Math.round(salaire(p)*ESPOIRS.sal));p.titulaire=false;delete p.gratuit;vivier.push(p)}
   S.draftE={saison:S.saison,tours,vivier,ordre:ids.slice().reverse(),listes:{},faits:[],fini:false}}
@@ -4267,7 +4294,7 @@ function genererArrivees(S,M){
   /* LABO (15/12, axe rattrapage) : la loterie des jeunes. Trois jeunes de 18-19 ans, gratuits ; plus le club a fini bas, plus leur potentiel est grand. On en prend un. */
   loterieJeunes(S,moi).forEach(o=>L.push(o));
   /* un curieux qui se présente */
-  if(R()<.8){const p=nouveauJoueur(S,pick(RACE_IDS),ri(-4,4),{});L.push({k:'curieux',p,prime:0,texte:p.nom+' '+raison('curieux')+'.'})}
+  if(R()<.8){const p=nouveauJoueur(S,pick(RACE_IDS),ri(-4,4),{});{const el=echelleLigue(S);if(el){calerNote(p,el+ECHELLE_K.curieux+ri(-4,4));poserPlafonds(p,margeTiree(p));p.sal=salaire(p)}} /* 19/12 : en ligue, sous l'échelle ancrée */L.push({k:'curieux',p,prime:0,texte:p.nom+' '+raison('curieux')+'.'})}
   /* vos joueurs sous-utilisés qui demandent à partir */
   moi.joueurs.filter(p=>!p.mort&&p.sm<=3&&p.saisons>=1&&!p.etoiles).forEach(p=>{if(R()<.6){const autre=RACE_IDS.filter(r=>r!==p.race&&r!==raceMaj);
     L.push({k:'depart',p,indem:Math.round(valeur(p)*.5),texte:p.nom+' '+raison('depart',{m:p.sm?pl(p.sm,'match'):'quelques minutes',r:RACES[p.race].pl.toLowerCase()})+'.'})}});
@@ -4275,7 +4302,7 @@ function genererArrivees(S,M){
 }
 /* la note au poste d'un titulaire « moyen » de la ligue (médiane de tous les titulaires) */
 function noteMediane(S){const N=[];S.teams.forEach(T=>onzeDe(T).tit.forEach(p=>{if(!p.temp)N.push(notePoste(p))}));N.sort((a,b)=>a-b);return N.length?N[Math.floor(N.length/2)]:60}
-function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,cible=noteMediane(S)-6+10*t,marge0=20+Math.round(25*t); /* 18/12 : 20 à 45 (avant 15 à 40) */const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
+function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,el=echelleLigue(S),L=ECHELLE_K.loterie,cible=el?el+L[0]+L[1]*t:noteMediane(S)-6+10*t /* 19/12 : en ligue, l'échelle ancrée (ECHELLE_K.loterie : [écart, pente, marge, pente de la marge]) */,marge0=el?L[2]+Math.round(L[3]*t):20+Math.round(25*t); /* 18/12 : 20 à 45 (avant 15 à 40) */const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
   const p=nouveauJoueur(S,pick(races),0,{poste,jeune:true});p.age=ri(18,19);
   for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(x=>{p[x]=clamp(p[x]+d,10,95)})}
   STATS.forEach(x=>{p.cap[x]=clamp(p[x]+Math.round(marge0*freinHaut(p[x]))+ri(-3,3),p[x],CAP_K.max)});p.capV2=1;if(typeof assurerCarriere==='function')assurerCarriere(p);p.loterie=true;return p}
@@ -4283,7 +4310,7 @@ function loterieJeunes(S,moi){const n=S.teams.length,rang=rangDe(S,moi.id);if(ra
   const deux=(rang===n); /* LABO (15/12) : la Lanterne rouge en prend deux */
   return['Cogneur','Coureur','Passeur'].map(po=>{const p=jeuneLoterie(S,rang,n,po);
     return{k:'loterie',p,prime:0,deux,texte:(deux?'Lanterne rouge, vous en prenez deux. ':'')+'Loterie des jeunes ('+rang+(rang===1?'er':'e')+' sur '+n+(rang===n?', vous choisissez en premier':rang===1?', vous choisissez en dernier':'')+') : '+p.nom+', '+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste, potentiel '+'★'.repeat(etoilesPot(marge(p)))+'. Gratuit. '+(deux?'Deux des trois.':'Un seul des trois.')}})}
-function jokersCuillere(S,moi){const cible=noteMediane(S),out=[];const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
+function jokersCuillere(S,moi){const el=echelleLigue(S),cible=el?el+ECHELLE_K.joker:noteMediane(S),out=[]; /* 19/12 : en ligue, l'échelle ancrée */const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
   ['Cogneur','Coureur','Passeur'].forEach(po=>{const p=nouveauJoueur(S,pick(races),0,{poste:po});p.age=ri(22,27);
     for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(s=>{p[s]=clamp(p[s]+d,10,95);p.cap[s]=Math.max(p.cap[s],p[s]+2)})}
     if(typeof assurerCarriere==='function')assurerCarriere(p);const prime=Math.max(5,Math.round(valeur(p)*.5));

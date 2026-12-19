@@ -4,7 +4,7 @@
    échanges entre amis (proposer, accepter, refuser, annuler, garde-fous, vue privée). Solo : petit marché du chineur, grand mercato à la mi-saison. */
 const fs=require('fs');const dir=process.argv[2]||'.';const path=require('path');
 const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js','multijoueur/webpush.js','multijoueur/serveur.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n');
-const E=new Function(src+'\nreturn{nouvelleLigue,depouillerDraft,demarrerSaison,jouerJournee,humains,graine,setR:f=>{R=f},plancherDe,marcheCommun,jourGrandMercato,estGrandMercato,fenetreMercato,refMarchePoste,notePoste,appliquerAction,vuePour,G,planifier,nouvellePartie,courant,fenetreSolo,nouveauMarche,MAX_EFFECTIF,migrer,LEG_AMIS:typeof LEG_AMIS!=="undefined"?LEG_AMIS:[]};')();
+const E=new Function(src+'\nreturn{nouvelleLigue,depouillerDraft,demarrerSaison,jouerJournee,humains,graine,setR:f=>{R=f},plancherDe,marcheCommun,jourGrandMercato,estGrandMercato,fenetreMercato,refMarchePoste,notePoste,appliquerAction,vuePour,G,planifier,nouvellePartie,courant,fenetreSolo,nouveauMarche,MAX_EFFECTIF,migrer,ECHELLE_K,LEG_AMIS:typeof LEG_AMIS!=="undefined"?LEG_AMIS:[]};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else if(process.env.V)console.log('  ✓',m)};
 const moy=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
 function ligue(reg,seed){E.setR(E.graine(seed||41));const L=E.nouvelleLigue({nom:'M',taille:8,reglages:Object.assign({amical:false},reg||{}),clubs:['A','B','C','D'].map((n,i)=>({nom:'FC '+n,pseudo:n,peuple:['nain','orque','elfe','humain'][i]}))});
@@ -25,8 +25,18 @@ function ligue(reg,seed){E.setR(E.graine(seed||41));const L=E.nouvelleLigue({nom
 {const L=ligue({marcheQuotidien:true},77);E.jouerJournee(L);const A=L.refMarche;ok(A&&A.s===1&&A.Cogneur>30,'niveau de référence ancré au début de la saison 1 ('+(A&&A.tous)+')');
   const avant=moy(L.marche.map(p=>E.notePoste(p)));
   E.humains(L).forEach(T=>T.joueurs.forEach(p=>{p.f+=12;p.v+=12;p.t+=12}));E.jouerJournee(L);const apres=moy(L.marche.map(p=>E.notePoste(p)));
-  ok(Math.abs(apres-avant)<=4,'la ligue progresse de 12 points, le marché ne suit pas ('+avant.toFixed(1)+' → '+apres.toFixed(1)+')');
-  const s=L.saison;L.saison=s+2;ok(Math.abs(E.refMarchePoste(L,'Cogneur')-(A.Cogneur+3))<.01,'+1,5 par saison');L.saison=s}
+  ok(Math.abs(apres-avant)<=6,'la ligue progresse de 12 points, le marché ne suit pas (écart dû au tirage seulement, 19/12 : marché plus dispersé depuis que la pépite suit l\'échelle) ('+avant.toFixed(1)+' → '+apres.toFixed(1)+')');
+  /* 19/12 (cap à long terme) : l'échelle monte de ECHELLE_K.pas par saison, jusqu'à ECHELLE_K.plafond, puis ne bouge plus (avant : +1,5 par saison sans fin) */
+  const K=E.ECHELLE_K,s=L.saison;L.saison=s+2;ok(Math.abs(E.refMarchePoste(L,'Cogneur')-(A.Cogneur+Math.min(K.plafond,A.tous+2*K.pas)-A.tous))<.01,'+'+K.pas+' par saison');
+  L.saison=s+40;ok(Math.abs(E.refMarchePoste(L,'tous')-Math.max(K.plafond,Math.min(K.plafond,A.tous)))<.01,'au bout de 40 saisons, l\'échelle est au plafond ('+K.plafond+') et n\'en bouge plus');
+  L.saison=s+41;ok(Math.abs(E.refMarchePoste(L,'tous')-K.plafond)<.01,'… même une saison de plus');L.saison=s;
+  ok(L.capLT===1&&Math.abs(A.tous-(moy(E.humains(L).flatMap(T=>T.joueurs.filter(p=>!p.leg&&!p.mort&&!p.temp&&p.race!=='rat')).map(p=>E.notePoste(p)-12))+K.ancre))<1.5,'ligue neuve : l\'échelle part '+(-K.ancre)+' points sous la moyenne des amis')}
+/* 19/12 : une ligue déjà commencée (sans capLT) ancre son échelle sur sa moyenne ; au-dessus du plafond, les arrivées redescendent doucement vers le plafond (aucune note ne bouge) */
+{const L=ligue({marcheQuotidien:true},78);delete L.capLT;delete L.refMarche;E.humains(L).forEach(T=>T.joueurs.forEach(p=>{p.f+=25;p.v+=25;p.t+=25}));
+  E.jouerJournee(L);const A=L.refMarche,K=E.ECHELLE_K;ok(A&&A.tous>K.plafond,'ligue déjà commencée : ancrée sur sa moyenne ('+(A&&A.tous)+')');
+  ok(Math.abs(E.refMarchePoste(L,'tous')-A.tous)<.01,'saison de l\'ancrage : les arrivées au niveau de la ligue');
+  const s=L.saison;L.saison=s+1;ok(Math.abs(E.refMarchePoste(L,'tous')-Math.max(K.plafond,A.tous-K.pas))<.01,'au-dessus du plafond : l\'échelle redescend d\'au plus '+K.pas+' par saison');
+  L.saison=s+30;ok(Math.abs(E.refMarchePoste(L,'tous')-K.plafond)<.01,'… jusqu\'au plafond ('+K.plafond+')');L.saison=s}
 /* --- échanges entre amis --- */
 {const L=ligue();const [A,B,C]=E.humains(L);const a=A.joueurs.find(p=>!p.leg),b=B.joueurs.find(p=>!p.leg);const orA=A.or,orB=B.or;
   let r=E.appliquerAction(L,A,{k:'echPropose',vers:B.id,donne:[a.id],recoit:[b.id],po:10});ok(r.ok,'proposition envoyée');
