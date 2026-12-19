@@ -1223,6 +1223,7 @@ function optsIA(S,id,advId){const o=optsIA0(S,id,advId),T=S.teams[id];
   if(R()<.3)o.mt={mene:pick(['pressing','sol','aerien']),devant:'mur'};
   if(S.multi&&S.reglages&&S.reglages.iaFairplay){o.consigne='normal';o.ordres={};o.marque=null;o.fairplay=true;const rt=retardIA(S,T);if(rt>0)o.plan=1+Math.min(IA_FAIRPLAY.prepMax,rt*IA_FAIRPLAY.prep)} /* Labo 10/10 (t4) : battu trop souvent par les amis, l'entraîneur de l'ordinateur prépare mieux ses matchs (comme un stratège). ligue : clubs de l'ordinateur fair-play (Labo 10/10 tour 2 : consigne normale, mais ils retiennent leurs coups, voir IA_FAIRPLAY ; avant : prudent, qui les rendait inoffensifs ET battus d'avance) */
   return o}
+const IA_MALIN=[0,.65,.45,.25,0]; /* solo : par division (1 → 4), la part des matchs où l'ordinateur cherche à contrer votre dernier plan */
 function optsIA0(S,id,advId){
   const T=S.teams[id];const ia=T.ia||IA_NEUTRE;const c=coachDe(S,T);
   if(advId===undefined){const m=(calJour(S)||[]).find(x=>x.includes(id));if(m)advId=m[0]===id?m[1]:m[0]}
@@ -1238,7 +1239,7 @@ function optsIA0(S,id,advId){
   /* l'ennemi juré joue dur contre vous et cherche à contrer votre dernier plan */
   if(!S.multi&&S.nemesis===id&&A&&estH(A)){con='brutal';const der=(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).pop();if(der)tac=contreDe(der.o[der.d===A.id?0:1].t);return{consigne:con,pot:R()<ia.pot,marqueAuto:true,tactique:tac}}
   /* LABO : plus on monte, plus l'ordinateur est malin contre vous (et les cadors encore plus) */
-  if(!S.multi&&A&&estH(A)){const malin=S.diff==='tranquille'?0:Math.max(S.diff==='coriace'?.35:0,[0,.65,.45,.25,0][S.div||4]+(T.cador?.15:0)+(S.diff==='coriace'?.1:0));
+  if(!S.multi&&A&&estH(A)){const malin=S.diff==='tranquille'?0:Math.max(S.diff==='coriace'?.35:0,IA_MALIN[S.div||4]+(T.cador?.15:0)+(S.diff==='coriace'?.1:0));
     if(malin>0&&R()<malin){const der=(S.hist||[]).filter(h=>h.d===A.id||h.e===A.id).pop();if(der)tac=contreDe(der.o[der.d===A.id?0:1].t);
       const enjeu=S.jour>=S.calendrier.length-3||rangActuel(S,T)<=2;return{consigne:con,pot:R()<Math.max(ia.pot,enjeu?.5:0),marqueAuto:true,tactique:tac}}}
   return{consigne:con,pot:R()<ia.pot,marqueAuto:R()<.35,tactique:tac};
@@ -4685,8 +4686,19 @@ if(typeof module!=='undefined')module.exports={};
    On rejoue le prochain match des centaines de fois sur des copies des deux équipes,
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
+const PRONO_K={vrai:false,murmure:.5}; /* 19/12 : voir optsAdvPronostic */
 function optsAdvPronostic(S,adv,M){
-  const rap=G(S,moiDe(S,M)).rapport;const connu=!!(S.opts&&S.opts[adv.id]);const o=connu?Object.assign({},S.opts[adv.id]):optsIA(S,adv.id,moiDe(S,M).id);
+  const moi=moiDe(S,M),g=G(S,moi),rap=g.rapport;const connu=!!(S.opts&&S.opts[adv.id]);
+  /* 19/12 (Juju : « sans effort, ma barre ne descend pas sous 95 % ») : la barre, le « meilleur réglage » de Barnabus et les écarts affichés
+     sur chaque plan lisaient les VRAIS choix secrets de l'ordinateur (S.opts) : il suffisait de prendre le plan qui montait la barre pour
+     contrer à coup sûr son plan caché (+50 points). Désormais, pour un club de l'ordinateur, on ne sait que ce que sait l'éclaireur :
+     son plan est tiré selon les tendances du rapport (tendancesAdv), sa consigne et ses ordres selon ses habitudes (un nouveau tirage, pas le vrai) ;
+     le stratège (ci-dessous) et le murmure du Casque précisent ce tirage. PRONO_K.vrai = true rend l'ancien comportement (mesures). */
+  let o;if(connu&&(PRONO_K.vrai||estH(adv)))o=Object.assign({},S.opts[adv.id]);
+  else{o=optsIA(S,adv.id,moi.id);if(!estH(adv)){let td=null;try{td=tendancesAdv(S,adv,moi)}catch(e){td=null}
+    const P=td&&td.p?Object.keys(td.p).filter(k=>TACTIQUES[k]&&td.p[k]>0):[],tot=P.reduce((s,k)=>s+td.p[k],0);
+    if(tot>0){let x=R()*tot;o.tactique=P[P.length-1];for(const k of P){x-=td.p[k];if(x<=0){o.tactique=k;break}}}
+    const mu=g.murmure;if(mu&&mu.plan&&TACTIQUES[mu.plan]&&mu.advNom===adv.court&&R()<PRONO_K.murmure)o.tactique=mu.plan}}
   /* 17/12 (Juju) : en ligue, on ne connaît pas les ordres d'un ami : la barre de chances envisage tous ses plans et toutes ses consignes,
      au lieu de supposer qu'il jouera comme l'ordinateur (c'est ce qui donnait des 85 % trop sûrs d'eux) */
   if(!connu&&typeof estH==='function'&&estH(adv)){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
