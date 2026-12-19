@@ -336,6 +336,7 @@ function vueCommissaire(){
     h+='<p class="note">Sans rien toucher, tout avance tout seul aux heures prévues. Ces boutons servent à ne pas attendre quand tout le monde est prêt.</p></div>';
   }
   if(L.phase!=='inscriptions')h+=vueSuivi();
+  if(estChef()&&L.phase!=='inscriptions')h+=vueReprise();
   if(estChef()&&L.phase!=='inscriptions')h+=vueLoi()+vueCaisse();
   h+=vueRythme();if(estChef()&&L.phase!=='inscriptions')h+=vueCreateur();
   if(estChef()&&L.etat&&L.etat.teams&&(L.etat.hist||[]).length)h+=vueEquilibre();
@@ -348,6 +349,15 @@ function vueCommissaire(){
     +'<input type="text" data-sup="1" maxlength="80" autocomplete="off" placeholder="'+esc(L.nom)+'" value="'+esc(LG.supNom||'')+'"><button class="discret danger" data-l="supprimer" style="margin-top:8px"'+(LG.occupe?' disabled':'')+'>Supprimer définitivement</button></div>';
   return h;
 }
+/* 19/12 : un nouvel ami reprend un club de l'ordinateur, depuis l'onglet Commissaire (même geste que dans Membres) ; ce que le coup de pouce a donné */
+function vueReprise(){const L=LG.L,T=(L.etat&&L.etat.teams)||[];
+  const libres=T.filter(t=>!t.humain),repris=T.filter(t=>t.humain&&t.pouce);if(!libres.length&&!repris.length)return'';
+  let h='<details class="panneau lg-reprise"><summary><b>Un nouvel ami reprend un club</b> <small>'+(libres.length?pl(libres.length,'club libre','clubs libres'):'coup de pouce')+'</small></summary>'
+    +'<p class="note">Touchez « Confier à un ami » : vous recevez un code à lui donner. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club '+qmL('Le coup de pouce, discret : caisse remise à 90 % de la moyenne des caisses des amis (au moins 60 po), joueurs relevés jusqu\'au niveau du plus faible club d\'ami (8 points au plus), ferveur à 80 % de celle des amis, et un entraîneur adjoint (progression ×2) pour la saison, et la suivante si la reprise arrive après la mi-saison. Il ne passe devant personne.')+'.</p>';
+  libres.forEach(t=>{h+='<div class="lg-membre ligne-c" style="--c:'+esc(t.couleur)+'"><span><b>'+esc(t.nom)+'</b><small class="note"> · '+t.or+' po · '+t.joueurs.filter(p=>!p.mort).length+' joueurs</small></span><button class="discret or" data-l="confier" data-id="'+t.id+'">Confier à un ami</button></div>'});
+  repris.forEach(t=>{const P=t.pouce;h+='<p class="note"><b>'+esc(t.nom)+'</b>, repris en saison '+P.s+' : caisse '+P.avant.or+' → '+P.apres.or+' po, niveau '+P.avant.niv+' → '+P.apres.niv+(P.relev?' (+'+P.relev+' par note)':'')+', ferveur '+P.avant.pop+' → '+P.apres.pop+'.</p>'});
+  return h+'</details>'}
+const qmL=t=>typeof qm==='function'?qm(t):'';
 /* LABO : l'équilibre de la saison, pour le commissaire (corriger à froid ce qui domine) */
 function vueEquilibre(){const E=LG.L.etat,H=(E.hist||[]).filter(h=>h.s===E.saison);if(!H.length)return'';
   const st={};const plans={};
@@ -586,7 +596,7 @@ function construireSolo(){
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
-  E.presNon=!!g.presNon;E.presN=g.presN||0;E.president=g.president||null;E.presAvert=g.presAvert||null; /* LABO 10/10 (t3) : le président (encadrement et stade seulement en ligue) */
+  E.bienvenue=g.bienvenue||null; /* 19/12 : le mot de bienvenue du repreneur */E.presNon=!!g.presNon;E.presN=g.presN||0;E.president=g.president||null;E.presAvert=g.presAvert||null; /* LABO 10/10 (t3) : le président (encadrement et stade seulement en ligue) */
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
   E.mission=g.mission||null;E.attente=g.attente||null;E.potS=g.potS||null;E.courrierJ=g.courrierJ;E.pacteChaos=g.pacteChaos||null;E.pari=g.pari||null;E.pronos=g.pronos||null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
   E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;

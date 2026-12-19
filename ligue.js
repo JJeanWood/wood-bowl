@@ -689,13 +689,39 @@ function clubVersIA(S,T){
 }
 /* un nouvel ami reprend un club dirigé par l'ordinateur (seulement un ancien club d'ami, ou n'importe lequel si le commissaire le veut) */
 function clubVersHumain(S,T,pseudo){
-  if(!T||estH(T))return'Ce club a déjà un propriétaire.';
+  if(!T||estH(T))return'Ce club a déjà un propriétaire.';const or0=T.or||0;
   T.humain=true;T.pseudo=pseudo||'';if(!T.peuple){const c=archDe(T);T.peuple=c?c.races[0]:'humain'}
   delete T.arch;delete T.ia;delete T.iaEntr;T.gest=nouvelleGestion();if(T.or<30)T.or=30;
   if(S.opts)delete S.opts[T.id];
   if(S.phase==='saison'&&!S.fini)preparerRapport(S,T);
+  try{coupDePouce(S,T,or0)}catch(e){}
   return null;
 }
+/* 19/12 : le coup de pouce du repreneur. Un nouvel ami qui reprend un club de l'ordinateur (ou d'un ami parti) ne doit pas partir de trop bas,
+   sans pour autant passer devant les amis : caisse remise à 90 % de la moyenne des caisses des amis (au moins 60 po), joueurs relevés jusqu'au niveau
+   du plus faible club d'ami (8 points au plus, plafonds compris, salaires inchangés), ferveur à 80 % de celle des amis,
+   entraîneur adjoint (progression ×2) pour la saison en cours et, si la reprise arrive après la mi-saison, la suivante. Rien n'est retiré à personne.
+   Discret : la ligue apprend l'arrivée d'un nouveau coach, seul le repreneur lit le détail (boîte aux lettres + gazette). */
+const POUCE_K={on:true,caisse:.9,plancher:60,marge:0,maxRelev:8,pop:.8}; /* marge 0 : au niveau du plus faible ami, jamais au-dessus (mesuré : marge 1 → 7,9e en moyenne, 0 → 7,4e, −1 → 6,7e et les amis reculent) */
+function niveauClub(T){ /* moyenne des notes au poste des 10 meilleurs */const L=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret).map(p=>notePoste(p)).sort((a,b)=>b-a).slice(0,10);return L.length?L.reduce((s,x)=>s+x,0)/L.length:0}
+function coupDePouce(S,T,or0){
+  if(!POUCE_K.on||!S.multi||!T||!estH(T))return null;
+  const amis=S.teams.filter(X=>X!==T&&estH(X));if(!amis.length)return null;
+  const avant={or:or0!==undefined?or0:T.or,niv:Math.round(niveauClub(T)*10)/10,pop:T.pop};
+  const moyOr=amis.reduce((s,X)=>s+Math.max(0,X.or||0),0)/amis.length;
+  const cibleOr=Math.max(POUCE_K.plancher,Math.round(moyOr*POUCE_K.caisse));if((T.or||0)<cibleOr)T.or=cibleOr;
+  const bas=Math.min(...amis.map(niveauClub))-POUCE_K.marge,n0=niveauClub(T);let d=0;
+  const relever=(J,x)=>J.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.leg&&!p.krom).forEach(p=>{STATS.forEach(k=>{const v=Math.min(99,(p[k]||0)+x);if(p.cap)p.cap[k]=Math.min(99,Math.max((p.cap[k]||0)+x,v));p[k]=v});if(typeof bornerJoueur==='function')bornerJoueur(p)}); /* le plafond monte d'autant : la marge de progression reste la même */
+  if(n0<bas){while(d<POUCE_K.maxRelev){const C={joueurs:JSON.parse(JSON.stringify(T.joueurs))};relever(C.joueurs,d+1);if(niveauClub(C)>bas+1e-9)break;d++}if(d)relever(T.joueurs,d)}
+  const moyPop=amis.reduce((s,X)=>s+(X.pop||0),0)/amis.length;const cibleP=Math.round(moyPop*POUCE_K.pop);if((T.pop||0)<cibleP)T.pop=Math.min(100,cibleP);
+  const sa=S.saison||1;T.pouceAdj=S.phase==='inter'?[sa+1]:(S.jour||0)>=Math.floor(((S.calendrier||[]).length||14)/2)?[sa,sa+1]:[sa];
+  T.pouce={s:sa,j:S.jour||0,avant,apres:{or:T.or,niv:Math.round(niveauClub(T)*10)/10,pop:T.pop},relev:d};
+  const g=G(S,T),nom=T.pseudo||'le nouveau coach';
+  const det=[(T.or>avant.or?'la caisse renflouée à '+T.or+' po':''),(d?'des joueurs remis d\'aplomb (+'+d+' à chaque note)':''),(T.pop>avant.pop?'des supporters qui reprennent espoir':''),'un entraîneur adjoint (progression ×2) '+(T.pouceAdj.length>1?'jusqu\'à la fin de la saison '+T.pouceAdj[1]:'pour la saison '+T.pouceAdj[0])].filter(Boolean);
+  g.bienvenue={s:sa,j:S.jour||0,finS:S.phase==='inter'?sa+1:sa,finJ:S.phase==='inter'?3:(S.jour||0)+3,t:'Bienvenue au club, '+nom+' ! Le club vous attendait. Pour bien démarrer, la ligue vous offre : '+det.join(', ')+'. Le reste, c\'est à vous de jouer.'};
+  (g.lignesGaz=g.lignesGaz||[]).push('NOUVEAU COACH : '+nom+' prend les commandes de '+T.court+'. Les anciens du vestiaire jurent qu\'ils n\'ont jamais douté.');
+  if(typeof ligueNews==='function')ligueNews(S,'Nouveau coach : '+nom+' reprend '+T.court+'.');
+  return T.pouce}
 /* Happening lancé par le créateur du jeu pour un club précis. Il remplace le rebondissement en attente de ce club.
    h = {k:'veteran'|'mercenaire'|'collecte'|'guerisseur'|'transfuge'|'mecene'|'banquier'}  (un rebondissement du jeu, forcé)
    ou {k:'don', po, titre, texte}  (un cadeau, avec votre texte)

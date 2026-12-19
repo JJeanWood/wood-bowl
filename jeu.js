@@ -2994,6 +2994,8 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
   const add=(k,rub,html,o)=>{if(html)I.push(Object.assign({k,rub,html,action:false},o||{}))};
   /* la lettre (rebondissement) */
   if(S.evt&&!S.evt.fait)add('evt:'+S.evt.titre,'Lettre',evtPanneau(),{action:true,court:'une lettre',titre:S.evt.titre});
+  /* 19/12 : le mot de bienvenue d'un nouvel ami qui reprend un club (coupDePouce, ligue.js), quelques journées */
+  {const b=S.bienvenue;if(b&&b.t&&(S.saison<b.finS||(S.saison===b.finS&&(S.jour||0)<=b.finJ)))add('bienvenue:'+b.s+'-'+b.j,'Bienvenue au club','<p class="cr-p">'+esc(b.t)+'</p>',{court:'un mot de bienvenue',ico:'journal'})}
   /* l'intendant, en ligue : « je me suis occupé du club » */
   {const b=carnetBarnabusHTML();if(b)add('barnabus:'+signCarnet(),'L\'intendant a tenu le club',b,{court:'le mot de l\'intendant'})}
   /* le défi de la saison */

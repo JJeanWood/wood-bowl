@@ -199,6 +199,7 @@ async def main():
         verifier(await pg.locator('.lg-club').count() == 1 and await pg.locator('nav.onglets').count() == 1, 'Les matchs dans l\'onglet Ligue du club')
         await clic('[data-act="sous"][data-v="ligue:lg-commissaire"]'); await pg.wait_for_timeout(300)
         verifier('sauvegardes de la ligue' in (await txt()).lower(), 'Commissaire dans l\'onglet Ligue du club'); await pg.screenshot(path=SORTIE + '/ecran_nav5_commissaire.png')
+        if await pg.evaluate("LG.L.etat.teams.some(T=>!T.humain)"): verifier('un nouvel ami reprend un club' in (await txt()).lower(), 'Commissaire : reprise d\'un club de l\'ordinateur (19/12)')
         await clic('[data-act="sous"][data-v="ligue:classement"]')
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
         await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')

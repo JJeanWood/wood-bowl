@@ -1056,7 +1056,7 @@ function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=
    à l'entraînement pendant toute la saison suivante (« un entraîneur adjoint vient prêter main-forte ») ; les plafonds ne bougent pas. Mesuré :
    labo10/analyse_saison1.md (recommandation 2). */
 const RATTRAPAGE_K={prog:2};
-const adjointActif=T=>!!(T&&T.adjoint&&_S&&(_S.multi||_S.enLigue)&&T.adjoint===_S.saison);
+const adjointActif=T=>!!(T&&_S&&(_S.multi||_S.enLigue)&&((T.adjoint&&T.adjoint===_S.saison)||(Array.isArray(T.pouceAdj)&&T.pouceAdj.includes(_S.saison)))); /* 19/12 : aussi l'adjoint du repreneur (coupDePouce, ligue.js) */
 function poserAdjoints(S){if(!S.multi)return;const cl=classement(S),n=cl.length;cl.forEach((T,i)=>{if(!estH(T))return;if(i+1>n/2){T.adjoint=(S.saison||1)+1;
   const t='Un entraîneur adjoint vient prêter main-forte à '+T.court+' pour la saison '+T.adjoint+' : à l\'entraînement, les joueurs progresseront deux fois plus vite. La ligue ne laisse personne au fond du trou.';
   const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)}else delete T.adjoint});
