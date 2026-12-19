@@ -274,6 +274,7 @@ async def main():
         await clic('[data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
         # 19/12 : la réserve en ligue (zone toujours visible, bouton de la fiche, ordres envoyés au serveur, ▲ pour remonter)
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{S.teams[0].joueurs.forEach(p=>{p.blesse=0;p.suspendu=0;p.conge=0;delete p.attendMatch;delete p.reserve;p.titulaire=false});choisirTitulairesSiVide(S.teams[0]);const J=S.teams[0].joueurs;S.teams[0].joueurs=J.filter(p=>p.titulaire).concat(J.filter(p=>!p.titulaire).slice(0,4));rendre()}"); await pg.wait_for_timeout(300)  # 19/12 : les blessés du banc comptent dans ses 4 places ; on part d'un club valide
         verifier(await pg.locator('.zone-reserve').count() == 1 and 'Personne en réserve' in await txt(), 'ligue : zone Réserve visible, même vide')
         await pg.locator('.zone-reserve').scroll_into_view_if_needed(); await pg.screenshot(path=SORTIE + '/ecran_reserve_ligue_vide.png')
         rid = await pg.evaluate("()=>{const p=S.teams[0].joueurs.find(x=>!x.titulaire&&!x.temp&&dispo(x));return p?p.id:null}")
