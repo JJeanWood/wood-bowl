@@ -542,7 +542,7 @@ function appliquerAction(S,T,a){
       executerEchange(S,a.cible,donne,po,T);return ok(r.msg)}
   }
   return ko('Action inconnue.');
-  }finally{if(T&&estH(T)&&!S.fini)rangerAttente(S,T)}
+  }finally{if(T&&estH(T)&&(!S.fini||S.phase==='inter'))rangerAttente(S,T)} /* 19/12 : aussi à l'intersaison (S.fini y reste vrai) */
 }
 
 /* ---------- Échange entre deux amis ---------- */
