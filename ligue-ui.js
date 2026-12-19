@@ -676,7 +676,7 @@ function entrerClub(v){
 function sortirClub(){S=null;partieId=null;ecran='multi';LG.ecran='ligue';LG.onglet='matchs';fiche=null;clubVu=null;offre=null;prono=false;guide=false;deuil=null;tiroir=false;pretVu=false;legVue=null;window.scrollTo(0,0)}
 /* envoie mes réglages de match au serveur (un court instant après le dernier changement) */
 function synchroniser(tout){
-  if(!enClub()||LG.L.phase!=='saison')return;
+  if(!enClub()||(LG.L.phase!=='saison'&&LG.L.phase!=='inter'))return; /* 19/12 : à l'intersaison aussi, la compo est envoyée (elle vaut pour le 1er match de la saison suivante) — sinon elle revenait en arrière au rafraîchissement */
   clearTimeout(LG.envoi);
   LG.envoi=setTimeout(async()=>{
     LG.envoi=null;if(!enClub())return;
