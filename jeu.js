@@ -3411,7 +3411,7 @@ function ongletActif(){if(vue==='vestiaire')return estEffectif()?'effectif':'mat
 function mercatoAlerte(){try{if(S.enLigue&&window.LigueSolo&&LigueSolo.mercatoOuvert)return LigueSolo.mercatoOuvert();return ouvertL('marche')&&nouveauL('marche')}catch(e){return false}}
 function navOnglets(){const a=ongletActif(),m=mercatoAlerte();
   return'<nav class="onglets cinq nav5" aria-label="Onglets"><div>'+ONGLETS5.map(([k,l])=>{const d=k==='match'?' data-v="vestiaire" data-s="match"':' data-v="'+k+'"';
-    return'<button data-act="vue"'+d+' data-o="'+k+'" class="o-'+k+(k==='effectif'&&m?' nouveau':'')+'"'+(a===k?' aria-current="page"':'')+'><span class="o-ico">'+svg(k)+(k==='effectif'&&m?'<i class="o-pt" aria-label="mercato ouvert"></i>':'')+'</span>'+l+'</button>'}).join('')+'</div></nav>'}
+    return'<button data-act="vue"'+d+' data-o="'+k+'" class="o-'+k+(k==='effectif'&&m?' nouveau':'')+'"'+(a===k?' aria-current="page"':'')+'><span class="o-ico">'+svg(k)+(k==='effectif'&&m?'<i class="o-pt" aria-label="'+(S.enLigue?'mercato ouvert':'nouveau')+'"></i>':'')+'</span>'+l+'</button>'}).join('')+'</div></nav>'}
 /* les sous-onglets de l'Effectif : Joueurs · Entraînement · Recruter (marché, enchères, chineur, échanges) */
 function barreEffectif(){const inter=S.phase==='inter',m=mercatoAlerte();
   const it=[['equipe','👥 Joueurs'],!inter&&ouvertL('entr')?['entr','🏋️ Entraînement',nouveauL('entr')?'★':'']:null,ouvertL('marche')?['marche','🛒 Recruter',m?'!':'']:null].filter(Boolean);

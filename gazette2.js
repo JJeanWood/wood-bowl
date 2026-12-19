@@ -871,7 +871,7 @@ function recitsHTML(r){
   return h}
 /* le bandeau d'avant-match */
 function blocRevanche(moi,adv){if(!S||S.phase!=='saison')return'';const x=revancheEntre(S,moi.id,adv.id);if(!x)return'';const nous=x.vn===moi.nom,g=rcPrime(S,nous?'venge':'tient');
-  return'<section class="bloc"><div class="panneau revanche-bloc"><b class="rev-titre">⚔ Match de revanche !</b><p>'+(nous?'Ils vous doivent quelque chose : '+esc(x.txt)+'. ':''+esc(adv.court)+' vous en veut : '+esc(x.txt)+'. ')+'</p><p class="note" style="margin:0">Enjeu : '+(nous?'si vous gagnez, prime de revanche de <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b>.':'si vous l\'emportez, <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b> pour avoir tenu bon.')+' Le match lui-même se joue normalement.</p></div></section>'}
+  return'<section class="bloc"><div class="panneau revanche-bloc"><b class="rev-titre">⚔ Match de revanche !</b><p>'+(nous?'Ils vous doivent quelque chose : '+esc(x.txt)+'. ':''+esc(adv.court)+' vous en veut : '+esc(x.txt)+'. ')+'</p><p class="note" style="margin:0">Enjeu : '+(nous?'si vous gagnez, prime de revanche de <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b>.':'si vous l\'emportez, <b>+'+g.po+' po</b> et <b>+'+g.pop+' de ferveur</b> pour avoir tenu bon.')+'</p></div></section>'}
 /* la section « Rivalités » d'une fiche de club (la vôtre, onglet Club › Stade ; celle d'un adversaire, en fenêtre) */
 function rivalitesCorps(T,moiId){const R=rivalitesDe(S,T);const E=esc;let h='';
   if(!R.clubs.length&&!R.revanches.length&&!R.duels.length)return'<p class="note" style="margin:0">Aucune rivalité pour l\'instant. Elles naissent toutes seules : une vedette blessée, deux défaites contre le même club, un match perdu d\'un rien…</p>';

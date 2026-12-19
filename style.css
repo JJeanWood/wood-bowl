@@ -3339,3 +3339,4 @@ nav.onglets.nav5 button[aria-current="page"] .o-ico svg{color:#16110c}
 nav.onglets.nav5 .o-pt{position:absolute;top:-2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e8402f;border:2px solid #170f09}
 .sous.sous-eff button{font-size:13.5px}
 .lg-club .lg-bandeau{margin-top:8px}
+nav.onglets.nav5 button.nouveau::after{display:none} /* 19/12 : dans la barre à 5 onglets, un point rouge sur l'icône suffit */
