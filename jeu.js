@@ -960,9 +960,18 @@ const relPastille=T=>{if((!S)||!S.reliques)return'';const L=reliquesDe(S,T.id);r
 function vitrineReliques(){if((!S))return'';const R=S.reliques||{liste:[],prochaine:0,log:[]};
   if(!R.liste.length&&!R.reveils&&!R.prochaine&&!(R.log&&R.log.length))return''; /* Juju : la vitrine reste cachée tant qu'aucune pièce n'a été gagnée (surprise à la fin de la saison 1) */
   const det=k=>{const x=R.liste.find(r=>r.k===k);if(!x)return null;const T=S.teams[x.club];return T&&(!x.nom||T.court===x.nom)?T:{id:-1,court:x.nom||'?'}};
-  return'<section class="bloc"><h2>Les reliques de Krom '+qm('Un ancien dieu du Wood Bowl, dit-on. Qui porte l\'une de ses reliques en tire un petit avantage en match. Battez son détenteur en match officiel pour la lui prendre.')+'</h2><div class="panneau rel-vitrine">'
-    +RELIQUES.filter(r=>det(r.k)).map((r,i)=>{const T=det(r.k),venir=false;return'<div class="rel'+(T?' prise':'')+(T&&T.id===moiT().id?' moi':'')+'"><span class="rel-i">'+r.ico+'</span><b>'+esc(r.court)+'</b><small>'+(T?esc(T.court):venir?'saison '+(Math.max(S.saison,2)+(i-R.prochaine))+(i===R.prochaine&&S.phase!=='inter'&&S.saison>=2?' (en jeu)':''):'—')+'</small><small class="rel-e">'+esc(r.effet)+'</small></div>'}).join('')
-    +'</div>'+(R.log&&R.log.length?'<p class="note rel-log">'+esc(R.log[0])+'</p>':'')+(R.reveils?'<p class="note">Krom s\'est déjà réveillé '+pl(R.reveils,'fois')+' dans cette ligue.</p>':'')+'</section>'}
+  return'<section class="bloc"><h2>Les reliques de Krom '+qm('Un ancien dieu du Wood Bowl, dit-on. Chaque pièce a un don et une malédiction, loin du terrain : sur la pelouse, elle ne change rien. Battez son détenteur en match officiel pour la lui prendre.')+'</h2><div class="panneau rel-vitrine">'
+    +RELIQUES.filter(r=>det(r.k)).map((r,i)=>{const T=det(r.k),venir=false;return'<div class="rel'+(T?' prise':'')+(T&&T.id===moiT().id?' moi':'')+'"><span class="rel-i">'+r.ico+'</span><b>'+esc(r.court)+'</b><small>'+(T?esc(T.court):venir?'saison '+(Math.max(S.saison,2)+(i-R.prochaine))+(i===R.prochaine&&S.phase!=='inter'&&S.saison>=2?' (en jeu)':''):'—')+'</small></div>'}).join('')
+    +'</div>'+piecesDonsHTML(RELIQUES.filter(r=>det(r.k)))+(R.log&&R.log.length?'<p class="note rel-log">'+esc(R.log[0])+'</p>':'')+(R.reveils?'<p class="note">Krom s\'est déjà réveillé '+pl(R.reveils,'fois')+' dans cette ligue.</p>':'')+'</section>'}
+/* 19/12 : le don et la malédiction de chaque pièce, une ligne chacun */
+function piecesDonsHTML(L){return L&&L.length?'<ul class="rel-dons">'+L.map(r=>'<li><span class="rel-i">'+r.ico+'</span><div><b>'+esc(r.court)+'</b><p><i>Don</i> · '+esc(r.don)+'</p><p class="mal"><i>Prix</i> · '+esc(r.mal)+'</p></div></li>').join('')+'</ul>':''}
+/* 19/12 : le crâne murmure (don du Casque) : seulement au détenteur, pour le prochain adversaire */
+function murmureVu(adv){const m=S&&S.murmure;if(!m||m.s!==S.saison||m.j!==(S.jour||0)||!adv||m.advNom!==adv.court)return null;if(!(S.reliques&&reliquesDe(S,moiT().id).some(r=>r.k==='casque')))return null;return m}
+function murmureHTML(adv){const m=murmureVu(adv);if(!m)return'';const moi=moiT();
+  const plan=m.plan?(TACTIQUES[m.plan]&&TACTIQUES[m.plan].secret&&!connaitTac(moi,m.plan)?'une formation que vous ne connaissez pas':'<b>'+esc(nomTacPour(moi,m.plan).toLowerCase())+'</b>')+' ('+m.planN+' fois sur '+m.n+')':null;
+  const n=m.note;
+  return'<p class="murmure">💀 <b>Le crâne murmure.</b> '+(plan?'Leur plan favori : '+plan+'. ':'Ils n\'ont encore rien montré : le crâne n\'a pas de plan à vous souffler. ')
+    +(n?'Et il chuchote un secret sur '+esc(n.nom)+' ('+esc(n.poste.toLowerCase())+') : '+esc(n.q.toLowerCase())+' <b>« '+esc(n.mot)+' »</b>. Comment il le sait ? Mieux vaut ne pas demander.':'')+'</p>'}
 function relGazetteHTML(g){if((!g.reliques)||!g.reliques.length)return'';const rev=g.reliques.find(e=>e.k==='reveil');
   return'<div class="rel-gaz'+(rev?' reveil':'')+'"><span class="rel-gaz-t">'+(rev?'Krom se réveille !':'Les reliques de Krom')+'</span>'+g.reliques.map(e=>'<p>'+(e.r&&relique(e.r)?relique(e.r).ico+' ':'')+esc(e.t)+'</p>').join('')+'</div>'}
 function vueLegendesEssai(){const vus=new Set(S.legVues||[]),ou={};S.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.leg)ou[p.leg]=T}));
@@ -1352,7 +1361,7 @@ function vueClubAdv(){
   const rang=rangDe(S,T.id);const{tit}=onzeDe(T);const et=etatsDe(T,tit);const setTit=new Set(tit);
   let h='<div class="voile" data-act="voile"><div class="fiche" role="dialog" aria-label="Fiche du club"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2><span class="pastille" style="background:'+T.couleur+'"></span>'+esc(T.nom)+(T.cador&&!S.multi&&!S.enLigue?' <small>· cador</small>':'')+'</h2>'
     +'<p class="note" style="margin:4px 0 0">'+rang+(rang===1?'er':'e')+' · '+pl(T.g,'victoire')+', '+pl(T.n,'nul')+', '+pl(T.p,'défaite')+' · '+pl(T.bp,'but marqué','buts marqués')+', '+T.bc+' '+(T.bc>1?'encaissés':'encaissé')+(T.rep?'<br>'+T.rep:'')+'</p>'
-    +'<div class="etats" style="margin-top:10px">'+(et.length?et.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état d\'équipe actif.</span>')+'</div>'+(reliquesDe(S,T.id).length?'<p class="note" style="margin:8px 0 0">Reliques de Krom : '+reliquesDe(S,T.id).map(r=>r.ico+' '+esc(r.court)+' ('+esc(r.effet)+')').join(', ')+'. Battez-les pour en prendre une.</p>':'')+(typeof rivalitesFiche==='function'?rivalitesFiche(T,moiT().id):'')+'<div style="margin-top:10px">';
+    +'<div class="etats" style="margin-top:10px">'+(et.length?et.map(e=>'<span class="etat'+(e.mal?' mal':'')+'"'+aide(e.nom+' : '+e.effet+'.')+'>'+e.nom+'</span>').join(''):'<span class="note" style="margin:0">Aucun état d\'équipe actif.</span>')+'</div>'+(reliquesDe(S,T.id).length?'<p class="note" style="margin:8px 0 0">Reliques de Krom : '+reliquesDe(S,T.id).map(r=>r.ico+' '+esc(r.court)).join(', ')+'. Battez-les pour en prendre une.</p>':'')+(typeof rivalitesFiche==='function'?rivalitesFiche(T,moiT().id):'')+'<div style="margin-top:10px">';
   h+=T.joueurs.slice().sort((a,b)=>(setTit.has(b)-setTit.has(a))||puissance(b)-puissance(a)).map(p=>'<div class="ligne-joueur" style="--c:'+T.couleur+'"><img class="'+cad(p)+'" alt="" src="'+img(p.race,p.tete)+'"><div><button data-act="fiche" data-id="'+p.id+'">'+(p.leg?'✦ ':'')+esc(p.nom)+'</button><button class="danger-mini" data-act="danger" data-id="'+p.id+'" aria-label="Noter la dangerosité de '+esc(p.nom)+'"'+(dangerDe(p.id)?'':' data-vide="1" title="Pas encore noté : touchez pour le marquer dangereux"')+'>'+(dangerDe(p.id)?cranesSvg(dangerDe(p.id)):'<span class="danger-vide">+'+svg('crane')+'</span>')+'</button><small>'+(p.leg?'Légende · '+pvVu(p.pv,p).nom+' · ':'')+p.poste+' · '+nomPeuple(p)+(p.trait!=='aucun'?' · '+TRAITS[p.trait].nom:'')+' · '+(p.blesse>0?'blessé':p.suspendu?'suspendu':setTit.has(p)?'titulaire probable':'banc')+(T.liste&&T.liste.includes(p.id)&&S.phase==='inter'?' · à l\'échange':'')+'</small></div>'
     +'<div class="chiffres">'+p.f+' · '+p.v+' · '+p.t+'<br>'+pl(p.sb,'but')+', '+p.sv+' sortis</div></div>').join('');
   return h+'</div><p class="note">Les trois nombres sont la force, la vitesse et l\'adresse.</p><div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
@@ -1527,7 +1536,7 @@ function happeningsHTML(){
   if(S.loi)info.push('<b>Loi de la saison : '+esc(LOIS[S.loi].nom)+'.</b> '+esc(LOIS[S.loi].effet));
   if(S.loiProchaine)info.push('Loi choisie pour la saison prochaine : '+esc(LOIS[S.loiProchaine].nom)+'.');
   {const R=S.reliques,cq=R&&R.liste&&R.liste.find(r=>r.k==='casque'),T=cq&&S.teams[cq.club],moi=moiT();if(T){
-    info.push('<b>⛑ Le Casque de Krom</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(cq.j||0,'journée','journées')+'. +6 % en défense. <b>Le club qui bat son détenteur lui prend sa pièce de Krom la plus récente.</b>');
+    info.push('<b>⛑ Le Casque de Krom</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(cq.j||0,'journée','journées')+'. Il murmure à son porteur les secrets de l\'adversaire, et lui donne des cauchemars. <b>Le club qui bat son détenteur lui prend sa pièce de Krom la plus récente.</b>');
     const pm=S.phase==='saison'&&!S.fini&&prochainMatch(S,moi);
     if(pm&&pm.adv.id===cq.club)info.push('<b>Votre prochain adversaire porte le Casque de Krom. Battez-le, et une pièce de Krom est à vous !</b>');
     else if(pm&&cq.club===moi.id)info.push('<b>Attention : si vous perdez contre '+esc(pm.adv.court)+', il vous prend une pièce de Krom.</b>')}}
@@ -2760,6 +2769,7 @@ function blocEclaireur(moi,adv){let h='';
       const ok=c&&c!==(S.choix.tactique||'equilibre');
       h+='<details class="panneau m-ecl"><summary><span class="t">🔭 Rapport d\'éclaireur</span> <small>'+tete+'</small></summary>'+(brut?lignesDe(L):lignesDe(r))+cons
         +(ok?'<div class="ligne-boutons"><button class="discret or" data-act="tactique" data-v="'+esc(c)+'">Jouer '+esc(nomTacPour(moi,c).toLowerCase())+'</button></div>':'')+'</details>'}}}catch(e){}
+  try{const mu=murmureHTML(adv);if(mu)h+='<div class="panneau m-ecl murmure-p">'+mu+'</div>'}catch(e){} /* 19/12 : le don du Casque */
   /* après un match : « votre plan, la semaine dernière » (le bilan privé du moteur, s'il existe) */
   try{const g=(S.gazettes||[])[S.gazettes.length-1],b=g&&g.pourquoi&&g.pourquoi.plan;
     const f=!b&&(typeof explicationPlan==='function'?explicationPlan:null),x=b?'<p><b>'+esc(b.verdict||'')+'</b></p>'+lignesDe(b.lignes||[])+(b.conseil?'<p class="note">'+esc(b.conseil)+'</p>':''):f?lignesDe(f(S,moi)):'';
@@ -3015,13 +3025,15 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
     const FT=crFaits.filter(x=>x.c===cleCr()).map(x=>'<li class="fait"><span>✅ <b>Fait :</b> '+x.t+'</span></li>');
     if(F.length||FT.length){const sig=F.map(x=>x.replace(/<[^>]+>/g,'')).join('|');let hh=0;for(const c of sig)hh=(hh*31+c.charCodeAt(0))|0;
       add('conseils:'+(S.saison||1)+'-'+(S.jour||0)+':'+hh,'Les conseils de Barnabus','<p class="cr-p cr-aide">Ce que Barnabus ferait. <b>Appliquer</b> le fait pour vous.</p><ul class="carnet-l">'+FT.join('')+F.join('')+'</ul>',{action:F.some(x=>/presRefus/.test(x)),court:pl(F.length,'conseil'),ico:'conseils'})}}
+  /* 19/12 : le crâne murmure (don du Casque) */
+  if(pm){const mu=murmureHTML(pm.adv);if(mu)add('murmure:'+(S.saison||1)+'-'+(S.jour||0),'Le crâne murmure',mu,{court:'un murmure du crâne',ico:'crane'})}
   /* les avis de la ligue (ligue entre amis) */
   try{if(S.enLigue&&window.LigueSolo&&LigueSolo.avis){LigueSolo.avis().forEach(a=>add('avis:'+a.k,'Avis de la ligue','<p class="cr-p">'+esc(a.t)+'</p>'+(a.b&&a.b[0]!=='club'?'<div class="ligne-boutons"><button class="discret or" data-l="avis" data-v="'+a.b[0]+'" data-k="'+esc(a.k)+'">'+a.b[1]+'</button></div>':''),{court:'un avis de la ligue'}))}}catch(e){}
   /* les médailles de manager gagnées ces deux dernières semaines */
   try{const M=medaillesGagnees(),t=Date.now();MEDAILLES.filter(m=>M[m[0]]&&t-M[m[0]]<14*864e5).forEach(m=>add('med:'+m[0],'Médaille de manager','<p class="cr-p"><b>'+esc(m[1])+'</b>'+(m[2]?' : '+esc(m[2]):'')+'</p><div class="ligne-boutons"><button class="discret" data-act="vue-club" data-v="club">Toutes mes médailles</button></div>',{court:'une médaille'}))}catch(e){}
   return I}
 /* 18/12 (retouches) : une petite icône de couleur par rubrique, et la trace de ce que les boutons du courrier ont fait */
-const CR_EMO={lettre:'✉️',chope:'🍺',rancune:'😤',epees:'⚔️',eclair:'⚡',drapeau:'🚩',casque:'⛑️',journal:'📰',conseils:'📋',plume:'🪶'};
+const CR_EMO={crane:'💀',lettre:'✉️',chope:'🍺',rancune:'😤',epees:'⚔️',eclair:'⚡',drapeau:'🚩',casque:'⛑️',journal:'📰',conseils:'📋',plume:'🪶'};
 function crEmo(x){const k=x.k||'';return k.startsWith('evt:')?'✉️':k.startsWith('barnabus:')?'📒':k.startsWith('defi:')?'🎯':k.startsWith('avis:')?'📣':k.startsWith('med:')?'🏅':CR_EMO[x.ico]||'📰'}
 let crFaits=[];const cleCr=()=>S?(S.saison||1)+'-'+(S.jour||0)+'-'+(S.phase||''):'';
 function phraseLevier(l){const d=Math.round(l.dv*100),pts=(d>0?'+':'')+d+' '+(Math.abs(d)>1?'points':'point')+' de chances de victoire',g=l.groupe;
@@ -3138,7 +3150,7 @@ function ongletLeClub(moi){
   if(!notionVue('stade'))h=h.replace(/<!--stade-->[\s\S]*$/,'');
   const pli=(k,t,c)=>c?'<details class="regles club-pli"'+(clubOuv===k?' open':'')+'><summary>'+t+'</summary>'+c.replace(/<h2>[\s\S]*?<\/h2>/,'')+'</details>':'';
   const AL=albumDe(moi),VG=vignettesAlbum(AL);
-  {const L=S.reliques?reliquesDe(S,moi.id):[];if(L.length)h+='<section class="bloc"><h2>Vos reliques de Krom</h2><div class="panneau">'+L.map(r=>'<p style="margin:2px 0">'+r.ico+' <b>'+esc(r.court)+'</b> : '+esc(r.effet)+'</p>').join('')+'<p class="note">Un club qui vous bat en match officiel vous prend la plus récente.</p></div></section>'}
+  {const L=S.reliques?reliquesDe(S,moi.id):[];if(L.length)h+='<section class="bloc"><h2>Vos reliques de Krom</h2><div class="panneau">'+piecesDonsHTML(L)+'<p class="note">Un club qui vous bat en match officiel vous prend la plus récente.</p></div></section>'}
   h+='<section class="bloc"><h2>Souvenirs</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="album">Album <small>'+VG.filter(v=>v.a).length+' / '+VG.length+'</small></button></div>'
     +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=G(S,moi).pronos||[];return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
   if(!S.multi&&!S.enLigue)h+='<section class="bloc"><h2>Défi entre amis</h2><div class="panneau">'+pli('defi','Match amical contre un ami',vueDefi()+livreHTML())+'</div></section>';

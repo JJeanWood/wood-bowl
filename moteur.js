@@ -1084,6 +1084,7 @@ function entrainer(T){
     if(gain&&loiAct()==='jeunes'&&p.age<23)gain*=2;
     gain=Math.min(gain,reste);
     pa=progresAge(T,p,gain,reste);gain=pa.gain}
+    gain=gainPiece(T,p,gain); /* 19/12 : la Jambe droite pèse sur les deux meilleurs */
     if(gain>0&&estH(T)){const I=infraDe(T),nT=nivStade(T,'terrain');I.gain+=gain;if(nT)infraAjout(T,'terrain',gain*(1-1/TERRAIN_K[nT]))} /* 18/12 (étape 5) : la part du terrain d'entraînement */
     p[e]+=gain;p.gain={k:e,n:gain};if(pa.mentor)p.gain.mentor=pa.mentor;
     if(estH(T)&&p[e]>=p.cap[e]){const n=conseilEntr(p);p.gain.max={de:e,vers:n};p.entr=n}
@@ -1140,7 +1141,7 @@ function emprunterJoueur(S,id,M){
   moi.or-=prixPretPour(moi,p);ceder(moi,p);p.titulaire=true;moi.joueurs.push(p);varierTetes(moi,p);G(S,moi).prets.liste=L.filter(x=>x!==p);
   return null;
 }
-function preparerJournee(S){return avecGraine(S,'preparerJournee',()=>preparerJournee0(S))}
+function preparerJournee(S){const r=avecGraine(S,'preparerJournee',()=>preparerJournee0(S));try{murmureCasque(S)}catch(e){}return r} /* 19/12 : le crâne murmure (sans hasard) */
 function preparerJournee0(S){
   const H=humains(S);
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
@@ -1461,8 +1462,7 @@ function notes(c,rec){
   if(P.some(p=>p.pv==='gardecorps'&&!p.temp)){def*=SUPER_K.gardeDef;X('atouts',1,SUPER_K.gardeDef)} /* LABO (15/12) : le garde du corps rassure la défense */
   /* LABO : lois de la saison et artefact maudit */
   const L0=loiAct();
-  /* LABO (15/12) : les reliques de Krom, un petit bonus chacune tant qu'on la détient */
-  if(_S&&_S.reliques&&c.T){let ra=1,rd=1;reliquesDe(_S,c.T.id).forEach(R=>{ra*=R.att(c)||1;rd*=R.def(c)||1});if(ra!==1||rd!==1){att*=ra;def*=rd;X('reliques',ra,rd)}}
+  /* 19/12 (Juju) : les pièces de Krom ne touchent plus au match (dons et malédictions hors du terrain : PIECES_K) */
   /* LABO : le tonneau de bière naine (bonus à usage unique) */
   if(c.bonus==='tonneau'){att*=1.12;def*=.94;X('bonus',1.12,.94)}
   /* LABO : les bonus se cumulent de façon dégressive au-delà de +35 % (seuil mesuré : 9 matchs sur 10 restent en dessous ; une équipe qui empile tout reste forte, sans devenir injouable) */
@@ -2072,7 +2072,7 @@ const CHANCES_ECHELLE=1.14;
 const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
-  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',reliques:'Les reliques de Krom',consigne:'La consigne',casque:'Le Casque de Krom',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
+  plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
 /* Labo 10/10 (tour 4) : le fait du match qui explique le résultat (vu du camp i) : une expulsion, une blessure, un joueur en feu, un plan contré,
    l'arbitre, le réalisme, et à défaut le but décisif (ou l'égalisation) avec son buteur et sa minute. Jamais « le ballon a rebondi ». */
 /* Labo 10/10 (t5) : chaque fait porte le camp qu'il AVANTAGE (pour) et ses événements (evs). On ne retient que les faits qui vont dans le sens
@@ -2148,7 +2148,6 @@ function expliquerMatch(S,res,i){
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
       case'philo':return pour?'Votre philosophie de forteresse : +4 % devant votre public.':'Votre philosophie de forteresse : −4 % loin de chez vous.';
-      case'reliques':return pour?'Vos reliques de Krom vous portaient.':'Leurs reliques de Krom les portaient.';
       case'cible':return pour?'Face au leader, vos joueurs se sont sublimés : +'+Math.round((CIBLE.k-1)*100)+' %, la cible dans le dos.':'Le leader avait une cible dans le dos : l\'outsider s\'est sublimé (+'+Math.round((CIBLE.k-1)*100)+' %).';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
       case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(res.consigne[o]==='brutal'&&res.consigne[i]!=='brutal'?'Leurs brutes faisaient hésiter vos attaquants. ':res.consigne[i]==='brutal'&&res.consigne[o]!=='brutal'?'Vos brutes faisaient hésiter leurs attaquants. ':'')+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
@@ -2156,7 +2155,6 @@ function expliquerMatch(S,res,i){
       case'arbitre':return pour?'L\'arbitre penchait de votre côté.':'L\'arbitre semblait pencher de leur côté.';
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
-      case'casque':return pour?'Vous portiez le Casque de Krom : +6 % en défense.':'Ils portaient le Casque de Krom : +6 % en défense.';
     }return''};
   const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x)}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
@@ -2573,6 +2571,7 @@ function jouerJournee0(S,ordres){
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   if(S.multi&&!PACTES_COACHS_EN_PAUSE)preparerPactes(S,jour);
   const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
+  piecesAuCoupDeSifflet(S,resultats); /* 19/12 : qui détenait quoi au coup d'envoi ; l'offrande et le miracle du Buste */
   reglerSocial(S,jour,resultats); /* 15/12 : taverne, pronostics et face-à-face en essai */
   festinAvatar(S,jour);
   S.teams.forEach(T=>T.joueurs.forEach(p=>{delete p.attendMatch})); /* LABO (15/12) : les recrues des enchères sont là pour le prochain match */
@@ -2601,12 +2600,13 @@ function jouerJournee0(S,ordres){
   const infPar={};
   S.teams.forEach(T=>{
     const infirmerie=infPar[T.id]=[];
-    T.joueurs.filter(p=>p.mort).forEach(p=>{const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T);try{enterrer(S,T,p,jour+1)}catch(e){} /* 18/12 : le Cimetière (et, après le réveil de Krom, le relevé) */});
+    T.joueurs.filter(p=>p.mort).forEach(p=>{funeraillesPiece(S,T,p); /* 19/12 : la Jambe gauche */const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T);try{enterrer(S,T,p,jour+1)}catch(e){} /* 18/12 : le Cimetière (et, après le réveil de Krom, le relevé) */});
     T.joueurs=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.pret);
     /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
     T.joueurs.forEach(p=>{if(p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
     const nichee=T.joueurs.some(q=>q.pv==='nichee'&&!q.mort); /* LABO (13/12) : la Mère Vermine soigne ses petits */
     T.joueurs.forEach(p=>{
+      guerisonPiece(S,T,p); /* 19/12 : le Bras droit */
       if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if((p.espece==='troll'||(nichee&&p.race==='rat'))&&p.blesse>0)p.blesse--}
       if(p.frais2)delete p.frais2;else if(p.suspendu>0)p.suspendu--;
       delete p.soigne;
@@ -2667,6 +2667,7 @@ function jouerJournee0(S,ordres){
   humains(S).forEach(T=>rangerAttente(S,T)); /* LABO (15/12) : une place libérée pendant la journée accueille le joueur en attente */
   humains(S).forEach(T=>{const g=G(S,T);if(g.entrMode==='repos')g.entrMode='conseil';entrSelonMode(S,T)}); /* LABO (15/12) : le plan de la semaine suivante, déjà prêt ; « tout au repos » ne vaut que pour une journée */
   if(S._relEvts&&S._relEvts.length){H.forEach(T=>{if(nums[T.id])nums[T.id].reliques=S._relEvts.slice()});if(S.multi&&commune)commune.reliques=S._relEvts.slice()}S._relEvts=[]; /* LABO (15/12) : les reliques dans la gazette */
+  delete S._detPieces;
   return S.multi?{par:nums,commune}:nums[H[0].id];
 }
 /* ---------- LABO (08/12, idée de Juju) : la Semaine du Gourdin, les playoffs de fin de saison en ligue ----------
@@ -3040,6 +3041,7 @@ function bilanClub(S,moi,x){
   const sp=sponsorDe(g.sponsor);const comptes=[];
   const AR=divDe(S).argent;
   comptes.push(['Billetterie'+(i===0?' (à domicile)':' (part visiteur)'),Math.round(billetterie(moi,i===0,bm)*AR)]);
+  if(!x.amical&&detient(S,moi,'brasg')){const p=Math.round(billetterie(moi,i===0,bm)*AR*(1-PIECES_K.brasgRecette));if(p)comptes.push(['Les supporters ont peur de la main (billetterie −'+Math.round((1-PIECES_K.brasgRecette)*100)+' %)',-p])} /* 19/12 : Bras gauche */
   const prime=Math.round((bm>be?10:bm===be?4:0)*AR);if(prime)comptes.push([bm>be?'Prime de victoire':'Prime de match nul',prime]);
   if(sp){let s=sp.fixe;const det=[];
     if(sp.sorti){s+=sp.sorti*monMatch.st[i].blInfl}
@@ -3069,6 +3071,7 @@ function bilanClub(S,moi,x){
   if(poPaye)comptes.push(['Salaires de la Semaine du Gourdin : payés par la ligue',0]);else comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=poPaye?0:coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
+  {const cp=poPaye||x.amical?0:staffPiece(S,moi);if(cp)comptes.push(['Prime de risque du préparateur (il se méfie du Bras droit)',-cp])} /* 19/12 : Bras droit */
   if(x.potPaye){const cp=coutPot(moi,S);comptes.push([potsSaison(S,moi)?'Pot-de-vin (l\'arbitre a pris goût à vos pièces)':'Pot-de-vin',-cp]);compterPot(S,moi)}
   if(x.primePayee){const c=coutPrime(S,moi);if(!PRIME.siVictoire||(bm>be&&!x.amical))comptes.push(['Prime de match'+(PRIME.siVictoire?' (victoire)':''),-c]);compterPrime(S,moi);G(S,moi).choix.prime=false} /* t7 : versée seulement si on gagne ; le prix monte à chaque prime PROMISE */
   if(monMatch.st[i].scandale)comptes.push(['Amende pour corruption',-20]);
@@ -3183,13 +3186,41 @@ function choisirLoi(S,k){if(!S.loisChoix||!S.loisChoix.includes(k))return null;S
    régulière, vainqueur de la Coupe du Gourdin, champion de la Semaine du Gourdin) : 3 en jeu à la fin de la saison 1, les 6 à la fin de la saison 2 (attribuerRelique). On vole une relique (la plus récemment acquise) au club qui la détient en le battant en match officiel.
    Le club qui réunit les six réveille Krom : Krom joue pour lui jusqu'à la fin de la saison suivante, les reliques se dispersent (la chasse
    recommence, une relique par saison), et les morts-vivants sont débloqués pour toute la ligue (en attente des portraits). */
+/* 19/12 (décision de Juju) : les pièces ne donnent PLUS AUCUN bonus de match. Chacune a un DON et une MALÉDICTION, nécrotiques, hors du terrain.
+   Les chiffres (modestes) sont tous ici. Ce qui dépend du match se juge sur le club qui détenait la pièce AU COUP D'ENVOI (S._detPieces). */
+const PIECES_K={
+  cauchemar:4,            /* Casque, malédiction : chaque journée, un joueur du club (tiré sans toucher au hasard du jeu) perd 4 de forme */
+  offrande:1,             /* Buste, malédiction : 1 po par match officiel ; caisse incapable de payer → pas de miracle ce jour-là */
+  busteParSaison:1,       /* Buste, don : un sauvetage par saison et par pièce (au-delà, c'était trop fort : une mort sur deux évitée sur une saison chargée) */
+  busteBlesse:4,          /* Buste, don : le miraculé passe 4 matchs à l'infirmerie (une blessure grave), avec une cicatrice */
+  brasgPop:1,             /* Bras gauche, don : +1 de ferveur pour le détenteur vainqueur, −1 pour le vaincu */
+  brasgRecette:.92,       /* Bras gauche, malédiction : billetterie ×0,92 (−8 %) */
+  brasdGuerison:1,        /* Bras droit, don : chaque nouvelle blessure dure un match de moins (une blessure d'un match ne fait rien manquer) */
+  brasdStaff:.25,brasdStaffMin:1, /* Bras droit, malédiction : le préparateur physique (il soigne aussi) coûte +25 % (1 po au moins) */
+  funerailles:5,          /* Jambe gauche, malédiction : 5 po par joueur du club mort */
+  espoirCap:3,            /* Jambe droite, don : +3 de plafond sur chaque qualité pour les espoirs de la draft qui rejoignent le club */
+  lourds:2,lourdsK:.7     /* Jambe droite, malédiction : les 2 meilleurs joueurs du club (à chaque séance) progressent 30 % moins vite */
+};
 const RELIQUES=[
-  {k:'casque',nom:'le Casque de Krom',court:'Casque',ico:'⛑',effet:'+6 % en défense',att:()=>1,def:()=>1.06}, /* 15/12 (Juju) : le Casque est la tête de Krom, première des cinq pièces */
-  {k:'buste',nom:'le Buste de Krom',court:'Buste',ico:'⛨',effet:'+2 % en défense',att:()=>1,def:()=>1.02},
-  {k:'brasg',nom:'le Bras gauche de Krom',court:'Bras gauche',ico:'⚒',effet:'+3 % en défense à l\'extérieur',att:()=>1,def:c=>c.dom?1:1.03},
-  {k:'brasd',nom:'le Bras droit de Krom',court:'Bras droit',ico:'⚔',effet:'+3 % en attaque à l\'extérieur',att:c=>c.dom?1:1.03,def:()=>1},
-  {k:'jambeg',nom:'la Jambe gauche de Krom',court:'Jambe gauche',ico:'⚡',effet:'+1 % en attaque et en défense à domicile',att:c=>c.dom?1.01:1,def:c=>c.dom?1.01:1}, /* 18/12 (Juju) : six pièces, les Jambes deviennent deux */
-  {k:'jambed',nom:'la Jambe droite de Krom',court:'Jambe droite',ico:'⚡',effet:'+1 % en attaque et en défense à l\'extérieur',att:c=>c.dom?1:1.01,def:c=>c.dom?1:1.01}];
+  {k:'casque',nom:'le Casque de Krom',court:'Casque',ico:'⛑', /* 15/12 (Juju) : le Casque est la tête de Krom, première des pièces */
+    don:'Le crâne murmure : avant chaque match, il vous souffle le plan favori de l\'adversaire et le secret d\'un de ses joueurs.',
+    mal:'Cauchemars : chaque nuit, un de vos joueurs l\'entend ricaner et dort mal (−'+PIECES_K.cauchemar+' de forme).'},
+  {k:'buste',nom:'le Buste de Krom',court:'Buste',ico:'⛨',
+    don:'Le cœur bat encore : une fois par saison, un de vos joueurs qui devait mourir sur le terrain s\'en tire avec une blessure grave.',
+    mal:'Le cœur réclame : '+PIECES_K.offrande+' po d\'offrande par match. Caisse vide, cœur muet : ce jour-là, pas de miracle.'},
+  {k:'brasg',nom:'le Bras gauche de Krom',court:'Bras gauche',ico:'⚒',
+    don:'La main qui prend : à chaque victoire, elle arrache un peu de ferveur au vaincu (+'+PIECES_K.brasgPop+' pour vous, −'+PIECES_K.brasgPop+' pour lui).',
+    mal:'Les supporters ont peur : ils viennent moins volontiers, la billetterie rapporte '+Math.round((1-PIECES_K.brasgRecette)*100)+' % de moins.'},
+  {k:'brasd',nom:'le Bras droit de Krom',court:'Bras droit',ico:'⚔',
+    don:'La main qui bénit : vos blessés guérissent un match plus vite.',
+    mal:'Les guérisseurs se méfient : votre préparateur physique réclame une prime de risque (+'+Math.round(PIECES_K.brasdStaff*100)+' % de salaire).'},
+  {k:'jambeg',nom:'la Jambe gauche de Krom',court:'Jambe gauche',ico:'⚡', /* 18/12 (Juju) : six pièces, les Jambes deviennent deux */
+    don:'Le pas des morts : vos défunts reposent sous une épitaphe de légende, et ils dorment d\'un sommeil plus léger que les autres.',
+    mal:'Les funérailles coûtent : '+PIECES_K.funerailles+' po par joueur mis en terre. Le fossoyeur ne fait pas crédit.'},
+  {k:'jambed',nom:'la Jambe droite de Krom',court:'Jambe droite',ico:'⚡',
+    don:'Le pas des jeunes : les espoirs de la draft qui vous rejoignent arrivent avec un plafond plus haut (+'+PIECES_K.espoirCap+' partout).',
+    mal:'La pièce pèse : vos '+PIECES_K.lourds+' meilleurs joueurs traînent la jambe à l\'entraînement (progression −'+Math.round((1-PIECES_K.lourdsK)*100)+' %).'}];
+RELIQUES.forEach(r=>{r.effet='Don : '+r.don+' Prix : '+r.mal}); /* le texte complet (vitrine, fiche, brèves) */
 const relique=k=>RELIQUES.find(r=>r.k===k);
 const reliquesDe=(S,id)=>(kromMig(S),(S.reliques&&S.reliques.liste)||[]).filter(r=>r.club===id).map(r=>relique(r.k)).filter(Boolean);
 const KROM_NOM='Krom, le Dieu endormi',KROM_TETE='leg/krom';
@@ -3217,15 +3248,84 @@ function kromApres(S,resultats){
 const premierSaison=S=>{const id=S.po&&S.po.cl&&S.po.cl.length?S.po.cl[0]:null;return id!=null&&S.teams[id]?S.teams[id]:classement(S)[0]};
 function evtRelique(S,e){if(typeof corrigerClubs==='function')e.t=corrigerClubs(S,e.t);(S._relEvts=S._relEvts||[]).push(e);const R=S.reliques;(R.log=R.log||[]).unshift(e.t);R.log=R.log.slice(0,8)}
 function suitesReliques(S,resultats){kromMig(S);const R=S.reliques;if((!R)||!R.liste.length)return;validerReliques(S);
-  {const c=R.liste.find(r=>r.k==='casque'),P=c&&S.teams[c.club];if(c&&P&&resultats.some(res=>res.dom===c.club||res.ext===c.club)){c.j=(c.j||0)+1;const f=Math.min(10,1+c.j); /* la malédiction cachée du casque : il pèse sur ceux qui jouent sous ses couleurs */
-    P.joueurs.forEach(p=>{if(p.dj===1&&!p.mort&&!p.krom)p.forme=clamp(p.forme-f,5,100)})}}
+  {const c=R.liste.find(r=>r.k==='casque'),P=c&&S.teams[c.club];if(c&&P&&resultats.some(res=>res.dom===c.club||res.ext===c.club))c.j=(c.j||0)+1}
+  piecesApresMatch(S,resultats); /* 19/12 : Cauchemars (Casque), la main qui prend (Bras gauche) — avant les vols */
   resultats.forEach(res=>{if(!res||!res.score)return;const[a,b]=res.score;if(a===b)return;const W=a>b?res.dom:res.ext,P=a>b?res.ext:res.dom;
     const L=R.liste.filter(r=>r.club===P).sort((x,y)=>(y.t||0)-(x.t||0));if(!L.length)return;const r=L[0];r.club=W;r.nom=S.teams[W].court;r.t=++R.n;r.j=0;
-    evtRelique(S,{k:'vol',r:r.k,de:S.teams[P].court,vers:S.teams[W].court,t:S.teams[W].court+' arrache '+relique(r.k).nom+' à '+S.teams[P].court+' (journée '+(S.jour+1)+').'})});
+    const fe=/^la /.test(relique(r.k).nom),tv=tirerTexte(PIECE_VOL,(S.saison||1)*977+(S.jour||0)*31+W*7+P).replace(/\{e\}/g,fe?'e':'').replace(/\{il\}/g,fe?'\'elle':'\'il').replace(/\{w\}/g,S.teams[W].court).replace(/\{p\}/g,S.teams[P].court).replace(/\{r\}/g,relique(r.k).nom).replace(/\{j\}/g,String(S.jour+1));
+    evtRelique(S,{k:'vol',r:r.k,de:S.teams[P].court,vers:S.teams[W].court,t:tv+' Don : '+minPiece(relique(r.k).don)+' Prix : '+minPiece(relique(r.k).mal)})});
   reveilKrom(S)}
 /* en solo, un club peut quitter la division (montée, descente) : sa relique reste dans la division, chez un cador (sinon un club de l'ordinateur) */
 function validerReliques(S){const R=S.reliques;if(!R)return;R.liste.forEach(r=>{const T=S.teams[r.club];if(T&&(!r.nom||T.court===r.nom)){r.nom=T.court;return}
   const N=S.teams.find(X=>X.cador&&!estH(X))||S.teams.find(X=>!estH(X))||S.teams[0];if(!N)return;r.club=N.id;r.nom=N.court;evtRelique(S,{k:'transfert',r:r.k,vers:N.court,t:relique(r.k).nom.charAt(0).toUpperCase()+relique(r.k).nom.slice(1)+' a quitté la division avec son détenteur ; elle échoit à '+N.court+'.'})})}
+/* ---------- 19/12 (Juju) : DONS ET MALÉDICTIONS des pièces (aucun effet sur le match ; chiffres dans PIECES_K) ---------- */
+const minPiece=t=>t?t.charAt(0).toLowerCase()+t.slice(1):t;
+const PIECE_VOL=['Journée {j} : victoire de {w} sur {p}, et {r} change de vitrine sans un bruit.','Journée {j} : {r} quitte la vitrine de {p} pour celle de {w}, enveloppé{e} dans un maillot sale.',
+  'Dans le vestiaire de {p}, la vitrine est vide : {r} a suivi {w} (journée {j}). On dit qu{il} a ri.','Journée {j} : défaite de {p}, et {r} s\'en va chez {w}, sous le bras du capitaine.',
+  'Journée {j} : {r} passe de {p} à {w}. Le magasinier de {p} jure qu{il} s\'est enfui{e} tout{e} seul{e}.'];
+const CAUCHEMARS=['{n} a mal dormi : une voix sous le casque lui a compté les os toute la nuit (−{f} de forme).','{n} s\'est réveillé{e} en hurlant, persuadé{e} d\'avoir vu un crâne lui sourire (−{f} de forme).',
+  'Cauchemar pour {n} : une tombe, un ballon, et un rire qui ne s\'arrête pas (−{f} de forme).','{n} a passé la nuit les yeux ouverts, à écouter le casque marmonner dans la vitrine (−{f} de forme).',
+  '{n} raconte au petit-déjeuner un rêve de catacombes et de crampons rouillés. Personne ne finit son porridge (−{f} de forme).'];
+const BRASG_TXT=['La main qui prend : après la victoire, {p} a laissé un peu de sa ferveur dans votre stade (+{n}).','La main qui prend : en sortant du stade, les supporters de {p} avaient l\'air vidés. Les vôtres chantaient plus fort (+{n} de ferveur).'];
+const BRASG_VAINCU=['Étrange : après la défaite contre {w}, vos supporters sont rentrés chez eux sans chanter, le regard vide (−{n} de ferveur).','Vos supporters jurent qu\'une main froide leur a pris quelque chose au coup de sifflet final, contre {w} (−{n} de ferveur).'];
+const BUSTE_TXT=['Le cœur bat encore : {n} devait y rester. Dans votre vitrine, le Buste a battu une fois, très fort, et {n} a rouvert les yeux. Blessure grave, mais vivant{e}.','Miracle ou malédiction ? {n} était parti{e}. Un battement sourd a traversé le vestiaire, et {n} respire de nouveau. Direction l\'infirmerie, pour longtemps.'];
+const EPITAPHES_LEG=['Ici repose une légende. Elle se reposera moins longtemps que les autres.','Sous cette pierre, un géant du Wood Bowl. La pierre est lourde ; il le sait.','Repose, héros. Mais garde tes crampons à portée de main.','Les vers n\'osent pas y toucher. Par respect, disent-ils.','Mort debout, enterré debout. On ne sait jamais.'];
+const hPiece=(S,sel)=>graine((((S&&S.saison)||1)*104729+((S&&S.jour)||0)*977+(sel|0)*131+60601)>>>0);
+/* le club qui détient la pièce k (pendant une journée : au coup d'envoi ; sinon : maintenant) */
+function detient(S,T,k){if(!S||!T||!S.reliques)return false;const D=S._detPieces;if(D&&D[k]!==undefined)return D[k]===T.id;const r=(S.reliques.liste||[]).find(x=>x.k===k);return!!(r&&r.club===T.id)}
+const pieceDe=(S,k)=>S&&S.reliques&&(S.reliques.liste||[]).find(x=>x.k===k)||null;
+/* un mouvement d'argent dû à une pièce : dans les comptes du match pour un club humain (T._rev, lu par bilanClub), directement en caisse pour l'ordinateur */
+function pieceCompte(S,T,lib,po){if(!po)return;if(estH(T))(T._rev=T._rev||[]).push({lib,po});else T.or=(T.or||0)+po}
+function lignePiece(S,T,t){if(!T||!estH(T)||!t)return;if(typeof corrigerClubs==='function')t=corrigerClubs(S,t);const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)}
+const accE=(p,t)=>t.replace(/\{e\}/g,p&&p.sexe==='f'?'e':'');
+/* juste après les matchs (avant tout le reste) : qui détenait quoi au coup d'envoi, l'offrande du Buste et son miracle */
+function piecesAuCoupDeSifflet(S,resultats){const R=S.reliques;delete S._detPieces;if(!R||!(R.liste||[]).length)return;
+  validerReliques(S);const D={};R.liste.forEach(r=>{D[r.k]=r.club});S._detPieces=D;
+  const b=pieceDe(S,'buste');if(!b)return;const T=S.teams[b.club];if(!T)return;
+  const res=resultats.find(x=>x&&(x.dom===T.id||x.ext===T.id));if(!res)return;const i=res.dom===T.id?0:1;
+  const paye=(T.or||0)>=PIECES_K.offrande;if(paye)pieceCompte(S,T,'Offrande au Buste (le cœur réclame)',-PIECES_K.offrande);
+  else{b.faim=(b.faim||0)+1;lignePiece(S,T,'Le Buste n\'a rien reçu ce soir : la caisse est vide. Dans la vitrine, le cœur s\'est tu.')}
+  if(!paye||b.sauve===S.saison)return;
+  const morts=new Set((res.ev||[]).filter(e=>e.k==='mort').map(e=>e.vid));
+  const p=T.joueurs.find(q=>q.mort&&morts.has(q.id)&&!q.temp&&!q.krom&&!q.divin&&!(q.mortInfo&&(q.mortInfo.sacrifice||q.mortInfo.devore)));if(!p)return;
+  p.mort=false;delete p.mortInfo;p.blesse=PIECES_K.busteBlesse;p.cicatrices=(p.cicatrices||0)+1;p.frais=true;p.titulaire=false;b.sauve=S.saison;
+  (res.ev||[]).forEach(e=>{if(e.k==='mort'&&e.vid===p.id){e.k='grave';e.sev='grave';e.n=p.blesse;e.buste=true}});
+  ((res.joueurs&&res.joueurs[i])||[]).forEach(j=>{if(j.id===p.id&&j.perf)delete j.perf.mort});
+  lignePiece(S,T,accE(p,tirerTexte(BUSTE_TXT,(S.jour||0)+p.id)).replace(/\{n\}/g,p.nom));
+  evtRelique(S,{k:'buste',r:'buste',vers:T.court,t:'On a cru '+p.nom+' ('+T.court+') perdu'+(p.sexe==='f'?'e':'')+' pour de bon. Ce matin, '+(p.sexe==='f'?'elle':'il')+' respire. Les guérisseurs refusent d\'en parler.'})}
+/* après les matchs, avant les vols : Cauchemars (Casque) et la main qui prend (Bras gauche) */
+function piecesApresMatch(S,resultats){
+  const c=pieceDe(S,'casque'),C=c&&S.teams[c.club];
+  if(C){const L=C.joueurs.filter(p=>!p.mort&&!p.krom&&!p.temp&&!p.mercenaire);if(L.length){const p=L[Math.floor(hPiece(S,C.id+7)()*L.length)];p.forme=clamp(p.forme-PIECES_K.cauchemar,5,100);
+    lignePiece(S,C,accE(p,tirerTexte(CAUCHEMARS,(S.saison||1)*31+(S.jour||0)+p.id)).replace(/\{n\}/g,p.nom).replace(/\{f\}/g,PIECES_K.cauchemar))}}
+  if(!pieceDe(S,'brasg'))return;
+  resultats.forEach(res=>{if(!res||!res.score||res.score[0]===res.score[1])return;const W=S.teams[res.score[0]>res.score[1]?res.dom:res.ext],P=S.teams[res.score[0]>res.score[1]?res.ext:res.dom];
+    if(!W||!P||!detient(S,W,'brasg'))return;const n=PIECES_K.brasgPop;W.pop=clamp((W.pop||50)+n,5,100);P.pop=clamp((P.pop||50)-n,5,100);
+    lignePiece(S,W,tirerTexte(BRASG_TXT,(S.jour||0)+W.id).replace('{p}',P.court).replace('{n}',n));lignePiece(S,P,tirerTexte(BRASG_VAINCU,(S.jour||0)+P.id).replace('{w}',W.court).replace('{n}',n))})}
+/* le Bras droit : une nouvelle blessure dure un match de moins (sur chaque joueur juste blessé, avant le décompte de la journée) */
+function guerisonPiece(S,T,p){if(p.frais&&p.blesse>0&&detient(S,T,'brasd'))p.blesse=Math.max(0,p.blesse-PIECES_K.brasdGuerison)}
+/* la Jambe gauche : les funérailles ; l'épitaphe de légende se pose dans enterrer(), l'ordre du relevé dans releverCimetiere() */
+function funeraillesPiece(S,T,p){if(p.temp||p.pret||p.mercenaire||p.krom||p.divin)return;if(detient(S,T,'jambeg'))pieceCompte(S,T,'Funérailles '+deNom(p.nom)+' (le fossoyeur ne fait pas crédit)',-PIECES_K.funerailles)}
+/* la Jambe droite : les deux meilleurs du club progressent moins vite (entrainer) ; les espoirs de la draft arrivent avec un plafond plus haut (depouillerEspoirs) */
+function gainPiece(T,p,gain){if(!gain||!_S||!_S.reliques||!detient(_S,T,'jambed'))return gain;
+  const L=T.joueurs.filter(q=>!q.mort&&!q.temp&&!q.krom&&!q.mercenaire).sort((a,b)=>notePoste(b)-notePoste(a)||a.id-b.id).slice(0,PIECES_K.lourds);
+  return L.includes(p)?Math.round(gain*PIECES_K.lourdsK):gain}
+function espoirPiece(S,T,q){if(!detient(S,T,'jambed')||!q.cap)return;STATS.forEach(k=>{q.cap[k]=Math.min(Math.max(CAP_K.max,q[k]),(q.cap[k]||q[k])+PIECES_K.espoirCap)});q.capPiece=true;
+  lignePiece(S,T,'La Jambe droite a remué dans la vitrine quand '+q.nom+' a signé : '+(q.sexe==='f'?'elle':'il')+' ira plus loin que prévu (+'+PIECES_K.espoirCap+' de plafond partout).')}
+/* le Bras droit : la prime de risque du préparateur physique (comptes d'un club humain) */
+const staffPiece=(S,T)=>{if(!detient(S,T,'brasd'))return 0;const p=T.staff&&T.staff.prep;return p?Math.max(PIECES_K.brasdStaffMin,Math.round((p.sal||0)*PIECES_K.brasdStaff)):0};
+/* le Casque : le crâne murmure. Avant chaque match, au SEUL détenteur (G(S,T) : privé en ligue, vuePour ne l'envoie qu'à lui) :
+   le plan favori de l'adversaire (cette saison et la précédente) et une note cachée d'un de ses joueurs (de préférence une pas encore dévoilée). Sans hasard du jeu. */
+function murmureCasque(S){if(!S||!S.teams||!S.reliques)return;S.teams.forEach(T=>{if(estH(T)){const g=G(S,T);if(g.murmure&&!detient(S,T,'casque'))delete g.murmure}});
+  const c=pieceDe(S,'casque'),T=c&&S.teams[c.club];if(!T||!estH(T))return;const g=G(S,T);
+  let pm=null;try{pm=prochainMatch(S,T)}catch(e){}if(!pm||!pm.adv){delete g.murmure;return}const A=pm.adv;
+  if(g.murmure&&g.murmure.s===S.saison&&g.murmure.j===(S.jour||0)&&g.murmure.advNom===A.court)return;
+  const cpt={};let n=0;(S.hist||[]).forEach(h=>{if(h.s!==S.saison&&h.s!==S.saison-1)return;const k=h.d===A.id?0:h.e===A.id?1:-1;if(k<0||!h.o||!h.o[k])return;cpt[h.o[k].t]=(cpt[h.o[k].t]||0)+1;n++});
+  const plan=Object.keys(cpt).sort((a,b)=>cpt[b]-cpt[a]||a.localeCompare(b))[0]||null;
+  const h=hPiece(S,A.id*13+T.id);const J=A.joueurs.filter(p=>!p.mort&&!p.temp&&!p.krom&&p.h);let note=null;
+  if(J.length){const tit=J.filter(p=>p.titulaire),P=tit.length?tit:J,p=P[Math.floor(h()*P.length)];const ks=CACHE_IDS.filter(k=>typeof p.h[k]==='number'),cach=ks.filter(k=>!revele(S,k)),K=cach.length?cach:ks;
+    if(K.length){const k=K[Math.floor(h()*K.length)];note={nom:p.nom,poste:p.poste,sexe:p.sexe,k,v:p.h[k],mot:motCache(k,p.h[k]),q:CACHE[k].nom}}}
+  g.murmure={s:S.saison,j:S.jour||0,advNom:A.court,plan,planN:plan?cpt[plan]:0,n,note}}
 /* 18/12 (étape 8, règle de Juju) : UNE PIÈCE PAR TITRE. Fin de saison : le premier de la saison régulière (le Casque s'il est libre, sinon une pièce au hasard),
    le vainqueur de la Coupe du Gourdin et le champion de la Semaine du Gourdin (playoffs) reçoivent chacun une pièce tirée au hasard parmi celles qui restent.
    Un club qui gagne plusieurs titres reçoit une pièce par titre. Fin de saison 1 : 3 pièces en jeu ; fin de saison 2 : les 6. Un titre sans détenteur
@@ -3239,7 +3339,7 @@ const RELIQUE_BREVE={premier:['Dans la vitrine de {c}, à côté du trophée, un
 function donnerPieceTitre(S,R,titre,T,h){const L=RELIQUES.map(r=>r.k).filter(k=>!R.liste.some(x=>x.k===k));if(!L.length||!T)return null;
   const k=titre==='premier'&&L.includes('casque')?'casque':L[Math.floor(h()*L.length)];R.liste.push({k,club:T.id,nom:T.court,t:++R.n});R.prochaine=(R.prochaine||0)+1;
   const B=RELIQUE_BREVE[titre],tx=B[Math.floor(h()*B.length)].replace('{c}',T.court).replace('{r}',relique(k).nom);
-  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:tx+' ('+relique(k).effet+' tant qu\'il la garde ; qui le battra la lui prendra.)'});return k}
+  evtRelique(S,{k:'gagnee',r:k,vers:T.court,t:tx+' Don : '+minPiece(relique(k).don)+' Prix : '+minPiece(relique(k).mal)+' Qui battra son détenteur la lui prendra.'});return k}
 function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[],prochaine:0,n:0,reveils:0,log:[]});
   departKrom(S);if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion}; /* le champion des playoffs reste connu après l'intersaison */
   const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);R.titres=R.titres||{};
@@ -4127,7 +4227,7 @@ function depouillerEspoirs(S){const D=S.draftE;if(!D||D.fini)return null;
     if(!p&&!(Array.isArray(L)&&L.length&&estH(T)&&t>1)){p=choixAutoEspoir(S,T,libres);auto=true}
     if(!p){D.faits.push({club:cid,clubNom:T.court,tour:t,rang:k+1,passe:true});return}
     p.pris=cid;const q=p;delete q.pris;D.vivier=D.vivier.filter(x=>x!==q);
-    q.titulaire=false;q.entr=typeof conseilEntr==='function'?conseilEntr(q):'repos';arriver(q,0);T.joueurs.push(q);if(typeof varierTetes==='function')varierTetes(T,q);if(estH(T))rangerReserve(T);
+    q.titulaire=false;q.entr=typeof conseilEntr==='function'?conseilEntr(q):'repos';arriver(q,0);T.joueurs.push(q);espoirPiece(S,T,q); /* 19/12 : la Jambe droite */if(typeof varierTetes==='function')varierTetes(T,q);if(estH(T))rangerReserve(T);
     D.faits.push({club:cid,clubNom:T.court,tour:t,rang:k+1,id:q.id,nom:q.nom,poste:q.poste,race:q.race,age:q.age,sexe:q.sexe,auto:auto&&estH(T)})});
   D.fini=true;
   /* la soirée de la draft, dans la gazette et les nouvelles de la ligue */
@@ -4276,9 +4376,9 @@ const hNecro=(S,sel)=>graine(((S.saison||1)*7919+(S.jour||0)*131+(sel|0)*17+9001
 function necroDe(S){const N=S.necro||(S.necro={log:[],nuits:0});delete N.reliques;delete N.N;N.log=N.log||[];return N}
 function necroLigne(S,t){const N=necroDe(S);N.log.unshift({s:S.saison,j:(S.jour||0)+1,t});N.log=N.log.slice(0,10);humains(S).forEach(T=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)});if(S.multi&&typeof ligueNews==='function')ligueNews(S,t)}
 function enterrer(S,T,p,jour){if(!p||p.temp||p.pret||p.mercenaire||p.krom||p.divin||p.pv==='avatar')return;
-  const r=hNecro(S,p.id);const f=p.sexe==='f';const ep=(f?EPITAPHES_F:EPITAPHES)[Math.floor(r()*(f?EPITAPHES_F:EPITAPHES).length)];
+  const r=hNecro(S,p.id);const f=p.sexe==='f';const leg=detient(S,T,'jambeg') /* 19/12 : la Jambe gauche */;const ep=leg?EPITAPHES_LEG[Math.floor(r()*EPITAPHES_LEG.length)]:(f?EPITAPHES_F:EPITAPHES)[Math.floor(r()*(f?EPITAPHES_F:EPITAPHES).length)];
   const fiche=JSON.parse(JSON.stringify(p));['titulaire','auBanc','reserve','entr','gain','tj','impat','depart','enVente','offreV','cohesion','mortInfo'].forEach(k=>delete fiche[k]);
-  (S.cimetiere=S.cimetiere||[]).push({p:fiche,club:T.id,clubNom:T.court,s:S.saison,j:jour,ep,deja:p.race==='mortvivant'});
+  (S.cimetiere=S.cimetiere||[]).push(Object.assign({p:fiche,club:T.id,clubNom:T.court,s:S.saison,j:jour,ep,deja:p.race==='mortvivant'},leg?{legende:true}:{}));
   if(p.race!=='mortvivant'&&mvActifs(S))releverCimetiere(S,false)} /* après le réveil de Krom seulement */
 /* le relevé : un mort devient mort-vivant (sans passer par Krom ni son pouvoir : on reprend la règle des squelettes) */
 function releverMort(S,c){const p=JSON.parse(JSON.stringify(c.p));ressusciter(S,p);
@@ -4288,7 +4388,7 @@ function releverMort(S,c){const p=JSON.parse(JSON.stringify(c.p));ressusciter(S,
   if(p.h&&typeof p.h.c==='number')p.h.c=clamp(p.h.c+NECRO.rob,1,99);p.fatigueMV=1.25;p.forme=80;p.blesse=0;p.suspendu=0;p.titulaire=false;delete p.mort;
   p.sal=Math.max(1,Math.round(salaire(p)*NECRO.sal));p.age=(p.age||25);p.mvTours=NECRO.tours;return p}
 /* les morts du Cimetière se relèvent (au réveil de Krom : tous ; ensuite : chaque nouveau mort). Rien tant que Krom dort. */
-function releverCimetiere(S,reveil){if(!mvActifs(S))return null;const N=necroDe(S);const C=(S.cimetiere||[]).filter(c=>!c.releve&&!c.deja);
+function releverCimetiere(S,reveil){if(!mvActifs(S))return null;const N=necroDe(S);const C=(S.cimetiere||[]).filter(c=>!c.releve&&!c.deja).sort((a,b)=>(b.legende?1:0)-(a.legende?1:0)); /* 19/12 : la Jambe gauche, ses morts d'abord */
   if(!C.length){if(reveil)necroLigne(S,'Au Cimetière du Wood Bowl, un vieil homme maigre a planté sa lanterne entre les tombes : '+NECRO.nom+', serviteur de Krom. « Le maître est revenu. Ceux qui tomberont désormais se relèveront. » Les fossoyeurs ont demandé une augmentation.');return null}
   const L=C.map(c=>{c.releve=S.saison;return releverMort(S,c)});(S.mvAttente=S.mvAttente||[]).push(...L);N.nuits=(N.nuits||0)+1;
   const noms=L.map(p=>p.nom).join(', ');
@@ -4486,7 +4586,10 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
   const fixe=c=>{if(!c)return;if(c.tactique)c.tactique=vrai(conv(c.tactique))?conv(c.tactique):'equilibre';if(c.mt)Object.keys(c.mt).forEach(k=>{const t=conv(c.mt[k]);c.mt[k]=vrai(t)?t:null});if(!c.sig)c.sig={}};
   fixe(o.choix);(o.teams||[]).forEach(T=>{if(T.gest)fixe(T.gest.choix)});
   (o.hist||[]).forEach(h=>(h.o||[]).forEach(x=>{if(x&&x.t){const t=conv(x.t);x.t=vrai(t)?t:'equilibre'}}))}
-function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */
+/* 19/12 : les pièces de Krom passent aux dons et malédictions : plus de « +6 % en défense » dans le journal des pièces, pas de trace temporaire, le premier murmure du Casque */
+function migrerPieces(o){if(!o||!o.teams)return;delete o._detPieces;if(o.reliques&&Array.isArray(o.reliques.log))o.reliques.log=o.reliques.log.map(t=>typeof t==='string'?t.replace(/\s*\([^()]*% en (?:défense|attaque)[^()]*\)/g,''):t);
+  if(!o.enLigue)try{murmureCasque(o)}catch(e){}}
+function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */migrerPieces(o); /* 19/12 : pièces de Krom (dons et malédictions) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */

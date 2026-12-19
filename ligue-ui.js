@@ -591,6 +591,7 @@ function construireSolo(){
   E.choix={consigne:(o&&o.consigne)||c.consigne||'normal',tactique:(o&&o.tactique)||c.tactique||'equilibre',pot:!!(o&&o.pot),prime:!!(o&&o.prime),marque:(o&&o.marque)||null,marqueur:(o&&o.marqueur)||null,ordres:Object.assign({},(o&&o.ordres)||{}),coupeRot:!!(o&&o.coupeRot),mt:(o&&o.mt)||c.mt||null,sig:JSON.parse(JSON.stringify((o&&o.sig)||c.sig||{}))}; /* les gestes de la signature (contrats des Ombres…) survivent au rafraîchissement */
   E.danger=Object.assign({},(o&&o.danger)||g.danger||{});
   E.pronos=(g.pronos||[]).slice(); /* 18/12 : mon registre des pronostics (Club → Le club) */
+  E.murmure=g.murmure||null; /* 19/12 : le crâne murmure (don du Casque de Krom) : le serveur ne l'envoie qu'au détenteur */
   E.entrMode=(o&&o.entrMode)||g.entrMode||'conseil';
   E.permanentes=(o&&o.perm!==undefined?o.perm:g.permanentes)||null;if(E.permanentes)E.permanentes=JSON.parse(JSON.stringify(E.permanentes)); /* 18/12 : mes consignes permanentes */
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;

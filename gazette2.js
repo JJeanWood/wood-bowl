@@ -916,8 +916,6 @@ const GZ_COURT={
   philo:['votre forteresse a tenu','votre forteresse ne voyage pas bien'],
   strat:['votre stratège avait vu juste','leur stratège avait vu juste'],
   effectif:['ils manquaient de joueurs valides','il vous manquait des joueurs valides'],
-  reliques:['vos reliques de Krom vous portaient','leurs reliques de Krom les portaient'],
-  casque:['le Casque de Krom tenait votre défense','le Casque de Krom tenait leur défense'],
   cumul:['leurs bonus s\'empilaient sans effet','vos bonus s\'empilaient sans effet']};
 /* la phrase qui dit pourquoi, en une ligne */
 function gzRaison(S,res,i,pq){
