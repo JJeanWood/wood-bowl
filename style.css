@@ -3426,3 +3426,5 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .cr-aussi>summary small{flex:1 1 auto}
 .cr-aussi .cr-row{opacity:.92}
 .m-taverne{margin-top:4px}
+/* 21/12 (Juju) : derrière le match en direct, un fond neutre (rien du résultat) */
+.direct-fond{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 35%,#3a2614 0,#1c120a 60%,#0e0805 100%)}

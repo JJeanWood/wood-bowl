@@ -304,6 +304,18 @@ async def main():
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(600)
         verifier(await pg.locator('.direct-voile').count() == 1, 'le dernier match pas encore vu se rejoue en direct à l\'ouverture du club')
         txt_d = await pg.locator('.direct-voile').inner_text(); print('   (direct :', 'manqué' in txt_d and 'journées manquées annoncées' or 'une seule journée', ')')
+        # 21/12 (Juju) : rien du résultat derrière le direct (ni la une ni sa star, ni score, classement, caisse, médaille, deuil)
+        RIEN = "!document.querySelector('.entete,nav.onglets,.gazette,.une-photo,.une-score,.toast-med,.deuil,.lg-bandeau')&&!!document.querySelector('.direct-fond')"
+        verifier(await pg.evaluate(RIEN), 'début du direct : rien du résultat derrière')
+        await pg.screenshot(path=SORTIE + '/direct_debut.png')
+        await pg.wait_for_timeout(5000)
+        verifier(await pg.evaluate(RIEN), 'milieu du direct : rien du résultat derrière')
+        await pg.screenshot(path=SORTIE + '/direct_milieu.png')
+        for _ in range(60):
+            if await pg.evaluate("!direct||!!direct.fini"): break
+            await pg.wait_for_timeout(500)
+        verifier(await pg.evaluate(RIEN), 'fin du direct : toujours rien derrière avant « Lire la gazette »')
+        await pg.screenshot(path=SORTIE + '/direct_fin.png')
         n_cl = 0
         while await pg.locator('[data-act="deuil-ok"]').count(): await pg.locator('[data-act="deuil-ok"]').first.click(); await pg.wait_for_timeout(300)
         while await pg.locator('[data-act="finDirect"]').count() and n_cl < 3:

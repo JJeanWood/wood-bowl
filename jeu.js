@@ -3562,6 +3562,9 @@ function barreEffectif(){const inter=S.phase==='inter',m=mercatoAlerte();
 function rendre0(){cacherBulle();
   if(!S){$app.innerHTML=({titre:vueTitre,solo:vueSolo,nouvelle:vueAccueil,multi:vueMulti,reglages:vueReglages}[ecran]||vueTitre)()+(message?vueMessage():'')+(confirmation?vueConfirm():'');return}
   /* en ligue entre amis (S.enLigue), on garde tous les écrans du solo ; ligue-ui.js remplace le marché par les enchères et ajoute un bandeau */
+  /* 21/12 (Juju) : pendant le match en direct, RIEN derrière : ni la une de la gazette (la star du match), ni le score, ni le classement, ni la caisse,
+     ni médaille, deuil, brève ou courrier qui trahirait l'issue. Fond neutre, puis la gazette se découvre à la fin du direct. */
+  if(direct){$app.innerHTML=lexEssai('<div class="direct-fond" aria-hidden="true"></div>'+vueDirect()+(message?vueMessage():'')+(confirmation?vueConfirm():''));tombe=false;return}
   const EL=!!S.enLigue&&!!window.LigueSolo;
   if((vue==='legendes')){vue='ligue';sous.ligue='legendes'}
   ecranAide(); /* compte les visites d'écran : une aide vue ne revient pas quand on revient */
