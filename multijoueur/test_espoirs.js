@@ -3,7 +3,7 @@
    pilote automatique pour l'absent, effectif complet = tour passé, salaire d'espoir, la soirée de la draft dans la gazette, vue de chaque ami. */
 const fs=require('fs');const dir=process.argv[2]||'.';
 const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn{ESPOIRS,nouvellePartie,nouvelleLigue,jouerJournee,passerIntersaison,nouvelleSaison,depouillerDraft,demarrerSaison,appliquerAction,vuePour,humains,estH,graine,setR:f=>{R=f},plancherDe,marge,notePoste,salaire,MAX_EFFECTIF,nouveauJoueur,courant,migrer,choisirTitulaires};')();
+  '\nreturn{ESPOIRS,nouvellePartie,nouvelleLigue,jouerJournee,passerIntersaison,nouvelleSaison,depouillerDraft,demarrerSaison,appliquerAction,vuePour,humains,estH,graine,setR:f=>{R=f},plancherDe,marge,notePoste,salaire,MAX_EFFECTIF,nouveauJoueur,courant,migrer,choisirTitulaires,TROISQ_EN_PAUSE};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else if(process.env.V)console.log('  ✓',m)};
 const moy=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
 /* --- solo --- */
@@ -15,7 +15,7 @@ const tous=[].concat(...S.teams.map(T=>T.joueurs)).filter(p=>!p.mort);
 ok(moy(D.vivier.map(E.marge))>moy(tous.map(E.marge))+5,'gros potentiel (marge '+moy(D.vivier.map(E.marge)).toFixed(1)+' contre '+moy(tous.map(E.marge)).toFixed(1)+')');
 ok(moy(D.vivier.map(p=>E.notePoste(p)))<moy(tous.map(p=>E.notePoste(p))),'notes modestes ('+moy(D.vivier.map(p=>E.notePoste(p))).toFixed(1)+' contre '+moy(tous.map(p=>E.notePoste(p))).toFixed(1)+')');
 ok(JSON.stringify(D.ordre)===JSON.stringify(S.classFinal.map(x=>x.id).reverse()),'ordre : inverse du classement final');
-ok(D.vivier.some(p=>p.poste==='Trois-quarts'),'des trois-quarts possibles');
+ok(E.TROISQ_EN_PAUSE?!D.vivier.some(p=>p.poste==='Trois-quarts'):D.vivier.some(p=>p.poste==='Trois-quarts'),'trois-quarts : seulement si le poste n\'est pas en pause'); /* 21/12 */
 ok(D.vivier.every(p=>p.sal<=Math.max(1,Math.round(E.salaire(p)*.5))),'salaire d\'espoir faible');
 const T0=S.teams[0];while(T0.joueurs.length>E.MAX_EFFECTIF-2)T0.joueurs.pop();
 const voeu=D.vivier.slice().sort((a,b)=>E.marge(b)-E.marge(a))[0];D.listes[T0.id]=[voeu.id];
@@ -38,6 +38,7 @@ r=E.appliquerAction(L,b,{k:'espoirs',liste:[pa.id]});ok(r.ok,'deux clubs veulent
 r=E.appliquerAction(L,c,{k:'espoirs',passe:true});ok(r.ok,'passer son tour');
 {const V=E.vuePour(L,a.id);ok(V.draftE&&V.draftE.monVoeu&&V.draftE.monVoeu[0]===pa.id&&!V.draftE.listes,'vue : chacun ne voit que ses vœux')}
 while(d.joueurs.length<E.MAX_EFFECTIF)d.joueurs.push(E.nouveauJoueur(L,'humain',0,{poste:'Coureur'}));
+[a,b].forEach(T=>{while(T.joueurs.length>=E.MAX_EFFECTIF){const i=T.joueurs.findIndex(p=>!p.titulaire);if(i<0)break;T.joueurs.splice(i,1)}}); /* 21/12 : de la place pour l'espoir disputé (le test ne doit pas dépendre du hasard du mercato) */
 const ra=DL.ordre.indexOf(a.id),rb=DL.ordre.indexOf(b.id);
 E.nouvelleSaison(L);
 const fa=DL.faits.find(f=>f.club===a.id),fb=DL.faits.find(f=>f.club===b.id),fc=DL.faits.find(f=>f.club===c.id),fd=DL.faits.find(f=>f.club===d.id);
