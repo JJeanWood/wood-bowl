@@ -49,9 +49,9 @@ async def main():
         await pg.evaluate("S.teams[0].strat.xpPlan.lecture=pctVersXp(41);S.teams[0].strat.xpPlan.orchestre=pctVersXp(30)")  # 21/12 (13h07) : les paliers se lisent sur la stratégie elle-même
         # Mon répertoire : la carte ouverte du Sol, les styles, le stage tactique
         await pg.evaluate("()=>{vue='club';sous.club='club';rendre()}");await pg.wait_for_timeout(300)
-        rep=await pg.evaluate("[document.querySelectorAll('.rep .spe-carte.open').length,document.querySelectorAll('.spe-rep .spe-l').length,(document.querySelector('.spe-rep .note')||{}).textContent||'']")
+        rep=await pg.evaluate("[document.querySelectorAll('.rep .spe-carte').length*10+document.querySelectorAll('.rep [data-act=speVoir]').length,document.querySelectorAll('.spe-rep .spe-l').length,(document.querySelector('.spe-rep .note')||{}).textContent||'']")
         print('répertoire :',rep)
-        if rep[0]<1 or rep[1]!=2 or '30 po' not in rep[2]: ko.append('repertoire')
+        if rep[0]<1 or rep[0]>=10 or rep[1]!=2 or '30 po' not in rep[2]: ko.append('repertoire')  # 21/12 (lisibilité) : plus de carte dépliée dans le répertoire, une ligne « évolution à choisir › »
         sous=await pg.evaluate("[...document.querySelectorAll('.rep .rep-sous')].map(d=>d.textContent)");print('variantes au répertoire :',sous)
         if not any('Orchestre' in x and 'Rodée' in x for x in sous): ko.append('repertoire-variante')
         await pg.evaluate("document.querySelector('.rep').scrollIntoView({block:'start'});window.scrollBy(0,-70)");await pg.wait_for_timeout(200)
