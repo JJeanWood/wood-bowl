@@ -2,14 +2,14 @@
 
 Branche `labo-lisible2` (partie de `labo-10` à ccb4424), un commit par point, poussée sur `labo-10` et `maj-inter-saison-1-2`.
 En parallèle, un autre lot (courrier « l'essentiel d'abord », vocabulaire de la maîtrise, nouveautés une par match, styles à un seul endroit, lexique, automatismes, Sang-froid) : ces zones n'ont pas été touchées ici.
-Captures 390 × 844 avant/après : `labo10/lisibilite_2112/b/avant/`, `labo10/lisibilite_2112/b/apres/` (solo : plateau, chances, intersaison), `labo10/lisibilite_2112/b/ligue_avant/`, `labo10/lisibilite_2112/b/ligue_apres/` (draft, match en ligue, foire).
+Captures 390 × 844 avant/après : `labo10/lisibilite_2112/b/avant/`, `labo10/lisibilite_2112/b/apres/` (solo : plateau, disque touché, chances, intersaison), `labo10/lisibilite_2112/b/ligue_avant/`, `labo10/lisibilite_2112/b/ligue_apres/` (draft 1er et 2e tour, match en ligue, fenêtre de la foire, onglet Ligue › Commissaire).
 Scripts de mesure : `labo10/lisibilite_2112/b/mesure_b.py` (solo), `mesure_ligue_b.py` (rejoue le test des écrans d'une copie du jeu et mesure chaque capture), `labo10/mesure_gazette_strat.js` (gazette).
 
 **Matchs strictement inchangés** : `test_non_regression` identique sur 6 parties de 3 saisons pour tous les points d'interface ; pour la gazette (le texte est dans la sauvegarde), `labo10/lisibilite_2112/b/nonreg_matchs.js` compare tout sauf le texte : matchs, scores, notes, caisses identiques.
 
 ## A. Le plateau et la roue des plans
 
-- **Un disque « +N » par famille** au lieu des disques gris répétés (21 disques gris → 6 disques « +4 »). Le toucher déplie les variantes de CETTE famille, chacune avec **seulement la condition qui manque encore** (« maîtrisez le Mur à 50 », ou « 1 sur 2 mastodontes » quand la maîtrise est déjà là). Retoucher le replie.
+- **Un disque « +N » par famille** au lieu des disques gris répétés (21 disques gris → 6 disques « +4 »). Le toucher déplie les variantes de CETTE famille, chacune avec **seulement la condition qui manque encore** (« s'ouvre au palier Maîtrisée du Mur », vocabulaire de l'autre lot, ou « 1 sur 2 mastodontes » quand la maîtrise est déjà là). Les paquets n'apparaissent qu'une fois la nouveauté « variantes » ouverte (lot des nouveautés une par match). Retoucher le replie.
 - **Plus de doublon « sans stratège »** : la ligne « Eux : inconnu (sans stratège) » disparaît (le résumé de l'étape le dit déjà).
 - **Des noms, pas des couleurs** : « Pressing bat le Jeu aérien et le Mur · craint la Contre et le Jeu au sol » sous la roue, et la même chose (en noms courts) au toucher d'un disque. Les demi-bonus des jokers sont fondus dans la liste.
 - **La roue lisible d'un coup d'œil** : les noms sous les ronds passent de 9,5 à 12,5 px (gras) ; plus d'anneaux, de couronnes ni d'étoiles de maîtrise sur la roue ; les flèches restent celles du disque choisi, tenu ou survolé.
@@ -36,7 +36,7 @@ Reste dans le plateau, hors de ce lot : la carte « Choisissez votre style » (z
 | Détail des chances | Avant | Après |
 |---|---|---|
 | Solo | 1,6 écran, 227 mots | 0,7 écran (tient sans défiler), 183 mots |
-| Ligue | 2,5 écrans, 798 mots, 89 touchables | voir tableau des écrans de ligue |
+| Ligue (page entière derrière la fenêtre comprise) | 2,5 écrans, 798 mots, 89 touchables | 2,3 écrans, 577 mots, 69 touchables |
 
 ## C. La draft
 
@@ -46,6 +46,13 @@ Reste dans le plateau, hors de ce lot : la carte « Choisissez votre style » (z
 - Le conseiller : les besoins par poste + un conseil en clair, les autres repliés.
 - **Plus de filtre « Magiciens »** tant que `MAGES_EN_PAUSE` (c'était aussi fait de son côté dans `labo-10` : les deux versions ont été fusionnées). Recherche faite : aucun autre texte visible ne parle des mages tant qu'ils sont en pause (les mentions restantes ne s'affichent que pour un joueur Magicien, qui n'existe pas).
 
+| Draft (ligue, 3 amis, 36 joueurs, 390 × 844) | Avant | Après |
+|---|---|---|
+| 1er tour | 12,6 écrans, 1 554 mots, 94 touchables | **4,7 écrans**, 737 mots, 51 touchables |
+| 2e tour (votre club déplié) | 8,8 écrans, 1 157 mots, 41 touchables | **4,2 écrans**, 673 mots, 28 touchables |
+
+L'objectif « environ 3 écrans » n'est pas tout à fait atteint au 1er tour (36 lignes de 70 px) : le filtre par poste ramène chaque liste à 1-2 écrans.
+
 ## D. L'intersaison
 
 - **En étapes repliables, comme le match** : ① la loi de la saison (si le choix est ouvert), ② le bilan de la saison (montée/descente, jubilés, départs, poids des ans, bouton vers la gazette), ③ ça bouge au club (les arrivées et départs à décider), ④ la draft des espoirs, ⑤ contrats, échanges, sponsor, ⑥ **la philosophie du club, AVANT le bouton « Lancer la saison »**. Chaque étape fermée tient en une ligne + un résumé (« 1 réponse attendue », « pas encore de vœux », « sponsor à choisir »…) ; une seule ouverte d'office : la première qui attend une réponse (numéro doré).
@@ -54,7 +61,7 @@ Reste dans le plateau, hors de ce lot : la carte « Choisissez votre style » (z
 | Intersaison (solo, écran du match) | Avant | Après |
 |---|---|---|
 | Hauteur | 3,9 écrans (3 324 px) | 1,4 écran (1 188 px) |
-| Mots visibles | 576 | 565 (dont la loi dépliée, la seule étape ouverte) |
+| Mots visibles | 576 | 565 à 804 selon la partie (la seule étape ouverte, ici la loi, plus les nouvelles de la ligue au-dessus) |
 | Petites cibles | 2 | 1 |
 
 ## E. La ligue : une seule navigation, les chances une seule fois
@@ -81,7 +88,7 @@ Juju : une équipe qui joue toujours la même stratégie (le but de la maîtrise
 
 | Phrases de stratégie déjà lues dans la saison | Avant | Après |
 |---|---|---|
-| Ligue, gazette de chaque ami | **17,4 %** (dont « Pourquoi ? » 34 %) | **1,7 %** |
+| Ligue, gazette de chaque ami | **17,4 %** (dont « Pourquoi ? » 34 %) | **2,0 %** (1,7 % avant le rebase sur les lots 2-3 de l'autre agent) |
 | Ligue, édition commune | 7,7 % | 0,6 % |
 | Solo | 13,6 % | 0,3 % |
 | Phrases cassées (accolade, « votre votre », undefined) | 2 tournures fautives (« Votre votre… », « leur leur plan ») | 0 |
@@ -91,6 +98,7 @@ Détails : `labo10/mesure_gazette_strat_avant.txt`, `..._apres.txt`. Test : `mul
 
 **Ce qui a été ajouté (≈ 450 tournures, toutes avec la mémoire par lecteur)** :
 - « Pourquoi ? » : le bilan du plan (`bilanPlan`) n'avait qu'UNE phrase par cas, relue à chaque match (« Le plan s'est retourné contre vous. » 133 fois, « L'éclaireur lit leur style… » 97 fois). Désormais des réserves (`BP_TXT`, 172 tournures, tirées par `gzTour`, sans hasard) : verdicts (a marché / bon plan mais mauvais match / retourné contre vous / contré mais gagnant / neutre…), conseils, et les lignes propres à chaque plan (contre éclair ou piège vide, jeu au sol avec ou sans but des coureurs, jeu aérien, pressing avec ou sans cartons, mur tenu ou cédé).
+- Le duel des plans sans contre dans l'analyse (`GZ_PLAN.tacPs`/`tacGs`, +12).
 - Le contre dans « Pourquoi, en une phrase » (`VP_DUEL_CL`, 20), le verdict du plan (`VP_TOTAL`, 32 → 64), le plan sans contre dans les comptes (`GZ_SANS_CONTRE`, 22).
 - Tableau noir : **l'identité d'une équipe qui rejoue la même famille de plan** (nouveau paragraphe `tnIdentite`) : par famille (`TN_FIDELE`, 10 par plan de base), par degré de maîtrise (`TN_PALIER` : découvre / en cours / rodé / les yeux fermés), et pour les **variantes** (`TN_VARIANTE`, qui rappellent leur famille). Réserves élargies : duel (32 → 50), bilan du plan sur la saison (14 → 44), commentaires (10 → 20), rodage dans un contre (13 → 27), automatismes (7 → 16), **évolutions** (13 → 31, avec le mot « évolution »).
 - Édition commune : la mi-temps d'un club de l'ordinateur (3 → 13).
@@ -98,7 +106,7 @@ Détails : `labo10/mesure_gazette_strat_avant.txt`, `..._apres.txt`. Test : `mul
 
 ## Tests
 
-- `bash multijoueur/tous_les_tests.sh /mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json` : voir le rapport final.
-- `python3 multijoueur/test_solo.py . --strict --themes stade,fer` : OK.
-- `node multijoueur/test_non_regression.js . <copie de ccb4424>` : identique (points A à F) ; gazette : `nonreg_matchs.js` identique.
-- `LONGS=1` (stabilité, liens) : voir le rapport final.
+- `bash multijoueur/tous_les_tests.sh /mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json` : 42 réussis ; `test_plateau` a d'abord échoué après le rebase (les variantes n'apparaissent plus qu'après la nouveauté « variantes » de l'autre lot) : corrigé, il passe.
+- `test_solo` (4 thèmes) et `test_ecrans` : OK.
+- `node multijoueur/test_non_regression.js . <copie de ccb4424>` : identique pour les points A à F ; depuis la gazette, le texte change (attendu) et `labo10/lisibilite_2112/b/nonreg_matchs.js` (tout sauf le texte) est identique sur 6 parties de 3 saisons.
+- `LONGS=1` : `test_stabilite` OK (46 volets en solo, 56 en ligue) ; `test_liens` : voir le rapport final.
