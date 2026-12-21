@@ -68,8 +68,8 @@ const H=3600000;
   verifier(g2.ok&&priv().teams[quiU2].gest.sponsor&&B.vues[L+':'+quiU2].club.gest.sponsor,'un joueur signe son sponsor, sa vue est à jour');
   verifier((await D('u9',{action:'gestion',ligue:L,geste:{k:'stade',id:'buvette'}})).erreur,'un inconnu ne peut rien faire');
   verifier((await D('u2',{action:'happening',ligue:L,club:0,happening:{k:'don',po:50}})).erreur,'seul le créateur lance un happening');
-  verifier((await D('u0',{action:'happening',ligue:L,club:quiU2,happening:{k:'don',po:50,titre:'Merci',texte:'Pour tes retours sur le jeu.'}})).ok,'happening « don »');
-  const orAv=priv().teams[quiU2].or;verifier((await D('u2',{action:'gestion',ligue:L,geste:{k:'evenement',oui:true}})).ok&&priv().teams[quiU2].or===orAv+50,'le don est encaissé');
+  {const orAv=priv().teams[quiU2].or;verifier((await D('u0',{action:'happening',ligue:L,club:quiU2,happening:{k:'don',po:50,titre:'Merci',texte:'Pour tes retours sur le jeu.'}})).ok,'happening « don »');
+  verifier(priv().teams[quiU2].or===orAv+50&&(priv().teams[quiU2].gest.virements||[]).length===1,'le virement est encaissé tout de suite (21/12), rien à accepter')}
   const hj=await D('u0',{action:'happening',ligue:L,club:quiU2,happening:{k:'joueur',titre:'Une légende frappe à la porte',texte:'Léa la Foudre veut jouer pour vous.',joueur:{nom:'Léa la Foudre',sexe:'f',race:'elfe',poste:'Coureur',f:40,v:92,t:80,sp:60,prime:0}}});
   verifier(hj.ok&&priv().teams[quiU2].gest.evt.p.nom==='Léa la Foudre','happening « joueur sur mesure »');
   verifier((await D('u0',{action:'pause',ligue:L})).ok&&pub().phase==='pause'&&pub().echeance===null,'pause');

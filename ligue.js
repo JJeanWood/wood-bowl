@@ -779,10 +779,15 @@ function livrerLegAmis(S){if(!S.legAttente||!S.legAttente.length||S.phase!=='sai
     offrirLegendeAmi(S,T,L,x);return false})}
 function happening(S,T,h){
   if(!T||!estH(T)||!h)return'Club inconnu.';
+  /* 21/12 (Juju) : un VIREMENT du commissaire est immédiat, à tout moment (saison, intersaison, fin de saison) :
+     la caisse est créditée tout de suite, sans « accepter / refuser », et l'ami le lit dans son courrier (« Virement de la ligue ») et sa gazette. */
+  if(h.k==='don'){if(S.phase==='inscriptions')return'La partie n\'a pas encore commencé.';courant(S);const g=G(S,T);const po=clamp(Math.floor(Number(h.po)||0),1,500);
+    const titre=String(h.titre||'Un cadeau tombé du ciel').slice(0,80),texte=String(h.texte||('Un bienfaiteur anonyme vous offre '+po+' po.')).slice(0,600);
+    T.or=(T.or||0)+po;const sa=S.saison||1,j=S.jour||0,inter=S.phase!=='saison'||S.fini;
+    (g.virements=g.virements||[]).push({s:sa,j,po,titre,texte,finS:inter?sa+1:sa,finJ:inter?2:j+2});if(g.virements.length>6)g.virements=g.virements.slice(-6);
+    gaz(g,'VIREMENT : '+po+' po arrivent dans la caisse du club. '+titre+(texte?' : « '+texte+' »':''));return null}
   if(S.phase!=='saison'||S.fini)return'Les happenings se déclenchent pendant la saison.';
   courant(S);const g=G(S,T);
-  if(h.k==='don'){const po=clamp(Math.floor(Number(h.po)||0),1,500);
-    g.evt={k:'collecte',titre:String(h.titre||'Un cadeau tombé du ciel').slice(0,80),po,texte:String(h.texte||('Un bienfaiteur anonyme vous offre '+po+' po.')).slice(0,600),oui:'Accepter les '+po+' po',non:'Refuser',perso:true};return null}
   /* 12/12 : le commissaire baisse (ou change) le salaire d'un joueur jusqu'à la fin de la saison ; l'ancien revient à l'intersaison */
   if(h.k==='salaire'){const p=T.joueurs.find(x=>x.id===Number(h.id));if(!p||p.pret||p.mercenaire)return'Joueur introuvable dans ce club.';
     const n=clamp(Math.floor(Number(h.sal)||0),1,30);if(n===p.sal)return'Il touche déjà '+n+' po.';
