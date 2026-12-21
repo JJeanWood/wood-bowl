@@ -1186,10 +1186,7 @@ function lierJoueurs(T,joue){
   return{k,a:a.nom,b:b.nom};
 }
 const dispo=p=>!p.mort&&p.blesse===0&&!p.suspendu&&!(p.conge>0)&&!p.attendMatch; /* LABO (15/12) : attendMatch = recrue des enchères, elle joue au match suivant */
-/* 21/12 (Juju, fatigue) : sous FORME_K.cuit, un joueur « cuit » perd FORME_K.pente par point de forme en plus (pente 0 = comme avant) */
-const FORME_K={cuit:55,pente:.005};
-const kForme=f=>.8+.2*f/100-(f<FORME_K.cuit?(FORME_K.cuit-f)*FORME_K.pente:0);
-const puissance=p=>somme3(p)*kForme(p.forme);
+const puissance=p=>somme3(p)*(.8+.2*p.forme/100);
 /* un mercenaire ou un joueur prêté prend la place du titulaire le plus faible : jamais 7 titulaires */
 function ceder(T,nouveau){const t=T.joueurs.filter(p=>p!==nouveau&&dispo(p)&&p.titulaire);t.sort((a,b)=>puissance(a)-puissance(b));
   while(t.length&&places(t)+placeDe(nouveau)>NB_TIT+EPS_PL){const f=t.shift();f.titulaire=false;f.auBanc=true;f.cedePour=nouveau.id}}
@@ -1221,14 +1218,13 @@ function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordi
   const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tientDans(tit,p))tit.push(p)});
   if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p)&&tientDans(tit,p));if(x)tit.push(x)});
   d.filter(p=>p.poste===TQ).concat(d.filter(p=>p.poste!==TQ)).forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)}); /* 17/12 : une place restée vide (poste introuvable) revient d'abord à un trois-quarts */
-  if(!T._sansRot&&(estH(T)||ROT_IA))tournerFatigues(T,tit); /* 21/12 : l'ordinateur fait tourner lui aussi (ROT_IA) */ /* 18/12 : sauf consigne permanente « ne pas faire tourner » */ /* Labo 10/10 (t5) : la compo automatique d'un club humain fait souffler les épuisés */
+  if(estH(T)&&!T._sansRot)tournerFatigues(T,tit); /* 18/12 : sauf consigne permanente « ne pas faire tourner » */ /* Labo 10/10 (t5) : la compo automatique d'un club humain fait souffler les épuisés */
   tit.forEach(p=>p.titulaire=true);if(estH(T))rangerReserve(T);
 }
 /* Labo 10/10 (t5) : la rotation. Un titulaire sous FRAIS.seuil de forme laisse sa place à un remplaçant frais (≥ FRAIS.frais), du même poste
    de préférence, avec au moins FRAIS.ecart de forme de plus, si ce remplaçant vaut au moins FRAIS.ratio de ce que vaudrait le titulaire reposé (sinon on garde le titulaire, et l'alerte reste juste).
    Le titulaire au banc regagne de la forme (+8, plus le repos à l'entraînement) et revient frais deux journées plus tard. */
-const FRAIS={seuil:55,frais:55,ecart:20,ratio:.72,reposBanc:70}; /* 21/12 (fatigue) : seuil 50 → 55, écart 25 → 20, et le fatigué mis au banc se repose (reposBanc) */
-let ROT_IA=true;
+const FRAIS={seuil:50,frais:55,ecart:25,ratio:.72};
 function planRotation(T,tit){tit=tit.slice();const banc=T.joueurs.filter(p=>dispo(p)&&!p.reserve&&!tit.includes(p)&&!p.temp&&p.forme>=FRAIS.frais),sw=[];
   /* le remplaçant doit être nettement plus frais : au moins FRAIS.frais et FRAIS.ecart de plus que le titulaire (même règle que le bouton « Faire tourner ») */
   tit.filter(p=>!p.temp&&p.forme<FRAIS.seuil).sort((a,b)=>a.forme-b.forme).forEach(p=>{const k=tit.indexOf(p);if(k<0)return;const sans=tit.filter(x=>x!==p);
@@ -1246,7 +1242,7 @@ function alerteFatigue(S,T){T=moiDe(S,T);const tit=onzeDe(T).tit,las=tit.filter(
   return{las,swaps:sw,repos,aRegler,t}}
 function appliquerRotation(S,T){T=moiDe(S,T);const a=alerteFatigue(S,T);if(!a)return 0;a.swaps.forEach(x=>{x.sort.titulaire=false;x.sort.auBanc=true;x.entre.titulaire=true;delete x.entre.auBanc;x.sort.entr='repos'});a.repos.forEach(p=>{p.entr='repos'});return a.swaps.length+a.repos.length}
 /* la compo et l'entraînement du coach (bouton « Régler comme le coach », coach automatique du débutant) */
-function compoCoach(S,T){T=moiDe(S,T);choisirTitulaires(T);T.joueurs.forEach(p=>{if(p.temp)return;p.entr=typeof entrConseille==='function'?entrConseille(p):p.forme<55?'repos':p.entr});T.ordreLibre=false} /* 21/12 : la compo d'abord, puis l'entraînement (le fatigué mis au banc se repose) */
+function compoCoach(S,T){T=moiDe(S,T);T.joueurs.forEach(p=>{if(p.temp)return;p.entr=p.forme<55?'repos':(typeof conseilEntr==='function'?conseilEntr(p):p.entr)});choisirTitulaires(T);T.ordreLibre=false}
 function postesManquants(T){const n=compterPostes(T.joueurs.filter(p=>!p.mort));
   if(T.style&&!estH(T))return n[T.style]<(T.styleTotal?7:5)?[T.style]:[]; /* un club à style recrute dans son poste */
   return POSTE_IDS.filter(po=>n[po]<MIN_POSTE[po])}
@@ -1460,7 +1456,7 @@ const prixMarche=(S,p)=>p.gratuit?0:Math.max(5,Math.round((p.demande||valeur(p)*
 const ENTR={repos:{nom:'Repos',court:'Repos'},f:{nom:'Force',court:'FOR'},v:{nom:'Vitesse',court:'VIT'},t:{nom:'Adresse',court:'ADR'},sp:{nom:'Spécialité',court:'SPÉ'}};
 /* LABO (13/12) : l'aperçu de l'entraînement, avant de valider : la forme au coup d'envoi et le progrès espéré */
 function apercuEntr(T,p,k){const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')]*(adjointActif(T)?RATTRAPAGE_K.prog:1),fat=kk(T,'prep','fatigue'),rec=kk(T,'prep','recup');
-  const base=clamp(p.forme+FATIGUE.recup+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+gainRepos(p),5,100),min:0,max:0};
+  const base=clamp(p.forme+FATIGUE.recup+rec,5,100);if(k==='repos'||!k)return{forme:clamp(base+18,5,100),min:0,max:0};
   const reste=(p.cap[k]||0)-(p[k]||0);const f=clamp(base-(p.espece==='golem'?0:fat),5,100);if(reste<=0)return{forme:f,min:0,max:0};
   if(PROG_K.on){const e=attenteEntr(T,p,k,reste,g)*((p.age||25)-(p.ami?3:0)<=22?PROG_K.parrain:1); /* 18/12 : l'aperçu suit le vrai calcul */
     return{forme:f,min:Math.min(reste,Math.floor(attenteEntr(T,p,k,reste,g))),max:Math.min(reste,PROG_K.max,Math.ceil(e))}}
@@ -1471,11 +1467,6 @@ function texteApercu(T,p,k){const a=apercuEntr(T,p,k);return(k==='repos'||!k?'Re
 /* t7 : l'équilibre fatigue/récupération. Un match coûtait 16 de forme (nain 13) et la semaine en rendait 10 : un titulaire bien géré par défaut
    jouait toute la saison vers 61-65 de forme et la prime « fatigue » était conseillée une journée sur trois. Un match coûte 14 (nain 12), la semaine rend 12. */
 const FATIGUE={match:14,nain:12,recup:12};
-/* 21/12 (Juju) : la fatigue demande de l'attention. Le repos à l'entraînement rend REPOS_K.frais de forme à un joueur qui n'a pas joué le dernier match,
-   mais seulement REPOS_K.joue à celui qui vient de jouer (p.dj) : il tient la tête hors de l'eau, il ne remet plus d'aplomb. Le vrai remède d'un titulaire
-   cuit, c'est UN match sur le banc ou en réserve (+8 le jour du match, puis le plein repos). Vaut pour tout le monde, ordinateur compris. Mesures : labo10/reglages_2112.md. */
-const REPOS_K={frais:18,joue:6};
-const gainRepos=p=>p&&p.dj?REPOS_K.joue:REPOS_K.frais;
 /* ================= 19/12 : LE CAP À LONG TERME (décision de Juju) =================
    Le jeu est SANS FIN. Une ligue neuve part de 50 de moyenne, monte progressivement (≈ 55 fin S1, 62 en S3, 68 en S5, 77 en S10), puis devient STABLE
    vers les saisons 12-15 : chaque saison ressemble à la précédente et l'effectif se renouvelle par générations (montée, pic vers 25-29 ans, déclin à
@@ -1551,7 +1542,7 @@ function entrainer(T){
     if(p.blesse>0){if(estH(T)){const I=infraDe(T);I.bl++;I.gue=gue}if(gue&&R()<gue){p.blesse--;p.soigne=true;if(estH(T)&&INFIRM_K[nivStade(T,'infirmerie')])infraAjout(T,'infirmerie',INFIRM_K[nivStade(T,'infirmerie')]/gue)}if(p.espece==='troll'&&p.blesse>0&&R()<.5)p.blesse--;return}
     if(p.cohesion>0){p.cohesion--;p.forme=clamp(p.forme+8,5,100);return} /* 18/12 : en stage de cohésion, pas d'entraînement cette semaine */
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
-    if(e==='repos'||!e){p.forme=clamp(p.forme+gainRepos(p),5,100);return} /* 21/12 : moins pour qui vient de jouer */
+    if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
     if(p.espece!=='golem')p.forme=clamp(p.forme-fat*(p.fatigueMV||1),5,100); /* 18/12 : un mort-vivant se fatigue plus vite (os raides) */
     const reste=p.cap[e]-p[e];
     let gain,pa={mentor:null};
@@ -1769,7 +1760,7 @@ function preparerRapport(S,T){
 }
 
 /* ---------- Match ---------- */
-const eff=(p,k)=>p[k]*kForme(p.forme)*(p._marque||1)*(p._jour||1);
+const eff=(p,k)=>p[k]*(.8+.2*p.forme/100)*(p._marque||1)*(p._jour||1);
 /* la place occupée pendant le match (sinon, le poste du joueur) */
 const pj=p=>p._role||(p.poste===TQ?roleLibreTQ(p):p.poste); /* 17/12 : un trois-quarts joue le rôle qu'on lui a donné au coup d'envoi (_role) */
 /* hors match (aucun rôle donné), un trois-quarts est compté à son meilleur poste de base */
@@ -1820,7 +1811,7 @@ function conseilEntr(p){
 }
 /* LABO (15/12) : l'entraînement en un seul choix. « conseil » : chaque joueur suit le conseil du coach (repos sous 55 de forme),
    recalculé à chaque journée ; « repos » : tout le monde se repose ; sinon (« libre ») : le choix de chaque joueur est gardé. */
-const entrConseille=p=>p.forme<55||(FRAIS.reposBanc&&!p.titulaire&&!p.reserve&&p.forme<FRAIS.reposBanc)?'repos':conseilEntr(p); /* 21/12 : un fatigué qui souffle sur le banc se repose aussi à l'entraînement */
+const entrConseille=p=>p.forme<55?'repos':conseilEntr(p);
 function entrSelonMode(S,T){const m=G(S,T).entrMode||'conseil'; /* un club d'avant le choix unique est en « Conseillé » */if(m!=='conseil'&&m!=='repos')return;T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)})}
 function stagiaire(){return{id:-ri(1,1e6),nom:'un stagiaire',race:'humain',poste:'Coureur',f:40,v:40,t:40,forme:80,trait:'aucun',blesse:0,mort:false,temp:true,cicatrices:0,buts:0,victimes:0,matchs:0}}
 function camp(T,opt,dom){

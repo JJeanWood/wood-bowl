@@ -1,4 +1,4 @@
-# Réglages du 21/12 (décisions de Juju) : entraîneur adjoint, fatigue, tir et terrain
+# Réglages du 21/12 (décisions de Juju) : entraîneur adjoint, tir et terrain (fatigue annulée)
 
 ## 1. Entraîneur adjoint : les derniers AMIS
 `poserAdjoints` (moteur.js) ne regarde plus que les clubs humains du classement final : l'ordinateur ne compte plus.
@@ -8,61 +8,23 @@ Vraie ligue (fichier du 18/12, classement final S1 : Tataneurs, Pigeons, Guibole
 **Érudits, Chiens, Chaos Gringos**. C'est vérifié avec `completerIntersaison`, et la brève « LE COUP DE POUCE DE LA LIGUE » les nomme tous les trois.
 Les textes du jeu ne parlaient pas de « seconde moitié », donc rien n'est à changer dans l'aide. `test_etape8` a été mis à jour.
 
-## 2. Fatigue
-Avant : l'entraînement « Conseillé », réglé par défaut, met au repos tout joueur sous 55, et ce repos rend +18 (+30 sur la semaine).
-Un titulaire qui joue chaque semaine restait donc vers 55-65 sans que personne s'en occupe.
-Pour la même raison, « faire tourner » ne rapportait rien : en solo, coach passif 37,9 % de victoires contre 38,6 % quand il tourne.
+## 2. Fatigue : ANNULÉ (Juju, 21/12, 13h06)
+Le commit f9c0d01 (repos +6 pour qui vient de jouer, joueur « cuit » sous 55, fatigué au banc mis au repos, rotation dès 55, l'ordinateur qui fait tourner, alertes de Barnabus « cuit ») est **annulé en entier**.
+Juju : « En ligue je n'ai pas remarqué de problème, ils étaient souvent fatigués, il y avait déjà un enjeu ; c'était bien comme c'était. » Le kiné n'est pas touché.
+Retour exact à l'état d'avant : repos +18, `FRAIS` {seuil 50, écart 25, ratio .72}, pas de `REPOS_K`/`FORME_K`/`ROT_IA`, `compoCoach` et `piloteAuto` comme avant, textes d'aide et alertes d'avant.
+Vérifié : `test_non_regression` entre cette version et 2d59b9e (avec `MATCH_K.comp` .6) → identique sur 6 parties de 3 saisons (avec et sans styles).
+`test_fatigue` est retiré (et de `MAJ`). Les outils de mesure restent (`labo10/cap/fatigue.js`, qui compte aussi les repos par titulaire et les progrès de l'effectif, `lancer.sh`, `an_fatigue.js`, options `EVAL`/`PASSIF` de sim.js).
 
-Ce qui change (tête de la fatigue dans moteur.js) :
-- `REPOS_K` : le repos à l'entraînement rend **+18 à qui n'a pas joué** le dernier match, **+6 à qui vient de jouer** (`p.dj`). Au repos, il tient. Il ne se refait plus.
-- Le vrai remède, c'est **un match sur le banc** : +8 le jour du match, puis le plein repos.
-  « Conseillé » met désormais au repos tout remplaçant sous 70 (`FRAIS.reposBanc`, dans `entrConseille`).
-  Le coach (`compoCoach`) et le pilote compose maintenant l'équipe avant de régler l'entraînement.
-- `FORME_K` : un joueur **cuit** (sous 55) perd 0,5 % de plus par point de forme (`kForme`, dans `puissance` et `eff`). À 45 : −5 %.
-- La rotation se déclenche plus tôt : `FRAIS.seuil` passe de 50 à 55 et `FRAIS.ecart` de 25 à 20.
-  **L'ordinateur fait tourner lui aussi** (`ROT_IA`, dans `choisirTitulaires`). L'IA a gardé son repos sous 58.
-- Barnabus prévient. Sur le match, un titulaire cuit sans remplaçant frais : « X est cuit (forme N). Le repos à l'entraînement ne rend presque rien à qui joue chaque semaine : un match sur le banc, et ça repart. »
-  Avec un remplaçant frais, l'alerte « Faire tourner » apparaît aussi dans les conseils de Barnabus de la boîte aux lettres.
-  Les textes de la fiche (pastille « Fatigué/Épuisé ») et l'aide du repos ont été mis à jour.
+Pour mémoire, l'état actuel mesuré en solo (150 parties, 2 saisons, plan de Barnabus) :
 
-### Mesures en solo
-Outil : `labo10/cap/fatigue.js`, 150 parties, 2 saisons. Plan et consigne de Barnabus dans les trois modes, aucun achat.
-Les modes : « passif » = « Conseillé » seul, titulaires jamais touchés ; « tourne » = « Faire tourner » chaque semaine ; « jamais » = jamais de repos.
-
-| % de victoires (forme des titulaires) | S1 avant | S1 après | S2 avant | S2 après |
-|---|---|---|---|---|
-| tourne | 38,6 (64) | 37,1 (60) | 24,4 (68) | 23,1 (63) |
-| passif | 37,9 (61) | 34,5 (55) | 24,7 (67) | 20,4 (60) |
-| jamais de repos | 29,3 (45) | 22,3 (44) | 12,4 (42) | 9,5 (42) |
-| **tourner − passif** | **+0,7** | **+2,6** | **−0,3** | **+2,7** |
-
-Lecture :
-- Le coach attentif reste à peu près où il était (−1,5 point).
-- Le coach passif perd 3 à 4 points.
-- Ne jamais reposer coûte 15 points.
-- Blessures : 4,3-4,8 par saison, sans écart net entre les modes (jamais : 5,1).
-
-Essais écartés :
-- Repos à +0 ou +2 pour qui a joué : tout le monde perd 6 points, y compris le coach attentif (trop pénible), et l'écart passif/tourne ne grandit pas.
-- Cuit sous 60 à 0,8 % : pas mieux.
-- Repos à +8 sans malus « cuit » : écart nul.
-
-### Mesures en ligue (saison 2 de la vraie ligue, 60 à 100 simulations, pilote automatique)
-Trois amis (Pigeons, Chaos, Tataneurs) ne font jamais tourner (`PASSIF=1,3,5` dans sim.js), contre la version où tous tournent. Points par match :
-
-| | Pigeons | Chaos | Tataneurs |
-|---|---|---|---|
-| tournent | 1,27 | 1,07 | 1,49 |
-| ne tournent jamais | 1,32 | 1,13 | 1,49 |
-
-Les blessures sont les mêmes. **En ligue, ne jamais tourner ne coûte toujours rien** (écart dans le bruit, ±0,04).
-Deux raisons : des effectifs de 14 avec un kiné, qui rend +3 à +9 par semaine et suffit à tenir la forme ; et une rotation du pilote qui fait entrer un remplaçant jusqu'à 28 % plus faible (`FRAIS.ratio` .72). Avec un ratio de .82, ce n'était pas mieux.
-**Objectif atteint en solo, pas en ligue.** Leviers possibles, à trancher par Juju :
-- baisser la récupération du kiné (`KIT.prep.recup`) ;
-- donner plus de poids à la forme dans la force (aujourd'hui 20 %).
+| | % V S1 | forme tit. S1 | repos/titulaire S1 | % V S2 | repos/titulaire S2 |
+|---|---|---|---|---|---|
+| « Conseillé » seul | 39,9 | 61,6 | 2,8 | 27,2 | 1,9 |
+| « Faire tourner » chaque semaine | 37,9 | 64,1 | 2,3 | 24,1 | 1,8 |
+| jamais de repos | 28,5 | 45,2 | 0 | 12,9 | 0 |
 
 ## 3. Tir moins comprimé et terrain doublé
-Saison 2 de la vraie ligue (fichier du 18/12), 100 simulations par réglage, avec les nouveautés 1 et 2.
+Saison 2 de la vraie ligue (fichier du 18/12), 100 simulations par réglage, avec les nouveautés 1 et 2 (la fatigue d'alors, annulée depuis).
 « Écart » = écart-type des points par match moyens entre clubs (plus grand = la force compte plus).
 « Hasard » = écart-type d'une simulation à l'autre.
 
@@ -78,4 +40,3 @@ Saison 2 de la vraie ligue (fichier du 18/12), 100 simulations par réglage, ave
 - Rappel : `TERRAIN_K` est le **terrain d'entraînement**, qui accélère la progression. L'avantage de jouer à domicile (+5 %) n'a jamais été doublé et ne change pas.
 
 Outils : `labo10/cap/lancer.sh dossier N` (simulations de la S2 réelle ; `EVAL='MATCH_K.comp=.6'`, `TERRAIN_OLD=1`, `PASSIF=1,3,5`) et `labo10/cap/an_fatigue.js dossier`.
-Test : `multijoueur/test_fatigue.js` (dans `MAJ`).

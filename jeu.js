@@ -109,7 +109,7 @@ const AIDE={
   Forme:"Forme : l'énergie du joueur. Elle baisse à chaque match et à l'entraînement, remonte au repos. Sous 40, il joue nettement moins bien et se blesse plus.",
   plafond:"La barre claire derrière la note est le plafond du joueur : il ne pourra pas monter au-delà, et plus il s'en approche, plus ses progrès ralentissent. Tout en haut (85 et plus), chaque point se gagne plus lentement, et aucune note ne dépasse 95.",
   potentiel:"Potentiel : la marge de progression qui lui reste avant ses plafonds. 5 étoiles = beaucoup à gagner à l'entraînement.",
-  repos:"Repos : pas de progrès, la forme remonte. Nettement (+18) pour un joueur qui n'a pas joué le dernier match ; à peine (+6) pour celui qui vient de jouer : il tient, sans se refaire. Le vrai remède d'un titulaire cuit, c'est un match sur le banc.",
+  repos:"Repos : pas de progrès, mais la forme remonte nettement. Idéal pour un joueur fatigué (forme sous 60) ou avant un gros match.",
   sp:'Entraînement de la spécialité de peuple (voir la jauge SPÉ). Fatigue comme les autres entraînements.',
   f:"Musculation : la force progresse, mais le joueur se fatigue.",v:"Sprints : la vitesse progresse, mais le joueur se fatigue.",t:"Ateliers ballon : l'adresse progresse, mais le joueur se fatigue.",
   titulaire:"Touchez pour faire passer le joueur de titulaire à remplaçant. Six titulaires commencent le match, chacun à son poste ; le banc entre, dans l'ordre, quand quelqu'un sort blessé ou expulsé. Si un titulaire manque au coup d'envoi, on prend un remplaçant du même poste, et jamais un rival de vos titulaires (elfe et elfe noir, nain et orque, nain et gobelin) quand on peut l'éviter.",
@@ -1101,7 +1101,7 @@ function conseilsBarnabus(){const moi=moiT(),{tit}=onzeDe(moi),C=[],pr=p=>esc(St
   const bEq='<button class="discret" data-act="sous" data-v="vestiaire:equipe">Équipe</button>',bStaff='<button class="discret" data-act="vue-club" data-v="staff">Encadrement</button>';
   {const ae=alerteEffectif();if(ae)add(ae.t,ae.b)}
   const cpF=compterPostes(tit);POSTES_BASE.filter(po=>!tit.some(p=>p.poste===po&&!p.temp)&&!couvertTQ(tit,po)).slice(0,1).forEach(po=>{if(Math.max(...POSTES_BASE.map(x=>cpF[x]))<5)add('Pas de '+po.toLowerCase()+' titulaire : mettez-en un.',bEq)});
-  const las=tit.filter(p=>!p.temp&&p.forme<FRAIS.seuil);if(las.length)add('<b>'+las.map(pr).join(', ')+'</b> '+(las.length>1?'sont cuits':'est cuit')+' : un match au banc, sinon ça ne remonte plus.',bEq); /* 21/12 : le repos à l'entraînement ne refait plus un titulaire */
+  const las=tit.filter(p=>!p.temp&&p.forme<50);if(las.length)add('<b>'+las.map(pr).join(', ')+'</b> '+(las.length>1?'sont épuisés':'est épuisé')+' : au banc.',bEq);
   if(!moi.staff.prep)add('Pas de kiné : c\'est la première embauche à faire.',bStaff);
   etatsDe(moi,tit).filter(e=>e.rival).slice(0,1).forEach(e=>add('Attention, <b>'+esc(e.nom)+'</b> sur le terrain : ces peuples ne se supportent pas.',bEq));
   const sigs=tacDispo().filter(k=>!TACTIQUE_IDS.includes(k)&&k!==S.choix.tactique);if(sigs.length)add('Avec vos titulaires, la signature <b>'+esc(nomCourt(sigs[0]))+'</b> est jouable (① Plan de jeu).');
@@ -1728,9 +1728,7 @@ function feuilleDeMatch(brut){
     else it('conseil','Aucun <b>'+po.toLowerCase()+'</b> valide cette semaine ('+(po==='Cogneur'?'−10 % en défense':'−8 % en attaque')+') : le marché en a.','<button class="discret" data-act="vue" data-v="marche">Marché</button>')});
   const rot=epuisesRemplacables(moi); /* LABO 10/10 (t5) : l'alerte seulement s'il y a mieux sur le banc, et le geste qui règle tout */
   if(rot.length){const f=q=>esc(q.nom.split(' ')[0]),fem=rot.every(([p])=>p.sexe==='f');
-    it('alerte','<b>'+rot.map(([p])=>f(p)).join(', ')+'</b> '+(rot.length>1?(fem?'sont épuisées':'sont épuisés'):(fem?'est épuisée':'est épuisé'))+' (forme '+rot.map(([p])=>Math.round(p.forme)).join(', ')+') : '+rot.map(([p,q])=>f(q)+' ('+Math.round(q.forme)+')').join(', ')+' '+(rot.length>1?'sont plus frais':'est plus frais')+'. Un match au banc, et '+(rot.length>1?'ils repartent':(fem?'elle repart':'il repart'))+' (le repos à l\'entraînement ne suffit plus à qui joue).','<button class="discret or" data-act="tourner">Faire tourner</button>')}
-  {const cuits=tit.filter(p=>!p.temp&&p.forme<FRAIS.seuil&&!rot.some(([q])=>q===p));if(cuits.length){const f=q=>esc(q.nom.split(' ')[0]); /* 21/12 (fatigue) : Barnabus prévient */
-    it('conseil','Barnabus : <b>'+cuits.map(f).join(', ')+'</b> '+(cuits.length>1?'sont cuits':'est cuit')+' (forme '+cuits.map(p=>Math.round(p.forme)).join(', ')+'). Le repos à l\'entraînement ne rend presque rien à qui joue chaque semaine : un match sur le banc, et ça repart. Sinon, un remplaçant au marché.',bEq)}}
+    it('alerte','<b>'+rot.map(([p])=>f(p)).join(', ')+'</b> '+(rot.length>1?(fem?'sont épuisées':'sont épuisés'):(fem?'est épuisée':'est épuisé'))+' (forme '+rot.map(([p])=>Math.round(p.forme)).join(', ')+') : '+rot.map(([p,q])=>f(q)+' ('+Math.round(q.forme)+')').join(', ')+' '+(rot.length>1?'sont plus frais':'est plus frais')+'.','<button class="discret or" data-act="tourner">Faire tourner</button>')}
   const surmenes=moi.joueurs.filter(p=>dispo(p)&&p.forme<55&&p.entr&&p.entr!=='repos');
   if(surmenes.length)it('conseil',pl(surmenes.length,'joueur fatigué','joueurs fatigués')+' à l\'entraînement : repos conseillé.','<button class="discret" data-act="repos-fatigues">Les reposer</button>');
   const pc=prochainTourCoupe(S);if(pc&&pc.maintenant&&pc.enCourse)it('conseil','Match de <b>coupe</b> juste après : '+(S.choix.coupeRot?'vos remplaçants le démarreront.':'vos titulaires enchaîneront deux matchs.'),'');
@@ -2820,8 +2818,8 @@ function etatJ(p){
   if(p.blesse>0)return{c:'bl',s:'✚',t:'Blessé'+(p.sexe==='f'?'e':'')+' : encore '+pl(p.blesse,'match')+' sans jouer.'};
   if(p.suspendu>0)return{c:'bl',s:'⛔',t:'Suspendu'+(p.sexe==='f'?'e':'')+' : encore '+pl(p.suspendu,'match')+'.'};
   if(p.conge>0)return{c:'bl',s:'✈',t:(p.enStage?'En stage':'Absent')+' : encore '+pl(p.conge,'match')+'.'};
-  if(p.forme<40)return{c:'f',s:'!',t:'Épuisé'+(p.sexe==='f'?'e':'')+' (forme '+Math.round(p.forme)+') : '+(p.sexe==='f'?'elle':'il')+' joue nettement moins bien et se blesse plus. Un match sur le banc '+(p.sexe==='f'?'la':'le')+' remettra d\'aplomb.'};
-  if(p.forme<55)return{c:'m',s:'▾',t:'Fatigué'+(p.sexe==='f'?'e':'')+' (forme '+Math.round(p.forme)+') : '+(p.dj?'le repos à l\'entraînement '+(p.sexe==='f'?'la':'le')+' maintient à peine ; un match sur le banc '+(p.sexe==='f'?'la':'le')+' remettra d\'aplomb.':'le repos à l\'entraînement '+(p.sexe==='f'?'la':'le')+' remettra d\'aplomb.')};
+  if(p.forme<40)return{c:'f',s:'!',t:'Épuisé'+(p.sexe==='f'?'e':'')+' (forme '+Math.round(p.forme)+') : '+(p.sexe==='f'?'elle':'il')+' joue nettement moins bien et se blesse plus. Repos, ou un remplaçant frais.'};
+  if(p.forme<55)return{c:'m',s:'▾',t:'Fatigué'+(p.sexe==='f'?'e':'')+' (forme '+Math.round(p.forme)+') : le repos à l\'entraînement '+(p.sexe==='f'?'la':'le')+' remettra d\'aplomb.'};
   if(p.sj%3===2)return{c:'m',s:'🟨',t:'Deux cartons jaunes : au prochain, '+(p.sexe==='f'?'elle est suspendue':'il est suspendu')+'.'};
   return{c:'b',s:'●',t:'En état de jouer.'}}
 /* LABO : en ligue, les amis qui n'ont jamais choisi se voient proposer une fois le mode simple (rien ne change tant qu'ils ne répondent pas) */
@@ -3054,7 +3052,7 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
     else if(infos.length>1)add('nv:groupe:'+infos.map(x=>x.k).join('|'),'Autour du match',infos.map(x=>'<div class="cr-sous"><p class="cr-srub">'+(CR_EMO[x.ico]||'📰')+' '+esc(x.rub)+'</p>'+x.html+'</div>').join(''),{ico:'journal',nv:true,nb:infos.length});
     P.filter(x=>x.k==='taverne').forEach(x=>add('nv:'+x.k,x.rub,x.html,{ico:x.ico,nv:true}))}
   /* le conseil de Barnabus (et la découverte de la semaine, l'objectif du président) */
-  {let F=[];try{F=feuilleDeMatch(true).filter(x=>(!x.startsWith('<li class="alerte')||x.includes('data-act="tourner"'))&&!x.startsWith('<li class="calc')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
+  {let F=[];try{F=feuilleDeMatch(true).filter(x=>!x.startsWith('<li class="alerte')&&!x.startsWith('<li class="calc')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
     if(typeof decLigue==='function'&&decLigue()){const p0=DEC_L.filter(x=>x.j<=(S.jour||0)).pop();if(p0){const[a,b]=(p0.b||'').split(':');F.unshift('<li class="nouveau"><span><b>Nouveau cette semaine :</b> '+p0.t+'</span>'+(p0.b?'<button class="discret or" data-act="'+(b?(a==='club'?'vue-club':'sous-vue'):'vue')+'" data-v="'+(b?(a==='club'?b:p0.b):a)+'">Voir</button>':'')+'</li>')}}
     const ap=aApprendre();if(ap)F.push('<li class="conseil"><span>💡 '+ap[1]+'</span>'+ap[3]+'</li>');
     const FT=crFaits.filter(x=>x.c===cleCr()).map(x=>'<li class="fait"><span>✅ <b>Fait :</b> '+x.t+'</span></li>');
@@ -3929,7 +3927,7 @@ function action0(b,ev){
     case'completer':completerEquipe(moi);Son.jouer('bascule');break;
     case'auto':choisirTitulaires(moi);moi.ordreLibre=false;Son.jouer('bascule');break;
     case'tourner':{const L=faireTourner(moi);compoMsg=L.length?L.map(([p,q])=>esc(q.nom.split(' ')[0])+' remplace '+esc(p.nom.split(' ')[0])).join(', ')+'.':'';Son.jouer('bascule');sauver();break}
-    case'coach':{choisirTitulaires(moi);faireTourner(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=entrConseille(p)});G(S,moi).entrMode='conseil';
+    case'coach':{choisirTitulaires(moi);faireTourner(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});G(S,moi).entrMode='conseil';
       const cc=conseilCoach();Object.assign(S.choix,{consigne:cc.consigne,tactique:cc.tactique,pot:false,marque:null,ordres:{}});S.compoCoach=idsTit(moi); /* LABO 10/10 (t6) : le coach automatique reconnaît sa compo et continue à composer */if(!S.enLigue&&!S.multi){S.coachAuto=true;S.coachJ=cleCoach()} /* LABO 10/10 (t3) : branché sur reglagesConseilles (moteur) */
       coachFait='Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+(cc.pqC?' ('+cc.pqC+')':'')+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+(cc.pqT?' ('+cc.pqT+')':'')+'. '+(S.coachAuto&&!S.enLigue?'Le coach réglera plan et consigne à chaque match tant que vous n\'y touchez pas.':'Vous pouvez tout retoucher.');Son.jouer('bascule');sauver();break}
     case'prime':{const x=trouver(id);demander('Mettre sa tête à prix ?',(x?esc(x.p.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>{const r=poserPrime(S,null,id,+v);if(r)informer('Impossible',esc(r),'refus');else{Son.jouer('piece');sauver();rendre()}});break}

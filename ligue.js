@@ -400,7 +400,7 @@ function appliquerPermanentes(S,T){const g=G(S,T),perm=g.permanentes;if(!perm)re
   return' Vos consignes permanentes : '+nomPlanP(c.tactique||'equilibre')+', consigne '+(c.consigne||'normal')+'.'}
 function piloteAuto(S,T){
   const g=G(S,T),perm=g.permanentes||null;T._sansRot=!!(perm&&!perm.rotation);choisirTitulaires(T);delete T._sansRot;
-  const repos=[];T.joueurs.forEach(p=>{p.entr=entrConseille(p);if(p.entr==='repos'&&!p.mort&&!p.blesse)repos.push(prenomJ(p))});
+  const repos=[];T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p);if(p.entr==='repos'&&!p.mort&&!p.blesse)repos.push(prenomJ(p))});
   const pm=prochainMatch(S,T),pl=planPilote(S,T,pm&&pm.adv,perm),con=consignePilote(T,perm);
   Object.assign(g.choix,{consigne:con,tactique:pl.t,pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false,mt:null});
   g.auto=(g.auto||0)+1;
