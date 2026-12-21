@@ -2766,3 +2766,5 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .med-une .med-ico{font-size:34px}.med-une b{color:var(--or)}.med-une p{margin:2px 0}.med-une small{color:var(--creme-sourde)}
 .medaille.sel{outline:2px solid var(--or)}
 .toast-med .med-voir{all:unset;display:flex;flex-direction:column;cursor:pointer;flex:1}
+/* 21/12 (Juju) : derrière le match en direct, un fond neutre (rien du résultat) */
+.direct-fond{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 35%,#3a2614 0,#1c120a 60%,#0e0805 100%)}
