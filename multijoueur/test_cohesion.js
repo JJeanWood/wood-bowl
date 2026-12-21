@@ -2,7 +2,7 @@
    Prix, 2-3 joueurs, entraînement manqué (pas le match), camaraderie en hausse, liens d'amitié, vestiaire glacial dégelé, une fois sur six ça tourne mal,
    un stage tous les 3 matchs, geste de ligue. */
 const fs=require('fs');const dir=process.argv[2]||'.';
-const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
+const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n').replace('const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;','const TROISQ_EN_PAUSE=false,COHESION_EN_PAUSE=false;')+ /* 21/12 : le poste et le stage sont mis de côté ; le test lève les interrupteurs */
   '\nreturn{COHESION,stageCohesion,cohesionRefus,nouvellePartie,nouvelleLigue,jouerJournee,entrainer,etatsDe,onzeDe,appliquerAction,humains,graine,setR:f=>{R=f},plancherDe,depouillerDraft,demarrerSaison,courant,migrer,G};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else if(process.env.V)console.log('  ✓',m)};
 E.setR(E.graine(3));const S=E.nouvellePartie('Coh','nain');E.courant(S);const T=S.teams[0];

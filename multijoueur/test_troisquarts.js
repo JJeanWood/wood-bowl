@@ -4,7 +4,7 @@
    poste des signatures, mais compte pour les peuples, l'âge, l'ancienneté et le banc ; le remplaçant automatique le prend pour un poste manquant,
    après un spécialiste ; la reconversion (une seule fois, coût, un match de stage, malus −15 % qui fond sur 4 matchs, refus) ; le geste de ligue. */
 const fs=require('fs');const dir=process.argv[2]||'.';
-const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
+const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n').replace('const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;','const TROISQ_EN_PAUSE=false,COHESION_EN_PAUSE=false;')+ /* 21/12 : le poste et le stage sont mis de côté ; le test lève les interrupteurs */
   '\nreturn{TQ,TROISQ_K,POSTES,POSTE_IDS,MIN_POSTE,DEMANDE,MV_POSTE,POIDS_POSTE,DONS_POSTE,SUPER_POSTE,NOTE_MARCHE,RECONV,nouvellePartie,nouvelleLigue,nouveauJoueur,rolesTQ,etatsDe,SCHEMAS,onzeDe,camp,apport,apport0:typeof apport0!=="undefined"?apport0:null,'+
   'reconvertir,reconvRefus,coutReconv,postesReconv,appliquerAction,jouerJournee,choisirTitulaires,graine,courant,migrer,RACE_IDS,setR:f=>{R=f},humains,G};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}};

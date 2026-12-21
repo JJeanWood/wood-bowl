@@ -74,7 +74,7 @@ function vivierDraft(S,nH,parClub){
   const gabarit=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',null];
   const compte={};RACE_IDS.forEach(r=>compte[r]=0);const out=[];
   for(let c=0;c<nH;c++)for(let k=0;k<parClub;k++){
-    const poste=gabarit[k%gabarit.length]||(R()<.85?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))); /* 17/12 : la 12e place du gabarit, le plus souvent un trois-quarts */
+    const poste=gabarit[k%gabarit.length]||(R()<.85&&!TROISQ_EN_PAUSE?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))); /* 17/12 : la 12e place du gabarit, le plus souvent un trois-quarts */
     const race=wpick(RACE_IDS,r=>(affDe(r,poste)/(AFF[r][0]+AFF[r][1]+AFF[r][2]))/(1+compte[r]));compte[race]++;
     const p=nouveauJoueur(S,race,ri(-5,6)+ECHELLE_K.depart,{poste,jeune:R()<.2}); /* 19/12 : une ligue neuve part vers 50 (ECHELLE_K.depart) */
     p.plancher=plancherDe(p);out.push(p);

@@ -50,6 +50,9 @@ const RACES={
      Le code reste là, prêt à revenir ; les vieilles sauvegardes qui en contiennent se chargent toujours.
    - En essai (Labo seulement, jamais dans l'appli ni sur le serveur) : ce que Juju veut tester avant (taverne, petits événements…), voir essai(). */
 const PEUPLES_EN_PAUSE=['halfelin','rat','chaos'],MAGES_EN_PAUSE=true,PACTES_COACHS_EN_PAUSE=true;
+/* 21/12 (Juju) : mis DE CÔTÉ pour plus tard, le code reste en place. TROISQ_EN_PAUSE : plus aucun trois-quarts créé (marché, draft, espoirs, renforts), plus de reconversion,
+   le poste disparaît des listes et des aides ; un trois-quarts déjà présent dans une sauvegarde reste jouable. COHESION_EN_PAUSE : plus de stage de cohésion (écran, geste de ligue). */
+const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
 RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */
@@ -175,12 +178,12 @@ if(!MAGES_EN_PAUSE)POSTE_IDS.push('Magicien');
 const TQ='Trois-quarts';
 const TROISQ_K={eff:.88,part:.13};
 POSTES[TQ]={pl:'Trois-quarts',court:'3/4',mod:{f:1,v:1,t:1},role:"Bouche-trou de luxe : il prend la place qui manque. Au coup d'envoi, il joue le poste qui manque le plus à l'équipe (celui d'un titulaire absent, sinon le plus faible), presque aussi bien qu'un spécialiste (environ 88 %) ; s'il entre en cours de match, il prend le rôle de celui qui sort. Mais il ne compte pour aucune combinaison de postes des signatures."};
-POSTE_IDS.push(TQ);
+if(!TROISQ_EN_PAUSE)POSTE_IDS.push(TQ);
 const AFF_IDX={Cogneur:0,Coureur:1,Passeur:2,Pilier:3,Magicien:4};
 /* l'affinité d'un peuple pour un poste (par nom : POSTE_IDS n'a pas toujours le magicien) ; jamais de trois-quarts mastodonte */
 function affDe(race,po){const A=AFF[race]||[1,1,1,0,0];if(po===TQ){if(race==='mastodonte')return 0;const s=POSTE_IDS.filter(x=>x!==TQ).reduce((t,x)=>t+(A[AFF_IDX[x]]||0),0);return s*TROISQ_K.part/(1-TROISQ_K.part)}return A[AFF_IDX[po]]||0}
 /* un poste au hasard, uniforme entre les postes de spécialiste, un trois-quarts de temps en temps */
-function posteAuHasard(){return R()<TROISQ_K.part?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))}
+function posteAuHasard(){const tq=R()<TROISQ_K.part;return tq&&!TROISQ_EN_PAUSE?TQ:pick(POSTE_IDS.filter(x=>x!==TQ))}
 /* ce que les clubs cherchent : 3 cogneurs (ou 2 et un pilier), 2 coureurs, 1 passeur. Le marché en propose dans les mêmes proportions, pour qu'aucun poste ne soit plus dur à trouver qu'un autre. */
 const DEMANDE={Cogneur:3,Coureur:2,Passeur:1,Pilier:.65,Magicien:.35,'Trois-quarts':.9};
 /* LABO : 7 joueurs sur le terrain, à 7 places fixes ; l'effectif monte à 11 */
@@ -2952,7 +2955,7 @@ const COHESION_RATE=[
   (a,b,l)=>'Le stage de cohésion '+l+' a tourné au pugilat : '+a+' accuse '+b+' d\'avoir triché aux osselets.',
   (a,b,l)=>a+' et '+b+' rentrent brouillés : il paraît que l\'un ronfle et que l\'autre parle en dormant.'];
 const COHESION_LIEUX=['au bord du lac de Mornebouse','dans les grottes des Trois-Chèvres','à la ferme du père Tabourin','en forêt, sans carte ni boussole','au monastère des Moines Cogneurs','dans une auberge de montagne'];
-function stageCohesion(S,ids,T){T=T||humains(S)[0];const e=cohesionRefus(S,T,ids);if(e)return{erreur:e};
+function stageCohesion(S,ids,T){if(COHESION_EN_PAUSE)return{erreur:'Le stage de cohésion est en pause pour l\'instant.'};T=T||humains(S)[0];const e=cohesionRefus(S,T,ids);if(e)return{erreur:e};
   const P=[...new Set(ids)].map(id=>T.joueurs.find(p=>p.id===id)),prix=COHESION.prix[P.length];
   const r=graine(((S.saison||1)*7919+(S.jour||0)*131+P.reduce((s,p)=>s+p.id*13,0)+777)>>>0),rk=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
   T.or-=prix;G(S,T).cohesionJ={s:S.saison,j:S.jour||0};const lieu=pk(COHESION_LIEUX);
@@ -2972,8 +2975,9 @@ function stageCohesion(S,ids,T){T=T||humains(S)[0];const e=cohesionRefus(S,T,ids
    La note au poste suit d'office (calculée avec les notes du joueur et la formule du nouveau poste). */
 const RECONV={matchs:4,malus:.15,mois:4,min:15};
 const coutReconv=p=>Math.max(RECONV.min,Math.round(RECONV.mois*(p.sal||0)));
-function postesReconv(p){if(!p||p.race==='mastodonte'||p.espece)return[];return POSTE_IDS.filter(po=>po!==p.poste&&po!=='Pilier'&&po!=='Magicien')}
+function postesReconv(p){if(TROISQ_EN_PAUSE||!p||p.race==='mastodonte'||p.espece)return[];return POSTE_IDS.filter(po=>po!==p.poste&&po!=='Pilier'&&po!=='Magicien')}
 function reconvRefus(S,T,p,vers){
+  if(TROISQ_EN_PAUSE)return'La reconversion est en pause pour l\'instant.';
   if(!p||!T||!T.joueurs.includes(p))return'Joueur introuvable.';if(p.temp||p.pret||p.mercenaire)return'Il ne fait que passer au club.';
   if(p.leg||p.mythe||p.krom)return'Une légende ne change pas de poste : c\'est le poste qui s\'adapte à elle.';
   if(p.reconverti)return(p.sexe==='f'?'Elle':'Il')+' a déjà changé de poste une fois : c\'est définitif.';
@@ -4319,8 +4323,8 @@ const ESPOIRS={parClub:2,age:[17,20],bonus:[-13,-7],marge:4,sal:.5,voeux:5};
 function creerDraftEspoirs(S){if(!S.classFinal||!S.classFinal.length)return;
   const ids=S.classFinal.map(x=>x.id).filter(id=>{const T=S.teams.find(X=>X.id===id);return T&&(!S.multi||estH(T))});if(!ids.length)return;
   const tours=S.multi&&S.reglages&&S.reglages.espoirs2?2:1,n=ids.length*tours+Math.max(3,Math.ceil(ids.length/2))+2;
-  const vivier=[];const postes=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',TQ];
-  for(let i=0;i<n;i++){const po=i<postes.length?postes[i]:R()<.12?TQ:pick(['Cogneur','Coureur','Passeur','Cogneur','Coureur']);
+  const vivier=[];const postes=['Cogneur','Coureur','Passeur','Cogneur','Coureur','Passeur',TROISQ_EN_PAUSE?'Coureur':TQ];
+  for(let i=0;i<n;i++){const po=i<postes.length?postes[i]:R()<.12&&!TROISQ_EN_PAUSE?TQ:pick(['Cogneur','Coureur','Passeur','Cogneur','Coureur']);
     const p=nouveauJoueur(S,pick(RACE_IDS),ri(ESPOIRS.bonus[0],ESPOIRS.bonus[1]),{poste:po,jeune:true});
     {const el=echelleLigue(S);if(el)calerNote(p,el+ECHELLE_K.espoir+ri(-3,3))} /* 19/12 : en ligue, sous l'échelle ancrée (gros potentiel quand même) */
     p.age=ri(ESPOIRS.age[0],ESPOIRS.age[1]);poserPlafonds(p,margeTiree(p,{jeune:true})+ESPOIRS.marge);p.espoir=S.saison+1;
