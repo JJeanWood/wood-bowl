@@ -1,0 +1,83 @@
+Rejeux : 52 matchs × 400 tirages, moteur /tmp/wbmain
+
+club                         | pts réels | attendus | chance | force pure (sans légende, plans neutres) | apport plans+consignes | apport légende(s) | plan parfait aurait ajouté
+Les Guiboles (La Jambe)      |   25      |  30.0    |  -5.0  |  29.7                                   |  +1.6                  |  +4.2             |  +0.5
+Les pigeons fringants (City Bird) |   26      |  19.3    |  +6.7  |  22.2                                   |  +0.6                  |  +2.9             |  +2.2
+Les Chiens d’la Casse (WDM)  |   10      |  20.4    | -10.4  |  17.5                                   |  +0.8                  |  +5.6             |  +0.6
+Chaos Gringos (Akoli)        |    8      |  19.4    | -11.4  |  13.4                                   |  +1.7                  |  +7.7             |  +1.0
+Les Érudits de Vifs-Poings (Hugo) |   19      |  25.4    |  -6.4  |  20.4                                   |  -0.3                  |  +9.4             |  +1.1
+Les Tataneurs (Xenicle)      |   27      |  17.9    |  +9.1  |  16.2                                   |  +0.6                  |  +4.9             |  +1.9
+Groslard                     |   12      |   7.1    |  +4.9  |  13.4                                   |  -0.7                  |  +0.0             |  +4.7
+Sylvebrune                   |   15      |   8.6    |  +6.4  |  14.2                                   |  +0.3                  |  +0.0             |  +2.9
+
+En points de victoire (chances de gagner un match, en points de pourcentage, moyenne par match) :
+Les Guiboles                 légende(s) +12.2  |  ses choix de plan/consigne +4.7  |  écart meilleur-pire plan possible (pts/match) 0.3  | légendes : Urzha Sabot-de-Fer 2 m, Lirian Mille-Printemps 2 m, LaJambe (copain) 9 m
+Les pigeons fringants        légende(s) +8.3  |  ses choix de plan/consigne +1.6  |  écart meilleur-pire plan possible (pts/match) 0.4  | légendes : Corbak la Crête (copain) 9 m
+Les Chiens d’la Casse        légende(s) +14.0  |  ses choix de plan/consigne +1.9  |  écart meilleur-pire plan possible (pts/match) 0.3  | légendes : Vaelmorn le Marionnettiste (copain) 8 m
+Chaos Gringos                légende(s) +20.1  |  ses choix de plan/consigne +5.0  |  écart meilleur-pire plan possible (pts/match) 0.4  | légendes : Grexouille la Fripouille (copain) 8 m
+Les Érudits de Vifs-Poings   légende(s) +24.4  |  ses choix de plan/consigne -0.9  |  écart meilleur-pire plan possible (pts/match) 0.4  | légendes : Hugo Vifs-Poings (copain) 9 m
+Les Tataneurs                légende(s) +12.0  |  ses choix de plan/consigne +2.5  |  écart meilleur-pire plan possible (pts/match) 0.4  | légendes : Toy Toy (copain) 8 m
+Groslard                     légende(s) +0.0  |  ses choix de plan/consigne -2.1  |  écart meilleur-pire plan possible (pts/match) 0.4  | légendes : 
+Sylvebrune                   légende(s) +0.0  |  ses choix de plan/consigne +0.9  |  écart meilleur-pire plan possible (pts/match) 0.4  | légendes : 
+
+La légende décomposée (pts sur la saison | points de victoire par match) : contre un titulaire moyen de la ligue au même poste / son pouvoir seul (mêmes notes sans pouvoir) / contre une place vide :
+Les Guiboles                 vs titulaire moyen +4.2 | +12.2   ;   pouvoir seul +4.5 | +13.3   ;   vs place vide +4.6 | +12.8
+Les pigeons fringants        vs titulaire moyen +2.9 | +8.3   ;   pouvoir seul +3.9 | +10.4   ;   vs place vide +3.5 | +9.2
+Les Chiens d’la Casse        vs titulaire moyen +5.6 | +14.0   ;   pouvoir seul +3.7 | +9.3   ;   vs place vide +7.4 | +18.2
+Chaos Gringos                vs titulaire moyen +7.7 | +20.1   ;   pouvoir seul +4.3 | +11.4   ;   vs place vide +11.4 | +29.3
+Les Érudits de Vifs-Poings   vs titulaire moyen +9.4 | +24.4   ;   pouvoir seul +4.4 | +10.9   ;   vs place vide +9.2 | +23.4
+Les Tataneurs                vs titulaire moyen +4.9 | +12.0   ;   pouvoir seul +3.3 | +8.5   ;   vs place vide +4.7 | +11.5
+Notes au poste des légendes et de leur remplaçant moyen : Urzha 80 (remplaçant 76), Lirian 82 (remplaçant 70), LaJambe 82 (remplaçant 70), Corbak 77 (remplaçant 66), Vaelmorn 82 (remplaçant 70), Grexouille 80 (remplaçant 70), Hugo 80 (remplaçant 66), Toy 78 (remplaçant 66)
+
+Matchs serrés (0 ou 1 but d'écart) et matchs nets, bilan V-N-D réel (indice de chance qui ne dépend pas des effectifs) :
+Les Guiboles                 serrés 0-4-2  |  nets 7-0-0  |  buts 37-15
+Les pigeons fringants        serrés 3-2-1  |  nets 5-0-2  |  buts 37-28
+Les Chiens d’la Casse        serrés 0-7-1  |  nets 1-0-4  |  buts 19-30
+Chaos Gringos                serrés 0-2-3  |  nets 2-0-6  |  buts 19-30
+Les Érudits de Vifs-Poings   serrés 2-4-1  |  nets 3-0-3  |  buts 27-26
+Les Tataneurs                serrés 2-3-0  |  nets 6-0-2  |  buts 36-17
+Groslard                     serrés 1-3-0  |  nets 2-0-7  |  buts 18-33
+Sylvebrune                   serrés 1-3-1  |  nets 3-0-5  |  buts 25-39
+
+Saisons rejouées (400) avec les mêmes effectifs et les mêmes plans :
+Les Guiboles                 pts 30.0 ± 4.0 | rang réel 3, rang moyen rejoué 1.4 | 1er 74 % | dernier 0 % | rang réel ou mieux 97 %
+Les pigeons fringants        pts 19.3 ± 4.2 | rang réel 2, rang moyen rejoué 4.2 | 1er 2 % | dernier 0 % | rang réel ou mieux 14 %
+Les Chiens d’la Casse        pts 20.4 ± 4.2 | rang réel 7, rang moyen rejoué 4.0 | 1er 3 % | dernier 0 % | rang réel ou mieux 100 %
+Chaos Gringos                pts 19.4 ± 4.7 | rang réel 8, rang moyen rejoué 4.3 | 1er 2 % | dernier 1 % | rang réel ou mieux 100 %
+Les Érudits de Vifs-Poings   pts 25.4 ± 4.1 | rang réel 4, rang moyen rejoué 2.5 | 1er 19 % | dernier 0 % | rang réel ou mieux 92 %
+Les Tataneurs                pts 17.9 ± 4.4 | rang réel 1, rang moyen rejoué 4.9 | 1er 1 % | dernier 2 % | rang réel ou mieux 1 %
+Groslard                     pts 7.1 ± 3.5 | rang réel 6, rang moyen rejoué 7.5 | 1er 0 % | dernier 57 % | rang réel ou mieux 6 %
+Sylvebrune                   pts 8.6 ± 3.6 | rang réel 5, rang moyen rejoué 7.3 | 1er 0 % | dernier 41 % | rang réel ou mieux 4 %
+
+Part du hasard dans les écarts de points : variance des points réels 50.4, hasard pur (variance moyenne d'un club d'une saison rejouée à l'autre) 16.9 → 33 % ; variance des points attendus 51.6
+
+Décomposition de l'écart à la moyenne des points attendus (moyenne 18.5) :
+Les Guiboles                 écart +11.5 = force +11.3 + plans +1.6 + légende +4.2 + reste (interactions, plans adverses) -5.7
+Les pigeons fringants        écart +0.8 = force +3.8 + plans +0.6 + légende +2.9 + reste (interactions, plans adverses) -6.5
+Les Chiens d’la Casse        écart +1.9 = force -0.8 + plans +0.8 + légende +5.6 + reste (interactions, plans adverses) -3.6
+Chaos Gringos                écart +0.9 = force -5.0 + plans +1.7 + légende +7.7 + reste (interactions, plans adverses) -3.6
+Les Érudits de Vifs-Poings   écart +6.9 = force +2.1 + plans -0.3 + légende +9.4 + reste (interactions, plans adverses) -4.3
+Les Tataneurs                écart -0.6 = force -2.2 + plans +0.6 + légende +4.9 + reste (interactions, plans adverses) -4.0
+Groslard                     écart -11.4 = force -5.0 + plans -0.7 + légende +0.0 + reste (interactions, plans adverses) -5.7
+Sylvebrune                   écart -9.9 = force -4.2 + plans +0.3 + légende +0.0 + reste (interactions, plans adverses) -6.0
+
+Écart-type entre clubs : force 5.2 pts, plans 0.8, légendes 3.1, chance 7.8 (et hasard attendu 4.1)
+
+Composition propre (titulaires de fin de saison) contre composition automatique, % de victoires moyen contre tous les adversaires :
+Les Guiboles                 propre 79.3 % | auto 72.0 % | écart +7.2
+Les pigeons fringants        propre 39.4 % | auto 48.1 % | écart -8.8
+Les Chiens d’la Casse        propre 37.1 % | auto 37.9 % | écart -0.9
+Chaos Gringos                propre 42.3 % | auto 42.9 % | écart -0.5
+Les Érudits de Vifs-Poings   propre 61.4 % | auto 60.2 % | écart +1.2
+Les Tataneurs                propre 50.7 % | auto 40.3 % | écart +10.5
+
+Argent et installations :
+Les Guiboles                 caisse   37 | dépensé au mercato  151 | prix payés pour l'effectif  375 | salaires/match 47 | installations - | staff {"chin":2,"prep":2,"strat":1}
+Les pigeons fringants        caisse   20 | dépensé au mercato  137 | prix payés pour l'effectif  189 | salaires/match 32 | installations tribunes 1 | staff {"chin":2,"prep":2,"strat":3}
+Les Chiens d’la Casse        caisse   60 | dépensé au mercato   69 | prix payés pour l'effectif  161 | salaires/match 31 | installations tribunes 1 | staff {"prep":2,"strat":2}
+Chaos Gringos                caisse   70 | dépensé au mercato   55 | prix payés pour l'effectif  117 | salaires/match 27 | installations buvette 2, tribunes 1 | staff {"prep":1}
+Les Érudits de Vifs-Poings   caisse   67 | dépensé au mercato  119 | prix payés pour l'effectif  218 | salaires/match 31 | installations buvette 1 | staff {"prep":3}
+Les Tataneurs                caisse   32 | dépensé au mercato   76 | prix payés pour l'effectif  209 | salaires/match 35 | installations buvette 1, tribunes 1, infirmerie 1 | staff {"chin":0,"prep":3,"strat":2}
+Groslard                     caisse    0 | dépensé au mercato    0 | prix payés pour l'effectif    0 | salaires/match 18 | installations - | staff {"chin":2,"prep":2,"strat":0}
+Sylvebrune                   caisse    0 | dépensé au mercato    0 | prix payés pour l'effectif    0 | salaires/match 21 | installations - | staff {"chin":2,"prep":2}
+Corrélations (6 amis) avec les points réels : dépenses au mercato 0.69, prix payés 0.62, niveaux d'installations -0.24, force pure 0.58

@@ -1,0 +1,19 @@
+chaînes distinctes 21241 erreurs 0 joueuses 478
+A) phrase avec seulement des joueuses nommées et un masculin : 11
+   Carton jaune pour Thyra la Têtue, qui jure qu'il visait la balle.   [.article.paras.6.t]
+   Carton jaune pour Galadrie Mèche-Rebelle, qui jure qu'il visait la balle.   [.article.paras.7.t]
+   Carton jaune pour Hilda Nez-Rouge, qui jure qu'il visait la balle.   [.article.paras.3.t]
+   Carton jaune pour Frida Tresse-en-Feu, qui jure qu'il visait la balle.   [.article.paras.4.t]
+   Carton jaune pour Glubette Trois-Chaussettes, qui jure qu'il visait la balle.   [.article.paras.8.t]
+   Carton jaune pour Rukka la Poétesse, qui jure qu'il visait la balle.   [.article.paras.13.t]
+   Carton jaune pour Disa Marteau-Doux, qui jure qu'il visait la balle.   [.article.paras.14.t]
+   Carton jaune pour Ragna Fond-de-Cuve, qui jure qu'il visait la balle.   [.article.paras.3.t]
+   Carton jaune pour Vexara Rire-Jaune, qui jure qu'il visait la balle.   [.article.paras.7.t]
+   Carton jaune pour Ingrid Enclume, qui jure qu'il visait la balle.   [.article.paras.3.t]
+   Carton jaune pour Gudrun la Rancune, qui jure qu'il visait la balle.   [.article.paras.12.t]
+B) phrase sans nom après une phrase dont le sujet est une joueuse, en « Il » : 5
+   Il ne sera plus jamais tout à fait le même joueur.   ← Gorbha Dent-Seule se fait plier par Bolgar le Délicat.   [.article.paras.6.t]
+   Il l'a remplie jusqu'au bout, et au-delà.   ← Kyrna Minuit-Passé avait Mordaith Cœur-Sec pour mission.   [.article.paras.10.t]
+   Il ne sera plus jamais tout à fait le même joueur.   ← Durba la Délicate se fait plier par Ghorz Brise-Menton.   [.article.paras.9.t]
+   Il l'a remplie jusqu'au bout, et au-delà.   ← Gorbha la Poétesse avait Dagnar Pied-de-Plomb pour mission.   [.article.paras.4.t]
+   Il la cherchait depuis le coup d'envoi.   ← Ingrid Enclume manquera 1 match, et une partie de sa dignité.   [.article.paras.6.t]

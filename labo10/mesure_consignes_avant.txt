@@ -1,0 +1,15 @@
+Matrice : points de la consigne en ligne contre la consigne en colonne (%)
+              prudent   normal   brutal
+prudent          53.3     44.3     60.3
+normal           53.9     49.3     48.5
+brutal           39.6     51.2     50.6
+
+Contre un tirage uniforme des trois consignes :
+  prudent  52.6 %  (1752 matchs)
+  normal   50.5 %  (1752 matchs)
+  brutal   47.1 %  (1752 matchs)
+
+Identités (par match) :
+  prudent  blessés infligés 0.20 · subis 0.26 · cartons 0.19 · buts pour 1.95 · contre 1.72
+  normal   blessés infligés 0.38 · subis 0.40 · cartons 0.32 · buts pour 2.22 · contre 2.23
+  brutal   blessés infligés 0.63 · subis 0.45 · cartons 1.09 · buts pour 2.30 · contre 2.46

@@ -1,0 +1,8 @@
+Note au poste gagnée en une saison par les 6 meilleurs joueurs, selon le niveau du terrain (0 → 5) :
+Les Guiboles                 +5.36  +5.47  +5.58  +5.80  +5.93  +6.01
+Les pigeons fringants        +5.80  +5.99  +6.22  +6.51  +6.69  +6.78
+Les Chiens d’la Casse        +7.68  +7.92  +8.21  +8.51  +8.77  +9.06
+Chaos Gringos                +8.98  +9.26  +9.59  +9.95  +10.22  +10.48
+Les Érudits de Vifs-Poings   +7.56  +7.85  +8.05  +8.27  +8.56  +8.77
+Les Tataneurs                +6.40  +6.50  +6.65  +6.89  +6.98  +7.01
+moyenne                      +6.96  +7.16  +7.38  +7.65  +7.86  +8.02   → le niveau 2 ajoute 0.42 point de note au poste par titulaire et par saison

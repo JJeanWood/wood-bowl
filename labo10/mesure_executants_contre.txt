@@ -1,0 +1,13 @@
+Chaos Gringos vs Les Tataneurs : mieux servi aerien (s 3, ×1.06) 68→70 ; plus mal servi mur (s -3, ×0.94) 73→70 ; écart dû aux exécutants 6.2
+Les Tataneurs vs Chaos Gringos : mieux servi contre (s 11.7, ×1.15) 47→49 ; plus mal servi pressing (s -11.3, ×0.85) 50→48 ; écart dû aux exécutants 5.0
+Les pigeons fringants vs Chaos Gringos : mieux servi contre (s 4.5, ×1.09) 45→47 ; plus mal servi pressing (s -1, ×0.98) 46→45 ; écart dû aux exécutants 2.3
+Chaos Gringos vs Les pigeons fringants : mieux servi aerien (s 3, ×1.06) 71→72 ; plus mal servi mur (s -3, ×0.94) 86→84 ; écart dû aux exécutants 2.5
+Les pigeons fringants vs Les Tataneurs : mieux servi contre (s 4.5, ×1.09) 68→72 ; plus mal servi pressing (s -1, ×0.98) 63→62 ; écart dû aux exécutants 4.0
+Les Tataneurs vs Les pigeons fringants : mieux servi contre (s 11.7, ×1.15) 61→63 ; plus mal servi pressing (s -11.3, ×0.85) 57→57 ; écart dû aux exécutants 2.7
+Groslard vs Sylvebrune : mieux servi aerien (s 2, ×1.04) 72→75 ; plus mal servi pressing (s -2.8, ×0.94) 72→68 ; écart dû aux exécutants 6.8
+Sylvebrune vs Groslard : mieux servi aerien (s 7.8, ×1.15) 50→55 ; plus mal servi pressing (s -7.9, ×0.85) 59→56 ; écart dû aux exécutants 8.0
+Les Chiens d’la Casse vs Sylvebrune : mieux servi aerien (s 2.8, ×1.06) 97→98 ; plus mal servi mur (s -2.6, ×0.95) 98→99 ; écart dû aux exécutants 0.3
+Sylvebrune vs Les Chiens d’la Casse : mieux servi aerien (s 7.8, ×1.15) 8→10 ; plus mal servi pressing (s -7.9, ×0.85) 7→6 ; écart dû aux exécutants 3.5
+Les Chiens d’la Casse vs Groslard : mieux servi aerien (s 2.8, ×1.06) 97→97 ; plus mal servi mur (s -2.6, ×0.95) 98→98 ; écart dû aux exécutants 0.5
+Groslard vs Les Chiens d’la Casse : mieux servi aerien (s 2, ×1.04) 4→4 ; plus mal servi pressing (s -2.8, ×0.94) 4→4 ; écart dû aux exécutants 0.7
+MOYENNE (points de victoire) : écart « plan adapté − plan mal adapté » sans exécutants -2.2, avec 1.4 → 3.5 points dus aux exécutants (300 matchs par case)

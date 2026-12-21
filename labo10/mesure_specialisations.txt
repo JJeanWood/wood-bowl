@@ -1,0 +1,53 @@
+Paires : Chaos Gringos-Les Tataneurs ; Les pigeons fringants-Chaos Gringos ; Les pigeons fringants-Les Tataneurs ; Les Chiens d’la Casse-Groslard ; Groslard-Sylvebrune ; Les Chiens d’la Casse-Sylvebrune · 40 matchs par paire, par côté, par plan adverse et par terrain (7680 matchs par ligne) · maîtrise 85
+
+SOL sans style : 48.8 · 9 combinaisons : 49.2 à 51.2
+Rouleau + Usure 49.7 · Rouleau + Finition 49.4 · Rouleau + Patience 49.6 · Une-deux + Usure 51.2 · Une-deux + Finition 50.2 · Une-deux + Patience 51.1 · Tranchée + Usure 49.9 · Tranchée + Finition 49.2 · Tranchée + Patience 50.4
+  1er tour : Rouleau 49.6 · Une-deux 50.8 · Tranchée 49.8   2e tour : Usure 50.3 · Finition 49.6 · Patience 50.4
+
+CONTRE sans style : 50.3 · 9 combinaisons : 50.2 à 52.5
+Contre éclair + Sang-froid 50.5 · Contre éclair + Venin 51.1 · Contre éclair + Dernier quart 51.7 · Contre assassin + Sang-froid 50.2 · Contre assassin + Venin 50.4 · Contre assassin + Dernier quart 51.2 · Le piège + Sang-froid 50.6 · Le piège + Venin 51 · Le piège + Dernier quart 52.5
+  1er tour : Contre éclair 51.1 · Contre assassin 50.6 · Le piège 51.4   2e tour : Sang-froid 50.4 · Venin 50.8 · Dernier quart 51.8
+
+AERIEN sans style : 49.2 · 9 combinaisons : 50 à 52.3
+Bombe + Main ferme 50.5 · Bombe + Vent arrière 51 · Bombe + Coup de poker 50.5 · Fusée + Main ferme 51.6 · Fusée + Vent arrière 52.3 · Fusée + Coup de poker 51.8 · Pluie fine + Main ferme 50 · Pluie fine + Vent arrière 50.8 · Pluie fine + Coup de poker 51
+  1er tour : Bombe 50.7 · Fusée 51.9 · Pluie fine 50.6   2e tour : Main ferme 50.7 · Vent arrière 51.4 · Coup de poker 51.1
+
+EQUILIBRE sans style : 48.4 · 9 combinaisons : 48.4 à 50.5
+Polyvalent + Métronome 49.9 · Polyvalent + Sobre 48.9 · Polyvalent + Opportuniste 50.2 · Discipliné + Métronome 49.1 · Discipliné + Sobre 48.4 · Discipliné + Opportuniste 49.5 · Au score + Métronome 50 · Au score + Sobre 49.2 · Au score + Opportuniste 50.5
+  1er tour : Polyvalent 49.7 · Discipliné 49 · Au score 49.9   2e tour : Métronome 49.7 · Sobre 48.8 · Opportuniste 50.1
+
+CHAOS sans style : 50.8 · 9 combinaisons : 48.8 à 53
+Chaos total + Folie 51.5 · Chaos total + Tempête 51 · Chaos total + La fête 53 · Chaos rusé + Folie 50.8 · Chaos rusé + Tempête 49.1 · Chaos rusé + La fête 51 · Chaos brutal + Folie 50.6 · Chaos brutal + Tempête 48.8 · Chaos brutal + La fête 50.7
+  1er tour : Chaos total 51.8 · Chaos rusé 50.3 · Chaos brutal 50   2e tour : Folie 51 · Tempête 49.6 · La fête 51.6
+
+LECTURE sans style : 50.4 · 9 combinaisons : 48.7 à 51.6
+Lecture éclair + Anticipation 50.3 · Lecture éclair + Contre-lecture 49.7 · Lecture éclair + Sang-froid 51 · Lecture patiente + Anticipation 49.8 · Lecture patiente + Contre-lecture 48.7 · Lecture patiente + Sang-froid 50.2 · Lecture collective + Anticipation 50.9 · Lecture collective + Contre-lecture 50 · Lecture collective + Sang-froid 51.6
+  1er tour : Lecture éclair 50.3 · Lecture patiente 49.6 · Lecture collective 50.8   2e tour : Anticipation 50.3 · Contre-lecture 49.5 · Sang-froid 50.9
+
+PRESSING sans style : 48.3 · 9 combinaisons : 48 à 51.3
+Pressing haut + Étouffant 50.4 · Pressing haut + Rugueux 48.9 · Pressing haut + Relais 49.9 · Pressing ciblé + Étouffant 51.3 · Pressing ciblé + Rugueux 49.6 · Pressing ciblé + Relais 50.7 · Pressing tournant + Étouffant 49.7 · Pressing tournant + Rugueux 48 · Pressing tournant + Relais 49.1
+  1er tour : Pressing haut 49.7 · Pressing ciblé 50.5 · Pressing tournant 48.9   2e tour : Étouffant 50.5 · Rugueux 48.8 · Relais 49.9
+
+MUR sans style : 52.3 · 9 combinaisons : 51.4 à 52.8
+Mur de fer + Serrer les dents 51.6 · Mur de fer + Rempart 51.8 · Mur de fer + Coup de massue 51.4 · Mur qui respire + Serrer les dents 52.3 · Mur qui respire + Rempart 52.1 · Mur qui respire + Coup de massue 51.9 · Mur collant + Serrer les dents 52.7 · Mur collant + Rempart 52.8 · Mur collant + Coup de massue 51.9
+  1er tour : Mur de fer 51.6 · Mur qui respire 52.1 · Mur collant 52.5   2e tour : Serrer les dents 52.2 · Rempart 52.2 · Coup de massue 51.7
+
+(Pressing et Mur : remesurés après Rugueux 1,5/1,25 et Mur collant .98.)
+
+=== Apport d'un style adapté (1er tour, N=6, bruit ±3 par club) ===
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : +1.33 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 3.0
+Chaos Gringos aerien → Fusée +1.7 · Les Tataneurs aerien → Fusée +1.0 · Les pigeons fringants aerien → Bombe +0.0 · Chaos Gringos aerien → Fusée +0.5 · Les pigeons fringants aerien → Bombe +1.6 · Les Tataneurs aerien → Fusée +2.3 · Les Chiens d’la Casse aerien → Fusée +0.3 · Groslard aerien → Fusée +0.9 · Groslard aerien → Fusée +1.2 · Sylvebrune aerien → Fusée +4.9 · Les Chiens d’la Casse aerien → Fusée +0.7 · Sylvebrune aerien → Fusée +0.9
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : -0.10 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 5.9
+Chaos Gringos chaos → Chaos rusé -0.2 · Les Tataneurs chaos → Chaos rusé -1.0 · Les pigeons fringants chaos → Chaos brutal -1.4 · Chaos Gringos chaos → Chaos rusé +4.9 · Les pigeons fringants chaos → Chaos brutal -3.1 · Les Tataneurs chaos → Chaos rusé +3.1 · Les Chiens d’la Casse chaos → Chaos rusé +2.8 · Groslard chaos → Chaos brutal +1.2 · Groslard chaos → Chaos brutal -5.2 · Sylvebrune chaos → Chaos rusé +0.9 · Les Chiens d’la Casse chaos → Chaos rusé -1.9 · Sylvebrune chaos → Chaos rusé -1.2
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : +0.14 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 3.0
+Chaos Gringos contre → Contre éclair -1.4 · Les Tataneurs contre → Contre éclair +0.3 · Les pigeons fringants contre → Contre éclair -0.2 · Chaos Gringos contre → Contre éclair +0.9 · Les pigeons fringants contre → Contre éclair -1.4 · Les Tataneurs contre → Contre éclair +1.9 · Les Chiens d’la Casse contre → Contre éclair +1.2 · Sylvebrune contre → Contre éclair -0.9 · Groslard contre → Contre éclair +0.5 · Sylvebrune contre → Contre éclair +0.2 · Les Chiens d’la Casse contre → Contre éclair -0.3 · Groslard contre → Contre éclair +0.9
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : +0.10 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 3.0
+Chaos Gringos equilibre → Polyvalent +2.8 · Les Tataneurs equilibre → Polyvalent -0.9 · Les pigeons fringants equilibre → Discipliné +1.6 · Chaos Gringos equilibre → Polyvalent +1.7 · Les pigeons fringants equilibre → Discipliné -3.6 · Les Tataneurs equilibre → Polyvalent -0.3 · Les Chiens d’la Casse equilibre → Polyvalent -0.7 · Groslard equilibre → Polyvalent +0.2 · Groslard equilibre → Polyvalent +0.2 · Sylvebrune equilibre → Discipliné +0.5 · Les Chiens d’la Casse equilibre → Polyvalent +1.0 · Sylvebrune equilibre → Discipliné -1.2
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : +0.26 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 2.6
+Chaos Gringos lecture → Lecture éclair +0.2 · Les Tataneurs lecture → Lecture éclair -0.5 · Les pigeons fringants lecture → Lecture éclair -0.9 · Chaos Gringos lecture → Lecture éclair +1.2 · Les pigeons fringants lecture → Lecture éclair +0.9 · Les Tataneurs lecture → Lecture éclair +1.2 · Les Chiens d’la Casse lecture → Lecture éclair -0.7 · Groslard lecture → Lecture éclair +0.2 · Groslard lecture → Lecture éclair +1.4 · Sylvebrune lecture → Lecture collective +0.5 · Les Chiens d’la Casse lecture → Lecture éclair -0.7 · Sylvebrune lecture → Lecture collective +0.3
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : +0.41 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 3.0
+Chaos Gringos mur → Mur qui respire +2.8 · Les Tataneurs mur → Mur qui respire -1.2 · Les pigeons fringants mur → Mur de fer -0.9 · Chaos Gringos mur → Mur qui respire -0.0 · Les pigeons fringants mur → Mur de fer +1.2 · Les Tataneurs mur → Mur qui respire +2.3 · Groslard mur → Mur qui respire +1.6 · Sylvebrune mur → Mur qui respire +0.9 · Les Chiens d’la Casse mur → Mur qui respire -0.2 · Groslard mur → Mur qui respire -0.5 · Les Chiens d’la Casse mur → Mur qui respire -0.5 · Sylvebrune mur → Mur qui respire -0.5
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : -1.03 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 2.3
+Chaos Gringos pressing → Pressing tournant -0.7 · Les Tataneurs pressing → Pressing tournant -2.1 · Les pigeons fringants pressing → Pressing tournant -1.4 · Chaos Gringos pressing → Pressing tournant -1.7 · Les pigeons fringants pressing → Pressing tournant -1.0 · Les Tataneurs pressing → Pressing tournant -0.5 · Les Chiens d’la Casse pressing → Pressing tournant -0.3 · Groslard pressing → Pressing tournant -0.3 · Groslard pressing → Pressing tournant -1.7 · Sylvebrune pressing → Pressing tournant -0.7 · Les Chiens d’la Casse pressing → Pressing tournant -1.0 · Sylvebrune pressing → Pressing tournant -0.7
+Tour 1 · apport moyen du style choisi d'après l'effectif (speAuto) par rapport à la moyenne des 3 : -0.62 pt de victoire sur 100 ; écart moyen meilleur − pire style pour un même club : 3.6
+Chaos Gringos sol → Rouleau -2.1 · Les Tataneurs sol → Rouleau -1.6 · Les pigeons fringants sol → Rouleau -0.7 · Chaos Gringos sol → Rouleau +1.6 · Les pigeons fringants sol → Rouleau +1.9 · Les Tataneurs sol → Rouleau -4.5 · Groslard sol → Rouleau +0.9 · Sylvebrune sol → Rouleau -2.3 · Les Chiens d’la Casse sol → Rouleau -0.2 · Groslard sol → Rouleau -2.3 · Les Chiens d’la Casse sol → Rouleau +1.6 · Sylvebrune sol → Rouleau +0.2

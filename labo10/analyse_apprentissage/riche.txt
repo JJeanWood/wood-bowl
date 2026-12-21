@@ -1,0 +1,29 @@
+Bruit par match (écart type) : points 0,45 · écart de buts 1,99 · écart d'occasions 2,23 · occasions au total 1,74 · part des attaques 0,21 · fatigue infligée (forme) 2,38 · blessures infligées 1,16
+
+| Type de relation | canal le plus parlant | signal/bruit par match | matchs pour y voir clair (2 écarts types) |
+|---|---|---|---|
+| domination (actuel, +8 %) | écart de buts | 0,31 | 41 |
+| domination forte (+15 %) | écart de buts | 0,57 | 13 |
+| usure (égalité, mais fatigue +6) | fatigue infligée (forme) | 2,68 | 1 |
+| usure légère (fatigue +3) | fatigue infligée (forme) | 1,34 | 3 |
+| occasions (un peu moins de points, +1,5 occasion) | écart d'occasions | 1,77 | 2 |
+| verrouillage (−3 occasions au total, plus de nuls) | occasions au total | 1,74 | 2 |
+| possession stérile (+10 % d'attaques, rien au score) | part des attaques | 0,80 | 7 |
+| casse (+0,8 blessure infligée) | blessures infligées | 0,75 | 8 |
+
+Le coach a vu N matchs de la MÊME paire de plans et lit tous les chiffres de la gazette. Part des paires dont il devine le bon type et le bon sens (et part où il se trompe en croyant voir quelque chose) :
+| Monde | hasard pur | après 1 match | 2 matchs | 3 matchs | 5 matchs | 10 matchs |
+|---|---|---|---|---|---|---|
+| monde actuel : bat / craint / neutre | 33 % | 39 % (faux 55 %) | 44 % (faux 45 %) | 47 % (faux 40 %) | 52 % (faux 34 %) | 58 % (faux 26 %) |
+| bat / craint avec un contre plus fort (+15 %) | 33 % | 45 % (faux 42 %) | 53 % (faux 32 %) | 58 % (faux 26 %) | 65 % (faux 20 %) | 75 % (faux 13 %) |
+| monde riche (domination, usure, occasions, verrouillage, possession, casse) | 8 % | 42 % (faux 57 %) | 53 % (faux 46 %) | 61 % (faux 38 %) | 70 % (faux 28 %) | 80 % (faux 17 %) |
+| monde riche, effets discrets (usure +3, etc.) | 14 % | 38 % (faux 61 %) | 48 % (faux 49 %) | 53 % (faux 44 %) | 61 % (faux 34 %) | 74 % (faux 20 %) |
+
+Dans le monde riche, après 2 matchs de la paire, type par type (bien reconnu) :
+- possession stérile (+10 % d'attaques, rien au score) : 43 %
+- casse (+0,8 blessure infligée) : 44 %
+- verrouillage (−3 occasions au total, plus de nuls) : 78 %
+- occasions (un peu moins de points, +1,5 occasion) : 81 %
+- neutre : 2 %
+- usure (égalité, mais fatigue +6) : 94 %
+- domination (actuel, +8 %) : 18 %

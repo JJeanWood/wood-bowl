@@ -1,0 +1,13 @@
+const {M,eco}=JSON.parse(require('fs').readFileSync(process.argv[2]));
+const W=(s,i)=>s[i]>s[1-i]?1:s[i]==s[1-i]?.5:0;const n=M.length;const pc=x=>(100*x).toFixed(1)+'%';
+let b=0,bl=0,mo=0,ro=0,z=0,g4=0;const agg={};const add=(k,v)=>{(agg[k]=agg[k]||[]).push(v)};const fav={};
+M.forEach(m=>{b+=m.sc[0]+m.sc[1];bl+=m.bl[0]+m.bl[1];mo+=m.mo[0]+m.mo[1];ro+=m.ro;if(m.sc[0]+m.sc[1]===0)z++;if(Math.abs(m.sc[0]-m.sc[1])>=4)g4++;
+ (m.sig||[null,null]).forEach((s,i)=>{if(s)add('sig:'+s,W(m.sc,i))});
+ [m.ta,m.tb].forEach((t,i)=>add('tac:'+t,W(m.sc,i)));[m.ca,m.cb].forEach((c,i)=>add('cons:'+c,W(m.sc,i)));
+ if(m.rap){const q=Math.sqrt(m.rap[0]/m.rap[1]);const f=q>=1?0:1,qq=q>=1?q:1/q;const k=qq<1.1?'a<1.10':qq<1.2?'b1.10-1.20':qq<1.35?'c1.20-1.35':'d>1.35';const B=fav[k]=fav[k]||{n:0,v:0,d:0};B.n++;if(m.sc[f]>m.sc[1-f])B.v++;else if(m.sc[f]<m.sc[1-f])B.d++}});
+console.log('matchs',n,'buts/m',(b/n).toFixed(2),'0-0',pc(z/n),'écart>=4',pc(g4/n),'blessés/m',(bl/n).toFixed(2),'morts/m',(mo/n).toFixed(3),'rouges/m',(ro/n).toFixed(2));
+Object.keys(fav).sort().forEach(k=>{const B=fav[k];console.log(' favori',k,'n',B.n,'gagne',pc(B.v/B.n),'perd',pc(B.d/B.n))});
+Object.keys(agg).sort().forEach(k=>{const a=agg[k];if(a.length>=30)console.log(' ',k.padEnd(18),String(a.length).padStart(6),pc(a.reduce((s,x)=>s+x,0)/a.length))});
+const bs={};eco.forEach(e=>{const B=bs[e.s]=bs[e.s]||{h:[],ia:[],r:[],d4:0,n:0,div:[]};B.h.push(e.or[0]);const ia=e.or.slice(1);B.ia.push(ia.reduce((s,x)=>s+x,0)/ia.length);B.r.push(e.rang0);B.n++;B.div.push(e.div)});
+const av=a=>(a.reduce((s,x)=>s+x,0)/a.length);
+Object.keys(bs).forEach(s=>{const B=bs[s];console.log(' saison',s,'or humain',av(B.h).toFixed(0),'or IA',av(B.ia).toFixed(0),'rang',av(B.r).toFixed(1),'div (fin)',av(B.div).toFixed(2),'div4',pc(B.div.filter(d=>d===4).length/B.n))});

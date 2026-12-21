@@ -1,0 +1,22 @@
+Chaos Gringos · ref 65.3 · excRef 72.8 · ord 65.0 · exc 73.1 · vice 54.7 · sorti 65.9 · agace 63.4 · neuve 65.3 · rodExc 79.1 · rod 71.9 · presExc 79.4 · var1 79.1 · var3 80.9
+Les Tataneurs · ref 34.7 · excRef 37.5 · ord 36.3 · exc 38.4 · vice 36.3 · sorti 29.1 · agace 34.4 · neuve 34.1 · rodExc 43.4 · rod 39.7 · presExc 45.3 · var1 47.2 · var3 49.4
+Les pigeons fringants · ref 31.6 · excRef 33.1 · ord 31.9 · exc 40.0 · vice 21.6 · sorti 25.6 · agace 32.2 · neuve 32.5 · rodExc 42.2 · rod 35.9 · presExc 40.6 · var1 41.9 · var3 44.7
+Chaos Gringos · ref 65.3 · excRef 71.3 · ord 66.9 · exc 76.3 · vice 55.6 · sorti 65.0 · agace 65.9 · neuve 67.5 · rodExc 79.7 · rod 70.0 · presExc 81.6 · var1 80.9 · var3 81.3
+Les pigeons fringants · ref 49.7 · excRef 50.3 · ord 53.8 · exc 60.0 · vice 37.5 · sorti 46.3 · agace 53.4 · neuve 49.7 · rodExc 65.6 · rod 55.6 · presExc 65.3 · var1 63.1 · var3 67.2
+Les Tataneurs · ref 46.6 · excRef 46.9 · ord 46.3 · exc 49.7 · vice 38.8 · sorti 38.8 · agace 45.3 · neuve 46.9 · rodExc 52.8 · rod 48.4 · presExc 52.8 · var1 51.6 · var3 56.3
+Groslard · ref 56.9 · excRef 67.8 · ord 65.6 · exc 75.6 · vice 69.4 · sorti 55.6 · agace 60.9 · neuve 56.9 · rodExc 80.0 · rod 63.4 · presExc 80.6 · var1 79.7 · var3 82.8
+Sylvebrune · ref 36.6 · excRef 41.6 · ord 27.5 · exc 43.4 · vice 34.4 · sorti 27.2 · agace 24.1 · neuve 36.6 · rodExc 49.4 · rod 44.7 · presExc 49.4 · var1 49.7 · var3 54.4
+Les Chiens d’la Casse · ref 97.5 · excRef 99.7 · ord 98.8 · exc 99.4 · vice 94.1 · sorti 96.9 · agace 98.4 · neuve 97.5 · rodExc 100.0 · rod 98.1 · presExc 99.4 · var1 98.4 · var3 98.4
+Groslard · ref 3.8 · excRef 6.6 · ord 6.6 · exc 8.4 · vice 5.9 · sorti 4.1 · agace 7.2 · neuve 3.8 · rodExc 11.3 · rod 6.6 · presExc 5.6 · var1 6.9 · var3 9.4
+Les Chiens d’la Casse · ref 94.1 · excRef 96.3 · ord 95.3 · exc 96.9 · vice 90.9 · sorti 93.4 · agace 95.6 · neuve 94.1 · rodExc 99.1 · rod 95.6 · presExc 98.4 · var1 98.8 · var3 99.1
+Sylvebrune · ref 3.8 · excRef 3.8 · ord 4.4 · exc 5.0 · vice 5.9 · sorti 4.7 · agace 4.4 · neuve 3.8 · rodExc 6.9 · rod 5.0 · presExc 3.4 · var1 2.8 · var3 5.9
+
+MOYENNES (12 affiches × 160 matchs) — référence sans vrai capitaine : 48.8
+Capitaine ordinaire (leadership 0.42) : +1.0
+Excellent capitaine (leadership 0.92) : +3.2 (le même entourage sans l'effet du brassard : +3.5, ce sont ses automatismes)
+Excellent capitaine absent (blessé), vice-capitaine ordinaire : -6.9 par rapport au même entourage sans brassard (il manque aussi un bon joueur)
+Excellent capitaine sorti dès le coup d'envoi (borne haute du revers) : -6.3 par rapport au même entourage sans brassard (soit -9.5 par rapport à son match normal)
+Vestiaire agacé (changement trop fréquent, −4 de forme) avec un capitaine ordinaire : -1.1 par rapport au capitaine ordinaire
+Équipe NEUVE contre équipe neuve : 49.0 ; RODÉE sans capitaine : +3.9 ; RODÉE + excellent capitaine : +10.1
+Variante « Capitaine » (excellent capitaine) contre Équilibré : palier 1 58.3, palier 3 60.8 ; le Pressing avec le même capitaine : 58.5
+BRAS_K {"base":0.021,"pow":1.6,"mene":0.009,"vice":0.6,"cartons":0.25,"perte":0.045}

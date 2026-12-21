@@ -1,0 +1,5 @@
+Paires : Chaos Gringos-Les Tataneurs ; Les pigeons fringants-Chaos Gringos ; Les pigeons fringants-Les Tataneurs ; Les Chiens d’la Casse-Groslard ; Groslard-Sylvebrune ; Les Chiens d’la Casse-Sylvebrune · 30 matchs par côté, par paire et par lien (7200 par couple)
+contreur 90 / victime 20 : 62.5  (visé ~62)  kContre 0.57
+contreur 50 / victime 50 : 57.5  (visé ~57)  kContre 0.45
+contreur 20 / victime 90 : 53.7  (visé ~53)  kContre 0.35
+contreur 90 / victime 90 : 58.7  (visé ~58)  kContre 0.51

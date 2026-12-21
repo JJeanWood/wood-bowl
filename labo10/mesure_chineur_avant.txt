@@ -1,0 +1,8 @@
+Ligue : note au poste moyenne des effectifs 60.0 ; marché commun : 57.4 (mise minimale moyenne 14 po, prix de marché moyen 27 po)
+niveau       | note réelle (écart ligue) | prix moyen | prix / prix de marché | bonnes affaires | flops | pépites (≤21 ans, marge ≥ 35) | fourchette affichée
+aucun        | 55.9 (-4.1)                  |   29 po    | 1.15                  |   0 %           |  22 % |   7 %                         | ±7.2
+médiocre     | 55.9 (-4.1)                  |   30 po    | 1.15                  |   0 %           |  11 % |   7 %                         | ±6.0
+correct      | 56.5 (-3.5)                  |   30 po    | 1.15                  |   0 %           |   7 % |   6 %                         | ±4.2
+bon          | 58.1 (-2.0)                  |   30 po    | 1.09                  |   0 %           |   0 % |   4 %                         | ±2.4
+excellent    | 59.0 (-1.1)                  |   29 po    | 1.04                  |   0 %           |   0 % |   5 %                         | ±1.2
+légendaire   | 59.6 (-0.4)                  |   28 po    | 0.98                  |   0 %           |   0 % |   3 %                         | ±0.0

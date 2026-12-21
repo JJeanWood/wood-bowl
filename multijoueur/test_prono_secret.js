@@ -1,8 +1,8 @@
-/* 21/12 (correctif du Labo du 19/12, solo trop facile) : la barre « Vos chances » et le « meilleur réglage » de Barnabus ne lisent plus les choix secrets de l'ordinateur.
+/* 19/12 (solo trop facile) : la barre « Vos chances » et le « meilleur réglage » de Barnabus ne lisent plus les choix secrets de l'ordinateur.
    node multijoueur/test_prono_secret.js */
 const fs=require('fs');const dir='.';
 const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn{nouvellePartie,jouerJournee,pronostic,leviersPronostic,prochainMatch,graine,setR:f=>{R=f},getR:()=>R,courant,PRONO_K,TACTIQUE_IDS,G,tendancesPlans};')();
+  '\nreturn{nouvellePartie,jouerJournee,pronostic,leviersPronostic,prochainMatch,graine,setR:f=>{R=f},getR:()=>R,courant,PRONO_K,TACTIQUE_IDS,G};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;process.stdout.write('  ✗ '+m+'\n')}else if(process.env.V)process.stdout.write('  ✓ '+m+'\n')};
 const log=console.log;console.log=()=>{};
 let bouge=0,bougeVrai=0,n=0;
@@ -20,10 +20,6 @@ ok(bougeVrai>=n/2,'contrôle : avec PRONO_K.vrai, elle en dépendait ('+bougeVra
 {E.setR(E.graine(77));const S=E.nouvellePartie('Test','orque');E.courant(S);const T=S.teams[0];const pm=E.prochainMatch(S,T);const g=E.G(S,T);
   g.rapport={adv:pm.adv.id,conf:1,prediction:'brutal',tacPrediction:'mur',niv:2};const a=E.pronostic(S,{consigne:'normal',tactique:'sol'},40).v;
   g.rapport.tacPrediction='aerien';const b=E.pronostic(S,{consigne:'normal',tactique:'sol'},40).v;ok(a!==b,'le stratège sûr de lui oriente la barre')}
-/* les tendances visibles comptent : un club qui a montré le Mur trois fois de suite fait monter le Mur dans le tirage */
-{E.setR(E.graine(55));const S=E.nouvellePartie('Test','humain');E.courant(S);const T=S.teams[0];const pm=E.prochainMatch(S,T);const a=E.tendancesPlans(S,pm.adv);
-  S.hist=(S.hist||[]).concat([1,2,3].map(j=>({s:S.saison,j,d:pm.adv.id,e:T.id,x:[{},{}],o:[{c:'normal',t:'mur',p:false},{c:'normal',t:'sol',p:false}],sc:[0,0]})));
-  const b=E.tendancesPlans(S,pm.adv);ok(b.mur>a.mur+2,'les plans montrés pèsent dans les tendances ('+a.mur.toFixed(2)+' → '+b.mur.toFixed(2)+')')}
 /* Barnabus : ses leviers ne bougent pas non plus avec le vrai plan secret */
 {E.setR(E.graine(91));const S=E.nouvellePartie('Test','nain');E.courant(S);const T=S.teams[0];const pm=E.prochainMatch(S,T);const o=S.opts[pm.adv.id];
   const L=()=>E.leviersPronostic(S,{consigne:'normal',tactique:'equilibre'},40).leviers.map(x=>x.nom+Math.round(x.v*100)).join();const a=L();o.tactique=o.tactique==='sol'?'pressing':'sol';const b=L();ok(a===b,'le meilleur réglage de Barnabus ne lit pas le plan secret')}

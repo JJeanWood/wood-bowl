@@ -1,0 +1,68 @@
+== vestiaire:match : 276 mots visibles
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== vestiaire:equipe : 450 mots visibles
+    33 | 3 places vides : au coup d'envoi, Clotilde (cogneur), Frédégonde (cogneur) et Xulian (cogneur) entreront : même poste que l'absent si possible, et jamais un rival de vos titulaires quand on peut l'éviter.
+    29 | ⚠ 1 point à régler · le coach s'en charge JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== vestiaire:entr : 242 mots visibles
+    43 | Chaque joueur suit le conseil du coach : repos sous 55 de forme, sinon la note la plus utile à son poste. C'est recalculé à chaque journée : vous n'avez rien à faire. Cette semaine : 1 joueur au repos, les autres travail
+    29 | ⚠ 1 point à régler · le coach s'en charge JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== marche : 475 mots visibles
+    22 | Le grand mercato de mi-saison : beaucoup plus de joueurs, jusqu'au prochain match. Ensuite, seulement les trouvailles de votre chineur jusqu'à l'intersaison.
+== club:caisse : 147 mots visibles
+    18 | 🌱 École des Jeunes Pousses 3 po par joueur de 20 ans ou moins qui joue ? Signer
+== club:staff : 246 mots visibles
+    30 | EXCELLENT Docteur Lacatelle Soigne et fait progresser très bien, relève 27 % des blessés sur le bord du terrain, peut sauver un joueur mortellement touché 35 po puis 5/match Prendre
+    29 | BON Ulric Boyau-Sec Soigne et fait progresser bien, relève 18 % des blessés sur le bord du terrain, peut sauver un joueur mortellement touché 20 po puis 3/match Prendre
+    25 | MÉDIOCRE Gorm le Rebouteux Soigne et fait progresser un peu, relève 5 % des blessés sur le bord du terrain 4 po puis 1/match Prendre
+    22 | Soigne et fait progresser très bien, relève 27 % des blessés sur le bord du terrain, peut sauver un joueur mortellement touché
+    21 | Soigne et fait progresser bien, relève 18 % des blessés sur le bord du terrain, peut sauver un joueur mortellement touché
+== club:club : 271 mots visibles
+    38 | Infirmerie SEAU ET ÉPONGE Aucun bonus pour l'instant Ensuite (Cabane du rebouteux) : 10 % de chances par semaine d'écourter chaque blessure (en plus du préparateur) Niveau suivant : environ +1 semaines de blessure en moi
+    31 | Tribunes TALUS EN TERRE BATTUE Aucun bonus pour l'instant Ensuite (Gradins en bois) : +5 po de billetterie à domicile Niveau suivant remboursé en 18 matchs environ (+2,5 po par match).
+    28 | Buvette TONNEAU SUR TRÉTEAUX Aucun bonus pour l'instant Ensuite (Comptoir de planches) : +2 po par match Niveau suivant remboursé en 18 matchs environ (+2 po par match).
+    27 | Terrain d'entraînement CHAMP DE PATATES Aucun bonus pour l'instant Ensuite (Pré clôturé) : Progrès ×1,12 à l'entraînement Niveau suivant : environ +17,3 points de progression par saison.
+    18 | Ensuite (Cabane du rebouteux) : 10 % de chances par semaine d'écourter chaque blessure (en plus du préparateur)
+== club:options : 406 mots visibles
+    50 | Il prévient et propose Il prévient ; il engage l'encadrement ou lance les travaux lui-même, mais une recrue n'arrive qu'avec votre accord. Il investit seul Il signe aussi la recrue sans vous demander. Laissez-moi gérer l
+    31 | Simples : la note au poste, la forme et un symbole d'état. Détaillées : aussi la force, la vitesse, l'adresse, la spécialité et l'âge. Tout reste sur la fiche du joueur.
+    26 | Stade de nuit Projecteurs et pelouse Fer et sang Pierre noire et or gothique La Forge Braises, enclume et charbon Nuit d'orage Ciel d'encre et éclairs
+    22 | Il prévient et propose Il prévient ; il engage l'encadrement ou lance les travaux lui-même, mais une recrue n'arrive qu'avec votre accord.
+    18 | Ses petites leçons dans le carnet « Cette semaine », pendant la première saison. Les alertes utiles restent.
+    18 | Il prévient ; il engage l'encadrement ou lance les travaux lui-même, mais une recrue n'arrive qu'avec votre accord.
+    18 | Un petit frisson du téléphone quand un disque de stratégie s'enclenche, quand vous marquez… (si l'appareil sait vibrer).
+== ligue:classement : 106 mots visibles
+    61 | CLUB J G N P DIFF PTS 1 B Barbefer 5 3 0 2 +3 9 2 S Sylvebrune 5 3 0 2 -1 9 3 T Test 5 2 2 1 +1 8 4 T Trouvase 5 2 1 2 +1 7 5 G Groslard 5 1 2 2 -1 5 6 N Nuitamère 5 1 1 3 -3 4
+== ligue:adversaires : 219 mots visibles
+== etape:plan : 393 mots visibles
+    24 | Équilibré : bat à demi-bonus le Chaos et la Lecture du jeu, ne craint aucun plan. Le choix sûr si vous ne savez pas.
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== etape:compo : 423 mots visibles
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+    18 | Seulement 3 titulaires sur 6 : si vous lancez ainsi, le coach fera entrer Clotilde, Frédégonde, Xulian. Compléter
+== etape:ordres : 295 mots visibles
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== etape:cons : 314 mots visibles
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== boite : 612 mots visibles
+    34 | Pronostiquez les autres matchs (gratuit) : chaque bon pronostic compte pour le trophée du devin. Et si le cœur vous en dit, un pari par journée chez le bookmaker gobelin, 5 po au plus.
+    33 | Ce que Barnabus ferait avant ce match. Appliquer (ou « Les reposer ») le fait tout de suite pour vous ; les autres boutons ferment le courrier et vous emmènent au bon écran.
+    25 | Rumeur : Deux passeurs, deux coureurs, et un ballon qui ne touche jamais l'herbe : on dit que l'adversaire finit par en avoir le tournis.
+    25 | Le stratège a rejoué ce match : avec le plan Pressing, +3 points de chances de victoire. « Appliquer » le règle pour vous. Appliquer
+    21 | Enjeu : si vous gagnez, prime de revanche de +6 po et +2 de ferveur. Le match lui-même se joue normalement.
+    21 | Aucun sponsor : il paie à chaque match, sans rien vous coûter. Le bouton ouvre la Caisse, où l'on choisit. Choisir
+    21 | 💡 Touchez le portrait d'un joueur : sa carte dit tout de lui. Le bouton vous emmène à l'Équipe. Voir l'équipe
+    21 | Ce qui demande une réponse est en haut ; le reste se lit quand on veut. Rien ici n'empêche de jouer.
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== fiche : 403 mots visibles
+    45 | SON ATOUT Touche-à-tout (spécialité novice, 10 / max 53) : À chaque séance de spécialité, 40 % de chances de gagner un point en FOR, en VIT et en ADR. En match : +1.4 % en attaque et en défense (3 humains au plus compten
+    19 | L'équilibre : on joue, on cogne un peu, on garde mieux le ballon (+1 %). · pas de prime
+    19 | JOUER LA JOURNÉE 6 Équilibré · normal · 3/6, le coach complète · entraînement conseillé 16 % de victoire
+== TOTAL : 5278 mots visibles sur 16 écrans

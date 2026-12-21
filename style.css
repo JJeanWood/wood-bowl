@@ -1298,7 +1298,7 @@ body.en-glisse .zone{border-style:dashed;border-color:rgba(255,255,255,.25)}
   .rj-img{width:44px;height:44px}.rj-img img{width:38px;height:38px}
   .rj-poste{display:block;font-family:var(--etroit);text-transform:uppercase;font-weight:800;font-size:14px;letter-spacing:.03em}
   .rj-pc{display:none}.rc-s{font-size:15px}.rj-tete .rc-s{font-size:10px}.rj-nom b{font-size:15px}.rj-nom small{font-size:11.5px}
-  .p-cogneur{color:#e0705a}.p-coureur{color:#7fcf7f}.p-passeur{color:#7fb8e8}.p-pilier{color:#e8c040}
+  .p-cogneur{color:#e0705a}.p-coureur{color:#7fcf7f}.p-passeur{color:#7fb8e8}.p-pilier{color:#e8c040}.p-trois-quarts{color:#d9b48a}
 }
 .compo-liste{container:compo/inline-size}
 }
@@ -2144,7 +2144,7 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .revanche-bloc{border:2px solid var(--rouge);background:linear-gradient(135deg,rgba(224,65,42,.18),rgba(224,65,42,.04) 60%)}
 .revanche-bloc .rev-titre{display:inline-block;font-family:var(--etroit);font-style:italic;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.03em;color:var(--rouge);margin-bottom:4px}
 .revanche-bloc p{margin:0 0 6px}
-.m-aff-rev{display:inline-block;background:var(--rouge);color:#fff;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px;padding:1px 6px;border-radius:3px;font-style:normal}
+.m-aff-rev{display:inline-block;background:#c0392b;color:#fff;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px;padding:1px 6px;border-radius:3px;font-style:normal}
 .rivalites .riv-liste{list-style:none;margin:0 0 10px;padding:0}
 .rivalites .riv-liste li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px 0;border-bottom:1px dashed var(--trait);font-size:15px}
 .rivalites .riv-liste li:last-child{border-bottom:0}
@@ -2203,7 +2203,7 @@ html.theme-fete-halloween nav.onglets{background:linear-gradient(180deg,#1e1129,
 html.theme-fete-halloween nav.onglets button[aria-current="page"]{color:#f28a1e;border-top-color:#f28a1e}
 
 /* --- Saint-Patrick : vert trèfle, or du lutin, maillot universitaire --- */
-html.theme-fete-stpatrick{--fond:#0b2416;--planche:#103420;--planche-haut:#16452b;--trait:#2a6b41;--creme:#f4f1df;--creme-sourde:#b6d3bd;--or:#e9c349;--rouge:#e9c349;--rouge-fonce:#7d6110;--bon:#8fe39a;--sur-or:#10200f}
+html.theme-fete-stpatrick{--fond:#0b2416;--planche:#103420;--planche-haut:#16452b;--trait:#2a6b41;--creme:#f4f1df;--creme-sourde:#b6d3bd;--or:#e9c349;--rouge:#e9c349;--rouge-fonce:#6a510e;--bon:#8fe39a;--sur-or:#10200f}
 html.theme-fete-stpatrick body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 40px,transparent 40px 80px),linear-gradient(180deg,#0e2c1a,#081a10) fixed}
 html.theme-fete-stpatrick body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2338a845' fill-opacity='.13'%3E%3Ccircle cx='12' cy='7' r='4.5'/%3E%3Ccircle cx='7' cy='13' r='4.5'/%3E%3Ccircle cx='17' cy='13' r='4.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/70px 70px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23e9c349' fill-opacity='.08'%3E%3Ccircle cx='12' cy='7' r='4.5'/%3E%3Ccircle cx='7' cy='13' r='4.5'/%3E%3Ccircle cx='17' cy='13' r='4.5'/%3E%3C/g%3E%3C/svg%3E") 35px 35px/70px 70px}
 html.theme-fete-stpatrick .panneau,html.theme-fete-stpatrick .carte,html.theme-fete-stpatrick .fiche{background:linear-gradient(180deg,#1a5232,#103420);border:2px solid #2a6b41;border-radius:6px;box-shadow:0 0 0 2px #0b2416,0 0 0 3px rgba(233,195,73,.45),0 5px 0 rgba(0,0,0,.35)}
@@ -2215,7 +2215,7 @@ html.theme-fete-stpatrick .affiche{background:linear-gradient(180deg,#1e5e38,#10
 html.theme-fete-stpatrick .affiche .duel{font-family:'Graduate',serif;font-style:normal;color:#f4f1df}
 html.theme-fete-stpatrick .seg button,html.theme-fete-stpatrick .discret,html.theme-fete-stpatrick .icone{background:#0a1f13;border-color:#2a6b41}
 html.theme-fete-stpatrick .seg button[aria-pressed="true"]{background:#e9c349;color:#10200f;border-color:#e9c349}
-html.theme-fete-stpatrick button.gros{background:linear-gradient(180deg,#2fa457,#16763a);color:#fff;box-shadow:0 4px 0 #0b3d1d,inset 0 0 0 2px #e9c349;font-family:'Graduate',serif;font-style:normal}
+html.theme-fete-stpatrick button.gros{background:linear-gradient(180deg,#23904a,#0f6630);color:#fff;box-shadow:0 4px 0 #0b3d1d,inset 0 0 0 2px #e9c349;font-family:'Graduate',serif;font-style:normal}
 html.theme-fete-stpatrick nav.onglets{background:linear-gradient(180deg,#123a23,#081a10);border-top:3px solid #e9c349}
 html.theme-fete-stpatrick nav.onglets button[aria-current="page"]{color:#e9c349;border-top-color:#e9c349}
 
@@ -2237,7 +2237,7 @@ html.theme-fete-carnaval nav.onglets{background:linear-gradient(180deg,#26163d,#
 html.theme-fete-carnaval nav.onglets button[aria-current="page"]{color:#f2c12e;border-top-color:#f2c12e}
 
 /* --- Nouvel An : nuit bleu minuit, or et argent, feux d'artifice --- */
-html.theme-fete-nouvelan{--fond:#070b1f;--planche:#0e1533;--planche-haut:#162046;--trait:#2d3a6e;--creme:#f5f3ea;--creme-sourde:#aab3d6;--or:#e8c35a;--rouge:#e8c35a;--rouge-fonce:#7a5e14;--bon:#88e0b0;--sur-or:#0a0d1c}
+html.theme-fete-nouvelan{--fond:#070b1f;--planche:#0e1533;--planche-haut:#162046;--trait:#2d3a6e;--creme:#f5f3ea;--creme-sourde:#aab3d6;--or:#e8c35a;--rouge:#e8c35a;--rouge-fonce:#6a510e;--bon:#88e0b0;--sur-or:#0a0d1c}
 html.theme-fete-nouvelan body{background:radial-gradient(ellipse at 50% 0%,rgba(232,195,90,.14),transparent 60%),linear-gradient(180deg,#0b1130,#04061a) fixed}
 html.theme-fete-nouvelan body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23e8c35a' stroke-opacity='.35' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19'/%3E%3C/g%3E%3C/svg%3E") 8% 12%/90px 90px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23c9d2ff' stroke-opacity='.3' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19'/%3E%3C/g%3E%3C/svg%3E") 92% 30%/120px 120px no-repeat,radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.5px) 0 0/60px 60px,radial-gradient(circle,rgba(232,195,90,.5) 1px,transparent 1.5px) 30px 20px/80px 80px}
 html.theme-fete-nouvelan .panneau,html.theme-fete-nouvelan .carte,html.theme-fete-nouvelan .fiche{background:linear-gradient(180deg,#1b2654,#0e1533);border:1px solid #3b4a85;box-shadow:inset 0 1px 0 rgba(232,195,90,.35),0 4px 0 rgba(0,0,0,.4)}
@@ -2267,7 +2267,7 @@ html.theme-fete-paques .affiche{background:#fffcf4;border-top:6px solid #9fd8c4}
 html.theme-fete-paques .affiche .duel{color:#3b3346;font-family:'Zilla Slab',serif;font-style:normal;text-transform:none;text-shadow:none}
 html.theme-fete-paques .seg button,html.theme-fete-paques .discret,html.theme-fete-paques .icone{background:#fffcf4;border:2px solid #3b3346;color:#2e2738}
 html.theme-fete-paques .seg button[aria-pressed="true"]{background:#c2457a;color:#fff;border-color:#3b3346}
-html.theme-fete-paques button.gros{background:#3f8f7a;color:#fff;border:2px solid #3b3346;border-radius:14px;box-shadow:4px 4px 0 #f6b8c8;font-family:'Zilla Slab',serif;font-style:normal;text-transform:none}
+html.theme-fete-paques button.gros{background:#347a68;color:#fff;border:2px solid #3b3346;border-radius:14px;box-shadow:4px 4px 0 #f6b8c8;font-family:'Zilla Slab',serif;font-style:normal;text-transform:none}
 html.theme-fete-paques nav.onglets{background:#fffcf4;border-top:3px solid #3b3346}
 html.theme-fete-paques nav.onglets button{color:#6c6276}
 html.theme-fete-paques nav.onglets button[aria-current="page"]{color:#c2457a;border-top-color:#c2457a}
@@ -2292,7 +2292,7 @@ html.theme-fete-ete .affiche{background:linear-gradient(180deg,#4a2160,#2a1538);
 html.theme-fete-ete .affiche .duel{font-family:'Bowlby One',sans-serif;font-style:normal;color:#fff4e2}
 html.theme-fete-ete .seg button,html.theme-fete-ete .discret,html.theme-fete-ete .icone{background:#1d0f2a;border-color:#6a3460}
 html.theme-fete-ete .seg button[aria-pressed="true"]{background:#ffb43d;color:#2a1006;border-color:#ffb43d}
-html.theme-fete-ete button.gros{background:linear-gradient(180deg,#ff7a6d,#e03a5a);color:#fff;box-shadow:0 4px 0 #6a1430,0 0 18px rgba(255,95,109,.35);border-radius:999px}
+html.theme-fete-ete button.gros{background:linear-gradient(180deg,#e8564b,#b8243f);color:#fff;box-shadow:0 4px 0 #6a1430,0 0 18px rgba(255,95,109,.35);border-radius:999px}
 html.theme-fete-ete nav.onglets{background:linear-gradient(180deg,#2a1538,#12081c);border-top:3px solid #ffb43d}
 html.theme-fete-ete nav.onglets button[aria-current="page"]{color:#ffb43d;border-top-color:#ff5f6d}
 
@@ -2313,7 +2313,7 @@ html.theme-fete-poisson .affiche .duel{color:#1b2a4a;font-family:'Bowlby One',sa
 html.theme-fete-poisson .seg button,html.theme-fete-poisson .discret,html.theme-fete-poisson .icone{background:#fffdf4;border:2px solid #1b2a4a;color:#1b2a4a}
 html.theme-fete-poisson .seg button:nth-child(odd){transform:rotate(-1.2deg)}html.theme-fete-poisson .seg button:nth-child(even){transform:rotate(1deg)}
 html.theme-fete-poisson .seg button[aria-pressed="true"]{background:#2b9be0;color:#fff;border-color:#1b2a4a}
-html.theme-fete-poisson button.gros{background:#ff4f8b;color:#fff;border:2px solid #1b2a4a;border-radius:20px 6px 20px 6px;box-shadow:4px 4px 0 #1b2a4a;font-family:'Bowlby One',sans-serif;font-style:normal;transform:rotate(-1deg)}
+html.theme-fete-poisson button.gros{background:#d81b60;color:#fff;border:2px solid #1b2a4a;border-radius:20px 6px 20px 6px;box-shadow:4px 4px 0 #1b2a4a;font-family:'Bowlby One',sans-serif;font-style:normal;transform:rotate(-1deg)}
 html.theme-fete-poisson nav.onglets{background:#fffdf4;border-top:3px solid #1b2a4a}
 html.theme-fete-poisson nav.onglets button{color:#4e5f80}
 html.theme-fete-poisson nav.onglets button[aria-current="page"]{color:#ff4f8b;border-top-color:#2b9be0}
@@ -2424,7 +2424,7 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .m-tjs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .m-tj{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:16px;background:var(--planche-haut);border:1px solid var(--trait);color:var(--creme);font-size:14px;font-weight:700}
 .m-tj-po{font-family:var(--etroit);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
-.m-tj-po.p-cogneur{color:#e0705a}.m-tj-po.p-coureur{color:#7fcf7f}.m-tj-po.p-passeur{color:#7fb8e8}.m-tj-po.p-pilier{color:#e8c040}.m-tj-po.p-magicien{color:#c9a3e8}
+.m-tj-po.p-cogneur{color:#e0705a}.m-tj-po.p-coureur{color:#7fcf7f}.m-tj-po.p-passeur{color:#7fb8e8}.m-tj-po.p-pilier{color:#e8c040}.m-tj-po.p-magicien{color:#c9a3e8}.m-tj-po.p-trois-quarts{color:#d9b48a}
 .m-tj-fo{width:8px;height:8px;border-radius:50%;display:inline-block}
 .m-tj-fo.b{background:#7fcf7f}.m-tj-fo.m{background:#e8c040}.m-tj-fo.f{background:#e0705a}
 .m-eq .ligne-boutons{margin-top:6px}
@@ -2491,6 +2491,10 @@ svg.liens{width:100%;max-width:340px;display:block;margin:2px auto}.liens-l{text
 .carnet-l li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
 .carnet-l li.alerte{border-left:3px solid #e0705a}.carnet-l li.conseil,.carnet-l li.idee{border-left:3px solid var(--or)}.carnet-l li.calc{opacity:.7}
 .carnet-l li .discret{flex:none}
+/* LABO 10/10 (t5) : une alerte à plusieurs boutons ne compresse plus son texte : le texte prend la ligne, les boutons passent dessous */
+.carnet-l li{flex-wrap:wrap}.carnet-l li>span{flex:1 1 200px;min-width:0}
+.carnet-l li .discret{max-width:100%;white-space:normal}
+.carnet-l li.multi>span{flex-basis:100%}.carnet-l li.multi .lb{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .carnet-l.obj li{background:none;padding:2px 0;font-size:13px;color:var(--creme-sourde)}
 .fiche.lettre{background:#efe3c4;color:#2a2117;border:3px double #7a5a10}
 .fiche.lettre h2{color:#2a2117}.fiche.lettre .lettre-k{font-family:var(--etroit);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a5a10}
@@ -2663,7 +2667,16 @@ html.theme-fete-ete .cmp.moins,html.theme-fete-ete .note.alerte,html.theme-fete-
 html.ui2 .entete .icone{min-width:44px;min-height:44px}html.ui2 .m-adv-b{min-height:44px}
 /* ===== LABO (15/12) : les reliques de Krom ===== */
 .rel-past{margin-left:4px;font-size:12px;letter-spacing:1px;color:var(--or)}
-.rel-vitrine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rel-vitrine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rel-dons{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rel-dons li{display:flex;gap:8px;align-items:flex-start}
+.rel-dons .rel-i{font-size:20px;line-height:1.2;color:var(--or);min-width:24px;text-align:center}
+.rel-dons b{font-size:13px}
+.rel-dons p{margin:1px 0;font-size:12.5px;line-height:1.3}
+.rel-dons p i{font-style:normal;font-weight:700;color:var(--or)}
+.rel-dons p.mal i{color:#d9534f}
+.murmure{margin:0;font-size:13.5px;line-height:1.4}
+.murmure-p{border-left:3px solid #6fbf73}
 .rel-vitrine .rel{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 2px;border:1px dashed var(--trait);border-radius:8px;opacity:.75;min-width:0}
 .rel-vitrine .rel.prise{opacity:1;border-style:solid;border-color:var(--or)}
 .rel-vitrine .rel.moi{background:rgba(245,197,24,.12)}
@@ -2706,7 +2719,7 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .plus-filtres{margin:2px 0 8px}.plus-filtres select{margin-top:6px}
 .gp-t{margin:12px 2px 6px;font-family:var(--etroit);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--creme)}
 .gp-t small{color:var(--creme-sourde);font-weight:600;margin-left:4px}
-.gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--rouge,#b8392c);color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}
+.gp-t .gp-m{margin-left:6px;padding:2px 8px;border-radius:10px;background:#c0392b;color:#fff;font-size:11px;letter-spacing:.03em;text-transform:none}
 
 /* La une : le joueur du match en grand, comme une photo de journal (15/12) */
 .gazette .une-photo{margin:12px -4px 14px;padding:0}
@@ -2761,10 +2774,678 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 
 /* 16/12 : médaille du Traînaillon */
 .escargot{font-size:.95em;cursor:help}
-/* 21/12 : la fenêtre d'une médaille (bandeau) : la médaille touchée en tête, puis le tableau */
+
+/* ===== LABO 10/10 (17/12, chantier gazette) : la une qui tient en un écran, le sommaire classé, le carnet du club ===== */
+.manchette.compacte{padding-bottom:4px}
+.manchette.compacte .titre{font-size:32px}
+.manchette.compacte .devise{display:none}
+.gazette .manchette.compacte+.dateline+h2,.gazette .manchette.compacte~h2{font-size:23px;margin:10px 0 2px}
+.gazette .manchette.compacte~.score{font-size:19px;margin:0 0 6px}
+.une-bref{display:flex;gap:10px;align-items:flex-start;margin:6px 0 8px;padding:8px;border:2px solid var(--encre);background:rgba(0,0,0,.045);box-shadow:3px 3px 0 rgba(0,0,0,.2)}
+.une-bref.r-v{border-left:8px solid #2f6418}.une-bref.r-d{border-left:8px solid #9a3420}.une-bref.r-n{border-left:8px solid #6a5a3a}
+.ub-photo{flex:none;width:78px;margin:0;text-align:left}
+.ub-photo img{display:block;width:78px;height:88px;object-fit:cover;object-position:50% 20%;border:2px solid #1c1a17;filter:contrast(1.06) saturate(.92) sepia(.12)}
+.ub-photo figcaption{font:800 10.5px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#7a2416;margin-top:3px;line-height:1.15}
+.ub-photo.moi figcaption{color:#5e4508}
+.ub-photo figcaption b{display:block;font-family:var(--article);text-transform:none;letter-spacing:0;font-size:12.5px;color:#1c1a17}
+.ub-photo figcaption small{display:block;font-family:var(--texte);font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;color:#3a2c1c}
+.ub-l{list-style:none;margin:0;padding:0;flex:1;min-width:0}
+.ub-l li{margin:0 0 5px;font-size:14px;line-height:1.28;color:#1c1a17}
+.ub-l li:last-child{margin-bottom:0}
+.gazette .ub-k,.ub-pq .ub-k{display:block;font:800 10.5px var(--etroit);letter-spacing:.09em;text-transform:uppercase;color:#4a3214}
+.ub-coup.mort,.ub-coup.bl,.ub-coup.cr{color:#7a2416}
+.gazette .ub-pq{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0 0 10px;padding:8px 10px;text-align:left;background:#f6ecd2;color:#1c120a;border:2px solid #1c120a;border-left:8px solid #6a5a3a;border-radius:4px;box-shadow:3px 3px 0 #1c120a;cursor:pointer;font:inherit}
+.gazette .ub-pq.v{border-left-color:#2f6418}.gazette .ub-pq.d{border-left-color:#9a3420}
+.gazette .ub-pq b{font-family:var(--article);font-weight:700;font-size:16px;line-height:1.25;color:#1c120a}
+.gazette .ub-pq .ub-plan{font-size:13.5px;color:#3a2c1c}
+.gazette .ub-pq .s{font-size:12.5px;font-weight:700;color:#5e4508}
+.une-som{display:flex;flex-direction:column;gap:5px;margin:10px 0;padding-top:6px;border-top:3px double var(--encre)}
+.une-som .us-t{font:800 11px var(--etroit);letter-spacing:.12em;text-transform:uppercase;color:#4a3214}
+.gazette .une-som button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;text-align:left;background:transparent;color:#1c1a17;border:1px solid rgba(28,26,23,.5);border-radius:3px;font:inherit;font-size:14.5px;line-height:1.25;cursor:pointer}
+.gazette .une-som button.neuf{border:2px solid #7a2416;background:rgba(154,43,28,.07)}
+.une-som .us-l{flex:1;min-width:0}
+.une-som .us-p{flex:none;font:700 12px var(--etroit);color:#5e4508}
+.une-som .us-neuf{flex:none;font:800 10px var(--etroit);letter-spacing:.08em;text-transform:uppercase;background:#7a2416;color:#fff4dc;padding:2px 5px;border-radius:2px}
+.une-som .us-plus{font-size:12.5px;color:#3a2c1c;font-style:italic}
+.carnet-club{margin:10px 0;padding:8px 10px;border:1px dashed rgba(28,26,23,.6);background:rgba(255,240,200,.25)}
+.carnet-club .cc-t{display:block;font:800 11px var(--etroit);letter-spacing:.12em;text-transform:uppercase;color:#4a3214;margin-bottom:4px}
+.carnet-club ul{margin:0;padding-left:18px}
+.carnet-club li{font-size:14px;line-height:1.35;margin:3px 0;color:#1c1a17}
+.carnet-club li.cc-surnom,.carnet-club li.cc-record,.carnet-club li.cc-adieu{font-weight:700}
+.pq-phrase{font-family:var(--article);font-weight:700;font-size:18px;line-height:1.25;margin:6px 0 10px;padding-left:10px;border-left:6px solid #6a5a3a}
+.pq-phrase.v{border-left-color:#2f6418}.pq-phrase.d{border-left-color:#9a3420}
+.choix-comptes.pq-choix{margin-bottom:12px}
+.c80 .bandeau-nom .surnom{display:block;font-family:var(--article);font-style:italic;font-size:13px;line-height:1.1;text-transform:none;opacity:.95}
+.gazette .surnom-n{font-size:.9em;color:#5e4508}
+/* LABO 10/10 (ligue) : tribune des coachs, réactions, préréglages du rythme */
+.lg-tribune p{margin:6px 0}
+.lg-enjeux{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lg-reac{display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:4px 8px 8px}
+.lg-reac button{min-width:42px;min-height:40px;font-size:1.15em;padding:2px 6px}
+.lg-reac-n{margin-left:6px;font-size:.95em}
+.lg-presets-l{display:grid;gap:8px;margin-top:8px}
+.lg-presets .menu-btn.actif{outline:2px solid var(--or)}
+.lg-prets{margin:4px 0 0}
+/* LABO 10/10 : la liste d'équipe à trois repères (note, forme, état) */
+.compo-liste.trois .rj,.compo-liste.trois .rj-tete{grid-template-columns:20px 40px minmax(0,1fr) 40px 40px 34px 30px}
+@container compo (min-width:470px){.compo-liste.trois .rj{grid-template-columns:20px 44px minmax(90px,1fr) 88px 46px 46px 40px 32px}}
+.compo-liste.trois .rj:not(.rj-tete) .rc-s{font-size:15px}.compo-liste.trois .rj-tete .rc-s{font-size:9.5px;overflow:visible;white-space:nowrap}
+.rc-et{font-size:13px;line-height:1}.rc-et.e-b{color:#7fcf7f}.rc-et.e-m{color:#f0b54a}.rc-et.e-f,.rc-et.e-bl{color:#ff8a78}
+.bulle-barn.notion{border:1px dashed var(--or,#f2b81c)}
+.e-compacte .e-c1{display:grid;grid-template-columns:40px minmax(64px,1fr) 30px 44px 24px 64px;align-items:center;gap:6px;padding:4px 0}
+.e-compacte .e-img{width:40px;height:40px}
+.e-compacte .e-fo{display:block;height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.e-compacte .e-fo i{display:block;height:100%}
+.e-tr{justify-self:end;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding:3px 8px;border-radius:12px;background:var(--or,#f2b81c);color:#1a1206}
+.e-tr.rep{background:#ffffff1f;color:inherit}.e-tr.soins{background:#8a2a2a;color:#fff}
+.e-compacte .e-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:none}
+.barre-jouer .gros .pret-res{display:block;font-family:var(--etroit,inherit);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.9;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.lg-prochain .pret-res{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.m-eclaireur .m-ecl{margin:0 0 8px;padding:8px 12px}.m-eclaireur .m-ecl summary{cursor:pointer;list-style:none}.m-eclaireur .m-ecl summary::-webkit-details-marker{display:none}
+.m-eclaireur .m-ecl summary::before{content:"▸ ";color:var(--or)}.m-eclaireur .m-ecl[open] summary::before{content:"▾ "}
+.m-eclaireur .m-ecl summary small{opacity:.8;font-size:12px}.m-eclaireur .m-ecl ul{margin:6px 0 4px;padding-left:18px}.m-eclaireur .m-ecl p{margin:6px 0}
+.m-eclaireur .m-ecl summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.m-eclaireur .m-ecl summary .t{display:inline;margin:0;padding:0;border:0;font-size:13.5px}.m-eclaireur .m-ecl summary .t::before{display:none}
+.m-eclaireur .m-ecl summary::before{order:-1}
+
+/* LABO 10/10 (t2, interface) */
+.barre-jouer .gros .pret-res .fp-r,.pret-res .pret-manque{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.m-ecl .ecl-strat{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--or,#f2c230);background:rgba(242,194,48,.08);border-radius:4px}
+/* LABO 10/10 (t3) : les bruits des boutons passent à la ligne (ils élargissaient la page sur portable) */
+.seg.clics{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.seg.clics button{min-width:0;font-size:14px}
+/* LABO 10/10 (t4) : un seul retour au vestiaire (tout ce qui est nouveau dans une fenêtre, un bouton) */
+.fiche.retour .actions{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));z-index:3;margin:12px -16px calc(-28px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(0,0,0,0),var(--planche) 30%);justify-content:center}
+.fiche.retour .actions .gros{width:100%}
+.fiche.retour .rp{text-align:left;margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.fiche.retour.bilan-ent .be-liste{max-height:none;overflow:visible}
+.fiche.retour .rp .be-liste{max-height:none;overflow:visible}
+.rp-liste{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.rp-l{display:flex;gap:10px;align-items:center;background:#0004;border-radius:8px;padding:6px 8px}
+.rp-l>span:last-child{display:flex;flex-direction:column;min-width:0}.rp-l small,.rp-xp small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--or,#e9b949)}
+.rp-l i{font-size:12.5px;opacity:.85}.rp-ico{font-size:24px;width:30px;text-align:center;flex:none}
+.rp-l.med{border:1px solid var(--or,#e9b949)}
+.rp-xp{background:#0004;border-radius:8px;padding:6px 8px;margin-bottom:8px}.rp-xp b{display:block}
+.rp-h{font-family:var(--titre);font-size:17px;margin:6px 0}
+.decouv-pied.rp{max-width:360px;margin-left:auto;margin-right:auto}
+/* la médaille : un bandeau en bas, qui ne cache jamais l'en-tête et ne bloque rien */
+.toast-med{left:12px;right:12px;top:auto;bottom:calc(86px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;max-width:min(440px,calc(100vw - 24px));transform:none;animation:medIn2 .5s ease}
+.toast-med.fixe{animation:none}
+.toast-med>span:nth-child(2){flex:1;min-width:0}
+@keyframes medIn2{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:none}}
+.rp-haut{margin:2px 0 10px}
+.pq-phrase{font-family:var(--titre,serif);font-size:18px;line-height:1.35;margin:4px 0 10px;font-weight:700}.pq-phrase.surprise{border-left:4px solid var(--rouge,#b8392c);padding-left:8px}
+.fiche.decouverte.retour{overflow-x:hidden;overflow-y:auto}
+.toast-med{pointer-events:none}.toast-med button{pointer-events:auto}
+
+/* LABO 10/10 (t5) : « N choses à régler » et « +N autres points » côte à côte, ou l'un sous l'autre, sans point orphelin */
+.carnet-t small{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+/* LABO 10/10 (t5) : la page qui tourne (gazette) glissait de 40 px vers la droite : sur portable, la mise en page s'élargissait à 438 px
+   et la barre du bas sortait de l'écran. On rogne ce qui dépasse dans la gazette elle-même. */
+.gz-cadre{overflow-x:clip;overflow-clip-margin:12px}
+.pq-vc{font-size:10px;letter-spacing:.04em;text-transform:none;font-weight:600;background:#1c120a;color:#ffd84a;padding:1px 5px;border-radius:2px;margin-left:4px;vertical-align:1px}
+/* LABO 10/10 (t5) : le rond du poste ne rogne plus « COGNEUR » ni « MAGICIEN » ; le numéro du club reste sur une ligne */
+.c80 .rond{font-size:10.5px;letter-spacing:0;padding:0 3px;box-sizing:border-box;text-align:center;line-height:1.05;overflow:hidden}
+.c80 .club span:last-child{white-space:nowrap;flex:none;margin-left:8px}
+/* LABO 10/10 (t5) : « À revoir », le plus beau match d'un joueur en trois lignes (album du club) */
+.alb-revoir{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--or,#e9b949);border-radius:10px;background:rgba(233,185,73,.07)}
+.alb-revoir .ar-k{font-family:var(--etroit);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--or,#e9b949)}
+.alb-revoir .ar-tete{display:flex;gap:10px;align-items:center;margin:6px 0}
+.alb-revoir .ar-tete img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--or,#e9b949);flex:none}
+.alb-revoir .ar-tete div{display:flex;flex-direction:column;min-width:0}.alb-revoir .ar-tete small{font-size:12px;color:var(--creme-sourde)}
+.alb-revoir .ar-l{margin:4px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.35}
+.alb-revoir .ar-l li{padding-left:8px;border-left:3px solid var(--trait,#5a4a3a)}.alb-revoir .ar-l li.but{border-left-color:var(--or,#e9b949)}
+.alb-revoir .min{font-weight:700;color:var(--or,#e9b949);margin-right:6px}
+.alb-carte button.alb-top{font-size:12px;text-align:left;padding:0;background:none;border:0;color:var(--or,#e9b949);cursor:pointer;text-decoration:underline dotted}
+/* LABO 10/10 (t6) : la prime de match sous la consigne, le fait du match seul, le défi du président */
+.m-prime{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.18)}
+.m-prime .t{display:block;font-size:14px;margin-bottom:4px}
+.m-prime .seg button{white-space:normal}
+.pq-fait{margin:-4px 0 10px;padding-left:10px;font-style:italic;border-left:3px solid #6a5a3a}
+.pq-fait.pour{border-left-color:#2f6418}.pq-fait.contre{border-left-color:#9a3420}
+.cer-defi{margin-top:6px;font-style:italic}
+/* LABO 10/10 (t7) : trois repères par joueur (bourse aux échanges) */
+.rep3{display:inline-flex;gap:8px;align-items:center;margin-left:auto;font-size:12.5px;color:var(--creme-sourde);white-space:nowrap}
+.rep3 b{color:var(--creme);font-variant-numeric:tabular-nums}.rep3 b.f{color:#e8735c}.rep3 b.m{color:var(--or)}
+.rep3 .et{min-width:1.2em;text-align:center}.rep3 .et.bl{color:#e8735c}.rep3 .et.f{color:#e8735c;font-weight:700}.rep3 .et.m{color:var(--or)}
+.carte .rep3{display:flex;margin:6px 0 2px}
+.cases label{flex-wrap:wrap}
+/* LABO 10/10 (t7) : le défi du peuple, une ligne sous le carnet */
+.carnet-defi{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0 0;padding:6px 8px;border-left:3px solid var(--or);background:rgba(232,184,78,.07);font-size:13.5px}
+.carnet-defi b{color:var(--or);font-variant-numeric:tabular-nums}.carnet-defi small{color:var(--creme-sourde)}
+.carnet-defi.ok b{color:#7fc97f}
+.carnet-l li.lettre{border-left:3px solid var(--or)}
+/* LABO 10/10 (t7) : la pagination de la gazette tient sur une ligne, même en 390 px */
+.gz-nav .points{flex-wrap:nowrap;gap:0;min-width:0}
+@media (max-width:480px){.gz-nav{gap:6px;padding:8px 6px}.gz-nav>button{min-width:0;padding:9px 8px}.gz-nav .points button.pt{width:13px;margin:0 1px}}
+
+/* ===== Labo 10/10 (t8) : petits effets (effets.js) et paysage. Transform/opacity, joués une fois, aucune boucle. ===== */
+html.fx-off *,html.fx-off *::before,html.fx-off *::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+html.fx-off .fx-confettis,html.fx-off .fx-imprimante{display:none}
+.fx-pop{animation:fxPop .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxPop{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:none}}
+button,[data-act]{-webkit-tap-highlight-color:transparent}
+nav.onglets svg.fx-saut{animation:fxSaut .42s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 90%}
+@keyframes fxSaut{0%{transform:none}35%{transform:translateY(-5px) scale(1.12)}70%{transform:translateY(1px) scale(.97)}100%{transform:none}}
+.fx-fd{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.fx-fg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+.fx-fg.fx-fd{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+.gazette p.fx-score{position:relative}
+.fx-tampon{position:relative;display:table;margin:6px auto 2px;transform:rotate(-6deg);font:800 18px/1 var(--etroit,sans-serif);letter-spacing:.16em;text-transform:uppercase;padding:6px 14px 5px;border:3px solid currentColor;border-radius:5px;opacity:1;pointer-events:none;background:rgba(255,250,235,.96);box-shadow:0 2px 0 rgba(0,0,0,.15)} /* 17/12 : sous le score, plus sur le texte, bien visible */
+.fx-t-v{color:#1f6b3a}.fx-t-d{color:#9a2b1c}.fx-t-n{color:#5a4a2c}
+.fx-tampon.fx-claque{animation:fxClaque .5s cubic-bezier(.2,.9,.3,1.2) .15s both}
+@keyframes fxClaque{0%{transform:translateY(-50%) rotate(-2deg) scale(2.4);opacity:0}65%{transform:translateY(-50%) rotate(-10deg) scale(.94);opacity:.95}100%{transform:translateY(-50%) rotate(-9deg);opacity:.82}}
+@media (max-width:360px){.fx-tampon{font-size:15px;padding:5px 10px 4px}}
+.fx-confettis{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.fx-confettis i{position:absolute;top:-24px;height:11px;width:14px;background:#efe6cf repeating-linear-gradient(0deg,transparent 0 2px,rgba(40,30,20,.35) 2px 3px);box-shadow:0 1px 2px rgba(0,0,0,.35);animation:fxTombe 2s cubic-bezier(.25,.6,.5,1) forwards;opacity:0}
+.fx-confettis i.rouge{background:#b3261e}
+.fx-confettis i.mot{width:auto;height:auto;padding:2px 5px 1px;font:700 10px/1 Georgia,serif;color:#1d1b18;background:#efe6cf;font-style:normal}
+@keyframes fxTombe{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--rt))}}
+.voile .fiche .c80{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.voile .fiche .c80.fx-incline{transition:transform .08s linear}
+.c80 .fx-reflet{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.38),transparent 45%);mix-blend-mode:soft-light}
+.c80.fx-incline .fx-reflet{opacity:1}
+.voile .fiche .c80.fx-imprime{animation:fxImprime .62s cubic-bezier(.2,.8,.25,1) both}
+@keyframes fxImprime{0%{opacity:0;transform:perspective(900px) translateY(-26px) rotateX(18deg);clip-path:inset(0 0 100% 0)}60%{opacity:1;clip-path:inset(0)}100%{opacity:1;transform:perspective(900px);clip-path:inset(0)}}
+.fx-imprimante{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;width:min(300px,86vw);cursor:pointer}
+.fx-fente{height:9px;border-radius:5px;background:linear-gradient(#0b0908,#2b231c);box-shadow:0 2px 6px rgba(0,0,0,.6);position:relative;z-index:2}
+.fx-ticket{margin:-4px 10px 0;display:flex;gap:10px;align-items:center;padding:10px 10px 8px;background:var(--carton,#efe3c4);color:var(--encre,#1d1b18);border:2px solid var(--encre,#1d1b18);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 10px 18px rgba(0,0,0,.45);font-family:var(--etroit,sans-serif);animation:fxSort .9s cubic-bezier(.3,.9,.3,1) both}
+.fx-ticket img{width:48px;height:48px;object-fit:cover;border:3px solid var(--or,#d4a537);border-radius:3px 3px 3px 14px}
+.fx-ticket small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a2b1c;font-weight:800}
+.fx-ticket b{display:block;font-size:16px;line-height:1.15}.fx-ticket span{font-size:12px;opacity:.75;text-transform:uppercase}
+@keyframes fxSort{0%{transform:translateY(-100%);clip-path:inset(100% 0 0 0)}100%{transform:none;clip-path:inset(0)}}
+.fx-imprimante.fx-part{transition:opacity .45s,transform .45s;opacity:0;transform:translateX(-50%) translateY(-14px)}
+.fx-nouveau{animation:fxNouveau 1.6s ease-out .2s both}
+@keyframes fxNouveau{0%{box-shadow:0 0 0 2px var(--or,#d4a537),0 0 16px rgba(242,184,28,.7)}100%{box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.fx-pop,nav.onglets svg.fx-saut,.fx-tampon.fx-claque,.voile .fiche .c80.fx-imprime,.fx-ticket,.fx-nouveau{animation:none}.fx-confettis,.fx-imprimante{display:none}.voile .fiche .c80{transform:none!important}}
+/* téléphone couché : barre du bas, bouton Jouer et pager de la gazette ramassés (même mise en page, plus serrée) */
+@media (orientation:landscape) and (max-height:500px){
+  nav.onglets button{padding:3px 2px 4px!important;font-size:10px!important;min-height:0!important}
+  nav.onglets svg{width:17px!important;height:17px!important}
+  .barre-jouer{bottom:calc(42px + env(safe-area-inset-bottom))!important;padding:3px 14px!important}
+  .barre-jouer .gros{padding-top:6px!important;padding-bottom:6px!important;font-size:18px!important}
+  .barre-jouer .gros .pret-res{display:none!important}
+  .barre-jouer .alertes-jouer{min-height:0!important;padding:3px 12px!important;margin-bottom:3px!important}
+  #app:has(.barre-jouer){padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
+  .gz-nav{bottom:calc(46px + env(safe-area-inset-bottom))!important;padding:3px 8px!important;margin-top:6px!important}
+  .gz-nav button{padding:4px 8px!important;min-height:0!important}
+  .voile .fiche .c80{max-width:240px}
+}
+/* 17/12 : la lettre du courrier s'ouvre sur place */
+.lettre-d summary{display:flex;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}.lettre-d summary::-webkit-details-marker{display:none}
+.lettre-d[open] summary .discret{visibility:hidden}.lettre-d .panneau{margin-top:8px}
+/* 17/12 : le graphe complet des plans : l'étoile, en pointillés (même force que le tour) */
+.roue5 .rc-f path.etoile{stroke-dasharray:5 4}
+.m-roue .mr-f.etoile{stroke-dasharray:5 4}
+/* 18/12 (MAJ inter saison 1-2) : vendre un joueur au mercato */
+.bandeau-vente{grid-column:1/-1;text-align:center;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--creme,#f3e6c8);border-radius:3px;padding:3px;background:#5a3b1c;border:1px solid #a8743a}
+.lg-vente{color:var(--or,#e0a526);font-weight:700}
+.vente-bloc input[type=range]{width:100%;margin:6px 0}
+.vente-l{display:block;margin-top:8px;font-size:14px}
+/* 18/12 : la draft des espoirs */
+.espoirs .esp-ordre span{display:inline-block;margin:2px 6px 2px 0;font-size:13px}.espoirs .esp-ordre span.moi{font-weight:800;color:var(--or,#e0a526)}
+.esp-liste{display:grid;gap:6px;margin-top:8px}
+.esp{display:grid;grid-template-columns:22px 44px 1fr;align-items:center;gap:8px;text-align:left;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:inherit}
+.esp.on{border-color:var(--or,#e0a526);background:rgba(224,165,38,.14)}.esp img{width:44px;height:44px;object-fit:cover;border-radius:4px}
+.esp .esp-n{font:800 16px var(--etroit);color:var(--or,#e0a526);text-align:center}.esp .esp-c small{display:block;font-size:12px;opacity:.85}
+/* 18/12 : le stage de cohésion */
+.coh-liste{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.coh{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.18);color:inherit;font-size:12px}
+.coh img{width:44px;height:44px;object-fit:cover;border-radius:4px}.coh.on{border-color:var(--or,#e0a526);background:rgba(224,165,38,.16)}.coh:disabled{opacity:.45}
+/* 18/12 : le Cimetière */
+.tombes{display:grid;gap:8px;margin-top:8px}.tombe{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}
+.tombe img.mort{width:52px;height:52px;object-fit:cover;border-radius:6px;filter:grayscale(1) brightness(.75)}.tombe.releve img.mort{filter:grayscale(.3) hue-rotate(60deg)}
+.tombe .barre{text-decoration:line-through}.tombe small{display:block;font-size:12px;opacity:.85}.tombe i{display:block;font-size:13px;opacity:.9}.tombe .mv{color:#8fd18f;font-weight:700}
+.chine-fourchette{font-size:13px;margin-top:4px;color:var(--creme,#f3e6c8)}
+/* 18/12 (MAJ inter saison 1-2) : le plateau des stratégies, des disques à glisser */
+.plateau{margin:8px 0 12px}
+.plateau .t{display:block;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--creme-sourde,#cbbf9f);margin:10px 0 4px}
+.slots{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.slot small{font-size:12px;line-height:1.2;max-width:120px}
+.slot-b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:2px dashed rgba(243,230,200,.45);background:rgba(0,0,0,.22);color:inherit;padding:0;touch-action:none}
+.slot.principal .slot-b{width:96px;height:96px}
+.slot.actif .slot-b{border-color:var(--or,#f2b81c);border-style:solid;box-shadow:0 0 0 3px rgba(242,184,28,.25)}
+.slot.cible .slot-b{border-color:#9fe09f;border-style:solid;box-shadow:0 0 14px rgba(140,230,140,.7);transform:scale(1.06)}
+.slot.plein .slot-b{border-style:solid}
+.slot-vide{font-size:11px;opacity:.75;padding:6px}
+.slot-x{position:absolute;top:-4px;right:2px;width:22px;height:22px;border-radius:50%;border:none;background:#6e1c1c;color:#fcebeb;font-weight:800;line-height:22px;padding:0}
+.slots-mt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-items:start}.slots-mt .t{grid-column:1/-1;margin:0}
+.pl-aide{margin:6px 0 2px}.pl-liens{min-height:1.3em;font-size:13px;margin:2px 0}.pl-liens .v{color:#9fe09f;font-weight:700}.pl-liens .b{color:#f09595;font-weight:700}
+.dq-ligne{display:flex;flex-wrap:wrap;gap:8px}
+.disque{display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;padding:2px;border:none;background:none;color:inherit;touch-action:none;-webkit-user-select:none;user-select:none}
+.disque small{font-size:11.5px;line-height:1.15;text-align:center}
+.disque i{font-size:10px;line-height:1.15;opacity:.8;text-align:center;font-style:normal}
+.dq-r{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--dc) 55%,#fff 0%),var(--df) 75%);border:3px solid var(--dc);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.25);color:#fff}
+.slot.principal .dq-r{width:86px;height:86px}
+.dq-l{font:800 9.5px/1.05 var(--etroit);letter-spacing:-.01em;text-align:center;padding:0 2px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8)}.slot.principal .dq-l{font-size:15px}
+.dq-g{position:absolute;right:-6px;bottom:-6px}.dq-g .galons{width:14px;height:20px}
+.dq-cad{position:absolute;right:-4px;top:-4px;font-size:14px}
+.disque.on .dq-r{box-shadow:0 0 0 3px var(--or,#f2b81c),0 3px 0 rgba(0,0,0,.45)}
+.disque.neuf small::after{content:' ·  nouveau';color:var(--or,#f2b81c)}
+.disque.verrou{filter:grayscale(1);opacity:.6}
+.disque.victime .dq-r{box-shadow:0 0 0 3px #9fe09f,0 0 14px rgba(140,230,140,.8)}
+.disque.bourreau .dq-r{box-shadow:0 0 0 3px #f09595,0 0 14px rgba(240,120,120,.8)}
+.disque.porte .dq-r{box-shadow:0 0 0 3px var(--or,#f2b81c)}
+.disque.souleve{opacity:.35}
+.dq-fantome{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;box-shadow:0 10px 18px rgba(0,0,0,.55)}
+.roue5 .rc-b.victime rect{stroke:#9fe09f;stroke-width:5;filter:drop-shadow(0 0 6px rgba(140,230,140,.9))}
+.roue5 .rc-b.bourreau rect{stroke:#f09595;stroke-width:5;filter:drop-shadow(0 0 6px rgba(240,120,120,.9))}
+@keyframes clac{0%{transform:scale(1.25)}45%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes onde{0%{box-shadow:0 0 0 0 rgba(242,184,28,.8)}100%{box-shadow:0 0 0 22px rgba(242,184,28,0)}}
+.slot.enclenche .dq-r{animation:clac .28s ease-out}.slot.enclenche .slot-b{animation:onde .45s ease-out}
+html.fx-off .slot.enclenche .dq-r,html.fx-off .slot.enclenche .slot-b{animation:none}
+@media (prefers-reduced-motion:reduce){.slot.enclenche .dq-r,.slot.enclenche .slot-b{animation:none}.slot.cible .slot-b{transform:none}}
+.m-roue .mr-n.victime circle:first-of-type{stroke:#9fe09f;stroke-width:5;filter:drop-shadow(0 0 6px rgba(140,230,140,.9))}
+.m-roue .mr-n.bourreau circle:first-of-type{stroke:#f09595;stroke-width:5;filter:drop-shadow(0 0 6px rgba(240,120,120,.9))}
+
+/* 18/12 (étape 5) : ce que rapporte chaque installation */
+.st-rap{display:block;margin-top:3px;font-size:12.5px;opacity:.9}
+/* 18/12 (étape 6, Juju) : le plateau « juicy » : chaque disque EST son emblème, cerclé de la couleur de son sommet */
+.plateau .dq-r{width:58px;height:58px;border:3px solid var(--dc);background:var(--df);overflow:hidden;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35);transition:transform .14s ease,box-shadow .14s ease}
+.dq-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;-webkit-user-drag:none}
+.dq-svg{display:grid;place-items:center;width:100%;height:100%;color:var(--dc)}
+.plateau .slot.principal .dq-r{width:90px;height:90px;border-width:4px}
+.plateau .slots-mt .dq-r{width:46px;height:46px}
+.slot-b .dq-r{pointer-events:none}
+.disque{width:66px}
+.disque:active .dq-r{transform:scale(.94)}
+.disque.en-main .dq-r{transform:translateY(-4px) scale(1.08);box-shadow:0 0 0 3px var(--or,#f2b81c),0 8px 14px rgba(0,0,0,.5)}
+.dq-fam{margin:8px 0 2px;padding:6px 6px 4px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 16%,transparent),transparent 70%);border-left:4px solid var(--dc)}
+.fam-t{display:flex;align-items:center;gap:6px;font:800 11.5px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:var(--creme-sourde,#cbbf9f);margin:0 0 4px}
+.fam-t i{width:10px;height:10px;border-radius:50%;background:var(--dc);box-shadow:0 0 6px var(--dc)}
+.dq-fantome{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:1;border:3px solid var(--dc);background:var(--df);border-radius:50%;overflow:hidden;box-shadow:0 16px 26px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.25);will-change:transform}
+.dq-fantome.retour{transition:transform .26s cubic-bezier(.2,.9,.3,1.15)}
+.dq-fantome.aspire-in{transition:transform .12s ease-in,opacity .12s ease-in}
+.plateau.main .slot .slot-b,body.en-glisse .slot.cible-ok .slot-b{border-color:#9fe09f;border-style:solid;box-shadow:0 0 0 3px rgba(140,230,140,.25),0 0 12px rgba(140,230,140,.45)}
+.slot.aspire .slot-b{transform:scale(1.14);border-color:var(--or,#f2b81c)!important;box-shadow:0 0 0 4px rgba(242,184,28,.35),0 0 22px rgba(242,184,28,.75)!important;transition:transform .12s ease}
+.m-roue .mr-n.cible-ok .mr-c{stroke:#9fe09f;stroke-width:4;filter:drop-shadow(0 0 6px rgba(140,230,140,.9))}
+.m-roue .mr-n.aspire{transform-box:fill-box;transform-origin:center;transform:scale(1.16);transition:transform .12s ease}
+.m-roue .mr-n.aspire .mr-c{stroke:var(--or,#f2b81c);stroke-width:5}
+.m-roue .mr-n.enclenche{transform-box:fill-box;transform-origin:center;animation:clacNoeud .32s ease-out}
+@keyframes clacNoeud{0%{transform:scale(1.25)}55%{transform:scale(.92)}100%{transform:scale(1)}}
+.etincelle{position:fixed;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:radial-gradient(circle,#fff6c4,#f2b81c 60%,transparent 70%);pointer-events:none;z-index:9999;animation:etinc .6s ease-out forwards}
+@keyframes etinc{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+html.fx-off .etincelle{display:none}html.fx-off .m-roue .mr-n.enclenche{animation:none}
+@media (prefers-reduced-motion:reduce){.etincelle{display:none}.m-roue .mr-n.enclenche,.slot.aspire .slot-b,.m-roue .mr-n.aspire{animation:none;transform:none}}
+
+/* ===== 18/12 · ERGONOMIE, étape 1 (labo10/ergonomie_mise_en_oeuvre.md) ===== */
+/* en-tête sur une ligne (≈ 56 px) */
+.entete.e1{padding:6px 0 8px;gap:0;flex-direction:row}
+.entete.e1 .l1{width:100%;gap:8px}
+.entete.e1 .l1 .logo-btn{flex:0 0 44px;max-width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0}
+.entete.e1 .logo-mini{width:36px;height:36px;border-radius:8px;display:block}
+.entete.e1 .e1-id{flex:1 1 auto;min-width:0}
+.entete.e1 h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entete.e1 .sous{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entete.e1 .droite{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.entete.e1 .bourse b{font-size:17px}.entete.e1 .bourse small{font-size:10.5px;display:block}
+.entete.e1 .icone{width:44px;height:44px}
+/* barre « Jouer » ramenée à ~64 px, avec vos chances dans le bouton */
+.barre-jouer{padding:4px 12px 6px}
+.barre-jouer .gros.jouer-p,button.gros.jouer-p{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 14px;min-height:54px;margin-top:0;text-align:left}
+.gros.jouer-p .j-t{display:block;min-width:0;font-size:19px;line-height:1.1}
+.gros.jouer-p .j-t .pret-res{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.gros.jouer-p .j-pct{flex:0 0 auto;text-align:right;line-height:1}
+.gros.jouer-p .j-pct b{display:block;font-size:24px}
+.gros.jouer-p .j-pct small{display:block;font-size:11px;font-style:normal;text-transform:none;letter-spacing:0;opacity:.9}
+.lg-prochain .j-pct{display:inline-flex;gap:6px;align-items:baseline;margin-left:6px}.lg-prochain .j-pct b{font-size:18px;color:var(--or)}
+/* le carnet replié en une ligne */
+.carnet.c1{padding-top:8px;padding-bottom:8px}
+.carnet.c1 .carnet-t{align-items:center;gap:8px}
+.carnet.c1 .carnet-t img{width:32px;height:32px}
+.carnet.c1 .carnet-t small{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13.5px}
+.carnet.c1 .c1-plus{min-height:44px;padding:0 6px}
+.carnet .coach{min-height:44px}
+/* consigne et prime courtes */
+.m-prime1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.m-prime1 .t{margin:0;flex:0 0 auto}
+.m-prime1 .seg{flex:1 1 220px;margin:0}
+.m-cons .effet .qm{display:inline-grid;place-items:center;min-width:28px;min-height:28px;padding:8px;margin:-8px 0;box-sizing:content-box;background-clip:content-box}
+/* vos chances : une ligne et la barre */
+.vos-chances.c1{padding:4px 0}
+.vos-chances.c1 .ch-l{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer}
+.vos-chances.c1 .score-moy{text-decoration:underline;text-underline-offset:3px}
+/* cibles tactiles ≥ 44 px */
+.m-plan .t .lien.petit,.m-plan-c .t .lien{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:-14px 0}
+details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.lj .ordre button,.ordre button{min-width:44px;min-height:44px}
+.classement td .lien,table .lien[data-act="club"]{display:inline-flex;align-items:center;min-height:44px}
+.gz-nav button{min-height:44px}
+/* fin de gazette : préparer le prochain match */
+.gz-preparer{display:block;width:100%;margin:12px 0 2px;min-height:48px;background:#1d1b18;color:#efe7d2;border:0;border-radius:4px;font-family:var(--etroit);font-weight:700;font-size:17px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+/* ligue : les résultats en lignes */
+.lg-match.l1{padding:0}
+.lg-match.l1 .lg-match-tete{min-height:48px;position:relative}
+.lg-match.l1 .lg-match-tete .m-chev{position:absolute;right:10px;font-style:normal;opacity:.6}
+.lg-match.l1 .lg-recit{padding:0 12px 10px}
+.rj-b{position:relative}.rj-b::after{content:'';position:absolute;inset:-8px}
+
+/* ===== 18/12 · ERGONOMIE, étape 2 : l'écran du match en 4 étapes repliables ===== */
+.m-etapes{display:flex;flex-direction:column;gap:8px}
+.m-etape{border:1px solid var(--trait,rgba(236,230,214,.16));border-radius:10px;background:var(--planche-haut,#17231f);color:var(--creme,#ece6d6);overflow:visible}
+.m-etape.alerte{border-color:rgba(226,75,74,.55)}
+.m-etape.ouverte{border-color:rgba(242,184,28,.6)}
+.m-et-b{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
+.m-rond{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:800 14px var(--etroit);font-style:normal;color:inherit}
+.m-rond.ok{background:#3f8f4a;border-color:#3f8f4a;color:#fff}
+.m-rond.al{background:#c0392b;border-color:#c0392b;color:#fff}
+.m-et-t{flex:1 1 auto;font:800 15px var(--etroit);letter-spacing:.07em;text-transform:uppercase}
+.m-et-v{flex:0 1 auto;font:800 15px var(--etroit);color:var(--or,#f2b81c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+
+.m-et-b .m-chev{flex:0 0 auto;opacity:.75}
+.m-et-res{margin:0;padding:0 12px 10px 50px;font-size:13.5px;line-height:1.35;color:var(--creme-sourde,#d9d2c1)}
+
+.m-et-res .lien{min-height:36px;display:inline-flex;align-items:center}
+.m-et-corps{padding:0 10px 12px;border-top:1px dashed rgba(236,230,214,.18)}
+.m-et-corps .m-cons,.m-et-corps .m-eq{padding:8px 0 0}
+.m-et-corps .m-et-al{margin:8px 0}
+.m-et-aide{margin:4px 0 0;text-align:right}
+/* ① ouvert : roue + réceptacles + main de disques dans un seul écran */
+.plan-table{display:flex;flex-direction:column}
+.plan-table .m-roue.rangee{max-width:224px;margin:0 auto}
+.plan-table .plateau{margin:2px 0 4px}
+.plan-table .slots{grid-template-columns:auto 1fr;gap:8px}
+.plan-table .slot.principal .slot-b{width:64px;height:64px}.plan-table .plateau .slot.principal .dq-r{width:58px;height:58px}
+.plan-table .slot-b{width:48px;height:48px}.plan-table .plateau .slots-mt .dq-r{width:40px;height:40px}
+.plan-table .slot small{font-size:11px;max-width:96px}
+.plan-table .pl-aide{font-size:12px;margin:4px 0 0;line-height:1.25}
+.plan-table .pl-liens{font-size:12.5px;min-height:1.25em;margin:2px 0}
+.main-dq{position:sticky;bottom:calc(128px + env(safe-area-inset-bottom));z-index:3;background:var(--planche,#101a17);border:1px solid rgba(236,230,214,.18);border-radius:12px;padding:4px 4px 2px;box-shadow:0 -6px 16px rgba(0,0,0,.45)}
+.dq-onglets{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.dq-onglets::-webkit-scrollbar{display:none}
+.dq-on{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid rgba(236,230,214,.25);background:rgba(0,0,0,.25);color:inherit;font:700 12.5px var(--etroit);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.dq-on i{width:10px;height:10px;border-radius:50%;background:var(--dc)}
+.dq-on.on{border-color:var(--dc);box-shadow:inset 0 0 0 1px var(--dc)}
+.dq-strip{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 4px;scrollbar-width:thin}
+.dq-strip .dq-fam{flex:0 0 auto;margin:0;padding:3px 4px 2px;scroll-snap-align:start;border-left-width:3px}
+.dq-strip .fam-t{font-size:10px;margin:0 0 1px}
+.dq-strip .dq-ligne{flex-wrap:nowrap;gap:2px}
+.dq-strip .disque{width:62px;touch-action:pan-x}
+.dq-strip .disque small{font-size:10.5px;white-space:nowrap;max-width:62px;overflow:hidden;text-overflow:ellipsis}
+.dq-strip .disque i{display:none}
+.dq-strip .dq-r,.plateau .dq-strip .dq-r{width:50px;height:50px}
+/* les flèches de la roue : seulement celles du disque posé, et celles du disque tenu ou survolé */
+.m-roue .mr-f.n{display:none}
+.m-roue.survol .mr-f:not(.tv):not(.tr){display:none}
+.m-roue .mr-f.tv{display:inline;stroke:#9fd36b}.m-roue .mr-f.tr{display:inline;stroke:#f09595}
+/* l'affiche et l'éclaireur sur papier (la matière de la gazette) */
+.m-papier{margin:4px 12px 10px;padding:8px 10px 2px;background:#efe7d2;color:#1d1b18;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.m-papier .bloc{margin:0;padding:0}
+.m-pap-k{display:flex;justify-content:space-between;margin:0 0 6px;padding-bottom:3px;border-bottom:3px double #1d1b18;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:#1d1b18}
+.m-papier .m-aff,.m-papier .panneau,.m-papier details.m-ecl{background:transparent;border:0;border-radius:0;box-shadow:none;color:#1d1b18}
+.m-papier .m-aff{padding:2px 0 6px;min-height:44px}
+.m-papier .m-aff-t b{color:#1d1b18}
+.m-papier small,.m-papier .note,.m-papier .m-aff-t small,.m-papier .m-aff-s{color:#4a4033}
+.m-papier .t,.m-papier .m-eclaireur .m-ecl summary .t{color:#7a1f12}
+.m-papier .m-eclaireur .m-ecl{padding:6px 0;margin:0;border-top:1px solid #c9bb98}
+.m-papier .m-eclaireur .m-ecl summary::before{color:#7a1f12}
+.m-papier .fp-v{color:#2f6b2f}.m-papier .fp-r{color:#9b2a1c}
+.m-papier .lien{color:#7a1f12}
+.m-papier .m-chev{color:#1d1b18}
+.m-papier p,.m-papier li,.m-papier b,.m-papier span:not(.m-aff-rev){color:inherit}
+.m-papier .m-sac{color:#1d1b18;border-color:#8a7a5a;background:#e3d8bd}
+
+/* ===== 18/12 · ERGONOMIE, étape 3 : la boîte aux lettres ===== */
+.cr-ic{position:relative;color:var(--creme,#efe6d6)}
+.cr-ic .cr-n,.cr-ligne .cr-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c0392b;color:#fff;font:800 12px/20px var(--etroit);text-align:center;box-sizing:border-box}
+.m-courrier{padding-top:6px;padding-bottom:4px}
+.cr-ligne{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 40px 6px 8px;background:#efe7d2;color:#1d1b18;border:0;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.35);text-align:left;cursor:pointer;font-family:Alegreya,Georgia,serif;font-size:16px;line-height:1.25}
+.cr-ligne img{width:34px;height:34px;border-radius:50%;flex:0 0 34px}
+.cr-ligne .cr-t{flex:1 1 auto}
+.cr-ligne .cr-n{position:absolute;top:50%;right:10px;transform:translateY(-50%);height:24px;min-width:24px;line-height:24px;border-radius:12px;font-size:13px}
+.cr-ligne .cr-ouvrir{position:absolute;right:14px;font-size:22px;color:#4a4033}
+.cr-ligne.action{box-shadow:0 3px 0 rgba(0,0,0,.35),inset 4px 0 0 #9b2a1c}
+.m-coach{margin:8px 14px 2px;text-align:center}.m-coach .coach{min-height:44px}
+.courrier-voile{align-items:flex-start}
+/* 21/12 : la boîte aux lettres SANS papier (nettoyage) : la mise en page seule ici ; les couleurs viennent du thème (--fond, --planche, --creme, --or…),
+   plus bas « 18/12 (Juju) : pas de papier hors de la gazette ». Avant : des règles « papier » (encre #1d1b18 sur crème) restaient dessous et
+   ressortaient dès qu'une règle du thème manquait (défi de la saison illisible, 21/12). */
+.courrier{position:relative;width:100%;max-width:512px;min-height:100%;margin:0 auto;box-shadow:0 0 30px rgba(0,0,0,.6)}
+.cr-barre{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0f1a1d;color:#efe7d2;border-bottom:3px solid var(--or,#f2b81c)}
+.cr-wb{font:400 20px var(--titre);color:#f2b81c}
+.cr-bt{flex:1;line-height:1.1}.cr-bt b{display:block;font:800 15px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#efe7d2}.cr-bt small{font:600 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#cfc6b0}
+.cr-barre .fermer-x{position:static;width:44px;height:44px;border-radius:50%;border:1px solid rgba(239,231,210,.4);background:transparent;color:#efe7d2;font-size:24px}
+.cr-papier{padding:14px 14px 24px}
+.cr-titre{margin:0;text-align:center;font:700 28px Alegreya,Georgia,serif;text-transform:none;letter-spacing:0}
+.cr-k{display:flex;justify-content:space-between;margin:6px 0 12px;padding-top:4px;border-top:3px double;font:800 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase}
+.cr-item{margin:0 0 12px;padding:10px 12px;border-radius:4px}
+.cr-item.lu{opacity:.72}
+.cr-rub{margin:0 0 6px;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase}
+.cr-tampon{display:inline-block;margin-left:6px;padding:1px 6px;border:2px solid;transform:rotate(-3deg);font-size:11px}
+.cr-corps{font-size:15.5px;line-height:1.35}
+.cr-corps .carnet-l{list-style:none;margin:0;padding:0}
+.cr-corps .carnet-l li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--trait);background:none}
+.cr-corps .carnet-l li:last-child{border-bottom:0}
+.cr-vide,.cr-pied{text-align:center;font-size:14px}
+.cr-corps .carnet-defi{background:rgba(232,184,78,.07);border-left-color:var(--or)}
+.cr-corps .carnet-defi b,.cr-corps h2,.cr-corps h3,.cr-corps .panneau .duel{color:var(--or)}
+.cr-corps .carnet-defi span{color:var(--creme)}.cr-corps .carnet-defi small{color:var(--creme-sourde)}.cr-corps .carnet-defi.ok b{color:var(--txt-bon,#7fc97f)}
+.cr-corps .panneau .rev-titre{color:#ff8a78}
+html .m-et-corps .m-tj{background:#1d1b18;color:#efe7d2;border-color:#3a342c}
+/* ===== 18/12 · ERGONOMIE, étape 4 : le registre des pronostics ===== */
+.registre-b{font-size:14px}
+.reg-exp{margin:6px 0;padding:8px 10px;border-left:3px solid var(--or,#f2b81c);background:rgba(0,0,0,.18)}
+.reg-sum{margin:6px 0}
+table.registre{width:100%;border-collapse:collapse;margin:6px 0}
+table.registre th{text-align:left;font:800 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;padding:4px 2px;border-bottom:1px solid var(--trait)}
+table.registre td{padding:5px 2px;border-bottom:1px dotted var(--trait);vertical-align:top}
+.reg-t{margin:10px 0 4px}
+.reg-der{list-style:none;margin:0;padding:0}
+.reg-der li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-bottom:1px dotted var(--trait)}
+.reg-der .reg-r{grid-column:1/-1;font-weight:700}
+.reg-der .reg-r.v{color:#8fd18f}.reg-der .reg-r.d{color:#f09595}
+/* 18/12 (Juju) : l'Entraînement dit qui joue (titulaire, banc, réserve), dans cet ordre, mêmes teintes que la composition */
+.e-grp{display:flex;align-items:baseline;gap:8px;margin:10px 0 2px;padding:3px 8px;border-radius:6px;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase}
+.e-grp:first-child{margin-top:0}
+.e-grp small{font-size:12px;opacity:.85}
+.e-grp.r-tit{background:rgba(70,140,70,.22)}.e-grp.r-banc{background:rgba(160,120,40,.2)}.e-grp.r-res{background:rgba(80,80,140,.28)}.e-grp.r-soins{background:rgba(160,50,40,.25)}.e-grp.r-hors,.e-grp.r-abs{background:rgba(120,120,120,.2)}
+.e-role{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font:700 10.5px var(--etroit);letter-spacing:.04em;text-transform:uppercase;vertical-align:2px;color:#fff;white-space:nowrap}
+.e-role.r-tit{background:#2f6f38}.e-role.r-banc{background:#7a5a1c}.e-role.r-res{background:#45457a}.e-role.r-soins{background:#8c2f25}.e-role.r-hors,.e-role.r-abs{background:#555}
+.e-compacte .e-c1 .e-nom{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.e-compacte .e-c1 .e-nom .e-role{margin:2px 0 0}
+.e-j.g-res,.e-j.g-hors{opacity:.92}
+
+/* 18/12 (Juju) : pas de papier hors de la gazette — l'affiche du match et la boîte aux lettres reprennent le style des autres panneaux */
+.m-papier{background:linear-gradient(180deg,var(--planche-haut),var(--planche));color:var(--creme);border:1px solid var(--trait);border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 0 rgba(0,0,0,.25)}
+.m-papier .m-aff,.m-papier .panneau,.m-papier details.m-ecl{color:var(--creme)}
+.m-papier .m-aff-t b,.m-papier .m-chev,.m-papier p,.m-papier li,.m-papier b,.m-papier span:not(.m-aff-rev){color:var(--creme)}
+.m-papier small,.m-papier .note,.m-papier .m-aff-t small,.m-papier .m-aff-s{color:var(--creme-sourde)}
+.m-papier .t,.m-papier .m-eclaireur .m-ecl summary .t,.m-papier .m-eclaireur .m-ecl summary::before,.m-papier .lien{color:var(--or)}
+.m-papier .m-eclaireur .m-ecl{border-top:1px solid var(--trait)}
+.m-papier .fp-v{color:var(--txt-bon,#7fd17f)}.m-papier .fp-r{color:var(--txt-mal,#ff8a7a)}
+.m-papier .m-sac{color:var(--creme);border-color:var(--trait);background:var(--planche)}
+.cr-ligne{background:linear-gradient(180deg,var(--planche-haut),var(--planche));color:var(--creme);border:1px solid var(--trait)}
+.cr-ligne .cr-ouvrir{color:var(--creme-sourde)}
+.courrier-voile .courrier{background:var(--fond,#121a1c);color:var(--creme)}
+.courrier-voile .courrier h2,.courrier-voile .courrier .cr-corps b{color:var(--or)}
+.courrier-voile .courrier .cr-corps span:not([class]),.courrier-voile .courrier .cr-corps span.t{color:var(--creme)}
+.cr-vide,.cr-pied{color:var(--creme-sourde);font-family:inherit}
+.cr-titre,.cr-k{color:var(--creme)}
+.cr-k{border-top-color:var(--trait)}
+.cr-item{background:linear-gradient(180deg,var(--planche-haut),var(--planche));border:1px solid var(--trait);color:var(--creme);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.cr-item.action{border-color:#c0392b}
+.cr-rub,.cr-tampon{color:var(--or)}.cr-tampon{border-color:#c0392b;color:#ff8a7a}
+.cr-corps,.cr-corps .pas-ligne,.cr-corps .cr-p,.cr-corps p,.cr-corps li,.cr-corps span,.cr-corps small,.cr-corps label{color:var(--creme);font-family:inherit}
+.cr-corps .note,.cr-corps small{color:var(--creme-sourde)}
+.cr-corps .fp-v{color:var(--txt-bon,#7fd17f)}.cr-corps .fp-r{color:var(--txt-mal,#ff8a7a)}
+.cr-corps .lien{color:var(--or)}
+.cr-corps .panneau{background:rgba(0,0,0,.18)}
+html .courrier-voile .courrier .cr-corps h2,html .courrier-voile .courrier .cr-corps h3{color:var(--or)}
+/* 18/12 (Juju, retouches) : les boutons du courrier et de l'affiche redeviennent des boutons du jeu (la taverne : on voit sur quoi on clique et ce qui est choisi) */
+.courrier-voile{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cr-corps .panneau{background:rgba(0,0,0,.22);color:var(--creme)}
+.cr-corps button,.cr-corps button span,.cr-corps button small,.cr-corps button b,.m-papier button span:not(.m-aff-rev),.m-papier button small,.m-papier button b{color:inherit}
+.cr-corps .discret,.cr-corps .seg button{min-height:44px}
+.cr-corps .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.cr-corps .seg button small{font-size:11.5px;opacity:.85;text-transform:none;letter-spacing:0}
+.seg.tv-c button[aria-pressed="true"],.tv-pari .seg button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--or),inset 0 -3px 0 rgba(0,0,0,.25)}
+.seg.tv-c button,.tv-pari .seg button{position:relative}
+.seg.tv-c button[aria-pressed="true"]::before,.tv-pari .seg button[aria-pressed="true"]::before{content:"✓";position:absolute;top:2px;left:5px;font-size:12px;font-weight:900}
+.seg.tv-c button[aria-pressed="true"] small{opacity:1}
+/* 18/12 (retouches, point 2) : le courrier plus léger — une icône de couleur par rubrique, pas de cadre dans le cadre, pas de titre en double, la trace « Fait : … » */
+.cr-emo{display:inline-block;margin-right:6px;font-size:15px;letter-spacing:0;vertical-align:-1px}
+.cr-corps .bloc{margin:0;padding:0}
+.cr-corps .bloc>h2:first-child,.cr-corps details.taverne>summary{display:none}
+.cr-corps .panneau{background:none;border:0;box-shadow:none;padding:0}
+.cr-sous+.cr-sous{margin-top:10px;padding-top:8px;border-top:1px dotted var(--trait)}
+.cr-srub{margin:0 0 4px;font:800 11.5px var(--etroit);letter-spacing:.07em;text-transform:uppercase;color:var(--creme-sourde)}
+.cr-corps .cr-aide{margin:0 0 6px;font-size:13.5px;color:var(--creme-sourde)}
+.cr-corps .carnet-l li.fait{display:block;margin:0 0 6px;padding:7px 10px;border:1px solid #3f8f4a;border-radius:6px;background:rgba(63,143,74,.18)}
+.cr-corps .carnet-l li.fait b{color:#9be29f}
+.cr-corps .rev-titre,.cr-corps .panneau.rancunes:not([class*=" riv"])>b:first-child{display:none}
+.cr-corps .raisons{margin:0;padding-left:18px}
+/* 18/12 (Juju) : la composition de dernière minute, dans l'étape ② du match — vignettes à glisser comme les disques du plan */
+.mc{margin:2px 0 0;touch-action:pan-y}
+.mc-aide{margin:0 0 6px;font-size:13px;line-height:1.3;color:var(--creme-sourde)}
+.mc.mc-pris .mc-aide{color:var(--or)}
+.mc-z{margin:0 0 6px;padding:4px 6px 6px;border-radius:8px;background:rgba(0,0,0,.18);border:1px solid var(--trait)}
+.mc-jeu{background:rgba(70,140,70,.16);border-color:rgba(110,180,110,.35)}.mc-banc{background:rgba(160,120,40,.14)}.mc-reserve{background:rgba(80,80,140,.2)}
+.mc-zt{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 4px;font:800 11.5px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--creme)}
+.mc-zt b{font-weight:800;color:var(--creme-sourde)}
+.mc-r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mc-v,.mc-vide{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:62px;padding:3px 2px 6px;border-radius:7px;border:1px solid var(--trait);background:rgba(0,0,0,.28);color:var(--creme);font:inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.mc-vide{justify-content:center;border:1.5px dashed var(--trait);background:transparent;color:var(--creme-sourde);font-size:20px;cursor:pointer;touch-action:auto}
+.mc-img{display:block;width:34px;height:34px;padding:2px;border-radius:50%;background:var(--cad,#6d6358)}
+.mc-img img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;pointer-events:none}
+.mc-po{margin-top:2px;font:800 10.5px var(--etroit);letter-spacing:.04em;line-height:1}
+.mc-n{position:absolute;top:2px;right:3px;font:800 11px var(--etroit);color:var(--creme);text-shadow:0 1px 2px #000}
+.mc-fo{position:absolute;left:0;bottom:0;height:3px;border-radius:0 2px 0 0;background:#6dbb5a}.mc-fo.m{background:#d9b030}.mc-fo.f{background:#d6503c}
+.mc-v.auto{border-style:dashed;opacity:.85}
+.mc-v.sel{border-color:var(--or);box-shadow:0 0 0 2px var(--or),0 0 14px rgba(242,184,28,.55);transform:translateY(-2px)}
+.mc.mc-pris .mc-v:not(.sel),.mc.mc-pris .mc-vide{border-color:rgba(242,184,28,.55)}
+.mc-v.souleve{opacity:.3}
+.mc-v.aspire,.mc-vide.aspire{transform:scale(1.1);border-color:var(--or)!important;box-shadow:0 0 0 3px rgba(242,184,28,.4),0 0 18px rgba(242,184,28,.7);transition:transform .12s ease}
+.mc-fantome{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;box-shadow:0 14px 24px rgba(0,0,0,.6),0 0 0 2px var(--or);background:var(--planche,#1d2a2c);will-change:transform}
+.mc-fantome.retour{transition:transform .26s cubic-bezier(.2,.9,.3,1.15)}
+.mc-v.bouge{animation:mcClac .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes mcClac{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.mc-abs{margin:2px 2px 4px;font-size:12.5px;color:var(--creme-sourde)}
+.mc-b{margin-top:6px}.mc-b .discret{min-height:44px}
+@media (prefers-reduced-motion:reduce){.mc-v.bouge{animation:none}.mc-v.aspire,.mc-vide.aspire{transform:none}}
+.mc-vide.large{grid-column:1/-1;min-height:44px;font-size:12.5px;font-family:inherit}
+.mc-auto{position:absolute;top:26px;left:1px;padding:0 3px;border-radius:3px;background:rgba(0,0,0,.6);font:700 9px var(--etroit);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--or)}
+.mc-v.auto{border:1.5px dashed var(--or);opacity:.9}
+/* 19/12 (navigation en 5 onglets) : Match · Effectif · Gazette · Ligue · Club, une petite icône de couleur par onglet ; l'onglet choisi a sa pastille pleine */
+nav.onglets.nav5 button{min-height:58px;justify-content:center;gap:2px;position:relative}
+nav.onglets.nav5 .o-ico{position:relative;display:grid;place-items:center;width:42px;height:28px;border-radius:14px;transition:background .15s}
+nav.onglets.nav5 .o-ico svg{width:22px;height:22px;color:var(--ic)}
+nav.onglets.nav5 .o-match{--ic:#ff8a4c}
+nav.onglets.nav5 .o-effectif{--ic:#6ad38a}
+nav.onglets.nav5 .o-gazette{--ic:#efe2b8}
+nav.onglets.nav5 .o-ligue{--ic:#f5c84a}
+nav.onglets.nav5 .o-club{--ic:#7cb8ff}
+nav.onglets.nav5 button[aria-current="page"] .o-ico{background:var(--ic)}
+nav.onglets.nav5 button[aria-current="page"] .o-ico svg{color:#16110c}
+nav.onglets.nav5 .o-pt{position:absolute;top:-2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e8402f;border:2px solid #170f09}
+.sous.sous-eff button{font-size:13.5px}
+.lg-club .lg-bandeau{margin-top:8px}
+nav.onglets.nav5 button.nouveau::after{display:none} /* 19/12 : dans la barre à 5 onglets, un point rouge sur l'icône suffit */
+/* 21/12 : la maîtrise des plans (jauge sous les disques, « Mon répertoire ») */
+.dq-m{display:block;width:44px;height:5px;margin-top:1px;border-radius:3px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden}
+.dq-m .dq-mi{display:block;height:100%;background:var(--dc,#c9b48a);border-radius:3px}
+.dq-m.haut .dq-mi{background:linear-gradient(90deg,var(--dc,#c9b48a),var(--or,#f2b81c))}
+.dq-m.bas .dq-mi{opacity:.6}
+.disque.verrou .dq-m{display:none}
+.pl-liens .m{color:var(--or,#f2b81c)}
+.pl-mait{margin:2px 0 4px;font-size:12px}
+.rep .rep-l{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid rgba(243,230,204,.12)}
+.rep .rep-l:first-of-type{border-top:none}
+.rep .rep-l.rep-sous{padding:2px 0 2px 26px;border-top:none;font-size:.92em}.rep .rep-l.rep-sous .rep-d{width:22px;height:22px} /* 21/12 : les variantes jouées, sous leur famille */
+.rep .rep-d{width:34px;height:34px;flex:none;overflow:hidden;border-width:2px}
+.rep .rep-d .dq-img{width:100%;height:100%;object-fit:cover}
+.rep .rep-n{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.rep .rep-n small{opacity:.8;font-size:12px}
+.rep .rep-j{display:flex;align-items:center;gap:6px;min-width:84px;justify-content:flex-end}
+.rep .rep-j .dq-m{width:54px;height:7px}
+.rep .rep-j b{min-width:22px;text-align:right}
+/* 21/12 : variantes verrouillées par la maîtrise : la raison reste lisible sous le disque */
+.dq-strip .disque.verrou i.dq-why{display:block;font-size:10px;line-height:1.1;max-width:68px;opacity:.85}
+.pl-liens .x-solides{color:#9fe09f}.pl-liens .x-faibles{color:#f09595}
+/* 21/12 : les styles des plans (spécialisations) : la carte « Choisissez votre style » et les styles du répertoire */
+.spe-carte{margin:6px 0 10px;padding:10px;border-radius:12px;border:2px solid var(--dc,#c9b48a);background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12));box-shadow:0 0 0 1px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.35)}
+.spe-t{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.spe-t>span:nth-child(2){display:flex;flex-direction:column;line-height:1.25;flex:1}
+.spe-t b{font-size:16px;color:var(--or,#f2b81c)}
+.spe-t small{font-size:12px;opacity:.9}
+.spe-d{width:44px;height:44px;flex:none;overflow:hidden;border-width:2px}
+.spe-l .spe-d{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:6px}
+.spe-d .dq-img{width:100%;height:100%;object-fit:cover}
+.spe-os{display:flex;flex-direction:column;gap:6px}
+.spe-o{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid rgba(243,230,204,.3);background:rgba(243,230,204,.07);color:inherit;font:inherit;cursor:pointer;position:relative}
+.spe-o:hover,.spe-o:focus-visible{border-color:var(--dc,#c9b48a);background:rgba(243,230,204,.13)}
+.spe-o b{font-size:15px}
+.spe-o .spe-p{font-size:12.5px}
+.spe-o .spe-m{font-size:12.5px;opacity:.85}
+.spe-o .spe-px{position:absolute;top:7px;right:10px;font-size:12px;color:var(--or,#f2b81c)}
+.spe-o.on{border-color:var(--dc,#c9b48a);background:rgba(243,230,204,.16);cursor:default}
+.spe-rep{margin-top:10px;border-top:1px solid rgba(243,230,204,.12);padding-top:6px}
+.spe-l summary{min-height:44px;display:flex;align-items:center;gap:4px}
+.spe-tour{margin:8px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.spe-carte>.spe-t{width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;margin-bottom:0;min-height:44px}
+.spe-carte.open>.spe-t{margin-bottom:6px}
+.spe-carte .spe-ch{margin-left:auto;font-style:normal;font-size:22px;opacity:.8;transition:transform .15s}
+.spe-carte.open .spe-ch{transform:rotate(90deg)}
+.spe-exp{margin:0 0 8px;font-size:12px}
+/* 21/12 : le brassard de capitaine (C) et du vice-capitaine (VC) */
+.brassard{display:inline-block;min-width:17px;height:17px;line-height:17px;padding:0 3px;margin-right:5px;border-radius:5px;background:#d9a92b;color:#22180a;font-size:10.5px;font-weight:900;text-align:center;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);letter-spacing:0;font-style:normal}
+.brassard.vc{background:#9b8a66;color:#fff}
+.mc-img{position:relative}.mc-v .brassard{position:absolute;top:-4px;left:-5px;margin:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 2px}
+.fe-cap{margin-top:10px}.fe-cap .note{margin-bottom:6px}
+.cap-mot{font-style:italic;margin:4px 0 12px;line-height:1.45}
+html.theme-fete-noel .etat.mal,html.theme-fete-stpatrick .etat.mal{color:#f2917c} /* 21/12 : lisible sur le vert sapin (4,06 → 5,3) */
+/* 21/12 : la fenêtre d'une médaille (courrier, bandeau) : la médaille touchée en tête, puis le tableau */
 .med-une{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--or);border-radius:8px;background:rgba(242,184,28,.1)}
 .med-une .med-ico{font-size:34px}.med-une b{color:var(--or)}.med-une p{margin:2px 0}.med-une small{color:var(--creme-sourde)}
 .medaille.sel{outline:2px solid var(--or)}
 .toast-med .med-voir{all:unset;display:flex;flex-direction:column;cursor:pointer;flex:1}
+.spe-carte>div.spe-t{cursor:default} /* 21/12 : la carte toujours ouverte (Mon répertoire, courrier) n'a pas d'en-tête à toucher */
+/* 21/12 (audit de lisibilité, proposition 1) : le courrier « l'essentiel d'abord » : À décider / Cette semaine / Et aussi (replié) */
+.cr-zone{margin:0 0 14px}
+.cr-h{display:flex;align-items:center;gap:8px;margin:0 0 6px;font:800 13px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:var(--or)}
+.cr-h small{font:600 13px var(--etroit);letter-spacing:.02em;text-transform:none;color:var(--creme-sourde)}
+.cr-hn{display:inline-block;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#c0392b;color:#fff!important;font:800 13px/22px var(--etroit);text-align:center;box-sizing:border-box}
+.cr-dec .cr-item{margin-bottom:8px}
+.cr-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;margin:0 0 6px;border-radius:4px;background:linear-gradient(180deg,var(--planche-haut),var(--planche));border:1px solid var(--trait);color:var(--creme);font-size:15px;line-height:1.3;box-sizing:border-box}
+.cr-row .cr-emo{flex:0 0 auto;margin:0}
+.cr-row .cr-lt{flex:1 1 auto;min-width:0;color:var(--creme)}
+.cr-row .cr-lt b{color:var(--or)}.cr-row .cr-lt small{color:var(--creme-sourde)}
+.cr-row .cr-bt{flex:0 0 auto;display:flex;gap:6px}
+.cr-row .cr-bt .discret{min-height:40px;padding:0 12px;color:var(--creme)}
+.cr-row .cr-bt .discret.or{color:var(--or)}
+.cr-dec .cr-row{border-color:#c0392b}
+.cr-row.fait{background:none;border-style:dashed}
+.cr-row.cr-plein{display:block;padding:8px 10px}
+.cr-row.cr-plein .cr-lt{display:block}
+.cr-row.cr-plein .carnet-defi{margin:0;border:0;padding:0;background:none}
+details.cr-row{display:block;padding:0}
+details.cr-row>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;cursor:pointer;list-style:none}
+details.cr-row>summary::-webkit-details-marker,.cr-aussi>summary::-webkit-details-marker{display:none}
+details.cr-row>.cr-corps{padding:0 10px 10px}
+.cr-ch{margin-left:auto;font-style:normal;color:var(--creme-sourde)}
+details[open]>summary .cr-ch{transform:rotate(180deg)}
+.cr-aussi>summary{min-height:44px;cursor:pointer;list-style:none;border-top:1px solid var(--trait);padding-top:8px}
+.cr-aussi>summary small{flex:1 1 auto}
+.cr-aussi .cr-row{opacity:.92}
+.m-taverne{margin-top:4px}
 /* 21/12 (Juju) : derrière le match en direct, un fond neutre (rien du résultat) */
 .direct-fond{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 35%,#3a2614 0,#1c120a 60%,#0e0805 100%)}
+/* 21/12 (Juju, lisibilité du plateau) : noms de la roue lisibles, paquet « +N variantes », moins de texte autour */
+.m-roue.rangee text.mr-l{font-size:12.5px;font-weight:700}
+.disque.paquet .dq-r{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--dc) 18%,#1a1714);border:2px dashed var(--dc);border-radius:50%}
+.disque.paquet .dq-plus{font:800 17px var(--etroit);color:var(--creme,#efe6d6)}
+.disque.paquet.ouvert .dq-r{border-style:solid}
+.dq-strip .disque small{white-space:normal;max-width:64px;max-height:2.3em;overflow:hidden;line-height:1.1}
+.dq-aide{min-width:36px;justify-content:center;font-size:14px}
+.plan-table .pl-aide{font-size:11.5px;opacity:.8;margin:2px 0 0}
+.m-roue-p{font-size:13px;margin:4px 0 0}
+/* 21/12 (Juju) : l'intersaison en étapes repliables, la philosophie avant « Lancer la saison » */
+.inter-etapes{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.inter-et{padding:0;margin:0}
+.inter-et>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px;cursor:pointer;list-style:none}
+.inter-et>summary::-webkit-details-marker{display:none}
+.inter-et .ie-n{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 14px var(--etroit);border:2px solid var(--creme-sourde,#cbbf9f);color:var(--creme,#efe6d6)}
+.inter-et.a-faire .ie-n{border-color:var(--or,#f2b81c);color:var(--or,#f2b81c)}
+.inter-et .ie-t{display:flex;flex-direction:column;min-width:0}.inter-et .ie-t b{font-size:15px}.inter-et .ie-t small{font-size:12.5px;color:var(--creme-sourde,#cbbf9f)}
+.inter-et .ie-c{padding:0 12px 12px}
+.inter-et[open]>summary{border-bottom:1px dashed var(--trait,rgba(255,255,255,.15));margin-bottom:8px}
+.lm-rep{color:var(--or,#f2b81c)}
+.lg-mien-l{margin-top:6px}.ligne-marche.mien{cursor:default}

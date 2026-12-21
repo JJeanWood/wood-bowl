@@ -1,0 +1,58 @@
+1 Les Guiboles Coureur Mathieu Trois-Doigts spé 69.5 3/4 65.5 écart -4.1
+1 Les Guiboles Cogneur Frida la Têtue spé 69.5 3/4 66.1 écart -3.4
+1 Les Guiboles Passeur Rurik Pied-de-Plomb spé 69.5 3/4 67.5 écart -2.0
+1 Les pigeons fringants Coureur Zip Trois-Chaussettes spé 42.7 3/4 38.8 écart -3.9
+1 Les pigeons fringants Cogneur Corbak la Crête spé 42.7 3/4 38.9 écart -3.8
+1 Les pigeons fringants Passeur Gnaka Trois-Chaussettes spé 42.7 3/4 40.8 écart -1.9
+2 Les pigeons fringants sans passeur, remplaçant de niveau 66 : passeur 33.8 3/4 29.2 cogneur hors poste 21.6 (malus « sans passeur » actif)
+1 Les Chiens d’la Casse Coureur Ilvar Cœur-Sec spé 34.7 3/4 30.2 écart -4.5
+1 Les Chiens d’la Casse Cogneur Morvaine l'Ombrageuse spé 34.7 3/4 33.3 écart -1.4
+1 Les Chiens d’la Casse Passeur Vaelmorn le Marionnettiste spé 34.7 3/4 32.7 écart -2.0
+2 Les Chiens d’la Casse sans passeur, remplaçant de niveau 63 : passeur 15.2 3/4 11.6 cogneur hors poste 7.8 (malus « sans passeur » actif)
+1 Chaos Gringos Coureur Ylith Croc-Fendu spé 37.2 3/4 28.3 écart -8.9
+1 Chaos Gringos Cogneur Ulgo Fils-du-Vortex spé 37.2 3/4 34.1 écart -3.1
+1 Chaos Gringos Passeur Grexouille la Fripouille spé 37.2 3/4 31.7 écart -5.5
+2 Chaos Gringos sans passeur, remplaçant de niveau 53 : passeur 10.2 3/4 8.8 cogneur hors poste 3.9 (malus « sans passeur » actif)
+1 test3-Les Tanneurs de Groslard Coureur Mogra Mange-Arbitre spé 43.0 3/4 38.6 écart -4.4
+1 test3-Les Tanneurs de Groslard Cogneur Ugluk Petit-Cœur spé 43.0 3/4 38.6 écart -4.4
+1 test3-Les Tanneurs de Groslard Passeur Grasha Dent-Seule spé 43.0 3/4 39.2 écart -3.8
+2 test3-Les Tanneurs de Groslard sans passeur, remplaçant de niveau 54 : passeur 48.6 3/4 39.4 cogneur hors poste 44.1 (malus « sans passeur » actif)
+1 test3-La Cour de Sylvebrune Coureur Faëlys le Coiffé spé 63.0 3/4 56.4 écart -6.6
+1 test3-La Cour de Sylvebrune Cogneur Aelindor Peau-de-Pêche spé 63.0 3/4 59.7 écart -3.3
+1 test3-La Cour de Sylvebrune Passeur Évandra Regard-Las spé 63.0 3/4 58.1 écart -4.8
+2 test3-La Cour de Sylvebrune sans passeur, remplaçant de niveau 47 : passeur 53.0 3/4 47.8 cogneur hors poste 54.4 (malus « sans passeur » actif)
+1 test3-Les Rapineurs de Trouvase Coureur Bidule Vide-Poches spé 74.4 3/4 70.5 écart -3.9
+1 test3-Les Rapineurs de Trouvase Cogneur Snarg Écrase-Orteil spé 74.4 3/4 69.4 écart -5.0
+1 test3-Les Rapineurs de Trouvase Passeur Cradotte Demi-Portion spé 74.4 3/4 71.4 écart -3.0
+2 test3-Les Rapineurs de Trouvase sans passeur, remplaçant de niveau 42 : passeur 67.3 3/4 65.5 cogneur hors poste 70.3 (malus « sans passeur » actif)
+1 test3-Les Lames de Nuitamère Coureur Kyrnn le Rancunier spé 49.2 3/4 43.3 écart -5.9
+1 test3-Les Lames de Nuitamère Cogneur Sornetha Sourire-en-Coin spé 49.2 3/4 43.1 écart -6.1
+1 test3-Les Lames de Nuitamère Passeur Zyrael Cœur-Sec spé 49.2 3/4 43.6 écart -5.6
+2 test3-Les Lames de Nuitamère sans passeur, remplaçant de niveau 46 : passeur 34.8 3/4 28.3 cogneur hors poste 33.3 (malus « sans passeur » actif)
+1 test4-Les Tanneurs de Groslard Coureur Snarg la Tendresse spé 29.7 3/4 26.3 écart -3.4
+1 test4-Les Tanneurs de Groslard Cogneur Zogzog la Fouine spé 29.7 3/4 25.8 écart -3.9
+1 test4-Les Tanneurs de Groslard Passeur Brugdar Poing-Poli spé 29.7 3/4 27.0 écart -2.7
+2 test4-Les Tanneurs de Groslard sans passeur, remplaçant de niveau 55 : passeur 42.2 3/4 37.2 cogneur hors poste 44.4 (malus « sans passeur » actif)
+1 test4-La Cour de Sylvebrune Coureur Mirelle Peau-de-Pêche spé 38.8 3/4 32.8 écart -5.9
+1 test4-La Cour de Sylvebrune Cogneur Lorwen le Coiffé spé 38.8 3/4 34.4 écart -4.4
+1 test4-La Cour de Sylvebrune Passeur Galdor Soupir-d'Automne spé 38.8 3/4 33.8 écart -5.0
+2 test4-La Cour de Sylvebrune sans passeur, remplaçant de niveau 53 : passeur 42.0 3/4 37.2 cogneur hors poste 56.9 (malus « sans passeur » actif)
+1 test4-Les Lames de Nuitamère Coureur Kyrnn Sans-Pitié spé 38.8 3/4 32.7 écart -6.1
+1 test4-Les Lames de Nuitamère Cogneur Nyssar Rire-Jaune spé 38.8 3/4 35.0 écart -3.8
+1 test4-Les Lames de Nuitamère Passeur Malyth Cœur-Sec spé 38.8 3/4 33.8 écart -5.0
+2 test4-Les Lames de Nuitamère sans passeur, remplaçant de niveau 52 : passeur 38.9 3/4 33.0 cogneur hors poste 38.1 (malus « sans passeur » actif)
+1 test5-La Cour de Sylvebrune Coureur Célandre Mèche-Rebelle spé 51.4 3/4 44.8 écart -6.6
+1 test5-La Cour de Sylvebrune Cogneur Néryssa Peau-de-Pêche spé 51.4 3/4 46.1 écart -5.3
+1 test5-La Cour de Sylvebrune Passeur Ysandre Pas-de-Velours spé 51.4 3/4 45.6 écart -5.8
+2 test5-La Cour de Sylvebrune sans passeur, remplaçant de niveau 47 : passeur 44.2 3/4 37.3 cogneur hors poste 55.5 (malus « sans passeur » actif)
+1 test5-Les Rapineurs de Trouvase Coureur Snik Pas-Moi spé 50.3 3/4 44.1 écart -6.3
+1 test5-Les Rapineurs de Trouvase Cogneur Cradotte Sac-à-Malices spé 50.3 3/4 46.7 écart -3.6
+1 test5-Les Rapineurs de Trouvase Passeur Zip Mord-Mollet spé 50.3 3/4 46.6 écart -3.8
+2 test5-Les Rapineurs de Trouvase sans passeur, remplaçant de niveau 52 : passeur 57.8 3/4 52.7 cogneur hors poste 65.6 (malus « sans passeur » actif)
+1 test5-Les Lames de Nuitamère Coureur Zaeryn l'Éclipse spé 77.2 3/4 72.3 écart -4.8
+1 test5-Les Lames de Nuitamère Cogneur Vexara Sans-Pitié spé 77.2 3/4 74.8 écart -2.3
+1 test5-Les Lames de Nuitamère Passeur Drazel Sourire-en-Coin spé 77.2 3/4 74.5 écart -2.7
+2 test5-Les Lames de Nuitamère sans passeur, remplaçant de niveau 49 : passeur 75.0 3/4 71.1 cogneur hors poste 75.9 (malus « sans passeur » actif)
+MOYENNE 1) 3/4 − spécialiste (même joueur) : -4.3 points de victoire sur 42
+MOYENNE 2bis) clubs de la vraie ligue : 3/4 − hors poste 5.4 ; passeur − 3/4 3.2 (sur 3)
+MOYENNE 2) trou au passeur : 3/4 − hors poste -5.6 ; passeur − 3/4 4.9 ; passeur − hors poste -0.7 (sur 13)

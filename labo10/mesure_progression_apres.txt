@@ -1,0 +1,9 @@
+— SOLO (6 parties, club humain, 3 saisons)
+gains par séance (≥1) : +1 88 % · +2 11 % · +3 1 % (séances 741)
+saison 1 : note au poste +3.3 (joueurs de départ +3.3), cadres gagnés +0.5 (départ +0.5, 2 cadres ou plus : 0 %), cadre moyen Fer (1.13) → Bronze (1.63), fin : or+ 13 %, mythril 0 %
+saison 2 : note au poste +0.4 (joueurs de départ +0.4), cadres gagnés +0.0 (départ +0.0, 2 cadres ou plus : 0 %), cadre moyen Bronze (1.63) → Bronze (1.63), fin : or+ 13 %, mythril 0 %
+saison 3 : note au poste +-1.8 (joueurs de départ +-1.8), cadres gagnés +-0.1 (départ +-0.1, 2 cadres ou plus : 0 %), cadre moyen Fer (1.25) → Fer (1.13), fin : or+ 13 %, mythril 0 %
+— LIGUE (6 amis au pilote automatique)
+gains par séance (≥1) : +1 63 % · +2 33 % · +3 4 % · +4 0 % (séances 4394)
+saison 1 : note au poste +6.2 (joueurs de départ +6.2), cadres gagnés +0.7 (départ +0.7, 2 cadres ou plus : 6 %), cadre moyen Bronze (1.65) → Bronze (2.36), fin : or+ 14 %, mythril 5 %
+saison 2 : note au poste +3.2 (joueurs de départ +3.1), cadres gagnés +0.4 (départ +0.4, 2 cadres ou plus : 2 %), cadre moyen Bronze (2.36) → Argent (2.77), fin : or+ 25 %, mythril 10 %

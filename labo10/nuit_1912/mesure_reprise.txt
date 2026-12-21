@@ -1,0 +1,7 @@
+Mesure : vraie ligue « HEIN?! » (intersaison de la saison 1), 12 saisons 2 simulées par scénario (tous les amis en pilote automatique).
+Club repris : Groslard (0 po, ordinateur). Place à la fin de la saison régulière (8 clubs) :
+  resté à l'ordinateur          : moyenne 5.8  (4,4,4,4,4,6,6,7,7,8,8,8)
+  repris sans coup de pouce      : moyenne 8.0  (8,8,8,8,8,8,8,8,8,8,8,8)
+  repris avec coup de pouce      : moyenne 7.1  (4,5,6,7,7,8,8,8,8,8,8,8)
+  niveau des 10 meilleurs au départ : 64.4 → 71.0
+  dernier des amis (avec coup de pouce) : place moyenne 7.1

@@ -1,0 +1,82 @@
+
+== q2/labo_pilote.json (150 saisons 2, pilote, variante aucune, moteur /tmp/wblabo)
+club                        | rang S1 | rang S2 moyen | 1re moitié | 1er | podium | dernier | remonte | pts S2 | note titulaires fin S2 | caisse fin S2
+Les pigeons fringants       |  1.3    |  4.1          |  62 %      |  9 % |  41 %  |   6 %   |   3 %   |  20.9  |  81.7                  | 474
+Les Guiboles                |  2.3    |  2.1          |  94 %      | 44 % |  89 %  |   1 %   |  50 %   |  27.9  |  84.4                  | 322
+Les Tataneurs               |  2.4    |  3.6          |  77 %      |  7 % |  48 %  |   1 %   |  16 %   |  22.2  |  80.2                  | 402
+Les Érudits de Vifs-Poings  |  4.0    |  2.1          |  97 %      | 38 % |  90 %  |   0 %   |  90 %   |  27.7  |  84.5                  | 543
+Sylvebrune                  |  5.0    |  5.5          |  27 %      |  2 % |  11 %  |  12 %   |  27 %   |  17.2  |  83.3                  | 148
+Groslard                    |  6.3    |  6.0          |  17 %      |  0 % |   7 %  |  11 %   |  40 %   |  15.9  |  80.5                  | 130
+Les Chiens d’la Casse       |  7.2    |  6.0          |  15 %      |  1 % |   9 %  |  21 %   |  59 %   |  15.5  |  77.6                  | 397
+Chaos Gringos               |  7.6    |  6.7          |  12 %      |  0 % |   5 %  |  47 %   |  47 %   |  12.5  |  77.4                  | 479
+Entre amis seulement (6 clubs) : rang S1 → rang S2 moyen | 3 premiers des amis | 1er des amis | remonte d'au moins une place parmi les amis
+  Les pigeons fringants       1.3 → 3.6 |  45 % |   9 % |   3 %
+  Les Guiboles                2.3 → 2.0 |  91 % |  45 % |  51 %
+  Les Tataneurs               2.4 → 3.3 |  57 % |   7 % |  16 %
+  Les Érudits de Vifs-Poings  4.0 → 2.0 |  93 % |  39 % |  93 %
+  Les Chiens d’la Casse       5.4 → 4.9 |   9 % |   1 % |  43 %
+  Chaos Gringos               5.6 → 5.3 |   5 % |   0 % |  33 %
+Chiens + Chaos (7e et 8e de la saison 1) : rang S2 moyen 6.37, 1re moitié 13 %, titre 0 %
+
+== q2/main_pilote.json (200 saisons 2, pilote, variante aucune, moteur /tmp/wbmain)
+club                        | rang S1 | rang S2 moyen | 1re moitié | 1er | podium | dernier | remonte | pts S2 | note titulaires fin S2 | caisse fin S2
+Les pigeons fringants       |  1.6    |  3.3          |  81 %      |  9 % |  63 %  |   0 %   |   8 %   |  24.2  |  80.9                  | 414
+Les Tataneurs               |  2.1    |  3.9          |  67 %      |  2 % |  45 %  |   1 %   |   7 %   |  22.4  |  76.8                  | 454
+Les Guiboles                |  2.3    |  1.3          | 100 %      | 77 % |  98 %  |   0 %   |  78 %   |  32.3  |  85.3                  | 444
+Les Érudits de Vifs-Poings  |  4.0    |  2.9          |  88 %      | 11 % |  70 %  |   0 %   |  70 %   |  25.9  |  81.1                  | 469
+Sylvebrune                  |  5.1    |  7.1          |   1 %      |  0 % |   0 %  |  33 %   |   1 %   |   9.9  |  67.5                  | 36
+Groslard                    |  6.2    |  7.5          |   0 %      |  0 % |   0 %  |  61 %   |   3 %   |   8.3  |  68.7                  | 5
+Les Chiens d’la Casse       |  7.0    |  4.9          |  35 %      |  2 % |  13 %  |   2 %   |  89 %   |  18.6  |  75.0                  | 455
+Chaos Gringos               |  7.7    |  5.1          |  30 %      |  1 % |  11 %  |   5 %   |  94 %   |  17.7  |  77.6                  | 434
+Entre amis seulement (6 clubs) : rang S1 → rang S2 moyen | 3 premiers des amis | 1er des amis | remonte d'au moins une place parmi les amis
+  Les pigeons fringants       1.6 → 3.3 |  63 % |   9 % |   8 %
+  Les Tataneurs               2.1 → 3.9 |  45 % |   2 % |   7 %
+  Les Guiboles                2.3 → 1.3 |  98 % |  77 % |  78 %
+  Les Érudits de Vifs-Poings  4.0 → 2.9 |  70 % |  11 % |  70 %
+  Les Chiens d’la Casse       5.3 → 4.8 |  13 % |   2 % |  45 %
+  Chaos Gringos               5.7 → 4.9 |  11 % |   1 % |  51 %
+Chiens + Chaos (7e et 8e de la saison 1) : rang S2 moyen 5.00, 1re moitié 32 %, titre 1 %
+
+== q2/main_actif.json (200 saisons 2, actif, variante aucune, moteur /tmp/wbmain)
+club                        | rang S1 | rang S2 moyen | 1re moitié | 1er | podium | dernier | remonte | pts S2 | note titulaires fin S2 | caisse fin S2
+Les pigeons fringants       |  1.7    |  3.7          |  69 %      |  6 % |  48 %  |   0 %   |   5 %   |  23.1  |  82.4                  | 354
+Les Tataneurs               |  2.1    |  3.6          |  69 %      |  7 % |  46 %  |   0 %   |  13 %   |  23.5  |  82.8                  | 413
+Les Guiboles                |  2.2    |  1.5          |  98 %      | 70 % |  95 %  |   0 %   |  66 %   |  31.2  |  85.5                  | 419
+Les Érudits de Vifs-Poings  |  4.0    |  3.1          |  78 %      | 13 % |  65 %  |   0 %   |  65 %   |  25.4  |  82.7                  | 403
+Sylvebrune                  |  5.1    |  7.3          |   0 %      |  0 % |   0 %  |  39 %   |   1 %   |   9.2  |  67.8                  | 35
+Groslard                    |  6.1    |  7.5          |   0 %      |  0 % |   0 %  |  59 %   |   3 %   |   7.9  |  68.7                  | 5
+Les Chiens d’la Casse       |  7.0    |  4.4          |  47 %      |  3 % |  28 %  |   1 %   |  91 %   |  20.3  |  81.9                  | 412
+Chaos Gringos               |  7.8    |  4.8          |  40 %      |  3 % |  19 %  |   2 %   |  97 %   |  19.4  |  83.3                  | 340
+Entre amis seulement (6 clubs) : rang S1 → rang S2 moyen | 3 premiers des amis | 1er des amis | remonte d'au moins une place parmi les amis
+  Les pigeons fringants       1.7 → 3.7 |  48 % |   6 % |   5 %
+  Les Tataneurs               2.1 → 3.6 |  46 % |   7 % |  13 %
+  Les Guiboles                2.2 → 1.5 |  95 % |  70 % |  66 %
+  Les Érudits de Vifs-Poings  4.0 → 3.1 |  65 % |  13 % |  65 %
+  Les Chiens d’la Casse       5.2 → 4.4 |  28 % |   3 % |  53 %
+  Chaos Gringos               5.8 → 4.7 |  19 % |   3 % |  56 %
+Chiens + Chaos (7e et 8e de la saison 1) : rang S2 moyen 4.64, 1re moitié 43 %, titre 3 %
+
+== q2/labo_chineur.json (150 saisons 2, chineur, variante aucune, moteur /tmp/wblabo)
+club                        | rang S1 | rang S2 moyen | 1re moitié | 1er | podium | dernier | remonte | pts S2 | note titulaires fin S2 | caisse fin S2
+Les pigeons fringants       |  1.1    |  3.9          |  69 %      |  7 % |  45 %  |   4 %   |   1 %   |  21.7  |  81.9                  | 159
+Les Guiboles                |  2.1    |  2.2          |  92 %      | 41 % |  85 %  |   0 %   |  45 %   |  27.6  |  82.5                  | 159
+Les Tataneurs               |  2.8    |  3.5          |  75 %      | 14 % |  55 %  |   1 %   |  25 %   |  22.2  |  80.2                  | 178
+Les Érudits de Vifs-Poings  |  4.0    |  2.2          |  94 %      | 35 % |  87 %  |   0 %   |  87 %   |  27.1  |  84.4                  | 247
+Sylvebrune                  |  5.0    |  5.4          |  21 %      |  0 % |   9 %  |   7 %   |  21 %   |  17.5  |  83.3                  | 146
+Groslard                    |  6.2    |  5.9          |  17 %      |  0 % |   7 %  |  12 %   |  41 %   |  16.0  |  80.8                  | 131
+Les Chiens d’la Casse       |  7.3    |  5.7          |  28 %      |  3 % |  12 %  |  15 %   |  69 %   |  16.3  |  78.9                  | 164
+Chaos Gringos               |  7.4    |  7.3          |   4 %      |  1 % |   1 %  |  61 %   |  27 %   |  11.1  |  79.6                  | 156
+Entre amis seulement (6 clubs) : rang S1 → rang S2 moyen | 3 premiers des amis | 1er des amis | remonte d'au moins une place parmi les amis
+  Les pigeons fringants       1.1 → 3.5 |  49 % |   7 % |   1 %
+  Les Guiboles                2.1 → 2.1 |  86 % |  41 % |  45 %
+  Les Tataneurs               2.8 → 3.1 |  60 % |  14 % |  26 %
+  Les Érudits de Vifs-Poings  4.0 → 2.1 |  90 % |  35 % |  90 %
+  Chaos Gringos               5.4 → 5.6 |   1 % |   1 % |  17 %
+  Les Chiens d’la Casse       5.6 → 4.6 |  14 % |   3 % |  61 %
+Chiens + Chaos (7e et 8e de la saison 1) : rang S2 moyen 6.48, 1re moitié 16 %, titre 2 %
+
+Comparaison (Chiens + Chaos : rang S2 moyen / 1re moitié / titre ; écart de rang S2 entre le 1er et le dernier amis de S1) :
+aucune / pilote / Labo                   bas : 6.37 (entre amis 5.11, 3 premiers des amis 7 %) / 13 % / 0 %   haut (Guiboles, Pigeons, Tataneurs) : 3.25 / 78 % / 20 %   pts S2 : bas 14.0, Guiboles 27.9, note fin S2 bas 77.5 / Guiboles 84.4   (150)
+aucune / pilote / appli (main)           bas : 5.00 (entre amis 4.85, 3 premiers des amis 12 %) / 32 % / 1 %   haut (Guiboles, Pigeons, Tataneurs) : 2.82 / 82 % / 29 %   pts S2 : bas 18.1, Guiboles 32.3, note fin S2 bas 76.3 / Guiboles 85.3   (200)
+aucune / actif / appli (main)            bas : 4.64 (entre amis 4.55, 3 premiers des amis 24 %) / 43 % / 3 %   haut (Guiboles, Pigeons, Tataneurs) : 2.96 / 79 % / 27 %   pts S2 : bas 19.8, Guiboles 31.2, note fin S2 bas 82.6 / Guiboles 85.5   (200)
+aucune / chineur / Labo                  bas : 6.48 (entre amis 5.12, 3 premiers des amis 8 %) / 16 % / 2 %   haut (Guiboles, Pigeons, Tataneurs) : 3.18 / 79 % / 21 %   pts S2 : bas 13.7, Guiboles 27.6, note fin S2 bas 79.2 / Guiboles 82.5   (150)

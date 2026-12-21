@@ -1,0 +1,38 @@
+simulations 200 erreurs 0
+| Club | Équipe type fin S1 | Début S2 (après foire) | Achats à la foire | Dépensé | Place moyenne S2 | 1re moitié | Premier |
+|---|---|---|---|---|---|---|---|
+| Guiboles | 84,3 | 84,3 | 0,0 | 0 po | 1,5 | 98 % | 69 % |
+| Pigeons | 78,8 | 79,0 | 0,0 | 0 po | 4,2 | 61 % | 2 % |
+| Chiens | 75,0 | 78,0 | 0,0 | 0 po | 5,3 | 39 % | 1 % |
+| Chaos | 76,2 | 76,9 | 0,0 | 0 po | 6,2 | 21 % | 1 % |
+| Érudits | 78,3 | 79,0 | 0,0 | 0 po | 3,2 | 79 % | 22 % |
+| Tataneurs | 78,7 | 78,7 | 0,0 | 0 po | 4,6 | 49 % | 2 % |
+| Groslard (IA) | 67,8 | 76,0 | 0,0 | 0 po | 6,1 | 19 % | 1 % |
+| Sylvebrune (IA) | 69,8 | 77,3 | 0,0 | 0 po | 5,1 | 36 % | 4 % |
+champion de la Semaine du Gourdin S2 : Guiboles 42 %, Pigeons 7 %, Chiens 6 %, Chaos 4 %, Érudits 28 %, Tataneurs 7 %, Groslard (IA) 2 %, Sylvebrune (IA) 6 %
+--- avec la foire ---
+simulations 200 erreurs 0
+| Club | Équipe type fin S1 | Début S2 (après foire) | Achats à la foire | Dépensé | Place moyenne S2 | 1re moitié | Premier |
+|---|---|---|---|---|---|---|---|
+| Guiboles | 84,3 | 84,3 | 0,0 | 0 po | 1,5 | 99 % | 68 % |
+| Pigeons | 78,8 | 81,8 | 3,0 | 78 po | 4,2 | 57 % | 9 % |
+| Chiens | 75,0 | 82,6 | 3,7 | 147 po | 4,9 | 41 % | 3 % |
+| Chaos | 76,2 | 81,5 | 3,0 | 35 po | 6,1 | 20 % | 1 % |
+| Érudits | 78,3 | 80,7 | 1,1 | 21 po | 3,5 | 72 % | 14 % |
+| Tataneurs | 78,7 | 83,2 | 3,3 | 29 po | 4,1 | 64 % | 3 % |
+| Groslard (IA) | 67,8 | 75,9 | 0,0 | 0 po | 6,4 | 14 % | 1 % |
+| Sylvebrune (IA) | 69,8 | 77,2 | 0,0 | 0 po | 5,3 | 35 % | 3 % |
+champion de la Semaine du Gourdin S2 : Guiboles 45 %, Pigeons 10 %, Chiens 6 %, Érudits 27 %, Tataneurs 10 %, Groslard (IA) 1 %, Sylvebrune (IA) 2 %
+--- foire + 2 légendes au plus sur la feuille (variante mesurée, pas dans le jeu) ---
+simulations 200 erreurs 0
+| Club | Équipe type fin S1 | Début S2 (après foire) | Achats à la foire | Dépensé | Place moyenne S2 | 1re moitié | Premier |
+|---|---|---|---|---|---|---|---|
+| Guiboles | 84,3 | 84,3 | 0,0 | 0 po | 2,0 | 95 % | 46 % |
+| Pigeons | 78,8 | 81,8 | 3,0 | 78 po | 4,1 | 59 % | 10 % |
+| Chiens | 75,0 | 82,6 | 3,7 | 148 po | 5,0 | 42 % | 3 % |
+| Chaos | 76,2 | 81,5 | 2,9 | 34 po | 5,9 | 23 % | 4 % |
+| Érudits | 78,3 | 80,7 | 1,1 | 21 po | 3,2 | 77 % | 25 % |
+| Tataneurs | 78,7 | 83,2 | 3,3 | 30 po | 4,1 | 59 % | 10 % |
+| Groslard (IA) | 67,8 | 75,9 | 0,0 | 0 po | 6,5 | 13 % | 0 % |
+| Sylvebrune (IA) | 69,8 | 77,2 | 0,0 | 0 po | 5,3 | 34 % | 4 % |
+champion de la Semaine du Gourdin S2 : Guiboles 42 %, Pigeons 11 %, Chiens 8 %, Chaos 4 %, Érudits 22 %, Tataneurs 10 %, Groslard (IA) 1 %, Sylvebrune (IA) 4 %

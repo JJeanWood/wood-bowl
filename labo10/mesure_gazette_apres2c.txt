@@ -1,0 +1,81 @@
+
+=== LIGUE de 8 clubs, 3 saison(s) : la gazette de chaque ami ===
+  article         6767 phrases,   0.4 % déjà lues
+  coulisses       3650 phrases,   2.4 % déjà lues
+  rubriques       3620 phrases,   0.0 % déjà lues
+  analyse         1965 phrases,   0.4 % déjà lues
+  recits          1015 phrases,   2.4 % déjà lues
+  ailleurs         909 phrases,   0.3 % déjà lues
+  matchs           829 phrases,   2.2 % déjà lues
+  carnet           683 phrases,   2.8 % déjà lues
+  tournant         670 phrases,   4.2 % déjà lues
+  bref             642 phrases,   2.2 % déjà lues
+  breve            347 phrases,   0.0 % déjà lues
+  reliques          36 phrases,   0.0 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 451)
+  TOTAL          21133 phrases,   1.1 % déjà lues dans la saison (par lecteur)
+
+=== LIGUE : l'édition commune ===
+  commune         4049 phrases,   3.3 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 13)
+  TOTAL           4049 phrases,   3.3 % déjà lues dans la saison (par lecteur)
+
+=== SOLO, 3 saison(s) ===
+  article          597 phrases,   1.5 % déjà lues
+  coulisses        356 phrases,   0.6 % déjà lues
+  rubriques        351 phrases,   0.0 % déjà lues
+  analyse          225 phrases,   1.8 % déjà lues
+  matchs           118 phrases,   1.7 % déjà lues
+  recits           117 phrases,   0.0 % déjà lues
+  tournant          92 phrases,  14.1 % déjà lues
+  bref              61 phrases,   1.6 % déjà lues
+  ailleurs          60 phrases,   0.0 % déjà lues
+  carnet            55 phrases,   1.8 % déjà lues
+  breve             33 phrases,   0.0 % déjà lues
+  reliques           6 phrases,   0.0 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 73)
+  TOTAL           2071 phrases,   1.5 % déjà lues dans la saison (par lecteur)
+
+RÉSUMÉ : ligue (par ami) 1.1 % · édition commune 3.3 % · solo 1.5 %
+
+LES PLUS RÉPÉTÉES :
+   7  carnet | La rédaction a vérifié deux fois.
+   7  matchs | Nette victoire de # face à #
+   7  commune | # joue « Le Banc qui chante ».
+   6  commune | # joue « La Catapulte ».
+   6  coulisses | victoires de suite pour #.
+   6  commune | Coupe de la Cuillère · demi-finale
+   6  recits | # a rejoué contre # (0 sur 0).
+   6  recits | Pas encore sa meilleure forme, mais le public a chanté son nom pendant tout l'échauffement.
+   6  recits | Deuxième gifle : # bat encore # (0 – 0).
+   6  recits | Pour la revanche, il faudra repasser.
+   5  coulisses | Une victoire rapporte une prime de revanche.
+   5  tournant | Leurs états d'équipe pesaient plus que les vôtres : des titulaires du même peuple, ou qui jouent ensemble depuis longtemps, en créent (onglet Équipe).
+   5  matchs | # s'impose sans trembler
+   4  coulisses | L'horoscope de Madame Grumelle
+   4  coulisses | matchs sans défaite pour #.
+   4  coulisses | # marque le premier but de sa carrière.
+   4  coulisses | Un brin d'herbe de l'en-but a été mis sous verre.
+   4  carnet | Trois buts dans le même match : la tribune Est a trouvé un nom à #.
+   4  carnet | Avec 0 buts, # passe devant # : personne n'a marqué autant sous ce maillot.
+   4  coulisses | # a une dent contre #, qui l'a gravement blessé en saison 0.
+   4  commune | # joue « Le Verrou ».
+   4  matchs | # règle son compte de #
+   3  coulisses | # découvre la joie du premier but.
+   3  commune | Une-deux entre # et #, conclu par #.
+   3  tournant | Revoyez la composition : « Vieille rancune » vous a coûté cher (onglet Équipe).
+   3  article | # joue « Le Banc qui chante ».
+   3  commune | Finale de la Semaine du Gourdin
+   3  commune | Coupe de la Cuillère · finale
+   3  commune | Coupe de la Cuillère · petite finale
+   3  tournant | Leurs brutes faisaient hésiter vos attaquants.
+   3  coulisses | Un mot pour vos supporters ?
+   3  ailleurs | # a mis le point final, d'un geste sûr.
+   3  matchs | Courte victoire de # face à #
+   2  tournant | Vos joueurs avaient plus de souffle.
+   2  coulisses | Leur série en cours : V D V (le plus récent à droite).
+   2  bref | # a fini le match allongé : 0 match d'absence.
+   2  commune | # voit l'ouverture avant tout le monde ; # s'y engouffre.
+   2  commune | Service millimétré de #, et # n'a plus qu'à pousser la balle.
+   2  bref | # est reparti porté par deux brancardiers : 0 matchs d'absence.
+   2  commune | Nette victoire de # face à #

@@ -141,3 +141,8 @@ Notifications push : faites (LABO, `multijoueur/webpush.js`, `supabase3.sql`, `t
 - **Barnabus en happening** : joueur **mythique**, au poste de **pilier**, pour un match. Portrait ComfyUI à faire.
 - **Notifications web** (match dans 1 h, mercato qui ferme, gazette, happenings, carnet de Barnabus) : première semaine de ligue, après les clés VAPID dans Supabase.
 - **Barnabus conseiller** : bulles en mode simple et 3 conseils avant la première journée.
+
+## Labo 10/10 (17/12) — rythme et tribune (branche `l10-ligue`, détail dans `labo10/ligue.md`)
+- **Départ anticipé** (`anticipe`, `departMinH`) en heure fixe : si tous les amis valident, l'étape part plus tôt (jamais avant `departMinH` h, jamais la nuit) ; « prêt pour la journée » : la validation du mercato vaut pour le match. Traînaillon seulement en mode « dès que tout le monde a validé ».
+- **Préréglages** du commissaire : `reglages` avec `preset` = `tranquille` / `normal` / `soiree` (`PRESETS` dans serveur.js). Nouvelle ligue : « normal » + ordinateur sparring (`iaFairplay`, `iaDouce`).
+- **Tribune des coachs** (ligue.js, `tribuneApres` appelé par le serveur après chaque journée) : gestes `defi`, `defiRep`, `reagir` ; rubrique `tribune` dans les gazettes. Notifications `social` (`notifsSociales`). Test : `node multijoueur/test_tribune.js`.

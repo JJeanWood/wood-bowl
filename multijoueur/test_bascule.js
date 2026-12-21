@@ -20,7 +20,7 @@ function moteur(lire){
   const cons=lire('multijoueur/construire.js');
   const F=eval(cons.match(/const FICHIERS=(\[[^\]]*\])/)[1]),EXP=cons.match(/const EXPORTS='([^']*)'/)[1];
   const src=F.map(f=>lire(f).replace(/^'use strict';\s*/,'')).join('\n');
-  return new Function(src+'\nreturn {'+EXP+',courant,migrer:typeof migrer!=="undefined"?migrer:null,classement,G,estH};')()}
+  return new Function(src+'\nreturn {'+EXP+',courant,migrer:typeof migrer!=="undefined"?migrer:null,classement,G,estH,FAMILLE:typeof FAMILLE_V!=="undefined"?FAMILLE_V:typeof FAMILLE!=="undefined"?FAMILLE:null};')()}
 const lireNouveau=f=>fs.readFileSync(path.join(RACINE,f),'utf8');
 const lireAncien=f=>execSync('git show '+refAncien+':'+f,{cwd:RACINE,encoding:'utf8',maxBuffer:64<<20});
 const NOUVEAU=moteur(lireNouveau);
@@ -33,7 +33,7 @@ function photo(J,S){S=JSON.parse(JSON.stringify(S));J.courant(S);const out={};
       joueurs:M.joueurs.map(p=>[p.id,p.nom,p.poste,p.race,p.f,p.v,p.t,Math.round(p.forme),p.blesse||0,p.susp||0,!!p.titulaire,p.entr||null,p.sal,p.age,!!p.mort].join('|')),
       choix:JSON.stringify({t:(g.choix||{}).tactique,c:(g.choix||{}).consigne,m:(g.choix||{}).marque}),
       staff:JSON.stringify(Object.keys(M.staff||{}).map(k=>[k,M.staff[k]&&M.staff[k].nom])),
-      strat:JSON.stringify((M.strat||{}).xp||{}),sponsor:JSON.stringify(g.sponsor||null)}});
+      strat:JSON.stringify([...new Set(Object.keys((M.strat||{}).xp||{}).filter(k=>M.strat.xp[k]>0).map(k=>(NOUVEAU.FAMILLE&&NOUVEAU.FAMILLE[k])||k))].sort()), /* 21/12 : par famille (une variante rode désormais sa famille ; Lecture et Chaos : famille neutre, FAMILLE_V) */ /* 21/12 : la maîtrise des plans est volontairement recalculée à la bascule (migrerMaitrise, plafond 60) : on vérifie que les plans connus restent les mêmes */sponsor:JSON.stringify(g.sponsor||null)}});
   out.classement=J.classement(S).map(T=>T.id+':'+T.pts).join(',');out.phase=S.phase+'/'+S.srv.etape+'/'+S.srv.version+'/'+S.saison+'/'+S.jour;
   return out}
 function comparer(a,b,quand){Object.keys(a).forEach(k=>{const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);
@@ -71,8 +71,10 @@ async function etape(J,db,L,alea,opts){
   const t=await J.tick(db,now);(t||[]).forEach(r=>verifier(!r.erreur,(opts.nouveau?'nouveau':'ancien')+' code : erreur du serveur : '+r.erreur));
   return now}
 function controles(db,L,quand){const S=db.B.etats[L].etat;const trouves=[];nombresSains(S,'etat',trouves);verifier(!trouves.length,quand+' : nombre cassé '+trouves.join(', '));
-  S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire&&!p.krom).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=(/nouveau/.test(quand)?14:10)+.01 /* 19/12 : 14 places avec la réserve */,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
-    verifier(typeof T.or==='number',quand+' : caisse de '+T.nom)})}
+  S.teams.forEach(T=>{const pl=T.joueurs.filter(p=>!p.mort&&!p.pret&&!p.mercenaire&&!p.krom).reduce((s,p)=>s+(p.race==='rat'?.5:1),0);verifier(pl<=(/nouveau/.test(quand)?14:10)+.01 /* 17/12 : 14 places avec la réserve */,quand+' : effectif de '+T.nom+' trop grand ('+pl+')');
+    verifier(typeof T.or==='number',quand+' : caisse de '+T.nom);
+    /* 18/12 : avec le nouveau code, les plafonds sont relevés une fois (capV2) et ne dépassent jamais 95 pour un joueur normal */
+    if(/nouveau/.test(quand))T.joueurs.forEach(p=>{if(p.mort||p.leg||p.divin||p.mythe||p.krom||p.temp||!p.cap)return;verifier(p.capV2===1,quand+' : plafonds de '+p.nom+' relevés');['f','v','t'].forEach(k=>verifier(p.cap[k]<=Math.max(p[k],95),quand+' : plafond de '+p.nom+' ≤ 95'))})})}
 
 async function scenario(nom,arret,nAmis,graine,taille){
   const db=fausseBase(),B=db.B;let now=Date.UTC(2026,11,4,8);const alea=NOUVEAU.graine(graine);
@@ -121,8 +123,24 @@ async function fichierReel(f){
   const alea=NOUVEAU.graine(5);let now=Math.max(Date.now(),s.echeance||0);const s0=S.saison;let n=0,fin=false;
   while(!fin&&n++<200){now=await etape(NOUVEAU,db,id,alea,{now,nouveau:true});controles(db,id,'vraie ligue, nouveau code');const E=B.etats[id].etat;fin=E.saison>s0&&E.phase==='saison'&&E.jour>=3}
   const E=B.etats[id].etat;verifier(fin,'vraie ligue : la saison suivante n\'a pas été atteinte ('+E.phase+' saison '+E.saison+' jour '+E.jour+')');
-  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===1&&E.reliques.liste[0].k==='casque','vraie ligue : seul le Casque de Krom est donné à la fin de la saison 1');
-    console.log('   Casque : '+((E.reliques&&E.reliques.log||[]).slice(-1)[0]||'?'))}
+  if(s0<2){verifier(!E.artefact&&E.reliques&&E.reliques.liste.length===3&&E.reliques.liste.some(r=>r.k==='casque'),'vraie ligue : fin de saison 1, trois pièces de Krom en jeu (une par titre ; 18/12, étape 8)');
+    console.log('   Krom (nouveau code dès J13) : '+((E.reliques&&E.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
+  /* 18/12 (étape 8) : le vrai scénario. La saison 1 se finit (dernière journée + Semaine du Gourdin) avec le code de l'appli (main), PUIS la mise à jour passe à l'intersaison :
+     le Casque au premier (ancienne règle), puis une pièce au vainqueur de la Coupe du Gourdin et une au champion des playoffs (completerIntersaison). */
+  if(ANCIEN&&s0<2){const db2=fausseBase(),B2=db2.B;B2.ligues.push(Object.assign({},B.ligues[0],{etat:null}));B2.etats[id]={etat:JSON.parse(JSON.stringify(S)),rev:1};B.clubs.forEach(c=>B2.clubs.push(Object.assign({},c)));
+    if(s.pause){B2.ligues[0].phase=s.phase;B2.etats[id].etat.srv.pause=false}
+    let now2=Math.max(Date.now(),s.echeance||0),m=0;const al2=NOUVEAU.graine(6);
+    while(B2.etats[id].etat.phase!=='inter'&&m++<60){now2=await etape(ANCIEN,db2,id,al2,{now:now2,nouveau:false})}
+    const I=B2.etats[id].etat;verifier(I.phase==='inter','vraie ligue, code de l\'appli : la saison 1 se termine (phase '+I.phase+')');
+    const prem=I.po&&I.po.cl?I.po.cl[0]:null,coupe=I.coupe&&I.coupe.vainqueur?(I.teams.find(T=>T.court===I.coupe.vainqueur)||{}).id:null,champ=I.po&&I.po.fin?I.po.fin.champion:null;
+    const nom=i=>i!=null&&I.teams[i]?I.teams[i].court:'?';
+    verifier(I.reliques&&I.reliques.liste.length===1&&I.reliques.liste[0].k==='casque','code de l\'appli : le Casque seul à la fin de la saison 1');
+    now2=await etape(NOUVEAU,db2,id,al2,{now:now2,nouveau:true});const N2=B2.etats[id].etat,L2=(N2.reliques&&N2.reliques.liste)||[];const de=i=>L2.filter(r=>r.club===i).length;
+    const attendu={};[prem,coupe,champ].forEach(i=>{if(i!=null)attendu[i]=(attendu[i]||0)+1});
+    verifier(L2.length===Object.values(attendu).reduce((a,b)=>a+b,0)&&Object.entries(attendu).every(([i,n])=>de(+i)===n)&&L2.some(r=>r.k==='casque'&&r.club===prem),
+      'bascule à l\'intersaison : Casque au premier ('+nom(prem)+'), une pièce au vainqueur de la coupe ('+nom(coupe)+'), une au champion des playoffs ('+nom(champ)+') — obtenu : '+L2.map(r=>r.k+'→'+r.nom).join(', '));
+    verifier(N2.teams.some(T=>T.adjoint===2),'bascule à l\'intersaison : les entraîneurs adjoints sont posés pour la saison 2');
+    console.log('   Krom (fin de saison avec l\'appli, puis MAJ) : '+((N2.reliques&&N2.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
   console.log((erreurs?'✗ ':'✓ ')+'vraie ligue « '+(x.nom||'?')+' » : '+S.teams.filter(T=>T.humain).length+' amis, lue à l\'identique, puis '+n+' étapes jouées avec le nouveau code (jusqu\'à la saison '+E.saison+', journée '+E.jour+')');
 }
 

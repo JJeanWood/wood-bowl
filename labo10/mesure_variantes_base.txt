@@ -1,0 +1,10 @@
+Paires de clubs : Chaos Gringos-Les Tataneurs (0 %) ; Les pigeons fringants-Chaos Gringos (0 %) ; Les pigeons fringants-Les Tataneurs (0 %) ; Les Chiens d’la Casse-Groslard (1 %) ; Groslard-Sylvebrune (2 %) ; Les Chiens d’la Casse-Sylvebrune (3 %) · 80 matchs par côté et par paire (1920 par duel de plans, moitié à domicile)
+
+Force propre (contre un tirage uniforme des 7 autres plans) :
+sol 49 · contre 50 · pressing 50 · aerien 48 · mur 50 · equilibre 49 · chaos 52 · lecture 52
+
+Liens (points de celui qui contre) :
+sol>contre 55 · sol>pressing 55 · sol>chaos (joker) 55 · contre>pressing 58 · contre>aerien 61 · pressing>aerien 58 · pressing>mur 58 · aerien>sol 57 · aerien>mur 57 · mur>sol 60 · mur>contre 58 · equilibre>chaos (joker) 49 · equilibre>lecture (joker) 57 · chaos>mur (joker) 54 · chaos>lecture (joker) 61
+Liens à l'envers : equilibre>chaos
+
+Paires sans lien : sol/equilibre 51 · sol/lecture 43 · contre/equilibre 53 · contre/chaos 50 · contre/lecture 43 · pressing/equilibre 53 · pressing/chaos 50 · pressing/lecture 44 · aerien/equilibre 51 · aerien/chaos 48 · aerien/lecture 44 · mur/equilibre 53 · mur/lecture 44

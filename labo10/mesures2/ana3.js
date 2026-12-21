@@ -1,0 +1,14 @@
+const f=process.argv[2];const {M,eco}=JSON.parse(require('fs').readFileSync(f));
+const W=(s,i)=>s[i]>s[1-i]?1:s[i]==s[1-i]?.5:0;
+const agg={};const add=(k,v)=>{(agg[k]=agg[k]||[]).push(v)};
+let buts=0,bl=0,mo=0,ro=0;const sup={n:0,v:0,d:0};
+M.forEach(m=>{buts+=m.sc[0]+m.sc[1];bl+=m.bl[0]+m.bl[1];mo+=m.mo[0]+m.mo[1];ro+=m.ro;
+ [[m.a,m.ta,0],[m.b,m.tb,1]].forEach(([x,t,i])=>{if(x.nr>=4)add('race:'+x.race,W(m.sc,i));add('tac:'+t,W(m.sc,i));});
+ [[m.ca,0],[m.cb,1]].forEach(([c,i])=>add('cons:'+c,W(m.sc,i)));
+ const d=m.a.str-m.b.str;if(Math.abs(d)>=12){const i=d>0?0:1;sup.n++;if(m.sc[i]>m.sc[1-i])sup.v++;else if(m.sc[i]<m.sc[1-i])sup.d++}});
+const n=M.length;console.log('matchs',n,'buts/m',(buts/n).toFixed(2),'blessés/m',(bl/n).toFixed(2),'morts/m',(mo/n).toFixed(3),'rouges/m',(ro/n).toFixed(2));
+console.log('supérieur(>=12) n',sup.n,'gagne',(sup.v/sup.n).toFixed(2),'perd',(sup.d/sup.n).toFixed(2));
+Object.keys(agg).sort().forEach(k=>{const a=agg[k];console.log(k.padEnd(20),a.length,(a.reduce((s,x)=>s+x,0)/a.length).toFixed(3))});
+const bySeason={};eco.forEach(e=>{const b=bySeason[e.s]=bySeason[e.s]||{h:[],ia:[],iaMin:[],rang:[]};b.h.push(e.or[0]);const ia=e.or.slice(1);b.ia.push(ia.reduce((s,x)=>s+x,0)/ia.length);b.iaMin.push(Math.min(...ia));b.rang.push(e.rang0)});
+const av=a=>(a.reduce((s,x)=>s+x,0)/a.length).toFixed(0);
+Object.keys(bySeason).forEach(s=>{const b=bySeason[s];console.log('saison',s,'or humain',av(b.h),'or IA moy',av(b.ia),'IA min moy',av(b.iaMin),'rang humain',(b.rang.reduce((a,x)=>a+x,0)/b.rang.length).toFixed(1))});

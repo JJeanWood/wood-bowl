@@ -113,7 +113,7 @@ function vieillir(S){
       if(p.retraite){if(estH(T)&&!S.multi&&((p.saisons||0)>=5||p.tab||p.leg)){(S.retires=S.retires||[]).push({nom:p.nom,poste:p.poste,race:p.race,tete:p.tete,saisons:p.saisons||0,leg:!!p.leg,club:T.court,s:S.saison})}partent.push(p);return}
       p.age++;
       const a=p.age-(p.ami?3:0),rob=(p.h&&p.h.c)||57; /* LABO : les légendes des amis vieillissent plus lentement */
-      if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],99)});if(estH(T))bilanDe(T).croissances.push(p.nom)}
+      if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],Math.max(p[k],capMax(p)))});if(estH(T))bilanDe(T).croissances.push(p.nom)}
       if(a>=30&&S.loi!=='veterans'){
         const perte={};let tot=0;
         STATS.forEach(k=>{let n=ri(0,2)+(k==='v'?1:0)+(a>=32?ri(1,2):0)+(a>=34?ri(1,2):0);
@@ -175,14 +175,18 @@ function formeDuJour(p){if(!p.h||p.temp)return 1;const ampl=.02+.12*(95-p.h.r)/7
 const robMult=p=>(!p.h||p.temp)?1:1.35-.7*(p.h.c-20)/75;
 
 /* ---------- 4. Cadres de portrait ---------- */
+/* 18/12 (Juju) : la nouvelle échelle, de dizaine en dizaine (avant : 48, 56, 64, 72, 80). Le mythril est réservé aux 90 et plus. */
 const CADRES=[
   {k:'bois',  nom:'Bois',   min:0, desc:'joueur modeste à son poste'},
-  {k:'fer',   nom:'Fer',    min:48,desc:'joueur correct'},
-  {k:'bronze',nom:'Bronze', min:56,desc:'bon joueur'},
-  {k:'argent',nom:'Argent', min:64,desc:'très bon joueur'},
-  {k:'or',    nom:'Or',     min:72,desc:'parmi les meilleurs de la ligue'},
-  {k:'mythril',nom:'Mythril',min:80,desc:'un phénomène'}
+  {k:'fer',   nom:'Fer',    min:50,desc:'joueur correct'},
+  {k:'bronze',nom:'Bronze', min:60,desc:'bon joueur'},
+  {k:'argent',nom:'Argent', min:70,desc:'très bon joueur'},
+  {k:'or',    nom:'Or',     min:80,desc:'parmi les meilleurs de la ligue'},
+  {k:'mythril',nom:'Mythril',min:90,desc:'un phénomène, rarissime'}
 ];
+const minCadre=k=>(CADRES.find(c=>c.k===k)||CADRES[0]).min;
+/* la brève de la MAJ inter saison 1-2 (gazette et écran d'intersaison, une seule fois, dans les parties et ligues commencées avant) */
+const BREVE_ECHELLE="Nouvelle échelle des cadres : la Guilde des Encadreurs, lassée de voir du mythril jusque dans les vestiaires, décale tout d'une dizaine (fer dès 50, bronze 60, argent 70, or 80, mythril 90 et plus) ; vos joueurs n'ont pas baissé, c'est le plafond qui a pris de la hauteur, et eux avec.";
 const CADRES_SPE={
   leg:{nom:'Légende',desc:'joueur légendaire, unique dans tout le Wood Bowl'},
   spe:{nom:'Pierre améthyste',desc:'spécialiste : sa spécialité de peuple est au niveau Expert ou Maître. Sa valeur tient à ce talent, plus qu\'à ses notes'},
