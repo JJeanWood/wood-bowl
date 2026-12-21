@@ -105,19 +105,23 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran_draft_conseil.png', full_page=False)
         await clic('[data-l="onglet"][data-v="guide"]'); verifier('Le Wood Bowl entre amis' in await txt(), 'guide de la ligue'); await pg.screenshot(path=SORTIE + '/ecran_guide.png', full_page=True)
         await clic('[data-l="onglet"][data-v="ligue"]')
-        n = await pg.locator('.lg-carte').count(); verifier(n == 36, '36 joueurs au vivier pour 3 amis : ' + str(n))
+        nbv = lambda: pg.locator('.lg-vivier .ligne-marche, .lg-vivier .lg-carte').count()  # 21/12 : la draft en lignes, comme le mercato
+        n = await nbv(); verifier(n == 36, '36 joueurs au vivier pour 3 amis : ' + str(n))
+        verifier(await pg.locator('[data-l="filtre"][data-v="Magicien"]').count() == 0, 'pas de filtre « Magiciens » tant que les mages sont en pause')
+        async def ouvrir_ligne(i):
+            if not await pg.locator('[data-mise="%d"]' % i).count(): await clic('[data-l="lgOuvrir"][data-id="%d"]' % i)
         # --- mises de u0
         ids = await pg.evaluate("LG.L.etat.draft.vivier.slice().sort((a,b)=>valeur(b)-valeur(a)).slice(0,10).map(p=>[p.id,p.plancher])")
-        await pg.fill('[data-mise="%d"]' % ids[0][0], '1'); await clic('[data-l="miser"][data-id="%d"]' % ids[0][0])
+        await ouvrir_ligne(ids[0][0]); await pg.fill('[data-mise="%d"]' % ids[0][0], '1'); await clic('[data-l="miser"][data-id="%d"]' % ids[0][0])
         verifier('Mise trop basse' in await txt(), 'mise sous le plancher refusée'); await clic('[data-act="ok"]') if await pg.locator('[data-act="ok"]').count() else await pg.keyboard.press('Escape')
         await pg.wait_for_timeout(200)
         for i, pl in ids[:9]:
-            await pg.fill('[data-mise="%d"]' % i, str(pl + 8)); await clic('[data-l="miser"][data-id="%d"]' % i)
+            await ouvrir_ligne(i); await pg.fill('[data-mise="%d"]' % i, str(pl + 8)); await clic('[data-l="miser"][data-id="%d"]' % i)
         verifier('9 mises' in (await txt()).replace('\n', ' '), 'neuf mises comptées')
-        await clic('[data-l="retirer"][data-id="%d"]' % ids[8][0])
-        await clic('[data-l="filtre"][data-v="mises"]'); verifier(await pg.locator('.lg-carte').count() == 8, 'filtre « Mes mises »')
+        await ouvrir_ligne(ids[8][0]); await clic('[data-l="retirer"][data-id="%d"]' % ids[8][0])
+        await clic('[data-l="filtre"][data-v="mises"]'); verifier(await nbv() == 8, 'filtre « Mes mises »')
         await clic('[data-l="filtre"][data-v="tous"]'); r0 = await pg.evaluate("LG.L.etat.draft.vivier[0].race"); await pg.select_option('[data-sel="draft:race"]', r0); await pg.wait_for_timeout(200)
-        verifier(await pg.locator('.lg-carte').count() == await pg.evaluate("LG.L.etat.draft.vivier.filter(p=>p.race===%r).length" % r0), 'filtre des peuples à la draft'); await pg.select_option('[data-sel="draft:race"]', 'tous'); await pg.wait_for_timeout(200)
+        verifier(await nbv() == await pg.evaluate("LG.L.etat.draft.vivier.filter(p=>p.race===%r).length" % r0), 'filtre des peuples à la draft'); await pg.select_option('[data-sel="draft:race"]', 'tous'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=SORTIE + '/ecran3_draft.png')
         # les deux autres misent (directement dans la fausse base), puis le commissaire clôt les deux tours
         await pg.evaluate("""()=>{const S=__B.etats[LG.L.id].etat;[1,2].forEach(c=>S.draft.vivier.slice().sort(()=>Math.random()-.5).slice(0,12).forEach(p=>__B.encheres.push({ligue_id:LG.L.id,club_index:c,tour:'draft-1',joueur_id:p.id,montant:p.plancher+5})))}""")
@@ -188,7 +192,7 @@ async def main():
         await pg.evaluate("localStorage.removeItem('wb-tac')")
         # fiche d'un joueur, pronostic détaillé, observation de l'adversaire : comme en solo
         await trouver_et_cliquer('[data-act="fiche"]:visible'); verifier(await pg.locator('.fiche').count() >= 1, 'fiche du joueur'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await clic('[data-act="vue"][data-v="vestiaire"]'); await trouver_et_cliquer('[data-act="prono"]'); await pg.wait_for_timeout(1500); verifier('pronostic contre' in (await txt()).lower(), '« Comprendre et améliorer mes chances »')
+        await clic('[data-act="vue"][data-v="vestiaire"]'); await trouver_et_cliquer('[data-act="prono"]'); await pg.wait_for_timeout(1500); verifier(any(x in (await txt()).lower() for x in ('pronostic contre','vos chances contre')), '« Comprendre et améliorer mes chances »')
         await pg.screenshot(path=SORTIE + '/ecran7b_prono.png'); await clic('[data-act="fermer-prono"]')
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
             if v == 'legendes' and not await pg.locator('[data-act="vue"][data-v="legendes"]').count(): await clic('[data-act="sous"][data-v="ligue:legendes"]'); continue  # Labo : les Légendes sont dans Ligue
