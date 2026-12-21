@@ -1670,3 +1670,8 @@ const VP_DUEL_CL={pour:['votre plan contrait le leur','votre plan était taillé
   A(BP_TXT.presC,['La pression haute a payé, avec {c} en souvenir. Les jambes ont trinqué.','Vos joueurs ont étouffé la relance adverse, en récoltant {c}. Ils sont rincés.','Un pressing efficace, mais {c} et des jambes de plomb.','Les chiens ont été lâchés : {c} et une grosse fatigue au retour.']);
   A(BP_TXT.ctrEcl,['Vos contres : {n}, {b} au bout.','La riposte a fonctionné : {n}, {b}.','Patience récompensée : {n}, {b}.','Le piège à loups a claqué : {n}, {b}.']);
 })();
+/* 21/12 : le duel des plans sans contre (analyse), pour une équipe fidèle à son plan */
+(()=>{const A=(L,X)=>X.forEach(t=>{if(!L.includes(t))L.push(t)});
+  A(GZ_PLAN.tacPs,["{va} n'avait pas d'ennemi en face, mais {lb} servait mieux leur équipe.","Pas de piège ce soir : simplement, {lb} allait mieux à leurs joueurs que {va} aux vôtres.","{lb} et {va} ne se sont pas croisés ; le leur tirait juste mieux parti de leur effectif.","Aucun contre, mais {lb} collait à leurs joueurs comme un gant : avantage pour eux.","{va} a joué sans encombre, mais {lb} était mieux taillé pour leur équipe.","Ni proie ni prédateur : {lb} servait mieux les siens que {va} les vôtres."]);
+  A(GZ_PLAN.tacGs,["{va} n'avait pas d'ennemi en face, et il servait mieux votre équipe que {lb} la leur.","Pas de piège ce soir : simplement, {va} allait mieux à vos joueurs que {lb} aux leurs.","{va} et {lb} ne se sont pas croisés ; le vôtre tirait juste mieux parti de votre effectif.","Aucun contre, mais {va} collait à vos joueurs comme un gant : avantage pour vous.","{lb} a joué sans encombre, mais {va} était mieux taillé pour votre équipe.","Ni proie ni prédateur : {va} servait mieux les vôtres que {lb} les leurs."]);
+})();
