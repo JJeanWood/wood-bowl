@@ -270,6 +270,8 @@ function vueRejoindre(){
 function vueLigueOuverte(){
   const L=LG.L;if(!L)return'<section class="ecran-menu">'+retour('Ligue','accueil')+'<div class="panneau"><p style="margin:0">Chargement…</p></div></section>';
   const enJeu=!!(L.etat&&!L.etat.draft&&L.phase!=='inscriptions');
+  /* 21/12 (Juju) : une seule navigation : la saison lancée, on entre directement dans son club */
+  if(enJeu&&moiClub()&&LG.redir!==L.id+':'+L.version){LG.redir=L.id+':'+L.version;const o=LG.onglet;setTimeout(()=>{if(!enClub()&&LG.L===L&&allerClubDepuis(o))rendre()},0);return'<section class="ecran-menu">'+retour(L.nom,'accueil')+'<div class="panneau"><p style="margin:0">Ouverture de votre club…</p></div></section>'}
   /* une fois la saison lancée, le classement et le marché se trouvent dans « Mon club » (onglets du bas, comme en solo) */
   const onglets=enJeu&&moiClub()?[['club','Mon club']]:[['ligue',L.phase==='inscriptions'?'Salle d\'attente':!enJeu?'Draft':'Ligue']];
   if(enJeu)onglets.push(['matchs','Les matchs']);onglets.push(['membres','Membres']);if(estAdjoint())onglets.push(['commissaire','Commissaire']);onglets.push(['guide','Guide']);
@@ -691,6 +693,13 @@ function entrerClub(v){
   if(typeof tutoVu==='function'&&!tutoVu()&&typeof tutoAller==='function'){tutoAller(0);return}
   rendre();
 }
+/* 21/12 (Juju, lisibilité) : UNE seule navigation. Une fois la saison lancée, la ligue se vit dans « Mon club » (les 5 onglets du bas ; l'onglet Ligue
+   contient Les matchs, Membres, Commissaire, Guide). L'ancienne « coquille » ne sert plus qu'avant la saison (salle d'attente, draft). */
+const enJeuLigue=()=>{const L=LG.L;return!!(L&&L.etat&&!L.etat.draft&&L.phase!=='inscriptions')};
+function allerClubDepuis(o){const v={matchs:'lg-matchs',membres:'lg-membres',commissaire:'lg-commissaire',guide:'lg-guide'}[o];
+  entrerClub(v?'ligue':o==='gazette'?'gazette':o==='mercato'?'marche':'vestiaire');if(!enClub())return false;if(v){sous.ligue=v}return true}
+/* quitter son club : retour à « Mes ligues » (plus de coquille en double) */
+function sortirVersLigues(){sortirClub();LG.ecran='accueil';LG.id=null;LG.L=null;if(LG.uid)API.ligues(LG.uid).then(x=>{LG.ligues=x;redessiner()},()=>{})}
 function sortirClub(){S=null;partieId=null;ecran='multi';LG.ecran='ligue';LG.onglet='matchs';fiche=null;clubVu=null;offre=null;prono=false;guide=false;deuil=null;tiroir=false;pretVu=false;legVue=null;window.scrollTo(0,0)}
 /* envoie mes réglages de match au serveur (un court instant après le dernier changement) */
 function synchroniser(tout){
@@ -736,7 +745,7 @@ window.LigueSolo={
   /* 18/12 (ergonomie, étape 3) : les avis de la ligue, lus aussi dans la boîte aux lettres du club (sans ceux qui renvoient au club lui-même) */
   avis(){try{return avisLigue().filter(a=>!/^(evt|vest|sponsor|g\d)/.test(a.k))}catch(e){return[]}},
   bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
-    return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub">‹ '+esc(L.nom)+'</button><span>'
+    return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Mes ligues</button><span>'
       +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
@@ -753,7 +762,7 @@ window.LigueSolo={
   action(act,v,id,b){
     const moi=S.teams[0];
     switch(act){
-      case'titre':sortirClub();return true;
+      case'titre':sortirVersLigues();return true;
       case'jouer':informer('Le match se joue à l\'heure prévue','Vos réglages sont enregistrés. '+horaire().charAt(0).toUpperCase()+horaire().slice(1)+'.');return true;
       case'lancer':informer('La saison reprend toute seule',horaire().charAt(0).toUpperCase()+horaire().slice(1)+'.');return true;
       case'acheter':return true;
@@ -1078,7 +1087,7 @@ document.addEventListener('click',ev=>{
     case'accSuiv':if(typeof LG.accueil==='number'&&LG.accueil<ACCUEIL.length-1)LG.accueil++;else finAccueil();break;
     case'accPasser':finAccueil();break;
     case'aller':LG.ecran=v;if(v==='accueil'){LG.id=null;LG.L=null;if(LG.uid)API.ligues(LG.uid).then(x=>{LG.ligues=x;redessiner()},()=>{})}break;
-    case'onglet':if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='gazette'){const g=(LG.gazettes||[])[LG.gazettes.length-1];if(g)marquerVu('g'+g.saison+'-'+g.jour)}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break;
+    case'onglet':if(enJeuLigue()&&moiClub()&&v!=='ligue'&&!enClub()){if(allerClubDepuis(v))break}if(enClub()&&enJeuLigue()&&v!=='ligue'){allerClubDepuis(v);break} /* 21/12 : une seule navigation */if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='gazette'){const g=(LG.gazettes||[])[LG.gazettes.length-1];if(g)marquerVu('g'+g.saison+'-'+g.jour)}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break;
     case'couleur':f.couleur=v;break;
     case'peuple':f.peuple=v;break;
     case'filtre':LG.filtre=v;break;
@@ -1166,7 +1175,7 @@ document.addEventListener('click',ev=>{
       {const rsv=L.phase==='draft'&&L.etat.reglages&&L.etat.reglages.reserve||0;if(m>moi.or-rsv){informer('Mise trop haute','Vous ne pouvez pas miser plus que votre caisse'+(rsv?', réserve de '+rsv+' po mise à part ('+(moi.or-rsv)+' po)':' ('+moi.or+' po)')+'.');break}}
       if(L.phase==='draft'?effectifPlein(moi):(effectifPlein(moi)&&moi.gest&&moi.gest.attente)){informer('Effectif complet',L.phase==='draft'?'Vous avez déjà '+MAX_EFFECTIF+' joueurs.':MSG_ATTENTE);break}
       API.miser(L.id,moi.id,L.etat.encheres.tour,id,m).then(r=>{if(r.erreur)informer('Impossible',r.erreur);else{LG.mises[id]=m;delete LG.saisie[id];Son.jouer('piece')}redessiner()});return}
-    case'sortirClub':sortirClub();break;
+    case'sortirClub':sortirVersLigues();break;
     case'jour':{const r=Object.assign({jours:[1,3,5]},L.reglages||{},(L.etat&&L.etat.reglages)||{});const j=r.jours.slice(),n=Number(v),i=j.indexOf(n);if(i>=0){if(j.length<=1){informer('Il faut au moins un jour de match','');break}j.splice(i,1)}else j.push(n);faire({action:'reglages',ligue:L.id,reglages:{jours:j.sort()}});return}
     case'repousser':{const t=Math.max(Date.now()+60000,new Date(L.echeance).getTime()+Number(v)*3600000);faire({action:'reglages',ligue:L.id,reglages:{},echeance:new Date(t).toISOString()});return}
     case'fixerEch':{const e=document.querySelector('[data-ech]');const t=e&&e.value?new Date(e.value).getTime():NaN;

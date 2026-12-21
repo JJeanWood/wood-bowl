@@ -68,7 +68,9 @@ async def entrer_ligue(pg, journees=2):
     await pg.evaluate("(id)=>{localStorage.setItem('wb-accueil:'+id,'1');window.__uid='u0';Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,onglet:'ligue'});S=null;ecran='multi';rendre()}", lid)
     await pg.wait_for_timeout(500)
     await pg.locator('[data-l="ouvrir"]').first.click(); await pg.wait_for_timeout(500)
-    await pg.locator('[data-l="onglet"][data-v="club"]').first.click(); await pg.wait_for_timeout(600)
+    if not await pg.evaluate("!!(S&&S.enLigue)") and await pg.locator('[data-l="onglet"][data-v="club"]').count():  # 21/12 : la saison lancée, ouvrir la ligue entre déjà dans le club
+        await pg.locator('[data-l="onglet"][data-v="club"]').first.click()
+    await pg.wait_for_timeout(600)
     for _ in range(3):
         b = await pg.query_selector('[data-l="accPasser"]')
         if b: await b.click(); await pg.wait_for_timeout(200)

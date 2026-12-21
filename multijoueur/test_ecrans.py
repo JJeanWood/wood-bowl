@@ -1,6 +1,6 @@
 # Test des écrans de ligue dans un vrai navigateur, sans Supabase : python3 multijoueur/test_ecrans.py
 # Le serveur (multijoueur/serveur.js) tourne dans la page sur une fausse base ; trois faux amis s'inscrivent et font une draft.
-import asyncio, os, subprocess, sys, json
+import asyncio, os, subprocess, sys, json, re
 from playwright.async_api import async_playwright
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = sys.argv[1] if len(sys.argv) > 1 else '/tmp'
@@ -67,6 +67,24 @@ async def main():
             # 19/12 (navigation en 5 onglets) : le Marché est dans l'onglet Effectif → Recruter
             if (sel.endswith('[data-act="vue"][data-v="marche"]') or 'vestiaire:equipe' in sel or 'vestiaire:entr' in sel) and not await pg.locator(sel).count() and await pg.locator('nav [data-v="effectif"]').count():
                 await pg.click('nav [data-v="effectif"]'); await pg.wait_for_timeout(250)
+            # 21/12 (une seule navigation) : la saison lancée, la ligue se vit dans « Mon club » ; l'onglet Ligue du club contient Les matchs, Membres,
+            # Commissaire, Guide. Les anciens onglets de la « coquille » sont joués là (et « ‹ Mes ligues » ramène à la liste des ligues).
+            await pg.wait_for_timeout(50)
+            m = re.match(r'^\[data-l="onglet"\]\[data-v="(\w+)"\]$', sel)
+            if (sel == '[data-l="sortirClub"]' or (m and not await pg.locator(sel).count())) and await pg.evaluate("!!(S&&S.enLigue)"):
+                o = m.group(1) if m else 'matchs'
+                if o in ('matchs', 'membres', 'commissaire', 'guide'): await pg.evaluate("(o)=>{vue='ligue';sous.ligue='lg-'+o;rendre()}", o)
+                elif o == 'club': await pg.evaluate("vue='vestiaire';rendre()")
+                elif o == 'gazette': await pg.evaluate("vue='gazette';rendre()")
+                await pg.wait_for_timeout(250); return
+            if sel == '[data-l="aller"][data-v="accueil"]' and not await pg.locator(sel).count() and await pg.evaluate("!!(S&&S.enLigue)"):
+                b = await pg.query_selector('[data-l="accPasser"]')
+                if b: ACCUEIL_VU.append(1); await b.click(); await pg.wait_for_timeout(200)
+                await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150); await pg.click('[data-l="sortirClub"]', force=True); await pg.wait_for_timeout(400); return  # « ‹ Mes ligues » depuis son club
+            if m and m.group(1) == 'club' and not await pg.locator(sel).count():
+                for _ in range(10):
+                    if await pg.evaluate("!!(S&&S.enLigue)"): return
+                    await pg.wait_for_timeout(150)
             await pg.click(sel); await pg.wait_for_timeout(250)
         # --- u0 crée la ligue
         await clic('[data-act="ecran"][data-v="multi"]')
@@ -192,8 +210,18 @@ async def main():
         await pg.evaluate("localStorage.removeItem('wb-tac')")
         # fiche d'un joueur, pronostic détaillé, observation de l'adversaire : comme en solo
         await trouver_et_cliquer('[data-act="fiche"]:visible'); verifier(await pg.locator('.fiche').count() >= 1, 'fiche du joueur'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await clic('[data-act="vue"][data-v="vestiaire"]'); await trouver_et_cliquer('[data-act="prono"]'); await pg.wait_for_timeout(1500); verifier(any(x in (await txt()).lower() for x in ('pronostic contre','vos chances contre')), '« Comprendre et améliorer mes chances »')
+        await clic('[data-act="vue"][data-v="vestiaire"]'); await trouver_et_cliquer('[data-act="prono"]'); await pg.wait_for_timeout(1500); tp = (await txt()).lower(); verifier(any(x in tp for x in ('pronostic contre','vos chances contre')), '« Comprendre et améliorer mes chances »')
         await pg.screenshot(path=SORTIE + '/ecran7b_prono.png'); await clic('[data-act="fermer-prono"]')
+        # 21/12 (Juju) : la grande foire de la relève s'explique dans une petite fenêtre, une seule fois, avec un bouton vers les offres
+        await pg.evaluate("()=>{const m=LG.vue.club;m.gest=m.gest||{};const P=(LG.L.etat.teams[1]||{}).joueurs||[];const p=Object.assign({},m.joueurs[0],{id:987654,nom:'Forain Testeur',foire:true,prixP:30});m.gest.marcheP=(m.gest.marcheP||[]).concat([p]);confirmation=null;message=null;annonceFoire();rendre()}"); await pg.wait_for_timeout(300)
+        if 'voir mes offres' not in (await txt()).lower(): print('  foire :', await pg.evaluate("JSON.stringify({c:!!confirmation,m:!!message,v:!!(LG.vue&&LG.vue.club),n:((LG.vue.club.gest||{}).marcheP||[]).filter(p=>p.foire).length})"))
+        t = (await txt()).lower(); verifier('grande foire de la relève' in t and 'voir mes offres' in t, 'fenêtre de la grande foire de la relève')
+        await pg.screenshot(path=SORTIE + '/ecran_foire.png')
+        await clic('[data-act="oui"]'); await pg.wait_for_timeout(500)
+        verifier('Forain Testeur' in await txt() or await pg.locator('[data-l="mercOng"][data-v="prive"][aria-selected="true"]').count() == 1, 'la fenêtre mène aux offres privées')
+        await pg.evaluate("annonceFoire();rendre()"); await pg.wait_for_timeout(200); verifier('voir mes offres' not in (await txt()).lower(), 'la fenêtre de la foire ne revient pas')
+        await pg.evaluate("()=>{const m=LG.vue.club;m.gest.marcheP=(m.gest.marcheP||[]).filter(p=>p.id!==987654);LG.mercOng='ench'}")
+        await clic('[data-act="vue"][data-v="vestiaire"]')
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
             if v == 'legendes' and not await pg.locator('[data-act="vue"][data-v="legendes"]').count(): await clic('[data-act="sous"][data-v="ligue:legendes"]'); continue  # Labo : les Légendes sont dans Ligue
             await clic('[data-act="vue"][data-v="%s"]' % v)
@@ -238,7 +266,8 @@ async def main():
         verifier(refus in ('Effectif complet', 'Mise trop haute') or await pg.evaluate("__B.encheres.some(e=>e.tour==='mercato-1'&&e.club_index===0)"), 'mise de mercato déposée, ou refusée pour une bonne raison (%s)' % refus)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=SORTIE + '/ecran8_mercato.png')
-        await clic('[data-l="sortirClub"]'); verifier(not await solo() and 'prochain match' in (await txt()).lower(), 'retour aux écrans de la ligue')
+        verifier('mes ligues' in (await pg.locator('[data-l="sortirClub"]').first.inner_text()).lower(), '« ‹ Mes ligues » pour quitter son club (une seule navigation)')
+        await clic('[data-l="sortirClub"]'); verifier('prochain match' in (await txt()).lower(), 'Les matchs de la ligue (onglet Ligue du club)')
         # --- le créateur envoie un cadeau à son propre club, puis un joueur sur mesure
         await clic('[data-l="onglet"][data-v="commissaire"]'); verifier('Créateur' in await txt() and 'Rythme de la ligue' in await txt(), 'rythme et créateur affichés')
         # LABO : notifications dans l'appli
@@ -304,8 +333,11 @@ async def main():
         await clic('[data-l="onglet"][data-v="matchs"]')
         verifier('Prochain match' in await txt() and 'Aller à mon club' in await txt(), 'l\'étape en cours en tête de « Les matchs »')
         verifier(await pg.locator('[data-l="onglet"][data-v="gazette"]').count() == 0, 'plus d\'onglet Gazette en double')
-        await pg.evaluate("localStorage.setItem('wb-direct','1')"); await pg.evaluate("vue='vestiaire'")
-        await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(600)
+        # 21/12 (une seule navigation) : on quitte son club (« ‹ Mes ligues ») et on rouvre la ligue : on entre directement dans son club, et le match pas encore vu se rejoue
+        await pg.evaluate("localStorage.setItem('wb-direct','1');localStorage.setItem('wb-direct-vu-'+LG.id,'pas-encore-vu')")
+        await pg.click('[data-l="sortirClub"]'); await pg.wait_for_timeout(500); verifier(await pg.locator('[data-l="ouvrir"]').count() >= 1, '« ‹ Mes ligues » ramène à la liste des ligues')
+        await pg.locator('[data-l="ouvrir"]').first.click(); await pg.wait_for_timeout(1200)
+        verifier(await pg.evaluate("!!(S&&S.enLigue)"), 'la saison lancée, ouvrir la ligue mène tout droit dans son club')
         verifier(await pg.locator('.direct-voile').count() == 1, 'le dernier match pas encore vu se rejoue en direct à l\'ouverture du club')
         txt_d = await pg.locator('.direct-voile').inner_text(); print('   (direct :', 'manqué' in txt_d and 'journées manquées annoncées' or 'une seule journée', ')')
         # 21/12 (Juju) : rien du résultat derrière le direct (ni la une ni sa star, ni score, classement, caisse, médaille, deuil)
@@ -423,7 +455,7 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran_choix_vestiaire.png', full_page=True)
         await clic('[data-l="onglet"][data-v="commissaire"]'); verifier('Lancer la saison' in await txt(), 'sans nouveau club : « Lancer la saison » (pas de draft)')
         await clic('[data-l="demarrer"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(700); await pg.screenshot(path=SORTIE + '/ecran_vest_depart.png', full_page=True)
-        verifier(await pg.evaluate("LG.L.phase") == 'saison' and await pg.locator('[data-l="onglet"][data-v="club"]').count() >= 1, 'la saison commence directement, « Mon club » ouvert')
+        await pg.wait_for_timeout(500); verifier(await pg.evaluate("LG.L.phase") == 'saison' and (await solo() or await pg.locator('[data-l="onglet"][data-v="club"]').count() >= 1), 'la saison commence directement, « Mon club » ouvert')
         await clic('[data-l="aller"][data-v="accueil"]'); await pg.wait_for_timeout(300)
         await clic('[data-l="ouvrir"]:has-text("Ligue de test")'); await pg.wait_for_timeout(400); await clic('[data-l="onglet"][data-v="membres"]')
         # retour à l'accueil : la ligue est listée ; le solo marche toujours
