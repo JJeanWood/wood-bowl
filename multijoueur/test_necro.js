@@ -32,7 +32,7 @@ ok(mv.poste===victimes[0].poste&&mv.f>=victimes[0].f&&mv.v<=victimes[0].v,'même
 ok(mv.sal<=Math.max(1,Math.round(E.salaire(mv)*.6)),'salaire bas');ok(mv.fatigueMV>1,'plus de fatigue');
 if(S.evt)S.evt=null;E.G(S,T).evt=null;E.G(S,T).evtSuite=null;T.joueurs=T.joueurs.filter(p=>!p.krom);
 /* un nouveau mort après le réveil se relève tout seul */
-{const p=T.joueurs.filter(x=>!x.titulaire)[0];p.mort=true;E.jouerJournee(S);const c=S.cimetiere.find(c=>c.p.id===p.id);ok(c&&c.releve,'après le réveil, un nouveau mort se relève la nuit suivante')}
+{const p=T.joueurs.filter(x=>!x.titulaire&&!x.mort)[0]||T.joueurs.filter(x=>!x.mort).slice(-1)[0];p.mort=true; /* 21/12 : robuste si tout l'effectif valide est titulaire */E.jouerJournee(S);const c=S.cimetiere.find(c=>c.p.id===p.id);ok(c&&c.releve,'après le réveil, un nouveau mort se relève la nuit suivante')}
 const enMarche=S.marche.filter(p=>p.mortVivant);ok(enMarche.length>=nRel,'ils sont au marché (solo) : '+enMarche.length);
 {const q=enMarche.find(p=>p.mvOrigine===T.id);ok(q&&E.prixMarche(S,q)<=Math.round(q.demande/0.7*.85)+2,'rabais pour l\'ancien club')}
 /* --- ligue --- */
