@@ -133,7 +133,7 @@ async def main():
                         print('   (%s : « %s » %s ramène aux écrans de la ligue)' % (nom, x['t'] or x['a'], sel)); await assurer_club(); await pg.evaluate("(e)=>__st.restaurer(e)", e0); continue
                     if dialogue or await pg.evaluate("__st.ecran()") != e0:
                         await pg.evaluate("(e)=>__st.restaurer(e)", e0); continue
-                    etat_ordres = "(()=>{const J=S.teams[0].joueurs,f=c=>J.filter(c).map(p=>p.id);return JSON.stringify([S.choix,S.entrMode,f(p=>p.titulaire),f(p=>!p.titulaire&&!p.auBanc&&!p.reserve),f(p=>p.reserve&&!p.titulaire),f(p=>p.auBanc&&!p.titulaire&&!p.reserve).sort(),J.map(p=>p.id+'_'+p.entr).sort()])})()"
+                    etat_ordres = "(()=>{const J=S.teams[0].joueurs,f=c=>J.filter(c).map(p=>p.id);return JSON.stringify([S.choix,S.entrMode,S.teams[0].brassard,f(p=>p.titulaire).sort(),f(p=>!p.titulaire&&!p.auBanc&&!p.reserve),f(p=>p.reserve&&!p.titulaire),f(p=>p.auBanc&&!p.titulaire&&!p.reserve).sort(),J.map(p=>p.id+'_'+p.entr).sort()])})()"
                     o0 = await pg.evaluate(etat_ordres)
                     if mode == 'ligue':
                         # un rafraîchissement tombe tout de suite (moins de 350 ms : les ordres ne sont pas encore partis au serveur)
