@@ -104,6 +104,15 @@ async def main():
         apres=await pg.evaluate("JSON.stringify([S.choix.tactique,S.choix.mt||{}])+' fantômes '+document.querySelectorAll('.dq-fantome').length")
         print('lâché ailleurs :',apres)
         if not apres.startswith(avant) or not apres.endswith(' 0'): ko.append('retour')
+        # 9. (21/12, Juju) les variantes verrouillées : UN disque « +N » par famille, le détail au toucher
+        np=await pg.evaluate("document.querySelectorAll('.disque.paquet').length+'/'+document.querySelectorAll('.disque.verrou').length")
+        print('paquets / verrouillées visibles :',np)
+        if not np.endswith('/0') or np.startswith('0'): ko.append('paquet-variantes')
+        else:
+            await pg.evaluate("document.querySelector('.disque.paquet').scrollIntoView()");await pg.click('.disque.paquet');await pg.wait_for_timeout(250)
+            nv=await pg.evaluate("document.querySelectorAll('.disque.verrou').length+' '+([...document.querySelectorAll('.disque.verrou .dq-why')].map(e=>e.textContent).join(' | '))")
+            print('paquet ouvert :',nv)
+            if nv.startswith('0'): ko.append('paquet-ouvrir')
         ko.extend(ko_g);ko.extend(ko0)
         print('erreurs :',errs)
         await b.close()

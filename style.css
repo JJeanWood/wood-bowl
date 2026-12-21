@@ -3428,3 +3428,12 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .m-taverne{margin-top:4px}
 /* 21/12 (Juju) : derrière le match en direct, un fond neutre (rien du résultat) */
 .direct-fond{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 35%,#3a2614 0,#1c120a 60%,#0e0805 100%)}
+/* 21/12 (Juju, lisibilité du plateau) : noms de la roue lisibles, paquet « +N variantes », moins de texte autour */
+.m-roue.rangee text.mr-l{font-size:12.5px;font-weight:700}
+.disque.paquet .dq-r{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--dc) 18%,#1a1714);border:2px dashed var(--dc);border-radius:50%}
+.disque.paquet .dq-plus{font:800 17px var(--etroit);color:var(--creme,#efe6d6)}
+.disque.paquet.ouvert .dq-r{border-style:solid}
+.dq-strip .disque small{white-space:normal;max-width:64px;max-height:2.3em;overflow:hidden;line-height:1.1}
+.dq-aide{min-width:36px;justify-content:center;font-size:14px}
+.plan-table .pl-aide{font-size:11.5px;opacity:.8;margin:2px 0 0}
+.m-roue-p{font-size:13px;margin:4px 0 0}
