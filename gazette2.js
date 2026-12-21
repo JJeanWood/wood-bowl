@@ -1482,6 +1482,9 @@ function tnImg(S,k){const c=(typeof couleurPlan==='function'&&couleurPlan(k))||'
 const TN_ECL_MAIT={
   aveugle:['Et à force de répétitions, {N} joue les yeux fermés : un contre leur fera moins mal qu\'à d\'autres.','{N} a tellement répété sa partition qu\'il la récite par cœur : pour les contrer, il faudra un plan que vous maîtrisez.','Chez {N}, c\'est devenu une seconde nature : ils encaissent les contres mieux que personne.','Leur mécanique est huilée comme une vieille charnière : ne comptez pas sur un contre improvisé.','Les joueurs de {N} connaissent leur partition sur le bout des crampons.','On dit qu\'à {N}, on dessine ce plan-là au tableau noir sans regarder.'],
   zappe:['À force de changer de plan, {N} ne maîtrise rien à fond : un contre bien rodé leur ferait mal.','{N} papillonne d\'un plan à l\'autre : ses joueurs découvrent souvent ce qu\'on leur demande.','Chez {N}, la craie change tous les jours : rien n\'est vraiment rodé.','{N} essaie tout et ne creuse rien : leurs plans sentent encore la peinture fraîche.','Un plan différent à chaque match : {N} surprend, mais ne maîtrise rien.']};
+const TN_AUTO={
+  haut:['Vos joueurs se trouvent les yeux fermés : des mois ensemble sur le terrain, ça ne s\'invente pas.','Une passe sans regarder, un appel sans un mot : vos titulaires se connaissent par cœur.','Ce qui ne se voit pas sur le tableau noir : vos joueurs savent où est le coéquipier avant de lever la tête.','Les automatismes de votre équipe font des envieux : on dirait qu\'ils jouent ensemble depuis l\'école.'],
+  bas:['Vos joueurs se cherchent encore : à force de changer l\'équipe, personne ne sait où est l\'autre.','Des passes dans le vide, deux joueurs sur le même ballon : votre équipe manque d\'automatismes.','Une équipe neuve à chaque match, et ça se voit : vos titulaires ne se connaissent pas encore.']};
 const TN_MAIT={
   manque:['Le contre était bien vu, mais {mien} manquait de rodage : il n\'a mordu qu\'à moitié.','Bonne idée, mauvaise exécution : vos joueurs découvraient encore {mien}.','Un contre se travaille : vos joueurs n\'avaient pas encore {mien} dans les jambes.','Sur le papier, le piège était parfait ; sur l\'herbe, la craie de {mien} était encore fraîche.'],
   ilsEncaissent:['Le contre était juste, mais ils jouent {leur} les yeux fermés : ils ont tenu le choc.','Ils connaissent {leur} par cœur : votre contre a glissé dessus.','Contre une équipe aussi rodée, même un bon contre ne fait qu\'égratigner.'],
@@ -1508,7 +1511,10 @@ function tableauNoir(S,res,x,i){if(S.amicalMasque||!res||!res.tactique)return nu
           if(k>=2&&ir==='aveugle')tx+=' '+remplir(choisir(S,'tnEm',TN_ECL_MAIT.aveugle),{N:N.court,img:im});else if(nb>=3)tx+=' '+remplir(choisir(S,'tnEz',TN_ECL_MAIT.zappe),{N:N.court})}
         paras.push({k:'eclaireur',t:tx})}}}
   /* 21/12 : le rodage a pesé sur le duel des plans */
-  if(vp.mt&&TN_MAIT[vp.mt])paras.push({k:'rodage',t:R2(choisir(S,'tnM'+vp.mt,TN_MAIT[vp.mt]))});
+  if(vp.mt&&TN_MAIT[vp.mt]&&R()<.6)paras.push({k:'rodage',t:R2(choisir(S,'tnM'+vp.mt,TN_MAIT[vp.mt]))});
+  /* 21/12 : les automatismes, de temps en temps (jamais de chiffre) */
+  if(typeof autoMoy==='function'&&AUTO_K.on&&R()<.25){let m=0;try{m=autoMoy(moiT,moiT.joueurs.filter(p=>(res.joueurs[i]||[]).some(j=>j.id===p.id)))}catch(e){m=0}
+    if(m>=.7)paras.push({k:'automatismes',t:choisir(S,'tnAu',TN_AUTO.haut)});else if(m<.2&&(S.jour||0)>=4)paras.push({k:'automatismes',t:choisir(S,'tnAb',TN_AUTO.bas)})}
   /* les signatures nouvellement au carnet */
   const st=moiT.strat;let neuf=false;if(st&&Array.isArray(st.carnet)){if(!g.carnetVu)g.carnetVu=st.carnet.slice();else{const N2=st.carnet.filter(k=>!g.carnetVu.includes(k)&&(SCHEMAS[k]||ETATS_SECRETS[k]));
     N2.slice(0,2).forEach(k=>{neuf=true;paras.push({k:'signature',t:remplir(choisir(S,'tnS',TN_SIGNEW),{s:(SCHEMAS[k]||ETATS_SECRETS[k]).nom})})});g.carnetVu=st.carnet.slice()}}

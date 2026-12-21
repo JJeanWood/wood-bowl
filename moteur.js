@@ -712,6 +712,47 @@ function gagnerXp(X,mx,t0,mt,r){const K=MAITRISE_K,g=K.gain*(r>0?K.gainV:r<0?K.g
 function maitriseEstimee(S,adv){return xpDepuisHist(S,adv)}
 /* mes plans les plus maîtrisés (le répertoire), [{k, m}] */
 function repertoire(T,n){const X=(T&&T.strat&&T.strat.xp)||{};return Object.keys(X).filter(k=>TACTIQUES[k]&&X[k]>0).map(k=>({k,m:maitPct(T,k)})).sort((a,b)=>b.m-a.m).slice(0,n||3)}
+/* ---------- 21/12 (décision de Juju) : LES AUTOMATISMES (cohésion automatique) ----------
+   Pour chaque paire de joueurs d'un club, une jauge CACHÉE (T.auto['idA-idB'], en matchs joués ensemble ; privée en ligue : vuePour).
+   - Monte à chaque match officiel (apresStrat → majAutomatismes) joué ENSEMBLE sur le terrain : 1 si les deux étaient titulaires, 0,5 si l'un est entré en cours de match ;
+     ×1 pour une victoire, ×1,15 pour un nul, ×1,2 pour une défaite (on apprend plus dans la difficulté).
+   - S'érode de 2 % par match officiel du club où la paire n'a pas joué ensemble ; disparaît si l'un des deux quitte le club (ou meurt).
+   - Niveau d'une paire : 1 − exp(−x / AUTO_K.tau) ; effet : bonus attaque ET défense = 1 + AUTO_K.max × (moyenne des niveaux des paires parmi les titulaires sur le terrain).
+     Réglé par mesure (labo10/automatismes.md) : une équipe inchangée depuis ~1,5-2 saisons gagne ~+4 points de victoire par match à force égale.
+   - Rien d'affiché : une phrase de Barnabus quand une paire franchit un palier (AUTO_K.paliers), une tournure au tableau noir de temps en temps,
+     et le facteur « Les automatismes » dans la page « Pourquoi ? » quand il a pesé. */
+const AUTO_K={tau:17,max:.03,sub:.5,gain:[1.2,1.15,1],erosion:.02,xMax:60,paliers:[.5,.8],depart:.5,on:true};
+const autoCle=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const autoNiv=x=>1-Math.exp(-(x||0)/AUTO_K.tau);
+/* la moyenne des niveaux des paires parmi les joueurs P (titulaires sur le terrain, sans les stagiaires) */
+function autoMoy(T,P){const A=T&&T.auto;if(!A)return 0;const Q=(P||[]).filter(p=>p&&!p.temp);if(Q.length<2)return 0;let s=0,n=0;
+  for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length;j++){s+=autoNiv(A[autoCle(Q[i].id,Q[j].id)]);n++}return n?s/n:0}
+const autoK=(T,P)=>1+AUTO_K.max*autoMoy(T,P);
+const AUTO_BARN=[
+  (a,b)=>'Barnabus : « '+a+' et '+b+' commencent à se trouver sur le terrain. Ça ne s\'achète pas, ça. »',
+  (a,b)=>'Barnabus : « Avez-vous vu '+a+' et '+b+' ? Ils se cherchent moins, ils se trouvent. Gardez-les ensemble. »',
+  (a,b)=>'Barnabus : « '+a+' sait déjà où sera '+b+' avant même le coup de sifflet. Bon signe. »'];
+const AUTO_BARN2=[
+  (a,b)=>'Barnabus : « '+a+' et '+b+' jouent les yeux fermés. Si vous les séparez, ne venez pas pleurer. »',
+  (a,b)=>'Barnabus : « '+a+' et '+b+', c\'est de l\'horlogerie : des années de matchs ensemble, ça se voit. »',
+  (a,b)=>'Barnabus : « Entre '+a+' et '+b+', plus besoin de parler. Le vestiaire les appelle « les jumeaux ». »'];
+/* après un match officiel du club (côté k de res) */
+function majAutomatismes(S,T,res,k){if(!AUTO_K.on||!T||!res||!res.joueurs)return null;const A=T.auto||(T.auto={});
+  const vivants=new Set(T.joueurs.filter(p=>!p.mort).map(p=>p.id));Object.keys(A).forEach(c=>{const[a,b]=c.split('-').map(Number);if(!vivants.has(a)||!vivants.has(b))delete A[c]});
+  const tit=new Set(String(T.dernier||'').split(',').filter(Boolean).map(Number)),J=(res.joueurs[k]||[]).map(j=>j.id).filter(id=>vivants.has(id));
+  const sc=res.score[k],so=res.score[1-k],g=sc<so?AUTO_K.gain[0]:sc===so?AUTO_K.gain[1]:AUTO_K.gain[2];
+  const joue=new Set();const franchis=[];
+  for(let i=0;i<J.length;i++)for(let j=i+1;j<J.length;j++){const c=autoCle(J[i],J[j]);joue.add(c);const w=tit.has(J[i])&&tit.has(J[j])?1:AUTO_K.sub;
+    const n0=autoNiv(A[c]);A[c]=Math.round(Math.min(AUTO_K.xMax,(A[c]||0)+g*w)*100)/100;const n1=autoNiv(A[c]);
+    AUTO_K.paliers.forEach((pl,ip)=>{if(n0<pl&&n1>=pl)franchis.push({a:J[i],b:J[j],ip})})}
+  Object.keys(A).forEach(c=>{if(!joue.has(c)){A[c]=Math.round(A[c]*(1-AUTO_K.erosion)*100)/100;if(A[c]<.05)delete A[c]}});
+  return franchis}
+/* migration (une fois, S.autoV1) : la saison passée n'a pas gardé les compositions match par match. Estimation prudente : deux joueurs qui ont joué
+   sm_a et sm_b des N matchs de la saison ont forcément joué au moins sm_a + sm_b − N matchs ensemble ; plafonné à mi-chemin (niveau AUTO_K.depart). */
+function migrerAutomatismes(S){if(!S||!S.teams||S.autoV1)return false;S.autoV1=1;const cap=-AUTO_K.tau*Math.log(1-AUTO_K.depart);
+  S.teams.forEach(T=>{if(!T||!T.joueurs||T.auto)return;const J=T.joueurs.filter(p=>!p.mort&&!p.temp&&(p.sm||0)>0);const N=Math.max(0,...J.map(p=>p.sm||0));const A={};
+    for(let i=0;i<J.length;i++)for(let j=i+1;j<J.length;j++){const lb=(J[i].sm||0)+(J[j].sm||0)-N;if(lb>0)A[autoCle(J[i].id,J[j].id)]=Math.round(Math.min(cap,lb)*100)/100}
+    T.auto=A});return true}
 /* migration (une fois, S.maitV2) : la maîtrise de départ rejouée sur l'historique visible (saison en cours et précédente), plafonnée à MAITRISE_K.depart.
    L'ancienne expérience (st.xp, autre échelle : gains 1,5/1/0,5 et oubli par saison) est remplacée ; st.max garde le record pour les paliers. */
 function migrerMaitrise(S){if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;const cap=pctVersXp(MAITRISE_K.depart);
@@ -970,7 +1011,7 @@ function avecGraine(S,cle,f){if(!S||S.multi||R!==Math.random)return f();if(S.gra
   let h=(S.graine^Math.imul((S.saison||1)*1000+(S.jour||0)+1,0x9E3779B1))|0;for(let k=0;k<cle.length;k++)h=Math.imul(h^cle.charCodeAt(k),16777619);
   R=graine(h);try{return f()}finally{R=Math.random}}
 function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
-  const S={v:3,maitV2:1,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
+  const S={v:3,maitV2:1,autoV1:1,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
     choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null,missions:{}};
   S.entrMode='conseil'; /* LABO (15/12) : une nouvelle partie démarre avec l'entraînement conseillé */
   S._noms=new Set();
@@ -1479,6 +1520,7 @@ function notes(c,rec){
   if(plan>1&&((TACTIQUES[c.tactique]||{}).fx||{}).cerveaux)plan=1+2*(plan-1);
   let att=A/NB_TIT*1.40*comp*c.mAtt*plan*c.marqueur,def=D/NB_TIT*comp*c.mDef*plan;
   X('effectif',comp,comp);X('etats',c.mAtt,c.mDef);X('strat',plan,plan);X('marquage',c.marqueur,1);
+  {const ak=AUTO_K.on&&c.T?autoK(c.T,P):1;att*=ak;def*=ak;X('automatismes',ak,ak);c._autoK=ak} /* 21/12 : les automatismes des titulaires (AUTO_K) */
   const tc=TACTIQUES[c.tactique]||TACTIQUES.equilibre;const cp=compterPostes(P);const actif=(typeof tc.cond!=='function'||tc.cond(cp))&&!((c.planOff||0)>(c.phase||0));
   if(actif){let ta=tc.att||1,td=tc.def||1;const N=c.maitN||0,fx=tc.fx||{},ph=c.phase||0;
     /* LABO : la signature d'une tactique de base */
@@ -2185,7 +2227,7 @@ const sigm=x=>1/(1+Math.exp(-x));
 const CHANCES_ECHELLE=1.14;
 const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
-const EXPL_NOMS={talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
+const EXPL_NOMS={automatismes:'Les automatismes',talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
 /* Labo 10/10 (tour 4) : le fait du match qui explique le résultat (vu du camp i) : une expulsion, une blessure, un joueur en feu, un plan contré,
    l'arbitre, le réalisme, et à défaut le but décisif (ou l'égalisation) avec son buteur et sa minute. Jamais « le ballon a rebondi ». */
@@ -2255,6 +2297,7 @@ function expliquerMatch(S,res,i){
         return pour?(bon(i).length?'Votre composition vous donnait : '+bon(i).join(', ')+(mal(i).length?' ; mais '+mal(i).join(', ')+' vous a coûté':'')+'.':'Leur composition était déséquilibrée'+(mal(o).length?' ('+mal(o).join(', ')+')':'')+'.')
           :(mal(i).length?'Votre composition était déséquilibrée : '+mal(i).join(', ')+(bon(i).length?' (malgré '+bon(i).join(', ')+')':'')+'.':'Leur composition leur donnait : '+(bon(o).length?bon(o).join(', '):'plus que la vôtre')+'.')}
         return pour?(res.etats[i].length?'Votre composition vous donnait : '+[...new Set(res.etats[i])].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+[...new Set(res.etatsMal[o])].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+[...new Set(res.etatsMal[i])].join(', ')+'.':'Leur composition leur donnait : '+[...new Set(res.etats[o])].join(', ')+'.');
+      case'automatismes':return pour?vr(['Vos titulaires jouent ensemble depuis longtemps : ils se trouvent les yeux fermés, pas eux.','Des automatismes que l\'argent n\'achète pas : vos joueurs se connaissent par cœur.','Vos joueurs savaient où était le coéquipier avant même de lever la tête.']):vr(['Leurs titulaires jouent ensemble depuis longtemps : ils se trouvent les yeux fermés.','Ils se connaissent par cœur ; vos joueurs, eux, se cherchaient encore.','Leur équipe tourne ensemble depuis des mois : ça s\'est vu.']); /* 21/12 */
       case'strat':return pour?'Votre stratège avait vu juste sur leur consigne, et vous l\'avez suivi.':'Leur stratège avait vu juste sur votre consigne.';
       case'plan':return textePlan(S,res,i).long; /* 18/12 : le verdict unique */
       case'duel':{const vw=S.teams[i===0?res.dom:res.ext],cacheU=(S.amicalMasque||S.multi)&&estH(S.teams[i===0?res.ext:res.dom]) /* Labo 10/10 (t4) : le secret ne vaut que pour un ami, jamais pour l'ordinateur (même à l'amical) */,t=(S.amicalMasque?'plan tenu secret':nomTacPour(vw,(res.tac0||res.tactique)[i])).toLowerCase(),u=(cacheU?'plan':nomTacPour(vw,(res.tac0||res.tactique)[o])).toLowerCase(); /* Labo 10/10 : le plan d'un ami n'est jamais nommé */const fq=res.duel&&res.duel[pour?i:o],pc=Math.round((CONTRE_BONUS-1)*100*(fq>0&&fq<1?fq:1)*((res.kC||[])[pour?i:o]||1)); /* 21/12 : selon la maîtrise (kContre) */return pour?'Votre '+t+' contrait leur '+u+' : +'+pc+' % pour vous.':'Leur '+u+' contrait votre '+t+' : +'+pc+' % pour eux.'}
@@ -2304,6 +2347,7 @@ function expliquerMatch(S,res,i){
     consigne:'Une autre consigne aurait mieux équilibré votre jeu ; la barre « Vos chances » le montre avant le match.',
     marque:res.marques.some(m=>m.c===o)?'Ils ont muselé un de vos meilleurs joueurs : marquez le leur à votre tour, le duel s\'équilibre.':'Votre marquage a coûté plus qu\'il n\'a rapporté : essayez sans, ou marquez un autre joueur.',
     strat:'Un stratège plus fin aurait pu deviner leur consigne.',
+    automatismes:'Les automatismes viennent en jouant ensemble : gardez plus longtemps la même équipe titulaire.',
     rudesse:'Les coups vous ont coûté cher : gardez au moins deux remplaçants valides sur le banc, ou choisissez une consigne prudente.',
     talent:'L\'écart de talent se comble au marché et à l\'entraînement : visez les points forts du poste.'};
   const ok=c=>c==='forme'?st.formeMoy<so.formeMoy-3||st.formeMoy<60:c==='talent'?contrib[c]<-.06:c==='consigne'?contrib[c]<-.02:true;
@@ -3928,6 +3972,7 @@ function apresStrat(S,res,eqDe){
     const oublis=Object.keys(niv0).filter(t=>TACTIQUES[t]&&nivMait(st.xp[t],t)<niv0[t]);
     const quand=(S.saison||1)*100+(S.jour||0);st.der=st.der||{};[t0,mt].forEach(t=>{if(t)st.der[t]=quand});
     const cart=res.st[k].jaunes+res.st[k].expuls;st.silence=cart?0:(st.silence||0)+1;
+    const autoF=majAutomatismes(S,T,res,k)||[]; /* 21/12 : les automatismes */
     const nouveaux=[];
     [t0,t1].filter((t,i,L)=>SCHEMAS[t]&&L.indexOf(t)===i).concat(res.secrets[k]||[]).forEach(x=>{if(!st.carnet.includes(x)){st.carnet.push(x);nouveaux.push(x)}}); /* une signature entre dans l'album le jour où on la joue */
     const dec=[];
@@ -3944,6 +3989,7 @@ function apresStrat(S,res,eqDe){
       else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
     [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=nivMait(st.xp[t]||0,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
       echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'Maîtrise de « '+nom+' » : niveau « '+MAIT_NOMS[n]+' » atteint ('+maitPct(T,t)+' / 100). Mieux rodé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
+    if(autoF.length){const x=autoF.sort((u,v)=>v.ip-u.ip)[0],nm=id=>{const p=T.joueurs.find(q=>q.id===id);return p?p.nom:'?'},L=x.ip?AUTO_BARN2:AUTO_BARN;echo(g,L[(S.jour+(S.saison||1)*3+x.a)%L.length](nm(x.a),nm(x.b)))} /* 21/12 : une paire franchit un palier d'automatismes */
     oublis.forEach(t=>echo(g,'Faute d\'être joué, « '+TACTIQUES[t].nom+' » s\'oublie un peu : il redescend au niveau « '+MAIT_NOMS[nivMait(st.xp[t],t)]+' » ('+maitPct(T,t)+' / 100).')); /* 21/12 : l'oubli progressif */
     dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));
   });
@@ -4709,7 +4755,7 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
 /* 19/12 : les pièces de Krom passent aux dons et malédictions : plus de « +6 % en défense » dans le journal des pièces, pas de trace temporaire, le premier murmure du Casque */
 function migrerPieces(o){if(!o||!o.teams)return;delete o._detPieces;if(o.reliques&&Array.isArray(o.reliques.log))o.reliques.log=o.reliques.log.map(t=>typeof t==='string'?t.replace(/\s*\([^()]*% en (?:défense|attaque)[^()]*\)/g,''):t);
   if(!o.enLigue)try{murmureCasque(o)}catch(e){}}
-function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */migrerPieces(o); /* 19/12 : pièces de Krom (dons et malédictions) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */migrerMaitrise(o); /* 21/12 : maîtrise des plans 0-100, une fois (S.maitV2) */
+function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */migrerPieces(o); /* 19/12 : pièces de Krom (dons et malédictions) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */migrerMaitrise(o); /* 21/12 : maîtrise des plans 0-100, une fois (S.maitV2) */migrerAutomatismes(o); /* 21/12 : automatismes, une fois (S.autoV1) */
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
