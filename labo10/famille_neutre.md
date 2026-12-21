@@ -13,6 +13,7 @@ Aucune autre variante neutre n'est ajoutée.
 - **Relations de force propres** : `teintePlan` lit `FAMILLE`, donc la Lecture et le Chaos gardent leurs liens. L'Équilibré les bat toujours (demi-bonus). Le Chaos bat le Mur et la Lecture. La Lecture n'hérite d'aucun lien de l'Équilibré. Vérifié dans `test_variantes`.
 - **Styles propres** : chacune garde ses 9 façons (`SPE_TOURS.lecture`, `SPE_TOURS.chaos`). Ses paliers 40/80 se lisent sur la maîtrise de la famille (voir l'étape 3 : maîtrise par plan).
 - **Exécutants et connaissance des joueurs propres** : passeurs pour la Lecture, cogneurs et coureurs pour le Chaos (`EXE_K.cles`). `p.pm` est rangé par `pmCoul` : la Lecture et le Chaos gardent leur propre compteur.
+- **Le Chaos garde lui aussi ses paliers d'avant** (personne ne perd rien) : `maitrise(T,'chaos')` = le meilleur entre ses paliers propres et celui de la famille.
 - **La Lecture n'est jamais diminuée** :
   - aucun malus ;
   - `maitrise(T,'lecture')` = le meilleur des deux niveaux entre ses paliers d'avant (sa propre expérience, échelle des signatures) et le palier de la famille ;
@@ -47,12 +48,12 @@ Toutes les variantes jouées en S1 restent ouvertes.
 | | sol | contre | pressing | aérien | mur | équilibré | chaos | lecture |
 |---|---|---|---|---|---|---|---|---|
 | avant | 49 | 51 | 49 | 49 | 49 | 49 | 52 | 52 |
-| après | 50 | 51 | 49 | 49 | 50 | 49 | 49 | **52** |
+| après (1er jet) | 50 | 51 | 49 | 49 | 50 | 49 | 49 | 52 |
+| après (final) | 50 | 51 | 49 | 49 | 49 | 49 | 52 | 51 |
 
 - Tous les plans sont dans 49-52, et la Lecture ne bouge pas.
-- Le Chaos perd 3 points à maîtrise 70. Ses paliers suivent maintenant ceux d'une variante : « Maîtrisée » à 70, « Parfaite » à 85. Avant, l'échelle des signatures le mettait déjà « Parfait » à 70.
+- Premier jet : le Chaos perdait 3 points à maîtrise 70 (49), car ses paliers de variante le mettaient « Maîtrisé » là où l'échelle des signatures le mettait déjà « Parfait ». Corrigé : il garde ses paliers propres. Mesure finale (`mesure_neutre_apres.txt`) : sol 50 · contre 51 · pressing 49 · aérien 49 · mur 49 · équilibré 49 · chaos 52 · lecture 51. Tout est dans 49-52, la Lecture et le Chaos sont au même niveau qu'avant (±1 de bruit).
 - À maîtrise 90 partout (50 matchs, bruit ±1,5) : sol 49, contre 51, pressing 49, aérien 49, mur 52, équilibré 47, chaos 51, lecture 51.
-- Plus aucun lien à l'envers : equilibre>chaos 49 → 52.
 
 Fichiers : `labo10/mesure_neutre_avant.txt`, `mesure_neutre_apres.txt`, `mesure_neutre_apres90.txt`.
 

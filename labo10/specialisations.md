@@ -55,3 +55,41 @@ Rien n'est spécialisé au départ. Les couleurs déjà à 40 ou plus (plafond 6
 ## Tests
 - `multijoueur/test_specialisations.js` (dans `MAJ`) : catalogue, paliers, stage tactique (prix, maîtrise −5, redescente), aucun tirage de plus, Lecture intacte, 72 combinaisons et les variantes, effets visibles, ordinateur, intendant, geste de ligue, `vuePour`, gazette et « Pourquoi ? » sans le nom du style d'un adversaire (80 matchs).
 - `multijoueur/test_styles.py` (Playwright, ajouté à `tous_les_tests.sh`) : carte repliée puis ouverte, 3 choix ≥ 44 px, choix gratuit, style au toucher du disque, courrier, répertoire, stage tactique payé.
+
+## Un style par STRATÉGIE (Juju, 21/12, 13h07)
+Les styles se choisissent maintenant séparément pour chaque stratégie : chaque plan de base et chaque variante, Équilibré, Lecture et Chaos compris.
+Le choix se fait dans la liste de SA famille, et la Lecture et le Chaos gardent leurs propres listes.
+Exemples : Jeu au sol « Rouleau + Usure », Orchestre « Une-deux + Finition », Bélier « Tranchée + Patience ».
+
+### La maîtrise de chaque stratégie
+- `T.strat.xpPlan[id]` (record `xpPlanMax`) utilise la même courbe, les mêmes gains et le même oubli (`gagnerXpPlan`, appelé avec `gagnerXp` après chaque match officiel).
+- Elle ne compte que les matchs joués avec CE plan.
+- Jouer une variante fait monter sa maîtrise propre et celle de sa famille (`T.strat.xp`, inchangé).
+- La famille sert toujours à ouvrir les variantes à 50, aux contres et au rodage.
+- La maîtrise propre sert seulement aux paliers des styles (40 / 80), lue par `pctPlan`.
+
+### Le reste du fonctionnement
+- **Données** : `T.strat.spe[id du plan]`.
+  Les styles déjà choisis pour une couleur gardent la même clé : ils restent au plan de base de cette couleur. Une variante démarre sans style.
+- **Les fonctions** : `speDe(T,k)` lit `spe[k]`, avec les styles de `couleurSpe(k)`. `spePendantes` passe en revue les stratégies jouées, et le champ `c` vaut l'id du plan. `specialiser(S,T,id,t,style)` est le geste `specialiser` en ligue, avec `c` = id du plan.
+- **Stage tactique** : il se fait par stratégie, et c'est la maîtrise de CETTE stratégie qui baisse de 5. Le prix monte toujours avec le nombre de stages du club (saison et précédente).
+- **Ordinateur, pilote, intendant** : `speAuto(T,id,t)` choisit pour chaque stratégie, dans la liste de sa famille.
+- **Écrans** :
+  - la carte « Choisissez votre style » nomme la stratégie : « Il ne vaut que pour cette stratégie (chaque variante a le sien) » ;
+  - le toucher d'une variante affiche « maîtrise X/100 (la stratégie elle-même : Y) » ;
+  - « Mon répertoire » garde la jauge de la famille, avec « le plan seul : N » si des variantes ont été jouées ;
+  - chaque variante jouée y a une sous-ligne avec sa propre jauge et son style ;
+  - « Vos styles » liste les choix par stratégie.
+
+  Capture en 390×844 : `labo10/specialisations_par_strategie.png`.
+- **Vraie ligue** : la migration `migrerXpPlan` (une fois, `S.xpPlanV1`) part de l'historique S1, plafonnée à 60, et donne :
+  - Guiboles : Lecture 60, Équilibré 37 ;
+  - Pigeons : Nuée 58 ;
+  - Chiens : Pressing 40 ;
+  - Chaos Gringos : Chaos 48 ;
+  - Érudits : Commando 28, Bélier 27, Sol 25 ;
+  - Tataneurs : Ombres 52, Pressing 30.
+
+  Un 1er style est possible dès la reprise pour : Guiboles (Lecture), Pigeons (Nuée), Chiens (Pressing), Chaos Gringos (Chaos), Tataneurs (Ombres).
+- **Effets** : ceux de la famille, inchangés. Aucun nouvel équilibrage n'a été fait, et le 4) de `test_specialisations` le vérifie : chaque variante joue avec son propre style, sans erreur.
+- **Tests** : `test_specialisations` (styles par stratégie, paliers sur la stratégie, liste de la famille, stage par stratégie, migration), `test_styles.py` (sous-ligne de variante au répertoire).
