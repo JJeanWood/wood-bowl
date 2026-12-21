@@ -26,7 +26,9 @@ const K=ev('MAITRISE_K'),gagner=ev('gagnerXp'),pct=ev('xpVersPct'),kC=ev('kContr
 ok(kC(90,20)>kC(90,90)&&kC(90,90)>kC(50,50)&&kC(50,50)>kC(20,90),'kContre ordonné : '+[[90,20],[90,90],[50,50],[20,90]].map(a=>a.join('/')+' '+kC(...a).toFixed(2)).join(', '));
 ok(kC(100,0)<1,'jamais le contre plein de l\'ancien jeu');ok(hors(0)<1&&hors(100)>1&&Math.abs(hors(50)-1)<1e-9&&hors(100)-1<=.02,'hors contre modeste : '+hors(0).toFixed(3)+' … '+hors(100).toFixed(3));
 /* la famille : une signature profite d'une partie de la maîtrise de sa couleur */
-{const T={strat:{xp:{pressing:16}}};ok(maitPct(T,'curee')===Math.round(K.famille*pct(16)),'la Curée hérite de 40 % du Pressing ('+maitPct(T,'curee')+')');ok(ev('maitrise')(T,'curee')===0,'mais pas ses paliers')}
+/* 21/12 : une variante (signature colorée) a la maîtrise de sa couleur, et ses paliers la suivent */
+{const T={strat:{xp:{pressing:16}}};ok(maitPct(T,'curee')===pct(16),'la Curée a la maîtrise du Pressing ('+maitPct(T,'curee')+')');ok(ev('maitrise')(T,'curee')===3,'et ses paliers suivent la couleur (85 : Parfaite)');
+  const X={},M={};gagner(X,M,'curee',null,0);ok(X.pressing>0,'jouer la Curée fait progresser le Pressing')}
 /* 5) dans le match : res.kC suit kContre ; le verdict garde des mots, jamais de chiffre de maîtrise */
 {const S=ev('nouvellePartie')('FC Test','nain');ok(S.maitV2===1,'partie neuve : déjà au nouveau système');const A=S.teams[0],B=S.teams[1];ev('choisirTitulaires')(B);
   A.strat={xp:{pressing:ev('pctVersXp')(90)},max:{},carnet:[],vus:[],dec:{},silence:0};B.strat={xp:{aerien:ev('pctVersXp')(20)},max:{},carnet:[],vus:[],dec:{},silence:0};

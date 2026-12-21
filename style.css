@@ -3366,3 +3366,5 @@ nav.onglets.nav5 button.nouveau::after{display:none} /* 19/12 : dans la barre à
 .rep .rep-j{display:flex;align-items:center;gap:6px;min-width:84px;justify-content:flex-end}
 .rep .rep-j .dq-m{width:54px;height:7px}
 .rep .rep-j b{min-width:22px;text-align:right}
+/* 21/12 : variantes verrouillées par la maîtrise : la raison reste lisible sous le disque */
+.dq-strip .disque.verrou i.dq-why{display:block;font-size:10px;line-height:1.1;max-width:68px;opacity:.85}

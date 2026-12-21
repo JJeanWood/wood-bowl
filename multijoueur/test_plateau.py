@@ -69,6 +69,7 @@ async def main():
         # 5. glisser le disque « mur » sur le rond gris de la roue : choisi pour le coup d'envoi, rangé dans le rond
         async def glisse(sel_a,sel_b,n=14):
             for _ in range(10):  # le dessin peut être en cours (après une étincelle) : on attend que les deux éléments soient là
+                await pg.evaluate("s=>{const e=document.querySelector(s);if(e){const d=e.closest('.disque')||e;const st=d.closest('.dq-strip');if(st){const r=d.getBoundingClientRect(),q=st.getBoundingClientRect();st.scrollLeft+=r.left-q.left-20}}}",sel_a)  # 21/12 : la main de disques est plus longue (variantes verrouillées) : on amène le disque à l'écran
                 ea=await pg.query_selector(sel_a);eb=await pg.query_selector(sel_b);a=ea and await ea.bounding_box();z=eb and await eb.bounding_box()
                 if a and z: break
                 await pg.wait_for_timeout(200)

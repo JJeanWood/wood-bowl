@@ -16,6 +16,7 @@ const cand=[];for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++)cand.push(
 cand.sort((u,v)=>u[2]-v[2]);const used={},PAIRES=[];for(const c of cand){if(PAIRES.length>=6)break;if((used[c[0]]||0)>=2||(used[c[1]]||0)>=2)continue;used[c[0]]=(used[c[0]]||0)+1;used[c[1]]=(used[c[1]]||0)+1;PAIRES.push(c)}
 const SCH=ev('SCHEMAS');ev('SCHEMA_IDS').forEach(k=>{SCH[k].test=()=>true});
 if(process.env.MAIT){const xp=+process.env.MAIT;S0.teams.forEach(t=>{const st=t.strat||(t.strat={xp:{},max:{},carnet:[],vus:[],dec:{},silence:0});ev('SCHEMA_IDS').forEach(k=>{st.xp[k]=xp})})} /* MAIT=6 : signatures « Maîtrisées » pour tous les clubs */
+if(process.env.MAITALL){const xp=ev('pctVersXp')(+process.env.MAITALL);S0.teams.forEach(t=>{const st=t.strat||(t.strat={xp:{},max:{},carnet:[],vus:[],dec:{},silence:0});st.xp={};['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'].forEach(k=>{st.xp[k]=xp});st.max={}})} /* 21/12 : même maîtrise (en %) pour tous les plans des deux clubs ; les variantes prennent celle de leur couleur */
 const JS=JSON.stringify(S0);const fb=ev('forceBat');
 const base=t=>({consigne:'normal',pot:false,marque:null,marqueur:null,plan:1,tactique:t,mt:null,pression:false,ordres:{},contrats:[],gadgets:[],charge:null,bonus:null});
 let seed=1;
@@ -38,4 +39,4 @@ out.push('\nPaires sans lien : '+PL.flatMap((a,i)=>PL.slice(i+1).filter(b=>!fb(a
 if(AVEC_SIG){out.push('\nSignatures (condition supposée remplie) contre les 8 plans, et liens propres :');const sig=ev('SCHEMA_IDS').filter(k=>!PL.includes(k)&&ev('TACTIQUES')[k]&&(!process.env.SIGS||process.env.SIGS.split(',').includes(k)));
   sig.forEach(k=>{let s=0,lp=[],lm=[];PL.forEach(b=>{const v=duel(k,b,Math.max(4,N>>2));s+=v;const f=fb(k,b),g=fb(b,k);if(f>0)lp.push(b+' '+pc(v));if(g>0)lm.push(b+' '+pc(v))});out.push(k+' '+pc(s/PL.length)+'  (bat : '+lp.join(', ')+' ; craint : '+lm.join(', ')+')')})}
 console.log=log;console.log(out.join('\n'));
-if(!process.env.SIGSEUL)fs.writeFileSync('/tmp/mesure_plans.json',JSON.stringify({M,force}));
+try{if(!process.env.SIGSEUL)fs.writeFileSync('/tmp/mesure_plans.json',JSON.stringify({M}))}catch(e){}
