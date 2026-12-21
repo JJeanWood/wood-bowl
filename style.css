@@ -3369,3 +3369,8 @@ nav.onglets.nav5 button.nouveau::after{display:none} /* 19/12 : dans la barre à
 /* 21/12 : variantes verrouillées par la maîtrise : la raison reste lisible sous le disque */
 .dq-strip .disque.verrou i.dq-why{display:block;font-size:10px;line-height:1.1;max-width:68px;opacity:.85}
 .pl-liens .x-solides{color:#9fe09f}.pl-liens .x-faibles{color:#f09595}
+/* 21/12 (Juju) : le défi de la saison dans le courrier était écrit sombre sur fond sombre (reste du style papier) */
+html .courrier .cr-corps .carnet-defi{background:rgba(232,184,78,.07);color:var(--creme);border-left-color:var(--or)}
+html .courrier .cr-corps .carnet-defi b{color:var(--or)}html .courrier .cr-corps .carnet-defi span{color:var(--creme)}
+html .courrier .cr-corps .carnet-defi small{color:var(--creme-sourde)}html .courrier .cr-corps .carnet-defi.ok b{color:var(--txt-bon,#7fc97f)}
+html .courrier .cr-corps .lien{color:var(--or)}html .courrier .cr-corps .note{color:var(--creme-sourde)}
