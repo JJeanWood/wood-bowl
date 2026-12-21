@@ -22,9 +22,10 @@ function ligue(reg,seed){E.setR(E.graine(seed||41));const L=E.nouvelleLigue({nom
 {const L=ligue({marcheQuotidien:true});E.jouerJournee(L);ok(L.marche.length>0&&E.fenetreMercato(L)==='quotidien','marché quotidien réglé : ouvert à chaque journée')}
 {const L=ligue({jourGM:3});ok(E.jourGrandMercato(L)===3,'journée du grand mercato réglée (3)');for(let k=0;k<3;k++)E.jouerJournee(L);ok(E.estGrandMercato(L)&&L.marche.length>=12,'grand mercato après la journée 3')}
 /* --- le niveau ancré --- */
-{const L=ligue({marcheQuotidien:true},77);E.jouerJournee(L);const A=L.refMarche;ok(A&&A.s===1&&A.Cogneur>30,'niveau de référence ancré au début de la saison 1 ('+(A&&A.tous)+')');
-  const avant=moy(L.marche.map(p=>E.notePoste(p)));
-  E.humains(L).forEach(T=>T.joueurs.forEach(p=>{p.f+=12;p.v+=12;p.t+=12}));E.jouerJournee(L);const apres=moy(L.marche.map(p=>E.notePoste(p)));
+{let avant=0,apres=0;const NS=4; /* 21/12 : moyenne sur 4 ligues (un seul marché, c'est surtout du tirage) */
+  let L,A;for(let g=NS-1;g>=0;g--){L=ligue({marcheQuotidien:true},77+g);E.jouerJournee(L);A=L.refMarche;if(g===0)ok(A&&A.s===1&&A.Cogneur>30,'niveau de référence ancré au début de la saison 1 ('+(A&&A.tous)+')');
+  avant+=moy(L.marche.map(p=>E.notePoste(p)))/NS;
+  E.humains(L).forEach(T=>T.joueurs.forEach(p=>{p.f+=12;p.v+=12;p.t+=12}));E.jouerJournee(L);apres+=moy(L.marche.map(p=>E.notePoste(p)))/NS}
   ok(Math.abs(apres-avant)<=6,'la ligue progresse de 12 points, le marché ne suit pas (écart dû au tirage seulement, 19/12 : marché plus dispersé depuis que la pépite suit l\'échelle) ('+avant.toFixed(1)+' → '+apres.toFixed(1)+')');
   /* 19/12 (cap à long terme) : l'échelle monte de ECHELLE_K.pas par saison, jusqu'à ECHELLE_K.plafond, puis ne bouge plus (avant : +1,5 par saison sans fin) */
   const K=E.ECHELLE_K,s=L.saison;L.saison=s+2;ok(Math.abs(E.refMarchePoste(L,'Cogneur')-(A.Cogneur+Math.min(K.plafond,A.tous+2*K.pas)-A.tous))<.01,'+'+K.pas+' par saison');
