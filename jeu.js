@@ -3185,7 +3185,7 @@ function vueVestiaire(){
   else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1(),F=feuilleDeMatch();h+=carteAujourdhui(F,(F.match(/<li class="alerte/g)||[]).length,(F.match(/<li class="conseil/g)||[]).length)+cj+(cj?'':bulleSimple('match'))+ongletMatch()}
   else if(sous.vestiaire==='equipe')h+=bulleSimple('equipe')+ongletEquipe()+blocCohesion();
   else h+=bulleSimple('entr')+ongletEntr();
-  if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(sous.vestiaire==='match')?0:(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(nA?'<button class="alertes-jouer" data-act="coach" data-v="vite">⚠ '+pl(nA,'point à régler','points à régler')+' · le coach s\'en charge</button>':'')+'<button class="gros jouer-p" data-act="jouer"><span class="j-t">Jouer la journée '+(S.jour+1)+resumePret()+'</span>'+pctJouer()+'</button></div>'}
+  if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(sous.vestiaire==='match')?0:(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(nA?'<button class="alertes-jouer" data-act="coach" data-v="vite">⚠ '+pl(nA,'point à régler','points à régler')+' · le coach s\'en charge</button>':'')+'<button class="gros jouer-p" data-act="jouer"><span class="j-t">Jouer la journée '+(S.jour+1)+resumePret()+'</span></button></div>'} /* 21/12 (Juju) : le % de victoire n'est QUE dans la barre « Vos chances » */
   return h;
 }
 /* LABO : l'attractivité du club */
@@ -3445,29 +3445,32 @@ function duelForces(lib,a,b,la,lb){
     +'<div class="ligne-f"><span>'+la+'</span><div class="jf"><i class="moi" style="width:'+Math.round(a/m*100)+'%"></i></div><b>'+Math.round(a)+'</b></div>'
     +'<div class="ligne-f"><span>'+lb+'</span><div class="jf"><i class="eux" style="width:'+Math.round(b/m*100)+'%"></i></div><b>'+Math.round(b)+'</b></div></div>';
 }
+/* 21/12 (Juju) : le détail des chances en 3-4 lignes essentielles (la barre, le score, les 3 meilleurs réglages) ; le reste replié */
 function vuePronostic(){
   const pm=prochainMatch(S);if(!pm)return'';
   const r=pronosticCourant(),f=rapportForces(S,S.choix),adv=pm.adv;
   const poss=Math.round((f.moi.att+f.moi.def)/(f.moi.att+f.moi.def+f.adv.att+f.adv.def)*10);
-  let h='<div class="voile haut" data-act="voile"><div class="fiche prono-fiche" role="dialog" aria-label="Pronostic"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Pronostic contre '+esc(adv.court)+'</h2>'
+  let h='<div class="voile haut" data-act="voile"><div class="fiche prono-fiche" role="dialog" aria-label="Pronostic"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Vos chances contre '+esc(adv.court)+'</h2>'
     +barreChances(r,true)
-    +'<p class="note">Score moyen '+fr(r.bp.toFixed(1))+' – '+fr(r.bc.toFixed(1))+' · '+fr(r.bl.toFixed(1))+' blessé'+(r.bl>=1.5?'s':'')+' par match chez vous. '+(S.rapport?'Votre stratège devine en partie les choix secrets de l\'adversaire : le pronostic en tient compte.':'Sans stratège, les choix secrets de l\'adversaire (plan de jeu, consigne, arbitre) sont tirés au hasard : le pronostic est plus flou.')+'</p>'
-    +'<h3>Le rapport de forces</h3>'
-    +duelForces('Quand vous attaquez',f.moi.att,f.adv.def,'Votre attaque','Leur défense')
-    +duelForces('Quand ils attaquent',f.moi.def,f.adv.att,'Votre défense','Leur attaque')
-    +'<p class="note">Vous aurez le ballon environ <b>'+poss+' fois sur 10</b>. '+(f.moi.etats.length?'Vos bonus et malus d\'équipe : '+f.moi.etats.map(esc).join(', ')+'.':'Aucun bonus d\'équipe actif.')+' Les chiffres comprennent déjà le domicile, la consigne, le plan de jeu (sans le contre, qui dépend du plan adverse) et le marquage.</p>'
-    +'<h3>Ce qui ferait bouger vos chances</h3>';
-  const c=clePronostic();
+    +'<p class="note">Score moyen <b>'+fr(r.bp.toFixed(1))+' – '+fr(r.bc.toFixed(1))+'</b> · le ballon <b>'+poss+' fois sur 10</b>.</p>';
+  const c=clePronostic();let reste='';
   if(leviersCache.cle!==c){
     h+='<p class="calcul">Le stratège rejoue le match avec chaque réglage…</p>';
     if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{leviersCache={cle:c,r:leviersPronostic(S,S.choix,250),calcul:false};if(prono)rendre()},60)}
   }else{
     const L=leviersCache.r.leviers;
-    h+='<p class="note">Chaque ligne change <b>un seul</b> réglage et rejoue 250 matchs. Touchez « Essayer » pour l\'appliquer.</p><div class="leviers">'
-      +L.map((l,i)=>{const dv=Math.round(l.dv*100),cl=dv>=2?'plus':dv<=-2?'moins':'egal';
-        return'<div class="levier '+cl+'"><div><b>'+esc(l.nom)+'</b><small>'+esc(l.groupe)+(Math.abs(l.dbl)>=.15?' · blessés '+(l.dbl>0?'+':'')+fr(l.dbl.toFixed(1)):'')+'</small></div><span class="dv">'+(dv>0?'+':'')+dv+'</span><span class="pv">'+pc(l.v)+'</span><button class="discret" data-act="levier" data-v="'+i+'">Essayer</button></div>'}).join('')
-      +'</div><p class="note">Les écarts de 1 ou 2 points relèvent du hasard. Au-delà, le levier compte vraiment.</p>';
+    const ligne=(l,i)=>{const dv=Math.round(l.dv*100),cl=dv>=2?'plus':dv<=-2?'moins':'egal';
+        return'<div class="levier '+cl+'"><div><b>'+esc(l.nom)+'</b><small>'+esc(l.groupe)+'</small></div><span class="dv">'+(dv>0?'+':'')+dv+'</span><button class="discret" data-act="levier" data-v="'+i+'">Essayer</button></div>'};
+    const bons=L.map((l,i)=>[l,i]).filter(([l])=>l.dv>=.02).slice(0,3);
+    h+=bons.length?'<h3>Ce qui vous aiderait le plus</h3><div class="leviers">'+bons.map(([l,i])=>ligne(l,i)).join('')+'</div>':'<p class="note">Vos réglages sont déjà les bons : aucun changement ne gagne 2 points.</p>';
+    const autres=L.map((l,i)=>[l,i]).filter(([l,i])=>!bons.some(b=>b[1]===i));
+    if(autres.length)reste+='<h3>Les autres réglages essayés</h3><div class="leviers">'+autres.map(([l,i])=>ligne(l,i)).join('')+'</div><p class="note">Chaque ligne change un seul réglage et rejoue 250 matchs. Les écarts de 1 ou 2 points relèvent du hasard.</p>';
   }
+  reste+='<h3>Le rapport de forces</h3>'
+    +duelForces('Quand vous attaquez',f.moi.att,f.adv.def,'Votre attaque','Leur défense')
+    +duelForces('Quand ils attaquent',f.moi.def,f.adv.att,'Votre défense','Leur attaque')
+    +'<p class="note">'+fr(r.bl.toFixed(1))+' blessé'+(r.bl>=1.5?'s':'')+' par match chez vous. '+(f.moi.etats.length?'Bonus et malus d\'équipe : '+f.moi.etats.map(esc).join(', ')+'. ':'')+(S.rapport?'Votre stratège devine en partie les choix secrets de l\'adversaire.':'Sans stratège, les choix secrets de l\'adversaire sont tirés au hasard : le pronostic est plus flou.')+'</p>';
+  h+='<details class="repli prono-plus"><summary>Tout le détail</summary>'+reste+'</details>';
   h+='<div class="actions"><button class="discret" data-act="guide" data-v="calcul">Comment se gagne un match ?</button><button class="gros" data-act="fermer-prono">Fermer</button></div></div></div>';
   return h;
 }
