@@ -686,7 +686,7 @@ function majPm(T,res,k){if(!PM_K.on||!res||!res.joueurs)return;const t0=(res.tac
     const w=tit.has(p.id)?1:PM_K.sub;X[c0]=Math.round(((X[c0]||0)+w)*100)/100;if(c1&&c1!==c0)X[c1]=Math.round(((X[c1]||0)+w*PM_K.mt)*100)/100})}
 /* LE RODAGE (21/12, plafond global demandé par Juju) : maîtrise hors contre × exécutants × automatismes, en attaque et en défense, bornés ensemble */
 const RODAGE_K={min:.97,max:1.04}; /* mesuré : équipe parfaitement rodée ≈ +7 points de victoire sans contre (labo10/mesure_rodage.txt) */
-const EXE_K={on:true,k:.02,abs:.25,forme:.1,min:.85,max:1.15,vide:-6,
+const EXE_K={on:true,k:.02,abs:0 /* 21/12 : mesuré, la petite part absolue (.25) creusait l'écart des Guiboles (+0,93 pt/match contre +0,77 sans) : purement relatif */,forme:.1,min:.85,max:1.15,vide:-6,
   cles:{sol:['Pilier','Coureur'],contre:['Coureur'],pressing:['Cogneur'],aerien:['Passeur','Coureur'],mur:['Pilier','Cogneur'],lecture:['Passeur'],equilibre:null,chaos:['Cogneur','Coureur']}};
 function executants(T,k,P,Q){const z={f:1,s:0,txt:'moyens',n:0};if(!EXE_K.on||!TACTIQUES[k])return z;const col=FAMILLE[k]||k,cl=EXE_K.cles[col];if(cl===undefined||cl===null)return z;
   const J=(P||[]).filter(p=>p&&!p.temp);if(!J.length)return z;const np=p=>notePoste(p,null,typeof pj==='function'?pj(p):p.poste),moy=L=>L.reduce((a,p)=>a+np(p),0)/L.length;
