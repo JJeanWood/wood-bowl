@@ -1277,7 +1277,7 @@ body.en-glisse .banc-rang{outline:2px dashed var(--creme-sourde);outline-offset:
 .rc-p{color:var(--or);background:rgba(201,154,46,.16);border-radius:4px}
 .rc-fo.b{color:#7fcf7f}.rc-fo.m{color:#e8c040}.rc-fo.f{color:#e0503a}
 .rj-b{width:28px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:inherit;font-size:13px;padding:0;cursor:pointer}
-span.rj-b{border:0;background:none}
+span.rj-b{border:0;background:none;cursor:default}
 .rj.out{opacity:.45}.rj.out img{filter:grayscale(1)}
 .zone-vide{font-size:13px;opacity:.7;margin:6px 4px 8px}
 .compo-msg{font-size:13px;margin:0;color:#e8a040}.compo-msg.doux{color:var(--creme-sourde)}
@@ -2203,7 +2203,7 @@ html.theme-fete-halloween nav.onglets{background:linear-gradient(180deg,#1e1129,
 html.theme-fete-halloween nav.onglets button[aria-current="page"]{color:#f28a1e;border-top-color:#f28a1e}
 
 /* --- Saint-Patrick : vert trèfle, or du lutin, maillot universitaire --- */
-html.theme-fete-stpatrick{--fond:#0b2416;--planche:#103420;--planche-haut:#16452b;--trait:#2a6b41;--creme:#f4f1df;--creme-sourde:#b6d3bd;--or:#e9c349;--rouge:#e9c349;--rouge-fonce:#7d6110;--bon:#8fe39a;--sur-or:#10200f}
+html.theme-fete-stpatrick{--fond:#0b2416;--planche:#103420;--planche-haut:#16452b;--trait:#2a6b41;--creme:#f4f1df;--creme-sourde:#b6d3bd;--or:#e9c349;--rouge:#e9c349;--rouge-fonce:#6a510e;--bon:#8fe39a;--sur-or:#10200f}
 html.theme-fete-stpatrick body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 40px,transparent 40px 80px),linear-gradient(180deg,#0e2c1a,#081a10) fixed}
 html.theme-fete-stpatrick body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2338a845' fill-opacity='.13'%3E%3Ccircle cx='12' cy='7' r='4.5'/%3E%3Ccircle cx='7' cy='13' r='4.5'/%3E%3Ccircle cx='17' cy='13' r='4.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/70px 70px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23e9c349' fill-opacity='.08'%3E%3Ccircle cx='12' cy='7' r='4.5'/%3E%3Ccircle cx='7' cy='13' r='4.5'/%3E%3Ccircle cx='17' cy='13' r='4.5'/%3E%3C/g%3E%3C/svg%3E") 35px 35px/70px 70px}
 html.theme-fete-stpatrick .panneau,html.theme-fete-stpatrick .carte,html.theme-fete-stpatrick .fiche{background:linear-gradient(180deg,#1a5232,#103420);border:2px solid #2a6b41;border-radius:6px;box-shadow:0 0 0 2px #0b2416,0 0 0 3px rgba(233,195,73,.45),0 5px 0 rgba(0,0,0,.35)}
@@ -2215,7 +2215,7 @@ html.theme-fete-stpatrick .affiche{background:linear-gradient(180deg,#1e5e38,#10
 html.theme-fete-stpatrick .affiche .duel{font-family:'Graduate',serif;font-style:normal;color:#f4f1df}
 html.theme-fete-stpatrick .seg button,html.theme-fete-stpatrick .discret,html.theme-fete-stpatrick .icone{background:#0a1f13;border-color:#2a6b41}
 html.theme-fete-stpatrick .seg button[aria-pressed="true"]{background:#e9c349;color:#10200f;border-color:#e9c349}
-html.theme-fete-stpatrick button.gros{background:linear-gradient(180deg,#2fa457,#16763a);color:#fff;box-shadow:0 4px 0 #0b3d1d,inset 0 0 0 2px #e9c349;font-family:'Graduate',serif;font-style:normal}
+html.theme-fete-stpatrick button.gros{background:linear-gradient(180deg,#23904a,#0f6630);color:#fff;box-shadow:0 4px 0 #0b3d1d,inset 0 0 0 2px #e9c349;font-family:'Graduate',serif;font-style:normal}
 html.theme-fete-stpatrick nav.onglets{background:linear-gradient(180deg,#123a23,#081a10);border-top:3px solid #e9c349}
 html.theme-fete-stpatrick nav.onglets button[aria-current="page"]{color:#e9c349;border-top-color:#e9c349}
 
@@ -2237,7 +2237,7 @@ html.theme-fete-carnaval nav.onglets{background:linear-gradient(180deg,#26163d,#
 html.theme-fete-carnaval nav.onglets button[aria-current="page"]{color:#f2c12e;border-top-color:#f2c12e}
 
 /* --- Nouvel An : nuit bleu minuit, or et argent, feux d'artifice --- */
-html.theme-fete-nouvelan{--fond:#070b1f;--planche:#0e1533;--planche-haut:#162046;--trait:#2d3a6e;--creme:#f5f3ea;--creme-sourde:#aab3d6;--or:#e8c35a;--rouge:#e8c35a;--rouge-fonce:#7a5e14;--bon:#88e0b0;--sur-or:#0a0d1c}
+html.theme-fete-nouvelan{--fond:#070b1f;--planche:#0e1533;--planche-haut:#162046;--trait:#2d3a6e;--creme:#f5f3ea;--creme-sourde:#aab3d6;--or:#e8c35a;--rouge:#e8c35a;--rouge-fonce:#6a510e;--bon:#88e0b0;--sur-or:#0a0d1c}
 html.theme-fete-nouvelan body{background:radial-gradient(ellipse at 50% 0%,rgba(232,195,90,.14),transparent 60%),linear-gradient(180deg,#0b1130,#04061a) fixed}
 html.theme-fete-nouvelan body::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23e8c35a' stroke-opacity='.35' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19'/%3E%3C/g%3E%3C/svg%3E") 8% 12%/90px 90px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23c9d2ff' stroke-opacity='.3' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5 19 19M19 5l-3.5 3.5M8.5 15.5 5 19'/%3E%3C/g%3E%3C/svg%3E") 92% 30%/120px 120px no-repeat,radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.5px) 0 0/60px 60px,radial-gradient(circle,rgba(232,195,90,.5) 1px,transparent 1.5px) 30px 20px/80px 80px}
 html.theme-fete-nouvelan .panneau,html.theme-fete-nouvelan .carte,html.theme-fete-nouvelan .fiche{background:linear-gradient(180deg,#1b2654,#0e1533);border:1px solid #3b4a85;box-shadow:inset 0 1px 0 rgba(232,195,90,.35),0 4px 0 rgba(0,0,0,.4)}
@@ -2267,7 +2267,7 @@ html.theme-fete-paques .affiche{background:#fffcf4;border-top:6px solid #9fd8c4}
 html.theme-fete-paques .affiche .duel{color:#3b3346;font-family:'Zilla Slab',serif;font-style:normal;text-transform:none;text-shadow:none}
 html.theme-fete-paques .seg button,html.theme-fete-paques .discret,html.theme-fete-paques .icone{background:#fffcf4;border:2px solid #3b3346;color:#2e2738}
 html.theme-fete-paques .seg button[aria-pressed="true"]{background:#c2457a;color:#fff;border-color:#3b3346}
-html.theme-fete-paques button.gros{background:#3f8f7a;color:#fff;border:2px solid #3b3346;border-radius:14px;box-shadow:4px 4px 0 #f6b8c8;font-family:'Zilla Slab',serif;font-style:normal;text-transform:none}
+html.theme-fete-paques button.gros{background:#347a68;color:#fff;border:2px solid #3b3346;border-radius:14px;box-shadow:4px 4px 0 #f6b8c8;font-family:'Zilla Slab',serif;font-style:normal;text-transform:none}
 html.theme-fete-paques nav.onglets{background:#fffcf4;border-top:3px solid #3b3346}
 html.theme-fete-paques nav.onglets button{color:#6c6276}
 html.theme-fete-paques nav.onglets button[aria-current="page"]{color:#c2457a;border-top-color:#c2457a}
@@ -2292,7 +2292,7 @@ html.theme-fete-ete .affiche{background:linear-gradient(180deg,#4a2160,#2a1538);
 html.theme-fete-ete .affiche .duel{font-family:'Bowlby One',sans-serif;font-style:normal;color:#fff4e2}
 html.theme-fete-ete .seg button,html.theme-fete-ete .discret,html.theme-fete-ete .icone{background:#1d0f2a;border-color:#6a3460}
 html.theme-fete-ete .seg button[aria-pressed="true"]{background:#ffb43d;color:#2a1006;border-color:#ffb43d}
-html.theme-fete-ete button.gros{background:linear-gradient(180deg,#ff7a6d,#e03a5a);color:#fff;box-shadow:0 4px 0 #6a1430,0 0 18px rgba(255,95,109,.35);border-radius:999px}
+html.theme-fete-ete button.gros{background:linear-gradient(180deg,#e8564b,#b8243f);color:#fff;box-shadow:0 4px 0 #6a1430,0 0 18px rgba(255,95,109,.35);border-radius:999px}
 html.theme-fete-ete nav.onglets{background:linear-gradient(180deg,#2a1538,#12081c);border-top:3px solid #ffb43d}
 html.theme-fete-ete nav.onglets button[aria-current="page"]{color:#ffb43d;border-top-color:#ff5f6d}
 
@@ -2313,7 +2313,7 @@ html.theme-fete-poisson .affiche .duel{color:#1b2a4a;font-family:'Bowlby One',sa
 html.theme-fete-poisson .seg button,html.theme-fete-poisson .discret,html.theme-fete-poisson .icone{background:#fffdf4;border:2px solid #1b2a4a;color:#1b2a4a}
 html.theme-fete-poisson .seg button:nth-child(odd){transform:rotate(-1.2deg)}html.theme-fete-poisson .seg button:nth-child(even){transform:rotate(1deg)}
 html.theme-fete-poisson .seg button[aria-pressed="true"]{background:#2b9be0;color:#fff;border-color:#1b2a4a}
-html.theme-fete-poisson button.gros{background:#ff4f8b;color:#fff;border:2px solid #1b2a4a;border-radius:20px 6px 20px 6px;box-shadow:4px 4px 0 #1b2a4a;font-family:'Bowlby One',sans-serif;font-style:normal;transform:rotate(-1deg)}
+html.theme-fete-poisson button.gros{background:#d81b60;color:#fff;border:2px solid #1b2a4a;border-radius:20px 6px 20px 6px;box-shadow:4px 4px 0 #1b2a4a;font-family:'Bowlby One',sans-serif;font-style:normal;transform:rotate(-1deg)}
 html.theme-fete-poisson nav.onglets{background:#fffdf4;border-top:3px solid #1b2a4a}
 html.theme-fete-poisson nav.onglets button{color:#4e5f80}
 html.theme-fete-poisson nav.onglets button[aria-current="page"]{color:#ff4f8b;border-top-color:#2b9be0}
@@ -2848,7 +2848,7 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 .m-eclaireur .m-ecl summary::before{order:-1}
 
 /* LABO 10/10 (t2, interface) */
-.barre-jouer .gros .pret-res .fp-r,.pret-res .pret-manque{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.barre-jouer .gros .pret-res .fp-r,.pret-res .pret-manque{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .m-ecl .ecl-strat{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--or,#f2c230);background:rgba(242,194,48,.08);border-radius:4px}
 /* LABO 10/10 (t3) : les bruits des boutons passent à la ligne (ils élargissaient la page sur portable) */
 .seg.clics{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.seg.clics button{min-width:0;font-size:14px}
@@ -3196,40 +3196,30 @@ details.m-ecl>summary,.m-ecl>summary{min-height:44px;display:flex;align-items:ce
 .cr-ligne.action{box-shadow:0 3px 0 rgba(0,0,0,.35),inset 4px 0 0 #9b2a1c}
 .m-coach{margin:8px 14px 2px;text-align:center}.m-coach .coach{min-height:44px}
 .courrier-voile{align-items:flex-start}
-.courrier{position:relative;width:100%;max-width:512px;min-height:100%;margin:0 auto;background:#efe7d2;color:#1d1b18;box-shadow:0 0 30px rgba(0,0,0,.6)}
+/* 21/12 : la boîte aux lettres SANS papier (nettoyage) : la mise en page seule ici ; les couleurs viennent du thème (--fond, --planche, --creme, --or…),
+   plus bas « 18/12 (Juju) : pas de papier hors de la gazette ». Avant : des règles « papier » (encre #1d1b18 sur crème) restaient dessous et
+   ressortaient dès qu'une règle du thème manquait (défi de la saison illisible, 21/12). */
+.courrier{position:relative;width:100%;max-width:512px;min-height:100%;margin:0 auto;box-shadow:0 0 30px rgba(0,0,0,.6)}
 .cr-barre{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0f1a1d;color:#efe7d2;border-bottom:3px solid var(--or,#f2b81c)}
 .cr-wb{font:400 20px var(--titre);color:#f2b81c}
 .cr-bt{flex:1;line-height:1.1}.cr-bt b{display:block;font:800 15px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#efe7d2}.cr-bt small{font:600 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#cfc6b0}
 .cr-barre .fermer-x{position:static;width:44px;height:44px;border-radius:50%;border:1px solid rgba(239,231,210,.4);background:transparent;color:#efe7d2;font-size:24px}
 .cr-papier{padding:14px 14px 24px}
-.cr-titre{margin:0;text-align:center;font:700 28px Alegreya,Georgia,serif;color:#1d1b18;text-transform:none;letter-spacing:0}
-.cr-k{display:flex;justify-content:space-between;margin:6px 0 12px;padding-top:4px;border-top:3px double #1d1b18;font:800 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:#1d1b18}
-.cr-item{margin:0 0 12px;padding:10px 12px;background:#f7f1e1;border:1px solid #c9bb98;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.12);color:#1d1b18}
-.cr-item.action{border-color:#9b2a1c;box-shadow:0 2px 0 rgba(155,42,28,.25)}
+.cr-titre{margin:0;text-align:center;font:700 28px Alegreya,Georgia,serif;text-transform:none;letter-spacing:0}
+.cr-k{display:flex;justify-content:space-between;margin:6px 0 12px;padding-top:4px;border-top:3px double;font:800 12px var(--etroit);letter-spacing:.06em;text-transform:uppercase}
+.cr-item{margin:0 0 12px;padding:10px 12px;border-radius:4px}
 .cr-item.lu{opacity:.72}
-.cr-rub{margin:0 0 6px;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase;color:#7a1f12}
-.cr-tampon{display:inline-block;margin-left:6px;padding:1px 6px;border:2px solid #9b2a1c;color:#9b2a1c;transform:rotate(-3deg);font-size:11px}
-.cr-corps{font-family:Alegreya,Georgia,serif;font-size:15.5px;line-height:1.35;color:#1d1b18}
-.cr-corps .pas-ligne,.cr-corps .cr-p,.cr-corps p,.cr-corps li,.cr-corps span,.cr-corps small,.cr-corps label{color:#1d1b18}
-.cr-corps .note,.cr-corps small{color:#4a4033}
-.cr-corps .fp-v{color:#2f6b2f}.cr-corps .fp-r{color:#9b2a1c}
-.cr-corps .lien{color:#7a1f12}
-.cr-corps .panneau{background:#1d1b18;color:#efe7d2}
-.cr-corps .panneau p,.cr-corps .panneau li,.cr-corps .panneau span,.cr-corps .panneau small,.cr-corps .panneau label{color:#efe7d2}
-.cr-corps .panneau .note{color:#d6cdb6}
+.cr-rub{margin:0 0 6px;font:800 12px var(--etroit);letter-spacing:.08em;text-transform:uppercase}
+.cr-tampon{display:inline-block;margin-left:6px;padding:1px 6px;border:2px solid;transform:rotate(-3deg);font-size:11px}
+.cr-corps{font-size:15.5px;line-height:1.35}
 .cr-corps .carnet-l{list-style:none;margin:0;padding:0}
-.cr-corps .carnet-l li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dotted #c9bb98;background:none}
+.cr-corps .carnet-l li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--trait);background:none}
 .cr-corps .carnet-l li:last-child{border-bottom:0}
-.cr-corps .carnet-defi{background:none;color:#1d1b18}
-.cr-vide,.cr-pied{text-align:center;font-family:Alegreya,Georgia,serif;color:#4a4033;font-size:14px}
-.cr-corps .carnet-defi b,.cr-corps .carnet-defi span{color:#1d1b18}.cr-corps .carnet-defi b{color:#7a1f12}
-.cr-corps .carnet-defi{border-left-color:#7a1f12}
-.cr-corps h2,.cr-corps h3{color:#7a1f12}.cr-corps .panneau h2,.cr-corps .panneau h3{color:#f2cf6b}
+.cr-vide,.cr-pied{text-align:center;font-size:14px}
+.cr-corps .carnet-defi{background:rgba(232,184,78,.07);border-left-color:var(--or)}
+.cr-corps .carnet-defi b,.cr-corps h2,.cr-corps h3,.cr-corps .panneau .duel{color:var(--or)}
+.cr-corps .carnet-defi span{color:var(--creme)}.cr-corps .carnet-defi small{color:var(--creme-sourde)}.cr-corps .carnet-defi.ok b{color:var(--txt-bon,#7fc97f)}
 .cr-corps .panneau .rev-titre{color:#ff8a78}
-
-
-html .courrier .cr-corps .panneau .duel{color:#f2cf6b}
-html .courrier .cr-corps h2,html .courrier .cr-corps h3{color:#7a1f12}html .courrier .cr-corps .panneau h2,html .courrier .cr-corps .panneau h3{color:#f2cf6b}
 html .m-et-corps .m-tj{background:#1d1b18;color:#efe7d2;border-color:#3a342c}
 /* ===== 18/12 · ERGONOMIE, étape 4 : le registre des pronostics ===== */
 .registre-b{font-size:14px}
@@ -3370,11 +3360,6 @@ nav.onglets.nav5 button.nouveau::after{display:none} /* 19/12 : dans la barre à
 /* 21/12 : variantes verrouillées par la maîtrise : la raison reste lisible sous le disque */
 .dq-strip .disque.verrou i.dq-why{display:block;font-size:10px;line-height:1.1;max-width:68px;opacity:.85}
 .pl-liens .x-solides{color:#9fe09f}.pl-liens .x-faibles{color:#f09595}
-/* 21/12 (Juju) : le défi de la saison dans le courrier était écrit sombre sur fond sombre (reste du style papier) */
-html .courrier .cr-corps .carnet-defi{background:rgba(232,184,78,.07);color:var(--creme);border-left-color:var(--or)}
-html .courrier .cr-corps .carnet-defi b{color:var(--or)}html .courrier .cr-corps .carnet-defi span{color:var(--creme)}
-html .courrier .cr-corps .carnet-defi small{color:var(--creme-sourde)}html .courrier .cr-corps .carnet-defi.ok b{color:var(--txt-bon,#7fc97f)}
-html .courrier .cr-corps .lien{color:var(--or)}html .courrier .cr-corps .note{color:var(--creme-sourde)}
 /* 21/12 : les styles des plans (spécialisations) : la carte « Choisissez votre style » et les styles du répertoire */
 .spe-carte{margin:6px 0 10px;padding:10px;border-radius:12px;border:2px solid var(--dc,#c9b48a);background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12));box-shadow:0 0 0 1px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.35)}
 .spe-t{display:flex;gap:10px;align-items:center;margin-bottom:8px}
@@ -3406,3 +3391,10 @@ html .courrier .cr-corps .lien{color:var(--or)}html .courrier .cr-corps .note{co
 .mc-img{position:relative}.mc-v .brassard{position:absolute;top:-4px;left:-5px;margin:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 2px}
 .fe-cap{margin-top:10px}.fe-cap .note{margin-bottom:6px}
 .cap-mot{font-style:italic;margin:4px 0 12px;line-height:1.45}
+html.theme-fete-noel .etat.mal,html.theme-fete-stpatrick .etat.mal{color:#f2917c} /* 21/12 : lisible sur le vert sapin (4,06 → 5,3) */
+/* 21/12 : la fenêtre d'une médaille (courrier, bandeau) : la médaille touchée en tête, puis le tableau */
+.med-une{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--or);border-radius:8px;background:rgba(242,184,28,.1)}
+.med-une .med-ico{font-size:34px}.med-une b{color:var(--or)}.med-une p{margin:2px 0}.med-une small{color:var(--creme-sourde)}
+.medaille.sel{outline:2px solid var(--or)}
+.toast-med .med-voir{all:unset;display:flex;flex-direction:column;cursor:pointer;flex:1}
+.spe-carte>div.spe-t{cursor:default} /* 21/12 : la carte toujours ouverte (Mon répertoire, courrier) n'a pas d'en-tête à toucher */
