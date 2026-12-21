@@ -61,3 +61,4 @@ Ajouté : Maîtrise (paliers), Variantes, Évolutions, Famille neutre, Joueurs c
 
 ## Tests
 `bash multijoueur/tous_les_tests.sh <ligue du 18/12>` (+ `test_nouveautes`) et `LONGS=1` (stabilité, liens). `test_non_regression.js` accepte `MATCHS=1` (compare les matchs, joueurs, clubs, caisses ; écarte la gazette et les messages). `test_reprise` : 16 tirages au lieu de 6 (le bruit cachait l'effet du coup de pouce).
+Dernier passage complet (`LONGS=1`) : 42 réussis ; `test_liens` a signalé une fois en ligue « page 6 de la gazette ne fait rien », puis est passé sans erreur relancé seul (432 éléments) : passager. Le courrier de ligue n'a pas été remesuré au mot près (vérifié par `test_ecrans` : mot de l'intendant, « Appliquer », conseils repliés).
