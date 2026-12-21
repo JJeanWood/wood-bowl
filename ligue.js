@@ -363,7 +363,7 @@ const prenomJ=p=>String(p.nom||'').split(' ')[0];
    rotation des fatigués et des blessés, réserve et banc respectés (choisirTitulaires) ; aucune dépense hors kiné (et Barnabus au mercato, inchangé).
    Volontairement un peu moins bon qu'un coach attentif : une fois sur 4 (PILOTE_K.hasard) il prend le 2e meilleur plan, et il ne voit que les plans déjà joués. */
 const nomPlanP=k=>TACTIQUES[k]?(TACTIQUES[k].court||TACTIQUES[k].nom):String(k);
-const PILOTE_K={malin:true,vus:4,hasard:.25,fatigue:60,mait:.6,rep:.15}; /* 21/12 : mait, rep : voir meilleurPlan */
+const PILOTE_K={malin:true,vus:4,hasard:.25,fatigue:60,mait:.6,rep:.15,exe:3}; /* 21/12 : mait, rep : voir meilleurPlan */
 const PLANS_BASE=['sol','contre','pressing','aerien','mur','equilibre'];
 const couleurPilote=k=>couleurPlan(k)||'equilibre';
 function plansVusDe(S,adv,n){return(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id).slice(-(n||PILOTE_K.vus)).map(h=>h.o[h.d===adv.id?0:1].t).filter(t=>TACTIQUES[t])}
@@ -389,7 +389,7 @@ function meilleurPlan(T,P,x,vus,hasard){const C=PLANS_BASE.concat(schemasPossibl
   const adv=x&&x.adv,S=x&&x.S,est=adv&&S&&MAITRISE_K.on?maitriseEstimee(S,adv):{},mv=v=>maitPct(null,v,est),rep=new Set(repertoire(T,3).filter(r=>r.m>=25).map(r=>r.k));
   const W=vus.reduce((s,v,i)=>s+(1+i*.3),0)||1;
   const sc=c=>{if(!MAITRISE_K.on)return vus.reduce((s,v,i)=>s+(forceBat(c,v)-forceBat(v,c))*(1+i*.3),0)+.02*maitrise(T,c)+(SCHEMAS[c]?.05:0);const mc=maitPct(T,c);
-    return vus.reduce((s,v,i)=>s+(forceBat(c,v)*kContre(mc,mv(v))-forceBat(v,c)*kContre(mv(v),mc))*(1+i*.3),0)/W*vus.length+PILOTE_K.mait*(mc-50)/100+(rep.has(c)?PILOTE_K.rep:0)+(SCHEMAS[c]?.02:0)};
+    return vus.reduce((s,v,i)=>s+(forceBat(c,v)*kContre(mc,mv(v))-forceBat(v,c)*kContre(mv(v),mc))*(1+i*.3),0)/W*vus.length+PILOTE_K.mait*(mc-50)/100+(rep.has(c)?PILOTE_K.rep:0)+(SCHEMAS[c]?.02:0)+(EXE_K.on?PILOTE_K.exe*(executants(T,c,P,adv?onzeDe(adv).tit:null).f-1):0)}; /* 21/12 : et ses exécutants */
   const L=C.map(c=>[c,sc(c)]).sort((a,b)=>b[1]-a[1]);let k=L[0];if(hasard&&L[1]&&L[1][1]>=0&&R()<hasard)k=L[1];return k}
 function consignePilote(T,perm){if(perm&&perm.consigne)return perm.consigne;if(!PILOTE_K.malin)return'normal';
   return onzeDe(T).tit.filter(p=>!p.temp&&p.forme<PILOTE_K.fatigue).length>=2?'prudent':'normal'}
