@@ -3490,8 +3490,24 @@ if(typeof module!=='undefined')module.exports={};
    On rejoue le prochain match des centaines de fois sur des copies des deux équipes,
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
+const PRONO_K={vrai:false,habitude:1.5,decroit:.85,nb:5}; /* 21/12 : voir optsAdvPronostic */
+/* ce qu'on peut savoir du plan d'un club de l'ordinateur sans lire son choix du jour : ce que permet sa composition (l'a priori)
+   et les plans qu'il a montrés lors de ses derniers matchs (cette saison et la précédente, les plus récents comptent plus) */
+function tendancesPlans(S,adv){const cp=compterPostes(onzeDe(adv).tit.filter(p=>!p.temp));
+  const w={equilibre:1.2,sol:cp.Coureur>=2?2:.3,aerien:cp.Passeur>=1?1.6:.3,pressing:1.1,mur:cp.Cogneur>=3?1.5:1,contre:1.1};
+  const L=(S.hist||[]).filter(h=>(h.d===adv.id||h.e===adv.id)&&h.s>=S.saison-1).slice(-PRONO_K.nb);
+  L.forEach((h,i)=>{const t=h.o[h.d===adv.id?0:1].t;if(TACTIQUES[t])w[t]=(w[t]||0)+PRONO_K.habitude*Math.pow(PRONO_K.decroit,L.length-1-i)});
+  return w}
 function optsAdvPronostic(S,adv,M){
-  const rap=G(S,moiDe(S,M)).rapport;const connu=!!(S.opts&&S.opts[adv.id]);const o=connu?Object.assign({},S.opts[adv.id]):optsIA(S,adv.id,moiDe(S,M).id);
+  const moi=moiDe(S,M),rap=G(S,moi).rapport;const connu=!!(S.opts&&S.opts[adv.id]);
+  /* 21/12 (correctif repris du Labo du 19/12) : en solo, la barre « Vos chances », le « meilleur réglage » de Barnabus et les écarts affichés
+     sur chaque plan lisaient les VRAIS choix secrets de l'ordinateur (S.opts) : il suffisait de prendre le plan qui montait la barre pour
+     contrer à coup sûr son plan caché. Désormais on ne sait de lui que ce qui se voit : son plan est tiré selon ses tendances
+     (tendancesPlans), sa consigne et ses ordres selon ses habitudes (un nouveau tirage, pas le vrai) ; le stratège (ci-dessous) précise ce tirage.
+     En ligue, S.opts est vide côté joueur : rien ne change. PRONO_K.vrai = true rend l'ancien comportement (mesures). */
+  let o;if(connu&&(PRONO_K.vrai||estH(adv)))o=Object.assign({},S.opts[adv.id]);
+  else{o=optsIA(S,adv.id,moi.id);if(connu){const w=tendancesPlans(S,adv),P=Object.keys(w).filter(k=>w[k]>0),tot=P.reduce((s,k)=>s+w[k],0);
+    if(tot>0){let x=R()*tot;o.tactique=P[P.length-1];for(const k of P){x-=w[k];if(x<=0){o.tactique=k;break}}}}}
   /* 17/12 (Juju) : en ligue, on ne connaît pas les ordres d'un ami : la barre de chances envisage tous ses plans et toutes ses consignes,
      au lieu de supposer qu'il jouera comme l'ordinateur (c'est ce qui donnait des 85 % trop sûrs d'eux) */
   if(!connu&&typeof estH==='function'&&estH(adv)){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}

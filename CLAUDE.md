@@ -33,6 +33,8 @@ Matchs simulés, gazette « L'Écho du Gourdin », portraits façon cartes de ba
 - Coupe : lot du finaliste (+12 po, +2 popularité, mur). Médaille du Traînaillon 🐌 (dernier à valider le plus souvent ; −5 forme au 1er match suivant, escargot une saison).
 - Elfes noirs et humains : on ne touche pas, on attend les retours de la vraie saison. Rattrapage, économie, boucle : idem.
 
+- Correctif du 21/12 (repris du Labo du 19/12, « solo trop facile ») : en solo, la barre « Vos chances », le meilleur réglage de Barnabus et les écarts des plans ne lisent plus les choix secrets de l'ordinateur (`S.opts`) ; `optsAdvPronostic` tire son plan selon `tendancesPlans` (composition + plans montrés aux 5 derniers matchs), consigne/ordres par un nouveau tirage d'`optsIA`, le stratège précise ; `PRONO_K.vrai=true` = ancien calcul. Ligue et matchs inchangés. Test `multijoueur/test_prono_secret.js`.
+
 ### À faire plus tard
 Portraits des squelettes puis morts-vivants (16 portraits) ; Lecture du jeu ; autres fêtes ; retours de fin de saison (rattrapage, économie, équilibre des peuples) ; découper `jeu.js` (trop gros, coûteux à relire).
 
