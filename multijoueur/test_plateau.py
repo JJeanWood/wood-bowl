@@ -105,6 +105,7 @@ async def main():
         print('lâché ailleurs :',apres)
         if not apres.startswith(avant) or not apres.endswith(' 0'): ko.append('retour')
         # 9. (21/12, Juju) les variantes verrouillées : UN disque « +N » par famille, le détail au toucher
+        await pg.evaluate("if(typeof nvxToutOuvrir==='function'){nvxToutOuvrir();rendre()}");await pg.wait_for_timeout(250)  # 21/12 : les variantes n'apparaissent qu'une fois leur nouveauté ouverte
         np=await pg.evaluate("document.querySelectorAll('.disque.paquet').length+'/'+document.querySelectorAll('.disque.verrou').length")
         print('paquets / verrouillées visibles :',np)
         if not np.endswith('/0') or np.startswith('0'): ko.append('paquet-variantes')
