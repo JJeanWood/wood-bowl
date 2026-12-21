@@ -6,7 +6,7 @@ const fs=require('fs');const dir=process.env.DIR||require('path').join(__dirname
 const SEED=+process.argv[2]||1,NS=+process.argv[3]||10;
 const F=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 const noms=['nouvelleLigue','depouillerDraft','depouillerMercato','jouerJournee','nouvelleSaison','appliquerAction','humains','estH','G','graine','notePoste','plancherDe','valeur','classement','effPlaces','effectifPlein','estGrandMercato','dispo','conseilEntr','MAX_EFFECTIF','RESERVE_MAX','BANC_MAX','CADRES','CAP_K','PROG_K','RATTRAPAGE_K','ESPOIRS','TERRAIN_K','STADE','STADE_IDS','ROLE_IDS','mvActifs','refMarchePoste','POSTE_IDS','ECHELLE_K','courant','remonterLegendes','completerIntersaison','releverPlafonds','migrer','meilleurs6','foireRentree','minCadre','nivStade','coutStade'];
-const E=new Function(F.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn {'+noms.map(n=>n+':typeof '+n+'!=="undefined"?'+n+':null').join(',')+',setR:f=>{R=f}};')();
+const E=new Function(F.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn {'+noms.map(n=>n+':typeof '+n+'!=="undefined"?'+n+':null').join(',')+',setR:f=>{R=f},ev:s=>eval(s)};')();
 E.setR(E.graine(SEED));
 const alea=E.graine(SEED*7919+13);const pick=a=>a[Math.floor(alea()*a.length)];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
@@ -15,6 +15,9 @@ const FICH=process.env.FICHIER;let S;
 if(FICH){S=JSON.parse(fs.readFileSync(FICH,'utf8')).etat;E.courant(S);if(process.env.NOFOIRE)S.foire={off:1};if(E.remonterLegendes)E.remonterLegendes(S);try{E.completerIntersaison&&E.completerIntersaison(S)}catch(e){}if(E.releverPlafonds)E.releverPlafonds(S);}
 else S=E.nouvelleLigue({nom:'Sim',taille:8,reglages:{},clubs:PEUPLES.map((p,i)=>({nom:'FC '+i,pseudo:'ami'+i,peuple:PEUPLES[(i+SEED)%6],couleur:'#123456'}))});
 const H=E.humains(S);
+/* 21/12 (fatigue) : PASSIF=1,3 → ces amis ne font jamais tourner (consigne permanente « garder mon équipe type ») ; EVAL='...' = réglage à l'essai */
+if(process.env.EVAL)E.ev(process.env.EVAL);
+if(process.env.PASSIF)E.ev('{const P=['+process.env.PASSIF+'],_tf=tournerFatigues;tournerFatigues=(T,tit)=>P.includes(T.id)?null:_tf(T,tit)}'); /* ces amis ne font jamais tourner (même plan, même entraînement « Conseillé ») */
 const out={seed:SEED,photos:[],ev:{erreurs:[],ventes:[],prives:[],grandMercato:0,arrivees:0,legendes:0,adjoints:[],espoirs:0,cohesion:0,champions:[],premiers:[],stades:0,staff:0,mvReveil:null,reliques:[],ventesIA:0,renvois:0}};
 const err=(w,e)=>{if(out.ev.erreurs.length<30)out.ev.erreurs.push(w+' : '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):String(e)))};
 /* --- draft : pilote automatique de la draft (aucune mise) --- */
@@ -74,7 +77,7 @@ function inter(s){
   while(S.phase==='saison'&&!S.fini&&garde++<60){
     if(S.marche&&S.marche.length){if(E.estGrandMercato&&E.estGrandMercato(S))out.ev.grandMercato++;mercato()}
     H.forEach(T=>gestion(T,premier));premier=false;
-    const bl=brider();try{E.jouerJournee(S,{})}catch(e){err('journée S'+S.saison+' J'+S.jour,e);break}debrider(bl);
+    const bl=brider();const bl0=S.teams.map(T=>T.joueurs.filter(p=>p.blesse>0).length);try{E.jouerJournee(S,{})}catch(e){err('journée S'+S.saison+' J'+S.jour,e);break}debrider(bl);{const B=out.ev.bless=out.ev.bless||{};S.teams.forEach((T,i)=>{const k=S.saison+':'+i;B[k]=(B[k]||0)+Math.max(0,T.joueurs.filter(p=>p.blesse>0).length-bl0[i])})}
     if(S.foire&&S.saison===2&&S.jour<3)achatsFoire();
   }
   if(S.phase!=='inter'){err('fin S'+s,'phase '+S.phase);return}
