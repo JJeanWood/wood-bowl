@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const RACINE=path.join(__dirname,'..');
 const args=process.argv.slice(2);
 const FICHIER=args.find((a,i)=>!a.startsWith('--')&&args[i-1]!=='--mesure')||'/mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json';
-const NMES=args.includes('--mesure')?+args[args.indexOf('--mesure')+1]:6;
+const NMES=args.includes('--mesure')?+args[args.indexOf('--mesure')+1]:16; /* 21/12 (lisibilité) : 6 tirages ne suffisaient plus à séparer « sans » et « avec » du bruit */
 const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(path.join(RACINE,f),'utf8')).join('\n');
 const E=new Function(src+'\nreturn{coupDePouce,niveauClub,POUCE_K,clubVersHumain,clubVersIA,adjointActif,nouvelleLigue,depouillerDraft,depouillerMercato,nouvelleSaison,jouerJournee,humains,graine,setR:f=>{R=f},plancherDe,classement,courant,G,estH,migrer:typeof migrer!=="undefined"?migrer:null,completerIntersaison:typeof completerIntersaison!=="undefined"?completerIntersaison:null};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;process.stdout.write('  ✗ '+m+'\n')}else if(process.env.V)process.stdout.write('  ✓ '+m+'\n')};

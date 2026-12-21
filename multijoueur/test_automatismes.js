@@ -22,11 +22,17 @@ const K=ev('AUTO_K'),maj=ev('majAutomatismes'),cle=ev('autoCle'),niv=ev('autoNiv
   const o=()=>({consigne:'normal',pot:false,plan:1,tactique:'equilibre',ordres:{}});let cite=0,n=0;
   for(let s=0;s<60;s++){E.setR(ev('graine')(500+s));const r=ev('simMatch')(S,A,B,[o(),o()]);const x=ev('expliquerMatch')(S,r,0);n++;if(x&&x.fac.some(f=>f.c==='rodage'&&f.pts>0&&/ensemble/.test(f.t)))cite++;
     ok(!JSON.stringify(r.facteurs||{}).includes('NaN'),'facteurs sains')}
-  ok(cite>0,'« Pourquoi ? » cite les automatismes (facteur « Le rodage ») quand ils ont pesé ('+cite+' fois sur '+n+')');
+  ok(cite>0,'« Pourquoi ? » cite les automatismes (facteur « Le collectif ») quand ils ont pesé ('+cite+' fois sur '+n+')');
 }
-{const S=ev('nouvellePartie')('FC Barn','orque');const T=S.teams[0];ev('choisirTitulaires')(T);T.auto={};const tit=T.joueurs.filter(p=>p.titulaire&&!p.temp);tit.forEach((a,i)=>tit.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=-K.tau*Math.log(1-K.paliers[0])-.2}));
+{const S=ev('nouvellePartie')('FC Barn','orque');const T=S.teams[0];ev('choisirTitulaires')(T);T.auto={};const tit=T.joueurs.filter(p=>p.titulaire&&!p.temp);tit.forEach((a,i)=>tit.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=K.lien-.2}));
   S.vestEcho=[];S.choix=Object.assign(S.choix||{},{tactique:'equilibre',consigne:'normal'});ev('jouerJournee')(S);
-  ok((S.vestEcho||[]).some(t=>/^Barnabus/.test(t)),'une paire franchit un palier : un mot de Barnabus ('+((S.vestEcho||[]).find(t=>/^Barnabus/.test(t))||'rien')+')')}
+  const mot=(S.vestEcho||[]).find(t=>/^Barnabus/.test(t))||'';ok(/titulaires|équipe|six/.test(mot)&&!T.joueurs.some(p=>mot.includes(p.nom)),'le groupe grandit : un mot de Barnabus, sans nommer de paire ('+(mot||'rien')+')')}
+/* 4b) 21/12 (Juju) : des liens dès AUTO_K.lien matchs ensemble ; l'effet grandit avec le nombre de titulaires liés, maximal quand les 6 se connaissent tous */
+{const P=[1,2,3,4,5,6].map(id=>({id})),info=ev('autoInfo'),grp=n=>{const T={auto:{}};const Q=P.slice(0,n);Q.forEach((a,i)=>Q.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=28}));return info(T,P)};
+  const G=[1,2,3,4,5,6].map(grp);ok(G.map(x=>x.g).join()==='0,2,3,4,5,6','le groupe : 0, 2, 3, 4, 5, 6 titulaires qui se connaissent tous ('+G.map(x=>x.g).join()+')');
+  ok(G.every((x,i)=>i===0||x.f>G[i-1].f)&&Math.abs(G[5].f-niv(28))<1e-9,'l\'effet grandit avec le groupe, plein à 6 ('+G.map(x=>x.f.toFixed(2)).join(' → ')+')');
+  const T={auto:{}};P.forEach((a,i)=>P.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=K.lien-.5}));ok(info(T,P).f===0&&info(T,P).g===0,'sous le seuil ('+K.lien+' matchs ensemble) : pas encore de lien');
+  const R=JSON.parse(JSON.stringify({auto:{}}));P.forEach((a,i)=>P.slice(i+1).forEach(b=>{R.auto[cle(a.id,b.id)]=28}));delete R.auto[cle(1,6)];ok(info(R,P).g===5,'un lien manquant : le groupe tombe à 5')}
 /* 5) la vraie ligue : migration et confidentialité */
 let L=null;try{L=JSON.parse(fs.readFileSync(LIGUE,'utf8')).etat}catch(e){log('  (fichier de la vraie ligue absent)')}
 if(L){const S=JSON.parse(JSON.stringify(L));delete S.autoV1;S.teams.forEach(T=>delete T.auto);ok(ev('migrerAutomatismes')(S)===true,'migration faite');const av=JSON.stringify(S.teams.map(T=>T.auto));
