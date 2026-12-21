@@ -32,10 +32,11 @@ ok(kC(100,0)<1,'jamais le contre plein de l\'ancien jeu');ok(hors(0)<1&&hors(100
 /* 5) dans le match : res.kC suit kContre ; le verdict garde des mots, jamais de chiffre de maîtrise */
 {const S=ev('nouvellePartie')('FC Test','nain');ok(S.maitV2===1,'partie neuve : déjà au nouveau système');const A=S.teams[0],B=S.teams[1];ev('choisirTitulaires')(B);
   A.strat={xp:{pressing:ev('pctVersXp')(90)},max:{},carnet:[],vus:[],dec:{},silence:0};B.strat={xp:{aerien:ev('pctVersXp')(20)},max:{},carnet:[],vus:[],dec:{},silence:0};
+  ev('EXE_K').on=false; /* 21/12 : les exécutants testés à part (test_executants) */
   const o=t=>({consigne:'normal',pot:false,plan:1,tactique:t,ordres:{}});let vu=0,bonK=0,num=0;
   for(let n=0;n<40;n++){E.setR(ev('graine')(100+n));const r=ev('simMatch')(S,A,B,[o('pressing'),o('aerien')]);if(r.duel[0]>0){vu++;if(Math.abs(r.kC[0]-kC(90,20))<.011)bonK++}
     const v=r.vp[0];if(Object.values(v).some(x=>typeof x==='number'&&[90,20].includes(x)))num++;if(v.rod!=='aveugle')num++}
-  ok(vu>=30&&bonK===vu,'le contre du Pressing (90) sur l\'Aérien (20) vaut kContre(90,20) ('+bonK+'/'+vu+')');ok(num===0,'le verdict ne contient pas de chiffre de maîtrise (indices seulement)')}
+  ev('EXE_K').on=true;ok(vu>=30&&bonK===vu,'le contre du Pressing (90) sur l\'Aérien (20) vaut kContre(90,20) ('+bonK+'/'+vu+')');ok(num===0,'le verdict ne contient pas de chiffre de maîtrise (indices seulement)')}
 /* 6) migration de la vraie ligue */
 let L=null;try{L=JSON.parse(fs.readFileSync(LIGUE,'utf8')).etat}catch(e){log('  (fichier de la vraie ligue absent : migration non testée)')}
 if(L){const S=JSON.parse(JSON.stringify(L));delete S.maitV2;const V0=ev('vuePour')(JSON.parse(JSON.stringify(S)),0);

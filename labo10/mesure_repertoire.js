@@ -13,6 +13,8 @@ const E=new Function(src+'\nreturn {ev:s=>eval(s),setR:f=>{R=f}};')();const ev=E
 const out=s=>process.stdout.write(s+'\n');
 E.setR(ev('graine')(SEED*104729+7));
 let S=JSON.parse(fs.readFileSync(LIGUE,'utf8')).etat;S=ev('migrer')(S)||S;ev('MAITRISE_K').on=ON;
+/* off = l'ancien jeu : ni maîtrise, ni variantes verrouillées, ni exécutants, ni automatismes. EXE=off / AUTO=off : couper un seul système */
+try{if(!ON){ev('VARIANTES_K').on=false;ev('EXE_K').on=false;ev('AUTO_K').on=false}if(process.env.EXE==='off')ev('EXE_K').on=false;if(process.env.AUTO==='off')ev('AUTO_K').on=false}catch(e){}
 ev("var __orig=planPilote;planPilote=function(S,T,adv,perm){const f=(globalThis.__POL||{})[T.id];return f?{t:f(S,T,adv),pourquoi:''}:__orig(S,T,adv,perm)}");
 const fb=ev('forceBat'),mp=ev('maitPct'),cd=ev('contreDe'),vusDe=ev('plansVusDe'),rep=ev('repertoire'),coul=ev('couleurPlan'),perm=ev('tacPermise'),onze=ev('onzeDe');
 const BASE=['sol','contre','pressing','aerien','mur'];let R3=null;
