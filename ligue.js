@@ -37,7 +37,7 @@ function nouvelleLigue(cfg){
   if(nH<1||nH>10)throw new Error('Une ligue compte de 1 à 10 clubs humains.');
   let n=Math.max(6,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
   const reg=Object.assign({},REGLAGES_LIGUE,cfg.reglages||{});
-  const S={v:3,maitV2:1,autoV1:1,varV1:1,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
+  const S={v:3,maitV2:1,autoV1:1,varV1:1,pmV1:1,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
     reglages:reg,div:4,divMax:4,calendrier:[],coupe:null,draft:null,mercato:null,capLT:1}; /* capLT : ligue créée avec le cap à long terme (19/12) */
   S._noms=new Set();courant(S);
   const pris=new Set();
@@ -613,7 +613,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
-  if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
+  if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerPm==='function')migrerPm(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */
@@ -638,6 +638,8 @@ function vuePour(S,id){
     if(T.humain&&T.id!==id){
       delete T.gest;delete T.infra;delete T.infraTot; /* 18/12 : les comptes du stade restent privés */if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
       T.joueurs.forEach(p=>{delete p.entr;delete p.titulaire;delete p.auBanc;delete p.gain});
+    }
+    if(T.id!==id){T.joueurs.forEach(p=>{delete p.pm}) /* 21/12 (E) : ce qu'un joueur d'un autre club connaît des plans reste secret */
     }
     if(T.gest){const g=T.gest;if(g.evt&&g.evt.p&&typeof g.evt.p==='object')cacher(g.evt.p);
       if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>{if(a.p&&typeof a.p==='object')cacher(a.p)});

@@ -241,6 +241,9 @@ function blocStage(p,moi){if(p.temp||p.pret||modeSimple())return'';
 /* LABO (17/12) : la reconversion (changer de poste, une fois par carrière, définitif) */
 function texteReconv(p,v){const il=p.sexe==='f'?'elle':'il',Il=p.sexe==='f'?'Elle':'Il';
   return'C\'est <b>définitif</b>, et une seule fois par carrière. Stage de reconversion : <b>'+coutReconv(p)+' po</b>. '+Il+' manque le prochain match, puis joue '+RECONV.matchs+' matchs à apprendre son nouveau poste (−15 %, puis de moins en moins). Au poste de '+esc(v.toLowerCase())+', '+il+' vaudrait <b>'+notePoste(p,null,v)+'</b> (contre '+notePoste(p)+' aujourd\'hui).'+(v==='Trois-quarts'?'<br>'+POSTES[v].role:'')}
+/* 21/12 (E) : ce que le joueur connaît des plans (seulement pour son propre club, sans chiffre) */
+function blocConnait(p,moi){if(typeof pmConnus!=='function'||!moi||!moi.joueurs.includes(p))return'';const L=pmConnus(p);if(!L.length)return'';
+  return'<p class="note">Connaît bien : '+L.slice(0,3).map(k=>esc(TACTIQUES[k].nom)).join(', ')+'.</p>'}
 function blocReconv(p,moi){if(p.temp||p.pret||p.mercenaire)return'';const f=p.sexe==='f';
   if(p.reconverti)return'<p class="note">Reconverti'+(f?'e':'')+' : ex-'+esc(String(p.reconverti.de).toLowerCase())+' (saison '+p.reconverti.saison+')'+(p.apprend>0?' · apprend encore son poste : '+pl(p.apprend,'match')+' à −'+Math.round(RECONV.malus*p.apprend/RECONV.matchs*100)+' %':'')+'.</p>';
   const L=postesReconv(p);if(!L.length||p.leg||p.mythe||p.krom)return'';const e=reconvRefus(S,moi,p);
@@ -812,7 +815,7 @@ function pourquoiHTML(x){
     +'<div class="pq-barre"><i class="v" style="width:'+x.v+'%">'+(x.v>=14?x.v+' %':'')+'</i><i class="n" style="width:'+x.n+'%">'+(x.n>=14?x.n+' %':'')+'</i><i class="d" style="width:'+x.d+'%">'+(x.d>=14?x.d+' %':'')+'</i></div>'
     +'<div class="pq-leg"><span>Victoire '+x.v+' %</span><span>Nul '+x.n+' %</span><span>Défaite '+x.d+' %</span></div>'
     +(x.phrase?'':'<p class="pq-verdict">'+esc(x.verdict)+'</p>');
-  if(x.fac.length)h+='<h3>Ce qui a pesé avant le coup d\'envoi</h3><ul class="pq-fac">'+x.fac.map(f=>'<li class="'+(f.pts>0?'pour':'contre')+'"><span class="pq-pts">'+(f.pts>0?'+':'−')+Math.abs(f.pts)+'</span><div><b>'+esc(f.nom)+'</b> '+esc(f.t)+'</div></li>').join('')+'</ul>'
+  if(x.fac.length)h+='<h3>Ce qui a pesé avant le coup d\'envoi</h3><ul class="pq-fac">'+x.fac.map(f=>'<li class="'+(f.pts>0?'pour':'contre')+'"><span class="pq-pts">'+(f.pts>0?'+':'−')+Math.abs(f.pts)+'</span><div><b'+(f.detail?aide(f.detail):'')+'>'+esc(f.nom)+'</b> '+esc(f.t)+'</div></li>').join('')+'</ul>'
     +'<p class="petit">Le chiffre : combien de chances de victoire sur 100 ce point vous a fait gagner (+) ou perdre (−).</p>';
   else h+='<p>Rien ne séparait vraiment les deux équipes avant le match : tout s\'est joué sur le terrain.</p>';
   if(x.pend.length)h+='<h3>Pendant le match</h3><ul>'+x.pend.map(p=>'<li>'+esc(p.t)+'</li>').join('')+'</ul>';
@@ -1347,7 +1350,7 @@ function vueFiche(){
     h+=tjBloc(p,true);
     h+=('<details class="regles fe-renom"><summary>Renommer</summary>')+'<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
-      +'</div>'+('</details>')+blocStage(p,moi)+blocReconv(p,moi)+blocVente(p,moi)+'<div class="actions">'+(!p.pret&&!p.temp&&!p.krom?'<button class="discret" data-act="reserveJ" data-id="'+p.id+'">'+(p.reserve&&!p.titulaire?'Remonter au banc':'Mettre en réserve')+'</button>':'')
+      +'</div>'+('</details>')+blocStage(p,moi)+blocConnait(p,moi)+blocReconv(p,moi)+blocVente(p,moi)+'<div class="actions">'+(!p.pret&&!p.temp&&!p.krom?'<button class="discret" data-act="reserveJ" data-id="'+p.id+'">'+(p.reserve&&!p.titulaire?'Remonter au banc':'Mettre en réserve')+'</button>':'')
       +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }

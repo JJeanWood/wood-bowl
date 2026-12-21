@@ -20,9 +20,9 @@ const K=ev('AUTO_K'),maj=ev('majAutomatismes'),cle=ev('autoCle'),niv=ev('autoNiv
 {const S=ev('nouvellePartie')('FC Auto','nain');ok(S.autoV1===1,'partie neuve : déjà au nouveau système');const A=S.teams[0],B=S.teams[1];ev('choisirTitulaires')(A);ev('choisirTitulaires')(B);
   const J=A.joueurs;A.auto={};J.forEach((a,i)=>J.slice(i+1).forEach(b=>{A.auto[cle(a.id,b.id)]=60}));B.auto={};
   const o=()=>({consigne:'normal',pot:false,plan:1,tactique:'equilibre',ordres:{}});let cite=0,n=0;
-  for(let s=0;s<60;s++){E.setR(ev('graine')(500+s));const r=ev('simMatch')(S,A,B,[o(),o()]);const x=ev('expliquerMatch')(S,r,0);n++;if(x&&x.fac.some(f=>f.c==='automatismes'&&f.pts>0))cite++;
+  for(let s=0;s<60;s++){E.setR(ev('graine')(500+s));const r=ev('simMatch')(S,A,B,[o(),o()]);const x=ev('expliquerMatch')(S,r,0);n++;if(x&&x.fac.some(f=>f.c==='rodage'&&f.pts>0&&/ensemble/.test(f.t)))cite++;
     ok(!JSON.stringify(r.facteurs||{}).includes('NaN'),'facteurs sains')}
-  ok(cite>0,'« Pourquoi ? » cite les automatismes quand ils ont pesé ('+cite+' fois sur '+n+')');
+  ok(cite>0,'« Pourquoi ? » cite les automatismes (facteur « Le rodage ») quand ils ont pesé ('+cite+' fois sur '+n+')');
 }
 {const S=ev('nouvellePartie')('FC Barn','orque');const T=S.teams[0];ev('choisirTitulaires')(T);T.auto={};const tit=T.joueurs.filter(p=>p.titulaire&&!p.temp);tit.forEach((a,i)=>tit.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=-K.tau*Math.log(1-K.paliers[0])-.2}));
   S.vestEcho=[];S.choix=Object.assign(S.choix||{},{tactique:'equilibre',consigne:'normal'});ev('jouerJournee')(S);

@@ -31,4 +31,5 @@ try{ev('nouvelleSaison')(S)}catch(e){}
 let g=0;while(S.phase==='saison'&&!S.fini&&g++<60){try{ev('jouerJournee')(S,{})}catch(e){out(JSON.stringify({erreur:String(e&&e.stack||e).slice(0,300)}));process.exit(1)}if(S.jour>=S.calendrier.length)break}
 const H=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===ID||h.e===ID));let pts=0,plans={};H.forEach(h=>{const k=h.d===ID?0:1;pts+=h.sc[k]>h.sc[1-k]?3:h.sc[k]===h.sc[1-k]?1:0;const t=h.o[k].t;plans[t]=(plans[t]||0)+1});
 const cl=ev('classement')(S).map(T=>T.id);
-out(JSON.stringify({seed:SEED,id:ID,pol:POLx,on:ON,n:H.length,ppm:H.length?pts/H.length:0,rang:cl.indexOf(ID)+1,cl,plans,R3,mait:rep(S.teams[ID],3)}));
+const ppmT=S.teams.map(T=>{const L=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id));return L.length?L.reduce((a,h)=>{const k=h.d===T.id?0:1;return a+(h.sc[k]>h.sc[1-k]?3:h.sc[k]===h.sc[1-k]?1:0)},0)/L.length:0});
+out(JSON.stringify({seed:SEED,id:ID,pol:POLx,on:ON,n:H.length,ppm:H.length?pts/H.length:0,rang:cl.indexOf(ID)+1,cl,ppmT,exe:process.env.EXE||'on',plans,R3,mait:rep(S.teams[ID],3)}));

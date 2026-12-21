@@ -15,5 +15,14 @@ const b=exe({},'contre',P.map((p,i)=>i<2?Object.assign({},p,{f:99,v:99,t:99}):p)
 /* en match : la page « Pourquoi ? » peut citer les exécutants */
 {const S=ev('nouvellePartie')('FC E','nain');const A=S.teams[0],B=S.teams[1];ev('choisirTitulaires')(A);ev('choisirTitulaires')(B);let vu=0;
   for(let s=0;s<80;s++){E.setR(ev('graine')(900+s));const r=ev('simMatch')(S,A,B,[{consigne:'normal',plan:1,tactique:'pressing',ordres:{}},{consigne:'normal',plan:1,tactique:'sol',ordres:{}}]);const x=ev('expliquerMatch')(S,r,0);
-    if(r.facteurs&&r.facteurs[0].executants)vu++}ok(vu>0,'le facteur « exécutants » est noté au coup d\'envoi ('+vu+'/80)')}
+    if(r.facteurs&&r.facteurs[0].rodage&&r.rodD&&r.rodD[0].ex!=='=')vu++}ok(vu>0,'les exécutants pèsent dans le facteur « rodage » ('+vu+'/80)')}
+/* (E) ce que les joueurs connaissent des plans */
+{const T={joueurs:[{id:1},{id:2},{id:3}],dernier:'1,2'};ev('majPm')(T,{tac0:['verrou'],mtT:[null],joueurs:[[{id:1},{id:3}]]},0);ok(T.joueurs[0].pm.mur===1&&T.joueurs[2].pm.mur===.5&&!T.joueurs[1].pm,'+1 titulaire, +0,5 entré en jeu, sur la couleur (Verrou → Mur)');
+  for(let i=0;i<30;i++)ev('majPm')(T,{tac0:['mur'],mtT:[null],joueurs:[[{id:1}]]},0);const PK=ev('PM_K');ok(ev('pmBonus')(T.joueurs[0],'mur')>3&&ev('pmBonus')(T.joueurs[0],'mur')<=PK.max,'jusqu\'à +'+PK.max+' points de note pour l\'exécution');
+  ok(ev('pmConnus')(T.joueurs[0]).includes('mur'),'la fiche : « connaît bien : Mur »');
+  const A=[J('Coureur',65),J('Coureur',65),J('Cogneur',60),J('Cogneur',60),J('Cogneur',60),J('Passeur',60)],B=JSON.parse(JSON.stringify(A));B[0].pm={contre:40};B[1].pm={contre:40};
+  ok(exe({},'contre',B,A).s>exe({},'contre',A,A).s,'des coureurs qui connaissent la Contre en font de meilleurs exécutants')}
+{const L=JSON.parse(fs.readFileSync('/mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json','utf8')).etat;ok(ev('migrerPm')(L)===true&&ev('migrerPm')(L)===false,'vraie ligue : migration une fois');
+  const n=L.teams.reduce((a,T)=>a+T.joueurs.filter(p=>p.pm).length,0);ok(L.teams.every(T=>T.joueurs.every(p=>!p.pm||Object.values(p.pm).every(x=>ev('pmNiv')(x)<=.5+1e-6))),'plafonnée à mi-chemin ('+n+' joueurs connaissent déjà un plan)');
+  const V=ev('vuePour')(L,0);ok(V.teams.every(T=>T.id===0||T.joueurs.every(p=>!p.pm)),'vuePour : ce que connaissent les joueurs des autres reste secret')}
 process.stdout.write(err?'✗ '+err+' erreur(s)\n':'OK : exécutants du plan (postes clés, relatif, bornes, Lecture intacte)\n');process.exit(err?1:0);
