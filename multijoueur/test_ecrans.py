@@ -344,11 +344,12 @@ async def main():
         if await pg.locator('.courrier [data-act="levier"]').count():
             av = await pg.evaluate("JSON.stringify(S.choix)")
             await pg.locator('.courrier [data-act="levier"]').first.click(); await pg.wait_for_timeout(800)
-            verifier(await pg.locator('.courrier li.fait').count() >= 1 and await pg.evaluate("JSON.stringify(S.choix)") != av, 'courrier en ligue : « Appliquer » règle le match et laisse « Fait : … »')
+            verifier(await pg.locator('.courrier .fait').count() >= 1 and await pg.evaluate("JSON.stringify(S.choix)") != av, 'courrier en ligue : « Appliquer » règle le match et laisse « Fait : … »')
             o = await pg.evaluate("__B.ordres.filter(x=>x.club_index===0).sort((a,b)=>a.journee-b.journee).pop().contenu")
             ch = await pg.evaluate("[S.choix.tactique,S.choix.consigne]")
             verifier(o['tactique'] == ch[0] and o['consigne'] == ch[1], 'courrier en ligue : le réglage appliqué part au serveur ' + str([o.get('tactique'), o.get('consigne')]) + ' / ' + str(ch))
         else: verifier(False, 'courrier en ligue : un conseil « Appliquer » attendu')
+        await pg.evaluate("document.querySelectorAll('.courrier details').forEach(d=>d.open=true)")  # 21/12 (lisibilité) : les rappels du club sont repliés sous « Et aussi »
         nav = await pg.evaluate("(()=>{const b=[...document.querySelectorAll('.courrier [data-act]')].find(b=>['sous','vue','vue-club'].includes(b.dataset.act));return b?b.dataset.act+'|'+b.dataset.v:''})()")
         if nav:
             a0, v0 = nav.split('|'); await pg.locator('.courrier [data-act="%s"][data-v="%s"]' % (a0, v0)).first.click(); await pg.wait_for_timeout(300)

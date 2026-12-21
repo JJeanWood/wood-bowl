@@ -399,7 +399,7 @@ function entete(){
   return'<header class="entete e1"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre"><img class="logo-mini" alt="Wood Bowl" src="icones/icone-192.png" width="36" height="36"></button>'
     +'<div class="e1-id"><h1>'+esc(moi.nom)+'</h1><div class="sous">S'+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+'</div></div>'
     +'<div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"'+(S.phase==='saison'?aide(texteCaisse(projCaisse(S))):'')+'><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b>'+(tient?'<small>'+tient+'</small>':'')+'</div>'
-    +(av?'':(()=>{let n=0;try{n=courrierCompte()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Boîte aux lettres'+(n?' ('+n+' nouveau'+(n>1?'x':'')+')':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
+    +(av?'':(()=>{let n=0;try{n=courrierCompte()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Le courrier'+(n?' ('+n+' à décider)':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
     +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+('<button class="icone" data-act="reglages" aria-label="Réglages"><b style="font:400 20px sans-serif">⚙</b></button>')+'</div></div></header>';
 }
 const CONSIGNES={prudent:'On ferme : moins de coups donnés et reçus, la défense se resserre (surtout quand on mène), des joueurs plus frais. Mais l\'attaque reste timide. <b>Le bon choix</b> pour garder une avance, ménager vos vedettes quand vous êtes favori, ou face à une équipe qui fait mal.',normal:'L\'équilibre : on joue, on cogne un peu, et on garde un peu mieux le ballon que les autres (+1 %). Ni fou ni sage. <b>Le bon choix</b> contre des durs à cuire (nains, orques) qui ne s\'impressionnent pas, ou quand rien ne s\'impose.',brutal:"On vise les genoux : plus de coups, plus de blessés en face, et l'adversaire hésite (surtout les frêles) ; quand on est mené, la rage pousse à l'attaque. Mais la défense s'ouvre, l'arbitre sort les cartons (chaque rouge coûte un joueur) et vos joueurs se fatiguent plus. <b>Le bon choix</b> contre des frêles (elfes, gobelins) ou en outsider."}; /* 18/12 : trois identités, plus de cycle (labo10/consignes.md) */
@@ -1660,7 +1660,7 @@ function alertesVestiaire(){const moi=moiT();let h='';
 let taverne={m:null,choix:null,mise:2,pronos:{}};
 function blocTaverne(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),jour=S.jour||0,M=(S.calendrier[jour]||[]).map((x,m)=>({x,m})).filter(o=>o.x[0]!==moi.id&&o.x[1]!==moi.id);if(!M.length)return'';
   const P=S.pari&&S.pari.jour===jour?S.pari:null,pr=(S.pronos&&S.pronos.jour===jour?S.pronos.L:null)||taverne.pronos;const nomC=id=>esc(S.teams[id].court);
-  let h='<section class="bloc"><details class="panneau taverne"'+(P||Object.keys(pr).length?' open':'')+'><summary><b>La taverne</b> <small>paris et pronostics sur les autres matchs</small></summary>';
+  let h='<section class="bloc"><details class="panneau taverne"'+(P||Object.keys(pr).length?' open':'')+'><summary><b>🍺 La taverne</b> <small>'+pl(M.length,'autre match','autres matchs')+' à pronostiquer, un pari possible</small></summary>';
   h+='<p class="note">Pronostics gratuits (trophée du devin) et un pari par journée, '+PARI_MAX+' po au plus '+qm('Chaque bon pronostic compte pour le trophée du devin. Le pari se fait chez le bookmaker gobelin.')+'</p><div class="tv-l">';
   M.forEach(({x,m})=>{const c=cotesMatch(S,jour,m);h+='<div class="tv-m"><div class="tv-n">'+nomC(x[0])+' – '+nomC(x[1])+'</div><div class="seg tv-c">'+['1','N','2'].map(k=>'<button data-act="tvProno" data-id="'+m+'" data-v="'+k+'" aria-pressed="'+(pr[m]===k)+'">'+(k==='1'?nomC(x[0]):k==='N'?'Nul':nomC(x[1]))+'<small>'+String(c[k]).replace('.',',')+'</small></button>').join('')+'</div></div>'});
   h+='</div>';
@@ -1931,6 +1931,7 @@ function ongletMatch(){coachDefaut();astuceBas='';try{const gc=((tuto>=0?(tutoLi
     return'<div class="m-etape'+(o?' ouverte':'')+(e.e==='!'?' alerte':'')+'" data-e="'+e.k+'"><button class="m-et-b" data-act="etape" data-v="'+e.k+'" aria-expanded="'+o+'">'+rond+'<span class="m-et-t">'+e.t+'</span><span class="m-et-v">'+e.v+'</span><span class="m-chev">'+(o?'▴':'▾')+'</span></button>'
       +'<p class="m-et-res">'+e.res+'</p>'+(o?'<div class="m-et-corps">'+e.corps()+'</div>':'')+'</div>'}).join('')+'</section>';
   h+='<p class="m-coach"><button class="discret or coach" data-act="coach">Tout régler comme le coach</button></p>'; /* les nouvelles (pastilles) sont dans la boîte aux lettres ✉ (étape 3) */
+  {const tv=blocTaverne();if(tv)h+=tv.replace('<section class="bloc">','<section class="bloc m-taverne">')} /* 21/12 (lisibilité) : la taverne est un jeu, pas un message : elle quitte le courrier pour l'écran du match, repliée */
   h+=blocChances()?'<section class="bloc m-ch">'+blocChances()+'</section>':'';
   return h+fin()+(astuceBas)}
 /* LABO 10/10 (t6) : la prime de match (moteur : PRIME, coutPrime, primeConseillee) sous la consigne. Elle arrive avec sa notion (NOTIONS.prime) ;
@@ -3030,50 +3031,73 @@ function carnetBarnabusHTML(){const B=S.enLigue&&S.barnabus;if(!B||!B.length)ret
    Ce qui attend une réponse est en haut (tampon « Réponse attendue ») ; ce qui a été lu pâlit. Ouverte par ✉ dans l'en-tête ou la ligne du match. */
 let courrierVu=false;
 const lu=k=>pasVus.has('cr:'+k);
+/* 21/12 (audit de lisibilité, proposition 1 validée par Juju) : LE COURRIER « L'ESSENTIEL D'ABORD ». Chaque article a une ZONE :
+   'decider' (ce qui attend une réponse : lettre, défi à choisir, style à choisir, proposition du président…), 'semaine' (ce qui compte pour le prochain match,
+   UNE LIGNE chacun, le détail au toucher) et 'aussi' (le reste, replié : médailles regroupées, rappels du club, dépêches). Barnabus ne donne qu'UN conseil
+   (le plus utile, jamais le même deux semaines de suite s'il y a un autre). La taverne vit sur l'écran du match. Rien n'est perdu : tout reste au toucher. */
+const crTxt=h=>String(h||'').replace(/<button[\s\S]*?<\/button>/g,' ').replace(/<(small|summary)[\s\S]*?<\/\1>/g,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').replace(/ ([.,])/g,'$1').trim();
+function crResume(h,max){let t=crTxt(h);const e=t.match(/Enjeu ?: ?(.+)$/);if(e)t=e[1].charAt(0).toUpperCase()+e[1].slice(1);const m=t.match(/^(.{24,}?[.!?])(\s|$)/);if(m)t=m[1];max=max||120;return t.length>max?t.slice(0,max-1).replace(/\s+\S*$/,'')+'…':t}
+/* une petite mémoire du courrier (conseil montré la semaine dernière, journée où l'on a vu chaque médaille) : dans la partie en solo, sur l'appareil en ligue */
+function crMem(){if(!S)return{};if(!S.enLigue)return S.crMem||(S.crMem={});try{const k='wb-cr:'+((typeof cleNotL==='function'&&cleNotL())||S.nom);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.__k=k;return o}catch(e){return{}}}
+function crMemOk(o){if(!S||!S.enLigue||!o.__k)return;try{const k=o.__k;delete o.__k;localStorage.setItem(k,JSON.stringify(o));o.__k=k}catch(e){}}
+const crJour=()=>S?(S.saison||1)*100+(S.jour||0):0;
+const CR_DEPECHE=/^(Dépêche|Mercato|Livre d'Or|Prestige|Ambition|La loi|Minuit|Colporteur|Nouveauté|Ennemi juré|Le Casque)$/;
 function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm=S.phase==='saison'?prochainMatch(S,moi):null}catch(e){}
-  const add=(k,rub,html,o)=>{if(html)I.push(Object.assign({k,rub,html,action:false},o||{}))};
-  /* la lettre (rebondissement) */
-  if(S.evt&&!S.evt.fait)add('evt:'+S.evt.titre,'Lettre',evtPanneau(),{action:true,court:'une lettre',titre:S.evt.titre});
+  const add=(k,rub,html,o)=>{if(html)I.push(Object.assign({k,rub,html,action:false,zone:'semaine'},o||{}))};
+  /* la lettre (rebondissement) : à décider, en entier (c'est le seul « objet » du courrier) */
+  if(S.evt&&!S.evt.fait)add('evt:'+S.evt.titre,'Lettre',evtPanneau(),{action:true,zone:'decider',court:'une lettre',titre:S.evt.titre});
+  /* l'intendant, en ligue : « je me suis occupé du club » (en entier : c'est ce qui s'est passé pendant l'absence) */
+  {const b=carnetBarnabusHTML();if(b)add('barnabus:'+signCarnet(),'L\'intendant a tenu le club',b,{court:'le mot de l\'intendant',plein:true})}
   /* 19/12 : le mot de bienvenue d'un nouvel ami qui reprend un club (coupDePouce, ligue.js), quelques journées */
   {const b=S.bienvenue;if(b&&b.t&&(S.saison<b.finS||(S.saison===b.finS&&(S.jour||0)<=b.finJ)))add('bienvenue:'+b.s+'-'+b.j,'Bienvenue au club','<p class="cr-p">'+esc(b.t)+'</p>',{court:'un mot de bienvenue',ico:'journal'})}
   /* 21/12 : le brassard (annonce de la mise à jour : qui est capitaine, et comment le changer) */
   {const b=S.brasAnnonce;if(b&&b.t&&((S.saison||1)===b.s||((S.saison||1)===b.s+1&&(S.jour||0)<=3)))add('brassard:'+b.s+'-'+b.j,'Le brassard','<p class="cr-p">'+esc(b.t)+'</p>',{court:'le brassard',ico:'journal'})}
-  /* l'intendant, en ligue : « je me suis occupé du club » */
-  {const b=carnetBarnabusHTML();if(b)add('barnabus:'+signCarnet(),'L\'intendant a tenu le club',b,{court:'le mot de l\'intendant'})}
-  /* 21/12 : une couleur prête à se spécialiser */
-  {const P=typeof spePendantes==='function'&&SPE_K.on?spePendantes(moi):[];if(P.length){const x=P[0];add('spe:'+x.c+x.t,'Le tableau noir','<p class="cr-p">Votre « '+esc(nomCoulSpe(x.c))+' » est prêt à '+(x.t===1?'se spécialiser':'prendre son second style')+' (maîtrise '+x.m+').</p>'+speCarteHTML(moi,false,true),{action:true,court:'votre « '+nomCoulSpe(x.c)+' » est prêt à '+(x.t===1?'se spécialiser':'prendre son second style')})}}
-  /* le défi de la saison */
-  {const d=ligneDefiSaison();if(d){const ch=/choix/.test(d),v=(d.match(/<b>([^<]*)<\/b>/)||[])[1]||'',nm=(d.match(/Défi « ([^»]*) »/)||[])[1]||'';add('defi:'+(ch?'choix':v),'Défi de la saison',d,{action:ch,court:ch?'un défi à choisir':nm?'le défi « '+nm+' » '+v:'le défi'})}}
-  /* les nouvelles du match (comptes à régler, défi d'honneur, revanche, coupe, taverne, mission, kiné, pacte…) */
-  if(pm){let P=[];try{P=nouvellesDuMatch(moi,pm.adv)}catch(e){P=[]}P=P.filter(x=>!/^evt\b/.test(x.k));
-    /* 18/12 (Juju : « beaucoup de choses ») : les nouvelles qui ne demandent rien sont réunies dans un seul article ; ce qui attend une réponse et la taverne restent à part */
-    const seul=x=>x.action||x.k==='taverne',infos=P.filter(x=>!seul(x));
-    P.filter(x=>seul(x)&&x.k!=='taverne').forEach(x=>add('nv:'+x.k,x.rub,x.html,{action:!!x.action,ico:x.ico,nv:true}));
-    if(infos.length===1)add('nv:'+infos[0].k,infos[0].rub,infos[0].html,{ico:infos[0].ico,nv:true});
-    else if(infos.length>1)add('nv:groupe:'+infos.map(x=>x.k).join('|'),'Autour du match',infos.map(x=>'<div class="cr-sous"><p class="cr-srub">'+(CR_EMO[x.ico]||'📰')+' '+esc(x.rub)+'</p>'+x.html+'</div>').join(''),{ico:'journal',nv:true,nb:infos.length});
-    P.filter(x=>x.k==='taverne').forEach(x=>add('nv:'+x.k,x.rub,x.html,{ico:x.ico,nv:true}))}
-  /* le conseil de Barnabus (et la découverte de la semaine, l'objectif du président) */
+  /* 21/12 : une stratégie prête à se spécialiser : UNE ligne qui mène au plateau des plans (la carte de choix n'est que là) */
+  {const P=typeof spePendantes==='function'&&SPE_K.on?spePendantes(moi):[];if(P.length){const x=P[0],nm=nomCoulSpe(x.c),q=x.t===1?'se spécialiser':'prendre son second style';
+    add('spe:'+x.c+x.t,'Style à choisir','<p class="cr-p">Votre « '+esc(nm)+' » est prêt à '+q+'.</p>',{action:true,zone:'decider',court:'votre « '+nm+' » est prêt à '+q,ligne:'Votre « '+esc(nm)+' » est prêt à '+q+(P.length>1?' <small>(et '+(P.length-1)+' autre'+(P.length>2?'s':'')+')</small>':''),
+      btn:'<button class="discret or cr-go" data-act="speVoir" data-v="'+x.c+x.t+'" aria-label="Choisir le style">Choisir ›</button>'})}}
+  /* le défi de la saison : à choisir (à décider) ou en cours (une ligne) */
+  {const d=ligneDefiSaison();if(d){const ch=/choix/.test(d),v=(d.match(/<b>([^<]*)<\/b>/)||[])[1]||'',nm=(d.match(/Défi « ([^»]*) »/)||[])[1]||'';add('defi:'+(ch?'choix':v),'Défi de la saison',d,{action:ch,zone:ch?'decider':'semaine',plein:true,court:ch?'un défi à choisir':nm?'défi '+v:'le défi'})}}
+  /* les nouvelles du match (comptes à régler, défi d'honneur, revanche, coupe, mission, kiné, pacte…) : une ligne chacune ; les dépêches de la ligue : « Et aussi » */
+  if(pm){let P=[];try{P=nouvellesDuMatch(moi,pm.adv)}catch(e){P=[]}P=P.filter(x=>!/^evt\b/.test(x.k)&&x.k!=='taverne'); /* la taverne vit sur l'écran du match */
+    const vus=new Set(),cle=t=>crTxt(t).replace(/^Rumeur ?: ?/,'').slice(0,60).toLowerCase(); /* en ligue : une rumeur ne passe qu'une fois */
+    P.forEach(x=>{if(x.action){add('nv:'+x.k,x.rub,x.html,{action:true,zone:'decider',ico:x.ico,nv:true,court:String(x.rub||'').toLowerCase()});return}
+      const L=/<li[\s>]/.test(x.html)?(x.html.match(/<li[\s\S]*?<\/li>/g)||[]):[x.html];
+      L.forEach((h,i)=>{const c=cle(h);if(!c||vus.has(c))return;vus.add(c);const com=/commissaire|amende/i.test(crTxt(h)),dep=CR_DEPECHE.test(x.rub||'')||x.k==='vecho';
+        const hh=h.replace(/^<li[^>]*>|<\/li>$/g,'');add('nv:'+x.k+(L.length>1?':'+i:''),x.rub,hh,{ico:x.ico,nv:true,zone:com||!dep?'semaine':'aussi',court:String(x.rub||'').toLowerCase(),ligne:dep?'':'<b>'+esc(x.rub||'')+'</b> : '+esc(crResume(hh,100)).replace(/&amp;(#?\w+;)/g,'&$1'),det:crTxt(hh).length>crResume(hh,100).length+3})})})}
+  /* le conseil de Barnabus : UN seul, le plus utile (le stratège d'abord), pas le même que la semaine dernière ; les autres, repliés, une ligne chacun */
   {let F=[];try{F=feuilleDeMatch(true).filter(x=>!x.startsWith('<li class="alerte')&&!x.startsWith('<li class="calc')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
     if(typeof decLigue==='function'&&decLigue()){const p0=DEC_L.filter(x=>x.j<=(S.jour||0)).pop();if(p0){const[a,b]=(p0.b||'').split(':');F.unshift('<li class="nouveau"><span><b>Nouveau cette semaine :</b> '+p0.t+'</span>'+(p0.b?'<button class="discret or" data-act="'+(b?(a==='club'?'vue-club':'sous-vue'):'vue')+'" data-v="'+(b?(a==='club'?b:p0.b):a)+'">Voir</button>':'')+'</li>')}}
     const ap=aApprendre();if(ap)F.push('<li class="conseil"><span>💡 '+ap[1]+'</span>'+ap[3]+'</li>');
-    const FT=crFaits.filter(x=>x.c===cleCr()).map(x=>'<li class="fait"><span>✅ <b>Fait :</b> '+x.t+'</span></li>');
-    if(F.length||FT.length){const sig=F.map(x=>x.replace(/<[^>]+>/g,'')).join('|');let hh=0;for(const c of sig)hh=(hh*31+c.charCodeAt(0))|0;
-      add('conseils:'+(S.saison||1)+'-'+(S.jour||0)+':'+hh,'Les conseils de Barnabus','<p class="cr-p cr-aide">Ce que Barnabus ferait. <b>Appliquer</b> le fait pour vous.</p><ul class="carnet-l">'+FT.join('')+F.join('')+'</ul>',{action:F.some(x=>/presRefus/.test(x)),court:pl(F.length,'conseil'),ico:'conseils'})}}
+    const parse=li=>{const cl=(li.match(/^<li class="([^"]*)"/)||[])[1]||'',sp=(li.match(/<span>([\s\S]*?)<\/span>/)||[])[1]||'',bt=(li.match(/<button[\s\S]*<\/button>/)||[])[0]||'';return{cl,sp,bt,t:crTxt(sp)}};
+    const C=F.map(parse),mem=crMem(),j=crJour(),rappel=c=>/Objectif du président|sponsor|vacant|qui dorment|💡/.test(c.t)&&!/^idee/.test(c.cl);
+    C.filter(c=>/presRefus/.test(c.bt)).forEach(c=>add('conseil:pres:'+c.t.slice(0,30),'Le président','<p class="cr-p">'+c.sp+'</p><div class="ligne-boutons">'+c.bt+'</div>',{action:true,zone:'decider',court:'le président',ico:'conseils'}));
+    const R=C.filter(c=>!/presRefus/.test(c.bt));
+    const cand=R.filter(c=>/^(idee|nouveau)/.test(c.cl)).concat(R.filter(c=>!/^(idee|nouveau)/.test(c.cl)&&!rappel(c)),R.filter(rappel));
+    let top=cand[0]||null;if(top&&mem.cJ!==j&&mem.cT===top.t&&!/^idee/.test(top.cl)&&cand[1])top=cand[1]; /* pas deux semaines de suite le même rappel */
+    if(top&&mem.cJ!==j){mem.pT=mem.cT;mem.cT=top.t;mem.cJ=j;crMemOk(mem)}else if(top&&mem.cJ===j&&mem.cT!==top.t&&mem.pT===top.t&&cand[1]){top=cand.find(c=>c.t!==mem.pT)||top}
+    const FT=crFaits.filter(x=>x.c===cleCr());
+    if(top)add('conseil:'+(S.saison||1)+'-'+(S.jour||0),'Le conseil de Barnabus','<p class="cr-p">'+top.sp+'</p>',{zone:'semaine',ico:'conseils',court:'un conseil',ligne:top.sp,btn:top.bt,cl:'cr-conseil'});
+    FT.forEach((x,i)=>add('fait:'+i+':'+x.t.slice(0,20),'Fait','<p class="cr-p">'+x.t+'</p>',{zone:'semaine',ico:'fait',ligne:'<b>Fait :</b> '+x.t,cl:'fait'}));
+    R.filter(c=>c!==top).forEach(c=>add('rappel:'+c.t.slice(0,40),'Rappel du club','<p class="cr-p">'+c.sp+'</p>',{zone:'aussi',ico:'conseils',ligne:c.sp,btn:c.bt,rappel:true}))}
   /* 19/12 : le crâne murmure (don du Casque) */
   if(pm){const mu=murmureHTML(pm.adv);if(mu)add('murmure:'+(S.saison||1)+'-'+(S.jour||0),'Le crâne murmure',mu,{court:'un murmure du crâne',ico:'crane'})}
-  /* les avis de la ligue (ligue entre amis) */
-  try{if(S.enLigue&&window.LigueSolo&&LigueSolo.avis){LigueSolo.avis().forEach(a=>add('avis:'+a.k,'Avis de la ligue','<p class="cr-p">'+esc(a.t)+'</p>'+(a.b&&a.b[0]!=='club'?'<div class="ligne-boutons"><button class="discret or" data-l="avis" data-v="'+a.b[0]+'" data-k="'+esc(a.k)+'">'+a.b[1]+'</button></div>':''),{court:'un avis de la ligue'}))}}catch(e){}
-  /* les médailles de manager gagnées ces deux dernières semaines */
-  try{const M=medaillesGagnees(),t=Date.now();MEDAILLES.filter(m=>M[m[0]]&&t-M[m[0]]<14*864e5).forEach(m=>add('med:'+m[0],'Médaille de manager','<p class="cr-p"><b>'+esc(m[1])+'</b>'+(m[2]?' : '+esc(m[2]):'')+'</p><div class="ligne-boutons"><button class="discret" data-act="medailles" data-v="'+m[0]+'">Voir la médaille</button></div>',{court:'une médaille'}))}catch(e){}
+  /* les avis de la ligue (décisions du commissaire) : cette semaine */
+  try{if(S.enLigue&&window.LigueSolo&&LigueSolo.avis){LigueSolo.avis().forEach(a=>add('avis:'+a.k,'Avis de la ligue','<p class="cr-p">'+esc(a.t)+'</p>',{court:'un avis de la ligue',ligne:esc(a.t),btn:a.b&&a.b[0]!=='club'?'<button class="discret or" data-l="avis" data-v="'+a.b[0]+'" data-k="'+esc(a.k)+'">'+a.b[1]+'</button>':''}))}}catch(e){}
+  /* les médailles de manager : UNE ligne, pendant 2 journées de jeu (et au plus 14 jours) */
+  try{const M=medaillesGagnees(),t=Date.now(),mem=crMem(),mj=mem.med||(mem.med={}),j=crJour();let neuf=false;
+    const L=MEDAILLES.filter(m=>M[m[0]]&&t-M[m[0]]<14*864e5).filter(m=>{if(mj[m[0]]==null){mj[m[0]]=j;neuf=true}return j-mj[m[0]]<=2});if(neuf)crMemOk(mem);
+    if(L.length)add('med:'+L.map(m=>m[0]).join('|'),'Médailles',L.map(m=>'<p class="cr-p"><b>'+esc(m[1])+'</b>'+(m[2]?' : '+esc(m[2]):'')+'</p>').join(''),{zone:'aussi',court:pl(L.length,'médaille'),med:L.length,
+      ligne:'Nouvelle'+(L.length>1?'s':'')+' médaille'+(L.length>1?'s':'')+' ('+L.length+') : '+L.map(m=>esc(m[1])).join(', '),btn:'<button class="discret" data-act="medailles" data-v="'+(L.length===1?L[0][0]:'')+'">Voir</button>'})}catch(e){}
   return I}
 /* 18/12 (retouches) : une petite icône de couleur par rubrique, et la trace de ce que les boutons du courrier ont fait */
 const CR_EMO={crane:'💀',lettre:'✉️',chope:'🍺',rancune:'😤',epees:'⚔️',eclair:'⚡',drapeau:'🚩',casque:'⛑️',journal:'📰',conseils:'📋',plume:'🪶'};
-function crEmo(x){const k=x.k||'';return k.startsWith('evt:')?'✉️':k.startsWith('barnabus:')?'📒':k.startsWith('defi:')?'🎯':k.startsWith('avis:')?'📣':k.startsWith('med:')?'🏅':CR_EMO[x.ico]||'📰'}
+function crEmo(x){const k=x.k||'';return k.startsWith('spe:')?'🎨':k.startsWith('fait:')?'✅':k.startsWith('nvx:')?'🆕':k.startsWith('evt:')?'✉️':k.startsWith('barnabus:')?'📒':k.startsWith('defi:')?'🎯':k.startsWith('avis:')?'📣':k.startsWith('med:')?'🏅':CR_EMO[x.ico]||'📰'}
 let crFaits=[];const cleCr=()=>S?(S.saison||1)+'-'+(S.jour||0)+'-'+(S.phase||''):'';
 function phraseLevier(l){const d=Math.round(l.dv*100),pts=(d>0?'+':'')+d+' '+(Math.abs(d)>1?'points':'point')+' de chances de victoire',g=l.groupe;
   const quoi=g==='Plan de jeu'?'avec le plan <b>'+esc(l.nom)+'</b>':g==='Consigne'?'avec la <b>'+esc(l.nom.toLowerCase())+'</b>':g==='Composition'?'avec la <b>composition du coach</b>':g==='Arbitre'?'avec <b>'+esc(l.nom.toLowerCase())+'</b>':'en choisissant <b>'+esc(l.nom)+'</b>';
   return'Le stratège conseille : '+quoi+', '+pts+'.'}
-const CR_NAV=new Set(['sous','vue','vue-club','sous-vue','reglages','preparer','voirFeuille','etape','mPlan','mAdv','aujVoir','carnet','album']);
+const CR_NAV=new Set(['speVoir','sous','vue','vue-club','sous-vue','reglages','preparer','voirFeuille','etape','mPlan','mAdv','aujVoir','carnet','album']);
 /* ce que chaque bouton « qui fait » laisse comme trace (texte calculé AVANT l'action) */
 function crTrace(act,b){const moi=moiT();
   if(act==='levier'){const l=leviersCache.r&&leviersCache.r.leviers[Number(b.dataset.v)];if(!l)return null;const d=Math.round(l.dv*100);
@@ -3083,20 +3107,28 @@ function crTrace(act,b){const moi=moiT();
   if(act==='presMode')return'réglage du président changé.';
   if(act==='tourner'||act==='completer'||act==='solEff')return'composition changée (voir l\'étape ② du match).';
   return null}
-function courrierCompte(I){return(I||courrierItems()).filter(x=>x.action||!lu(x.k)).length}
-/* la ligne de l'écran du match : « Une lettre, 2 nouvelles, le défi « Rempart » 2/4 » + le nombre */
+function courrierCompte(I){return(I||courrierItems()).filter(x=>x.zone==='decider').length} /* 21/12 : un seul compteur, qui ne compte que « À décider » */
+/* la ligne de l'écran du match : « 2 choses à décider · revanche · défi 3/4 » */
 function ligneCourrier(){const I=courrierItems(),n=courrierCompte(I);
-  const lettre=I.find(x=>x.k.startsWith('evt:')),nv=I.filter(x=>x.nv&&!lu(x.k)).reduce((s,x)=>s+(x.nb||1),0),df=I.find(x=>x.k.startsWith('defi:')),bn=I.find(x=>x.k.startsWith('barnabus:')),autres=I.filter(x=>!x.nv&&x!==lettre&&x!==df&&x!==bn&&(x.action||!lu(x.k))).length;
-  const P=[];if(bn)P.push('le mot de l\'intendant');if(lettre)P.push('une lettre');if(nv)P.push(pl(nv,'nouvelle','nouvelles'));if(df)P.push(df.court);if(autres)P.push(pl(autres,'autre message','autres messages'));
-  const t=P.length?P.join(', '):'Rien de neuf au courrier';
-  return'<section class="bloc m-courrier"><button class="cr-ligne'+(I.some(x=>x.action)?' action':'')+'" data-act="boite" aria-label="Ouvrir la boîte aux lettres ('+n+' nouveau'+(n>1?'x':'')+')"><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span class="cr-t">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span>'+(n?'<b class="cr-n">'+n+'</b>':'<span class="cr-ouvrir">›</span>')+'</button></section>'}
-function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),rang=x=>x.action?0:lu(x.k)?2:1;
-  const L=I.map((x,i)=>[x,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(a=>a[0]);
+  const sem=I.filter(x=>x.zone==='semaine'&&x.court&&!/^(fait|conseil):/.test(x.k)),vu=new Set(),P=[];sem.forEach(x=>{if(!vu.has(x.court)){vu.add(x.court);P.push(x.court)}});
+  const t=(n?pl(n,'chose à décider','choses à décider'):'Rien à décider')+(P.length?' · '+P.slice(0,3).join(' · '):'');
+  return'<section class="bloc m-courrier"><button class="cr-ligne'+(n?' action':'')+'" data-act="boite" aria-label="Ouvrir le courrier ('+(n?pl(n,'chose à décider','choses à décider'):'rien à décider')+')"><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span class="cr-t">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span><span class="cr-ouvrir">›</span></button></section>'}
+function crLigneHTML(x){const e='<span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>',lt=x.ligne||esc(crResume(x.html)),plein=x.plein,det=!plein&&(x.det||(!x.ligne&&crTxt(x.html).length>crTxt(lt).length+3)||/<button/.test(x.html)&&!x.btn);
+  if(plein)return'<div class="cr-row cr-plein'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+(/^(barnabus|defi):/.test(x.k)?'':e)+'<div class="cr-lt cr-corps">'+x.html+'</div></div>';
+  if(det)return'<details class="cr-row cr-det'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'"><summary>'+e+'<span class="cr-lt">'+lt+'</span><i class="cr-ch" aria-hidden="true">▾</i></summary><div class="cr-corps">'+x.html+'</div></details>';
+  return'<div class="cr-row'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+e+'<span class="cr-lt">'+lt+'</span>'+(x.btn?'<span class="cr-bt">'+x.btn+'</span>':'')+'</div>'}
+function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),D=I.filter(x=>x.zone==='decider'),W=I.filter(x=>x.zone==='semaine'),A=I.filter(x=>x.zone==='aussi');
   const etat=S.phase==='inter'?'Intersaison':'Journée '+((S.jour||0)+1);
+  const nMed=A.filter(x=>x.med).reduce((s,x)=>s+x.med,0),nRap=A.filter(x=>x.rappel).length,nAu=A.length-A.filter(x=>x.med||x.rappel).length;
+  const resA=[nMed?pl(nMed,'médaille'):'',nRap?pl(nRap,'rappel du club','rappels du club'):'',nAu?pl(nAu,'nouvelle','nouvelles'):''].filter(Boolean).join(', ');
+  const carte=x=>/^spe:/.test(x.k)?crLigneHTML(x):'<article class="cr-item action" data-k="'+esc(x.k)+'"><p class="cr-rub"><span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>'+esc(x.rub)+'</p><div class="cr-corps">'+x.html+'</div></article>';
   return'<div class="voile courrier-voile" data-act="voile"><div class="courrier" role="dialog" aria-label="Le courrier du vestiaire"><div class="cr-barre"><span class="cr-wb">WB</span><span class="cr-bt"><b>Le courrier du vestiaire</b><small>'+etat+'</small></span><button class="fermer-x" data-act="fermerCourrier" aria-label="Fermer">×</button></div>'
-    +'<div class="cr-papier"><h2 class="cr-titre">Le courrier du vestiaire</h2><p class="cr-k"><span>Saison '+S.saison+' · '+etat+'</span><span>'+(n?pl(n,'nouveau','nouveaux'):'tout est lu')+'</span></p>'
-    +(L.length?L.map(x=>'<article class="cr-item'+(x.action?' action':'')+(!x.action&&lu(x.k)?' lu':'')+'" data-k="'+esc(x.k)+'"><p class="cr-rub"><span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>'+(x.action?'À régler · ':'')+esc(x.rub)+(x.action?' <span class="cr-tampon">Réponse attendue</span>':'')+'</p><div class="cr-corps">'+x.html+'</div></article>').join(''):'<p class="cr-vide">Rien au courrier cette semaine. Barnabus en profite pour cirer les crampons.</p>')
-    +'<p class="cr-pied">En haut, ce qui attend une réponse. Rien ici n\'empêche de jouer.</p></div></div></div>'}
+    +'<div class="cr-papier">'
+    +(D.length?'<section class="cr-zone cr-dec"><h3 class="cr-h">À décider <b class="cr-hn">'+D.length+'</b></h3>'+D.map(carte).join('')+'</section>':'')
+    +(W.length?'<section class="cr-zone"><h3 class="cr-h">Cette semaine</h3>'+W.map(crLigneHTML).join('')+'</section>':'')
+    +(A.length?'<details class="cr-zone cr-aussi"><summary class="cr-h">Et aussi <small>'+esc(resA)+'</small><i class="cr-ch" aria-hidden="true">▾</i></summary>'+A.map(crLigneHTML).join('')+'</details>':'')
+    +(I.length?'':'<p class="cr-vide">Rien au courrier cette semaine. Barnabus en profite pour cirer les crampons.</p>')
+    +'<p class="cr-pied">'+(n?'':'Rien à décider. ')+'Rien ici n\'empêche de jouer.</p></div></div></div>'}
 function fermerCourrier(){courrierItems().forEach(x=>{if(!x.action)noterPasVu('cr:'+x.k)});courrierVu=false}
 function vueVestiaire(){
   const inter=S.phase==='inter';
@@ -3932,6 +3964,7 @@ function action0(b,ev){
     case'espVoeu':case'espPasse':case'espVider':{voeuEspoir(act,id);sauver();break}
     case'speChoix':speChoix(v);break;
     case'speOuvre':speOuv=speOuv===v?null:v;break; /* 21/12 : le style d'une couleur */
+    case'speVoir':courrierVu=false;fiche=null;vue='vestiaire';sous.vestiaire='match';mUI.etape='plan';mUI.plan=true;speOuv=v;setTimeout(()=>{const e=document.querySelector('.spe-carte');if(e)e.scrollIntoView({block:'center'})},60);break; /* 21/12 (lisibilité) : la ligne du courrier mène à la carte, sur le plateau */ /* 21/12 : le style d'une couleur */
     case'cohSel':{const k=cohSel.indexOf(id);if(k>=0)cohSel.splice(k,1);else if(cohSel.length<3)cohSel.push(id);break} /* 18/12 : stage de cohésion */
     case'cohGo':{const ids=cohSel.slice();if(ids.length<2)break;const noms=ids.map(i=>(moi.joueurs.find(p=>p.id===i)||{}).nom).filter(Boolean);demander('Stage de cohésion ?',esc(noms.join(', '))+' partent ensemble : '+COHESION.prix[ids.length]+' po. Ils manquent l\'entraînement de la semaine, pas le match.','Envoyer',()=>{if(S.enLigue&&window.LigueSolo){LigueSolo.geste({k:'cohesion',ids:ids.map(i=>LigueSolo.reelJoueur?LigueSolo.reelJoueur(i):i)},(r,ok)=>{if(ok){cohSel=[];Son.jouer('piece');if(r.msg)informer('Stage de cohésion',esc(r.msg))}});return}const r=stageCohesion(S,ids,moi);if(r.erreur)informer('Stage impossible',esc(r.erreur),'refus');else{cohSel=[];Son.jouer('piece');informer(r.rate?'Ça a mal tourné…':'Stage de cohésion',esc(r.msg));sauver();rendre()}});break} /* 18/12 : la draft des espoirs (solo) */
     case'venteGo':{const p=moi.joueurs.find(p=>p.id===fiche);const px=Math.floor(Number((document.getElementById('vente-prix')||{}).value)||0);if(p)demander('Mettre '+p.nom+' en vente ?','Prix demandé : <b>'+px+' po</b>. Les clubs de l\'ordinateur font une offre de temps en temps ; au prix, la vente se fait toute seule (moins 10 % pour l\'agent).','Mettre en vente',()=>{const r=mettreEnVente(S,p.id,px,moi);if(r.erreur)informer('Vente impossible',esc(r.erreur),'refus');else{Son.jouer('piece');sauver();rendre()}});break} /* 18/12 */
