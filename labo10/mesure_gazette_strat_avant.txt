@@ -1,0 +1,92 @@
+Phrases de STRATÉGIE déjà lues dans la saison, club qui joue toujours le même plan (3 graines)
+
+  LIGUE, gazette de chaque ami : 3376 phrases, 17.4 % déjà lues
+    pourquoi       1341 phrases,  34.1 % déjà lues
+    tableau         921 phrases,   8.0 % déjà lues
+    article         560 phrases,   7.0 % déjà lues
+    analyse         405 phrases,   4.4 % déjà lues
+    rubriques        47 phrases,   0.0 % déjà lues
+    bref             22 phrases,   0.0 % déjà lues
+    recits           18 phrases,   0.0 % déjà lues
+    reliques         18 phrases,   0.0 % déjà lues
+    ailleurs         17 phrases,   0.0 % déjà lues
+    coulisses        13 phrases,   0.0 % déjà lues
+    matchs            8 phrases,   0.0 % déjà lues
+    carnet            5 phrases,   0.0 % déjà lues
+    breve             1 phrases,   0.0 % déjà lues
+  LIGUE, édition commune : 168 phrases, 7.7 % déjà lues
+  SOLO : 360 phrases, 13.6 % déjà lues
+    pourquoi        138 phrases,  32.6 % déjà lues
+    tableau         103 phrases,   1.0 % déjà lues
+    article          57 phrases,   5.3 % déjà lues
+    analyse          47 phrases,   0.0 % déjà lues
+    recits            5 phrases,   0.0 % déjà lues
+    rubriques         4 phrases,   0.0 % déjà lues
+    reliques          3 phrases,   0.0 % déjà lues
+    ailleurs          1 phrases,   0.0 % déjà lues
+    matchs            1 phrases,   0.0 % déjà lues
+    bref              1 phrases,   0.0 % déjà lues
+
+RÉSUMÉ : ami 17.4 % · commune 7.7 % · solo 13.6 %
+
+LES PLUS RÉPÉTÉES :
+ 133  pourquoi | Le plan s'est retourné contre vous.
+  97  pourquoi | L'éclaireur lit leur style avant le match : choisissez le plan qui contre leur plan probable.
+  42  pourquoi | Le pressing a récupéré des ballons haut.
+  34  pourquoi | Au sol : 0 buts de vos coureurs.
+  15  pourquoi | Ils ont peu attaqué : votre contre-attaque n'a pas trouvé d'espace.
+  11  pourquoi | Le plan n'a pas fait la différence.
+  10  pourquoi | Le pressing a récupéré des ballons haut, au prix de 0 carton jaune.
+   9  article | Votre plan (pressing) n'a croisé ni parade ni proie : au total, il a pesé plus lourd que le leur.
+   9  pourquoi | Le duel des plans se solde par un avantage pour vous.
+   9  pourquoi | Le tableau noir rend son verdict : avantage pour vous.
+   8  pourquoi | Au sol : vos coureurs n'ont pas marqué.
+   8  pourquoi | Le mur a tenu : 0 but encaissé.
+   8  pourquoi | Le tableau noir rend son verdict : avantage pour eux.
+   7  pourquoi | Le mur a tenu : aucun but encaissé.
+   7  pourquoi | Le mur sert à tenir un plus fort : contre un égal, osez un plan qui attaque.
+   7  pourquoi | Les stratèges de la tribune de presse sont formels : avantage pour vous.
+   7  article | Votre plan (jeu aérien) n'a croisé ni parade ni proie : au total, il a pesé plus lourd que le leur.
+   7  commune | Mi-temps : l'entraîneur de # griffonne au charbon sur le mur du vestiaire.
+   6  tableau | ne vous a pas réussi ce soir : le prix d'un style, c'est aussi ça.
+   6  pourquoi | Le duel des plans se solde par un avantage pour eux.
+   5  pourquoi | leur plan contrait le vôtre
+   5  pourquoi | Leur plan contrait le vôtre.
+   5  article | Votre plan (mur défensif) n'a croisé ni parade ni proie : au total, le leur a pesé plus lourd.
+   5  tableau | Votre jeu au sol cette saison : 0 sur 0.
+   5  pourquoi | votre plan contrait le leur
+   5  pourquoi | Votre plan contrait le leur.
+   5  article | Votre plan (jeu au sol) n'a croisé ni parade ni proie : au total, il a pesé plus lourd que le leur.
+   5  pourquoi | Sur la balance du tableau noir : avantage pour eux.
+   5  pourquoi | Au total, votre plan a pesé plus lourd que le leur.
+   5  article | Votre plan (contre-attaque) n'a croisé ni parade ni proie : au total, il a pesé plus lourd que le leur.
+   5  pourquoi | Quand la poussière retombe, avantage pour eux sur le plan de jeu.
+   5  pourquoi | Au sol : 0 but de vos coureurs.
+   5  pourquoi | Fin de partie au tableau noir : votre plan a pesé plus lourd que le leur.
+   4  tableau | s'est vu : un style n'est jamais gratuit.
+   4  analyse | Leur plan allait mieux à leur équipe que le vôtre à la vôtre.
+   4  pourquoi | Les stratèges de la tribune de presse sont formels : avantage pour eux.
+   4  analyse | Personne n'a contré personne, mais leur plan servait mieux leurs joueurs que votre plan équilibré les vôtres.
+   4  analyse | Pas de contre, mais leur leur plan collait mieux à leur équipe : avantage pour eux.
+   4  pourquoi | Bilan de la craie : votre plan a pesé plus lourd que le leur.
+   4  pourquoi | Tout compte fait, votre plan a pesé plus lourd que le leur.
+   3  tableau | Bilan de votre pressing cette saison : 0 sur 0.
+   3  tableau | Bilan de votre plan équilibré cette saison : 0 sur 0.
+   3  pourquoi | Fin de partie au tableau noir : leur plan a pesé plus lourd que le vôtre.
+   3  tableau | Votre contre-attaque cette saison : 0 sur 0.
+   3  tableau | a montré son revers ce soir : chaque style a son prix.
+   3  tableau | Bilan de votre jeu au sol cette saison : 0 sur 0.
+   3  tableau | Même la craie fait la grimace.
+   3  tableau | Votre jeu aérien cette saison : 0 sur 0.
+   3  analyse | À la pesée, leur plan l'emporte sur votre plan équilibré, sans même avoir eu besoin de le contrer.
+   3  pourquoi | Au total, leur plan a pesé plus lourd que le vôtre.
+   3  tableau | Votre pressing cette saison : 0 sur 0.
+   3  pourquoi | Quand la poussière retombe, avantage pour vous sur le plan de jeu.
+   3  commune | # revient des vestiaires avec un nouveau plan : mur défensif.
+   3  tableau | Bilan de votre mur défensif cette saison : 0 sur 0.
+   3  tableau | 0 victoires en 0 matchs avec votre jeu aérien : on ne change pas une recette qui gagne.
+   2  tableau | Votre mur défensif cette saison : 0 sur 0.
+   2  article | Leur plan a contré le vôtre (jeu au sol).
+   2  tableau | Avec votre pressing, vous en êtes à 0 sur 0 cette saison.
+   2  article | Leur plan a contré le vôtre (contre-attaque).
+   2  tableau | Avec votre jeu au sol, vous en êtes à 0 sur 0 cette saison : ni chair ni poisson.

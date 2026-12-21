@@ -18,9 +18,9 @@ function normer(t,re){return t.replace(re,'#').replace(/\d+([,.]\d+)?/g,'0').rep
 function phrases(o,rub,out,vus){if(o==null)return;if(typeof o==='string'){o.replace(/<[^>]+>/g,' ').split(/(?<=[.!?…»])\s+/).forEach(s=>{s=s.trim();if(s.length>=25)out.push([rub,s])});return}
   if(typeof o!=='object'||vus.has(o))return;vus.add(o);if(Array.isArray(o)){o.forEach(x=>phrases(x,rub,out,vus));return}
   Object.keys(o).forEach(k=>{if(rub===null&&IGN.has(k))return;if(IGN2.has(k))return;phrases(o[k],rub===null?k:rub,out,vus)})}
-const TOPS={};const lecteur=()=>({vus:new Set(),tot:0,rep:0,rub:{}});
+const TOPS={},CASSE=[];const lecteur=()=>({vus:new Set(),tot:0,rep:0,rub:{}});
 function lire(L,gaz,re,rubFixe){const out=[];phrases(gaz,rubFixe||null,out,new Set());const ed=new Set();
-  out.forEach(([r,s])=>{if(!STRAT.test(s))return;const n=normer(s,re);if(ed.has(n))return;ed.add(n);L.tot++;const R0=L.rub[r]||(L.rub[r]={t:0,p:0});R0.t++;
+  out.forEach(([r,s])=>{if(!STRAT.test(s))return;if(/\{\w+\}|\b(leur|votre|vos|leurs) (leur|votre|vos|leurs)\b|\bundefined\b|\bnull\b/i.test(s))CASSE.push(s);const n=normer(s,re);if(ed.has(n))return;ed.add(n);L.tot++;const R0=L.rub[r]||(L.rub[r]={t:0,p:0});R0.t++;
     if(L.vus.has(n)){L.rep++;R0.p++;TOPS[r+' | '+n]=(TOPS[r+' | '+n]||0)+1}else L.vus.add(n)})}
 const A={ami:{tot:0,rep:0,rub:{}},com:{tot:0,rep:0,rub:{}},solo:{tot:0,rep:0,rub:{}}};
 const cumul=(X,L)=>{X.tot+=L.tot;X.rep+=L.rep;Object.keys(L.rub).forEach(r=>{const a=X.rub[r]||(X.rub[r]={t:0,p:0});a.t+=L.rub[r].t;a.p+=L.rub[r].p})};
@@ -41,5 +41,6 @@ console.log('Phrases de STRATÉGIE déjà lues dans la saison, club qui joue tou
 console.log('  LIGUE, gazette de chaque ami : '+A.ami.tot+' phrases, '+pc(A.ami)+' % déjà lues\n'+det(A.ami));
 console.log('  LIGUE, édition commune : '+A.com.tot+' phrases, '+pc(A.com)+' % déjà lues');
 console.log('  SOLO : '+A.solo.tot+' phrases, '+pc(A.solo)+' % déjà lues\n'+det(A.solo));
+console.log('\nPHRASES CASSÉES : '+CASSE.length+(CASSE.length?'\n  '+[...new Set(CASSE)].slice(0,10).join('\n  '):''));
 console.log('\nRÉSUMÉ : ami '+pc(A.ami)+' % · commune '+pc(A.com)+' % · solo '+pc(A.solo)+' %');
 if(process.env.TOP)console.log('\nLES PLUS RÉPÉTÉES :\n'+Object.entries(TOPS).sort((a,b)=>b[1]-a[1]).slice(0,+process.env.TOP).map(([k,v])=>String(v).padStart(4)+'  '+k.slice(0,200)).join('\n'));
