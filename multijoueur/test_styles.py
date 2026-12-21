@@ -46,12 +46,12 @@ async def main():
         # le style au toucher du disque
         await pg.evaluate("surligner('mur')");tx=await pg.evaluate("document.querySelector('.plateau .pl-liens').textContent");print('disque :',tx)
         if 'style : Mur de fer' not in tx: ko.append('style-au-toucher')
-        await pg.evaluate("S.teams[0].strat.xp.lecture=pctVersXp(41)")
+        await pg.evaluate("S.teams[0].strat.xp.equilibre=pctVersXp(41)")  # 21/12 : la Lecture lit la maîtrise de sa famille (neutre)
         # Mon répertoire : la carte ouverte du Sol, les styles, le stage tactique
         await pg.evaluate("()=>{vue='club';sous.club='club';rendre()}");await pg.wait_for_timeout(300)
         rep=await pg.evaluate("[document.querySelectorAll('.rep .spe-carte.open').length,document.querySelectorAll('.spe-rep .spe-l').length,(document.querySelector('.spe-rep .note')||{}).textContent||'']")
         print('répertoire :',rep)
-        if rep[0]!=1 or rep[1]!=2 or '30 po' not in rep[2]: ko.append('repertoire')
+        if rep[0]!=3 or rep[1]!=2 or '30 po' not in rep[2]: ko.append('repertoire')  # 21/12 : Équilibré, Lecture et Chaos (famille neutre à 41) attendent leur style
         await pg.evaluate("document.querySelector('.rep').scrollIntoView({block:'start'});window.scrollBy(0,-70)");await pg.wait_for_timeout(200)
         await pg.screenshot(path=CAPT+'/specialisations_repertoire.png')
         await pg.evaluate("document.querySelectorAll('.spe-rep .spe-l').forEach(d=>{d.open=true})");await pg.wait_for_timeout(100)

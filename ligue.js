@@ -616,7 +616,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
-  if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerPm==='function')migrerPm(V);if(typeof migrerCapitaine==='function')migrerCapitaine(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
+  if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerNeutre==='function')migrerNeutre(V);if(typeof migrerPm==='function')migrerPm(V);if(typeof migrerCapitaine==='function')migrerCapitaine(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */

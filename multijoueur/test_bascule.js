@@ -20,7 +20,7 @@ function moteur(lire){
   const cons=lire('multijoueur/construire.js');
   const F=eval(cons.match(/const FICHIERS=(\[[^\]]*\])/)[1]),EXP=cons.match(/const EXPORTS='([^']*)'/)[1];
   const src=F.map(f=>lire(f).replace(/^'use strict';\s*/,'')).join('\n');
-  return new Function(src+'\nreturn {'+EXP+',courant,migrer:typeof migrer!=="undefined"?migrer:null,classement,G,estH,FAMILLE:typeof FAMILLE!=="undefined"?FAMILLE:null};')()}
+  return new Function(src+'\nreturn {'+EXP+',courant,migrer:typeof migrer!=="undefined"?migrer:null,classement,G,estH,FAMILLE:typeof FAMILLE_V!=="undefined"?FAMILLE_V:typeof FAMILLE!=="undefined"?FAMILLE:null};')()}
 const lireNouveau=f=>fs.readFileSync(path.join(RACINE,f),'utf8');
 const lireAncien=f=>execSync('git show '+refAncien+':'+f,{cwd:RACINE,encoding:'utf8',maxBuffer:64<<20});
 const NOUVEAU=moteur(lireNouveau);
@@ -33,7 +33,7 @@ function photo(J,S){S=JSON.parse(JSON.stringify(S));J.courant(S);const out={};
       joueurs:M.joueurs.map(p=>[p.id,p.nom,p.poste,p.race,p.f,p.v,p.t,Math.round(p.forme),p.blesse||0,p.susp||0,!!p.titulaire,p.entr||null,p.sal,p.age,!!p.mort].join('|')),
       choix:JSON.stringify({t:(g.choix||{}).tactique,c:(g.choix||{}).consigne,m:(g.choix||{}).marque}),
       staff:JSON.stringify(Object.keys(M.staff||{}).map(k=>[k,M.staff[k]&&M.staff[k].nom])),
-      strat:JSON.stringify([...new Set(Object.keys((M.strat||{}).xp||{}).filter(k=>M.strat.xp[k]>0).map(k=>(NOUVEAU.FAMILLE&&NOUVEAU.FAMILLE[k])||k))].sort()), /* 21/12 : par couleur (une variante rode désormais sa couleur) */ /* 21/12 : la maîtrise des plans est volontairement recalculée à la bascule (migrerMaitrise, plafond 60) : on vérifie que les plans connus restent les mêmes */sponsor:JSON.stringify(g.sponsor||null)}});
+      strat:JSON.stringify([...new Set(Object.keys((M.strat||{}).xp||{}).filter(k=>M.strat.xp[k]>0).map(k=>(NOUVEAU.FAMILLE&&NOUVEAU.FAMILLE[k])||k))].sort()), /* 21/12 : par famille (une variante rode désormais sa famille ; Lecture et Chaos : famille neutre, FAMILLE_V) */ /* 21/12 : la maîtrise des plans est volontairement recalculée à la bascule (migrerMaitrise, plafond 60) : on vérifie que les plans connus restent les mêmes */sponsor:JSON.stringify(g.sponsor||null)}});
   out.classement=J.classement(S).map(T=>T.id+':'+T.pts).join(',');out.phase=S.phase+'/'+S.srv.etape+'/'+S.srv.version+'/'+S.saison+'/'+S.jour;
   return out}
 function comparer(a,b,quand){Object.keys(a).forEach(k=>{const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);

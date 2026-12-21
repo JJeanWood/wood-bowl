@@ -661,8 +661,13 @@ const stratDe=T=>T.strat||(T.strat={xp:{},max:{},carnet:[],vus:[],dec:{},silence
 /* 21/12 (Juju) : LES VARIANTES. Les 20 signatures colorées (FAMILLE) sont des variantes de leur couleur : on ne les joue qu'une fois la couleur maîtrisée
    à VARIANTES_K.seuil (ou si le club les jouait déjà avant la mise à jour : T.strat.varLib), composition permettant. Une variante fait progresser la maîtrise
    de SA COULEUR et en profite (contres, rodage) ; ses paliers (Rodée / Maîtrisée / Parfaite) suivent la maîtrise de la couleur (VARIANTES_K.paliers).
-   Le Chaos et la Lecture (jokers) restent des plans à part entière, ouverts dès le départ (composition permettant). */
+   21/12 (famille neutre) : le Chaos et la Lecture sont des variantes de l'Équilibré (FAMILLE_V), ouvertes quand l'Équilibré est maîtrisé à 50. */
 const VARIANTES_K={on:true,seuil:50,paliers:[50,70,85]};
+/* 21/12 (Juju) : LA FAMILLE NEUTRE. La Lecture du jeu et le Chaos sont des variantes de l'Équilibré (6 familles : 5 couleurs + neutre ; au départ, 6 plans).
+   FAMILLE_V = la famille de MAÎTRISE (ouverture à 50, maîtrise partagée, paliers) ; FAMILLE reste la couleur du GRAPHE : Lecture et Chaos gardent leurs
+   propres relations de force (teintePlan), leurs propres exécutants, leurs propres styles (SPE_ARBRE) et ce que les joueurs en connaissent (p.pm). */
+const FAMILLE_V=Object.assign({},FAMILLE,{lecture:'equilibre',chaos:'equilibre'});
+const pmCoul=k=>FAMILLE[k]||k; /* p.pm : la Lecture et le Chaos gardent leur propre connaissance (leurs exécutants clés) */
 /* 21/12 (équilibre, consigne de Juju : remonter les plus faibles vers 49-51 SANS baisser personne, jamais la Lecture) : un petit coup de pouce en attaque et en défense
    pour les variantes mesurées sous 49 (labo10/variantes.md, vrais clubs, maîtrise 70 partout, contre un tirage uniforme des 8 plans). Leurs effets propres ne changent pas. */
 const VAR_K={nuee:1.032,pacte:1.036,ballet:1.032,curee:1.036,verrou:1.028,vieillegarde:1.02,ombres:1.024,bouclier:1.024,cousins:1.028,academie:1.012,capitaine:1.016,catapulte:1.008,orchestre:1.004,feinte:1.008,belier:1.004,septieme:1.004};
@@ -680,7 +685,7 @@ const pmNiv=x=>1-Math.exp(-(x||0)/PM_K.tau);
 const pmBonus=(p,col)=>PM_K.on&&p&&p.pm?PM_K.max*pmNiv(p.pm[col]):0;
 /* la fiche : les plans qu'un joueur connaît bien (couleurs) */
 const pmConnus=p=>p&&p.pm?Object.keys(p.pm).filter(k=>pmNiv(p.pm[k])>=PM_K.connait&&TACTIQUES[k]).sort((a,b)=>p.pm[b]-p.pm[a]):[];
-function majPm(T,res,k){if(!PM_K.on||!res||!res.joueurs)return;const t0=(res.tac0||[])[k],mt=(res.mtT||[])[k];if(!t0)return;const c0=couleurMait(t0),c1=mt&&mt!==t0?couleurMait(mt):null;
+function majPm(T,res,k){if(!PM_K.on||!res||!res.joueurs)return;const t0=(res.tac0||[])[k],mt=(res.mtT||[])[k];if(!t0)return;const c0=pmCoul(t0),c1=mt&&mt!==t0?pmCoul(mt):null;
   const tit=new Set(String(T.dernier||'').split(',').filter(Boolean).map(Number));
   (res.joueurs[k]||[]).forEach(j=>{const p=T.joueurs.find(q=>q.id===j.id);if(!p||p.temp)return;const X=p.pm||(p.pm={});
     Object.keys(X).forEach(c=>{if(c!==c0&&c!==c1){X[c]=Math.round(X[c]*(1-PM_K.erosion)*100)/100;if(X[c]<.05)delete X[c]}});
@@ -696,11 +701,11 @@ function executants(T,k,P,Q){const z={f:1,s:0,txt:'moyens',n:0};if(!EXE_K.on||!T
   if(col==='pressing')sc+=EXE_K.forme*(J.reduce((a,p)=>a+(p.forme||70),0)/J.length-75);
   let f=clamp(1+EXE_K.k*sc,EXE_K.min,EXE_K.max);if(col==='lecture')f=Math.max(1,f);
   return{f,s:Math.round(sc*10)/10,txt:sc>=3?'solides':sc<=-3?'faibles':'moyens',n:K.length}}
-const estVariante=k=>!!(VARIANTES_K.on&&FAMILLE[k]&&SCHEMAS[k]);
-const couleurMait=k=>estVariante(k)?FAMILLE[k]:k; /* le plan dont la maîtrise compte */
+const estVariante=k=>!!(VARIANTES_K.on&&FAMILLE_V[k]&&SCHEMAS[k]);
+const couleurMait=k=>estVariante(k)?FAMILLE_V[k]:k; /* le plan dont la maîtrise compte */
 function varianteOuverte(T,k,X){if(!estVariante(k))return true;const st=T&&T.strat;if(st&&(st.varLib||[]).includes(k))return true;
-  const xp=X||(st&&st.xp)||{};return xpVersPct(xp[FAMILLE[k]]||0)>=VARIANTES_K.seuil}
-const maitrise=(T,k,X)=>{const xp=X||((T&&T.strat&&T.strat.xp)||{});if(estVariante(k)){const m=xpVersPct(xp[FAMILLE[k]]||0),P=VARIANTES_K.paliers;return m>=P[2]?3:m>=P[1]?2:m>=P[0]?1:0}return nivMait(xp[k]||0,k)};
+  const xp=X||(st&&st.xp)||{};return xpVersPct(xp[FAMILLE_V[k]]||0)>=VARIANTES_K.seuil}
+const maitrise=(T,k,X)=>{const xp=X||((T&&T.strat&&T.strat.xp)||{});if(estVariante(k)){const m=xpVersPct(xp[FAMILLE_V[k]]||0),P=VARIANTES_K.paliers,n=m>=P[2]?3:m>=P[1]?2:m>=P[0]?1:0;return k==='lecture'?Math.max(n,nivMait(xp[k]||0,k)):n} /* la Lecture ne perd jamais rien (Juju) : ses paliers d'avant, comptés sur sa propre expérience, restent acquis */return nivMait(xp[k]||0,k)};
 /* ---------- 21/12 (décision de Juju) : LA MAÎTRISE DES PLANS PAR CLUB, de 0 à 100 ----------
    « Un club qui utilise souvent une stratégie la maîtrise mieux ; un contre qu'on ne maîtrise pas perd de son efficacité,
      et une équipe très rodée sur sa stratégie encaisse mieux le contre. Quand on en maîtrise 3, ça devient intéressant. »
@@ -735,7 +740,7 @@ const maitPropre=(T,k,xp)=>xpVersPct(((xp||(T&&T.strat&&T.strat.xp))||{})[k]||0)
 /* les plans d'une même couleur (le plan de base et ses signatures) */
 const parentsFam=k=>{const f=FAMILLE[k];if(f)return[f].concat(Object.keys(FAMILLE).filter(x=>FAMILLE[x]===f&&x!==k));if(TACTIQUES[k]&&!TACTIQUES[k].secret)return Object.keys(FAMILLE).filter(x=>FAMILLE[x]===k);return[]};
 /* la maîtrise effective, en % : la sienne, ou 40 % de la meilleure de sa couleur */
-function maitPct(T,k,xp){const X=xp||(T&&T.strat&&T.strat.xp)||{};if(estVariante(k))return xpVersPct(X[FAMILLE[k]]||0); /* 21/12 : une variante, c'est la maîtrise de sa couleur */
+function maitPct(T,k,xp){const X=xp||(T&&T.strat&&T.strat.xp)||{};if(estVariante(k))return xpVersPct(X[FAMILLE_V[k]]||0); /* 21/12 : une variante, c'est la maîtrise de sa couleur */
   const m=xpVersPct(X[k]||0);if(VARIANTES_K.on)return m;const f=parentsFam(k).reduce((b,x)=>Math.max(b,xpVersPct(X[x]||0)),0);return Math.max(m,Math.round(MAITRISE_K.famille*f))}
 /* le bonus de contre est multiplié par ce facteur (contreur mc, victime mv, en %) */
 /* 21/12 : les exécutants dans le contre : ceux du contreur l'amplifient, ceux de la victime l'amortissent */
@@ -753,8 +758,8 @@ function gagnerXp(X,mx,t0,mt,r){const K=MAITRISE_K,g=K.gain*(r>0?K.gainV:r<0?K.g
   const cj=[t0,mt].filter(Boolean).map(couleurMait);Object.keys(X).forEach(t=>{if(t===t0||t===mt||cj.includes(t))return;let pl=K.plancher*(mx[t]||0);if(SCHEMAS[t]&&(mx[t]||0)>=SIG_SEUILS[2])pl=Math.max(pl,SIG_SEUILS[1]); /* une signature portée au sommet ne retombe jamais sous « Maîtrisée » */
     if(X[t]>pl)X[t]=arr(Math.max(pl,X[t]*(1-K.oubli)))});
   const add=(t,x)=>{if(!t)return;X[t]=arr(Math.min(K.xpMax,(X[t]||0)+x));mx[t]=Math.max(mx[t]||0,X[t])};
-  add(t0,g);if(estVariante(t0))add(FAMILLE[t0],g); /* 21/12 : la variante fait progresser sa couleur (et garde son propre compteur, pour l'historique) */
-  if(mt&&mt!==t0){add(mt,g*K.mt);if(estVariante(mt)&&FAMILLE[mt]!==t0)add(FAMILLE[mt],g*K.mt)}}
+  add(t0,g);if(estVariante(t0))add(FAMILLE_V[t0],g); /* 21/12 : la variante fait progresser sa couleur (et garde son propre compteur, pour l'historique) */
+  if(mt&&mt!==t0){add(mt,g*K.mt);if(estVariante(mt)&&FAMILLE_V[mt]!==t0)add(FAMILLE_V[mt],g*K.mt)}}
 /* l'estimation de l'éclaireur : ce que tout le monde a vu jouer (jamais T.strat d'un autre) */
 function maitriseEstimee(S,adv){return xpDepuisHist(S,adv)}
 /* mes plans les plus maîtrisés (le répertoire), [{k, m}] */
@@ -997,7 +1002,7 @@ function migrerAutomatismes(S){if(!S||!S.teams||S.autoV1)return false;S.autoV1=1
    matchs de la saison, dans un club qui a joué n fois une couleur, l'a forcément jouée au moins sm + n − N fois ; plafonnée à mi-chemin (niveau 0,5). */
 function migrerPm(S){if(!S||!S.teams||S.pmV1)return false;S.pmV1=1;const cap=-PM_K.tau*Math.log(.5);
   S.teams.forEach(T=>{if(!T||!T.joueurs)return;const H=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id));if(!H.length)return;const n={};
-    H.forEach(h=>{const t=h.o[h.d===T.id?0:1].t;if(TACTIQUES[t]){const c=couleurMait(t);n[c]=(n[c]||0)+1}});const N=Math.max(H.length,...T.joueurs.map(p=>p.sm||0));
+    H.forEach(h=>{const t=h.o[h.d===T.id?0:1].t;if(TACTIQUES[t]){const c=pmCoul(t);n[c]=(n[c]||0)+1}});const N=Math.max(H.length,...T.joueurs.map(p=>p.sm||0));
     T.joueurs.forEach(p=>{if(p.mort||p.temp||p.pm)return;const X={};Object.keys(n).forEach(c=>{const lb=(p.sm||0)+n[c]-N;if(lb>0)X[c]=Math.round(Math.min(cap,lb)*100)/100});if(Object.keys(X).length)p.pm=X})});return true}
 /* ---------- 21/12 (décision de Juju) : LE CAPITAINE (le brassard), pour tous les clubs ----------
    - T.brassard = l'id du capitaine choisi (en tête de la liste des titulaires : un seul geste, le glisser en haut ; ou « Donner le brassard » sur sa fiche).
@@ -1084,8 +1089,15 @@ function migrerCapitaine(S){if(!S||!S.teams||S.brasV1)return false;S.brasV1=1;
     if(estH(T)){const g=G(S,T);g.brasAnnonce={s:S.saison||1,j:S.jour||0,id:c.id,t:'Le brassard est à '+c.nom+' ('+BRAS_NOM[c.capP]+' : '+BRAS_DESC[c.capP]+'). Glissez un autre joueur en tête de vos titulaires pour le changer.'}}});return true}
 /* migration (une fois, S.varV1) : un club qui jouait déjà une signature garde le droit de la jouer, même si sa couleur n'est pas encore à 50 (T.strat.varLib) */
 function migrerVariantes(S){if(!S||!S.teams||S.varV1)return false;S.varV1=1;
-  S.teams.forEach(T=>{if(!T||!T.strat)return;const st=T.strat,L=new Set(st.varLib||[]);Object.keys(st.xp||{}).forEach(k=>{if(FAMILLE[k]&&SCHEMAS[k]&&st.xp[k]>0)L.add(k)});
-    (S.hist||[]).forEach(h=>{const i=h.d===T.id?0:h.e===T.id?1:-1;const t=i>=0&&h.o&&h.o[i]&&h.o[i].t;if(t&&FAMILLE[t]&&SCHEMAS[t])L.add(t)});if(L.size)st.varLib=[...L]});return true}
+  S.teams.forEach(T=>{if(!T||!T.strat)return;const st=T.strat,L=new Set(st.varLib||[]);Object.keys(st.xp||{}).forEach(k=>{if(FAMILLE_V[k]&&SCHEMAS[k]&&st.xp[k]>0)L.add(k)});
+    (S.hist||[]).forEach(h=>{const i=h.d===T.id?0:h.e===T.id?1:-1;const t=i>=0&&h.o&&h.o[i]&&h.o[i].t;if(t&&FAMILLE_V[t]&&SCHEMAS[t])L.add(t)});if(L.size)st.varLib=[...L]});return true}
+/* migration (une fois, S.neutreV1) : la famille neutre. Une Lecture ou un Chaos déjà joués restent ouverts (varLib) ; la maîtrise de l'Équilibré devient au moins
+   la meilleure de ses membres (une ligue migrée avant cette version avait la Lecture et le Chaos à part), plafonnée à MAITRISE_K.depart si elle vient d'eux. */
+function migrerNeutre(S){if(!S||!S.teams||S.neutreV1)return false;S.neutreV1=1;const cap=pctVersXp(MAITRISE_K.depart);
+  S.teams.forEach(T=>{if(!T||!T.strat)return;const st=T.strat,X=st.xp||(st.xp={}),L=new Set(st.varLib||[]);
+    ['lecture','chaos'].forEach(k=>{if((X[k]||0)>0)L.add(k)});(S.hist||[]).forEach(h=>{const i=h.d===T.id?0:h.e===T.id?1:-1;const t=i>=0&&h.o&&h.o[i]&&h.o[i].t;if(t==='lecture'||t==='chaos')L.add(t)});
+    if(L.size)st.varLib=[...L];
+    const m=Math.min(cap,Math.max(X.lecture||0,X.chaos||0));if(m>(X.equilibre||0)){X.equilibre=Math.round(m*1000)/1000;st.max=st.max||{};st.max.equilibre=Math.max(st.max.equilibre||0,X.equilibre)}});return true}
 /* migration (une fois, S.maitV2) : la maîtrise de départ rejouée sur l'historique visible (saison en cours et précédente), plafonnée à MAITRISE_K.depart.
    L'ancienne expérience (st.xp, autre échelle : gains 1,5/1/0,5 et oubli par saison) est remplacée ; st.max garde le record pour les paliers. */
 function migrerMaitrise(S){if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;const cap=pctVersXp(MAITRISE_K.depart);
@@ -4330,7 +4342,7 @@ function apresStrat(S,res,eqDe){
     const sc=res.score[k],so=res.score[o],gain=sc>so?1.5:sc===so?1:.5;
     const t0=res.tac0[k],t1=res.tactique[k];
     const spe0=SPE_K.on?spePendantes(T).map(x=>x.c+x.t):[]; /* 21/12 : les styles à choisir avant ce match */
-    const avant={};[t0,t1].forEach(t=>{avant[t]=maitrise(T,t)});const pc0={};['sol','contre','pressing','aerien','mur'].forEach(c=>{pc0[c]=maitPct(T,c)}); /* 21/12 : paliers des variantes = maîtrise de la couleur */
+    const avant={};[t0,t1].forEach(t=>{avant[t]=maitrise(T,t)});const pc0={};['sol','contre','pressing','aerien','mur','equilibre'].forEach(c=>{pc0[c]=maitPct(T,c)}); /* 21/12 : paliers des variantes = maîtrise de la couleur */
     /* 21/12 : la maîtrise des plans (MAITRISE_K) : le coup d'envoi compte 1 match (plus en gagnant), la mi-temps 0,4 ; les autres plans s'oublient un peu à chaque match */
     const mt=res.mtT&&res.mtT[k];st.max=st.max||{};const niv0={};Object.keys(st.xp).forEach(t=>{if(!estVariante(t))niv0[t]=nivMait(st.xp[t],t)});
     gagnerXp(st.xp,st.max,t0,mt&&mt!==t0?mt:null,sc>so?1:sc<so?-1:0);
@@ -4354,7 +4366,7 @@ function apresStrat(S,res,eqDe){
     if(SPE_K.on)spePendantes(T).filter(x=>!spe0.includes(x.c+x.t)).forEach(x=>echo(g,'« '+TACTIQUES[x.c].nom+' » maîtrisé à '+SPE_K.seuils[x.t-1]+' : '+(x.t===1?'il est prêt à se spécialiser':'il peut prendre son second style')+'. Choisissez son style (plateau des plans, ou Club › Mon répertoire).'));
     nouveaux.forEach(x=>{if(SCHEMAS[x])echo(g,'Découverte ! Vos titulaires ont formé « '+SCHEMAS[x].nom+' » ('+SCHEMAS[x].cond+'). La signature rejoint votre album : adoptez-la pour en faire le style de votre club.');
       else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
-    if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE).filter(k=>FAMILLE[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » maîtrisé à '+VARIANTES_K.seuil+' : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
+    if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE_V).filter(k=>FAMILLE_V[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » maîtrisé à '+VARIANTES_K.seuil+' : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
     [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=maitrise(T,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
       echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'Maîtrise de « '+nom+' » : niveau « '+MAIT_NOMS[n]+' » atteint ('+maitPct(T,t)+' / 100). Mieux rodé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
     if(autoF.length){const x=autoF.sort((u,v)=>v.ip-u.ip)[0],nm=id=>{const p=T.joueurs.find(q=>q.id===id);return p?p.nom:'?'},L=x.ip?AUTO_BARN2:AUTO_BARN;echo(g,L[(S.jour+(S.saison||1)*3+x.a)%L.length](nm(x.a),nm(x.b)))} /* 21/12 : une paire franchit un palier d'automatismes */
@@ -5126,7 +5138,7 @@ function migrerSig(o){const vrai=k=>!!TACTIQUES[k];const conv=k=>ALIAS_SIG[k]||k
 /* 19/12 : les pièces de Krom passent aux dons et malédictions : plus de « +6 % en défense » dans le journal des pièces, pas de trace temporaire, le premier murmure du Casque */
 function migrerPieces(o){if(!o||!o.teams)return;delete o._detPieces;if(o.reliques&&Array.isArray(o.reliques.log))o.reliques.log=o.reliques.log.map(t=>typeof t==='string'?t.replace(/\s*\([^()]*% en (?:défense|attaque)[^()]*\)/g,''):t);
   if(!o.enLigue)try{murmureCasque(o)}catch(e){}}
-function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */migrerPieces(o); /* 19/12 : pièces de Krom (dons et malédictions) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */migrerMaitrise(o); /* 21/12 : maîtrise des plans 0-100, une fois (S.maitV2) */migrerAutomatismes(o); /* 21/12 : automatismes, une fois (S.autoV1) */migrerVariantes(o); /* 21/12 : variantes déjà jouées, une fois (S.varV1) */migrerPm(o); /* 21/12 (E) : plans connus des joueurs, une fois (S.pmV1) */migrerCapitaine(o); /* 21/12 : le capitaine, une fois (S.brasV1) */
+function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Boolean):[]).forEach(g=>{if(g&&!g.sponsor&&g.offresSponsor&&(g.offresSponsor.length<4||g.offresSponsor.some(id=>{const x=sponsorDe(id);return!x||x.ancien})))g.offresSponsor=offresSponsor()}); /* 15/12 : une partie en cours retrouve les 4 sponsors */migrerSig(o);migrerNecro(o);try{completerIntersaison(o)}catch(e){} /* 18/12 (étape 8) */migrerPieces(o); /* 19/12 : pièces de Krom (dons et malédictions) */if(typeof remonterLegendes==='function')remonterLegendes(o);releverPlafonds(o); /* 18/12 : nouveaux plafonds, une fois */migrerMaitrise(o); /* 21/12 : maîtrise des plans 0-100, une fois (S.maitV2) */migrerAutomatismes(o); /* 21/12 : automatismes, une fois (S.autoV1) */migrerVariantes(o); /* 21/12 : variantes déjà jouées, une fois (S.varV1) */migrerNeutre(o); /* 21/12 : famille neutre (S.neutreV1) */migrerPm(o); /* 21/12 (E) : plans connus des joueurs, une fois (S.pmV1) */migrerCapitaine(o); /* 21/12 : le capitaine, une fois (S.brasV1) */
   marquerCadors(o);
   if(!o.teams)return;
   /* LABO : le trois-quarts a disparu ; il devient cogneur ou coureur selon ce qu'il fait le mieux */
