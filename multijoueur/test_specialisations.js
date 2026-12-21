@@ -1,5 +1,5 @@
 /* 21/12 (décision de Juju) : les SPÉCIALISATIONS des plans (styles, SPE_K). node multijoueur/test_specialisations.js [dossier] [fichier de la vraie ligue]
-   Catalogue (8 couleurs × 2 tours × 3), paliers 40/80, choix gratuit puis stage tactique payant (prix croissant, maîtrise −5), aucun tirage de plus sans style,
+   Catalogue (8 couleurs × 2 tours × 3), paliers Rodée/Parfaite (25/85, 21/12 lisibilité ; avant 40/80), choix gratuit puis stage tactique payant (prix croissant, maîtrise −5), aucun tirage de plus sans style,
    Lecture sans style intacte, chaque style joue sans erreur (variantes comprises), effets visibles, ordinateur et intendant, geste de ligue, confidentialité. */
 const fs=require('fs');const dir=process.argv[2]||'.';const LIGUE=process.argv[3]||'/mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json';
 const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{ev:s=>eval(s),setR:f=>{R=f}};')();const ev=E.ev;
@@ -11,11 +11,11 @@ const K=ev('SPE_K'),TOURS=ev('SPE_TOURS'),STY=ev('STYLE'),N=ev('SPE_N'),COUL=ev(
   ok(ids.every(id=>STY[id]&&STY[id].nom&&STY[id].plus&&STY[id].moins&&N[id]),'chaque style : un nom, un avantage, un coût, des chiffres');
   ok(COUL.every(c=>TOURS[c][0].every(id=>STY[id].t===1&&STY[id].c===c)&&TOURS[c][1].every(id=>STY[id].t===2)),'tours et couleurs cohérents')}
 /* 2) paliers, choix gratuit, stage tactique */
-{const S={saison:2,jour:3},T={or:200,strat:{xp:{mur:p2x(90)},xpPlan:{mur:p2x(39)},carnet:[]}};ok(pend(T).length===0,'famille à 90, stratégie à 39 : rien (les paliers se lisent sur la stratégie elle-même)');ok(pend(T).length===0,'maîtrise 39 : rien à choisir');
-  T.strat.xpPlan.mur=p2x(40);let P=pend(T);ok(P.length===1&&P[0].c==='mur'&&P[0].t===1,'maîtrise 40 : premier style du Mur à choisir');
+{const S={saison:2,jour:3},T={or:200,strat:{xp:{mur:p2x(90)},xpPlan:{mur:p2x(24)},carnet:[]}};ok(pend(T).length===0,'famille à 90, stratégie à 24 : rien (les paliers se lisent sur la stratégie elle-même)');ok(pend(T).length===0,'maîtrise 24 (Brouillon) : rien à choisir');
+  T.strat.xpPlan.mur=p2x(25);let P=pend(T);ok(P.length===1&&P[0].c==='mur'&&P[0].t===1,'palier Rodée (25) : premier style du Mur à choisir');
   ok(spec(S,T,'mur',2,'rempart').erreur,'pas de second style avant le premier');ok(spec(S,T,'mur',1,'rempart').erreur,'un style du 2e tour refusé au 1er');
   let r=spec(S,T,'mur',1,'murFer');ok(r.msg&&T.or===200&&T.strat.spe.mur[0]==='murFer','premier style : gratuit');ok(pend(T).length===0,'plus rien en attente');
-  ok(spec(S,T,'mur',2,'rempart').erreur,'second style : il faut 80');T.strat.xpPlan.mur=p2x(80);ok(pend(T).length===1&&pend(T)[0].t===2,'maîtrise 80 : second style');
+  T.strat.xpPlan.mur=p2x(84);ok(spec(S,T,'mur',2,'rempart').erreur,'second style : il faut Parfaite (85), refusé à 84');T.strat.xpPlan.mur=p2x(85);ok(pend(T).length===1&&pend(T)[0].t===2,'palier Parfaite (85) : second style');
   r=spec(S,T,'mur',2,'serrer');ok(r.msg&&T.or===200,'second style : gratuit');
   const pp=ev('pctPlan'),prix0=ev('prixStage')(S,T),m0=pp(T,'mur'),f0=maitPct(T,'mur');r=spec(S,T,'mur',1,'murCollant');ok(r.msg&&T.or===200-prix0&&T.strat.spe.mur[0]==='murCollant'&&T.strat.spe.mur[1]==='serrer','stage tactique : '+prix0+' po, le second style reste');
   ok(pp(T,'mur')===m0-K.stage.baisse&&maitPct(T,'mur')===f0,'la maîtrise de la stratégie baisse de '+K.stage.baisse+' ('+m0+' → '+pp(T,'mur')+'), pas celle de la famille');
@@ -60,7 +60,7 @@ const moy=(c,sp,b,f)=>{let x=0;for(let s=0;s<300;s++){const S=JSON.parse(JSON.st
 let LG=null;try{LG=JSON.parse(fs.readFileSync(LIGUE,'utf8')).etat}catch(e){log('  (fichier de la vraie ligue absent)')}
 if(LG){const S=ev('migrer')(JSON.parse(JSON.stringify(LG)));ok(S.teams.every(T=>!(T.strat&&T.strat.spe)),'vraie ligue : rien de spécialisé au départ');ok(S.xpPlanV1===1&&S.teams.every(T=>!T.strat||Object.keys(T.strat.xpPlan||{}).every(k=>ev('pctPlan')(T,k)<=60)),'maîtrise par stratégie migrée (plafond 60)');
   log('  Vraie ligue, maîtrise par stratégie : '+S.teams.filter(T=>ev('estH')(T)).map(T=>T.court+' '+Object.keys(T.strat.xpPlan||{}).filter(k=>ev('pctPlan')(T,k)>=20).map(k=>k+' '+ev('pctPlan')(T,k)).join('/')).join(' · '));
-  const H=S.teams.filter(T=>ev('estH')(T));const prets=H.map(T=>T.court+' '+ev('spePendantes')(T).map(x=>x.c+' '+x.m).join(', ')).filter(t=>/\d/.test(t));log('  Vraie ligue, stratégies déjà à 40 (1er style possible dès la S2) : '+(prets.join(' · ')||'aucune'));
+  const H=S.teams.filter(T=>ev('estH')(T));const prets=H.map(T=>T.court+' '+ev('spePendantes')(T).map(x=>x.c+' '+x.m).join(', ')).filter(t=>/\d/.test(t));log('  Vraie ligue, stratégies déjà au palier Rodée (1er style possible dès la S2) : '+(prets.join(' · ')||'aucune'));
   const T=H.find(T=>ev('spePendantes')(T).length)||H[0];const x=ev('spePendantes')(T)[0];
   if(x){const fc=ev('couleurSpe')(x.c);const r=ev('appliquerAction')(S,T,{k:'specialiser',c:x.c,t:x.t,id:TOURS[fc][x.t-1][1]});ok(r.ok&&T.strat.spe[x.c][x.t-1]===TOURS[fc][x.t-1][1],'geste « specialiser » (gratuit au palier)');
     const or0=T.or=Math.max(T.or||0,300);const r2=ev('appliquerAction')(S,T,{k:'specialiser',c:x.c,t:x.t,id:TOURS[fc][x.t-1][0]});ok(r2.ok&&T.or<or0,'geste « specialiser » : stage tactique payé');

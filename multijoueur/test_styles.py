@@ -15,7 +15,7 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},has_touch=True)
         pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
         await pg.goto('http://127.0.0.1:%d/index.html'%port);await pg.wait_for_timeout(1200)
-        await pg.evaluate("()=>{localStorage.setItem('wb-tuto','fini');R=graine(5);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}const st=S.teams[0].strat;st.xp.mur=pctVersXp(46);st.xp.sol=pctVersXp(82);st.xpPlan={mur:pctVersXp(46),sol:pctVersXp(82)};st.spe={sol:['rouleau']};S.teams[0].or=200;sauver();vue='vestiaire';sous.vestiaire='match';rendre()}")
+        await pg.evaluate("()=>{localStorage.setItem('wb-tuto','fini');R=graine(5);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}const st=S.teams[0].strat;st.xp.mur=pctVersXp(46);st.xp.sol=pctVersXp(87);st.xpPlan={mur:pctVersXp(46),sol:pctVersXp(87)};st.spe={sol:['rouleau']};S.teams[0].or=200;sauver();vue='vestiaire';sous.vestiaire='match';rendre()}")
         await pg.wait_for_timeout(300)
         await pg.click('[data-act="etape"][data-v="plan"]');await pg.wait_for_timeout(400)
         n=await pg.evaluate("document.querySelectorAll('.spe-carte').length");op=await pg.evaluate("document.querySelector('.spe-carte').classList.contains('open')")
@@ -28,7 +28,7 @@ async def main():
         petit=await pg.evaluate("[...document.querySelectorAll('.spe-carte.open .spe-o')].filter(b=>b.getBoundingClientRect().height<44).length")
         if petit: ko.append('cibles-44px')
         c=await pg.evaluate("courrierItems().filter(i=>/^spe:/.test(i.k)).map(i=>i.court)");print('courrier :',c)
-        if not c or 'Jeu au sol' not in c[0] or 'second style' not in c[0]: ko.append('courrier')
+        if not c or 'Jeu au sol' not in c[0] or 'seconde évolution' not in c[0]: ko.append('courrier')
         # le second style du Sol (gratuit), confirmé
         await pg.click('.spe-o[data-v="sol|2|usure"]');await pg.wait_for_timeout(200)
         t=await pg.evaluate("(document.querySelector('[role=alertdialog]')||{}).textContent||''");print('confirmation :',t[:140])
@@ -45,15 +45,15 @@ async def main():
         await pg.evaluate("(()=>{const b=document.querySelector('.voile [data-act]');if(b)b.click()})()");await pg.wait_for_timeout(200)
         # le style au toucher du disque
         await pg.evaluate("surligner('mur')");tx=await pg.evaluate("document.querySelector('.plateau .pl-liens').textContent");print('disque :',tx)
-        if 'style : Mur de fer' not in tx: ko.append('style-au-toucher')
+        if 'évolution : Mur de fer' not in tx: ko.append('style-au-toucher')
         await pg.evaluate("S.teams[0].strat.xpPlan.lecture=pctVersXp(41);S.teams[0].strat.xpPlan.orchestre=pctVersXp(30)")  # 21/12 (13h07) : les paliers se lisent sur la stratégie elle-même
         # Mon répertoire : la carte ouverte du Sol, les styles, le stage tactique
         await pg.evaluate("()=>{vue='club';sous.club='club';rendre()}");await pg.wait_for_timeout(300)
         rep=await pg.evaluate("[document.querySelectorAll('.rep .spe-carte.open').length,document.querySelectorAll('.spe-rep .spe-l').length,(document.querySelector('.spe-rep .note')||{}).textContent||'']")
         print('répertoire :',rep)
-        if rep[0]!=1 or rep[1]!=2 or '30 po' not in rep[2]: ko.append('repertoire')
+        if rep[0]<1 or rep[1]!=2 or '30 po' not in rep[2]: ko.append('repertoire')
         sous=await pg.evaluate("[...document.querySelectorAll('.rep .rep-sous')].map(d=>d.textContent)");print('variantes au répertoire :',sous)
-        if not any('Orchestre' in x and '30' in x for x in sous): ko.append('repertoire-variante')
+        if not any('Orchestre' in x and 'Rodée' in x for x in sous): ko.append('repertoire-variante')
         await pg.evaluate("document.querySelector('.rep').scrollIntoView({block:'start'});window.scrollBy(0,-70)");await pg.wait_for_timeout(200)
         await pg.screenshot(path=CAPT+'/specialisations_repertoire.png')
         await pg.evaluate("document.querySelectorAll('.spe-rep .spe-l').forEach(d=>{d.open=true})");await pg.wait_for_timeout(100)

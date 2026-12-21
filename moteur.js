@@ -662,7 +662,7 @@ const stratDe=T=>T.strat||(T.strat={xp:{},max:{},carnet:[],vus:[],dec:{},silence
    à VARIANTES_K.seuil (ou si le club les jouait déjà avant la mise à jour : T.strat.varLib), composition permettant. Une variante fait progresser la maîtrise
    de SA COULEUR et en profite (contres, rodage) ; ses paliers (Rodée / Maîtrisée / Parfaite) suivent la maîtrise de la couleur (VARIANTES_K.paliers).
    21/12 (famille neutre) : le Chaos et la Lecture sont des variantes de l'Équilibré (FAMILLE_V), ouvertes quand l'Équilibré est maîtrisé à 50. */
-const VARIANTES_K={on:true,seuil:50,paliers:[50,70,85]};
+const VARIANTES_K={on:true,seuil:50 /* = le palier « Maîtrisée » (PALIERS_MAIT[1]) */,paliers:[50,70,85]};
 /* 21/12 (Juju) : LA FAMILLE NEUTRE. La Lecture du jeu et le Chaos sont des variantes de l'Équilibré (6 familles : 5 couleurs + neutre ; au départ, 6 plans).
    FAMILLE_V = la famille de MAÎTRISE (ouverture à 50, maîtrise partagée, paliers) ; FAMILLE reste la couleur du GRAPHE : Lecture et Chaos gardent leurs
    propres relations de force (teintePlan), leurs propres exécutants, leurs propres styles (SPE_ARBRE) et ce que les joueurs en connaissent (p.pm). */
@@ -749,7 +749,16 @@ function kContre(mc,mv){const K=MAITRISE_K;if(!K.on)return 1;return clamp(K.base
 /* hors contre : petit malus pour un plan pas maîtrisé, petit bonus pour un plan très rodé */
 function horsContre(m){const K=MAITRISE_K;return K.on?1+K.hors*((m||0)-50)/50:1}
 /* ce que l'éclaireur et la gazette en disent (jamais le chiffre) : 'aveugle' (≥ 75), 'rode' (≥ 50), 'decouvre' (< 20), sinon null */
-function indiceRodage(m){return m>=75?'aveugle':m>=50?'rode':m<20?'decouvre':null}
+/* 21/12 (lisibilité, proposition 2 validée par Juju) : UN SEUL VOCABULAIRE pour la maîtrise : 4 paliers nommés sur la même jauge (0-100, jamais affichée en chiffre).
+   Chaque palier ouvre UNE chose : Rodée (25, ≈ 3 matchs) le premier style de la stratégie ; Maîtrisée (50, ≈ 7 matchs) les variantes de la famille ;
+   Parfaite (85, ≈ une saison) le second style et l'effet de signature d'un plan de base (le niveau 3 du moteur, 16 matchs = 85 : inchangé). */
+const PALIERS_MAIT=[25,50,85];
+const palierM=m=>m>=PALIERS_MAIT[2]?3:m>=PALIERS_MAIT[1]?2:m>=PALIERS_MAIT[0]?1:0;
+/* le palier affiché d'une stratégie (une variante : celui de sa famille ; la Lecture et le Chaos gardent au moins leurs paliers d'avant, jamais diminués) */
+function palierDe(T,k,X){const n=palierM(maitPct(T,k,X));return k==='lecture'||k==='chaos'?Math.max(n,nivMait((((X||(T&&T.strat&&T.strat.xp))||{})[k])||0,k)):n}
+const PALIER_OUVRE=['','Première évolution à choisir pour cette stratégie.','Les variantes de la famille s\'ouvrent (si votre composition les permet).','Seconde évolution à choisir, et un contre vous fera moins mal.'];
+/* ce que l'éclaireur et la gazette en disent (jamais le chiffre), avec les mots des paliers : 'aveugle' = Parfaite, 'rode' = Maîtrisée, 'decouvre' = Brouillon */
+function indiceRodage(m){const n=palierM(m);return n===3?'aveugle':n===2?'rode':n===0?'decouvre':null}
 /* l'expérience d'un club rejouée d'après les plans visibles (coups d'envoi de l'historique) : l'estimation de l'éclaireur, et la migration */
 function xpDepuisHist(S,T){const X={},mx={};(S.hist||[]).forEach(h=>{const k=h.d===T.id?0:h.e===T.id?1:-1;if(k<0)return;const t=h.o&&h.o[k]&&h.o[k].t;
   const sc=h.sc||[0,0];gagnerXp(X,mx,TACTIQUES[t]?t:null,null,sc[k]>sc[1-k]?1:sc[k]<sc[1-k]?-1:0)});return X}
@@ -793,7 +802,7 @@ function repertoire(T,n){const X=(T&&T.strat&&T.strat.xp)||{};return Object.keys
    (d) tout reste dans l'esprit du plafond de RODAGE (un style pèse quelques points, jamais un écrasement) ;
    (e) changer un style déjà choisi = un « stage tactique » payé en po (de plus en plus cher si on change souvent) et la maîtrise de la couleur baisse un peu.
    Sans aucun style dans le match, le moteur ne consomme aucun tirage de plus (test_non_regression identique). */
-const SPE_K={on:true,seuils:[40,80],
+const SPE_K={on:true,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* 21/12 (lisibilité) : Rodée et Parfaite (avant 40 et 80) */,
   stage:{prix:30,pas:20,baisse:5}, /* stage tactique : 30 po, +20 po par stage déjà fait cette saison et la précédente ; −5 points de maîtrise de la couleur */
   auto:3                           /* un ami absent depuis 3 matchs : l'intendant choisit pour lui (pilote) */};
 const SPE_COUL=['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'];
@@ -943,17 +952,17 @@ function spePendantes(T){if(!SPE_K.on||!T||!T.strat)return[];const sp=T.strat.sp
 /* le prix du prochain stage tactique (changer un style déjà choisi) */
 function prixStage(S,T){const st=T&&T.strat||{},H=st.speStages||[],s=(S&&S.saison)||1,n=H.filter(x=>x>=s-1).length;return SPE_K.stage.prix+SPE_K.stage.pas*n}
 /* choisir (gratuit, palier atteint) ou changer (stage tactique, payant) un style ; renvoie {msg} ou {erreur} */
-function specialiser(S,T,c,t,id){if(!SPE_K.on)return{erreur:'Les styles ne sont pas ouverts.'};t=+t;const st=stratDe(T);const fc=TACTIQUES[c]?couleurSpe(c):null;if(!fc)return{erreur:'Stratégie inconnue.'}; /* 21/12 (13h07) : c = la stratégie (id du plan) */
-  if(!(t===1||t===2)||!SPE_TOURS[fc][t-1].includes(id))return{erreur:'Ce style n\'existe pas pour cette stratégie.'};
+function specialiser(S,T,c,t,id){if(!SPE_K.on)return{erreur:'Les évolutions ne sont pas ouvertes.'};t=+t;const st=stratDe(T);const fc=TACTIQUES[c]?couleurSpe(c):null;if(!fc)return{erreur:'Stratégie inconnue.'}; /* 21/12 (13h07) : c = la stratégie (id du plan) */
+  if(!(t===1||t===2)||!SPE_TOURS[fc][t-1].includes(id))return{erreur:'Cette évolution n\'existe pas pour cette stratégie.'};
   const sp=st.spe||(st.spe={}),cur=sp[c]||[],m=pctPlan(T,c),nom=TACTIQUES[c].nom;
-  if(cur[t-1]===id)return{erreur:'C\'est déjà votre style.'};
-  if(!cur[t-1]){if(t===2&&!cur[0])return{erreur:'Choisissez d\'abord le premier style.'};if(m<SPE_K.seuils[t-1])return{erreur:'Il faut maîtriser « '+nom+' » à '+SPE_K.seuils[t-1]+' (vous en êtes à '+m+').'};
+  if(cur[t-1]===id)return{erreur:'C\'est déjà son évolution.'};
+  if(!cur[t-1]){if(t===2&&!cur[0])return{erreur:'Choisissez d\'abord la première évolution.'};if(m<SPE_K.seuils[t-1])return{erreur:'Il faut que « '+nom+' » atteigne le palier « '+MAIT_NOMS[t===1?1:3]+' » (il en est à « '+MAIT_NOMS[palierM(m)]+' »).'};
     const L=cur.slice();L[t-1]=id;sp[c]=L;return{msg:'« '+nom+' » joue désormais en « '+STYLE[id].nom+' ». '+STYLE[id].plus+' '+STYLE[id].moins}}
   /* changement : le stage tactique */
   const prix=prixStage(S,T);if(typeof huissiers==='function'&&S&&huissiers(S,T))return{erreur:'Les huissiers bloquent les dépenses.'};if((T.or||0)<prix)return{erreur:'Le stage tactique coûte '+prix+' po.'};
   T.or-=prix;const L=cur.slice();L[t-1]=id;sp[c]=L;(st.speStages=st.speStages||[]).push((S&&S.saison)||1);
   const m2=Math.max(0,m-SPE_K.stage.baisse),XP=st.xpPlan||(st.xpPlan={});XP[c]=Math.min(XP[c]||0,Math.round(pctVersXp(m2)*1000)/1000); /* la maîtrise de CETTE stratégie baisse (pas celle de la famille) */
-  return{msg:'Stage tactique (−'+prix+' po) : « '+nom+' » passe en « '+STYLE[id].nom+' ». Le temps de réapprendre, sa maîtrise baisse un peu ('+m+' → '+pctPlan(T,c)+').',prix}}
+  return{msg:'Stage tactique (−'+prix+' po) : « '+nom+' » passe en « '+STYLE[id].nom+' ». Le temps de réapprendre, sa maîtrise baisse un peu.',prix}}
 /* le choix de l'ordinateur et de l'intendant : selon l'effectif (sans tirage au sort) */
 function speAuto(T,k,t){const c=couleurSpe(k)||k,L=SPE_TOURS[c][t-1],J=onzeDe(T),P=J.tit.filter(p=>!p.temp),B=(J.reste||[]).filter(p=>!p.temp&&!p.reserve);
   const np=po=>P.filter(p=>pj(p)===po).length,mT=P.length?P.reduce((s,p)=>s+notePoste(p,null,pj(p)),0)/P.length:50,mB=B.length?B.slice(0,4).reduce((s,p)=>s+notePoste(p),0)/Math.min(4,B.length):0;
@@ -970,10 +979,10 @@ function speAuto(T,k,t){const c=couleurSpe(k)||k,L=SPE_TOURS[c][t-1],J=onzeDe(T)
   return L.slice().sort((x,y)=>(score[y]||0)-(score[x]||0)||L.indexOf(x)-L.indexOf(y))[0]}
 /* l'ordinateur choisit tout de suite ; un ami absent depuis SPE_K.auto matchs : l'intendant choisit pour lui (et le dit) */
 function speAutoClub(S,T,dire){const out=[];spePendantes(T).forEach(x=>{const id=speAuto(T,x.c,x.t);const r=specialiser(S,T,x.c,x.t,id);if(r.msg)out.push({c:x.c,id})});
-  if(dire&&out.length&&S&&estH(T)){const g=G(S,T);out.forEach(x=>echo(g,'Barnabus : « Vous n\'étiez pas là : j\'ai choisi le style de « '+TACTIQUES[x.c].nom+' » d\'après notre effectif : '+STYLE[x.id].nom+'. Vous pourrez en changer (stage tactique). »'))}return out}
+  if(dire&&out.length&&S&&estH(T)){const g=G(S,T);out.forEach(x=>echo(g,'Barnabus : « Vous n\'étiez pas là : j\'ai choisi l\'évolution de « '+TACTIQUES[x.c].nom+' » d\'après notre effectif : '+STYLE[x.id].nom+'. Vous pourrez en changer (stage tactique). »'))}return out}
 /* le style dans la page « Pourquoi ? » et la gazette : seulement pour SON club ; pour l'adversaire, jamais le nom (ses choix restent secrets) */
 const etListeM=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1];
-const SPE_TXT_MOI=[n=>'votre style « '+n+' » a donné sa couleur au match',n=>'le « '+n+' » de vos joueurs s\'est vu sur le terrain',n=>'votre « '+n+' » a pesé'];
+const SPE_TXT_MOI=[n=>'votre évolution « '+n+' » a donné sa couleur au match',n=>'le « '+n+' » de vos joueurs s\'est vu sur le terrain',n=>'votre « '+n+' » a pesé'];
 /* ---------- 21/12 (décision de Juju) : LES AUTOMATISMES (cohésion automatique) ----------
    Pour chaque paire de joueurs d'un club, une jauge CACHÉE (T.auto['idA-idB'], en matchs joués ensemble ; privée en ligue : vuePour).
    - Monte à chaque match officiel (apresStrat → majAutomatismes) joué ENSEMBLE sur le terrain : 1 si les deux étaient titulaires, 0,5 si l'un est entré en cours de match ;
@@ -2577,10 +2586,10 @@ const VP_TOTAL={pour:['Au total, votre plan a pesé plus lourd que le leur.','Su
   egal:['Au total, les deux plans se sont neutralisés.','Match nul sur le tableau noir.','Sur la craie, aucun des deux n\'a pris l\'ascendant.','Duel de plans sans vainqueur : tout s\'est joué ailleurs.','Les deux tableaux noirs se valaient : les plans se sont neutralisés.','Ni d\'un côté ni de l\'autre, aucun des deux n\'a pris l\'ascendant.','Les deux entraîneurs peuvent ranger leur craie : les plans se sont neutralisés.','Égalité parfaite entre les deux plans.']};
 /* 21/12 : la maîtrise dans le verdict du plan (vpMaitrise) */
 const VP_MAIT={
-  manque:['mais votre contre manquait de rodage : il a moins mordu que prévu','mais vos joueurs n\'avaient pas encore {mt} dans les jambes : le contre n\'a pas tout donné','mais vos joueurs découvraient encore {mt} : un contre à moitié','mais un contre qu\'on ne maîtrise pas reste un demi-contre','mais la craie de {mt} était encore fraîche : le contre a mordu à moitié','mais faute de rodage, le contre n\'a pas fait tout le mal espéré'],
-  ilsEncaissent:['mais ils jouent {lu} les yeux fermés : ils ont encaissé mieux que prévu','mais ils connaissent {lu} par cœur : le contre a glissé','mais une équipe aussi rodée encaisse mieux un contre','mais à force de répéter {lu}, ils savent où ça fait mal et se protègent'],
-  leurManque:['heureusement, leur contre manquait de rodage','heureusement pour vous, ils découvraient encore {lu}','leur contre a mordu, mais à moitié : ils le découvraient','par chance, ils ne maîtrisaient pas encore leur contre'],
-  encaisse:['mais vos joueurs connaissent {mt} par cœur : vous avez encaissé mieux que d\'autres','votre rodage a amorti le choc : vos joueurs jouent {mt} les yeux fermés','à force de répéter {mt}, vos joueurs ont tenu bon sous le contre','un plan aussi rodé que le vôtre ne se laisse pas démonter si facilement']};
+  manque:['mais votre contre n\'était encore qu\'au Brouillon : il a moins mordu que prévu','mais vos joueurs n\'avaient pas encore {mt} dans les jambes : le contre n\'a pas tout donné','mais vos joueurs découvraient encore {mt}, au Brouillon : un contre à moitié','mais un contre qu\'on ne maîtrise pas reste un demi-contre','mais la craie de {mt} était encore fraîche : le contre a mordu à moitié','mais un contre au Brouillon n\'a pas fait tout le mal espéré'],
+  ilsEncaissent:['mais ils jouent {lu} les yeux fermés, au palier Parfaite : ils ont encaissé mieux que prévu','mais ils connaissent {lu} par cœur : le contre a glissé','mais un plan au palier Parfaite encaisse mieux un contre','mais à force de répéter {lu}, ils savent où ça fait mal et se protègent'],
+  leurManque:['heureusement, leur contre n\'était qu\'au Brouillon','heureusement pour vous, ils découvraient encore {lu}','leur contre a mordu, mais à moitié : ils le découvraient','par chance, ils ne maîtrisaient pas encore leur contre'],
+  encaisse:['mais vos joueurs connaissent {mt} par cœur : vous avez encaissé mieux que d\'autres','votre maîtrise Parfaite a amorti le choc : vos joueurs jouent {mt} les yeux fermés','à force de répéter {mt}, vos joueurs ont tenu bon sous le contre','un plan aussi rodé que le vôtre ne se laisse pas démonter si facilement']};
 function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
   const vw=S.teams[i===0?res.dom:res.ext],adv=S.teams[i===0?res.ext:res.dom];const cache=!!((S.multi||S.amicalMasque)&&adv&&estH(adv));
   const tac=res.tac0||res.tactique||[];const nm=k=>{try{return(nomTacPour(vw,k)||'').toLowerCase()}catch(e){return(TACTIQUES[k]||{nom:k}).nom.toLowerCase()}};
@@ -2611,7 +2620,7 @@ const sigm=x=>1/(1+Math.exp(-x));
 const CHANCES_ECHELLE=1.14;
 const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
-const EXPL_NOMS={capitaine:'Le capitaine',rodage:'Le rodage',executants:'Les exécutants du plan',automatismes:'Les automatismes',talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
+const EXPL_NOMS={capitaine:'Le capitaine',rodage:'Le collectif' /* 21/12 (lisibilité) : avant « Le rodage », qui se confondait avec le palier « Rodée » */,executants:'Vos joueurs clés' /* 21/12 (lisibilité) : pas de jargon */,automatismes:'Les automatismes',talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
 /* Labo 10/10 (tour 4) : le fait du match qui explique le résultat (vu du camp i) : une expulsion, une blessure, un joueur en feu, un plan contré,
    l'arbitre, le réalisme, et à défaut le but décisif (ou l'égalisation) avec son buteur et sa minute. Jamais « le ballon a rebondi ». */
@@ -2682,8 +2691,8 @@ function expliquerMatch(S,res,i){
         return pour?(bon(i).length?'Votre composition vous donnait : '+bon(i).join(', ')+(mal(i).length?' ; mais '+mal(i).join(', ')+' vous a coûté':'')+'.':'Leur composition était déséquilibrée'+(mal(o).length?' ('+mal(o).join(', ')+')':'')+'.')
           :(mal(i).length?'Votre composition était déséquilibrée : '+mal(i).join(', ')+(bon(i).length?' (malgré '+bon(i).join(', ')+')':'')+'.':'Leur composition leur donnait : '+(bon(o).length?bon(o).join(', '):'plus que la vôtre')+'.')}
         return pour?(res.etats[i].length?'Votre composition vous donnait : '+[...new Set(res.etats[i])].join(', ')+'.':'Leur composition était déséquilibrée'+(res.etatsMal[o].length?' ('+[...new Set(res.etatsMal[o])].join(', ')+')':'')+'.'):(res.etatsMal[i].length?'Votre composition était déséquilibrée : '+[...new Set(res.etatsMal[i])].join(', ')+'.':'Leur composition leur donnait : '+[...new Set(res.etats[o])].join(', ')+'.');
-      case'rodage':{const d=(res.rodD||[])[i]||{},e=(res.rodD||[])[o]||{};const L=[];if(d.au==='+')L.push('vos titulaires jouent ensemble depuis longtemps');if(d.ex==='+')L.push('vos joueurs clés connaissent leur affaire');else if(d.ex==='-')L.push('votre plan reposait sur vos postes les moins forts');if(d.mk==='+')L.push('votre plan est bien maîtrisé');else if(d.mk==='-')L.push('votre plan était encore neuf');
-        const tx=L.length?majInit(L.join(', '))+'.':'';return pour?vr(['Une équipe rodée : ','Le rodage a parlé : ','Ça se voit quand une équipe a ses habitudes : '])+(tx||'votre équipe était mieux rodée que la leur.'):vr(['Une équipe moins rodée que la leur : ','Le rodage était de leur côté : ','Ils avaient plus d\'habitudes que vous : '])+(tx||'leur équipe était mieux rodée que la vôtre.')}
+      case'rodage':{const d=(res.rodD||[])[i]||{},e=(res.rodD||[])[o]||{};const L=[];if(d.au==='+')L.push('vos titulaires jouent ensemble depuis longtemps');if(d.ex==='+')L.push('vos joueurs clés connaissent leur affaire');else if(d.ex==='-')L.push('votre plan reposait sur vos postes les moins forts');if(d.mk==='+')L.push('votre plan est bien maîtrisé');else if(d.mk==='-')L.push('votre plan n\'était encore qu\'au Brouillon');
+        const tx=L.length?majInit(L.join(', '))+'.':'';return pour?vr(['Un collectif bien huilé : ','Le collectif a parlé : ','Ça se voit quand une équipe a ses habitudes : '])+(tx||'votre collectif était plus huilé que le leur.'):vr(['Un collectif moins huilé que le leur : ','Le collectif était de leur côté : ','Ils avaient plus d\'habitudes que vous : '])+(tx||'leur collectif était plus huilé que le vôtre.')}
       case'capitaine':{const b=(res.bras||[])[i],a=(res.bras||[])[o],pn=x=>x?x.nom.split(' ')[0]:'';const lui=b?pn(b)+(b.vice?' (vice-capitaine)':''):'';
         return pour?(b?vr(['Le brassard au bras de '+lui+' : vos joueurs savaient qui suivre.','Un vrai capitaine, '+lui+' : ça tient une équipe.','Avec '+lui+' au brassard, votre équipe avait une voix.']):'Leur capitaine n\'a pas pesé.')
           :(a?vr(['Leur capitaine, '+pn(a)+', tenait mieux son équipe que le vôtre.','Le brassard pesait plus lourd chez eux ('+pn(a)+').']):'Votre capitaine n\'a pas pesé.')+(b&&b.sorti?' Et '+lui+' est sorti en cours de match : vos joueurs ont perdu leurs repères.':'')} /* 21/12 */
@@ -2706,7 +2715,7 @@ function expliquerMatch(S,res,i){
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
     }return''};
-  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le rodage réunit trois choses qui viennent en jouant : la maîtrise de votre plan (le jouer souvent), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
   /* pendant le match */
   const pend=[];
@@ -2741,7 +2750,7 @@ function expliquerMatch(S,res,i){
     marque:res.marques.some(m=>m.c===o)?'Ils ont muselé un de vos meilleurs joueurs : marquez le leur à votre tour, le duel s\'équilibre.':'Votre marquage a coûté plus qu\'il n\'a rapporté : essayez sans, ou marquez un autre joueur.',
     strat:'Un stratège plus fin aurait pu deviner leur consigne.',
     capitaine:'Un capitaine se construit : gardez le même brassard longtemps, sur un joueur ancien au club, solide dans sa tête et bien entouré.',
-    rodage:'Le rodage se construit : gardez vos titulaires ensemble, rejouez souvent les mêmes 2 ou 3 plans, et choisissez-les selon vos meilleurs postes.',
+    rodage:'Le collectif se construit : gardez vos titulaires ensemble, rejouez souvent les mêmes 2 ou 3 plans, et choisissez-les selon vos meilleurs postes.',
     executants:'Choisissez un plan qui repose sur vos meilleurs postes (« vos exécutants » sur le disque), ou renforcez les postes clés de votre plan préféré.',
     automatismes:'Les automatismes viennent en jouant ensemble : gardez plus longtemps la même équipe titulaire.',
     rudesse:'Les coups vous ont coûté cher : gardez au moins deux remplaçants valides sur le banc, ou choisissez une consigne prudente.',
@@ -2880,12 +2889,12 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   let rodage=null;if(MAITRISE_K.on){const est=maitriseEstimee(S,adv),mx=k=>maitPct(null,k,est);
     const fav=Object.keys(est).filter(k=>TACTIQUES[k]).sort((a,b)=>mx(b)-mx(a))[0],iT=indiceRodage(mx(top)),iF=fav?indiceRodage(mx(fav)):null;rodage={top:iT,fav:iF==='aveugle'||iF==='rode'?fav:null};
     const h=(S.saison||1)*3+(S.jour||0);const vr=L=>L[h%L.length];
-    if(p1>=30&&iT==='aveugle')lignes.push(vr(['Ils jouent '+nomP(top)+' les yeux fermés : un contre leur fera moins mal qu\'à d\'autres.','À force de répéter '+nomP(top)+', ils le récitent par cœur : contrez-le avec un plan que vous maîtrisez.']));
-    else if(p1>=30&&iT==='rode')lignes.push(vr(['Ils connaissent bien '+nomP(top)+' : un contre mordra un peu moins.',''+majInit(nomP(top))+' est bien rodé chez eux.']));
-    else if(p1>=30&&td.n>=2&&iT==='decouvre')lignes.push(vr(['S\'ils sortent '+nomP(top)+', ils le découvriront : un contre bien rodé leur ferait mal.','Ils n\'ont presque jamais joué '+nomP(top)+' : s\'ils s\'y risquent, ce sera sans filet.']));
-    if(fav&&fav!==top&&(iF==='aveugle'||iF==='rode'))lignes.push('Leur plan fétiche : '+nomP(fav)+(iF==='aveugle'?', qu\'ils jouent les yeux fermés.':', bien rodé.'));
+    if(p1>=30&&iT==='aveugle')lignes.push(vr([majInit(nomP(top))+' semble chez eux au palier Parfaite : ils le jouent les yeux fermés, un contre leur fera moins mal qu\'à d\'autres.','À force de répéter '+nomP(top)+', ils le récitent par cœur (palier Parfaite) : contrez-le avec un plan que vous maîtrisez.']));
+    else if(p1>=30&&iT==='rode')lignes.push(vr([majInit(nomP(top))+' semble chez eux au palier Maîtrisée : un contre mordra un peu moins.',majInit(nomP(top))+' paraît au palier Maîtrisée chez eux.']));
+    else if(p1>=30&&td.n>=2&&iT==='decouvre')lignes.push(vr(['S\'ils sortent '+nomP(top)+', ce sera au Brouillon : un contre bien maîtrisé leur ferait mal.','Ils n\'ont presque jamais joué '+nomP(top)+' (Brouillon) : s\'ils s\'y risquent, ce sera sans filet.']));
+    if(fav&&fav!==top&&(iF==='aveugle'||iF==='rode'))lignes.push('Leur plan fétiche : '+nomP(fav)+(iF==='aveugle'?' (palier Parfaite, joué les yeux fermés).':' (palier Maîtrisée).'));
     if(T&&conseil!=='equilibre'&&maitPct(T,conseil)<25){const alt=TACTIQUE_IDS.filter(k=>!TACTIQUES[k].secret&&k!==conseil&&batT(k,top)&&maitPct(T,k)>=50).sort((a,b)=>maitPct(T,b)-maitPct(T,a))[0];
-      lignes.push(alt?'Votre '+TACTIQUES[conseil].nom.toLowerCase()+' manque de rodage ; '+TACTIQUES[alt].nom+', que vous maîtrisez, contre aussi '+nomP(top)+'.':'Votre '+TACTIQUES[conseil].nom.toLowerCase()+' manque encore de rodage : le contre sera moins fort.')}}
+      lignes.push(alt?'Votre '+TACTIQUES[conseil].nom.toLowerCase()+' n\'est qu\'au Brouillon ; '+TACTIQUES[alt].nom+', que vous maîtrisez, contre aussi '+nomP(top)+'.':'Votre '+TACTIQUES[conseil].nom.toLowerCase()+' n\'est encore qu\'au Brouillon : le contre sera moins fort.')}}
   const obs3=(adv.obs||[]).slice(-3),durs=obs3.reduce((s,x)=>s+x.bl+x.cr,0)/Math.max(1,obs3.length);
   /* Labo 10/10 (tour 2) : chaque consigne a SA situation (mesurée : voir labo10/moteur2.md) */
   const fragiles=P.filter(FRELE).length,coriaces=P.filter(DUR).length;
@@ -4366,11 +4375,11 @@ function apresStrat(S,res,eqDe){
     const sc=res.score[k],so=res.score[o],gain=sc>so?1.5:sc===so?1:.5;
     const t0=res.tac0[k],t1=res.tactique[k];
     const spe0=SPE_K.on?spePendantes(T).map(x=>x.c+x.t):[]; /* 21/12 : les styles à choisir avant ce match */
-    const avant={};[t0,t1].forEach(t=>{avant[t]=maitrise(T,t)});const pc0={};['sol','contre','pressing','aerien','mur','equilibre'].forEach(c=>{pc0[c]=maitPct(T,c)}); /* 21/12 : paliers des variantes = maîtrise de la couleur */
+    const avant={};[t0,t1].forEach(t=>{avant[t]=palierDe(T,t)}); /* 21/12 (lisibilité) : les paliers affichés */const pc0={};['sol','contre','pressing','aerien','mur','equilibre'].forEach(c=>{pc0[c]=maitPct(T,c)}); /* 21/12 : paliers des variantes = maîtrise de la couleur */
     /* 21/12 : la maîtrise des plans (MAITRISE_K) : le coup d'envoi compte 1 match (plus en gagnant), la mi-temps 0,4 ; les autres plans s'oublient un peu à chaque match */
-    const mt=res.mtT&&res.mtT[k];st.max=st.max||{};const niv0={};Object.keys(st.xp).forEach(t=>{if(!estVariante(t))niv0[t]=nivMait(st.xp[t],t)});
+    const mt=res.mtT&&res.mtT[k];st.max=st.max||{};const niv0={};Object.keys(st.xp).forEach(t=>{if(!estVariante(t))niv0[t]=palierDe(T,t)});
     gagnerXp(st.xp,st.max,t0,mt&&mt!==t0?mt:null,sc>so?1:sc<so?-1:0);gagnerXpPlan(st.xpPlan||(st.xpPlan={}),st.xpPlanMax||(st.xpPlanMax={}),t0,mt&&mt!==t0?mt:null,sc>so?1:sc<so?-1:0); /* 21/12 : la maîtrise de chaque stratégie (paliers des styles) */
-    const oublis=Object.keys(niv0).filter(t=>TACTIQUES[t]&&nivMait(st.xp[t],t)<niv0[t]);
+    const oublis=Object.keys(niv0).filter(t=>TACTIQUES[t]&&palierDe(T,t)<niv0[t]);
     const quand=(S.saison||1)*100+(S.jour||0);st.der=st.der||{};[t0,mt].forEach(t=>{if(t)st.der[t]=quand});
     const cart=res.st[k].jaunes+res.st[k].expuls;st.silence=cart?0:(st.silence||0)+1;
     majCapitaine(S,T,res,k); /* 21/12 : le capitaine */const autoF=majAutomatismes(S,T,res,k)||[]; /* 21/12 : les automatismes */majPm(T,res,k); /* 21/12 (E) : ce que chaque joueur connaît des plans */
@@ -4387,14 +4396,14 @@ function apresStrat(S,res,eqDe){
     if(SPE_K.on&&!estH(T)&&spePendantes(T).length)speAutoClub(S,T); /* 21/12 : l'ordinateur choisit ses styles selon son effectif */
     if(!estH(T)||!S.teams.includes(T))return;
     const g=G(S,T);
-    if(SPE_K.on)spePendantes(T).filter(x=>!spe0.includes(x.c+x.t)).forEach(x=>echo(g,'« '+TACTIQUES[x.c].nom+' » maîtrisé à '+SPE_K.seuils[x.t-1]+' : '+(x.t===1?'il est prêt à se spécialiser':'il peut prendre son second style')+'. Choisissez son style (plateau des plans, ou Club › Mon répertoire).'));
+    if(SPE_K.on)spePendantes(T).filter(x=>!spe0.includes(x.c+x.t)).forEach(x=>echo(g,'« '+TACTIQUES[x.c].nom+' » atteint le palier « '+MAIT_NOMS[x.t===1?1:3]+' » : '+(x.t===1?'il est prêt à évoluer':'il peut prendre sa seconde évolution')+'. Choisissez-la sur le plateau des plans.'));
     nouveaux.forEach(x=>{if(SCHEMAS[x])echo(g,'Découverte ! Vos titulaires ont formé « '+SCHEMAS[x].nom+' » ('+SCHEMAS[x].cond+'). La signature rejoint votre album : adoptez-la pour en faire le style de votre club.');
       else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
-    if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE_V).filter(k=>FAMILLE_V[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » maîtrisé à '+VARIANTES_K.seuil+' : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
-    [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=maitrise(T,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
-      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'Maîtrise de « '+nom+' » : niveau « '+MAIT_NOMS[n]+' » atteint ('+maitPct(T,t)+' / 100). Mieux rodé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
+    if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE_V).filter(k=>FAMILLE_V[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » atteint le palier « Maîtrisée » : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
+    [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=palierDe(T,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
+      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'« '+nom+' » passe au palier « '+MAIT_NOMS[n]+' ». '+(estVariante(t)?'':PALIER_OUVRE[n]+' ')+'Mieux maîtrisé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
     if(autoF.length){const x=autoF.sort((u,v)=>v.ip-u.ip)[0],nm=id=>{const p=T.joueurs.find(q=>q.id===id);return p?p.nom:'?'},L=x.ip?AUTO_BARN2:AUTO_BARN;echo(g,L[(S.jour+(S.saison||1)*3+x.a)%L.length](nm(x.a),nm(x.b)))} /* 21/12 : une paire franchit un palier d'automatismes */
-    oublis.forEach(t=>echo(g,'Faute d\'être joué, « '+TACTIQUES[t].nom+' » s\'oublie un peu : il redescend au niveau « '+MAIT_NOMS[nivMait(st.xp[t],t)]+' » ('+maitPct(T,t)+' / 100).')); /* 21/12 : l'oubli progressif */
+    oublis.forEach(t=>echo(g,'Faute d\'être joué, « '+TACTIQUES[t].nom+' » s\'oublie un peu : il redescend au palier « '+MAIT_NOMS[palierDe(T,t)]+' ».')); /* 21/12 : l'oubli progressif */
     dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));
   });
 }

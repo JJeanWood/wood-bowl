@@ -2069,7 +2069,7 @@ function roueMatch(cur,pred,devine){const mf=couleurPlan(cur),mk=FAM_K(cur),ef=p
   /* LABO : le plan choisi se voit de loin (plus gros, halo d'or qui respire, étiquette « NOUS ») ; la maîtrise se lit sur chaque rond :
      Rodée = anneau d'argent, Maîtrisée = anneau d'or qui brille, Signature = double anneau d'or, couronne qui tourne et étoiles. */
   const noeud=(f,x,y)=>{const pk=presetDe(f),R=rangement(f),ok=jouable(pk,R),moiIci=mk===f,lui=(f==='centre'?pred&&!ef:f===ef),vs=!et||f==='centre'?'':forceTeinte(f,et)>0?'v':forceTeinte(et,f)>0?'r':'';
-    const sig=!!SCHEMAS[pk],nomR=f==='centre'?'Neutre':COUL[f].nom,ouvre=mUI.fan===f,mt=maitrise(moi,pk),rr=moiIci?27:23;
+    const sig=!!SCHEMAS[pk],nomR=f==='centre'?'Neutre':COUL[f].nom,ouvre=mUI.fan===f,mt=palierDe(moi,pk),rr=moiIci?27:23;
     let g='<g class="mr-n'+(f==='centre'?' mr-centre':'')+(moiIci?' moi':'')+(ouvre?' ouvre':'')+(ok?'':' pale')+' mt'+mt+'" data-act="roueC" data-v="'+f+'" role="button" tabindex="0" aria-pressed="'+moiIci+'" aria-label="'+esc(nomR)+' : '+esc(nomCourt(pk))+', maîtrise '+MAIT_NOMS[mt]+(moiIci?' (choisi, touchez encore pour changer)':'')+'">';
     if(moiIci)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+9)+'" class="mr-halo"/>';
     if(vs)g+='<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+(rr+6)+'" class="mr-vs '+vs+'"/>';
@@ -2400,19 +2400,19 @@ function tacDispo(){const moi=moiT(),pm=prochainMatch(S,moi);const P=onzeDe(moi)
   return TACTIQUE_IDS.concat(ouvert('sig')?schemasPossibles(moi,P,{dom:pm?pm.dom:true}):[])}
 /* LABO : le style du club, ses trois signatures les plus maîtrisées */
 function styleSigs(T){const st=stratDe(T),top=SCHEMA_IDS.filter(k=>((st.xp||{})[k]||0)>0).sort((a,b)=>(st.xp[b]||0)-(st.xp[a]||0)).slice(0,3);
-  const nM=top.filter(k=>maitrise(T,k)>=2).length,titre=[top.length?'Un style en rodage':'Un club en quête de style','Un style affirmé','Deux visages','Trois visages'][nM];
+  const nM=top.filter(k=>palierDe(T,k)>=2).length,titre=[top.length?'Un style en chantier':'Un club en quête de style','Un style affirmé','Deux visages','Trois visages'][nM];
   const cases=[0,1,2].map(i=>{const k=top[i];
-    if(k){const t=SCHEMAS[k],n=maitrise(T,k),s=seuilsDe(k),xp=(st.xp||{})[k]||0,av=n?s[n-1]:0,suiv=s[n],pct=suiv?Math.round(100*(xp-av)/(suiv-av)):100;
+    if(k){const t=SCHEMAS[k],n=palierDe(T,k),pct=Math.min(100,maitPct(T,k));
       return'<div class="style-case" style="--sc:'+t.couleur+'">'+embleme(k,26)+'<b>'+esc(t.court||t.nom)+'</b><small>'+galons(n,'en-ligne')+MAIT_NOMS[n]+'</small><span class="style-barre"><i style="width:'+pct+'%"></i></span></div>'}
     return'<div class="style-case libre"><span class="style-vide">?</span><b>À écrire</b><small>jouez une signature pour la faire progresser</small></div>'}).join('');
   return'<div class="style-club"><div class="style-titre">Le style du club : <b>'+titre+'</b></div><div class="style-cases">'+cases+'</div>'+('')+'</div>'}
-function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k);
+function descTac(T,k){const t=TACTIQUES[k];if(!t)return'';const n=palierDe(T,k);
   let d=t.desc;
   if(t.secret){const b=(t.bats||[]).map(x=>TACTIQUES[x].nom.toLowerCase()),f=(t.faible||[]).map(x=>TACTIQUES[x].nom.toLowerCase());d+=(b.length?' Contre : '+b.join(', ')+'.':'')+(f.length?' Craint : '+f.join(', ')+'.':'');const cf=couleurPlan(k);if(cf)d+=' Couleur : '+COUL[cf].nom+', comme le '+TACTIQUES[cf].nom.toLowerCase()+'.';else d+=' Joker, hors de la roue (liens à demi-bonus).'}
   else if(t.bat)d+=' Contre le '+TACTIQUES[t.bat].nom.toLowerCase()+' et le '+TACTIQUES[ETOILE[k]].nom.toLowerCase()+', mais se fait contrer par le '+TACTIQUES[contreDe(k)].nom.toLowerCase()+' et le '+TACTIQUES[ROUE5.find(x=>ETOILE[x]===k)].nom.toLowerCase()+(k==='sol'?' (et contre le Chaos, à demi-bonus)':k==='mur'?' (et craint le Chaos, à demi-bonus)':'')+'.';
   else if(k==='equilibre')d+=' Déjoue le Chaos et la Lecture du jeu (demi-bonus).';
   const xp=((T.strat&&T.strat.xp)||{})[k]||0,suiv=seuilsDe(k)[n];
-  d+=' Maîtrise : '+MAIT_NOMS[n]+(n?' (+'+n+' %)':'')+('')+'.';
+  d+=' Maîtrise : '+MAIT_NOMS[n]+'.';
   if(n>=3&&SIGNATURE[k])d+=' Signature : '+SIGNATURE[k];
   return d}
 /* LABO : la roue des cinq couleurs. Chaque plan (base ou signature) a la couleur de sa famille ; chaque couleur bat la suivante.
@@ -2466,7 +2466,7 @@ function liensCourt(T0,past){const L=liensDe(T0),N=x=>COUL[x]?'le '+(past?pastC(
   const b=[L.b.length?j(L.b):'',L.bh.length?(L.b.length?'et à demi-bonus ':'à demi-bonus ')+j(L.bh):''].filter(Boolean).join(' '),c=[L.c.length?j(L.c):'',L.ch.length?(L.c.length?'et à demi-bonus ':'à demi-bonus ')+j(L.ch):''].filter(Boolean).join(' ');
   return(b?'<span class="fp-v">bat</span> '+b:'ne bat aucun plan')+' · '+(c?'<span class="fp-r">craint</span> '+c:'ne craint aucun plan')}
 const pastC=f=>'<span class="past-c" style="background:'+COUL[f].f+';border-color:'+COUL[f].c+';color:'+COUL[f].t+'">'+COUL[f].nom+'</span>';
-function fichePlan(T,k){const t=TACTIQUES[k];if(!t)return'';const n=maitrise(T,k),st=T.strat||{},xp=(st.xp||{})[k]||0,s=seuilsDe(k),av=n?s[n-1]:0,suiv=s[n],f=couleurPlan(k);
+function fichePlan(T,k){const t=TACTIQUES[k];if(!t)return'';const n=palierDe(T,k),st=T.strat||{},xp=(st.xp||{})[k]||0,s=seuilsDe(k),av=n?s[n-1]:0,suiv=s[n],f=couleurPlan(k);
   let h='<div class="fiche-plan"><b>'+esc(t.nom)+'</b> '+(f?pastC(f):'<span class="past-c neutre">neutre</span>')+'<p>'+esc(t.desc)+'</p>';
   h+='<p class="fp-l">'+liensCourt(teintePlan(k),true)+'</p>'; /* 17/12 : le graphe complet */
   if(t.prix)h+='<p class="fp-l"><span class="fp-p">Le prix :</span> '+esc(t.prix)+'</p>';
@@ -2480,7 +2480,7 @@ function cartesPlans(){const moi=S&&moiT();if(!moi)return'';const J=new Set(sigs
   const joker=k=>'<div class="plan-carte"><div class="pc-t"><b><span class="past-c neutre">'+(k==='equilibre'?'neutre':'neutre · variante')+'</span> '+(k==='equilibre'?esc(TACTIQUES[k].nom):nomSig(k))+'</b><small>'+liensCourt(k,false)+'</small></div></div>';
   return roueStatique()+'<p class="note" style="margin:0 0 6px">Deux règles, de même force : <b>le tour</b> (chaque couleur bat la suivante) et <b>l\'étoile</b> (chaque couleur bat aussi celle d\'après, en pointillés). Chaque couleur bat donc deux couleurs et en craint deux : vert bat bleu et rouge, bleu bat rouge et jaune, rouge bat jaune et gris, jaune bat gris et vert, gris bat vert et bleu. Une signature a la couleur d\'un plan de base. Celui qui contre gagne +'+PCT_CONTRE+' % en attaque et en défense.</p>'
     +ROUE5.map(rang).join('')
-    +'<p class="note" style="margin:6px 0 4px">La famille neutre, hors de la roue, avec des liens plus légers (+'+Math.round(PCT_CONTRE*JOKER_K)+' % seulement). La Lecture et le Chaos sont des variantes de l\'Équilibré : elles s\'ouvrent quand vous le maîtrisez à '+VARIANTES_K.seuil+', mais gardent leurs propres liens :</p>'+['equilibre','chaos','lecture'].map(joker).join('')
+    +'<p class="note" style="margin:6px 0 4px">La famille neutre, hors de la roue, avec des liens plus légers (+'+Math.round(PCT_CONTRE*JOKER_K)+' % seulement). La Lecture et le Chaos sont des variantes de l\'Équilibré : elles s\'ouvrent quand il atteint le palier Maîtrisée, mais gardent leurs propres liens :</p>'+['equilibre','chaos','lecture'].map(joker).join('')
     +'<p class="note" style="margin:6px 0 0">En jaune : les signatures que vos titulaires permettent ce soir. « ? » : pas encore découverte.'+(TROISQ_EN_PAUSE?'':' Un trois-quarts ne compte pour aucune condition de poste.')+'</p>'}
 /* ---------- 18/12 (MAJ inter saison 1-2, étape 9) : LE PLATEAU DES STRATÉGIES ----------
    Chaque plan est un DISQUE (jeton rond, emblème et couleur de son sommet). On le GLISSE du doigt sur un emplacement : le coup d'envoi, ou l'un des trois
@@ -2499,14 +2499,15 @@ const SLOTS=[['envoi','Coup d\'envoi'],['devant','Si on mène'],['egal','À éga
 function couleurDisque(k){const f=couleurPlan(k);if(f&&COUL[f])return{c:COUL[f].c,f:COUL[f].f};return{c:'#8a8880',f:'#2c2c2a'}}
 const embDisque=(k,t)=>EMBL_IMG.has(k)?'<img class="dq-img" src="img/embl/'+k+'.webp" alt="" draggable="false" loading="lazy">':'<span class="dq-svg">'+embSvg(k,t||30)+'</span>';
 /* 21/12 : la maîtrise des plans (MAITRISE_K) : une jauge sous chaque disque (la mienne seulement), lisible au toucher (ligne des liens) et expliquée par « ? » */
-const ART_COUL={sol:'le Jeu au sol',aerien:'le Jeu aérien',pressing:'le Pressing',mur:'le Mur',contre:'la Contre',equilibre:'l\'Équilibré'}; /* 21/12 : famille neutre */ /* 21/12 : « maîtrisez le Mur à 50 » */
-const MAIT_AIDE='La jauge sous chaque disque : votre maîtrise du plan, de 0 à 100. Touchez un disque : la ligne au-dessus dit aussi si vos exécutants (les titulaires aux postes clés du plan : piliers et coureurs pour le Jeu au sol, coureurs pour la Contre, cogneurs en forme pour le Pressing, passeur et coureurs pour l\'Aérien, piliers et cogneurs pour le Mur, passeurs pour la Lecture, cogneurs et coureurs pour le Chaos) sont solides, moyens ou faibles par rapport au reste de votre équipe : un plan bâti sur vos meilleurs postes est plus fort, contre plus fort et encaisse mieux. Elle monte à chaque match officiel joué avec lui (vite au début : environ 25 après 3 matchs, 60 après 10, 85 après une saison ; un peu plus vite en gagnant ; le plan de mi-temps compte moins), et redescend doucement quand vous le délaissez, sans jamais tout perdre. Un contre bien rodé fait plus mal ; un plan très rodé encaisse mieux les contres et donne un petit bonus ; un plan qu\'on découvre coûte un peu. Les variantes (Verrou, Curée…) s\'ouvrent quand leur famille est maîtrisée à 50 ; jouer une variante rode sa famille. La Lecture du jeu et le Chaos sont les variantes de l\'Équilibré (la famille neutre), avec leurs propres forces et faiblesses. Mieux vaut 2 ou 3 plans bien maîtrisés que changer à chaque match. La maîtrise de l\'adversaire reste secrète : l\'éclaireur n\'en donne qu\'un indice.';
-const jaugeMait=m=>'<span class="dq-m'+(m>=75?' haut':m<20?' bas':'')+'" aria-hidden="true"><span class="dq-mi" style="width:'+Math.max(m?4:0,m)+'%"></span></span>';
-function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t)return'';const C=couleurDisque(k),moi=moiT(),n=maitrise(moi,k),mp=maitPct(moi,k);
+const ART_COUL={sol:'le Jeu au sol',aerien:'le Jeu aérien',pressing:'le Pressing',mur:'le Mur',contre:'la Contre',equilibre:'l\'Équilibré'};
+const ART_DE={sol:'du Jeu au sol',aerien:'du Jeu aérien',pressing:'du Pressing',mur:'du Mur',contre:'de la Contre',equilibre:'de l\'Équilibré'}; /* 21/12 (lisibilité) : « s'ouvre au palier Maîtrisée du Mur » */ /* 21/12 : famille neutre */ /* 21/12 : « maîtrisez le Mur à 50 » */
+const MAIT_AIDE='La jauge sous chaque disque : votre maîtrise du plan. Quatre paliers : Brouillon, Rodée (environ 3 matchs : première évolution à choisir), Maîtrisée (environ 7 matchs : les variantes de la famille s\'ouvrent), Parfaite (environ une saison : seconde évolution, et un contre vous fait moins mal). Elle monte à chaque match officiel joué avec lui (un peu plus vite en gagnant ; le plan de mi-temps compte moins) et redescend doucement quand vous le délaissez, sans jamais tout perdre. Un contre bien maîtrisé fait plus mal ; un plan Parfaite encaisse mieux les contres. Jouer une variante fait progresser sa famille. Touchez un disque : la ligne au-dessus dit aussi si vos exécutants (vos titulaires aux postes clés de ce plan) sont solides, moyens ou faibles. Mieux vaut 2 ou 3 plans Maîtrisés que changer à chaque match. Le palier de l\'adversaire reste secret : l\'éclaireur n\'en donne qu\'un indice.';
+const jaugeMait=m=>'<span class="dq-m'+(palierM(m)===3?' haut':palierM(m)===0?' bas':'')+'" aria-hidden="true"><span class="dq-mi" style="width:'+Math.max(m?4:0,m)+'%"></span></span>';
+function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t)return'';const C=couleurDisque(k),moi=moiT(),n=palierDe(moi,k),mp=maitPct(moi,k);
   const inner=embDisque(k)+(n?'<span class="dq-g">'+galons(n)+'</span>':'');
-  if(o.verrou){const vo=varianteOuverte(moi,k),why=vo?(t.cond||''):'maîtrisez '+ART_COUL[FAMILLE_V[k]]+' à '+VARIANTES_K.seuil; /* 21/12 : variante verrouillée par la maîtrise de sa couleur */
+  if(o.verrou){const vo=varianteOuverte(moi,k),why=vo?(t.cond||''):'s\'ouvre au palier Maîtrisée '+ART_DE[FAMILLE_V[k]]; /* 21/12 : variante verrouillée par la maîtrise de sa couleur */
     return'<button class="disque verrou'+(vo?'':' v-mait')+'" data-act="disqueVerrou" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="'+esc(t.nom)+' : verrouillée ('+esc(why)+')"><span class="dq-r">'+embDisque(k)+'<span class="dq-cad" aria-hidden="true">🔒</span></span><small>'+esc(t.court||t.nom)+'</small><i class="dq-why">'+esc(why)+'</i></button>'}
-  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+(dqMain===k?' en-main':'')+'" data-act="disque" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" aria-label="'+esc(t.nom)+(o.on?' (choisi)':'')+', maîtrise '+mp+' sur 100" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small>'+jaugeMait(mp)+'</button>'}
+  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+(dqMain===k?' en-main':'')+'" data-act="disque" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" aria-label="'+esc(t.nom)+(o.on?' (choisi)':'')+', maîtrise : '+MAIT_NOMS[n]+'" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small>'+jaugeMait(mp)+'</button>'}
 function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);if(!SLOTS.some(s=>s[0]===slotActif))slotActif='envoi';if(dqMain&&!L.includes(dqMain))dqMain=null;
   const verr=(VARIANTES_K.on?Object.keys(FAMILLE_V).filter(k=>SCHEMAS[k]).concat(carnet.filter(k=>SCHEMAS[k]&&!FAMILLE_V[k])):carnet.filter(k=>SCHEMAS[k])).filter(k=>TACTIQUES[k]&&!L.includes(k)); /* 21/12 : toutes les variantes, verrouillées tant que la couleur n'est pas maîtrisée */
   const val=s=>s==='envoi'?cur:mt[s]||null;
@@ -2536,7 +2537,7 @@ function surligner(k){effacerSurl();const t=teintePlan(k);if(!t)return;const o=l
   document.querySelectorAll('.roue5 .rc-b[data-f],.m-roue .mr-n[data-v]').forEach(g=>{const f=g.dataset.f||g.dataset.v;if(V.includes(f))g.classList.add('victime');else if(B.includes(f))g.classList.add('bourreau')});
   /* 18/12 (ergonomie) : les flèches de la roue n'apparaissent que pour le disque posé, et pour celui qu'on tient ou survole */
   document.querySelectorAll('.m-roue').forEach(sv=>{sv.classList.add('survol');sv.querySelectorAll('.mr-f[data-a]').forEach(l=>{const a=l.dataset.a,b=l.dataset.b,k2=a===t?'tv':b===t?'tr':'';if(k2){l.classList.add(k2);l.setAttribute('marker-end','url(#mr'+(k2==='tv'?'v':'r')+')')}})});
-  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(etListe(V.map(nm))||'personne')+'</span> · craint <span class="b">'+(etListe(B.map(nm))||'personne')+'</span>'+(MAITRISE_K.on?' · <span class="m">maîtrise '+maitPct(moiT(),k)+'/100'+(typeof pctPlan==='function'&&estVariante(k)?' (la stratégie elle-même : '+pctPlan(moiT(),k)+')':'')+'</span>':'')+exeTexte(k)+(stylesTexte(moiT(),k)?' · <span class="m">style : '+esc(stylesTexte(moiT(),k))+'</span>':'')}}
+  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(etListe(V.map(nm))||'personne')+'</span> · craint <span class="b">'+(etListe(B.map(nm))||'personne')+'</span>'+(MAITRISE_K.on?' · <span class="m">maîtrise : '+MAIT_NOMS[palierDe(moiT(),k)]+'</span>':'')+exeTexte(k)+(stylesTexte(moiT(),k)?' · <span class="m">évolution : '+esc(stylesTexte(moiT(),k))+'</span>':'')}}
 /* 21/12 : les exécutants du plan, en un mot (solides / moyens / faibles) */
 function exeTexte(k){if(typeof executants!=='function'||!EXE_K.on)return'';const moi=moiT(),pm=S&&moi?prochainMatch(S,moi):null;let e;try{e=executants(moi,k,onzeDe(moi).tit,pm&&pm.adv?onzeDe(pm.adv).tit:null)}catch(x){return''}
   const cl=EXE_K.cles[FAMILLE[k]||k];if(!cl)return'';return' · <span class="x-'+e.txt+'">vos exécutants : '+e.txt+'</span>'}
@@ -2584,7 +2585,7 @@ function majMain(){if(!dqMain)return;surligner(dqMain);ciblesValides(dqMain,true
 function blocTactiques(c,r){const moi=moiT(),L=tacDispo();let cur=c.tactique||'equilibre';
   if(!L.includes(cur))cur='equilibre';
   const neuf=k=>SCHEMAS[k]&&!((moi.strat||{}).carnet||[]).includes(k);
-  const bt=k=>{const n=maitrise(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<span class="ecusson">'+galons(n)+'</span>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
+  const bt=k=>{const n=palierDe(moi,k);return'<button data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'"'+(TACTIQUES[k].secret?' class="secret" style="--sc:'+(SCHEMAS[k]||{}).couleur+'"':'')+' title="'+esc(TACTIQUES[k].desc)+'">'+(SCHEMAS[k]?embleme(k,16):'')+(neuf(k)?'<span class="neuf">Nouveau</span>':'')+TACTIQUES[k].court+(n?'<span class="ecusson">'+galons(n)+'</span>':'')+(r&&r.tacConseil===k?' ★':'')+'</button>'};
   let h=plateauStrat(c,L,cur,r)+roueCouleurs(moi,L,cur,r)+fichePlan(moi,cur)+(SCHEMAS[cur]?blocSignature():''); /* 18/12 : le plateau des disques */
   const mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   const nbMt=['devant','egal','mene'].filter(k=>mt[k]).length;
@@ -2623,7 +2624,7 @@ const embSvg=(k,t)=>'<svg class="embleme" width="'+(t||28)+'" height="'+(t||28)+
 let albumF='tout';
 let sigRet=new Set();
 function paliersHTML(T,k,court){const t=SCHEMAS[k],n=maitrise(T,k),P=onzeDe(T).tit,eff=sigNiv(T,k,P);
-  return'<ol class="paliers">'+t.paliers.map((x,i)=>{const ok=i===0||eff>=i+1;return'<li class="'+(ok?'on':'')+'"><b>'+['Dès le départ','Maîtrisée','Signature'][i]+'</b> '+(court&&!ok?'':esc(x))+'</li>'}).join('')+'</ol>'}
+  return'<ol class="paliers">'+t.paliers.map((x,i)=>{const ok=i===0||eff>=i+1;return'<li class="'+(ok?'on':'')+'"><b>'+['Dès l\'ouverture','En chemin vers Parfaite','Parfaite'][i]+'</b> '+(court&&!ok?'':esc(x))+'</li>'}).join('')+'</ol>'}
 /* le carnet devient un album de cartes : illustration, bandeau du nom, profil (style, puissance, difficulté, hasard) */
 const STYLE_SIG={Tacticien:'#4a8acf',Brute:'#c0503a',Fourbe:'#7a4aa0',Défensif:'#5a6a7a',Flambeur:'#d07a2a',Bâtisseur:'#4a9a4a',Fougue:'#4a9a4a',Populaire:'#c8a24a'};
 const MOMENTS={ouverture:'À l\'ouverture',fin:'En fin de match',tout:'Tout le match'};
@@ -2640,7 +2641,7 @@ function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];cons
   h+='<div class="seg album-filtres">'+F.map(([v,l,n])=>'<button data-act="albumF" data-v="'+v+'" aria-pressed="'+(albumF===v)+'">'+l+' <small>'+n+'</small></button>').join('')+'</div>';
   const ids=SCHEMA_IDS.filter(k=>albumF==='tout'||(albumF==='jouables'&&etat(k)===0)||(albumF==='album'&&st.carnet.includes(k))||(albumF==='decouvrir'&&!st.carnet.includes(k))).sort((a,b)=>etat(a)-etat(b));
   if(!ids.length)h+='<p class="note">Aucune signature ici pour l\'instant.</p>';
-  h+='<div class="album-grille">'+ids.map(k=>{const t=SCHEMAS[k],dec=st.carnet.includes(k),poss=t.test(P.filter(p=>!p.temp),ctx),ado=false,n=maitrise(moi,k),ret=sigRet.has(k);
+  h+='<div class="album-grille">'+ids.map(k=>{const t=SCHEMAS[k],dec=st.carnet.includes(k),poss=t.test(P.filter(p=>!p.temp),ctx),ado=false,n=palierDe(moi,k),ret=sigRet.has(k);
     const art='<div class="sigc-art" style="background-image:url(img/sig/'+k+'.jpg),linear-gradient(160deg,color-mix(in srgb,'+t.couleur+' 55%,#fff),'+t.couleur+')">'+embleme(k,30)+'</div>';
     if(!dec){const vu=(st.vus||[]).includes(k),rum=(st.rum||[]).includes(k);
       if(poss)return'<div class="sigc cachee possible" style="--sc:'+t.couleur+'"><div class="sigc-face">'+art+'<div class="sigc-nom"><b>'+esc(t.nom)+'</b></div><div class="sigc-corps"><i>'+esc(t.cond)+'</i>'+momentHTML(t)+'</div><span class="badge-poss">Nouveau ! Jouable avec vos titulaires</span></div></div>';
@@ -2655,7 +2656,7 @@ function vueCarnet(){const moi=moiT(),st=stratDe(moi);st.adopt=st.adopt||[];cons
     if((st.rum||[]).includes(k))return'<div class="carnet-case vide rumeur"><b>?</b><span>Rumeur : '+esc(e.rumeur)+'</span></div>';
     return'<div class="carnet-case vide"><b>?</b><span>Pas encore découvert</span></div>'}).join('')+'</div></details>';
   {const act=new Set(etatsDe(moi,onzeDe(moi).tit).map(e=>e.id));h+='<details class="carnet-plus"><summary class="soustitre">États d\'équipe et plans classiques</summary><div class="carnet-grille">'+ETATS.filter(etatVu).map(e=>'<div class="carnet-case '+(act.has(e.id)?'connu':(e.mal?'vu mal':'vu'))+'"><b>'+esc(e.nom)+'</b><span><i>'+esc(e.cond)+'.</i> '+esc(e.effet||'')+'.</span></div>').join('')+'</div>'
-    +'<div class="carnet-grille" style="margin-top:8px">'+TACTIQUE_IDS.map(k=>{const n=maitrise(moi,k);return'<div class="carnet-case connu"><b>'+esc(TACTIQUES[k].nom)+(n?galons(n,'en-ligne'):'')+'</b><span>Maîtrise : '+MAIT_NOMS[n]+(n>=3&&SIGNATURE[k]?'. '+esc(SIGNATURE[k]):'')+'</span></div>'}).join('')+'</div></details>'}
+    +'<div class="carnet-grille" style="margin-top:8px">'+TACTIQUE_IDS.map(k=>{const n=palierDe(moi,k);return'<div class="carnet-case connu"><b>'+esc(TACTIQUES[k].nom)+(n?galons(n,'en-ligne'):'')+'</b><span>Maîtrise : '+MAIT_NOMS[n]+(n>=3&&SIGNATURE[k]?'. '+esc(SIGNATURE[k]):'')+'</span></div>'}).join('')+'</div></details>'}
   return h+'</div></div>'}
 /* les signatures que vos titulaires permettent, en tête de l'onglet Match, avec le geste du jour */
 function blocSignature(){const moi=moiT(),st=stratDe(moi);
@@ -3053,9 +3054,9 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
   /* 21/12 : le brassard (annonce de la mise à jour : qui est capitaine, et comment le changer) */
   {const b=S.brasAnnonce;if(b&&b.t&&((S.saison||1)===b.s||((S.saison||1)===b.s+1&&(S.jour||0)<=3)))add('brassard:'+b.s+'-'+b.j,'Le brassard','<p class="cr-p">'+esc(b.t)+'</p>',{court:'le brassard',ico:'journal'})}
   /* 21/12 : une stratégie prête à se spécialiser : UNE ligne qui mène au plateau des plans (la carte de choix n'est que là) */
-  {const P=typeof spePendantes==='function'&&SPE_K.on?spePendantes(moi):[];if(P.length){const x=P[0],nm=nomCoulSpe(x.c),q=x.t===1?'se spécialiser':'prendre son second style';
-    add('spe:'+x.c+x.t,'Style à choisir','<p class="cr-p">Votre « '+esc(nm)+' » est prêt à '+q+'.</p>',{action:true,zone:'decider',court:'votre « '+nm+' » est prêt à '+q,ligne:'Votre « '+esc(nm)+' » est prêt à '+q+(P.length>1?' <small>(et '+(P.length-1)+' autre'+(P.length>2?'s':'')+')</small>':''),
-      btn:'<button class="discret or cr-go" data-act="speVoir" data-v="'+x.c+x.t+'" aria-label="Choisir le style">Choisir ›</button>'})}}
+  {const P=typeof spePendantes==='function'&&SPE_K.on?spePendantes(moi):[];if(P.length){const x=P[0],nm=nomCoulSpe(x.c),q=x.t===1?'évoluer':'prendre sa seconde évolution';
+    add('spe:'+x.c+x.t,'Évolution à choisir','<p class="cr-p">Votre « '+esc(nm)+' » est prêt à '+q+'.</p>',{action:true,zone:'decider',court:'votre « '+nm+' » est prêt à '+q,ligne:'Votre « '+esc(nm)+' » est prêt à '+q+(P.length>1?' <small>(et '+(P.length-1)+' autre'+(P.length>2?'s':'')+')</small>':''),
+      btn:'<button class="discret or cr-go" data-act="speVoir" data-v="'+x.c+x.t+'" aria-label="Choisir l\'évolution">Choisir ›</button>'})}}
   /* le défi de la saison : à choisir (à décider) ou en cours (une ligne) */
   {const d=ligneDefiSaison();if(d){const ch=/choix/.test(d),v=(d.match(/<b>([^<]*)<\/b>/)||[])[1]||'',nm=(d.match(/Défi « ([^»]*) »/)||[])[1]||'';add('defi:'+(ch?'choix':v),'Défi de la saison',d,{action:ch,zone:ch?'decider':'semaine',plein:true,court:ch?'un défi à choisir':nm?'défi '+v:'le défi'})}}
   /* les nouvelles du match (comptes à régler, défi d'honneur, revanche, coupe, mission, kiné, pacte…) : une ligne chacune ; les dépêches de la ligue : « Et aussi » */
@@ -3203,32 +3204,32 @@ const RES_MOT={v:'victoire',n:'nul',d:'défaite'};
    dans le répertoire, les styles de chaque couleur et le stage tactique pour en changer. Tout est privé (mon club seulement). */
 const nomCoulSpe=c=>TACTIQUES[c]?TACTIQUES[c].nom:c;
 function stylesTexte(T,k){if(typeof speDe!=='function')return'';const L=speDe(T,k);return L.length?L.map(x=>STYLE[x].nom).join(' · '):''}
-function speOptHTML(c,t,id,cur,o){const s=STYLE[id],on=cur===id;return'<button class="spe-o'+(on?' on':'')+'" data-act="speChoix" data-v="'+c+'|'+t+'|'+id+'"'+(on?' aria-pressed="true" disabled':'')+'><b>'+esc(s.nom)+(on?' <small>(votre style)</small>':'')+'</b><span class="spe-p">+ '+esc(s.plus)+'</span><span class="spe-m">− '+esc(s.moins)+'</span>'+(o&&o.prix&&!on?'<span class="spe-px">'+o.prix+' po</span>':'')+'</button>'}
+function speOptHTML(c,t,id,cur,o){const s=STYLE[id],on=cur===id;return'<button class="spe-o'+(on?' on':'')+'" data-act="speChoix" data-v="'+c+'|'+t+'|'+id+'"'+(on?' aria-pressed="true" disabled':'')+'><b>'+esc(s.nom)+(on?' <small>(votre évolution)</small>':'')+'</b><span class="spe-p">+ '+esc(s.plus)+'</span><span class="spe-m">− '+esc(s.moins)+'</span>'+(o&&o.prix&&!on?'<span class="spe-px">'+o.prix+' po</span>':'')+'</button>'}
 /* la carte du choix en attente (la première) ; tout = toutes les cartes */
 function speCarteHTML(T,tout,ouvert){if(typeof spePendantes!=='function'||!SPE_K.on||!T)return'';const P=spePendantes(T);if(!P.length)return'';
   return(tout?P:P.slice(0,1)).map(x=>{const C=couleurDisque(x.c),cur=((T.strat.spe||{})[x.c]||[]);
-    const ouv=ouvert||speOuv===x.c+x.t;return'<div class="spe-carte'+(ouv?' open':'')+'" data-spe="'+x.c+x.t+'" style="--dc:'+C.c+';--df:'+C.f+'">'+(ouvert?'<div class="spe-t">':'<button class="spe-t" data-act="speOuvre" data-v="'+x.c+x.t+'" aria-expanded="'+ouv+'">')+'<span class="dq-r spe-d">'+embDisque(x.c,36)+'</span><span><b>Choisissez votre style</b><small>« '+esc(nomCoulSpe(x.c))+' » maîtrisé à '+x.m+' : '+(x.t===1?'premier':'second')+' style à choisir</small></span>'+(ouvert?'</div>':'<i class="spe-ch" aria-hidden="true">›</i></button>')+(ouv?''
-      +'<p class="note spe-exp">'+(x.t===2&&cur[0]?'Après « '+esc(STYLE[cur[0]].nom)+' », un second style. ':'')+'Il ne vaut que pour cette stratégie'+(estVariante(x.c)||SCHEMAS[x.c]?'':' (chaque variante a le sien)')+' et n\'agit que pendant le match. Gratuit ; en changer plus tard coûtera un stage tactique.</p>'
+    const ouv=ouvert||speOuv===x.c+x.t;return'<div class="spe-carte'+(ouv?' open':'')+'" data-spe="'+x.c+x.t+'" style="--dc:'+C.c+';--df:'+C.f+'">'+(ouvert?'<div class="spe-t">':'<button class="spe-t" data-act="speOuvre" data-v="'+x.c+x.t+'" aria-expanded="'+ouv+'">')+'<span class="dq-r spe-d">'+embDisque(x.c,36)+'</span><span><b>Choisissez son évolution</b><small>« '+esc(nomCoulSpe(x.c))+' » au palier '+MAIT_NOMS[palierM(x.m)]+' : '+(x.t===1?'première':'seconde')+' évolution à choisir</small></span>'+(ouvert?'</div>':'<i class="spe-ch" aria-hidden="true">›</i></button>')+(ouv?''
+      +'<p class="note spe-exp">'+(x.t===2&&cur[0]?'Après « '+esc(STYLE[cur[0]].nom)+' », une seconde évolution. ':'')+'Elle ne vaut que pour cette stratégie'+(estVariante(x.c)||SCHEMAS[x.c]?'':' (chaque variante a le sien)')+' et n\'agit que pendant le match. Gratuite ; en changer plus tard coûtera un stage tactique.</p>'
       +'<div class="spe-os">'+SPE_TOURS[couleurSpe(x.c)][x.t-1].map(id=>speOptHTML(x.c,x.t,id,null)).join('')+'</div>'+(P.length>1&&!tout?'<p class="note">Et '+pl(P.length-1,'autre stratégie','autres stratégies')+' à spécialiser : Club › Mon répertoire.</p>':''):'')+'</div>'}).join('')}
 let speOuv=null; /* la carte ouverte sur le plateau */
 /* dans le répertoire : les styles de chaque couleur, et le stage tactique */
 function speRepHTML(T){if(typeof SPE_K==='undefined'||!SPE_K.on||!T||!T.strat)return'';const sp=T.strat.spe||{},prix=prixStage(S,T);
   const L=Object.keys(sp).filter(c=>TACTIQUES[c]&&couleurSpe(c)&&(sp[c]||[]).length);if(!L.length)return''; /* 21/12 (13h07) : par stratégie */
-  return'<div class="spe-rep"><p class="note"><b>Vos styles</b> · changer un style : stage tactique, <b>'+prix+' po</b> (plus cher si vous changez souvent), et la maîtrise de cette stratégie baisse de '+SPE_K.stage.baisse+' points.</p>'+L.map(c=>{const s=sp[c],C=couleurDisque(c);
+  return'<div class="spe-rep"><p class="note"><b>Vos évolutions</b> · en changer : stage tactique, <b>'+prix+' po</b> (plus cher si vous changez souvent), et la maîtrise de cette stratégie baisse un peu.</p>'+L.map(c=>{const s=sp[c],C=couleurDisque(c);
     return'<details class="regles spe-l" style="--dc:'+C.c+';--df:'+C.f+'"><summary><span class="dq-r spe-d">'+embDisque(c,22)+'</span><b>'+esc(nomCoulSpe(c))+'</b> : '+s.map(x=>esc(STYLE[x].nom)).join(' · ')+'</summary>'
-      +[1,2].filter(t=>s[t-1]).map(t=>'<p class="spe-tour">'+(t===1?'Premier':'Second')+' style</p><div class="spe-os">'+SPE_TOURS[couleurSpe(c)][t-1].map(id=>speOptHTML(c,t,id,s[t-1],{prix})).join('')+'</div>').join('')+'</details>'}).join('')+'</div>'}
+      +[1,2].filter(t=>s[t-1]).map(t=>'<p class="spe-tour">'+(t===1?'Première':'Seconde')+' évolution</p><div class="spe-os">'+SPE_TOURS[couleurSpe(c)][t-1].map(id=>speOptHTML(c,t,id,s[t-1],{prix})).join('')+'</div>').join('')+'</details>'}).join('')+'</div>'}
 /* le choix (gratuit) ou le stage tactique (payant), confirmé puis envoyé (au serveur en ligue) */
 function speChoix(v){const[c,t0,id]=String(v||'').split('|'),t=+t0,moi=moiT();if(!STYLE[id]||!moi)return;const cur=(((moi.strat||{}).spe||{})[c]||[])[t-1],prix=prixStage(S,moi),s=STYLE[id];
-  const txt=(cur?'Stage tactique : '+prix+' po. « '+nomCoulSpe(c)+' » passe de « '+STYLE[cur].nom+' » à « '+s.nom+' », et sa maîtrise baisse de '+SPE_K.stage.baisse+' points le temps de réapprendre.':'« '+nomCoulSpe(c)+' » jouera en « '+s.nom+' ». C\'est gratuit ; en changer plus tard coûtera un stage tactique.')+'<br><br>+ '+esc(s.plus)+'<br>− '+esc(s.moins);
-  demander(cur?'Stage tactique ?':'Choisir « '+s.nom+' » ?',txt,cur?'Payer '+prix+' po':'Choisir ce style',()=>{
-    if(S.enLigue&&window.LigueSolo){LigueSolo.geste({k:'specialiser',c,t,id},(r,ok)=>{if(ok){Son.jouer(cur?'piece':'enclenche');if(r.msg)informer(cur?'Stage tactique':'Nouveau style',esc(r.msg))}});return}
-    const r=specialiser(S,moi,c,t,id);if(r.erreur){informer('Impossible',esc(r.erreur),'refus');return}Son.jouer(cur?'piece':'enclenche');informer(cur?'Stage tactique':'Nouveau style',esc(r.msg));sauver();rendre()})}
+  const txt=(cur?'Stage tactique : '+prix+' po. « '+nomCoulSpe(c)+' » passe de « '+STYLE[cur].nom+' » à « '+s.nom+' », et sa maîtrise baisse un peu le temps de réapprendre.':'« '+nomCoulSpe(c)+' » jouera en « '+s.nom+' ». C\'est gratuit ; en changer plus tard coûtera un stage tactique.')+'<br><br>+ '+esc(s.plus)+'<br>− '+esc(s.moins);
+  demander(cur?'Stage tactique ?':'Choisir « '+s.nom+' » ?',txt,cur?'Payer '+prix+' po':'Choisir cette évolution',()=>{
+    if(S.enLigue&&window.LigueSolo){LigueSolo.geste({k:'specialiser',c,t,id},(r,ok)=>{if(ok){Son.jouer(cur?'piece':'enclenche');if(r.msg)informer(cur?'Stage tactique':'Nouvelle évolution',esc(r.msg))}});return}
+    const r=specialiser(S,moi,c,t,id);if(r.erreur){informer('Impossible',esc(r.erreur),'refus');return}Son.jouer(cur?'piece':'enclenche');informer(cur?'Stage tactique':'Nouvelle évolution',esc(r.msg));sauver();rendre()})}
 /* 21/12 : « Mon répertoire » : mes plans les plus maîtrisés (privé) */
-function repertoireHTML(T){if(typeof MAITRISE_K==='undefined'||!MAITRISE_K.on||!T)return'';const L=repertoire(T,6).filter(r=>r.m>0),top=L.filter(r=>r.m>=50).length;
-  const titre=top>=3?'Trois plans dans les jambes : vous pouvez varier sans rien perdre.':top===2?'Deux plans bien rodés : un troisième, et le répertoire est complet.':top===1?'Un plan fétiche : rodez-en un ou deux autres, de couleurs différentes, pour ne pas être prévisible.':L.length?'Un répertoire en chantier : jouez souvent les mêmes plans pour les roder.':'Aucun plan rodé pour l\'instant : chaque match officiel avec un plan le fait progresser.';
+function repertoireHTML(T){if(typeof MAITRISE_K==='undefined'||!MAITRISE_K.on||!T)return'';const L=repertoire(T,6).filter(r=>r.m>0),top=L.filter(r=>palierM(r.m)>=2).length;
+  const titre=top>=3?'Trois stratégies Maîtrisées : vous pouvez varier sans rien perdre.':top===2?'Deux stratégies Maîtrisées : une troisième, d\'une autre couleur, et l\'adversaire ne saura plus laquelle contrer.':top===1?'Une stratégie Maîtrisée : rodez-en une ou deux autres, de couleurs différentes, pour ne pas être prévisible.':L.length?'Rien de Maîtrisé pour l\'instant : jouez souvent les mêmes plans.':'Tout est au Brouillon : chaque match officiel avec un plan le fait progresser.';
   const XPP=(T.strat&&T.strat.xpPlan)||{},sousL=f=>Object.keys(XPP).filter(k=>XPP[k]>0&&TACTIQUES[k]&&estVariante(k)&&FAMILLE_V[k]===f).sort((a,b)=>XPP[b]-XPP[a]).map(k=>{const C=couleurDisque(k),m=pctPlan(T,k);
-    return'<div class="rep-l rep-sous" style="--dc:'+C.c+';--df:'+C.f+'"><span class="dq-r rep-d">'+embDisque(k,18)+'</span><span class="rep-n"><b>'+esc(TACTIQUES[k].nom)+'</b><small>variante · sa propre maîtrise (pour ses styles)'+(stylesTexte(T,k)?' · style : '+esc(stylesTexte(T,k)):'')+'</small></span><span class="rep-j">'+jaugeMait(m)+'<b>'+m+'</b></span></div>'}).join(''); /* 21/12 (13h07) : chaque variante jouée, sa propre maîtrise et son style */
-  const ligne=r=>{const C=couleurDisque(r.k),t=TACTIQUES[r.k],n=maitrise(T,r.k),pr=maitPropre(T,r.k);return'<div class="rep-l" style="--dc:'+C.c+';--df:'+C.f+'"><span class="dq-r rep-d">'+embDisque(r.k,24)+'</span><span class="rep-n"><b>'+esc(t.nom)+'</b><small>'+(n?MAIT_NOMS[n]+' · ':'')+(r.m>=75?'joué les yeux fermés':r.m>=50?'bien rodé':r.m>=20?'en rodage':'tout neuf')+(typeof pctPlan==='function'&&sousL(r.k)?' · le plan seul : '+pctPlan(T,r.k)+' (la jauge : toute la famille)':'')+(stylesTexte(T,r.k)?' · style : '+esc(stylesTexte(T,r.k)):'')+'</small></span><span class="rep-j">'+jaugeMait(r.m)+'<b>'+r.m+'</b></span></div>'+sousL(r.k)};
+    return'<div class="rep-l rep-sous" style="--dc:'+C.c+';--df:'+C.f+'"><span class="dq-r rep-d">'+embDisque(k,18)+'</span><span class="rep-n"><b>'+esc(TACTIQUES[k].nom)+'</b><small>variante · '+MAIT_NOMS[palierM(m)]+' (sa propre maîtrise, pour ses évolutions)'+(stylesTexte(T,k)?' · évolution : '+esc(stylesTexte(T,k)):'')+'</small></span><span class="rep-j">'+jaugeMait(m)+'</span></div>'}).join(''); /* 21/12 (13h07) : chaque variante jouée, sa propre maîtrise et son style */
+  const ligne=r=>{const C=couleurDisque(r.k),t=TACTIQUES[r.k],n=palierDe(T,r.k);return'<div class="rep-l" style="--dc:'+C.c+';--df:'+C.f+'"><span class="dq-r rep-d">'+embDisque(r.k,24)+'</span><span class="rep-n"><b>'+esc(t.nom)+'</b><small>'+MAIT_NOMS[n]+(n<3?' · prochain palier : '+MAIT_NOMS[n+1]:'')+(stylesTexte(T,r.k)?' · évolution : '+esc(stylesTexte(T,r.k)):'')+'</small></span><span class="rep-j">'+jaugeMait(r.m)+'</span></div>'+sousL(r.k)};
   return'<section class="bloc"><h2>Mon répertoire</h2><div class="panneau rep">'+speCarteHTML(T,true,true)+'<p class="note"'+aide(MAIT_AIDE)+'>'+titre+'</p>'+L.map(ligne).join('')+speRepHTML(T)+'</div></section>'}
 function registreHTML(A,derniers,o){o=o||{};if(!A||!A.n)return'<p class="note">Aucun match noté pour l\'instant : le registre se remplit à chaque match officiel joué'+(o.ligue?' par un ami':'')+'.</p>';
   const pc=(a,b)=>b?Math.round(a/b*100):0;
@@ -3613,11 +3614,11 @@ let derniereVue='',direct=null,decouvertes=[],ceremonie=null;
 let suite=[],suiteJouee=null;
 const PALIERS_M=[10,25,50,100,150,200,300],PALIERS_B=[1,10,25,50,100,150];
 const nomPalierM=n=>n+'e match',nomPalierB=n=>n===1?'premier but':n+'e but';
-function instantane(){try{const T=moiT();if(!T)return null;const N={},X={};Object.keys(TACTIQUES).forEach(k=>{N[k]=maitrise(T,k);X[k]=((T.strat||{}).xp||{})[k]||0});
+function instantane(){try{const T=moiT();if(!T)return null;const N={},X={};Object.keys(TACTIQUES).forEach(k=>{N[k]=palierDe(T,k);X[k]=((T.strat||{}).xp||{})[k]||0});
   return{ent:{or:T.or,rang:rangDe(S,0),jour:S.jour||0,po:!!(S.po&&S.jour>=S.po.debut),phase:S.phase},N,X,J:T.joueurs.filter(p=>!p.temp&&!p.mort).map(p=>({id:p.id,f:p.f,v:p.v,t:p.t,sp:p.sp||0,np:notePoste(p),m:p.matchs||0,b:p.buts||0}))}}catch(e){return null}}
 function apresMatch(av){try{if(!av)return;const T=moiT();if(!T)return;
-  Object.keys(av.N).forEach(k=>{const n=maitrise(T,k);if(n>av.N[k]&&connaitTac(T,k))suite.push({t:'niveau',k,n})});
-  if(av.X)Object.keys(av.X).forEach(k=>{const x=((T.strat||{}).xp||{})[k]||0;if(x>av.X[k]&&maitrise(T,k)===av.N[k]&&connaitTac(T,k)&&maitrise(T,k)<3&&k!=='equilibre')suite.push({t:'xp',k,a:av.X[k]})}); /* LABO (15/12) : la barre d'expérience qui avance */
+  Object.keys(av.N).forEach(k=>{const n=palierDe(T,k);if(n>av.N[k]&&connaitTac(T,k))suite.push({t:'niveau',k,n})});
+  if(av.X)Object.keys(av.X).forEach(k=>{const x=((T.strat||{}).xp||{})[k]||0;if(x>av.X[k]&&palierDe(T,k)===av.N[k]&&connaitTac(T,k)&&palierDe(T,k)<3&&k!=='equilibre')suite.push({t:'xp',k,a:av.X[k]})}); /* LABO (15/12) : la barre d'expérience qui avance */
   const L=[];av.J.forEach(a=>{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.mort)return;const d={};['f','v','t','sp'].forEach(k=>{const x=(k==='sp'?(p.sp||0):p[k])-a[k];if(x>0)d[k]=x});
     const pal=PALIERS_M.filter(n=>a.m<n&&(p.matchs||0)>=n).map(nomPalierM).concat(PALIERS_B.filter(n=>a.b<n&&(p.buts||0)>=n).map(nomPalierB));
     const np=notePoste(p),diz=np>=50&&Math.floor(np/10)>Math.floor(a.np/10)?Math.floor(np/10)*10:0,max=p.gain&&p.gain.max&&ENTR[p.gain.max.de]?ENTR[p.gain.max.de].nom.toLowerCase():null;
@@ -3648,7 +3649,7 @@ function vueRetour(){
   let r='';
   if(autres.length||niv.length||meds.length)r+='<div class="rp-liste">'
     +autres.map(k=>{const sc=SCHEMAS[k],e=ETATS_SECRETS[k];return'<div class="rp-l">'+(sc?embleme(k,30):'<span class="rp-ico">✦</span>')+'<span><small>'+(sc?'Nouvelle signature':'État secret')+'</small><b>'+esc((sc||e).nom)+'</b><i>'+esc((sc||e).cond||'')+'</i></span></div>'}).join('')
-    +niv.map(x=>'<div class="rp-l">'+(SCHEMAS[x.k]?embleme(x.k,30):'<span class="rp-ico">▲</span>')+'<span><small>Niveau supérieur</small><b>'+esc(TACTIQUES[x.k].nom)+' : '+MAIT_NOMS[x.n]+'</b></span></div>').join('')
+    +niv.map(x=>'<div class="rp-l">'+(SCHEMAS[x.k]?embleme(x.k,30):'<span class="rp-ico">▲</span>')+'<span><small>Nouveau palier</small><b>'+esc(TACTIQUES[x.k].nom)+' : '+MAIT_NOMS[x.n]+'</b></span></div>').join('')
     +meds.map(m=>'<div class="rp-l med"><span class="rp-ico">🏅</span><span><small>Médaille de manager</small><b>'+esc(m[1])+'</b><i>'+esc(m[2])+'</i></span></div>').join('')+'</div>';
   if(xp.length&&main.t!=='xp'||xp.length>1)r+=xp.filter(x=>x!==main).map(x=>'<div class="rp-xp"><small>Votre plan progresse</small><b>'+(SCHEMAS[x.k]?embleme(x.k,22)+' ':'')+esc(TACTIQUES[x.k].nom)+'</b>'+barreXP(T,x.k,{a:x.a})+'</div>').join('');
   if(bil)r+='<h3 class="rp-h">Ils ont progressé</h3>'+listeBilan(bil);
@@ -3664,11 +3665,11 @@ function vueRetour(){
       +'<p class="note decouv-pied" style="text-align:center">'+(sc?'Elle entre dans l\'album. Rejouez-la pour la maîtriser : elle gagne un pouvoir à « Maîtrisée » et à « Signature ».':'Il jouera tout seul, chaque fois que la situation se présentera.')+'</p>'
       +(r?'<div class="decouv-pied rp">'+r+'</div>':'')+bout.replace('class="actions"','class="actions decouv-pied"')+'</div></div>'}
   if(main.t==='niveau'){const x=main,sc=SCHEMAS[x.k],t=TACTIQUES[x.k],coul=sc?sc.couleur:coulHex(x.k);
-    const pouv=sc?(sc.paliers[x.n]||''):x.n>=3&&SIGNATURE[x.k]?'Pouvoir de signature : '+SIGNATURE[x.k]:'Ce plan vous donne désormais +'+x.n+' % en attaque et en défense.';
+    const pouv=PALIER_OUVRE[x.n]+(x.n>=3&&SIGNATURE[x.k]&&!sc?' Pouvoir de signature : '+SIGNATURE[x.k]:'');
     return voile('niveau','--sc:'+coul)+'<div class="fiche niveau-sup retour" role="dialog" aria-label="Niveau supérieur">'
-      +'<p class="ns-k">Niveau supérieur !</p><div class="ns-coeur"><div class="ns-rayons"></div>'+(sc?'<div class="ns-embl">'+embleme(x.k,84)+'</div>':'<div class="ns-rond" style="background:'+coul+'">'+esc(t.nom.charAt(0))+'</div>')+'</div>'
+      +'<p class="ns-k">Nouveau palier !</p><div class="ns-coeur"><div class="ns-rayons"></div>'+(sc?'<div class="ns-embl">'+embleme(x.k,84)+'</div>':'<div class="ns-rond" style="background:'+coul+'">'+esc(t.nom.charAt(0))+'</div>')+'</div>'
       +'<h2>'+esc(t.nom)+'</h2><div class="ns-barre"><i></i></div><p class="ns-niv"><span>'+MAIT_NOMS[x.n-1]+'</span> → <b>'+MAIT_NOMS[x.n]+'</b></p><p class="ns-pouv">'+esc(pouv)+'</p>'
-      +(x.n<3?'<p class="note">Prochain palier, « '+MAIT_NOMS[x.n+1]+' », en continuant de la jouer (plus vite en gagnant).</p>':'<p class="note">Le plus haut niveau : ce plan est votre signature.</p>')+(r?'<div class="rp">'+r+'</div>':'')+bout+'</div></div>'}
+      +(x.n<3?'<p class="note">Prochain palier, « '+MAIT_NOMS[x.n+1]+' », en continuant de la jouer (plus vite en gagnant).</p>':'<p class="note">Le plus haut palier.</p>')+(r?'<div class="rp">'+r+'</div>':'')+bout+'</div></div>'}
   if(main.t==='xp'){const t=TACTIQUES[main.k];
     return voile('xp')+'<div class="fiche xp-fiche retour" role="dialog" aria-label="Retour au vestiaire"><p class="be-k">Retour au vestiaire</p><h2>'+(SCHEMAS[main.k]?embleme(main.k,34)+' ':'')+esc(t.nom)+'</h2><p class="note" style="margin-top:0">Votre plan progresse.</p>'+barreXP(T,main.k,{a:main.a})+(r?'<div class="rp">'+r+'</div>':'')+bout+'</div></div>'}
   /* le bilan en tête : les barres de plan passent au-dessus */
@@ -3747,9 +3748,9 @@ function noterGeste(a,v){try{const G=gestesAppris(),k=a==='vue'||a==='sous'||a==
   if(S&&S.guide){if(S.guide.e===0&&(a==='roueC'||a==='tactique'))S.guide.e=1;else if(S.guide.e===1&&a==='consigne')S.guide.e=2}}
 const conseilsBarnabus2=()=>{try{return localStorage.getItem('wb-conseils')!=='non'}catch(e){return true}};
 /* la barre d'expérience d'un plan : elle se remplit avec les matchs joués, trois crans, et le nom du palier atteint (sans compter les matchs) */
-function barreXP(T,k,anim){const s=seuilsDe(k),max=s[2],xp=((T.strat||{}).xp||{})[k]||0,n=maitrise(T,k),pct=Math.max(2,Math.min(100,Math.round(100*xp/max)));
-  const a=anim&&typeof anim.a==='number'?Math.max(2,Math.min(100,Math.round(100*anim.a/max))):null;
-  return'<div class="xp"><span class="xp-l">'+MAIT_NOMS[n]+'</span><div class="xp-b" style="--c:'+(SCHEMAS[k]?SCHEMAS[k].couleur:coulHex(k))+'"><i style="width:'+pct+'%'+(a!==null?';--a:'+a+'%;--b:'+pct+'%':'')+'"'+(a!==null?' class="monte"':'')+'></i>'+[0,1].map(i=>'<em style="left:'+Math.round(100*s[i]/max)+'%"></em>').join('')+'</div></div>'}
+function barreXP(T,k,anim){const m=maitPct(T,k),n=palierDe(T,k),pct=Math.max(2,Math.min(100,m)); /* 21/12 (lisibilité) : la même jauge 0-100 partout, crans aux paliers (Rodée, Maîtrisée, Parfaite), sans chiffre */
+  const a=anim&&typeof anim.a==='number'?Math.max(2,Math.min(100,xpVersPct(anim.a))):null;
+  return'<div class="xp"><span class="xp-l">'+MAIT_NOMS[n]+'</span><div class="xp-b" style="--c:'+(SCHEMAS[k]?SCHEMAS[k].couleur:coulHex(k))+'"><i style="width:'+pct+'%'+(a!==null?';--a:'+a+'%;--b:'+pct+'%':'')+'"'+(a!==null?' class="monte"':'')+'></i>'+PALIERS_MAIT.map(x=>'<em style="left:'+x+'%"></em>').join('')+'</div></div>'}
 /* la découverte progressive en ligue (réglage de la ligue, première saison) : une nouveauté par journée */
 const DEC_L=[{j:0,k:'base',titre:'Équipe et consigne',t:'Six titulaires et une consigne : c\'est tout ce qu\'il faut pour ce premier match.'},
   {j:1,k:'entr',titre:'L\'entraînement',t:'L\'entraînement arrive : « Conseillé » s\'occupe de tout, « Au cas par cas » si vous voulez choisir.',b:'vestiaire:entr'},
@@ -3853,7 +3854,7 @@ function action0(b,ev){
       dqMain=null;slotFlash=c;Son.jouer('enclenche');vibrer(25);setTimeout(()=>{flashSlot();if(!b.dataset.drop){const s0=document.querySelector('.slot[data-slot="'+c+'"] .slot-b');if(s0){const r0=s0.getBoundingClientRect();etincelles(r0.left+r0.width/2,r0.top+r0.height/2)}}},30);break}
     case'slotActif':if(dqMain){const k=dqMain;dqMain=null;return action({dataset:{act:'disque',v:k,cible:v}})}{const deja=slotArme&&slotActif===v;slotActif=v;slotArme=!deja}break;
     case'disqueVide':{const M=S.choix.mt||{};delete M[v];break}
-    case'disqueVerrou':{const t=SCHEMAS[v]||TACTIQUES[v];if(t){const vo=varianteOuverte(moi,v);informer(t.nom+' : verrouillée',vo?'Avec vos titulaires actuels, cette variante n\'est pas jouable. Il faut : <b>'+esc(t.cond||'?')+'</b>.':'Une variante '+(FAMILLE_V[v]==='equilibre'?'de la famille neutre':'de la couleur')+' « '+esc(TACTIQUES[FAMILLE_V[v]].nom)+' » : elle s\'ouvre quand vous maîtrisez '+ART_COUL[FAMILLE_V[v]]+' à <b>'+VARIANTES_K.seuil+'</b> (vous : '+maitPct(moi,FAMILLE_V[v])+'). Jouez '+ART_COUL[FAMILLE_V[v]]+' (ou une variante déjà ouverte de sa famille) pour le roder.'+(FAMILLE_V[v]==='equilibre'?' Elle garde ses propres forces et faiblesses (l\'Équilibré la bat toujours).':'')+' Il faudra aussi : '+esc(t.cond||'?')+'.')}break}
+    case'disqueVerrou':{const t=SCHEMAS[v]||TACTIQUES[v];if(t){const vo=varianteOuverte(moi,v);informer(t.nom+' : verrouillée',vo?'Avec vos titulaires actuels, cette variante n\'est pas jouable. Il faut : <b>'+esc(t.cond||'?')+'</b>.':'Une variante '+(FAMILLE_V[v]==='equilibre'?'de la famille neutre':'de la couleur')+' « '+esc(TACTIQUES[FAMILLE_V[v]].nom)+' » : elle s\'ouvre au palier <b>Maîtrisée</b> '+ART_DE[FAMILLE_V[v]]+' (vous : '+MAIT_NOMS[palierDe(moi,FAMILLE_V[v])]+'). Jouez '+ART_COUL[FAMILLE_V[v]]+' (ou une variante déjà ouverte de sa famille) pour le roder.'+(FAMILLE_V[v]==='equilibre'?' Elle garde ses propres forces et faiblesses (l\'Équilibré la bat toujours).':'')+' Il faudra aussi : '+esc(t.cond||'?')+'.')}break}
     case'mAff':mUI.aff=!mUI.aff;break;
     case'mSac':mUI.sac=!mUI.sac;break;
     case'mPas':mUI.pas=(mUI.pas===v)?null:v;break;
