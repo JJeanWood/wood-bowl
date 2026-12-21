@@ -1409,7 +1409,7 @@ function vueOffre(){
   h+='<button class="gros" data-act="offre-proposer"'+(huissiers(S)&&offre.po>0?' disabled':'')+'>Proposer</button><button class="discret" data-act="fermer">Annuler</button></div></div></div>';
   return h;
 }
-function vueConfirm(){return'<div class="voile haut"><div class="fiche" role="alertdialog" aria-label="Confirmation"><h2>'+esc(confirmation.titre)+'</h2><p>'+confirmation.texte+'</p><div class="actions"><button class="gros" data-act="oui">'+esc(confirmation.ok||'Confirmer')+'</button><button class="discret" data-act="non">Annuler</button></div></div></div>'}
+function vueConfirm(){return'<div class="voile haut"><div class="fiche" role="alertdialog" aria-label="Confirmation"><h2>'+esc(confirmation.titre)+'</h2><p>'+confirmation.texte+'</p><div class="actions"><button class="gros" data-act="oui">'+esc(confirmation.ok||'Confirmer')+'</button><button class="discret" data-act="non">'+esc(confirmation.non||'Annuler')+'</button></div></div></div>'}
 function vueMessage(){return'<div class="voile haut"><div class="fiche" role="alertdialog" aria-label="Message"><h2>'+esc(message.titre)+'</h2><p>'+message.texte+'</p><div class="actions"><button class="gros" data-act="ok">D\'accord</button></div></div></div>'}
 function dateCourte(t){const d=new Date(t),j=Math.round((Date.now()-t)/864e5);return j<=0?'aujourd\'hui':j===1?'hier':j<7?'il y a '+j+' jours':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
 function etatPartie(r){return r.phase==='inter'?'Saison '+r.saison+' · intersaison':r.fini?'Saison '+r.saison+' terminée':'Saison '+r.saison+' · journée '+(r.jour+1)+' sur '+r.nbJours}
@@ -3643,7 +3643,7 @@ const AMB={vestiaire:'vestiaire',marche:'club',gazette:'gazette',ligue:'club',le
 /* ---------- Actions ---------- */
 function preparerOpts(){}
 function nomEcran(){if(fiche!==null)return'Fiche d\'un joueur';if(prono)return'Mes chances';if(guide)return'Guide';if(clubVu!==null)return'Fiche d\'un club adverse';return({vestiaire:'Vestiaire',gazette:'Gazette',ligue:'Classement',legendes:'Légendes',marche:'Marché',club:'Club'})[vue]||vue}
-function demander(titre,texte,ok,fn){confirmation={titre,texte,ok,fn};Son.jouer('carte')}
+function demander(titre,texte,ok,fn,non){confirmation={titre,texte,ok,fn,non};Son.jouer('carte')}
 function informer(titre,texte,son){message={titre,texte};Son.jouer(son||'carte')}
 function deplacer(T,id,sens){const banc=onzeDe(T).reste;const i=banc.findIndex(p=>p.id===id),j=i+sens;if(i<0||j<0||j>=banc.length)return;const a=T.joueurs.indexOf(banc[i]),b=T.joueurs.indexOf(banc[j]);[T.joueurs[a],T.joueurs[b]]=[T.joueurs[b],T.joueurs[a]]}
 function lancerJournee(){

@@ -86,8 +86,16 @@ async function recharger(silencieux){
     if(attente)LG.ordres=attente; /* 21/12 : et ceux pas encore partis (350 ms après le dernier geste) aussi : avant, un rafraîchissement tombé juste après un choix (consigne, plan, compo, entraînement) le défaisait à l'écran, puis l'envoyait défait au serveur */
     if(S&&S.enLigue){if(!silencieux||(change&&!LG.envoi&&!LG.enVol))reconstruire()}
     if(!silencieux||(change&&!saisieEnCours()))redessiner();
+    annonceFoire();
   }catch(e){if(!silencieux){informer('Oups',String(e.message||e));redessiner()}}
 }
+/* 21/12 (Juju) : la grande foire de la relève n'a pas de gazette à l'ouverture de la saison : une petite fenêtre l'explique, UNE fois, au club qui a des offres */
+function annonceFoire(){try{const moi=LG.vue&&LG.vue.club,E=LG.L&&LG.L.etat;if(!moi||!E||confirmation||message)return;
+  const F=((moi.gest&&moi.gest.marcheP)||[]).filter(p=>p.foire);if(!F.length)return;
+  const cle='wb-foire-vu-'+LG.id+'-'+moi.id+'-'+(E.saison||1);if(localStorage.getItem(cle))return;localStorage.setItem(cle,'1');
+  demander('La grande foire de la relève !','Les forains ont planté leurs tréteaux devant votre stade. Une fois, et une seule, les clubs distancés la saison dernière reçoivent des joueurs confirmés, aux postes où ils en ont besoin, à prix d\'ami et notes garanties. <b>Vous avez '+pl(F.length,'offre')+'</b> dans vos offres privées, ouvertes jusqu\'à la 3e journée. Après, les tentes se replient.','Voir mes offres',()=>{LG.mercOng='prive';entrerClub('marche')},'Plus tard');
+  redessiner()}catch(e){}}
+window.annonceFoire=annonceFoire; /* pour les tests */
 const saisieEnCours=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'))};
 /* 17/12 : pas de rafraîchissement pendant qu'on manipule l'écran (menus déroulants qui se refermaient, ordre du banc écrasé) */
 const toucheRecente=()=>Date.now()-(LG.touche||0)<15000;['pointerdown','keydown','input','change','focusin'].forEach(t=>document.addEventListener(t,()=>{LG.touche=Date.now()},true));
