@@ -997,7 +997,7 @@ const SPE_TXT_MOI=[n=>'votre évolution « '+n+' » a donné sa couleur au match
    des paires LIÉES parmi les titulaires) / 15 (les 15 paires de 6 titulaires). Une équipe entière ensemble depuis 1,5-2 saisons : comme avant (≈ +4 à +5 points de victoire,
    labo10/lisibilite_2112.md) ; une recrue casse ses 5 liens le temps de se faire une place. Le groupe (le plus grand ensemble de titulaires tous liés entre eux) se raconte :
    « 4 de vos titulaires jouent ensemble les yeux fermés ». Le plafond commun (RODAGE_K) ne change pas. */
-const AUTO_K={lien:5,tau:17,max:.03,sub:.5,gain:[1.2,1.15,1],erosion:.02,xMax:60,depart:.5,on:true};
+const AUTO_K={lien:5,tau:17,max:.035 /* 21/12 : .03 → .035 (Vestiaire soudé supprimé ; mesuré : +4,4 points de victoire à 1,5 saison, +5,1 à 2 saisons, labo10/lisibilite_2112/mesure_automatismes_groupes_035.txt) */,sub:.5,gain:[1.2,1.15,1],erosion:.02,xMax:60,depart:.5,on:true};
 const autoCle=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const autoNiv=x=>1-Math.exp(-(x||0)/AUTO_K.tau);
 /* la moyenne des niveaux des paires parmi les joueurs P (titulaires sur le terrain, sans les stagiaires) */

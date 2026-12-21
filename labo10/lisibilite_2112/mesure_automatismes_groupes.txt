@@ -1,0 +1,5 @@
+Paires : Chaos Gringos-Les Tataneurs ; Les pigeons fringants-Chaos Gringos ; Les pigeons fringants-Les Tataneurs ; Les Chiens d’la Casse-Groslard ; Groslard-Sylvebrune ; Les Chiens d’la Casse-Sylvebrune · 960 matchs par ligne
+toutes les paires à 0 matchs ensemble (niveau 0.00, bonus +0.00 %) : 51.5 points de victoire
+toutes les paires à 16 matchs ensemble (niveau 0.61, bonus +1.83 %) : 54.2 points de victoire
+toutes les paires à 24 matchs ensemble (niveau 0.76, bonus +2.27 %) : 55.1 points de victoire
+toutes les paires à 32 matchs ensemble (niveau 0.85, bonus +2.54 %) : 55.8 points de victoire
