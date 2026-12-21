@@ -137,6 +137,15 @@ Toute la suite : `bash multijoueur/tous_les_tests.sh [fichier de ligue]` (tests 
 - Médaille → fenêtre (`medVu`, action `medailles`) ; nom de la gazette → fiche ; rien de cliquable qui ne fasse rien.
 - Tests : `test_stabilite.py` (≈ 8 min), `test_liens.py` (≈ 15 min, `--liste`), outils `stab_commun.py` (`WB_RACINE=` pour une autre copie) ; `LONGS=1 bash multijoueur/tous_les_tests.sh` les ajoute ; `test_solo` couvre chaque article du courrier sur les 4 thèmes du Labo.
 
+## Lisibilité, lot B (21/12, Juju) — `labo10/lisibilite_2112_b.md`, captures `labo10/lisibilite_2112/b/`
+- Plateau des plans : un disque « +N » par famille (`varPaquet`, `mUI.varFam`, `disqueHTML(null,{paquet})`), variantes dépliées avec seulement la condition qui manque (`preuveSig`) ; liens en noms de plans (`NOM_PLAN_L`), plus de « Eux : inconnu (sans stratège) », plus de barre de maîtrise sous la roue ni d'anneaux sur la roue (une seule jauge, sous le disque, sans chiffre), noms de la roue à 12,5 px, aide de la jauge dans le « ? » de la main, album en lien à côté de « qui bat qui ? ». Au toucher : « évolution : … ».
+- Chances : plus de % dans « Jouer » ni dans le coup d'envoi de ligue (`pctJouer` n'est plus appelé) ; `vuePronostic` = barre + score/ballon + 3 meilleurs réglages, le reste sous « Tout le détail ».
+- Draft en lignes (`lgCarteOuLigne`, repère dans la ligne `.lm-rep`, `ligneMienne`), règle en une ligne + « ? », conseiller replié ; pas de filtre « Magiciens » tant que les mages sont en pause.
+- Intersaison en étapes repliables (`blocInter` : loi, bilan, arrivées, espoirs, contrats, philosophie AVANT « Lancer la saison » ; `.inter-et`) ; la loi de l'intersaison n'est plus affichée au-dessus (solo).
+- Ligue, une seule navigation : saison lancée → ouvrir la ligue entre dans le club (`vueLigueOuverte` redirige via `allerClubDepuis`, garde `LG.redir`) ; « ‹ Mes ligues » (`sortirVersLigues`) ; la coquille ne sert qu'avant la saison. `test_ecrans` joue les anciens onglets dans l'onglet Ligue du club (helper `clic`).
+- Grande foire de la relève : fenêtre unique par club (`annonceFoire` dans `recharger`, clé `wb-foire-vu-<ligue>-<club>-<saison>`), « Voir mes offres » → Offres privées ; `demander(titre,texte,ok,fn,non)`.
+- Gazette des stratégies : ≈ 450 tournures (`BP_TXT` pour `bilanPlan` via `gzTour`, `VP_DUEL_CL`, `GZ_SANS_CONTRE`, `TN_FIDELE`/`TN_PALIER`/`TN_VARIANTE` + `tnIdentite` au tableau noir, réserves élargies) ; même plan toute la saison : ami 17,4 → 1,7 %, commune 7,7 → 0,6 %, solo 13,6 → 0,3 % (`labo10/mesure_gazette_strat.js`, test `test_gazette_strat`). Matchs inchangés (`labo10/lisibilite_2112/b/nonreg_matchs.js` : tout sauf le texte).
+
 ## Architecture
 - `moteur.js` : règles, création des joueurs, simulation (`simMatch`), journée (`jouerJournee`), intersaison, marché, prêt d'urgence, ordres (cibler / garde du corps).
 - `ligue.js` : ligue entre amis (draft, enchères, marché commun, ordres, pilote automatique, vue de chaque joueur). Utilisé par le serveur ; pas chargé par `index.html`.

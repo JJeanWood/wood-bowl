@@ -1,0 +1,75 @@
+{
+ "mesures": {
+  "01_plateau": {
+   "mots": 582,
+   "touchables": 68,
+   "petites_cibles": 8,
+   "couleurs_texte": 8,
+   "couleurs_fond": 28,
+   "encadres": 12,
+   "tailles_texte": 20,
+   "polices": 5,
+   "hauteur": 1962,
+   "ecrans": 2.3
+  },
+  "01_plateau_etape": {
+   "h": 939,
+   "ecrans": 1.11
+  },
+  "01_plateau_mots_etape": {
+   "mots": 215,
+   "touchables": 45,
+   "petites_cibles": 6,
+   "couleurs_texte": 4,
+   "couleurs_fond": 16,
+   "encadres": 3,
+   "tailles_texte": 10,
+   "polices": 3,
+   "hauteur": 679,
+   "ecrans": 0.8
+  },
+  "01_plateau_disques": {
+   "jouables": 7,
+   "gris": 21,
+   "paquets": 0
+  },
+  "02_disque_touche": {
+   "mots": 600,
+   "touchables": 68,
+   "petites_cibles": 8,
+   "couleurs_texte": 9,
+   "couleurs_fond": 28,
+   "encadres": 12,
+   "tailles_texte": 20,
+   "polices": 5,
+   "hauteur": 1981,
+   "ecrans": 2.3
+  },
+  "03_chances": {
+   "mots": 227,
+   "touchables": 12,
+   "petites_cibles": 1,
+   "couleurs_texte": 7,
+   "couleurs_fond": 8,
+   "encadres": 12,
+   "tailles_texte": 12,
+   "polices": 4,
+   "hauteur": 1341,
+   "ecrans": 1.6
+  },
+  "04_phase": "inter",
+  "04_intersaison": {
+   "mots": 576,
+   "touchables": 46,
+   "petites_cibles": 2,
+   "couleurs_texte": 10,
+   "couleurs_fond": 15,
+   "encadres": 6,
+   "tailles_texte": 21,
+   "polices": 4,
+   "hauteur": 3324,
+   "ecrans": 3.9
+  }
+ },
+ "erreurs": []
+}
