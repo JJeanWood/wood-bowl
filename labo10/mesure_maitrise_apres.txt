@@ -1,0 +1,14 @@
+Paires : Chaos Gringos-Les Tataneurs ; Les pigeons fringants-Chaos Gringos ; Les pigeons fringants-Les Tataneurs ; Groslard-Sylvebrune ; Les Chiens d’la Casse-Sylvebrune ; Les Chiens d’la Casse-Groslard · 40 matchs par côté, par paire et par lien (9600 par couple)
+Référence (sans maîtrise, l'ancien jeu) : 65
+contreur 90 / victime 20 : 62.4  (visé ~62)  kContre 0.57
+contreur 50 / victime 50 : 57.3  (visé ~57)  kContre 0.45
+contreur 20 / victime 90 : 52.1  (visé ~53)  kContre 0.35
+contreur 90 / victime 90 : 58.2  (visé ~58)  kContre 0.51
+contreur 0 / victime 0 : 55.6  kContre 0.37
+contreur 100 / victime 0 : 63.3  kContre 0.61
+contreur 20 / victime 20 : 56.1  kContre 0.40
+contreur 60 / victime 60 : 57.3  kContre 0.47
+Hors contre (même plan des deux côtés, maîtrise A / B) :
+  90/20 : 52.5
+  60/30 : 50.2
+  50/50 : 50.3

@@ -94,7 +94,7 @@ function histoDuel(S,A,B){const H=(S.hist||[]).filter(h=>(h.d===A.id&&h.e===B.id
 function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext]||null;const nt=k=>S.amicalMasque?'un plan tenu secret':typeof nomTacPour==='function'?nomTacPour(vw,k):(TACTIQUES[k]||{}).nom||k;
   /* 18/12 : le duel des plans vient du verdict unique (res.vp, voir verdictsPlan dans moteur.js) : jamais de contradiction d'une page à l'autre */
   const vp=typeof vpDe==='function'?vpDe(res,i):{contre:res.duel&&res.duel[i]?'pour':res.duel&&res.duel[o]?'contre':null,etat:'egal',f:1};
-  {const n=nt(res.tactique[i]).toLowerCase(),p=pctContre(vp.f); /* 18/12 (étape 4) : des tournures, le sens ne change pas */
+  {const n=nt(res.tactique[i]).toLowerCase(),p=vp.pc!=null?vp.pc:pctContre(vp.f); /* 18/12 (étape 4) : des tournures, le sens ne change pas */
     if(vp.contre==='pour')L.push(['+',remplir(choisir(S,'ccP',['Votre plan ({n}) a contré le leur : +{p} %.','Contre réussi : votre plan ({n}) a contré le leur, +{p} %.','Bien joué au tableau noir : votre plan ({n}) a contré le leur (+{p} %).','Votre plan ({n}) a contré le leur, et ça valait +{p} %.','La craie avait raison : votre plan ({n}) a contré le leur (+{p} %).','Votre plan ({n}) a contré le leur. Bonus : +{p} %.','Piège refermé : votre plan ({n}) a contré le leur (+{p} %).','Votre plan ({n}) a contré le leur ; vos joueurs ont pris +{p} %.']),{n,p})]);
     else if(vp.contre==='contre')L.push(['−',remplir(choisir(S,'ccC',['Leur plan a contré le vôtre ({n}).','Aïe : leur plan a contré le vôtre ({n}).','Pris à revers : leur plan a contré le vôtre ({n}).','Mauvaise pioche : leur plan a contré le vôtre ({n}).','Leur plan a contré le vôtre ({n}) : ça s\'est payé sur le terrain.','Leur plan a contré le vôtre ({n}). La craie était contre vous.','Le tableau noir a souri d\'en face : leur plan a contré le vôtre ({n}).','Leur plan a contré le vôtre ({n}), et leurs joueurs en ont profité.']),{n})])}
   if(vp.contre&&vp.etat!=='egal'&&vp.etat!==vp.contre)L.push([vp.etat==='pour'?'+':'−',typeof VP_TOTAL!=='undefined'?choisir(S,'ccT'+vp.etat,VP_TOTAL[vp.etat]):'Au total, '+(typeof VP_TXT!=='undefined'?VP_TXT[vp.etat]:'')+'.']);
@@ -235,7 +235,7 @@ function analyse(S,res,x){
     /* 18/12 : une seule source de vérité (res.vp) ; les tournures varient, le sens jamais */
     const vp=typeof vpDe==='function'?vpDe(res,i):{etat:res.duel[i]?'pour':res.duel[o]?'contre':'egal',contre:res.duel[i]?'pour':res.duel[o]?'contre':null,f:1};
     const cat=vp.etat==='egal'?'tacN':vp.contre===vp.etat?(vp.etat==='pour'?'tacG':'tacP'):vp.contre?(vp.etat==='pour'?'tacGm':'tacPm'):(vp.etat==='pour'?'tacGs':'tacPs');
-    if(cat!=='tacN'||res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(rem(choisir(S,cat,GZ_PLAN[cat]).replace(/\{p\}/g,pctContre(vp.f))));}
+    if(cat!=='tacN'||res.tactique[i]!=='equilibre'||res.tactique[o]!=='equilibre')L.push(rem(choisir(S,cat,GZ_PLAN[cat]).replace(/\{p\}/g,vp.pc!=null?vp.pc:pctContre(vp.f))));}
   tag('plan');
   // stratège
   const r=x.rapStrat;

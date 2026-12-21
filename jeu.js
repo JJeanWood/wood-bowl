@@ -2435,7 +2435,9 @@ function liensTxt(T0,gras){const L=liensDe(T0),B=x=>gras?nomLien(x).replace(/^(l
   return(bat?'bat '+bat:'ne bat aucun plan')+(cr?', craint '+cr:', ne craint aucun plan')}
 const majL=x=>x.charAt(0).toUpperCase()+x.slice(1);
 /* l'écart réel face au plan prévu : +11 % (CONTRE_BONUS), ou la moitié pour un lien de joker */
-const pctFace=(a,b)=>{const f=forceBat(a,b)||forceBat(b,a);return Math.round((CONTRE_BONUS-1)*100*(f||1))};
+/* 21/12 : selon ma maîtrise de mon plan et celle, ESTIMÉE d'après ses plans joués, de l'adversaire (kContre) */
+let _estAdv=null;function xpAdvEst(){const moi=moiT(),pm=S&&moi?prochainMatch(S,moi):null;if(!pm||!pm.adv)return{};const cle=pm.adv.id+'|'+(S.saison||1)+'|'+(S.jour||0)+'|'+(S.hist||[]).length;if(!_estAdv||_estAdv.cle!==cle)_estAdv={cle,x:maitriseEstimee(S,pm.adv)};return _estAdv.x}
+const pctFace=(a,b)=>{const f=forceBat(a,b),g=forceBat(b,a);let k=1;if(typeof MAITRISE_K!=='undefined'&&MAITRISE_K.on){const ma=maitPct(moiT(),a),mb=maitPct(null,b,xpAdvEst());k=f?kContre(ma,mb):g?kContre(mb,ma):1}return Math.round((CONTRE_BONUS-1)*100*((f||g)||1)*k)};
 function sigsJouables(T){if(!ouvert('sig'))return[];const pm=prochainMatch(S,T);return schemasPossibles(T,onzeDe(T).tit.filter(p=>!p.temp),{dom:pm?pm.dom:true}).filter(k=>SCHEMAS[k])}
 const plansConnus=T=>{const J=sigsJouables(T);return TACTIQUE_IDS.concat(SCHEMA_IDS.filter(k=>J.includes(k)||connaitTac(T,k)||(T.strat&&(T.strat.carnet||[]).includes(k))))};
 const nomCourt=k=>(TACTIQUES[k].court||TACTIQUES[k].nom);
@@ -2476,10 +2478,13 @@ let slotActif='envoi',slotFlash=null,slotArme=false,dqMain=null,noeudFlash=null;
 const SLOTS=[['envoi','Coup d\'envoi'],['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']];
 function couleurDisque(k){const f=couleurPlan(k);if(f&&COUL[f])return{c:COUL[f].c,f:COUL[f].f};return{c:'#8a8880',f:'#2c2c2a'}}
 const embDisque=(k,t)=>EMBL_IMG.has(k)?'<img class="dq-img" src="img/embl/'+k+'.webp" alt="" draggable="false" loading="lazy">':'<span class="dq-svg">'+embSvg(k,t||30)+'</span>';
-function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t)return'';const C=couleurDisque(k),moi=moiT(),n=maitrise(moi,k);
+/* 21/12 : la maîtrise des plans (MAITRISE_K) : une jauge sous chaque disque (la mienne seulement), lisible au toucher (ligne des liens) et expliquée par « ? » */
+const MAIT_AIDE='La jauge sous chaque disque : votre maîtrise du plan, de 0 à 100. Elle monte à chaque match officiel joué avec lui (vite au début : environ 25 après 3 matchs, 60 après 10, 85 après une saison ; un peu plus vite en gagnant ; le plan de mi-temps compte moins), et redescend doucement quand vous le délaissez, sans jamais tout perdre. Un contre bien rodé fait plus mal ; un plan très rodé encaisse mieux les contres et donne un petit bonus ; un plan qu\'on découvre coûte un peu. Une signature et le plan de base de sa couleur se prêtent une partie de leur maîtrise. Mieux vaut 2 ou 3 plans bien maîtrisés que changer à chaque match. La maîtrise de l\'adversaire reste secrète : l\'éclaireur n\'en donne qu\'un indice.';
+const jaugeMait=m=>'<span class="dq-m'+(m>=75?' haut':m<20?' bas':'')+'" aria-hidden="true"><span class="dq-mi" style="width:'+Math.max(m?4:0,m)+'%"></span></span>';
+function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t)return'';const C=couleurDisque(k),moi=moiT(),n=maitrise(moi,k),mp=maitPct(moi,k);
   const inner=embDisque(k)+(n?'<span class="dq-g">'+galons(n)+'</span>':'');
   if(o.verrou)return'<button class="disque verrou" data-act="disqueVerrou" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="'+esc(t.nom)+' : verrouillée ('+esc(t.cond||'')+')"><span class="dq-r">'+inner+'<span class="dq-cad" aria-hidden="true">🔒</span></span><small>'+esc(t.court||t.nom)+'</small><i>'+esc(t.cond||'')+'</i></button>';
-  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+(dqMain===k?' en-main':'')+'" data-act="disque" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" aria-label="'+esc(t.nom)+(o.on?' (choisi)':'')+'" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small></button>'}
+  return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+(dqMain===k?' en-main':'')+'" data-act="disque" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" aria-label="'+esc(t.nom)+(o.on?' (choisi)':'')+', maîtrise '+mp+' sur 100" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small>'+jaugeMait(mp)+'</button>'}
 function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);if(!SLOTS.some(s=>s[0]===slotActif))slotActif='envoi';if(dqMain&&!L.includes(dqMain))dqMain=null;
   const verr=carnet.filter(k=>SCHEMAS[k]&&TACTIQUES[k]&&!L.includes(k));
   const val=s=>s==='envoi'?cur:mt[s]||null;
@@ -2496,7 +2501,7 @@ function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat
   const enMain=dqMain?(TACTIQUES[dqMain]||SCHEMAS[dqMain]):null;
   return'<div class="plateau'+(dqMain?' main':'')+'" data-plateau><div class="slots">'+slot(SLOTS[0])+'<div class="slots-mt"><span class="t">À la pause</span>'+SLOTS.slice(1).map(slot).join('')+'</div></div>'
     +'<p class="note pl-aide">'+(enMain?'<b>'+esc(enMain.nom)+'</b> en main : touchez un réceptacle, ou le rond de sa couleur sur la roue.':'Glissez un disque sur la roue ou sur un réceptacle (ou touchez un disque, puis sa place).')+'</p>'
-    +'<p class="pl-liens" aria-live="polite"></p>'
+    +'<p class="pl-liens" aria-live="polite"></p><p class="note pl-mait"><span'+aide(MAIT_AIDE)+'>La jauge sous chaque disque : votre maîtrise</span></p>'
     /* 18/12 (ergonomie, demande de Juju) : les disques forment une MAIN collée en bas de l'écran, qui défile de gauche à droite ; les pastilles de couleur sautent à un sommet.
        La roue, les réceptacles et la main tiennent ensemble dans un écran : on glisse sans jamais faire défiler la page. */
     +(()=>{const F=ROUE5.concat(['centre']),G=F.map(f=>[f,rang(f)]).filter(x=>x[1]);const fa=mUI.fam&&G.some(x=>x[0]===mUI.fam)?mUI.fam:null;
@@ -2509,7 +2514,7 @@ function surligner(k){effacerSurl();const t=teintePlan(k);if(!t)return;const o=l
   document.querySelectorAll('.roue5 .rc-b[data-f],.m-roue .mr-n[data-v]').forEach(g=>{const f=g.dataset.f||g.dataset.v;if(V.includes(f))g.classList.add('victime');else if(B.includes(f))g.classList.add('bourreau')});
   /* 18/12 (ergonomie) : les flèches de la roue n'apparaissent que pour le disque posé, et pour celui qu'on tient ou survole */
   document.querySelectorAll('.m-roue').forEach(sv=>{sv.classList.add('survol');sv.querySelectorAll('.mr-f[data-a]').forEach(l=>{const a=l.dataset.a,b=l.dataset.b,k2=a===t?'tv':b===t?'tr':'';if(k2){l.classList.add(k2);l.setAttribute('marker-end','url(#mr'+(k2==='tv'?'v':'r')+')')}})});
-  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(etListe(V.map(nm))||'personne')+'</span> · craint <span class="b">'+(etListe(B.map(nm))||'personne')+'</span>'}}
+  const el=document.querySelector('.plateau .pl-liens');if(el){const nm=x=>COUL[x]?COUL[x].nom:(NOM_JOKER[x]||x);el.innerHTML='<b>'+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+'</b> bat <span class="v">'+(etListe(V.map(nm))||'personne')+'</span> · craint <span class="b">'+(etListe(B.map(nm))||'personne')+'</span>'+(MAITRISE_K.on?' · <span class="m">maîtrise '+maitPct(moiT(),k)+'/100</span>':'')}}
 function effacerSurl(){document.querySelectorAll('.m-roue.survol').forEach(sv=>{sv.classList.remove('survol');sv.querySelectorAll('.mr-f.tv,.mr-f.tr').forEach(l=>{l.classList.remove('tv','tr');l.setAttribute('marker-end','url(#mr'+l.dataset.k+')')})});document.querySelectorAll('.disque.victime,.disque.bourreau,.disque.porte,.roue5 .victime,.roue5 .bourreau,.m-roue .victime,.m-roue .bourreau').forEach(e=>e.classList.remove('victime','bourreau','porte'))}
 /* les cibles valides d'un disque : les quatre réceptacles, et le rond de sa couleur sur la roue */
 function ciblesValides(k,on){document.querySelectorAll('.slot[data-slot]').forEach(s=>s.classList.toggle('cible-ok',!!on));const f=FAM_K(k);
@@ -3132,6 +3137,11 @@ function infraLigne(k,moi){if(typeof infraBilan!=='function')return'';let b=null
 /* 18/12 (ergonomie, étape 4) : le registre des pronostics de la gazette (moteur : noterProno, registreAgr). Utilisé par Club → Le club (le mien)
    et par l'onglet Commissaire de la ligue (tous les amis). */
 const RES_MOT={v:'victoire',n:'nul',d:'défaite'};
+/* 21/12 : « Mon répertoire » : mes plans les plus maîtrisés (privé) */
+function repertoireHTML(T){if(typeof MAITRISE_K==='undefined'||!MAITRISE_K.on||!T)return'';const L=repertoire(T,6).filter(r=>r.m>0),top=L.filter(r=>r.m>=50).length;
+  const titre=top>=3?'Trois plans dans les jambes : vous pouvez varier sans rien perdre.':top===2?'Deux plans bien rodés : un troisième, et le répertoire est complet.':top===1?'Un plan fétiche : rodez-en un ou deux autres, de couleurs différentes, pour ne pas être prévisible.':L.length?'Un répertoire en chantier : jouez souvent les mêmes plans pour les roder.':'Aucun plan rodé pour l\'instant : chaque match officiel avec un plan le fait progresser.';
+  const ligne=r=>{const C=couleurDisque(r.k),t=TACTIQUES[r.k],n=maitrise(T,r.k),pr=maitPropre(T,r.k);return'<div class="rep-l" style="--dc:'+C.c+';--df:'+C.f+'"><span class="dq-r rep-d">'+embDisque(r.k,24)+'</span><span class="rep-n"><b>'+esc(t.nom)+'</b><small>'+(n?MAIT_NOMS[n]+' · ':'')+(r.m>=75?'joué les yeux fermés':r.m>=50?'bien rodé':r.m>=20?'en rodage':'tout neuf')+(pr<r.m?' (hérité de sa couleur)':'')+'</small></span><span class="rep-j">'+jaugeMait(r.m)+'<b>'+r.m+'</b></span></div>'};
+  return'<section class="bloc"><h2>Mon répertoire</h2><div class="panneau rep"><p class="note"'+aide(MAIT_AIDE)+'>'+titre+'</p>'+L.map(ligne).join('')+'</div></section>'}
 function registreHTML(A,derniers,o){o=o||{};if(!A||!A.n)return'<p class="note">Aucun match noté pour l\'instant : le registre se remplit à chaque match officiel joué'+(o.ligue?' par un ami':'')+'.</p>';
   const pc=(a,b)=>b?Math.round(a/b*100):0;
   const table=(T,k,lib)=>{const R=T.filter(t=>t.n);if(!R.length)return'';return'<table class="registre"><thead><tr><th>Annoncé ('+lib+')</th><th>Réel</th></tr></thead><tbody>'+R.map(t=>{const att=Math.round(t.somme/t.n),re=pc(t.ok,t.n),ec=Math.abs(re-att),peu=t.n<8;
@@ -3150,6 +3160,7 @@ function ongletLeClub(moi){
   if(!notionVue('stade'))h=h.replace(/<!--stade-->[\s\S]*$/,'');
   const pli=(k,t,c)=>c?'<details class="regles club-pli"'+(clubOuv===k?' open':'')+'><summary>'+t+'</summary>'+c.replace(/<h2>[\s\S]*?<\/h2>/,'')+'</details>':'';
   const AL=albumDe(moi),VG=vignettesAlbum(AL);
+  h+=repertoireHTML(moi); /* 21/12 : mes plans les plus maîtrisés */
   {const L=S.reliques?reliquesDe(S,moi.id):[];if(L.length)h+='<section class="bloc"><h2>Vos reliques de Krom</h2><div class="panneau">'+piecesDonsHTML(L)+'<p class="note">Un club qui vous bat en match officiel vous prend la plus récente.</p></div></section>'}
   h+='<section class="bloc"><h2>Souvenirs</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="album">Album <small>'+VG.filter(v=>v.a).length+' / '+VG.length+'</small></button></div>'
     +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=G(S,moi).pronos||[];return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';

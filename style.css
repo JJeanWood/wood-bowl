@@ -3349,3 +3349,20 @@ nav.onglets.nav5 .o-pt{position:absolute;top:-2px;right:2px;width:10px;height:10
 .sous.sous-eff button{font-size:13.5px}
 .lg-club .lg-bandeau{margin-top:8px}
 nav.onglets.nav5 button.nouveau::after{display:none} /* 19/12 : dans la barre à 5 onglets, un point rouge sur l'icône suffit */
+/* 21/12 : la maîtrise des plans (jauge sous les disques, « Mon répertoire ») */
+.dq-m{display:block;width:44px;height:5px;margin-top:1px;border-radius:3px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden}
+.dq-m .dq-mi{display:block;height:100%;background:var(--dc,#c9b48a);border-radius:3px}
+.dq-m.haut .dq-mi{background:linear-gradient(90deg,var(--dc,#c9b48a),var(--or,#f2b81c))}
+.dq-m.bas .dq-mi{opacity:.6}
+.disque.verrou .dq-m{display:none}
+.pl-liens .m{color:var(--or,#f2b81c)}
+.pl-mait{margin:2px 0 4px;font-size:12px}
+.rep .rep-l{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid rgba(243,230,204,.12)}
+.rep .rep-l:first-of-type{border-top:none}
+.rep .rep-d{width:34px;height:34px;flex:none;overflow:hidden;border-width:2px}
+.rep .rep-d .dq-img{width:100%;height:100%;object-fit:cover}
+.rep .rep-n{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.rep .rep-n small{opacity:.8;font-size:12px}
+.rep .rep-j{display:flex;align-items:center;gap:6px;min-width:84px;justify-content:flex-end}
+.rep .rep-j .dq-m{width:54px;height:7px}
+.rep .rep-j b{min-width:22px;text-align:right}

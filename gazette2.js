@@ -1478,6 +1478,15 @@ const TN_ART={'jeu au sol':'le jeu au sol','jeu aérien':'le jeu aérien','press
 const avecArticle=n=>TN_ART[n]||n;
 const tnMaj=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 function tnImg(S,k){const c=(typeof couleurPlan==='function'&&couleurPlan(k))||'equilibre';return choisir(S,'tnI'+c,TN_IMG[c]||TN_IMG.equilibre)+(SCHEMAS[k]&&R()<.5?choisir(S,'tnSig',TN_SIG):'')}
+/* 21/12 : la maîtrise des plans au tableau noir (jamais de chiffre pour l'adversaire) */
+const TN_ECL_MAIT={
+  aveugle:['Et à force de répétitions, {N} joue les yeux fermés : un contre leur fera moins mal qu\'à d\'autres.','{N} a tellement répété sa partition qu\'il la récite par cœur : pour les contrer, il faudra un plan que vous maîtrisez.','Chez {N}, c\'est devenu une seconde nature : ils encaissent les contres mieux que personne.','Leur mécanique est huilée comme une vieille charnière : ne comptez pas sur un contre improvisé.','Les joueurs de {N} connaissent leur partition sur le bout des crampons.','On dit qu\'à {N}, on dessine ce plan-là au tableau noir sans regarder.'],
+  zappe:['À force de changer de plan, {N} ne maîtrise rien à fond : un contre bien rodé leur ferait mal.','{N} papillonne d\'un plan à l\'autre : ses joueurs découvrent souvent ce qu\'on leur demande.','Chez {N}, la craie change tous les jours : rien n\'est vraiment rodé.','{N} essaie tout et ne creuse rien : leurs plans sentent encore la peinture fraîche.','Un plan différent à chaque match : {N} surprend, mais ne maîtrise rien.']};
+const TN_MAIT={
+  manque:['Le contre était bien vu, mais {mien} manquait de rodage : il n\'a mordu qu\'à moitié.','Bonne idée, mauvaise exécution : vos joueurs découvraient encore {mien}.','Un contre se travaille : vos joueurs n\'avaient pas encore {mien} dans les jambes.','Sur le papier, le piège était parfait ; sur l\'herbe, la craie de {mien} était encore fraîche.'],
+  ilsEncaissent:['Le contre était juste, mais ils jouent {leur} les yeux fermés : ils ont tenu le choc.','Ils connaissent {leur} par cœur : votre contre a glissé dessus.','Contre une équipe aussi rodée, même un bon contre ne fait qu\'égratigner.'],
+  leurManque:['Leur contre était bien vu, mais mal rodé : vous vous en tirez à bon compte.','Ils vous ont contré avec un plan qu\'ils découvraient : ça aurait pu être pire.','Heureusement, leur contre sentait l\'improvisation.'],
+  encaisse:['Ils vous ont contré, mais vos joueurs jouent {mien} les yeux fermés : le choc a été amorti.','Votre rodage a payé : contrés, vos joueurs ont plié sans rompre.','À force de le répéter, vos joueurs connaissent {mien} par cœur : leur contre n\'a fait qu\'égratigner.']};
 function tableauNoir(S,res,x,i){if(S.amicalMasque||!res||!res.tactique)return null;const o=1-i;
   const moiT=S.teams[i===0?res.dom:res.ext],U=S.teams[i===0?res.ext:res.dom];if(!moiT||!U)return null;const g=G(S,moiT);
   const tac=res.tac0||res.tactique,t=tac[i],u=tac[o];const nm=(V,k)=>{try{return(nomTacPour(V,k)||'').toLowerCase()}catch(e){return((TACTIQUES[k]||{}).nom||'').toLowerCase()}};
@@ -1494,7 +1503,12 @@ function tableauNoir(S,res,x,i){if(S.amicalMasque||!res||!res.tactique)return nu
         const nb=new Set(vus.map(coul)).size,im=tnImg(S,der);
         let tx=k>=2?remplir(choisir(S,'tnEf',TN_ECL.fidele),{N:N.court,img:im,k}):remplir(choisir(S,'tnEc',TN_ECL.change),{N:N.court,img:im,k:nb,n:vus.length});
         if(k>=2&&!planCache(S,N)&&/\.$/.test(tx))tx=tx.replace(/\.$/,'')+remplir(choisir(S,'tnEn',TN_ECL.nom),{p:avecArticle(nm(moiT,der))})+'.';
+        /* 21/12 : la maîtrise, en indice seulement (estimée d'après leurs plans joués) */
+        if(typeof maitriseEstimee==='function'&&MAITRISE_K.on){const ir=indiceRodage(maitPct(null,der,maitriseEstimee(S,N)));
+          if(k>=2&&ir==='aveugle')tx+=' '+remplir(choisir(S,'tnEm',TN_ECL_MAIT.aveugle),{N:N.court,img:im});else if(nb>=3)tx+=' '+remplir(choisir(S,'tnEz',TN_ECL_MAIT.zappe),{N:N.court})}
         paras.push({k:'eclaireur',t:tx})}}}
+  /* 21/12 : le rodage a pesé sur le duel des plans */
+  if(vp.mt&&TN_MAIT[vp.mt])paras.push({k:'rodage',t:R2(choisir(S,'tnM'+vp.mt,TN_MAIT[vp.mt]))});
   /* les signatures nouvellement au carnet */
   const st=moiT.strat;let neuf=false;if(st&&Array.isArray(st.carnet)){if(!g.carnetVu)g.carnetVu=st.carnet.slice();else{const N2=st.carnet.filter(k=>!g.carnetVu.includes(k)&&(SCHEMAS[k]||ETATS_SECRETS[k]));
     N2.slice(0,2).forEach(k=>{neuf=true;paras.push({k:'signature',t:remplir(choisir(S,'tnS',TN_SIGNEW),{s:(SCHEMAS[k]||ETATS_SECRETS[k]).nom})})});g.carnetVu=st.carnet.slice()}}

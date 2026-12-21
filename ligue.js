@@ -37,7 +37,7 @@ function nouvelleLigue(cfg){
   if(nH<1||nH>10)throw new Error('Une ligue compte de 1 à 10 clubs humains.');
   let n=Math.max(6,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
   const reg=Object.assign({},REGLAGES_LIGUE,cfg.reglages||{});
-  const S={v:3,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
+  const S={v:3,maitV2:1,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
     reglages:reg,div:4,divMax:4,calendrier:[],coupe:null,draft:null,mercato:null,capLT:1}; /* capLT : ligue créée avec le cap à long terme (19/12) */
   S._noms=new Set();courant(S);
   const pris=new Set();
@@ -363,7 +363,7 @@ const prenomJ=p=>String(p.nom||'').split(' ')[0];
    rotation des fatigués et des blessés, réserve et banc respectés (choisirTitulaires) ; aucune dépense hors kiné (et Barnabus au mercato, inchangé).
    Volontairement un peu moins bon qu'un coach attentif : une fois sur 4 (PILOTE_K.hasard) il prend le 2e meilleur plan, et il ne voit que les plans déjà joués. */
 const nomPlanP=k=>TACTIQUES[k]?(TACTIQUES[k].court||TACTIQUES[k].nom):String(k);
-const PILOTE_K={malin:true,vus:4,hasard:.25,fatigue:60};
+const PILOTE_K={malin:true,vus:4,hasard:.25,fatigue:60,mait:.6,rep:.15}; /* 21/12 : mait, rep : voir meilleurPlan */
 const PLANS_BASE=['sol','contre','pressing','aerien','mur','equilibre'];
 const couleurPilote=k=>couleurPlan(k)||'equilibre';
 function plansVusDe(S,adv,n){return(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id).slice(-(n||PILOTE_K.vus)).map(h=>h.o[h.d===adv.id?0:1].t).filter(t=>TACTIQUES[t])}
@@ -379,12 +379,17 @@ function planPilote(S,T,adv,perm){const pm=prochainMatch(S,T);const P=onzeDe(T).
   if(perm){const r=fav&&perm.regles.find(y=>y.si===fav&&permis(y.alors));if(r)return{t:r.alors,pourquoi:'votre consigne permanente (ils jouent souvent '+nomPlanP(fav)+')'};
     if(perm.plan&&permis(perm.plan))return{t:perm.plan,pourquoi:'votre plan par défaut'}}
   if(!PILOTE_K.malin)return{t:'equilibre',pourquoi:''};
-  if(!vus.length)return{t:'equilibre',pourquoi:'je ne connais pas encore leur jeu'};
+  if(!vus.length){const r=MAITRISE_K.on&&repertoire(T,3).find(r=>r.m>=25&&permis(r.k));return r?{t:r.k,pourquoi:'je ne connais pas encore leur jeu : je joue un plan que vous maîtrisez'}:{t:'equilibre',pourquoi:'je ne connais pas encore leur jeu'}}
   const k=meilleurPlan(T,P,x,vus,PILOTE_K.hasard);
-  return{t:k[0],pourquoi:k[1]>0?'leurs derniers plans ('+vus.slice(-3).map(nomPlanP).join(', ')+') le craignent':'il ne craint pas leurs derniers plans'}}
+  const rod=MAITRISE_K.on&&maitPct(T,k[0])>=50?', et vos joueurs le maîtrisent':'';return{t:k[0],pourquoi:(vus.some(v=>forceBat(k[0],v)>0)?'leurs derniers plans ('+vus.slice(-3).map(nomPlanP).join(', ')+') le craignent':'il ne craint pas leurs derniers plans')+rod}}
 /* le meilleur plan contre une liste de plans adverses (les plus récents comptent plus) ; à score égal : la maîtrise, puis une signature */
+/* 21/12 : la maîtrise compte (MAITRISE_K) : chaque lien pèse selon kContre (ma maîtrise du plan, la leur estimée d'après leurs plans joués),
+   plus PILOTE_K.mait × (maîtrise − 50) / 100 et un petit bonus pour les plans de mon répertoire (3 meilleurs, rodés) : le pilote garde 2-3 plans au lieu de zapper */
 function meilleurPlan(T,P,x,vus,hasard){const C=PLANS_BASE.concat(schemasPossibles(T,P,x)).filter(k=>tacPermise(T,k,P,x));
-  const sc=c=>vus.reduce((s,v,i)=>s+(forceBat(c,v)-forceBat(v,c))*(1+i*.3),0)+.02*maitrise(T,c)+(SCHEMAS[c]?.05:0);
+  const adv=x&&x.adv,S=x&&x.S,est=adv&&S&&MAITRISE_K.on?maitriseEstimee(S,adv):{},mv=v=>maitPct(null,v,est),rep=new Set(repertoire(T,3).filter(r=>r.m>=25).map(r=>r.k));
+  const W=vus.reduce((s,v,i)=>s+(1+i*.3),0)||1;
+  const sc=c=>{if(!MAITRISE_K.on)return vus.reduce((s,v,i)=>s+(forceBat(c,v)-forceBat(v,c))*(1+i*.3),0)+.02*maitrise(T,c)+(SCHEMAS[c]?.05:0);const mc=maitPct(T,c);
+    return vus.reduce((s,v,i)=>s+(forceBat(c,v)*kContre(mc,mv(v))-forceBat(v,c)*kContre(mv(v),mc))*(1+i*.3),0)/W*vus.length+PILOTE_K.mait*(mc-50)/100+(rep.has(c)?PILOTE_K.rep:0)+(SCHEMAS[c]?.02:0)};
   const L=C.map(c=>[c,sc(c)]).sort((a,b)=>b[1]-a[1]);let k=L[0];if(hasard&&L[1]&&L[1][1]>=0&&R()<hasard)k=L[1];return k}
 function consignePilote(T,perm){if(perm&&perm.consigne)return perm.consigne;if(!PILOTE_K.malin)return'normal';
   return onzeDe(T).tit.filter(p=>!p.temp&&p.forme<PILOTE_K.fatigue).length>=2?'prudent':'normal'}
@@ -608,6 +613,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
+  if(typeof migrerMaitrise==='function')migrerMaitrise(V); /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */
