@@ -1277,7 +1277,7 @@ body.en-glisse .banc-rang{outline:2px dashed var(--creme-sourde);outline-offset:
 .rc-p{color:var(--or);background:rgba(201,154,46,.16);border-radius:4px}
 .rc-fo.b{color:#7fcf7f}.rc-fo.m{color:#e8c040}.rc-fo.f{color:#e0503a}
 .rj-b{width:28px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:inherit;font-size:13px;padding:0;cursor:pointer}
-span.rj-b{border:0;background:none}
+span.rj-b{border:0;background:none;cursor:default}
 .rj.out{opacity:.45}.rj.out img{filter:grayscale(1)}
 .zone-vide{font-size:13px;opacity:.7;margin:6px 4px 8px}
 .compo-msg{font-size:13px;margin:0;color:#e8a040}.compo-msg.doux{color:var(--creme-sourde)}
@@ -2761,3 +2761,8 @@ html.theme-fete-noel .carnet{background:linear-gradient(180deg,rgba(214,58,47,.1
 
 /* 16/12 : médaille du Traînaillon */
 .escargot{font-size:.95em;cursor:help}
+/* 21/12 : la fenêtre d'une médaille (bandeau) : la médaille touchée en tête, puis le tableau */
+.med-une{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--or);border-radius:8px;background:rgba(242,184,28,.1)}
+.med-une .med-ico{font-size:34px}.med-une b{color:var(--or)}.med-une p{margin:2px 0}.med-une small{color:var(--creme-sourde)}
+.medaille.sel{outline:2px solid var(--or)}
+.toast-med .med-voir{all:unset;display:flex;flex-direction:column;cursor:pointer;flex:1}

@@ -1277,10 +1277,12 @@ let medNouv=[];
 function verifierMedailles(){if(!S||S.multi)return;const M=medaillesGagnees();let n=0;
   MEDAILLES.forEach(([k,,,f])=>{if(M[k])return;let ok=false;try{ok=!!f(S)}catch(e){}if(ok){M[k]=Date.now();medNouv.push(k);n++}});
   if(n)try{localStorage.setItem('wb-medailles',JSON.stringify(M))}catch(e){}}
-function medaillesHTML(){const M=medaillesGagnees(),n=MEDAILLES.filter(m=>M[m[0]]).length;
-  return'<section class="bloc"><h2>Médailles de manager <small>'+n+' / '+MEDAILLES.length+'</small></h2><div class="panneau"><p class="note" style="margin-top:0">Gagnées pour de bon, toutes parties confondues.</p><div class="medailles">'+MEDAILLES.map(([k,t,d])=>'<div class="medaille'+(M[k]?' oui':'')+'"><span class="med-ico">'+(M[k]?'🏅':'🔒')+'</span><b>'+t+'</b><small>'+d+'</small></div>').join('')+'</div></div></section>'}
+function medaillesHTML(sel){const M=medaillesGagnees(),n=MEDAILLES.filter(m=>M[m[0]]).length;const ms=sel&&MEDAILLES.find(m=>m[0]===sel);
+  return'<section class="bloc"><h2>Médailles de manager <small>'+n+' / '+MEDAILLES.length+'</small></h2><div class="panneau">'+(ms?'<div class="med-une"><span class="med-ico">'+(M[ms[0]]?'🏅':'🔒')+'</span><div><b>'+ms[1]+'</b><p>'+ms[2]+'</p>'+(M[ms[0]]?'<small>Gagnée le '+new Date(M[ms[0]]).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</small>':'')+'</div></div>':'')+'<p class="note" style="margin-top:0">Gagnées pour de bon, toutes parties confondues.</p><div class="medailles">'+MEDAILLES.map(([k,t,d])=>'<div class="medaille'+(M[k]?' oui':'')+(k===sel?' sel':'')+'"><span class="med-ico">'+(M[k]?'🏅':'🔒')+'</span><b>'+t+'</b><small>'+d+'</small></div>').join('')+'</div></div></section>'}
+let medVu=null; /* 21/12 : toucher une médaille ouvre sa fenêtre */
+function vueMedailles(){return'<div class="voile haut" data-act="voile"><div class="fiche med-fiche" role="dialog" aria-label="Médailles de manager"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button>'+medaillesHTML(medVu)+'</div></div>'}
 function vueMedaille(){const m=MEDAILLES.find(x=>x[0]===medNouv[0]);if(!m){medNouv.shift();return''}
-  return'<div class="toast-med" role="status"><span class="med-ico">🏅</span><span><small>Médaille de manager</small><b>'+m[1]+'</b><i>'+m[2]+'</i></span><button class="discret" data-act="medOk">OK</button></div>'}
+  return'<div class="toast-med" role="status"><span class="med-ico">🏅</span><button class="med-voir" data-act="medailles" data-v="'+m[0]+'"><small>Médaille de manager</small><b>'+m[1]+'</b><i>'+m[2]+'</i></button><button class="discret" data-act="medOk">OK</button></div>'}
 /* LABO : le Livre d'Or, les grands exploits d'une carrière */
 function livreHTML(){if(S.multi||S.enLigue)return'';majLivre(S);const L=S.livre||{},moi=moiT(),n=LIVRE.filter(x=>L[x.k]).length;
   return'<section class="bloc"><h2>Le Livre d\'Or <small>'+n+' / '+LIVRE.length+' exploits</small></h2><div class="panneau livre">'
@@ -2122,7 +2124,7 @@ function lierNomsGazette(){const art=document.querySelector('article.gazette');i
   const w=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('button,select,option')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const L=[];while(w.nextNode())L.push(w.currentNode);
   L.forEach(t=>{const v=t.nodeValue;re.lastIndex=0;if(!re.test(v))return;re.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
-    while((m=re.exec(v))){if(m.index>i)f.appendChild(document.createTextNode(v.slice(i,m.index)));const id=noms.get(m[1]);const b=document.createElement('button');b.className='nom-danger';b.dataset.act='danger';b.dataset.id=id;b.textContent=m[1];const n=dangerDe(id);if(n){const c=document.createElement('span');c.className='cranes';c.innerHTML=' '+svg('crane').repeat(n);b.appendChild(c)}f.appendChild(b);i=m.index+m[1].length}
+    while((m=re.exec(v))){if(m.index>i)f.appendChild(document.createTextNode(v.slice(i,m.index)));const id=noms.get(m[1]);const b=document.createElement('button');b.className='nom-danger';b.dataset.act='fiche';b.dataset.id=id; /* 21/12 (Juju : « un joueur mène à sa fiche ») : la fiche, où l'on note aussi sa dangerosité */b.textContent=m[1];const n=dangerDe(id);if(n){const c=document.createElement('span');c.className='cranes';c.innerHTML=' '+svg('crane').repeat(n);b.appendChild(c)}f.appendChild(b);i=m.index+m[1].length}
     if(i<v.length)f.appendChild(document.createTextNode(v.slice(i)));t.parentNode.replaceChild(f,t)})}
 /* LABO : mode simple (pour débuter) ou expert (tous les réglages). Réglage de l'appareil, valable pour toutes les parties. */
 /* LABO : la saison découverte (solo, saison 1) : les règles arrivent au fil des journées */
@@ -2585,12 +2587,43 @@ function vueTuto(){const t=tutoListe()[tuto];
 const ONGLETS=[['vestiaire','Vestiaire'],['gazette','Gazette'],['ligue','Ligue'],['legendes','Légendes'],['marche','Marché'],['club','Club']];
 /* LABO : si un écran plante, on l'affiche au lieu de rester bloqué en silence */
 function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font:14px sans-serif';d.textContent='Oups, un bug ('+ou+') : '+(e&&e.message||e)+'. Fais une capture et envoie-la à Juju.';document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}catch(_){}}
-/* 17/12 (Juju) : les volets ouverts ou fermés à la main restent dans cet état quand l'écran se redessine (actualisation de la ligue toutes les 20 s, action…) */
-const VOLETS=new Map();const cleVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').trim().slice(0,30);return(d.className||'')+'|'+t};
+/* 21/12 (Juju : « quand on clique sur un volet, il se referme derrière ») — l'état de l'écran survit à chaque rendre() :
+   - VOLETS : chaque <details> ouvert ou fermé à la main garde son état, par clé (écran ou fenêtre + titre du volet + rang parmi les volets de même titre :
+     avant, deux volets de même titre, comme les « Ce qu'elle fait » de l'album, s'ouvraient ensemble) ;
+   - le défilement de la page et des fenêtres (fiche, guide, courrier…) est remis où il était (avant : il sautait en haut, ou remontait parce que
+     la page raccourcissait le temps de rouvrir les volets) ; un défilement voulu par le code (window.scrollTo, scrollIntoView) passe toujours ;
+   - SAISIES : un texte tapé mais pas encore validé (nom, lettre, code…) survit, et le champ garde le curseur ;
+   - un rendu qui tombe PENDANT un appui (rafraîchissement de la ligue, direct, minuterie) attend que le doigt se lève : sinon le bouton
+     touché était remplacé sous le doigt et le toucher était « mangé ». */
+const VOLETS=new Map();
+const ctxVolet=d=>{const r=d.closest('#app>*');if(!r)return'?';if(r.classList.contains('vue'))return S?'v:'+vue+':'+(sous[vue]||''):'m:'+(window.LG?LG.ecran+':'+LG.onglet:ecran);return'o:'+String(r.className).split(' ').slice(0,2).join('.')};
+const baseVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);return ctxVolet(d)+'|'+(d.className||'')+'|'+t};
+function clesVolets(){const n={},M=new Map();document.querySelectorAll('#app details').forEach(d=>{const b=baseVolet(d);if(!b)return;n[b]=(n[b]||0)+1;M.set(d,b+'#'+n[b])});return M}
 document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.tagName==='DETAILS')sm.parentElement._user=1},true);
-document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=cleVolet(d);if(k)VOLETS.set(k,d.open)},true);
-function rendre(){try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
-  try{if(VOLETS.size)document.querySelectorAll('#app details').forEach(d=>{const k=cleVolet(d);if(k&&VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}catch(e){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=clesVolets().get(d);if(k)VOLETS.set(k,d.open)},true);
+const DEFIL={voulu:0};try{const sT=window.scrollTo.bind(window),sI=Element.prototype.scrollIntoView;window.scrollTo=function(){DEFIL.voulu++;return sT.apply(null,arguments)};Element.prototype.scrollIntoView=function(){DEFIL.voulu++;return sI.apply(this,arguments)}}catch(e){}
+const SAISIES=new Map();const cleSaisie=e=>e.id?'#'+e.id:e.dataset&&(e.dataset.mise||e.dataset.champ||e.dataset.cs||e.dataset.hap||e.dataset.sup||e.dataset.ech)?['mise','champ','cs','hap','sup','ech'].map(k=>e.dataset[k]!==undefined?k+'='+e.dataset[k]:'').join(','):null;
+const estSaisie=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&/^(text|number|search|)$/.test(e.type||'')))&&!e.readOnly;
+document.addEventListener('input',e=>{const t=e.target;if(!estSaisie(t)||!t.closest('#app'))return;const k=cleSaisie(t);if(k)SAISIES.set(k,{v:t.value,base:t.defaultValue})},true);
+/* un bouton d'action vide les saisies de son bloc (la lettre envoyée, le nom validé ne reviennent pas) */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act],[data-l]');if(!b||!SAISIES.size)return;const z=b.closest('details,section,.fiche,.panneau,.lg-carte')||b.parentElement;if(!z)return;z.querySelectorAll('input,textarea').forEach(i=>{const k=cleSaisie(i);if(k)SAISIES.delete(k)})},true);
+const POINTE={bas:0,attente:false};
+document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)POINTE.bas=Date.now()},true);
+{const leve=()=>{POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};document.addEventListener('pointerup',leve,true);document.addEventListener('pointercancel',leve,true)}
+function rendre(){
+  if(POINTE.bas&&Date.now()-POINTE.bas<1500){POINTE.attente=true;return} /* le doigt est posé : on redessine dès qu'il se lève */
+  POINTE.attente=false;
+  const app=document.getElementById('app'),y0=window.scrollY,ecr=S?vue+':'+(sous[vue]||''):'m',defils=[];
+  try{if(app){const k=[...app.children],i=k.findIndex(e=>e.tagName==='NAV');(i>=0?k.slice(i+1):[]).forEach(r=>{[r,...r.querySelectorAll('*')].forEach(e=>{if(e.scrollTop>0&&!e.classList.contains('direct-fil'))defils.push([String(e.className),e.scrollTop])})})}}catch(e){}
+  const ae=document.activeElement,foc=estSaisie(ae)&&ae.closest('#app')?{k:cleSaisie(ae),a:ae.selectionStart,b:ae.selectionEnd}:null;
+  const v0=DEFIL.voulu;
+  try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+  try{if(VOLETS.size){clesVolets().forEach((k,d)=>{if(VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}}catch(e){}
+  try{if(SAISIES.size)document.querySelectorAll('#app input,#app textarea').forEach(i=>{const k=cleSaisie(i),m=k&&SAISIES.get(k);if(!m)return;if(i.defaultValue!==m.base){SAISIES.delete(k);return}if(i.value!==m.v)i.value=m.v})}catch(e){}
+  try{if(foc&&foc.k){const n=[...document.querySelectorAll('#app input,#app textarea')].find(i=>cleSaisie(i)===foc.k);if(n&&document.activeElement!==n){n.focus({preventScroll:true});try{n.setSelectionRange(foc.a,foc.b)}catch(e){}}}}catch(e){}
+  try{const vu={};defils.forEach(([c,y])=>{vu[c]=(vu[c]||0);const L=[...document.querySelectorAll('#app *')].filter(e=>String(e.className)===c);const e=L[vu[c]++];if(e&&!e.scrollTop)e.scrollTop=y})}catch(e){}
+  if(DEFIL.voulu===v0&&Math.abs(window.scrollY-y0)>1&&(S?vue+':'+(sous[vue]||''):'m')===ecr){DEFIL.voulu--;window.scrollTo(0,y0)}
+}
 /* LABO : les chiffres qui roulent. Quand la caisse change, le nombre défile de l'ancienne valeur à la nouvelle (vert si ça monte, rouge si ça baisse). */
 const rouleVals={};let rouleAnims={};
 function rouler(){document.querySelectorAll('[data-roule]').forEach(el=>{const k=el.dataset.roule,v=+el.dataset.v,a=rouleVals[k];rouleVals[k]=v;
@@ -2616,7 +2649,7 @@ function rendre0(){cacherBulle();
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
   $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div><nav class="onglets'+(' cinq')+'" aria-label="Onglets"><div>'+(ONGLETS.filter(o=>o[0]!=='legendes'&&(o[0]!=='marche'||ouvertL('marche')))).map(o=>'<button data-act="vue" data-v="'+o[0]+'" '+(vue===o[0]?'aria-current="page"':'')+((o[0]==='marche')&&nouveauL('marche')?' class="nouveau"':'')+'>'+svg(o[0])+o[1]+'</button>').join('')+'</div></nav>'
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(vue==='gazette'&&decouvertes.length?vueDecouverte():vue==='gazette'&&suite.length?vueSuite():''))+(!direct&&!ceremonie&&!decouvertes.length&&!(vue==='gazette'&&suite.length)&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(vue==='gazette'&&decouvertes.length?vueDecouverte():vue==='gazette'&&suite.length?vueSuite():''))+(!direct&&!ceremonie&&!decouvertes.length&&!(vue==='gazette'&&suite.length)&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
   tombe=false;rouler();tamponsPrets=true;
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
@@ -2803,8 +2836,9 @@ function action0(b,ev){
   if(S&&S.enLigue&&window.LigueSolo){const r=LigueSolo.action(act,v,id,b);if(r!==undefined)return r}
   if(act.startsWith('defi-')){actionDefi(act);return true}
   switch(act){
-    case'fermer-x':if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
-    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'medailles':medVu=v||'';if(medNouv[0]===v)medNouv.shift();break;
+    case'fermer-x':if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir'))return false;if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
     case'clicSon':Son.choisirClic(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
@@ -2949,7 +2983,7 @@ function action0(b,ev){
     case'attente-renoncer':{const p=attenteDe(S,moi);if(p)demander('Laisser partir '+p.nom+' ?','La place en attente se libère. La somme payée n\'est pas rendue.','Le laisser partir',()=>{informer('Au revoir',renoncerAttente(S,moi));sauver();rendre()});break}
     case'filtre':filtre=v;break;
     case'reglages':vue='club';sous.club='options';fiche=null;clubVu=null;window.scrollTo(0,0);break;
-    case'clubOuv':clubOuv=clubOuv===v?null:v;break;
+    case'clubOuv':{const m=moiT(),ouvD=clubOuv===null&&!m.staff[v]&&v===ROLE_IDS.find(x=>!m.staff[x]);clubOuv=(clubOuv===v||ouvD)?'':v;break} /* 21/12 : le poste ouvert d'office se referme au premier toucher (avant : il fallait toucher deux fois) */
     case'sous':{const[a,b2]=v.split(':');sous[a]=b2;if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
     case'guide':guide=v||true;Son.jouer('carte');break;
     case'fermer-guide':guide=false;break;
@@ -2961,7 +2995,7 @@ function action0(b,ev){
     case'labo-barnabus':{const moi=moiT(),e=EVTS.barnabus.cree(S,moi);if(!e){informer('Déjà là','Barnabus joue déjà.','refus');break}G(S,moi).evt=Object.assign({k:'barnabus',titre:EVTS.barnabus.titre},e);sauver();informer('Barnabus arrive','Sa proposition vous attend dans le Vestiaire.');break}
     case'labo-leg':{const L=LEG_AMIS.find(x=>x.id===v);if(!L)break;if(S.teams.some(t=>t.joueurs.some(p=>p.leg===L.id&&!p.mort))){informer('Déjà là',esc(L.nom)+' joue déjà dans la ligue.','refus');break}
       const p=creerLegende(S,L);p.perso=true;S.evt={k:'invite',titre:'Une légende frappe à la porte',p,cout:0,texte:p.nom+' a entendu parler de votre club. '+L.bio,oui:"L'accueillir",non:'Refuser',perso:true};vue='vestiaire';sous.vestiaire='match';informer('Rebondissement envoyé','Allez voir le Vestiaire.');break}
-    case'auto':choisirTitulaires(moi);moi.ordreLibre=false;Son.jouer('bascule');break;
+    case'auto':{const tit=()=>moi.joueurs.filter(p=>p.titulaire&&!p.temp).map(p=>p.id).sort((a,b)=>a-b).join(),a=tit();choisirTitulaires(moi);moi.ordreLibre=false;compoMsg=tit()!==a?'La compo du coach est en place.':'C\'était déjà la compo du coach.';Son.jouer('bascule');break} /* 21/12 : le bouton répond toujours */
     case'coach':{choisirTitulaires(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});G(S,moi).entrMode='conseil';
       const rc=S.rapport;Object.assign(S.choix,{consigne:(rc&&rc.conseil)||'normal',tactique:(rc&&rc.tacConseil&&tacDispo().includes(rc.tacConseil)&&rc.tacConseil)||'equilibre',pot:false,marque:null,ordres:{}});
       informer('Équipe réglée par le coach','Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+'. Vous pouvez tout retoucher.','bascule');break}
@@ -3118,11 +3152,11 @@ document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.cl
 document.addEventListener('touchend',e=>{if(!glisse||!S||vue!=='gazette')return;const c=e.changedTouches[0],dx=c.clientX-glisse.x,dy=c.clientY-glisse.y;const g0=glisse;glisse=null;
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-g0.t<700)tournerPage(pageG+(dx<0?1:-1),true)},{passive:true});
 document.addEventListener('keydown',e=>{if(!S||vue!=='gazette'||tuto>=0||guide||prono||fiche!==null||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')tournerPage(pageG+1,true);else if(e.key==='ArrowLeft')tournerPage(pageG-1,true)});
-document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else return;rendre()});
+document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else return;rendre()});
 
 /* Le geste « retour » du téléphone ne fait plus sortir de l'appli : il ferme ce qui est ouvert (fiche, message, écran de menu), sinon il ne fait rien. */
 function retourArriere(){
-  if(confirmation)confirmation=null;else if(message)message=null;else if(guide)guide=false;else if(prono)prono=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;
+  if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(guide)guide=false;else if(prono)prono=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;
   else if(clubVu!==null)clubVu=null;else if(tiroir)tiroir=false;else if(legVue)legVue=null;else if(pretVu)pretVu=false;
   else if(!S&&ecran==='multi'&&window.LG&&LG.ecran!=='accueil')LG.ecran='accueil';
   else if(!S&&ecran!=='titre')ecran='titre';
