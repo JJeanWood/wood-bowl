@@ -597,7 +597,7 @@ function construireSolo(){
   E.rapport=g.rapport?Object.assign({},g.rapport,{adv:perm(g.rapport.adv)}):null;
   E.evt=g.evt?Object.assign({},g.evt):null;if(E.evt&&E.evt.de!==undefined)E.evt.de=perm(E.evt.de);
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
-  E.bienvenue=g.bienvenue||null; /* 19/12 : le mot de bienvenue du repreneur */E.presNon=!!g.presNon;E.presN=g.presN||0;E.president=g.president||null;E.presAvert=g.presAvert||null; /* LABO 10/10 (t3) : le président (encadrement et stade seulement en ligue) */
+  E.brasAnnonce=g.brasAnnonce||null; /* 21/12 : l'annonce du brassard */  E.bienvenue=g.bienvenue||null; /* 19/12 : le mot de bienvenue du repreneur */E.presNon=!!g.presNon;E.presN=g.presN||0;E.president=g.president||null;E.presAvert=g.presAvert||null; /* LABO 10/10 (t3) : le président (encadrement et stade seulement en ligue) */
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
   E.mission=g.mission||null;E.attente=g.attente||null;E.potS=g.potS||null;E.courrierJ=g.courrierJ;E.pacteChaos=g.pacteChaos||null;E.pari=g.pari||null;E.pronos=g.pronos||null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
   E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
@@ -609,7 +609,7 @@ function construireSolo(){
   if(o&&Array.isArray(o.titulaires)){
     const banc=Array.isArray(o.banc)?o.banc:[];const rang=p=>o.titulaires.includes(p.id)?o.titulaires.indexOf(p.id)-100:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
     moi.joueurs.forEach(p=>{p.titulaire=o.titulaires.includes(p.id);delete p.auBanc;if(Array.isArray(o.reserve)){if(!p.titulaire&&o.reserve.includes(p.id))p.reserve=true;else delete p.reserve}if(!p.titulaire&&!p.reserve&&!banc.includes(p.id))p.auBanc=true;if(o.entr&&o.entr[p.id]&&ENTR[o.entr[p.id]])p.entr=o.entr[p.id]});
-    moi.joueurs=moi.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0]);moi.ordreLibre=!!o.libre;
+    moi.joueurs=moi.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0]);moi.ordreLibre=!!o.libre;if(Number.isInteger(o.cap)&&moi.joueurs.some(p=>p.id===o.cap)){if(o.cap!==moi.brassard||!moi.brasChoisi){moi.brassard=o.cap;moi.brasChoisi=true;if(!(moi.brasVus||[]).includes(o.cap))(moi.brasVus=moi.brasVus||[]).push(o.cap)}} /* 21/12 : mon capitaine déjà envoyé */
   }
   E.gazettes=(LG.gazettes||[]).slice();E.marche=[];E.opts={};E.multi=false;E.enLigue=true;E.monIndex=k;E.div=4;E.divMax=4;E.v=3;
   E.vus=E.vus||[];E.morts=E.morts||[];E.fame=E.fame||[];
@@ -621,7 +621,8 @@ function construireSolo(){
 }
 function contenuDepuisSolo(){
   const moi=S.teams[0],c=S.choix,entr={};moi.joueurs.forEach(p=>{entr[p.id]=p.entr});
-  return{libre:!!moi.ordreLibre,titulaires:moi.joueurs.filter(p=>p.titulaire).map(p=>p.id),banc:moi.joueurs.filter(p=>!p.titulaire&&!p.auBanc&&!p.reserve).map(p=>p.id),reserve:moi.joueurs.filter(p=>p.reserve&&!p.titulaire).map(p=>p.id),entr,
+  const capO=moi.brasChoisi&&Number.isInteger(moi.brassard)?moi.brassard:undefined; /* 21/12 : le capitaine choisi (en tête des titulaires) */
+  return{cap:capO,libre:!!moi.ordreLibre,titulaires:(L=>{const i=L.indexOf(capO);if(i>0)L.unshift(L.splice(i,1)[0]);return L})(moi.joueurs.filter(p=>p.titulaire).map(p=>p.id)),banc:moi.joueurs.filter(p=>!p.titulaire&&!p.auBanc&&!p.reserve).map(p=>p.id),reserve:moi.joueurs.filter(p=>p.reserve&&!p.titulaire).map(p=>p.id),entr,
     consigne:c.consigne,tactique:c.tactique||'equilibre',pot:!!c.pot,prime:!!(G(S,moi).choix||{}).prime /* Labo 10/10 (t6) : lu par appliquerOrdres */,marque:c.marque||null,marqueur:c.marqueur||null,ordres:c.ordres||{},coupeRot:!!c.coupeRot,mt:c.mt||null,danger:S.danger||{},sig:c.sig||{},entrMode:S.entrMode||'conseil',perm:S.permanentes?{plan:S.permanentes.plan||null,regles:(S.permanentes.regles||[]).filter(x=>x.si&&x.alors),consigne:S.permanentes.consigne||null,rotation:S.permanentes.rotation!==false}:null /* 18/12 : consignes permanentes */};
 }
 function reconstruire(){

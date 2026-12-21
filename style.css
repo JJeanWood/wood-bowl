@@ -3399,3 +3399,9 @@ html .courrier .cr-corps .lien{color:var(--or)}html .courrier .cr-corps .note{co
 .spe-carte .spe-ch{margin-left:auto;font-style:normal;font-size:22px;opacity:.8;transition:transform .15s}
 .spe-carte.open .spe-ch{transform:rotate(90deg)}
 .spe-exp{margin:0 0 8px;font-size:12px}
+/* 21/12 : le brassard de capitaine (C) et du vice-capitaine (VC) */
+.brassard{display:inline-block;min-width:17px;height:17px;line-height:17px;padding:0 3px;margin-right:5px;border-radius:5px;background:#d9a92b;color:#22180a;font-size:10.5px;font-weight:900;text-align:center;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);letter-spacing:0;font-style:normal}
+.brassard.vc{background:#9b8a66;color:#fff}
+.mc-img{position:relative}.mc-v .brassard{position:absolute;top:-4px;left:-5px;margin:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 2px}
+.fe-cap{margin-top:10px}.fe-cap .note{margin-bottom:6px}
+.cap-mot{font-style:italic;margin:4px 0 12px;line-height:1.45}

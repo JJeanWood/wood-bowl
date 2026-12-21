@@ -6,7 +6,7 @@ ok=0;ko=0;liste=""
 LOGD=/tmp/wb_tests_$(basename "$PWD");mkdir -p "$LOGD" # 19/12 : un dossier de journaux par copie de travail (plusieurs suites peuvent tourner en même temps)
 run(){ local nom="$1";shift; local t0=$(date +%s); if "$@" > $LOGD/test_$nom.log 2>&1; then ok=$((ok+1)); echo "OK  $nom ($(( $(date +%s)-t0 )) s)"; else ko=$((ko+1)); liste="$liste $nom"; echo "ÉCHEC $nom ($(( $(date +%s)-t0 )) s) : voir $LOGD/test_$nom.log"; tail -5 $LOGD/test_$nom.log; fi }
 # tests de la MAJ inter saison 1-2 (un par nouveauté)
-MAJ="pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations"
+MAJ="pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer

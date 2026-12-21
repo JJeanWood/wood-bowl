@@ -13,8 +13,8 @@ ok(exe({},'equilibre',P,P).f===1,'Équilibré : pas de postes clés');ok(exe({},
 ok(exe({},'lecture',[J('Passeur',40),J('Cogneur',80),J('Cogneur',80),J('Coureur',80),J('Coureur',80),J('Cogneur',80)],P).f===1,'la Lecture n\'est jamais diminuée');
 const b=exe({},'contre',P.map((p,i)=>i<2?Object.assign({},p,{f:99,v:99,t:99}):p),P);ok(b.f<=K.max&&exe({},'contre',[J('Cogneur',60)],P).f>=K.min,'bornes ×'+K.min+' à ×'+K.max);
 /* en match : la page « Pourquoi ? » peut citer les exécutants */
-{const S=ev('nouvellePartie')('FC E','nain');const A=S.teams[0],B=S.teams[1];ev('choisirTitulaires')(A);ev('choisirTitulaires')(B);let vu=0;
-  for(let s=0;s<80;s++){E.setR(ev('graine')(900+s));const r=ev('simMatch')(S,A,B,[{consigne:'normal',plan:1,tactique:'pressing',ordres:{}},{consigne:'normal',plan:1,tactique:'sol',ordres:{}}]);const x=ev('expliquerMatch')(S,r,0);
+{const S0=ev('nouvellePartie')('FC E','nain');S0.teams[0].joueurs.forEach(p=>{if(p.poste==='Cogneur')['f','v','t'].forEach(k=>{p[k]=Math.max(10,p[k]-30)})}) /* des cogneurs (postes clés du Pressing) nettement en dessous du reste : exécutants faibles */;ev('choisirTitulaires')(S0.teams[0]);ev('choisirTitulaires')(S0.teams[1]);const J0=JSON.stringify(S0);let vu=0;
+  for(let s=0;s<80;s++){const S=JSON.parse(J0),A=S.teams[0],B=S.teams[1]; /* 21/12 : chaque match part de la même équipe fraîche (avant : la même équipe 80 fois de suite, épuisée à 5 de forme, et le résultat dépendait du hasard des fatigues) */E.setR(ev('graine')(900+s));const r=ev('simMatch')(S,A,B,[{consigne:'normal',plan:1,tactique:'pressing',ordres:{}},{consigne:'normal',plan:1,tactique:'sol',ordres:{}}]);const x=ev('expliquerMatch')(S,r,0);
     if(r.facteurs&&r.facteurs[0].rodage&&r.rodD&&r.rodD[0].ex!=='=')vu++}ok(vu>0,'les exécutants pèsent dans le facteur « rodage » ('+vu+'/80)')}
 /* (E) ce que les joueurs connaissent des plans */
 {const T={joueurs:[{id:1},{id:2},{id:3}],dernier:'1,2'};ev('majPm')(T,{tac0:['verrou'],mtT:[null],joueurs:[[{id:1},{id:3}]]},0);ok(T.joueurs[0].pm.mur===1&&T.joueurs[2].pm.mur===.5&&!T.joueurs[1].pm,'+1 titulaire, +0,5 entré en jeu, sur la couleur (Verrou → Mur)');

@@ -37,7 +37,7 @@ function nouvelleLigue(cfg){
   if(nH<1||nH>10)throw new Error('Une ligue compte de 1 à 10 clubs humains.');
   let n=Math.max(6,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
   const reg=Object.assign({},REGLAGES_LIGUE,cfg.reglages||{});
-  const S={v:3,maitV2:1,autoV1:1,varV1:1,pmV1:1,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
+  const S={v:3,maitV2:1,autoV1:1,varV1:1,pmV1:1,brasV1:1,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
     reglages:reg,div:4,divMax:4,calendrier:[],coupe:null,draft:null,mercato:null,capLT:1}; /* capLT : ligue créée avec le cap à long terme (19/12) */
   S._noms=new Set();courant(S);
   const pris=new Set();
@@ -456,6 +456,7 @@ function appliquerOrdres(S,T,o){
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
   c.coupeRot=!!o.coupeRot;
+  if(Number.isInteger(o.cap)&&ids.has(o.cap)&&typeof nommerCapitaine==='function'&&(o.cap!==T.brassard||!T.brasChoisi))nommerCapitaine(T,o.cap); /* 21/12 : le capitaine (en tête des titulaires) */
   /* LABO : les gestes du jour de la signature (contrats des Ombres, gadgets de la Nuée, première charge du Bélier) */
   {const x=o.sig&&typeof o.sig==='object'?o.sig:{};const ids=v=>(Array.isArray(v)?v:[]).slice(0,2).map(Number).filter(n=>Number.isFinite(n));
     c.sig={contrats:ids(x.contrats),gadgets:(Array.isArray(x.gadgets)?x.gadgets:[]).filter(k=>GADGETS[k]).slice(0,2),charge:Number.isInteger(x.charge)?x.charge:null}}
@@ -615,7 +616,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));
-  if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerPm==='function')migrerPm(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
+  if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerPm==='function')migrerPm(V);if(typeof migrerCapitaine==='function')migrerCapitaine(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
   /* combien de coachs ont déjà validé l'étape en cours (le nombre seulement) */
@@ -628,6 +629,8 @@ function vuePour(S,id){
   const moiT=V.teams.find(T=>T.id===id);
   (V.hist||[]).forEach(h=>h.o.forEach(x=>{if(TACTIQUES[x.t]&&TACTIQUES[x.t].secret&&!connaitTac(moiT,x.t))x.t='?'}));
   /* Labo 10/10 (t8, décision de Juju) : les plans de chacun sont visibles APRÈS le match (comme dans l'appli) ; seule la gazette ne nomme pas le plan d'un ami. */
+  /* 21/12 : le capitaine. Mon club : le leadership calculé ici avec les notes cachées (p.capL) ; les autres : on ne voit que QUI porte le brassard */
+  if(typeof leadership==='function')V.teams.forEach((T,n)=>{const T0=S.teams[n];if(T.id===id&&T0){const P=onzeDe(T0).tit.filter(p=>!p.temp);T.joueurs.forEach(p=>{const q=T0.joueurs.find(x=>x.id===p.id);if(q)p.capL=leadership(T0,q,P.includes(q)?P:P.concat([q]))})}else{delete T.brasVus;delete T.brasPrec;delete T.brasJ;delete T.brasN;T.joueurs.forEach(p=>{delete p.capP;delete p.capL;delete p.capSais})}});
   V.teams.forEach(T=>{if(T.id!==id){delete T.strat;delete T.auto}}); /* 21/12 : les automatismes d'un autre club restent secrets */
   /* 18/12 (étape 4 ergonomie) : le registre des pronostics : à chacun le tableau agrégé de la ligue et les 15 derniers matchs (le détail reste au serveur) */
   {const L=(S.registre||[]);V.registre=typeof registreAgr==='function'?Object.assign(registreAgr(L),{derniers:L.slice(-15).map(e=>({cl:e.cl,a:e.a,s:e.s,j:e.j,v:e.v,n:e.n,d:e.d,r:e.r,sc:e.sc}))}):null}
