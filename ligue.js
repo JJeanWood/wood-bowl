@@ -404,6 +404,7 @@ function piloteAuto(S,T){
   const pm=prochainMatch(S,T),pl=planPilote(S,T,pm&&pm.adv,perm),con=consignePilote(T,perm);
   Object.assign(g.choix,{consigne:con,tactique:pl.t,pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false,mt:null});
   g.auto=(g.auto||0)+1;
+  if(typeof SPE_K!=='undefined'&&SPE_K.on&&g.auto>=SPE_K.auto&&spePendantes(T).length)speAutoClub(S,T,true); /* 21/12 : absent depuis 3 matchs : l'intendant choisit les styles en attente */
   let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne '+con+'.';
   if(PILOTE_K.malin||perm)t+=' Plan : '+nomPlanP(pl.t)+(pl.pourquoi?' ('+pl.pourquoi+').':'.');
   t+=kineBarnabus(S,T,g); /* 15/12 : le kiné de Barnabus est en essai */
@@ -528,6 +529,7 @@ function appliquerAction(S,T,a){
     case'espoirs':{if(S.phase!=='inter')return ko('La draft des espoirs a lieu à l\'intersaison.');const e=voeuxEspoirs(S,T,a.liste,!!a.passe);return e?ko(e):ok(a.passe?'Vous passez votre tour.':'Vos vœux sont enregistrés.')} /* 18/12 */
     case'echPropose':{const r=proposerEchangeAmi(S,T,a);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : échanges entre amis */
     case'echRepond':{const r=repondreEchangeAmi(S,T,String(a.id||''),a.annule?null:!!a.oui);return r.erreur?ko(r.erreur):ok(r.msg)}
+    case'specialiser':{const r=specialiser(S,T,String(a.c||''),Math.floor(Number(a.t)),String(a.id||''));return r.erreur?ko(r.erreur):ok(r.msg)} /* 21/12 : le style d'une couleur (gratuit au palier, stage tactique payant pour en changer) */
     case'cohesion':{const r=stageCohesion(S,Array.isArray(a.ids)?a.ids.map(Number):[],T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : stage de cohésion */
     case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}

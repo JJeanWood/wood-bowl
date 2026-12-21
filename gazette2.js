@@ -1485,6 +1485,11 @@ const TN_ECL_MAIT={
 const TN_AUTO={
   haut:['Vos joueurs se trouvent les yeux fermés : des mois ensemble sur le terrain, ça ne s\'invente pas.','Une passe sans regarder, un appel sans un mot : vos titulaires se connaissent par cœur.','Ce qui ne se voit pas sur le tableau noir : vos joueurs savent où est le coéquipier avant de lever la tête.','Les automatismes de votre équipe font des envieux : on dirait qu\'ils jouent ensemble depuis l\'école.'],
   bas:['Vos joueurs se cherchent encore : à force de changer l\'équipe, personne ne sait où est l\'autre.','Des passes dans le vide, deux joueurs sur le même ballon : votre équipe manque d\'automatismes.','Une équipe neuve à chaque match, et ça se voit : vos titulaires ne se connaissent pas encore.']};
+/* 21/12 : le style (spécialisations des plans) : le mien est nommé ({s}), celui d'un adversaire jamais */
+const TN_STYLE={
+  pour:['Votre « {s} » a donné le ton : on a reconnu votre patte sur le terrain.','La touche « {s} », travaillée match après match, a fait pencher la balance.','Le style se travaille : ce soir, votre « {s} » a payé.','On reconnaît une équipe à sa manière de jouer : la vôtre, « {s} », a parlé.','Votre « {s} » a fait exactement ce qu\'on attendait de lui.'],
+  contre:['Votre « {s} » a montré son revers ce soir : chaque style a son prix.','Le « {s} » ne vous a pas réussi ce soir : le prix d\'un style, c\'est aussi ça.','Ce soir, votre « {s} » a coûté plus qu\'il n\'a rapporté.','Le revers de votre « {s} » s\'est vu : un style n\'est jamais gratuit.'],
+  leur:['Ils ont un style à eux, travaillé à force de matchs : il a pesé ce soir.','En face, une manière de jouer bien rodée, avec sa patte : elle a fait mal.','On a reconnu chez eux un style maison : il leur a réussi.','Leur jeu avait une signature bien à eux. Votre stratège prend des notes.']};
 const TN_MAIT={
   manque:['Le contre était bien vu, mais {mien} manquait de rodage : il n\'a mordu qu\'à moitié.','Bonne idée, mauvaise exécution : vos joueurs découvraient encore {mien}.','Un contre se travaille : vos joueurs n\'avaient pas encore {mien} dans les jambes.','Sur le papier, le piège était parfait ; sur l\'herbe, la craie de {mien} était encore fraîche.'],
   ilsEncaissent:['Le contre était juste, mais ils jouent {leur} les yeux fermés : ils ont tenu le choc.','Ils connaissent {leur} par cœur : votre contre a glissé dessus.','Contre une équipe aussi rodée, même un bon contre ne fait qu\'égratigner.'],
@@ -1515,6 +1520,11 @@ function tableauNoir(S,res,x,i){if(S.amicalMasque||!res||!res.tactique)return nu
   /* 21/12 : les automatismes, de temps en temps (jamais de chiffre) */
   if(typeof autoMoy==='function'&&AUTO_K.on&&R()<.25){let m=0;try{m=autoMoy(moiT,moiT.joueurs.filter(p=>(res.joueurs[i]||[]).some(j=>j.id===p.id)))}catch(e){m=0}
     if(m>=.7)paras.push({k:'automatismes',t:choisir(S,'tnAu',TN_AUTO.haut)});else if(m<.2&&(S.jour||0)>=4)paras.push({k:'automatismes',t:choisir(S,'tnAb',TN_AUTO.bas)})}
+  /* 21/12 : le style (spécialisations), quand il a pesé : le mien nommé, celui d'en face jamais */
+  {const F=res.facteurs,lg=z=>z?.5*(Math.log(z.a)+Math.log(z.d)):0,mS=(res.spe||[])[i],lS=(res.spe||[])[o];
+    if(mS||lS){const x=res.styleZ?res.styleZ[i]-res.styleZ[o]:(F&&F[i]&&F[o]?lg(F[i].style)-lg(F[o].style):0);
+      if(mS&&Math.abs(x)>=.01&&R()<.7)paras.push({k:'style',t:remplir(choisir(S,x>0?'tnSp':'tnSm',x>0?TN_STYLE.pour:TN_STYLE.contre),{s:STYLE[mS[mS.length-1]].nom})});
+      else if(lS&&x<=-.01&&R()<.5)paras.push({k:'style',t:choisir(S,'tnSl',TN_STYLE.leur)})}}
   /* les signatures nouvellement au carnet */
   const st=moiT.strat;let neuf=false;if(st&&Array.isArray(st.carnet)){if(!g.carnetVu)g.carnetVu=st.carnet.slice();else{const N2=st.carnet.filter(k=>!g.carnetVu.includes(k)&&(SCHEMAS[k]||ETATS_SECRETS[k]));
     N2.slice(0,2).forEach(k=>{neuf=true;paras.push({k:'signature',t:remplir(choisir(S,'tnS',TN_SIGNEW),{s:(SCHEMAS[k]||ETATS_SECRETS[k]).nom})})});g.carnetVu=st.carnet.slice()}}
