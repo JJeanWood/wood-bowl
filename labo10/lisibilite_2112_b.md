@@ -109,4 +109,4 @@ Détails : `labo10/mesure_gazette_strat_avant.txt`, `..._apres.txt`. Test : `mul
 - `bash multijoueur/tous_les_tests.sh /mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json` : 42 réussis ; `test_plateau` a d'abord échoué après le rebase (les variantes n'apparaissent plus qu'après la nouveauté « variantes » de l'autre lot) : corrigé, il passe.
 - `test_solo` (4 thèmes) et `test_ecrans` : OK.
 - `node multijoueur/test_non_regression.js . <copie de ccb4424>` : identique pour les points A à F ; depuis la gazette, le texte change (attendu) et `labo10/lisibilite_2112/b/nonreg_matchs.js` (tout sauf le texte) est identique sur 6 parties de 3 saisons.
-- `LONGS=1` : `test_stabilite` OK (46 volets en solo, 56 en ligue) ; `test_liens` : voir le rapport final.
+- `LONGS=1` : `test_stabilite` OK (46 volets en solo, 56 en ligue) ; `test_liens` OK (785 éléments touchés, chacun mène quelque part).
