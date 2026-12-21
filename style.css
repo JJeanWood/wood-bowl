@@ -3437,3 +3437,15 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .dq-aide{min-width:36px;justify-content:center;font-size:14px}
 .plan-table .pl-aide{font-size:11.5px;opacity:.8;margin:2px 0 0}
 .m-roue-p{font-size:13px;margin:4px 0 0}
+/* 21/12 (Juju) : l'intersaison en étapes repliables, la philosophie avant « Lancer la saison » */
+.inter-etapes{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.inter-et{padding:0;margin:0}
+.inter-et>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px;cursor:pointer;list-style:none}
+.inter-et>summary::-webkit-details-marker{display:none}
+.inter-et .ie-n{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 14px var(--etroit);border:2px solid var(--creme-sourde,#cbbf9f);color:var(--creme,#efe6d6)}
+.inter-et.a-faire .ie-n{border-color:var(--or,#f2b81c);color:var(--or,#f2b81c)}
+.inter-et .ie-t{display:flex;flex-direction:column;min-width:0}.inter-et .ie-t b{font-size:15px}.inter-et .ie-t small{font-size:12.5px;color:var(--creme-sourde,#cbbf9f)}
+.inter-et .ie-c{padding:0 12px 12px}
+.inter-et[open]>summary{border-bottom:1px dashed var(--trait,rgba(255,255,255,.15));margin-bottom:8px}
+.lm-rep{color:var(--or,#f2b81c)}
+.lg-mien-l{margin-top:6px}.ligne-marche.mien{cursor:default}
