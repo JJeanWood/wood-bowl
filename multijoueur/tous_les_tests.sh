@@ -12,6 +12,7 @@ run bascule node multijoueur/test_bascule.js "$F"
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer,orage,forge # 21/12 : les 4 thèmes du Labo, chaque article du courrier
 run plateau python3 multijoueur/test_plateau.py .
 run styles python3 multijoueur/test_styles.py .
+run nouveautes python3 multijoueur/test_nouveautes.py . # 21/12 (lisibilité) : une nouveauté par match
 run ecrans python3 multijoueur/test_ecrans.py
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]
 if [ -n "$LONGS" ]; then run stabilite python3 multijoueur/test_stabilite.py; run liens python3 multijoueur/test_liens.py; fi
