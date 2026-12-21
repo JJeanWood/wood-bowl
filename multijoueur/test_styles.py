@@ -46,7 +46,7 @@ async def main():
         # le style au toucher du disque
         await pg.evaluate("surligner('mur')");tx=await pg.evaluate("document.querySelector('.plateau .pl-liens').textContent");print('disque :',tx)
         if 'évolution : Mur de fer' not in tx: ko.append('style-au-toucher')
-        await pg.evaluate("S.teams[0].strat.xpPlan.lecture=pctVersXp(41);S.teams[0].strat.xpPlan.orchestre=pctVersXp(30)")  # 21/12 (13h07) : les paliers se lisent sur la stratégie elle-même
+        await pg.evaluate("S.teams[0].strat.xpPlan.lecture=pctVersXp(41);S.teams[0].strat.xpPlan.orchestre=pctVersXp(45)")  # 21/12 (13h07) : les paliers se lisent sur la stratégie elle-même
         # Mon répertoire : la carte ouverte du Sol, les styles, le stage tactique
         await pg.evaluate("()=>{vue='club';sous.club='club';rendre()}");await pg.wait_for_timeout(300)
         rep=await pg.evaluate("[document.querySelectorAll('.rep .spe-carte').length*10+document.querySelectorAll('.rep [data-act=speVoir]').length,document.querySelectorAll('.spe-rep .spe-l').length,(document.querySelector('.spe-rep .note')||{}).textContent||'']")

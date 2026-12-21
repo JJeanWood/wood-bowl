@@ -750,9 +750,9 @@ function kContre(mc,mv){const K=MAITRISE_K;if(!K.on)return 1;return clamp(K.base
 function horsContre(m){const K=MAITRISE_K;return K.on?1+K.hors*((m||0)-50)/50:1}
 /* ce que l'éclaireur et la gazette en disent (jamais le chiffre) : 'aveugle' (≥ 75), 'rode' (≥ 50), 'decouvre' (< 20), sinon null */
 /* 21/12 (lisibilité, proposition 2 validée par Juju) : UN SEUL VOCABULAIRE pour la maîtrise : 4 paliers nommés sur la même jauge (0-100, jamais affichée en chiffre).
-   Chaque palier ouvre UNE chose : Rodée (25, ≈ 3 matchs) le premier style de la stratégie ; Maîtrisée (50, ≈ 7 matchs) les variantes de la famille ;
+   Chaque palier ouvre UNE chose : Rodée (40, ≈ 5-6 matchs) le premier style de la stratégie ; Maîtrisée (50, ≈ 7 matchs) les variantes de la famille ;
    Parfaite (85, ≈ une saison) le second style et l'effet de signature d'un plan de base (le niveau 3 du moteur, 16 matchs = 85 : inchangé). */
-const PALIERS_MAIT=[25,50,85];
+const PALIERS_MAIT=[40,50,80]; /* 21/12 18h26 (Juju) : Rodée à 40 (≈ 5-6 matchs) et Parfaite à 80 (≈ une bonne saison), comme prévu au départ */
 const palierM=m=>m>=PALIERS_MAIT[2]?3:m>=PALIERS_MAIT[1]?2:m>=PALIERS_MAIT[0]?1:0;
 /* le palier affiché d'une stratégie (une variante : celui de sa famille ; la Lecture et le Chaos gardent au moins leurs paliers d'avant, jamais diminués) */
 function palierDe(T,k,X){const n=palierM(maitPct(T,k,X));return k==='lecture'||k==='chaos'?Math.max(n,nivMait((((X||(T&&T.strat&&T.strat.xp))||{})[k])||0,k)):n}
@@ -802,7 +802,7 @@ function repertoire(T,n){const X=(T&&T.strat&&T.strat.xp)||{};return Object.keys
    (d) tout reste dans l'esprit du plafond de RODAGE (un style pèse quelques points, jamais un écrasement) ;
    (e) changer un style déjà choisi = un « stage tactique » payé en po (de plus en plus cher si on change souvent) et la maîtrise de la couleur baisse un peu.
    Sans aucun style dans le match, le moteur ne consomme aucun tirage de plus (test_non_regression identique). */
-const SPE_K={on:true,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* 21/12 (lisibilité) : Rodée et Parfaite (avant 40 et 80) */,
+const SPE_K={on:true,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* Rodée 40 et Parfaite 80 */,
   stage:{prix:30,pas:20,baisse:5}, /* stage tactique : 30 po, +20 po par stage déjà fait cette saison et la précédente ; −5 points de maîtrise de la couleur */
   auto:3                           /* un ami absent depuis 3 matchs : l'intendant choisit pour lui (pilote) */};
 const SPE_COUL=['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'];
@@ -3788,7 +3788,7 @@ const PIECES_K={
 };
 const RELIQUES=[
   {k:'casque',nom:'le Casque de Krom',court:'Casque',ico:'⛑', /* 15/12 (Juju) : le Casque est la tête de Krom, première des pièces */
-    don:'Le crâne murmure : avant chaque match, il vous souffle le plan favori de l\'adversaire et le secret d\'un de ses joueurs.',
+    don:'Le Casque murmure : avant chaque match, il vous souffle le plan favori de l\'adversaire et le secret d\'un de ses joueurs.',
     mal:'Cauchemars : chaque nuit, un de vos joueurs l\'entend ricaner et dort mal (−'+PIECES_K.cauchemar+' de forme).'},
   {k:'buste',nom:'le Buste de Krom',court:'Buste',ico:'⛨',
     don:'Le cœur bat encore : une fois par saison, un de vos joueurs qui devait mourir sur le terrain s\'en tire avec une blessure grave.',
