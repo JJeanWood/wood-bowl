@@ -1,8 +1,8 @@
-/* 18/12 (MAJ inter saison 1-2, étape 8) : Krom à six pièces, entraîneur adjoint pour la seconde moitié, ordinateur moins dur contre le bas, terrain doublé.
+/* 18/12 (MAJ inter saison 1-2, étape 8) : Krom à six pièces, entraîneur adjoint pour les 3 derniers amis (21/12), ordinateur moins dur contre le bas, terrain doublé.
    node multijoueur/test_etape8.js [dossier du jeu] */
 const fs=require('fs');const dir=process.argv[2]||'.';
 const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn{completerIntersaison,RELIQUES,attribuerRelique,reveilKrom,migrerKrom,poserAdjoints,adjointActif,retardIA,TERRAIN_K,RATTRAPAGE_K,IA_FAIRPLAY,nouvelleLigue,depouillerDraft,humains,graine,setR:f=>{R=f},plancherDe,classement,courant,entrainer,jouerJournee,G};')();
+  '\nreturn{completerIntersaison,RELIQUES,attribuerRelique,reveilKrom,migrerKrom,poserAdjoints,nbAdjoints,adjointActif,estH,retardIA,TERRAIN_K,RATTRAPAGE_K,IA_FAIRPLAY,nouvelleLigue,depouillerDraft,humains,graine,setR:f=>{R=f},plancherDe,classement,courant,entrainer,jouerJournee,G};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;process.stdout.write('  ✗ '+m+'\n')}else if(process.env.V)process.stdout.write('  ✓ '+m+'\n')};
 const log=console.log;console.log=()=>{};
 ok(E.RELIQUES.length===6&&['casque','buste','brasg','brasd','jambeg','jambed'].every(k=>E.RELIQUES.some(r=>r.k===k)),'six pièces : Casque, Buste, deux Bras, deux Jambes');
@@ -27,9 +27,11 @@ const titres=(L,c,p)=>{L.coupe=L.coupe||{};L.coupe.vainqueur=c.court;L.coupe.vai
 {const L=ligue(10);L.coupe={vainqueur:'Les Invités du Nord',vainqueurNom:'Les Invités du Nord'};delete L.po;E.attribuerRelique(L);ok(L.reliques.liste.length===1,'coupe gagnée hors ligue et pas de playoffs : le Casque seul')}
 /* ancienne sauvegarde : « les Jambes » */
 {const S={teams:[],reliques:{liste:[{k:'jambes',club:0,nom:'X',t:1}],prochaine:5,n:1,reveils:0,log:[]}};E.migrerKrom(S);ok(S.reliques.liste[0].k==='jambeg','ancienne sauvegarde : les Jambes deviennent la Jambe gauche')}
-/* l'entraîneur adjoint : seconde moitié du classement final, progression ×2 */
-{const L=ligue(5);const cl=E.classement(L),n=cl.length;E.poserAdjoints(L);const bas=cl.filter((T,i)=>i+1>n/2&&T.humain),haut=cl.filter((T,i)=>i+1<=n/2&&T.humain);
-  ok(bas.length&&bas.every(T=>T.adjoint===L.saison+1)&&haut.every(T=>!T.adjoint),'adjoint pour les amis de la seconde moitié ('+bas.map(T=>T.court).join(', ')+')');
+/* l'entraîneur adjoint (21/12) : les 3 derniers AMIS du classement final (l'ordinateur ne compte pas), progression ×2 */
+ok([0,1,2,3,4,5,6,7,8,10].map(E.nbAdjoints).join()==='0,0,1,1,2,2,3,3,3,3','nombre d\'adjoints selon le nombre d\'amis : '+[1,2,3,4,5,6,8,10].map(n=>n+'→'+E.nbAdjoints(n)).join(' '));
+{const L=ligue(5);const am=E.classement(L).filter(T=>T.humain);E.poserAdjoints(L);const bas=am.slice(-3),haut=am.slice(0,-3);
+  ok(am.length===6&&bas.every(T=>T.adjoint===L.saison+1)&&haut.every(T=>!T.adjoint),'adjoint pour les 3 derniers amis ('+bas.map(T=>T.court).join(', ')+')');
+  ok(L.teams.filter(T=>!T.humain).every(T=>!T.adjoint),'jamais pour l\'ordinateur');
   ok((L.ligueNews||[]).some(x=>/entraîneur adjoint/.test(x.t)),'la brève de la ligue');
   L.saison++;const T=bas[0];ok(E.adjointActif(T)&&!E.adjointActif(haut[0]||{}),'actif toute la saison suivante');
   /* ×2 : même joueur, même hasard */

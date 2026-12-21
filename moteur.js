@@ -1521,12 +1521,15 @@ function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=
   if(a<=22){const m=T.joueurs.find(x=>x!==p&&!x.mort&&x.blesse===0&&(x.age||0)>=29&&x.poste===p.poste);if(m&&R()<.45){e*=K.parrain;mentor=m.nom}}
   const b=Math.floor(e);let gain=b+(R()<e-b?1:0);
   return{gain:Math.max(0,Math.min(gain,K.max,reste)),mentor:gain>0?mentor:null}}
-/* 18/12 (étape 8, Juju) : le rattrapage. Les amis de la seconde moitié du classement final de la saison précédente progressent DEUX fois plus vite
+/* 18/12 (étape 8, Juju) : le rattrapage. Les derniers amis du classement final de la saison précédente (21/12 : voir nbAdjoints) progressent DEUX fois plus vite
    à l'entraînement pendant toute la saison suivante (« un entraîneur adjoint vient prêter main-forte ») ; les plafonds ne bougent pas. Mesuré :
    labo10/analyse_saison1.md (recommandation 2). */
 const RATTRAPAGE_K={prog:2};
 const adjointActif=T=>!!(T&&_S&&(_S.multi||_S.enLigue)&&((T.adjoint&&T.adjoint===_S.saison)||(Array.isArray(T.pouceAdj)&&T.pouceAdj.includes(_S.saison)))); /* 19/12 : aussi l'adjoint du repreneur (coupDePouce, ligue.js) */
-function poserAdjoints(S){if(!S.multi)return;const cl=classement(S),n=cl.length;cl.forEach((T,i)=>{if(!estH(T))return;if(i+1>n/2){T.adjoint=(S.saison||1)+1;
+/* 21/12 (Juju) : l'adjoint va aux DERNIERS AMIS du classement final (clubs humains seulement, l'ordinateur ne compte plus) : 3 dans une ligue de 6 amis.
+   Autre taille : round(0,45 × nombre d'amis), au moins 1, au plus 3, et jamais tous (2 amis → 1, 3 → 1, 4-5 → 2, 6 et plus → 3). */
+const nbAdjoints=nh=>nh<2?0:Math.min(3,nh-1,Math.max(1,Math.round(.45*nh)));
+function poserAdjoints(S){if(!S.multi)return;const cl=classement(S).filter(estH),n=cl.length,k=nbAdjoints(n);cl.forEach((T,i)=>{if(i>=n-k){T.adjoint=(S.saison||1)+1;
   const t='Un entraîneur adjoint vient prêter main-forte à '+T.court+' pour la saison '+T.adjoint+' : à l\'entraînement, les joueurs progresseront deux fois plus vite. La ligue ne laisse personne au fond du trou.';
   const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)}else delete T.adjoint});
   const L=cl.filter(T=>estH(T)&&T.adjoint===(S.saison||1)+1);if(L.length&&typeof ligueNews==='function')ligueNews(S,'LE COUP DE POUCE DE LA LIGUE : '+L.map(T=>T.court).join(', ')+' reçoi'+(L.length>1?'vent':'t')+' un entraîneur adjoint pour la saison prochaine (progression deux fois plus rapide à l\'entraînement).')}
