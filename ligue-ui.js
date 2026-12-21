@@ -82,7 +82,8 @@ function redessiner(){if((!S&&ecran==='multi')||enClub())rendre()}
 async function recharger(silencieux){
   if(!LG.id)return;
   try{const d=await API.charger(LG.id,LG.uid);const sig=JSON.stringify([d.L.phase,d.L.etape,d.L.echeance,d.L.version,d.clubs,d.mises,d.vue&&d.vue.club&&[d.vue.club.or,d.vue.club.joueurs.length],d.L.etat&&d.L.etat.draft&&d.L.etat.draft.vivier.length,d.vue&&d.vue.club&&d.vue.club.gest&&[d.vue.club.gest.evt&&d.vue.club.gest.evt.titre,d.vue.club.gest.sponsor,d.vue.club.staff,d.vue.club.stade],d.vue&&d.vue.marche&&d.vue.marche.length,d.gaz&&d.gaz.commune&&[d.gaz.commune.saison,d.gaz.commune.jour],d.vue&&d.vue.club&&d.vue.club.joueurs.map(p=>[p.id,p.nom,p.blesse,p.forme])]);
-    const change=sig!==LG.signature;Object.assign(LG,d);LG.signature=sig;if(LG.enVol)LG.ordres=LG.enVol; /* des ordres en cours d'envoi priment sur la copie du serveur */
+    const change=sig!==LG.signature;const attente=LG.envoi&&enClub()?contenuDepuisSolo():null;Object.assign(LG,d);LG.signature=sig;if(LG.enVol)LG.ordres=LG.enVol; /* des ordres en cours d'envoi priment sur la copie du serveur */
+    if(attente)LG.ordres=attente; /* 21/12 : et ceux pas encore partis (350 ms après le dernier geste) aussi : avant, un rafraîchissement tombé juste après un choix (consigne, plan, compo, entraînement) le défaisait à l'écran, puis l'envoyait défait au serveur */
     if(S&&S.enLigue){if(!silencieux||(change&&!LG.envoi&&!LG.enVol))reconstruire()}
     if(!silencieux||(change&&!saisieEnCours()))redessiner();
   }catch(e){if(!silencieux){informer('Oups',String(e.message||e));redessiner()}}
@@ -590,7 +591,7 @@ function construireSolo(){
   const c=g.choix||{},o=LG.ordres;
   E.choix={consigne:(o&&o.consigne)||c.consigne||'normal',tactique:(o&&o.tactique)||c.tactique||'equilibre',pot:!!(o&&o.pot),prime:!!(o&&o.prime),marque:(o&&o.marque)||null,marqueur:(o&&o.marqueur)||null,ordres:Object.assign({},(o&&o.ordres)||{}),coupeRot:!!(o&&o.coupeRot),mt:(o&&o.mt)||c.mt||null,sig:JSON.parse(JSON.stringify((o&&o.sig)||c.sig||{}))}; /* les gestes de la signature (contrats des Ombres…) survivent au rafraîchissement */
   E.danger=Object.assign({},(o&&o.danger)||g.danger||{});
-  E.pronos=(g.pronos||[]).slice(); /* 18/12 : mon registre des pronostics (Club → Le club) */
+  E.regP=registreDe(Object.assign({},g)).slice(); /* 18/12 : mon registre des pronostics (Club → Le club) ; 21/12 : g.regP (avant g.pronos, partagé avec la taverne) */
   E.murmure=g.murmure||null; /* 19/12 : le crâne murmure (don du Casque de Krom) : le serveur ne l'envoie qu'au détenteur */
   E.entrMode=(o&&o.entrMode)||g.entrMode||'conseil';
   E.permanentes=(o&&o.perm!==undefined?o.perm:g.permanentes)||null;if(E.permanentes)E.permanentes=JSON.parse(JSON.stringify(E.permanentes)); /* 18/12 : mes consignes permanentes */
@@ -599,7 +600,7 @@ function construireSolo(){
   E.vest=g.vest?Object.assign({},g.vest):null;if(E.vest&&E.vest.de!==undefined)E.vest.de=perm(E.vest.de);E.vestEcho=g.vestEcho||[];E.barnabus=g.barnabus||[];E.album=g.album||{};E.ambChoix=g.ambChoix||null;E.ambition=g.ambition||null;E.ambBilan=g.ambBilan||null;
   E.brasAnnonce=g.brasAnnonce||null; /* 21/12 : l'annonce du brassard */  E.bienvenue=g.bienvenue||null; /* 19/12 : le mot de bienvenue du repreneur */E.presNon=!!g.presNon;E.presN=g.presN||0;E.president=g.president||null;E.presAvert=g.presAvert||null; /* LABO 10/10 (t3) : le président (encadrement et stade seulement en ligue) */
   E.sponsor=g.sponsor||null;E.offresSponsor=g.offresSponsor||[];E.candidats=g.candidats||{prep:[],chin:[],strat:[]};
-  E.mission=g.mission||null;E.attente=g.attente||null;E.potS=g.potS||null;E.courrierJ=g.courrierJ;E.pacteChaos=g.pacteChaos||null;E.pari=g.pari||null;E.pronos=g.pronos||null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
+  E.mission=g.mission||null;E.attente=g.attente||null;E.potS=g.potS||null;E.courrierJ=g.courrierJ;E.pacteChaos=g.pacteChaos||null;E.pari=g.pari||null;E.pronos=g.pronos&&!Array.isArray(g.pronos)?g.pronos:null;E.devin=g.devin||null;E.parisGain=g.parisGain||0;E.signaux=undefined; /* LABO (13/12) : la mission de rachat */
   E.histOr=g.histOr||[];E.objPres=g.objPres||null;E.plumes=!!g.plumes;E.titres=g.titres||0;E.coupes=g.coupes||0;E.prets=g.prets||null;
   const vus=deuilsVus();E.deuils=(g.deuils||[]).map(d=>Object.assign({},d,{vu:d.vu||d.fun||vus.includes(cleDeuil(d))}));
   E.inter=g.inter?JSON.parse(JSON.stringify(g.inter)):null;
@@ -607,7 +608,7 @@ function construireSolo(){
   const moi=E.teams[0];delete moi.gest;moi.liste=moi.liste||[];
   /* mes ordres déjà envoyés pour cette journée : composition, ordre du banc, entraînement */
   if(o&&Array.isArray(o.titulaires)){
-    const banc=Array.isArray(o.banc)?o.banc:[];const rang=p=>o.titulaires.includes(p.id)?o.titulaires.indexOf(p.id)-100:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
+    const banc=Array.isArray(o.banc)?o.banc:[];const res=Array.isArray(o.reserve)?o.reserve:[];const rang=p=>o.titulaires.includes(p.id)?o.titulaires.indexOf(p.id)-100:banc.indexOf(p.id)>=0?banc.indexOf(p.id):res.indexOf(p.id)>=0?50+res.indexOf(p.id):99; /* 21/12 : la réserve garde son ordre (avant : mêlée à la tribune au rafraîchissement) */
     moi.joueurs.forEach(p=>{p.titulaire=o.titulaires.includes(p.id);delete p.auBanc;if(Array.isArray(o.reserve)){if(!p.titulaire&&o.reserve.includes(p.id))p.reserve=true;else delete p.reserve}if(!p.titulaire&&!p.reserve&&!banc.includes(p.id))p.auBanc=true;if(o.entr&&o.entr[p.id]&&ENTR[o.entr[p.id]])p.entr=o.entr[p.id]});
     moi.joueurs=moi.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0]);moi.ordreLibre=!!o.libre;if(Number.isInteger(o.cap)&&moi.joueurs.some(p=>p.id===o.cap)){if(o.cap!==moi.brassard||!moi.brasChoisi){moi.brassard=o.cap;moi.brasChoisi=true;if(!(moi.brasVus||[]).includes(o.cap))(moi.brasVus=moi.brasVus||[]).push(o.cap)}} /* 21/12 : mon capitaine déjà envoyé */
   }
@@ -628,6 +629,8 @@ function contenuDepuisSolo(){
 function reconstruire(){
   const E=construireSolo();if(!E){if(enClub())sortirClub();return}
   const avantG=S&&S.gazettes?S.gazettes.length+':'+JSON.stringify((S.gazettes[S.gazettes.length-1]||{}).jour):null;
+  /* 21/12 : ce que l'appareil calcule lui-même et que le serveur ne garde pas survit au rafraîchissement (avant : les joueurs proposés en prêt d'urgence changeaient à chaque fois) */
+  if(S&&S.enLigue){const g0=S.prets;if(!E.prets&&g0&&g0.saison===E.saison&&g0.jour===E.jour)E.prets=g0}
   S=courant(E);partieId=null;
   try{if(typeof verifierMedailles==='function')verifierMedailles()}catch(e){} /* 18/12 : les médailles de manager se débloquent aussi en ligue (avant : seulement en solo) */
   const apresG=S.gazettes?S.gazettes.length+':'+JSON.stringify((S.gazettes[S.gazettes.length-1]||{}).jour):null;

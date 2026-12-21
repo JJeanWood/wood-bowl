@@ -2806,7 +2806,7 @@ function tendancesAdv(S,adv,T){const P=onzeDe(adv).tit.filter(p=>!p.temp),cp=com
   /* la formation spéciale que sa composition permet (un ami, comme l'ordinateur, la sort souvent) */
   const sch=schemasPossibles(adv,P,{dom:true,xpEst:maitriseEstimee(S,adv)}); /* 21/12 : variantes ouvertes d'après ce qu'on a vu jouer */if(sch.length){Object.keys(p).forEach(k=>{p[k]*=.45/.55});sch.forEach(k=>{p[k]=.55/sch.length});ind.schema=sch.length}
   /* l'entraîneur de l'ordinateur a une réputation (la gazette la connaît) : contre un genre d'équipe donné, il a ses habitudes. Un ami n'en a pas : seul son jeu parle. */
-  if(!estH(adv)&&adv.coach&&monGenre&&adv.coach.regles&&adv.coach.regles[monGenre]){const h=adv.coach.regles[monGenre].t;if(TACTIQUES[h]){Object.keys(p).forEach(k=>{p[k]*=.55});p[h]=(p[h]||0)+.45;ind.coach=h}
+  if(!estH(adv)&&!adv.enLigueHumain&&adv.coach&&monGenre&&adv.coach.regles&&adv.coach.regles[monGenre]){const h=adv.coach.regles[monGenre].t;if(TACTIQUES[h]){Object.keys(p).forEach(k=>{p[k]*=.55});p[h]=(p[h]||0)+.45;ind.coach=h}
     const al=(S.hist||[]).filter(x=>x.s===S.saison&&((x.d===adv.id&&x.e===T.id)||(x.e===adv.id&&x.d===T.id))).pop();
     if(al){const k=al.d===adv.id?0:1;if(al.sc[k]>=al.sc[1-k]){const t=al.o[k].t;Object.keys(p).forEach(x=>{p[x]*=.6});p[t]=(p[t]||0)+.4;ind.aller={gagne:true,t}}else if(adv.coach.rancunier){const t=contreDe(al.o[1-k].t);Object.keys(p).forEach(x=>{p[x]*=.6});p[t]=(p[t]||0)+.4;ind.aller={gagne:false,t}}}}
   /* le piège du rusé : contrer votre dernier plan */
@@ -3509,7 +3509,7 @@ function parier(S,T,m,choix,mise){const g=G(S,T),jour=S.jour||0;if(S.phase!=='sa
   if(ancien)T.or+=ancien.mise;const cote=cotesMatch(S,jour,m)[choix];T.or-=mise;g.pari={jour,m,choix,mise,cote};return null}
 function annulerPari(S,T){const g=G(S,T);if(g.pari&&g.pari.jour===(S.jour||0)){T.or+=g.pari.mise;g.pari=null;return null}return'Aucun pari en cours.'}
 function pronostiquer(S,T,liste){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pronostic pour l\'instant.';const L={};
-  (S.calendrier[jour]||[]).forEach((M,m)=>{const c=liste&&liste[m];if(['1','N','2'].includes(c)&&M[0]!==T.id&&M[1]!==T.id)L[m]=c});g.pronos={jour,L};return null}
+  (S.calendrier[jour]||[]).forEach((M,m)=>{const c=liste&&liste[m];if(['1','N','2'].includes(c)&&M[0]!==T.id&&M[1]!==T.id)L[m]=c});registreDe(g);g.pronos={jour,L};return null}
 const DECL={chambre:['{moi} va manger {adv} tout cru. Prévenez leur kiné.','J\'ai déjà réservé la taverne pour fêter ça. {adv} peut venir, ils paieront la tournée.','{adv} ? Connais pas. On verra s\'ils existent encore après le match.'],
   respect:['Respect à {adv}. Ce sera un beau match, que le meilleur gagne.','{adv} joue bien au ballon. Il faudra être sérieux.','Grand respect pour {adv}. Mais on vient pour gagner.'],
   mystere:['Je ne dirai rien. Mais regardez bien la douzième minute.','Nous avons préparé quelque chose. Je n\'en dirai pas plus.','Ils croient savoir ce qu\'on va faire. Ils se trompent.']};
@@ -3669,12 +3669,16 @@ function bilanClub(S,moi,x){
 }
 /* 18/12 (ergonomie, étape 4, validé par Juju) : LE REGISTRE DES PRONOSTICS. À chaque match officiel d'un club humain, on note le pourcentage
    victoire / nul / défaite annoncé par la gazette (expliquerMatch, page « Pourquoi ? », celui que lit le coach) et le résultat réel.
-   Solo : G(S,moi).pronos (= S.pronos). Ligue : T.gest.pronos (privé, pour « Club ») + S.registre (tous les clubs humains, pour le commissaire ;
+   Solo : G(S,moi).regP (= S.regP). Ligue : T.gest.regP (privé, pour « Club ») + S.registre (tous les clubs humains, pour le commissaire ;
    vuePour n'en envoie que le tableau agrégé et les 15 derniers matchs). Aucun hasard tiré : les matchs ne changent pas. */
 const REG_TRANCHES=[0,15,30,45,60,75,90,101];
+/* 21/12 : le registre s'appelait g.pronos, comme les pronostics de la taverne ({jour,L}) : l'un écrasait l'autre (registre effacé, puis plus rien
+   de noté ; en ligue, « Oups (g.pronos || []).slice is not a function » à chaque rafraîchissement). Il vit désormais dans g.regP ;
+   un ancien registre rangé dans g.pronos y est déplacé ici, au premier passage. */
+function registreDe(g){if(!g)return[];if(Array.isArray(g.pronos)){g.regP=(Array.isArray(g.regP)?g.regP:[]).concat(g.pronos);delete g.pronos}if(!Array.isArray(g.regP))g.regP=[];return g.regP}
 function noterProno(S,moi,gz,x){const q=gz&&gz.pourquoi;if(!q||x.amical||q.v==null||!q.r)return;const m=x.res,i=m.dom===moi.id?0:1,adv=S.teams[i?m.dom:m.ext];
   const e={c:moi.id,s:S.saison,j:(x.jour|0)+1,v:q.v,n:q.n,d:q.d,r:q.r,sc:[m.score[i],m.score[1-i]],a:adv?adv.court:''};if(x.cup||S.po&&(x.jour|0)>=S.po.debut)e.k=1;
-  const g=G(S,moi);(g.pronos||(g.pronos=[])).push(e);if(g.pronos.length>300)g.pronos.splice(0,g.pronos.length-300);
+  const R0=registreDe(G(S,moi));R0.push(e);if(R0.length>300)R0.splice(0,R0.length-300);
   if(S.multi){(S.registre||(S.registre=[])).push(Object.assign({cl:moi.court},e));if(S.registre.length>1500)S.registre.splice(0,S.registre.length-1500)}}
 /* le tableau : par tranche de pourcentage annoncé, combien de fois c'est vraiment arrivé (victoire, nul, défaite) */
 function registreAgr(L){L=(L||[]).filter(e=>e&&e.r&&e.v!=null);const tr=k=>{const T=REG_TRANCHES.slice(0,-1).map((a,x)=>({a,b:REG_TRANCHES[x+1],n:0,ok:0,somme:0}));L.forEach(e=>{const p=e[k],t=T.find(t=>p>=t.a&&p<t.b);if(t){t.n++;t.somme+=p;if(e.r===k)t.ok++}});return T};

@@ -1863,7 +1863,7 @@ function blocMarqueur(moi,c){const T=onzeDe(moi).tit.filter(p=>!p.temp),auto=mar
     +T.slice().sort((a,b)=>q(b)-q(a)).map(p=>'<option value="'+p.id+'"'+(c.marqueur===p.id?' selected':'')+'>'+esc(p.nom)+' · '+p.poste.toLowerCase()+' · marquage '+(q(p)>=110?'excellent':q(p)>=95?'bon':q(p)>=80?'moyen':'faible')+'</option>').join('')+'</select></label>'+'<p class="note" style="margin:4px 0 0">Un cogneur cogne la star qu\'il marque (il peut la blesser, et prend plus de cartons). Un pilier la colle (le marquage le plus fort) et charge moins. Les autres la gênent un peu.</p>'}
 /* 18/12 (ergonomie, étape 3) : les « nouvelles » du match (pastilles), fabriquées une fois pour l'écran et pour la boîte aux lettres */
 function nouvellesDuMatch(moi,adv,garderAlertes){PASTILLES=[];try{const a=alertesVestiaire();if(garderAlertes)garderAlertes(a);if(adv){pas('rancune','rancune','Comptes à régler',false,blocRancunes(moi,adv));pas('defiH','epees','Défi d\'honneur',!!(S.defiH&&S.defiH.etat==='propose'&&defiHonneur()),blocDefiHonneur(adv));if(typeof blocRevanche==='function')pas('revanche','rancune','Match de revanche',false,blocRevanche(moi,adv));{pas('coupe','epees','Match de coupe juste après',true,encartCoupe());pas('taverne','chope','La taverne',false,blocTaverne().replace('<details class="panneau taverne"','<details open class="panneau taverne"'))} /* LABO (15/12) : coupe et taverne rangées dans les nouvelles */}}finally{}const P=PASTILLES;PASTILLES=null;return P}
-function ongletMatch(){coachDefaut();astuceBas='';if(mUI.plan&&mUI.etape!=='plan')mUI.etape='plan';try{const gc=((tuto>=0?(tutoListe()[tuto]||{}):(guideActif()||{})).cible)||'';if(/m-roue/.test(gc))mUI.etape='plan';else if(/m-cons/.test(gc))mUI.etape='cons'}catch(e){} /* le guide et la visite ouvrent l'étape qu'ils montrent */const moi=moiT();const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0); /* LABO 10/10 (t2) : au tout premier match, l'onglet ne montre que l'essentiel (le reste arrive après) */let h=(blocNouveau()||blocNotion())+blocMission()+(S.saison===1&&!(S.jour||0)&&!S.decouverte?blocPhilo():'')+blocOffresClub()+'';const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
+function ongletMatch(){coachDefaut();astuceBas='';try{const gc=((tuto>=0?(tutoListe()[tuto]||{}):(guideActif()||{})).cible)||'';if(gc!==mUI.gc){mUI.gc=gc;if(/m-roue/.test(gc)){mUI.etape='plan';mUI.plan=true}else if(/m-cons/.test(gc)){mUI.etape='cons';mUI.plan=false}}}catch(e){} /* 21/12 : le guide ouvre l'étape qu'il montre UNE fois (avant : à chaque rendu, impossible d'en ouvrir une autre) */ /* le guide et la visite ouvrent l'étape qu'ils montrent */const moi=moiT();const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0); /* LABO 10/10 (t2) : au tout premier match, l'onglet ne montre que l'essentiel (le reste arrive après) */let h=(blocNouveau()||blocNotion())+blocMission()+(S.saison===1&&!(S.jour||0)&&!S.decouverte?blocPhilo():'')+blocOffresClub()+'';const{adv,dom}=prochainMatch(S);const rang=rangDe(S,adv.id);
   const c=S.choix;const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S);const r=S.rapport;const cible=onzeDe(adv).tit;
   /* LABO : onglet Match compact. Les nouvelles, rebondissements et décisions deviennent des pastilles ; une seule s'affiche à la fois. */
   let alertes='';const P0=nouvellesDuMatch(moi,adv,x=>{alertes=x});const P=debut?[]:P0; /* 18/12 (ergonomie, étape 3) : les nouvelles vont dans la boîte aux lettres */
@@ -3218,7 +3218,7 @@ function ongletLeClub(moi){
   h+=repertoireHTML(moi); /* 21/12 : mes plans les plus maîtrisés */
   {const L=S.reliques?reliquesDe(S,moi.id):[];if(L.length)h+='<section class="bloc"><h2>Vos reliques de Krom</h2><div class="panneau">'+piecesDonsHTML(L)+'<p class="note">Un club qui vous bat en match officiel vous prend la plus récente.</p></div></section>'}
   h+='<section class="bloc"><h2>Souvenirs</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="album">Album <small>'+VG.filter(v=>v.a).length+' / '+VG.length+'</small></button></div>'
-    +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=G(S,moi).pronos||[];return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
+    +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=registreDe(G(S,moi));return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
   if(!S.multi&&!S.enLigue)h+='<section class="bloc"><h2>Défi entre amis</h2><div class="panneau">'+pli('defi','Match amical contre un ami',vueDefi()+livreHTML())+'</div></section>';
   return h}
 /* LABO 10/10 (t3) : « Le président s'impatiente » (moteur : PRESIDENT, presidentInvestit). Trois réglages, par club :
@@ -3456,12 +3456,43 @@ const ONGLETS=[['vestiaire','Vestiaire'],['gazette','Gazette'],['ligue','Ligue']
 /* LABO : si un écran plante, on l'affiche au lieu de rester bloqué en silence */
 function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font:14px sans-serif';d.textContent='Oups, un bug ('+ou+') : '+(e&&e.message||e)+'. Fais une capture et envoie-la à Juju.';document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}catch(_){}}
 /* 17/12 (Juju) : les volets ouverts ou fermés à la main restent dans cet état quand l'écran se redessine (actualisation de la ligue toutes les 20 s, action…) */
-const VOLETS=new Map();const cleVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').trim().slice(0,30);return(d.className||'')+'|'+t};
+/* 21/12 (Juju : « quand on clique sur un volet, il se referme derrière ») — l'état de l'écran survit à chaque rendre() :
+   - VOLETS : chaque <details> ouvert ou fermé à la main garde son état, par clé (écran ou fenêtre + titre du volet + rang parmi les volets de même titre :
+     avant, deux volets de même titre, comme les « Ce qu'elle fait » de l'album, s'ouvraient ensemble) ;
+   - le défilement de la page et des fenêtres (fiche, guide, courrier…) est remis où il était (avant : il sautait en haut, ou remontait parce que
+     la page raccourcissait le temps de rouvrir les volets) ; un défilement voulu par le code (window.scrollTo, scrollIntoView) passe toujours ;
+   - SAISIES : un texte tapé mais pas encore validé (nom, lettre, code…) survit, et le champ garde le curseur ;
+   - un rendu qui tombe PENDANT un appui (rafraîchissement de la ligue, direct, minuterie) attend que le doigt se lève : sinon le bouton
+     touché était remplacé sous le doigt et le toucher était « mangé ». */
+const VOLETS=new Map();
+const ctxVolet=d=>{const r=d.closest('#app>*');if(!r)return'?';if(r.classList.contains('vue'))return S?'v:'+vue+':'+(sous[vue]||''):'m:'+(window.LG?LG.ecran+':'+LG.onglet:ecran);return'o:'+String(r.className).split(' ').slice(0,2).join('.')};
+const baseVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);return ctxVolet(d)+'|'+(d.className||'')+'|'+t};
+function clesVolets(){const n={},M=new Map();document.querySelectorAll('#app details').forEach(d=>{const b=baseVolet(d);if(!b)return;n[b]=(n[b]||0)+1;M.set(d,b+'#'+n[b])});return M}
 document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.tagName==='DETAILS')sm.parentElement._user=1},true);
-document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=cleVolet(d);if(k)VOLETS.set(k,d.open)},true);
-function rendre(){const cv=document.querySelector('.courrier-voile'),cy=cv?cv.scrollTop:0;try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
-  if(cy){const c2=document.querySelector('.courrier-voile');if(c2)c2.scrollTop=cy}
-  try{if(VOLETS.size)document.querySelectorAll('#app details').forEach(d=>{const k=cleVolet(d);if(k&&VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}catch(e){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=clesVolets().get(d);if(k)VOLETS.set(k,d.open)},true);
+const DEFIL={voulu:0};try{const sT=window.scrollTo.bind(window),sI=Element.prototype.scrollIntoView;window.scrollTo=function(){DEFIL.voulu++;return sT.apply(null,arguments)};Element.prototype.scrollIntoView=function(){DEFIL.voulu++;return sI.apply(this,arguments)}}catch(e){}
+const SAISIES=new Map();const cleSaisie=e=>e.id?'#'+e.id:e.dataset&&(e.dataset.mise||e.dataset.champ||e.dataset.cs||e.dataset.hap||e.dataset.sup||e.dataset.ech)?['mise','champ','cs','hap','sup','ech'].map(k=>e.dataset[k]!==undefined?k+'='+e.dataset[k]:'').join(','):null;
+const estSaisie=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&/^(text|number|search|)$/.test(e.type||'')))&&!e.readOnly;
+document.addEventListener('input',e=>{const t=e.target;if(!estSaisie(t)||!t.closest('#app'))return;const k=cleSaisie(t);if(k)SAISIES.set(k,{v:t.value,base:t.defaultValue})},true);
+/* un bouton d'action vide les saisies de son bloc (la lettre envoyée, le nom validé ne reviennent pas) */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act],[data-l]');if(!b||!SAISIES.size)return;const z=b.closest('details,section,.fiche,.panneau,.lg-carte')||b.parentElement;if(!z)return;z.querySelectorAll('input,textarea').forEach(i=>{const k=cleSaisie(i);if(k)SAISIES.delete(k)})},true);
+const POINTE={bas:0,attente:false};
+document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)POINTE.bas=Date.now()},true);
+{const leve=()=>{POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};document.addEventListener('pointerup',leve,true);document.addEventListener('pointercancel',leve,true)}
+function rendre(){
+  if(POINTE.bas&&Date.now()-POINTE.bas<1500){POINTE.attente=true;return} /* le doigt est posé : on redessine dès qu'il se lève */
+  POINTE.attente=false;
+  const app=document.getElementById('app'),y0=window.scrollY,ecr=S?vue+':'+(sous[vue]||''):'m',defils=[];
+  try{if(app){const k=[...app.children],i=k.findIndex(e=>e.tagName==='NAV');(i>=0?k.slice(i+1):[]).forEach(r=>{[r,...r.querySelectorAll('*')].forEach(e=>{if(e.scrollTop>0&&!e.classList.contains('direct-fil'))defils.push([String(e.className),e.scrollTop])})})}}catch(e){}
+  const ae=document.activeElement,foc=estSaisie(ae)&&ae.closest('#app')?{k:cleSaisie(ae),a:ae.selectionStart,b:ae.selectionEnd}:null;
+  const v0=DEFIL.voulu;
+  try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+  try{if(VOLETS.size){clesVolets().forEach((k,d)=>{if(VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}}catch(e){}
+  try{if(SAISIES.size)document.querySelectorAll('#app input,#app textarea').forEach(i=>{const k=cleSaisie(i),m=k&&SAISIES.get(k);if(!m)return;if(i.defaultValue!==m.base){SAISIES.delete(k);return}if(i.value!==m.v)i.value=m.v})}catch(e){}
+  try{if(foc&&foc.k){const n=[...document.querySelectorAll('#app input,#app textarea')].find(i=>cleSaisie(i)===foc.k);if(n&&document.activeElement!==n){n.focus({preventScroll:true});try{n.setSelectionRange(foc.a,foc.b)}catch(e){}}}}catch(e){}
+  try{const vu={};defils.forEach(([c,y])=>{vu[c]=(vu[c]||0);const L=[...document.querySelectorAll('#app *')].filter(e=>String(e.className)===c);const e=L[vu[c]++];if(e&&!e.scrollTop)e.scrollTop=y})}catch(e){}
+  if(DEFIL.voulu===v0&&Math.abs(window.scrollY-y0)>1&&(S?vue+':'+(sous[vue]||''):'m')===ecr){DEFIL.voulu--;window.scrollTo(0,y0)}
+}
 /* LABO : les chiffres qui roulent. Quand la caisse change, le nombre défile de l'ancienne valeur à la nouvelle (vert si ça monte, rouge si ça baisse). */
 const rouleVals={};let rouleAnims={};
 function rouler(){document.querySelectorAll('[data-roule]').forEach(el=>{const k=el.dataset.roule,v=+el.dataset.v,a=rouleVals[k];rouleVals[k]=v;
@@ -3799,7 +3830,7 @@ function action0(b,ev){
     case'fermerCourrier':fermerCourrier();break;
     case'mainFam':mUI.fam=v;mUI.dqX=null;break;
     case'preparer':vue='vestiaire';sous.vestiaire='match';window.scrollTo(0,0);Son.ambiance&&Son.ambiance('vestiaire');break;
-    case'mAdv':mUI.etape=mUI.etape==='ordres'?null:'ordres';mUI.adv=mUI.etape==='ordres';if(!mUI.adv)mUI.ord=null;break;
+    case'mAdv':mUI.etape=mUI.etape==='ordres'?null:'ordres';mUI.adv=mUI.etape==='ordres';mUI.plan=false;if(!mUI.adv)mUI.ord=null;break;
     case'mAutres':mUI.autres=!mUI.autres;break;
     case'roueC':if(dqMain){const k=dqMain;dqMain=null;if(FAM_K(k)===v){setPreset(v,k);const R=rangement(v);if(jouable(k,R)){S.choix.tactique=k;mission.plan=true;S.coachAuto=false}noeudFlash=v;Son.jouer('enclenche');vibrer(25);setTimeout(flashNoeud,30)}else{informer('Pas dans ce rond','« '+esc((TACTIQUES[k]||SCHEMAS[k]).nom)+' » se range dans le rond '+(FAM_K(k)==='centre'?'du centre':esc(COUL[FAM_K(k)].nom))+' de la roue.')}break}
       {const R=rangement(v),pk=presetDe(v),k=jouable(pk,R)?pk:R.base,cur=S.choix.tactique||'equilibre';
