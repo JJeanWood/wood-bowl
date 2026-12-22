@@ -1,301 +1,301 @@
-# ctx_ouvre : 672 combinaisons possibles, 300 écrites ici
+# ctx_ouvre : 640 combinaisons possibles, 300 écrites ici
 Les Guiboles frappent d'entrée (2-1), et Groslard doit déjà courir derrière le score.
 Groslard brise la glace : 2-1, et un supporter de Groslard lance son chapeau, puis court le rechercher.
-Les Gros Bras allume la première mèche : 2-1, et les mouchoirs s'agitent en tribune.
-La Horde sort du bois : 2-1, et le chroniqueur renverse son encrier.
-Orques de Fange brise la glace : 2-1, et la tribune s'embrase.
+Les Gros Bras fait sauter le verrou : 2-1, et les mouchoirs s'agitent en tribune.
+La Horde dégaine d'abord : 2-1, et le chroniqueur renverse son encrier.
+Orques de Fange sort du bois : 2-1, et la tribune s'embrase.
 Premier sang pour les Guiboles : 2-1, et la tribune s'embrase.
 Premier sang pour Groslard : 2-1, et les supporters des Gros Bras font semblant de ne pas avoir vu.
-Les Gros Bras plante le premier drapeau : 2-1, il était temps.
+Les Gros Bras tire la première flèche : 2-1, il était temps.
 La Horde ouvre le score : 2-1, et les cornemuses repartent de plus belle.
-Orques de Fange ouvre la marque : 2-1, et le stade gronde comme une forge.
+Orques de Fange fait parler la poudre : 2-1, et le stade gronde comme une forge.
 Les Guiboles allument la première mèche : 2-1, déjà.
 Groslard allume la première mèche : 2-1, et un tambour se met à battre.
-Les Gros Bras ouvre la marque : 2-1, premier coup de tonnerre.
+Les Gros Bras fait parler la poudre : 2-1, premier coup de tonnerre.
 La Horde fait sauter le verrou : 2-1, et le chroniqueur renverse son encrier.
-Orques de Fange ouvre la marque : 2-1, ce qui réveille même l'arbitre.
+Orques de Fange fait parler la poudre : 2-1, ce qui réveille même l'arbitre.
 Les Guiboles lancent les hostilités au tableau : 2-1, et le chroniqueur renverse son encrier.
-Groslard frappe le premier : 2-1, et le premier pari de la journée tombe dans la bonne poche.
+Groslard frappe d'abord : 2-1, et le premier pari de la journée tombe dans la bonne poche.
 Les Gros Bras frappe d'entrée : 2-1, il était temps.
 La Horde ouvre la marque (2-1) : le ton est donné.
-Orques de Fange se montre le premier : 2-1, premier coup de tonnerre.
+Orques de Fange donne le premier coup de pioche : 2-1, premier coup de tonnerre.
 Premier but du match pour les Guiboles : 2-1, premier coup de tonnerre.
-Groslard allume la première mèche : 2-1, et le banc de Groslard saute de joie, tabourets compris.
-Les Gros Bras frappe le premier : 2-1, et les mouchoirs s'agitent en tribune.
+Groslard fait sauter le verrou : 2-1, et le banc de Groslard saute de joie, tabourets compris.
+Les Gros Bras frappe d'abord : 2-1, et les mouchoirs s'agitent en tribune.
 La Horde fait parler la poudre : 2-1, premier coup de tonnerre.
-Orques de Fange donne le premier coup de pioche : 2-1, et les supporters des Guiboles font semblant de ne pas avoir vu.
-Les Guiboles frappent le premier : 2-1, et les corbeaux s'envolent du toit de la tribune.
+Orques de Fange ouvre la marque : 2-1, et les supporters des Guiboles font semblant de ne pas avoir vu.
+Les Guiboles frappent d'abord : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Groslard fait sauter le verrou : 2-1.
-Les Gros Bras plante le premier drapeau : 2-1, enfin quelque chose à raconter.
-La Horde brise la glace : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
+Les Gros Bras tire la première flèche : 2-1, enfin quelque chose à raconter.
+La Horde sort du bois : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
 Orques de Fange ouvre le score : 2-1, premier coup de tonnerre.
 Les Guiboles prennent les devants : 2-1, et les cornemuses repartent de plus belle.
-Groslard fait sauter le verrou : 2-1.
-Les Gros Bras trouve la faille la première : 2-1, et La Horde n'a rien vu venir.
-La Horde dégaine le premier : 2-1, sous les cris d'une tribune qui n'attendait que ça.
-Orques de Fange donne le premier coup de pioche : 2-1, et le premier pari de la journée tombe dans la bonne poche.
+Groslard débloque la situation : 2-1.
+Les Gros Bras allume la première mèche : 2-1, et La Horde n'a rien vu venir.
+La Horde dégaine d'abord : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+Orques de Fange ouvre la marque : 2-1, et le premier pari de la journée tombe dans la bonne poche.
 Les Guiboles sortent du bois : 2-1, de quoi réchauffer les pieds gelés du public.
 Groslard frappe d'entrée : 2-1, et la tribune s'embrase.
-Les Gros Bras dégaine le premier : 2-1, et les mouchoirs s'agitent en tribune.
-La Horde trouve la faille la première : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+Premier but du match pour Les Gros Bras : 2-1, et les mouchoirs s'agitent en tribune.
+La Horde trouve enfin la faille : 2-1, sous les cris d'une tribune qui n'attendait que ça.
 Premier sang pour Orques de Fange : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Les Guiboles font parler la poudre : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Groslard dégaine le premier : 2-1, et les corbeaux s'envolent du toit de la tribune.
+Les Guiboles plantent le premier drapeau : 2-1, et le premier pari de la journée tombe dans la bonne poche.
+Premier but du match pour Groslard : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Premier but du match pour Les Gros Bras : 2-1, enfin quelque chose à raconter.
-La Horde sort du bois : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
+La Horde dégaine d'abord : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
 Orques de Fange lance les hostilités au tableau : 2-1, et les tribunes sortent de leur sieste.
 Les Guiboles font parler la poudre : 2-1, premier coup de tonnerre.
-Groslard tire la première flèche (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
+Groslard brise la glace (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
 Les Gros Bras fait sauter le verrou : 2-1, au grand soulagement des parieurs.
 La Horde brise la glace (2-1) : le ton est donné.
 Orques de Fange tire la première flèche : 2-1, sous les cris d'une tribune qui n'attendait que ça.
-Les Guiboles dégainent le premier : 2-1, il était temps.
+Premier but du match pour les Guiboles : 2-1, il était temps.
 Groslard frappe d'entrée : 2-1, il était temps.
-Les Gros Bras tire la première flèche : 2-1, et la tribune s'embrase.
+Les Gros Bras brise la glace : 2-1, et la tribune s'embrase.
 Le tableau s'anime pour La Horde : 2-1, et ça ne fait que commencer.
-Orques de Fange fait sauter le verrou : 2-1, et les Guiboles n'a rien vu venir.
-Les Guiboles dégainent le premier : 2-1, et l'entraîneur de Groslard griffonne nerveusement sur son ardoise.
-Groslard fait sauter le verrou : 2-1, enfin quelque chose à raconter.
-Les Gros Bras tire la première flèche : 2-1, sous les cris d'une tribune qui n'attendait que ça.
-Premier sang pour La Horde : 2-1, il était temps.
-Orques de Fange donne le premier coup de pioche : 2-1, et les tribunes sortent de leur sieste.
+Orques de Fange débloque la situation : 2-1, et les Guiboles n'ont rien vu venir.
+Premier but du match pour les Guiboles : 2-1, et l'entraîneur de Groslard griffonne nerveusement sur son ardoise.
+Groslard débloque la situation : 2-1, enfin quelque chose à raconter.
+Les Gros Bras brise la glace : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+La Horde ouvre le score : 2-1, il était temps.
+Orques de Fange ouvre la marque : 2-1, et les tribunes sortent de leur sieste.
 Les Guiboles débloquent la situation : 2-1, et la tribune s'embrase.
-Groslard donne le premier coup de pioche : 2-1, et un tambour se met à battre.
-Les Gros Bras ouvre la marque : 2-1, enfin quelque chose à raconter.
+Groslard ouvre la marque : 2-1, et un tambour se met à battre.
+Les Gros Bras fait parler la poudre : 2-1, enfin quelque chose à raconter.
 La Horde prend les devants : 2-1, et le chroniqueur renverse son encrier.
 Premier sang pour Orques de Fange : 2-1, et la tribune s'embrase.
-Les Guiboles tirent la première flèche : 2-1, et le chroniqueur renverse son encrier.
+Les Guiboles brisent la glace : 2-1, et le chroniqueur renverse son encrier.
 Groslard lance les hostilités au tableau : 2-1, et ça ne fait que commencer.
-Les Gros Bras fait parler la poudre : 2-1, et la buvette se vide d'un coup.
+Les Gros Bras plante le premier drapeau : 2-1, et la buvette se vide d'un coup.
 La Horde frappe d'entrée : 2-1, au grand soulagement des parieurs.
-Orques de Fange frappe d'entrée : 2-1, et le match commence enfin pour de vrai.
+Orques de Fange lance les hostilités au tableau : 2-1, et le match commence enfin pour de vrai.
 Les Guiboles prennent les devants (2-1), et Groslard doit déjà courir derrière le score.
-Premier but du match pour Groslard : 2-1, et le public se réveille.
-Les Gros Bras plante le premier drapeau : 2-1.
-La Horde frappe le premier : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
+Groslard trouve enfin la faille : 2-1, et le public se réveille.
+Les Gros Bras tire la première flèche : 2-1.
+La Horde frappe d'abord : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
 Premier but du match pour Orques de Fange : 2-1, et les mouchoirs s'agitent en tribune.
-Les Guiboles sortent du bois : 2-1, et le banc des Guiboles saute de joie, tabourets compris.
-Groslard dégaine le premier : 2-1, et les corbeaux s'envolent du toit de la tribune.
-Les Gros Bras débloque la situation : 2-1, et les tribunes sortent de leur sieste.
-La Horde donne le premier coup de pioche : 2-1, au grand soulagement des parieurs.
-Orques de Fange trouve la faille la première : 2-1, et ça ne fait que commencer.
+Les Guiboles dégainent d'abord : 2-1, et le banc des Guiboles saute de joie, tabourets compris.
+Premier but du match pour Groslard : 2-1, et les corbeaux s'envolent du toit de la tribune.
+Les Gros Bras prend les devants : 2-1, et les tribunes sortent de leur sieste.
+La Horde ouvre la marque : 2-1, au grand soulagement des parieurs.
+Orques de Fange trouve enfin la faille : 2-1, et ça ne fait que commencer.
 Les Guiboles lancent les hostilités au tableau : 2-1, et la tribune s'embrase.
 Groslard lance les hostilités au tableau : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Les Gros Bras prend les devants : 2-1, et La Horde n'a rien vu venir.
-La Horde dégaine le premier : 2-1, et ça ne fait que commencer.
-Orques de Fange se montre le premier : 2-1, et un supporter d'Orques de Fange lance son chapeau, puis court le rechercher.
+La Horde dégaine d'abord : 2-1, et ça ne fait que commencer.
+Orques de Fange donne le premier coup de pioche : 2-1, et un supporter d'Orques de Fange lance son chapeau, puis court le rechercher.
 Les Guiboles frappent d'entrée : 2-1, et le public se réveille.
-Groslard frappe le premier : 2-1, ce qui réveille même l'arbitre.
-Les Gros Bras allume la première mèche : 2-1, au grand soulagement des parieurs.
-Le tableau s'anime pour La Horde : 2-1, et le match commence enfin pour de vrai.
+Groslard frappe d'abord : 2-1, ce qui réveille même l'arbitre.
+Les Gros Bras fait sauter le verrou : 2-1, au grand soulagement des parieurs.
+La Horde frappe d'abord : 2-1, et le match commence enfin pour de vrai.
 Orques de Fange débloque la situation : 2-1, il était temps.
 Les Guiboles ouvrent le score : 2-1, et ça ne fait que commencer.
 Groslard allume la première mèche : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Les Gros Bras prend les devants : 2-1, il était temps.
 Premier but du match pour La Horde : 2-1, et un tambour se met à battre.
 Orques de Fange débloque la situation : 2-1, et les tribunes sortent de leur sieste.
-Les Guiboles allument la première mèche : 2-1, et un tambour se met à battre.
-Groslard donne le premier coup de pioche : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+Les Guiboles font sauter le verrou : 2-1, et un tambour se met à battre.
+Groslard ouvre la marque : 2-1, sous les cris d'une tribune qui n'attendait que ça.
 Les Gros Bras prend les devants : 2-1, et ça ne fait que commencer.
 La Horde tire la première flèche : 2-1, et le public se réveille.
-Orques de Fange fait parler la poudre : 2-1, et le public se réveille.
-Les Guiboles plantent le premier drapeau : 2-1, au grand soulagement des parieurs.
-Groslard ouvre la marque (2-1) : le ton est donné.
-Les Gros Bras dégaine le premier (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
-La Horde brise la glace : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
+Orques de Fange plante le premier drapeau : 2-1, et le public se réveille.
+Les Guiboles tirent la première flèche : 2-1, au grand soulagement des parieurs.
+Groslard fait parler la poudre (2-1) : le ton est donné.
+Premier but du match pour Les Gros Bras (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
+La Horde sort du bois : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
 Orques de Fange sort du bois : 2-1, et le stade gronde comme une forge.
-Les Guiboles ouvrent la marque : 2-1, et l'entraîneur de Groslard griffonne nerveusement sur son ardoise.
+Les Guiboles font parler la poudre : 2-1, et l'entraîneur de Groslard griffonne nerveusement sur son ardoise.
 Groslard ouvre le score : 2-1, et un supporter de Groslard lance son chapeau, puis court le rechercher.
-Les Gros Bras allume la première mèche : 2-1, et le chroniqueur renverse son encrier.
-La Horde fait parler la poudre : 2-1, au grand soulagement des parieurs.
+Les Gros Bras fait sauter le verrou : 2-1, et le chroniqueur renverse son encrier.
+La Horde plante le premier drapeau : 2-1, au grand soulagement des parieurs.
 Orques de Fange tire la première flèche : 2-1, et les mouchoirs s'agitent en tribune.
-Les Guiboles tirent la première flèche : 2-1.
+Les Guiboles brisent la glace : 2-1.
 Groslard frappe d'entrée (2-1) : le vendeur de saucisses en lâche sa pince.
 Les Gros Bras plante le premier drapeau : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
 Premier sang pour La Horde : 2-1, et les supporters d'Orques de Fange font semblant de ne pas avoir vu.
 Premier sang pour Orques de Fange : 2-1.
-Les Guiboles brisent la glace : 2-1, et le premier pari de la journée tombe dans la bonne poche.
+Les Guiboles sortent du bois : 2-1, et le premier pari de la journée tombe dans la bonne poche.
 Le tableau s'anime pour Groslard : 2-1, et les tribunes sortent de leur sieste.
-Les Gros Bras frappe le premier : 2-1, enfin quelque chose à raconter.
-La Horde tire la première flèche (2-1), et Orques de Fange doit déjà courir derrière le score.
-Orques de Fange trouve la faille la première : 2-1, et les mouchoirs s'agitent en tribune.
+Les Gros Bras frappe d'abord : 2-1, enfin quelque chose à raconter.
+La Horde brise la glace (2-1), et Orques de Fange doit déjà courir derrière le score.
+Orques de Fange trouve enfin la faille : 2-1, et les mouchoirs s'agitent en tribune.
 Premier sang pour les Guiboles : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
 Premier sang pour Groslard (2-1) : le ton est donné.
 Les Gros Bras ouvre le score : 2-1, et ça ne fait que commencer.
-La Horde fait parler la poudre : 2-1, et les cornemuses repartent de plus belle.
+La Horde plante le premier drapeau : 2-1, et les cornemuses repartent de plus belle.
 Orques de Fange frappe d'entrée : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Les Guiboles sortent du bois : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Groslard donne le premier coup de pioche : 2-1, de quoi réchauffer les pieds gelés du public.
+Groslard ouvre la marque : 2-1, de quoi réchauffer les pieds gelés du public.
 Premier sang pour Les Gros Bras : 2-1, et le match commence enfin pour de vrai.
 La Horde prend les devants : 2-1, sous les cris d'une tribune qui n'attendait que ça.
-Orques de Fange ouvre la marque : 2-1.
-Les Guiboles tirent la première flèche : 2-1, et le chroniqueur renverse son encrier.
+Orques de Fange fait parler la poudre : 2-1.
+Les Guiboles brisent la glace : 2-1, et le chroniqueur renverse son encrier.
 Premier but du match pour Groslard : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
-Les Gros Bras dégaine le premier : 2-1, et les supporters de la Horde font semblant de ne pas avoir vu.
-La Horde dégaine le premier : 2-1, et les mouchoirs s'agitent en tribune.
+Premier but du match pour Les Gros Bras : 2-1, et les supporters de la Horde font semblant de ne pas avoir vu.
+Premier but du match pour La Horde : 2-1, et les mouchoirs s'agitent en tribune.
 Orques de Fange frappe d'entrée : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
 Les Guiboles frappent d'entrée : 2-1, et le stade gronde comme une forge.
 Groslard fait sauter le verrou : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Les Gros Bras lance les hostilités au tableau : 2-1, de quoi réchauffer les pieds gelés du public.
-La Horde donne le premier coup de pioche : 2-1, ce qui réveille même l'arbitre.
-Orques de Fange débloque la situation : 2-1, et la tribune s'embrase.
+La Horde ouvre la marque : 2-1, ce qui réveille même l'arbitre.
+Orques de Fange prend les devants : 2-1, et la tribune s'embrase.
 Les Guiboles lancent les hostilités au tableau : 2-1, et le match commence enfin pour de vrai.
-Groslard plante le premier drapeau : 2-1, de quoi réchauffer les pieds gelés du public.
-Les Gros Bras frappe le premier : 2-1, et ça ne fait que commencer.
+Groslard tire la première flèche : 2-1, de quoi réchauffer les pieds gelés du public.
+Les Gros Bras frappe d'abord : 2-1, et ça ne fait que commencer.
 La Horde débloque la situation (2-1), et Orques de Fange doit déjà courir derrière le score.
-Orques de Fange débloque la situation : 2-1, premier coup de tonnerre.
+Orques de Fange prend les devants : 2-1, premier coup de tonnerre.
 Les Guiboles frappent d'entrée : 2-1, au grand soulagement des parieurs.
-Groslard trouve la faille la première : 2-1, au grand soulagement des parieurs.
+Groslard trouve enfin la faille : 2-1, au grand soulagement des parieurs.
 Les Gros Bras lance les hostilités au tableau : 2-1.
 La Horde fait sauter le verrou : 2-1, et l'entraîneur d'Orques de Fange griffonne nerveusement sur son ardoise.
 Orques de Fange ouvre le score : 2-1, et le match commence enfin pour de vrai.
 Les Guiboles lancent les hostilités au tableau : 2-1, et le chroniqueur renverse son encrier.
-Groslard allume la première mèche (2-1) : le ton est donné.
+Groslard fait sauter le verrou (2-1) : le ton est donné.
 Les Gros Bras frappe d'entrée : 2-1, et le stade gronde comme une forge.
 La Horde prend les devants : 2-1, et Orques de Fange n'a rien vu venir.
 Orques de Fange fait sauter le verrou (2-1) : le ton est donné.
-Les Guiboles se montrent le premier : 2-1, et le public se réveille.
+Les Guiboles donnent le premier coup de pioche : 2-1, et le public se réveille.
 Groslard fait parler la poudre (2-1), et Les Gros Bras doit déjà courir derrière le score.
 Les Gros Bras fait sauter le verrou (2-1) : le vendeur de saucisses en lâche sa pince.
-La Horde se montre le premier (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
+La Horde donne le premier coup de pioche (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
 Le tableau s'anime pour Orques de Fange : 2-1, et les tribunes sortent de leur sieste.
-Les Guiboles ouvrent la marque : 2-1, et les cornemuses repartent de plus belle.
+Les Guiboles font parler la poudre : 2-1, et les cornemuses repartent de plus belle.
 Groslard frappe d'entrée : 2-1, et le banc de Groslard saute de joie, tabourets compris.
 Le tableau s'anime pour Les Gros Bras : 2-1, de quoi réchauffer les pieds gelés du public.
-La Horde dégaine le premier : 2-1, et les mouchoirs s'agitent en tribune.
+Premier but du match pour La Horde : 2-1, et les mouchoirs s'agitent en tribune.
 Orques de Fange plante le premier drapeau : 2-1, et le match commence enfin pour de vrai.
-Les Guiboles font parler la poudre : 2-1, et un tambour se met à battre.
-Groslard fait sauter le verrou (2-1) : le vendeur de saucisses en lâche sa pince.
+Les Guiboles plantent le premier drapeau : 2-1, et un tambour se met à battre.
+Groslard débloque la situation (2-1) : le vendeur de saucisses en lâche sa pince.
 Premier sang pour Les Gros Bras : 2-1, premier coup de tonnerre.
-La Horde fait parler la poudre : 2-1, premier coup de tonnerre.
-Orques de Fange tire la première flèche : 2-1, et un tambour se met à battre.
+La Horde plante le premier drapeau : 2-1, premier coup de tonnerre.
+Orques de Fange brise la glace : 2-1, et un tambour se met à battre.
 Premier sang pour les Guiboles (2-1) : le vendeur de saucisses en lâche sa pince.
-Groslard dégaine le premier : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
-Les Gros Bras débloque la situation (2-1) : le vendeur de saucisses en lâche sa pince.
-La Horde fait parler la poudre : 2-1, déjà.
-Orques de Fange trouve la faille la première : 2-1, et les corbeaux s'envolent du toit de la tribune.
-Les Guiboles tirent la première flèche : 2-1, déjà.
+Premier but du match pour Groslard : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
+Les Gros Bras prend les devants (2-1) : le vendeur de saucisses en lâche sa pince.
+La Horde plante le premier drapeau : 2-1, déjà.
+Orques de Fange trouve enfin la faille : 2-1, et les corbeaux s'envolent du toit de la tribune.
+Les Guiboles brisent la glace : 2-1, déjà.
 Groslard sort du bois : 2-1, et la buvette se vide d'un coup.
 Premier sang pour Les Gros Bras : 2-1, au grand soulagement des parieurs.
 La Horde lance les hostilités au tableau : 2-1, ce qui réveille même l'arbitre.
 Orques de Fange frappe d'entrée : 2-1, et un supporter d'Orques de Fange lance son chapeau, puis court le rechercher.
-Les Guiboles brisent la glace : 2-1, au grand soulagement des parieurs.
+Les Guiboles sortent du bois : 2-1, au grand soulagement des parieurs.
 Premier sang pour Groslard : 2-1, et le public se réveille.
 Le tableau s'anime pour Les Gros Bras : 2-1, et un supporter des Gros Bras lance son chapeau, puis court le rechercher.
 La Horde allume la première mèche : 2-1, au grand soulagement des parieurs.
 Orques de Fange sort du bois : 2-1, et les tribunes sortent de leur sieste.
-Les Guiboles se montrent le premier : 2-1, au grand soulagement des parieurs.
-Groslard frappe le premier : 2-1, au grand soulagement des parieurs.
+Les Guiboles donnent le premier coup de pioche : 2-1, au grand soulagement des parieurs.
+Groslard frappe d'abord : 2-1, au grand soulagement des parieurs.
 Les Gros Bras prend les devants (2-1) : le vendeur de saucisses en lâche sa pince.
-La Horde fait parler la poudre : 2-1, et les supporters d'Orques de Fange font semblant de ne pas avoir vu.
-Orques de Fange fait sauter le verrou : 2-1, et le banc d'Orques de Fange saute de joie, tabourets compris.
+La Horde plante le premier drapeau : 2-1, et les supporters d'Orques de Fange font semblant de ne pas avoir vu.
+Orques de Fange débloque la situation : 2-1, et le banc d'Orques de Fange saute de joie, tabourets compris.
 Les Guiboles sortent du bois : 2-1, enfin quelque chose à raconter.
-Groslard tire la première flèche : 2-1, et les cornemuses repartent de plus belle.
+Groslard brise la glace : 2-1, et les cornemuses repartent de plus belle.
 Les Gros Bras prend les devants : 2-1, et les supporters de la Horde font semblant de ne pas avoir vu.
 La Horde brise la glace : 2-1, et le match commence enfin pour de vrai.
 Orques de Fange lance les hostilités au tableau (2-1) : le ton est donné.
 Premier sang pour les Guiboles : 2-1, premier coup de tonnerre.
 Groslard frappe d'entrée : 2-1, et ça ne fait que commencer.
-Les Gros Bras donne le premier coup de pioche : 2-1, et La Horde n'a rien vu venir.
-La Horde sort du bois : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Orques de Fange trouve la faille la première : 2-1, et le banc d'Orques de Fange saute de joie, tabourets compris.
+Les Gros Bras ouvre la marque : 2-1, et La Horde n'a rien vu venir.
+La Horde dégaine d'abord : 2-1, et le premier pari de la journée tombe dans la bonne poche.
+Orques de Fange trouve enfin la faille : 2-1, et le banc d'Orques de Fange saute de joie, tabourets compris.
 Premier sang pour les Guiboles : 2-1, il était temps.
 Groslard lance les hostilités au tableau : 2-1, et un supporter de Groslard lance son chapeau, puis court le rechercher.
 Les Gros Bras frappe d'entrée : 2-1, et l'entraîneur de la Horde griffonne nerveusement sur son ardoise.
-Premier but du match pour La Horde : 2-1, il était temps.
-Orques de Fange brise la glace : 2-1.
-Les Guiboles donnent le premier coup de pioche : 2-1, et un supporter des Guiboles lance son chapeau, puis court le rechercher.
-Groslard frappe d'entrée : 2-1, et les supporters des Gros Bras font semblant de ne pas avoir vu.
-Premier sang pour Les Gros Bras (2-1), et La Horde doit déjà courir derrière le score.
-La Horde frappe le premier : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+La Horde trouve enfin la faille : 2-1, il était temps.
+Orques de Fange sort du bois : 2-1.
+Les Guiboles ouvrent la marque : 2-1, et un supporter des Guiboles lance son chapeau, puis court le rechercher.
+Groslard lance les hostilités au tableau : 2-1, et les supporters des Gros Bras font semblant de ne pas avoir vu.
+Les Gros Bras ouvre le score (2-1), et La Horde doit déjà courir derrière le score.
+La Horde frappe d'abord : 2-1, sous les cris d'une tribune qui n'attendait que ça.
 Orques de Fange brise la glace : 2-1, et les corbeaux s'envolent du toit de la tribune.
-Les Guiboles sortent du bois : 2-1, il était temps.
-Groslard donne le premier coup de pioche : 2-1, de quoi réchauffer les pieds gelés du public.
+Les Guiboles dégainent d'abord : 2-1, il était temps.
+Groslard ouvre la marque : 2-1, de quoi réchauffer les pieds gelés du public.
 Les Gros Bras débloque la situation : 2-1, et le banc des Gros Bras saute de joie, tabourets compris.
-La Horde dégaine le premier : 2-1, et le banc de la Horde saute de joie, tabourets compris.
-Orques de Fange débloque la situation : 2-1, et les Guiboles n'a rien vu venir.
-Les Guiboles allument la première mèche : 2-1, et le stade gronde comme une forge.
+Premier but du match pour La Horde : 2-1, et le banc de la Horde saute de joie, tabourets compris.
+Orques de Fange débloque la situation : 2-1, et les Guiboles n'ont rien vu venir.
+Les Guiboles font sauter le verrou : 2-1, et le stade gronde comme une forge.
 Groslard ouvre le score : 2-1, et un supporter de Groslard lance son chapeau, puis court le rechercher.
 Les Gros Bras fait sauter le verrou : 2-1, déjà.
 La Horde débloque la situation : 2-1, et Orques de Fange n'a rien vu venir.
-Orques de Fange se montre le premier : 2-1, premier coup de tonnerre.
-Les Guiboles font parler la poudre : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
+Orques de Fange donne le premier coup de pioche : 2-1, premier coup de tonnerre.
+Les Guiboles plantent le premier drapeau : 2-1, et la cloche du village se met à sonner, on ne sait pas pourquoi.
 Groslard frappe d'entrée : 2-1.
 Les Gros Bras lance les hostilités au tableau : 2-1, déjà.
 La Horde fait sauter le verrou : 2-1, et la tribune s'embrase.
-Orques de Fange dégaine le premier : 2-1, au grand soulagement des parieurs.
-Les Guiboles ouvrent la marque : 2-1, et un tambour se met à battre.
-Groslard fait sauter le verrou : 2-1, et les mouchoirs s'agitent en tribune.
-Les Gros Bras se montre le premier : 2-1, et ça ne fait que commencer.
+Premier but du match pour Orques de Fange : 2-1, au grand soulagement des parieurs.
+Les Guiboles font parler la poudre : 2-1, et un tambour se met à battre.
+Groslard débloque la situation : 2-1, et les mouchoirs s'agitent en tribune.
+Les Gros Bras donne le premier coup de pioche : 2-1, et ça ne fait que commencer.
 La Horde frappe d'entrée : 2-1, et les corbeaux s'envolent du toit de la tribune.
-Orques de Fange fait parler la poudre : 2-1, et la tribune s'embrase.
+Orques de Fange plante le premier drapeau : 2-1, et la tribune s'embrase.
 Premier but du match pour les Guiboles : 2-1.
 Groslard allume la première mèche : 2-1, et les mouchoirs s'agitent en tribune.
-Les Gros Bras trouve la faille la première : 2-1, il était temps.
+Les Gros Bras allume la première mèche : 2-1, il était temps.
 La Horde ouvre le score : 2-1, et le stade gronde comme une forge.
-Premier but du match pour Orques de Fange : 2-1, et le chroniqueur renverse son encrier.
+Orques de Fange trouve enfin la faille : 2-1, et le chroniqueur renverse son encrier.
 Les Guiboles allument la première mèche : 2-1, et le chroniqueur renverse son encrier.
-Groslard donne le premier coup de pioche : 2-1, et les mouchoirs s'agitent en tribune.
-Les Gros Bras frappe le premier : 2-1, et le stade gronde comme une forge.
+Groslard ouvre la marque : 2-1, et les mouchoirs s'agitent en tribune.
+Les Gros Bras frappe d'abord : 2-1, et le stade gronde comme une forge.
 La Horde allume la première mèche : 2-1, et Orques de Fange n'a rien vu venir.
 Orques de Fange prend les devants : 2-1, et ça ne fait que commencer.
 Les Guiboles ouvrent le score (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
 Groslard sort du bois : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Les Gros Bras frappe le premier : 2-1, et un tambour se met à battre.
+Les Gros Bras frappe d'abord : 2-1, et un tambour se met à battre.
 La Horde frappe d'entrée : 2-1, enfin quelque chose à raconter.
-Orques de Fange frappe le premier : 2-1, et le stade gronde comme une forge.
-Les Guiboles frappent le premier : 2-1.
+Premier sang pour Orques de Fange : 2-1, et le stade gronde comme une forge.
+Les Guiboles frappent d'abord : 2-1.
 Groslard prend les devants : 2-1, et les cornemuses repartent de plus belle.
-Les Gros Bras plante le premier drapeau : 2-1, sous les cris d'une tribune qui n'attendait que ça.
-La Horde dégaine le premier : 2-1, et les supporters d'Orques de Fange font semblant de ne pas avoir vu.
+Les Gros Bras tire la première flèche : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+La Horde dégaine d'abord : 2-1, et les supporters d'Orques de Fange font semblant de ne pas avoir vu.
 Premier sang pour Orques de Fange : 2-1, et les mouchoirs s'agitent en tribune.
-Les Guiboles frappent le premier : 2-1, enfin quelque chose à raconter.
-Groslard débloque la situation (2-1) : le vendeur de saucisses en lâche sa pince.
-Les Gros Bras débloque la situation : 2-1, et les supporters de la Horde font semblant de ne pas avoir vu.
+Les Guiboles frappent d'abord : 2-1, enfin quelque chose à raconter.
+Groslard prend les devants (2-1) : le vendeur de saucisses en lâche sa pince.
+Les Gros Bras prend les devants : 2-1, et les supporters de la Horde font semblant de ne pas avoir vu.
 Le tableau s'anime pour La Horde : 2-1, et ça ne fait que commencer.
-Orques de Fange dégaine le premier : 2-1, ce qui réveille même l'arbitre.
-Les Guiboles prennent les devants : 2-1, sous les cris d'une tribune qui n'attendait que ça.
-Groslard se montre le premier : 2-1, et le match commence enfin pour de vrai.
-Premier sang pour Les Gros Bras : 2-1, de quoi réchauffer les pieds gelés du public.
-La Horde plante le premier drapeau : 2-1, et un supporter de la Horde lance son chapeau, puis court le rechercher.
-Orques de Fange fait parler la poudre : 2-1, et un supporter d'Orques de Fange lance son chapeau, puis court le rechercher.
+Orques de Fange dégaine d'abord : 2-1, ce qui réveille même l'arbitre.
+Le tableau s'anime pour les Guiboles : 2-1, sous les cris d'une tribune qui n'attendait que ça.
+Groslard donne le premier coup de pioche : 2-1, et le match commence enfin pour de vrai.
+Les Gros Bras ouvre le score : 2-1, de quoi réchauffer les pieds gelés du public.
+La Horde tire la première flèche : 2-1, et un supporter de la Horde lance son chapeau, puis court le rechercher.
+Orques de Fange plante le premier drapeau : 2-1, et un supporter d'Orques de Fange lance son chapeau, puis court le rechercher.
 Premier sang pour les Guiboles : 2-1, et le public se réveille.
 Groslard frappe d'entrée : 2-1, et la buvette se vide d'un coup.
-Les Gros Bras trouve la faille la première : 2-1, et la tribune s'embrase.
-La Horde trouve la faille la première (2-1), et Orques de Fange doit déjà courir derrière le score.
-Orques de Fange tire la première flèche : 2-1, et les Guiboles n'a rien vu venir.
-Les Guiboles sortent du bois : 2-1, enfin quelque chose à raconter.
+Les Gros Bras allume la première mèche : 2-1, et la tribune s'embrase.
+La Horde trouve enfin la faille (2-1), et Orques de Fange doit déjà courir derrière le score.
+Orques de Fange brise la glace : 2-1, et les Guiboles n'ont rien vu venir.
+Les Guiboles dégainent d'abord : 2-1, enfin quelque chose à raconter.
 Groslard fait parler la poudre : 2-1, et l'entraîneur des Gros Bras griffonne nerveusement sur son ardoise.
 Les Gros Bras fait sauter le verrou : 2-1, et la tribune s'embrase.
 Premier but du match pour La Horde (2-1), et le marqueur officiel trouve enfin une utilité à sa craie.
-Orques de Fange ouvre la marque : 2-1, déjà.
-Les Guiboles donnent le premier coup de pioche (2-1) : le vendeur de saucisses en lâche sa pince.
+Orques de Fange fait parler la poudre : 2-1, déjà.
+Les Guiboles ouvrent la marque (2-1) : le vendeur de saucisses en lâche sa pince.
 Groslard lance les hostilités au tableau : 2-1, premier coup de tonnerre.
-Les Gros Bras trouve la faille la première : 2-1, enfin quelque chose à raconter.
+Les Gros Bras trouve enfin la faille : 2-1, enfin quelque chose à raconter.
 La Horde fait parler la poudre : 2-1, et un supporter de la Horde lance son chapeau, puis court le rechercher.
-Orques de Fange donne le premier coup de pioche : 2-1, de quoi réchauffer les pieds gelés du public.
+Orques de Fange ouvre la marque : 2-1, de quoi réchauffer les pieds gelés du public.
 Les Guiboles font sauter le verrou : 2-1, et les mouchoirs s'agitent en tribune.
 Groslard ouvre le score : 2-1, et les tribunes sortent de leur sieste.
-Les Gros Bras trouve la faille la première : 2-1, et le banc des Gros Bras saute de joie, tabourets compris.
+Les Gros Bras trouve enfin la faille : 2-1, et le banc des Gros Bras saute de joie, tabourets compris.
 La Horde ouvre le score : 2-1, et Orques de Fange n'a rien vu venir.
 Orques de Fange fait sauter le verrou : 2-1, de quoi réchauffer les pieds gelés du public.
 Les Guiboles lancent les hostilités au tableau : 2-1, et un tambour se met à battre.
 Groslard débloque la situation : 2-1, et les corbeaux s'envolent du toit de la tribune.
 Premier sang pour Les Gros Bras : 2-1, et les corbeaux s'envolent du toit de la tribune.
 La Horde frappe d'entrée : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Orques de Fange frappe le premier (2-1) : le vendeur de saucisses en lâche sa pince.
-Les Guiboles ouvrent la marque : 2-1.
+Orques de Fange frappe d'abord (2-1) : le vendeur de saucisses en lâche sa pince.
+Les Guiboles font parler la poudre : 2-1.
 Groslard donne le premier coup de pioche : 2-1, il était temps.
-Les Gros Bras brise la glace : 2-1, au grand soulagement des parieurs.
+Les Gros Bras sort du bois : 2-1, au grand soulagement des parieurs.
 La Horde brise la glace : 2-1, et le premier pari de la journée tombe dans la bonne poche.
-Orques de Fange trouve la faille la première : 2-1, et ça ne fait que commencer.
-Les Guiboles frappent le premier : 2-1, et les tribunes sortent de leur sieste.
+Orques de Fange allume la première mèche : 2-1, et ça ne fait que commencer.
+Les Guiboles frappent d'abord : 2-1, et les tribunes sortent de leur sieste.
 Premier but du match pour Groslard : 2-1, il était temps.
-Les Gros Bras fait sauter le verrou : 2-1.
+Les Gros Bras débloque la situation : 2-1.
 La Horde allume la première mèche : 2-1, et la tribune s'embrase.
-Orques de Fange trouve la faille la première : 2-1, il était temps.
-Les Guiboles tirent la première flèche : 2-1, et le chroniqueur renverse son encrier.
+Orques de Fange allume la première mèche : 2-1, il était temps.
+Les Guiboles brisent la glace : 2-1, et le chroniqueur renverse son encrier.
 Groslard lance les hostilités au tableau : 2-1, premier coup de tonnerre.
-Les Gros Bras trouve la faille la première : 2-1, et le match commence enfin pour de vrai.
-La Horde frappe le premier : 2-1, et le chroniqueur renverse son encrier.
-Orques de Fange donne le premier coup de pioche : 2-1, au grand soulagement des parieurs.
+Les Gros Bras allume la première mèche : 2-1, et le match commence enfin pour de vrai.
+La Horde frappe d'abord : 2-1, et le chroniqueur renverse son encrier.
+Orques de Fange ouvre la marque : 2-1, au grand soulagement des parieurs.

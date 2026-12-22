@@ -28,7 +28,7 @@ Les Guiboles relèvent la tête : 2-1, et le match n'est pas mort.
 Groslard relève la tête : 2-1, il reste un peu d'espoir.
 Les Gros Bras relève la tête : 2-1, et les tribunes des Gros Bras se remettent à chanter.
 La Horde relève la tête : 2-1, ce n'est peut-être pas fini.
-Orques de Fange relève la tête : 2-1, et les Guiboles commence à trembler.
+Orques de Fange relève la tête : 2-1, et les Guiboles commencent à trembler.
 Les Guiboles relèvent la tête : 2-1, et les plus optimistes y croient.
 Groslard relève la tête : 2-1, mais le temps presse.
 Les Gros Bras relève la tête : 2-1, le suspense est relancé.
@@ -43,7 +43,7 @@ Les Guiboles relèvent la tête : 2-1, de quoi rallumer la flamme des Guiboles.
 Groslard relève la tête : 2-1, et la remontée devient une rumeur.
 Les Gros Bras relève la tête (2-1), et la tribune des Gros Bras appelle à la révolte.
 La Horde relève la tête : 2-1, et un vent d'espoir souffle sur le banc de la Horde.
-Orques de Fange relève la tête : 2-1, et les Guiboles vérifie nerveusement le sablier.
+Orques de Fange relève la tête : 2-1, et les Guiboles vérifient nerveusement le sablier.
 Les Guiboles relèvent la tête : 2-1, mais il reste une montagne à gravir.
 Groslard y croit encore : 2-1.
 Les Gros Bras y croit encore : 2-1, tout est encore possible.
@@ -58,7 +58,7 @@ Les Guiboles y croient encore : 2-1, le suspense est relancé.
 Groslard y croit encore : 2-1, et le banc reprend des couleurs.
 Les Gros Bras y croit encore : 2-1, on n'abandonne pas.
 La Horde y croit encore : 2-1, et tout le monde se rapproche du bord du siège.
-Orques de Fange y croit encore : 2-1, et les Guiboles sent le vent du boulet.
+Orques de Fange y croit encore : 2-1, et les Guiboles sentent le vent du boulet.
 Les Guiboles y croient encore (2-1) : rien n'est fini, hurle quelqu'un en tribune.
 Groslard y croit encore : 2-1, et le banc de Groslard se remet à y croire.
 Les Gros Bras y croit encore : 2-1, et l'entraîneur de la Horde arrête de sourire.
@@ -143,7 +143,7 @@ Les Guiboles se rapprochent : 2-1, et le match n'est pas mort.
 Groslard se rapproche : 2-1, il reste un peu d'espoir.
 Les Gros Bras se rapproche : 2-1, et les tribunes des Gros Bras se remettent à chanter.
 La Horde se rapproche : 2-1, ce n'est peut-être pas fini.
-Orques de Fange se rapproche : 2-1, et les Guiboles commence à trembler.
+Orques de Fange se rapproche : 2-1, et les Guiboles commencent à trembler.
 Les Guiboles se rapprochent : 2-1, et les plus optimistes y croient.
 Groslard se rapproche : 2-1, mais le temps presse.
 Les Gros Bras se rapproche : 2-1, le suspense est relancé.
@@ -158,7 +158,7 @@ Les Guiboles se rapprochent : 2-1, de quoi rallumer la flamme des Guiboles.
 Groslard se rapproche : 2-1, et la remontée devient une rumeur.
 Les Gros Bras se rapproche (2-1), et la tribune des Gros Bras appelle à la révolte.
 La Horde se rapproche : 2-1, et un vent d'espoir souffle sur le banc de la Horde.
-Orques de Fange se rapproche : 2-1, et les Guiboles vérifie nerveusement le sablier.
+Orques de Fange se rapproche : 2-1, et les Guiboles vérifient nerveusement le sablier.
 Les Guiboles se rapprochent : 2-1, mais il reste une montagne à gravir.
 Groslard refuse de mourir : 2-1.
 Les Gros Bras refuse de mourir : 2-1, tout est encore possible.
@@ -173,7 +173,7 @@ Les Guiboles refusent de mourir : 2-1, le suspense est relancé.
 Groslard refuse de mourir : 2-1, et le banc reprend des couleurs.
 Les Gros Bras refuse de mourir : 2-1, on n'abandonne pas.
 La Horde refuse de mourir : 2-1, et tout le monde se rapproche du bord du siège.
-Orques de Fange refuse de mourir : 2-1, et les Guiboles sent le vent du boulet.
+Orques de Fange refuse de mourir : 2-1, et les Guiboles sentent le vent du boulet.
 Les Guiboles refusent de mourir (2-1) : rien n'est fini, hurle quelqu'un en tribune.
 Groslard refuse de mourir : 2-1, et le banc de Groslard se remet à y croire.
 Les Gros Bras refuse de mourir : 2-1, et l'entraîneur de la Horde arrête de sourire.
@@ -258,7 +258,7 @@ Les Guiboles relèvent le menton : 2-1, et le match n'est pas mort.
 Groslard relève le menton : 2-1, il reste un peu d'espoir.
 Les Gros Bras relève le menton : 2-1, et les tribunes des Gros Bras se remettent à chanter.
 La Horde relève le menton : 2-1, ce n'est peut-être pas fini.
-Orques de Fange relève le menton : 2-1, et les Guiboles commence à trembler.
+Orques de Fange relève le menton : 2-1, et les Guiboles commencent à trembler.
 Les Guiboles relèvent le menton : 2-1, et les plus optimistes y croient.
 Groslard relève le menton : 2-1, mais le temps presse.
 Les Gros Bras relève le menton : 2-1, le suspense est relancé.
@@ -273,7 +273,7 @@ Les Guiboles relèvent le menton : 2-1, de quoi rallumer la flamme des Guiboles.
 Groslard relève le menton : 2-1, et la remontée devient une rumeur.
 Les Gros Bras relève le menton (2-1), et la tribune des Gros Bras appelle à la révolte.
 La Horde relève le menton : 2-1, et un vent d'espoir souffle sur le banc de la Horde.
-Orques de Fange relève le menton : 2-1, et les Guiboles vérifie nerveusement le sablier.
+Orques de Fange relève le menton : 2-1, et les Guiboles vérifient nerveusement le sablier.
 Les Guiboles relèvent le menton : 2-1, mais il reste une montagne à gravir.
 Groslard reprend espoir : 2-1.
 Les Gros Bras reprend espoir : 2-1, tout est encore possible.
@@ -288,7 +288,7 @@ Les Guiboles reprennent espoir : 2-1, le suspense est relancé.
 Groslard reprend espoir : 2-1, et le banc reprend des couleurs.
 Les Gros Bras reprend espoir : 2-1, on n'abandonne pas.
 La Horde reprend espoir : 2-1, et tout le monde se rapproche du bord du siège.
-Orques de Fange reprend espoir : 2-1, et les Guiboles sent le vent du boulet.
+Orques de Fange reprend espoir : 2-1, et les Guiboles sentent le vent du boulet.
 Les Guiboles reprennent espoir (2-1) : rien n'est fini, hurle quelqu'un en tribune.
 Groslard reprend espoir : 2-1, et le banc de Groslard se remet à y croire.
 Les Gros Bras reprend espoir : 2-1, et l'entraîneur de la Horde arrête de sourire.

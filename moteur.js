@@ -2759,7 +2759,7 @@ function expliquerMatch(S,res,i){
     automatismes:'Les automatismes viennent en jouant ensemble : gardez plus longtemps la même équipe titulaire.',
     rudesse:'Les coups vous ont coûté cher : gardez au moins deux remplaçants valides sur le banc, ou choisissez une consigne prudente.',
     talent:'L\'écart de talent se comble au marché et à l\'entraînement : visez les points forts du poste.'};
-  const ok=c=>c==='forme'?st.formeMoy<so.formeMoy-3||st.formeMoy<60:c==='talent'?contrib[c]<-.06:c==='consigne'?contrib[c]<-.02:true;
+  const ok=c=>c==='forme'?st.formeMoy<so.formeMoy-3||st.formeMoy<60:c==='talent'?contrib[c]<-.06:c==='consigne'?contrib[c]<-.02:c==='rudesse'?(bi>0||ri_>0) /* 22/12 (relecture) : « les coups vous ont coûté cher » seulement si vous avez eu un blessé ou un expulsé */:true;
   const neg=[...cles].map(c=>({c,x:contrib[c]})).filter(f=>f.x<-.015&&LECON[f.c]&&ok(f.c)).sort((a,b)=>a.x-b.x)[0];
   /* Labo 10/10 : le bilan du plan et de la consigne (ce que le plan a fait sur le terrain) */
   let bp=null;try{bp=bilanPlan(S,res,i);if(bp)bp.lignes.forEach(t=>pend.push({s:0,t,plan:true}))}catch(e){}

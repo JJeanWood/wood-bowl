@@ -15,8 +15,8 @@ Phrases de STRATÉGIE déjà lues dans la saison, club qui joue toujours le mêm
     carnet            4 phrases,   0.0 % déjà lues
     breve             3 phrases,   0.0 % déjà lues
   LIGUE, édition commune : 167 phrases, 0.0 % déjà lues
-  SOLO : 368 phrases, 0.8 % déjà lues
-    pourquoi        131 phrases,   0.0 % déjà lues
+  SOLO : 369 phrases, 1.1 % déjà lues
+    pourquoi        132 phrases,   0.8 % déjà lues
     tableau         127 phrases,   0.0 % déjà lues
     article          54 phrases,   1.9 % déjà lues
     analyse          45 phrases,   4.4 % déjà lues
@@ -29,4 +29,4 @@ Phrases de STRATÉGIE déjà lues dans la saison, club qui joue toujours le mêm
 
 PHRASES CASSÉES : 0
 
-RÉSUMÉ : ami 4.3 % · commune 0.0 % · solo 0.8 %
+RÉSUMÉ : ami 4.3 % · commune 0.0 % · solo 1.1 %

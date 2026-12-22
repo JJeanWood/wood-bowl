@@ -22,7 +22,7 @@ Une « phrase » est ici une chaîne de texte (un morceau de phrase assemblée c
 | `REMPLACANT` | 10 | 8 | 8 | 0 | 0 | 18 |
 | `PERSONNE` | 6 | 0 | 0 | 0 | 0 | 6 |
 | `COMMENTS` | 6 | 0 | 0 | 0 | 0 | 6 |
-| `COMPO` | 234 | 294 | 282 | 23 | 15 | 520 |
+| `COMPO` | 234 | 294 | 282 | 28 | 20 | 520 |
 | `TITRES_COMPO` | 44 | 47 | 41 | 7 | 3 | 87 |
 | `COMPO_BREVE` | 36 | 0 | 0 | 0 | 0 | 36 |
 | `COMPO_CHAPO` | 23 | 16 | 14 | 2 | 0 | 37 |
@@ -40,7 +40,7 @@ Une « phrase » est ici une chaîne de texte (un morceau de phrase assemblée c
 | `RC_TXT` | 0 | 124 | 123 | 1 | 1 | 124 |
 | `RC_RIV` | 0 | 48 | 45 | 3 | 0 | 45 |
 | `GZ_COUP_OK` | 0 | 16 | 16 | 0 | 0 | 16 |
-| `GZ_COUP_OK2` | 0 | 9 | 9 | 0 | 0 | 9 |
+| `GZ_COUP_OK2` | 0 | 9 | 7 | 2 | 2 | 9 |
 | `GZ_COURT` | 0 | 30 | 30 | 0 | 0 | 30 |
 | `GZ_SURNOMS` | 1 | 20 | 20 | 0 | 0 | 21 |
 | `GZ_SURNOM_TXT` | 0 | 9 | 9 | 0 | 0 | 9 |
@@ -48,7 +48,7 @@ Une « phrase » est ici une chaîne de texte (un morceau de phrase assemblée c
 | `GZ_SURNOMS_H_TXT` | 0 | 15 | 11 | 4 | 0 | 11 |
 | `GZ_JAL` | 0 | 41 | 41 | 0 | 0 | 41 |
 | `GZ_VERDICTS` | 23 | 180 | 180 | 0 | 0 | 203 |
-| `GZV` | 33 | 330 | 295 | 36 | 7 | 334 |
+| `GZV` | 33 | 330 | 276 | 55 | 26 | 334 |
 | `GZC` | 1 | 365 | 0 | 366 | 0 | 0 |
 | `GZ_ITW` | 2 | 116 | 108 | 8 | 8 | 118 |
 | `GZ_LET` | 0 | 27 | 27 | 0 | 0 | 27 |
@@ -64,7 +64,7 @@ Une « phrase » est ici une chaîne de texte (un morceau de phrase assemblée c
 | `TN_DUEL` | 0 | 50 | 29 | 21 | 18 | 47 |
 | `TN_COMMENT` | 0 | 20 | 20 | 0 | 0 | 20 |
 | `TN_ECL` | 0 | 25 | 7 | 18 | 18 | 25 |
-| `TN_SIGNEW` | 0 | 8 | 8 | 0 | 0 | 8 |
+| `TN_SIGNEW` | 0 | 8 | 5 | 3 | 3 | 8 |
 | `TN_BILAN` | 0 | 44 | 7 | 37 | 37 | 44 |
 | `TN_STRAT` | 0 | 20 | 20 | 0 | 0 | 20 |
 | `TN_ATTR` | 0 | 6 | 6 | 0 | 0 | 6 |
@@ -90,11 +90,11 @@ Une « phrase » est ici une chaîne de texte (un morceau de phrase assemblée c
 | `choixComptes() dans gazette.js` | 32 | 22 | 22 | 0 | 2 | 56 |
 | `phraseEvt() dans gazette.js` | 15 | 24 | 24 | 0 | 0 | 39 |
 | `resume() dans gazette.js` | 8 | 1 | 1 | 0 | 0 | 9 |
-| `phraseSig0() dans gazette.js` | 188 | 77 | 77 | 0 | 0 | 265 |
+| `phraseSig0() dans gazette.js` | 188 | 77 | 70 | 7 | 7 | 265 |
 | `phraseSig() dans gazette.js` | 1 | 0 | 0 | 0 | 0 | 1 |
 | `articleDe() dans gazette.js` | 3 | 13 | 13 | 0 | 0 | 16 |
 | `tournantDe() dans gazette.js` | 4 | 0 | 0 | 0 | 0 | 4 |
-| `coulisses() dans gazette2.js` | 238 | 4 | 4 | 0 | 0 | 242 |
+| `coulisses() dans gazette2.js` | 238 | 4 | 4 | 0 | 1 | 243 |
 | `rubriquesGazette() dans gazette2.js` | 7 | 1 | 1 | 0 | 0 | 8 |
 | `rcSuite() dans gazette2.js` | 0 | 4 | 4 | 0 | 0 | 4 |
 | `rcRivalites() dans gazette2.js` | 0 | 11 | 11 | 0 | 2 | 13 |
@@ -108,4 +108,4 @@ Une « phrase » est ici une chaîne de texte (un morceau de phrase assemblée c
 | `expliquerMatch() dans moteur.js` | 120 | 121 | 119 | 2 | 3 | 242 |
 | `bilanPlan() dans moteur.js` | 6 | 38 | 38 | 0 | 0 | 44 |
 | `textePlan() dans moteur.js` | 1 | 17 | 17 | 0 | 0 | 18 |
-| **TOTAL** | **1806** | **3648** | **3004** | **665** | **198** | **4987** |
+| **TOTAL** | **1806** | **3648** | **2973** | **701** | **235** | **4988** |

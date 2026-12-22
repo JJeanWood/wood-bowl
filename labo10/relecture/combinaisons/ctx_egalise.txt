@@ -1,11 +1,11 @@
 # ctx_egalise : 448 combinaisons possibles, 300 écrites ici
 Les Guiboles égalisent : 2-1, et ça repart pour un tour.
-Groslard rattrape son retard : 2-1, et le preneur de paris révise ses cotes à la craie.
+Groslard comble le retard : 2-1, et le preneur de paris révise ses cotes à la craie.
 Les Gros Bras remet les pendules à l'heure : 2-1, et plus personne ne pense à la soupe.
 La Horde remet les pendules à l'heure (2-1) : tout le monde retourne à la case boue.
 Égalisation d'Orques de Fange : 2-1, et tout le stade se lève.
 Les Guiboles reviennent à hauteur : 2-1, et l'entraîneur de Groslard mâchonne son chapeau.
-Groslard rétablit la parité : 2-1, et Les Gros Bras voit fondre son avance comme neige au soleil.
+Groslard rétablit la parité : 2-1, et l'avance des Gros Bras fond comme neige au soleil.
 Les Gros Bras répond aussitôt : 2-1, et l'arbitre regarde sa montre.
 La Horde remet les pendules à l'heure : 2-1, et tout le stade se lève.
 Orques de Fange répare l'affront : 2-1, de quoi rendre chèvres les comptables de la buvette.
@@ -15,27 +15,27 @@ Les Gros Bras revient à hauteur : 2-1, de quoi rendre chèvres les comptables d
 La Horde rétablit l'équilibre (2-1) : le bras de fer reprend.
 Orques de Fange remet les pendules à l'heure : 2-1.
 Retour à égalité : 2-1, et les deux bancs se jaugent du regard.
-Groslard rattrape son retard : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
+Groslard comble le retard : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 Retour à égalité (2-1) : tout le monde retourne à la case boue.
 La Horde revient à hauteur : 2-1, retour à la case départ.
 Orques de Fange remet les pendules à l'heure : 2-1, et chacun retient son souffle.
-Les Guiboles rattrapent son retard (2-1) : tout le monde retourne à la case boue.
+Les Guiboles comblent le retard (2-1) : tout le monde retourne à la case boue.
 Égalisation de Groslard : 2-1, et Les Gros Bras n'a plus rien d'acquis.
 Tout est à refaire : 2-1, et les parieurs déchirent leurs tickets.
-La Horde rattrape son retard : 2-1, et la balance revient au milieu.
-Orques de Fange rattrape son retard : 2-1, on efface tout et on recommence.
+La Horde comble le retard : 2-1, et la balance revient au milieu.
+Orques de Fange comble le retard : 2-1, on efface tout et on recommence.
 Les Guiboles réparent l'affront : 2-1, et une vieille dame en tribune réclame un remontant.
 Groslard répond aussitôt : 2-1, et le preneur de paris révise ses cotes à la craie.
 Les Gros Bras revient à hauteur : 2-1, le match est relancé.
 La Horde recolle au score : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 Orques de Fange rend coup pour coup : 2-1, et le public ne sait plus pour qui crier.
-Les Guiboles rattrapent son retard : 2-1, et la balance revient au milieu.
+Les Guiboles comblent le retard : 2-1, et la balance revient au milieu.
 Groslard rend coup pour coup : 2-1, et ça repart pour un tour.
-Les Gros Bras rattrape son retard : 2-1, et tout le stade se lève.
-La Horde efface son retard : 2-1, et la balance revient au milieu.
+Les Gros Bras comble le retard : 2-1, et tout le stade se lève.
+La Horde efface le retard : 2-1, et la balance revient au milieu.
 Orques de Fange refait surface : 2-1, et la balance revient au milieu.
 Les Guiboles égalisent : 2-1, et Groslard n'a plus rien d'acquis.
-Groslard rattrape son retard : 2-1, et une vieille dame en tribune réclame un remontant.
+Groslard comble le retard : 2-1, et une vieille dame en tribune réclame un remontant.
 Les Gros Bras remet les compteurs à zéro : 2-1, et tout le stade se lève.
 La Horde refait surface : 2-1, et une vieille dame en tribune réclame un remontant.
 Orques de Fange remet les compteurs à zéro : 2-1, on efface tout et on recommence.
@@ -44,9 +44,9 @@ Groslard remet les pendules à l'heure : 2-1, et ça repart pour un tour.
 Les Gros Bras répond aussitôt : 2-1, et le preneur de paris révise ses cotes à la craie.
 La Horde égalise : 2-1.
 Orques de Fange rétablit la parité : 2-1, de quoi rendre chèvres les comptables de la buvette.
-Les Guiboles effacent son retard : 2-1, et l'air sent soudain la poudre.
+Les Guiboles effacent le retard : 2-1, et l'air sent soudain la poudre.
 Groslard revient à hauteur : 2-1, et le preneur de paris révise ses cotes à la craie.
-Les Gros Bras efface son retard : 2-1, et l'air sent soudain la poudre.
+Les Gros Bras efface le retard : 2-1, et l'air sent soudain la poudre.
 Tout est à refaire : 2-1, on prend les mêmes et on recommence.
 Orques de Fange répare l'affront : 2-1, et l'entraîneur des Guiboles mâchonne son chapeau.
 Les Guiboles remettent les pendules à l'heure : 2-1, et le public ne sait plus pour qui crier.
@@ -54,25 +54,25 @@ Tout est à refaire : 2-1, et ça repart pour un tour.
 Les Gros Bras revient à hauteur : 2-1, on efface tout et on recommence.
 La Horde rend coup pour coup : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 Tout est à refaire : 2-1.
-Les Guiboles effacent son retard : 2-1, et le banc de Groslard se lève d'un bond, puis se rassoit, vexé.
+Les Guiboles effacent le retard : 2-1, et le banc de Groslard se lève d'un bond, puis se rassoit, vexé.
 Groslard répond aussitôt : 2-1, et l'entraîneur des Gros Bras mâchonne son chapeau.
 Les Gros Bras recolle au score : 2-1, et l'arbitre regarde sa montre.
 La Horde remet les compteurs à zéro : 2-1, et plus personne ne pense à la soupe.
 Orques de Fange rétablit la parité : 2-1, et la balance revient au milieu.
-Les Guiboles effacent son retard : 2-1, on efface tout et on recommence.
-Groslard rattrape son retard : 2-1, et une vieille dame en tribune réclame un remontant.
+Les Guiboles effacent le retard : 2-1, on efface tout et on recommence.
+Groslard comble le retard : 2-1, et une vieille dame en tribune réclame un remontant.
 Les Gros Bras rend coup pour coup : 2-1, et La Horde n'a plus rien d'acquis.
-La Horde rattrape son retard : 2-1, et l'arbitre regarde sa montre.
+La Horde comble le retard : 2-1, et l'arbitre regarde sa montre.
 Orques de Fange remet les compteurs à zéro (2-1), et l'histoire de ce match reste à écrire.
 Les Guiboles recollent au score : 2-1, tout est à reconstruire.
 Retour à égalité (2-1) : tout le monde retourne à la case boue.
 Tout est à refaire : 2-1, et ça repart pour un tour.
 La Horde rétablit l'équilibre : 2-1, et le banc d'Orques de Fange se lève d'un bond, puis se rassoit, vexé.
 Orques de Fange revient à hauteur : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
-Les Guiboles effacent son retard : 2-1, retour à la case départ.
-Groslard rattrape son retard : 2-1.
+Les Guiboles effacent le retard : 2-1, retour à la case départ.
+Groslard comble le retard : 2-1.
 Les Gros Bras répare l'affront : 2-1, et le banc de la Horde se lève d'un bond, puis se rassoit, vexé.
-La Horde efface son retard : 2-1, et le public ne sait plus pour qui crier.
+La Horde efface le retard : 2-1, et le public ne sait plus pour qui crier.
 Orques de Fange égalise : 2-1, on efface tout et on recommence.
 Les Guiboles rendent coup pour coup : 2-1, retour à la case départ.
 Groslard recolle au score : 2-1, et le preneur de paris révise ses cotes à la craie.
@@ -82,7 +82,7 @@ Orques de Fange revient à hauteur : 2-1, et les parieurs déchirent leurs ticke
 Tout est à refaire : 2-1, et plus personne ne pense à la soupe.
 Groslard rétablit la parité : 2-1, on efface tout et on recommence.
 Les Gros Bras rétablit la parité (2-1) : tout le monde retourne à la case boue.
-La Horde efface son retard : 2-1, et le preneur de paris révise ses cotes à la craie.
+La Horde efface le retard : 2-1, et le preneur de paris révise ses cotes à la craie.
 Orques de Fange rétablit l'équilibre : 2-1, on efface tout et on recommence.
 Retour à égalité : 2-1, de quoi rendre chèvres les comptables de la buvette.
 Groslard remet les pendules à l'heure : 2-1, et la balance revient au milieu.
@@ -112,18 +112,18 @@ Orques de Fange rétablit la parité : 2-1, et les deux bancs se jaugent du rega
 Les Guiboles répondent aussitôt : 2-1.
 Groslard rétablit la parité (2-1) : tout le monde retourne à la case boue.
 Les Gros Bras refait surface : 2-1, et la balance revient au milieu.
-La Horde efface son retard : 2-1, et ça repart pour un tour.
+La Horde efface le retard : 2-1, et ça repart pour un tour.
 Orques de Fange remet les compteurs à zéro : 2-1, et tout le stade se lève.
 Les Guiboles remettent les compteurs à zéro : 2-1, et l'arbitre regarde sa montre.
 Groslard rétablit l'équilibre : 2-1, retour à la case départ.
 Les Gros Bras revient à hauteur : 2-1, on efface tout et on recommence.
 La Horde répond aussitôt : 2-1.
-Orques de Fange remet les compteurs à zéro : 2-1, et les Guiboles n'a plus rien d'acquis.
+Orques de Fange remet les compteurs à zéro : 2-1, et les Guiboles n'ont plus rien d'acquis.
 Les Guiboles rétablissent la parité : 2-1, et chacun retient son souffle.
 Groslard répond aussitôt : 2-1, et les parieurs déchirent leurs tickets.
-Les Gros Bras efface son retard : 2-1, et La Horde voit fondre son avance comme neige au soleil.
+Les Gros Bras efface le retard : 2-1, et l'avance de la Horde fond comme neige au soleil.
 La Horde égalise : 2-1, tout est à reconstruire.
-Orques de Fange rétablit l'équilibre : 2-1, et les Guiboles n'a plus rien d'acquis.
+Orques de Fange rétablit l'équilibre : 2-1, et les Guiboles n'ont plus rien d'acquis.
 Tout est à refaire : 2-1, et les deux bancs se jaugent du regard.
 Groslard remet les pendules à l'heure : 2-1, et la tribune de Groslard chante faux, mais fort.
 Les Gros Bras rétablit la parité : 2-1.
@@ -136,7 +136,7 @@ La Horde remet les compteurs à zéro (2-1) : le bras de fer reprend.
 Orques de Fange revient à hauteur : 2-1, et les parieurs déchirent leurs tickets.
 Les Guiboles rétablissent l'équilibre : 2-1, et tout le stade se lève.
 Tout est à refaire : 2-1, et l'arbitre regarde sa montre.
-Les Gros Bras rétablit la parité : 2-1, et La Horde voit fondre son avance comme neige au soleil.
+Les Gros Bras rétablit la parité : 2-1, et l'avance de la Horde fond comme neige au soleil.
 Retour à égalité : 2-1.
 Orques de Fange égalise : 2-1, et plus personne ne pense à la soupe.
 Les Guiboles reviennent à hauteur : 2-1, et chacun retient son souffle.
@@ -146,13 +146,13 @@ La Horde rend coup pour coup : 2-1, et une vieille dame en tribune réclame un r
 Orques de Fange égalise : 2-1, le match est relancé.
 Les Guiboles recollent au score : 2-1, et les deux bancs se jaugent du regard.
 Groslard revient à hauteur : 2-1, et la balance revient au milieu.
-Les Gros Bras remet les compteurs à zéro : 2-1, et La Horde voit fondre son avance comme neige au soleil.
+Les Gros Bras remet les compteurs à zéro : 2-1, et l'avance de la Horde fond comme neige au soleil.
 La Horde rétablit la parité : 2-1, et l'entraîneur d'Orques de Fange mâchonne son chapeau.
 Orques de Fange rétablit la parité : 2-1, et le public ne sait plus pour qui crier.
-Les Guiboles rattrapent son retard : 2-1, et ça repart pour un tour.
+Les Guiboles comblent le retard : 2-1, et ça repart pour un tour.
 Groslard revient à hauteur : 2-1, et une vieille dame en tribune réclame un remontant.
 Les Gros Bras remet les pendules à l'heure : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
-La Horde rattrape son retard : 2-1, et l'arbitre regarde sa montre.
+La Horde comble le retard : 2-1, et l'arbitre regarde sa montre.
 Orques de Fange égalise : 2-1, et l'entraîneur des Guiboles mâchonne son chapeau.
 Les Guiboles remettent les compteurs à zéro : 2-1, retour à la case départ.
 Groslard répond aussitôt (2-1), et l'histoire de ce match reste à écrire.
@@ -162,27 +162,27 @@ Orques de Fange refait surface (2-1), et l'histoire de ce match reste à écrire
 Retour à égalité : 2-1, et plus personne ne pense à la soupe.
 Groslard recolle au score : 2-1, et les deux bancs se jaugent du regard.
 Les Gros Bras refait surface : 2-1, et une vieille dame en tribune réclame un remontant.
-La Horde efface son retard : 2-1, et plus personne ne pense à la soupe.
+La Horde efface le retard : 2-1, et plus personne ne pense à la soupe.
 Orques de Fange rend coup pour coup : 2-1, le match est relancé.
 Tout est à refaire : 2-1, et tout le stade se lève.
 Groslard recolle au score : 2-1, et les deux bancs se jaugent du regard.
 Les Gros Bras recolle au score : 2-1, et l'air sent soudain la poudre.
 La Horde rétablit la parité : 2-1, et la tribune de la Horde chante faux, mais fort.
 Orques de Fange répond aussitôt : 2-1, et le public ne sait plus pour qui crier.
-Les Guiboles remettent les compteurs à zéro : 2-1, et Groslard voit fondre son avance comme neige au soleil.
+Les Guiboles remettent les compteurs à zéro : 2-1, et l'avance de Groslard fond comme neige au soleil.
 Groslard répare l'affront : 2-1, et l'arbitre regarde sa montre.
-Les Gros Bras efface son retard : 2-1, et La Horde voit fondre son avance comme neige au soleil.
+Les Gros Bras efface le retard : 2-1, et l'avance de la Horde fond comme neige au soleil.
 Égalisation de la Horde : 2-1, et l'entraîneur d'Orques de Fange mâchonne son chapeau.
 Orques de Fange répare l'affront : 2-1, et les parieurs déchirent leurs tickets.
 Les Guiboles réparent l'affront : 2-1, et les deux bancs se jaugent du regard.
 Groslard refait surface : 2-1, et le banc des Gros Bras se lève d'un bond, puis se rassoit, vexé.
 Les Gros Bras répond aussitôt (2-1) : le bras de fer reprend.
-La Horde rattrape son retard : 2-1, on prend les mêmes et on recommence.
+La Horde comble le retard : 2-1, on prend les mêmes et on recommence.
 Retour à égalité : 2-1, on prend les mêmes et on recommence.
 Les Guiboles répondent aussitôt : 2-1.
 Groslard revient à hauteur : 2-1, et l'entraîneur des Gros Bras mâchonne son chapeau.
 Les Gros Bras revient à hauteur : 2-1, on prend les mêmes et on recommence.
-La Horde efface son retard : 2-1, tout est à reconstruire.
+La Horde efface le retard : 2-1, tout est à reconstruire.
 Orques de Fange recolle au score : 2-1, et une vieille dame en tribune réclame un remontant.
 Les Guiboles rétablissent l'équilibre (2-1) : tout le monde retourne à la case boue.
 Groslard répare l'affront : 2-1, le match est relancé.
@@ -192,7 +192,7 @@ Orques de Fange répare l'affront (2-1) : tout le monde retourne à la case boue
 Retour à égalité : 2-1, et Groslard n'a plus rien d'acquis.
 Retour à égalité : 2-1, et plus personne ne pense à la soupe.
 Les Gros Bras revient à hauteur : 2-1, et le banc de la Horde se lève d'un bond, puis se rassoit, vexé.
-La Horde rattrape son retard : 2-1, et l'entraîneur d'Orques de Fange mâchonne son chapeau.
+La Horde comble le retard : 2-1, et l'entraîneur d'Orques de Fange mâchonne son chapeau.
 Orques de Fange revient à hauteur : 2-1, et tout le stade se lève.
 Tout est à refaire : 2-1, et l'air sent soudain la poudre.
 Groslard recolle au score : 2-1, et l'entraîneur des Gros Bras mâchonne son chapeau.
@@ -212,21 +212,21 @@ Orques de Fange répare l'affront : 2-1, et plus personne ne pense à la soupe.
 Les Guiboles reviennent à hauteur : 2-1, et le preneur de paris révise ses cotes à la craie.
 Groslard refait surface : 2-1, et l'arbitre regarde sa montre.
 Les Gros Bras remet les pendules à l'heure : 2-1, on efface tout et on recommence.
-La Horde rattrape son retard (2-1) : tout le monde retourne à la case boue.
+La Horde comble le retard (2-1) : tout le monde retourne à la case boue.
 Orques de Fange rend coup pour coup : 2-1, et chacun retient son souffle.
 Les Guiboles rétablissent l'équilibre : 2-1, et la tribune des Guiboles chante faux, mais fort.
 Groslard égalise (2-1), et l'histoire de ce match reste à écrire.
 Retour à égalité : 2-1, le match est relancé.
-La Horde efface son retard (2-1), et l'histoire de ce match reste à écrire.
+La Horde efface le retard (2-1), et l'histoire de ce match reste à écrire.
 Orques de Fange recolle au score : 2-1, le match est relancé.
-Les Guiboles rattrapent son retard : 2-1, et Groslard n'a plus rien d'acquis.
+Les Guiboles comblent le retard : 2-1, et Groslard n'a plus rien d'acquis.
 Groslard recolle au score : 2-1, le match est relancé.
 Les Gros Bras répare l'affront : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 La Horde recolle au score : 2-1, on prend les mêmes et on recommence.
 Orques de Fange rétablit la parité : 2-1, et la balance revient au milieu.
 Égalisation des Guiboles : 2-1, tout est à reconstruire.
 Égalisation de Groslard (2-1) : tout le monde retourne à la case boue.
-Les Gros Bras rattrape son retard : 2-1, et les deux bancs se jaugent du regard.
+Les Gros Bras comble le retard : 2-1, et les deux bancs se jaugent du regard.
 La Horde rétablit l'équilibre : 2-1, tout est à reconstruire.
 Orques de Fange rend coup pour coup : 2-1, tout est à reconstruire.
 Les Guiboles réparent l'affront : 2-1, et l'entraîneur de Groslard mâchonne son chapeau.
@@ -235,21 +235,21 @@ Les Gros Bras rétablit la parité (2-1) : tout le monde retourne à la case bou
 La Horde égalise : 2-1, et l'air sent soudain la poudre.
 Orques de Fange rétablit l'équilibre : 2-1, le match est relancé.
 Tout est à refaire (2-1), et l'histoire de ce match reste à écrire.
-Groslard efface son retard : 2-1, et l'arbitre regarde sa montre.
+Groslard efface le retard : 2-1, et l'arbitre regarde sa montre.
 Les Gros Bras refait surface : 2-1, et chacun retient son souffle.
 La Horde répond aussitôt (2-1) : tout le monde retourne à la case boue.
 Égalisation d'Orques de Fange : 2-1, et la balance revient au milieu.
 Tout est à refaire : 2-1, et ça repart pour un tour.
 Groslard répare l'affront (2-1) : tout le monde retourne à la case boue.
-Les Gros Bras rattrape son retard : 2-1, et ça repart pour un tour.
+Les Gros Bras comble le retard : 2-1, et ça repart pour un tour.
 La Horde répare l'affront : 2-1, et plus personne ne pense à la soupe.
 Orques de Fange répond aussitôt : 2-1, et l'entraîneur des Guiboles mâchonne son chapeau.
 Retour à égalité : 2-1, et le preneur de paris révise ses cotes à la craie.
-Groslard efface son retard : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
+Groslard efface le retard : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 Les Gros Bras refait surface : 2-1, le match est relancé.
 La Horde égalise (2-1) : tout le monde retourne à la case boue.
 Orques de Fange remet les pendules à l'heure : 2-1, et les deux bancs se jaugent du regard.
-Les Guiboles rattrapent son retard : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
+Les Guiboles comblent le retard : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 Groslard répond aussitôt : 2-1, et le public ne sait plus pour qui crier.
 Les Gros Bras répond aussitôt : 2-1, et le chroniqueur barre le titre qu'il avait déjà écrit.
 La Horde rétablit l'équilibre : 2-1, et les deux bancs se jaugent du regard.
@@ -258,16 +258,16 @@ Les Guiboles égalisent : 2-1, et une vieille dame en tribune réclame un remont
 Groslard répare l'affront : 2-1, on prend les mêmes et on recommence.
 Les Gros Bras égalise : 2-1, et La Horde n'a plus rien d'acquis.
 La Horde rend coup pour coup : 2-1, et la balance revient au milieu.
-Tout est à refaire : 2-1, et les Guiboles n'a plus rien d'acquis.
+Tout est à refaire : 2-1, et les Guiboles n'ont plus rien d'acquis.
 Retour à égalité : 2-1, et chacun retient son souffle.
 Groslard recolle au score : 2-1, et Les Gros Bras n'a plus rien d'acquis.
 Les Gros Bras remet les pendules à l'heure : 2-1, retour à la case départ.
 Retour à égalité (2-1) : tout le monde retourne à la case boue.
 Orques de Fange rétablit l'équilibre : 2-1, et une vieille dame en tribune réclame un remontant.
-Les Guiboles refaient surface : 2-1, de quoi rendre chèvres les comptables de la buvette.
+Les Guiboles refont surface : 2-1, de quoi rendre chèvres les comptables de la buvette.
 Tout est à refaire (2-1) : le bras de fer reprend.
 Les Gros Bras remet les pendules à l'heure : 2-1, et chacun retient son souffle.
-Tout est à refaire : 2-1, et Orques de Fange voit fondre son avance comme neige au soleil.
+Tout est à refaire : 2-1, et l'avance d'Orques de Fange fond comme neige au soleil.
 Orques de Fange refait surface : 2-1, et l'air sent soudain la poudre.
 Retour à égalité : 2-1, tout est à reconstruire.
 Groslard recolle au score : 2-1, le match est relancé.
@@ -277,18 +277,18 @@ Orques de Fange remet les pendules à l'heure : 2-1, on prend les mêmes et on r
 Les Guiboles égalisent : 2-1, et l'air sent soudain la poudre.
 Groslard revient à hauteur : 2-1, et l'air sent soudain la poudre.
 Retour à égalité : 2-1, et le preneur de paris révise ses cotes à la craie.
-La Horde rattrape son retard : 2-1, et la balance revient au milieu.
+La Horde comble le retard : 2-1, et la balance revient au milieu.
 Orques de Fange répare l'affront : 2-1, retour à la case départ.
-Les Guiboles refaient surface : 2-1, et l'entraîneur de Groslard mâchonne son chapeau.
+Les Guiboles refont surface : 2-1, et l'entraîneur de Groslard mâchonne son chapeau.
 Groslard remet les compteurs à zéro (2-1) : tout le monde retourne à la case boue.
-Les Gros Bras rattrape son retard (2-1) : tout le monde retourne à la case boue.
+Les Gros Bras comble le retard (2-1) : tout le monde retourne à la case boue.
 Retour à égalité : 2-1, et le preneur de paris révise ses cotes à la craie.
 Orques de Fange remet les compteurs à zéro : 2-1, et l'arbitre regarde sa montre.
-Les Guiboles rattrapent son retard : 2-1, et ça repart pour un tour.
-Groslard répond aussitôt : 2-1, et Les Gros Bras voit fondre son avance comme neige au soleil.
-Les Gros Bras efface son retard (2-1) : tout le monde retourne à la case boue.
+Les Guiboles comblent le retard : 2-1, et ça repart pour un tour.
+Groslard répond aussitôt : 2-1, et l'avance des Gros Bras fond comme neige au soleil.
+Les Gros Bras efface le retard (2-1) : tout le monde retourne à la case boue.
 Égalisation de la Horde : 2-1, et l'arbitre regarde sa montre.
-Orques de Fange efface son retard : 2-1, et plus personne ne pense à la soupe.
+Orques de Fange efface le retard : 2-1, et plus personne ne pense à la soupe.
 Les Guiboles rétablissent l'équilibre : 2-1, et le banc de Groslard se lève d'un bond, puis se rassoit, vexé.
 Groslard revient à hauteur : 2-1.
 Les Gros Bras remet les compteurs à zéro (2-1), et l'histoire de ce match reste à écrire.
@@ -296,6 +296,6 @@ La Horde recolle au score : 2-1, et les deux bancs se jaugent du regard.
 Orques de Fange remet les pendules à l'heure : 2-1, retour à la case départ.
 Les Guiboles remettent les compteurs à zéro : 2-1, et tout le stade se lève.
 Groslard remet les pendules à l'heure : 2-1, le match est relancé.
-Les Gros Bras rattrape son retard : 2-1, et La Horde voit fondre son avance comme neige au soleil.
+Les Gros Bras comble le retard : 2-1, et l'avance de la Horde fond comme neige au soleil.
 Tout est à refaire (2-1) : le bras de fer reprend.
-Orques de Fange efface son retard : 2-1, tout est à reconstruire.
+Orques de Fange efface le retard : 2-1, tout est à reconstruire.

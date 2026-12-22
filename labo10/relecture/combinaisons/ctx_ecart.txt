@@ -19,18 +19,18 @@ Groslard fait le trou : 2-1.
 Les Gros Bras creuse un fossé : 2-1, et La Horde a la tête des mauvais jours.
 La Horde prend le large : 2-1, et Orques de Fange prie pour la pluie.
 Orques de Fange creuse un fossé : 2-1, et les bardes d'Orques de Fange accordent déjà leurs luths.
-Les Guiboles creusent l'écart : 2-1, et Groslard cherche ses jambes.
+Les Guiboles creusent l'écart : 2-1, et on cherche ses jambes du côté de Groslard.
 Groslard corse l'addition : 2-1, l'affaire se décante.
 Les Gros Bras creuse un fossé (2-1) : la marée monte, et La Horde n'a pas de barque.
 La Horde accélère : 2-1, et le scribe de la ligue taille une nouvelle plume.
-Orques de Fange creuse un fossé : 2-1, et les Guiboles cherche ses jambes.
+Orques de Fange creuse un fossé : 2-1, et on cherche ses jambes du côté des Guiboles.
 Les Guiboles accélèrent : 2-1, et Groslard prie pour la pluie.
 Groslard enfonce le clou : 2-1, et les chants de Groslard redoublent.
 Les Gros Bras appuie là où ça fait mal : 2-1, et quelqu'un en tribune réclame un remboursement.
 La Horde appuie là où ça fait mal : 2-1, et la fanfare de la Horde attaque un air de fête.
 Orques de Fange prend le large : 2-1, et on entend des « encore » du côté d'Orques de Fange.
-Les Guiboles accélèrent : 2-1, et Groslard cherche ses jambes.
-Groslard met de la distance : 2-1, et Les Gros Bras cherche ses jambes.
+Les Guiboles accélèrent : 2-1, et on cherche ses jambes du côté de Groslard.
+Groslard met de la distance : 2-1, et on cherche ses jambes du côté des Gros Bras.
 Les Gros Bras creuse un fossé : 2-1.
 La Horde accélère : 2-1, et un supporter d'Orques de Fange échange son écharpe contre une saucisse.
 Orques de Fange fait le trou : 2-1, sous les olés.
@@ -49,7 +49,7 @@ Groslard en remet une couche : 2-1, et un supporter des Gros Bras échange son �
 Les Gros Bras ajoute une ligne au tableau : 2-1, et le bookmaker du coin ferme boutique.
 La Horde fait le trou : 2-1, la messe est presque dite.
 Orques de Fange enfonce le clou : 2-1, le reste ressemble à une formalité.
-Les Guiboles roulent sur le match : 2-1, et Groslard cherche ses jambes.
+Les Guiboles roulent sur le match : 2-1, et on cherche ses jambes du côté de Groslard.
 Groslard fait le trou (2-1), et la défense des Gros Bras prend l'eau comme une barque percée.
 Les Gros Bras file vers la victoire : 2-1, et les corbeaux tournent au-dessus du banc de la Horde.
 La Horde file vers la victoire : 2-1, et les supporters d'Orques de Fange regardent leurs chaussures.
@@ -58,7 +58,7 @@ Les Guiboles ajoutent une ligne au tableau : 2-1, et on sent Groslard au bord de
 Groslard assomme le match : 2-1, et le porte-drapeau des Gros Bras baisse les bras, drapeau compris.
 Les Gros Bras met de la distance : 2-1, et on sent La Horde au bord de la rupture.
 La Horde en remet une couche : 2-1, et ça sent le sapin pour Orques de Fange.
-Orques de Fange alourdit la note : 2-1, et les Guiboles prie pour la pluie.
+Orques de Fange alourdit la note : 2-1, et les Guiboles prient pour la pluie.
 Les Guiboles ajoutent une ligne au tableau : 2-1, et le bookmaker du coin ferme boutique.
 Groslard creuse l'écart : 2-1, et les supporters des Gros Bras rangent leurs drapeaux.
 Les Gros Bras ajoute une ligne au tableau : 2-1.
@@ -102,13 +102,13 @@ Orques de Fange creuse l'écart : 2-1, de quoi faire rire jaune le président de
 Les Guiboles prennent le large : 2-1, de quoi faire rire jaune le président de Groslard.
 Groslard creuse l'écart : 2-1, et on entend des « encore » du côté de Groslard.
 Les Gros Bras met de la distance : 2-1, et les chants des Gros Bras redoublent.
-La Horde assomme le match : 2-1, et Orques de Fange cherche ses jambes.
+La Horde assomme le match : 2-1, et on cherche ses jambes du côté d'Orques de Fange.
 Orques de Fange assomme le match : 2-1, et les bardes d'Orques de Fange accordent déjà leurs luths.
 Les Guiboles appuient là où ça fait mal (2-1) : chez Groslard, on commence à compter les minutes plutôt que les buts.
 Groslard déroule : 2-1, et quelqu'un en tribune réclame un remboursement.
 Les Gros Bras enfonce le clou : 2-1, la messe est presque dite.
 La Horde accélère : 2-1, et Orques de Fange a la tête des mauvais jours.
-Orques de Fange alourdit la note : 2-1, et les Guiboles ne sait plus où donner de la tête.
+Orques de Fange alourdit la note : 2-1, et les Guiboles ne savent plus où donner de la tête.
 Les Guiboles en remettent une couche : 2-1, et les corbeaux tournent au-dessus du banc de Groslard.
 Groslard fait le trou : 2-1, et on entend des « encore » du côté de Groslard.
 Les Gros Bras creuse un fossé : 2-1.
@@ -146,9 +146,9 @@ La Horde enfonce le clou : 2-1, et le score commence à ressembler à une additi
 Orques de Fange alourdit la note : 2-1, et les supporters des Guiboles rangent leurs drapeaux.
 Les Guiboles déroulent : 2-1, et les chants des Guiboles redoublent.
 Groslard file vers la victoire : 2-1, et les supporters des Gros Bras regardent leurs chaussures.
-Les Gros Bras met de la distance : 2-1, et La Horde cherche ses jambes.
+Les Gros Bras met de la distance : 2-1, et on cherche ses jambes du côté de la Horde.
 La Horde ajoute une ligne au tableau : 2-1, et Orques de Fange a la tête des mauvais jours.
-Orques de Fange met de la distance (2-1) : la marée monte, et les Guiboles n'a pas de barque.
+Orques de Fange met de la distance (2-1) : la marée monte, et les Guiboles n'ont pas de barque.
 Les Guiboles creusent un fossé : 2-1, sous les olés.
 Groslard enfonce le clou : 2-1, et Les Gros Bras ne sait plus où donner de la tête.
 Les Gros Bras corse l'addition : 2-1, et le banc de la Horde soupire en chœur.
@@ -193,12 +193,12 @@ Les Guiboles roulent sur le match : 2-1, et les supporters de Groslard rangent l
 Groslard met de la distance : 2-1, et un supporter des Gros Bras échange son écharpe contre une saucisse.
 Les Gros Bras déroule : 2-1, la messe est presque dite.
 La Horde en remet une couche : 2-1, et quelqu'un en tribune réclame un remboursement.
-Orques de Fange alourdit la note : 2-1, et les Guiboles prie pour la pluie.
+Orques de Fange alourdit la note : 2-1, et les Guiboles prient pour la pluie.
 Les Guiboles en remettent une couche : 2-1, et quelqu'un en tribune réclame un remboursement.
 Groslard creuse l'écart : 2-1, et quelqu'un en tribune réclame un remboursement.
 Les Gros Bras déroule : 2-1, sous les olés.
 La Horde alourdit la note : 2-1, sous les olés.
-Orques de Fange en remet une couche : 2-1, et les Guiboles a la tête des mauvais jours.
+Orques de Fange en remet une couche : 2-1, et les Guiboles ont la tête des mauvais jours.
 Les Guiboles assomment le match : 2-1, et le scribe de la ligue taille une nouvelle plume.
 Groslard fait le trou : 2-1, et quelqu'un en tribune réclame un remboursement.
 Les Gros Bras fait le trou : 2-1, et les bardes des Gros Bras accordent déjà leurs luths.
@@ -208,12 +208,12 @@ Les Guiboles accélèrent : 2-1, et le score commence à ressembler à une addit
 Groslard accélère : 2-1, l'affaire se décante.
 Les Gros Bras en remet une couche : 2-1, et même la mascotte de la Horde fait grise mine.
 La Horde file vers la victoire : 2-1, et on entend des « encore » du côté de la Horde.
-Orques de Fange corse l'addition : 2-1, et les Guiboles a la tête des mauvais jours.
+Orques de Fange corse l'addition : 2-1, et les Guiboles ont la tête des mauvais jours.
 Les Guiboles creusent un fossé : 2-1, et les corbeaux tournent au-dessus du banc de Groslard.
 Groslard déroule : 2-1, et la fanfare de Groslard attaque un air de fête.
 Les Gros Bras accélère : 2-1, et les bardes des Gros Bras accordent déjà leurs luths.
 La Horde enfonce le clou : 2-1, et le banc d'Orques de Fange soupire en chœur.
-Orques de Fange assomme le match : 2-1, et les Guiboles ne sait plus où se mettre.
+Orques de Fange assomme le match : 2-1, et les Guiboles ne savent plus où se mettre.
 Les Guiboles prennent le large : 2-1, et l'entraîneur de Groslard cherche déjà des excuses pour la gazette.
 Groslard prend le large : 2-1, et le banc des Gros Bras soupire en chœur.
 Les Gros Bras ajoute une ligne au tableau (2-1) : la marée monte, et La Horde n'a pas de barque.
@@ -243,7 +243,7 @@ Les Guiboles roulent sur le match (2-1) : la marée monte, et Groslard n'a pas d
 Groslard appuie là où ça fait mal : 2-1, et le bookmaker du coin ferme boutique.
 Les Gros Bras déroule : 2-1, et ça commence à piquer pour La Horde.
 La Horde déroule : 2-1, et Orques de Fange ne sait plus où se mettre.
-Orques de Fange assomme le match (2-1) : la marée monte, et les Guiboles n'a pas de barque.
+Orques de Fange assomme le match (2-1) : la marée monte, et les Guiboles n'ont pas de barque.
 Les Guiboles ajoutent une ligne au tableau : 2-1, et le score commence à ressembler à une addition de taverne.
 Groslard creuse un fossé : 2-1, et les supporters des Gros Bras regardent leurs chaussures.
 Le break pour Les Gros Bras : 2-1, et les supporters de la Horde regardent leurs chaussures.
@@ -253,7 +253,7 @@ Les Guiboles filent vers la victoire : 2-1, le reste ressemble à une formalité
 Groslard ajoute une ligne au tableau : 2-1, et les corbeaux tournent au-dessus du banc des Gros Bras.
 Les Gros Bras roule sur le match : 2-1, et les bardes des Gros Bras accordent déjà leurs luths.
 La Horde roule sur le match : 2-1, et la fanfare de la Horde attaque un air de fête.
-Orques de Fange alourdit la note : 2-1, et les Guiboles prie pour la pluie.
+Orques de Fange alourdit la note : 2-1, et les Guiboles prient pour la pluie.
 Les Guiboles filent vers la victoire : 2-1, et le banc de Groslard soupire en chœur.
 Groslard assomme le match : 2-1, et les bardes de Groslard accordent déjà leurs luths.
 Les Gros Bras met de la distance : 2-1, et ça sent le sapin pour La Horde.
@@ -264,7 +264,7 @@ Groslard prend le large : 2-1, le trou se creuse.
 Les Gros Bras file vers la victoire : 2-1, et le gardien du stade commence à ranger les bancs.
 La Horde prend le large : 2-1, et Orques de Fange prie pour la pluie.
 Orques de Fange creuse un fossé : 2-1, et on sent les Guiboles au bord de la rupture.
-Les Guiboles déroulent : 2-1, et Groslard cherche ses jambes.
+Les Guiboles déroulent : 2-1, et on cherche ses jambes du côté de Groslard.
 Groslard ajoute une ligne au tableau : 2-1, et Les Gros Bras ne sait plus où se mettre.
 Le break pour Les Gros Bras : 2-1, et même la mascotte de la Horde fait grise mine.
 La Horde file vers la victoire : 2-1, et le gardien du stade commence à ranger les bancs.
@@ -298,4 +298,4 @@ Les Guiboles accélèrent : 2-1, de quoi faire rire jaune le président de Grosl
 Groslard alourdit la note : 2-1, et les corbeaux tournent au-dessus du banc des Gros Bras.
 Les Gros Bras enfonce le clou (2-1) : chez La Horde, on commence à compter les minutes plutôt que les buts.
 La Horde prend le large (2-1) : chez Orques de Fange, on commence à compter les minutes plutôt que les buts.
-Orques de Fange roule sur le match : 2-1, et les Guiboles ne sait plus où se mettre.
+Orques de Fange roule sur le match : 2-1, et les Guiboles ne savent plus où se mettre.

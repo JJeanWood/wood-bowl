@@ -1,16 +1,11 @@
-# titre_tripleNul : 15 combinaisons possibles, 15 écrites ici
+# titre_tripleNul : 10 combinaisons possibles, 10 écrites ici
 Triplé d'Odon Longue-Soif, mais pas de victoire
-Triplé de Brunehaut Trois-Doigts, mais pas de victoire entre Groslard et Les Gros Bras
-Triplé de Firmin Pied-Carré, mais pas de victoire, 2-1 au final
-Thyra Enclume marque trois fois pour un match nul
-Brugdar Dent-Seule marque trois fois pour un match nul entre Orques de Fange et les Guiboles
-Héloïse la Poisse marque trois fois pour un match nul, 2-1 au final
-Trois buts de Hubert Bon-Appétit pour rien
-Trois buts de Rikika Trois-Chaussettes pour rien entre Les Gros Bras et La Horde
-Trois buts de Mahieu le Bègue pour rien, 2-1 au final
-Gnaka la Fouine triple la mise, le score reste égal
-Odon Longue-Soif triple la mise, le score reste égal entre les Guiboles et Groslard
-Brunehaut Trois-Doigts triple la mise, le score reste égal, 2-1 au final
-Un triplé de Firmin Pied-Carré ne suffit pas
-Un triplé de Thyra Enclume ne suffit pas entre La Horde et Orques de Fange
-Un triplé de Brugdar Dent-Seule ne suffit pas, 2-1 au final
+Triplé de Brunehaut Trois-Doigts, mais pas de victoire, 2-1 au final
+Firmin Pied-Carré marque trois fois pour un match nul
+Thyra Enclume marque trois fois pour un match nul, 2-1 au final
+Trois buts de Brugdar Dent-Seule pour rien
+Trois buts de Héloïse la Poisse pour rien, 2-1 au final
+Hubert Bon-Appétit triple la mise, le score reste égal
+Rikika Trois-Chaussettes triple la mise, le score reste égal, 2-1 au final
+Un triplé de Mahieu le Bègue ne suffit pas
+Un triplé de Gnaka la Fouine ne suffit pas, 2-1 au final

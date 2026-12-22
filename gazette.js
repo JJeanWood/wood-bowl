@@ -512,6 +512,8 @@ function verbePl(v){if(VERBES_PL[v])return VERBES_PL[v];
   if(/e$/.test(base))return m[1]+base+'nt';
   return null}
 function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
+  /* 22/12 (relecture) : devant un duel, le nom perd son article AVANT les contractions (« ont assisté à Guiboles – Groslard », pas « aux Guiboles – Groslard ») */
+  (S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{const m=n&&n.match(/^(Les |Le |La |L')(.+)$/);if(m)t=t.replace(new RegExp('(?<=[a-zà-ÿ0-9,;)] )'+echapRe(n)+'(?=\\s+(\\d+\\s+)?[–-]\\s)','g'),m[2])})});
   /* contractions et élisions (les noms et prénoms commencent par une majuscule) */
   t=t.replace(/\bd'Les\b/g,'des').replace(/\bd'Le /g,'du ').replace(/\bqu'Les\b/g,'que Les').replace(/\bqu'Le /g,'que Le ')
     .replace(/\bde Les\b/g,'des').replace(/\bDe Les\b/g,'Des').replace(/(^|[^\wÀ-ÿ])à Les\b/g,'$1aux').replace(/(^|[^\wÀ-ÿ])À Les\b/g,'$1Aux')
