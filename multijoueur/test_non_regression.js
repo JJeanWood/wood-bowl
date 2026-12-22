@@ -5,7 +5,7 @@ function partie(E,seed){
   for(let s=0;s<3;s++){while(S.phase==='saison'&&!S.fini){S.teams[0].joueurs.forEach(p=>{p.entr=p.forme<55?'repos':E.conseilEntr(p)});E.choisirTitulaires(S.teams[0]);E.jouerJournee(S)}if(S.phase==='inter')E.nouvelleSaison(S)}
   /* 21/12 (lisibilité) : MATCHS=1 compare seulement le jeu (résultats, joueurs, clubs, caisses), pas les textes : la gazette, les messages et la mémoire
      anti-répétition de la gazette sont écartés (un texte reformulé ne change aucun match). Sans MATCHS : tout, textes compris. */
-  if(process.env.MATCHS){const T=new Set(['gazettes','memo','gz','gzMem','GZ_LEC','echo','vestEcho','ligueNews','journal','bref','tableau','pourquoi','texte','t','titre','court']);
+  if(process.env.MATCHS){const T=new Set(['gazettes','memo','memoG','memoR','memoC' /* 22/12 : les mémoires anti-répétition des rubriques, des feuilletons et des coulisses sont de la gazette, pas du match */,'gz','gzMem','GZ_LEC','echo','vestEcho','ligueNews','journal','bref','tableau','pourquoi','texte','t','titre','court']);
     return JSON.stringify(S,(k,v)=>T.has(k)||/^gz|^rc|Mem$/i.test(k)?undefined:typeof v==='string'&&v.length>30&&/ /.test(v)?undefined:v)}
   return JSON.stringify(S);
 }
