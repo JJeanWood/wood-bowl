@@ -139,7 +139,7 @@ const BREVES=["Petites annonces : échange bouclier peu servi contre béquilles.
 /* ---------- Construction d'un numéro ---------- */
 function phraseEvt(S,res,e,prev){
   const A=S.teams[res.dom],B=S.teams[res.ext];const eq=e.c===0?A:B,ad=e.c===0?B:A;
-  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':planCache(S,eq)?'un autre plan, tenu secret':(e.nt||'').toLowerCase()};
+  const o={j:e.j,v:e.v,f:e.f,p:e.p,e:eq.court,a:ad.court,da:deN(ad.court),de:deN(eq.court),n:e.n?pl(e.n,'match'):'',m:e.m+'e',t:e.secret?'une formation que personne ne reconnaît':planCache(S,eq)?'un autre plan, tenu secret':(typeof avecArticle==='function'?avecArticle((e.nt||'').toLowerCase()):(e.nt||'').toLowerCase())} /* 22/12 : « ce sera le pressing », pas « ce sera pressing » */;
   let cat=e.k;if(e.k==='but')cat=e.p?'butPasse':e.poste==='Cogneur'?'butCogneur':'but';
   if(e.jambe)cat=e.feu>=3?'jambeFeu':'jambe';
   if(e.demo)cat='demolisseur';if(e.demoRate)cat='demoRate_'+e.demoRate;
@@ -245,7 +245,7 @@ function analyse(S,res,x){
   else if(st.jaunes||st.expuls)L.push(VA('discipline',{c:cart},'Discipline : '+cart+' contre vous.'));
   tag('consigne');
   // plan de jeu
-  if(res.tactique){const vw=S.teams[x.moi||0],cacheO=planCache(S,S.teams[i===0?res.ext:res.dom]),tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,res.tactique[i])).toLowerCase(),to=(cacheO?'un plan tenu secret':nomTacPour(vw,res.tactique[o])).toLowerCase(); /* LABO 10/10 (t2) : en ligue, jamais le plan d'un club ami */
+  if(res.tactique){const vw=S.teams[x.moi||0],cacheO=planCache(S,S.teams[i===0?res.ext:res.dom]),T0=res.tac0||res.tactique /* 22/12 (relecture) : le plan du coup d'envoi, comme au tableau noir (avant : celui d'après la mi-temps, et les deux pages ne nommaient pas le même) */,tn=(S.amicalMasque?'un plan tenu secret':nomTacPour(vw,T0[i])).toLowerCase(),to=(cacheO?'un plan tenu secret':nomTacPour(vw,T0[o])).toLowerCase(); /* LABO 10/10 (t2) : en ligue, jamais le plan d'un club ami */
     /* noms des plans avec le bon déterminant : « votre lecture du jeu », « leur chaos », « vos cousins ennemis »… */
     const poss=(n,mien)=>{const v=mien?'votre':'leur',m=n.match(/^(le|la|un|une) (.*)$/)||n.match(/^(l')(.*)$/);if(n==='équilibré')return v+' plan équilibré';if(/^les /.test(n))return v+' plan des '+n.slice(4);return v+' '+(m?m[2]:n)};
     const va=planMasc(tn,'votre'),lb=cacheO?'leur plan':planMasc(to,'leur'),maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
@@ -484,8 +484,8 @@ Object.assign(GAB,{
   jambeRate:["{j} est touché, mais se relève en souriant. « C'est tout ? »","{f} touche enfin {j}… qui se relève aussitôt, époussette son maillot et réclame la balle.","{j} encaisse le coup de {f}, puis lui demande l'heure. Personne ne sait s'il plaisante."],
   coupAvance:["{j} avait tout vu venir : le plan adverse, taillé pour contrer {e}, tombe à moitié à plat.","Ils croyaient piéger {e}. {j} a juste haussé les épaules et replacé deux coéquipiers.","« Je savais qu'ils joueraient ça », sourit {j}. Le piège adverse ne mord qu'à moitié."],
   carapace:["{f} vise un coéquipier, mais {j} se met en travers. La charge rebondit sur la carapace.","{j} s'interpose. {f} a l'impression d'avoir chargé une montagne.","Le coup de {f} s'écrase sur la carapace de {j}, qui ne bronche même pas."],
-  miTemps:["À la pause, {e} change de plan : place à {t}.","{e} revient des vestiaires avec un nouveau plan : {t}.","Mi-temps : l'entraîneur de {e} griffonne au charbon sur le mur du vestiaire. Ce sera {t}."],
-  ballet:["À la pause, les elfes de {e} échangent un regard. Sans un mot, ils passent à {t}.","{e} a lu le jeu de {a} pendant quarante minutes. Ils reviennent en {t}, comme une évidence.","À la reprise, {e} danse sur un autre air : {t}."],
+  miTemps:["À la pause, {e} change de plan : ce sera {t}.","{e} revient des vestiaires avec un nouveau plan : {t}.","Mi-temps : l'entraîneur de {e} griffonne au charbon sur le mur du vestiaire. Ce sera {t}."],
+  ballet:["À la pause, les elfes de {e} échangent un regard. Sans un mot, ils choisissent {t}.","{e} a lu le jeu de {a} pendant quarante minutes. Ils reviennent avec {t}, comme une évidence.","À la reprise, {e} danse sur un autre air : {t}."],
   marionnette:["Avant le coup d'envoi, {j} murmure deux mots à son entraîneur. {e} change de plan au dernier moment.","{j} a lu dans le jeu d'en face comme dans un livre ouvert. Le plan de {e} change juste avant le match."]
 });
 
@@ -521,10 +521,10 @@ function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
   /* accord du verbe après un nom de club pluriel */
   const N=new Set();(S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(n&&pluriel(n))N.add(n)})});
   N.forEach(n=>{const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')((?:\\s+(?:ne|se|y|en|lui|leur|qui|n\'y|n\'en|s\'y|s\'en))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
-    t=t.replace(re,(m,av,nom,cl,v,off,tout)=>{if(/(?:^|[^\wÀ-ÿ])(?:de|des|du|à|au|aux|et|entre|contre|chez|pour|sur|par|avec|face à|devant|derrière|sans|vers|un|le|la|les|battre|bat|reçoit|recevez|affronte|affronter)\s*$/i.test(tout.slice(Math.max(0,off-14),off+av.length)))return m; /* LABO 10/10 (t2) : le nom n'est pas le sujet */
+    t=t.replace(re,(m,av,nom,cl,v,off,tout)=>{if(/(?:^|[^\wÀ-ÿ])(?:de|des|du|à|au|aux|et|entre|contre|chez|pour|sur|par|avec|face à|devant|derrière|sans|vers|un|le|la|les|battre|bat|reçoit|recevez|affronte|affronter)\s*$/i.test(tout.slice(Math.max(0,off-14),off+av.length)))return m;if(/(?:^|[^\wÀ-ÿ])(?:d|qu|jusqu|lorsqu|puisqu)['’]$/i.test(tout.slice(Math.max(0,off-10),off+av.length)))return m; /* 22/12 : « un défenseur d'Enclumes de Fer sort » */ /* LABO 10/10 (t2) : le nom n'est pas le sujet */
       const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
   /* 22/12 (relecture) : un club au pluriel sujet après « , et » ou « : » (« 2-0, et Les Gros Bras accusent le coup ») */
-  N.forEach(n=>{const re=new RegExp('(, et |, mais |; |: )('+echapRe(n)+')((?:\\s+(?:ne|se|y|en|lui|leur|n\'y|n\'en|s\'y|s\'en))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
+  N.forEach(n=>{const re=new RegExp('(, et |, mais |; |: )('+echapRe(n).replace(/^L/,'[Ll]')+')((?:\\s+(?:ne|se|y|en|lui|leur|n\'y|n\'en|s\'y|s\'en))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
     t=t.replace(re,(m,av,nom,cl,v)=>{const p=verbePl(v);return p?av+nom+(cl||'')+' '+p:m})});
   /* 22/12 (relecture) : « Mené, Les Gros Bras renversent tout » → « Menés, … » */
   N.forEach(n=>{t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])(Mené|Battu|Contré)((?: au score)?, '+echapRe(n)+')(?![\\wÀ-ÿ])','g'),'$1$2s$3')});
