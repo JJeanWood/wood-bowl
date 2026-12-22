@@ -64,7 +64,7 @@ Fichier de ligue : celui du 21/12 (`11bc2b57-wood-bowl-la-ligue-hein-2026-12-21.
 
 1. Invariant : identique octet pour octet (voir plus haut).
 2. Syntaxe : chaque fichier passe seul `new Function(...)` ; les 14 recollés aussi.
-3. `bash multijoueur/tous_les_tests.sh <fichier>` : **44 réussis, 0 en échec** (les 43 d'avant + `decoupage`).
+3. `bash multijoueur/tous_les_tests.sh <fichier>` : **44 réussis, 0 en échec** (les 43 d'avant + `decoupage`). Après rebase sur `labo-10` (04f1e60, qui ajoute `test_espoirs_rattrapage` sans toucher à `jeu.js`) : **45 réussis, 0 en échec**, et l'invariant tient aussi contre `04f1e60:jeu.js`.
    `python3 multijoueur/test_solo.py . --strict --themes stade,fer` : tout est bon. `python3 multijoueur/test_ecrans.py` : tout est bon.
    `LONGS=1 …` : 44 réussis, **2 en échec : `stabilite` et `liens`**. Ces deux échecs existent AUSSI sans le découpage : les mêmes tests lancés sur une copie de 1b5351c avec l'ancien `jeu.js` donnent
    - `test_stabilite` : le même cas, mot pour mot (« solo · Vos chances : après "Essayer" (levier 3), le rafraîchissement défait l'écran : "42" → "44" ») ;
