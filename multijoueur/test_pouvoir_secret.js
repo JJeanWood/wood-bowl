@@ -1,6 +1,6 @@
 /* 18/12 (MAJ inter saison 1-2, étape 1) : le pouvoir secret de La Jambe (et tout pouvoir « secret ») reste « ??? » partout, sauf pour son club.
-   node multijoueur/test_pouvoir_secret.js [dossier du jeu] — on extrait pvCache / pvVu / legLigne de jeu.js et on les essaie avec un faux état. */
-const fs=require('fs');const dir=process.argv[2]||'.';const src=fs.readFileSync(dir+'/jeu.js','utf8'),leg=fs.readFileSync(dir+'/legendes.js','utf8');
+   node multijoueur/test_pouvoir_secret.js [dossier du jeu] — on extrait pvCache / pvVu / legLigne des fichiers jeu-*.js et on les essaie avec un faux état. */
+const fs=require('fs');const dir=process.argv[2]||'.';const src=require('./jeu_source.js').lire(dir),leg=fs.readFileSync(dir+'/legendes.js','utf8');
 const prend=(re)=>{const m=src.match(re);if(!m)throw new Error('introuvable : '+re);return m[0]};
 const code=prend(/const PV_SECRET=[^\n]*\n/)+prend(/function pvCache\([\s\S]*?\n[^\n]*\n/)+prend(/function pvVu\([^\n]*\n/)+prend(/function legLigne\([^\n]*\n/);
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else console.log('  ✓',m)};

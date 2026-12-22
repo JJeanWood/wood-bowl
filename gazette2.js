@@ -859,7 +859,7 @@ function rivalitesDe(S,T){
   (T.ennemis||[]).forEach(r=>{if(typeof rancuneActive==='function'&&!rancuneActive(r))return;const q=vivants.get(r.id);if(!q)return;out.duels.push({a:'Tout le vestiaire',b:q.p.nom,club:rcCourt(q.U),t:'a tué '+r.vnom,s:r.s})});
   return out}
 
-/* ---------- l'affichage (appelé par jeu.js ; esc, pl, blason y sont définis) ---------- */
+/* ---------- l'affichage (appelé par les fichiers jeu-*.js ; esc, pl, blason y sont définis) ---------- */
 function recitsHTML(r){
   if(!r)return'';const E=typeof esc==='function'?esc:String;let h='<h3 class="rub">Les feuilletons de la saison</h3>';
   if(r.fils.length)h+=r.fils.map(f=>'<article class="feuil'+(f.fin?' fini '+f.fin:'')+(f.moi?' moi':'')+'"><p class="feuil-k">'+(f.annonce?'Nouveau feuilleton':f.fin?'Dénouement':'Épisode '+f.n)+'</p><h4>'+E(f.titre)+'</h4>'

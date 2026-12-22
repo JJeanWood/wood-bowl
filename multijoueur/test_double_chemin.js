@@ -1,9 +1,9 @@
 /* Garde-fou du « double chemin » solo / ligue (lancer : node multijoueur/test_double_chemin.js)
    1. Chaque geste envoyé au serveur par ligue-ui.js (geste({k:'…'})) doit avoir son cas dans appliquerAction (ligue.js).
-   2. Chaque action du solo (jeu.js) qui touche à la caisse ou à l'effectif doit être interceptée par LigueSolo.action,
+   2. Chaque action du solo (jeu-*.js) qui touche à la caisse ou à l'effectif doit être interceptée par LigueSolo.action,
       ou figurer dans la liste SANS_SERVEUR ci-dessous avec la raison. Sinon, en ligue, elle ne changerait que l'écran du joueur. */
 const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'..');
-const ui=fs.readFileSync(path.join(dir,'ligue-ui.js'),'utf8'),lg=fs.readFileSync(path.join(dir,'ligue.js'),'utf8'),jeu=fs.readFileSync(path.join(dir,'jeu.js'),'utf8');
+const ui=fs.readFileSync(path.join(dir,'ligue-ui.js'),'utf8'),lg=fs.readFileSync(path.join(dir,'ligue.js'),'utf8'),jeu=require('./jeu_source.js').lire(dir);
 let err=0;const ko=m=>{console.log('✗ '+m);err++};
 /* 1 */
 const gestes=new Set([...ui.matchAll(/geste\(\{k:'([a-zA-Z]+)'/g)].map(m=>m[1]));

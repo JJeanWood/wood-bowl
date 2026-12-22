@@ -1,0 +1,423 @@
+'use strict';
+
+
+
+/* ================= PRONOSTIC : vos chances, et ce qui les fait bouger ================= */
+let legVue=null,prono=false,pronoCache={cle:null,r:null},leviersCache={cle:null,r:null,calcul:false};
+function clePronostic(){const moi=moiT();return JSON.stringify([S.saison,S.jour,S.choix,onzeDe(moi).tit.map(p=>p.id),moi.joueurs.map(p=>[p.entr,p.forme,p.blesse]),S.rapport&&S.rapport.niv,moi.or>=coutPot(moi,S)])}
+function pronosticCourant(){const c=clePronostic();if(pronoCache.cle!==c)pronoCache={cle:c,r:pronostic(S,S.choix,200)};return pronoCache.r}
+const pc=x=>Math.round(x*100)+' %';
+/* LABO (13/12) : le curseur d'essai « pourcentages ou mots » pour afficher les chances (à comparer au Labo) */
+/* 15/12 : le choix est aussi gardé en mémoire (l'artefact du Labo peut refuser le stockage du navigateur) */
+let chMotsMem=null;
+const chancesEnMots=()=>false; /* 15/12 : retiré à la demande de Juju (les pourcentages suffisent) */
+const motChance=x=>x>=.6?'très bonnes':x>=.45?'bonnes':x>=.3?'ouvertes':x>=.18?'minces':'infimes';
+const bascChances=()=>'<button class="lien petit ch-basc" data-act="chMots">Afficher en '+(chancesEnMots()?'pourcentages':'mots')+'</button>';
+function barreChances(r,grand){
+  const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;
+  if(chancesEnMots())return'<div class="chances'+(grand?' grand':'')+'"><p class="ch-mots">Chances de victoire : <b>'+motChance(r.v)+'</b>. Risque de défaite : <b>'+(r.d>=.45?'élevé':r.d>=.3?'réel':'faible')+'</b>.</p><div class="barre-ch"><i class="v" style="width:'+v+'%"></i><i class="n" style="width:'+n+'%"></i><i class="d" style="width:'+d+'%"></i></div>'+'</div>';
+  return'<div class="chances'+(grand?' grand':'')+'"'+aide("Sur 200 matchs simulés avec le vrai moteur du jeu : la part de victoires, de nuls et de défaites. Changez un ordre, la barre se recalcule.")+'>'
+    +'<div class="barre-ch"><i class="v" style="width:'+v+'%">'+(v>=12?v+' %':'')+'</i><i class="n" style="width:'+n+'%">'+(n>=12?n+' %':'')+'</i><i class="d" style="width:'+d+'%">'+(d>=12?d+' %':'')+'</i></div>'
+    +'<div class="legende-ch"><span><b class="pv"></b>Victoire '+v+' %</span><span><b class="pn"></b>Nul '+n+' %</span><span><b class="pd"></b>Défaite '+d+' %</span></div></div>';
+}
+/* 18/12 (ergonomie, étape 1) : vos chances de victoire écrites dans le bouton Jouer */
+function pctJouer(){try{const r=pronosticCourant();if(!r)return'';return'<span class="j-pct"><b>'+(chancesEnMots&&chancesEnMots()?esc(motChance(r.v)):Math.round(r.v*100)+' %')+'</b><small>de victoire</small></span>'}catch(e){return''}}
+function blocChances(){
+  const r=pronosticCourant();if(!r)return'';
+  if(modeSimple()){const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;return'<details class="vos-chances repli"><summary><span class="t">Vos chances</span> '+(chancesEnMots()?'<b>'+motChance(r.v)+'</b>':'<b>'+v+' %</b> de victoire · '+n+' % nul · '+d+' % défaite')+' <small>détail</small></summary>'+barreChances(r)+'<button class="discret or plein" data-act="prono">Comprendre et améliorer mes chances</button></details>'}
+  /* 18/12 (ergonomie) : le pourcentage est dans le bouton Jouer ; ici, la barre compacte et le détail d'un toucher */
+  return'<div class="vos-chances c1"><button class="ch-l" data-act="prono"><span class="t">Vos chances</span><span class="score-moy">score moyen '+fr(r.bp.toFixed(1))+' – '+fr(r.bc.toFixed(1))+' · détail ›</span></button>'+barreChances(r)+'</div>';
+}
+function duelForces(lib,a,b,la,lb){
+  const m=Math.max(a,b)*1.1,r=a/b;
+  const verdict=r>=1.15?'net avantage pour vous':r>=1.02?'léger avantage pour vous':r>=.92?'très serré':r>=.8?'léger avantage pour eux':'net avantage pour eux';
+  return'<div class="duel-f"><div class="lib">'+lib+' <small>'+verdict+'</small></div>'
+    +'<div class="ligne-f"><span>'+la+'</span><div class="jf"><i class="moi" style="width:'+Math.round(a/m*100)+'%"></i></div><b>'+Math.round(a)+'</b></div>'
+    +'<div class="ligne-f"><span>'+lb+'</span><div class="jf"><i class="eux" style="width:'+Math.round(b/m*100)+'%"></i></div><b>'+Math.round(b)+'</b></div></div>';
+}
+/* 21/12 (Juju) : le détail des chances en 3-4 lignes essentielles (la barre, le score, les 3 meilleurs réglages) ; le reste replié */
+function vuePronostic(){
+  const pm=prochainMatch(S);if(!pm)return'';
+  const r=pronosticCourant(),f=rapportForces(S,S.choix),adv=pm.adv;
+  const poss=Math.round((f.moi.att+f.moi.def)/(f.moi.att+f.moi.def+f.adv.att+f.adv.def)*10);
+  let h='<div class="voile haut" data-act="voile"><div class="fiche prono-fiche" role="dialog" aria-label="Pronostic"><button class="fermer-x" data-act="fermer-x" aria-label="Fermer">×</button><h2>Vos chances contre '+esc(adv.court)+'</h2>'
+    +barreChances(r,true)
+    +'<p class="note">Score moyen <b>'+fr(r.bp.toFixed(1))+' – '+fr(r.bc.toFixed(1))+'</b> · le ballon <b>'+poss+' fois sur 10</b>.</p>';
+  const c=clePronostic();let reste='';
+  if(leviersCache.cle!==c){
+    h+='<p class="calcul">Le stratège rejoue le match avec chaque réglage…</p>';
+    if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{leviersCache={cle:c,r:leviersPronostic(S,S.choix,250),calcul:false};if(prono)rendre()},60)}
+  }else{
+    const L=leviersCache.r.leviers;
+    const ligne=(l,i)=>{const dv=Math.round(l.dv*100),cl=dv>=2?'plus':dv<=-2?'moins':'egal';
+        return'<div class="levier '+cl+'"><div><b>'+esc(l.nom)+'</b><small>'+esc(l.groupe)+'</small></div><span class="dv">'+(dv>0?'+':'')+dv+'</span><button class="discret" data-act="levier" data-v="'+i+'">Essayer</button></div>'};
+    const bons=L.map((l,i)=>[l,i]).filter(([l])=>l.dv>=.02).slice(0,3);
+    h+=bons.length?'<h3>Ce qui vous aiderait le plus</h3><div class="leviers">'+bons.map(([l,i])=>ligne(l,i)).join('')+'</div>':'<p class="note">Vos réglages sont déjà les bons : aucun changement ne gagne 2 points.</p>';
+    const autres=L.map((l,i)=>[l,i]).filter(([l,i])=>!bons.some(b=>b[1]===i));
+    if(autres.length)reste+='<h3>Les autres réglages essayés</h3><div class="leviers">'+autres.map(([l,i])=>ligne(l,i)).join('')+'</div><p class="note">Chaque ligne change un seul réglage et rejoue 250 matchs. Les écarts de 1 ou 2 points relèvent du hasard.</p>';
+  }
+  reste+='<h3>Le rapport de forces</h3>'
+    +duelForces('Quand vous attaquez',f.moi.att,f.adv.def,'Votre attaque','Leur défense')
+    +duelForces('Quand ils attaquent',f.moi.def,f.adv.att,'Votre défense','Leur attaque')
+    +'<p class="note">'+fr(r.bl.toFixed(1))+' blessé'+(r.bl>=1.5?'s':'')+' par match chez vous. '+(f.moi.etats.length?'Bonus et malus d\'équipe : '+f.moi.etats.map(esc).join(', ')+'. ':'')+(S.rapport?'Votre stratège devine en partie les choix secrets de l\'adversaire.':'Sans stratège, les choix secrets de l\'adversaire sont tirés au hasard : le pronostic est plus flou.')+'</p>';
+  h+='<details class="repli prono-plus"><summary>Tout le détail</summary>'+reste+'</details>';
+  h+='<div class="actions"><button class="discret" data-act="guide" data-v="calcul">Comment se gagne un match ?</button><button class="gros" data-act="fermer-prono">Fermer</button></div></div></div>';
+  return h;
+}
+
+/* ================= TUTORIEL : visite guidée ================= */
+const TUTO_ALL=[
+  {ch:'Le but du jeu',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Bienvenue au club, patron !',texte:"Barnabus Crâne-Fêlé, quarante ans de pilier, trois dents en moins : votre intendant.<br>Le but : finir <b>premier</b>. Vous ne jouez pas les matchs, <b>vous les préparez</b>. Trois choses font gagner : une équipe <b>en forme</b>, de bons <b>ordres</b>, une <b>caisse</b> saine.<br>Suivez ma flèche, deux minutes."},
+  {ch:'Repères',vue:'vestiaire',sous:['vestiaire','match'],cible:'.entete',titre:'Le tableau noir',texte:"Tout en haut, l'essentiel : votre <b>caisse</b> en pièces d'or (po), la <b>journée</b> et votre <b>rang</b>. Le <b>?</b> ouvre le grand livre des règles, à tout moment. Les deux autres boutons font taire la fanfare ou les bruitages, si les voisins se plaignent."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-affiche, .affiche',titre:'L\'affiche de la semaine',texte:"Voilà qui on va cogner cette semaine. À domicile, le public vous donne <b>+5 %</b> (et il lance des choux sur l'arbitre). « Observer cette équipe » montre leurs joueurs. Embauchez un <b>stratège</b> (onglet Club) et il glissera ici son rapport : il devine leur plan et marque ses conseils d'une étoile ★."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.vos-chances',titre:'Ma boule de cristal',texte:"Le jeu <b>rejoue le match 300 fois</b> en cachette : <b style=\"color:#3d7a1f\">vert</b> victoire, <b style=\"color:#9a7a00\">jaune</b> nul, <b style=\"color:#b3261e\">rouge</b> défaite. Changez un ordre : <b>la barre bouge aussitôt</b>."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-cons .seg, .choix .seg',titre:'Ce qu\'on crie au vestiaire',texte:"<b>Prudent</b> : moins de bosses, attaque timide.<br><b>Normal</b> : on joue proprement… presque.<br><b>Brutal</b> : on cogne fort, l'arbitre sort ses cartons. Aucune ne bat les autres : c'est une question de style (les elfes pleurent vite)."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',titre:'Le plan de jeu',texte:"<b>Chaque couleur bat les deux couleurs que pointent ses flèches</b> : +11 % en attaque et en défense. Glissez un disque sur la roue, ou touchez-le. Dans le doute, « Équilibré », au centre, ne trahit jamais."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',n:2,titre:'Les bottes secrètes',texte:"Avec certains titulaires (trois orques, trois nains, deux mastodontes…), une <b>signature</b> devient jouable. Elle se range dans le <b>rond de sa couleur</b> : touchez un rond une fois pour le jouer, une deuxième fois pour ouvrir son éventail et choisir le plan rangé dedans. Les plans neutres (comme la Lecture du jeu) sont au centre. Le petit badge rouge montre les signatures que les titulaires d'en face leur permettent, et dans l'éventail, vous pouvez noter ce que vous pensez qu'ils joueront."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.feuille',titre:'Pressé ? Laissez faire le vieux',texte:"« <b>Prêt pour le match ?</b> » vérifie tout et s'ouvre tout seul s'il manque quelque chose. Et si vous avez un ragoût sur le feu : <b>Régler comme le coach</b>, et je choisis titulaires, repos et consigne à votre place. Pas parfait, mais jamais idiot."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste',titre:'Six sur le terrain',texte:"Six joueurs jouent. Le classique : <b>3 cogneurs, 2 coureurs, 1 passeur</b> (ou un pilier à la place d'un cogneur). Sans cogneur, coureur ou passeur : −8 à −10 %.<br>Pastilles <b>dorées</b> : ils s'entendent. <b>Rouges</b> : ils se détestent. « Compo du coach » fait un choix sûr."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste .rj',titre:'Lire un joueur',texte:"Chaque poste a sa note qui compte :<ul><li><b>Cogneur</b> : la force, pour défendre et cogner ;</li><li><b>Coureur</b> : la vitesse, pour marquer ;</li><li><b>Passeur</b> : l'adresse, pour attaquer et passer ;</li><li><b>Pilier</b> : la force. Facultatif, mais il garde le ballon, protège tous ses coéquipiers, les fatigue moins et ouvre la route à vos coureurs.</li>"+(TROISQ_EN_PAUSE?"":"<li><b>Trois-quarts</b> : toutes ses notes comptent autant. Bouche-trou de luxe : il joue le poste qui manque, presque aussi bien qu'un spécialiste, mais ne compte pour aucune combinaison de postes des signatures.</li>")+"</ul>Touchez le portrait pour la carte complète, et une pastille pour son explication."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste .rj-puces',n:2,titre:'Les petites pastilles',texte:"Sous chaque nom, ce qui rend le gaillard unique : son <b>âge</b>, son <b>caractère</b>, le <b>talent de son peuple</b> (🗡 l'assassinat des elfes noirs, 💣 les pétards des gobelins…), un <b>pouvoir de légende</b> en doré, ses <b>cartons</b>, ou combien de matchs il passera à l'infirmerie. Touchez une pastille, elle s'explique."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','entr'],cible:'.e-liste',titre:'La forme, le piège n° 1',texte:"Le piège n° 1 : la forme <b>multiplie tout</b> (à 40, un joueur perd 12 % et casse plus vite). Chaque semaine : <b>repos</b> ou une <b>note à travailler</b>. Le mode « Conseillé » alterne pour vous."},
+  {ch:'Jouer',vue:'vestiaire',sous:['vestiaire','match'],cible:'.barre-jouer',titre:'Coup d\'envoi !',texte:"Tout est prêt ? Appuyez ici. Huit temps forts, un peu de chance, puis la gazette vous dit <b>ce qui a fait basculer le match</b>."},
+  {ch:'Après le match',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="gazette"]',titre:'L\'Écho du Gourdin',texte:"Le journal du coin. Il raconte chaque journée, avec plus ou moins de bonne foi. Il se <b>feuillette</b> : rubriques en haut, flèches en bas, ou glissez le doigt. La page « L'analyse » dit <b>pourquoi</b> vous avez gagné ou perdu : c'est là qu'on apprend le métier."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="effectif"]',titre:'Le marché',texte:"Onglet <b>Effectif</b>, puis <b>Recruter</b>. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité). Fauché ? Les <b>jeunes du pays</b> ne coûtent rien et poussent vite, comme la mauvaise herbe."},
+  {ch:'Coups bas',vue:'vestiaire',sous:['vestiaire','match'],cible:null,n:4,titre:'Les coups bas',texte:"Entre nous… Dans « <b>Ordres aux joueurs</b> », vos cogneurs peuvent <b>viser</b> un adversaire ou <b>protéger</b> un copain. Et depuis la fiche d'un adversaire, on peut <b>mettre sa tête à prix</b> (10 à 30 po) : trois journées durant, tous les cogneurs du championnat lui courent après. Prudence : certaines légendes se vengent."},
+  {ch:'Clé n° 3 : le club',vue:'club',sous:['club','finances'],cible:'.caisse',n:3,titre:'La caisse',texte:"Salaires et encadrement se paient <b>à chaque match</b> ; billetterie, télé et sponsor remplissent. Dans le rouge, les huissiers bloquent les achats.<br>Ici : signez un <b>sponsor</b>, embauchez un <b>stratège</b>, un <b>préparateur</b> ou un <b>chineur</b>."},
+  {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Votre semaine, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les fatigués.</li><li><b>Équipe</b> : six titulaires en forme.</li><li><b>Ordres</b> : consigne et plan, l'œil sur la boule de cristal.</li><li><b>Améliorer</b> : essayez les meilleurs leviers.</li><li><b>Jouez</b>, puis lisez la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>. Allez, patron : au boulot, et pas de quartier !"},
+];
+/* le texte d'une étape, ajusté à la partie (nombre de journées ; en ligue, le marché se fait aux enchères) */
+function texteTuto(t){let x=t.texte;const nJ=S&&S.calendrier&&S.calendrier.length;if(nJ)x=x.replace('au bout des 10 journées','au bout des '+nJ+' journées');
+  if(S&&S.enLigue&&t.cible&&String(t.cible).includes('marche'))x="Pour recruter, en ligue : des <b>enchères secrètes</b>. Personne ne voit vos mises ; à la clôture, le plus offrant emporte le joueur et paie la deuxième offre + 1 po. Les notes sont estimées par votre <b>chineur</b> : sans lui, elles sont floues. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité).";
+  return x}
+const tutoListe=()=>TUTO_ALL.filter(t=>!t.n||decouv()>=t.n);
+let tuto=-1,feuilleOuverte=false;
+function tutoAller(i){
+  tuto=i;if(i<0||i>=tutoListe().length){tuto=-1;try{localStorage.setItem('woodbowl-tuto','vu')}catch(e){}rendre();return}
+  const t=tutoListe()[i];vue=t.vue;if(t.sous)sous[t.sous[0]]=t.sous[1];fiche=null;clubVu=null;offre=null;guide=false;rendre();
+}
+function tutoPlacer(){
+  const t=tutoListe()[tuto];if(!t)return;const bx=document.querySelector('.tuto-bulle'),hl=document.querySelector('.tuto-halo'),fl=document.querySelector('.tuto-fleche');if(!bx)return;
+  const el=t.cible&&document.querySelector(t.cible);
+  if(el){el.scrollIntoView({block:'center'});let r=el.getBoundingClientRect();
+    /* pas assez de place ni au-dessus ni en dessous pour la bulle et la flèche : on remonte la cible en haut de l'écran */
+    const besoin=bx.offsetHeight+74;if(r.top<besoin&&innerHeight-r.bottom<besoin){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}
+    /* cible plus haute que la place disponible : on n'en éclaire que le haut */
+    {const maxH=innerHeight-besoin-90;if(r.height>maxH){if(r.top<70||r.top>innerHeight/2){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}r={left:r.left,width:r.width,top:r.top,height:maxH,bottom:r.top+maxH}}}
+    Object.assign(hl.style,{display:'block',left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});
+    const bas=innerHeight-r.bottom>=r.top;bx.style.top=bas?Math.min(innerHeight-bx.offsetHeight-12,r.bottom+62)+'px':Math.max(12,r.top-bx.offsetHeight-62)+'px';
+    /* la flèche : entre la bulle et la cible, elle pointe vers la cible et fait des allers-retours */
+    if(fl){const cx=Math.min(innerWidth-30,Math.max(30,r.left+r.width/2));let fy=bas?r.bottom+8:r.top-56;fy=Math.min(innerHeight-60,Math.max(4,fy));
+      Object.assign(fl.style,{display:'block',left:(cx-17)+'px',top:fy+'px'});fl.classList.toggle('vers-bas',!bas)}}
+  else{hl.style.display='none';if(fl)fl.style.display='none';bx.style.top=Math.max(12,(innerHeight-bx.offsetHeight)/2)+'px'}
+}
+/* LABO : un renvoi se voit et s'entend : tampon « RENVOYÉ », la carte s'envole, la porte claque */
+const ADIEUX=['Il a emporté le ballon fétiche.','Il claque la porte du vestiaire.','Les supporters lui lancent des choux.','Il promet de se venger.','Il part sans payer sa tournée.','Personne ne le retient.','Il laisse un vieux casque et des dettes.'];
+function animDepart(p,gain){try{const d=document.createElement('div');d.className='depart-voile';
+  d.innerHTML='<div class="depart-carte"><img alt="" src="'+img(p.race,p.tete)+'"><b>'+esc(p.nom)+'</b><small>'+esc(p.poste)+'</small><span class="depart-tampon">Renvoyé</span></div><p class="depart-mot">'+esc(ADIEUX[Math.floor(Math.random()*ADIEUX.length)].replace(/^Il /,p.sexe==='f'?'Elle ':'Il '))+(gain?' <b>+'+gain+' po</b>':'')+'</p>';
+  document.body.appendChild(d);Son.jouer('carte');setTimeout(()=>Son.jouer('porte'),520);if(gain)setTimeout(()=>Son.jouer('piece'),900);
+  const fin=()=>{d.classList.add('fin');setTimeout(()=>d.remove(),400)};d.addEventListener('click',fin);setTimeout(fin,2300)}catch(e){}}
+function vueTuto(){const t=tutoListe()[tuto];
+  return'<button class="tuto-passer" data-act="tuto" data-v="fin">Passer le tutoriel ✕</button><div class="tuto-voile"></div><div class="tuto-halo"></div><div class="tuto-fleche" aria-hidden="true"><svg viewBox="0 0 40 56" width="34" height="48"><path d="M20 2 L38 24 L27 24 L27 54 L13 54 L13 24 L2 24 Z" fill="#ffd84a" stroke="#1c120a" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 9 L31 22" stroke="#fff6c8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg></div><div class="tuto-bulle" role="dialog" aria-label="Tutoriel"><div class="tuto-qui'+(tuto===0?' grand':'')+'"><img src="img/guide_barnabus'+(tuto===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(tuto+1)+' / '+tutoListe().length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((tuto+1)/tutoListe().length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+texteTuto(t)+'</div>'
+    +'<div class="tuto-btns"><button class="discret" data-act="tuto" data-v="fin">Passer</button>'+(tuto>0?'<button class="discret" data-act="tuto" data-v="prec">Précédent</button>':'')+'<button class="discret or" data-act="tuto" data-v="suiv">'+(tuto===tutoListe().length-1?'C\'est parti !':'Suivant')+'</button></div></div>';
+}
+
+const ONGLETS=[['vestiaire','Vestiaire'],['gazette','Gazette'],['ligue','Ligue'],['legendes','Légendes'],['marche','Marché'],['club','Club']];
+/* LABO : si un écran plante, on l'affiche au lieu de rester bloqué en silence */
+function signalerPanne(e,ou){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:8px;font:14px sans-serif';d.textContent='Oups, un bug ('+ou+') : '+(e&&e.message||e)+'. Fais une capture et envoie-la à Juju.';document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}catch(_){}}
+/* 17/12 (Juju) : les volets ouverts ou fermés à la main restent dans cet état quand l'écran se redessine (actualisation de la ligue toutes les 20 s, action…) */
+/* 21/12 (Juju : « quand on clique sur un volet, il se referme derrière ») — l'état de l'écran survit à chaque rendre() :
+   - VOLETS : chaque <details> ouvert ou fermé à la main garde son état, par clé (écran ou fenêtre + titre du volet + rang parmi les volets de même titre :
+     avant, deux volets de même titre, comme les « Ce qu'elle fait » de l'album, s'ouvraient ensemble) ;
+   - le défilement de la page et des fenêtres (fiche, guide, courrier…) est remis où il était (avant : il sautait en haut, ou remontait parce que
+     la page raccourcissait le temps de rouvrir les volets) ; un défilement voulu par le code (window.scrollTo, scrollIntoView) passe toujours ;
+   - SAISIES : un texte tapé mais pas encore validé (nom, lettre, code…) survit, et le champ garde le curseur ;
+   - un rendu qui tombe PENDANT un appui (rafraîchissement de la ligue, direct, minuterie) attend que le doigt se lève : sinon le bouton
+     touché était remplacé sous le doigt et le toucher était « mangé ». */
+const VOLETS=new Map();
+const ctxVolet=d=>{const r=d.closest('#app>*');if(!r)return'?';if(r.classList.contains('vue'))return S?'v:'+vue+':'+(sous[vue]||''):'m:'+(window.LG?LG.ecran+':'+LG.onglet:ecran);return'o:'+String(r.className).split(' ').slice(0,2).join('.')};
+const baseVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);return ctxVolet(d)+'|'+(d.className||'')+'|'+t};
+function clesVolets(){const n={},M=new Map();document.querySelectorAll('#app details').forEach(d=>{const b=baseVolet(d);if(!b)return;n[b]=(n[b]||0)+1;M.set(d,b+'#'+n[b])});return M}
+document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.tagName==='DETAILS')sm.parentElement._user=1},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=clesVolets().get(d);if(k)VOLETS.set(k,d.open)},true);
+const DEFIL={voulu:0};try{const sT=window.scrollTo.bind(window),sI=Element.prototype.scrollIntoView;window.scrollTo=function(){DEFIL.voulu++;return sT.apply(null,arguments)};Element.prototype.scrollIntoView=function(){DEFIL.voulu++;return sI.apply(this,arguments)}}catch(e){}
+const SAISIES=new Map();const cleSaisie=e=>e.id?'#'+e.id:e.dataset&&(e.dataset.mise||e.dataset.champ||e.dataset.cs||e.dataset.hap||e.dataset.sup||e.dataset.ech)?['mise','champ','cs','hap','sup','ech'].map(k=>e.dataset[k]!==undefined?k+'='+e.dataset[k]:'').join(','):null;
+const estSaisie=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&/^(text|number|search|)$/.test(e.type||'')))&&!e.readOnly;
+document.addEventListener('input',e=>{const t=e.target;if(!estSaisie(t)||!t.closest('#app'))return;const k=cleSaisie(t);if(k)SAISIES.set(k,{v:t.value,base:t.defaultValue})},true);
+/* un bouton d'action vide les saisies de son bloc (la lettre envoyée, le nom validé ne reviennent pas) */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act],[data-l]');if(!b||!SAISIES.size)return;const z=b.closest('details,section,.fiche,.panneau,.lg-carte')||b.parentElement;if(!z)return;z.querySelectorAll('input,textarea').forEach(i=>{const k=cleSaisie(i);if(k)SAISIES.delete(k)})},true);
+const POINTE={bas:0,attente:false};
+document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)POINTE.bas=Date.now()},true);
+{const leve=()=>{POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};document.addEventListener('pointerup',leve,true);document.addEventListener('pointercancel',leve,true)}
+function rendre(){
+  if(POINTE.bas&&Date.now()-POINTE.bas<1500){POINTE.attente=true;return} /* le doigt est posé : on redessine dès qu'il se lève */
+  POINTE.attente=false;
+  const app=document.getElementById('app'),y0=window.scrollY,ecr=S?vue+':'+(sous[vue]||''):'m',defils=[];
+  try{if(app){const k=[...app.children],i=k.findIndex(e=>e.tagName==='NAV');(i>=0?k.slice(i+1):[]).forEach(r=>{[r,...r.querySelectorAll('*')].forEach(e=>{if(e.scrollTop>0&&!e.classList.contains('direct-fil'))defils.push([String(e.className),e.scrollTop])})})}}catch(e){}
+  const ae=document.activeElement,foc=estSaisie(ae)&&ae.closest('#app')?{k:cleSaisie(ae),a:ae.selectionStart,b:ae.selectionEnd}:null;
+  const v0=DEFIL.voulu;
+  try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+  try{if(VOLETS.size){clesVolets().forEach((k,d)=>{if(VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}}catch(e){}
+  try{if(SAISIES.size)document.querySelectorAll('#app input,#app textarea').forEach(i=>{const k=cleSaisie(i),m=k&&SAISIES.get(k);if(!m)return;if(i.defaultValue!==m.base){SAISIES.delete(k);return}if(i.value!==m.v)i.value=m.v})}catch(e){}
+  try{if(foc&&foc.k){const n=[...document.querySelectorAll('#app input,#app textarea')].find(i=>cleSaisie(i)===foc.k);if(n&&document.activeElement!==n){n.focus({preventScroll:true});try{n.setSelectionRange(foc.a,foc.b)}catch(e){}}}}catch(e){}
+  try{const vu={};defils.forEach(([c,y])=>{vu[c]=(vu[c]||0);const L=[...document.querySelectorAll('#app *')].filter(e=>String(e.className)===c);const e=L[vu[c]++];if(e&&!e.scrollTop)e.scrollTop=y})}catch(e){}
+  if(DEFIL.voulu===v0&&Math.abs(window.scrollY-y0)>1&&(S?vue+':'+(sous[vue]||''):'m')===ecr){DEFIL.voulu--;window.scrollTo(0,y0)}
+}
+/* LABO : les chiffres qui roulent. Quand la caisse change, le nombre défile de l'ancienne valeur à la nouvelle (vert si ça monte, rouge si ça baisse). */
+const rouleVals={};let rouleAnims={};
+function rouler(){document.querySelectorAll('[data-roule]').forEach(el=>{const k=el.dataset.roule,v=+el.dataset.v,a=rouleVals[k];rouleVals[k]=v;
+  if(a===undefined||a===v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const suf=el.textContent.replace(/^-?[\d\s]+/,''),t0=performance.now(),D=Math.min(900,350+Math.abs(v-a)*8);el.classList.add(v>a?'roule-up':'roule-down');Son.jouer('piece');
+  cancelAnimationFrame(rouleAnims[k]);const f=t=>{const x=Math.min(1,(t-t0)/D),e=1-Math.pow(1-x,3),n=Math.round(a+(v-a)*e);const cur=document.querySelector('[data-roule="'+k+'"]');if(cur)cur.textContent=n+suf;
+    if(x<1)rouleAnims[k]=requestAnimationFrame(f);else if(cur)cur.classList.remove('roule-up','roule-down')};rouleAnims[k]=requestAnimationFrame(f)})}
+/* LABO : un tampon (Blessé, Suspendu) claque sur la carte la première fois qu'on le voit, puis reste sage */
+const tamponsVus=new Set();let tamponsPrets=false;
+function tamponNeuf(p,t){const k=p.id+':'+t;if(tamponsVus.has(k))return false;tamponsVus.add(k);return tamponsPrets}
+/* LABO (15/12) : un mot par idée. « plan » pour les plans (signature pour les plans spéciaux), « bonus d'équipe » pour les états,
+   « Ambiance » pour la famille de bonus qui s'appelait « Vestiaire » (comme l'onglet), « Parfaite » pour le dernier niveau de maîtrise. */
+const LEX_ESSAI=[[/carnet des schémas/g,'album des signatures'],[/carnet de schémas/g,'album des signatures'],[/un schéma secret/g,'une signature secrète'],[/schémas secrets/g,'signatures secrètes'],
+  [/une formation inconnue/g,'un plan inconnu'],[/Une formation inconnue/g,'Un plan inconnu'],[/Les formations/g,'Les plans'],
+  [/Aucun état d'équipe actif/g,'Aucun bonus d\'équipe'],[/états d'équipe/g,'bonus d\'équipe'],[/état d'équipe/g,'bonus d\'équipe']];
+function lexEssai(h){LEX_ESSAI.forEach(([r,t])=>{h=h.replace(r,t)});return h}
+/* 19/12 (navigation en 5 onglets, d'après l'audit labo10/ergonomie.md) : Match · Effectif · Gazette · Ligue · Club.
+   Les écrans internes ne changent pas de nom (vue « vestiaire » + sous-onglet, vue « marche ») : chaque onglet regroupe des écrans existants,
+   donc tous les anciens boutons (« Équipe », « Au marché »…) mènent toujours au bon endroit et allument le bon onglet.
+   Match = vestiaire:match (ou la fin de saison) ; Effectif = vestiaire:equipe, vestiaire:entr et le marché (enchères en ligue). */
+const ONGLETS5=[['match','Match'],['effectif','Effectif'],['gazette','Gazette'],['ligue','Ligue'],['club','Club']];
+let dernEff='equipe';
+const estEffectif=()=>vue==='marche'||(vue==='vestiaire'&&(sous.vestiaire==='equipe'||sous.vestiaire==='entr'));
+function ongletActif(){if(vue==='vestiaire')return estEffectif()?'effectif':'match';if(vue==='marche')return'effectif';if(vue==='legendes')return'ligue';return vue}
+function mercatoAlerte(){try{if(S.enLigue&&window.LigueSolo&&LigueSolo.mercatoOuvert)return LigueSolo.mercatoOuvert();return ouvertL('marche')&&nouveauL('marche')}catch(e){return false}}
+function navOnglets(){const a=ongletActif(),m=mercatoAlerte();
+  return'<nav class="onglets cinq nav5" aria-label="Onglets"><div>'+ONGLETS5.map(([k,l])=>{const d=k==='match'?' data-v="vestiaire" data-s="match"':' data-v="'+k+'"';
+    return'<button data-act="vue"'+d+' data-o="'+k+'" class="o-'+k+(k==='effectif'&&m?' nouveau':'')+'"'+(a===k?' aria-current="page"':'')+'><span class="o-ico">'+svg(k)+(k==='effectif'&&m?'<i class="o-pt" aria-label="'+(S.enLigue?'mercato ouvert':'nouveau')+'"></i>':'')+'</span>'+l+'</button>'}).join('')+'</div></nav>'}
+/* les sous-onglets de l'Effectif : Joueurs · Entraînement · Recruter (marché, enchères, chineur, échanges) */
+function barreEffectif(){const inter=S.phase==='inter',m=mercatoAlerte();
+  const it=[['equipe','👥 Joueurs'],!inter&&ouvertL('entr')?['entr','🏋️ Entraînement',nouveauL('entr')?'★':'']:null,ouvertL('marche')?['marche','🛒 Recruter',m?'!':'']:null].filter(Boolean);
+  const cur=vue==='marche'?'marche':sous.vestiaire;
+  return'<div class="sous sous-eff" role="tablist">'+it.map(([k,l,b])=>'<button role="tab" '+(k==='marche'?'data-act="vue" data-v="marche"':'data-act="sous" data-v="vestiaire:'+k+'"')+' aria-selected="'+(cur===k)+'">'+l+(b?'<i>'+b+'</i>':'')+'</button>').join('')+'</div>'}
+function rendre0(){cacherBulle();
+  if(!S){$app.innerHTML=({titre:vueTitre,solo:vueSolo,nouvelle:vueAccueil,multi:vueMulti,reglages:vueReglages}[ecran]||vueTitre)()+(message?vueMessage():'')+(confirmation?vueConfirm():'');return}
+  /* en ligue entre amis (S.enLigue), on garde tous les écrans du solo ; ligue-ui.js remplace le marché par les enchères et ajoute un bandeau */
+  /* 21/12 (Juju) : pendant le match en direct, RIEN derrière : ni la une de la gazette (la star du match), ni le score, ni le classement, ni la caisse,
+     ni médaille, deuil, brève ou courrier qui trahirait l'issue. Fond neutre, puis la gazette se découvre à la fin du direct. */
+  if(direct){$app.innerHTML=lexEssai('<div class="direct-fond" aria-hidden="true"></div>'+vueDirect()+(message?vueMessage():'')+(confirmation?vueConfirm():''));tombe=false;return}
+  const EL=!!S.enLigue&&!!window.LigueSolo;
+  if((vue==='legendes')){vue='ligue';sous.ligue='legendes'}
+  ecranAide(); /* compte les visites d'écran : une aide vue ne revient pas quand on revient */
+  let v={vestiaire:vueVestiaire,gazette:vueGazette,ligue:vueLigue,legendes:vueLegendes,marche:EL?LigueSolo.marche:vueMarche,club:vueClub}[vue]();
+  if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
+  const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
+  if(vue==='marche'){dernEff='marche';v=barreEffectif()+v}
+  $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div>'+navOnglets()
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
+  tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
+  if(vue==='gazette')try{lierNomsGazette()}catch(e){}
+  if(tuto>=0)requestAnimationFrame(tutoPlacer);
+  if(S&&S.guide)requestAnimationFrame(guidePlacer);
+  const sel=document.querySelector('.sommaire [aria-selected="true"]');if(sel){const so=sel.parentNode;so.scrollLeft=sel.offsetLeft-so.clientWidth/2+sel.offsetWidth/2}
+}
+const AMB={vestiaire:'vestiaire',marche:'club',gazette:'gazette',ligue:'club',legendes:'gazette',club:'club'};
+
+/* ---------- Actions ---------- */
+function preparerOpts(){}
+function nomEcran(){if(fiche!==null)return'Fiche d\'un joueur';if(prono)return'Mes chances';if(guide)return'Guide';if(clubVu!==null)return'Fiche d\'un club adverse';return({vestiaire:'Vestiaire',gazette:'Gazette',ligue:'Classement',legendes:'Légendes',marche:'Marché',club:'Club'})[vue]||vue}
+function demander(titre,texte,ok,fn,non){confirmation={titre,texte,ok,fn,non};Son.jouer('carte')}
+function informer(titre,texte,son){message={titre,texte};Son.jouer(son||'carte')}
+function deplacer(T,id,sens){const banc=onzeDe(T).reste;const i=banc.findIndex(p=>p.id===id),j=i+sens;if(i<0||j<0||j>=banc.length)return;const a=T.joueurs.indexOf(banc[i]),b=T.joueurs.indexOf(banc[j]);[T.joueurs[a],T.joueurs[b]]=[T.joueurs[b],T.joueurs[a]]}
+function lancerJournee(){
+  coachDefaut();coachFait='';
+  Son.jouer('tambour');setTimeout(()=>Son.jouer('sifflet'),700);
+  annulCompo=null;flashJ=[];selJ=null;
+  const carnetAvant=((moiT().strat||{}).carnet||[]).slice(),avMatch=instantane();
+  if(S.saison===1&&!(S.jour||0))try{localStorage.setItem('wb-mission','ok')}catch(e){}
+  completerEquipe(moiT()); /* LABO 10/10 (t2) : les remplaçants que le moteur aurait fait entrer deviennent titulaires (annoncé avant, dans le carnet et sous « Jouer ») */
+  entAvant=avMatch&&avMatch.ent;const g=jouerJournee(S);try{trancherDefiH(S.gazettes[S.gazettes.length-1])}catch(e){}try{noterRevoir()}catch(e){}vue='gazette';numero=-1;pageG=0;tombe=true;
+  if(S.guide&&S.guide.e<=2){S.guide.e=3;const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.pourquoi)pageG=1}window.scrollTo(0,0);Son.ambiance('gazette');
+  decouvertes=((moiT().strat||{}).carnet||[]).filter(k=>!carnetAvant.includes(k));apresMatch(avMatch);try{declicsNotions()}catch(e){}
+  {const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.final){const E=etapesCeremonie(gz.final);if(E.length)ceremonie={E,i:0,s:gz.saison||S.saison}}}
+  verifierMedailles();
+  const apres=()=>{if(decouvertes.length)setTimeout(()=>{Son.jouer('fanfare');rendre()},900);if((S.deuils||[]).some(d=>!d.vu))setTimeout(()=>{deuilSuivant();rendre()},600);
+    clearTimeout(finJournee);finJournee=setTimeout(()=>{Son.jouer('journal');setTimeout(()=>Son.jouer(g&&g.victoire>0?'fanfare':g&&g.victoire<0?'triste':'foule'),350)},300)};
+  if(!lancerDirect(S.gazettes[S.gazettes.length-1],apres)){setTimeout(()=>Son.jouer('foule'),1200);setTimeout(apres,2000)}
+}
+/* LABO : le match en direct — le récit défile minute par minute avant la gazette (désactivable dans les réglages) */
+let derniereVue='',direct=null,decouvertes=[],ceremonie=null;
+/* ---------- LABO : l'après-match ----------
+   Les progrès qui passaient inaperçus deviennent de petites fêtes, une fois le match et la cérémonie passés :
+   « Niveau supérieur ! » quand un plan de jeu gagne un palier de maîtrise, puis le bilan de la semaine d'entraînement
+   (notes gagnées, dizaine de note de poste franchie, plafond atteint, paliers de carrière : 10, 25, 50, 100… matchs, premier but, 10, 25, 50, 100 buts). */
+let suite=[],suiteJouee=null;
+const PALIERS_M=[10,25,50,100,150,200,300],PALIERS_B=[1,10,25,50,100,150];
+const nomPalierM=n=>n+'e match',nomPalierB=n=>n===1?'premier but':n+'e but';
+function instantane(){try{const T=moiT();if(!T)return null;const N={},X={};Object.keys(TACTIQUES).forEach(k=>{N[k]=palierDe(T,k);X[k]=((T.strat||{}).xp||{})[k]||0});
+  return{ent:{or:T.or,rang:rangDe(S,0),jour:S.jour||0,po:!!(S.po&&S.jour>=S.po.debut),phase:S.phase},N,X,J:T.joueurs.filter(p=>!p.temp&&!p.mort).map(p=>({id:p.id,f:p.f,v:p.v,t:p.t,sp:p.sp||0,np:notePoste(p),m:p.matchs||0,b:p.buts||0}))}}catch(e){return null}}
+function apresMatch(av){try{if(!av)return;const T=moiT();if(!T)return;
+  Object.keys(av.N).forEach(k=>{const n=palierDe(T,k);if(n>av.N[k]&&connaitTac(T,k))suite.push({t:'niveau',k,n})});
+  if(av.X)Object.keys(av.X).forEach(k=>{const x=((T.strat||{}).xp||{})[k]||0;if(x>av.X[k]&&palierDe(T,k)===av.N[k]&&connaitTac(T,k)&&palierDe(T,k)<3&&k!=='equilibre')suite.push({t:'xp',k,a:av.X[k]})}); /* LABO (15/12) : la barre d'expérience qui avance */
+  const L=[];av.J.forEach(a=>{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.mort)return;const d={};['f','v','t','sp'].forEach(k=>{const x=(k==='sp'?(p.sp||0):p[k])-a[k];if(x>0)d[k]=x});
+    const pal=PALIERS_M.filter(n=>a.m<n&&(p.matchs||0)>=n).map(nomPalierM).concat(PALIERS_B.filter(n=>a.b<n&&(p.buts||0)>=n).map(nomPalierB));
+    const np=notePoste(p),diz=np>=50&&Math.floor(np/10)>Math.floor(a.np/10)?Math.floor(np/10)*10:0,max=p.gain&&p.gain.max&&ENTR[p.gain.max.de]?ENTR[p.gain.max.de].nom.toLowerCase():null;
+    if(Object.keys(d).length||pal.length||diz||max)L.push({id:p.id,nom:p.nom,race:p.race,tete:p.tete,poste:p.poste,d,np,np0:a.np,pal,diz,max})});
+  L.sort((a,b)=>(b.pal.length+(b.diz?1:0))-(a.pal.length+(a.diz?1:0))||Object.values(b.d).reduce((x,y)=>x+y,0)-Object.values(a.d).reduce((x,y)=>x+y,0));
+  if(!L.length)return;
+  const v=suite.find(x=>x.t==='bilan');if(v){(v.tous||v.L).forEach(o=>{const b=L.find(x=>x.id===o.id);if(!b){L.push(o);return}
+    Object.keys(o.d).forEach(k=>{b.d[k]=(b.d[k]||0)+o.d[k]});b.pal=o.pal.concat(b.pal);b.np0=o.np0;b.diz=b.diz||o.diz;b.max=b.max||o.max});suite.splice(suite.indexOf(v),1)}
+  L.sort((a,b)=>(b.pal.length+(b.diz?1:0))-(a.pal.length+(a.diz?1:0))||Object.values(b.d).reduce((x,y)=>x+y,0)-Object.values(a.d).reduce((x,y)=>x+y,0));
+  suite.push({t:'bilan',L:L.slice(0,8),tous:L,n:L.length})}catch(e){console.error(e)}}
+/* LABO 10/10 (t4) : UN seul retour au vestiaire après le match. Ce qui est nouveau (signature découverte, palier de plan,
+   barre d'expérience, progrès de la semaine, médailles) tient dans une seule fenêtre, avec un seul bouton. Le plus beau moment
+   (découverte, sinon palier) garde sa mise en scène en tête ; le reste suit, en petit, dans la même fenêtre. */
+let retourJoue=null;
+function retourEnAttente(){return vue==='gazette'&&!direct&&!ceremonie&&!deuil&&(decouvertes.length>0||suite.length>0)}
+function fermerRetour(){decouvertes=[];suite=[];medNouv=[];clearTimeout(medT);medT=null}
+function vueSuite(){return vueRetour()}
+function vueDecouverte(){return vueRetour()}
+function vueRetour(){
+  decouvertes=decouvertes.filter(k=>SCHEMAS[k]||ETATS_SECRETS[k]);
+  const T=moiT(),dk=decouvertes[0],main=dk?{t:'decouv',k:dk}:(suite.find(x=>x.t==='niveau')||suite.find(x=>x.t==='bilan')||suite[0]);
+  if(!main){suite=[];return''}
+  const cle=main.t+':'+(main.k||'')+':'+(main.n||''),fixe=retourJoue===cle;
+  if(!fixe){retourJoue=cle;setTimeout(()=>Son.jouer(main.t==='decouv'?'carte':main.t==='niveau'?'fanfare':'piece'),main.t==='decouv'?1150:main.t==='niveau'?500:200)}
+  /* le reste, en petit */
+  const autres=decouvertes.filter(k=>k!==dk),niv=suite.filter(x=>x.t==='niveau'&&x!==main),xp=suite.filter(x=>x.t==='xp'&&x!==main),bil=suite.find(x=>x.t==='bilan'&&x!==main);
+  const meds=medNouv.map(k=>MEDAILLES.find(m=>m[0]===k)).filter(Boolean);
+  let r='';
+  if(autres.length||niv.length||meds.length)r+='<div class="rp-liste">'
+    +autres.map(k=>{const sc=SCHEMAS[k],e=ETATS_SECRETS[k];return'<div class="rp-l">'+(sc?embleme(k,30):'<span class="rp-ico">✦</span>')+'<span><small>'+(sc?'Nouvelle signature':'État secret')+'</small><b>'+esc((sc||e).nom)+'</b><i>'+esc((sc||e).cond||'')+'</i></span></div>'}).join('')
+    +niv.map(x=>'<div class="rp-l">'+(SCHEMAS[x.k]?embleme(x.k,30):'<span class="rp-ico">▲</span>')+'<span><small>Nouveau palier</small><b>'+esc(TACTIQUES[x.k].nom)+' : '+MAIT_NOMS[x.n]+'</b></span></div>').join('')
+    +meds.map(m=>'<div class="rp-l med"><span class="rp-ico">🏅</span><span><small>Médaille de manager</small><b>'+esc(m[1])+'</b><i>'+esc(m[2])+'</i></span></div>').join('')+'</div>';
+  if(xp.length&&main.t!=='xp'||xp.length>1)r+=xp.filter(x=>x!==main).map(x=>'<div class="rp-xp"><small>Votre plan progresse</small><b>'+(SCHEMAS[x.k]?embleme(x.k,22)+' ':'')+esc(TACTIQUES[x.k].nom)+'</b>'+barreXP(T,x.k,{a:x.a})+'</div>').join('');
+  if(bil)r+='<h3 class="rp-h">Ils ont progressé</h3>'+listeBilan(bil);
+  const bout='<div class="actions"><button class="gros" data-act="suiteOk">Au boulot !</button></div>';
+  const voile=(c,st)=>'<div class="voile haut suite-voile'+(fixe?' fixe':'')+(c==='decouv'?' decouv-voile':'')+'"'+(st?' style="'+st+'"':'')+'>';
+  if(main.t==='decouv'){const k=dk,sc=SCHEMAS[k],e=ETATS_SECRETS[k];
+    const nom=esc((sc||e).nom),lettres=[...(sc||e).nom].map((c,i)=>'<span style="--i:'+i+'">'+(c===' '?'&nbsp;':esc(c))+'</span>').join('');
+    const etincelles=Array.from({length:14},(_,i)=>'<i style="--a:'+(i*360/14+(i%3)*9)+'deg;--d:'+(90+(i*37)%70)+'px;--t:'+(.55+(i%4)*.12)+'s"></i>').join('');
+    return voile('decouv','--sc:'+(sc?sc.couleur:'#e9b949'))+'<div class="fiche decouverte retour" role="dialog" aria-label="Découverte : '+nom+'">'
+      +'<div class="decouv-scene"><div class="decouv-rayons"></div><div class="decouv-etinc">'+etincelles+'</div>'
+      +'<div class="decouv-embl">'+(sc?embleme(k,96):'<span class="decouv-q">✦</span>')+'</div>'
+      +'<div class="carte-flip"><div class="cf-dos">?</div><div class="cf-face'+(sc?' sig':'')+'" style="'+(sc?'--sc:'+sc.couleur:'')+'">'+(sc?embleme(k,52):'')+'<span class="cf-type">'+(sc?'Nouvelle signature':'État secret')+'</span><b class="cf-nom" aria-label="'+nom+'">'+lettres+'</b><i>'+esc((sc||e).cond)+'</i><p>'+esc(sc?sc.paliers[0]:e.effet+'.')+'</p></div></div></div>'
+      +'<p class="note decouv-pied" style="text-align:center">'+(sc?'Elle entre dans l\'album. Rejouez-la pour la maîtriser : elle gagne un pouvoir à « Maîtrisée » et à « Signature ».':'Il jouera tout seul, chaque fois que la situation se présentera.')+'</p>'
+      +(r?'<div class="decouv-pied rp">'+r+'</div>':'')+bout.replace('class="actions"','class="actions decouv-pied"')+'</div></div>'}
+  if(main.t==='niveau'){const x=main,sc=SCHEMAS[x.k],t=TACTIQUES[x.k],coul=sc?sc.couleur:coulHex(x.k);
+    const pouv=PALIER_OUVRE[x.n]+(x.n>=3&&SIGNATURE[x.k]&&!sc?' Pouvoir de signature : '+SIGNATURE[x.k]:'');
+    return voile('niveau','--sc:'+coul)+'<div class="fiche niveau-sup retour" role="dialog" aria-label="Niveau supérieur">'
+      +'<p class="ns-k">Nouveau palier !</p><div class="ns-coeur"><div class="ns-rayons"></div>'+(sc?'<div class="ns-embl">'+embleme(x.k,84)+'</div>':'<div class="ns-rond" style="background:'+coul+'">'+esc(t.nom.charAt(0))+'</div>')+'</div>'
+      +'<h2>'+esc(t.nom)+'</h2><div class="ns-barre"><i></i></div><p class="ns-niv"><span>'+MAIT_NOMS[x.n-1]+'</span> → <b>'+MAIT_NOMS[x.n]+'</b></p><p class="ns-pouv">'+esc(pouv)+'</p>'
+      +(x.n<3?'<p class="note">Prochain palier, « '+MAIT_NOMS[x.n+1]+' », en continuant de la jouer (plus vite en gagnant).</p>':'<p class="note">Le plus haut palier.</p>')+(r?'<div class="rp">'+r+'</div>':'')+bout+'</div></div>'}
+  if(main.t==='xp'){const t=TACTIQUES[main.k];
+    return voile('xp')+'<div class="fiche xp-fiche retour" role="dialog" aria-label="Retour au vestiaire"><p class="be-k">Retour au vestiaire</p><h2>'+(SCHEMAS[main.k]?embleme(main.k,34)+' ':'')+esc(t.nom)+'</h2><p class="note" style="margin-top:0">Votre plan progresse.</p>'+barreXP(T,main.k,{a:main.a})+(r?'<div class="rp">'+r+'</div>':'')+bout+'</div></div>'}
+  /* le bilan en tête : les barres de plan passent au-dessus */
+  const xpH=xp.map(x=>'<div class="rp-xp"><small>Votre plan progresse</small><b>'+(SCHEMAS[x.k]?embleme(x.k,22)+' ':'')+esc(TACTIQUES[x.k].nom)+'</b>'+barreXP(T,x.k,{a:x.a})+'</div>').join('');
+  r=r.replace(xpH,'');
+  return voile('bilan')+'<div class="fiche bilan-ent retour" role="dialog" aria-label="Retour au vestiaire"><p class="be-k">Retour au vestiaire</p>'+(xpH||r?'<div class="rp-haut">'+r+xpH+'</div>':'')+'<h2>Ils ont progressé</h2>'+listeBilan(main)+bout+'</div></div>'}
+function listeBilan(x){const L=x.L.slice(0,5),n=x.n||x.L.length;return'<div class="be-liste">'
+    +L.map((b,i)=>'<div class="be-l" style="--i:'+i+'"><img alt="" src="'+img(b.race,b.tete)+'"><div><b>'+esc(b.nom)+'</b><div class="be-puces">'
+      +Object.keys(b.d).map(k=>'<span class="be-g">+'+b.d[k]+' '+ENTR[k].court+'</span>').join('')
+      +(b.diz?'<span class="be-diz">★ note de poste '+b.diz+'</span>':'')+(b.max?'<span class="be-max">plafond atteint en '+esc(b.max)+'</span>':'')
+      +b.pal.map(t=>'<span class="be-pal">🏅 '+esc(t)+'</span>').join('')+'</div></div><span class="be-np num">'+b.np+'</span></div>').join('')+'</div>'
+    +(n>L.length?'<p class="note">Et '+pl(n-L.length,'autre joueur','autres joueurs')+' (le détail est sur leur fiche).</p>':'')}
+/* les badges de carrière, sur la carte du joueur */
+function badgesCarriere(p){const m=PALIERS_M.filter(n=>(p.matchs||0)>=n).pop(),b=PALIERS_B.filter(n=>(p.buts||0)>=n).pop();if(!m&&!b)return'';
+  return'<div class="badges-c">'+(m?'<span title="Matchs joués">🏅 '+pl(m,'match')+'</span>':'')+(b?'<span title="Buts marqués">⚽ '+(b===1?'premier but':b+' buts')+'</span>':'')+'</div>'}
+/* LABO : la cérémonie de fin de saison, écran par écran (podium, joueur de la saison, objectif, montée ou descente) */
+function etapesCeremonie(f){const E=[];
+  E.push({t:'Le podium',h:'<ol class="podium">'+(f.podium||[]).map((n,i)=>'<li class="p'+(i+1)+'"><span>'+(i+1)+'</span><b>'+esc(n)+'</b></li>').join('')+'</ol><p>Vous finissez <b>'+f.rang+(f.rang===1?'er':'e')+'</b>'+(f.prix?' : '+f.prix+' po de prime de classement.':'.')+'</p>'});
+  const j=(f.trophees||[]).find(x=>x.grand);if(j)E.push({t:j.titre,h:'<div class="cer-portrait"><img alt="" src="'+img(j.race,j.tete)+'"></div><p><b>'+esc(j.nom)+'</b> ('+esc(j.club)+')<br><small>'+esc(j.detail||'')+'</small></p>'+(j.moi?'<p class="cer-or">C\'est l\'un des vôtres !</p>':'')});
+  {const T2=(f.trophees||[]).filter(x=>!x.grand&&x.titre);if(T2.length)E.push({t:'La remise des prix',h:'<div class="cer-prix">'+T2.map(x=>'<div class="'+(x.moi?'moi':'')+'"><img alt="" src="'+img(x.race,x.tete)+'"><span><b>'+esc(x.titre)+'</b>'+esc(x.nom)+' <small>'+esc(x.club)+' · '+esc(x.detail||'')+'</small></span></div>').join('')+'</div>'+(T2.some(x=>x.moi)?'<p class="cer-or">Des vôtres sur l\'estrade !</p>':'')})}
+  if(f.objPres){const o=f.objPres;E.push({t:'Le président',h:'<p>« '+esc(o.txt)+' »</p><p class="cer-verdict '+(o.ok?'ok':o.furieux?'ko':'')+'">'+(o.ok?'Objectif atteint ! +'+o.prime+' po.':o.furieux?'Objectif manqué de loin. Le président est furieux.':'Objectif manqué de peu.')+'</p>'+(o.defi?'<p class="cer-defi">'+esc(ligneDefiPeuple(o.defi))+'</p>':'')})}
+  {const k=f.mouv&&f.mouv.k;
+   if(k==='sacre')E.push({t:'Sacrés !',h:'<p class="cer-score">🏆</p><p class="cer-verdict ok">Champions de '+esc(f.division||f.vers)+', la plus haute division du royaume !</p><p>Votre nom est gravé pour toujours au palmarès.</p>'});
+   else if(k==='monte')E.push({t:'Montée !',h:'<p class="cer-verdict ok">Votre club monte !</p><p>La saison prochaine, vous jouerez dans : <b>'+esc(f.vers)+'</b>.</p>'});
+   else if(k==='descend')E.push({t:'Descente',h:'<p class="cer-verdict ko">Votre club descend.</p><p>La saison prochaine, vous jouerez dans : <b>'+esc(f.vers)+'</b>.</p>'})}
+  if(f.legendes)E.push({t:'Le Match des Légendes',h:'<p class="cer-score">'+f.legendes.score[0]+' – '+f.legendes.score[1]+'</p><p>'+(f.legendes.victoire?'Victoire historique contre les légendes !':f.legendes.nul?'Un nul face aux légendes.':'Les légendes ont gagné, cette fois.')+'</p>'});
+  return E}
+function vueCeremonie(){const E=ceremonie.E,i=ceremonie.i,e=E[i];
+  return'<div class="voile haut"><div class="fiche ceremonie" role="dialog" aria-label="Fin de saison"><span class="cer-k">Fin de la saison '+ceremonie.s+' · '+(i+1)+' / '+E.length+'</span><h2>'+esc(e.t)+'</h2><div class="cer-c">'+e.h+'</div><div class="actions"><button class="discret" data-act="cerFin">Passer</button><button class="gros" data-act="cerSuiv">'+(i<E.length-1?'Suite':'Lire la gazette')+'</button></div></div></div>'}
+/* LABO : une découverte (schéma ou état secret) se révèle comme une carte qu'on retourne */
+/* LABO : la révélation d'une signature, en trois temps : l'emblème jaillit dans la nuit (rayons, étincelles), la carte se retourne, le nom s'écrit lettre par lettre.
+   L'animation ne se joue qu'une fois par découverte (un nouvel affichage la montre déjà retournée). */
+function directActif(){try{return localStorage.getItem('wb-direct')!=='0'}catch(e){return true}}
+/* LABO 10/10 (t5) : pendant le direct, l'en-tête garde l'or et le classement d'avant le match (instantane().ent) : pas de « 4e » à 0–0 */
+let entAvant=null;
+function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:null;entAvant=null;if(!directActif()||!g||!g.article||!S)return false;
+  const sc=g.article.score||'',m=sc.match(/^(.*) (\d+) – (\d+) (.*)$/);if(!m)return false;
+  const moi=moiT().court,dom=m[1]===moi;const L=(g.article.paras||[]).filter(x=>x&&x.t);
+  clearInterval((direct||{}).tic);
+  /* LABO (13/12, lot 6) : le but décisif (le dernier du vainqueur) se joue au ralenti. 15/12 (Juju) : retiré, il gâchait le suspense */
+  {const gagne=+(dom?m[2]:m[3])>+(dom?m[3]:m[2])?true:+(dom?m[2]:m[3])<+(dom?m[3]:m[2])?false:null;
+    }
+  direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0};
+  /* LABO : en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
+  const tic0=()=>setInterval(()=>{if(!direct)return;if(direct.pause>0){direct.pause--;return} /* LABO : le temps s'arrête un instant après un but */
+    if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');const f=direct.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
+    const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule');direct.pause=x.decisif?3:1;if(x.nous)vibrer(x.decisif?[80,50,80,50,220]:[60,40,140])}
+    /* LABO (13/12) : la civière : le nom du blessé en grand, le temps s'arrête */
+    else if(x&&x.bl&&x.v){direct.pause=x.bl>1?3:2;Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}
+    /* le money time : les deux derniers temps forts se font attendre */
+    else if(direct.i>=direct.L.length-2&&Math.abs(direct.sc[0]-direct.sc[1])<=1)direct.pause=1;
+    direct.i++;rendre();
+    const f=document.querySelector('.direct-fil');if(f)f.scrollTop=f.scrollHeight},Math.max(550,Math.min(1300,Math.round(11000/Math.max(1,L.length)))));
+  if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');direct.tic=tic0()}else Son.jouer('clic');rendre()},1000)}
+  else direct.tic=tic0();
+  return true}
+function vibrer(m){try{if(window.FX&&FX.vibreOk&&!FX.vibreOk())return;if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}} /* 18/12 : réglage « Vibrations » */
+function finirDirect(){if(!direct)return;clearInterval(direct.tic);const a=direct.apres;direct=null;if(a)a();rendre()}
+function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;const der=!d.fini&&vus[vus.length-1],but=der&&der.but;
+  const pct=d.fini?100:Math.round(100*d.i/Math.max(1,d.L.length+1));
+  if(d.compte>0)return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">En direct</span></div><div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">–</span><b>'+esc(d.eux)+'</b></div><p class="direct-compte">Coup d\'envoi dans <b>'+d.compte+'</b></p><div class="actions"><button class="discret" data-act="finDirect">Passer au résultat</button></div></div></div>';
+  const verdict=d.fini?(sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<sc[1]?['defaite','Défaite']:['nul','Match nul']):null;
+  return'<div class="voile haut direct-voile"><div class="fiche direct'+(but&&der.nous?' secousse':'')+'" role="dialog" aria-label="Match en direct">'+(verdict?'<div class="direct-verdict '+verdict[0]+'" aria-live="polite">'+verdict[1]+'</div>':'')+'<div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')
+    +'<div class="direct-score'+(but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
+    +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+    +(der&&!but&&der.bl&&der.v?'<div class="direct-civiere'+(der.vNous?' nous':'')+(der.bl>1?' mort':'')+'" aria-live="polite"><small>'+(der.bl>1?'Drame sur le terrain':'Civière !')+'</small><b>'+esc(der.v)+'</b></div>':'')
+    +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+(der.decisif?' decisif':'')+'" aria-live="polite"><b>'+(der.decisif?(der.nous?'LE BUT DE LA VICTOIRE !':'Le but qui fait mal'):der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
+    +'<div class="direct-fil">'+(vus.length?'':'<p class="note">Coup d\'envoi…</p>')+vus.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+(d.fini?'<p class="sifflet">Coup de sifflet final !</p>':'')+'</div>'
+    +(d.fini&&d.tq?tournantHTML(d.tq):'')+'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?'Lire la gazette':'Passer au résultat')+'</button></div></div></div>'}
+
+/* ===== LABO (15/12) : prise en main ===== */
+/* les gestes déjà faits sur cet appareil (pour ne proposer que ce qu'on n'a pas encore appris) */
+function gestesAppris(){try{return new Set(JSON.parse(localStorage.getItem('wb-appris')||'[]'))}catch(e){return new Set()}}
+function noterGeste(a,v){try{const G=gestesAppris(),k=a==='vue'||a==='sous'||a==='vue-club'?a+':'+v:a;if(G.has(k))return;G.add(k);localStorage.setItem('wb-appris',JSON.stringify([...G].slice(-120)))}catch(e){}
+  /* le premier match guidé avance au fil des gestes */
+  if(S&&S.guide){if(S.guide.e===0&&(a==='roueC'||a==='tactique'))S.guide.e=1;else if(S.guide.e===1&&a==='consigne')S.guide.e=2}}
+const conseilsBarnabus2=()=>{try{return localStorage.getItem('wb-conseils')!=='non'}catch(e){return true}};
+/* la barre d'expérience d'un plan : elle se remplit avec les matchs joués, trois crans, et le nom du palier atteint (sans compter les matchs) */
+function barreXP(T,k,anim){const m=maitPct(T,k),n=palierDe(T,k),pct=Math.max(2,Math.min(100,m)); /* 21/12 (lisibilité) : la même jauge 0-100 partout, crans aux paliers (Rodée, Maîtrisée, Parfaite), sans chiffre */
+  const a=anim&&typeof anim.a==='number'?Math.max(2,Math.min(100,xpVersPct(anim.a))):null;
+  return'<div class="xp"><span class="xp-l">'+MAIT_NOMS[n]+'</span><div class="xp-b" style="--c:'+(SCHEMAS[k]?SCHEMAS[k].couleur:coulHex(k))+'"><i style="width:'+pct+'%'+(a!==null?';--a:'+a+'%;--b:'+pct+'%':'')+'"'+(a!==null?' class="monte"':'')+'></i>'+PALIERS_MAIT.map(x=>'<em style="left:'+x+'%"></em>').join('')+'</div></div>'}
+/* la découverte progressive en ligue (réglage de la ligue, première saison) : une nouveauté par journée */
+const DEC_L=[{j:0,k:'base',titre:'Équipe et consigne',t:'Six titulaires et une consigne : c\'est tout ce qu\'il faut pour ce premier match.'},
+  {j:1,k:'entr',titre:'L\'entraînement',t:'L\'entraînement arrive : « Conseillé » s\'occupe de tout, « Au cas par cas » si vous voulez choisir.',b:'vestiaire:entr'},
+  {j:2,k:'marche',titre:'Le marché',t:'Le marché ouvre : un joueur qui comble un manque change tout.',b:'marche'},
+  {j:3,k:'staff',titre:'L\'encadrement',t:'L\'encadrement arrive : un chineur, un préparateur ou un stratège change une saison.',b:'club:staff'},
+  {j:4,k:'sig',titre:'Les signatures',t:'Certaines compositions débloquent un plan spécial : il apparaît dans la roue avec son emblème.',b:'vestiaire:match'}];
+function decLigue(){return (!!S)&&!!S.enLigue&&!!(S.reglages&&S.reglages.decouverte)&&(S.saison||1)===1&&(S.jour||0)<5}
+function ouvertL(k){const p=DEC_L.find(x=>x.k===k);return!p||!decLigue()||(S.jour||0)>=p.j}
+const nouveauL=k=>{const p=DEC_L.find(x=>x.k===k);return!!p&&decLigue()&&(S.jour||0)===p.j&&p.j>0};
+/* le premier match guidé : trois gestes dans le vrai écran (plan, consigne, jouer), puis la page « Pourquoi ? » de la gazette */
+const GUIDE=[{cible:'.m-roue',t:'Choisissez votre plan : touchez une couleur. Chaque couleur bat les deux que montrent ses flèches.'},
+  {cible:'.m-cons .seg',t:'Prudent, normal ou brutal ? Touchez la consigne de ce soir.'},
+  {cible:'.barre-jouer .gros',t:'Tout est prêt. Coup d\'envoi !'},
+  {cible:'.gazette',t:'« Pourquoi ? » : ici, je vous explique ce qui a fait la différence. Le reste du journal se feuillette.',fin:true}];
+function guideActif(){if((!S)||!S.guide)return null;const g=GUIDE[S.guide.e];if(!g)return null;
+  if(S.guide.e<3&&!(vue==='vestiaire'&&sous.vestiaire==='match'))return null;if(S.guide.e===3&&(vue!=='gazette'||direct||ceremonie))return null;
+  if(fiche!==null||message||confirmation||(typeof suite!=='undefined'&&suite.length)||decouvertes.length||(typeof medNouv!=='undefined'&&medNouv.length)||guide||prono)return null;return g}
+function vueGuide1(){const g=guideActif();if(!g)return'';
+  return'<div class="guide1-halo" aria-hidden="true"></div><div class="guide1" role="note"><img src="img/guide_barnabus.jpg" alt="" width="36" height="36"><p>'+g.t+'</p>'+(g.fin?'<button class="discret or" data-act="guideFin">Compris</button>':'<button class="lien petit" data-act="guideFin">Passer</button>')+'</div>'}
+function guidePlacer(){const g=guideActif();if(!g)return;const el=document.querySelector(g.cible),h=document.querySelector('.guide1-halo'),bx=document.querySelector('.guide1');if(!bx)return;
+  if(!el){if(h)h.style.display='none';bx.style.top='';bx.style.bottom='140px';return}
+  if(!guidePlacer.vu||guidePlacer.vu!==S.guide.e){guidePlacer.vu=S.guide.e;el.scrollIntoView({block:'center'})}
+  const r=el.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:Math.min(r.height+10,innerHeight*.6)+'px'});
+  const bas=r.top>innerHeight/2;bx.style.bottom='';bx.style.top=(bas?Math.max(8,r.top-bx.offsetHeight-12):Math.min(innerHeight-bx.offsetHeight-80,r.bottom+12))+'px'}
+/* ce qu'on n'a pas encore appris, une chose à la fois, pendant la première saison (désactivable dans ⚙) */
+const APPRENDRE=[['fiche','Touchez un portrait : sa carte dit tout du joueur.',['fiche'],'<button class="discret" data-act="sous" data-v="vestiaire:equipe">Voir l\'équipe</button>'],
+  ['chances','Touchez « Vos chances » : je rejoue le match des centaines de fois pour vous.',['prono'],'<button class="discret" data-act="prono">Voir</button>'],
+  ['plan','Changez de plan : chaque couleur bat les deux que montrent ses flèches.',['roueC','tactique'],''],
+  ['entr','Jetez un œil à l\'entraînement : « Conseillé » s\'occupe de tout.',['sous:vestiaire:entr','entrMode','entr'],'<button class="discret" data-act="sous" data-v="vestiaire:entr">Voir</button>'],
+  ['marche','Faites un tour au marché : un joueur qui comble un manque change tout.',['vue:marche'],'<button class="discret" data-act="vue" data-v="marche">Marché</button>'],
+  ['staff','Un chineur ou un préparateur change une saison : onglet Club, Encadrement.',['sous:club:staff','vue-club:staff','embaucher'],'<button class="discret" data-act="vue-club" data-v="staff">Voir</button>'],
+  ['pourquoi','Dans la gazette, la page « Pourquoi ? » explique chaque résultat.',['vue:gazette','pageG'],'']];
+function aApprendre(){if((!S)||!conseilsBarnabus2()||(S.saison||1)>1||S.guide)return null;const G=gestesAppris();
+  return APPRENDRE.find(([k,,gestes])=>!G.has('appris:'+k)&&!gestes.some(x=>G.has(x))&&(k!=='marche'||ouvertL('marche'))&&(k!=='staff'||ouvertL('staff'))&&(k!=='entr'||ouvertL('entr')))||null}
