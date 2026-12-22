@@ -1,0 +1,33 @@
+Phrases de STRATÉGIE déjà lues dans la saison, club qui joue toujours le même plan (3 graines)
+
+  LIGUE, gazette de chaque ami : 3580 phrases, 2.4 % déjà lues
+    pourquoi       1409 phrases,   2.8 % déjà lues
+    tableau        1150 phrases,   1.1 % déjà lues
+    article         464 phrases,   2.4 % déjà lues
+    analyse         416 phrases,   5.3 % déjà lues
+    rubriques        51 phrases,   0.0 % déjà lues
+    recits           30 phrases,   0.0 % déjà lues
+    reliques         18 phrases,   0.0 % déjà lues
+    bref             13 phrases,   0.0 % déjà lues
+    ailleurs          9 phrases,   0.0 % déjà lues
+    coulisses         8 phrases,   0.0 % déjà lues
+    matchs            5 phrases,   0.0 % déjà lues
+    carnet            4 phrases,   0.0 % déjà lues
+    breve             3 phrases,   0.0 % déjà lues
+  LIGUE, édition commune : 164 phrases, 0.0 % déjà lues
+  SOLO : 356 phrases, 0.0 % déjà lues
+    pourquoi        129 phrases,   0.0 % déjà lues
+    tableau         113 phrases,   0.0 % déjà lues
+    article          54 phrases,   0.0 % déjà lues
+    analyse          46 phrases,   0.0 % déjà lues
+    rubriques         4 phrases,   0.0 % déjà lues
+    reliques          3 phrases,   0.0 % déjà lues
+    recits            3 phrases,   0.0 % déjà lues
+    matchs            1 phrases,   0.0 % déjà lues
+    breve             1 phrases,   0.0 % déjà lues
+    ailleurs          1 phrases,   0.0 % déjà lues
+    coulisses         1 phrases,   0.0 % déjà lues
+
+PHRASES CASSÉES : 0
+
+RÉSUMÉ : ami 2.4 % · commune 0.0 % · solo 0.0 %

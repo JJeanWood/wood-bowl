@@ -1,0 +1,8 @@
+# ---- la Catapulte : phrases justes que le joueur lancé soit un joueur ou une joueuse
+~ {j} attrape {v} par la ceinture et le lance par-dessus la mêlée : but ! => {j} attrape {v} par la ceinture : un lancer par-dessus la mêlée, et but !
+~ le ballon serré contre lui : => le ballon bien serré :
+~ {j} lance {v} un peu trop loin : il atterrit dans la buvette, ballon en main. => {j} lance {v} un peu trop loin : atterrissage dans la buvette, ballon en main.
+~ {v} a mal atterri : il demande à {j} quel jour on est. => {v} a mal atterri, et demande à {j} quel jour on est.
+~ {j} n'ose plus le regarder. => {j} n'ose plus regarder.
+~ Civière pour lui, remords pour {j}. => Une civière d'un côté, des remords pour {j} de l'autre.
+~ Atterrissage sur la tête pour {v} : il chante une berceuse naine. => Atterrissage sur la tête pour {v}, qui chante une berceuse naine.
