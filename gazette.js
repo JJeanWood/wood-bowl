@@ -499,6 +499,7 @@ const VERBES_PL={a:'ont',est:'sont',va:'vont',fait:'font',prend:'prennent',repre
   dit:'disent',voit:'voient',revoit:'revoient',sait:'savent',veut:'veulent',suit:'suivent',poursuit:'poursuivent',vit:'vivent',survit:'survivent',court:'courent',réduit:'réduisent',conduit:'conduisent',construit:'construisent',détruit:'détruisent',
   rétablit:'rétablissent',établit:'établissent',saisit:'saisissent',choisit:'choisissent',réussit:'réussissent',subit:'subissent',agit:'agissent',bâtit:'bâtissent',surgit:'surgissent',envahit:'envahissent',rugit:'rugissent',frémit:'frémissent',franchit:'franchissent',ralentit:'ralentissent',anéantit:'anéantissent',
   renaît:'renaissent',naît:'naissent',craint:'craignent',rejoint:'rejoignent',atteint:'atteignent',éteint:'éteignent',conquiert:'conquièrent',acquiert:'acquièrent',boit:'boivent',croit:'croient',fuit:'fuient',plaît:'plaisent',
+  /* 22/12 (relecture) */sent:'sentent',ressent:'ressentent',refait:'refont',défait:'défont',promet:'promettent',admet:'admettent',vainc:'vainquent',descend:'descendent',défend:'défendent',entend:'entendent',mord:'mordent',dort:'dorment',sert:'servent',écrit:'écrivent',inscrit:'inscrivent',lit:'lisent',rit:'rient',sourit:'sourient',détient:'détiennent',retient:'retiennent',maintient:'maintiennent',soutient:'soutiennent',apprend:'apprennent',comprend:'comprennent',vaut:'valent',connaît:'connaissent',reconnaît:'reconnaissent',disparaît:'disparaissent',apparaît:'apparaissent',réfléchit:'réfléchissent',grandit:'grandissent',punit:'punissent',remplit:'remplissent',démolit:'démolissent',rebondit:'rebondissent',bondit:'bondissent',applaudit:'applaudissent',faiblit:'faiblissent',fléchit:'fléchissent',ouvre:'ouvrent',offre:'offrent',
   'était-il':'étaient-ils','a-t-il':'ont-ils','est-il':'sont-ils','fait-il':'font-ils'};
 const NON_VERBES=new Set(['aucune','une','face','contre','comme','même','entre','encore','seule','toute','cette','quelle','grande','petite','belle','large','pire','simple','rare','propre','autre','chaque','presque','juste','douce']);
 const pluriel=n=>/^Les\s/.test(n)||/^[A-ZÀ-Ý][a-zà-ÿ]{2,}[sx]\s+\S/.test(n); /* « Les Gros Bras », ou un nom de plusieurs mots dont le premier est au pluriel (« Pigeons fringants », « Chiens d'la Casse ») ; « Grignoux » seul reste au singulier */
@@ -519,9 +520,12 @@ function corrigerClubs(S,t){if(typeof t!=='string'||!t)return t;
     .replace(/\b([Dd]e|[Qq]ue|[Jj]usque|[Ll]orsque|[Pp]uisque) ([AEIOUÉÈÊÂÎÔÛ])/g,(m,a,b)=>a.slice(0,-1)+"'"+b);
   /* accord du verbe après un nom de club pluriel */
   const N=new Set();(S&&S.teams||[]).forEach(T=>{[T.nom,T.court].forEach(n=>{if(n&&pluriel(n))N.add(n)})});
-  N.forEach(n=>{const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')((?:\\s+(?:ne|n\'|se|s\'|y|en|lui|leur|l\'|qui))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
+  N.forEach(n=>{const re=new RegExp('(^|[^\\wÀ-ÿ])('+echapRe(n)+')((?:\\s+(?:ne|se|y|en|lui|leur|qui|n\'y|n\'en|s\'y|s\'en))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
     t=t.replace(re,(m,av,nom,cl,v,off,tout)=>{if(/(?:^|[^\wÀ-ÿ])(?:de|des|du|à|au|aux|et|entre|contre|chez|pour|sur|par|avec|face à|devant|derrière|sans|vers|un|le|la|les|battre|bat|reçoit|recevez|affronte|affronter)\s*$/i.test(tout.slice(Math.max(0,off-14),off+av.length)))return m; /* LABO 10/10 (t2) : le nom n'est pas le sujet */
       const cl2=(cl||'').replace(/\bqui\b/,'qui');const p=verbePl(v);if(!p)return m;return av+nom+cl2+' '+p})});
+  /* 22/12 (relecture) : un club au pluriel sujet après « , et » ou « : » (« 2-0, et Les Gros Bras accusent le coup ») */
+  N.forEach(n=>{const re=new RegExp('(, et |, mais |; |: )('+echapRe(n)+')((?:\\s+(?:ne|se|y|en|lui|leur|n\'y|n\'en|s\'y|s\'en))*)\\s+([a-zàâçéèêëîïôûùüÿœ\'-]+)','g');
+    t=t.replace(re,(m,av,nom,cl,v)=>{const p=verbePl(v);return p?av+nom+(cl||'')+' '+p:m})});
   /* 22/12 (relecture) : « Mené, Les Gros Bras renversent tout » → « Menés, … » */
   N.forEach(n=>{t=t.replace(new RegExp('(^|[^\\wÀ-ÿ])(Mené|Battu|Contré)((?: au score)?, '+echapRe(n)+')(?![\\wÀ-ÿ])','g'),'$1$2s$3')});
   /* participe en fin de groupe (« Les Gros Bras humilié » → « humiliés », « La Horde humilié » → « humiliée ») */

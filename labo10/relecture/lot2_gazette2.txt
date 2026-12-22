@@ -1,0 +1,13 @@
+# ---- récit des buts : accords avec un club au pluriel ou au féminin
+~* {e} frappe le premier => {e} frappe d'abord
+~* {e} dégaine le premier => {e} dégaine d'abord
+~* {e} trouve la faille la première => {e} trouve enfin la faille
+- {e} se montre le premier
+~* {e} efface son retard => {e} efface le retard
+~ {e} rattrape son retard => {e} comble le retard
+~ et {a} voit fondre son avance comme neige au soleil. => et l'avance {da} fond comme neige au soleil.
+~*  {a} cherche ses jambes. =>  on cherche ses jambes du côté {da}.
+# ---- titres
+~ , {L} n'y comprend rien => , {L} ne comprend plus rien
+- {W} se relève et gagne
+# (suffixe « entre {A} et {B} » retiré du titre « triplé sans victoire » à la main)

@@ -1,0 +1,265 @@
+# jaune : 264 combinaisons possibles, 264 écrites ici
+Carton jaune pour Odon Longue-Soif, coupable d'un croc-en-jambe vicieux.
+Carton jaune pour Brunehaut Trois-Doigts, pour un coup de coude « involontaire ».
+Carton jaune pour Firmin Pied-Carré, après une morsure bien placée.
+Carton jaune pour Thyra Enclume, pour avoir contesté avec un gourdin.
+Carton jaune pour Brugdar Dent-Seule, pour avoir tiré un maillot jusqu'à le déchirer.
+Carton jaune pour Héloïse la Poisse, pour une simulation digne du théâtre royal.
+Carton jaune pour Hubert Bon-Appétit, pour avoir confondu un genou et le ballon.
+Carton jaune pour Rikika Trois-Chaussettes, pour avoir insulté l'arbitre en trois langues.
+Carton jaune pour Mahieu le Bègue, pour un plaquage avec vingt pas d'élan.
+Carton jaune pour Gnaka la Fouine, pour avoir chatouillé un adversaire pendant une mêlée.
+Carton jaune pour Odon Longue-Soif, pour avoir caché la balle dans le casque d'un adversaire.
+Carton jaune pour Brunehaut Trois-Doigts, pour un coup de tête qui a résonné jusqu'à la buvette.
+Carton jaune pour Firmin Pied-Carré, pour un plaquage à retardement.
+Carton jaune pour Thyra Enclume, pour avoir mordu un bout de maillot adverse.
+Carton jaune pour Brugdar Dent-Seule, pour un croche-pied pendant que l'arbitre se mouchait.
+Carton jaune pour Héloïse la Poisse, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Carton jaune pour Hubert Bon-Appétit, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Carton jaune pour Rikika Trois-Chaussettes, après un coup de genou très mal placé.
+Carton jaune pour Mahieu le Bègue, pour s'être assis sur un adversaire, et y être resté.
+Carton jaune pour Gnaka la Fouine, pour avoir caché le sifflet de l'arbitre.
+Carton jaune pour Odon Longue-Soif, pour une manchette à hauteur de casque.
+Carton jaune pour Brunehaut Trois-Doigts, pour avoir tenté de corrompre l'arbitre avec une tourte.
+L'arbitre sort le jaune devant Firmin Pied-Carré, coupable d'un croc-en-jambe vicieux.
+L'arbitre sort le jaune devant Thyra Enclume, pour un coup de coude « involontaire ».
+L'arbitre sort le jaune devant Brugdar Dent-Seule, après une morsure bien placée.
+L'arbitre sort le jaune devant Héloïse la Poisse, pour avoir contesté avec un gourdin.
+L'arbitre sort le jaune devant Hubert Bon-Appétit, pour avoir tiré un maillot jusqu'à le déchirer.
+L'arbitre sort le jaune devant Rikika Trois-Chaussettes, pour une simulation digne du théâtre royal.
+L'arbitre sort le jaune devant Mahieu le Bègue, pour avoir confondu un genou et le ballon.
+L'arbitre sort le jaune devant Gnaka la Fouine, pour avoir insulté l'arbitre en trois langues.
+L'arbitre sort le jaune devant Odon Longue-Soif, pour un plaquage avec vingt pas d'élan.
+L'arbitre sort le jaune devant Brunehaut Trois-Doigts, pour avoir chatouillé un adversaire pendant une mêlée.
+L'arbitre sort le jaune devant Firmin Pied-Carré, pour avoir caché la balle dans le casque d'un adversaire.
+L'arbitre sort le jaune devant Thyra Enclume, pour un coup de tête qui a résonné jusqu'à la buvette.
+L'arbitre sort le jaune devant Brugdar Dent-Seule, pour un plaquage à retardement.
+L'arbitre sort le jaune devant Héloïse la Poisse, pour avoir mordu un bout de maillot adverse.
+L'arbitre sort le jaune devant Hubert Bon-Appétit, pour un croche-pied pendant que l'arbitre se mouchait.
+L'arbitre sort le jaune devant Rikika Trois-Chaussettes, pour avoir lancé de la boue dans les yeux d'un adversaire.
+L'arbitre sort le jaune devant Mahieu le Bègue, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+L'arbitre sort le jaune devant Gnaka la Fouine, après un coup de genou très mal placé.
+L'arbitre sort le jaune devant Odon Longue-Soif, pour s'être assis sur un adversaire, et y être resté.
+L'arbitre sort le jaune devant Brunehaut Trois-Doigts, pour avoir caché le sifflet de l'arbitre.
+L'arbitre sort le jaune devant Firmin Pied-Carré, pour une manchette à hauteur de casque.
+L'arbitre sort le jaune devant Thyra Enclume, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Avertissement pour Brugdar Dent-Seule, coupable d'un croc-en-jambe vicieux.
+Avertissement pour Héloïse la Poisse, pour un coup de coude « involontaire ».
+Avertissement pour Hubert Bon-Appétit, après une morsure bien placée.
+Avertissement pour Rikika Trois-Chaussettes, pour avoir contesté avec un gourdin.
+Avertissement pour Mahieu le Bègue, pour avoir tiré un maillot jusqu'à le déchirer.
+Avertissement pour Gnaka la Fouine, pour une simulation digne du théâtre royal.
+Avertissement pour Odon Longue-Soif, pour avoir confondu un genou et le ballon.
+Avertissement pour Brunehaut Trois-Doigts, pour avoir insulté l'arbitre en trois langues.
+Avertissement pour Firmin Pied-Carré, pour un plaquage avec vingt pas d'élan.
+Avertissement pour Thyra Enclume, pour avoir chatouillé un adversaire pendant une mêlée.
+Avertissement pour Brugdar Dent-Seule, pour avoir caché la balle dans le casque d'un adversaire.
+Avertissement pour Héloïse la Poisse, pour un coup de tête qui a résonné jusqu'à la buvette.
+Avertissement pour Hubert Bon-Appétit, pour un plaquage à retardement.
+Avertissement pour Rikika Trois-Chaussettes, pour avoir mordu un bout de maillot adverse.
+Avertissement pour Mahieu le Bègue, pour un croche-pied pendant que l'arbitre se mouchait.
+Avertissement pour Gnaka la Fouine, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Avertissement pour Odon Longue-Soif, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Avertissement pour Brunehaut Trois-Doigts, après un coup de genou très mal placé.
+Avertissement pour Firmin Pied-Carré, pour s'être assis sur un adversaire, et y être resté.
+Avertissement pour Thyra Enclume, pour avoir caché le sifflet de l'arbitre.
+Avertissement pour Brugdar Dent-Seule, pour une manchette à hauteur de casque.
+Avertissement pour Héloïse la Poisse, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Hubert Bon-Appétit écope d'un jaune, coupable d'un croc-en-jambe vicieux.
+Rikika Trois-Chaussettes écope d'un jaune, pour un coup de coude « involontaire ».
+Mahieu le Bègue écope d'un jaune, après une morsure bien placée.
+Gnaka la Fouine écope d'un jaune, pour avoir contesté avec un gourdin.
+Odon Longue-Soif écope d'un jaune, pour avoir tiré un maillot jusqu'à le déchirer.
+Brunehaut Trois-Doigts écope d'un jaune, pour une simulation digne du théâtre royal.
+Firmin Pied-Carré écope d'un jaune, pour avoir confondu un genou et le ballon.
+Thyra Enclume écope d'un jaune, pour avoir insulté l'arbitre en trois langues.
+Brugdar Dent-Seule écope d'un jaune, pour un plaquage avec vingt pas d'élan.
+Héloïse la Poisse écope d'un jaune, pour avoir chatouillé un adversaire pendant une mêlée.
+Hubert Bon-Appétit écope d'un jaune, pour avoir caché la balle dans le casque d'un adversaire.
+Rikika Trois-Chaussettes écope d'un jaune, pour un coup de tête qui a résonné jusqu'à la buvette.
+Mahieu le Bègue écope d'un jaune, pour un plaquage à retardement.
+Gnaka la Fouine écope d'un jaune, pour avoir mordu un bout de maillot adverse.
+Odon Longue-Soif écope d'un jaune, pour un croche-pied pendant que l'arbitre se mouchait.
+Brunehaut Trois-Doigts écope d'un jaune, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Firmin Pied-Carré écope d'un jaune, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Thyra Enclume écope d'un jaune, après un coup de genou très mal placé.
+Brugdar Dent-Seule écope d'un jaune, pour s'être assis sur un adversaire, et y être resté.
+Héloïse la Poisse écope d'un jaune, pour avoir caché le sifflet de l'arbitre.
+Hubert Bon-Appétit écope d'un jaune, pour une manchette à hauteur de casque.
+Rikika Trois-Chaussettes écope d'un jaune, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Jaune pour Mahieu le Bègue, coupable d'un croc-en-jambe vicieux.
+Jaune pour Gnaka la Fouine, pour un coup de coude « involontaire ».
+Jaune pour Odon Longue-Soif, après une morsure bien placée.
+Jaune pour Brunehaut Trois-Doigts, pour avoir contesté avec un gourdin.
+Jaune pour Firmin Pied-Carré, pour avoir tiré un maillot jusqu'à le déchirer.
+Jaune pour Thyra Enclume, pour une simulation digne du théâtre royal.
+Jaune pour Brugdar Dent-Seule, pour avoir confondu un genou et le ballon.
+Jaune pour Héloïse la Poisse, pour avoir insulté l'arbitre en trois langues.
+Jaune pour Hubert Bon-Appétit, pour un plaquage avec vingt pas d'élan.
+Jaune pour Rikika Trois-Chaussettes, pour avoir chatouillé un adversaire pendant une mêlée.
+Jaune pour Mahieu le Bègue, pour avoir caché la balle dans le casque d'un adversaire.
+Jaune pour Gnaka la Fouine, pour un coup de tête qui a résonné jusqu'à la buvette.
+Jaune pour Odon Longue-Soif, pour un plaquage à retardement.
+Jaune pour Brunehaut Trois-Doigts, pour avoir mordu un bout de maillot adverse.
+Jaune pour Firmin Pied-Carré, pour un croche-pied pendant que l'arbitre se mouchait.
+Jaune pour Thyra Enclume, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Jaune pour Brugdar Dent-Seule, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Jaune pour Héloïse la Poisse, après un coup de genou très mal placé.
+Jaune pour Hubert Bon-Appétit, pour s'être assis sur un adversaire, et y être resté.
+Jaune pour Rikika Trois-Chaussettes, pour avoir caché le sifflet de l'arbitre.
+Jaune pour Mahieu le Bègue, pour une manchette à hauteur de casque.
+Jaune pour Gnaka la Fouine, pour avoir tenté de corrompre l'arbitre avec une tourte.
+L'arbitre note Odon Longue-Soif dans son petit carnet, coupable d'un croc-en-jambe vicieux.
+L'arbitre note Brunehaut Trois-Doigts dans son petit carnet, pour un coup de coude « involontaire ».
+L'arbitre note Firmin Pied-Carré dans son petit carnet, après une morsure bien placée.
+L'arbitre note Thyra Enclume dans son petit carnet, pour avoir contesté avec un gourdin.
+L'arbitre note Brugdar Dent-Seule dans son petit carnet, pour avoir tiré un maillot jusqu'à le déchirer.
+L'arbitre note Héloïse la Poisse dans son petit carnet, pour une simulation digne du théâtre royal.
+L'arbitre note Hubert Bon-Appétit dans son petit carnet, pour avoir confondu un genou et le ballon.
+L'arbitre note Rikika Trois-Chaussettes dans son petit carnet, pour avoir insulté l'arbitre en trois langues.
+L'arbitre note Mahieu le Bègue dans son petit carnet, pour un plaquage avec vingt pas d'élan.
+L'arbitre note Gnaka la Fouine dans son petit carnet, pour avoir chatouillé un adversaire pendant une mêlée.
+L'arbitre note Odon Longue-Soif dans son petit carnet, pour avoir caché la balle dans le casque d'un adversaire.
+L'arbitre note Brunehaut Trois-Doigts dans son petit carnet, pour un coup de tête qui a résonné jusqu'à la buvette.
+L'arbitre note Firmin Pied-Carré dans son petit carnet, pour un plaquage à retardement.
+L'arbitre note Thyra Enclume dans son petit carnet, pour avoir mordu un bout de maillot adverse.
+L'arbitre note Brugdar Dent-Seule dans son petit carnet, pour un croche-pied pendant que l'arbitre se mouchait.
+L'arbitre note Héloïse la Poisse dans son petit carnet, pour avoir lancé de la boue dans les yeux d'un adversaire.
+L'arbitre note Hubert Bon-Appétit dans son petit carnet, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+L'arbitre note Rikika Trois-Chaussettes dans son petit carnet, après un coup de genou très mal placé.
+L'arbitre note Mahieu le Bègue dans son petit carnet, pour s'être assis sur un adversaire, et y être resté.
+L'arbitre note Gnaka la Fouine dans son petit carnet, pour avoir caché le sifflet de l'arbitre.
+L'arbitre note Odon Longue-Soif dans son petit carnet, pour une manchette à hauteur de casque.
+L'arbitre note Brunehaut Trois-Doigts dans son petit carnet, pour avoir tenté de corrompre l'arbitre avec une tourte.
+L'arbitre brandit le jaune sous le nez de Firmin Pied-Carré, coupable d'un croc-en-jambe vicieux.
+L'arbitre brandit le jaune sous le nez de Thyra Enclume, pour un coup de coude « involontaire ».
+L'arbitre brandit le jaune sous le nez de Brugdar Dent-Seule, après une morsure bien placée.
+L'arbitre brandit le jaune sous le nez de Héloïse la Poisse, pour avoir contesté avec un gourdin.
+L'arbitre brandit le jaune sous le nez de Hubert Bon-Appétit, pour avoir tiré un maillot jusqu'à le déchirer.
+L'arbitre brandit le jaune sous le nez de Rikika Trois-Chaussettes, pour une simulation digne du théâtre royal.
+L'arbitre brandit le jaune sous le nez de Mahieu le Bègue, pour avoir confondu un genou et le ballon.
+L'arbitre brandit le jaune sous le nez de Gnaka la Fouine, pour avoir insulté l'arbitre en trois langues.
+L'arbitre brandit le jaune sous le nez d'Odon Longue-Soif, pour un plaquage avec vingt pas d'élan.
+L'arbitre brandit le jaune sous le nez de Brunehaut Trois-Doigts, pour avoir chatouillé un adversaire pendant une mêlée.
+L'arbitre brandit le jaune sous le nez de Firmin Pied-Carré, pour avoir caché la balle dans le casque d'un adversaire.
+L'arbitre brandit le jaune sous le nez de Thyra Enclume, pour un coup de tête qui a résonné jusqu'à la buvette.
+L'arbitre brandit le jaune sous le nez de Brugdar Dent-Seule, pour un plaquage à retardement.
+L'arbitre brandit le jaune sous le nez de Héloïse la Poisse, pour avoir mordu un bout de maillot adverse.
+L'arbitre brandit le jaune sous le nez de Hubert Bon-Appétit, pour un croche-pied pendant que l'arbitre se mouchait.
+L'arbitre brandit le jaune sous le nez de Rikika Trois-Chaussettes, pour avoir lancé de la boue dans les yeux d'un adversaire.
+L'arbitre brandit le jaune sous le nez de Mahieu le Bègue, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+L'arbitre brandit le jaune sous le nez de Gnaka la Fouine, après un coup de genou très mal placé.
+L'arbitre brandit le jaune sous le nez d'Odon Longue-Soif, pour s'être assis sur un adversaire, et y être resté.
+L'arbitre brandit le jaune sous le nez de Brunehaut Trois-Doigts, pour avoir caché le sifflet de l'arbitre.
+L'arbitre brandit le jaune sous le nez de Firmin Pied-Carré, pour une manchette à hauteur de casque.
+L'arbitre brandit le jaune sous le nez de Thyra Enclume, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Brugdar Dent-Seule reçoit un avertissement, coupable d'un croc-en-jambe vicieux.
+Héloïse la Poisse reçoit un avertissement, pour un coup de coude « involontaire ».
+Hubert Bon-Appétit reçoit un avertissement, après une morsure bien placée.
+Rikika Trois-Chaussettes reçoit un avertissement, pour avoir contesté avec un gourdin.
+Mahieu le Bègue reçoit un avertissement, pour avoir tiré un maillot jusqu'à le déchirer.
+Gnaka la Fouine reçoit un avertissement, pour une simulation digne du théâtre royal.
+Odon Longue-Soif reçoit un avertissement, pour avoir confondu un genou et le ballon.
+Brunehaut Trois-Doigts reçoit un avertissement, pour avoir insulté l'arbitre en trois langues.
+Firmin Pied-Carré reçoit un avertissement, pour un plaquage avec vingt pas d'élan.
+Thyra Enclume reçoit un avertissement, pour avoir chatouillé un adversaire pendant une mêlée.
+Brugdar Dent-Seule reçoit un avertissement, pour avoir caché la balle dans le casque d'un adversaire.
+Héloïse la Poisse reçoit un avertissement, pour un coup de tête qui a résonné jusqu'à la buvette.
+Hubert Bon-Appétit reçoit un avertissement, pour un plaquage à retardement.
+Rikika Trois-Chaussettes reçoit un avertissement, pour avoir mordu un bout de maillot adverse.
+Mahieu le Bègue reçoit un avertissement, pour un croche-pied pendant que l'arbitre se mouchait.
+Gnaka la Fouine reçoit un avertissement, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Odon Longue-Soif reçoit un avertissement, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Brunehaut Trois-Doigts reçoit un avertissement, après un coup de genou très mal placé.
+Firmin Pied-Carré reçoit un avertissement, pour s'être assis sur un adversaire, et y être resté.
+Thyra Enclume reçoit un avertissement, pour avoir caché le sifflet de l'arbitre.
+Brugdar Dent-Seule reçoit un avertissement, pour une manchette à hauteur de casque.
+Héloïse la Poisse reçoit un avertissement, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Le carton jaune tombe sur Hubert Bon-Appétit, coupable d'un croc-en-jambe vicieux.
+Le carton jaune tombe sur Rikika Trois-Chaussettes, pour un coup de coude « involontaire ».
+Le carton jaune tombe sur Mahieu le Bègue, après une morsure bien placée.
+Le carton jaune tombe sur Gnaka la Fouine, pour avoir contesté avec un gourdin.
+Le carton jaune tombe sur Odon Longue-Soif, pour avoir tiré un maillot jusqu'à le déchirer.
+Le carton jaune tombe sur Brunehaut Trois-Doigts, pour une simulation digne du théâtre royal.
+Le carton jaune tombe sur Firmin Pied-Carré, pour avoir confondu un genou et le ballon.
+Le carton jaune tombe sur Thyra Enclume, pour avoir insulté l'arbitre en trois langues.
+Le carton jaune tombe sur Brugdar Dent-Seule, pour un plaquage avec vingt pas d'élan.
+Le carton jaune tombe sur Héloïse la Poisse, pour avoir chatouillé un adversaire pendant une mêlée.
+Le carton jaune tombe sur Hubert Bon-Appétit, pour avoir caché la balle dans le casque d'un adversaire.
+Le carton jaune tombe sur Rikika Trois-Chaussettes, pour un coup de tête qui a résonné jusqu'à la buvette.
+Le carton jaune tombe sur Mahieu le Bègue, pour un plaquage à retardement.
+Le carton jaune tombe sur Gnaka la Fouine, pour avoir mordu un bout de maillot adverse.
+Le carton jaune tombe sur Odon Longue-Soif, pour un croche-pied pendant que l'arbitre se mouchait.
+Le carton jaune tombe sur Brunehaut Trois-Doigts, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Le carton jaune tombe sur Firmin Pied-Carré, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Le carton jaune tombe sur Thyra Enclume, après un coup de genou très mal placé.
+Le carton jaune tombe sur Brugdar Dent-Seule, pour s'être assis sur un adversaire, et y être resté.
+Le carton jaune tombe sur Héloïse la Poisse, pour avoir caché le sifflet de l'arbitre.
+Le carton jaune tombe sur Hubert Bon-Appétit, pour une manchette à hauteur de casque.
+Le carton jaune tombe sur Rikika Trois-Chaussettes, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Un jaune vient punir Mahieu le Bègue, coupable d'un croc-en-jambe vicieux.
+Un jaune vient punir Gnaka la Fouine, pour un coup de coude « involontaire ».
+Un jaune vient punir Odon Longue-Soif, après une morsure bien placée.
+Un jaune vient punir Brunehaut Trois-Doigts, pour avoir contesté avec un gourdin.
+Un jaune vient punir Firmin Pied-Carré, pour avoir tiré un maillot jusqu'à le déchirer.
+Un jaune vient punir Thyra Enclume, pour une simulation digne du théâtre royal.
+Un jaune vient punir Brugdar Dent-Seule, pour avoir confondu un genou et le ballon.
+Un jaune vient punir Héloïse la Poisse, pour avoir insulté l'arbitre en trois langues.
+Un jaune vient punir Hubert Bon-Appétit, pour un plaquage avec vingt pas d'élan.
+Un jaune vient punir Rikika Trois-Chaussettes, pour avoir chatouillé un adversaire pendant une mêlée.
+Un jaune vient punir Mahieu le Bègue, pour avoir caché la balle dans le casque d'un adversaire.
+Un jaune vient punir Gnaka la Fouine, pour un coup de tête qui a résonné jusqu'à la buvette.
+Un jaune vient punir Odon Longue-Soif, pour un plaquage à retardement.
+Un jaune vient punir Brunehaut Trois-Doigts, pour avoir mordu un bout de maillot adverse.
+Un jaune vient punir Firmin Pied-Carré, pour un croche-pied pendant que l'arbitre se mouchait.
+Un jaune vient punir Thyra Enclume, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Un jaune vient punir Brugdar Dent-Seule, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Un jaune vient punir Héloïse la Poisse, après un coup de genou très mal placé.
+Un jaune vient punir Hubert Bon-Appétit, pour s'être assis sur un adversaire, et y être resté.
+Un jaune vient punir Rikika Trois-Chaussettes, pour avoir caché le sifflet de l'arbitre.
+Un jaune vient punir Mahieu le Bègue, pour une manchette à hauteur de casque.
+Un jaune vient punir Gnaka la Fouine, pour avoir tenté de corrompre l'arbitre avec une tourte.
+L'arbitre siffle et sort le jaune pour Odon Longue-Soif, coupable d'un croc-en-jambe vicieux.
+L'arbitre siffle et sort le jaune pour Brunehaut Trois-Doigts, pour un coup de coude « involontaire ».
+L'arbitre siffle et sort le jaune pour Firmin Pied-Carré, après une morsure bien placée.
+L'arbitre siffle et sort le jaune pour Thyra Enclume, pour avoir contesté avec un gourdin.
+L'arbitre siffle et sort le jaune pour Brugdar Dent-Seule, pour avoir tiré un maillot jusqu'à le déchirer.
+L'arbitre siffle et sort le jaune pour Héloïse la Poisse, pour une simulation digne du théâtre royal.
+L'arbitre siffle et sort le jaune pour Hubert Bon-Appétit, pour avoir confondu un genou et le ballon.
+L'arbitre siffle et sort le jaune pour Rikika Trois-Chaussettes, pour avoir insulté l'arbitre en trois langues.
+L'arbitre siffle et sort le jaune pour Mahieu le Bègue, pour un plaquage avec vingt pas d'élan.
+L'arbitre siffle et sort le jaune pour Gnaka la Fouine, pour avoir chatouillé un adversaire pendant une mêlée.
+L'arbitre siffle et sort le jaune pour Odon Longue-Soif, pour avoir caché la balle dans le casque d'un adversaire.
+L'arbitre siffle et sort le jaune pour Brunehaut Trois-Doigts, pour un coup de tête qui a résonné jusqu'à la buvette.
+L'arbitre siffle et sort le jaune pour Firmin Pied-Carré, pour un plaquage à retardement.
+L'arbitre siffle et sort le jaune pour Thyra Enclume, pour avoir mordu un bout de maillot adverse.
+L'arbitre siffle et sort le jaune pour Brugdar Dent-Seule, pour un croche-pied pendant que l'arbitre se mouchait.
+L'arbitre siffle et sort le jaune pour Héloïse la Poisse, pour avoir lancé de la boue dans les yeux d'un adversaire.
+L'arbitre siffle et sort le jaune pour Hubert Bon-Appétit, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+L'arbitre siffle et sort le jaune pour Rikika Trois-Chaussettes, après un coup de genou très mal placé.
+L'arbitre siffle et sort le jaune pour Mahieu le Bègue, pour s'être assis sur un adversaire, et y être resté.
+L'arbitre siffle et sort le jaune pour Gnaka la Fouine, pour avoir caché le sifflet de l'arbitre.
+L'arbitre siffle et sort le jaune pour Odon Longue-Soif, pour une manchette à hauteur de casque.
+L'arbitre siffle et sort le jaune pour Brunehaut Trois-Doigts, pour avoir tenté de corrompre l'arbitre avec une tourte.
+Firmin Pied-Carré se fait sermonner, jaune à l'appui, coupable d'un croc-en-jambe vicieux.
+Thyra Enclume se fait sermonner, jaune à l'appui, pour un coup de coude « involontaire ».
+Brugdar Dent-Seule se fait sermonner, jaune à l'appui, après une morsure bien placée.
+Héloïse la Poisse se fait sermonner, jaune à l'appui, pour avoir contesté avec un gourdin.
+Hubert Bon-Appétit se fait sermonner, jaune à l'appui, pour avoir tiré un maillot jusqu'à le déchirer.
+Rikika Trois-Chaussettes se fait sermonner, jaune à l'appui, pour une simulation digne du théâtre royal.
+Mahieu le Bègue se fait sermonner, jaune à l'appui, pour avoir confondu un genou et le ballon.
+Gnaka la Fouine se fait sermonner, jaune à l'appui, pour avoir insulté l'arbitre en trois langues.
+Odon Longue-Soif se fait sermonner, jaune à l'appui, pour un plaquage avec vingt pas d'élan.
+Brunehaut Trois-Doigts se fait sermonner, jaune à l'appui, pour avoir chatouillé un adversaire pendant une mêlée.
+Firmin Pied-Carré se fait sermonner, jaune à l'appui, pour avoir caché la balle dans le casque d'un adversaire.
+Thyra Enclume se fait sermonner, jaune à l'appui, pour un coup de tête qui a résonné jusqu'à la buvette.
+Brugdar Dent-Seule se fait sermonner, jaune à l'appui, pour un plaquage à retardement.
+Héloïse la Poisse se fait sermonner, jaune à l'appui, pour avoir mordu un bout de maillot adverse.
+Hubert Bon-Appétit se fait sermonner, jaune à l'appui, pour un croche-pied pendant que l'arbitre se mouchait.
+Rikika Trois-Chaussettes se fait sermonner, jaune à l'appui, pour avoir lancé de la boue dans les yeux d'un adversaire.
+Mahieu le Bègue se fait sermonner, jaune à l'appui, pour avoir salué l'arbitre d'un geste que la gazette ne décrira pas.
+Gnaka la Fouine se fait sermonner, jaune à l'appui, après un coup de genou très mal placé.
+Odon Longue-Soif se fait sermonner, jaune à l'appui, pour s'être assis sur un adversaire, et y être resté.
+Brunehaut Trois-Doigts se fait sermonner, jaune à l'appui, pour avoir caché le sifflet de l'arbitre.
+Firmin Pied-Carré se fait sermonner, jaune à l'appui, pour une manchette à hauteur de casque.
+Thyra Enclume se fait sermonner, jaune à l'appui, pour avoir tenté de corrompre l'arbitre avec une tourte.
