@@ -17,20 +17,24 @@ async def main():
           const ok=await __db.sauverEtat(id,S,x.rev);await __Jeu.publier(__db,id,S);LG.touche=0;LG.signature='';await ligueRecharger(true);return [ok,S.phase,!!S.draftE,S.draftE&&S.draftE.vivier.length]}""")
         verifier(r[1] == 'inter' and r[2], 'la ligue est à l\'intersaison avec une draft des espoirs (%s espoirs)' % r[3])
         await pg.evaluate("vue='vestiaire';rendre()"); await pg.wait_for_timeout(300)
-        await pg.evaluate("document.querySelectorAll('details').forEach(d=>{if(d.querySelector('[data-act=\"espVoeu\"]'))d.open=true})"); await pg.wait_for_timeout(100)
+        if not await pg.evaluate("(()=>{const d=document.querySelector('details[data-et=\"esp\"]');return !!d&&d.open})()"):
+            await pg.locator('details[data-et="esp"]>summary').click(); await pg.wait_for_timeout(200)
         n = await pg.locator('[data-act="espVoeu"]').count(); verifier(n >= 3, 'les espoirs sont à l\'écran (%d)' % n)
         if n >= 3:
             ids = await pg.evaluate("[...document.querySelectorAll('[data-act=\"espVoeu\"]')].slice(0,3).map(b=>b.dataset.id)")
             for i, k in enumerate([ids[1], ids[0], ids[2]]):
-                await pg.evaluate("(k)=>document.querySelector('[data-act=\"espVoeu\"][data-id=\"'+k+'\"]').click()", k); await pg.wait_for_timeout(700)
+                await pg.locator('[data-act="espVoeu"][data-id="%s"]' % k).click(); await pg.wait_for_timeout(700)
+            ouv = "(()=>{const d=document.querySelector('details[data-et=\"esp\"]');return !!d&&d.open})()"
             lu = "(()=>{const o={};document.querySelectorAll('[data-act=\"espVoeu\"]').forEach(b=>{const t=b.querySelector('.esp-n').textContent.trim();if(t)o[b.dataset.id]=t});return o})()"
             e = await pg.evaluate(lu)
+            verifier(await pg.evaluate(ouv), 'l\'étape « La draft des espoirs » reste ouverte après les touchers (22/12)')
             verifier(e == {ids[1]: '1', ids[0]: '2', ids[2]: '3'}, 'trois touchers : les numéros 1, 2, 3 s\'affichent dans l\'ordre des touchers (%s)' % e)
             await pg.evaluate("LG.touche=0;LG.signature='';ligueRecharger(false)"); await pg.wait_for_timeout(600)
             verifier(await pg.evaluate(lu) == e, 'la liste tient après un rafraîchissement du serveur')
+            verifier(await pg.evaluate(ouv), 'et l\'étape reste ouverte après le rafraîchissement')
             srv = await pg.evaluate("(async()=>{const x=await __db.etat(LG.L.id);return x.etat.draftE.listes})()")
             verifier(any([str(v) for v in L] == [ids[1], ids[0], ids[2]] for L in srv.values() if isinstance(L, list)), 'le serveur a la liste dans le même ordre')
-            await pg.evaluate("(k)=>document.querySelector('[data-act=\"espVoeu\"][data-id=\"'+k+'\"]').click()", ids[0]); await pg.wait_for_timeout(700)
+            await pg.locator('[data-act="espVoeu"][data-id="%s"]' % ids[0]).click(); await pg.wait_for_timeout(700)
             verifier(await pg.evaluate(lu) == {ids[1]: '1', ids[2]: '2'}, 'retoucher un espoir le retire et renumérote')
             verifier('vos vœux : 1.' in (await pg.evaluate("document.body.textContent")).lower(), 'la ligne « Vos vœux » résume la liste')
         verifier(not erreurs, 'aucune erreur dans la page %s' % erreurs[:2])
