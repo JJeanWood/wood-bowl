@@ -29,7 +29,7 @@ window.__li={
   sig(e){return[e.tagName.toLowerCase(),e.dataset.act||'',e.dataset.l||'',e.dataset.v||'',e.dataset.id||'',String(e.className).split(' ')[0]||'',(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\s+/g,' ').trim().slice(0,40)].join('|')},
   liste(scope){const n={};return this.cands(scope).map(e=>{const s=this.sig(e);n[s]=(n[s]||0)+1;return s+'#'+n[s]})},
   trouver(scope,k){const n={};for(const e of this.cands(scope)){const s=this.sig(e);n[s]=(n[s]||0)+1;if(s+'#'+n[s]===k)return e}return null},
-  viser(scope,k){const e=this.trouver(scope,k);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();const x=r.left+Math.min(r.width/2,Math.max(4,r.width-4)),y=r.top+r.height/2;
+  viser(scope,k){const e=this.trouver(scope,k);if(!e)return null;{const d=e.closest('details:not([open])');if(d&&!e.closest('summary'))return{couvert:true}} /* 22/12 : dans un volet fermé, l'élément garde une place mais n'est ni peint ni touchable */e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();const x=r.left+Math.min(r.width/2,Math.max(4,r.width-4)),y=r.top+r.height/2;
     const h=document.elementFromPoint(x,y);if(!h||!(e.contains(h)||h.contains(e)))return{couvert:true};const st=getComputedStyle(e);
     return{x,y,main:st.cursor==='pointer',bouton:e.tagName==='BUTTON'||e.tagName==='A'||e.tagName==='SUMMARY'||e.hasAttribute('data-act')||e.hasAttribute('data-l')||e.getAttribute('role')==='button',
       med:/medaille|med-/.test(String(e.className))||/🏅|🥇|🥈|🥉/.test(e.textContent)||/médaille/i.test(e.textContent),aide:e.hasAttribute('data-aide'),
