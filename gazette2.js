@@ -1221,7 +1221,10 @@ Object.assign(GZV,{forme:['Leur forme : {f} (du plus ancien au plus récent).','
    3. Des centaines de tournures en plus (récit des matchs, buvette, coulisses, chronique, courrier, horoscope, feuilletons, titres, résumés).
    Tout passe par la mémoire anti-répétition par lecteur ; le hasard est celui de la gazette (gazetteAPart) : les matchs ne changent pas. */
 const GZC={},GZC_P={};
-(function(){const base=choisir;choisir=function(S,cat,pool){if(GZC[cat]&&R()<(GZC_P[cat]||.85))return composer(S,cat,GZC);return base(S,cat,pool)}})();
+/* 22/12 (Juju : « les phrases n'ont plus de sens ») : les phrases ASSEMBLÉES morceau par morceau sont COUPÉES. Un début tiré au sort collé à une fin tirée au sort
+   donnait des contresens (« la recette a pris » après une défaite, « des jambes de vingt ans » avec des jambes lourdes). On ne sert plus que des phrases écrites en entier. */
+const GZ_ASSEMBLE=false;
+(function(){const base=choisir;choisir=function(S,cat,pool){if(GZ_ASSEMBLE&&GZC[cat]&&R()<(GZC_P[cat]||.85))return composer(S,cat,GZC);return base(S,cat,pool)}})();
 (()=>{const A=(cat,k,L)=>{const P=COMPO[cat]&&COMPO[cat][k];if(P)L.forEach(t=>{if(!P.includes(t))P.push(t)})};
   /* --- le contexte du score : des fins en une seule phrase --- */
   COMPO.ctx_ouvre[1]=[" : {s}."," : {s}, et le public se réveille."," : {s}, et le match commence enfin pour de vrai."," : {s}, il était temps."," : {s}, et les tribunes sortent de leur sieste."," : {s}, et la buvette se vide d'un coup."," : {s}, enfin quelque chose à raconter."," : {s}, au grand soulagement des parieurs."," : {s}, et {a} n'a rien vu venir."," : {s}, et un tambour se met à battre."," : {s}, et les mouchoirs s'agitent en tribune."," : {s}, et la tribune s'embrase."," : {s}, premier coup de tonnerre."," : {s}, déjà."," : {s}, et ça ne fait que commencer.",
