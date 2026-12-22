@@ -5294,10 +5294,16 @@ function rapportForces(S,choix,M){
   const moi=moiDe(S,M);
   const pm=prochainMatch(S,moi);if(!pm)return null;
   const adv=pm.adv;
-  const c1=camp(moi,{consigne:choix.consigne,tactique:choix.tactique||'equilibre',marque:choix.marque},pm.dom);
-  const c2=camp(adv,{consigne:'normal',tactique:'equilibre'},!pm.dom);
-  const n1=notes(c1),n2=notes(c2);
-  return{moi:{att:n1.att,def:n1.def,etats:c1.etats,mal:c1.etatsMal},adv:{att:n2.att,def:n2.def,etats:c2.etats,mal:c2.etatsMal}};
+  /* 22/12 : calcul sur des copies et à hasard fixé (comme le pronostic) : avant, les états du jour étaient retirés au sort à chaque affichage
+     (les forces de « Vos chances » bougeaient toutes seules d'un rafraîchissement à l'autre) et le club était modifié au passage */
+  const vraiR=R,off=EXPL_OFF;
+  try{R=graine(7919*((S.saison||1)*100+(S.jour||0))+13);EXPL_OFF=true;
+    const A=JSON.parse(JSON.stringify(moi)),B=JSON.parse(JSON.stringify(adv));
+    const c1=camp(A,{consigne:choix.consigne,tactique:choix.tactique||'equilibre',marque:choix.marque},pm.dom);
+    const c2=camp(B,{consigne:'normal',tactique:'equilibre'},!pm.dom);
+    const n1=notes(c1),n2=notes(c2);
+    return{moi:{att:n1.att,def:n1.def,etats:c1.etats,mal:c1.etatsMal},adv:{att:n2.att,def:n2.def,etats:c2.etats,mal:c2.etatsMal}};
+  }finally{R=vraiR;EXPL_OFF=off}
 }
 /* Leviers : on change un seul réglage à la fois et on mesure l'effet sur les chances de gagner */
 function leviersPronostic(S,choix,N,M){
