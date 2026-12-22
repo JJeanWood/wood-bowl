@@ -3933,6 +3933,8 @@ function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[
 /* la mise à jour passe pendant l'intersaison, après une remise à l'ancienne (le Casque seul, au premier) : on donne les pièces des autres titres,
    et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
 function completerIntersaison(S){if(S&&S.teams&&typeof foireRentree==='function')try{foireRentree(S)}catch(e){} /* 19/12 : la grande foire de la relève (une fois, ligue déjà commencée) */
+  /* 22/12 (Juju) : une ligue entrée en intersaison AVANT la mise à jour n'a pas eu sa draft des espoirs : on l'ouvre (une fois) */
+  if(S&&S.teams&&S.multi&&S.phase==='inter'&&S.classFinal&&!S.draftE&&S.espoirsRattr!==S.saison){try{creerDraftEspoirs(S);if(S.draftE)S.espoirsRattr=S.saison}catch(e){}}
   if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
   if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion};
   R.regle6=S.saison;const h=graine(((S.saison||1)*7919+(R.n||0)*131+4242)>>>0);

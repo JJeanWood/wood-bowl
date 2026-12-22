@@ -9,6 +9,7 @@ run(){ local nom="$1";shift; local t0=$(date +%s); if "$@" > $LOGD/test_$nom.log
 MAJ="virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
+run espoirs_rattrapage node multijoueur/test_espoirs_rattrapage.js "$F" # 22/12
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer,orage,forge # 21/12 : les 4 thèmes du Labo, chaque article du courrier
 run plateau python3 multijoueur/test_plateau.py .
 run styles python3 multijoueur/test_styles.py .
