@@ -107,7 +107,7 @@ function imprimer(p){if(calme())return;let src='';try{src=img(p.race,p.tete)}cat
   D.body.appendChild(d);setTimeout(()=>d.classList.add('fx-part'),2300);setTimeout(()=>d.remove(),2800);d.addEventListener('click',()=>d.remove())}
 
 /* ---------- 7. les chiffres de la caisse : un petit éclat doré quand ils montent ---------- */
-/* (le défilement des chiffres existe déjà dans jeu.js : rouler()) */
+/* (le défilement des chiffres existe déjà dans jeu-rendu.js : rouler()) */
 
 /* ---------- branchement : après chaque affichage ---------- */
 function apres(){try{poserReglage()}catch(e){}try{rebond()}catch(e){}try{sautOnglet()}catch(e){}try{bordsDefil()}catch(e){}

@@ -3,7 +3,7 @@
    dans la matrice ; les identités (prudente protège, brutale fait mal et prend des cartons) ; textes d'aide sans « cycle ». */
 const fs=require('fs'),cp=require('child_process'),path=require('path');const dir=process.argv[2]||path.join(__dirname,'..');
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}else if(process.env.V)console.log('  ✓',m)};
-const src=fs.readFileSync(dir+'/moteur.js','utf8'),jeu=fs.readFileSync(dir+'/jeu.js','utf8');
+const src=fs.readFileSync(dir+'/moteur.js','utf8'),jeu=require('./jeu_source.js').lire(dir);
 ok(!/C\[o\]\.consigne==='prudent'\?CONS_K\.prudArb|CONS_K\.prudEsquive:1|CONS_K\.riposte:1/.test(src),'plus de bonus consigne contre consigne dans le moteur');
 ok(!/if\(o\.consigne==='brutal'\)return'prudent'/.test(src),'le stratège ne « contre » plus leur consigne');
 ok(!/Un cycle : (la )?prudente? bat/.test(jeu),'l\'aide ne parle plus de cycle');

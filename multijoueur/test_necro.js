@@ -16,8 +16,8 @@ ok(!S.cimetiere.some(c=>c.releve)&&!(S.mvAttente||[]).length&&!S.marche.some(p=>
 ok(!(S.necro&&S.necro.log&&S.necro.log.length),'Krom dort : aucune ligne du nécromancien');
 ok(!('reliques' in (S.necro||{})),'plus de jauge de reliques du nécromancien');
 {const g=E.G(S,T);const txt=JSON.stringify(S.gazettes)+JSON.stringify(g.lignesGaz||[]);const m=txt.match(/.{0,60}(nécroman|vorgath|exhumeur|morts-vivants|mort-vivant|krom).{0,60}/i);ok(!m,'Krom dort : la gazette ne dit rien ('+(m&&m[0])+')')}
-/* l'écran du Cimetière (jeu.js) avant le réveil : aucun mot interdit */
-{const src=fs.readFileSync(dir+'/jeu.js','utf8');const a=src.indexOf('function blocCimetiere');const b=src.indexOf('function blocInter');const f=src.slice(a,b);
+/* l'écran du Cimetière (jeu-intersaison.js) avant le réveil : aucun mot interdit */
+{const src=require('./jeu_source.js').lire(dir);const a=src.indexOf('function blocCimetiere');const b=src.indexOf('function blocInter');const f=src.slice(a,b);
   const avant=f.split(':\'<p class="note" style="margin-top:6px">Ici reposent')[1]||'';ok(avant&&!interdit.test(avant.split('</p>')[0]),'écran du Cimetière avant le réveil : texte neutre')}
 /* --- le réveil --- */
 for(let k=0;k<E.RELIQUES.length;k++)(S.reliques=S.reliques||{liste:[],prochaine:0,n:0,reveils:0,log:[]}).liste.push({k:E.RELIQUES[k].k,club:T.id,nom:T.court,t:k+1});

@@ -1,7 +1,7 @@
 'use strict';
 /* ================= WOOD BOWL · ÉCRANS DE LA LIGUE ENTRE AMIS =================
-   Chargé après jeu.js. Tout passe par l'écran « multi » de l'écran titre.
-   - Les boutons de ces écrans portent data-l="…" (et non data-act) : ils sont traités ici, pas dans jeu.js.
+   Chargé après les fichiers jeu-*.js (l'interface du solo, liste dans jeu_fichiers.json). Tout passe par l'écran « multi » de l'écran titre.
+   - Les boutons de ces écrans portent data-l="…" (et non data-act) : ils sont traités ici, pas dans jeu-actions.js.
    - API : la seule partie qui parle à Supabase. Les tests la remplacent par window.__API_LIGUE (faux serveur en mémoire). */
 (function(){
 const MOTS='gourdin orque biere lune nain elfe gobelin taverne arbitre civiere casque crampon ballon pelouse tribune buvette trophee coupe bouclier hache marteau enclume forge dragon troll ogre fee lutin sorcier chaudron potion grimoire donjon rempart tour pont douve foret clairiere riviere colline montagne caverne mine pioche lanterne torche bougie tonneau chope pichet jambon saucisse fromage miche brioche galette soupe ragout navet chou poireau oignon carotte pomme poire prune cerise noisette chataigne champignon ortie fougere mousse lierre chene sapin bouleau saule roseau caillou galet rocher falaise sable boue flaque orage tonnerre eclair brume givre neige grele soleil etoile comete nuage vent tempete aurore crepuscule minuit midi matin soir hiver printemps automne moisson vendange foire marche cirque fanfare tambour trompette cornemuse flute luth violon cloche carillon barde menestrel jongleur acrobate bouffon chevalier ecuyer page baron comte duchesse reine roi prince abbe moine ermite pelerin marchand forgeron meunier boulanger tanneur tisserand potier berger bucheron pecheur chasseur braconnier brigand pirate corsaire capitaine matelot navire radeau barque ancre voile boussole tresor coffre piece ecu bourse rancon butin dette banquier huissier notaire sceau parchemin plume encre gazette potin rumeur secret enigme devise blason banniere fanion ecusson maillot chausse botte gant cape capuche chapeau plumet moustache barbe tresse cicatrice bosse genou coude epaule menton oreille molaire orteil mollet poing baffe torgnole croche plaquage melee charge esquive feinte passe course sprint cavalcade remontee triple poteaux carton sifflet chrono prolongation vestiaire infirmerie pommade bandage attelle bequille tisane cataplasme rebouteux mascotte supporter klaxon confetti hourra victoire defaite revanche derby classique legende idole vedette recrue veteran stagiaire mercenaire transfuge mecene sponsor chaussette lacet semelle crotte chevre cochon poule dindon corbeau hibou renard blaireau herisson sanglier'.split(' ');
@@ -575,7 +575,7 @@ function vueMercato(){
 }
 /* ---------- « Comme en solo » : en ligue, mon club s'affiche avec tous les écrans du jeu solo ----------
    On fabrique un état de la même forme qu'une partie solo (mon club en n° 0, ma gestion rangée dans S) à partir de ce que
-   le serveur me montre. Les écrans de jeu.js fonctionnent alors tels quels. Ce qui change :
+   le serveur me montre. Les écrans des fichiers jeu-*.js fonctionnent alors tels quels. Ce qui change :
    - mes réglages de match (composition, entraînement, consigne…) sont envoyés au serveur à chaque changement ;
    - ce qui touche à la caisse ou à l'effectif (stade, staff, sponsor, soins, renvoi…) est demandé au serveur ;
    - le marché est remplacé par les enchères ; le match se joue à l'heure prévue, pas au bouton. */
@@ -1043,7 +1043,7 @@ function vueCreateur(){
   return h+'<button class="gros" data-l="happening"'+(LG.occupe?' disabled':'')+'>Envoyer le happening</button></div>';
 }
 
-/* l'écran « multi » de jeu.js nous passe la main */
+/* l'écran « multi » de jeu-fiche.js nous passe la main */
 window.vueLigueAmis=function(){
   if(LG.etat==='debut'){LG.etat='connexion';connecter()}
   return LG.ecran==='creer'?vueCreer():LG.ecran==='rejoindre'?vueRejoindre():LG.ecran==='ligue'?vueLigueOuverte():vueAccueilLigue();
