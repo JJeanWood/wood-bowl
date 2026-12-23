@@ -1,0 +1,121 @@
+# ---- verdicts de l'analyse : des lettres de lecteurs s'étaient glissées à la place du verdict (retour au 16/12)
+- Quelle victoire ! J'ai crié si fort que mon âne
+- Gagner, c'est bien. Gagner contre {Eux}, c'est mieux. Je retourne
+- Je n'ai pas vu le match, j'étais à la buvette. Mais d'après les cris
+- Victoire ! Ce soir, je paie ma tournée. Enfin, ma femme
+- J'ai vu des limaces défendre mieux que ça
+- Défaite. Je reste fidèle, mais je boude jusqu'à mardi.
+- Avec ce que coûte le billet, je demande au moins un but
+- Perdre, passe encore. Mais perdre contre {Eux}, devant ma belle-mère
+# ---- titres : des phrases finies servaient de début de titre (« …Quelle soirée., 2 à 2 »)
+- Match nul : j'ai économisé ma voix pour la semaine prochaine.
+- Un partout, balle au centre, et moi au lit. Quelle soirée.
+- Le nul, c'est la soupe tiède du Wood Bowl. On la mange, mais on râle.
+~  : personne ne l'avait vu venir => , et personne ne l'avait vu venir
+~ Au bout du suspense, {W}","{W} frappe => {W} s'impose au bout du suspense","{W} frappe
+# ---- comptes de la une
+- même le porteur d'eau était impressionné.
+- on aurait dit qu'ils sortaient du lit, au bon sens du terme.
+- pas un n'a demandé à sortir.
+~ frais comme des gardons du lac. => frais comme des gardons.
+- , le minimum syndical.
+- Votre composition tournait rond : {x}.
+- La composition a donné ses fruits : {x}.
+- Bien vu, la composition : {x}.
+- Dans la composition, tout s'emboîtait : {x}.
+~ La composition a payé : {x}. => Les atouts de votre composition : {x}.
+- Consigne brutale appliquée à la lettre : {b}, {c} pour vous.
+- Consigne brutale : {b} en face, et {c} pour la peine.
+- Consigne brutale, addition salée : {b}, {c} pour vous.
+~ Consigne brutale, et ça s'est entendu : {b}, {c} pour vous. => Consigne brutale, le bilan : {b}, {c} pour vous.
+# ---- forme (analyse)
+- Forme {f} : la fraîcheur a fait la différence dans le dernier quart d'heure.
+- Vos joueurs sont arrivés pimpants (forme {f}) et sont repartis pareil.
+# ---- résumés des autres matchs
+~ But décisif de {j}","Dernier but signé => Dernier but signé
+- {j} a porté l'estocade
+- Le coup de grâce est venu de {j}
+- , et tout le monde est rentré.
+- , devant un gardien de chèvres médusé.
+- Triplé de {j}, et un collier de dents en souvenir.
+- {j} a marqué trois fois, à lui tout seul ou presque.
+- {c} était mené, puis plus du tout.
+- Mené, {c} n'a rien lâché et a tout repris.
+- {c} a gagné le match qu'il était en train de perdre.
+- {c} est revenu d'entre les morts.
+- Mené, {c} a fini par tout reprendre.
+- {c} s'est relevé et n'a plus lâché.
+# ---- avant-match
+~ Celui qu'il faudra surveiller : {j}{s} => À surveiller de près : {j}{s}
+- Le joueur qui empêche votre défense de dormir
+~ L'homme à surveiller comme le lait sur le feu : => À surveiller comme le lait sur le feu :
+- Celui qui fait trembler les défenses
+- Ne le quittez pas des yeux
+# ---- Gaspard
+~ ancien porteur d'eau, futur légende => ancien porteur d'eau, future légende
+~ Un mot pour {h} : bravo. Deux mots : bravo, gamin. => Un mot pour {h} : bravo. Deux mots : bravo, bravo.
+# ---- horoscope
+- L'horoscope est formel : vous ferez au moins un match.
+- Votre étoile est voilée ; votre pilier, lui, est velu.
+- Mercure rétrograde ; votre ailier aussi.
+- La comète vous recommande les passes en cloche.
+# ---- feuilletons
+~ Dame Hildegarde Carton-Facile => Maître Hildebert Carton-Facile
+~ l'arbitre Ermeline Sourde-Oreille => l'arbitre Ermelin Sourde-Oreille
+~ Muet cette semaine, {j} reste à {n} buts. => Rien cette semaine pour {j}, toujours à {n} buts.
+- ce crime-là ne sera jamais pardonné
+- a juré vengeance sur le cercueil
+- Le sang appelle le sang
+# ---- récit : morceaux d'assemblage
+~ Sur un service de {p} ;  => {p} sert sur un plateau ; 
+~ {p} se débarrasse de la balle juste avant d'être aplati ;  => {p} se débarrasse de la balle juste avant le plaquage ; 
+~ , qui avait confondu un genou et le ballon. => , pour avoir confondu un genou et le ballon.
+- {e} recolle aussitôt
+- {e} n'a pas attendu longtemps pour revenir
+- {e} glisse un but d'avance
+- {e} se donne de l'air
+- {e} double la mise
+-  {n} braillards ont accompagné
+-  {n} spectateurs ont regardé
+# ---- mi-temps
+- À la pause, {e} efface tout et recommence : ce sera {t}.
+# ---- verdict total
+- Les gribouillis de votre entraîneur ont payé : avantage pour vous.
+- Leurs gribouillis valaient mieux que les vôtres : avantage pour eux.
+- Votre stratège peut bomber le torse : le plan a pesé plus lourd.
+- Leur stratège peut bomber le torse : leur plan a pesé plus lourd.
+# ---- interviews : réponses qui supposaient un joueur (et pas une joueuse)
+~ Vous repartez avec un point. Satisfait ? => Vous repartez avec un point. Ça vous va ?
+~ Satisfait à moitié, comme un repas sans dessert. => À moitié, comme un repas sans dessert.
+~ Puis j'ai vu la tête de leur entraîneur, et je me suis senti mieux. => Puis j'ai vu la tête de leur entraîneur, et ça allait mieux.
+~ Le mettre sous mon oreiller, et dormir dessus pour être sûr. => Le mettre sous mon oreiller, et dormir dessus, par précaution.
+~ Il m'a regardé de travers. J'ai regardé de travers aussi, mais avec les coudes. => On m'a parlé de travers. J'ai répondu de travers aussi, mais avec les coudes.
+~ La dernière fois que j'ai signé, je me suis retrouvé dans cette équipe. => La dernière fois que j'ai signé, j'ai atterri dans cette équipe.
+~ Je regrette qu'il soit tombé du mauvais côté. Pour lui, surtout. => Je regrette surtout le bruit. Les chevaux ont eu peur.
+~ On dit que vous l'aviez ciblé. Vrai ? => On dit que c'était prémédité. Vrai ?
+# ---- bilan du plan
+- Le plan a marché comme sur des roulettes (de chariot).
+- Le plan vous a tiré une balle dans le pied.
+- Le plan a déraillé dès les premières minutes.
+- Le plan a pris l'eau de toutes parts.
+- Un plan gagnant dans un match perdu d'avance : ça arrive.
+~ Le jeu aérien a rapporté {n}, servis d'en haut. => Le jeu aérien a rapporté {n} sur une passe venue d'en haut.
+~ Des pierres sont tombées des remparts : {n} buts encaissés. => Des pierres sont tombées des remparts : {n} buts encaissés, c'est trop.
+# ---- identité
+- Le plan équilibré, toujours : on ne vous verra jamais dans un piège.
+- Le plan équilibré a ses adeptes ; votre équipe en est le chef de chœur.
+# ---- capitaine
+~ J'ai dit aux gars : on va chez eux, on prend le ballon, on ne le rend pas. => J'ai dit aux gars : on prend le ballon, on ne le rend pas.
+- On a gagné et je n'ai pris qu'un avertissement. C'est un grand jour.
+- Un carton de plus et j'étais suspendu. Ça, c'est la seule bonne nouvelle.
+- Personne ne s'est énervé, personne n'a pris de carton bête.
+~ Un nul, c'est un match où personne n'a osé assez. Moi le premier. => Un nul, c'est un match où personne n'a osé assez.
+~ Je vais leur relever, une par une. => Je vais les leur relever, une par une.
+- Quitter mes gars en plein match, ça fait plus mal que le coup.
+~* Au bout du suspense, {W} => {W} s'impose au bout du suspense
+- But décisif de {j}
+- « {s} » : voilà le nouveau nom de {n} ({c}) dans nos tribunes, depuis ceci
+- Désormais, quand {n} ({c}) touchera le ballon chez nous
+- La buvette a tranché : {n} ({c}) sera « {s} », en souvenir de ceci
+- {x} : chez nous, {n} ({c}) est devenu « {s} »
+- Panne sèche devant : {o}, et beaucoup de frustration.

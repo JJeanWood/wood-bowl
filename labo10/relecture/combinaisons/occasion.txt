@@ -1,0 +1,353 @@
+# occasion : 352 combinaisons possibles, 352 écrites ici
+Odon Longue-Soif se présente seul face à l'en-but, mais glisse sur une flaque suspecte.
+Brunehaut Trois-Doigts se présente seul face à l'en-but, mais la balle lui file entre les doigts.
+Firmin Pied-Carré se présente seul face à l'en-but, mais se fait rattraper par un défenseur de la Horde en sabots.
+Thyra Enclume se présente seul face à l'en-but, mais oublie de lever la tête et percute un poteau.
+Brugdar Dent-Seule se présente seul face à l'en-but, mais s'arrête pour discuter avec un supporter.
+Héloïse la Poisse se présente seul face à l'en-but, mais trébuche sur un casque abandonné.
+Hubert Bon-Appétit se présente seul face à l'en-but, mais un défenseur des Gros Bras sort de nulle part et l'arrête.
+Rikika Trois-Chaussettes se présente seul face à l'en-but, mais sa passe finit dans les mains de l'arbitre.
+Mahieu le Bègue se présente seul face à l'en-but, mais lance si fort que la balle sort du stade.
+Gnaka la Fouine se présente seul face à l'en-but, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Odon Longue-Soif se présente seul face à l'en-but, mais la défense de Groslard referme la porte au dernier moment.
+Brunehaut Trois-Doigts se présente seul face à l'en-but, mais s'emmêle les pieds de façon spectaculaire.
+Firmin Pied-Carré se présente seul face à l'en-but, mais un chien errant lui vole la balle.
+Thyra Enclume se présente seul face à l'en-but, mais célèbre trop tôt et se fait reprendre la balle.
+Brugdar Dent-Seule se présente seul face à l'en-but, mais trois défenseurs des Guiboles lui tombent dessus en même temps.
+Héloïse la Poisse se présente seul face à l'en-but, mais son lacet a d'autres projets.
+Hubert Bon-Appétit se présente seul face à l'en-but, mais glisse au pire moment.
+Rikika Trois-Chaussettes se présente seul face à l'en-but, mais un défenseur de la Horde se jette et sauve tout.
+Mahieu le Bègue se présente seul face à l'en-but, mais tire droit sur la buvette.
+Gnaka la Fouine se présente seul face à l'en-but, mais la balle rebondit sur un caillou et s'en va.
+Odon Longue-Soif se présente seul face à l'en-but, mais l'arbitre siffle un hors-jeu imaginaire.
+Brunehaut Trois-Doigts se présente seul face à l'en-but, mais se fait arracher la balle à deux pas de la ligne.
+Firmin Pied-Carré file vers la ligne, mais glisse sur une flaque suspecte.
+Thyra Enclume file vers la ligne, mais la balle lui file entre les doigts.
+Brugdar Dent-Seule file vers la ligne, mais se fait rattraper par un défenseur des Guiboles en sabots.
+Héloïse la Poisse file vers la ligne, mais oublie de lever la tête et percute un poteau.
+Hubert Bon-Appétit file vers la ligne, mais s'arrête pour discuter avec un supporter.
+Rikika Trois-Chaussettes file vers la ligne, mais trébuche sur un casque abandonné.
+Mahieu le Bègue file vers la ligne, mais un défenseur d'Orques de Fange sort de nulle part et l'arrête.
+Gnaka la Fouine file vers la ligne, mais sa passe finit dans les mains de l'arbitre.
+Odon Longue-Soif file vers la ligne, mais lance si fort que la balle sort du stade.
+Brunehaut Trois-Doigts file vers la ligne, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Firmin Pied-Carré file vers la ligne, mais la défense de la Horde referme la porte au dernier moment.
+Thyra Enclume file vers la ligne, mais s'emmêle les pieds de façon spectaculaire.
+Brugdar Dent-Seule file vers la ligne, mais un chien errant lui vole la balle.
+Héloïse la Poisse file vers la ligne, mais célèbre trop tôt et se fait reprendre la balle.
+Hubert Bon-Appétit file vers la ligne, mais trois défenseurs des Gros Bras lui tombent dessus en même temps.
+Rikika Trois-Chaussettes file vers la ligne, mais son lacet a d'autres projets.
+Mahieu le Bègue file vers la ligne, mais glisse au pire moment.
+Gnaka la Fouine file vers la ligne, mais un défenseur des Guiboles se jette et sauve tout.
+Odon Longue-Soif file vers la ligne, mais tire droit sur la buvette.
+Brunehaut Trois-Doigts file vers la ligne, mais la balle rebondit sur un caillou et s'en va.
+Firmin Pied-Carré file vers la ligne, mais l'arbitre siffle un hors-jeu imaginaire.
+Thyra Enclume file vers la ligne, mais se fait arracher la balle à deux pas de la ligne.
+Brugdar Dent-Seule baisse l'épaule et fonce, mais glisse sur une flaque suspecte.
+Héloïse la Poisse baisse l'épaule et fonce, mais la balle lui file entre les doigts.
+Hubert Bon-Appétit baisse l'épaule et fonce, mais se fait rattraper par un défenseur des Gros Bras en sabots.
+Rikika Trois-Chaussettes baisse l'épaule et fonce, mais oublie de lever la tête et percute un poteau.
+Mahieu le Bègue baisse l'épaule et fonce, mais s'arrête pour discuter avec un supporter.
+Gnaka la Fouine baisse l'épaule et fonce, mais trébuche sur un casque abandonné.
+Odon Longue-Soif baisse l'épaule et fonce, mais un défenseur de Groslard sort de nulle part et l'arrête.
+Brunehaut Trois-Doigts baisse l'épaule et fonce, mais sa passe finit dans les mains de l'arbitre.
+Firmin Pied-Carré baisse l'épaule et fonce, mais lance si fort que la balle sort du stade.
+Thyra Enclume baisse l'épaule et fonce, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Brugdar Dent-Seule baisse l'épaule et fonce, mais la défense des Guiboles referme la porte au dernier moment.
+Héloïse la Poisse baisse l'épaule et fonce, mais s'emmêle les pieds de façon spectaculaire.
+Hubert Bon-Appétit baisse l'épaule et fonce, mais un chien errant lui vole la balle.
+Rikika Trois-Chaussettes baisse l'épaule et fonce, mais célèbre trop tôt et se fait reprendre la balle.
+Mahieu le Bègue baisse l'épaule et fonce, mais trois défenseurs d'Orques de Fange lui tombent dessus en même temps.
+Gnaka la Fouine baisse l'épaule et fonce, mais son lacet a d'autres projets.
+Odon Longue-Soif baisse l'épaule et fonce, mais glisse au pire moment.
+Brunehaut Trois-Doigts baisse l'épaule et fonce, mais un défenseur des Gros Bras se jette et sauve tout.
+Firmin Pied-Carré baisse l'épaule et fonce, mais tire droit sur la buvette.
+Thyra Enclume baisse l'épaule et fonce, mais la balle rebondit sur un caillou et s'en va.
+Brugdar Dent-Seule baisse l'épaule et fonce, mais l'arbitre siffle un hors-jeu imaginaire.
+Héloïse la Poisse baisse l'épaule et fonce, mais se fait arracher la balle à deux pas de la ligne.
+Hubert Bon-Appétit part en feintes, mais glisse sur une flaque suspecte.
+Rikika Trois-Chaussettes part en feintes, mais la balle lui file entre les doigts.
+Mahieu le Bègue part en feintes, mais se fait rattraper par un défenseur d'Orques de Fange en sabots.
+Gnaka la Fouine part en feintes, mais oublie de lever la tête et percute un poteau.
+Odon Longue-Soif part en feintes, mais s'arrête pour discuter avec un supporter.
+Brunehaut Trois-Doigts part en feintes, mais trébuche sur un casque abandonné.
+Firmin Pied-Carré part en feintes, mais un défenseur de la Horde sort de nulle part et l'arrête.
+Thyra Enclume part en feintes, mais sa passe finit dans les mains de l'arbitre.
+Brugdar Dent-Seule part en feintes, mais lance si fort que la balle sort du stade.
+Héloïse la Poisse part en feintes, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Hubert Bon-Appétit part en feintes, mais la défense des Gros Bras referme la porte au dernier moment.
+Rikika Trois-Chaussettes part en feintes, mais s'emmêle les pieds de façon spectaculaire.
+Mahieu le Bègue part en feintes, mais un chien errant lui vole la balle.
+Gnaka la Fouine part en feintes, mais célèbre trop tôt et se fait reprendre la balle.
+Odon Longue-Soif part en feintes, mais trois défenseurs de Groslard lui tombent dessus en même temps.
+Brunehaut Trois-Doigts part en feintes, mais son lacet a d'autres projets.
+Firmin Pied-Carré part en feintes, mais glisse au pire moment.
+Thyra Enclume part en feintes, mais un défenseur d'Orques de Fange se jette et sauve tout.
+Brugdar Dent-Seule part en feintes, mais tire droit sur la buvette.
+Héloïse la Poisse part en feintes, mais la balle rebondit sur un caillou et s'en va.
+Hubert Bon-Appétit part en feintes, mais l'arbitre siffle un hors-jeu imaginaire.
+Rikika Trois-Chaussettes part en feintes, mais se fait arracher la balle à deux pas de la ligne.
+Mahieu le Bègue récupère une balle en or, mais glisse sur une flaque suspecte.
+Gnaka la Fouine récupère une balle en or, mais la balle lui file entre les doigts.
+Odon Longue-Soif récupère une balle en or, mais se fait rattraper par un défenseur de Groslard en sabots.
+Brunehaut Trois-Doigts récupère une balle en or, mais oublie de lever la tête et percute un poteau.
+Firmin Pied-Carré récupère une balle en or, mais s'arrête pour discuter avec un supporter.
+Thyra Enclume récupère une balle en or, mais trébuche sur un casque abandonné.
+Brugdar Dent-Seule récupère une balle en or, mais un défenseur des Guiboles sort de nulle part et l'arrête.
+Héloïse la Poisse récupère une balle en or, mais sa passe finit dans les mains de l'arbitre.
+Hubert Bon-Appétit récupère une balle en or, mais lance si fort que la balle sort du stade.
+Rikika Trois-Chaussettes récupère une balle en or, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Mahieu le Bègue récupère une balle en or, mais la défense d'Orques de Fange referme la porte au dernier moment.
+Gnaka la Fouine récupère une balle en or, mais s'emmêle les pieds de façon spectaculaire.
+Odon Longue-Soif récupère une balle en or, mais un chien errant lui vole la balle.
+Brunehaut Trois-Doigts récupère une balle en or, mais célèbre trop tôt et se fait reprendre la balle.
+Firmin Pied-Carré récupère une balle en or, mais trois défenseurs de la Horde lui tombent dessus en même temps.
+Thyra Enclume récupère une balle en or, mais son lacet a d'autres projets.
+Brugdar Dent-Seule récupère une balle en or, mais glisse au pire moment.
+Héloïse la Poisse récupère une balle en or, mais un défenseur de Groslard se jette et sauve tout.
+Hubert Bon-Appétit récupère une balle en or, mais tire droit sur la buvette.
+Rikika Trois-Chaussettes récupère une balle en or, mais la balle rebondit sur un caillou et s'en va.
+Mahieu le Bègue récupère une balle en or, mais l'arbitre siffle un hors-jeu imaginaire.
+Gnaka la Fouine récupère une balle en or, mais se fait arracher la balle à deux pas de la ligne.
+Odon Longue-Soif s'échappe sur l'aile, mais glisse sur une flaque suspecte.
+Brunehaut Trois-Doigts s'échappe sur l'aile, mais la balle lui file entre les doigts.
+Firmin Pied-Carré s'échappe sur l'aile, mais se fait rattraper par un défenseur de la Horde en sabots.
+Thyra Enclume s'échappe sur l'aile, mais oublie de lever la tête et percute un poteau.
+Brugdar Dent-Seule s'échappe sur l'aile, mais s'arrête pour discuter avec un supporter.
+Héloïse la Poisse s'échappe sur l'aile, mais trébuche sur un casque abandonné.
+Hubert Bon-Appétit s'échappe sur l'aile, mais un défenseur des Gros Bras sort de nulle part et l'arrête.
+Rikika Trois-Chaussettes s'échappe sur l'aile, mais sa passe finit dans les mains de l'arbitre.
+Mahieu le Bègue s'échappe sur l'aile, mais lance si fort que la balle sort du stade.
+Gnaka la Fouine s'échappe sur l'aile, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Odon Longue-Soif s'échappe sur l'aile, mais la défense de Groslard referme la porte au dernier moment.
+Brunehaut Trois-Doigts s'échappe sur l'aile, mais s'emmêle les pieds de façon spectaculaire.
+Firmin Pied-Carré s'échappe sur l'aile, mais un chien errant lui vole la balle.
+Thyra Enclume s'échappe sur l'aile, mais célèbre trop tôt et se fait reprendre la balle.
+Brugdar Dent-Seule s'échappe sur l'aile, mais trois défenseurs des Guiboles lui tombent dessus en même temps.
+Héloïse la Poisse s'échappe sur l'aile, mais son lacet a d'autres projets.
+Hubert Bon-Appétit s'échappe sur l'aile, mais glisse au pire moment.
+Rikika Trois-Chaussettes s'échappe sur l'aile, mais un défenseur de la Horde se jette et sauve tout.
+Mahieu le Bègue s'échappe sur l'aile, mais tire droit sur la buvette.
+Gnaka la Fouine s'échappe sur l'aile, mais la balle rebondit sur un caillou et s'en va.
+Odon Longue-Soif s'échappe sur l'aile, mais l'arbitre siffle un hors-jeu imaginaire.
+Brunehaut Trois-Doigts s'échappe sur l'aile, mais se fait arracher la balle à deux pas de la ligne.
+Firmin Pied-Carré a la balle et le champ libre, mais glisse sur une flaque suspecte.
+Thyra Enclume a la balle et le champ libre, mais la balle lui file entre les doigts.
+Brugdar Dent-Seule a la balle et le champ libre, mais se fait rattraper par un défenseur des Guiboles en sabots.
+Héloïse la Poisse a la balle et le champ libre, mais oublie de lever la tête et percute un poteau.
+Hubert Bon-Appétit a la balle et le champ libre, mais s'arrête pour discuter avec un supporter.
+Rikika Trois-Chaussettes a la balle et le champ libre, mais trébuche sur un casque abandonné.
+Mahieu le Bègue a la balle et le champ libre, mais un défenseur d'Orques de Fange sort de nulle part et l'arrête.
+Gnaka la Fouine a la balle et le champ libre, mais sa passe finit dans les mains de l'arbitre.
+Odon Longue-Soif a la balle et le champ libre, mais lance si fort que la balle sort du stade.
+Brunehaut Trois-Doigts a la balle et le champ libre, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Firmin Pied-Carré a la balle et le champ libre, mais la défense de la Horde referme la porte au dernier moment.
+Thyra Enclume a la balle et le champ libre, mais s'emmêle les pieds de façon spectaculaire.
+Brugdar Dent-Seule a la balle et le champ libre, mais un chien errant lui vole la balle.
+Héloïse la Poisse a la balle et le champ libre, mais célèbre trop tôt et se fait reprendre la balle.
+Hubert Bon-Appétit a la balle et le champ libre, mais trois défenseurs des Gros Bras lui tombent dessus en même temps.
+Rikika Trois-Chaussettes a la balle et le champ libre, mais son lacet a d'autres projets.
+Mahieu le Bègue a la balle et le champ libre, mais glisse au pire moment.
+Gnaka la Fouine a la balle et le champ libre, mais un défenseur des Guiboles se jette et sauve tout.
+Odon Longue-Soif a la balle et le champ libre, mais tire droit sur la buvette.
+Brunehaut Trois-Doigts a la balle et le champ libre, mais la balle rebondit sur un caillou et s'en va.
+Firmin Pied-Carré a la balle et le champ libre, mais l'arbitre siffle un hors-jeu imaginaire.
+Thyra Enclume a la balle et le champ libre, mais se fait arracher la balle à deux pas de la ligne.
+Brugdar Dent-Seule tente un coup de génie, mais glisse sur une flaque suspecte.
+Héloïse la Poisse tente un coup de génie, mais la balle lui file entre les doigts.
+Hubert Bon-Appétit tente un coup de génie, mais se fait rattraper par un défenseur des Gros Bras en sabots.
+Rikika Trois-Chaussettes tente un coup de génie, mais oublie de lever la tête et percute un poteau.
+Mahieu le Bègue tente un coup de génie, mais s'arrête pour discuter avec un supporter.
+Gnaka la Fouine tente un coup de génie, mais trébuche sur un casque abandonné.
+Odon Longue-Soif tente un coup de génie, mais un défenseur de Groslard sort de nulle part et l'arrête.
+Brunehaut Trois-Doigts tente un coup de génie, mais sa passe finit dans les mains de l'arbitre.
+Firmin Pied-Carré tente un coup de génie, mais lance si fort que la balle sort du stade.
+Thyra Enclume tente un coup de génie, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Brugdar Dent-Seule tente un coup de génie, mais la défense des Guiboles referme la porte au dernier moment.
+Héloïse la Poisse tente un coup de génie, mais s'emmêle les pieds de façon spectaculaire.
+Hubert Bon-Appétit tente un coup de génie, mais un chien errant lui vole la balle.
+Rikika Trois-Chaussettes tente un coup de génie, mais célèbre trop tôt et se fait reprendre la balle.
+Mahieu le Bègue tente un coup de génie, mais trois défenseurs d'Orques de Fange lui tombent dessus en même temps.
+Gnaka la Fouine tente un coup de génie, mais son lacet a d'autres projets.
+Odon Longue-Soif tente un coup de génie, mais glisse au pire moment.
+Brunehaut Trois-Doigts tente un coup de génie, mais un défenseur des Gros Bras se jette et sauve tout.
+Firmin Pied-Carré tente un coup de génie, mais tire droit sur la buvette.
+Thyra Enclume tente un coup de génie, mais la balle rebondit sur un caillou et s'en va.
+Brugdar Dent-Seule tente un coup de génie, mais l'arbitre siffle un hors-jeu imaginaire.
+Héloïse la Poisse tente un coup de génie, mais se fait arracher la balle à deux pas de la ligne.
+Hubert Bon-Appétit part à l'abordage, mais glisse sur une flaque suspecte.
+Rikika Trois-Chaussettes part à l'abordage, mais la balle lui file entre les doigts.
+Mahieu le Bègue part à l'abordage, mais se fait rattraper par un défenseur d'Orques de Fange en sabots.
+Gnaka la Fouine part à l'abordage, mais oublie de lever la tête et percute un poteau.
+Odon Longue-Soif part à l'abordage, mais s'arrête pour discuter avec un supporter.
+Brunehaut Trois-Doigts part à l'abordage, mais trébuche sur un casque abandonné.
+Firmin Pied-Carré part à l'abordage, mais un défenseur de la Horde sort de nulle part et l'arrête.
+Thyra Enclume part à l'abordage, mais sa passe finit dans les mains de l'arbitre.
+Brugdar Dent-Seule part à l'abordage, mais lance si fort que la balle sort du stade.
+Héloïse la Poisse part à l'abordage, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Hubert Bon-Appétit part à l'abordage, mais la défense des Gros Bras referme la porte au dernier moment.
+Rikika Trois-Chaussettes part à l'abordage, mais s'emmêle les pieds de façon spectaculaire.
+Mahieu le Bègue part à l'abordage, mais un chien errant lui vole la balle.
+Gnaka la Fouine part à l'abordage, mais célèbre trop tôt et se fait reprendre la balle.
+Odon Longue-Soif part à l'abordage, mais trois défenseurs de Groslard lui tombent dessus en même temps.
+Brunehaut Trois-Doigts part à l'abordage, mais son lacet a d'autres projets.
+Firmin Pied-Carré part à l'abordage, mais glisse au pire moment.
+Thyra Enclume part à l'abordage, mais un défenseur d'Orques de Fange se jette et sauve tout.
+Brugdar Dent-Seule part à l'abordage, mais tire droit sur la buvette.
+Héloïse la Poisse part à l'abordage, mais la balle rebondit sur un caillou et s'en va.
+Hubert Bon-Appétit part à l'abordage, mais l'arbitre siffle un hors-jeu imaginaire.
+Rikika Trois-Chaussettes part à l'abordage, mais se fait arracher la balle à deux pas de la ligne.
+Mahieu le Bègue déborde toute la défense, mais glisse sur une flaque suspecte.
+Gnaka la Fouine déborde toute la défense, mais la balle lui file entre les doigts.
+Odon Longue-Soif déborde toute la défense, mais se fait rattraper par un défenseur de Groslard en sabots.
+Brunehaut Trois-Doigts déborde toute la défense, mais oublie de lever la tête et percute un poteau.
+Firmin Pied-Carré déborde toute la défense, mais s'arrête pour discuter avec un supporter.
+Thyra Enclume déborde toute la défense, mais trébuche sur un casque abandonné.
+Brugdar Dent-Seule déborde toute la défense, mais un défenseur des Guiboles sort de nulle part et l'arrête.
+Héloïse la Poisse déborde toute la défense, mais sa passe finit dans les mains de l'arbitre.
+Hubert Bon-Appétit déborde toute la défense, mais lance si fort que la balle sort du stade.
+Rikika Trois-Chaussettes déborde toute la défense, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Mahieu le Bègue déborde toute la défense, mais la défense d'Orques de Fange referme la porte au dernier moment.
+Gnaka la Fouine déborde toute la défense, mais s'emmêle les pieds de façon spectaculaire.
+Odon Longue-Soif déborde toute la défense, mais un chien errant lui vole la balle.
+Brunehaut Trois-Doigts déborde toute la défense, mais célèbre trop tôt et se fait reprendre la balle.
+Firmin Pied-Carré déborde toute la défense, mais trois défenseurs de la Horde lui tombent dessus en même temps.
+Thyra Enclume déborde toute la défense, mais son lacet a d'autres projets.
+Brugdar Dent-Seule déborde toute la défense, mais glisse au pire moment.
+Héloïse la Poisse déborde toute la défense, mais un défenseur de Groslard se jette et sauve tout.
+Hubert Bon-Appétit déborde toute la défense, mais tire droit sur la buvette.
+Rikika Trois-Chaussettes déborde toute la défense, mais la balle rebondit sur un caillou et s'en va.
+Mahieu le Bègue déborde toute la défense, mais l'arbitre siffle un hors-jeu imaginaire.
+Gnaka la Fouine déborde toute la défense, mais se fait arracher la balle à deux pas de la ligne.
+Odon Longue-Soif surgit près de la ligne, mais glisse sur une flaque suspecte.
+Brunehaut Trois-Doigts surgit près de la ligne, mais la balle lui file entre les doigts.
+Firmin Pied-Carré surgit près de la ligne, mais se fait rattraper par un défenseur de la Horde en sabots.
+Thyra Enclume surgit près de la ligne, mais oublie de lever la tête et percute un poteau.
+Brugdar Dent-Seule surgit près de la ligne, mais s'arrête pour discuter avec un supporter.
+Héloïse la Poisse surgit près de la ligne, mais trébuche sur un casque abandonné.
+Hubert Bon-Appétit surgit près de la ligne, mais un défenseur des Gros Bras sort de nulle part et l'arrête.
+Rikika Trois-Chaussettes surgit près de la ligne, mais sa passe finit dans les mains de l'arbitre.
+Mahieu le Bègue surgit près de la ligne, mais lance si fort que la balle sort du stade.
+Gnaka la Fouine surgit près de la ligne, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Odon Longue-Soif surgit près de la ligne, mais la défense de Groslard referme la porte au dernier moment.
+Brunehaut Trois-Doigts surgit près de la ligne, mais s'emmêle les pieds de façon spectaculaire.
+Firmin Pied-Carré surgit près de la ligne, mais un chien errant lui vole la balle.
+Thyra Enclume surgit près de la ligne, mais célèbre trop tôt et se fait reprendre la balle.
+Brugdar Dent-Seule surgit près de la ligne, mais trois défenseurs des Guiboles lui tombent dessus en même temps.
+Héloïse la Poisse surgit près de la ligne, mais son lacet a d'autres projets.
+Hubert Bon-Appétit surgit près de la ligne, mais glisse au pire moment.
+Rikika Trois-Chaussettes surgit près de la ligne, mais un défenseur de la Horde se jette et sauve tout.
+Mahieu le Bègue surgit près de la ligne, mais tire droit sur la buvette.
+Gnaka la Fouine surgit près de la ligne, mais la balle rebondit sur un caillou et s'en va.
+Odon Longue-Soif surgit près de la ligne, mais l'arbitre siffle un hors-jeu imaginaire.
+Brunehaut Trois-Doigts surgit près de la ligne, mais se fait arracher la balle à deux pas de la ligne.
+Firmin Pied-Carré intercepte une passe de la Horde, mais glisse sur une flaque suspecte.
+Thyra Enclume intercepte une passe d'Orques de Fange, mais la balle lui file entre les doigts.
+Brugdar Dent-Seule intercepte une passe des Guiboles, mais se fait rattraper par un défenseur des Guiboles en sabots.
+Héloïse la Poisse intercepte une passe de Groslard, mais oublie de lever la tête et percute un poteau.
+Hubert Bon-Appétit intercepte une passe des Gros Bras, mais s'arrête pour discuter avec un supporter.
+Rikika Trois-Chaussettes intercepte une passe de la Horde, mais trébuche sur un casque abandonné.
+Mahieu le Bègue intercepte une passe d'Orques de Fange, mais un défenseur d'Orques de Fange sort de nulle part et l'arrête.
+Gnaka la Fouine intercepte une passe des Guiboles, mais sa passe finit dans les mains de l'arbitre.
+Odon Longue-Soif intercepte une passe de Groslard, mais lance si fort que la balle sort du stade.
+Brunehaut Trois-Doigts intercepte une passe des Gros Bras, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Firmin Pied-Carré intercepte une passe de la Horde, mais la défense de la Horde referme la porte au dernier moment.
+Thyra Enclume intercepte une passe d'Orques de Fange, mais s'emmêle les pieds de façon spectaculaire.
+Brugdar Dent-Seule intercepte une passe des Guiboles, mais un chien errant lui vole la balle.
+Héloïse la Poisse intercepte une passe de Groslard, mais célèbre trop tôt et se fait reprendre la balle.
+Hubert Bon-Appétit intercepte une passe des Gros Bras, mais trois défenseurs des Gros Bras lui tombent dessus en même temps.
+Rikika Trois-Chaussettes intercepte une passe de la Horde, mais son lacet a d'autres projets.
+Mahieu le Bègue intercepte une passe d'Orques de Fange, mais glisse au pire moment.
+Gnaka la Fouine intercepte une passe des Guiboles, mais un défenseur des Guiboles se jette et sauve tout.
+Odon Longue-Soif intercepte une passe de Groslard, mais tire droit sur la buvette.
+Brunehaut Trois-Doigts intercepte une passe des Gros Bras, mais la balle rebondit sur un caillou et s'en va.
+Firmin Pied-Carré intercepte une passe de la Horde, mais l'arbitre siffle un hors-jeu imaginaire.
+Thyra Enclume intercepte une passe d'Orques de Fange, mais se fait arracher la balle à deux pas de la ligne.
+Brugdar Dent-Seule file seul vers l'en-but, mais glisse sur une flaque suspecte.
+Héloïse la Poisse file seule vers l'en-but, mais la balle lui file entre les doigts.
+Hubert Bon-Appétit file seul vers l'en-but, mais se fait rattraper par un défenseur des Gros Bras en sabots.
+Rikika Trois-Chaussettes file seule vers l'en-but, mais oublie de lever la tête et percute un poteau.
+Mahieu le Bègue file seul vers l'en-but, mais s'arrête pour discuter avec un supporter.
+Gnaka la Fouine file seule vers l'en-but, mais trébuche sur un casque abandonné.
+Odon Longue-Soif file seul vers l'en-but, mais un défenseur de Groslard sort de nulle part et l'arrête.
+Brunehaut Trois-Doigts file seule vers l'en-but, mais sa passe finit dans les mains de l'arbitre.
+Firmin Pied-Carré file seul vers l'en-but, mais lance si fort que la balle sort du stade.
+Thyra Enclume file seule vers l'en-but, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Brugdar Dent-Seule file seul vers l'en-but, mais la défense des Guiboles referme la porte au dernier moment.
+Héloïse la Poisse file seule vers l'en-but, mais s'emmêle les pieds de façon spectaculaire.
+Hubert Bon-Appétit file seul vers l'en-but, mais un chien errant lui vole la balle.
+Rikika Trois-Chaussettes file seule vers l'en-but, mais célèbre trop tôt et se fait reprendre la balle.
+Mahieu le Bègue file seul vers l'en-but, mais trois défenseurs d'Orques de Fange lui tombent dessus en même temps.
+Gnaka la Fouine file seule vers l'en-but, mais son lacet a d'autres projets.
+Odon Longue-Soif file seul vers l'en-but, mais glisse au pire moment.
+Brunehaut Trois-Doigts file seule vers l'en-but, mais un défenseur des Gros Bras se jette et sauve tout.
+Firmin Pied-Carré file seul vers l'en-but, mais tire droit sur la buvette.
+Thyra Enclume file seule vers l'en-but, mais la balle rebondit sur un caillou et s'en va.
+Brugdar Dent-Seule file seul vers l'en-but, mais l'arbitre siffle un hors-jeu imaginaire.
+Héloïse la Poisse file seule vers l'en-but, mais se fait arracher la balle à deux pas de la ligne.
+Hubert Bon-Appétit s'infiltre entre deux colosses, mais glisse sur une flaque suspecte.
+Rikika Trois-Chaussettes s'infiltre entre deux colosses, mais la balle lui file entre les doigts.
+Mahieu le Bègue s'infiltre entre deux colosses, mais se fait rattraper par un défenseur d'Orques de Fange en sabots.
+Gnaka la Fouine s'infiltre entre deux colosses, mais oublie de lever la tête et percute un poteau.
+Odon Longue-Soif s'infiltre entre deux colosses, mais s'arrête pour discuter avec un supporter.
+Brunehaut Trois-Doigts s'infiltre entre deux colosses, mais trébuche sur un casque abandonné.
+Firmin Pied-Carré s'infiltre entre deux colosses, mais un défenseur de la Horde sort de nulle part et l'arrête.
+Thyra Enclume s'infiltre entre deux colosses, mais sa passe finit dans les mains de l'arbitre.
+Brugdar Dent-Seule s'infiltre entre deux colosses, mais lance si fort que la balle sort du stade.
+Héloïse la Poisse s'infiltre entre deux colosses, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Hubert Bon-Appétit s'infiltre entre deux colosses, mais la défense des Gros Bras referme la porte au dernier moment.
+Rikika Trois-Chaussettes s'infiltre entre deux colosses, mais s'emmêle les pieds de façon spectaculaire.
+Mahieu le Bègue s'infiltre entre deux colosses, mais un chien errant lui vole la balle.
+Gnaka la Fouine s'infiltre entre deux colosses, mais célèbre trop tôt et se fait reprendre la balle.
+Odon Longue-Soif s'infiltre entre deux colosses, mais trois défenseurs de Groslard lui tombent dessus en même temps.
+Brunehaut Trois-Doigts s'infiltre entre deux colosses, mais son lacet a d'autres projets.
+Firmin Pied-Carré s'infiltre entre deux colosses, mais glisse au pire moment.
+Thyra Enclume s'infiltre entre deux colosses, mais un défenseur d'Orques de Fange se jette et sauve tout.
+Brugdar Dent-Seule s'infiltre entre deux colosses, mais tire droit sur la buvette.
+Héloïse la Poisse s'infiltre entre deux colosses, mais la balle rebondit sur un caillou et s'en va.
+Hubert Bon-Appétit s'infiltre entre deux colosses, mais l'arbitre siffle un hors-jeu imaginaire.
+Rikika Trois-Chaussettes s'infiltre entre deux colosses, mais se fait arracher la balle à deux pas de la ligne.
+Mahieu le Bègue prend tout le monde de vitesse, mais glisse sur une flaque suspecte.
+Gnaka la Fouine prend tout le monde de vitesse, mais la balle lui file entre les doigts.
+Odon Longue-Soif prend tout le monde de vitesse, mais se fait rattraper par un défenseur de Groslard en sabots.
+Brunehaut Trois-Doigts prend tout le monde de vitesse, mais oublie de lever la tête et percute un poteau.
+Firmin Pied-Carré prend tout le monde de vitesse, mais s'arrête pour discuter avec un supporter.
+Thyra Enclume prend tout le monde de vitesse, mais trébuche sur un casque abandonné.
+Brugdar Dent-Seule prend tout le monde de vitesse, mais un défenseur des Guiboles sort de nulle part et l'arrête.
+Héloïse la Poisse prend tout le monde de vitesse, mais sa passe finit dans les mains de l'arbitre.
+Hubert Bon-Appétit prend tout le monde de vitesse, mais lance si fort que la balle sort du stade.
+Rikika Trois-Chaussettes prend tout le monde de vitesse, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Mahieu le Bègue prend tout le monde de vitesse, mais la défense d'Orques de Fange referme la porte au dernier moment.
+Gnaka la Fouine prend tout le monde de vitesse, mais s'emmêle les pieds de façon spectaculaire.
+Odon Longue-Soif prend tout le monde de vitesse, mais un chien errant lui vole la balle.
+Brunehaut Trois-Doigts prend tout le monde de vitesse, mais célèbre trop tôt et se fait reprendre la balle.
+Firmin Pied-Carré prend tout le monde de vitesse, mais trois défenseurs de la Horde lui tombent dessus en même temps.
+Thyra Enclume prend tout le monde de vitesse, mais son lacet a d'autres projets.
+Brugdar Dent-Seule prend tout le monde de vitesse, mais glisse au pire moment.
+Héloïse la Poisse prend tout le monde de vitesse, mais un défenseur de Groslard se jette et sauve tout.
+Hubert Bon-Appétit prend tout le monde de vitesse, mais tire droit sur la buvette.
+Rikika Trois-Chaussettes prend tout le monde de vitesse, mais la balle rebondit sur un caillou et s'en va.
+Mahieu le Bègue prend tout le monde de vitesse, mais l'arbitre siffle un hors-jeu imaginaire.
+Gnaka la Fouine prend tout le monde de vitesse, mais se fait arracher la balle à deux pas de la ligne.
+Odon Longue-Soif hérite d'une balle perdue, mais glisse sur une flaque suspecte.
+Brunehaut Trois-Doigts hérite d'une balle perdue, mais la balle lui file entre les doigts.
+Firmin Pied-Carré hérite d'une balle perdue, mais se fait rattraper par un défenseur de la Horde en sabots.
+Thyra Enclume hérite d'une balle perdue, mais oublie de lever la tête et percute un poteau.
+Brugdar Dent-Seule hérite d'une balle perdue, mais s'arrête pour discuter avec un supporter.
+Héloïse la Poisse hérite d'une balle perdue, mais trébuche sur un casque abandonné.
+Hubert Bon-Appétit hérite d'une balle perdue, mais un défenseur des Gros Bras sort de nulle part et l'arrête.
+Rikika Trois-Chaussettes hérite d'une balle perdue, mais sa passe finit dans les mains de l'arbitre.
+Mahieu le Bègue hérite d'une balle perdue, mais lance si fort que la balle sort du stade.
+Gnaka la Fouine hérite d'une balle perdue, mais se retourne pour vérifier qu'on le regarde. Trop tard.
+Odon Longue-Soif hérite d'une balle perdue, mais la défense de Groslard referme la porte au dernier moment.
+Brunehaut Trois-Doigts hérite d'une balle perdue, mais s'emmêle les pieds de façon spectaculaire.
+Firmin Pied-Carré hérite d'une balle perdue, mais un chien errant lui vole la balle.
+Thyra Enclume hérite d'une balle perdue, mais célèbre trop tôt et se fait reprendre la balle.
+Brugdar Dent-Seule hérite d'une balle perdue, mais trois défenseurs des Guiboles lui tombent dessus en même temps.
+Héloïse la Poisse hérite d'une balle perdue, mais son lacet a d'autres projets.
+Hubert Bon-Appétit hérite d'une balle perdue, mais glisse au pire moment.
+Rikika Trois-Chaussettes hérite d'une balle perdue, mais un défenseur de la Horde se jette et sauve tout.
+Mahieu le Bègue hérite d'une balle perdue, mais tire droit sur la buvette.
+Gnaka la Fouine hérite d'une balle perdue, mais la balle rebondit sur un caillou et s'en va.
+Odon Longue-Soif hérite d'une balle perdue, mais l'arbitre siffle un hors-jeu imaginaire.
+Brunehaut Trois-Doigts hérite d'une balle perdue, mais se fait arracher la balle à deux pas de la ligne.

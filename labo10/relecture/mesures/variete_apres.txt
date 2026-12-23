@@ -1,0 +1,41 @@
+
+=== LIGUE de 8 clubs, 3 saison(s) : la gazette de chaque ami ===
+  article         6674 phrases,   3.8 % déjà lues
+  rubriques       4098 phrases,   1.0 % déjà lues
+  coulisses       3662 phrases,   1.9 % déjà lues
+  analyse         1937 phrases,  13.9 % déjà lues
+  tableau         1254 phrases,   5.5 % déjà lues
+  recits           918 phrases,   1.3 % déjà lues
+  ailleurs         901 phrases,   2.2 % déjà lues
+  matchs           825 phrases,   2.5 % déjà lues
+  tournant         744 phrases,   3.2 % déjà lues
+  carnet           641 phrases,   2.0 % déjà lues
+  bref             636 phrases,   2.0 % déjà lues
+  breve            360 phrases,   0.0 % déjà lues
+  reliques         234 phrases,   0.0 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 411)
+  TOTAL          22884 phrases,   3.5 % déjà lues dans la saison (par lecteur)
+
+=== LIGUE : l'édition commune ===
+  commune         3838 phrases,   6.4 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 7)
+  TOTAL           3838 phrases,   6.4 % déjà lues dans la saison (par lecteur)
+
+=== SOLO, 3 saison(s) ===
+  article          691 phrases,   2.0 % déjà lues
+  rubriques        390 phrases,   0.5 % déjà lues
+  coulisses        371 phrases,   0.0 % déjà lues
+  analyse          208 phrases,   8.7 % déjà lues
+  tableau          141 phrases,   2.8 % déjà lues
+  recits           127 phrases,   3.1 % déjà lues
+  matchs           115 phrases,   0.0 % déjà lues
+  tournant          75 phrases,   2.7 % déjà lues
+  bref              61 phrases,   1.6 % déjà lues
+  carnet            61 phrases,   0.0 % déjà lues
+  ailleurs          60 phrases,   0.0 % déjà lues
+  breve             32 phrases,   0.0 % déjà lues
+  reliques          15 phrases,   0.0 % déjà lues
+  (données chiffrées identiques par nature, non comptées : 75)
+  TOTAL           2347 phrases,   1.9 % déjà lues dans la saison (par lecteur)
+
+RÉSUMÉ : ligue (par ami) 3.5 % · édition commune 6.4 % · solo 1.9 %

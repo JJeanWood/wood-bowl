@@ -1,0 +1,9 @@
+# ---- récit : « repasse devant » n'est vrai que si l'équipe avait déjà mené
+- {e} repasse devant
+~ {e} reprend la main","{e} fait pencher => {e} prend la main","{e} fait pencher
+- {e} renverse la vapeur","{e} reprend un temps
+~ {e} reprend le dessus => {e} prend le dessus
+~ {e} repasse en tête => {e} passe en tête
+# ---- bilan du plan
+- Le dessin était parfait ; l'exécution, moins.
+# (à la main) « {e} reprend la main » → « prend la main », « reprend un temps d'avance » → « prend un temps d'avance », « {e} renverse la vapeur » retiré (contexte du score)

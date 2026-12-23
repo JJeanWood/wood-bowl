@@ -1,0 +1,2 @@
+# gazette.js : titres, plan
+~ {W} règle son compte {dL} => {W} règle son compte {aL}

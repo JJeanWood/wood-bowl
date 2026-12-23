@@ -1,0 +1,241 @@
+# ctx_avantage : 240 combinaisons possibles, 240 écrites ici
+Les Guiboles prennent l'avantage : 2-1.
+Groslard prend l'avantage : 2-1, et ça se tend.
+Les Gros Bras prend l'avantage : 2-1, rien n'est joué.
+La Horde prend l'avantage : 2-1, et le banc d'Orques de Fange se prend la tête à deux mains.
+Orques de Fange prend l'avantage : 2-1, et la tension monte d'un cran.
+Les Guiboles prennent l'avantage : 2-1, et les ongles des supporters raccourcissent.
+Groslard prend l'avantage : 2-1, il reste du temps, et beaucoup de coups à donner.
+Les Gros Bras prend l'avantage : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+La Horde prend l'avantage : 2-1, et l'étau se resserre.
+Orques de Fange prend l'avantage : 2-1, sous les cris de la tribune.
+Les Guiboles prennent l'avantage : 2-1, et le banc adverse s'agite.
+Groslard prend l'avantage : 2-1, pour l'instant.
+Les Gros Bras prend l'avantage : 2-1, et le stade gronde.
+La Horde prend l'avantage : 2-1, et personne ne s'assoit.
+Orques de Fange prend l'avantage (2-1), et les Guiboles doivent tout reprendre à zéro.
+Les Guiboles prennent l'avantage : 2-1, et la pression change de camp.
+Groslard prend l'avantage : 2-1, de quoi faire suer Les Gros Bras à grosses gouttes.
+Les Gros Bras prend l'avantage : 2-1, et les tambours des Gros Bras doublent la cadence.
+La Horde prend l'avantage (2-1) : le match bascule, au moins pour un temps.
+Orques de Fange prend l'avantage : 2-1, et les Guiboles accusent le coup.
+Les Guiboles prennent l'avantage : 2-1, et l'entraîneur des Guiboles se permet un demi-sourire.
+Groslard prend l'avantage : 2-1, et la buvette prend les paris pour la suite.
+Les Gros Bras prend l'avantage : 2-1, mais l'affaire est loin d'être pliée.
+La Horde prend l'avantage : 2-1, et les supporters d'Orques de Fange se rongent les sangs.
+Orques de Fange prend la main : 2-1.
+Les Guiboles prennent la main : 2-1, et ça se tend.
+Groslard prend la main : 2-1, rien n'est joué.
+Les Gros Bras prend la main : 2-1, et le banc de la Horde se prend la tête à deux mains.
+La Horde prend la main : 2-1, et la tension monte d'un cran.
+Orques de Fange prend la main : 2-1, et les ongles des supporters raccourcissent.
+Les Guiboles prennent la main : 2-1, il reste du temps, et beaucoup de coups à donner.
+Groslard prend la main : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Les Gros Bras prend la main : 2-1, et l'étau se resserre.
+La Horde prend la main : 2-1, sous les cris de la tribune.
+Orques de Fange prend la main : 2-1, et le banc adverse s'agite.
+Les Guiboles prennent la main : 2-1, pour l'instant.
+Groslard prend la main : 2-1, et le stade gronde.
+Les Gros Bras prend la main : 2-1, et personne ne s'assoit.
+La Horde prend la main (2-1), et Orques de Fange doit tout reprendre à zéro.
+Orques de Fange prend la main : 2-1, et la pression change de camp.
+Les Guiboles prennent la main : 2-1, de quoi faire suer Groslard à grosses gouttes.
+Groslard prend la main : 2-1, et les tambours de Groslard doublent la cadence.
+Les Gros Bras prend la main (2-1) : le match bascule, au moins pour un temps.
+La Horde prend la main : 2-1, et Orques de Fange accuse le coup.
+Orques de Fange prend la main : 2-1, et l'entraîneur d'Orques de Fange se permet un demi-sourire.
+Les Guiboles prennent la main : 2-1, et la buvette prend les paris pour la suite.
+Groslard prend la main : 2-1, mais l'affaire est loin d'être pliée.
+Les Gros Bras prend la main : 2-1, et les supporters de la Horde se rongent les sangs.
+La Horde fait pencher la balance : 2-1.
+Orques de Fange fait pencher la balance : 2-1, et ça se tend.
+Les Guiboles font pencher la balance : 2-1, rien n'est joué.
+Groslard fait pencher la balance : 2-1, et le banc des Gros Bras se prend la tête à deux mains.
+Les Gros Bras fait pencher la balance : 2-1, et la tension monte d'un cran.
+La Horde fait pencher la balance : 2-1, et les ongles des supporters raccourcissent.
+Orques de Fange fait pencher la balance : 2-1, il reste du temps, et beaucoup de coups à donner.
+Les Guiboles font pencher la balance : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Groslard fait pencher la balance : 2-1, et l'étau se resserre.
+Les Gros Bras fait pencher la balance : 2-1, sous les cris de la tribune.
+La Horde fait pencher la balance : 2-1, et le banc adverse s'agite.
+Orques de Fange fait pencher la balance : 2-1, pour l'instant.
+Les Guiboles font pencher la balance : 2-1, et le stade gronde.
+Groslard fait pencher la balance : 2-1, et personne ne s'assoit.
+Les Gros Bras fait pencher la balance (2-1), et La Horde doit tout reprendre à zéro.
+La Horde fait pencher la balance : 2-1, et la pression change de camp.
+Orques de Fange fait pencher la balance : 2-1, de quoi faire suer les Guiboles à grosses gouttes.
+Les Guiboles font pencher la balance : 2-1, et les tambours des Guiboles doublent la cadence.
+Groslard fait pencher la balance (2-1) : le match bascule, au moins pour un temps.
+Les Gros Bras fait pencher la balance : 2-1, et La Horde accuse le coup.
+La Horde fait pencher la balance : 2-1, et l'entraîneur de la Horde se permet un demi-sourire.
+Orques de Fange fait pencher la balance : 2-1, et la buvette prend les paris pour la suite.
+Les Guiboles font pencher la balance : 2-1, mais l'affaire est loin d'être pliée.
+Groslard fait pencher la balance : 2-1, et les supporters des Gros Bras se rongent les sangs.
+Les Gros Bras passe devant : 2-1.
+La Horde passe devant : 2-1, et ça se tend.
+Orques de Fange passe devant : 2-1, rien n'est joué.
+Les Guiboles passent devant : 2-1, et le banc de Groslard se prend la tête à deux mains.
+Groslard passe devant : 2-1, et la tension monte d'un cran.
+Les Gros Bras passe devant : 2-1, et les ongles des supporters raccourcissent.
+La Horde passe devant : 2-1, il reste du temps, et beaucoup de coups à donner.
+Orques de Fange passe devant : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Les Guiboles passent devant : 2-1, et l'étau se resserre.
+Groslard passe devant : 2-1, sous les cris de la tribune.
+Les Gros Bras passe devant : 2-1, et le banc adverse s'agite.
+La Horde passe devant : 2-1, pour l'instant.
+Orques de Fange passe devant : 2-1, et le stade gronde.
+Les Guiboles passent devant : 2-1, et personne ne s'assoit.
+Groslard passe devant (2-1), et Les Gros Bras doit tout reprendre à zéro.
+Les Gros Bras passe devant : 2-1, et la pression change de camp.
+La Horde passe devant : 2-1, de quoi faire suer Orques de Fange à grosses gouttes.
+Orques de Fange passe devant : 2-1, et les tambours d'Orques de Fange doublent la cadence.
+Les Guiboles passent devant (2-1) : le match bascule, au moins pour un temps.
+Groslard passe devant : 2-1, et Les Gros Bras accuse le coup.
+Les Gros Bras passe devant : 2-1, et l'entraîneur des Gros Bras se permet un demi-sourire.
+La Horde passe devant : 2-1, et la buvette prend les paris pour la suite.
+Orques de Fange passe devant : 2-1, mais l'affaire est loin d'être pliée.
+Les Guiboles passent devant : 2-1, et les supporters de Groslard se rongent les sangs.
+Groslard prend les commandes : 2-1.
+Les Gros Bras prend les commandes : 2-1, et ça se tend.
+La Horde prend les commandes : 2-1, rien n'est joué.
+Orques de Fange prend les commandes : 2-1, et le banc des Guiboles se prend la tête à deux mains.
+Les Guiboles prennent les commandes : 2-1, et la tension monte d'un cran.
+Groslard prend les commandes : 2-1, et les ongles des supporters raccourcissent.
+Les Gros Bras prend les commandes : 2-1, il reste du temps, et beaucoup de coups à donner.
+La Horde prend les commandes : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Orques de Fange prend les commandes : 2-1, et l'étau se resserre.
+Les Guiboles prennent les commandes : 2-1, sous les cris de la tribune.
+Groslard prend les commandes : 2-1, et le banc adverse s'agite.
+Les Gros Bras prend les commandes : 2-1, pour l'instant.
+La Horde prend les commandes : 2-1, et le stade gronde.
+Orques de Fange prend les commandes : 2-1, et personne ne s'assoit.
+Les Guiboles prennent les commandes (2-1), et Groslard doit tout reprendre à zéro.
+Groslard prend les commandes : 2-1, et la pression change de camp.
+Les Gros Bras prend les commandes : 2-1, de quoi faire suer La Horde à grosses gouttes.
+La Horde prend les commandes : 2-1, et les tambours de la Horde doublent la cadence.
+Orques de Fange prend les commandes (2-1) : le match bascule, au moins pour un temps.
+Les Guiboles prennent les commandes : 2-1, et Groslard accuse le coup.
+Groslard prend les commandes : 2-1, et l'entraîneur de Groslard se permet un demi-sourire.
+Les Gros Bras prend les commandes : 2-1, et la buvette prend les paris pour la suite.
+La Horde prend les commandes : 2-1, mais l'affaire est loin d'être pliée.
+Orques de Fange prend les commandes : 2-1, et les supporters des Guiboles se rongent les sangs.
+Les Guiboles prennent un temps d'avance : 2-1.
+Groslard prend un temps d'avance : 2-1, et ça se tend.
+Les Gros Bras prend un temps d'avance : 2-1, rien n'est joué.
+La Horde prend un temps d'avance : 2-1, et le banc d'Orques de Fange se prend la tête à deux mains.
+Orques de Fange prend un temps d'avance : 2-1, et la tension monte d'un cran.
+Les Guiboles prennent un temps d'avance : 2-1, et les ongles des supporters raccourcissent.
+Groslard prend un temps d'avance : 2-1, il reste du temps, et beaucoup de coups à donner.
+Les Gros Bras prend un temps d'avance : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+La Horde prend un temps d'avance : 2-1, et l'étau se resserre.
+Orques de Fange prend un temps d'avance : 2-1, sous les cris de la tribune.
+Les Guiboles prennent un temps d'avance : 2-1, et le banc adverse s'agite.
+Groslard prend un temps d'avance : 2-1, pour l'instant.
+Les Gros Bras prend un temps d'avance : 2-1, et le stade gronde.
+La Horde prend un temps d'avance : 2-1, et personne ne s'assoit.
+Orques de Fange prend un temps d'avance (2-1), et les Guiboles doivent tout reprendre à zéro.
+Les Guiboles prennent un temps d'avance : 2-1, et la pression change de camp.
+Groslard prend un temps d'avance : 2-1, de quoi faire suer Les Gros Bras à grosses gouttes.
+Les Gros Bras prend un temps d'avance : 2-1, et les tambours des Gros Bras doublent la cadence.
+La Horde prend un temps d'avance (2-1) : le match bascule, au moins pour un temps.
+Orques de Fange prend un temps d'avance : 2-1, et les Guiboles accusent le coup.
+Les Guiboles prennent un temps d'avance : 2-1, et l'entraîneur des Guiboles se permet un demi-sourire.
+Groslard prend un temps d'avance : 2-1, et la buvette prend les paris pour la suite.
+Les Gros Bras prend un temps d'avance : 2-1, mais l'affaire est loin d'être pliée.
+La Horde prend un temps d'avance : 2-1, et les supporters d'Orques de Fange se rongent les sangs.
+Orques de Fange prend le dessus : 2-1.
+Les Guiboles prennent le dessus : 2-1, et ça se tend.
+Groslard prend le dessus : 2-1, rien n'est joué.
+Les Gros Bras prend le dessus : 2-1, et le banc de la Horde se prend la tête à deux mains.
+La Horde prend le dessus : 2-1, et la tension monte d'un cran.
+Orques de Fange prend le dessus : 2-1, et les ongles des supporters raccourcissent.
+Les Guiboles prennent le dessus : 2-1, il reste du temps, et beaucoup de coups à donner.
+Groslard prend le dessus : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Les Gros Bras prend le dessus : 2-1, et l'étau se resserre.
+La Horde prend le dessus : 2-1, sous les cris de la tribune.
+Orques de Fange prend le dessus : 2-1, et le banc adverse s'agite.
+Les Guiboles prennent le dessus : 2-1, pour l'instant.
+Groslard prend le dessus : 2-1, et le stade gronde.
+Les Gros Bras prend le dessus : 2-1, et personne ne s'assoit.
+La Horde prend le dessus (2-1), et Orques de Fange doit tout reprendre à zéro.
+Orques de Fange prend le dessus : 2-1, et la pression change de camp.
+Les Guiboles prennent le dessus : 2-1, de quoi faire suer Groslard à grosses gouttes.
+Groslard prend le dessus : 2-1, et les tambours de Groslard doublent la cadence.
+Les Gros Bras prend le dessus (2-1) : le match bascule, au moins pour un temps.
+La Horde prend le dessus : 2-1, et Orques de Fange accuse le coup.
+Orques de Fange prend le dessus : 2-1, et l'entraîneur d'Orques de Fange se permet un demi-sourire.
+Les Guiboles prennent le dessus : 2-1, et la buvette prend les paris pour la suite.
+Groslard prend le dessus : 2-1, mais l'affaire est loin d'être pliée.
+Les Gros Bras prend le dessus : 2-1, et les supporters de la Horde se rongent les sangs.
+La Horde met le nez devant : 2-1.
+Orques de Fange met le nez devant : 2-1, et ça se tend.
+Les Guiboles mettent le nez devant : 2-1, rien n'est joué.
+Groslard met le nez devant : 2-1, et le banc des Gros Bras se prend la tête à deux mains.
+Les Gros Bras met le nez devant : 2-1, et la tension monte d'un cran.
+La Horde met le nez devant : 2-1, et les ongles des supporters raccourcissent.
+Orques de Fange met le nez devant : 2-1, il reste du temps, et beaucoup de coups à donner.
+Les Guiboles mettent le nez devant : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Groslard met le nez devant : 2-1, et l'étau se resserre.
+Les Gros Bras met le nez devant : 2-1, sous les cris de la tribune.
+La Horde met le nez devant : 2-1, et le banc adverse s'agite.
+Orques de Fange met le nez devant : 2-1, pour l'instant.
+Les Guiboles mettent le nez devant : 2-1, et le stade gronde.
+Groslard met le nez devant : 2-1, et personne ne s'assoit.
+Les Gros Bras met le nez devant (2-1), et La Horde doit tout reprendre à zéro.
+La Horde met le nez devant : 2-1, et la pression change de camp.
+Orques de Fange met le nez devant : 2-1, de quoi faire suer les Guiboles à grosses gouttes.
+Les Guiboles mettent le nez devant : 2-1, et les tambours des Guiboles doublent la cadence.
+Groslard met le nez devant (2-1) : le match bascule, au moins pour un temps.
+Les Gros Bras met le nez devant : 2-1, et La Horde accuse le coup.
+La Horde met le nez devant : 2-1, et l'entraîneur de la Horde se permet un demi-sourire.
+Orques de Fange met le nez devant : 2-1, et la buvette prend les paris pour la suite.
+Les Guiboles mettent le nez devant : 2-1, mais l'affaire est loin d'être pliée.
+Groslard met le nez devant : 2-1, et les supporters des Gros Bras se rongent les sangs.
+Les Gros Bras prend un pas d'avance : 2-1.
+La Horde prend un pas d'avance : 2-1, et ça se tend.
+Orques de Fange prend un pas d'avance : 2-1, rien n'est joué.
+Les Guiboles prennent un pas d'avance : 2-1, et le banc de Groslard se prend la tête à deux mains.
+Groslard prend un pas d'avance : 2-1, et la tension monte d'un cran.
+Les Gros Bras prend un pas d'avance : 2-1, et les ongles des supporters raccourcissent.
+La Horde prend un pas d'avance : 2-1, il reste du temps, et beaucoup de coups à donner.
+Orques de Fange prend un pas d'avance : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Les Guiboles prennent un pas d'avance : 2-1, et l'étau se resserre.
+Groslard prend un pas d'avance : 2-1, sous les cris de la tribune.
+Les Gros Bras prend un pas d'avance : 2-1, et le banc adverse s'agite.
+La Horde prend un pas d'avance : 2-1, pour l'instant.
+Orques de Fange prend un pas d'avance : 2-1, et le stade gronde.
+Les Guiboles prennent un pas d'avance : 2-1, et personne ne s'assoit.
+Groslard prend un pas d'avance (2-1), et Les Gros Bras doit tout reprendre à zéro.
+Les Gros Bras prend un pas d'avance : 2-1, et la pression change de camp.
+La Horde prend un pas d'avance : 2-1, de quoi faire suer Orques de Fange à grosses gouttes.
+Orques de Fange prend un pas d'avance : 2-1, et les tambours d'Orques de Fange doublent la cadence.
+Les Guiboles prennent un pas d'avance (2-1) : le match bascule, au moins pour un temps.
+Groslard prend un pas d'avance : 2-1, et Les Gros Bras accuse le coup.
+Les Gros Bras prend un pas d'avance : 2-1, et l'entraîneur des Gros Bras se permet un demi-sourire.
+La Horde prend un pas d'avance : 2-1, et la buvette prend les paris pour la suite.
+Orques de Fange prend un pas d'avance : 2-1, mais l'affaire est loin d'être pliée.
+Les Guiboles prennent un pas d'avance : 2-1, et les supporters de Groslard se rongent les sangs.
+Groslard passe en tête : 2-1.
+Les Gros Bras passe en tête : 2-1, et ça se tend.
+La Horde passe en tête : 2-1, rien n'est joué.
+Orques de Fange passe en tête : 2-1, et le banc des Guiboles se prend la tête à deux mains.
+Les Guiboles passent en tête : 2-1, et la tension monte d'un cran.
+Groslard passe en tête : 2-1, et les ongles des supporters raccourcissent.
+Les Gros Bras passe en tête : 2-1, il reste du temps, et beaucoup de coups à donner.
+La Horde passe en tête : 2-1, et quelqu'un en tribune a déjà commencé à chanter.
+Orques de Fange passe en tête : 2-1, et l'étau se resserre.
+Les Guiboles passent en tête : 2-1, sous les cris de la tribune.
+Groslard passe en tête : 2-1, et le banc adverse s'agite.
+Les Gros Bras passe en tête : 2-1, pour l'instant.
+La Horde passe en tête : 2-1, et le stade gronde.
+Orques de Fange passe en tête : 2-1, et personne ne s'assoit.
+Les Guiboles passent en tête (2-1), et Groslard doit tout reprendre à zéro.
+Groslard passe en tête : 2-1, et la pression change de camp.
+Les Gros Bras passe en tête : 2-1, de quoi faire suer La Horde à grosses gouttes.
+La Horde passe en tête : 2-1, et les tambours de la Horde doublent la cadence.
+Orques de Fange passe en tête (2-1) : le match bascule, au moins pour un temps.
+Les Guiboles passent en tête : 2-1, et Groslard accuse le coup.
+Groslard passe en tête : 2-1, et l'entraîneur de Groslard se permet un demi-sourire.
+Les Gros Bras passe en tête : 2-1, et la buvette prend les paris pour la suite.
+La Horde passe en tête : 2-1, mais l'affaire est loin d'être pliée.
+Orques de Fange passe en tête : 2-1, et les supporters des Guiboles se rongent les sangs.
