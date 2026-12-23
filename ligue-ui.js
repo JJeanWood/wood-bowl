@@ -562,6 +562,7 @@ function vueMercato(){
   h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):(E.phase==='saison'&&!marcheQuotCli()?texteMarcheFerme():'Le marché rouvre après le prochain match, avec de nouveaux joueurs.'))+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mises secrètes : le plus offrant paie la 2e offre + 1 po '+(typeof qm==='function'?qm('Comme à la draft. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.'):'')+'</p>':'')+'</div>';
+  if(typeof blocVendreMarche==='function'&&window.LigueSolo&&S&&S.enLigue)h+=blocVendreMarche(moiT()); /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
   if(ouvert)h+='<p class="note lg-ench-t">Touchez une ligne pour voir le joueur et miser.</p>';
   if(ouvert&&typeof pastillesPeuple==='function'){h+=pastillesPeuple(lot);const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
   else if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}

@@ -3456,3 +3456,13 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .intro-carte .tuto-texte{font-size:16px;line-height:1.5;max-height:none}
 .intro-carte .tuto-texte li{margin:6px 0}
 .intro-carte .tuto-btns .discret{min-height:44px;padding:0 14px}
+
+/* 23/12 : vendre depuis le marché */
+.vendre-m .vendre-tete{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.vendre-m .vendre-tete p{margin:2px 0 0}
+.vendre-m .vendre-tete button{min-height:44px}
+.vendre-liste{display:flex;flex-direction:column}
+.vendre-l{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:48px;padding:6px 4px;background:none;border:0;border-top:1px solid var(--trait);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vendre-l small{display:block;opacity:.75;font-size:12.5px}
+.vendre-l .vendre-px{font-weight:700;white-space:nowrap}
+.vendre-l.non{opacity:.55}
