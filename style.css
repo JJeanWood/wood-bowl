@@ -3449,3 +3449,10 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .inter-et[open]>summary{border-bottom:1px dashed var(--trait,rgba(255,255,255,.15));margin-bottom:8px}
 .lm-rep{color:var(--or,#f2b81c)}
 .lg-mien-l{margin-top:6px}.ligne-marche.mien{cursor:default}
+
+/* 23/12 : la bienvenue du solo (quatre cartes avant le premier match guidé) */
+.intro-voile{position:fixed;inset:0;z-index:300;background:#120c07cc}
+.intro-carte{top:50%;transform:translateY(-50%);transition:none}
+.intro-carte .tuto-texte{font-size:16px;line-height:1.5;max-height:none}
+.intro-carte .tuto-texte li{margin:6px 0}
+.intro-carte .tuto-btns .discret{min-height:44px;padding:0 14px}

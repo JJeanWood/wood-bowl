@@ -212,7 +212,7 @@ function rendre0(){cacherBulle();
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
   if(vue==='marche'){dernEff='marche';v=barreEffectif()+v}
   $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div>'+navOnglets()
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+vueIntro()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
   tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
@@ -398,12 +398,24 @@ const DEC_L=[{j:0,k:'base',titre:'Équipe et consigne',t:'Six titulaires et une 
 function decLigue(){return (!!S)&&!!S.enLigue&&!!(S.reglages&&S.reglages.decouverte)&&(S.saison||1)===1&&(S.jour||0)<5}
 function ouvertL(k){const p=DEC_L.find(x=>x.k===k);return!p||!decLigue()||(S.jour||0)>=p.j}
 const nouveauL=k=>{const p=DEC_L.find(x=>x.k===k);return!!p&&decLigue()&&(S.jour||0)===p.j&&p.j>0};
+/* 23/12 (Juju) : LA BIENVENUE du solo. Avant le premier geste technique, quatre cartes courtes : ce qu'est le jeu, le but, une journée, ce qu'on fait entre les matchs.
+   S.intro = numéro de la carte (posé à la fondation du club quand le premier match guidé est choisi) ; absent = rien. Le premier match guidé attend la fin. */
+function introCartes(){const nJ=(S&&S.calendrier&&S.calendrier.length)||14,d=(S&&S.div)||4,D=typeof DIVS!=='undefined'?DIVS:{},ici=(D[d]||{}).nom||'votre championnat',haut=(D[1]||{}).nom||'la première division';
+  const etapes=S&&S.decouverte&&(S.saison||1)===1;
+  return[
+    {ch:'Le jeu',titre:'Bienvenue au club, patron !',texte:"Wood Bowl est un <b>jeu de manager</b> : vous dirigez un club de joyeuses brutes, dans un championnat où l'on court, on passe et on cogne.<br><br>Vous ne jouez pas les matchs : <b>vous les préparez</b>, puis vous regardez ce que ça donne.<br><br>Moi, c'est Barnabus, votre intendant. Une minute, et vous saurez tout."},
+    {ch:'Le but',titre:'Monter jusqu\'au sommet',texte:"Vous démarrez tout en bas, en <b>"+esc(ici)+"</b>."+(d>1?" Tout en haut : <b>"+esc(haut)+"</b>.":"")+"<br><br>Une saison compte <b>"+nJ+" matchs</b>, un par journée. "+(d>1?"Finissez dans les <b>deux premiers</b> et le club monte d'une division.":"Finissez <b>premier</b> : c'est le titre.")+"<br><br>Et d'une saison à l'autre, votre équipe grandit, vieillit et se renouvelle."},
+    {ch:'Une journée',titre:'Chaque journée, quatre gestes',texte:"<ol><li><b>L'équipe</b> : six titulaires, de préférence en forme.</li><li><b>Le plan de jeu</b> : une couleur à choisir. Chaque couleur en bat deux autres.</li><li><b>Le coup d'envoi</b> : le match se joue tout seul.</li><li><b>La gazette</b> : elle raconte le match et vous dit <b>pourquoi</b> vous avez gagné ou perdu.</li></ol>Pressé ? Je règle tout à votre place : il ne reste qu'à lancer le match."},
+    {ch:'Entre les matchs',titre:'Et autour du terrain',texte:"<ul><li><b>Recruter</b> : le marché, pour combler un manque.</li><li><b>Entraîner</b> : faire progresser un joueur, ou le reposer.</li><li><b>Faire grandir le club</b> : la caisse paie les salaires, l'encadrement et le stade.</li></ul>"+(etapes?"Inutile de tout retenir : <b>chaque nouveauté arrive à son heure</b>, et je vous préviens.":"Inutile de tout retenir : le <b>?</b>, tout en haut, explique chaque écran.")+"<br><br>Allez : votre premier match, en <b>trois gestes</b>."}]}
+function vueIntro(){if(!S||S.intro==null||S.enLigue||direct||ceremonie)return'';const L=introCartes(),i=Math.max(0,Math.min(L.length-1,S.intro|0)),t=L[i];
+  return'<div class="intro-voile"></div><div class="tuto-bulle intro-carte" role="dialog" aria-label="Bienvenue"><div class="tuto-qui'+(i===0?' grand':'')+'"><img src="img/guide_barnabus'+(i===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(i+1)+' / '+L.length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((i+1)/L.length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+t.texte+'</div>'
+    +'<div class="tuto-btns">'+(i<L.length-1?'<button class="discret" data-act="intro" data-v="fin">Passer</button>':'')+(i>0?'<button class="discret" data-act="intro" data-v="prec">Précédent</button>':'')+'<button class="discret or" data-act="intro" data-v="suiv">'+(i===L.length-1?'Mon premier match ›':'Suivant')+'</button></div></div>'}
 /* le premier match guidé : trois gestes dans le vrai écran (plan, consigne, jouer), puis la page « Pourquoi ? » de la gazette */
-const GUIDE=[{cible:'.m-roue',t:'Choisissez votre plan : touchez une couleur. Chaque couleur bat les deux que montrent ses flèches.'},
-  {cible:'.m-cons .seg',t:'Prudent, normal ou brutal ? Touchez la consigne de ce soir.'},
-  {cible:'.barre-jouer .gros',t:'Tout est prêt. Coup d\'envoi !'},
+const GUIDE=[{cible:'.m-roue',t:'<b>Geste 1 sur 3 : le plan.</b> Touchez une couleur de la roue. Chaque couleur bat les deux que montrent ses flèches.'},
+  {cible:'.m-cons .seg',t:'<b>Geste 2 sur 3 : la consigne.</b> Prudent, normal ou brutal ? Touchez celle de ce soir.'},
+  {cible:'.barre-jouer .gros',t:'<b>Geste 3 sur 3.</b> Tout est prêt : coup d\'envoi !'},
   {cible:'.gazette',t:'« Pourquoi ? » : ici, je vous explique ce qui a fait la différence. Le reste du journal se feuillette.',fin:true}];
-function guideActif(){if((!S)||!S.guide)return null;const g=GUIDE[S.guide.e];if(!g)return null;
+function guideActif(){if((!S)||!S.guide||S.intro!=null)return null;const g=GUIDE[S.guide.e];if(!g)return null;
   if(S.guide.e<3&&!(vue==='vestiaire'&&sous.vestiaire==='match'))return null;if(S.guide.e===3&&(vue!=='gazette'||direct||ceremonie))return null;
   if(fiche!==null||message||confirmation||(typeof suite!=='undefined'&&suite.length)||decouvertes.length||(typeof medNouv!=='undefined'&&medNouv.length)||guide||prono)return null;return g}
 function vueGuide1(){const g=guideActif();if(!g)return'';
