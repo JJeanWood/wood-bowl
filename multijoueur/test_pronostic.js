@@ -42,7 +42,7 @@ function tranches(L,nom,nMin){const TR=[0,15,30,45,60,75,90,101];let pire=0;cons
 const S0=solo(70001,90).filter(r=>r.k==='ligue');
 ok(S0.every(r=>r.v+r.n+r.d===100),'solo : un pourcentage de la gazette ne fait pas 100');
 tranches(S0,'solo, tous les matchs de championnat',500);
-tranches(S0.filter(r=>r.h),'solo, le club du joueur',400);
+tranches(S0.filter(r=>r.h),'solo, le club du joueur',250);
 {const m=k=>S0.reduce((s,r)=>s+r[k],0)/S0.length,H=S0.filter(r=>r.h),mh=k=>H.reduce((s,r)=>s+r[k],0)/H.length,rh=k=>100*H.filter(r=>r.r===k).length/H.length;
   ok(Math.abs(mh('v')-rh('v'))<=3.5&&Math.abs(mh('d')-rh('d'))<=3.5,'solo, club du joueur : annoncé V/D '+mh('v').toFixed(1)+'/'+mh('d').toFixed(1)+' contre réel '+rh('v').toFixed(1)+'/'+rh('d').toFixed(1))}
 if(!process.env.COURT){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'wb_prono_'));const seeds=[90001,90002,90003,90004,90005,90006,90007,90008,90009,90010];
@@ -61,5 +61,5 @@ function fin(){const {E}=charge(dir,[],NOMS);ok(E.CHANCES_K.plan===0,'CHANCES_K.
   const e=joue('equilibre'),s=joue('sol');ok(e&&s&&e._b&&s._b,'expliquerMatch ne renvoie pas le z');
   if(e&&s&&e._b&&s._b){const planS=((s.fac||[]).find(f=>f.c==='plan')||{x:0}).x;
     ok(Math.abs(s._b.z-e._b.z)<.02,'jouer Au sol (attaque ×1,06 au coup d\'envoi) déplace encore le pourcentage : z '+e._b.z+' → '+s._b.z+' (plan affiché '+planS+')')}
-  const d=joue('equilibre','delire');ok(d&&e&&d._b.z-e._b.z>.05,'le pouvoir « delire » devrait ajouter ≈ '+E.POUVOIR_Z.delire+' au z ('+(e&&e._b.z)+' → '+(d&&d._b.z)+')');
+  const d=joue('equilibre','delire');ok(d&&e&&d._b.z-e._b.z>.03,'le pouvoir « delire » devrait ajouter ≈ '+E.POUVOIR_Z.delire+' au z ('+(e&&e._b.z)+' → '+(d&&d._b.z)+')');
   console.log(ko?'\n'+ko+' ÉCHEC(S)':'\nPronostics : tout est bon (somme 100, aucun match changé, calibration sur graines de validation).');process.exit(ko?1:0)}

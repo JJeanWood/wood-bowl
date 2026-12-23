@@ -771,6 +771,14 @@ function gagnerXp(X,mx,t0,mt,r){const K=MAITRISE_K,g=K.gain*(r>0?K.gainV:r<0?K.g
   if(mt&&mt!==t0){add(mt,g*K.mt);if(estVariante(mt)&&FAMILLE_V[mt]!==t0)add(FAMILLE_V[mt],g*K.mt)}}
 /* l'estimation de l'éclaireur : ce que tout le monde a vu jouer (jamais T.strat d'un autre) */
 function maitriseEstimee(S,adv){return xpDepuisHist(S,adv)}
+/* 23/12 (pronostics) : dans une ligue ou une partie MIGRÉE (commencée avant la maîtrise des plans), la vraie maîtrise a été plafonnée à MAITRISE_K.depart
+   le jour de la migration (migrerMaitrise) ; l'estimation ci-dessus, elle, rejouait tout l'historique sans plafond : la barre « Vos chances » croyait
+   chaque adversaire bien plus rodé qu'il ne l'est (vraie ligue : 36 % de victoires annoncées contre un ami pour 42 % réelles). S.maitDepuis = [saison, jour]
+   de la migration : l'historique d'avant est rejoué, plafonné comme l'a été la vraie maîtrise, puis la suite normalement. Sert à la barre seulement. */
+function maitriseEstimeeProno(S,adv){const D=S&&S.maitDepuis;if(!Array.isArray(D))return xpDepuisHist(S,adv);
+  const X={},mx={},cap=pctVersXp(MAITRISE_K.depart);let fait=false;const plaf=()=>{if(fait)return;fait=true;Object.keys(X).forEach(k=>{if(X[k]>cap)X[k]=Math.round(cap*1000)/1000;mx[k]=X[k]})};
+  (S.hist||[]).forEach(h=>{const k=h.d===adv.id?0:h.e===adv.id?1:-1;if(k<0)return;if(!(h.s<D[0]||(h.s===D[0]&&h.j<D[1])))plaf();
+    const t=h.o&&h.o[k]&&h.o[k].t,sc=h.sc||[0,0];gagnerXp(X,mx,TACTIQUES[t]?t:null,null,sc[k]>sc[1-k]?1:sc[k]<sc[1-k]?-1:0)});plaf();return X}
 /* 21/12 (Juju, 13h07) : LA MAÎTRISE DE CHAQUE STRATÉGIE, à côté de celle de sa famille. T.strat.xpPlan[id] (record : xpPlanMax) : même courbe, mêmes gains
    et même oubli que la maîtrise de famille, mais seulement pour ce plan-là (le Jeu au sol ne compte pas les matchs joués en Orchestre). Elle ne sert qu'aux
    paliers des STYLES (SPE_K.seuils 40/80) ; la famille (T.strat.xp) garde tout le reste (ouverture des variantes à 50, contres, rodage). Privée comme T.strat. */
@@ -1131,9 +1139,18 @@ function migrerNeutre(S){if(!S||!S.teams||S.neutreV1)return false;S.neutreV1=1;c
     ['lecture','chaos'].forEach(k=>{if((X[k]||0)>0)L.add(k)});(S.hist||[]).forEach(h=>{const i=h.d===T.id?0:h.e===T.id?1:-1;const t=i>=0&&h.o&&h.o[i]&&h.o[i].t;if(t==='lecture'||t==='chaos')L.add(t)});
     if(L.size)st.varLib=[...L];
     const m=Math.min(cap,Math.max(X.lecture||0,X.chaos||0));if(m>(X.equilibre||0)){X.equilibre=Math.round(m*1000)/1000;st.max=st.max||{};st.max.equilibre=Math.max(st.max.equilibre||0,X.equilibre)}});return true}
+/* 23/12 (pronostics) : une ligue ou une partie migrée AVANT que la date de migration soit notée (S.maitDepuis) : on la retrouve. Pour chaque coupure
+   possible de l'historique, on rejoue la maîtrise comme la migration l'a posée (plafond avant la coupure) et on garde celle qui retombe le mieux sur la
+   vraie maîtrise des clubs qu'on connaît (tous au serveur, le sien dans l'appli). null = jamais migrée (née avec la maîtrise) : rien à plafonner. */
+function daterMaitrise(S){S.maitDepuis=null;const H=S.hist||[];if(!H.length)return;const cap=pctVersXp(MAITRISE_K.depart);
+  const T=S.teams.filter(t=>t&&t.strat&&t.strat.xp&&Object.keys(t.strat.xp).length);if(!T.length)return;
+  if(!T.some(t=>{const X=xpDepuisHist(S,t);return Object.keys(X).some(k=>X[k]>cap*1.05)}))return; /* le plafond ne changerait rien */
+  const ecart=D=>{const s0=S.maitDepuis;S.maitDepuis=D;let e=0;T.forEach(t=>{const X=D?maitriseEstimeeProno(S,t):xpDepuisHist(S,t),Y=t.strat.xp;new Set(Object.keys(X).concat(Object.keys(Y))).forEach(k=>{if(TACTIQUES[k])e+=Math.abs((X[k]||0)-(Y[k]||0))})});S.maitDepuis=s0;return e};
+  const der=H[H.length-1],C=[[der.s,(der.j||0)+1]],vus={};H.forEach(h=>{const c=h.s+':'+h.j;if(!vus[c]){vus[c]=1;C.push([h.s,h.j||0])}});
+  let best=null,eb=ecart(null);C.forEach(D=>{const e=ecart(D);if(e<eb-1e-6){eb=e;best=D}});S.maitDepuis=best}
 /* migration (une fois, S.maitV2) : la maîtrise de départ rejouée sur l'historique visible (saison en cours et précédente), plafonnée à MAITRISE_K.depart.
    L'ancienne expérience (st.xp, autre échelle : gains 1,5/1/0,5 et oubli par saison) est remplacée ; st.max garde le record pour les paliers. */
-function migrerMaitrise(S){if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;const cap=pctVersXp(MAITRISE_K.depart);
+function migrerMaitrise(S){if(S&&S.teams&&S.maitV2&&S.maitDepuis===undefined)daterMaitrise(S);if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;if((S.hist||[]).length)S.maitDepuis=[S.saison||1,S.jour||0]; /* 23/12 : la date de la migration, pour l'estimation de la barre (maitriseEstimeeProno) */const cap=pctVersXp(MAITRISE_K.depart);
   S.teams.forEach(T=>{if(!T||!T.strat)return;const st=T.strat,X=xpDepuisHist(S,T),Y={};
     Object.keys(X).forEach(k=>{if(X[k]>0)Y[k]=Math.round(Math.min(cap,X[k])*1000)/1000});
     Object.keys(st.xp||{}).forEach(k=>{if(!(k in Y)&&st.xp[k]>0)Y[k]=Math.round(Math.min(cap,st.xp[k]*.5)*1000)/1000}); /* un plan joué hors de l'historique (coupe, Semaine du Gourdin, saison plus ancienne) : la moitié de l'ancienne expérience */
@@ -2019,7 +2036,7 @@ const HORS_FORCE_K={coups:-.109,coupsBanc:.0864,brutal:.0335,prudent:.0255,pot:.
    pas par l'attaque et la défense du coup d'envoi : la gazette n'en comptait presque rien. Mesure : chaque pouvoir donné à un titulaire de chaque club
    de la vraie ligue, mêmes matchs avec et sans (161 000 matchs, labo10/prono/pouvoirs.js) ; on ne garde que les écarts nets (plus de 2 points de chances).
    En « z », ajouté au facteur « atouts » de l'explication seulement : aucun match ne change. */
-const POUVOIR_Z={delire:.072,millebras:.050,festin:.022,sangfroid:.021,loup:.020,filou:.017,souffle:.016,roublard:.015,chapardage:.013,metamorphose:.010,envol:.009,
+const POUVOIR_Z={delire:.042 /* mesuré .072 en duel ; ramené à .042 d'après la saison 2 simulée de la vraie ligue (jeu de réglage) : annoncé − réel du club porteur passait de −6,6 à +4,8 points */,millebras:.050,festin:.022,sangfroid:.021,loup:.020,filou:.017,souffle:.016,roublard:.015,chapardage:.013,metamorphose:.010,envol:.009,
   rempart:-.011,carapace:-.009,sang:-.0085,capitaine:-.0075};
 /* et, quel que soit son pouvoir, une légende sur le terrain pèse un peu plus que ses notes (mesuré dans les trois contextes : +0,06 à +0,09 en logit) */
 const LEGENDE_Z=.008;
@@ -2638,7 +2655,7 @@ const sigm=x=>1/(1+Math.exp(-x));
    - brutal, pot : une consigne brutale ou un arbitre acheté ajoutent du hasard (blessés, cartons, penalties) : le favori l'est un peu moins ;
    - les pouvoirs des légendes (POUVOIR_Z, plus haut).
    v = sigm(a + pente × z), d = sigm(a − pente × z), a = a0 + t × tension + absZ × |z| + tNeg × min(0, tension)². */
-const CHANCES_K={pente:10.03,a0:-.409,t:.043,absZ:-.4,tNeg:-.753,plan:0,brutal:.096,pot:.073};
+const CHANCES_K={pente:9.66,a0:-.41,t:.045,absZ:-.35,tNeg:-.737,plan:0,brutal:.085,pot:.053};
 const chancesZ=(z,t,k)=>{t=t||0;const K=CHANCES_K,a=K.a0+K.t*t+K.absZ*Math.abs(z)+K.tNeg*Math.min(0,t)*Math.min(0,t),u=K.pente*z*(k==null?1:k),v=sigm(a+u),d=sigm(a-u);return{v,d,n:Math.max(0,1-v-d)}};
 /* la part de hasard du match (brutalité, arbitre acheté) : multiplie la pente */
 const chancesHasard=res=>{let n=0,m=0;[0,1].forEach(k=>{if(res.consigne&&res.consigne[k]==='brutal')n++;if(res.pot&&res.pot[k])m++});return Math.max(.5,1-CHANCES_K.brutal*n-CHANCES_K.pot*m)};
@@ -5269,7 +5286,7 @@ if(typeof module!=='undefined')module.exports={};
    On rejoue le prochain match des centaines de fois sur des copies des deux équipes,
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
-const PRONO_K={vrai:false,murmure:.5}; /* 19/12 : voir optsAdvPronostic */
+const PRONO_K={vrai:false,murmure:.5,contre:4,ami:'vu' /* 23/12 : 'hasard' = l'ancien tirage contre un ami (mesures) */}; /* 19/12 : voir optsAdvPronostic */
 function optsAdvPronostic(S,adv,M){
   const moi=moiDe(S,M),g=G(S,moi),rap=g.rapport;const connu=!!(S.opts&&S.opts[adv.id]);
   /* 19/12 (Juju : « sans effort, ma barre ne descend pas sous 95 % ») : la barre, le « meilleur réglage » de Barnabus et les écarts affichés
@@ -5284,7 +5301,19 @@ function optsAdvPronostic(S,adv,M){
     const mu=g.murmure;if(mu&&mu.plan&&TACTIQUES[mu.plan]&&mu.advNom===adv.court&&R()<PRONO_K.murmure)o.tactique=mu.plan}}
   /* 17/12 (Juju) : en ligue, on ne connaît pas les ordres d'un ami : la barre de chances envisage tous ses plans et toutes ses consignes,
      au lieu de supposer qu'il jouera comme l'ordinateur (c'est ce qui donnait des 85 % trop sûrs d'eux) */
-  if(!connu&&typeof estH==='function'&&estH(adv)){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
+  if(!connu&&typeof estH==='function'&&estH(adv)){
+    if(PRONO_K.ami==='hasard'){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
+    else{/* 23/12 (pronostics, labo10/pronostics.md) : contre un ami, la barre était trop sombre (vraie ligue simulée : 36 % de victoires et 49 % de défaites annoncées
+         pour 40,5 / 40,5 réelles). On lui prêtait les manies de l'ordinateur (marquage de votre meilleur joueur, pot-de-vin, préparation), un plan tiré parmi
+         TOUS les plans du jeu et une consigne brutale une fois sur trois. Désormais : un coach sans a priori (ni marquage, ni pot-de-vin), et un plan et une
+         consigne tirés d'après ce que tout le monde l'a vu jouer (ses 10 derniers matchs de l'historique public), avec un fond de plans de base. */
+      const wt={},wc={prudent:1,normal:2,brutal:1};['equilibre','mur','contre','sol','aerien','pressing'].forEach(k=>{if(TACTIQUES[k])wt[k]=1});
+      (S.hist||[]).filter(h=>(h.d===adv.id||h.e===adv.id)&&(h.s===S.saison||h.s===S.saison-1)).slice(-10).forEach(h=>{const x=h.o&&h.o[h.d===adv.id?0:1];if(!x)return;if(TACTIQUES[x.t])wt[x.t]=(wt[x.t]||0)+2;if(wc[x.c]!=null)wc[x.c]+=2});
+      /* lui aussi prépare son match : le plan qui contre votre plan le plus joué récemment (vos 4 derniers matchs, publics) pèse davantage */
+      {const n={};(S.hist||[]).filter(h=>h.d===moi.id||h.e===moi.id).slice(-4).forEach(h=>{const x=h.o&&h.o[h.d===moi.id?0:1];if(x&&TACTIQUES[x.t])n[x.t]=(n[x.t]||0)+1});
+        const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];let c=null;try{c=top?contreDe(top):null}catch(e){c=null}if(c&&TACTIQUES[c]&&PRONO_K.contre>0)wt[c]=(wt[c]||0)+PRONO_K.contre}
+      const tirer=W=>{const K=Object.keys(W),tot=K.reduce((a,k)=>a+W[k],0);let x=R()*tot;for(const k of K){x-=W[k];if(x<=0)return k}return K[K.length-1]};
+      o={consigne:tirer(wc),tactique:tirer(wt),pot:false,marque:null,marqueur:null,plan:1,ordres:{}}}}
   /* la barre de chances croit le stratège à hauteur de sa confiance */
   if(rap&&rap.adv===adv.id&&R()<(rap.conf||0)){if(rap.tacPrediction)o.tactique=rap.tacPrediction;o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
   return o;
@@ -5295,7 +5324,7 @@ function pronostic(S,choix,N,modif,M){
   const pm=prochainMatch(S,moi);if(!pm)return null;
   const adv=pm.adv,dom=pm.dom;
   const gelMoi=JSON.stringify(moi),gelAdv=JSON.stringify(adv),rap=G(S,moi).rapport;
-  const xpAdv=PRONO_K.vrai?null:maitriseEstimee(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
+  const xpAdv=PRONO_K.vrai?null:maitriseEstimeeProno(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
   const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S,moi);
   let v=0,n=0,d=0,bp=0,bc=0,bl=0;
   const vraiR=R;EXPL_OFF=true;

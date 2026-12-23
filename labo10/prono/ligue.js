@@ -15,7 +15,7 @@ const alea=E.graine(SEED*7919+13);const pick=a=>a[Math.floor(alea()*a.length)];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
 {const V=process.env;if(V.PK)Object.assign(E.PROG_K,JSON.parse(V.PK));if(V.EK)Object.assign(E.ECHELLE_K,JSON.parse(V.EK));if(V.CK)Object.assign(E.CAP_K,JSON.parse(V.CK));} /* 19/12 : les réglages à l'essai s'appliquent AVANT la création de la ligue */
 const FICH=process.env.FICHIER;let S;
-if(FICH){S=JSON.parse(fs.readFileSync(FICH,'utf8')).etat;E.courant(S);if(process.env.NOFOIRE)S.foire={off:1};if(E.remonterLegendes)E.remonterLegendes(S);try{E.completerIntersaison&&E.completerIntersaison(S)}catch(e){}if(E.releverPlafonds)E.releverPlafonds(S);}
+if(FICH){S=JSON.parse(fs.readFileSync(FICH,'utf8')).etat;E.courant(S);/* 23/12 : les mêmes migrations que le serveur au chargement (serveur.js) : sans elles la saison 2 se jouait avec la maîtrise d'avant, sans automatismes ni capitaines migrés */E.ev("__REC.migS=S0=>{['migrerPieces','migrerMaitrise','migrerAutomatismes','migrerVariantes','migrerNeutre','migrerXpPlan','migrerPm','migrerCapitaine'].forEach(f=>{try{eval('typeof '+f+'===\"function\"&&'+f+'(S0)')}catch(e){}})}");__C.REC.migS(S);if(process.env.NOFOIRE)S.foire={off:1};if(E.remonterLegendes)E.remonterLegendes(S);try{E.completerIntersaison&&E.completerIntersaison(S)}catch(e){}if(E.releverPlafonds)E.releverPlafonds(S);}
 else S=E.nouvelleLigue({nom:'Sim',taille:8,reglages:{},clubs:PEUPLES.map((p,i)=>({nom:'FC '+i,pseudo:'ami'+i,peuple:PEUPLES[(i+SEED)%6],couleur:'#123456'}))});
 const H=E.humains(S);
 /* 21/12 (fatigue) : PASSIF=1,3 → ces amis ne font jamais tourner (consigne permanente « garder mon équipe type ») ; EVAL='...' = réglage à l'essai */
