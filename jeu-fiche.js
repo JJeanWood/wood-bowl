@@ -91,7 +91,7 @@ function vueFiche(){
     h+=tjBloc(p,true);
     h+=('<details class="regles fe-renom"><summary>Renommer</summary>')+'<label for="renom" style="display:block;margin-top:14px;font-weight:700;font-size:14px">Renommer le joueur</label><input type="text" id="renom" maxlength="28" value="'+esc(p.nom)+'">'
       +'<div class="actions"><button class="discret" data-act="renommer">Enregistrer le nom</button>'
-      +'</div>'+('</details>')+blocStage(p,moi)+blocCapitaine(p,moi)+blocConnait(p,moi)+blocReconv(p,moi)+blocVente(p,moi)+'<div class="actions">'+(!p.pret&&!p.temp&&!p.krom&&(nvxOuvert('reserve')||p.reserve)?'<button class="discret" data-act="reserveJ" data-id="'+p.id+'">'+(p.reserve&&!p.titulaire?'Remonter au banc':'Mettre en réserve')+'</button>':'')
+      +'</div>'+('</details>')+blocStage(p,moi)+blocCapitaine(p,moi)+blocConnait(p,moi)+blocReconv(p,moi)+blocVente(p,moi)+'<div class="actions">'+(!p.enVente&&venteOuv!==p.id&&blocVente(p,moi)?'<button class="discret or" data-act="venteVoir">Vendre ce joueur</button>':'')+(!p.pret&&!p.temp&&!p.krom&&(nvxOuvert('reserve')||p.reserve)?'<button class="discret" data-act="reserveJ" data-id="'+p.id+'">'+(p.reserve&&!p.titulaire?'Remonter au banc':'Mettre en réserve')+'</button>':'')
       +(p.blesse>0?(dejaSoigne(S,p)?'<span class="note">Le guérisseur est déjà passé : il reviendra après le prochain match.</span>':'<button class="discret" data-act="soigner" '+(moi.or<COUT_SOIN?'disabled':'')+'>Guérisseur ('+COUT_SOIN+' po, 1 match de moins)</button>'):'')
       +(p.pret?'<span class="note">Prêté pour un match : il repartira tout seul.</span></div>':'<button class="discret" data-act="renvoyer" '+(moi.joueurs.length<=MIN_EFFECTIF?'disabled':'')+'>Renvoyer (+'+indemnite(p)+' po)</button></div>');
   }

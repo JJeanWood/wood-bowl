@@ -121,13 +121,24 @@ function flecheCompare(p,vu){const moi=moiT();if(!moi)return'';const v=notePoste
   return'<span class="cmp '+(d>=3?'mieux':d<=-3?'moins':'egal')+'" title="Comparé à '+esc(b.nom)+', votre meilleur '+p.poste.toLowerCase()+' ('+notePoste(b)+')">'+(d>=3?'↑ +'+d+' sur ':d<=-3?'↓ '+d+' sur ':'≈ ')+esc(String(b.nom).split(' ')[0])+'</span>'}
 /* 16/12 : une légende au marché se voit en clair dans la liste (mot « Légende » et son pouvoir, expliqué d'un toucher) */
 /* 18/12 (MAJ inter saison 1-2, étape 3) : vendre un joueur à son prix, depuis sa fiche (ligue : au marché commun aux enchères ; solo : offres de l'ordinateur) */
+/* 23/12 (Juju : « un joueur ne trouve toujours pas comment vendre ») : la vente était une ligne repliée tout en bas de la fiche. Désormais :
+   un vrai bouton « Vendre ce joueur » sur la fiche (`venteVoir`, qui déplie le bloc et l'amène à l'écran) et, au marché, « Vendre un de mes joueurs » (`venteListe`) qui liste l'effectif. */
+let venteOuv=null,venteListe=false;
+function blocVendreMarche(moi){if(typeof valeurVente!=='function'||!moi)return'';const EL=!!S.enLigue;
+  const J=moi.joueurs.filter(p=>!p.mort&&!p.pret&&!p.temp&&!p.krom&&!p.nouveau),enV=J.filter(p=>p.enVente);
+  let h='<div class="panneau vendre-m"><div class="vendre-tete"><div><b>Vendre un joueur</b><p class="note">'+(enV.length?enV.length+' en vente : '+enV.map(p=>esc(p.nom)+' ('+p.enVente.prix+' po)').join(', ')+'.':EL?'Votre joueur part aux enchères du marché commun ; vous touchez le prix moins 10 %.':'Un club de l\'ordinateur l\'achète à votre prix ; commission 10 %.')+'</p></div>'
+    +'<button class="discret or" data-act="venteListe" aria-expanded="'+venteListe+'">'+(venteListe?'Fermer':'Vendre un de mes joueurs')+'</button></div>';
+  if(venteListe){h+='<p class="note" style="margin:8px 0 4px">Touchez le joueur à vendre : vous réglerez son prix sur sa fiche.</p><div class="vendre-liste">'
+      +J.slice().sort((a,b)=>valeurVente(b)-valeurVente(a)).map(p=>{const e=p.enVente?null:venteImpossible(S,moi,p);
+        return'<button class="vendre-l'+(e?' non':'')+'" data-act="venteChoix" data-id="'+p.id+'"><span><b>'+esc(p.nom)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+notePoste(p)+' · '+p.age+' ans</small></span><span class="vendre-px">'+(p.enVente?'en vente '+p.enVente.prix+' po':e?'pas vendable':'≈ '+valeurVente(p)+' po')+'</span></button>'}).join('')+'</div>'}
+  return h+'</div>'}
 function blocVente(p,moi){/* 22/12 (Juju) : le bouton est toujours là, un ami ne trouvait pas comment vendre pendant le mercato d'intersaison (la nouveauté « vente » n'ouvrait qu'au 4e match) */if(typeof valeurVente!=='function'||!moi||!moi.joueurs.includes(p))return'';
   const v=valeurVente(p),[a,b]=bornesVente(p),EL=!!S.enLigue;
   if(p.enVente){const o=p.offreV;return'<div class="panneau vente-bloc"><p style="margin-top:0"><b>En vente</b> : prix de départ '+p.enVente.prix+' po'+(EL?' (mise minimale au marché commun, au prochain grand mercato ou à l\'intersaison ; '+(p.sexe==='f'?'elle':'il')+' joue chez vous jusqu\'au dépouillement).':'.')+'</p>'
     +(o?'<p class="note">'+esc(o.clubNom)+' propose <b>'+o.montant+' po</b> (moins 10 % de commission : '+(o.montant-Math.round(o.montant*VENTE.comm))+' po pour vous). L\'offre tient jusqu\'au prochain match.</p><div class="actions"><button class="discret or" data-act="venteAccepter">Accepter '+o.montant+' po</button></div>':(!EL?'<p class="note">Aucune offre au prix pour l\'instant : les clubs de l\'ordinateur regardent après chaque match.</p>':''))
     +'<div class="actions"><button class="discret" data-act="venteRetirer">Retirer de la vente</button></div></div>'}
   const e=venteImpossible(S,moi,p);
-  return'<details class="regles vente-bloc"><summary>Vendre '+(EL?'au mercato':'à un autre club')+' <small>(conseillé : bien mieux que le renvoi)</small></summary>'
+  return'<details class="regles vente-bloc"'+(venteOuv===p.id?' open':'')+'><summary>Vendre '+(EL?'au mercato':'à un autre club')+' <small>(conseillé : bien mieux que le renvoi)</small></summary>'
     +(e?'<p class="note">'+esc(e)+'</p>':'<p class="note" style="margin-top:6px">Valeur estimée au marché : <b>'+v+' po</b>. '+(EL?'Il entre au marché commun (au grand mercato de mi-saison ou à l\'intersaison) aux enchères à l\'aveugle, marqué « mis en vente par '+esc(moi.court)+' » ; mise minimale = votre prix ; vous touchez le prix final moins 10 % de commission de la ligue. Sans mise, il reste chez vous.':'Les clubs de l\'ordinateur font une offre de temps en temps : au prix, la vente se fait toute seule ; en dessous, vous choisissez. Commission de l\'agent : 10 %.')+'</p>'
       +'<label for="vente-prix" class="vente-l">Prix de départ : <b id="vente-aff">'+v+'</b> po <small>('+a+' à '+b+')</small></label><input type="range" id="vente-prix" min="'+a+'" max="'+b+'" step="1" value="'+v+'" oninput="document.getElementById(\'vente-aff\').textContent=this.value" aria-label="Prix de départ">'
       +'<div class="actions"><button class="discret or" data-act="venteGo">Mettre en vente</button></div>')+'</details>'}
@@ -262,6 +273,7 @@ function groupesPoste(L,ligne,moi){let manque=[];try{manque=postesManquants(moi)
 function vueMarcheEssai(){if(!notionVue('marche'))return'<section class="bloc">'+bulleBarnabus('Le marché ouvre après la <b>'+NOTIONS.marche.j+'e journée</b>. D\'ici là, apprenez à connaître vos gars : on ne remplace pas quelqu\'un qu\'on n\'a pas vu jouer.','<button class="discret" data-act="notionForce" data-v="marche">Ouvrir le marché tout de suite</button>')+'</section>';
   const moi=moiT(),manque=postesManquants(moi),n=niv(moi,'chin'),g=G(S,moi),c=g.chine;
   let h=boutonTiroir()+bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
+  h+=blocVendreMarche(moi); /* 23/12 : vendre depuis le marché */
   const info=(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs aux mercatos, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+').')+' '+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge.':effectifPlein(moi)?'Effectif complet : une recrue ira en attente (1 place).':'Une recrue arrive tout de suite et peut jouer dès le prochain match.')+' Entre deux mercatos, seulement ses trouvailles. Repère : 3 cogneurs, 2 coureurs, 1 passeur.';
   const chineVisible=!S.multi&&!S.enLigue&&ouvert('coups'),chineAuto=c&&c.trouves;
   /* 18/12 (MAJ inter saison 1-2) : solo, contre le power creep : le grand mercato à la mi-saison, sinon les seules trouvailles du chineur */
