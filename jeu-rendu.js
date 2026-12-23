@@ -96,14 +96,15 @@ function tutoAller(i){
   tuto=i;if(i<0||i>=tutoListe().length){tuto=-1;try{localStorage.setItem('woodbowl-tuto','vu')}catch(e){}rendre();return}
   const t=tutoListe()[i];vue=t.vue;if(t.sous)sous[t.sous[0]]=t.sous[1];fiche=null;clubVu=null;offre=null;guide=false;rendre();
 }
-function tutoPlacer(){
+/* 23/12 (Juju) : `suivre` = l'écran vient de défiler ; on replace le cadre, la flèche et la bulle sur la cible SANS redéfiler (sinon le cadre restait figé au milieu de l'écran) */
+function tutoPlacer(suivre){
   const t=tutoListe()[tuto];if(!t)return;const bx=document.querySelector('.tuto-bulle'),hl=document.querySelector('.tuto-halo'),fl=document.querySelector('.tuto-fleche');if(!bx)return;
   const el=t.cible&&document.querySelector(t.cible);
-  if(el){el.scrollIntoView({block:'center'});let r=el.getBoundingClientRect();
+  if(el){if(!suivre)el.scrollIntoView({block:'center'});let r=el.getBoundingClientRect();
     /* pas assez de place ni au-dessus ni en dessous pour la bulle et la flèche : on remonte la cible en haut de l'écran */
-    const besoin=bx.offsetHeight+74;if(r.top<besoin&&innerHeight-r.bottom<besoin){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}
+    const besoin=bx.offsetHeight+74;if(!suivre&&r.top<besoin&&innerHeight-r.bottom<besoin){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}
     /* cible plus haute que la place disponible : on n'en éclaire que le haut */
-    {const maxH=innerHeight-besoin-90;if(r.height>maxH){if(r.top<70||r.top>innerHeight/2){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}r={left:r.left,width:r.width,top:r.top,height:maxH,bottom:r.top+maxH}}}
+    {const maxH=innerHeight-besoin-90;if(r.height>maxH){if(!suivre&&(r.top<70||r.top>innerHeight/2)){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}r={left:r.left,width:r.width,top:r.top,height:maxH,bottom:r.top+maxH}}}
     Object.assign(hl.style,{display:'block',left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});
     const bas=innerHeight-r.bottom>=r.top;bx.style.top=bas?Math.min(innerHeight-bx.offsetHeight-12,r.bottom+62)+'px':Math.max(12,r.top-bx.offsetHeight-62)+'px';
     /* la flèche : entre la bulle et la cible, elle pointe vers la cible et fait des allers-retours */
@@ -425,6 +426,10 @@ function guidePlacer(){const g=guideActif();if(!g)return;const el=document.query
   if(!guidePlacer.vu||guidePlacer.vu!==S.guide.e){guidePlacer.vu=S.guide.e;el.scrollIntoView({block:'center'})}
   const r=el.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:Math.min(r.height+10,innerHeight*.6)+'px'});
   const bas=r.top>innerHeight/2;bx.style.bottom='';bx.style.top=(bas?Math.max(8,r.top-bx.offsetHeight-12):Math.min(innerHeight-bx.offsetHeight-80,r.bottom+12))+'px'}
+/* 23/12 (Juju) : les cadres dorés (visite guidée et premier match guidé) SUIVENT leur cible quand l'écran défile ou change de taille.
+   Rien n'est bloqué : une fois le didacticiel fini, l'écouteur ne fait plus rien (aucun cadre à l'écran). */
+(function(){let att=false;const suivre=()=>{if(att)return;att=true;requestAnimationFrame(()=>{att=false;try{if(typeof tuto!=='undefined'&&tuto>=0&&document.querySelector('.tuto-bulle'))tutoPlacer(true);if(document.querySelector('.guide1'))guidePlacer()}catch(e){}})};
+  try{window.addEventListener('scroll',suivre,{passive:true,capture:true});window.addEventListener('resize',suivre,{passive:true})}catch(e){}})();
 /* ce qu'on n'a pas encore appris, une chose à la fois, pendant la première saison (désactivable dans ⚙) */
 const APPRENDRE=[['fiche','Touchez un portrait : sa carte dit tout du joueur.',['fiche'],'<button class="discret" data-act="sous" data-v="vestiaire:equipe">Voir l\'équipe</button>'],
   ['chances','Touchez « Vos chances » : je rejoue le match des centaines de fois pour vous.',['prono'],'<button class="discret" data-act="prono">Voir</button>'],
