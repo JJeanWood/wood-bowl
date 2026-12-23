@@ -771,6 +771,14 @@ function gagnerXp(X,mx,t0,mt,r){const K=MAITRISE_K,g=K.gain*(r>0?K.gainV:r<0?K.g
   if(mt&&mt!==t0){add(mt,g*K.mt);if(estVariante(mt)&&FAMILLE_V[mt]!==t0)add(FAMILLE_V[mt],g*K.mt)}}
 /* l'estimation de l'éclaireur : ce que tout le monde a vu jouer (jamais T.strat d'un autre) */
 function maitriseEstimee(S,adv){return xpDepuisHist(S,adv)}
+/* 23/12 (pronostics) : dans une ligue ou une partie MIGRÉE (commencée avant la maîtrise des plans), la vraie maîtrise a été plafonnée à MAITRISE_K.depart
+   le jour de la migration (migrerMaitrise) ; l'estimation ci-dessus, elle, rejouait tout l'historique sans plafond : la barre « Vos chances » croyait
+   chaque adversaire bien plus rodé qu'il ne l'est (vraie ligue : 36 % de victoires annoncées contre un ami pour 42 % réelles). S.maitDepuis = [saison, jour]
+   de la migration : l'historique d'avant est rejoué, plafonné comme l'a été la vraie maîtrise, puis la suite normalement. Sert à la barre seulement. */
+function maitriseEstimeeProno(S,adv){const D=S&&S.maitDepuis;if(!Array.isArray(D))return xpDepuisHist(S,adv);
+  const X={},mx={},cap=pctVersXp(MAITRISE_K.depart);let fait=false;const plaf=()=>{if(fait)return;fait=true;Object.keys(X).forEach(k=>{if(X[k]>cap)X[k]=Math.round(cap*1000)/1000;mx[k]=X[k]})};
+  (S.hist||[]).forEach(h=>{const k=h.d===adv.id?0:h.e===adv.id?1:-1;if(k<0)return;if(!(h.s<D[0]||(h.s===D[0]&&h.j<D[1])))plaf();
+    const t=h.o&&h.o[k]&&h.o[k].t,sc=h.sc||[0,0];gagnerXp(X,mx,TACTIQUES[t]?t:null,null,sc[k]>sc[1-k]?1:sc[k]<sc[1-k]?-1:0)});plaf();return X}
 /* 21/12 (Juju, 13h07) : LA MAÎTRISE DE CHAQUE STRATÉGIE, à côté de celle de sa famille. T.strat.xpPlan[id] (record : xpPlanMax) : même courbe, mêmes gains
    et même oubli que la maîtrise de famille, mais seulement pour ce plan-là (le Jeu au sol ne compte pas les matchs joués en Orchestre). Elle ne sert qu'aux
    paliers des STYLES (SPE_K.seuils 40/80) ; la famille (T.strat.xp) garde tout le reste (ouverture des variantes à 50, contres, rodage). Privée comme T.strat. */
@@ -1131,9 +1139,18 @@ function migrerNeutre(S){if(!S||!S.teams||S.neutreV1)return false;S.neutreV1=1;c
     ['lecture','chaos'].forEach(k=>{if((X[k]||0)>0)L.add(k)});(S.hist||[]).forEach(h=>{const i=h.d===T.id?0:h.e===T.id?1:-1;const t=i>=0&&h.o&&h.o[i]&&h.o[i].t;if(t==='lecture'||t==='chaos')L.add(t)});
     if(L.size)st.varLib=[...L];
     const m=Math.min(cap,Math.max(X.lecture||0,X.chaos||0));if(m>(X.equilibre||0)){X.equilibre=Math.round(m*1000)/1000;st.max=st.max||{};st.max.equilibre=Math.max(st.max.equilibre||0,X.equilibre)}});return true}
+/* 23/12 (pronostics) : une ligue ou une partie migrée AVANT que la date de migration soit notée (S.maitDepuis) : on la retrouve. Pour chaque coupure
+   possible de l'historique, on rejoue la maîtrise comme la migration l'a posée (plafond avant la coupure) et on garde celle qui retombe le mieux sur la
+   vraie maîtrise des clubs qu'on connaît (tous au serveur, le sien dans l'appli). null = jamais migrée (née avec la maîtrise) : rien à plafonner. */
+function daterMaitrise(S){S.maitDepuis=null;const H=S.hist||[];if(!H.length)return;const cap=pctVersXp(MAITRISE_K.depart);
+  const T=S.teams.filter(t=>t&&t.strat&&t.strat.xp&&Object.keys(t.strat.xp).length);if(!T.length)return;
+  if(!T.some(t=>{const X=xpDepuisHist(S,t);return Object.keys(X).some(k=>X[k]>cap*1.05)}))return; /* le plafond ne changerait rien */
+  const ecart=D=>{const s0=S.maitDepuis;S.maitDepuis=D;let e=0;T.forEach(t=>{const X=D?maitriseEstimeeProno(S,t):xpDepuisHist(S,t),Y=t.strat.xp;new Set(Object.keys(X).concat(Object.keys(Y))).forEach(k=>{if(TACTIQUES[k])e+=Math.abs((X[k]||0)-(Y[k]||0))})});S.maitDepuis=s0;return e};
+  const der=H[H.length-1],C=[[der.s,(der.j||0)+1]],vus={};H.forEach(h=>{const c=h.s+':'+h.j;if(!vus[c]){vus[c]=1;C.push([h.s,h.j||0])}});
+  let best=null,eb=ecart(null);C.forEach(D=>{const e=ecart(D);if(e<eb-1e-6){eb=e;best=D}});S.maitDepuis=best}
 /* migration (une fois, S.maitV2) : la maîtrise de départ rejouée sur l'historique visible (saison en cours et précédente), plafonnée à MAITRISE_K.depart.
    L'ancienne expérience (st.xp, autre échelle : gains 1,5/1/0,5 et oubli par saison) est remplacée ; st.max garde le record pour les paliers. */
-function migrerMaitrise(S){if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;const cap=pctVersXp(MAITRISE_K.depart);
+function migrerMaitrise(S){if(S&&S.teams&&S.maitV2&&S.maitDepuis===undefined)daterMaitrise(S);if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;if((S.hist||[]).length)S.maitDepuis=[S.saison||1,S.jour||0]; /* 23/12 : la date de la migration, pour l'estimation de la barre (maitriseEstimeeProno) */const cap=pctVersXp(MAITRISE_K.depart);
   S.teams.forEach(T=>{if(!T||!T.strat)return;const st=T.strat,X=xpDepuisHist(S,T),Y={};
     Object.keys(X).forEach(k=>{if(X[k]>0)Y[k]=Math.round(Math.min(cap,X[k])*1000)/1000});
     Object.keys(st.xp||{}).forEach(k=>{if(!(k in Y)&&st.xp[k]>0)Y[k]=Math.round(Math.min(cap,st.xp[k]*.5)*1000)/1000}); /* un plan joué hors de l'historique (coupe, Semaine du Gourdin, saison plus ancienne) : la moitié de l'ancienne expérience */
@@ -2015,6 +2032,14 @@ function notes(c,rec){
    un banc plus court : sans eux, ses chances étaient surestimées. On les note pour l'explication d'après-match SEULEMENT (rien ne change
    dans le match) ; poids en « z » mesurés sur 77 000 matchs simulés en solo et en ligue (labo10/calibrage_gazette.md). */
 const HORS_FORCE_K={coups:-.109,coupsBanc:.0864,brutal:.0335,prudent:.0255,pot:.0379,poss:.743,stag:-.0221,mt:.0106};
+/* 23/12 (pronostics, labo10/pronostics.md) : le POUVOIR d'une légende agit surtout pendant le match (un but sauvé, un ballon chipé, un coup de folie),
+   pas par l'attaque et la défense du coup d'envoi : la gazette n'en comptait presque rien. Mesure : chaque pouvoir donné à un titulaire de chaque club
+   de la vraie ligue, mêmes matchs avec et sans (161 000 matchs, labo10/prono/pouvoirs.js) ; on ne garde que les écarts nets (plus de 2 points de chances).
+   En « z », ajouté au facteur « atouts » de l'explication seulement : aucun match ne change. */
+const POUVOIR_Z={delire:.042 /* mesuré .072 en duel ; ramené à .042 d'après la saison 2 simulée de la vraie ligue (jeu de réglage) : annoncé − réel du club porteur passait de −6,6 à +4,8 points */,millebras:.050,festin:.022,sangfroid:.021,loup:.020,filou:.017,souffle:.016,roublard:.015,chapardage:.013,metamorphose:.010,envol:.009,
+  rempart:-.011,carapace:-.009,sang:-.0085,capitaine:-.0075};
+/* et, quel que soit son pouvoir, une légende sur le terrain pèse un peu plus que ses notes (mesuré dans les trois contextes : +0,06 à +0,09 en logit) */
+const LEGENDE_Z=.008;
 function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math.exp(z),Math.exp(z))};
   const coups=(({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[c.consigne]||.16)*SPE.coup+(aPouvoir(P,'boucher')?.10:0))*(c.tactique==='cousins'?1+.06*(c.cousE||0):1)*(iaFairplay(c)?IA_FAIRPLAY.coups:1)*Math.pow(Math.max(cast,0)/45,.8);
   Z('rudesse',coups*(K.coups+K.coupsBanc*Math.max(0,2-((c.adv&&c.adv.banc)||[]).length)));
@@ -2023,6 +2048,7 @@ function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math
   Z('possession',K.poss*((c.poss||0)+possPilier(P)+possAmis(P)-(c.possMoins||0)+(aPouvoir(P,'meneur')?.045:0)));
   Z('effectif',K.stag*(c.stag||0));
   Z('mitemps',c.mt&&Object.values(c.mt).some(t=>t&&TACTIQUES[t])?K.mt:0);
+  {let zp=0;const vus={};P.forEach(p=>{if(p.temp)return;if(p.leg)zp+=LEGENDE_Z;if(p.pv&&POUVOIR_Z[p.pv]&&!vus[p.pv]){vus[p.pv]=1;zp+=POUVOIR_Z[p.pv]}});Z('atouts',zp)} /* 23/12 : les pouvoirs des légendes sur le terrain */
 }
 /* Labo 10/10 : réglages du cœur du match (bruit des duels, poids de la possession) */
 const MATCH_K={bruit:.25,poss:3,comp:.6,seuil:1.04}; /* 21/12 (mesure, labo10/reglages_2112.md) : comp revenu à .6 (valeur de l'appli) ; l'essai .9 du 17/12 faisait passer les Guiboles premiers de 54 à 65 % en S2 de la vraie ligue, avec un peu plus de hasard */ /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
@@ -2620,9 +2646,22 @@ function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
 const sigm=x=>1/(1+Math.exp(-x));
 /* Labo 10/10 (tour 2) : la courbe tient compte de la « tension » t du match (somme des log des rapports attaque/défense) : deux équipes qui se neutralisent
    (attaques faibles contre défenses de fer) font beaucoup plus de nuls. Recalée sur 4 440 matchs du moteur du tour 2 (labo10/moteur2.md). */
-/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur actuel (tir moins comprimé du 17/12) ; mesuré avec les facteurs ci-dessus */
-const CHANCES_ECHELLE=1.14;
-const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
+/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur du 17/12 (tir moins comprimé) ; mesuré avec les facteurs ci-dessus */
+/* 23/12 (pronostics, labo10/pronostics.md) : courbe remesurée sur le moteur actuel (tir revenu à .6 le 21/12, maîtrise, collectif, capitaine, styles),
+   85 000 lignes de réglage (solo, ligue neuve, saison 2 de la vraie ligue), vérifiée sur d'autres graines. Trois causes d'écart corrigées à la source :
+   - plan : le bonus propre d'un plan (son attaque/défense au coup d'envoi) ne prédit RIEN (coefficient mesuré 0 ± 0,7 quand tous les autres facteurs
+     valent ≈ 10) : les plans sont équilibrés par construction (48-52 %) et certains bonus ne durent qu'un quart de match (Bélier, Commando).
+     Il ne compte plus dans le pourcentage (poids CHANCES_K.plan) ; le duel des plans (le contre), lui, compte toujours ;
+   - brutal, pot : une consigne brutale ou un arbitre acheté ajoutent du hasard (blessés, cartons, penalties) : le favori l'est un peu moins ;
+   - les pouvoirs des légendes (POUVOIR_Z, plus haut).
+   v = sigm(a + pente × z), d = sigm(a − pente × z), a = a0 + t × tension + absZ × |z| + tNeg × min(0, tension)². */
+const CHANCES_K={pente:9.66,a0:-.41,t:.045,absZ:-.35,tNeg:-.737,plan:0,brutal:.085,pot:.053};
+const chancesZ=(z,t,k)=>{t=t||0;const K=CHANCES_K,a=K.a0+K.t*t+K.absZ*Math.abs(z)+K.tNeg*Math.min(0,t)*Math.min(0,t),u=K.pente*z*(k==null?1:k),v=sigm(a+u),d=sigm(a-u);return{v,d,n:Math.max(0,1-v-d)}};
+/* la part de hasard du match (brutalité, arbitre acheté) : multiplie la pente */
+const chancesHasard=res=>{let n=0,m=0;[0,1].forEach(k=>{if(res.consigne&&res.consigne[k]==='brutal')n++;if(res.pot&&res.pot[k])m++});return Math.max(.5,1-CHANCES_K.brutal*n-CHANCES_K.pot*m)};
+/* trois pourcentages entiers qui font toujours 100 (plus fort reste) */
+function pctVND(ch){const x=[ch.v*100,ch.n*100,ch.d*100],s=x[0]+x[1]+x[2]||1,y=x.map(q=>q*100/s),f=y.map(Math.floor);let r=100-f[0]-f[1]-f[2];
+  [0,1,2].sort((a,b)=>(y[b]-f[b])-(y[a]-f[a])||a-b).forEach(k=>{if(r>0){f[k]++;r--}});return{v:f[0],n:f[1],d:f[2]}}
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={capitaine:'Le capitaine',rodage:'Le collectif' /* 21/12 (lisibilité) : avant « Le rodage », qui se confondait avec le palier « Rodée » */,executants:'Vos joueurs clés' /* 21/12 (lisibilité) : pas de jargon */,automatismes:'Les automatismes',talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
@@ -2676,10 +2715,11 @@ function expliquerMatch(S,res,i){
   const cles=new Set(['talent']);[0,1].forEach(k=>Object.keys(F[k]).forEach(c=>{if(c!=='_talent')cles.add(c)}));
   const val=(k,c)=>c==='talent'?lg(F[k]._talent):lg(F[k][c]);
   const contrib={};let z=0;cles.forEach(c=>{contrib[c]=val(i,c)-val(o,c);z+=contrib[c]});
+  if(contrib.plan)z-=contrib.plan*(1-CHANCES_K.plan); /* 23/12 : le bonus propre du plan ne compte plus dans le pourcentage (voir CHANCES_K) */
   /* 18/12 : « le plan de jeu » = UN facteur (plan de base × contre, sur tout le match), lu dans le verdict unique (res.vp) */
   if(cles.has('plan')||cles.has('duel')){const vv=vpDe(res,i);contrib.plan=res.vp?vv.x:(contrib.plan||0)+(contrib.duel||0);delete contrib.duel;cles.delete('duel');cles.add('plan')}
   if(res.styleZ&&(res.styleZ[0]||res.styleZ[1])){z-=contrib.style||0;contrib.style=res.styleZ[i]-res.styleZ[o];z+=contrib.style;cles.add('style')} /* 21/12 : le style, sur tout le match */
-  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const ch=chancesZ(z,tz);
+  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const kh=chancesHasard(res),ch=chancesZ(z,tz,kh);
   const st=res.st[i],so=res.st[o];const TA=S.teams[i===0?res.dom:res.ext],TB=S.teams[i===0?res.ext:res.dom];
   const F2={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};
   const fort=x=>Math.abs(x)>=.12?'nettement ':Math.abs(x)>=.05?'':'un peu ';
@@ -2719,7 +2759,7 @@ function expliquerMatch(S,res,i){
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
     }return''};
-  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
   /* pendant le match */
   const pend=[];
@@ -2775,7 +2815,8 @@ function expliquerMatch(S,res,i){
   /* Labo 10/10 (t5) : toute la typographie passe par typoFr() (élisions, majuscule en tête de phrase) ; fait.phrase = le fait seul, en phrase */
   fac.forEach(f=>{f.t=typoFr(f.t)});pend.forEach(x=>{x.t=typoFr(x.t)});verdict=typoFr(verdict);phrase=typoFr(phrase);
   if(fait){fait.t=elid(fait.t);fait.phrase=typoFr(fait.t)+'.';fait.sens=fait.pour==null?0:fait.pour===i?1:-1;fait.titre=r==='n'?(att==='v'?'decevant':att==='d'?'arrache':'proches'):r}
-  return{v:Math.round(ch.v*100),n:Math.round(ch.n*100),d:Math.round(ch.d*100),fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
+  const pc=pctVND(ch);
+  return{v:pc.v,n:pc.n,d:pc.d,_b:{z:Math.round(z*1e4)/1e4,t:Math.round(tz*1e3)/1e3,k:kh},fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
 }
 
 /* ---------- Labo 10/10 : l'éclaireur et le bilan du plan ----------
@@ -5245,7 +5286,7 @@ if(typeof module!=='undefined')module.exports={};
    On rejoue le prochain match des centaines de fois sur des copies des deux équipes,
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
-const PRONO_K={vrai:false,murmure:.5}; /* 19/12 : voir optsAdvPronostic */
+const PRONO_K={vrai:false,murmure:.5,contre:4,ami:'vu' /* 23/12 : 'hasard' = l'ancien tirage contre un ami (mesures) */}; /* 19/12 : voir optsAdvPronostic */
 function optsAdvPronostic(S,adv,M){
   const moi=moiDe(S,M),g=G(S,moi),rap=g.rapport;const connu=!!(S.opts&&S.opts[adv.id]);
   /* 19/12 (Juju : « sans effort, ma barre ne descend pas sous 95 % ») : la barre, le « meilleur réglage » de Barnabus et les écarts affichés
@@ -5260,7 +5301,19 @@ function optsAdvPronostic(S,adv,M){
     const mu=g.murmure;if(mu&&mu.plan&&TACTIQUES[mu.plan]&&mu.advNom===adv.court&&R()<PRONO_K.murmure)o.tactique=mu.plan}}
   /* 17/12 (Juju) : en ligue, on ne connaît pas les ordres d'un ami : la barre de chances envisage tous ses plans et toutes ses consignes,
      au lieu de supposer qu'il jouera comme l'ordinateur (c'est ce qui donnait des 85 % trop sûrs d'eux) */
-  if(!connu&&typeof estH==='function'&&estH(adv)){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
+  if(!connu&&typeof estH==='function'&&estH(adv)){
+    if(PRONO_K.ami==='hasard'){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
+    else{/* 23/12 (pronostics, labo10/pronostics.md) : contre un ami, la barre était trop sombre (vraie ligue simulée : 36 % de victoires et 49 % de défaites annoncées
+         pour 40,5 / 40,5 réelles). On lui prêtait les manies de l'ordinateur (marquage de votre meilleur joueur, pot-de-vin, préparation), un plan tiré parmi
+         TOUS les plans du jeu et une consigne brutale une fois sur trois. Désormais : un coach sans a priori (ni marquage, ni pot-de-vin), et un plan et une
+         consigne tirés d'après ce que tout le monde l'a vu jouer (ses 10 derniers matchs de l'historique public), avec un fond de plans de base. */
+      const wt={},wc={prudent:1,normal:2,brutal:1};['equilibre','mur','contre','sol','aerien','pressing'].forEach(k=>{if(TACTIQUES[k])wt[k]=1});
+      (S.hist||[]).filter(h=>(h.d===adv.id||h.e===adv.id)&&(h.s===S.saison||h.s===S.saison-1)).slice(-10).forEach(h=>{const x=h.o&&h.o[h.d===adv.id?0:1];if(!x)return;if(TACTIQUES[x.t])wt[x.t]=(wt[x.t]||0)+2;if(wc[x.c]!=null)wc[x.c]+=2});
+      /* lui aussi prépare son match : le plan qui contre votre plan le plus joué récemment (vos 4 derniers matchs, publics) pèse davantage */
+      {const n={};(S.hist||[]).filter(h=>h.d===moi.id||h.e===moi.id).slice(-4).forEach(h=>{const x=h.o&&h.o[h.d===moi.id?0:1];if(x&&TACTIQUES[x.t])n[x.t]=(n[x.t]||0)+1});
+        const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];let c=null;try{c=top?contreDe(top):null}catch(e){c=null}if(c&&TACTIQUES[c]&&PRONO_K.contre>0)wt[c]=(wt[c]||0)+PRONO_K.contre}
+      const tirer=W=>{const K=Object.keys(W),tot=K.reduce((a,k)=>a+W[k],0);let x=R()*tot;for(const k of K){x-=W[k];if(x<=0)return k}return K[K.length-1]};
+      o={consigne:tirer(wc),tactique:tirer(wt),pot:false,marque:null,marqueur:null,plan:1,ordres:{}}}}
   /* la barre de chances croit le stratège à hauteur de sa confiance */
   if(rap&&rap.adv===adv.id&&R()<(rap.conf||0)){if(rap.tacPrediction)o.tactique=rap.tacPrediction;o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
   return o;
@@ -5271,7 +5324,7 @@ function pronostic(S,choix,N,modif,M){
   const pm=prochainMatch(S,moi);if(!pm)return null;
   const adv=pm.adv,dom=pm.dom;
   const gelMoi=JSON.stringify(moi),gelAdv=JSON.stringify(adv),rap=G(S,moi).rapport;
-  const xpAdv=PRONO_K.vrai?null:maitriseEstimee(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
+  const xpAdv=PRONO_K.vrai?null:maitriseEstimeeProno(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
   const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S,moi);
   let v=0,n=0,d=0,bp=0,bc=0,bl=0;
   const vraiR=R;EXPL_OFF=true;
