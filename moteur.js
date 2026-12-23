@@ -2015,6 +2015,14 @@ function notes(c,rec){
    un banc plus court : sans eux, ses chances étaient surestimées. On les note pour l'explication d'après-match SEULEMENT (rien ne change
    dans le match) ; poids en « z » mesurés sur 77 000 matchs simulés en solo et en ligue (labo10/calibrage_gazette.md). */
 const HORS_FORCE_K={coups:-.109,coupsBanc:.0864,brutal:.0335,prudent:.0255,pot:.0379,poss:.743,stag:-.0221,mt:.0106};
+/* 23/12 (pronostics, labo10/pronostics.md) : le POUVOIR d'une légende agit surtout pendant le match (un but sauvé, un ballon chipé, un coup de folie),
+   pas par l'attaque et la défense du coup d'envoi : la gazette n'en comptait presque rien. Mesure : chaque pouvoir donné à un titulaire de chaque club
+   de la vraie ligue, mêmes matchs avec et sans (161 000 matchs, labo10/prono/pouvoirs.js) ; on ne garde que les écarts nets (plus de 2 points de chances).
+   En « z », ajouté au facteur « atouts » de l'explication seulement : aucun match ne change. */
+const POUVOIR_Z={delire:.072,millebras:.050,festin:.022,sangfroid:.021,loup:.020,filou:.017,souffle:.016,roublard:.015,chapardage:.013,metamorphose:.010,envol:.009,
+  rempart:-.011,carapace:-.009,sang:-.0085,capitaine:-.0075};
+/* et, quel que soit son pouvoir, une légende sur le terrain pèse un peu plus que ses notes (mesuré dans les trois contextes : +0,06 à +0,09 en logit) */
+const LEGENDE_Z=.008;
 function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math.exp(z),Math.exp(z))};
   const coups=(({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[c.consigne]||.16)*SPE.coup+(aPouvoir(P,'boucher')?.10:0))*(c.tactique==='cousins'?1+.06*(c.cousE||0):1)*(iaFairplay(c)?IA_FAIRPLAY.coups:1)*Math.pow(Math.max(cast,0)/45,.8);
   Z('rudesse',coups*(K.coups+K.coupsBanc*Math.max(0,2-((c.adv&&c.adv.banc)||[]).length)));
@@ -2023,6 +2031,7 @@ function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math
   Z('possession',K.poss*((c.poss||0)+possPilier(P)+possAmis(P)-(c.possMoins||0)+(aPouvoir(P,'meneur')?.045:0)));
   Z('effectif',K.stag*(c.stag||0));
   Z('mitemps',c.mt&&Object.values(c.mt).some(t=>t&&TACTIQUES[t])?K.mt:0);
+  {let zp=0;const vus={};P.forEach(p=>{if(p.temp)return;if(p.leg)zp+=LEGENDE_Z;if(p.pv&&POUVOIR_Z[p.pv]&&!vus[p.pv]){vus[p.pv]=1;zp+=POUVOIR_Z[p.pv]}});Z('atouts',zp)} /* 23/12 : les pouvoirs des légendes sur le terrain */
 }
 /* Labo 10/10 : réglages du cœur du match (bruit des duels, poids de la possession) */
 const MATCH_K={bruit:.25,poss:3,comp:.6,seuil:1.04}; /* 21/12 (mesure, labo10/reglages_2112.md) : comp revenu à .6 (valeur de l'appli) ; l'essai .9 du 17/12 faisait passer les Guiboles premiers de 54 à 65 % en S2 de la vraie ligue, avec un peu plus de hasard */ /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
@@ -2620,9 +2629,22 @@ function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
 const sigm=x=>1/(1+Math.exp(-x));
 /* Labo 10/10 (tour 2) : la courbe tient compte de la « tension » t du match (somme des log des rapports attaque/défense) : deux équipes qui se neutralisent
    (attaques faibles contre défenses de fer) font beaucoup plus de nuls. Recalée sur 4 440 matchs du moteur du tour 2 (labo10/moteur2.md). */
-/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur actuel (tir moins comprimé du 17/12) ; mesuré avec les facteurs ci-dessus */
-const CHANCES_ECHELLE=1.14;
-const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
+/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur du 17/12 (tir moins comprimé) ; mesuré avec les facteurs ci-dessus */
+/* 23/12 (pronostics, labo10/pronostics.md) : courbe remesurée sur le moteur actuel (tir revenu à .6 le 21/12, maîtrise, collectif, capitaine, styles),
+   85 000 lignes de réglage (solo, ligue neuve, saison 2 de la vraie ligue), vérifiée sur d'autres graines. Trois causes d'écart corrigées à la source :
+   - plan : le bonus propre d'un plan (son attaque/défense au coup d'envoi) ne prédit RIEN (coefficient mesuré 0 ± 0,7 quand tous les autres facteurs
+     valent ≈ 10) : les plans sont équilibrés par construction (48-52 %) et certains bonus ne durent qu'un quart de match (Bélier, Commando).
+     Il ne compte plus dans le pourcentage (poids CHANCES_K.plan) ; le duel des plans (le contre), lui, compte toujours ;
+   - brutal, pot : une consigne brutale ou un arbitre acheté ajoutent du hasard (blessés, cartons, penalties) : le favori l'est un peu moins ;
+   - les pouvoirs des légendes (POUVOIR_Z, plus haut).
+   v = sigm(a + pente × z), d = sigm(a − pente × z), a = a0 + t × tension + absZ × |z| + tNeg × min(0, tension)². */
+const CHANCES_K={pente:10.03,a0:-.409,t:.043,absZ:-.4,tNeg:-.753,plan:0,brutal:.096,pot:.073};
+const chancesZ=(z,t,k)=>{t=t||0;const K=CHANCES_K,a=K.a0+K.t*t+K.absZ*Math.abs(z)+K.tNeg*Math.min(0,t)*Math.min(0,t),u=K.pente*z*(k==null?1:k),v=sigm(a+u),d=sigm(a-u);return{v,d,n:Math.max(0,1-v-d)}};
+/* la part de hasard du match (brutalité, arbitre acheté) : multiplie la pente */
+const chancesHasard=res=>{let n=0,m=0;[0,1].forEach(k=>{if(res.consigne&&res.consigne[k]==='brutal')n++;if(res.pot&&res.pot[k])m++});return Math.max(.5,1-CHANCES_K.brutal*n-CHANCES_K.pot*m)};
+/* trois pourcentages entiers qui font toujours 100 (plus fort reste) */
+function pctVND(ch){const x=[ch.v*100,ch.n*100,ch.d*100],s=x[0]+x[1]+x[2]||1,y=x.map(q=>q*100/s),f=y.map(Math.floor);let r=100-f[0]-f[1]-f[2];
+  [0,1,2].sort((a,b)=>(y[b]-f[b])-(y[a]-f[a])||a-b).forEach(k=>{if(r>0){f[k]++;r--}});return{v:f[0],n:f[1],d:f[2]}}
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={capitaine:'Le capitaine',rodage:'Le collectif' /* 21/12 (lisibilité) : avant « Le rodage », qui se confondait avec le palier « Rodée » */,executants:'Vos joueurs clés' /* 21/12 (lisibilité) : pas de jargon */,automatismes:'Les automatismes',talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
@@ -2676,10 +2698,11 @@ function expliquerMatch(S,res,i){
   const cles=new Set(['talent']);[0,1].forEach(k=>Object.keys(F[k]).forEach(c=>{if(c!=='_talent')cles.add(c)}));
   const val=(k,c)=>c==='talent'?lg(F[k]._talent):lg(F[k][c]);
   const contrib={};let z=0;cles.forEach(c=>{contrib[c]=val(i,c)-val(o,c);z+=contrib[c]});
+  if(contrib.plan)z-=contrib.plan*(1-CHANCES_K.plan); /* 23/12 : le bonus propre du plan ne compte plus dans le pourcentage (voir CHANCES_K) */
   /* 18/12 : « le plan de jeu » = UN facteur (plan de base × contre, sur tout le match), lu dans le verdict unique (res.vp) */
   if(cles.has('plan')||cles.has('duel')){const vv=vpDe(res,i);contrib.plan=res.vp?vv.x:(contrib.plan||0)+(contrib.duel||0);delete contrib.duel;cles.delete('duel');cles.add('plan')}
   if(res.styleZ&&(res.styleZ[0]||res.styleZ[1])){z-=contrib.style||0;contrib.style=res.styleZ[i]-res.styleZ[o];z+=contrib.style;cles.add('style')} /* 21/12 : le style, sur tout le match */
-  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const ch=chancesZ(z,tz);
+  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const kh=chancesHasard(res),ch=chancesZ(z,tz,kh);
   const st=res.st[i],so=res.st[o];const TA=S.teams[i===0?res.dom:res.ext],TB=S.teams[i===0?res.ext:res.dom];
   const F2={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};
   const fort=x=>Math.abs(x)>=.12?'nettement ':Math.abs(x)>=.05?'':'un peu ';
@@ -2719,7 +2742,7 @@ function expliquerMatch(S,res,i){
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
     }return''};
-  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
   /* pendant le match */
   const pend=[];
@@ -2775,7 +2798,8 @@ function expliquerMatch(S,res,i){
   /* Labo 10/10 (t5) : toute la typographie passe par typoFr() (élisions, majuscule en tête de phrase) ; fait.phrase = le fait seul, en phrase */
   fac.forEach(f=>{f.t=typoFr(f.t)});pend.forEach(x=>{x.t=typoFr(x.t)});verdict=typoFr(verdict);phrase=typoFr(phrase);
   if(fait){fait.t=elid(fait.t);fait.phrase=typoFr(fait.t)+'.';fait.sens=fait.pour==null?0:fait.pour===i?1:-1;fait.titre=r==='n'?(att==='v'?'decevant':att==='d'?'arrache':'proches'):r}
-  return{v:Math.round(ch.v*100),n:Math.round(ch.n*100),d:Math.round(ch.d*100),fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
+  const pc=pctVND(ch);
+  return{v:pc.v,n:pc.n,d:pc.d,_b:{z:Math.round(z*1e4)/1e4,t:Math.round(tz*1e3)/1e3,k:kh},fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
 }
 
 /* ---------- Labo 10/10 : l'éclaireur et le bilan du plan ----------
