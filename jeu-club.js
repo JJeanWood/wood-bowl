@@ -214,7 +214,7 @@ function vueGuide(){
     +sec('Peuples et spécialités','<ul>'+RACE_IDS.map(k=>'<li><b>'+RACES[k].pl+'</b><span>'+esc(ficheRace(k).replace(RACES[k].pl+'. ',''))+'</span></li>').join('')+'</ul>')
     +sec('Plans de jeu : qui bat qui',cartesPlans(),guide==='plans')
     +sec('Les postes','<ul>'+POSTE_IDS.map(po=>'<li><b>'+po+'</b><span>'+POSTES[po].role+'</span></li>').join('')+'</ul>')
-    +'<div class="actions"><button class="discret or" data-act="tuto" data-v="go">Revoir la visite guidée</button><button class="gros" data-act="fermer-guide">Fermer</button></div></div></div>');
+    +'<div class="actions">'+(S&&!S.enLigue?'<button class="discret" data-act="intro" data-v="go">Revoir la bienvenue</button>':'')+'<button class="discret or" data-act="tuto" data-v="go">Revoir la visite guidée</button><button class="gros" data-act="fermer-guide">Fermer</button></div></div></div>');
 }
 /* LABO (15/12) : le guide avec les mots du Labo, et ce qui a changé */
 function guideEssai(h){

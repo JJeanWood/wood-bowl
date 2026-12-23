@@ -14,6 +14,7 @@ run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer,orage,fo
 run plateau python3 multijoueur/test_plateau.py .
 run styles python3 multijoueur/test_styles.py .
 run nouveautes python3 multijoueur/test_nouveautes.py . # 21/12 (lisibilité) : une nouveauté par match
+run bienvenue python3 multijoueur/test_bienvenue.py . # 23/12 : la bienvenue du solo (4 cartes avant le premier geste guidé)
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]
