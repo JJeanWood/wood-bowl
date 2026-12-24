@@ -23,6 +23,9 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
   /* l'intendant, en ligue : « je me suis occupé du club » (en entier : c'est ce qui s'est passé pendant l'absence) */
   {const b=carnetBarnabusHTML();if(b)add('barnabus:'+signCarnet(),'L\'intendant a tenu le club',b,{court:'le mot de l\'intendant',plein:true})}
   /* 19/12 : le mot de bienvenue d'un nouvel ami qui reprend un club (coupDePouce, ligue.js), quelques journées */
+  /* 24/12 (Juju, Noël) : le cadeau du commissaire attend d'être déballé ; le bon de stage reste rappelé tant qu'il n'a pas servi */
+  (S.cadeaux||[]).filter(c=>!c.ouvert).forEach(c=>add('cad:'+c.id,'Un cadeau','<p class="cr-p">🎁 <b>'+esc(c.titre)+'</b> : un paquet vous attend.</p><div class="actions"><button class="discret or" data-act="cadeauVoir" data-v="'+esc(c.id)+'">Voir le paquet</button></div>',{action:true,zone:'decider',court:'un cadeau à déballer',titre:c.titre}));
+  if(typeof bonStage==='function'&&bonStage(S,moiT())>0)add('bon:stage','Bon de stage','<p class="cr-p">🎁 Vous avez <b>un bon pour un stage gratuit</b>. Ouvrez la fiche d\'un joueur, puis « Envoyer en stage » : le stage choisi ne coûtera rien.</p>',{court:'un bon de stage à utiliser'});
   /* 21/12 (Juju) : les virements du commissaire, déjà dans la caisse, restent au courrier deux journées */
   (S.virements||[]).forEach((v,i)=>{if(S.saison<v.finS||(S.saison===v.finS&&(S.jour||0)<=v.finJ))add('vir:'+v.s+'-'+v.j+'-'+i,'Virement de la ligue','<p class="cr-p"><b>+'+v.po+' po</b> dans votre caisse. <b>'+esc(v.titre)+'</b>'+(v.texte?' : '+esc(v.texte):'')+'</p>',{court:'un virement de '+v.po+' po',ico:'journal'})});
   {const b=S.bienvenue;if(b&&b.t&&(S.saison<b.finS||(S.saison===b.finS&&(S.jour||0)<=b.finJ)))add('bienvenue:'+b.s+'-'+b.j,'Bienvenue au club','<p class="cr-p">'+esc(b.t)+'</p>',{court:'un mot de bienvenue',ico:'journal'})}
@@ -123,3 +126,11 @@ function vueVestiaire(){
   if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(sous.vestiaire==='match')?0:(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(nA?'<button class="alertes-jouer" data-act="coach" data-v="vite">⚠ '+pl(nA,'point à régler','points à régler')+' · le coach s\'en charge</button>':'')+'<button class="gros jouer-p" data-act="jouer"><span class="j-t">Jouer la journée '+(S.jour+1)+resumePret()+'</span></button></div>'} /* 21/12 (Juju) : le % de victoire n'est QUE dans la barre « Vos chances » */
   return h;
 }
+
+/* 24/12 (Juju, Noël) : LA FENÊTRE DU CADEAU. cadeauVu = {id, ouvert} : d'abord le paquet fermé et le mot du commissaire, puis, déballé, ce qu'il contient. */
+let cadeauVu=null;
+function vueCadeau(){if(!cadeauVu||!S)return'';const c=(S.cadeaux||[]).find(x=>x.id===cadeauVu.id);if(!c){cadeauVu=null;return''}
+  const ouvert=cadeauVu.ouvert||c.ouvert;
+  return'<div class="intro-voile"></div><div class="tuto-bulle intro-carte cadeau'+(ouvert?' ouvert':'')+'" role="dialog" aria-label="Un cadeau"><div class="cadeau-img" aria-hidden="true">'+(ouvert?'🎟️':'🎁')+'</div>'
+    +(ouvert?'<h3>Un bon pour un stage gratuit !</h3><div class="tuto-texte">Le prochain stage d\'un de vos joueurs ne vous coûtera rien : un stage de note (force, vitesse, adresse, spécialité) ou même un <b>stage de talent</b>.<br><br>Pour l\'utiliser : ouvrez la fiche du joueur de votre choix, puis « Envoyer en stage ». Le bon sert une fois, quand vous voulez.</div><div class="tuto-btns"><button class="discret" data-act="cadeauFermer">Plus tard</button><button class="discret or" data-act="cadeauFermer" data-v="equipe">Choisir un joueur ›</button></div>'
+      :'<h3>'+esc(c.titre)+'</h3><div class="tuto-texte">'+esc(c.texte)+'</div><div class="tuto-btns"><button class="discret" data-act="cadeauFermer">Plus tard</button><button class="discret or" data-act="cadeauOuvrir" data-v="'+esc(c.id)+'">Déballer</button></div>')+'</div>'}
