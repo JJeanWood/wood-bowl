@@ -30,7 +30,7 @@ async def main():
         c=await pg.evaluate("""()=>{R=graine(8);S=nouvellePartie('Test2','orque');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);S.nvx=null;vue='vestiaire';sous.vestiaire='match';mUI.etape='compo';rendre();
           return [nvxOuvert('reserve'),document.querySelectorAll('.mc-reserve').length,nvxOuvert('capitaine'),document.querySelectorAll('.brassard').length]}""")
         print('partie neuve, match 0 :',c)
-        if c!=[False,0,False,0]: ko.append('cache-au-depart')
+        if c!=[False,1,False,0]: ko.append('cache-au-depart') # 24/12 (Juju) : la zone Réserve est toujours là (un blessé doit pouvoir y descendre) ; seule son annonce attend son tour
         # 3) déjà utilisé : un joueur en réserve, un capitaine choisi, une évolution choisie → visibles d'emblée
         d=await pg.evaluate("""()=>{R=graine(9);S=nouvellePartie('Test3','nain');courant(S);S.decouverte=false;const T=S.teams[0];choisirTitulaires(T);S.nvx=null;
           T.brasChoisi=true;stratDe(T).spe={mur:['murFer']};const q=T.joueurs.find(p=>!p.titulaire);if(q)q.reserve=true;vue='vestiaire';sous.vestiaire='match';rendre();
