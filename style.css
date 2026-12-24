@@ -3468,3 +3468,15 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .vendre-l.non{opacity:.55}
 /* 24/12 : le bouton ▼ « mettre en réserve » d'un blessé reste bien visible sur sa ligne pâlie */
 .rj.out>.rj-res{opacity:1;border-color:var(--or);color:var(--or)}
+
+/* 24/12 : la fenêtre du cadeau du commissaire */
+.cadeau{text-align:center}
+.cadeau .cadeau-img{font-size:84px;line-height:1.1;margin:2px 0 6px}
+.cadeau:not(.ouvert) .cadeau-img{animation:cadeau-remue 1.6s ease-in-out infinite}
+.cadeau.ouvert .cadeau-img{animation:cadeau-pop .45s ease-out}
+.cadeau .tuto-texte{text-align:left}
+.cadeau .tuto-btns{justify-content:center}
+@keyframes cadeau-remue{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-7deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+@keyframes cadeau-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cadeau .cadeau-img{animation:none!important}}
+.bon-stage{border-left:3px solid var(--or);padding-left:8px}

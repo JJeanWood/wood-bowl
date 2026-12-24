@@ -3409,6 +3409,8 @@ const superPoste=po=>SUPER_POSTE[po].concat(SUPER_LABO[po]||[]);
 const SUPER_K={demoP:.3,demoOk:.42,demoGrave:.2,demoRouge:.25,demoJaune:.2,garde:.5,gardeAsn:.25,gardeCoup:.7,gardeDef:1.04};
 function stagesPossibles(S,T,p){
   return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.talent)return!p.leg&&(!p.don||!p.pv);return x.note!=='sp'||!p.espece})}
+/* 24/12 (Juju, cadeau de Noël) : BON DE STAGE. `G(S,T).bonStage` = nombre de bons ; le prochain stage (de note ou de talent) est gratuit et consomme un bon. */
+function bonStage(S,T){try{return Math.max(0,G(S,T||S.teams[0]).bonStage|0)}catch(e){return 0}}
 function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
@@ -3416,11 +3418,11 @@ function stageRefus(S,T,p,k){
   if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';if(p.conge>0)return'Il est déjà absent.';
   if(!stagesPossibles(S,T,p).includes(k))return'Ce stage ne lui convient pas.';
   if(huissiers(S,T))return'Les huissiers bloquent les dépenses.';
-  if(T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
+  if(!bonStage(S,T)&&T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
 function envoyerEnStage(S,k,id,T){
   T=T||S.teams[0];const p=T.joueurs.find(x=>x.id===id);const e=stageRefus(S,T,p,k);if(e)return{erreur:e};
-  const x=STAGES[k];T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
-  const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=p.nom+' part '+x.lieu+'. ';
+  const x=STAGES[k],bon=bonStage(S,T)>0;if(bon)G(S,T).bonStage=bonStage(S,T)-1;else T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
+  const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=(bon?'Bon de stage utilisé : rien à payer. ':'')+p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
     if(R()<.75){const g=PROG_K.on?ri(2,4):ri(4,7),c=ri(3,6); /* 17/12 : un stage fait gagner +2 à +4 (avant +4 à +7) ; le plafond monte pareil */p.cap[n]=Math.min(Math.max(p.cap[n],n==='sp'?99:capMax(p)),p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
     else{const g1=PROG_K.on?1:3;p.cap[n]=Math.min(Math.max(p.cap[n],n==='sp'?99:capMax(p)),p.cap[n]+2);p[n]=Math.min(p.cap[n],p[n]+g1);msg+=il+' a surtout découvert les tavernes du coin. +'+g1+' en '+ENTR[n].nom.toLowerCase()+' quand même, et son plafond monte de 2.'}}

@@ -522,6 +522,8 @@ function appliquerAction(S,T,a){
     case'prime':{const e=poserPrime(S,T,+a.cible,+a.montant);return e?ko(e):ok()}
     case'vestiaire':{if(!g.vest)return ko('Rien à décider pour l\'instant.');const m=resoudreVestiaire(S,String(a.v),T);return ok(m)}
     case'bonus':{const r=utiliserBonus(S,String(a.v),T);return r.erreur?ko(r.erreur):ok(r.msg)}
+    case'cadeauOuvrir':{const c=(g.cadeaux||[]).find(x=>x.id===String(a.id)&&!x.ouvert);if(!c)return ko('Ce cadeau est déjà déballé.'); /* 24/12 : le cadeau du commissaire */
+      c.ouvert=true;g.bonStage=(g.bonStage|0)+1;gaz(g,'CADEAU : un bon pour un stage gratuit. Le prochain stage d\'un de vos joueurs ne coûtera rien.');return ok('Un bon pour un stage gratuit !')}
     case'stage':{const r=envoyerEnStage(S,String(a.v),a.id,T);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'reconversion':{const p=T.joueurs.find(x=>x.id===a.id);if(!p)return ko('Ce joueur n\'est pas à vous.');const r=reconvertir(S,a.id,String(a.v||''),T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 17/12 : la reconversion (une fois par carrière, payée en po) */
     case'soigner':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!(p.blesse>0))return ko('Ce joueur n\'est pas blessé.');if(dejaSoigne(S,p))return ko('Le guérisseur est déjà passé pour ce joueur : revenez après le prochain match.');if(T.or<COUT_SOIN)return ko('Il vous faut '+COUT_SOIN+' po.');T.or-=COUT_SOIN;p.blesse--;p.soinJ=cleSoin(S);return ok()}
@@ -778,6 +780,12 @@ function livrerLegAmis(S){if(!S.legAttente||!S.legAttente.length||S.phase!=='sai
     const g=G(S,T);if(g.evt&&g.evt.perso)return true; /* un autre happening attend sa réponse : elle patiente */
     offrirLegendeAmi(S,T,L,x);return false})}
 function happening(S,T,h){
+  /* 24/12 (Juju, Noël) : UN CADEAU À DÉBALLER pour TOUS les amis d'un coup, à tout moment : un bon pour un stage gratuit (le prochain stage d'un joueur ne coûte rien).
+     Il attend dans le courrier de chacun (`g.cadeaux`) ; l'ami le déballe (geste `cadeauOuvrir`) et reçoit son bon (`g.bonStage`). Un seul cadeau non déballé à la fois par club. */
+  if(h&&h.k==='cadeau'){if(S.phase==='inscriptions')return'La partie n\'a pas encore commencé.';courant(S);
+    const titre=String(h.titre||'Un cadeau sous le sapin').slice(0,80),texte=String(h.texte||'Le commissaire a pensé à vous. Joyeux Noël, patron !').slice(0,600),sa=S.saison||1,j=S.jour||0;let n=0;
+    S.teams.filter(estH).forEach(C=>{const g=G(S,C);g.cadeaux=g.cadeaux||[];if(g.cadeaux.some(c=>!c.ouvert))return;g.cadeaux.push({id:'c'+sa+'-'+j+'-'+g.cadeaux.length,titre,texte,bon:'stage',s:sa,j});if(g.cadeaux.length>6)g.cadeaux=g.cadeaux.slice(-6);n++});
+    return n?null:'Chaque ami a déjà un cadeau qui l\'attend, pas encore déballé.'}
   if(!T||!estH(T)||!h)return'Club inconnu.';
   /* 21/12 (Juju) : un VIREMENT du commissaire est immédiat, à tout moment (saison, intersaison, fin de saison) :
      la caisse est créditée tout de suite, sans « accepter / refuser », et l'ami le lit dans son courrier (« Virement de la ligue ») et sa gazette. */

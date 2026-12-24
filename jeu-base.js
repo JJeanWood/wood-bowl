@@ -236,9 +236,9 @@ async function actionDefi(act){
 /* LABO : stages individuels */
 function texteStage(k){const x=STAGES[k];return x.note?'3 chances sur 4 : +2 à +4 en '+ENTR[x.note].nom.toLowerCase()+' et un plafond plus haut. Sinon, +1 et un plafond un peu plus haut.':'Il revient peut-être avec une <b>capacité surprise</b>, choisie parmi celles utiles à son poste (1 chance sur 2). Parfois, une <b>super capacité</b> digne d\'une légende (1 chance sur 10). Sinon, le maître le fait travailler dur : +3 à +5 dans sa note principale, et un plafond plus haut.'}
 function blocStage(p,moi){if(p.temp||p.pret||modeSimple())return'';
-  const fait=p.stageS===S.saison,ks=stagesPossibles(S,moi,p);
-  const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.talent?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+x.cout+' po</button>'};
-  return'<details class="avance stage"><summary>Envoyer en stage <small>'+(fait?'déjà parti cette saison':'payant, un par saison')+'</small></summary>'
+  const fait=p.stageS===S.saison,ks=stagesPossibles(S,moi,p),bon=bonStage(S,moi)>0; /* 24/12 : avec un bon, le stage est gratuit */
+  const bt=k=>{const x=STAGES[k],e=stageRefus(S,moi,p,k);return'<button class="discret'+(x.talent?' or':'')+'" data-act="stage-go" data-v="'+k+'"'+(e?' disabled title="'+esc(e)+'"':'')+'>'+x.nom.replace('Stage ','')+' · '+(bon?'gratuit':x.cout+' po')+'</button>'};
+  return'<details class="avance stage"><summary>Envoyer en stage <small>'+(fait?'déjà parti cette saison':bon?'🎁 un bon de stage à utiliser : gratuit':'payant, un par saison')+'</small></summary>'+(bon&&!fait?'<p class="note bon-stage">🎁 <b>Bon de stage</b> : le stage que vous choisissez ici ne coûte rien, même un stage de talent. Le bon sert une fois.</p>':'')
     +'<p class="note" style="margin:4px 0 8px">Un stage coûte cher et le joueur manque des matchs (1 pour un stage de note, 2 pour un stage de talent), mais il peut progresser d\'un coup. <b>Notes</b> (30 po) : souvent un gros progrès. <b>Talent</b> (60 po) : une capacité surprise, adaptée à son poste, pour toujours… et parfois une super capacité.</p>'
     +'<div class="actions">'+ks.filter(k=>STAGES[k].note).map(bt).join('')+ks.filter(k=>STAGES[k].talent).map(bt).join('')+'</div>'
     +((p.don||p.pvStage)&&!ks.includes('talent')?'<p class="note">Plus rien à apprendre en stage de talent.</p>':'')+'</details>'}
