@@ -3466,3 +3466,5 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .vendre-l small{display:block;opacity:.75;font-size:12.5px}
 .vendre-l .vendre-px{font-weight:700;white-space:nowrap}
 .vendre-l.non{opacity:.55}
+/* 24/12 : le bouton ▼ « mettre en réserve » d'un blessé reste bien visible sur sa ligne pâlie */
+.rj.out>.rj-res{opacity:1;border-color:var(--or);color:var(--or)}
