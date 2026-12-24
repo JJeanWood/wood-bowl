@@ -668,7 +668,7 @@ function vuePour(S,id){
 }
 
 /* ce que le serveur range pour un club : sa propre équipe (avec sa gestion) et le marché vu par son chineur */
-function vueClub(S,id){const V=vuePour(S,id);return{club:V.teams[id]||null,marche:V.marche,voeuE:V.draftE?V.draftE.monVoeu||null:null}} /* 22/12 : ses vœux de la draft des espoirs (la copie publique ne les a pas : avant, la liste s'effaçait à chaque toucher) */
+function vueClub(S,id){const V=vuePour(S,id);return{club:V.teams[id]||null,marche:V.marche,voeuE:V.draftE?V.draftE.monVoeu||null:null,propEch:V.propEch||[],maPrime:((V.primes||[]).find(x=>x.par===id)||{}).cible??null}} /* 24/12 (Juju : « l'échange ne fonctionne pas ») : ses propositions d'échange aussi, la copie publique n'en a aucune : la proposition partait mais personne ne la voyait */ /* 22/12 : ses vœux de la draft des espoirs (la copie publique ne les a pas : avant, la liste s'effaçait à chaque toucher) */
 
 /* ---------- LABO : le vestiaire ----------
    Chacun peut ranger une COPIE de son club (le club continue sa vie dans sa ligue) pour venir avec dans une autre ligue.

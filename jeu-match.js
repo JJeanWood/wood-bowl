@@ -50,7 +50,7 @@ function feuilleDeMatch(brut){
   if(leviersCache.cle===c&&leviersCache.r){const top=leviersCache.r.leviers[0];
     if(top&&top.dv>=.03&&top.app)it('idee',phraseLevier(top),'<button class="discret or" data-act="levier" data-v="0">Appliquer</button>');
     else it('ok','Vos ordres sont déjà les meilleurs.')}
-  else{it('calc','Le stratège cherche votre meilleur réglage…');if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{if(clePronostic()!==c){leviersCache.calcul=false;return}leviersCache={cle:c,r:leviersPronostic(S,S.choix,150),calcul:false};if(vue==='vestiaire'&&sous.vestiaire==='match')rendre()},400)}}
+  else{it('calc','Le stratège cherche votre meilleur réglage…');if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{if(!S||clePronostic()!==c){leviersCache.calcul=false;return}leviersCache={cle:c,r:leviersPronostic(S,S.choix,150),calcul:false};if(vue==='vestiaire'&&sous.vestiaire==='match')rendre()},400)}}
   if(!S.sponsor&&S.saison>=1&&S.offresSponsor&&S.offresSponsor.length)it('conseil','Aucun sponsor : il paie à chaque match, sans rien coûter.','<button class="discret" data-act="vue-club" data-v="'+('caisse')+'">Choisir</button>');
   if(!L.some(x=>x.startsWith('<li class="alerte')))L.unshift('<li class="ok"><span>Équipe complète et en état de jouer.</span></li>');
   {const o=S.objPres;if(o&&o.s===S.saison&&!o.fait){const r=rangDe(S,moiT().id);L.push('<li class="'+(r<=o.rang?'ok':'conseil')+'"><span>Objectif du président : <b>'+esc(o.txt)+'</b> Vous êtes '+r+(r===1?'er':'e')+'.</span></li>')}}
