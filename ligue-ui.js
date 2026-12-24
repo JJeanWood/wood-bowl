@@ -405,6 +405,9 @@ const modeValid=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.eta
 /* LABO (13/12) : une seule validation par journée (mises et composition ensemble) */
 const uneEtapeCli=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{});return modeValid()&&r.uneEtape!==false};
 /* LABO 10/10 : en heure fixe avec départ anticipé, la validation est proposée aussi (facultative : sans elle, l'heure fixe reste la règle) */
+/* 24/12 (Juju) : APPARENCE IMPOSÉE par le commissaire (réglage `themeImpose`, '' = chacun choisit). Elle ne vaut que dans cette ligue,
+   ne touche pas au choix personnel de chacun (gardé dans son téléphone) et tombe dès que le commissaire la retire. `themeActuel()` (jeu-fiche.js) la lit. */
+window.themeLigue=()=>{try{if(!LG.L||!LG.id||!(enClub()||(!S&&ecran==='multi'&&LG.ecran!=='accueil')))return'';const k=regLigue().themeImpose||'';return k&&typeof THEMES!=='undefined'&&THEMES.some(t=>t[0]===k)?k:''}catch(e){return''}};
 const regLigue=()=>{const L=LG.L;return Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{})};
 const anticipeCli=()=>{const r=regLigue();return!modeValid()&&!!r.anticipe&&!(r.rythmeMin>0)};
 const validOuvertCli=()=>modeValid()||anticipeCli();
@@ -993,6 +996,9 @@ function vueRythme(){
   let h='<div class="panneau lg-presets"><b>Rythme de la ligue</b><p class="note" style="margin:4px 0 0">En un toucher :</p><div class="lg-presets-l">'+P.map(([k,t,d])=>'<button class="menu-btn'+(pr===k?' actif':'')+'" data-l="preset" data-v="'+k+'" aria-pressed="'+(pr===k)+'"><b>'+t+(pr===k?' ✓':'')+'</b><small>'+d+'</small></button>').join('')+'</div>'
     +'<p class="note">L\'heure du coup d\'envoi ne change pas ('+(r.heure||21)+' h). Les clubs de l\'ordinateur passent fair-play. Valider reste facultatif en « tranquille » et « normal » : sans validation de tous, l\'heure prévue reste la règle.</p></div>';
   const ouvert=LG.regOuvert!==undefined?LG.regOuvert:L.phase==='inscriptions'; /* avant le départ, tout est déplié */
+  {const imp=(L.reglages||{}).themeImpose||'',noms=(typeof THEMES!=='undefined'?THEMES:[]).map(([k,n])=>[k,n]),nom=(noms.find(t=>t[0]===imp)||[])[1]; /* 24/12 (Juju) : l'apparence imposée à toute la ligue */
+    h+='<div class="panneau lg-theme"><b>Apparence de la ligue</b><label class="lg-mini large">Apparence imposée à tous'+sel('reg:themeImpose',[['','aucune : chacun choisit la sienne']].concat(noms.map(([k,n])=>[k,n+' pour tout le monde'])),imp)+'</label>'
+      +'<p class="note">'+(imp&&nom?'En ce moment, toute la ligue voit le jeu en « '+esc(nom)+' ». Remettez sur « aucune » pour rendre la main : chacun retrouve l\'apparence qu\'il avait choisie.':'Pour une fête : choisissez par exemple « Noël », et tous les amis voient la ligue ainsi dès qu\'ils ouvrent l\'appli. Leur propre choix n\'est pas perdu.')+'</p></div>'}
   h+='<details class="panneau lg-reg"'+(ouvert?' open':'')+'><summary><b>Réglages détaillés</b></summary><span class="lab">Jours de match</span><div class="seg lg-jours">'+JOURS.map((j,i)=>'<button data-l="jour" data-v="'+i+'" aria-pressed="'+r.jours.includes(i)+'">'+j+'</button>').join('')+'</div>'
     +'<label class="lg-mini large">Rythme des matchs'+sel('reg:mode',[['fixe','jours et heure fixes'],['valid','dès que tout le monde a validé']],r.mode||'fixe')+'</label>'
     +(r.mode==='valid'?'<label class="lg-mini large">Délai maximal par étape'+sel('reg:delaiH',[[6,'6 h'],[12,'12 h'],[24,'24 h'],[48,'48 h']],r.delaiH||24)+'</label><label class="lg-mini large">La nuit (23 h à 8 h)'+sel('reg:nuit',[[1,'on attend 8 h'],[0,'on ne s\'arrête pas']],r.nuit===false?0:1)+'</label><p class="note">Chaque étape (mercato, préparation du match) se termine dès que tous les amis ont validé, sinon au bout du délai. Si tout le monde a validé, ça part tout de suite, même la nuit. Les jours et l\'heure ci-dessous ne servent plus.</p>':'')
@@ -1076,7 +1082,7 @@ document.addEventListener('change',ev=>{
   if(c.startsWith('cs:')){LG.cs[c.slice(3)]=v;return}
   if(c==='ech:vers'){LG.ech={vers:Number(v),donne:(LG.ech&&LG.ech.donne)||[],recoit:[],po:(LG.ech&&LG.ech.po)||0};rendre();return}
   if(c==='reg:ia'){faire({action:'reglages',ligue:L.id,reglages:{iaFairplay:v!=='normal',iaDouce:v==='sparring'}});return}
-  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'||k==='anticipe'||k==='marcheQuotidien'?v==='1':k==='mode'||k==='depart'?v:Number(v)}});return}
+  if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'||k==='anticipe'||k==='marcheQuotidien'?v==='1':k==='mode'||k==='depart'||k==='themeImpose'?v:Number(v)}});return}
 });
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.classList&&d.classList.contains('lg-reg'))LG.regOuvert=d.open},true);
 function clubSaisi(){const f=LG.form;return{nom:f.club.trim(),couleur:f.couleur,peuple:f.peuple}}

@@ -304,6 +304,7 @@ function reglagesPropres(src,avantDepart){
   if(r.anticipe!==undefined)o.anticipe=!!r.anticipe;ent('departMinH',0,24); /* LABO 10/10 : départ anticipé */
   if(r.marcheQuotidien!==undefined)o.marcheQuotidien=!!r.marcheQuotidien;ent('jourGM',0,40);ent('joursGM',1,7); /* 18/12 : le grand mercato de mi-saison */
   if(avantDepart&&r.iaDouce!==undefined){o.iaDouce=!!r.iaDouce;if(o.iaDouce)o.iaFairplay=true} /* LABO 10/10 : sparring-partners (fixé à la création) */
+  if(r.themeImpose!==undefined)o.themeImpose=typeof r.themeImpose==='string'&&/^[a-z-]{1,24}$/.test(r.themeImpose)?r.themeImpose:''; /* 24/12 (Juju) : le commissaire peut imposer une apparence à toute la ligue (Noël…) ; '' = chacun choisit */
   if(r.amical!==undefined)o.amical=!!r.amical;
   if(r.decouverte!==undefined)o.decouverte=!!r.decouverte; /* LABO (15/12) : découverte progressive pour les nouveaux joueurs */
   if(r.playoffs!==undefined)o.playoffs=!!r.playoffs; /* LABO : la Semaine du Gourdin (playoffs), activée par défaut */

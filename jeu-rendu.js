@@ -199,7 +199,7 @@ function barreEffectif(){const inter=S.phase==='inter',m=mercatoAlerte();
   const it=[['equipe','👥 Joueurs'],!inter&&ouvertL('entr')?['entr','🏋️ Entraînement',nouveauL('entr')?'★':'']:null,ouvertL('marche')?['marche','🛒 Recruter',m?'!':'']:null].filter(Boolean);
   const cur=vue==='marche'?'marche':sous.vestiaire;
   return'<div class="sous sous-eff" role="tablist">'+it.map(([k,l,b])=>'<button role="tab" '+(k==='marche'?'data-act="vue" data-v="marche"':'data-act="sous" data-v="vestiaire:'+k+'"')+' aria-selected="'+(cur===k)+'">'+l+(b?'<i>'+b+'</i>':'')+'</button>').join('')+'</div>'}
-function rendre0(){cacherBulle();
+function rendre0(){cacherBulle();try{poserTheme()}catch(e){} /* 24/12 : l'apparence suit la ligue (imposée par le commissaire) ou le choix de chacun */
   if(!S){$app.innerHTML=({titre:vueTitre,solo:vueSolo,nouvelle:vueAccueil,multi:vueMulti,reglages:vueReglages}[ecran]||vueTitre)()+(message?vueMessage():'')+(confirmation?vueConfirm():'');return}
   /* en ligue entre amis (S.enLigue), on garde tous les écrans du solo ; ligue-ui.js remplace le marché par les enchères et ajoute un bandeau */
   /* 21/12 (Juju) : pendant le match en direct, RIEN derrière : ni la une de la gazette (la star du match), ni le score, ni le classement, ni la caisse,
