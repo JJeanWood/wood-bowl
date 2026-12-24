@@ -532,7 +532,9 @@ function texteMarcheFerme(){const E=LG.L.etat,j=jourGMCli(),r=regLigue(),nj=r.jo
   return E.phase==='saison'&&(E.jour||0)<j?'Marché commun fermé jusqu\'au <b>grand mercato de mi-saison</b> (après la journée '+j+', '+nj+' jour'+(nj>1?'s':'')+'). D\'ici là : offres privées, chineur, échanges.'
     :'Marché commun fermé jusqu\'à l\'<b>intersaison</b>. D\'ici là : offres privées, chineur, échanges.'}
 /* les échanges entre amis (gestes echPropose / echRepond, ligue.js) */
-function vueEchangesAmis(moi){const E=LG.L.etat,P=E.propEch||[],T=E.teams||[];LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};const f=LG.ech;
+/* 24/12 : les propositions qui me concernent viennent de MA vue (vueClub.propEch) ; la copie publique de la ligue n'en contient aucune */
+function mesEch(){return(LG.vue&&Array.isArray(LG.vue.propEch)?LG.vue.propEch:(LG.L&&LG.L.etat&&LG.L.etat.propEch))||[]}
+function vueEchangesAmis(moi){const E=LG.L.etat,P=mesEch(),T=E.teams||[];LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};const f=LG.ech;
   const amis=T.filter(X=>X.humain&&X.id!==moi.id);if(f.vers===null&&amis.length)f.vers=amis[0].id;const B=T[f.vers];
   const l=x=>x&&x.length?x.map(esc).join(', '):'rien';const poTxt=(e,pourMoi)=>e.po?(e.po>0===(e.de===moi.id)?' + '+Math.abs(e.po)+' po de '+(e.de===moi.id?'votre part':'leur part'):' + '+Math.abs(e.po)+' po de '+(e.de===moi.id?'leur part':'votre part')):'';
   let h='<div class="panneau lg-ech"><b>Échanges entre amis</b><p class="note" style="margin-top:4px">Vos joueurs contre les siens, avec ou sans po ; valable 3 journées '+(typeof qm==='function'?qm('Il accepte ou refuse. Les légendes des copains ne s\'échangent pas.'):'')+(grandCli()?' <b>C\'est le grand mercato : le meilleur moment pour négocier !</b>':'')+'</p></div>';
@@ -553,7 +555,7 @@ function vueMercato(){
   const lot=(LG.vue&&LG.vue.marche)||[],ouvert=!!(E.encheres&&E.encheres.tour)&&lot.length>0;
   const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
   const priv=(moi.gest&&moi.gest.marcheP)||[];
-  const nEch=(E.propEch||[]).filter(e=>e.vers===moi.id).length;
+  const nEch=mesEch().filter(e=>e.vers===moi.id).length;
   let h='<div class="sous lg-merc" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(LG.mercOng!=='prive'&&LG.mercOng!=='ech')+'">'+(grandCli()?'Grand mercato':'Enchères')+'</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(LG.mercOng==='prive')+'">Offres privées'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button><button role="tab" data-l="mercOng" data-v="ech" aria-selected="'+(LG.mercOng==='ech')+'">Échanges'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div>';
   if(LG.mercOng==='prive')return h+vueOffres(moi,priv);
   if(LG.mercOng==='ech')return h+vueEchangesAmis(moi);
@@ -594,6 +596,7 @@ function construireSolo(){
   E.histCal=(E.hist||[]).map(h=>({s:h.s,j:h.j,d:perm(h.d),e:perm(h.e),sc:h.sc})); /* les scores de toutes les journées, dans la numérotation de mon écran */
   if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */
   if(E.classFinal)E.classFinal=E.classFinal.map(perm);
+  if(LG.vue&&LG.vue.maPrime!=null)(E.primes||[]).forEach(x=>{if(x.cible===LG.vue.maPrime)x.par=0}); /* 24/12 : ma prime (avis de recherche) vient de ma vue : la copie publique ne dit pas qui l'a posée */
   if(E.draftE){E.draftE.ordre=(E.draftE.ordre||[]).map(perm);(E.draftE.faits||[]).forEach(f=>{f.club=perm(f.club)});E.draftE.listes={};if(LG.vue&&LG.vue.voeuE!==undefined)E.draftE.monVoeu=LG.vue.voeuE;if(E.draftE.monVoeu)E.draftE.listes[0]=E.draftE.monVoeu} /* 18/12 : la draft des espoirs, dans ma numérotation */
   if(E.bonnet&&E.bonnet.club!=null)E.bonnet=Object.assign({},E.bonnet,{club:perm(E.bonnet.club)}); /* LABO 10/10 (t2) : le bonnet d'âne au classement de Mon club */
   /* LABO (13/12, lot 4) : déclarations et pactes, dans la numérotation de mon écran */
@@ -735,7 +738,7 @@ window.LigueSolo={
     else if(k==='lg-guide'){h=vueGuideLigue();marquerGuide()}
     return'<section class="bloc lg lg-club">'+h+'</section>'},
   mercatoOuvert(){try{const E=LG.L&&LG.L.etat,moi=monEquipe();if(!E||!moi)return false;const lot=(LG.vue&&LG.vue.marche)||[];
-    return(!!(E.encheres&&E.encheres.tour)&&lot.length>0)||(E.propEch||[]).some(e=>e.vers===moi.id)}catch(e){return false}},
+    return(!!(E.encheres&&E.encheres.tour)&&lot.length>0)||mesEch().some(e=>e.vers===moi.id)}catch(e){return false}},
   /* LABO (13/12, lot 4) : un geste de gestion venu des écrans du solo (paris, pronostics, déclarations, pactes, vote, bilan) */
   geste(g,apres){geste(g,apres)},
   reelId(id){const m=monEquipe(),k=m?m.id:0;return id===k?0:id===0?k:id},
@@ -1140,7 +1143,7 @@ document.addEventListener('click',ev=>{
     case'mercOng':LG.mercOng=v;LG.lgOuvert=null;break;
     case'echDonne':case'echRecoit':{const f=LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0},k=a==='echDonne'?'donne':'recoit';if(f[k].includes(id))f[k]=f[k].filter(x=>x!==id);else if(f[k].length<3)f[k].push(id);break}
     case'echEnvoyer':{const f=LG.ech;if(!f)break;geste({k:'echPropose',vers:f.vers,donne:f.donne,recoit:f.recoit,po:f.po},(r,ok)=>{if(ok){LG.ech={vers:f.vers,donne:[],recoit:[],po:0};Son.jouer('carte');informer('Échange',esc(r.msg||'Proposition envoyée.'))}});break}
-    case'echRep':{const e=((L.etat&&L.etat.propEch)||[]).find(x=>x.id===b.dataset.id);if(!e)break;
+    case'echRep':{const e=mesEch().find(x=>x.id===b.dataset.id);if(!e)break;
       if(v==='oui')demander('Accepter l\'échange ?','Vous recevez '+(e.noms.donne.length?e.noms.donne.map(esc).join(', '):'aucun joueur')+' contre '+(e.noms.recoit.length?e.noms.recoit.map(esc).join(', '):'aucun joueur')+(e.po?(e.po>0?' et '+e.po+' po de leur part':' et vous payez '+(-e.po)+' po'):'')+'. C\'est définitif.','Conclure',()=>geste({k:'echRepond',id:e.id,oui:true},(r,ok)=>{if(ok){Son.jouer('fanfare');informer('Échange conclu',esc(r.msg||''))}}));
       else geste({k:'echRepond',id:e.id,oui:false,annule:v==='annule'});break}
     case'lgOuvrir':LG.lgOuvert=id;break;
