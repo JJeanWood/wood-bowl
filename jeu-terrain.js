@@ -13,7 +13,7 @@ const MATCH_TERRAIN=true;
 const ENTR_ATELIERS=true;
 const tUI={adv:null,h:0};
 const TR_FEN=['plan','compo','ordres','pre']; /* les étapes de l'ancien écran qui s'ouvrent ici en fenêtre (même action « etape ») */
-const TR_MIN=350,TR_MAX=500;
+const TR_MIN=336,TR_MAX=500;
 /* l'ancien écran reste pour le premier match guidé (ses trois gestes visent les étapes) et pour la visite guidée */
 function terrainActif(){if(!MATCH_TERRAIN||!S||S.phase!=='saison'||S.fini)return false;
   if(typeof tuto!=='undefined'&&tuto>=0)return false;
@@ -57,14 +57,22 @@ function trBancHTML(moi){const Z=zonesMini(moi),abs=Z.absents.filter(p=>!p.titul
   return'<section class="tr-banc" aria-label="Le banc"><span class="tr-bt">Le banc</span><div class="tr-br">'+(L.length?L.join(''):'<p class="tr-bvide">Personne sur le banc.</p>')+'</div>'
     +'<button class="tr-compo" data-act="etape" data-v="compo" aria-label="Toute la composition : terrain, banc et réserve">Toute la compo<i>›</i></button></section>'}
 /* la ligne sous le banc : seulement quand il y a quelque chose à dire (un joueur pris, une équipe incomplète, un point à régler) */
-function trLigneCompo(moi){
+function trLigneCompo(moi,msg0){
   if(mcSel){const p=moi.joueurs.find(x=>x.id===mcSel.id);if(p)return'<p class="tr-info"><span><b>'+trPrenom(p)+'</b> est '+(p.sexe==='f'?'prise':'pris')+' : touchez un titulaire pour les échanger.</span> <button class="lien" data-act="fiche" data-id="'+p.id+'">Sa fiche</button></p>'}
-  const msg=compoMsg;compoMsg='';
+  /* le mot de la composition (« Équipe complétée… ») reste quelques secondes : un second rendu, juste après, ne l'efface pas */
+  if(compoMsg||msg0){tUI.msg={t:compoMsg||msg0,fin:Date.now()+6000};compoMsg=''}
+  const msg=tUI.msg&&Date.now()<tUI.msg.fin?tUI.msg.t:'';
   const aj=aCompleter(moi);
   if(aj)return'<p class="tr-info al"><span>Il manque '+pl(Math.round(NB_TIT-places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))),'titulaire')+'.</span> <button class="lien" data-act="completer">Compléter comme le coach</button></p>';
   const AL=feuilleDeMatch(true).filter(x=>x.startsWith('<li class="alerte'));
   if(AL.length)return'<p class="tr-info al"><button class="lien" data-act="etape" data-v="compo">'+pl(AL.length,'point à régler','points à régler')+' dans la composition ›</button></p>';
   return msg?'<p class="tr-info">'+msg+'</p>':''}
+/* la ligne du courrier, en version mince, seulement quand elle a quelque chose à dire (une décision à prendre, une nouvelle de la semaine) ;
+   sinon le courrier s'ouvre par l'enveloppe de l'en-tête */
+function trLigneCourrier(){try{const I=courrierItems(),n=courrierCompte(I);
+  const sem=I.filter(x=>x.zone==='semaine'&&x.court&&!/^(fait|conseil):/.test(x.k)),vu=new Set(),P=[];sem.forEach(x=>{if(!vu.has(x.court)){vu.add(x.court);P.push(x.court)}});
+  if(!n&&!P.length)return'';const t=(n?pl(n,'chose à décider','choses à décider'):'')+(n&&P.length?' · ':'')+P.slice(0,3).join(' · ');
+  return'<button class="cr-ligne tr-cr'+(n?' action':'')+'" data-act="boite" aria-label="Ouvrir le courrier ('+(n?pl(n,'chose à décider','choses à décider'):'rien à décider')+')"><img src="img/guide_barnabus.jpg" alt="" width="26" height="26"><span class="cr-t">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span><span class="cr-ouvrir">›</span></button>'}catch(e){return''}}
 function trChancesHTML(){let h='';try{h=orbChances()}catch(e){}return h?'<button class="tr-ch" data-act="prono" aria-label="Vos chances : voir le détail">'+h.replace('role="img" ','')+'</button>':''}
 /* ce qui ne se présente qu'au premier jour d'une saison (et prend de la place) : une ligne dorée au-dessus du terrain, le détail en fenêtre */
 function trAvantVoir(){const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),L=[];
@@ -73,7 +81,7 @@ function trAvantVoir(){const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour|
   try{const o=blocOffresClub();if(o)L.push(['les offres de sponsors',o])}catch(e){}
   return L}
 function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes(mUI.etape))mUI.etape=null} /* on sort du match guidé : son étape ouverte ne devient pas une fenêtre */
-  const moi=moiT(),c=S.choix,{adv,dom}=prochainMatch(S),rang=rangDe(S,adv.id),ami=amicalAVenir(S);
+  const msg0=compoMsg,moi=moiT(),c=S.choix,{adv,dom}=prochainMatch(S),rang=rangDe(S,adv.id),ami=amicalAVenir(S);
   const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0);
   /* ce qui n'arrive que de temps en temps reste au-dessus du terrain, comme avant : présentation d'une nouveauté,
      alertes du vestiaire (équipe incomplète, prêt d'urgence…) ; la mission, la philosophie et les sponsors du premier jour passent en fenêtre */
@@ -90,7 +98,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
     else{const q=M.find(z=>z.id===x.id);if(q&&!etq[q.id])etq[q.id]=['garde','protégé'+(q.sexe==='f'?'e':'')+' par '+trPrenom(M[i])]}});
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
-  h+='<div class="tr-ecran"><section class="tr-terrain" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
+  h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
     +'<button class="tr-tete" data-act="mAff" aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+'<small class="tr-rg">'+rang+(rang===1?'er':'e')+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small><span class="tr-eux">'+esc(eux)+'</span><i class="tr-chev">›</i></button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/>'+lignes.map(([a,b])=>'<line class="tr-vise" x1="'+a.x.toFixed(1)+'%" y1="'+a.y+'%" x2="'+b.x.toFixed(1)+'%" y2="'+b.y+'%"/>').join('')+'</svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id})).join('')
@@ -99,7 +107,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
     +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id])).join('')
     +(M.length?'':'<p class="tr-vide">Aucun titulaire : touchez « Toute la compo ».</p>')
     +'</section>'
-    +trBancHTML(moi)+trLigneCompo(moi);
+    +trBancHTML(moi)+trLigneCompo(moi,msg0);
   {const cc=(()=>{try{return conseilCoach()}catch(e){return{}}})(),autre=cc&&cc.src&&cc.consigne!==c.consigne;
     h+='<section class="tr-cons m-cons" aria-label="Consigne"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+trMaj(k)+(autre&&cc.consigne===k?'<i class="tr-etoile" aria-label="conseillé">★</i>':'')+'</button>').join('')+'</div>'
       +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'L\'éclaireur')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,''))+'</section>'}
@@ -126,7 +134,7 @@ function trFenAdv(moi,adv,p){const c=S.choix,ord=ouvert('ordres'),tit=onzeDe(moi
   return'<div class="voile haut tr-voile" data-act="trVoile"><div class="fiche tr-fa" role="dialog" aria-label="Joueur adverse : '+esc(p.nom)+'"><button class="fermer-x" data-act="trFermer" aria-label="Fermer">×</button>'+h+'<div class="actions"><button class="discret" data-act="trFiche" data-id="'+p.id+'">Voir sa fiche ›</button></div></div></div>'}
 function vueTerrainFen(){
   if(!S||!MATCH_TERRAIN)return'';
-  if(!trSurMatch()){tUI.adv=null;return''}
+  if(!trSurMatch()){tUI.adv=null;if(terrainActif()){if(TR_FEN.includes(mUI.etape))mUI.etape=null;mUI.aff=false}return''} /* on quitte l'onglet Match : ses fenêtres se referment */
   const moi=moiT(),c=S.choix,r=S.rapport,pm=prochainMatch(S),adv=pm.adv;
   if(tUI.adv!=null){const p=adv.joueurs.find(x=>x.id===tUI.adv);if(p)return trFenAdv(moi,adv,p);tUI.adv=null}
   if(mUI.etape==='plan')return trFeuille('tr-fen-plan','Le plan de jeu',(PLATEAU_ORBITES?'':'<p class="m-et-aide"><button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button>'+(ouvert('sig')?' · <button class="lien petit" data-act="carnet">album '+esc(compteAlbum(moi).split(' · ')[0])+'</button>':'')+'</p>')+planDeJeu(moi,c,r));

@@ -168,14 +168,19 @@ async def main():
             await pg.evaluate("document.querySelectorAll('details.feuille').forEach(d=>d.open=true)")
             await pg.locator(sel).first.click(); await pg.wait_for_timeout(500)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(700); t = (await txt()).lower()
-        verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
+        verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances, .tr-ch').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
         verifier(await pg.locator('[data-act="jouer"]').count() == 0 and 'coup d\'envoi' in t, 'le bouton « Jouer la journée » est remplacé par l\'heure du match')
         verifier(await pg.evaluate("__B.ordres.length") == 1, 'ouvrir son club vaut présence : des ordres sont déposés')
         # 18/12 (ergonomie, étape 2) : l'écran du match en 4 étapes repliables, une seule ouverte à la fois
-        verifier(await pg.locator('.m-etape[data-e]').count() >= 3 and await pg.locator('.m-etape.ouverte').count() == 0, 'match en étapes repliables (%d), toutes fermées au départ' % await pg.locator('.m-etape[data-e]').count())
-        await clic('[data-act="etape"][data-v="cons"]'); await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]')
-        verifier('Brutal' in await pg.locator('.m-etape[data-e="cons"] .m-et-v').inner_text(), 'la ligne de l\'étape ④ résume la consigne choisie')
-        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.m-etape.ouverte').count() == 1 and await pg.locator('.m-etape[data-e="plan"] .orbites .orb-n').count() >= 6, 'plan de jeu : le plan en orbites dans son étape (une seule étape ouverte)'); await trouver_et_cliquer('.orbites .orb-n[data-v="mur"]')  # 25/12 : maquette 40
+        # 25/12 (le terrain) : l'écran du match en un écran ; la consigne dessus, le plan en orbites derrière le médaillon (l'ancien écran en étapes : test_simplification, interrupteur levé)
+        for _ in range(4):
+            x = await pg.query_selector('.vue [data-act="decOk"], .vue .bulle-barn .discret.or')
+            if not x: break
+            await x.click(); await pg.wait_for_timeout(200)
+        verifier(await pg.locator('.tr-terrain').count() == 1 and await pg.locator('.tr-fen').count() == 0 and await pg.locator('.tr-adv').count() >= 4, 'match : le terrain, aucune fenêtre ouverte au départ (%d adversaires)' % await pg.locator('.tr-adv').count())
+        await trouver_et_cliquer('.tr-cons [data-act="consigne"][data-v="brutal"]')
+        verifier(await pg.locator('.tr-cons [data-v="brutal"][aria-pressed="true"]').count() == 1, 'la consigne choisie est allumée sur le terrain')
+        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.tr-fen').count() == 1 and await pg.locator('.tr-fen-plan .orbites .orb-n').count() >= 6, 'plan de jeu : le médaillon ouvre le plan en orbites (une seule fenêtre)'); await trouver_et_cliquer('.orbites .orb-n[data-v="mur"]'); await clic('[data-act="trFermer"]')  # 25/12 : maquette 40
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
@@ -369,7 +374,7 @@ async def main():
             await clic('.sommaire [data-act="pageG"][data-v="%d"]' % k)
         verifier(n >= 4, 'toutes les pages de la gazette se feuillettent (%d pages)' % n)
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
-        await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances').count() == 1, 'vestiaire de la journée suivante')
+        await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances, .tr-ch').count() == 1, 'vestiaire de la journée suivante')
         await clic('nav [data-v="effectif"]'); await clic('.sous-eff [data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
         # LABO 10/10 (t3) : écrans de mon club en ligue (équipe, match), plan d'un ami « tenu secret », réglage du président transmis au serveur
         await pg.screenshot(path=SORTIE + '/ecran_lg_equipe.png', full_page=True)

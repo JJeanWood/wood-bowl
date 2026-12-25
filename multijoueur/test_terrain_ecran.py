@@ -238,7 +238,7 @@ async def ligue(b, port):
     verifier((await pg.evaluate(ORDRES)).get('tactique') == await pg.evaluate("S.choix.tactique"), 'ligue : le plan choisi dans la fenêtre part au serveur')
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(300)
     if await pg.locator('.tr-banc .tr-g').count():
-        idB = await pg.evaluate("+document.querySelector('.tr-banc .tr-g').dataset.id"); idT = await pg.evaluate("+document.querySelectorAll('.tr-moi')[3].dataset.id")
+        idB = await pg.evaluate("+document.querySelector('.tr-banc .tr-g').dataset.id"); idT = await pg.evaluate("+[...document.querySelectorAll('.tr-moi')].filter(e=>!e.querySelector('.etq'))[0].dataset.id")
         await pg.locator('.tr-banc .tr-g').first.click(); await pg.wait_for_timeout(250); await pg.locator('.tr-moi[data-id="%d"]' % idT).click(); await pg.wait_for_timeout(800)
         verifier(await pg.evaluate("onzeDe(moiT()).tit.some(p=>p.id===%d)" % idB), 'ligue : échange banc / titulaire au toucher')
         o = await pg.evaluate(ORDRES); print('  ordres envoyés (clés) :', sorted(o.keys()))
