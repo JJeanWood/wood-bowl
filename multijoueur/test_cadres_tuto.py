@@ -33,15 +33,25 @@ async def main():
         if vus<8: ko.append('trop peu d\'étapes vérifiées (%d)'%vus)
         await pg.evaluate("()=>tutoAller(-1)");await pg.wait_for_timeout(200)
         if await pg.locator('.tuto-halo, .tuto-bulle, .tuto-voile').count(): ko.append('visite pas refermée')
-        # 2) le premier match guidé : le cadre de la roue suit
-        await pg.evaluate("()=>{S.guide={e:0};delete S.intro;vue='vestiaire';sous.vestiaire='match';rendre()}");await pg.wait_for_timeout(500)
-        for e,cible in ((0,'.orbites'),(1,'.m-cons .seg')):
-            await pg.evaluate("e=>{S.guide={e:e};mUI.etape=e?'cons':'plan';rendre()}",e);await pg.wait_for_timeout(500)
+        # 2) le premier match guidé (sur le terrain) : le cadre de chaque geste suit sa cible (défilement dans une fenêtre trop basse, puis changement de taille)
+        UNION="""([sel,m])=>{let R=null;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<=0||r.height<=0)return;R=R?[Math.min(R[0],r.left),Math.min(R[1],r.top)]:[r.left,r.top]});const c=document.querySelector('.guide1-halo');if(!R||!c||c.style.display==='none')return null;const b=c.getBoundingClientRect();return[Math.round(b.top+m-R[1]),Math.round(b.left+m-R[0]),Math.round(R[1])]}"""
+        await pg.evaluate("()=>{S.guide={e:0,v:2};delete S.intro;vue='vestiaire';sous.vestiaire='match';rendre()}");await pg.wait_for_timeout(500)
+        await pg.set_viewport_size({'width':390,'height':640});await pg.wait_for_timeout(400)   # écran bas : la page défile
+        for e in range(4):
+            await pg.evaluate("e=>{S.guide={e:e,v:2};mUI.etape=null;rendre()}",e);await pg.wait_for_timeout(500)
+            cible=await pg.evaluate("()=>(guideActif()||{}).cible||null")
+            if not cible: ko.append('guidé geste %d : pas de guide'%(e+1));continue
             for d in (120,-70):
                 await pg.mouse.wheel(0,d);await pg.wait_for_timeout(220)
-                ap=await pg.evaluate("([s,h,m])=>("+ECART+")(s,h,m)",[cible,'.guide1-halo',5])
+                ap=await pg.evaluate(UNION,[cible,5])
                 if ap is None: ko.append('guidé geste %d : pas de cadre'%(e+1))
-                elif abs(ap[0])>3 or abs(ap[1])>3: ko.append('guidé geste %d : cadre décalé de %s'%(e+1,ap))
+                elif abs(ap[0])>3 or abs(ap[1])>3: ko.append('guidé geste %d (%s) : cadre décalé de %s'%(e+1,cible,ap))
+            for taille in ((360,740),(412,844),(390,844)):
+                await pg.set_viewport_size({'width':taille[0],'height':taille[1]});await pg.wait_for_timeout(450)
+                ap=await pg.evaluate(UNION,[cible,5])
+                if ap is None or abs(ap[0])>3 or abs(ap[1])>3: ko.append('guidé geste %d : cadre décalé de %s après changement de taille %s'%(e+1,ap,taille))
+            await pg.set_viewport_size({'width':390,'height':640});await pg.wait_for_timeout(300)
+        await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(300)
         # 3) après le didacticiel : plus aucun cadre, la page défile et les boutons répondent
         r=await pg.evaluate("""async()=>{delete S.guide;rendre();await new Promise(r=>setTimeout(r,200));window.scrollTo(0,0);const y0=scrollY;window.scrollBy(0,300);await new Promise(r=>setTimeout(r,150));
           const defile=scrollY>y0||document.documentElement.scrollHeight<=innerHeight+1; /* 25/12 : le terrain tient dans l'écran, il n'y a alors rien à faire défiler */const b=document.querySelector('.onglets [data-v="club"], nav [data-v="club"]');if(b)b.click();await new Promise(r=>setTimeout(r,200));
