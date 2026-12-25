@@ -35,7 +35,7 @@ async def main():
         if await pg.locator('.tuto-halo, .tuto-bulle, .tuto-voile').count(): ko.append('visite pas refermée')
         # 2) le premier match guidé : le cadre de la roue suit
         await pg.evaluate("()=>{S.guide={e:0};delete S.intro;vue='vestiaire';sous.vestiaire='match';rendre()}");await pg.wait_for_timeout(500)
-        for e,cible in ((0,'.m-roue'),(1,'.m-cons .seg')):
+        for e,cible in ((0,'.orbites'),(1,'.m-cons .seg')):
             await pg.evaluate("e=>{S.guide={e:e};mUI.etape=e?'cons':'plan';rendre()}",e);await pg.wait_for_timeout(500)
             for d in (120,-70):
                 await pg.mouse.wheel(0,d);await pg.wait_for_timeout(220)

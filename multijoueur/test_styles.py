@@ -4,7 +4,7 @@
 import asyncio, http.server, functools, threading, socket, os, sys
 from playwright.async_api import async_playwright
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lever_pauses import lever  # 25/12 : les évolutions sont en pause, ce test lève l'interrupteur
+from lever_pauses import lever, ancien_plateau  # 25/12 : les évolutions sont en pause, ce test lève l'interrupteur
 RACINE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),'..'))
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},has_touch=True)
         pg.on('pageerror',lambda e:errs.append(str(e)[:300]))
-        await lever(pg,RACINE)
+        await lever(pg,RACINE);await ancien_plateau(pg,RACINE)  # la carte d'évolution est testée sur l'ancien plateau
         await pg.goto('http://127.0.0.1:%d/index.html'%port);await pg.wait_for_timeout(1200)
         await pg.evaluate("()=>{localStorage.setItem('wb-tuto','fini');R=graine(5);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}const st=S.teams[0].strat;st.xp.mur=pctVersXp(46);st.xp.sol=pctVersXp(87);st.xpPlan={mur:pctVersXp(46),sol:pctVersXp(87)};st.spe={sol:['rouleau']};S.teams[0].or=200;sauver();vue='vestiaire';sous.vestiaire='match';rendre()}")
         await pg.wait_for_timeout(300)

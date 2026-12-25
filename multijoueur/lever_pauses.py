@@ -8,3 +8,9 @@ async def lever(pg, racine, evo=True, con=True):
     src2 = re.sub(r'const EVOLUTIONS_EN_PAUSE=(\w+),CONNAISSANCE_EN_PAUSE=(\w+);', r, src)
     async def h(route): await route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=src2)
     await pg.route('**/moteur.js*', h)
+
+# 25/12 : l'ancien plateau (roue + main de disques) reste dans le code derrière PLATEAU_ORBITES=false : ses tests le rallument ainsi.  await ancien_plateau(pg, racine)  AVANT pg.goto
+async def ancien_plateau(pg, racine):
+    src = open(os.path.join(racine, 'jeu-plateau.js'), encoding='utf-8').read().replace('const PLATEAU_ORBITES=true;', 'const PLATEAU_ORBITES=false;')
+    async def h(route): await route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=src)
+    await pg.route('**/jeu-plateau.js*', h)

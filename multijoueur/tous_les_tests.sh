@@ -11,7 +11,8 @@ for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserv
 run bascule node multijoueur/test_bascule.js "$F"
 run espoirs_rattrapage node multijoueur/test_espoirs_rattrapage.js "$F" # 22/12
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer,orage,forge # 21/12 : les 4 thèmes du Labo, chaque article du courrier
-run plateau python3 multijoueur/test_plateau.py .
+run plateau python3 multijoueur/test_plateau.py . # 25/12 : le plan en orbites (maquette 40), solo et ligue
+run plateau_disques python3 multijoueur/test_plateau_disques.py . # l'ancien dessin (roue + main de disques), gardé derrière PLATEAU_ORBITES=false
 run styles python3 multijoueur/test_styles.py .
 run nouveautes python3 multijoueur/test_nouveautes.py . # 21/12 (lisibilité) : une nouveauté par match
 run bienvenue python3 multijoueur/test_bienvenue.py . # 23/12 : la bienvenue du solo (4 cartes avant le premier geste guidé)

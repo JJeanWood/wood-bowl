@@ -1,4 +1,8 @@
 'use strict';
+/* 25/12 (Juju, maquette n° 40 « L'essentiel ») : l'écran des plans en ORBITES (orbitesPlan, plus bas) remplace la roue et la main de disques.
+   À false, l'ancien plateau (roueMatch + plateauStrat) revient tel quel. Seul le DESSIN change : plans permis (tacDispo), liens (liensDe), variantes ouvertes
+   (varianteOuverte), préréglages, pause (blocPause), consignes permanentes et envoi des ordres restent les mêmes fonctions. */
+const PLATEAU_ORBITES=true;
 /* ================= Avis de décès ================= */
 let deuil=null;
 const ilElle=(d,M)=>d.sexe==='f'?(M?'Elle':'elle'):(M?'Il':'il');
@@ -216,7 +220,7 @@ function cartesPlans(){const moi=S&&moiT();if(!moi)return'';const J=new Set(sigs
   const rang=f=>{const sig=SCHEMA_IDS.filter(k=>FAMILLE[k]===f);return'<div class="plan-carte" style="border-color:'+COUL[f].c+'"><div class="pc-t"><b>'+pastC(f)+' '+esc(TACTIQUES[f].nom)+'</b><small>'+liensCourt(f,false)+'</small></div>'
     +'<p class="pc-sig">Signatures de cette couleur : '+sig.map(nomSig).join(', ')+'</p></div>'};
   const joker=k=>'<div class="plan-carte"><div class="pc-t"><b><span class="past-c neutre">'+(k==='equilibre'?'neutre':'neutre · variante')+'</span> '+(k==='equilibre'?esc(TACTIQUES[k].nom):nomSig(k))+'</b><small>'+liensCourt(k,false)+'</small></div></div>';
-  return roueStatique()+'<p class="note" style="margin:0 0 6px">Deux règles, de même force : <b>le tour</b> (chaque couleur bat la suivante) et <b>l\'étoile</b> (chaque couleur bat aussi celle d\'après, en pointillés). Chaque couleur bat donc deux couleurs et en craint deux : vert bat bleu et rouge, bleu bat rouge et jaune, rouge bat jaune et gris, jaune bat gris et vert, gris bat vert et bleu. Une signature a la couleur d\'un plan de base. Celui qui contre gagne +'+PCT_CONTRE+' % en attaque et en défense.</p>'
+  return(PLATEAU_ORBITES&&ouvert('sig')?'<p class="note" style="margin:0 0 8px"><button class="lien" data-act="carnet">L\'album des signatures ('+esc(compteAlbum(moi).split(' · ')[0])+') ›</button></p>':'')+roueStatique()+'<p class="note" style="margin:0 0 6px">Deux règles, de même force : <b>le tour</b> (chaque couleur bat la suivante) et <b>l\'étoile</b> (chaque couleur bat aussi celle d\'après, en pointillés). Chaque couleur bat donc deux couleurs et en craint deux : vert bat bleu et rouge, bleu bat rouge et jaune, rouge bat jaune et gris, jaune bat gris et vert, gris bat vert et bleu. Une signature a la couleur d\'un plan de base. Celui qui contre gagne +'+PCT_CONTRE+' % en attaque et en défense.</p>'
     +ROUE5.map(rang).join('')
     +'<p class="note" style="margin:6px 0 4px">La famille neutre, hors de la roue, avec des liens plus légers (+'+Math.round(PCT_CONTRE*JOKER_K)+' % seulement). La Lecture et le Chaos sont des variantes de l\'Équilibré : elles s\'ouvrent quand il atteint le palier Maîtrisée, mais gardent leurs propres liens :</p>'+['equilibre','chaos','lecture'].map(joker).join('')
     +'<p class="note" style="margin:6px 0 0">En jaune : les signatures que vos titulaires permettent ce soir. « ? » : pas encore découverte.'+(TROISQ_EN_PAUSE?'':' Un trois-quarts ne compte pour aucune condition de poste.')+'</p>'}
@@ -449,3 +453,61 @@ function lierNomsGazette(){const art=document.querySelector('article.gazette');i
   L.forEach(t=>{const v=t.nodeValue;re.lastIndex=0;if(!re.test(v))return;re.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
     while((m=re.exec(v))){if(m.index>i)f.appendChild(document.createTextNode(v.slice(i,m.index)));const id=noms.get(m[1]);const b=document.createElement('button');b.className='nom-danger';b.dataset.act='fiche';b.dataset.id=id; /* 21/12 (Juju : « un joueur mène à sa fiche ») : la fiche, où l'on note aussi sa dangerosité */b.textContent=m[1];const n=dangerDe(id);if(n){const c=document.createElement('span');c.className='cranes';c.innerHTML=' '+svg('crane').repeat(n);b.appendChild(c)}f.appendChild(b);i=m.index+m[1].length}
     if(i<v.length)f.appendChild(document.createTextNode(v.slice(i)));t.parentNode.replaceChild(f,t)})}
+/* ================= 25/12 (Juju, maquette n° 40 « L'essentiel ») : LE PLAN EN ORBITES =================
+   Au centre, le plan du coup d'envoi (grand médaillon, anneau doré, halo de sa couleur, nom, jauge de maîtrise sans chiffre, repère « N variantes »).
+   Orbite intérieure (cercle vert) : les plans qu'il BAT. Orbite extérieure (cercle rouge pointillé) : en haut ceux qui le BATTENT, en bas ceux qui n'ont
+   aucun lien avec lui (estompés, anneau gris). Toucher un médaillon le choisit : il passe au centre. Toucher le centre ouvre le volet de sa famille (variantes).
+   Trois morceaux séparés, pour pouvoir changer le dessin ou y ajouter une couche (ex. le rayon vers le plan habituel de l'adversaire, maquette 36) :
+   orbitesDonnees (qui est où, sans HTML), orbitesCadre (le dessin du cadre), orbitesPlan (cadre + volet + phrase + lien). */
+const ORB={w:356,h:480,cx:178,cy:236,rIn:118,rOut:176,
+  haut:{1:[-90],2:[-134,-46],3:[-138,-90,-42],4:[-139,-106,-74,-41]},              /* ceux qui le battent : arc du haut de l'orbite extérieure */
+  bas:{1:[90],2:[125,55],3:[138,90,42],4:[139,106,74,41],5:[139,115,90,65,41]},   /* sans lien : arc du bas de l'orbite extérieure */
+  dedans:{1:[180],2:[146,34],3:[150,90,30]},                                        /* ceux qu'il bat : orbite intérieure */
+  tour:{5:[-130,-50,40,90,140]}};                                                   /* aucun lien du tout (Équilibré au centre) : tout autour */
+const ORB_BASE=ROUE5.concat(['equilibre']);
+/* la famille d'un plan pour le volet : son sommet de la roue, ou « centre » (Équilibré, Lecture, Chaos et les signatures neutres) */
+function orbitesDonnees(cur,L){const moi=moiT(),t=teintePlan(cur),o=liensDe(t),V=o.b.concat(o.bh),B=o.c.concat(o.ch),fam=FAM_K(cur);
+  const autres=ORB_BASE.filter(k=>k!==cur&&k!==(fam!=='centre'?fam:cur));
+  const bat=autres.filter(k=>V.includes(k)),craint=autres.filter(k=>B.includes(k)&&!bat.includes(k)),neutre=autres.filter(k=>!bat.includes(k)&&!craint.includes(k));
+  const pt=(a,r)=>[ORB.cx+r*Math.cos(a*Math.PI/180),ORB.cy+r*Math.sin(a*Math.PI/180)],N=[];
+  const pose=(liste,angles,r,rel)=>liste.forEach((k,i)=>{const a=angles[Math.min(i,angles.length-1)],p=pt(a,r);N.push({k,rel,x:p[0],y:p[1],ok:L.includes(k)})});
+  if(!bat.length&&!craint.length)pose(neutre,ORB.tour[neutre.length]||ORB.bas[Math.min(5,neutre.length)]||[90],ORB.rOut,'neutre');
+  else{pose(craint,ORB.haut[Math.min(4,craint.length)]||[-90],ORB.rOut,'craint');pose(bat,ORB.dedans[Math.min(3,bat.length)]||[90],ORB.rIn,'bat');pose(neutre,ORB.bas[Math.min(5,neutre.length)]||[90],ORB.rOut,'neutre')}
+  /* le volet de la famille : le plan de base, les signatures jouables ce soir, puis les variantes pas encore jouables (avec ce qui leur manque) */
+  const carnet=((moi.strat||{}).carnet||[]);
+  const verr=(VARIANTES_K.on?Object.keys(FAMILLE_V).filter(k=>SCHEMAS[k]).concat(carnet.filter(k=>SCHEMAS[k]&&!FAMILLE_V[k])):carnet.filter(k=>SCHEMAS[k])).filter(k=>TACTIQUES[k]&&!L.includes(k)&&nvxOuvert('variantes')&&FAM_K(k)===fam);
+  const jou=L.filter(k=>FAM_K(k)===fam);jou.sort((a,b)=>(!!SCHEMAS[a])-(!!SCHEMAS[b]));
+  const volet=jou.map(k=>({k,ok:true})).concat(verr.map(k=>{const vo=varianteOuverte(moi,k);return{k,ok:false,why:vo?(preuveSig(k,onzeDe(moi).tit).filter(x=>!x[0]).map(x=>x[1]).join(', ')||(TACTIQUES[k].cond||'')):'s\'ouvre au palier Maîtrisée '+ART_DE[FAMILLE_V[k]]}}));
+  return{cur,fam,noeuds:N,bat:V,craint:B,volet,nVar:volet.filter(x=>x.k!==cur).length}}
+const orbPct=(v,tot)=>Math.round(v/tot*1e4)/100+'%';
+function orbNoeud(k,rel,x,y,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k],C=couleurDisque(k),centre=rel==='centre';
+  const dit=centre?'votre plan'+(o.nVar?' (toucher pour '+(o.nVar>1?'ses '+o.nVar+' variantes':'sa variante')+')':''):rel==='bat'?'vous le battez':rel==='craint'?'il vous bat':'aucun lien';
+  return'<button class="orb-n k-'+rel+(o.ko?' ko':'')+'" data-act="orbite" data-v="'+k+'" style="left:'+orbPct(x,ORB.w)+';top:'+orbPct(y,ORB.h)+';--dc:'+C.c+';--df:'+C.f+'"'+(centre?' aria-pressed="true" aria-expanded="'+!!mUI.orbV+'"':'')+(o.ko?' disabled':'')+' aria-label="'+esc(t.nom)+' : '+dit+'">'
+    +'<span class="orb-m">'+embDisque(k,centre?70:34)+'</span><span class="orb-l">'+esc(centre?(t.court||t.nom):nomCourt(k))+(centre?jaugeMait(maitPct(moiT(),k))+(o.nVar?'<i class="orb-var">'+pl(o.nVar,'variante')+' ›</i>':''):'')+'</span></button>'}
+/* le DESSIN du cadre (rien d'autre dedans) ; une couche de plus (rayon vers l'adversaire…) s'ajouterait ici, dans le <svg>, à partir des mêmes données */
+function orbitesCadre(D){
+  return'<div class="orbites" data-orbites data-plan="'+D.cur+'"><svg class="orb-svg" aria-hidden="true" viewBox="0 0 '+ORB.w+' '+ORB.h+'" fill="none"><circle class="orb-c-bat" cx="'+ORB.cx+'" cy="'+ORB.cy+'" r="'+ORB.rIn+'"/><circle class="orb-c-craint" cx="'+ORB.cx+'" cy="'+ORB.cy+'" r="'+ORB.rOut+'"/></svg>'
+    +D.noeuds.map(n=>orbNoeud(n.k,n.rel,n.x,n.y,{ko:!n.ok})).join('')+orbNoeud(D.cur,'centre',ORB.cx,ORB.cy,{nVar:D.nVar})+'</div>'}
+/* la phrase sous le cadre, en noms de plans : « Le Mur bat le Jeu au sol et la Contre. Il craint le Pressing et le Jeu aérien. » */
+function orbitesPhrase(D){const k=D.cur,nP=x=>NOM_PLAN_L[x]||nomLien(x),b=etListe(D.bat.map(nP)),c=etListe(D.craint.map(nP)),maj=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  if(NOM_PLAN_L[k]){const il=/^la /.test(NOM_PLAN_L[k])?'Elle':'Il',le=/^la /.test(NOM_PLAN_L[k])?'la':'le';
+    return esc(maj(NOM_PLAN_L[k]))+(b?' bat <span class="fp-v">'+esc(b)+'</span>.':' ne bat aucun plan.')+' '+(c?il+' craint <span class="fp-r">'+esc(c)+'</span>.':'Aucun plan ne '+le+' bat.')}
+  const nom=(TACTIQUES[k]||SCHEMAS[k]).nom,plur=/^Les /.test(nom); /* une variante : une seule phrase, sans pronom (Le Verrou, La Curée, Les Ombres) */
+  return esc(nom)+' '+(b?(plur?'battent':'bat')+' <span class="fp-v">'+esc(b)+'</span>':(plur?'ne battent':'ne bat')+' aucun plan')+(c?' et '+(plur?'craignent':'craint')+' <span class="fp-r">'+esc(c)+'</span>.':'.')}
+function orbitesVolet(D){if(!mUI.orbV)return'';const nomF=D.fam==='centre'?'La famille neutre':'La famille '+ART_DE[D.fam];
+  return'<div class="orb-volet" role="group" aria-label="'+esc(nomF)+'"><p class="orb-vt">'+esc(nomF)+'</p><div class="orb-vl">'+D.volet.map(v=>{const t=TACTIQUES[v.k]||SCHEMAS[v.k],C=couleurDisque(v.k),on=v.k===D.cur;
+    return'<button class="orb-v'+(on?' on':'')+(v.ok?'':' verrou')+'" data-act="'+(v.ok?'orbite':'disqueVerrou')+'" data-v="'+v.k+'"'+(v.ok?' data-volet="1" aria-pressed="'+on+'"':'')+' style="--dc:'+C.c+';--df:'+C.f+'"><span class="orb-vm">'+embDisque(v.k,26)+'</span><span class="orb-vn"><b>'+esc(t.court||t.nom)+'</b><small>'+(v.ok?(on?'votre plan':SCHEMAS[v.k]?'variante jouable ce soir':'le plan de base'):esc(v.why))+'</small></span></button>'}).join('')+'</div></div>'}
+function orbitesPlan(moi,c,L,cur,r){const D=orbitesDonnees(cur,L);
+  return(typeof speCarteHTML==='function'?speCarteHTML(moi):'')+'<div class="plan-orb">'+orbitesCadre(D)+orbitesVolet(D)+'<p class="orb-phrase" aria-live="polite">'+orbitesPhrase(D)+'</p>'
+    +'<p class="orb-pied">'+(typeof collectifHTML==='function'&&collectifHTML(cur)?collectifHTML(cur)+' · ':'')+'<button class="lien petit" data-act="guide" data-v="plans">tout sur les plans ›</button></p></div>'}
+/* après l'affichage : les médaillons glissent de leur ancienne place à la nouvelle (seulement si « Animations » est activé) */
+let ORB_PREV=null,ORB_ANIM=null;const ORB_MS=380;
+function orbitesApres(){const c=document.querySelector('.orbites[data-orbites]');if(!c){ORB_PREV=null;ORB_ANIM=null;return}const now={};
+  c.querySelectorAll('.orb-n[data-v]').forEach(e=>{now[e.dataset.v]={l:e.style.left,t:e.style.top,c:e.classList.contains('k-centre')}});
+  const prev=ORB_PREV,plan=c.dataset.plan,t=typeof performance!=='undefined'?performance.now():Date.now();ORB_PREV={plan,now};
+  if(prev&&prev.plan!==plan&&!fxCalme())ORB_ANIM={plan,de:prev.now,t0:t}; /* un nouveau plan : on part des anciennes places */
+  const A=ORB_ANIM;if(!A||A.plan!==plan||t-A.t0>=ORB_MS||fxCalme()){if(A&&(A.plan!==plan||t-A.t0>=ORB_MS))ORB_ANIM=null;return}
+  const cs=getComputedStyle(c),g=cs.getPropertyValue('--orb-g').trim(),p=cs.getPropertyValue('--orb-p').trim();
+  /* un second rendu peut tomber pendant le glissement (sauvegarde, ordres de ligue) : on le reprend là où il en était (délai négatif) */
+  c.querySelectorAll('.orb-n[data-v]').forEach(e=>{const a=A.de[e.dataset.v],b=now[e.dataset.v];if(!a||!e.animate||(a.l===b.l&&a.t===b.t))return;
+    try{e.animate([{left:a.l,top:a.t,width:a.c?g:p},{left:b.l,top:b.t,width:b.c?g:p}],{duration:ORB_MS,delay:-(t-A.t0),easing:'cubic-bezier(.2,.8,.2,1)'})}catch(x){}})}

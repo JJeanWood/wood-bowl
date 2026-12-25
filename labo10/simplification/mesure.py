@@ -52,19 +52,27 @@ async def tour(pg, pre):
     if await js(pg, "S.phase") == 'saison':
         await js(pg, "mUI.etape='plan';mUI.plan=true;rendre();window.scrollTo(0,0)")
         await cap(pg, pre + '02_match_plan_ouvert')
-        # le plateau, un disque touché
-        d = pg.locator('.dq-strip .disque:not(.verrou):not(.paquet):not(.on), .main-dq .disque:not(.verrou):not(.paquet):not(.on)').first
+        # le plan : ancien plateau (un disque touché) ou orbites (le volet de la famille ouvert)
         try:
-            if await d.count():
-                await d.scroll_into_view_if_needed(); await d.click(); await pg.wait_for_timeout(400)
-                e = pg.locator('.m-roue, .plateau').first
-                if await e.count(): await e.scroll_into_view_if_needed()
+            if await pg.locator('.orbites').count():
+                await pg.locator('.orbites .orb-n.k-centre').click(); await pg.wait_for_timeout(400)
+                await pg.evaluate("(()=>{const e=document.querySelector('.m-etape[data-e=plan]');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-64);const p=document.querySelector('.plan-orb');p.id='mes-plateau'})()")
                 await cap(pg, pre + '03_plateau_disque_touche')
-                pl = pg.locator('.plateau').first
-                if await pl.count():
-                    await pl.screenshot(path=f'{OUT}/{pre}03_plateau_seul.png')
-                    await pg.evaluate("(()=>{const e=document.querySelector('.plateau');if(e)e.id='mes-plateau'})()")
-                    await cap(pg, pre + '03b_plateau_seul_mesure', '#mes-plateau', entier=False)
+                await pg.locator('.plan-orb').screenshot(path=f'{OUT}/{pre}03_plateau_seul.png')
+                await cap(pg, pre + '03b_plateau_seul_mesure', '#mes-plateau', entier=False)
+                await js(pg, "mUI.orbV=false;rendre()")
+            else:
+                d = pg.locator('.dq-strip .disque:not(.verrou):not(.paquet):not(.on), .main-dq .disque:not(.verrou):not(.paquet):not(.on)').first
+                if await d.count():
+                    await d.scroll_into_view_if_needed(); await d.click(); await pg.wait_for_timeout(400)
+                    e = pg.locator('.m-roue, .plateau').first
+                    if await e.count(): await e.scroll_into_view_if_needed()
+                    await cap(pg, pre + '03_plateau_disque_touche')
+                    pl = pg.locator('.plateau').first
+                    if await pl.count():
+                        await pl.screenshot(path=f'{OUT}/{pre}03_plateau_seul.png')
+                        await pg.evaluate("(()=>{const e=document.querySelector('.plateau');if(e)e.id='mes-plateau'})()")
+                        await cap(pg, pre + '03b_plateau_seul_mesure', '#mes-plateau', entier=False)
         except Exception as e: print('plateau', str(e)[:200])
     await js(pg, FERMER + ";try{dqMain=null}catch(e){};mUI.etape=null;vue='vestiaire';sous.vestiaire='equipe';rendre();window.scrollTo(0,0)")
     await cap(pg, pre + '04_effectif')

@@ -67,6 +67,12 @@ function action0(b,ev){
       vue=w;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(w);numero=-1;if(w==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[w]);break}
     case'consigne':S.choix.consigne=v;S.coachAuto=false;break;
     case'tactique':S.choix.tactique=v;mission.plan=true;S.coachAuto=false;break;
+    case'orbite':{/* 25/12 (maquette 40) : toucher un médaillon le choisit ; toucher le centre ouvre le volet de sa famille */
+      const cur0=tacDispo().includes(S.choix.tactique)?S.choix.tactique:'equilibre';
+      if(v===cur0){if(!(b.dataset&&b.dataset.volet)){mUI.orbV=!mUI.orbV;Son.jouer('clic')}break}
+      if(!tacDispo().includes(v))return false;
+      if(FAM_K(v)!==FAM_K(cur0))mUI.orbV=false;
+      S.choix.tactique=v;mission.plan=true;S.coachAuto=false;try{setPreset(FAM_K(v),v)}catch(e){}Son.jouer('enclenche');vibrer(25);break}
     case'disque':{if(!tacDispo().includes(v))return false; /* 18/12 : le plateau des disques */
       let c=b.dataset&&b.dataset.cible;if(!c&&slotArme){c=slotActif;slotArme=false}
       if(!c){dqMain=dqMain===v?null:v;Son.jouer(dqMain?'prise':'clic');vibrer(8);setTimeout(majMain,30);break} /* toucher un disque : il passe « en main » */
