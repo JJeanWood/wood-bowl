@@ -116,7 +116,7 @@ Ligue de test (3 amis) : match replié 227 → 191, plan ouvert 323 → 238 (tou
 
 ## Ce qui change les matchs
 - `MATCHS=1 node multijoueur/test_non_regression.js . <labo-10>` : **étape 1** identique dans ce test (il coupait déjà les styles) ; avec `SPE=1` (l'ordinateur d'avant choisit ses styles) les 6 parties diffèrent, comme attendu. **Étape 2** : les 6 parties diffèrent (voulu).
-- **Étapes 3 à 7** : comparées à la copie de l'étape 2 (`/home/claude/wt-simple-e2`), identiques sur 6 parties de 3 saisons (matchs, joueurs, clubs, textes écartés). Sans écarter les textes : seule la phrase de détail du « collectif » diffère (étape 3).
+- **Étapes 3 à 7** : comparées à une copie de l'étape 2 (commit 3519a11), identiques sur 6 parties de 3 saisons (matchs, joueurs, clubs, textes écartés). Sans écarter les textes : seule la phrase de détail du « collectif » diffère (étape 3).
 
 ## Ce qui reste discutable (à trancher par Juju)
 1. Les quatre mots du collectif (fragile / en construction / solide / bien huilé) et leurs seuils.
@@ -143,7 +143,7 @@ Ligue de test (3 amis) : match replié 227 → 191, plan ouvert 323 → 238 (tou
   - `simplification` : la ligue de test, tirée au hasard, n'avait aucun joueur vendable (club à 6 joueurs) → le test le dit et passe ce 2e toucher (couvert par `test_vente_ecran`) ; relancé : bon. `test_vente_ecran` a échoué une fois pour la même raison au premier passage de la suite, puis réussi 3 fois ;
   - `cadres_tuto` et `reserve_blesse` : capricieux (réussi / échoué d'un lancement à l'autre). `cadres_tuto` échoue aussi 1 fois sur 3 sur `labo-10` intact (« cadre décalé après défilement ») : pas lié à ce lot. `reserve_blesse` : 1 échec (erreur du script de test, joueur introuvable) puis 2 réussites ; non comparé à `labo-10` ;
   - `stabilite` : plantait sur `labo-10` aussi, depuis le 23/12 (la carte « Bienvenue », rouverte par le guide, couvrait l'écran) → `stab_commun.toutFermer` la referme. Relancé : **solo sans aucun cas** (plan en orbites compris) ; **ligue : 8 cas, tous le même** : le joueur proposé par « Emprunter X (6 po) » (équipe incomplète) change à chaque rafraîchissement du serveur. Ce bloc n'a pas été touché ici ; sur `labo-10` le même test est passé, mais dans une ligue tirée au hasard où le cas ne s'est peut-être pas présenté : **origine non établie, à regarder**.
-- `test_liens` (premier passage, avant les orbites) : solo bon ; ligue : « page 6 de la gazette ne fait rien », déjà noté comme passager le 21/12. Dernier passage : voir le message de livraison.
+- `test_liens` (premier passage, avant les orbites) : solo bon ; ligue : « page 6 de la gazette ne fait rien », déjà noté comme passager le 21/12. Dernier passage, code final (plan en orbites) : **tout est bon, 763 éléments touchés, solo et ligue**.
 - `node multijoueur/test_bascule.js <ligue du 21/12>` : bon (dans la suite et seul). `test_solo --strict` sur les 4 thèmes : bon (dans la suite).
 - `MATCHS=1 test_non_regression` contre la copie de l'étape 2 : identique (code final).
 - Nouveaux tests : `test_simplification.py`, `test_plateau.py` (orbites, solo et ligue), `test_plateau_disques.py` (ancien dessin derrière son interrupteur), vérifications des deux pauses dans `test_en_pause.js`.
