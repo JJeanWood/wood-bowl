@@ -354,6 +354,7 @@ function classerPages(g,P){
   const une=P[0],pq=P.find(x=>x.id==='pourquoi'),r2=P.find(x=>x.id==='r2');
   const reste=P.filter(x=>x!==une&&x!==pq&&x!==r2).map((x,k)=>Object.assign(x,{_i:interetPage(g,x),_k:k}));
   reste.sort((a,b)=>b._i.n-a._i.n||a._k-b._k);
+  {const il=reste.findIndex(x=>x.id==='ligue');if(il>=0)reste.push(reste.splice(il,1)[0])} /* 25/12 (Juju) : « Ailleurs dans la ligue » ferme le journal */
   const Q=[une].concat(pq?[pq]:[]);reste.forEach(x=>{Q.push(x);if(x.id==='r1'&&r2)Q.push(r2)});
   const som='<nav class="une-som" aria-label="Dans ce numéro"><span class="us-t">Dans ce numéro</span>'+Q.map((x,k)=>({x,k})).filter(o=>o.x._i).slice(0,4)
     .map(o=>'<button data-act="pageG" data-v="'+o.k+'"'+(o.x._i.neuf?' class="neuf"':'')+'>'+(o.x._i.neuf?'<span class="us-neuf">Nouveau</span>':'')+'<span class="us-l">'+o.x._i.t+'</span><span class="us-p">p. '+(o.k+1)+' ›</span></button>').join('')

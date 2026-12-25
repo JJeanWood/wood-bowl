@@ -497,8 +497,11 @@ function orbitesPhrase(D){const k=D.cur,nP=x=>NOM_PLAN_L[x]||nomLien(x),b=etList
 function orbitesVolet(D){if(!mUI.orbV)return'';const nomF=D.fam==='centre'?'La famille neutre':'La famille '+ART_DE[D.fam];
   return'<div class="orb-volet" role="group" aria-label="'+esc(nomF)+'"><p class="orb-vt">'+esc(nomF)+'</p><div class="orb-vl">'+D.volet.map(v=>{const t=TACTIQUES[v.k]||SCHEMAS[v.k],C=couleurDisque(v.k),on=v.k===D.cur;
     return'<button class="orb-v'+(on?' on':'')+(v.ok?'':' verrou')+'" data-act="'+(v.ok?'orbite':'disqueVerrou')+'" data-v="'+v.k+'"'+(v.ok?' data-volet="1" aria-pressed="'+on+'"':'')+' style="--dc:'+C.c+';--df:'+C.f+'"><span class="orb-vm">'+embDisque(v.k,26)+'</span><span class="orb-vn"><b>'+esc(t.court||t.nom)+'</b><small>'+(v.ok?(on?'votre plan':SCHEMAS[v.k]?'variante jouable ce soir':'le plan de base'):esc(v.why))+'</small></span></button>'}).join('')+'</div></div>'}
+/* 25/12 (Juju) : la barre des chances SOUS le plan, pour comparer les plans sans changer d'écran */
+function orbChances(){try{const r=pronosticCourant();if(!r)return'';const v=Math.round(r.v*100),d=Math.round(r.d*100),n=100-v-d;
+  return'<div class="orb-ch" role="img" aria-label="Vos chances avec ce plan : victoire '+v+' %, nul '+n+' %, défaite '+d+' %"><span class="t">Vos chances</span><div class="barre-ch"><i class="v" style="width:'+v+'%">'+(v>=34?'Victoire '+v+' %':v>=12?v+' %':'')+'</i><i class="n" style="width:'+n+'%">'+(n>=22?'Nul '+n+' %':n>=12?n+' %':'')+'</i><i class="d" style="width:'+d+'%">'+(d>=30?'Défaite '+d+' %':d>=12?d+' %':'')+'</i></div></div>'}catch(e){return''}}
 function orbitesPlan(moi,c,L,cur,r){const D=orbitesDonnees(cur,L);
-  return(typeof speCarteHTML==='function'?speCarteHTML(moi):'')+'<div class="plan-orb">'+orbitesCadre(D)+orbitesVolet(D)+'<p class="orb-phrase" aria-live="polite">'+orbitesPhrase(D)+'</p>'
+  return(typeof speCarteHTML==='function'?speCarteHTML(moi):'')+'<div class="plan-orb">'+orbChances()+orbitesCadre(D)+orbitesVolet(D)+'<p class="orb-phrase" aria-live="polite">'+orbitesPhrase(D)+'</p>'
     +'<p class="orb-pied">'+(typeof collectifHTML==='function'&&collectifHTML(cur)?collectifHTML(cur)+' · ':'')+'<button class="lien petit" data-act="guide" data-v="plans">tout sur les plans ›</button></p></div>'}
 /* après l'affichage : les médaillons glissent de leur ancienne place à la nouvelle (seulement si « Animations » est activé) */
 let ORB_PREV=null,ORB_ANIM=null;const ORB_MS=380;

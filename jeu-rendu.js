@@ -406,36 +406,30 @@ const nouveauL=k=>{const p=DEC_L.find(x=>x.k===k);return!!p&&decLigue()&&(S.jour
    Pas de titres, pas de listes, des phrases complètes. Texte brut (il est tapé lettre à lettre). */
 function introCartes(){const nJ=(S&&S.calendrier&&S.calendrier.length)||14,d=(S&&S.div)||4,D=typeof DIVS!=='undefined'?DIVS:{},ici=(D[d]||{}).nom||'votre championnat',haut=(D[1]||{}).nom||'la première division';
   const etapes=S&&S.decouverte&&(S.saison||1)===1;
-  return["Ah, vous voilà, patron ! Bienvenue au club.",
-    "Moi, c'est Barnabus Crâne-Fêlé. J'étais pilier ici autrefois, et je suis aujourd'hui votre intendant.",
+  return["Ah, vous voilà, patron ! Moi, c'est Barnabus Crâne-Fêlé, ancien pilier du club et aujourd'hui votre intendant.",
     "Wood Bowl est un jeu de manager : vous dirigez un club de joyeuses brutes, dans un championnat où l'on court, où l'on passe et où l'on cogne.",
     "Vous ne jouez pas les matchs vous-même. Vous les préparez, puis vous regardez ce que cela donne.",
-    d>1?"Nous démarrons tout en bas, en "+ici+". Tout en haut, il y a "+haut+", et c'est là que nous allons.":"Nous jouons en "+ici+", et il n'y a rien au-dessus.",
-    "Une saison compte "+nJ+" matchs, un par journée. "+(d>1?"Si nous finissons dans les deux premiers, le club monte d'une division.":"Si nous finissons premiers, le titre est pour nous."),
-    "Avant chaque match, vous choisissez d'abord vos six titulaires, de préférence ceux qui sont en forme.",
-    "Vous choisissez ensuite un plan de jeu. Chaque plan a ses forces et ses faiblesses : il prend le dessus sur certains plans, et il en craint d'autres.",
-    "Puis vous donnez le coup d'envoi, et le match se joue tout seul.",
-    "Après le match, la gazette vous raconte ce qui s'est passé, et elle vous explique pourquoi vous avez gagné ou perdu.",
-    "Entre deux matchs, vous pouvez recruter au marché, entraîner vos joueurs ou les laisser se reposer, et faire grandir le club avec l'argent de la caisse.",
-    etapes?"Vous n'avez pas besoin de tout retenir : chaque nouveauté arrivera à son heure, et je vous préviendrai.":"Vous n'avez pas besoin de tout retenir : le point d'interrogation, tout en haut, explique chaque écran.",
-    "Et si vous êtes pressé, je peux tout régler à votre place : il ne vous restera qu'à lancer le match.",
-    "Allez, assez parlé. Votre premier match vous attend, et je vous accompagne."]}
-let introTape={i:-1,n:0,t:null};
+    d>1?"Nous démarrons tout en bas, en "+ici+". Chaque saison, les deux premiers montent d'une division, et tout en haut il y a "+haut+".":"Nous jouons en "+ici+", et il n'y a rien au-dessus : cette saison, nous visons le titre.",
+    "Allez, assez parlé. Votre premier match vous attend, et je vous explique tout en chemin."]}
+let introTape={i:-1,n:0,t:null},introVu=false; /* introVu : Barnabus est déjà entré en scène (son arrivée ne se rejoue pas à chaque rendu) */
 function introCalme(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 function introEnCours(){const i=S&&S.intro!=null?S.intro|0:-1;return i>=0&&introTape.i===i&&introTape.n<(introCartes()[i]||'').length}
 function introFinir(){const i=S.intro|0;clearInterval(introTape.t);introTape={i,n:(introCartes()[i]||'').length,t:null}}
 function vueIntro(){if(!S||S.intro==null||S.enLigue||direct||ceremonie)return'';const L=introCartes(),i=Math.max(0,Math.min(L.length-1,S.intro|0)),t=L[i];
-  if(introTape.i!==i){clearInterval(introTape.t);introTape={i,n:introCalme()?t.length:0,t:null}}
-  const fin=introTape.n>=t.length,der=i===L.length-1;
-  return'<div class="intro-voile"></div><div class="intro-scene" role="dialog" aria-label="Bienvenue"><img class="intro-b" src="img/guide_barnabus_grand.jpg" alt="" width="168" height="168"><div class="intro-nom"><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div>'
-    +'<button class="intro-bulle" data-act="intro" data-v="suiv" aria-label="'+esc(t)+'"><span class="fant" aria-hidden="true">'+esc(t)+'</span><span class="vrai" aria-hidden="true">'+esc(t.slice(0,introTape.n))+'</span></button>'
+  let neuf=false;if(introTape.i!==i){clearInterval(introTape.t);introTape={i,n:introCalme()?t.length:0,t:null};neuf=true}
+  const fin=introTape.n>=t.length,der=i===L.length-1,entre=!introVu;introVu=true;
+  return'<div class="intro-voile"></div><div class="intro-scene'+(entre?' entre':'')+'" role="dialog" aria-label="Bienvenue"><div class="intro-fig"><span class="intro-halo" aria-hidden="true"></span><img class="intro-b'+(fin?'':' parle')+'" src="img/guide_barnabus_grand.jpg" alt="" width="168" height="168"></div><div class="intro-nom"><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div>'
+    +'<button class="intro-bulle'+(neuf?' pop':'')+'" data-act="intro" data-v="suiv" aria-label="'+esc(t)+'"><span class="fant" aria-hidden="true">'+esc(t)+'</span><span class="vrai" aria-hidden="true">'+esc(t.slice(0,introTape.n))+'</span></button>'
     +'<div class="intro-pts" aria-hidden="true">'+L.map((x,k)=>'<i'+(k<=i?' class="on"':'')+'></i>').join('')+'</div>'
     +'<div class="intro-btns">'+(der?'<span></span>':'<button class="lien petit" data-act="intro" data-v="fin">Passer la présentation</button>')+'<button class="discret or intro-suite" data-act="intro" data-v="suiv">'+(der&&fin?'Mon premier match ›':'Suite ›')+'</button></div></div>'}
 /* la voix de Barnabus : les lettres arrivent une à une, sans refaire l'écran ; un toucher pendant qu'il parle affiche la phrase entière */
 function introTaper(){if(!S||S.intro==null||introTape.t)return;const i=S.intro|0,t=introCartes()[i]||'';if(introTape.i!==i||introTape.n>=t.length)return;
-  introTape.t=setInterval(()=>{const el=document.querySelector('.intro-bulle .vrai');if(!el||!S||S.intro==null||(S.intro|0)!==i){clearInterval(introTape.t);introTape.t=null;return}
+  const tic=()=>{const el=document.querySelector('.intro-bulle .vrai');if(!el||!S||S.intro==null||(S.intro|0)!==i){clearInterval(introTape.t);introTape.t=null;return}
     introTape.n=Math.min(t.length,introTape.n+1);el.textContent=t.slice(0,introTape.n);
-    if(introTape.n>=t.length){clearInterval(introTape.t);introTape.t=null;if(i===introCartes().length-1){const b=document.querySelector('.intro-suite');if(b)b.textContent='Mon premier match ›'}}},24)}
+    if(introTape.n>=t.length){clearInterval(introTape.t);introTape.t=null;const im=document.querySelector('.intro-b');if(im)im.classList.remove('parle');if(i===introCartes().length-1){const b=document.querySelector('.intro-suite');if(b)b.textContent='Mon premier match ›'}}};
+  /* à son arrivée, il attend d'être en place avant de parler */
+  const delai=introTape.n===0&&document.querySelector('.intro-scene.entre')&&!introCalme()?1250:0;
+  introTape.t=setTimeout(()=>{if(!S||S.intro==null||(S.intro|0)!==i){introTape.t=null;return}introTape.t=setInterval(tic,24)},delai)}
 /* le premier match guidé : trois gestes dans le vrai écran (plan, consigne, jouer), puis la page « Pourquoi ? » de la gazette */
 const GUIDE=[{cible:'.orbites, .m-roue',t:PLATEAU_ORBITES?'<b>Geste 1 sur 3 : le plan.</b> Touchez un plan : il passe au centre. Il bat ceux du cercle vert et craint ceux du cercle rouge.':'<b>Geste 1 sur 3 : le plan.</b> Touchez une couleur de la roue. Chaque couleur bat les deux que montrent ses flèches.'},
   {cible:'.m-cons .seg',t:'<b>Geste 2 sur 3 : la consigne.</b> Prudent, normal ou brutal ? Touchez celle de ce soir.'},

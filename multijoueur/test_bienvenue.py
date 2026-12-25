@@ -29,9 +29,12 @@ async def main():
             if not await c.count(): ko.append('bulle-%d-absente'%(i+1));break
             plein=await pg.locator('.intro-bulle').get_attribute('aria-label');titres.append(plein)
             if plein.strip()[-1] not in '.!?': ko.append('phrase-%d-incomplete'%(i+1))
+            if n>6: ko.append('trop-de-bulles (%d)'%n)
             if len(plein.split())>32: ko.append('bulle-%d-trop-longue'%(i+1))
             if i==0:
-                await pg.wait_for_timeout(150);vu=await pg.locator('.intro-bulle .vrai').inner_text()
+                if CAP:
+                    await pg.wait_for_timeout(350);await pg.screenshot(path=os.path.join(CAP,'bienvenue_arrivee.png'))
+                await pg.wait_for_timeout(1500);vu=await pg.locator('.intro-bulle .vrai').inner_text()
                 if not (0<len(vu)<len(plein)): ko.append('pas-ecrit-au-fur-et-a-mesure (%d/%d)'%(len(vu),len(plein)))
                 await pg.locator('.intro-bulle').click();await pg.wait_for_timeout(120)   # un toucher pendant qu'il parle : la phrase entière
                 if await pg.locator('.intro-bulle .vrai').inner_text()!=plein: ko.append('toucher-ne-finit-pas-la-phrase')
@@ -43,7 +46,7 @@ async def main():
                 bx=await pg.locator(sel).bounding_box()
                 if bx['y']<0 or bx['y']+bx['height']>844: ko.append('%s-deborde-%d'%(sel,i+1))
             if await pg.locator('.guide1').count(): ko.append('guide-pendant-la-bienvenue')
-            if CAP and i in (0,2,7,n-1): await pg.screenshot(path=os.path.join(CAP,'bienvenue_bulle_%d.png'%(i+1)))
+            if CAP and i in (0,3,n-1): await pg.screenshot(path=os.path.join(CAP,'bienvenue_bulle_%d.png'%(i+1)))
             await pg.locator('.intro-suite').click();await pg.wait_for_timeout(200)
         print(len(titres),'bulles :',' | '.join(t[:28] for t in titres[:3]),'…')
         if any('couleur' in t.lower() for t in titres): ko.append('parle-encore-de-couleurs')
