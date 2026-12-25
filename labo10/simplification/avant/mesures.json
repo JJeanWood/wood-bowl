@@ -1,0 +1,593 @@
+{
+ "mesures": {
+  "solo_01_match_replie": {
+   "mots": 132,
+   "touchables": 21,
+   "petites_cibles": 0,
+   "encadres": 9,
+   "hauteur": 1184,
+   "ecrans": 1.4
+  },
+  "solo_02_match_plan_ouvert": {
+   "mots": 232,
+   "touchables": 54,
+   "petites_cibles": 9,
+   "encadres": 12,
+   "hauteur": 1875,
+   "ecrans": 2.2
+  },
+  "solo_03_plateau_disque_touche": {
+   "mots": 248,
+   "touchables": 54,
+   "petites_cibles": 9,
+   "encadres": 12,
+   "hauteur": 1895,
+   "ecrans": 2.2
+  },
+  "solo_03b_plateau_seul_mesure": {
+   "mots": 74,
+   "touchables": 24,
+   "petites_cibles": 7,
+   "encadres": 2,
+   "hauteur": 308,
+   "ecrans": 0.4
+  },
+  "solo_04_effectif": {
+   "mots": 133,
+   "touchables": 41,
+   "petites_cibles": 17,
+   "encadres": 7,
+   "hauteur": 1223,
+   "ecrans": 1.4
+  },
+  "solo_05_fiche_joueur": {
+   "mots": 155,
+   "touchables": 10,
+   "petites_cibles": 5,
+   "encadres": 10,
+   "hauteur": 1361,
+   "ecrans": 1.6
+  },
+  "solo_06_courrier": {
+   "mots": 102,
+   "touchables": 7,
+   "petites_cibles": 0,
+   "encadres": 8,
+   "hauteur": 844,
+   "ecrans": 1.0
+  },
+  "solo_07_club_caisse": {
+   "mots": 99,
+   "touchables": 17,
+   "petites_cibles": 1,
+   "encadres": 7,
+   "hauteur": 1001,
+   "ecrans": 1.2
+  },
+  "solo_07_club_staff": {
+   "mots": 109,
+   "touchables": 18,
+   "petites_cibles": 0,
+   "encadres": 3,
+   "hauteur": 860,
+   "ecrans": 1
+  },
+  "solo_07_club_club": {
+   "mots": 204,
+   "touchables": 25,
+   "petites_cibles": 8,
+   "encadres": 5,
+   "hauteur": 1694,
+   "ecrans": 2
+  },
+  "solo_08_ligue_classement": {
+   "mots": 97,
+   "touchables": 20,
+   "petites_cibles": 1,
+   "encadres": 3,
+   "hauteur": 920,
+   "ecrans": 1.1
+  },
+  "solo_08_ligue_coupe": {
+   "mots": 117,
+   "touchables": 13,
+   "petites_cibles": 0,
+   "encadres": 3,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "solo_08_ligue_adversaires": {
+   "mots": 180,
+   "touchables": 38,
+   "petites_cibles": 25,
+   "encadres": 2,
+   "hauteur": 1089,
+   "ecrans": 1.3
+  },
+  "solo_08_ligue_legendes": {
+   "mots": 45,
+   "touchables": 14,
+   "petites_cibles": 0,
+   "encadres": 2,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "solo_09_marche": {
+   "mots": 114,
+   "touchables": 22,
+   "petites_cibles": 5,
+   "encadres": 6,
+   "hauteur": 1051,
+   "ecrans": 1.2
+  },
+  "ligue_01_match_replie": {
+   "mots": 221,
+   "touchables": 26,
+   "petites_cibles": 2,
+   "encadres": 12,
+   "hauteur": 1512,
+   "ecrans": 1.8
+  },
+  "ligue_02_match_plan_ouvert": {
+   "mots": 317,
+   "touchables": 58,
+   "petites_cibles": 12,
+   "encadres": 14,
+   "hauteur": 2150,
+   "ecrans": 2.5
+  },
+  "ligue_03_plateau_disque_touche": {
+   "mots": 335,
+   "touchables": 58,
+   "petites_cibles": 12,
+   "encadres": 14,
+   "hauteur": 2170,
+   "ecrans": 2.6
+  },
+  "ligue_03b_plateau_seul_mesure": {
+   "mots": 73,
+   "touchables": 23,
+   "petites_cibles": 7,
+   "encadres": 2,
+   "hauteur": 296,
+   "ecrans": 0.4
+  },
+  "ligue_04_effectif": {
+   "mots": 183,
+   "touchables": 40,
+   "petites_cibles": 15,
+   "encadres": 7,
+   "hauteur": 1216,
+   "ecrans": 1.4
+  },
+  "ligue_05_fiche_joueur": {
+   "mots": 144,
+   "touchables": 10,
+   "petites_cibles": 5,
+   "encadres": 10,
+   "hauteur": 1333,
+   "ecrans": 1.6
+  },
+  "ligue_06_courrier": {
+   "mots": 210,
+   "touchables": 6,
+   "petites_cibles": 0,
+   "encadres": 7,
+   "hauteur": 1089,
+   "ecrans": 1.3
+  },
+  "ligue_07_club_caisse": {
+   "mots": 119,
+   "touchables": 20,
+   "petites_cibles": 2,
+   "encadres": 7,
+   "hauteur": 959,
+   "ecrans": 1.1
+  },
+  "ligue_07_club_staff": {
+   "mots": 167,
+   "touchables": 22,
+   "petites_cibles": 2,
+   "encadres": 5,
+   "hauteur": 936,
+   "ecrans": 1.1
+  },
+  "ligue_07_club_club": {
+   "mots": 66,
+   "touchables": 17,
+   "petites_cibles": 3,
+   "encadres": 3,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "ligue_08_ligue_lg-matchs": {
+   "mots": 178,
+   "touchables": 36,
+   "petites_cibles": 0,
+   "encadres": 10,
+   "hauteur": 1348,
+   "ecrans": 1.6
+  },
+  "ligue_08_ligue_classement": {
+   "mots": 124,
+   "touchables": 25,
+   "petites_cibles": 3,
+   "encadres": 4,
+   "hauteur": 1058,
+   "ecrans": 1.3
+  },
+  "ligue_08_ligue_coupe": {
+   "mots": 134,
+   "touchables": 17,
+   "petites_cibles": 0,
+   "encadres": 3,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "ligue_08_ligue_adversaires": {
+   "mots": 186,
+   "touchables": 38,
+   "petites_cibles": 21,
+   "encadres": 2,
+   "hauteur": 1070,
+   "ecrans": 1.3
+  },
+  "ligue_08_ligue_lg-membres": {
+   "mots": 132,
+   "touchables": 25,
+   "petites_cibles": 0,
+   "encadres": 7,
+   "hauteur": 997,
+   "ecrans": 1.2
+  },
+  "ligue_08_ligue_lg-commissaire": {
+   "mots": 484,
+   "touchables": 47,
+   "petites_cibles": 12,
+   "encadres": 15,
+   "hauteur": 3267,
+   "ecrans": 3.9
+  },
+  "ligue_08_ligue_lg-guide": {
+   "mots": 215,
+   "touchables": 25,
+   "petites_cibles": 8,
+   "encadres": 10,
+   "hauteur": 1244,
+   "ecrans": 1.5
+  },
+  "ligue_09_marche": {
+   "mots": 171,
+   "touchables": 18,
+   "petites_cibles": 0,
+   "encadres": 5,
+   "hauteur": 1048,
+   "ecrans": 1.2
+  },
+  "ligue_09_marche_ench": {
+   "mots": 171,
+   "touchables": 18,
+   "petites_cibles": 0,
+   "encadres": 5,
+   "hauteur": 1048,
+   "ecrans": 1.2
+  },
+  "ligue_09_marche_prive": {
+   "mots": 208,
+   "touchables": 22,
+   "petites_cibles": 0,
+   "encadres": 6,
+   "hauteur": 1300,
+   "ecrans": 1.5
+  },
+  "ligue_09_marche_ech": {
+   "mots": 127,
+   "touchables": 31,
+   "petites_cibles": 2,
+   "encadres": 3,
+   "hauteur": 1066,
+   "ecrans": 1.3
+  },
+  "ligue_inter_01_match_replie": {
+   "mots": 450,
+   "touchables": 37,
+   "petites_cibles": 4,
+   "encadres": 14,
+   "hauteur": 3249,
+   "ecrans": 3.8
+  },
+  "ligue_inter_04_effectif": {
+   "mots": 119,
+   "touchables": 34,
+   "petites_cibles": 13,
+   "encadres": 6,
+   "hauteur": 1031,
+   "ecrans": 1.2
+  },
+  "ligue_inter_05_fiche_joueur": {
+   "mots": 144,
+   "touchables": 10,
+   "petites_cibles": 5,
+   "encadres": 10,
+   "hauteur": 1333,
+   "ecrans": 1.6
+  },
+  "ligue_inter_06_courrier": {
+   "mots": 214,
+   "touchables": 6,
+   "petites_cibles": 0,
+   "encadres": 7,
+   "hauteur": 1099,
+   "ecrans": 1.3
+  },
+  "ligue_inter_07_club_caisse": {
+   "mots": 103,
+   "touchables": 18,
+   "petites_cibles": 1,
+   "encadres": 6,
+   "hauteur": 946,
+   "ecrans": 1.1
+  },
+  "ligue_inter_07_club_staff": {
+   "mots": 151,
+   "touchables": 20,
+   "petites_cibles": 1,
+   "encadres": 4,
+   "hauteur": 923,
+   "ecrans": 1.1
+  },
+  "ligue_inter_07_club_club": {
+   "mots": 61,
+   "touchables": 17,
+   "petites_cibles": 3,
+   "encadres": 3,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "ligue_inter_08_ligue_lg-matchs": {
+   "mots": 157,
+   "touchables": 38,
+   "petites_cibles": 0,
+   "encadres": 11,
+   "hauteur": 1310,
+   "ecrans": 1.6
+  },
+  "ligue_inter_08_ligue_classement": {
+   "mots": 223,
+   "touchables": 24,
+   "petites_cibles": 2,
+   "encadres": 5,
+   "hauteur": 1306,
+   "ecrans": 1.5
+  },
+  "ligue_inter_08_ligue_coupe": {
+   "mots": 129,
+   "touchables": 17,
+   "petites_cibles": 0,
+   "encadres": 3,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "ligue_inter_08_ligue_adversaires": {
+   "mots": 165,
+   "touchables": 35,
+   "petites_cibles": 18,
+   "encadres": 2,
+   "hauteur": 1014,
+   "ecrans": 1.2
+  },
+  "ligue_inter_08_ligue_lg-membres": {
+   "mots": 127,
+   "touchables": 25,
+   "petites_cibles": 0,
+   "encadres": 7,
+   "hauteur": 984,
+   "ecrans": 1.2
+  },
+  "ligue_inter_08_ligue_lg-commissaire": {
+   "mots": 531,
+   "touchables": 50,
+   "petites_cibles": 12,
+   "encadres": 15,
+   "hauteur": 3475,
+   "ecrans": 4.1
+  },
+  "ligue_inter_08_ligue_lg-guide": {
+   "mots": 210,
+   "touchables": 25,
+   "petites_cibles": 8,
+   "encadres": 10,
+   "hauteur": 1230,
+   "ecrans": 1.5
+  },
+  "ligue_inter_09_marche": {
+   "mots": 121,
+   "touchables": 30,
+   "petites_cibles": 2,
+   "encadres": 3,
+   "hauteur": 1053,
+   "ecrans": 1.2
+  },
+  "ligue_inter_09_marche_ench": {
+   "mots": 81,
+   "touchables": 16,
+   "petites_cibles": 0,
+   "encadres": 4,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "ligue_inter_09_marche_prive": {
+   "mots": 202,
+   "touchables": 21,
+   "petites_cibles": 0,
+   "encadres": 6,
+   "hauteur": 1287,
+   "ecrans": 1.5
+  },
+  "ligue_inter_09_marche_ech": {
+   "mots": 121,
+   "touchables": 30,
+   "petites_cibles": 2,
+   "encadres": 3,
+   "hauteur": 1053,
+   "ecrans": 1.2
+  },
+  "reel_inter_01_match_replie": {
+   "mots": 249,
+   "touchables": 28,
+   "petites_cibles": 1,
+   "encadres": 9,
+   "hauteur": 1539,
+   "ecrans": 1.8
+  },
+  "reel_inter_04_effectif": {
+   "mots": 182,
+   "touchables": 51,
+   "petites_cibles": 24,
+   "encadres": 8,
+   "hauteur": 1383,
+   "ecrans": 1.6
+  },
+  "reel_inter_05_fiche_joueur": {
+   "mots": 146,
+   "touchables": 9,
+   "petites_cibles": 5,
+   "encadres": 10,
+   "hauteur": 1275,
+   "ecrans": 1.5
+  },
+  "reel_inter_06_courrier": {
+   "mots": 59,
+   "touchables": 4,
+   "petites_cibles": 0,
+   "encadres": 4,
+   "hauteur": 844,
+   "ecrans": 1.0
+  },
+  "reel_inter_07_club_caisse": {
+   "mots": 140,
+   "touchables": 21,
+   "petites_cibles": 2,
+   "encadres": 9,
+   "hauteur": 1160,
+   "ecrans": 1.4
+  },
+  "reel_inter_07_club_staff": {
+   "mots": 202,
+   "touchables": 24,
+   "petites_cibles": 3,
+   "encadres": 4,
+   "hauteur": 1070,
+   "ecrans": 1.3
+  },
+  "reel_inter_07_club_club": {
+   "mots": 306,
+   "touchables": 23,
+   "petites_cibles": 4,
+   "encadres": 5,
+   "hauteur": 1940,
+   "ecrans": 2.3
+  },
+  "reel_inter_08_ligue_lg-matchs": {
+   "mots": 116,
+   "touchables": 23,
+   "petites_cibles": 1,
+   "encadres": 6,
+   "hauteur": 844,
+   "ecrans": 1
+  },
+  "reel_inter_08_ligue_classement": {
+   "mots": 216,
+   "touchables": 28,
+   "petites_cibles": 1,
+   "encadres": 5,
+   "hauteur": 1309,
+   "ecrans": 1.6
+  },
+  "reel_inter_08_ligue_coupe": {
+   "mots": 175,
+   "touchables": 20,
+   "petites_cibles": 1,
+   "encadres": 5,
+   "hauteur": 867,
+   "ecrans": 1
+  },
+  "reel_inter_08_ligue_adversaires": {
+   "mots": 214,
+   "touchables": 40,
+   "petites_cibles": 21,
+   "encadres": 3,
+   "hauteur": 1174,
+   "ecrans": 1.4
+  },
+  "reel_inter_08_ligue_legendes": {
+   "mots": 119,
+   "touchables": 27,
+   "petites_cibles": 2,
+   "encadres": 8,
+   "hauteur": 1056,
+   "ecrans": 1.3
+  },
+  "reel_inter_08_ligue_lg-membres": {
+   "mots": 168,
+   "touchables": 33,
+   "petites_cibles": 1,
+   "encadres": 10,
+   "hauteur": 1386,
+   "ecrans": 1.6
+  },
+  "reel_inter_08_ligue_lg-commissaire": {
+   "mots": 555,
+   "touchables": 53,
+   "petites_cibles": 13,
+   "encadres": 16,
+   "hauteur": 3488,
+   "ecrans": 4.1
+  },
+  "reel_inter_08_ligue_lg-guide": {
+   "mots": 232,
+   "touchables": 28,
+   "petites_cibles": 9,
+   "encadres": 11,
+   "hauteur": 1244,
+   "ecrans": 1.5
+  },
+  "reel_inter_09_marche": {
+   "mots": 319,
+   "touchables": 38,
+   "petites_cibles": 9,
+   "encadres": 16,
+   "hauteur": 2188,
+   "ecrans": 2.6
+  },
+  "reel_inter_09_marche_ench": {
+   "mots": 319,
+   "touchables": 38,
+   "petites_cibles": 9,
+   "encadres": 16,
+   "hauteur": 2188,
+   "ecrans": 2.6
+  },
+  "reel_inter_09_marche_prive": {
+   "mots": 272,
+   "touchables": 27,
+   "petites_cibles": 1,
+   "encadres": 11,
+   "hauteur": 1597,
+   "ecrans": 1.9
+  },
+  "reel_inter_09_marche_ech": {
+   "mots": 174,
+   "touchables": 40,
+   "petites_cibles": 3,
+   "encadres": 4,
+   "hauteur": 1281,
+   "ecrans": 1.5
+  }
+ },
+ "erreurs": [
+  [],
+  [],
+  []
+ ]
+}
