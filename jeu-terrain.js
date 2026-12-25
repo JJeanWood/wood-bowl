@@ -148,7 +148,7 @@ function vueTerrainFen(){
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',
       (amicalAVenir(S)?'<div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div>':'')
-      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut?'':blocEclaireur(moi,adv))+'</div>'
+      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut?'':blocEclaireur(moi,adv))+'</div>'
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */

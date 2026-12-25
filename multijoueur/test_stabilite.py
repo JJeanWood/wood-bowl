@@ -220,6 +220,7 @@ async def main():
                 if await pg.evaluate("mUI.etape") != k: casse(mode, 'Match', 'l\'étape « %s » ne s\'ouvre pas' % k); continue
                 total += await tester('Match › étape %s' % k)
                 if await pg.evaluate("mUI.etape") != k: casse(mode, 'Match', 'l\'étape « %s » se referme au rafraîchissement' % k)
+            await pg.evaluate("mUI.etape=null;mUI.plan=false;mUI.aff=false;rendre()")  # 25/12 (le terrain) : les étapes s'ouvrent en fenêtre ; on part de l'écran nu, sinon l'appui tombe sur le voile de la fenêtre restée ouverte
             await toucher_mange('Match', '[data-act="etape"]', "mUI.etape!==null")
             await pg.evaluate("vue='gazette';numero=-1;pageG=0;rendre()")
             n = await pg.evaluate("(()=>{try{return pagesGazette(S.gazettes[S.gazettes.length-1]).length}catch(e){return 1}})()")
