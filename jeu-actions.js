@@ -132,6 +132,7 @@ function action0(b,ev){
     case'stageVu':stageVu=id;break;
     case'dangerNiv':{const D=S.danger||(S.danger={});if(Number(v)>0)D[id]=Number(v);else delete D[id];const k=Object.keys(D);if(k.length>80)delete D[k[0]];dangerVu=null;Son.jouer('bascule');sauver();break}
     case'dangerFiche':dangerVu=null;fiche=id;break;
+    case'dangerFicheNiv':{const D=S.danger||(S.danger={});if(Number(v)>0)D[id]=Number(v);else delete D[id];const k=Object.keys(D);if(k.length>80)delete D[k[0]];Son.jouer('bascule');sauver();break}
     case'pot':S.choix.pot=v==='1';if(S.choix.pot)Son.jouer('piece');break;
     case'primeMatch':{const moi=moiT();G(S,moi).choix=G(S,moi).choix||{};G(S,moi).choix.prime=v==='1'&&moi.or>=coutPrime(S,moi);if(G(S,moi).choix.prime)Son.jouer('piece');break}
     case'titulaire':{const p=moi.joueurs.find(p=>p.id===id);if(!p||!dispo(p))break;

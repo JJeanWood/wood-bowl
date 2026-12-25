@@ -3480,3 +3480,10 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 @keyframes cadeau-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.cadeau .cadeau-img{animation:none!important}}
 .bon-stage{border-left:3px solid var(--or);padding-left:8px}
+
+/* 25/12 : têtes de mort en haut de la fiche d'un adversaire */
+.danger-fiche{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:8px 10px;border:1px solid var(--trait);border-radius:8px}
+.danger-fiche .t{font-weight:700}
+.danger-fiche .df-b{display:flex;gap:6px}
+.danger-fiche button{min-width:52px;min-height:44px;padding:0 8px;border:1px solid var(--trait);border-radius:8px;background:none;cursor:pointer;font-size:23px;opacity:.7}
+.danger-fiche button[aria-pressed="true"]{opacity:1;border-color:#e0503a;background:#e0503a22}
