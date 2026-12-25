@@ -6,7 +6,7 @@ function planCompact(moi,c,r,num){const L=tacDispo();let cur=c.tactique||'equili
     :niv(moi,'strat')<0?'Sans stratège, leur plan reste flou.':'Leur plan n\'est pas encore lu.';
   return'<section class="bloc m-plan m-plan-c"><span class="t">'+num(1)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'
     +'<div class="m-plan-l">'+pointCoul(cur)+'<b>'+esc(nomCourt(cur))+'</b><button class="discret" data-act="mPlan" aria-expanded="'+!!mUI.plan+'">'+(mUI.plan?'Fermer la roue':'Changer de plan')+'</button></div><p class="effet">'+face+'</p>'
-    +((mUI.plan||(S.guide&&S.guide.e===0))?planDeJeu(moi,c,r):'')+'</section>'}
+    +((mUI.plan||(S.guide&&S.guide.e===1))?planDeJeu(moi,c,r):'')+'</section>'}
 /* LABO : le plan de jeu, en boutons tous pareils ; chacun a sa pastille de couleur et dit ce qu'il donne face au plan attendu d'en face */
 const pointCoul=k=>{const f=couleurPlan(k);return f?'<span class="m-dot" style="background:'+COUL[f].c+'"></span>':'<span class="m-dot neutre" title="neutre"></span>'};
 /* LABO : la roue de l'onglet Match, qui sert aussi à choisir : on touche une couleur pour jouer ce plan de base, le centre pour Équilibré.

@@ -14,10 +14,8 @@ const ENTR_ATELIERS=true;
 const tUI={adv:null,h:0};
 const TR_FEN=['plan','compo','ordres','pre']; /* les étapes de l'ancien écran qui s'ouvrent ici en fenêtre (même action « etape ») */
 const TR_MIN=336,TR_MAX=500;
-/* l'ancien écran reste pour le premier match guidé (ses trois gestes visent les étapes) et pour la visite guidée */
+/* 25/12 (Juju) : le premier match guidé et la visite guidée se jouent eux aussi sur le terrain */
 function terrainActif(){if(!MATCH_TERRAIN||!S||S.phase!=='saison'||S.fini)return false;
-  if(typeof tuto!=='undefined'&&tuto>=0)return false;
-  if(S.guide&&(S.guide.e|0)<3)return false;
   try{if(modeSimple())return false;return!!prochainMatch(S,moiT())}catch(e){return false}}
 const trSurMatch=()=>!!S&&vue==='vestiaire'&&sous.vestiaire==='match'&&terrainActif();
 /* le plan qu'on attend d'eux : mon propre pronostic, sinon la lecture du stratège (comme l'éclaireur et le plan de jeu : jamais deux lectures) ; sans stratège, rien */
@@ -166,7 +164,7 @@ try{window.addEventListener('resize',()=>{try{trAjuster()}catch(e){}},{passive:t
    glisser ; cela appelle l'action d'avant, « entrProg ». Le chiffre sur un portrait : le gain attendu (attenteEntr du moteur, sans tirage). */
 const ATELIERS=[['f','La salle','Force'],['v','La piste','Vitesse'],['t','Les cibles','Adresse'],['sp','L’atelier','Spécialité']];
 let atSel=null,atDrag=null;
-const ateliersActifs=()=>ENTR_ATELIERS&&!(typeof tuto!=='undefined'&&tuto>=0); /* la visite guidée montre la liste d'avant */
+const ateliersActifs=()=>ENTR_ATELIERS; /* 25/12 (Juju) : la visite guidée montre elle aussi les ateliers */
 /* le gain attendu cette semaine : même calcul que entrainer() (préparateur, terrain d'entraînement, adjoint, protégé), sans la part de hasard */
 function atGain(T,p,k,prot){if(!ENTR[k]||k==='repos')return null;const reste=(p.cap&&p.cap[k]||0)-(p[k]||0);if(reste<=0)return{max:true,t:'max'};
   let e=0;try{const g=kk(T,'prep','gain')*TERRAIN_K[nivStade(T,'terrain')]*(adjointActif(T)?RATTRAPAGE_K.prog:1)*(prot?PROTEGE_K.gain:1);e=Math.min(attenteEntr(T,p,k,reste,g),PROG_K.max,reste)}catch(x){return null}
