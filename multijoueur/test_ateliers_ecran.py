@@ -220,7 +220,13 @@ async def main():
         verifier(r and r[0] == 'libre' and r[2] and r[2]['id'] == idP and all(r[1].get(i) == (k if k != 'prot' else r[2]['k']) for i, k in ecran.items()), 'ligue : les ordres arrivés au serveur disent « réglage par joueur », le lieu de chacun et le protégé ' + str(r))
         await pg.evaluate("(async()=>{LG.touche=0;LG.signature='';await ligueRecharger(true)})()"); await pg.wait_for_timeout(900)
         r = await pg.evaluate("(()=>{const g=G(S,moiT());return[g.entrMode,g.entrProt&&g.entrProt.id,document.querySelectorAll('.ateliers').length,moiT().joueurs.filter(p=>p.protege).length]})()")
-        verifier(r == ['libre', idP, 1, 1] and await pg.evaluate(DOM) == ecran, 'ligue : après un rechargement, chacun est où on l\'avait mis et le protégé est là ' + str(r))
+        apres = await pg.evaluate(DOM)
+        # le test avait soigné tout le monde sur l'appareil seulement : au rechargement, un joueur vraiment blessé chez le serveur revient à la taverne (« soins »), et c'est juste
+        soins = await pg.evaluate("moiT().joueurs.filter(p=>p.blesse>0).map(p=>String(p.id))")
+        for i in soins:
+            verifier(apres.get(i) == 'repos' and await pg.locator('.at-repos .at-j.bloque[data-id="%s"]' % i).count() == 1, 'ligue : après un rechargement, un joueur blessé chez le serveur est à la taverne avec « soins »')
+            ecran[i] = 'repos'
+        verifier(r == ['libre', idP, 1, 1] and apres == ecran, 'ligue : après un rechargement, chacun est où on l\'avait mis et le protégé est là %s ; écarts %s' % (r, {k: (ecran.get(k), apres.get(k)) for k in set(ecran) | set(apres) if ecran.get(k) != apres.get(k)}))
         h = await pg.evaluate(H); print('  ligue : hauteur après rechargement %d px' % h); verifier(h <= 844, 'ligue : un écran après rechargement (%d px)' % h); await cap(pg, 'ligue_8_recharge')
         # le serveur applique ces ordres : le protégé est marqué chez lui, dans le réglage par joueur
         r = await pg.evaluate("""(async()=>{const id=LG.L.id;for(let i=0;i<4;i++){const v0=__B.ligues.find(l=>l.id===id).version;await __API_LIGUE.demande({action:'lancer',ligue:id});if(__B.ligues.find(l=>l.id===id).version!==v0)break}

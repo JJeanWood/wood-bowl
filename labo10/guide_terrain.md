@@ -128,7 +128,12 @@ Avec plus de 8 joueurs dans un même atelier, les jetons font 32 px de large (so
 - Adaptés : `test_cadres_tuto.py` (les quatre gestes sur le terrain, défilement dans un écran bas et changements de taille), `test_bienvenue.py`
   (« Geste 1 sur 4 », sur le terrain), `test_terrain_ecran.py` (le guide se joue sur le terrain), `test_programme.js` (le protégé hors programme).
 
-Les résultats de la dernière passe sont dans le rapport de fin de chantier.
+Dernière passe (26/12, une suite à la fois), tout réussi : `test_decoupage`, `MATCHS=1 test_non_regression . /home/claude/wood-bowl` (identique), `test_programme.js`,
+`test_ligue.js`, `test_serveur.js`, `test_solo.py . --strict --themes stade,fer`, `test_ecrans.py`, `test_terrain_ecran.py`, `test_ateliers_ecran.py`,
+`test_guide_terrain.py`, `test_bienvenue.py`, `test_cadres_tuto.py`, `test_nouveautes.py`, `test_programme_ecran.py`, `test_plateau.py`, `test_simplification.py`, `test_stabilite.py`.
+`test_ateliers_ecran.py` a échoué 2 fois sur 9 avant correction du TEST : il soignait tous les joueurs sur l'appareil seulement, et au rechargement un joueur
+vraiment blessé chez le serveur revenait à la taverne (« soins »), ce qui est juste ; le test en tient compte (5 passages réussis ensuite, dont un avec ce cas).
+Non lancés : `LONGS=1 tous_les_tests.sh` en entier, `test_liens.py`, `test_bascule.js`.
 
 ## Ce qui n'a pas été vérifié
 
