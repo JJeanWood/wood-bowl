@@ -58,6 +58,11 @@ async def ouvrir_page(b, port, ligue=False, largeur=390, hauteur=844):
     erreurs = []
     pg.on('pageerror', lambda e: erreurs.append(str(e)[:300]))
     if ligue: await pg.add_init_script(init_ligue())
+    # 25/12 : WB_ANCIENS_ECRANS=match,entr rallume l'ancien écran du match (étapes) et/ou l'ancien programme d'entraînement (interrupteurs de jeu-terrain.js)
+    anc = os.environ.get('WB_ANCIENS_ECRANS', '')
+    if anc:
+        from lever_pauses import anciens_ecrans
+        await anciens_ecrans(pg, RACINE, match='match' in anc, entr='entr' in anc)
     await pg.goto('http://127.0.0.1:%d/index.html' % port); await pg.evaluate(PREFS); await pg.wait_for_timeout(800)
     if ligue and not await pg.evaluate("typeof vueLigueAmis==='function'"):
         await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)

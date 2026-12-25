@@ -6,6 +6,7 @@
 # Ligue : la pause, la prime et les consignes permanentes partent au serveur ; à l'intersaison, depuis « Recruter », vendre, échanger, offres privées
 #         et vœux des espoirs se trouvent en deux touchers au plus.
 import asyncio, sys, os
+os.environ.setdefault('WB_ANCIENS_ECRANS', 'match')  # 25/12 : ce test est celui de l'écran du match EN ÉTAPES ; il le rallume (MATCH_TERRAIN=false). Le terrain a son test : test_terrain_ecran.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stab_commun import *
 from playwright.async_api import async_playwright

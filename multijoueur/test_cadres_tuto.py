@@ -44,7 +44,7 @@ async def main():
                 elif abs(ap[0])>3 or abs(ap[1])>3: ko.append('guidé geste %d : cadre décalé de %s'%(e+1,ap))
         # 3) après le didacticiel : plus aucun cadre, la page défile et les boutons répondent
         r=await pg.evaluate("""async()=>{delete S.guide;rendre();await new Promise(r=>setTimeout(r,200));window.scrollTo(0,0);const y0=scrollY;window.scrollBy(0,300);await new Promise(r=>setTimeout(r,150));
-          const defile=scrollY>y0;const b=document.querySelector('.onglets [data-v="club"], nav [data-v="club"]');if(b)b.click();await new Promise(r=>setTimeout(r,200));
+          const defile=scrollY>y0||document.documentElement.scrollHeight<=innerHeight+1; /* 25/12 : le terrain tient dans l'écran, il n'y a alors rien à faire défiler */const b=document.querySelector('.onglets [data-v="club"], nav [data-v="club"]');if(b)b.click();await new Promise(r=>setTimeout(r,200));
           return [document.querySelectorAll('.tuto-halo,.guide1-halo,.tuto-voile,.intro-voile').length,defile,vue]}""")
         print('après :',r)
         if r[0]!=0 or not r[1] or r[2]!='club': ko.append('après le didacticiel %s'%r)

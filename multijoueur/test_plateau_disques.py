@@ -5,7 +5,7 @@ import asyncio, http.server, functools, threading, socket
 from playwright.async_api import async_playwright
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lever_pauses import ancien_plateau
+from lever_pauses import ancien_plateau, anciens_ecrans  # 25/12 : et l'ancien écran du match en étapes (MATCH_TERRAIN=false)
 RACINE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__),'..'))
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -17,7 +17,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':844},has_touch=True)
         pg.on('pageerror',lambda e:errs.append(str(e)[:300]));pg.on('console',lambda m:print('console:',m.text[:200]) if m.type=='error' else None)
-        await ancien_plateau(pg,RACINE)  # 25/12 : ce test garde l'ANCIEN dessin (PLATEAU_ORBITES=false) en état de marche
+        await ancien_plateau(pg,RACINE);await anciens_ecrans(pg,RACINE,True,False)  # 25/12 : ce test garde l'ANCIEN dessin (PLATEAU_ORBITES=false) en état de marche
         await pg.goto('http://127.0.0.1:%d/index.html'%port);await pg.wait_for_timeout(1200)
         await pg.evaluate("()=>{localStorage.setItem('wb-tuto','fini');R=graine(5);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}S.teams[0].strat.xpPlan={};sauver();vue='vestiaire';sous.vestiaire='match';rendre()}")
         await pg.wait_for_timeout(300)
