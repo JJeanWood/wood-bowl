@@ -248,7 +248,7 @@ function disqueHTML(k,o){o=o||{};const t=TACTIQUES[k]||SCHEMAS[k];if(!t&&!o.paqu
   if(o.verrou){const vo=varianteOuverte(moi,k),manque=vo?preuveSig(k,onzeDe(moi).tit).filter(x=>!x[0]).map(x=>x[1]).join(', '):'',why=vo?(manque||t.cond||''):'s\'ouvre au palier Maîtrisée '+ART_DE[FAMILLE_V[k]]; /* 21/12 : variante verrouillée par la maîtrise de sa couleur */
     return'<button class="disque verrou'+(vo?'':' v-mait')+'" data-act="disqueVerrou" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="'+esc(t.nom)+' : verrouillée ('+esc(why)+')"><span class="dq-r">'+embDisque(k)+'<span class="dq-cad" aria-hidden="true">🔒</span></span><small>'+esc(t.court||t.nom)+'</small><i class="dq-why">'+esc(why)+'</i></button>'}
   return'<button class="disque'+(o.on?' on':'')+(o.neuf?' neuf':'')+(dqMain===k?' en-main':'')+'" data-act="disque" data-v="'+k+'" style="--dc:'+C.c+';--df:'+C.f+'" aria-pressed="'+!!o.on+'" aria-label="'+esc(t.nom)+(o.on?' (choisi)':'')+', maîtrise : '+MAIT_NOMS[n]+'" title="'+esc(t.desc||'')+'"><span class="dq-r">'+inner+'</span><small>'+esc(t.court||t.nom)+(o.conseil?' ★':'')+'</small>'+jaugeMait(mp)+'</button>'}
-function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);if(!SLOTS.some(s=>s[0]===slotActif))slotActif='envoi';if(dqMain&&!L.includes(dqMain))dqMain=null;
+function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat||{}).carnet||[]);slotActif='envoi'; /* 25/12 : un seul réceptacle sur le plateau, le coup d'envoi */if(dqMain&&!L.includes(dqMain))dqMain=null;
   const verr=(VARIANTES_K.on?Object.keys(FAMILLE_V).filter(k=>SCHEMAS[k]).concat(carnet.filter(k=>SCHEMAS[k]&&!FAMILLE_V[k])):carnet.filter(k=>SCHEMAS[k])).filter(k=>TACTIQUES[k]&&!L.includes(k)&&nvxOuvert('variantes')); /* 21/12 (lisibilité) : les variantes verrouillées n'apparaissent qu'une fois la nouveauté ouverte */ /* 21/12 : toutes les variantes, verrouillées tant que la couleur n'est pas maîtrisée */
   const val=s=>s==='envoi'?cur:mt[s]||null;
   const slot=([s,lib])=>{const k=val(s),C=k?couleurDisque(k):null,t=k?(TACTIQUES[k]||SCHEMAS[k]):null;
@@ -262,8 +262,8 @@ function plateauStrat(c,L,cur,r){const moi=moiT(),mt=c.mt||{},carnet=((moi.strat
     if(!D.length)return'';const C=f==='centre'?{c:'#8a8880'}:COUL[f];
     return'<div class="dq-fam" data-fam="'+f+'" style="--dc:'+C.c+'"><span class="fam-t"><i></i>'+(f==='centre'?'Neutre':esc(nomCourt(f)))+'</span><div class="dq-ligne">'+D.join('')+'</div></div>'};
   const enMain=dqMain?(TACTIQUES[dqMain]||SCHEMAS[dqMain]):null;
-  return speCarteHTML(moi)+'<div class="plateau'+(dqMain?' main':'')+'" data-plateau><div class="slots">'+slot(SLOTS[0])+'<div class="slots-mt"><span class="t">À la pause</span>'+SLOTS.slice(1).map(slot).join('')+'</div></div>'
-    +'<p class="note pl-aide">'+(enMain?'<b>'+esc(enMain.nom)+'</b> en main : touchez sa place.':'Glissez un disque sur la roue ou un réceptacle.')+'</p>'
+  return speCarteHTML(moi)+'<div class="plateau'+(dqMain?' main':'')+'" data-plateau><div class="slots">'+slot(SLOTS[0])+'</div>' /* 25/12 : les réceptacles de la pause sont sortis du plateau (blocPause, jeu-plan.js) */
+    +'<p class="note pl-aide">'+(enMain?'<b>'+esc(enMain.nom)+'</b> en main : touchez sa place.':'Glissez un disque sur la roue ou sur le coup d\'envoi.')+'</p>'
     +'<p class="pl-liens" aria-live="polite"></p>' /* 21/12 (Juju) : moins de texte autour ; l'explication de la jauge passe dans le « ? » de la main */
     /* 18/12 (ergonomie, demande de Juju) : les disques forment une MAIN collée en bas de l'écran, qui défile de gauche à droite ; les pastilles de couleur sautent à un sommet.
        La roue, les réceptacles et la main tiennent ensemble dans un écran : on glisse sans jamais faire défiler la page. */

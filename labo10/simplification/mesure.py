@@ -117,7 +117,7 @@ async def reel(b, port):
       H.forEach(T=>B.clubs.push({ligue_id:id,club_index:T.id,user_id:T===moi?'u0':'u'+(k++),pseudo:T===moi?'Juju':'Ami '+T.id,nom_club:T.nom,couleur:T.couleur,peuple:T.peuple||'humain',adjoint:false,dernier_passage:null}));
       const L=B.ligues.find(l=>l.id===id);L.createur=L.createur||'u0';
       await __db.sauverEtat(id,S,x.rev);await __Jeu.publier(__db,id,S);
-      window.__uid='u0';const g=await __API_LIGUE.demande({action:'geste',ligue:id,geste:{k:'rien'}});
+      window.__uid='u0';const g=await __API_LIGUE.demande({action:'reglages',ligue:id,reglages:{}}); /* passe par « modifier » : la ligue est migrée et l'intersaison complétée, comme sur le vrai serveur */
       return{moi:moi.nom,phase:S.phase,g:g&&g.erreur}}""", [lid, open(FICHIER, encoding='utf-8').read()])
     print('vraie ligue :', r)
     await pg.evaluate("(id)=>{localStorage.setItem('wb-accueil:'+id,'1');for(let s=1;s<4;s++)for(let c=0;c<10;c++)localStorage.setItem('wb-foire-vu-'+id+'-'+c+'-'+s,'1');window.__uid='u0';Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,onglet:'ligue'});S=null;ecran='multi';rendre()}", lid)

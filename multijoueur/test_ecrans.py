@@ -191,9 +191,9 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)
         # 18/12 : mes consignes permanentes (plan de jeu), envoyées avec les ordres
         await pg.evaluate("sous.vestiaire='match';rendre()"); await pg.wait_for_timeout(300)
-        if not await pg.locator('details.perm').count() and await pg.locator('[data-act="etape"][data-v="plan"]').count(): await clic('[data-act="etape"][data-v="plan"]')
+        if not await pg.locator('details.perm').count() and await pg.locator('[data-act="etape"][data-v="ordres"]').count(): await clic('[data-act="etape"][data-v="ordres"]')  # 25/12 : dans « Réglages avancés »
         await pg.evaluate("document.querySelectorAll('details.perm').forEach(d=>d.open=true)")
-        verifier(await pg.locator('select[data-act="perm"][data-v="plan"]').count() == 1, 'les consignes permanentes sont dans le plan de jeu ' + str(await pg.evaluate("[S.enLigue,!!document.querySelector('.m-etape[data-e=plan]'),document.querySelectorAll('[data-act=etape]').length,typeof blocPermanentes,sous&&sous.vestiaire,(document.querySelector('main')||document.body).innerText.slice(0,200)]")))
+        verifier(await pg.locator('select[data-act="perm"][data-v="plan"]').count() == 1, 'les consignes permanentes sont dans « Réglages avancés » ' + str(await pg.evaluate("[S.enLigue,!!document.querySelector('.m-etape[data-e=plan]'),document.querySelectorAll('[data-act=etape]').length,typeof blocPermanentes,sous&&sous.vestiaire,(document.querySelector('main')||document.body).innerText.slice(0,200)]")))
         if await pg.locator('select[data-act="perm"][data-v="plan"]').count():
             await pg.locator('select[data-act="perm"][data-v="plan"]').select_option('contre'); await pg.wait_for_timeout(300)
             await pg.evaluate("document.querySelectorAll('details.perm').forEach(d=>d.open=true)")

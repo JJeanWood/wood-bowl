@@ -34,7 +34,7 @@ async def main():
         if not st[0] or st[1]!='' or st[2]<2: ko_g.append('disque-embleme')
         await pg.screenshot(path=CAPT+'/plateau2_ecran.png',full_page=True)
         y0=await pg.evaluate("scrollY")
-        bd=await (await pg.query_selector('.disque[data-v="sol"] .dq-r')).bounding_box();bs=await (await pg.query_selector('.slot[data-slot="mene"] .slot-b')).bounding_box()
+        bd=await (await pg.query_selector('.disque[data-v="sol"] .dq-r')).bounding_box();bs=await (await pg.query_selector('.slot[data-slot="envoi"] .slot-b')).bounding_box()  # 25/12 : un seul réceptacle sur le plateau (le coup d'envoi) ; la pause est une ligne repliée de l'étape
         await pg.mouse.move(bd['x']+bd['width']/2,bd['y']+bd['height']/2);await pg.mouse.down()
         for i in range(1,16):
             await pg.mouse.move(bd['x']+bd['width']/2+(bs['x']+bs['width']/2-bd['x']-bd['width']/2)*i/15,bd['y']+bd['height']/2+(bs['y']+bs['height']/2-bd['y']-bd['height']/2)*i/15);await pg.wait_for_timeout(16)
@@ -42,12 +42,13 @@ async def main():
                 await pg.screenshot(path='/tmp/plateau_milieu.png');await pg.screenshot(path=CAPT+'/plateau2_glisser.png')
                 fa=await pg.evaluate("(()=>{const g=document.querySelector('.dq-fantome');return g?[!!g.querySelector('.dq-img'),/scale\\(1\\.15\\)/.test(g.style.transform),getComputedStyle(g).opacity,document.querySelectorAll('.slot.cible-ok').length]:null})()")
                 print('fantôme :',fa)
-                if not fa or not fa[0] or not fa[1] or fa[2]!='1' or fa[3]!=4: ko_g.append('fantome')
+                if not fa or not fa[0] or not fa[1] or fa[2]!='1' or fa[3]!=1: ko_g.append('fantome')
         await pg.mouse.up();await pg.wait_for_timeout(200)
         if await pg.evaluate("scrollY")!=y0: ko0.append('glisser-sans-defiler')
         r1=await pg.evaluate("JSON.stringify(S.choix.mt||{})+' envoi='+S.choix.tactique")
-        print('après glisser sur « si on est mené » :',r1);ko=[]
-        if '"mene":"sol"' not in r1: ko.append('glisser')
+        print('après glisser sur le coup d\'envoi :',r1);ko=[]
+        if not r1.endswith('envoi=sol'): ko.append('glisser')
+        if await pg.locator('.slot[data-slot="mene"],.slots-mt').count(): ko.append('recepteurs-de-pause-encore-sur-le-plateau')
         await pg.screenshot(path='/tmp/plateau_fin.png')
         # 2. accessibilité : toucher l'emplacement « coup d'envoi » puis le disque « contre »
         await pg.click('.slot[data-slot="envoi"] .slot-b');await pg.wait_for_timeout(150)
@@ -55,8 +56,15 @@ async def main():
         t=await pg.evaluate("S.choix.tactique");print('après toucher :',t)
         if t!='contre': ko.append('toucher')
         # 3. vider un emplacement
-        await pg.click('.slot[data-slot="mene"] .slot-x');await pg.wait_for_timeout(150)
-        v=await pg.evaluate("JSON.stringify(S.choix.mt||{})");print('après vider :',v)
+        # 3. (25/12) la ligne repliée « À la pause » : fermée tant qu'on n'y a rien mis, un choix s'enregistre, « Ne rien changer » le retire
+        pz=await pg.evaluate("(()=>{const d=document.querySelector('details.m-pause');return d?[d.open,d.querySelector('summary').textContent]:null})()");print('à la pause, au départ :',pz)
+        if not pz or pz[0] or 'rien de prévu' not in pz[1]: ko.append('pause-fermee-au-depart')
+        await pg.click('details.m-pause>summary');await pg.wait_for_timeout(200)
+        await pg.select_option('details.m-pause select[data-act="mt"][data-v="mene"]','sol');await pg.wait_for_timeout(300)
+        v=await pg.evaluate("JSON.stringify(S.choix.mt||{})+' | '+document.querySelector('details.m-pause').open+' | '+document.querySelector('details.m-pause summary').textContent");print('après choix à la pause :',v)
+        if '"mene":"sol"' not in v or ' true ' not in v or 'si on est mené' not in v: ko.append('pause-choix')
+        await pg.select_option('details.m-pause select[data-act="mt"][data-v="mene"]','');await pg.wait_for_timeout(300)
+        v=await pg.evaluate("JSON.stringify(S.choix.mt||{})");print('après « Ne rien changer » :',v)
         if 'mene' in v: ko.append('vider')
         # 4. survol : victimes et bourreaux
         await pg.hover('.disque[data-v="pressing"]');await pg.wait_for_timeout(100)
@@ -90,9 +98,9 @@ async def main():
         await pg.click('.disque[data-v="aerien"]');await pg.wait_for_timeout(150)
         em=await pg.evaluate("document.querySelectorAll('.disque.en-main').length+' '+document.querySelector('.pl-aide').textContent")
         print('en main :',em)
-        await pg.click('.slot[data-slot="egal"] .slot-b');await pg.wait_for_timeout(200)
-        v=await pg.evaluate("JSON.stringify(S.choix.mt||{})");print('toucher disque puis réceptacle :',v)
-        if '"egal":"aerien"' not in v or not em.startswith('1'): ko.append('toucher-toucher')
+        await pg.click('.slot[data-slot="envoi"] .slot-b');await pg.wait_for_timeout(200)
+        v=await pg.evaluate("S.choix.tactique");print('toucher disque puis réceptacle :',v)
+        if v!='aerien' or not em.startswith('1'): ko.append('toucher-toucher')
         # 7. toucher un disque, puis le rond de sa couleur
         await pg.click('.disque[data-v="pressing"]');await pg.wait_for_timeout(150);await pg.click('.m-roue .mr-n[data-v="pressing"]');await pg.wait_for_timeout(200)
         t=await pg.evaluate("S.choix.tactique");print('toucher disque puis rond :',t)

@@ -156,7 +156,7 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
   return(eux?'<p class="m-eux">'+eux+'</p>':'')+'<div class="plan-table">'+roueMatch(cur,pred,devine)
     +plateauStrat(c,L,cur,r)+'</div>' /* 18/12 (étape 9) : le plateau des disques ; (ergonomie) roue + réceptacles + main de disques dans un seul écran */
     +'<p class="m-roue-p">'+phrase+'</p>' /* 21/12 (Juju) : une seule jauge de maîtrise, sous chaque disque ; l'album passe dans la ligne « qui bat qui ? » */
-    +(SCHEMAS[cur]?blocSignature():'')+(S.enLigue?blocPermanentes():'')}
+    +(SCHEMAS[cur]?blocSignature():'')} /* 25/12 : les consignes permanentes sont dans « Réglages avancés » */
 /* 18/12 (MAJ inter saison 1-2) : « Mes consignes permanentes », pour les amis pressés. Envoyées avec les ordres (perm) ; l'intendant s'en sert
    quand vous n'avez rien réglé pour un match. */
 const PERM_BASES=['sol','contre','pressing','aerien','mur','equilibre'];
@@ -194,7 +194,7 @@ function apresDessinMatch(){try{const st=document.querySelector('.main-dq .dq-st
 /* LABO (13/12) : les pastilles déjà lues le restent d'une visite à l'autre */
 try{JSON.parse(localStorage.getItem('wb-pasvus')||'[]').forEach(k=>pasVus.add(k))}catch(e){}
 function noterPasVu(k){if(pasVus.has(k))return;pasVus.add(k);try{localStorage.setItem('wb-pasvus',JSON.stringify([...pasVus].slice(-200)))}catch(e){}}
-function blocMiTemps(c){const L=tacDispo(),mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
+function blocMiTemps(c){const L=tacDispo(),mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+[...new Set(L.concat(v&&TACTIQUES[v]?[v]:[]))].map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   return'<p class="note" style="margin:0 0 6px">Ce que votre équipe fera à la pause, selon le score. Un plan joué après la pause progresse aussi, un peu moins qu\'au coup d\'envoi.</p>'
     +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')}
 function tacOuverte(c){return true;let v=null;try{v=localStorage.getItem('wb-tac')}catch(e){}
@@ -243,3 +243,7 @@ function collectifInfo(k){const moi=moiT();if(typeof collectifDe!=='function'||!
   const liens=c.g>=NB_TIT?'toute l\'équipe se connaît':c.g>=2?c.g+' titulaires se connaissent bien':'vos titulaires se découvrent encore';
   c.mot=COLLECTIF_NOMS[c.n];c.detail='Le collectif avec ce plan, ce soir. Maîtrise du plan : '+MAIT_NOMS[c.p]+'. '+(c.cles?'Joueurs clés du plan : '+c.ex+'. ':'')+'Automatismes : '+liens+'. Il se construit en gardant ses titulaires et en rejouant ses plans ; un effectif plus fort reste ce qui compte le plus.';return c}
 function collectifHTML(k){const c=collectifInfo(k);if(!c)return'';return'<span class="collectif c'+c.n+'" role="button" aria-label="Le collectif : '+c.mot+' (toucher pour le détail)"'+aide(c.detail)+'>Le collectif : <b>'+c.mot+'</b><i aria-hidden="true">?</i></span>'}
+/* 25/12 (simplification, Juju) : le plan de la mi-temps n'est plus sur le plateau (trois réceptacles) : UNE ligne repliée « À la pause » dans l'étape Plan,
+   fermée tant qu'on n'y a rien mis ; dedans, les trois choix de blocMiTemps (action « mt », envoyée avec les ordres en ligue). */
+function blocPause(c){const mt=(c&&c.mt)||{},MT=[['devant','si on mène'],['egal','à égalité'],['mene','si on est mené']].filter(x=>mt[x[0]]&&TACTIQUES[mt[x[0]]]);
+  return'<details class="regles m-pause"'+(MT.length?' open':'')+'><summary>À la pause <small>'+(MT.length?MT.map(x=>esc(nomCourt(mt[x[0]]))+' '+x[1]).join(', '):'rien de prévu : on garde le plan')+'</small></summary>'+blocMiTemps(c)+'</details>'}
