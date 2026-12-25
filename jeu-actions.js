@@ -92,8 +92,14 @@ function action0(b,ev){
     case'mcJ':mcFlash=[];mcToucher(id,b.dataset.z);break; /* 18/12 : composition de dernière minute */
     case'mcVide':mcFlash=[];mcToucher(null,v);break;
     /* 25/12 : le terrain (jeu-terrain.js). Mêmes données que les listes d'avant : S.choix.ordres (viser), S.choix.marque (marquer), mcToucher (échanger) */
-    case'atGroupe':atSel=atSel===v?null:v;Son.jouer(atSel?'prise':'clic');break; /* 25/12 : les ateliers : toucher un groupe, puis un atelier = l'action « entrProg » d'avant */
-    case'atDepot':{if(!atSel){informer('Les ateliers','Touchez d\'abord un groupe de joueurs (« Les cogneurs », « Les coureurs »…), puis l\'atelier où l\'envoyer.');break}const po=atSel;atSel=null;return action({dataset:{act:'entrProg',v:po+':'+v}})}
+    /* 25/12 : les ateliers, joueur par joueur. Toucher un joueur le prend (le retoucher ouvre sa fiche), toucher un lieu l'y envoie ; glisser fait la même chose (atPose). */
+    case'atJ':{const p=moi.joueurs.find(x=>x.id===id);if(!p)break;if(atSel===id){atSel=null;fiche=id;Son.jouer('carte');break}
+      if(atBloque(p)){atSel=null;atMettre(id,'f');break} /* blessé, en stage : la raison, tout de suite */
+      atSel=id;Son.jouer('prise');break}
+    case'atDepot':{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.at-j,.at-ch'))return false; /* le jeton et « Changer » ont leur propre geste */
+      if(atSel==null){if(v==='prot'){entrProtChoix=true;break}informer('Les ateliers','Touchez d\'abord un joueur, puis l\'endroit où l\'envoyer. Vous pouvez aussi le glisser.');break}
+      const qui=atSel;atSel=null;atMettre(qui,v);break}
+    case'atPose':atSel=null;atMettre(id,v);break;
     case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
     case'trFermer':trFermer();break;
@@ -169,12 +175,12 @@ function action0(b,ev){
     case'brassard':{const avant=photoCompo();if(brasNommer(moi,id||fiche)){Son.jouer('confirme');suivreCompo(avant);informer('Le brassard',compoMsg);compoMsg=''}break} /* 21/12 */
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
-    case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(p)p.entr=v;G(S,moi).entrMode='libre';break}
+    case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(typeof ateliersActifs==='function'&&ateliersActifs())atFiger(moi,G(S,moi)); /* 25/12 : en prenant la main, chacun garde ce qu'il faisait */if(p)p.entr=v;G(S,moi).entrMode='libre';{const g=G(S,moi);if(p&&g.entrProt&&g.entrProt.id===id){if(v==='repos')delete g.entrProt;else g.entrProt.k=v}}break}
     case'entrMode':{const g=G(S,moi);g.entrMode=v;if(v==='prog'&&!g.entrProg)g.entrProg=progDepart(moi);entrSelonMode(S,moi);entrProtChoix=false;Son.jouer('bascule');break}
     /* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
     case'entrProg':{const g=G(S,moi),[po,k]=String(v).split(':');if(!ENTR[k]||POSTE_IDS.indexOf(po)<0)break;g.entrMode='prog';g.entrProg=Object.assign(progDepart(moi),g.entrProg||{});g.entrProg[po]=k;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entrProtChoix':entrProtChoix=!entrProtChoix;break;
-    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi);const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
+    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;if(!(typeof ateliersActifs==='function'&&ateliersActifs())){g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi)}else if(modeEntr()==='repos')atFiger(moi,g); /* 25/12 (ateliers) : le protégé vit avec tous les modes ; l'ancien écran du programme le rangeait dans « prog » */const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
     case'entrProtNon':{const g=G(S,moi);delete g.entrProt;entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entr-tous':G(S,moi).entrMode='libre';moi.joueurs.forEach(p=>p.entr=(v!=='repos'&&p[v]>=p.cap[v])?conseilEntr(p):v);break;
     case'entrAide':entrAide=!entrAide;break;

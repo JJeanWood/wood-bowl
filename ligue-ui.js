@@ -641,6 +641,7 @@ function construireSolo(){
     moi.joueurs=moi.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0]);moi.ordreLibre=!!o.libre;if(Number.isInteger(o.cap)&&moi.joueurs.some(p=>p.id===o.cap)){if(o.cap!==moi.brassard||!moi.brasChoisi){moi.brassard=o.cap;moi.brasChoisi=true;if(!(moi.brasVus||[]).includes(o.cap))(moi.brasVus=moi.brasVus||[]).push(o.cap)}} /* 21/12 : mon capitaine déjà envoyé */
   }
   E.gazettes=(LG.gazettes||[]).slice();E.marche=[];E.opts={};E.multi=false;E.enLigue=true;E.monIndex=k;E.div=4;E.divMax=4;E.v=3;
+  try{if(E.entrMode!=='prog'&&typeof entrProteger==='function')entrProteger(E,moi)}catch(e){} /* 25/12 (ateliers) : mon protégé, tel que je viens de l'envoyer (le serveur ne le marque qu'en appliquant les ordres) */
   E.vus=E.vus||[];E.morts=E.morts||[];E.fame=E.fame||[];
   /* LABO : le serveur n'envoie que les notes cachées déjà dévoilées ; les autres valent « correct » (57) dans les calculs de l'appli, sans jamais s'afficher */
   (function remplir(o,d){if(!o||typeof o!=='object'||d>8)return;if(Array.isArray(o)){o.forEach(x=>remplir(x,d+1));return}

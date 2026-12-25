@@ -18,8 +18,13 @@ function partie(seed){M.setR(M.graine(seed));return M.nouvellePartie('Essai','na
   ok(T.joueurs.filter(p=>p.protege).length===1,'un seul protégé');
   /* une note au plafond : le conseil prend le relais */
   const c=T.joueurs.find(p=>p.poste==='Cogneur'&&p!==fat);c.v=c.cap.v;M.entrSelonMode(S,T);ok(c.entr!=='v','au plafond, on ne travaille plus cette note');
-  /* quitter le programme retire le protégé */
-  g.entrMode='conseil';M.entrSelonMode(S,T);ok(!T.joueurs.some(p=>p.protege),'plus de protégé hors programme');
+  /* 25/12 (ateliers) : le protégé vit aussi hors du programme : quand Barnabus décide, en réglage par joueur ; pas quand tout le monde est au repos */
+  g.entrMode='conseil';M.entrSelonMode(S,T);ok(pr.protege===true&&pr.entr==='f'&&T.joueurs.filter(p=>p.protege).length===1,'Barnabus décide : le protégé garde son travail');
+  ok(T.joueurs.filter(p=>p!==pr&&!p.temp).every(p=>p.entr===(p.forme<55?'repos':M.conseilEntr(p))),'Barnabus décide : les autres suivent le conseil');
+  g.entrMode='libre';T.joueurs.forEach(p=>{p.entr='t'});M.entrSelonMode(S,T);ok(pr.protege===true&&pr.entr==='f','réglage par joueur : le protégé garde son travail');
+  ok(T.joueurs.filter(p=>p!==pr).every(p=>p.entr==='t'&&!p.protege),'réglage par joueur : personne d\'autre n\'est touché');
+  g.entrMode='repos';M.entrSelonMode(S,T);ok(!T.joueurs.some(p=>p.protege)&&pr.entr==='repos'&&g.entrProt,'tout au repos : le protégé se repose aussi, sans être oublié');
+  g.entrMode='libre';delete g.entrProt;T.joueurs.forEach(p=>{p.entr='v'});M.entrSelonMode(S,T);ok(!T.joueurs.some(p=>p.protege)&&T.joueurs.every(p=>p.entr==='v'),'sans protégé, le réglage par joueur ne change rien');
 }
 { /* 2. le protégé progresse plus vite et se fatigue plus (moyenne sur beaucoup de séances identiques) */
   let gA=0,gB=0,fA=0,fB=0,n=0;
