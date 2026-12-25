@@ -22,6 +22,7 @@ run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissai
 run reserve_blesse python3 multijoueur/test_reserve_blesse.py # 24/12 : un blessé descend en réserve et libère sa place sur le banc
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
+run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]

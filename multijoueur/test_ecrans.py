@@ -248,7 +248,7 @@ async def main():
         await clic('[data-act="vue"][data-v="marche"]'); verifier('mercato ouvert' in (await txt()).lower(), 'mercato ouvert dans l\'onglet Marché')
         await clic('[data-l="mercOng"][data-v="prive"]'); await pg.wait_for_timeout(300)
         if await pg.locator('.ligne-marche[data-l="lgOuvrir"]').count(): await pg.locator('.ligne-marche[data-l="lgOuvrir"]').first.click(); await pg.wait_for_timeout(300)  # Labo : liste courte, on ouvre la première offre
-        verifier('Vos offres privées' in await txt() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petites annonces' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
+        verifier('vos offres privées' in (await txt()).lower() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petites annonces' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
         await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400)}")
         await clic('[data-l="annonce"][data-v="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
         verifier(await pg.evaluate("!!(__B.etats[LG.L.id].etat.teams[0].gest.annonce)"), 'petite annonce passée et payée')

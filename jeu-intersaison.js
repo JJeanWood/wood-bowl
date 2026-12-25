@@ -91,6 +91,13 @@ function blocCimetiere(){const C=S.cimetiere||[];const vivants=typeof mvActifs==
       :'<p class="note" style="margin-top:6px">Ici reposent les joueurs et joueuses tombés sur les pelouses de la ligue. Le fossoyeur a des ampoules, le marbrier une résidence secondaire.</p>')
     +(C.length?'<div class="tombes">'+C.slice().reverse().map(c=>'<div class="tombe'+(c.releve?' releve':'')+'"><img class="mort" alt="" src="'+img(c.p.race,c.p.tete)+'"><div><b class="barre">'+esc(c.p.nom)+'</b><small>'+esc(c.clubNom)+' · saison '+c.s+', journée '+c.j+(c.releve&&vivants?' · <span class="mv">tombe vide</span>':'')+'</small><i>'+esc(c.ep)+'</i></div></div>').join('')+'</div>':'<p class="note">Personne n\'est encore tombé. Le fossoyeur s\'ennuie.</p>')
     +'</details></section>'}
+/* 25/12 (simplification, Juju) : les arrivées de joueurs en TROIS PORTES (Recruter) : Le mercato, Le chineur, Les espoirs. La porte « Les espoirs » ne refait pas
+   la draft (elle reste UNE fois, dans l'étape de l'intersaison) : elle dit où on en est et y mène ; hors intersaison, elle dit quand la draft a lieu. */
+let interOuv=null;
+function espoirsEtat(){const D=S&&S.draftE,moi=moiT();if(!D||D.fini||!D.vivier||!moi)return null;const r=D.ordre.indexOf(moi.id);if(r<0)return null;const L=D.listes&&D.listes[moi.id];return{rang:r+1,passe:L==='passe',n:Array.isArray(L)?L.length:0}}
+function porteEspoirs(){const e=espoirsEtat();
+  return'<div class="panneau porte-esp"><b>Les espoirs</b>'+(e?'<p style="margin:4px 0 10px">La draft des espoirs est ouverte : vous choisissez en '+(e.rang===1?'premier':e.rang+'e position')+'. '+(e.passe?'Vous passez votre tour.':e.n?'Votre liste : '+pl(e.n,'vœu')+'.':'Pas encore de vœux.')+'</p><div class="ligne-boutons"><button class="discret or" data-act="espAller">'+(e.n||e.passe?'Revoir ma liste de vœux':'Faire ma liste de vœux')+' ›</button></div>'
+    :'<p class="note" style="margin:4px 0 0">La draft des espoirs a lieu à chaque intersaison : des jeunes de 17 à 20 ans, à gros potentiel. Le dernier du classement choisit en premier.</p>')+'</div>'}
 /* 21/12 (Juju, lisibilité) : l'intersaison EN ÉTAPES repliables, comme le match : la loi, le bilan, les arrivées, les espoirs,
    les contrats, la philosophie (AVANT le bouton), puis « Lancer la saison ». Une seule étape ouverte d'office : la première qui attend un choix. */
 function blocInter(){
@@ -128,7 +135,7 @@ function blocInter(){
     +'<button data-act="philo" data-v="" aria-pressed="'+(!S.philo)+'"><b>Sans philosophie</b><span>Ni avantage, ni prix.</span></button></div>'})}
   const premier=(ET.find(e=>e.todo)||{}).k;
   let h=boutonTiroir()+'<section class="bloc inter-b"><h2>Intersaison <small>avant la saison '+(S.saison+1)+'</small></h2><div class="effectif-photo" aria-label="Votre effectif">'+moi.joueurs.filter(p=>!p.temp).slice(0,14).map(p=>'<button data-act="fiche" data-id="'+p.id+'" title="'+esc(p.nom)+'"><img class="'+cad(p)+'" alt="'+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"></button>').join('')+'</div>'
-    +'<div class="inter-etapes">'+ET.map((e,i)=>'<details class="panneau inter-et'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'"'+(e.k===premier?' open':'')+'><summary><span class="ie-n">'+(i+1)+'</span><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details>').join('')+'</div>';
+    +'<div class="inter-etapes">'+ET.map((e,i)=>'<details class="panneau inter-et'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'"'+(e.k===premier||e.k===interOuv?' open':'')+'><summary><span class="ie-n">'+(i+1)+'</span><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details>').join('')+'</div>';
   h+='<button class="gros" data-act="lancer"'+(moi.joueurs.length<MIN_EFFECTIF?' disabled':'')+'>Lancer la saison '+(S.saison+1)+'</button>';
   if(moi.joueurs.length<MIN_EFFECTIF)h+='<p class="note alerte">Il vous faut au moins 6 joueurs : recrutez au marché.</p>';
   return h+'</section>';

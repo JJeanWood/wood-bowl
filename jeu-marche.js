@@ -259,7 +259,7 @@ function blocRival(p,T){const moi=moiT(),e=achatRivalPossible(S,moi,T,p),prix=pr
   return'<div class="panneau compact rival-achat" style="margin-top:10px"><b>L\'acheter à '+esc(T.court)+'</b><p class="note" style="margin:4px 0 8px">Une offre qu\'on ne refuse pas : '+prix+' po. '+esc(T.court)+' recrutera un remplaçant et vous en gardera rancune. '+RIVAUX_MAX+' achats de ce genre par saison au plus.</p>'
     +(e?'<p class="note alerte" style="margin:0">'+esc(e)+'</p>':'<button class="discret or" data-act="rival-acheter" data-id="'+p.id+'"'+(moi.or<prix?' disabled':'')+'>Acheter pour '+prix+' po</button>')+'</div>'}
 /* LABO (15/12) : le marché tient en une ligne d'en-tête : ce qui manque, un « ? » pour le détail, la mission du chineur repliée */
-let chineOuv=false;
+let chineOuv=false,marcheOng='merc'; /* 25/12 : la porte ouverte de « Recruter » en solo : merc (le mercato), chin (le chineur), esp (les espoirs) */
 /* LABO (15/12, Juju) : le marché rangé par poste (le poste qui manque en premier) et filtré par peuple d'un toucher */
 function pastillesPeuple(L){const ord=r=>{const i=RACE_IDS.indexOf(r);return i<0?99:i};const rs=[...new Set(L.map(p=>p.race))].sort((a,b)=>ord(a)-ord(b));
   if(filtreR!=='tous'&&!rs.includes(filtreR))filtreR='tous';filtre='tous';
@@ -272,18 +272,22 @@ function groupesPoste(L,ligne,moi){let manque=[];try{manque=postesManquants(moi)
     return'<div class="gp-t">'+esc((POSTES[po]||{pl:po}).pl)+' <small>'+G.length+'</small>'+(manque.includes(po)?' <span class="gp-m">il vous en manque</span>':'')+'</div>'+G.map(ligne).join('')}).join('')}
 function vueMarcheEssai(){if(!notionVue('marche'))return'<section class="bloc">'+bulleBarnabus('Le marché ouvre après la <b>'+NOTIONS.marche.j+'e journée</b>. D\'ici là, apprenez à connaître vos gars : on ne remplace pas quelqu\'un qu\'on n\'a pas vu jouer.','<button class="discret" data-act="notionForce" data-v="marche">Ouvrir le marché tout de suite</button>')+'</section>';
   const moi=moiT(),manque=postesManquants(moi),n=niv(moi,'chin'),g=G(S,moi),c=g.chine;
-  let h=boutonTiroir()+bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
+  const chineVisible=!S.multi&&!S.enLigue&&ouvert('coups'),chineAuto=c&&c.trouves;
+  /* 25/12 (simplification, Juju) : trois portes, comme en ligue : Le mercato (marché, ventes, échanges), Le chineur (sa mission), Les espoirs (draft d'intersaison) */
+  if(marcheOng==='chin'&&!chineVisible)marcheOng='merc';const eE=espoirsEtat();
+  let h=boutonTiroir()+'<div class="sous portes" role="tablist">'+[['merc','Le mercato',''],chineVisible?['chin','Le chineur',chineAuto?'!':'']:null,['esp','Les espoirs',eE&&!eE.n&&!eE.passe?'!':'']].filter(Boolean).map(([k,l,b])=>'<button role="tab" data-act="marcheOng" data-v="'+k+'" aria-selected="'+(marcheOng===k)+'">'+l+(b?' <i>'+b+'</i>':'')+'</button>').join('')+'</div>';
+  if(marcheOng==='chin')return h+blocChine(moi);
+  if(marcheOng==='esp')return h+'<section class="bloc">'+porteEspoirs()+'</section>';
+  h+=bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
   h+=blocVendreMarche(moi); /* 23/12 : vendre depuis le marché */
   const info=(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs aux mercatos, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+').')+' '+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge.':effectifPlein(moi)?'Effectif complet : une recrue ira en attente (1 place).':'Une recrue arrive tout de suite et peut jouer dès le prochain match.')+' Entre deux mercatos, seulement ses trouvailles. Repère : 3 cogneurs, 2 coureurs, 1 passeur.';
-  const chineVisible=!S.multi&&!S.enLigue&&ouvert('coups'),chineAuto=c&&c.trouves;
   /* 18/12 (MAJ inter saison 1-2) : solo, contre le power creep : le grand mercato à la mi-saison, sinon les seules trouvailles du chineur */
   if(!S.enLigue&&!S.multi&&typeof fenetreSolo==='function'){const fen=fenetreSolo(S),mi=Math.floor((S.calendrier||[]).length/2);
     h+='<div class="panneau'+(fen==='grand'?' lg-grand':'')+'" style="margin-bottom:8px">'+(fen==='grand'?'<b>Le grand mercato de mi-saison</b> : beaucoup plus de joueurs, jusqu\'au prochain match '+qm('Ensuite, seulement les trouvailles de votre chineur jusqu\'à l\'intersaison.')
       :fen==='inter'?'<b>Mercato ouvert</b> : le marché complet, jusqu\'au premier match de la saison.'
       :'<b>Entre deux mercatos</b> : seulement les trouvailles de votre chineur. Le grand mercato ouvre '+((S.jour||0)<mi?'après la journée '+mi:'à l\'intersaison')+'. On garde ses joueurs et on s\'y attache !')+'</div>'}
   h+='<section class="bloc"><h2>Agents libres</h2><div class="marche-tete"><span>'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b>':'Tous les postes sont couverts')+' '+qm(info)+'</span>'
-    +(chineVisible&&!chineAuto?'<button class="lien petit" data-act="chineOuv" aria-expanded="'+chineOuv+'">'+(c?'Chineur en mission':'Mission du chineur')+(chineOuv?' ▴':' ›')+'</button>':'')+'</div>';
-  if(chineVisible&&(chineOuv||chineAuto))h+=blocChine(moi).replace(/^<section class="bloc"><h2>[\s\S]*?<\/h2>/,'').replace(/<\/section>$/,'');
+    +'</div>'; /* 25/12 : la mission du chineur a sa porte (« Le chineur ») */
   h+=pastillesPeuple(S.marche);
   const liste=S.marche.filter(passeFiltres);
   h+='<div class="effectif">'+(liste.length?groupesPoste(liste,p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p),moi):'<div class="panneau">Personne ne correspond à ces filtres cette semaine.</div>')+'</div></section>';

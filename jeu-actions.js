@@ -25,6 +25,8 @@ function action0(b,ev){
     case'courrier':{const t=(document.getElementById('courrier-txt')||{}).value||'';if(!t.trim()){informer('Courrier des lecteurs','Écrivez d\'abord votre lettre.');break}if(S.enLigue&&window.LigueSolo&&LigueSolo.courrier)LigueSolo.courrier(t,ok=>{if(ok){S.courrierJ=S.jour;informer('Courrier des lecteurs','Votre lettre est partie. Elle paraîtra après le prochain match.')}});break}
     case'carnetTout':carnetTout=!carnetTout;break;
     case'chineOuv':chineOuv=!chineOuv;break;
+    case'marcheOng':marcheOng=v;window.scrollTo(0,0);break; /* 25/12 : les trois portes de « Recruter » (solo) */
+    case'espAller':fiche=null;vue='vestiaire';sous.vestiaire='inter';interOuv='esp';setTimeout(()=>{const d=document.querySelector('details[data-et="esp"]');if(d){d.open=true;d.scrollIntoView({block:'start'});window.scrollBy(0,-70)}},80);break; /* 25/12 : de la porte « Les espoirs » à la draft (étape de l'intersaison) */
     case'guideFin':if(S){delete S.guide;sauver()}break;
     case'cadeauVoir':courrierVu=false;cadeauVu={id:String(v),ouvert:false};Son.jouer('carte');break; /* 24/12 : le cadeau du commissaire */
     case'cadeauOuvrir':{const c=(S.cadeaux||[]).find(x=>x.id===String(v)&&!x.ouvert);if(c){c.ouvert=true;S.bonStage=(S.bonStage|0)+1;cadeauVu={id:c.id,ouvert:true};Son.jouer('piece');sauver()}break}

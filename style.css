@@ -3487,3 +3487,6 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 .plateau .slots{grid-template-columns:1fr;justify-items:center} /* 25/12 : un seul réceptacle (le coup d'envoi), centré */
 details.m-pause{margin:10px 2px 2px}details.m-pause summary small{font-weight:400;margin-left:6px}
 .m-et-corps .m-prime,.m-et-corps details.perm{margin-top:12px}
+.lg-ech-porte button i{font-style:normal;margin-left:5px;background:var(--rouge);color:#fff;border-radius:10px;padding:0 6px;font-size:12px}
+.lg-ech-porte .vendre-tete{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lg-ech-porte .vendre-tete p{margin:2px 0 0}.lg-ech-porte .vendre-tete button{min-height:44px}
+.porte-esp .ligne-boutons button{min-height:44px}

@@ -183,7 +183,7 @@ const LEXIQUE_ESSAI=[
   ['Droits télé',"Versés à chaque journée : 5 po pour le haut et le bas du classement (on les regarde), 3 po pour le ventre mou, 4 po pour tous avant la 3e journée."],
   ['Stade',"Tribunes, buvette, infirmerie, terrain d'entraînement : des travaux définitifs, sans entretien. C'est là que va l'argent des bonnes saisons."],
   ['Enchères',"En ligue, on mise en secret. À la clôture, le plus offrant gagne le joueur et paie la deuxième offre + 1 po. La mise minimale est le prix plancher du joueur."],
-  ['Offres privées',"En ligue, des joueurs proposés à vous seul, à prix fixe, achetés tout de suite. Plus votre chineur est bon et votre club attractif, plus il y en a."],
+  ['Offres privées',"En ligue, la porte « Le chineur » de Recruter : des joueurs proposés à vous seul, à prix fixe, achetés tout de suite. Plus votre chineur est bon et votre club attractif, plus il y en a."],
   ['Place en attente',"Une place hors de l'effectif, sans salaire : un joueur acheté quand l'effectif est complet y attend, et rejoint l'équipe dès qu'une place se libère."],
   ['Le petit a faim',"À partir de la 3e journée, un club de la seconde moitié du classement voit un joueur de plus au marché (une offre privée de plus en ligue) et paie 10 % de moins."],
   ['Loterie des jeunes',"À l'intersaison, les clubs de la seconde moitié du classement reçoivent trois jeunes gratuits et en prennent un. Plus on a fini bas, meilleurs ils sont."],

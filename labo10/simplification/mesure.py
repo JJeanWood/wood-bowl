@@ -19,6 +19,8 @@ FENETRE = "(()=>{const a=document.getElementById('app');const v=[...a.querySelec
 
 async def cap(pg, nom, sel='body', entier=True):
     await pg.wait_for_timeout(250)
+    try: await pg.evaluate("document.querySelectorAll('.toast-med').forEach(e=>e.remove())")
+    except Exception: pass
     try: await pg.screenshot(path=f'{OUT}/{nom}.png')
     except Exception as e: print('capture', nom, e)
     if sel == 'fenetre':
@@ -80,7 +82,7 @@ async def tour(pg, pre):
     for t in tabs:
         await js(pg, "(v)=>{const[a,b]=v.split(':');sous[a]=b;rendre();window.scrollTo(0,0)}", t)
         await cap(pg, pre + '08_ligue_' + t.split(':')[1])
-    await js(pg, FERMER + ";vue='marche';rendre();window.scrollTo(0,0)")
+    await js(pg, FERMER + ";try{LG.mercOng=null}catch(e){};try{marcheOng='merc'}catch(e){};vue='marche';rendre();window.scrollTo(0,0)")
     await cap(pg, pre + '09_marche')
     onglets = await js(pg, "[...document.querySelectorAll('[data-l=mercOng]')].map(b=>b.dataset.v)") or []
     for o in onglets:
