@@ -1,6 +1,6 @@
 /* 21/12 (Juju) : les exécutants du plan (EXE_K). node multijoueur/test_executants.js [dossier] */
 const fs=require('fs');const dir=process.argv[2]||'.';
-const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{ev:s=>eval(s),setR:f=>{R=f}};')();const ev=E.ev;
+const E=new Function(require('./lever_pauses.js')(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n'))+'\nreturn{ev:s=>eval(s),setR:f=>{R=f}};')();const ev=E.ev;
 let err=0;const ok=(c,m)=>{if(!c){err++;process.stdout.write('  ✗ '+m+'\n')}else if(process.env.V)process.stdout.write('  ✓ '+m+'\n')};
 console.log=()=>{};console.warn=()=>{};E.setR(ev('graine')(31));const exe=ev('executants'),K=ev('EXE_K');
 const J=(po,n)=>{const p={id:Math.random(),poste:po,f:n,v:n,t:n,forme:80};return p};

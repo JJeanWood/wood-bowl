@@ -53,6 +53,11 @@ const PEUPLES_EN_PAUSE=['halfelin','rat','chaos'],MAGES_EN_PAUSE=true,PACTES_COA
 /* 21/12 (Juju) : mis DE CÔTÉ pour plus tard, le code reste en place. TROISQ_EN_PAUSE : plus aucun trois-quarts créé (marché, draft, espoirs, renforts), plus de reconversion,
    le poste disparaît des listes et des aides ; un trois-quarts déjà présent dans une sauvegarde reste jouable. COHESION_EN_PAUSE : plus de stage de cohésion (écran, geste de ligue). */
 const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;
+/* 25/12 (Juju : « le jeu est devenu trop compliqué ») : mis EN PAUSE, le code reste en place, les choix déjà enregistrés restent dans les sauvegardes, inertes.
+   EVOLUTIONS_EN_PAUSE : plus d'évolutions des plans (les « styles », SPE_K) : aucun effet en match, plus de carte sur le plateau, de ligne au courrier, de stage tactique,
+   ni de choix par l'ordinateur ou l'intendant ; la maîtrise PAR STRATÉGIE (T.strat.xpPlan, qui ne servait qu'à elles) continue d'être tenue mais ne s'affiche plus :
+   une seule jauge, celle de la famille. CONNAISSANCE_EN_PAUSE : ce qu'un joueur connaît d'un plan (p.pm, PM_K) ne compte plus et ne s'affiche plus. */
+const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=false;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
 RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */
@@ -756,7 +761,7 @@ const PALIERS_MAIT=[40,50,80]; /* 21/12 18h26 (Juju) : Rodée à 40 (≈ 5-6 mat
 const palierM=m=>m>=PALIERS_MAIT[2]?3:m>=PALIERS_MAIT[1]?2:m>=PALIERS_MAIT[0]?1:0;
 /* le palier affiché d'une stratégie (une variante : celui de sa famille ; la Lecture et le Chaos gardent au moins leurs paliers d'avant, jamais diminués) */
 function palierDe(T,k,X){const n=palierM(maitPct(T,k,X));return k==='lecture'||k==='chaos'?Math.max(n,nivMait((((X||(T&&T.strat&&T.strat.xp))||{})[k])||0,k)):n}
-const PALIER_OUVRE=['','Première évolution à choisir pour cette stratégie.','Les variantes de la famille s\'ouvrent (si votre composition les permet).','Seconde évolution à choisir, et un contre vous fera moins mal.'];
+const PALIER_OUVRE=['',EVOLUTIONS_EN_PAUSE?'':'Première évolution à choisir pour cette stratégie.','Les variantes de la famille s\'ouvrent (si votre composition les permet).',EVOLUTIONS_EN_PAUSE?'Un contre vous fera moins mal.':'Seconde évolution à choisir, et un contre vous fera moins mal.'];
 /* ce que l'éclaireur et la gazette en disent (jamais le chiffre), avec les mots des paliers : 'aveugle' = Parfaite, 'rode' = Maîtrisée, 'decouvre' = Brouillon */
 function indiceRodage(m){const n=palierM(m);return n===3?'aveugle':n===2?'rode':n===0?'decouvre':null}
 /* l'expérience d'un club rejouée d'après les plans visibles (coups d'envoi de l'historique) : l'estimation de l'éclaireur, et la migration */
@@ -810,7 +815,7 @@ function repertoire(T,n){const X=(T&&T.strat&&T.strat.xp)||{};return Object.keys
    (d) tout reste dans l'esprit du plafond de RODAGE (un style pèse quelques points, jamais un écrasement) ;
    (e) changer un style déjà choisi = un « stage tactique » payé en po (de plus en plus cher si on change souvent) et la maîtrise de la couleur baisse un peu.
    Sans aucun style dans le match, le moteur ne consomme aucun tirage de plus (test_non_regression identique). */
-const SPE_K={on:true,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* Rodée 40 et Parfaite 80 */,
+const SPE_K={on:!EVOLUTIONS_EN_PAUSE,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* Rodée 40 et Parfaite 80 */,
   stage:{prix:30,pas:20,baisse:5}, /* stage tactique : 30 po, +20 po par stage déjà fait cette saison et la précédente ; −5 points de maîtrise de la couleur */
   auto:3                           /* un ami absent depuis 3 matchs : l'intendant choisit pour lui (pilote) */};
 const SPE_COUL=['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'];
@@ -960,7 +965,7 @@ function spePendantes(T){if(!SPE_K.on||!T||!T.strat)return[];const sp=T.strat.sp
 /* le prix du prochain stage tactique (changer un style déjà choisi) */
 function prixStage(S,T){const st=T&&T.strat||{},H=st.speStages||[],s=(S&&S.saison)||1,n=H.filter(x=>x>=s-1).length;return SPE_K.stage.prix+SPE_K.stage.pas*n}
 /* choisir (gratuit, palier atteint) ou changer (stage tactique, payant) un style ; renvoie {msg} ou {erreur} */
-function specialiser(S,T,c,t,id){if(!SPE_K.on)return{erreur:'Les évolutions ne sont pas ouvertes.'};t=+t;const st=stratDe(T);const fc=TACTIQUES[c]?couleurSpe(c):null;if(!fc)return{erreur:'Stratégie inconnue.'}; /* 21/12 (13h07) : c = la stratégie (id du plan) */
+function specialiser(S,T,c,t,id){if(!SPE_K.on)return{erreur:EVOLUTIONS_EN_PAUSE?'Les évolutions des plans sont en pause pour l\'instant.':'Les évolutions ne sont pas ouvertes.'};t=+t;const st=stratDe(T);const fc=TACTIQUES[c]?couleurSpe(c):null;if(!fc)return{erreur:'Stratégie inconnue.'}; /* 21/12 (13h07) : c = la stratégie (id du plan) */
   if(!(t===1||t===2)||!SPE_TOURS[fc][t-1].includes(id))return{erreur:'Cette évolution n\'existe pas pour cette stratégie.'};
   const sp=st.spe||(st.spe={}),cur=sp[c]||[],m=pctPlan(T,c),nom=TACTIQUES[c].nom;
   if(cur[t-1]===id)return{erreur:'C\'est déjà son évolution.'};
@@ -4454,7 +4459,7 @@ function apresStrat(S,res,eqDe){
       else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
     if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE_V).filter(k=>FAMILLE_V[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » atteint le palier « Maîtrisée » : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
     [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=palierDe(T,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
-      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'« '+nom+' » passe au palier « '+MAIT_NOMS[n]+' ». '+(estVariante(t)?'':PALIER_OUVRE[n]+' ')+'Mieux maîtrisé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
+      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'« '+nom+' » passe au palier « '+MAIT_NOMS[n]+' ». '+(estVariante(t)||!PALIER_OUVRE[n]?'':PALIER_OUVRE[n]+' ')+'Mieux maîtrisé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
     if(autoF&&autoF.g1>autoF.g0&&autoF.g1>=2){const L=AUTO_GRP(autoF.g1);echo(g,L[(S.jour+(S.saison||1)*3)%L.length])} /* 21/12 (Juju) : le groupe de titulaires qui se connaissent tous grandit */
     oublis.forEach(t=>echo(g,'Faute d\'être joué, « '+TACTIQUES[t].nom+' » s\'oublie un peu : il redescend au palier « '+MAIT_NOMS[palierDe(T,t)]+' ».')); /* 21/12 : l'oubli progressif */
     dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));

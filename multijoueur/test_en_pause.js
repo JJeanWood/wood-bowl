@@ -9,5 +9,22 @@ const tous=S.teams.flatMap(T=>T.joueurs).concat(S.marche||[]);tq+=tous.filter(p=
 const T=S.teams[0],p=T.joueurs[0];p.poste='Trois-quarts';p.titulaire=true;for(let j=0;j<3;j++)ev('jouerJournee')(S);
 process.stdout.write('3/4 créés : '+tq+' ; reconv : '+ev('reconvRefus')(S,T,T.joueurs[1],'Coureur')+' ; stage : '+JSON.stringify(ev('stageCohesion')(S,[T.joueurs[1].id,T.joueurs[2].id],T))+' ; 3/4 existant a joué : '+p.matchs+'\n');
 const L=ev('nouvelleLigue')({nom:'P',taille:6,reglages:{},clubs:['A','B','C','D'].map((x,i)=>({nom:'FC '+x,pseudo:x,peuple:'nain'}))});const vd=L.draft.vivier.filter(p=>p.poste==='Trois-quarts').length;process.stdout.write('vivier draft 3/4 : '+vd+'\n');
-const ok=tq===0&&vd===0&&/pause/.test(ev('reconvRefus')(S,T,T.joueurs[1],'Coureur'))&&/pause/.test(ev('stageCohesion')(S,[T.joueurs[1].id,T.joueurs[2].id],T).erreur)&&p.matchs>0&&!ev('POSTE_IDS').includes('Trois-quarts');
-process.stdout.write(ok?'OK : trois-quarts, reconversion et stage de cohésion en pause\n':'✗ échec\n');process.exit(ok?0:1);
+/* 25/12 (Juju) : les ÉVOLUTIONS des plans en pause (EVOLUTIONS_EN_PAUSE) : aucun effet, aucun choix, aucun texte ; les choix déjà enregistrés restent, inertes */
+let evo=true;const dit=(c,m)=>{if(!c){evo=false;process.stdout.write('  ✗ '+m+'\n')}};
+{const S2=ev('nouvellePartie')('Y','orque'),T2=S2.teams[0],st=ev('stratDe')(T2);ev('choisirTitulaires')(T2);
+  st.xp.mur=st.xpPlan.mur=ev('pctVersXp')(90);st.spe={mur:['murFer','rempart']};const or0=T2.or;
+  dit(ev('EVOLUTIONS_EN_PAUSE')===true&&ev('SPE_K').on===false,'interrupteur EVOLUTIONS_EN_PAUSE');
+  dit(ev('speDe')(T2,'mur').length===0,'un style déjà choisi n\'agit plus (speDe vide)');
+  dit(ev('spePendantes')(T2).length===0,'plus rien à choisir (spePendantes vide)');
+  dit(/pause/.test(ev('specialiser')(S2,T2,'mur',1,'murRespire').erreur||'')&&T2.or===or0,'choix et stage tactique refusés, caisse intacte');
+  dit(ev('speAutoClub')(S2,S2.teams[1]).length===0,'l\'ordinateur ne choisit plus');
+  dit(!ev('PALIER_OUVRE').some(x=>/volution/.test(x)),'plus d\'évolution dans le texte des paliers');
+  {let vu=0;for(let i=0;i<20;i++){const r=ev('simMatch')(S2,T2,S2.teams[1],[{tactique:'mur',consigne:'normal'},{tactique:'sol',consigne:'normal'}]);if((r.spe||[]).some(Boolean)||(r.styleZ||[]).some(Boolean))vu++}dit(vu===0,'20 matchs joués avec un style enregistré : aucun style relevé dans le résultat ('+vu+')')}
+  let txt=0;for(let j=0;j<14&&!S2.fini;j++){S2.choix.tactique='mur';ev('jouerJournee')(S2);S2.evt=null;if(/stage tactique|prête? à évoluer|volution «|seconde évolution|Première évolution/i.test(JSON.stringify(S2)))txt++}
+  dit(txt===0,'aucun texte « évolution » / « stage tactique » dans toute la sauvegarde en une demi-saison ('+txt+')');
+  dit(JSON.stringify(st.spe)==='{"mur":["murFer","rempart"]}','les choix enregistrés restent dans la sauvegarde');
+  const ui=require('./jeu_source.js').lire(dir);dit(/filter\(x=>x\.k!=='styles'\|\|!EVOLUTIONS_EN_PAUSE\)/.test(ui),'la nouveauté « évolutions » est retirée du calendrier');
+  dit(/sousL=f=>EVOLUTIONS_EN_PAUSE\?''/.test(ui),'plus de sous-ligne de maîtrise par stratégie au répertoire');
+  process.stdout.write('évolutions en pause : '+(evo?'OK':'ÉCHEC')+'\n')}
+const ok=evo&&tq===0&&vd===0&&/pause/.test(ev('reconvRefus')(S,T,T.joueurs[1],'Coureur'))&&/pause/.test(ev('stageCohesion')(S,[T.joueurs[1].id,T.joueurs[2].id],T).erreur)&&p.matchs>0&&!ev('POSTE_IDS').includes('Trois-quarts');
+process.stdout.write(ok?'OK : trois-quarts, reconversion, stage de cohésion et évolutions des plans en pause\n':'✗ échec\n');process.exit(ok?0:1);
