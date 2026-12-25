@@ -27,7 +27,8 @@ run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mo
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
 run terrain_ecran python3 multijoueur/test_terrain_ecran.py # 25/12 : l'onglet Match en un écran, « le terrain » (solo, ligue, intersaison, premier match guidé, ancien écran)
-run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entraînement en ateliers (solo 10 et 14 joueurs, ligue, ancien écran)
+run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entraînement en ateliers, un jeton par joueur (solo 10 et 14 joueurs, programme hérité, ligue, ancien écran)
+run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier match guidé et la visite guidée sur le terrain et les ateliers
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
