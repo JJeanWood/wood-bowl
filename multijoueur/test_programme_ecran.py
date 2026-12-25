@@ -1,6 +1,7 @@
 # 25/12 (Juju) : le programme de la semaine à l'écran (solo, puis ligue : les ordres partent au serveur).
 # python3 multijoueur/test_programme_ecran.py [dossier des captures]
 import asyncio, os, sys
+os.environ.setdefault('WB_ANCIENS_ECRANS', 'entr')  # 25/12 : ce test est celui de l'écran « programme » en lignes ; il le rallume (ENTR_ATELIERS=false). Les ateliers ont leur test : test_ateliers_ecran.py
 sys.path.insert(0, os.path.dirname(__file__))
 import stab_commun as C
 from playwright.async_api import async_playwright

@@ -92,6 +92,9 @@ function action0(b,ev){
     case'mcJ':mcFlash=[];mcToucher(id,b.dataset.z);break; /* 18/12 : composition de dernière minute */
     case'mcVide':mcFlash=[];mcToucher(null,v);break;
     /* 25/12 : le terrain (jeu-terrain.js). Mêmes données que les listes d'avant : S.choix.ordres (viser), S.choix.marque (marquer), mcToucher (échanger) */
+    case'atGroupe':atSel=atSel===v?null:v;Son.jouer(atSel?'prise':'clic');break; /* 25/12 : les ateliers : toucher un groupe, puis un atelier = l'action « entrProg » d'avant */
+    case'atDepot':{if(!atSel){informer('Les ateliers','Touchez d\'abord un groupe de joueurs (« Les cogneurs », « Les coureurs »…), puis l\'atelier où l\'envoyer.');break}const po=atSel;atSel=null;return action({dataset:{act:'entrProg',v:po+':'+v}})}
+    case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
     case'trFermer':trFermer();break;
     case'trVoile':if(ev.target.closest('.fiche'))return false;trFermer();break;
@@ -409,13 +412,13 @@ document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.cl
 document.addEventListener('touchend',e=>{if(!glisse||!S||vue!=='gazette')return;const c=e.changedTouches[0],dx=c.clientX-glisse.x,dy=c.clientY-glisse.y;const g0=glisse;glisse=null;
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-g0.t<700)tournerPage(pageG+(dx<0?1:-1),true)},{passive:true});
 document.addEventListener('keydown',e=>{if(!S||vue!=='gazette'||tuto>=0||guide||prono||fiche!==null||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')tournerPage(pageG+1,true);else if(e.key==='ArrowLeft')tournerPage(pageG-1,true)});
-document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else if(courrierVu)fermerCourrier();else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();else return;rendre()});
+document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else if(courrierVu)fermerCourrier();else if(typeof atSurEcran==='function'&&entrProtChoix&&atSurEcran())entrProtChoix=false;else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();else return;rendre()});
 
 /* Le geste « retour » du téléphone ne fait plus sortir de l'appli : il ferme ce qui est ouvert (fiche, message, écran de menu), sinon il ne fait rien. */
 function retourArriere(){
   if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(guide)guide=false;else if(prono)prono=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;
   else if(clubVu!==null)clubVu=null;else if(tiroir)tiroir=false;else if(legVue)legVue=null;else if(pretVu)pretVu=false;
-  else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();
+  else if(typeof atSurEcran==='function'&&entrProtChoix&&atSurEcran())entrProtChoix=false;else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();
   else if(!S&&ecran==='multi'&&window.LG&&LG.ecran!=='accueil')LG.ecran='accueil';
   else if(!S&&ecran!=='titre')ecran='titre';
   else return false;

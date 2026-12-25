@@ -313,6 +313,7 @@ const TXT_MODE_ENTR={conseil:'Barnabus décide pour chacun, à chaque journée :
   libre:'Vous choisissez pour chaque joueur ; c\'est gardé d\'une semaine à l\'autre.'};
 function ongletEntr(){
   {const m=modeEntr();
+    if(m!=='libre'&&typeof ateliersActifs==='function'&&ateliersActifs())return ongletAteliers(m); /* 25/12 : les ateliers (jeu-terrain.js, ENTR_ATELIERS) ; « joueur par joueur » garde l'écran d'avant */
     return'<section class="bloc e-mode"><div class="seg">'+[['prog','Mon programme'],['conseil','Barnabus décide'],['repos','Tout au repos']].map(([k,l])=>'<button data-act="entrMode" data-v="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join('')+'</div></section>'
       +(m==='prog'?ongletEntrProg():m==='libre'?ongletEntrDetail(true):ongletEntrCompact(m))
       +(m==='libre'?'':'<p class="e-pied"><button class="lien petit" data-act="entrMode" data-v="libre">Régler joueur par joueur ›</button></p>')}

@@ -157,7 +157,7 @@ async def solo(b, port):
     verifier(await pg.locator('.tr-fen').count() == 0 and await pg.locator('.tr-moi').count() == 6 and 'complétée' in await pg.locator('.tr-info').inner_text(), '« Compléter comme le coach » remplit le terrain sous les yeux, sans ouvrir de fenêtre')
     await pg.evaluate("choisirTitulaires(moiT());rangerReserve(moiT());rendre()")
     # --- effectif de 14
-    await pg.evaluate("(()=>{const m=moiT();while(m.joueurs.filter(p=>!p.temp).length<14){const p=nouveauJoueur(S,['Cogneur','Coureur','Passeur','Pilier'][m.joueurs.length%4],m.race||'nain');m.joueurs.push(p)}choisirTitulaires(m);rangerReserve(m);rendre()})()"); await pg.wait_for_timeout(400)
+    await pg.evaluate("(()=>{const m=moiT();while(m.joueurs.filter(p=>!p.temp).length<14){const p=nouveauJoueur(S,'nain',0,{poste:['Cogneur','Coureur','Passeur','Pilier'][m.joueurs.length%4]});p.sal=salaire(p);m.joueurs.push(p)}choisirTitulaires(m);rangerReserve(m);rendre()})()"); await pg.wait_for_timeout(400)
     r = await pg.evaluate("[moiT().joueurs.filter(p=>!p.temp).length,document.querySelectorAll('.tr-banc .tr-b').length,%s,document.querySelector('.tr-terrain').offsetHeight]" % H)
     print('  effectif de 14 : %d joueurs, %d sur le banc, hauteur %d px, terrain %d px' % tuple(r))
     verifier(r[0] == 14 and r[1] == 4 and r[2] <= 844, 'effectif de 14 : le banc montre les 4 de la feuille, un écran (%s)' % r)
