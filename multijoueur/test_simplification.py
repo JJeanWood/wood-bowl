@@ -94,7 +94,8 @@ async def ligue(b, port):
     await pg.click('[data-act="venteListe"]'); await pg.wait_for_timeout(300)
     n = await pg.locator('.vendre-l').count()
     verifier(n >= 1, 'vendre, 1er toucher : « Vendre un de mes joueurs » ouvre la liste de l\'effectif (%d joueurs)' % n)
-    if n:
+    if n and not await pg.locator('.vendre-l:not(.non)').count(): print('   (cette ligue de test, tirée au hasard, n\'a aucun joueur vendable ce coup-ci : 2e toucher non essayé ; test_vente_ecran le couvre)')
+    elif n:
         await pg.locator('.vendre-l:not(.non)').first.click(); await pg.wait_for_timeout(500)
         verifier(await pg.evaluate("fiche!==null&&!!document.querySelector('details.vente-bloc[open]')") and await pg.locator('[data-act="venteGo"]').count() == 1, 'vendre, 2e toucher : la fiche du joueur s\'ouvre sur la vente (« Mettre en vente » à l\'écran)')
     # échanger : 1 toucher

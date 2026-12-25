@@ -175,7 +175,7 @@ async def main():
         verifier(await pg.locator('.m-etape[data-e]').count() >= 3 and await pg.locator('.m-etape.ouverte').count() == 0, 'match en étapes repliables (%d), toutes fermées au départ' % await pg.locator('.m-etape[data-e]').count())
         await clic('[data-act="etape"][data-v="cons"]'); await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]')
         verifier('Brutal' in await pg.locator('.m-etape[data-e="cons"] .m-et-v').inner_text(), 'la ligne de l\'étape ④ résume la consigne choisie')
-        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.m-etape.ouverte').count() == 1 and await pg.locator('.m-etape[data-e="plan"] [data-act="roueC"]').count() >= 6, 'plan de jeu : la roue dans l\'étape ① (une seule étape ouverte)'); await trouver_et_cliquer('[data-act="roueC"][data-v="mur"]')
+        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.m-etape.ouverte').count() == 1 and await pg.locator('.m-etape[data-e="plan"] .orbites .orb-n').count() >= 6, 'plan de jeu : le plan en orbites dans son étape (une seule étape ouverte)'); await trouver_et_cliquer('.orbites .orb-n[data-v="mur"]')  # 25/12 : maquette 40
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])

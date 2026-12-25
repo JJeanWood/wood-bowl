@@ -41,9 +41,36 @@ Mesures et captures 390 × 844 : `labo10/simplification/avant/` (code de `labo-1
 - **« À la pause »** : une ligne repliée dans l'étape Plan (`blocPause`, jeu-plan.js), fermée tant qu'on n'y a rien mis, avec les trois choix (si on mène / à égalité / si on est mené) en listes ; elles proposent tous les plans jouables ce soir, variantes ouvertes comprises.
 - Vérifié à l'écran en ligue : la pause, la prime et les consignes permanentes partent au serveur avec les ordres.
 
-## Étape 5 — plateau et roue : le strict nécessaire (changement de consigne en cours de route)
-Juju va choisir un tout autre visuel parmi des maquettes : **le plateau n'a pas été redessiné, aucune variante de maquette n'a été faite.** Seulement ce qui découle des étapes 1 et 4 : plus de carte d'évolution, plus de réceptacles de pause (un seul réceptacle, le coup d'envoi, centré). La roue et la main de disques sont intactes.
-Pour le futur dessin : la logique est hors du dessin — choix du plan (`action 'disque'`/`'tactique'`, `tacDispo`), liens (`liensDe`, `teintePlan`, `etatContre`), variantes ouvertes (`varianteOuverte`), pause (`blocPause`/`blocMiTemps`, action `mt`), collectif (`collectifDe`, `collectifHTML`), envoi des ordres (`sauver` → `LigueSolo`). `plateauStrat`, `disqueHTML`, `surligner`, `roueMatch` ne font que dessiner.
+## Étape 5 — le plan en orbites (maquette n° 40 « L'essentiel », choisie par Juju le 25/12)
+La roue et la main de disques sont remplacées par l'écran de la maquette 40. Interrupteur en tête de `jeu-plateau.js` : `PLATEAU_ORBITES=true` ; à `false`, l'ancien plateau revient tel quel (il garde son test : `test_plateau_disques.py`).
+Captures (390 × 844, vrais touchers) : `labo10/simplification/plateau_orbites/` — `01` plan de base (Mur), `02` après un toucher (Pressing), `03` Équilibré au centre, `04` volet de la famille neutre, `05` volet des variantes du Mur, `06` une variante au centre, `07` mi-temps dépliée, `08_theme_*` les 4 thèmes du Labo et Noël, `09` en ligue. Script : `capture.py`.
+
+Ce qui est fait, comme sur la maquette :
+- cadre nuit (dégradé radial #1b2f3a → #070f14, coins arrondis), rien d'autre dedans que les deux cercles et six médaillons ;
+- au centre le plan du coup d'envoi (emblème `img/embl/<plan>.webp`, anneau doré, halo de sa couleur, nom dessous) ; sur le cercle vert les plans qu'il bat (anneau vert) ; sur le cercle rouge pointillé, en haut, ceux qui le battent (anneau rouge) ; en bas, estompé à anneau gris, l'Équilibré ; l'Équilibré au centre : les cinq autres autour, tous gris ;
+- toucher un médaillon le choisit : il passe au centre et tout se réorganise (glissement de 0,38 s si « Animations » est activé, son « enclenche » et vibration existants) ;
+- sous le cadre : une phrase en noms de plans, puis la barre « Jouer » existante. Ni légende, ni flèches, ni disques, ni glisser.
+
+Ce que la maquette ne montrait pas, et où c'est logé :
+- **Variantes** : toucher le médaillon CENTRAL ouvre sous le cadre le volet de sa famille (« La famille du Mur ») : le plan de base, les variantes jouables ce soir (touchables), les autres grisées avec la seule condition qui manque (« 0 sur 2 nains », « s'ouvre au palier Maîtrisée du Mur ») ; les toucher ouvre l'explication existante. Une variante choisie reste au centre avec son emblème ; le plan de base de la famille se retrouve dans le volet. Lecture et Chaos sont dans le volet de l'Équilibré. Repère sous le centre : « 4 variantes › ».
+- **Maîtrise** : une seule jauge fine sous le nom du plan central, sans chiffre.
+- **Mi-temps** : la ligne repliée « À la pause » de l'étape 4, sous le cadre.
+- **Un seul lien** : « tout sur les plans › » (le guide « qui bat qui », qui reçoit en tête un lien vers l'album). « Le collectif » (étape 3) est sur la même petite ligne.
+- **Adversaire** : rien dans le cadre (l'éclaireur reste au-dessus des étapes). Le dessin est séparé en trois fonctions pour pouvoir ajouter une couche plus tard (le rayon de la maquette 36, non codé) : `orbitesDonnees` (qui est où, sans HTML), `orbitesCadre` (le dessin : le `<svg>` où irait le rayon), `orbitesPlan` (cadre + volet + phrase + lien) ; `orbitesApres` fait glisser.
+- Logique inchangée : plans permis (`tacDispo`), liens (`liensDe`), variantes ouvertes (`varianteOuverte`, `preuveSig`), préréglage par famille (`setPreset`), consignes permanentes, envoi des ordres en ligue (action générique → `sauver` → `LigueSolo`). Nouvelle action `orbite`.
+- Guide et visite guidée : leurs cadres dorés visent `.orbites`, leurs textes parlent des deux cercles.
+
+**Ce qui diffère de la maquette, et pourquoi** :
+1. Le cadre est moins haut (356 × 480 au lieu de 356 × 560, soit 340 × 458 px à l'écran) et les médaillons un peu plus petits (118 et 57 px au lieu de 124 et 60) : l'écran vit dans l'étape « Plan de jeu », sous l'en-tête et au-dessus de la barre « Jouer » ; ainsi cadre et phrase tiennent dans un écran.
+2. Pas de titre « Plan de jeu / Votre plan » ni de bouton « Jouer : Mur défensif » : l'en-tête de l'étape et la barre « Jouer » du jeu font déjà ce travail.
+3. La phrase dit aussi les demi-liens, parce qu'ils existent dans le moteur : « Le Mur bat le Jeu au sol et la Contre. Il craint le Jeu aérien, le Pressing et le Chaos. » Pour l'Équilibré : « L'Équilibré bat le Chaos et la Lecture. Aucun plan ne le bat. » (la maquette disait « ne bat aucun plan », ce qui est faux dans le jeu).
+4. Lecture ou Chaos au centre : leurs VRAIS liens sont montrés (le Chaos bat le Mur, craint le Jeu au sol et l'Équilibré), pas « ceux de leur famille » : sinon l'écran mentirait. Pour les variantes des cinq couleurs, les liens sont bien ceux de la famille.
+5. Une variante au centre : une seule phrase sans pronom (« Le Verrou bat … et craint … », « Les Ombres battent … »), pour ne pas se tromper de genre.
+6. Toucher un médaillon du tour choisit le plan DE BASE de cette famille, pas la dernière variante jouée (on voit au centre ce qu'on a touché).
+7. Un nom long au centre passe sur deux lignes (« Septième / Homme ») pour ne pas mordre sur les médaillons voisins.
+8. Ajoutés sous le nom du centre, comme demandé : la jauge et le repère « N variantes › ».
+
+Limites connues : le guide « qui bat qui » dessine encore l'ancienne roue statique et parle de couleurs ; la barre « Jouer » écrit « un plan inconnu » pour une variante jamais jouée (c'était déjà le cas) ; le glissement des médaillons est vérifié « lancé » par le test (5 glissements), **je ne l'ai pas vu bouger** (les captures sont des images fixes).
 
 ## Étape 6 — les arrivées de joueurs en trois portes
 Inventaire avant (Effectif › Recruter) : en ligue, trois onglets « Enchères » (ou « Grand mercato ») / « Offres privées » / « Échanges », avec dedans « Mercato ouvert », « Vendre un joueur », « Les petites annonces » ; la draft des espoirs seulement dans l'intersaison (onglet Match) ; la foire de la relève dans les offres privées. En solo : « Vendre un joueur », « Agents libres », le lien « Mission du chineur », « Bourse aux échanges » à l'intersaison.
@@ -66,9 +93,9 @@ Après, **trois portes, les mêmes en solo et en ligue** :
 | Écran (solo, partie de l'audit, déterministe) | Mots | Touchables | Écrans |
 |---|---|---|---|
 | Match, étapes repliées | 132 → **109** (−17 %) | 21 → 21 | 1,4 → 1,3 |
-| Match, étape Plan ouverte | 232 → **197** (−15 %) | 54 → 51 | 2,2 → 2,1 |
-| Plateau, un disque touché (page entière) | 248 → 210 | 54 → 52 | 2,2 → 2,1 |
-| Plateau seul | 74 → 61 | 24 → 22 | 0,4 → 0,4 |
+| Match, étape Plan ouverte (plan en orbites) | 232 → **153** (−34 %) | 54 → **30** | 2,2 → 2,0 |
+| La même, plan touché (avant : un disque en main ; après : le volet de la famille ouvert) | 248 → 188 | 54 → 35 | 2,2 → 2,4 |
+| L'écran du plan seul (après : cadre + volet ouvert + phrase) | 74 → 69 | 24 → 13 | 0,4 → 1,0 |
 | Courrier | 102 → 91 | 7 → 6 | 1,0 → 1,0 |
 | Club › Le club | 204 → **149** (−27 %) | 25 → 22 | 2,0 → 1,8 |
 | Club › Caisse / Encadrement | 99 / 109, inchangés | | |
@@ -81,11 +108,11 @@ Après, **trois portes, les mêmes en solo et en ligue** :
 | Recruter › Le mercato | 308 → 317 | 2,6 → 2,7 |
 | Recruter › Le chineur (offres privées) | 304 → 308 | 2,3 → 2,3 |
 | Recruter › Les espoirs (nouveau) | 64 | 1 |
-| Match à l'intersaison | 474 → 476 (mesuré avant le raccourci de la draft) | 3,3 → 3,3 |
+| Match à l'intersaison | 474 → 430 | 3,3 → 3,2 |
 
-Ligue de test (3 amis) : match replié 227 → 201, plan ouvert 323 → 288. **Attention** : cette ligue de test n'est pas jouée à l'identique d'un passage à l'autre (les matchs et les nouvelles diffèrent), ses chiffres ont quelques dizaines de mots de bruit ; seuls le solo et la vraie ligue se comparent au mot près. Tous les chiffres : `avant/mesures.json`, `apres/mesures.json`.
+Ligue de test (3 amis) : match replié 227 → 191, plan ouvert 323 → 238 (touchables 57 → 33). **Attention** : cette ligue de test n'est pas jouée à l'identique d'un passage à l'autre (les matchs et les nouvelles diffèrent), ses chiffres ont quelques dizaines de mots de bruit ; seuls le solo et la vraie ligue se comparent au mot près. Tous les chiffres : `avant/mesures.json`, `apres/mesures.json`.
 
-**La cible indicative de −30 % n'est atteinte que sur le club (−27 % en solo, −40 % dans la vraie ligue), pas sur l'écran du match (−17 %).**
+**Cible indicative de −30 % : atteinte sur le club dans la vraie ligue (−40 % ; −27 % en solo) et sur le match avec l'étape Plan ouverte (−34 %) ; pas sur le match replié (−17 %).**
 
 ## Ce qui change les matchs
 - `MATCHS=1 node multijoueur/test_non_regression.js . <labo-10>` : **étape 1** identique dans ce test (il coupait déjà les styles) ; avec `SPE=1` (l'ordinateur d'avant choisit ses styles) les 6 parties diffèrent, comme attendu. **Étape 2** : les 6 parties diffèrent (voulu).
@@ -93,20 +120,30 @@ Ligue de test (3 amis) : match replié 227 → 201, plan ouvert 323 → 288. **A
 
 ## Ce qui reste discutable (à trancher par Juju)
 1. Les quatre mots du collectif (fragile / en construction / solide / bien huilé) et leurs seuils.
-2. La pause en listes déroulantes plutôt qu'en disques à glisser : plus sobre, moins « jouet ». À revoir avec le nouveau visuel du plan.
+2. La pause en listes déroulantes (ligne repliée sous le cadre) : sobre, mais ce n'est plus le même geste que le reste de l'écran (toucher un médaillon).
 3. La porte « Les espoirs » toujours visible, vide dix mois sur douze : on peut ne la montrer qu'à l'intersaison (mais alors deux portes en saison).
 4. La barre « Jouer » répète « Pressing · normal · 6/6 », maintenant visible juste au-dessus : gardée comme dernier contrôle avant de jouer ; l'enlever gagnerait encore quelques mots.
 5. Le demi-lien « Chaos bat le Mur » à l'envers (48), déjà là avant.
 6. `xpPlan` continue de s'accumuler en silence (prêt si les évolutions reviennent) ; `p.pm` est figé.
-7. L'écran du match à l'intersaison reste long (3,3 écrans dans la vraie ligue quand l'étape de la draft est ouverte) : il n'a reçu que le raccourci de la draft.
+7. Le guide « qui bat qui » montre encore l'ancienne roue et parle de couleurs : à redessiner dans l'esprit des orbites si Juju garde cet écran.
+8. L'écran du match à l'intersaison reste long (3,3 écrans dans la vraie ligue quand l'étape de la draft est ouverte) : il n'a reçu que le raccourci de la draft.
 
 ## Ce qui n'a PAS été vérifié
 - Rien n'a été essayé sur un vrai téléphone ni dans l'artefact du Labo (non republié, comme demandé).
 - Étape 7 : Effectif, fiche du joueur, Ligue, Caisse, Encadrement n'ont pas été allégés (seulement mesurés).
-- Les captures « entières » du plateau montrent un vide sous la main de disques : c'est un artefact de la capture pleine page (la main est collée en bas de l'écran), présent avant comme après ; les captures d'écran simples (`*_03_plateau_disque_touche.png`) montrent le vrai rendu.
+- Le glissement des médaillons n'a pas été vu en mouvement (le test compte 5 glissements lancés, aucun quand « Animations » est coupé) ; le son et la vibration n'ont pas été entendus ni sentis.
+- Le plan en orbites n'a été vu que dans un navigateur de bureau en 390 × 844 : ni vrai doigt, ni petit écran (360 px), ni tablette.
 - La vraie ligue n'a été vue qu'à l'intersaison et que depuis un club (les Érudits) ; ses écrans de saison n'ont pas été vus avec ces changements.
 - Le guide pas à pas et la visite guidée du solo n'ont pas été rejoués à la main ; seuls les tests automatiques (`test_bienvenue`, `test_cadres_tuto`, `test_solo`) les couvrent.
 - L'équilibre n'a pas été remesuré sur une saison entière (rang des clubs en S2) après l'étape 2 : seulement les mesures de plans et de collectif ci-dessus.
 
-## Tests
-Voir la fin du compte rendu dans le message de livraison et `CLAUDE.md` ; nouveau test d'écran `multijoueur/test_simplification.py` (ajouté à `tous_les_tests.sh`).
+## Tests (dernier passage, code final)
+- `LONGS=1 bash multijoueur/tous_les_tests.sh <ligue du 21/12>` lancé juste après le plan en orbites : 54 réussis, 5 en échec, repris un par un :
+  - `ecrans` : il cherchait encore la roue (`roueC`) → adapté aux orbites, relancé seul : tout est bon ;
+  - `simplification` : la ligue de test, tirée au hasard, n'avait aucun joueur vendable (club à 6 joueurs) → le test le dit et passe ce 2e toucher (couvert par `test_vente_ecran`) ; relancé : bon. `test_vente_ecran` a échoué une fois pour la même raison au premier passage de la suite, puis réussi 3 fois ;
+  - `cadres_tuto` et `reserve_blesse` : capricieux (réussi / échoué d'un lancement à l'autre). `cadres_tuto` échoue aussi 1 fois sur 3 sur `labo-10` intact (« cadre décalé après défilement ») : pas lié à ce lot. `reserve_blesse` : 1 échec (erreur du script de test, joueur introuvable) puis 2 réussites ; non comparé à `labo-10` ;
+  - `stabilite` : plantait sur `labo-10` aussi, depuis le 23/12 (la carte « Bienvenue », rouverte par le guide, couvrait l'écran) → `stab_commun.toutFermer` la referme. Relancé : **solo sans aucun cas** (plan en orbites compris) ; **ligue : 8 cas, tous le même** : le joueur proposé par « Emprunter X (6 po) » (équipe incomplète) change à chaque rafraîchissement du serveur. Ce bloc n'a pas été touché ici ; sur `labo-10` le même test est passé, mais dans une ligue tirée au hasard où le cas ne s'est peut-être pas présenté : **origine non établie, à regarder**.
+- `test_liens` (premier passage, avant les orbites) : solo bon ; ligue : « page 6 de la gazette ne fait rien », déjà noté comme passager le 21/12. Dernier passage : voir le message de livraison.
+- `node multijoueur/test_bascule.js <ligue du 21/12>` : bon (dans la suite et seul). `test_solo --strict` sur les 4 thèmes : bon (dans la suite).
+- `MATCHS=1 test_non_regression` contre la copie de l'étape 2 : identique (code final).
+- Nouveaux tests : `test_simplification.py`, `test_plateau.py` (orbites, solo et ligue), `test_plateau_disques.py` (ancien dessin derrière son interrupteur), vérifications des deux pauses dans `test_en_pause.js`.
