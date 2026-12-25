@@ -101,6 +101,7 @@ function action0(b,ev){
     case'trFiche':tUI.adv=null;fiche=id;Son.jouer('carte');break;
     case'trViser':{const O=S.choix.ordres||(S.choix.ordres={}),x=O[v];if(x&&x.k==='cible'&&x.id===id)delete O[v];else O[v]={k:'cible',id};Son.jouer('bascule');break}
     case'trMarquer':S.choix.marque=S.choix.marque===id?null:id;Son.jouer('bascule');break;
+    case'flMode':case'flMoi':case'flAdv':case'flBanc':return flAction(act,id,v); /* 25/12 : les flèches du terrain (jeu-terrain.js) */
     case'trJ':{const z=b.dataset.z;mcFlash=[];if(mcSel||z==='banc')mcToucher(id,z);else{fiche=id;Son.jouer('carte')}break}
     case'fermerCourrier':fermerCourrier();break;
     case'mainFam':mUI.fam=v;mUI.dqX=null;break;
@@ -378,7 +379,7 @@ document.addEventListener('click',ev=>{
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
   const compoAct=['titulaire','auto','selJ','basculeJ'].includes(b.dataset.act)&&S,avantC=compoAct?photoCompo():null;flashJ=[];
   const fait=action(b,ev);if(fait===false)return;if(compoAct)suivreCompo(avantC);
-  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','mcJ','mcVide','trJ','trAdv','trFiche','trViser','trMarquer'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','mcJ','mcVide','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
   if(S)sauver();
   rendre();

@@ -61,10 +61,11 @@ async def solo(b, port):
     await pg.locator('.tr-fa [data-act="trMarquer"]').click(); await pg.wait_for_timeout(250)
     verifier(await pg.evaluate("S.choix.marque===null"), 'retoucher enlève le marquage')
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.locator('.tr-adv.vise[data-id="%d"] .tr-tag' % idA).count() == 1 and await pg.locator('.tr-fil .tr-vise').count() == 1, 'le joueur visé est entouré d\'or, étiqueté « visé », relié par un trait pointillé')
-    verifier('vise' in (await pg.locator('.tr-moi[data-id="%d"] .tr-l' % idM).inner_text()).lower(), 'mon joueur porte « vise … »')
-    r = await pg.evaluate("(()=>{const l=document.querySelector('.tr-fil .tr-vise').getBoundingClientRect(),a=document.querySelector('.tr-adv[data-id=\"%d\"] .tr-rond').getBoundingClientRect(),m=document.querySelector('.tr-moi[data-id=\"%d\"] .tr-rond').getBoundingClientRect();const c=r=>[r.left+r.width/2,r.top+r.height/2],A=c(a),M=c(m);return Math.abs(l.top-A[1])<6&&Math.abs(l.bottom-M[1])<6&&Math.abs(Math.min(l.left,l.right)-Math.min(A[0],M[0]))<6})()" % (idA, idM))
-    verifier(r, 'le trait va bien du centre de mon joueur au centre de sa cible')
+    # 25/12 (les flèches) : l'ordre se voit par une vraie flèche (test_fleches_ecran.py en vérifie le détail) ; les étiquettes « visé » / « vise … » ont laissé la place
+    verifier(await pg.locator('.tr-adv.vise[data-id="%d"]' % idA).count() == 1 and await pg.locator('.tr-fil .fl-l.fl-cible[data-de="%d"][data-vers="%d"]' % (idM, idA)).count() == 1 and await pg.locator('.tr-fil .fl-l').count() == 1, 'le joueur visé est entouré d\'or, relié à mon joueur par une flèche dorée')
+    verifier('vise' in (await pg.locator('.tr-moi[data-id="%d"]' % idM).get_attribute('aria-label')).lower() and await pg.locator('.tr-moi[data-id="%d"] .tr-l' % idM).inner_text() != '', 'mon joueur garde son poste sous son rond, et son libellé dit « vise … »')
+    r = await pg.evaluate("(()=>{const o=document.querySelector('.tr-fil').getBoundingClientRect(),n=s=>s.match(/-?[\\d.]+/g).map(Number),g=document.querySelector('.tr-fil .fl-l'),l=n(g.querySelector('.fl-a:not(.p)').getAttribute('d')),p=n(g.querySelector('.fl-a.p').getAttribute('d')),c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2-o.left,r.top+r.height/2-o.top,r.width/2]},A=c(document.querySelector('.tr-adv[data-id=\"%d\"] .tr-rond')),M=c(document.querySelector('.tr-moi[data-id=\"%d\"] .tr-rond')),d=(x,y,q)=>Math.hypot(x-q[0],y-q[1]);const dm=d(l[0],l[1],M)-M[2],da=d(p[0],p[1],A)-A[2];return dm>=-1&&dm<=8&&da>=-1&&da<=30})()" % (idA, idM))
+    verifier(r, 'la flèche part du bord de mon joueur et sa pointe arrive au bord de sa cible')
     await cap(pg, 'solo_3_vise')
     h = await pg.evaluate(H); verifier(h <= 844, 'avec un ordre et des têtes de mort, toujours un écran (%d)' % h)
     # la liste d'avant (Réglages) lit le même ordre
@@ -79,8 +80,8 @@ async def solo(b, port):
     # un garde du corps par la liste : l'étiquette « protégé par »
     await pg.evaluate("(()=>{const s=document.querySelector('.tr-fen-regl select[data-act=ordre]'),o=[...s.options].find(o=>o.value.startsWith('g:'));s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(300)
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.locator('.tr-moi .tr-l.etq.garde').count() == 1 and 'protégé' in await pg.locator('.tr-moi .tr-l.etq.garde').inner_text(), 'un joueur gardé porte « protégé par … »')
-    verifier(await pg.locator('.tr-fil .tr-vise').count() == 0, 'l\'ordre remplacé : plus de trait')
+    verifier(await pg.locator('.tr-moi.garde').count() == 1 and 'protégé' in await pg.locator('.tr-moi.garde').get_attribute('aria-label') and await pg.locator('.tr-fil .fl-l.fl-garde').count() == 1, 'un joueur gardé : une flèche « protéger » arrive sur lui, son libellé dit « protégé par … »')
+    verifier(await pg.locator('.tr-fil .fl-l.fl-cible').count() == 0, 'l\'ordre remplacé : plus de flèche « viser »')
     await cap(pg, 'solo_5_protege')
     # « Voir sa fiche »
     await pg.locator('.tr-adv').nth(0).click(); await pg.wait_for_timeout(250)
@@ -227,7 +228,7 @@ async def ligue(b, port):
         oo = (o.get('ordres') or {}); x = oo.get(str(reel[0])) or oo.get(str(idM)) or {}
         verifier(x.get('k') == 'cible' and x.get('id') in (reel[1], idA), 'ligue : l\'ordre de viser part au serveur : ' + str(oo))
         verifier(o.get('marque') in (reel[1], idA), 'ligue : le marquage part au serveur : ' + str(o.get('marque')))
-        verifier(await pg.locator('.tr-adv.vise').count() == 1 and await pg.locator('.tr-fil .tr-vise').count() == 1, 'ligue : visé, trait pointillé')
+        verifier(await pg.locator('.tr-adv.vise').count() == 1 and await pg.locator('.tr-fil .fl-l.fl-cible').count() == 1 and await pg.locator('.tr-fil .fl-l.fl-marque').count() == 1, 'ligue : visé et marqué, une flèche pour chacun')
         await cap(pg, 'ligue_2_vise')
     else:
         verifier(False, 'ligue : aucun cogneur titulaire pour viser (cas non testé)')
