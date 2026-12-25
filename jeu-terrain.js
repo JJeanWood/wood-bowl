@@ -161,10 +161,10 @@ try{window.addEventListener('resize',()=>{try{trAjuster()}catch(e){}},{passive:t
 
 /* ================= 25/12 (Juju, maquette « L'entraînement ») : LES ATELIERS =================
    Un nouvel habillage du programme de la semaine (mode « prog » : g.entrProg un travail par poste, g.entrProt le protégé) : aucune règle ne change.
-   Quatre ateliers (La salle = Force, La piste = Vitesse, Les cibles = Adresse, Le pré = Spécialité), puis La taverne (Repos) et le Travail spécifique.
+   Quatre ateliers (La salle = Force, La piste = Vitesse, Les cibles = Adresse, L'atelier = Spécialité), puis La taverne (Repos) et le Travail spécifique.
    Chacun est rangé là où il travaille VRAIMENT cette semaine (p.entr), par poste. On déplace un poste entier : toucher le groupe puis l'atelier, ou le
    glisser ; cela appelle l'action d'avant, « entrProg ». Le chiffre sur un portrait : le gain attendu (attenteEntr du moteur, sans tirage). */
-const ATELIERS=[['f','La salle','Force'],['v','La piste','Vitesse'],['t','Les cibles','Adresse'],['sp','Le pré','Spécialité']];
+const ATELIERS=[['f','La salle','Force'],['v','La piste','Vitesse'],['t','Les cibles','Adresse'],['sp','L’atelier','Spécialité']];
 let atSel=null,atDrag=null;
 const ateliersActifs=()=>ENTR_ATELIERS&&!(typeof tuto!=='undefined'&&tuto>=0); /* la visite guidée montre la liste d'avant */
 /* le gain attendu cette semaine : même calcul que entrainer() (préparateur, terrain d'entraînement, adjoint, protégé), sans la part de hasard */

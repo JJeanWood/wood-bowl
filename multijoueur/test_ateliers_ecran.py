@@ -24,7 +24,7 @@ async def essai(pg, nom, ligue=False):
     await pg.evaluate(ALLER); await pg.wait_for_timeout(400)
     verifier(await pg.locator('.ateliers .at-grille .at').count() == 4 and await pg.locator('.ateliers .at-repos').count() == 1 and await pg.locator('.ateliers .at-spec').count() == 1, nom + ' : quatre ateliers, la taverne, le travail spécifique')
     t = await pg.locator('.ateliers').inner_text()
-    verifier(all(x.lower() in t.lower() for x in ['La salle', 'La piste', 'Les cibles', 'Le pré', 'La taverne', 'Travail spécifique', 'Barnabus range tout']), nom + ' : les noms des ateliers et « Barnabus range tout »')
+    verifier(all(x.lower() in t.lower() for x in ['La salle', 'La piste', 'Les cibles', 'L’atelier', 'La taverne', 'Travail spécifique', 'Barnabus range tout']), nom + ' : les noms des ateliers et « Barnabus range tout »')
     verifier(await pg.evaluate("document.querySelector('.sous-eff')&&[...document.querySelectorAll('.sous-eff [role=tab]')].length") >= 2, nom + ' : les sous-onglets de l\'Effectif sont là')
     h = await pg.evaluate(H); n = await pg.evaluate("moiT().joueurs.filter(p=>!p.temp&&!p.mort).length"); print('  %s : %d joueurs, hauteur %d px (mode « %s »)' % (nom, n, h, await pg.evaluate("modeEntr()")))
     verifier(h <= 844, nom + ' : un écran sans défiler (%d px)' % h)
