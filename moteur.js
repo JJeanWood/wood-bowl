@@ -1620,10 +1620,11 @@ function entrainer(T){
     if(p.cohesion>0){p.cohesion--;p.forme=clamp(p.forme+8,5,100);return} /* 18/12 : en stage de cohésion, pas d'entraînement cette semaine */
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
-    if(p.espece!=='golem')p.forme=clamp(p.forme-fat*(p.fatigueMV||1),5,100); /* 18/12 : un mort-vivant se fatigue plus vite (os raides) */
+    const prot=!!(p.protege&&estH(T)); /* 25/12 : le protégé du coach */
+    if(p.espece!=='golem')p.forme=clamp(p.forme-fat*(p.fatigueMV||1)*(prot?PROTEGE_K.fat:1),5,100); /* 18/12 : un mort-vivant se fatigue plus vite (os raides) */
     const reste=p.cap[e]-p[e];
     let gain,pa={mentor:null};
-    if(PROG_K.on){const r=gainEntr(T,p,reste,g,e);gain=r.gain;pa.mentor=r.mentor}
+    if(PROG_K.on){const r=gainEntr(T,p,reste,g*(prot?PROTEGE_K.gain:1),e);gain=r.gain;pa.mentor=r.mentor}
     else{ /* l'ancien réglage (avant le 17/12), gardé pour comparer : PROG_K.on=false */
     gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
     {const ph=philoDe(T);if(gain&&ph==='formation'&&p.age&&p.age<=22)gain=Math.round(gain*1.35+.3);else if(gain&&ph==='vitrine')gain=Math.max(1,Math.round(gain*.75))}
@@ -1635,7 +1636,7 @@ function entrainer(T){
     pa=progresAge(T,p,gain,reste);gain=pa.gain}
     gain=gainPiece(T,p,gain); /* 19/12 : la Jambe droite pèse sur les deux meilleurs */
     if(gain>0&&estH(T)){const I=infraDe(T),nT=nivStade(T,'terrain');I.gain+=gain;if(nT)infraAjout(T,'terrain',gain*(1-1/TERRAIN_K[nT]))} /* 18/12 (étape 5) : la part du terrain d'entraînement */
-    p[e]+=gain;p.gain={k:e,n:gain};if(pa.mentor)p.gain.mentor=pa.mentor;
+    p[e]+=gain;p.gain={k:e,n:gain};if(prot)p.gain.prot=true;if(pa.mentor)p.gain.mentor=pa.mentor;
     if(estH(T)&&p[e]>=p.cap[e]){const n=conseilEntr(p);p.gain.max={de:e,vers:n};p.entr=n}
     if(e==='sp'&&p.race==='humain'){let n=0;STATS.forEach(k=>{if(p[k]<p.cap[k]&&R()<.35+p.sp/200){p[k]++;n++}});if(n)p.gain.tout=n}
   });
@@ -1889,7 +1890,20 @@ function conseilEntr(p){
 /* LABO (15/12) : l'entraînement en un seul choix. « conseil » : chaque joueur suit le conseil du coach (repos sous 55 de forme),
    recalculé à chaque journée ; « repos » : tout le monde se repose ; sinon (« libre ») : le choix de chaque joueur est gardé. */
 const entrConseille=p=>p.forme<55?'repos':conseilEntr(p);
-function entrSelonMode(S,T){const m=G(S,T).entrMode||'conseil'; /* un club d'avant le choix unique est en « Conseillé » */if(m!=='conseil'&&m!=='repos')return;T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)})}
+/* 25/12 (Juju) : LE PROGRAMME DE LA SEMAINE. Mode « prog » : un travail par POSTE (g.entrProg : {Cogneur:'f',…}) et UN protégé
+   (g.entrProt : {id,k}) qui travaille ce qu'on lui choisit, progresse plus vite et se fatigue davantage (PROTEGE_K).
+   Sous 55 de forme on se repose d'office, sauf le protégé (c'est le choix du coach). Une note au plafond : le conseil prend le relais. */
+const PROTEGE_K={gain:1.5,fat:1.3};
+const entrValide=(p,k)=>!ENTR[k]?conseilEntr(p):(k!=='repos'&&p[k]>=p.cap[k])?conseilEntr(p):k;
+/* le travail qui sert le plus de joueurs du poste (pour démarrer un programme, et pour le point doré de l'écran) */
+function conseilPoste(T,poste){const n={};T.joueurs.forEach(p=>{if(p.poste!==poste||p.temp||p.mort)return;const k=conseilEntr(p);if(k!=='repos')n[k]=(n[k]||0)+1});let b='f',m=0;Object.keys(n).forEach(k=>{if(n[k]>m){m=n[k];b=k}});return b}
+function progDepart(T){const q={};POSTE_IDS.forEach(k=>{if(T.joueurs.some(p=>p.poste===k&&!p.temp&&!p.mort))q[k]=conseilPoste(T,k)});return q}
+function entrSelonMode(S,T){const g0=G(S,T),m=g0.entrMode||'conseil'; /* un club d'avant le choix unique est en « Conseillé » */
+  if(m==='prog'){const q=g0.entrProg||(g0.entrProg=progDepart(T));let pr=g0.entrProt;if(pr&&!T.joueurs.some(p=>p.id===pr.id&&!p.mort&&!p.temp)){delete g0.entrProt;pr=null}
+    T.joueurs.forEach(p=>{if(p.temp||p.mort)return;const moi=!!(pr&&p.id===pr.id);if(moi)p.protege=true;else delete p.protege;
+      p.entr=moi?entrValide(p,pr.k):p.forme<55?'repos':entrValide(p,q[p.poste]||conseilEntr(p))});return}
+  T.joueurs.forEach(p=>{delete p.protege});
+  if(m!=='conseil'&&m!=='repos')return;T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)})}
 function stagiaire(){return{id:-ri(1,1e6),nom:'un stagiaire',race:'humain',poste:'Coureur',f:40,v:40,t:40,forme:80,trait:'aucun',blesse:0,mort:false,temp:true,cicatrices:0,buts:0,victimes:0,matchs:0}}
 function camp(T,opt,dom){
   const{tit,reste}=onzeDe(T);

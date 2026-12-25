@@ -451,7 +451,11 @@ function appliquerOrdres(S,T,o){
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
   c.marqueur=(o.marqueur&&T.joueurs.some(p=>p.id===o.marqueur))?o.marqueur:null; /* LABO (15/12) : qui le marque */
-  if(['conseil','repos','libre'].includes(o.entrMode))g.entrMode=o.entrMode;
+  if(['conseil','repos','libre','prog'].includes(o.entrMode))g.entrMode=o.entrMode;
+  /* 25/12 : le programme par poste et le protégé (privés, dans la gestion du club) */
+  if(o.entrProg&&typeof o.entrProg==='object'){const q={};POSTE_IDS.forEach(k=>{if(ENTR[o.entrProg[k]])q[k]=o.entrProg[k]});g.entrProg=q}
+  if(o.entrProt===null)delete g.entrProt;else if(o.entrProt&&typeof o.entrProt==='object'&&ENTR[o.entrProt.k]&&o.entrProt.k!=='repos'&&T.joueurs.some(p=>p.id===o.entrProt.id))g.entrProt={id:o.entrProt.id,k:o.entrProt.k};
+  if(g.entrMode==='prog')entrSelonMode(S,T);else T.joueurs.forEach(p=>{delete p.protege});
   if(o.perm!==undefined)g.permanentes=permPropres(o.perm); /* 18/12 : mes consignes permanentes */ /* l'entraînement en un seul choix */
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
@@ -644,7 +648,7 @@ function vuePour(S,id){
     T.joueurs.forEach(cacher);
     if(T.humain&&T.id!==id){
       delete T.gest;delete T.infra;delete T.infraTot; /* 18/12 : les comptes du stade restent privés */if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
-      T.joueurs.forEach(p=>{delete p.entr;delete p.titulaire;delete p.auBanc;delete p.gain});
+      T.joueurs.forEach(p=>{delete p.entr;delete p.protege;delete p.titulaire;delete p.auBanc;delete p.gain});
     }
     if(T.id!==id){T.joueurs.forEach(p=>{delete p.pm}) /* 21/12 (E) : ce qu'un joueur d'un autre club connaît des plans reste secret */
     }

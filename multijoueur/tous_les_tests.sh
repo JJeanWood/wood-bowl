@@ -21,6 +21,8 @@ run vente_ecran python3 multijoueur/test_vente_ecran.py # 23/12 : la vente se tr
 run echange_ecran python3 multijoueur/test_echange_ecran.py # 24/12 : un échange entre amis se propose, se voit chez l'autre et se conclut (intersaison et saison)
 run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissaire impose une apparence (Noël) à toute la ligue, puis rend la main
 run reserve_blesse python3 multijoueur/test_reserve_blesse.py # 24/12 : un blessé descend en réserve et libère sa place sur le banc
+run programme node multijoueur/test_programme.js # 25/12 : le programme de la semaine (un travail par poste) et le protégé
+run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)

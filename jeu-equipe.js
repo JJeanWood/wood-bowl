@@ -134,7 +134,7 @@ function blocEclaireur(moi,adv){let h='';
   return h?'<section class="bloc m-eclaireur">'+h+'</section>':''}
 /* LABO 10/10 : ce qui est réglé, en une ligne, sous « Jouer la journée » (plan · consigne · titulaires · entraînement) */
 function resumePret(){try{const moi=moiT(),c=S.choix||{},T=TACTIQUES[c.tactique||'equilibre'];const n=fmtPlaces(places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp)));
-  const m=modeEntr(),aj=aCompleter(moi);return'<small class="pret-res">'+esc(T?nomTacPour(moi,c.tactique||'equilibre'):'Plan')+' · '+(c.consigne||'normal')+' · '+(aj?'<span class="fp-r">'+n+'/'+NB_TIT+(aj.L.length?', le coach complète':'')+'</span>':n+'/'+NB_TIT)+' · entraînement '+(m==='conseil'?'conseillé':m==='repos'?'repos':'à la carte')+'</small>'}catch(e){return''}}
+  const m=modeEntr(),aj=aCompleter(moi);return'<small class="pret-res">'+esc(T?nomTacPour(moi,c.tactique||'equilibre'):'Plan')+' · '+(c.consigne||'normal')+' · '+(aj?'<span class="fp-r">'+n+'/'+NB_TIT+(aj.L.length?', le coach complète':'')+'</span>':n+'/'+NB_TIT)+' · entraînement '+(m==='conseil'?'conseillé':m==='repos'?'repos':m==='prog'?'mon programme':'à la carte')+'</small>'}catch(e){return''}}
 function marquerNotionVue(v){if(!S)return;if(S.enLigue){const o=notL();if(!(o.vues||[]).includes(v)){o.vues=(o.vues||[]).concat(v);ecrireNotL(o)}return}if(!(S.notionsVues||[]).includes(v)){S.notionsVues=(S.notionsVues||[]).concat(v);sauver()}}
 function blocNotion(){const k=aideCourante('notion',()=>notionAPresenter(),k=>marquerNotionVue(k));if(!k||!NOTIONS[k])return'';const N=NOTIONS[k],dec=S.notions&&S.notions[k]==='declic'&&N.declic;
   return'<section class="bloc"><div class="bulle-barn notion"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Barnabus vous présente : '+minus1(N.titre)+'</b><p>'+(dec?'<i>'+N.declic+'</i> ':'')+N.t+'</p><div class="ligne-boutons"><button class="discret or" data-act="notionOk" data-v="'+k+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></div></section>'}
@@ -305,14 +305,33 @@ function entrantsAuto(T){const A=onzeDe(T).tit.filter(p=>!p.titulaire&&!p.temp);
 /* LABO : l'entraînement compact. Deux lignes par joueur : portrait, nom, forme, stage ; puis cinq boutons qui montrent la note travaillée. */
 let entrAide=false;
 /* LABO (15/12) : l'entraînement en un seul choix (conseillé / tout au repos / au cas par cas) */
-const modeEntr=()=>{const m=G(S,moiT()).entrMode||'conseil';return m==='conseil'||m==='repos'?m:'libre'};
-const TXT_MODE_ENTR={conseil:'Le coach décide pour chacun, à chaque journée : rien à faire.',
+const modeEntr=()=>{const m=G(S,moiT()).entrMode||'conseil';return m==='conseil'||m==='repos'||m==='prog'?m:'libre'};
+let entrProtChoix=false;
+const TXT_MODE_ENTR={conseil:'Barnabus décide pour chacun, à chaque journée : rien à faire.',
+  prog:'',
   repos:'Tout le monde récupère, cette journée seulement.',
   libre:'Vous choisissez pour chaque joueur ; c\'est gardé d\'une semaine à l\'autre.'};
 function ongletEntr(){
   {const m=modeEntr();
-    return'<section class="bloc e-mode"><div class="seg">'+[['conseil','Conseillé'],['repos','Tout au repos'],['libre','Au cas par cas']].filter(x=>x[0]!=='libre'||notionVue('notes')||m==='libre').map(([k,l])=>'<button data-act="entrMode" data-v="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join('')+'</div></section>'+(m==='libre'?ongletEntrDetail(true):ongletEntrCompact(m))}
+    return'<section class="bloc e-mode"><div class="seg">'+[['prog','Mon programme'],['conseil','Barnabus décide'],['repos','Tout au repos']].map(([k,l])=>'<button data-act="entrMode" data-v="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join('')+'</div></section>'
+      +(m==='prog'?ongletEntrProg():m==='libre'?ongletEntrDetail(true):ongletEntrCompact(m))
+      +(m==='libre'?'':'<p class="e-pied"><button class="lien petit" data-act="entrMode" data-v="libre">Régler joueur par joueur ›</button></p>')}
   return ongletEntrDetail()}
+/* 25/12 (Juju) : le programme de la semaine. Un travail par poste, et un protégé qu'on fait travailler à part. */
+const ENTR_LONG={f:'Force',v:'Vitesse',t:'Adresse',sp:'Spécialité',repos:'Repos'};
+function ongletEntrProg(){const moi=moiT(),g=G(S,moi),q=g.entrProg||progDepart(moi),pr=g.entrProt,L=moi.joueurs.filter(p=>!p.temp&&!p.mort);
+  const lignes=POSTE_IDS.filter(po=>L.some(p=>p.poste===po)).map(po=>{const n=L.filter(p=>p.poste===po).length,c=conseilPoste(moi,po);
+    return'<div class="ep-l"><div class="ep-t"><b>'+POSTES[po].pl+'</b><small>'+n+'</small></div><div class="seg ep-seg">'+['f','v','t','sp','repos'].map(k=>'<button data-act="entrProg" data-v="'+po+':'+k+'" aria-pressed="'+(q[po]===k)+'"'+(k===c?' class="cons"'+aide('Le point doré : ce que Barnabus ferait travailler à ce poste.'):'')+'>'+ENTR_LONG[k]+'</button>').join('')+'</div></div>'}).join('');
+  const pj=pr&&L.find(p=>p.id===pr.id);
+  let prot;
+  if(entrProtChoix)prot='<div class="ep-choix">'+L.filter(p=>p.blesse<=0).map(p=>'<button data-act="entrProt" data-id="'+p.id+'" aria-pressed="'+!!(pj&&pj.id===p.id)+'"><img alt="" src="'+img(p.race,p.tete)+'"><span>'+esc(p.nom.split(' ')[0])+'</span><small>'+POSTES[p.poste].court+'</small></button>').join('')+'</div><div class="ligne-boutons"><button class="discret" data-act="entrProtChoix">Fermer</button>'+(pj?'<button class="discret" data-act="entrProtNon">Aucun protégé</button>':'')+'</div>';
+  else if(pj)prot='<div class="ep-prot"><button class="e-img '+cad(pj)+'" data-act="fiche" data-id="'+pj.id+'" aria-label="Fiche de '+esc(pj.nom)+'"><img alt="" src="'+img(pj.race,pj.tete)+'"></button><div class="ep-pn"><b>'+esc(pj.nom)+'</b><small>'+POSTES[pj.poste].court+' · forme '+Math.round(pj.forme)+'</small></div><button class="discret" data-act="entrProtChoix">Changer</button></div>'
+    +'<div class="seg ep-seg">'+['f','v','t','sp'].map(k=>'<button data-act="entrProt" data-id="'+pj.id+'" data-v="'+k+'" aria-pressed="'+(pr.k===k)+'"'+(pj[k]>=pj.cap[k]?' disabled':'')+'>'+ENTR_LONG[k]+'</button>').join('')+'</div>';
+  else prot='<button class="discret or ep-ajout" data-act="entrProtChoix">Choisir un protégé</button>';
+  const nR=L.filter(p=>p.blesse<=0&&p.entr==='repos'&&!(pj&&pj.id===p.id)).length;
+  return'<section class="bloc ep"><h3 class="ep-h">Le programme de la semaine</h3>'+lignes+'<p class="note ep-n">Un joueur sous 55 de forme se repose d\'office'+(nR?' : <b>'+pl(nR,'joueur')+'</b> cette semaine':'')+'.</p></section>'
+    +'<section class="bloc ep"><h3 class="ep-h">Votre protégé</h3><p class="note ep-n">Un seul joueur, que vous faites travailler à part. Il progresse une fois et demie plus vite, mais il se fatigue davantage et ne se repose pas tout seul.</p>'+prot+'</section>'
+    +'<details class="repli ep-tous"><summary>Voir ce que fait chaque joueur</summary>'+ongletEntrCompact('prog')+'</details>'}
 /* LABO 10/10 : en « Conseillé » ou « Tout au repos », rien à décider : une ligne par joueur (forme et ce qu'il travaille), le détail en « Au cas par cas » */
 /* 18/12 (Juju) : dans l'Entraînement, qui est prévu pour le match : titulaires (la feuille de match réelle, onzeDe), banc, réserve, aux soins ;
    la liste suit cet ordre, une étiquette sur chaque joueur, mêmes teintes que la composition */
@@ -328,7 +347,7 @@ function ongletEntrCompact(m){const moi=moiT();
   return'<section class="bloc"><p class="note" style="margin:0 0 8px">'+TXT_MODE_ENTR[m]+(m==='conseil'?' Cette semaine : <b>'+pl(nR,'joueur')+' au repos</b>, les autres travaillent.':'')+'</p><div class="e-liste e-compacte">'+groupesEntr(moi,L).map(x=>teteGrp(x)+x.L.map(p=>{const out=p.blesse>0,fo=Math.round(p.forme),fc=fo>=65?'b':fo>=40?'m':'f',k=p.entr||'repos';
     return'<div class="e-j e-c1 g-'+x.k+(out?' out':'')+'"><button class="e-img '+cad(p)+'" data-act="fiche" data-id="'+p.id+'" aria-label="Fiche de '+esc(p.nom)+'"><img alt="" src="'+img(p.race,p.tete)+'"></button>'
       +'<b class="e-nom">'+esc(p.nom.split(' ')[0])+etiqEntr(x.k,x.lib)+'</b><span class="e-po"'+aide(p.poste)+'>'+POSTES[p.poste].court+'</span><span class="e-fo"'+aide(AIDE.Forme)+'><i class="'+fc+'" style="width:'+fo+'%"></i></span><span class="e-fon '+fc+'"'+aide(AIDE.Forme)+'>'+fo+'</span>'
-      +'<span class="e-tr'+(out?' soins':k==='repos'?' rep':'')+'"'+aide(out?'Aux soins encore '+pl(p.blesse,'match')+'.':AIDE[k]||'')+'>'+(out?'Soins':k==='repos'?'Repos':(ENTR[k]||{}).court||k)+'</span></div>'}).join('')).join('')+'</div></section>'}
+      +'<span class="e-tr'+(out?' soins':k==='repos'?' rep':'')+(p.protege?' prot':'')+'"'+aide(out?'Aux soins encore '+pl(p.blesse,'match')+'.':AIDE[k]||'')+'>'+(out?'Soins':k==='repos'?'Repos':(ENTR[k]||{}).court||k)+'</span></div>'}).join('')).join('')+'</div></section>'}
 function ongletEntrDetail(tous){
   const moi=moiT();
   return(tous?'<section class="bloc e-tete"><div class="e-tous"><span class="t">Tous</span><div class="seg">'+Object.keys(ENTR).filter(k=>k!=='repos').map(k=>'<button data-act="entr-tous" data-v="'+k+'">'+ENTR[k].court+'</button>').join('')+'</div></div></section>':'')+'<section class="bloc"><div class="e-liste">'+groupesEntr(moi,moi.joueurs).map(x=>teteGrp(x)+x.L.map(p=>ligneEntr(p,x)).join('')).join('')+'</div></section>';

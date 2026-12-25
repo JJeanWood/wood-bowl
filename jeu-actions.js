@@ -158,7 +158,12 @@ function action0(b,ev){
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
     case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(p)p.entr=v;G(S,moi).entrMode='libre';break}
-    case'entrMode':{const g=G(S,moi);g.entrMode=v;if(v!=='libre')entrSelonMode(S,moi);Son.jouer('bascule');break}
+    case'entrMode':{const g=G(S,moi);g.entrMode=v;if(v==='prog'&&!g.entrProg)g.entrProg=progDepart(moi);entrSelonMode(S,moi);entrProtChoix=false;Son.jouer('bascule');break}
+    /* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
+    case'entrProg':{const g=G(S,moi),[po,k]=String(v).split(':');if(!ENTR[k]||POSTE_IDS.indexOf(po)<0)break;g.entrMode='prog';g.entrProg=Object.assign(progDepart(moi),g.entrProg||{});g.entrProg[po]=k;entrSelonMode(S,moi);Son.jouer('bascule');break}
+    case'entrProtChoix':entrProtChoix=!entrProtChoix;break;
+    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi);const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
+    case'entrProtNon':{const g=G(S,moi);delete g.entrProt;entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entr-tous':G(S,moi).entrMode='libre';moi.joueurs.forEach(p=>p.entr=(v!=='repos'&&p[v]>=p.cap[v])?conseilEntr(p):v);break;
     case'entrAide':entrAide=!entrAide;break;
     case'repos-fatigues':G(S,moi).entrMode='libre';moi.joueurs.forEach(p=>{if(p.forme<55)p.entr='repos'});Son.jouer('bascule');break;
@@ -230,7 +235,7 @@ function action0(b,ev){
     case'completer':{const a=idsTit(moi);completerEquipe(moi);compoMsg=idsTit(moi)!==a?'Équipe complétée par le coach.':'Rien à compléter : vos titulaires sont là.';if(vue==='vestiaire'&&sous.vestiaire==='match'){mUI.etape='compo';mUI.plan=false;etapeVisee='compo'}Son.jouer('bascule');break} /* 21/12 : le bouton répond toujours */
     case'auto':{const a=idsTit(moi);choisirTitulaires(moi);moi.ordreLibre=false;compoMsg=idsTit(moi)!==a?'La compo du coach est en place.':'C\'était déjà la compo du coach.';Son.jouer('bascule');break}
     case'tourner':{const L=faireTourner(moi);compoMsg=L.length?L.map(([p,q])=>esc(q.nom.split(' ')[0])+' remplace '+esc(p.nom.split(' ')[0])).join(', ')+'.':'';Son.jouer('bascule');sauver();break}
-    case'coach':{choisirTitulaires(moi);faireTourner(moi);moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});G(S,moi).entrMode='conseil';
+    case'coach':{choisirTitulaires(moi);faireTourner(moi);if(G(S,moi).entrMode==='prog')entrSelonMode(S,moi);else{moi.joueurs.forEach(p=>{if(!p.temp)p.entr=p.forme<55?'repos':conseilEntr(p)});G(S,moi).entrMode='conseil'}
       const cc=conseilCoach();Object.assign(S.choix,{consigne:cc.consigne,tactique:cc.tactique,pot:false,marque:null,ordres:{}});S.compoCoach=idsTit(moi); /* LABO 10/10 (t6) : le coach automatique reconnaît sa compo et continue à composer */if(!S.enLigue&&!S.multi){S.coachAuto=true;S.coachJ=cleCoach()} /* LABO 10/10 (t3) : branché sur reglagesConseilles (moteur) */
       coachFait='Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+(cc.pqC?' ('+cc.pqC+')':'')+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+(cc.pqT?' ('+cc.pqT+')':'')+'. '+(S.coachAuto&&!S.enLigue?'Le coach réglera plan et consigne à chaque match tant que vous n\'y touchez pas.':'Vous pouvez tout retoucher.');Son.jouer('bascule');sauver();break}
     case'prime':{const x=trouver(id);demander('Mettre sa tête à prix ?',(x?esc(x.p.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>{const r=poserPrime(S,null,id,+v);if(r)informer('Impossible',esc(r),'refus');else{Son.jouer('piece');sauver();rendre()}});break}

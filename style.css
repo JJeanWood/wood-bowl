@@ -3570,3 +3570,29 @@ details.m-pause{margin:10px 2px 2px}details.m-pause summary small{font-weight:40
 .orb-ch>.t{flex:none;font-family:var(--etroit);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--creme-sourde)}
 .orb-ch .barre-ch{flex:1;margin:0;min-height:24px}
 .orb-ch .barre-ch i{font-size:13px;white-space:nowrap;overflow:hidden}
+
+/* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
+.ep-h{margin:0 0 8px;font-family:var(--etroit);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--or)}
+.ep-l{margin:0 0 10px}
+.ep-t{display:flex;align-items:baseline;gap:6px;margin:0 0 4px}
+.ep-t b{font-family:var(--etroit);font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.ep-t small{color:var(--creme-sourde)}
+.ep-seg{display:flex}
+.ep-seg button{flex:1;min-height:44px;padding:0 2px;font-size:14px;position:relative}
+.ep-seg button.cons::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--or)}
+.ep-n{margin:4px 0 8px}
+.ep-prot{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.ep-prot .e-img{width:52px;height:52px;flex:none;padding:0}
+.ep-prot .e-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ep-pn{flex:1;min-width:0}
+.ep-pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-pn small{color:var(--creme-sourde)}
+.ep-ajout{width:100%;min-height:48px}
+.ep-choix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.ep-choix button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:44px;background:var(--planche-haut);border:2px solid var(--trait);border-radius:8px;color:inherit;font:inherit;font-size:13.5px}
+.ep-choix button[aria-pressed="true"]{border-color:var(--or)}
+.ep-choix img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.ep-choix small{color:var(--creme-sourde);font-size:12.5px}
+.e-pied{text-align:center;margin:6px 0 0}
+.e-tr.prot{box-shadow:0 0 0 2px var(--or)}
+.ep-tous{margin-top:8px}
