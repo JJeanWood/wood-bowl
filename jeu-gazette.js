@@ -154,6 +154,8 @@ function rubriquesHTML(r){if(!r)return'';let h='';
   if(r.traine&&r.traine.medaille){const M=r.traine.medaille;h+='<h3 class="rub">La médaille du Traînaillon 🐌</h3><p>'+esc(M.clubs.join(' et '))+(M.clubs.length>1?' reçoivent':' reçoit')+' la médaille du Traînaillon de la saison '+M.saison+' : '+M.n+' fois le dernier à valider. Toujours là… mais jamais le premier. Un escargot ornera '+(M.clubs.length>1?'leur nom':'son nom')+' toute la saison prochaine, et une grasse matinée attend ses joueurs au premier match.</p>'}
   if(r.horo&&r.horo.length)h+='<h3 class="rub">L\'horoscope du Wood Bowl</h3><p class="note-gz">Prédictions garanties par la voyante de la buvette, remboursées en tourte.</p><ul class="horo">'+r.horo.map(([p,t])=>'<li><b>'+esc(p)+'</b> '+esc(t)+'</li>').join('')+'</ul>';
   return h}
+/* 25/12 (Juju) : la gazette était longue : plus de sommaire « Dans ce numéro » à la une, plus de page « Le tableau noir » (code gardé). */
+const GZ_SOMMAIRE=false,GZ_TABLEAU=false;
 function pagesGazette(g){
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
@@ -216,7 +218,7 @@ function pagesGazette(g){
     if(!BREF){const r=g.recits,ev=r.fils.find(f=>f.fin&&f.moi)||r.fils.find(f=>f.annonce&&f.moi)||r.fils.find(f=>f.fin)||r.fils.find(f=>f.annonce),rv=r.riv.find(x=>x.moi&&x.k!=='monte'),ix=P.length-1;
     if(ev||rv||r.avenir)P[0].html+='<button class="une-feuil" data-act="pageG" data-v="'+ix+'"><span class="k">'+(ev?(ev.fin?'Dénouement':'Nouveau feuilleton'):rv?(rv.k==='nait'?'Rivalité':'Match de revanche'):'Revanche à venir')+'</span><b>'+esc(ev?ev.titre:rv?(rv.k==='nait'?'Une rivalité est née':rv.k==='venge'?'Revanche prise !':rv.k==='tient'?'Revanche manquée':'Rien n\'est réglé'):'Contre '+r.avenir.adv+', journée '+r.avenir.jour)+'</b><span class="s">Lire en page Feuilletons ›</span></button>'}}
   /* LABO : les coulisses (interview et rubriques tournantes) */
-  if(g.tableau&&g.tableau.paras&&g.tableau.paras.length)P.push({id:'tableau',court:'Tableau noir',html:tete('Le tableau noir')+'<h3 class="rub">'+esc(g.tableau.titre)+'</h3>'+g.tableau.paras.map(p=>'<p class="tn-'+p.k+'">'+(p.k==='signature'?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>').join('')}); /* 18/12 (étape 4) : la chronique des stratégies */
+  if(GZ_TABLEAU&&g.tableau&&g.tableau.paras&&g.tableau.paras.length)P.push({id:'tableau',court:'Tableau noir',html:tete('Le tableau noir')+'<h3 class="rub">'+esc(g.tableau.titre)+'</h3>'+g.tableau.paras.map(p=>'<p class="tn-'+p.k+'">'+(p.k==='signature'?'<span class="sig-m">◆</span> ':'')+esc(p.t)+'</p>').join('')}); /* 18/12 (étape 4) : la chronique des stratégies */
   if(g.coulisses&&(g.coulisses.itw||g.coulisses.rub.length))P.push({id:'coulisses',court:'Coulisses',html:tete('Les coulisses')+coulissesHTML(g.coulisses)});
   if(g.rubriques){const co=BREF&&P.find(x=>x.id==='coulisses');if(co){co.html+=rubriquesHTML(g.rubriques);co.court='Coulisses et rubriques';co._rub=true}else P.push({id:'rubriques',court:'Rubriques',html:tete('Les rubriques')+rubriquesHTML(g.rubriques)})} /* LABO 10/10 (t2) : une page de moins */ /* LABO (15/12) : le billet du Vieux Gaspard et l'horoscope */
   /* 5. La vie du club */
@@ -357,7 +359,7 @@ function classerPages(g,P){
     .map(o=>'<button data-act="pageG" data-v="'+o.k+'"'+(o.x._i.neuf?' class="neuf"':'')+'>'+(o.x._i.neuf?'<span class="us-neuf">Nouveau</span>':'')+'<span class="us-l">'+o.x._i.t+'</span><span class="us-p">p. '+(o.k+1)+' ›</span></button>').join('')
     +(()=>{const L=Q.filter(x=>x._i).slice(4).map(x=>x.court);return L.length?'<span class="us-plus">Et aussi : '+L.join(' · ')+'</span>':''})()+'</nav>';
   const mk='<div class="ligne-boutons partage-une">',at=une.html.indexOf('<div class="carnet-club">')>=0?'<div class="carnet-club">':mk;
-  if(une.html.indexOf(at)>=0)une.html=une.html.replace(at,som+at);else une.html+=som;
+  if(GZ_SOMMAIRE){if(une.html.indexOf(at)>=0)une.html=une.html.replace(at,som+at);else une.html+=som}
   Q.forEach(x=>{if(x._i&&x._i.neuf&&x.court.indexOf('•')<0)x.court='• '+x.court;delete x._i;delete x._k});
   return Q}
 function vueGazette(){

@@ -19,24 +19,35 @@ async def main():
         if not await pg.locator('[data-act="creer"]').count(): ko.append('ecran-de-fondation')
         else: await pg.locator('[data-act="creer"]').first.click()
         await pg.wait_for_timeout(600)
-        titres=[]
-        for i in range(4):
-            c=pg.locator('.intro-carte')
-            if not await c.count(): ko.append('carte-%d-absente'%(i+1));break
-            titres.append(await c.locator('h3').inner_text())
-            bx=await c.bounding_box()
-            if bx['y']<0 or bx['y']+bx['height']>844: ko.append('carte-%d-deborde (%d..%d)'%(i+1,bx['y'],bx['y']+bx['height']))
+        # 25/12 : Barnabus raconte, au centre, une bulle à la fois, écrite au fil de sa voix
+        titres=[];n=await pg.evaluate("()=>introCartes().length")
+        if await pg.locator('.intro-scene h3, .intro-scene ol, .intro-scene ul').count(): ko.append('titres-ou-listes')
+        bb=await pg.locator('.intro-b').bounding_box()
+        if abs(bb['x']+bb['width']/2-195)>4: ko.append('barnabus-pas-au-centre')
+        for i in range(n):
+            c=pg.locator('.intro-scene')
+            if not await c.count(): ko.append('bulle-%d-absente'%(i+1));break
+            plein=await pg.locator('.intro-bulle').get_attribute('aria-label');titres.append(plein)
+            if plein.strip()[-1] not in '.!?': ko.append('phrase-%d-incomplete'%(i+1))
+            if len(plein.split())>32: ko.append('bulle-%d-trop-longue'%(i+1))
+            if i==0:
+                await pg.wait_for_timeout(150);vu=await pg.locator('.intro-bulle .vrai').inner_text()
+                if not (0<len(vu)<len(plein)): ko.append('pas-ecrit-au-fur-et-a-mesure (%d/%d)'%(len(vu),len(plein)))
+                await pg.locator('.intro-bulle').click();await pg.wait_for_timeout(120)   # un toucher pendant qu'il parle : la phrase entière
+                if await pg.locator('.intro-bulle .vrai').inner_text()!=plein: ko.append('toucher-ne-finit-pas-la-phrase')
+                if await pg.evaluate("()=>S.intro")!=0: ko.append('toucher-a-saute-une-bulle')
+            else:
+                await pg.locator('.intro-suite').click();await pg.wait_for_timeout(100)
+                if await pg.locator('.intro-bulle .vrai').inner_text()!=plein: ko.append('suite-ne-finit-pas-%d'%(i+1))
+            for sel in ('.intro-b','.intro-bulle','.intro-btns'):
+                bx=await pg.locator(sel).bounding_box()
+                if bx['y']<0 or bx['y']+bx['height']>844: ko.append('%s-deborde-%d'%(sel,i+1))
             if await pg.locator('.guide1').count(): ko.append('guide-pendant-la-bienvenue')
-            mots=len((await c.locator('.tuto-texte').inner_text()).split())
-            if mots>75: ko.append('carte-%d-trop-longue (%d mots)'%(i+1,mots))
-            if CAP: await pg.screenshot(path=os.path.join(CAP,'bienvenue_%d.png'%(i+1)))
-            if i==1: # « Précédent » revient, « Suivant » repart
-                await c.locator('[data-v="prec"]').click();await pg.wait_for_timeout(150)
-                if await pg.locator('.intro-carte h3').inner_text()!=titres[0]: ko.append('precedent')
-                await pg.locator('.intro-carte [data-v="suiv"]').click();await pg.wait_for_timeout(150)
-            await pg.locator('.intro-carte [data-v="suiv"]').click();await pg.wait_for_timeout(250)
-        print('cartes :',' | '.join(titres))
-        if await pg.locator('.intro-carte').count(): ko.append('bienvenue-pas-fermee')
+            if CAP and i in (0,2,7,n-1): await pg.screenshot(path=os.path.join(CAP,'bienvenue_bulle_%d.png'%(i+1)))
+            await pg.locator('.intro-suite').click();await pg.wait_for_timeout(200)
+        print(len(titres),'bulles :',' | '.join(t[:28] for t in titres[:3]),'…')
+        if any('couleur' in t.lower() for t in titres): ko.append('parle-encore-de-couleurs')
+        if await pg.locator('.intro-scene').count(): ko.append('bienvenue-pas-fermee')
         await pg.wait_for_timeout(400)
         g=pg.locator('.guide1')
         if not await g.count(): ko.append('premier-geste-absent')
@@ -47,14 +58,14 @@ async def main():
         r=await pg.evaluate("()=>[S.intro==null,!!S.guide,vue,sous.vestiaire]")
         if r!=[True,True,'vestiaire','match']: ko.append('etat-apres %s'%r)
         # « Passer » ferme tout de suite ; une partie rechargée au milieu reprend à la même carte ; rien en ligue ni sur une vieille sauvegarde
-        r=await pg.evaluate("""()=>{const o=[];S.intro=2;sauver();rendre();o.push(document.querySelector('.intro-carte h3').textContent);
-          document.querySelector('.intro-carte [data-v="fin"]').click();o.push(S.intro==null&&!document.querySelector('.intro-carte'));
-          R=graine(5);S=nouvellePartie('Vieux','nain');courant(S);rendre();o.push(!document.querySelector('.intro-carte'));
-          S.intro=0;S.enLigue=true;rendre();o.push(!document.querySelector('.intro-carte'));delete S.enLigue;delete S.intro;return o}""")
+        r=await pg.evaluate("""()=>{const o=[];S.intro=2;sauver();rendre();o.push(document.querySelector('.intro-bulle').getAttribute('aria-label'));
+          document.querySelector('.intro-scene [data-v="fin"]').click();o.push(S.intro==null&&!document.querySelector('.intro-scene'));
+          R=graine(5);S=nouvellePartie('Vieux','nain');courant(S);rendre();o.push(!document.querySelector('.intro-scene'));
+          S.intro=0;S.enLigue=true;rendre();o.push(!document.querySelector('.intro-scene'));delete S.enLigue;delete S.intro;return o}""")
         if r[1:]!=[True,True,True]: ko.append('passer/ancienne/ligue %s'%r)
         await b.close()
     h.shutdown()
     if errs: ko.append('erreurs : '+' | '.join(errs[:3]))
-    print('ÉCHECS :',ko) if ko else print('OK : bienvenue du solo (4 cartes courtes dans l\'écran, puis le premier geste guidé ; passer, précédent, reprise ; rien en ligue)')
+    print('ÉCHECS :',ko) if ko else print('OK : bienvenue du solo (Barnabus au centre, bulles écrites au fil de la voix, phrases complètes, puis le premier geste guidé ; passer, reprise ; rien en ligue)')
     sys.exit(1 if ko else 0)
 asyncio.run(main())
