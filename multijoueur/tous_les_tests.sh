@@ -26,7 +26,9 @@ run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le pro
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
-run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
+run terrain_ecran python3 multijoueur/test_terrain_ecran.py # 25/12 : l'onglet Match en un écran, « le terrain » (solo, ligue, intersaison, premier match guidé, ancien écran)
+run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entraînement en ateliers (solo 10 et 14 joueurs, ligue, ancien écran)
+run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]
