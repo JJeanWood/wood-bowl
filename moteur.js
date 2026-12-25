@@ -57,7 +57,7 @@ const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;
    EVOLUTIONS_EN_PAUSE : plus d'évolutions des plans (les « styles », SPE_K) : aucun effet en match, plus de carte sur le plateau, de ligne au courrier, de stage tactique,
    ni de choix par l'ordinateur ou l'intendant ; la maîtrise PAR STRATÉGIE (T.strat.xpPlan, qui ne servait qu'à elles) continue d'être tenue mais ne s'affiche plus :
    une seule jauge, celle de la famille. CONNAISSANCE_EN_PAUSE : ce qu'un joueur connaît d'un plan (p.pm, PM_K) ne compte plus et ne s'affiche plus. */
-const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=false;
+const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
 RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */
@@ -685,11 +685,11 @@ const VAR_K={nuee:1.032,pacte:1.036,ballet:1.032,curee:1.036,verrou:1.028,vieill
 /* 21/12 (Juju, E) : les JOUEURS qui ont souvent joué un plan le maîtrisent mieux (presque invisible). p.pm[couleur] = matchs officiels joués sur le terrain avec ce plan
    ou une de ses variantes (titulaire 1, entré en jeu 0,5, plan de mi-temps 0,4) ; −2 % par match joué avec un autre plan ; suit le joueur s'il change de club.
    Pas de nouveau multiplicateur : dans executants(), un joueur au poste clé qui connaît le plan compte jusqu'à PM_K.max points de note de plus (PM_K.tau). */
-const PM_K={on:true,tau:10,max:4,sub:.5,mt:.4,erosion:.02,connait:.5};
+const PM_K={on:!CONNAISSANCE_EN_PAUSE,tau:10,max:4,sub:.5,mt:.4,erosion:.02,connait:.5};
 const pmNiv=x=>1-Math.exp(-(x||0)/PM_K.tau);
 const pmBonus=(p,col)=>PM_K.on&&p&&p.pm?PM_K.max*pmNiv(p.pm[col]):0;
 /* la fiche : les plans qu'un joueur connaît bien (couleurs) */
-const pmConnus=p=>p&&p.pm?Object.keys(p.pm).filter(k=>pmNiv(p.pm[k])>=PM_K.connait&&TACTIQUES[k]).sort((a,b)=>p.pm[b]-p.pm[a]):[];
+const pmConnus=p=>PM_K.on&&p&&p.pm?Object.keys(p.pm).filter(k=>pmNiv(p.pm[k])>=PM_K.connait&&TACTIQUES[k]).sort((a,b)=>p.pm[b]-p.pm[a]):[];
 function majPm(T,res,k){if(!PM_K.on||!res||!res.joueurs)return;const t0=(res.tac0||[])[k],mt=(res.mtT||[])[k];if(!t0)return;const c0=pmCoul(t0),c1=mt&&mt!==t0?pmCoul(mt):null;
   const tit=new Set(String(T.dernier||'').split(',').filter(Boolean).map(Number));
   (res.joueurs[k]||[]).forEach(j=>{const p=T.joueurs.find(q=>q.id===j.id);if(!p||p.temp)return;const X=p.pm||(p.pm={});

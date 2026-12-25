@@ -1,0 +1,13 @@
+Chaos Gringos (aerien) : neuve 57.8 → rodée 66.0 ; en contrant : 61.1 → 73.4 ; recrue +5 : 64.3 → 63.8
+Les Tataneurs (contre) : neuve 40.3 → rodée 50.9 ; en contrant : 43.4 → 60.0 ; recrue +5 : 47.5 → 45.0
+Les pigeons fringants (contre) : neuve 37.9 → rodée 46.3 ; en contrant : 39.3 → 55.4 ; recrue +5 : 43.8 → 45.2
+Chaos Gringos (aerien) : neuve 63.8 → rodée 70.5 ; en contrant : 58.6 → 70.4 ; recrue +5 : 68.3 → 69.6
+Les pigeons fringants (contre) : neuve 56.5 → rodée 65.4 ; en contrant : 60.9 → 73.9 ; recrue +5 : 65.8 → 64.4
+Les Tataneurs (contre) : neuve 48.4 → rodée 58.3 ; en contrant : 54.4 → 71.3 ; recrue +5 : 56.3 → 56.1
+Les Chiens d’la Casse (aerien) : neuve 92.5 → rodée 96.0 ; en contrant : 94.8 → 96.9 ; recrue +5 : 97.0 → 97.3
+Sylvebrune (aerien) : neuve 4.3 → rodée 8.0 ; en contrant : 5.1 → 9.3 ; recrue +5 : 7.8 → 6.8
+Groslard (aerien) : neuve 61.4 → rodée 74.0 ; en contrant : 69.3 → 83.0 ; recrue +5 : 73.5 → 73.7
+Sylvebrune (aerien) : neuve 32.9 → rodée 43.3 ; en contrant : 38.3 → 55.5 ; recrue +5 : 43.0 → 44.8
+Les Chiens d’la Casse (aerien) : neuve 88.5 → rodée 93.3 ; en contrant : 90.5 → 94.3 ; recrue +5 : 91.5 → 92.0
+Groslard (aerien) : neuve 4.9 → rodée 9.8 ; en contrant : 6.3 → 12.6 ; recrue +5 : 9.8 → 11.1
+MOYENNE : sans contre, neuve 49.1 → rodée 56.8 (+7.7) ; en contrant, 51.8 → 63.0 (+11.2) ; recrue de +5 dans l'équipe rodée : 55.7 → 55.8 (+0.1) · RODAGE_K {"min":0.97,"max":1.04}

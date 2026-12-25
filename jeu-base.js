@@ -164,7 +164,7 @@ const LEXIQUE_ESSAI=[
   ['Maîtrise',"Un plan progresse à force d'être joué : Brouillon, Rodée (environ 5 matchs), Maîtrisée (environ 7), Parfaite (environ une bonne saison). "+(EVOLUTIONS_EN_PAUSE?"Un plan délaissé":"Chaque palier ouvre quelque chose ; un plan délaissé")+" redescend doucement."],
   ...(EVOLUTIONS_EN_PAUSE?[]:[['Évolutions',"Au palier Rodée, une stratégie peut évoluer : trois façons de la jouer, une à choisir (gratuit). Au palier Parfaite, une seconde évolution. En changer coûte un stage tactique."]]),
   ['Famille neutre',"L'Équilibré et ses deux variantes, la Lecture du jeu et le Chaos : hors de la roue, avec des liens plus légers. Elles s'ouvrent quand l'Équilibré est Maîtrisé."],
-  ['Joueurs clés',"Chaque plan repose sur quelques postes (des piliers et des coureurs pour le Jeu au sol, un passeur pour l'Aérien…). Si ces joueurs-là sont vos meilleurs, le plan est plus fort ; s'ils connaissent bien le plan, encore plus."],
+  ['Joueurs clés',"Chaque plan repose sur quelques postes (des piliers et des coureurs pour le Jeu au sol, un passeur pour l'Aérien…). Si ces joueurs-là sont vos meilleurs, le plan est plus fort"+(CONNAISSANCE_EN_PAUSE?"":" ; s'ils connaissent bien le plan, encore plus")+"."],
   ['Le collectif',"Dans « Pourquoi ? » : la maîtrise de votre plan, vos joueurs clés et les automatismes, réunis. Il pèse quelques points, jamais plus qu'un effectif plus fort."],
   ['Ordres avancés',"Facultatifs, l'étape « Ordres » du match : marquage d'un adversaire, arbitre, ordres aux joueurs (cibler, garde du corps). Le plan de la mi-temps se prépare sur le plan de jeu."],
   ['Marquage',"Un de vos joueurs colle un adversaire : celui-ci perd en efficacité (plus votre stratège est bon, plus c'est serré), votre attaque perd 3 %."],

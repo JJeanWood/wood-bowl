@@ -25,6 +25,12 @@ let evo=true;const dit=(c,m)=>{if(!c){evo=false;process.stdout.write('  ✗ '+m+
   dit(JSON.stringify(st.spe)==='{"mur":["murFer","rempart"]}','les choix enregistrés restent dans la sauvegarde');
   const ui=require('./jeu_source.js').lire(dir);dit(/filter\(x=>x\.k!=='styles'\|\|!EVOLUTIONS_EN_PAUSE\)/.test(ui),'la nouveauté « évolutions » est retirée du calendrier');
   dit(/sousL=f=>EVOLUTIONS_EN_PAUSE\?''/.test(ui),'plus de sous-ligne de maîtrise par stratégie au répertoire');
+  /* 25/12 : la CONNAISSANCE du plan par joueur en pause (CONNAISSANCE_EN_PAUSE) : p.pm ne compte plus, ne s'affiche plus, ne bouge plus */
+  {const P=ev('onzeDe')(T2).tit,q=P.find(p=>['Pilier','Cogneur'].includes(p.poste))||P[0];const e0=ev('executants')(T2,'mur',P,null).s;q.pm={mur:60};const e1=ev('executants')(T2,'mur',P,null).s;
+    dit(ev('CONNAISSANCE_EN_PAUSE')===true&&ev('PM_K').on===false,'interrupteur CONNAISSANCE_EN_PAUSE');
+    dit(e0===e1,'un joueur qui « connaît » le plan ne pèse pas plus ('+e0+' / '+e1+')');
+    dit(ev('pmConnus')(q).length===0,'« Connaît bien » : rien à afficher');
+    S2.choix.tactique='mur';ev('jouerJournee')(S2);S2.evt=null;dit(q.pm.mur===60,'p.pm reste tel quel dans la sauvegarde (inerte)')}
   process.stdout.write('évolutions en pause : '+(evo?'OK':'ÉCHEC')+'\n')}
 const ok=evo&&tq===0&&vd===0&&/pause/.test(ev('reconvRefus')(S,T,T.joueurs[1],'Coureur'))&&/pause/.test(ev('stageCohesion')(S,[T.joueurs[1].id,T.joueurs[2].id],T).erreur)&&p.matchs>0&&!ev('POSTE_IDS').includes('Trois-quarts');
-process.stdout.write(ok?'OK : trois-quarts, reconversion, stage de cohésion et évolutions des plans en pause\n':'✗ échec\n');process.exit(ok?0:1);
+process.stdout.write(ok?'OK : trois-quarts, reconversion, stage de cohésion, évolutions des plans et connaissance du plan par joueur en pause\n':'✗ échec\n');process.exit(ok?0:1);
