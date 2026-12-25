@@ -1023,6 +1023,16 @@ function autoInfo(T,P){const z={f:0,g:0};const A=T&&T.auto;if(!A)return z;const 
   return{f:Math.min(1,f/Math.max(NB_TIT*(NB_TIT-1)/2,n*(n-1)/2)),g}}
 function autoMoy(T,P){return autoInfo(T,P).f}
 const autoK=(T,P)=>1+AUTO_K.max*autoMoy(T,P);
+/* 25/12 (simplification, Juju) : LE COLLECTIF en UN seul indicateur, sans chiffre, pour l'écran d'avant-match. C'est le facteur « rodage » du match (simMatch),
+   recalculé avant le coup d'envoi pour le plan k : maîtrise hors contre × joueurs clés (part positive du bonus du plan) × automatismes, bornés ensemble (RODAGE_K).
+   Renvoie le niveau n (0 à 3, COLLECTIF_NOMS) et de quoi écrire le détail au toucher (palier p, joueurs clés ex, titulaires liés g). Aucun tirage, aucun effet sur le match. */
+const COLLECTIF_NOMS=['fragile','en construction','solide','bien huilé'],COLLECTIF_SEUILS=[.997,1.012,1.026];
+function collectifDe(T,k,adv){const z={n:1,r:1,m:0,p:0,ex:'moyens',cles:false,g:0};if(!T||!TACTIQUES[k])return z;const P=onzeDe(T).tit,t=TACTIQUES[k],m=maitPct(T,k);
+  let e={f:1,txt:'moyens'};try{e=executants(T,k,P,adv?onzeDe(adv).tit:null)}catch(x){}
+  const ta=t.att||1,td=t.def||1;let rA=1,rD=1;if(EXE_K.on&&e.f!==1){if(ta>1)rA=(1+(ta-1)*e.f)/ta;if(td>1)rD=(1+(td-1)*e.f)/td}
+  const mk=MAITRISE_K.on?(k==='lecture'?Math.max(1,horsContre(m)):horsContre(m)):1,ak=AUTO_K.on?autoK(T,P):1,g=AUTO_K.on?autoInfo(T,P).g:0;
+  const r=clamp(Math.sqrt(rA*rD)*mk*ak,RODAGE_K.min,RODAGE_K.max),Q=COLLECTIF_SEUILS;
+  return{r,n:r<Q[0]?0:r<Q[1]?1:r<Q[2]?2:3,m,p:palierM(m),ex:e.txt,cles:!!EXE_K.cles[FAMILLE[k]||k],g}}
 /* Barnabus, quand le groupe de titulaires qui se connaissent tous grandit (jamais de paire nommée) */
 const AUTO_GRP=g=>g>=NB_TIT?['Barnabus : « Toute l\'équipe joue ensemble les yeux fermés. Ça ne s\'achète pas, ça : gardez-la comme elle est. »','Barnabus : « Les six se connaissent par cœur. Trente ans que je traîne ici, je n\'ai jamais vu ça. »']
   :g>=4?['Barnabus : « '+g+' de vos titulaires jouent ensemble les yeux fermés. Si vous les séparez, ne venez pas pleurer. »','Barnabus : « '+g+' de vos titulaires se trouvent sans se regarder. Encore un peu, et ce sera toute l\'équipe. »']
@@ -2764,7 +2774,7 @@ function expliquerMatch(S,res,i){
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
     }return''};
-  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos joueurs clés (les postes sur lesquels ce plan repose'+(CONNAISSANCE_EN_PAUSE?'':', et ce qu\'ils en connaissent')+') et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
   /* pendant le match */
   const pend=[];

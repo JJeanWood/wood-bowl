@@ -236,3 +236,10 @@ function pucesC(p){
   if(p.gain&&p.gain.n)h+=P('gain','gain','+'+p.gain.n+' '+ENTR[p.gain.k].court);if(p.gain&&p.gain.max)h+=P('maxi','max',ENTR[p.gain.max.de].court+' au max');
   return h;
 }
+/* 25/12 (simplification, Juju) : « Le collectif », UN seul indicateur sans chiffre (maîtrise du plan + joueurs clés + automatismes, voir collectifDe dans moteur.js) ;
+   le détail seulement au toucher (bulle d'aide). Sert au toucher d'un plan et sur la fiche d'un plan ; ne dépend pas du dessin du plateau. */
+function collectifInfo(k){const moi=moiT();if(typeof collectifDe!=='function'||!moi||!TACTIQUES[k])return null;let adv=null;try{const pm=S?prochainMatch(S,moi):null;adv=pm&&pm.adv||null}catch(e){}
+  let c;try{c=collectifDe(moi,k,adv)}catch(e){return null}
+  const liens=c.g>=NB_TIT?'toute l\'équipe se connaît':c.g>=2?c.g+' titulaires se connaissent bien':'vos titulaires se découvrent encore';
+  c.mot=COLLECTIF_NOMS[c.n];c.detail='Le collectif avec ce plan, ce soir. Maîtrise du plan : '+MAIT_NOMS[c.p]+'. '+(c.cles?'Joueurs clés du plan : '+c.ex+'. ':'')+'Automatismes : '+liens+'. Il se construit en gardant ses titulaires et en rejouant ses plans ; un effectif plus fort reste ce qui compte le plus.';return c}
+function collectifHTML(k){const c=collectifInfo(k);if(!c)return'';return'<span class="collectif c'+c.n+'" role="button" aria-label="Le collectif : '+c.mot+' (toucher pour le détail)"'+aide(c.detail)+'>Le collectif : <b>'+c.mot+'</b><i aria-hidden="true">?</i></span>'}

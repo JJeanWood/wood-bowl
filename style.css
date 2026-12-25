@@ -3480,3 +3480,7 @@ details[open]>summary .cr-ch{transform:rotate(180deg)}
 @keyframes cadeau-pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.cadeau .cadeau-img{animation:none!important}}
 .bon-stage{border-left:3px solid var(--or);padding-left:8px}
+
+/* 25/12 (simplification) : « Le collectif », un seul indicateur sans chiffre, détail au toucher */
+.collectif{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:help}.collectif b{color:var(--or,#f2b81c)}.collectif.c0 b{color:#f09595}.collectif.c2 b,.collectif.c3 b{color:#9fe09f}
+.collectif i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:10px;opacity:.7}
