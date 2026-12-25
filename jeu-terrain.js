@@ -130,7 +130,7 @@ function trFenAdv(moi,adv,p){const c=S.choix,ord=ouvert('ordres'),tit=onzeDe(moi
       :'<p class="effet">Il faut un cogneur parmi vos titulaires pour viser un adversaire.</p>')+'</div>';
     const on=c.marque===p.id,mq=on?marqueurDe(tit,c.marqueur):null;
     h+='<div class="tr-fa-o"><span class="t">'+(p.sexe==='f'?'La marquer':'Le marquer')+'</span><div class="tr-fa-b"><button data-act="trMarquer" data-id="'+p.id+'" aria-pressed="'+on+'">'+(on?'Marquage en place':'Marquer ce joueur')+'</button></div>'
-      +'<p class="effet">'+(on?(mq?'<b>'+trPrenom(mq)+'</b> '+(p.sexe==='f'?'la':'le')+' colle. ':'')+'Pour choisir qui marque : « Réglages », puis « Marquage ». Retoucher enlève le marquage.':'Un de vos joueurs '+(p.sexe==='f'?'la':'le')+' colle : '+(p.sexe==='f'?'elle':'il')+' perd en efficacité, vous perdez un peu en attaque. Un seul marquage à la fois.')+'</p></div>'}
+      +'<p class="effet">'+(on?(mq?'<b>'+trPrenom(mq)+'</b> '+(p.sexe==='f'?'la':'le')+' colle. ':'')+'Pour choisir qui marque : le bouton « Marquer » du terrain, ou « Réglages ». Retoucher enlève le marquage.':'Un de vos joueurs '+(p.sexe==='f'?'la':'le')+' colle : '+(p.sexe==='f'?'elle':'il')+' perd en efficacité, vous perdez un peu en attaque. Un seul marquage à la fois.')+'</p></div>'}
   return'<div class="voile haut tr-voile" data-act="trVoile"><div class="fiche tr-fa" role="dialog" aria-label="Joueur adverse : '+esc(p.nom)+'"><button class="fermer-x" data-act="trFermer" aria-label="Fermer">×</button>'+h+'<div class="actions"><button class="discret" data-act="trFiche" data-id="'+p.id+'">Voir sa fiche ›</button></div></div></div>'}
 function vueTerrainFen(){
   if(S&&entrProtChoix&&atSurEcran())return atFenProt();
