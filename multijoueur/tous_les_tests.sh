@@ -23,6 +23,7 @@ run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissai
 run reserve_blesse python3 multijoueur/test_reserve_blesse.py # 24/12 : un blessé descend en réserve et libère sa place sur le banc
 run programme node multijoueur/test_programme.js # 25/12 : le programme de la semaine (un travail par poste) et le protégé
 run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
+run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)

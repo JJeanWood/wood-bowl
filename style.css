@@ -3596,3 +3596,10 @@ details.m-pause{margin:10px 2px 2px}details.m-pause summary small{font-weight:40
 .e-pied{text-align:center;margin:6px 0 0}
 .e-tr.prot{box-shadow:0 0 0 2px var(--or)}
 .ep-tous{margin-top:8px}
+
+/* 25/12 : têtes de mort en haut de la fiche d'un adversaire */
+.danger-fiche{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:8px 10px;border:1px solid var(--trait);border-radius:8px}
+.danger-fiche .t{font-weight:700}
+.danger-fiche .df-b{display:flex;gap:6px}
+.danger-fiche button{min-width:52px;min-height:44px;padding:0 8px;border:1px solid var(--trait);border-radius:8px;background:none;cursor:pointer;font-size:23px;opacity:.7}
+.danger-fiche button[aria-pressed="true"]{opacity:1;border-color:#e0503a;background:#e0503a22}

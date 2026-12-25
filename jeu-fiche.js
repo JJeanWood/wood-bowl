@@ -71,6 +71,11 @@ function ficheDosEssai(p,T,mien,vu,b,note4){
   return'<div class="dos">'+pouv+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div>'+atoutHTML(p,vu,mien)+ligne
     +(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')
     +'<details class="regles fe-plus"><summary style="color:inherit">Plus sur ce joueur</summary>'+plus+'</details></div>'}
+/* 25/12 (Juju : « il n'y a plus les têtes de mort à mettre sur les joueurs dangereux ») : depuis le 21/12 un nom de la gazette ouvre la fiche, et le bouton
+   pour noter la dangerosité était tout en bas de la fiche, sous tout le reste. Les trois têtes de mort sont désormais EN HAUT de la fiche d'un adversaire,
+   à toucher directement (retoucher la note en place l'enlève) ; la fiche reste ouverte. */
+function dangerFicheHTML(p){const n=dangerDe(p.id);
+  return'<div class="danger-fiche"><span class="t">'+(n?'Dangerosité notée':(p.sexe==='f'?'Dangereuse ?':'Dangereux ?'))+'</span><div class="df-b">'+[1,2,3].map(k=>'<button data-act="dangerFicheNiv" data-id="'+p.id+'" data-v="'+(n===k?0:k)+'" aria-pressed="'+(n===k)+'" aria-label="'+(n===k?'Retirer la note':k+' sur 3')+'">'+cranesSvg(k)+'</button>').join('')+'</div></div>'}
 function vueFiche(){
   const moi=moiT();const o=trouver(fiche);if(!o){fiche=null;return''}
   const p=o.p,T=o.T,mien=T&&T.id===0;const c=T?T.couleur:'#7a6650';const t=tamponDe(p);
@@ -80,7 +85,7 @@ function vueFiche(){
     +'<div class="c80'+(p.divin?' legendaire mythique divin':p.mythe?' legendaire mythique':p.leg?' legendaire':'')+'" style="--c:'+(p.divin?'#1f6b3a':p.mythe?'#8a1730':p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.divin?'✦ DIVIN ✦':p.mythe?'✦ MYTHIQUE ✦':p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b>'+(p.surnom&&p.surnom.t?'<small class="surnom" title="Surnom gagné en saison '+p.surnom.s+'">« '+esc(p.surnom.t)+' »</small>':'')+'</div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
-    +(ficheDosEssai(p,T,mien,vu,b,note4));
+    +(T&&!mien?dangerFicheHTML(p):'')+(ficheDosEssai(p,T,mien,vu,b,note4));
   /* LABO : le chemin vers la légende maison */
   
   
@@ -97,7 +102,7 @@ function vueFiche(){
   }
   if(essai()&&(p.jalons||[]).length)h+='<details class="regles"><summary>Ses grands moments <small>('+p.jalons.length+')</small></summary><ul>'+p.jalons.slice().reverse().map(x=>'<li><b>Saison '+x.s+', journée '+x.j+'</b><span>'+esc(x.t)+'</span></li>').join('')+'</ul></details>'; /* LABO (13/12) : le joueur qui se souvient */
   if(!mien)h+=blocPrime(p)+(T&&!S.multi&&!S.enLigue&&!estH(T)?blocRival(p,T):'');
-  if(!mien)h+='<div class="actions"><button class="discret" data-act="danger" data-id="'+p.id+'">'+(dangerDe(p.id)?'Dangerosité notée : '+cranesSvg(dangerDe(p.id))+' · changer':cranesSvg(1)+' Noter comme dangereux')+'</button></div>';
+  if(!mien&&!T)h+='<div class="actions"><button class="discret" data-act="danger" data-id="'+p.id+'">'+(dangerDe(p.id)?'Dangerosité notée : '+cranesSvg(dangerDe(p.id))+' · changer':cranesSvg(1)+' Noter comme dangereux')+'</button></div>';
   return h+'<div class="actions"><button class="discret" data-act="fermer">Fermer</button></div></div></div>';
 }
 function vueClubAdv(){
