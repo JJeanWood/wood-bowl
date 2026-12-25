@@ -3671,6 +3671,9 @@ html.fx-off .tr-g.bouge .tr-rond{animation:none}
 .tr-cons>.qm{flex:none;width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--trait);border-radius:4px;margin:0;font-size:16px}
 .tr-ch{display:block;width:100%;min-height:44px;margin:-5px 0;padding:0;background:none;border:0;color:inherit;cursor:pointer;text-align:left}
 .tr-ch .orb-ch{margin:0}
+/* 25/12 (Juju) : sur le terrain, la barre des chances prend toute la largeur, « Vos chances » passe dessous */
+.tr-ch .orb-ch{flex-direction:column-reverse;align-items:stretch;gap:1px}
+.tr-ch .orb-ch>.t{text-align:center;font-size:11px;line-height:1.1;border:0;padding:0}
 .tr-fin{display:block;height:0}
 /* la barre du bas : « Réglages » à gauche de « Jouer » */
 .barre-jouer:has(.tr-regl){display:flex;align-items:stretch;gap:8px;max-width:540px;margin:0 auto}
