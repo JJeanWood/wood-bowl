@@ -14,3 +14,12 @@ async def ancien_plateau(pg, racine):
     src = open(os.path.join(racine, 'jeu-plateau.js'), encoding='utf-8').read().replace('const PLATEAU_ORBITES=true;', 'const PLATEAU_ORBITES=false;')
     async def h(route): await route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=src)
     await pg.route('**/jeu-plateau.js*', h)
+
+# 25/12 : l'ancien écran du match (étapes) et l'ancien écran du programme d'entraînement restent dans le code derrière MATCH_TERRAIN=false et
+# ENTR_ATELIERS=false (jeu-terrain.js) : leurs tests les rallument ainsi.  await anciens_ecrans(pg, racine)  AVANT pg.goto
+async def anciens_ecrans(pg, racine, match=True, entr=True):
+    src = open(os.path.join(racine, 'jeu-terrain.js'), encoding='utf-8').read()
+    if match: src = src.replace('const MATCH_TERRAIN=true;', 'const MATCH_TERRAIN=false;')
+    if entr: src = src.replace('const ENTR_ATELIERS=true;', 'const ENTR_ATELIERS=false;')
+    async def h(route): await route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=src)
+    await pg.route('**/jeu-terrain.js*', h)
