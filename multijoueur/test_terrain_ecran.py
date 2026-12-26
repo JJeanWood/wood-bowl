@@ -1,5 +1,5 @@
 # 25/12 (Juju, maquette « Le match ») : l'onglet Match en UN écran, « le terrain » (jeu-terrain.js, MATCH_TERRAIN), avec de vrais clics.
-# Solo : tout tient dans 390 × 844 ; adversaires en ronds (têtes de mort, viser, marquer, fiche) ; médaillon du plan → les orbites ; banc (toucher-toucher
+# Solo : tout tient dans 390 × 844 ; adversaires en ronds (têtes de mort, fiche ; viser et marquer par les flèches, 26/12) ; médaillon du plan → les orbites ; banc (toucher-toucher
 # et glisser) ; consigne ; chances ; « Réglages » ; « Jouer ». Effectif de 14. Premier match guidé : l'ancien écran. Ligue : les ordres partent au serveur ;
 # intersaison : pas de terrain. Interrupteur levé : l'ancien écran en étapes.
 # python3 multijoueur/test_terrain_ecran.py [dossier des captures]
@@ -40,7 +40,7 @@ async def solo(b, port):
     verifier(await pg.locator('.tr-moi .brassard').count() == 1, 'le capitaine garde sa pastille')
     pc = await petites_cibles(pg, '.tr-ecran button, .tr-ecran [data-aide], .barre-jouer button')
     verifier(not pc, 'cibles d\'au moins 44 px : ' + str(pc[:6]))
-    # --- un adversaire : têtes de mort, viser, marquer, fiche
+    # --- un adversaire : têtes de mort, fiche ; puis viser, marquer, protéger par les flèches
     idA = await pg.evaluate("+document.querySelectorAll('.tr-adv')[1].dataset.id")
     await pg.locator('.tr-adv').nth(1).click(); await pg.wait_for_timeout(300)
     verifier(await pg.locator('.tr-fa .danger-fiche button').count() == 3, 'toucher un adversaire ouvre sa petite fiche avec les trois têtes de mort')
@@ -51,16 +51,27 @@ async def solo(b, port):
     await pg.locator('.tr-fa [data-act="dangerFicheNiv"]').nth(1).click(); await pg.wait_for_timeout(250)
     verifier(await pg.evaluate("!S.danger[%d]" % idA), 'retoucher la note l\'enlève')
     await pg.locator('.tr-fa [data-act="dangerFicheNiv"]').nth(2).click(); await pg.wait_for_timeout(250)
-    nv = await pg.locator('.tr-fa [data-act="trViser"]').count()
-    verifier(nv >= 1, '« Le viser » propose mes cogneurs titulaires (%d)' % nv)
-    idM = await pg.evaluate("+document.querySelector('.tr-fa [data-act=trViser]').dataset.v")
-    await pg.locator('.tr-fa [data-act="trViser"]').first.click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate("(()=>{const o=S.choix.ordres[%d];return!!o&&o.k==='cible'&&o.id===%d&&ordresValides(S)[%d]})()" % (idM, idA, idM)), 'viser écrit l\'ordre existant (S.choix.ordres, cible)')
-    await pg.locator('.tr-fa [data-act="trMarquer"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate("S.choix.marque===%d" % idA), 'marquer écrit S.choix.marque')
-    await pg.locator('.tr-fa [data-act="trMarquer"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate("S.choix.marque===null"), 'retoucher enlève le marquage')
+    # 26/12 (Juju) : plus de boutons « Le viser » / « Le marquer » sur la petite fiche : ces ordres se donnent par les flèches du terrain
+    t = await pg.locator('.tr-fa').inner_text()
+    verifier(await pg.evaluate("document.querySelectorAll('.tr-fa [data-act=trViser],.tr-fa [data-act=trMarquer],.tr-fa .tr-fa-o').length===0") and 'viser' not in t.lower() and 'marquer' not in t.lower() and 'Réglages' not in t, 'la petite fiche d\'un adversaire n\'a plus de bouton pour viser ni pour marquer')
+    verifier(await pg.locator('.tr-fa [data-act="trFiche"]').count() == 1 and await pg.evaluate("[...document.querySelectorAll('.tr-fa *')].every(e=>e.children.length||e.textContent.trim()||/^(IMG|svg|path|circle|line|g|rect|use|I|BR)$/i.test(e.tagName))"), 'la petite fiche garde « Voir sa fiche », sans bloc vide')
+    await cap(pg, 'solo_2b_adversaire_sans_ordres')
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
+    idM = await pg.evaluate("trMesTit(moiT()).find(p=>p.poste==='Cogneur').id")
+    idP = await pg.evaluate("trMesTit(moiT()).find(p=>p.poste!=='Cogneur').id")
+    async def fleche(m, de, vers):
+        await pg.locator('.fl-m[data-v="%s"]' % m).click(); await pg.wait_for_timeout(200)
+        await pg.locator('.tr-moi[data-id="%d"]' % de).click(); await pg.wait_for_timeout(200)
+        await pg.locator('.tr-g[data-id="%d"]' % vers).first.click(); await pg.wait_for_timeout(250)
+        await pg.locator('.fl-m[data-v="%s"]' % m).click(); await pg.wait_for_timeout(200)
+    verifier(await pg.locator('.fl-m[data-v="cible"]').count() == 1 and await pg.locator('.fl-m[data-v="marque"]').count() == 1 and await pg.locator('.fl-m[data-v="garde"]').count() == 1, 'les boutons « Viser », « Marquer », « Protéger » sont sur le terrain')
+    await fleche('cible', idM, idA)
+    verifier(await pg.evaluate("(()=>{const o=S.choix.ordres[%d];return!!o&&o.k==='cible'&&o.id===%d&&!!ordresValides(S)[%d]})()" % (idM, idA, idM)), 'viser par la flèche écrit l\'ordre existant (S.choix.ordres, cible)')
+    await fleche('marque', idP, idA)
+    verifier(await pg.evaluate("S.choix.marque===%d&&S.choix.marqueur===%d" % (idA, idP)), 'marquer par la flèche écrit S.choix.marque et S.choix.marqueur')
+    await fleche('marque', idP, idA)
+    verifier(await pg.evaluate("S.choix.marque===null"), 'refaire la même flèche enlève le marquage')
+    verifier(await pg.evaluate("tUI.mode===null&&tUI.adv===null&&fiche===null"), 'le mode est refermé, aucune fenêtre ouverte')
     # 25/12 (les flèches) : l'ordre se voit par une vraie flèche (test_fleches_ecran.py en vérifie le détail) ; les étiquettes « visé » / « vise … » ont laissé la place
     verifier(await pg.locator('.tr-adv.vise[data-id="%d"]' % idA).count() == 1 and await pg.locator('.tr-fil .fl-l.fl-cible[data-de="%d"][data-vers="%d"]' % (idM, idA)).count() == 1 and await pg.locator('.tr-fil .fl-l').count() == 1, 'le joueur visé est entouré d\'or, relié à mon joueur par une flèche dorée')
     verifier('vise' in (await pg.locator('.tr-moi[data-id="%d"]' % idM).get_attribute('aria-label')).lower() and await pg.locator('.tr-moi[data-id="%d"] .tr-l' % idM).inner_text() != '', 'mon joueur garde son poste sous son rond, et son libellé dit « vise … »')
@@ -68,18 +79,22 @@ async def solo(b, port):
     verifier(r, 'la flèche part du bord de mon joueur et sa pointe arrive au bord de sa cible')
     await cap(pg, 'solo_3_vise')
     h = await pg.evaluate(H); verifier(h <= 844, 'avec un ordre et des têtes de mort, toujours un écran (%d)' % h)
-    # la liste d'avant (Réglages) lit le même ordre
+    # « Réglages » : plus de marquage ni d'ordres (26/12), le reste est là
     await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300)
     verifier(await pg.locator('.tr-fen-regl').count() == 1 and await pg.locator('.tr-fen-regl details.m-pause, .tr-fen-regl .m-pause').count() >= 1 or 'À la pause' in await pg.locator('.tr-fen-regl').inner_text(), '« Réglages » : la ligne « À la pause »')
     t = await pg.locator('.tr-fen-regl').inner_text()
-    verifier('Marquage' in t and 'Ordres' in t and 'Tout régler comme le coach' in t, '« Réglages » : marquage, ordres aux joueurs, « Tout régler comme le coach »')
+    verifier('Marquage' not in t and 'Ordres' not in t and await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="marque"], .tr-fen-regl [data-act="mOrd"][data-v="joueurs"], .tr-fen-regl select[data-act="ordre"], .tr-fen-regl select[data-act="marque"]').count() == 0, '« Réglages » : plus d\'étiquette « Marquage » ni « Ordres », plus de liste')
+    verifier('Tout régler comme le coach' in t and 'Arbitre' in t and await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="arbitre"]').count() == 1, '« Réglages » : l\'arbitre et « Tout régler comme le coach » restent')
+    verifier(await pg.evaluate("[...document.querySelectorAll('.tr-fen-regl .m-etiq,.tr-fen-regl .tr-regl-c,.tr-fen-regl .m-ord-p')].every(e=>e.children.length>0&&e.offsetHeight>0)"), '« Réglages » : aucun cadre vide')
     verifier(await pg.locator('.tr-fen-regl [data-act="primeMatch"]').count() == 2, '« Réglages » : la prime de match')
-    await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="joueurs"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate("document.querySelector('.tr-fen-regl select[data-act=ordre][data-id=\"%d\"]').value==='c:%d'" % (idM, idA)), 'la liste des ordres détaillés montre le même ordre')
+    await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="arbitre"]').click(); await pg.wait_for_timeout(250)
+    verifier(await pg.locator('.tr-fen-regl .m-ord-p [data-act="pot"]').count() == 2, '« Réglages » : l\'étiquette « Arbitre » ouvre toujours son panneau')
+    verifier(await pg.evaluate("(()=>{const o=ordresValides(S)[%d];return!!o&&o.k==='cible'&&o.id===%d})()" % (idM, idA)), 'ouvrir « Réglages » ne touche pas à l\'ordre tracé')
     await cap(pg, 'solo_4_reglages')
-    # un garde du corps par la liste : l'étiquette « protégé par »
-    await pg.evaluate("(()=>{const s=document.querySelector('.tr-fen-regl select[data-act=ordre]'),o=[...s.options].find(o=>o.value.startsWith('g:'));s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(300)
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
+    verifier(await pg.locator('.tr-regl b').count() == 0, 'le bouton « Réglages » ne compte plus les ordres donnés par les flèches')
+    # un garde du corps par la flèche « Protéger » : il remplace l'ordre de viser du même cogneur
+    await fleche('garde', idM, idP)
     verifier(await pg.locator('.tr-moi.garde').count() == 1 and 'protégé' in await pg.locator('.tr-moi.garde').get_attribute('aria-label') and await pg.locator('.tr-fil .fl-l.fl-garde').count() == 1, 'un joueur gardé : une flèche « protéger » arrive sur lui, son libellé dit « protégé par … »')
     verifier(await pg.locator('.tr-fil .fl-l.fl-cible').count() == 0, 'l\'ordre remplacé : plus de flèche « viser »')
     await cap(pg, 'solo_5_protege')
@@ -191,7 +206,13 @@ async def guide(b, port):
     await pg.goto('http://127.0.0.1:%d/index.html' % port); await pg.evaluate(C.PREFS); await pg.wait_for_timeout(600)
     await pg.evaluate(SOLO); await pg.wait_for_timeout(400)
     verifier(await pg.evaluate("MATCH_TERRAIN===false") and await pg.locator('.tr-terrain').count() == 0 and await pg.locator('.m-etapes .m-etape').count() >= 3 and await pg.locator('.m-courrier').count() == 1, 'MATCH_TERRAIN=false : l\'ancien écran, intact (étapes, ligne du courrier)')
-    await cap(pg, 'avant_solo_ancien_ecran'); await pg.close()
+    await cap(pg, 'avant_solo_ancien_ecran')
+    # 26/12 : l'ancien écran garde ses listes (marquage, ordres aux joueurs)
+    await pg.evaluate(PROPRE); await pg.wait_for_timeout(250); await pg.click('[data-act="etape"][data-v="ordres"]'); await pg.wait_for_timeout(300)
+    verifier(await pg.locator('.m-etape.ouverte [data-act="mOrd"][data-v="marque"]').count() == 1 and await pg.locator('.m-etape.ouverte [data-act="mOrd"][data-v="joueurs"]').count() == 1, 'ancien écran : « Réglages avancés » garde les étiquettes « Marquage » et « Ordres »')
+    await pg.click('.m-etape.ouverte [data-act="mOrd"][data-v="joueurs"]'); await pg.wait_for_timeout(250)
+    verifier(await pg.locator('.m-etape.ouverte select[data-act="ordre"]').count() >= 1, 'ancien écran : la liste des ordres aux joueurs est toujours là')
+    await pg.close()
 ORDRES = "__B.ordres.filter(x=>x.club_index===0).sort((a,b)=>a.journee-b.journee).pop().contenu"
 INTER = """async()=>{const id=LG.L.id;const x=await __db.etat(id);const S=x.etat;courant(S);S.fini=true;passerIntersaison(S);S.srv.phase='inter';S.srv.etape=null;S.srv.echeance=Date.now()+9e8;
   await __db.sauverEtat(id,S,x.rev);await __Jeu.publier(__db,id,S);LG.touche=0;LG.signature='';await ligueRecharger(true)}"""
@@ -218,16 +239,22 @@ async def ligue(b, port):
     t = await pg.locator('.tr-fa').inner_text()
     verifier(not any(x in t for x in ['mental', 'régularité', 'robustesse', 'FORME', 'potentiel']), 'ligue : la petite fiche d\'un adversaire ne montre aucune note cachée')
     idA = await pg.evaluate("tUI.adv")
-    if await pg.locator('.tr-fa [data-act="trViser"]').count():
-        idM = await pg.evaluate("+document.querySelector('.tr-fa [data-act=trViser]').dataset.v")
-        await pg.locator('.tr-fa [data-act="trViser"]').first.click(); await pg.wait_for_timeout(500)
-        await pg.locator('.tr-fa [data-act="trMarquer"]').click(); await pg.wait_for_timeout(700)
-        await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(500)
+    verifier(await pg.evaluate("document.querySelectorAll('.tr-fa [data-act=trViser],.tr-fa [data-act=trMarquer],.tr-fa .tr-fa-o').length===0"), 'ligue : la petite fiche n\'a plus de bouton pour viser ni pour marquer')
+    await cap(pg, 'ligue_1b_adversaire_sans_ordres')
+    await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(400)
+    idM = await pg.evaluate("(trMesTit(moiT()).find(p=>p.poste==='Cogneur')||{}).id||0")
+    if idM and await pg.locator('.fl-m[data-v="cible"]').count():
+        # 26/12 : les ordres se donnent par les flèches (bouton de mode, mon joueur, la cible)
+        for m in ('cible', 'marque'):
+            await pg.locator('.fl-m[data-v="%s"]' % m).click(); await pg.wait_for_timeout(250)
+            await pg.locator('.tr-moi[data-id="%d"]' % idM).click(); await pg.wait_for_timeout(250)
+            await pg.locator('.tr-adv[data-id="%d"]' % idA).click(); await pg.wait_for_timeout(700)
+            await pg.locator('.fl-m[data-v="%s"]' % m).click(); await pg.wait_for_timeout(300)
         o = await pg.evaluate(ORDRES)
         reel = await pg.evaluate("[LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d,LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d]" % (idM, idM, idA, idA))
         oo = (o.get('ordres') or {}); x = oo.get(str(reel[0])) or oo.get(str(idM)) or {}
         verifier(x.get('k') == 'cible' and x.get('id') in (reel[1], idA), 'ligue : l\'ordre de viser part au serveur : ' + str(oo))
-        verifier(o.get('marque') in (reel[1], idA), 'ligue : le marquage part au serveur : ' + str(o.get('marque')))
+        verifier(o.get('marque') in (reel[1], idA) and o.get('marqueur') in (reel[0], idM), 'ligue : le marquage part au serveur (adversaire et marqueur) : %s %s' % (o.get('marque'), o.get('marqueur')))
         verifier(await pg.locator('.tr-adv.vise').count() == 1 and await pg.locator('.tr-fil .fl-l.fl-cible').count() == 1 and await pg.locator('.tr-fil .fl-l.fl-marque').count() == 1, 'ligue : visé et marqué, une flèche pour chacun')
         await cap(pg, 'ligue_2_vise')
     else:
@@ -246,6 +273,7 @@ async def ligue(b, port):
     await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(400)
     t = await pg.locator('.tr-fen-regl').inner_text()
     verifier('consignes permanentes' in t.lower() and 'À la pause' in t, 'ligue : « Réglages » contient les consignes permanentes et la pause')
+    verifier('Marquage' not in t and 'Ordres' not in t and await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="marque"], .tr-fen-regl [data-act="mOrd"][data-v="joueurs"], .tr-fen-regl select[data-act="ordre"], .tr-fen-regl select[data-act="marque"]').count() == 0, 'ligue : « Réglages » n\'a plus ni « Marquage » ni « Ordres »')
     await cap(pg, 'ligue_3_reglages'); await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(200)
     # un rafraîchissement de la ligue ne casse rien
     await pg.evaluate("(async()=>{LG.touche=0;LG.signature='';await ligueRecharger(true)})()"); await pg.wait_for_timeout(700)

@@ -8,7 +8,7 @@
      le nom de l'adversaire → « Avant le match » (affiche, éclaireur, stratège, sac de bonus, avis de recherche, taverne) ;
      le médaillon du plan   → le plan de jeu (les orbites, inchangées) ;
      « Toute la composition » → la composition de dernière minute (terrain, banc, réserve, absents) ;
-     « Réglages »           → à la pause, marquage, arbitre, ordres aux joueurs, prime de match, consignes permanentes, « Tout régler comme le coach ». */
+     « Réglages »           → à la pause, arbitre, prime de match (26/12 : le marquage et les ordres aux joueurs se donnent par les flèches), consignes permanentes, « Tout régler comme le coach ». */
 const MATCH_TERRAIN=true;
 const ENTR_ATELIERS=true;
 const tUI={adv:null,h:0};
@@ -68,7 +68,7 @@ function trLigneCompo(moi,msg0){
 /* la ligne du courrier, en version mince, seulement quand elle a quelque chose à dire (une décision à prendre, une nouvelle de la semaine) ;
    sinon le courrier s'ouvre par l'enveloppe de l'en-tête */
 function trLigneCourrier(){try{const I=courrierItems(),n=courrierCompte(I);
-  const sem=I.filter(x=>x.zone==='semaine'&&x.court&&!/^(fait|conseil):/.test(x.k)),vu=new Set(),P=[];sem.forEach(x=>{if(!vu.has(x.court)){vu.add(x.court);P.push(x.court)}});
+  const sem=I.filter(x=>x.zone==='semaine'&&x.court&&!/^(fait|conseil|defi):/.test(x.k)),vu=new Set(),P=[];sem.forEach(x=>{if(!vu.has(x.court)){vu.add(x.court);P.push(x.court)}});
   if(!n&&!P.length)return'';const t=(n?pl(n,'chose à décider','choses à décider'):'')+(n&&P.length?' · ':'')+P.slice(0,3).join(' · ');
   return'<button class="cr-ligne tr-cr'+(n?' action':'')+'" data-act="boite" aria-label="Ouvrir le courrier ('+(n?pl(n,'chose à décider','choses à décider'):'rien à décider')+')"><img src="img/guide_barnabus.jpg" alt="" width="26" height="26"><span class="cr-t">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span><span class="cr-ouvrir">›</span></button>'}catch(e){return''}}
 function trChancesHTML(){let h='';try{h=orbChances()}catch(e){}return h?'<button class="tr-ch" data-act="prono" aria-label="Vos chances : voir le détail">'+h.replace('role="img" ','')+'</button>':''}
@@ -121,14 +121,15 @@ const trFeuille=(cl,titre,corps)=>'<div class="voile tr-voile" data-act="trVoile
 function trFenAdv(moi,adv,p){const c=S.choix,ord=ouvert('ordres'),tit=onzeDe(moi).tit.filter(q=>!q.temp),V=ord?ordresValides(S):{};
   const surT=onzeDe(adv).tit.includes(p);
   let h='<div class="tr-fa-t"><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><div><h2>'+esc(p.nom)+'</h2><p class="note">'+esc(adv.court)+' · '+p.poste.toLowerCase()+' · '+nomPeuple(p)+(surT?'':' · sur leur banc')+'</p></div></div>'+dangerFicheHTML(p);
-  if(ord){const elig=tit.filter(q=>q.poste==='Cogneur'||(q.race==='elfenoir'&&(q.sp||0)>=20));
+  /* 26/12 (Juju) : plus de boutons « Le viser » / « Le marquer » ici : les flèches du terrain donnent ces ordres */
+  if(ord&&!MATCH_TERRAIN){const elig=tit.filter(q=>q.poste==='Cogneur'||(q.race==='elfenoir'&&(q.sp||0)>=20));
     h+='<div class="tr-fa-o"><span class="t">'+(p.sexe==='f'?'La viser':'Le viser')+'</span>'+(elig.length?'<div class="tr-fa-b">'+elig.map(q=>{const x=V[q.id],on=!!x&&x.k==='cible'&&x.id===p.id,autre=x&&!on?(x.k==='garde'?'garde du corps':'vise déjà quelqu\'un'):'';
         return'<button data-act="trViser" data-id="'+p.id+'" data-v="'+q.id+'" aria-pressed="'+on+'">'+trPrenom(q)+(autre?'<small>'+autre+'</small>':'')+'</button>'}).join('')+'</div>'
         +'<p class="effet">Touchez celui de vos joueurs qui '+(p.sexe==='f'?'la':'le')+' prend pour cible : ses coups '+(p.sexe==='f'?'la':'le')+' visent surtout (2 fois sur 3), un peu plus fort. Retoucher annule l\'ordre.'+(c.tactique==='ombres'?' Avec les Ombres, vos cogneurs et vos elfes noirs chassent d\'abord la victime du contrat.':'')+'</p>'
       :'<p class="effet">Il faut un cogneur parmi vos titulaires pour viser un adversaire.</p>')+'</div>';
     const on=c.marque===p.id,mq=on?marqueurDe(tit,c.marqueur):null;
     h+='<div class="tr-fa-o"><span class="t">'+(p.sexe==='f'?'La marquer':'Le marquer')+'</span><div class="tr-fa-b"><button data-act="trMarquer" data-id="'+p.id+'" aria-pressed="'+on+'">'+(on?'Marquage en place':'Marquer ce joueur')+'</button></div>'
-      +'<p class="effet">'+(on?(mq?'<b>'+trPrenom(mq)+'</b> '+(p.sexe==='f'?'la':'le')+' colle. ':'')+'Pour choisir qui marque : le bouton « Marquer » du terrain, ou « Réglages ». Retoucher enlève le marquage.':'Un de vos joueurs '+(p.sexe==='f'?'la':'le')+' colle : '+(p.sexe==='f'?'elle':'il')+' perd en efficacité, vous perdez un peu en attaque. Un seul marquage à la fois.')+'</p></div>'}
+      +'<p class="effet">'+(on?(mq?'<b>'+trPrenom(mq)+'</b> '+(p.sexe==='f'?'la':'le')+' colle. ':'')+'Pour choisir qui marque : le bouton « Marquer » du terrain. Retoucher enlève le marquage.':'Un de vos joueurs '+(p.sexe==='f'?'la':'le')+' colle : '+(p.sexe==='f'?'elle':'il')+' perd en efficacité, vous perdez un peu en attaque. Un seul marquage à la fois.')+'</p></div>'}
   return'<div class="voile haut tr-voile" data-act="trVoile"><div class="fiche tr-fa" role="dialog" aria-label="Joueur adverse : '+esc(p.nom)+'"><button class="fermer-x" data-act="trFermer" aria-label="Fermer">×</button>'+h+'<div class="actions"><button class="discret" data-act="trFiche" data-id="'+p.id+'">Voir sa fiche ›</button></div></div></div>'}
 function vueTerrainFen(){
   if(S&&entrProtChoix&&atSurEcran())return atFenProt();
@@ -139,9 +140,9 @@ function vueTerrainFen(){
   if(mUI.etape==='plan')return trFeuille('tr-fen-plan','Le plan de jeu',(PLATEAU_ORBITES?'':'<p class="m-et-aide"><button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button>'+(ouvert('sig')?' · <button class="lien petit" data-act="carnet">album '+esc(compteAlbum(moi).split(' · ')[0])+'</button>':'')+'</p>')+planDeJeu(moi,c,r));
   if(mUI.etape==='compo'){const AL=feuilleDeMatch(true).filter(x=>x.startsWith('<li class="alerte'));
     return trFeuille('tr-fen-compo','La composition',(AL.length?'<ul class="carnet-l m-et-al">'+AL.join('')+'</ul>':'')+miniCompo(moi))}
-  if(mUI.etape==='ordres'){const e=etapeReglages(moi,adv,c,r);let bientot='';
+  if(mUI.etape==='ordres'){const e=etapeReglages(moi,adv,c,r),ec=e?e.corps():'';let bientot=''; /* 26/12 : rien à régler (ni arbitre, ni prime, ni consignes permanentes) = pas de cadre vide */
     try{const Bn=notionsCachees().sort((a,b)=>a.j-b.j)[0],debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0);if(Bn&&!debut)bientot='<p class="note prochain-palier"><b>Bientôt :</b> '+minus1(Bn.titre)+', après la '+Bn.j+'e journée. <button class="lien petit" data-act="toutAfficher">Tout afficher</button></p>'}catch(e2){}
-    return trFeuille('tr-fen-regl','Réglages du match',blocPause(c)+(e?'<div class="tr-regl-c">'+e.corps()+'</div>':'')+'<p class="m-coach"><button class="discret or coach" data-act="coach">Tout régler comme le coach</button></p>'+bientot)}
+    return trFeuille('tr-fen-regl','Réglages du match',blocPause(c)+(ec?'<div class="tr-regl-c">'+ec+'</div>':'')+'<p class="m-coach"><button class="discret or coach" data-act="coach">Tout régler comme le coach</button></p>'+bientot)}
   if(mUI.etape==='pre'){const pre=trAvantVoir();if(pre.length)return trFeuille('tr-fen-pre','À voir avant le match',pre.map(x=>x[1]).join(''));mUI.etape=null}
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',

@@ -1033,7 +1033,9 @@ function collectifDe(T,k,adv){const z={n:1,r:1,m:0,p:0,ex:'moyens',cles:false,g:
   const mk=MAITRISE_K.on?(k==='lecture'?Math.max(1,horsContre(m)):horsContre(m)):1,ak=AUTO_K.on?autoK(T,P):1,g=AUTO_K.on?autoInfo(T,P).g:0;
   const r=clamp(Math.sqrt(rA*rD)*mk*ak,RODAGE_K.min,RODAGE_K.max),Q=COLLECTIF_SEUILS;
   return{r,n:r<Q[0]?0:r<Q[1]?1:r<Q[2]?2:3,m,p:palierM(m),ex:e.txt,cles:!!EXE_K.cles[FAMILLE[k]||k],g}}
-/* Barnabus, quand le groupe de titulaires qui se connaissent tous grandit (jamais de paire nommée) */
+/* Barnabus, quand le groupe de titulaires qui se connaissent tous grandit (jamais de paire nommée).
+   26/12 (Juju : « ça charge trop ») : il ne le dit plus (AUTO_BARNABUS=false) ; le collectif se lit au toucher d'un plan. */
+const AUTO_BARNABUS=false;
 const AUTO_GRP=g=>g>=NB_TIT?['Barnabus : « Toute l\'équipe joue ensemble les yeux fermés. Ça ne s\'achète pas, ça : gardez-la comme elle est. »','Barnabus : « Les six se connaissent par cœur. Trente ans que je traîne ici, je n\'ai jamais vu ça. »']
   :g>=4?['Barnabus : « '+g+' de vos titulaires jouent ensemble les yeux fermés. Si vous les séparez, ne venez pas pleurer. »','Barnabus : « '+g+' de vos titulaires se trouvent sans se regarder. Encore un peu, et ce sera toute l\'équipe. »']
   :['Barnabus : « '+g+' de vos titulaires commencent à se trouver sur le terrain. Ça ne s\'achète pas, ça. »','Barnabus : « Ils sont '+g+' à se chercher moins et à se trouver plus. Gardez-les ensemble. »'];
@@ -4490,7 +4492,7 @@ function apresStrat(S,res,eqDe){
     if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE_V).filter(k=>FAMILLE_V[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » atteint le palier « Maîtrisée » : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
     [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=palierDe(T,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
       echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'« '+nom+' » passe au palier « '+MAIT_NOMS[n]+' ». '+(estVariante(t)||!PALIER_OUVRE[n]?'':PALIER_OUVRE[n]+' ')+'Mieux maîtrisé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
-    if(autoF&&autoF.g1>autoF.g0&&autoF.g1>=2){const L=AUTO_GRP(autoF.g1);echo(g,L[(S.jour+(S.saison||1)*3)%L.length])} /* 21/12 (Juju) : le groupe de titulaires qui se connaissent tous grandit */
+    if(AUTO_BARNABUS&&autoF&&autoF.g1>autoF.g0&&autoF.g1>=2){const L=AUTO_GRP(autoF.g1);echo(g,L[(S.jour+(S.saison||1)*3)%L.length])} /* 21/12 (Juju) : le groupe de titulaires qui se connaissent tous grandit */
     oublis.forEach(t=>echo(g,'Faute d\'être joué, « '+TACTIQUES[t].nom+' » s\'oublie un peu : il redescend au palier « '+MAIT_NOMS[palierDe(T,t)]+' ».')); /* 21/12 : l'oubli progressif */
     dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));
   });

@@ -1,6 +1,6 @@
 # 25/12 (Juju : « tirer des flèches entre nos personnages et les autres ») : LES FLÈCHES du terrain du match (jeu-terrain.js), avec de vrais clics et de vrais glissers.
 # Solo : un bouton de mode par relation existante (Viser, Marquer, Protéger, et Assassiner seulement avec un elfe noir assassin titulaire) ; toucher-toucher et
-# glisser (souris, puis doigt simulé) ; joueur ou cible interdits ; effacement ; accord avec les listes de « Réglages » ; les flèches dessinées (départ, arrivée,
+# glisser (souris, puis doigt simulé) ; joueur ou cible interdits ; effacement ; « Réglages » sans marquage ni ordres (26/12) ; les flèches dessinées (départ, arrivée,
 # couleur, aucun toucher pris) ; hors mode rien ne change (petite fiche, fiche, échange banc / titulaire) ; un écran de 844 px. Ligue : les ordres arrivent au serveur.
 # python3 multijoueur/test_fleches_ecran.py [dossier des captures]
 import asyncio, os, sys
@@ -141,23 +141,28 @@ async def solo(b, port):
     await glisser(pg, '.tr-moi[data-id="%d"]' % cg, '.tr-adv[data-id="%d"]' % a1)
     verifier((await pg.evaluate(ORD))['o'] == {}, 'refaire le même glisser enlève le lien')
     await glisser(pg, '.tr-moi[data-id="%d"]' % cg, '.tr-adv[data-id="%d"]' % a1)
-    # --- accord avec la liste de « Réglages »
+    # --- 26/12 (Juju) : « Réglages » n'a plus ni « Marquage » ni « Ordres » : l'ordre tracé est celui que le coup d'envoi lira
     await mode(pg, 'cible')
     verifier(await pg.evaluate("tUI.mode===null") and await pg.locator('.tr-terrain.fl-on').count() == 0 and await pg.locator('.tr-verdict.fl-dit').count() == 0, 'retoucher le bouton quitte le mode (le verdict du plan revient)')
-    await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300); await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="joueurs"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate("document.querySelector('.tr-fen-regl select[data-act=ordre][data-id=\"%d\"]').value==='c:%d'" % (cg, a1)), '« Réglages » : la liste des ordres montre l\'ordre tracé')
-    # un garde du corps donné par la liste : une flèche « protéger »
-    gid = await pg.evaluate("(()=>{const s=document.querySelector('.tr-fen-regl select[data-act=ordre][data-id=\"%d\"]'),o=[...s.options].find(o=>o.value==='g:%d');s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return o.value})()" % (cg2, pas)); await pg.wait_for_timeout(300)
-    # une cible sur leur banc, par la liste (le terrain ne montre que leurs titulaires)
-    bid = await pg.evaluate("(()=>{const s=document.querySelector('.tr-fen-regl select[data-act=ordre][data-id=\"%d\"]'),g=[...s.querySelectorAll('optgroup')].find(g=>g.label.startsWith('Sur leur banc'));if(!g)return null;const o=g.querySelector('option');s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return +o.value.slice(2)})()" % cg); await pg.wait_for_timeout(300)
+    verifier(await pg.evaluate("(()=>{const o=ordresValides(S)[%d];return!!o&&o.k==='cible'&&o.id===%d})()" % (cg, a1)), 'l\'ordre tracé est bien celui que le coup d\'envoi lira (ordresValides)')
+    await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300)
+    SANS = 'document.querySelectorAll(\'.tr-fen-regl [data-act="mOrd"][data-v="marque"],.tr-fen-regl [data-act="mOrd"][data-v="joueurs"],.tr-fen-regl select[data-act=ordre],.tr-fen-regl select[data-act=marque],.tr-fen-regl select[data-act=marqueur]\').length===0'
+    t = await pg.locator('.tr-fen-regl').inner_text()
+    verifier(await pg.evaluate(SANS) and 'Marquage' not in t and 'Ordres' not in t, '« Réglages » : plus d\'étiquette « Marquage » ni « Ordres », plus aucune liste d\'ordres')
+    verifier(await pg.evaluate("[...document.querySelectorAll('.tr-fen-regl .m-etiq,.tr-fen-regl .tr-regl-c,.tr-fen-regl .m-ord-p')].every(e=>e.children.length>0&&e.offsetHeight>0)"), '« Réglages » : aucun cadre vide à la place des boutons retirés')
+    await cap(pg, '05b_reglages_sans_ordres')
+    # un garde du corps déjà en place (une partie d'avant, l'ancien écran) : une flèche « protéger »
+    await pg.evaluate("(()=>{S.choix.ordres[%d]={k:'garde',id:%d}})()" % (cg2, pas))
+    # une cible sur leur banc, déjà en place elle aussi (le terrain ne montre que leurs titulaires)
+    bid = await pg.evaluate("(()=>{const pm=prochainMatch(S),T=onzeDe(pm.adv).tit,q=pm.adv.joueurs.find(p=>dispo(p)&&!p.temp&&!T.includes(p));if(!q)return null;S.choix.ordres[%d]={k:'cible',id:q.id};return q.id})()" % cg)
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate(FLECHES) == ['garde:%d>%d' % (cg2, pas)], 'un ordre donné par la liste (protéger) devient une flèche : %s' % await pg.evaluate(FLECHES))
+    verifier(await pg.evaluate(FLECHES) == ['garde:%d>%d' % (cg2, pas)], 'un ordre déjà en place (protéger) devient une flèche : %s' % await pg.evaluate(FLECHES))
     g = await pg.evaluate(GEO, ['garde', cg2, pas]); print('  flèche protéger :', g)
     verifier(g and g['couleur'] == 'rgb(143, 227, 192)' and g['dansCible'] and -1 <= g['depart'] <= 8, 'protéger : flèche vert d\'eau, de mon cogneur à son protégé')
     verifier(await pg.locator('.tr-moi.garde[data-id="%d"]' % pas).count() == 1 and 'protégé par' in (await pg.locator('.tr-moi[data-id="%d"]' % pas).get_attribute('aria-label')), 'le protégé porte un anneau, et son nom le dit aux lecteurs d\'écran')
     if bid:
         t = await pg.locator('.tr-moi[data-id="%d"] .tr-l' % cg).inner_text()
-        verifier('vise' in t.lower() and 'banc' in t.lower() and await pg.evaluate("ordresValides(S)[%d].id===%d" % (cg, bid)), 'un remplaçant adverse visé par la liste : pas de flèche, l\'étiquette « vise … (banc) » (%s)' % t)
+        verifier('vise' in t.lower() and 'banc' in t.lower() and await pg.evaluate("ordresValides(S)[%d].id===%d" % (cg, bid)), 'un remplaçant adverse déjà visé : pas de flèche, l\'étiquette « vise … (banc) » (%s)' % t)
     else: verifier(False, 'pas de remplaçant adverse à viser (cas non testé)')
     await cap(pg, '07_liste_garde_et_banc')
     # --- PROTÉGER, toucher-toucher puis glisser
@@ -199,11 +204,11 @@ async def solo(b, port):
     await pg.locator('.tr-moi[data-id="%d"]' % cg2).click(); await pg.wait_for_timeout(200); await pg.locator('.tr-adv[data-id="%d"]' % a2).click(); await pg.wait_for_timeout(250)
     o = await pg.evaluate(ORD); verifier(o['m'] == a2 and o['mq'] == cg2, 'même adversaire, autre marqueur : seul le marqueur change')
     await mode(pg, 'marque')
-    await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300); await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="marque"]').click(); await pg.wait_for_timeout(250)
-    r = await pg.evaluate("[document.querySelector('.tr-fen-regl select[data-act=marque]').value,document.querySelector('.tr-fen-regl select[data-act=marqueur]').value]")
-    verifier(r == [str(a2), str(cg2)], '« Réglages » : les listes du marquage montrent le même adversaire et le même marqueur : %s' % r)
-    # « le coach choisit » par la liste : la flèche part du marqueur que le coach prendrait
-    await pg.evaluate("(()=>{const s=document.querySelector('.tr-fen-regl select[data-act=marqueur]');s.value='';s.dispatchEvent(new Event('change',{bubbles:true}))})()"); await pg.wait_for_timeout(250)
+    await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300)
+    verifier(await pg.evaluate(SANS), '« Réglages » : plus de liste du marquage (un marquage en place)')
+    o = await pg.evaluate(ORD); verifier(o['m'] == a2 and o['mq'] == cg2, 'ouvrir « Réglages » ne touche pas au marquage tracé : %s' % [o['m'], o['mq']])
+    # un marquage sans marqueur désigné (une partie d'avant, l'ancien écran) : la flèche part du marqueur que le coach prendrait
+    await pg.evaluate("(()=>{S.choix.marqueur=null})()")
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
     auto = await pg.evaluate("marqueurDe(trMesTit(moiT()),null).id"); F = await pg.evaluate(FLECHES)
     verifier('marque:%d>%d:auto' % (auto, a2) in F, 'marqueur laissé au coach : la flèche part de celui que le coach prendrait : %s' % F)
@@ -242,9 +247,8 @@ async def solo(b, port):
     await pg.locator('.tr-moi[data-id="%d"]' % idE).click(); await pg.wait_for_timeout(200); await pg.locator('.tr-adv[data-id="%d"]' % a2).click(); await pg.wait_for_timeout(250)
     verifier(await pg.evaluate(FLECHES) == ['asn:%d>%d' % (idE, a2)], 'assassiner au toucher-toucher : la victime change')
     await mode(pg, 'asn')
-    await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300); await pg.locator('.tr-fen-regl [data-act="mOrd"][data-v="joueurs"]').click(); await pg.wait_for_timeout(250)
-    r = await pg.evaluate("(()=>{const s=document.querySelector('.tr-fen-regl select[data-act=ordre][data-id=\"%d\"]');return[s.value,[...s.querySelectorAll('optgroup')].map(g=>g.label)]})()" % idE)
-    verifier(r[0] == 'c:%d' % a2 and any('assassinat' in x for x in r[1]) and not any('Protéger' in x for x in r[1]), '« Réglages » : la liste de l\'assassin montre la même victime (%s)' % r)
+    await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(300)
+    verifier(await pg.evaluate(SANS) and await pg.evaluate("(()=>{const o=ordresValides(S)[%d];return!!o&&o.k==='cible'&&o.id===%d})()" % (idE, a2)), '« Réglages » : pas de liste pour l\'assassin non plus ; le coup d\'envoi lira la même victime')
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(200)
     # un cogneur vise, l'assassin assassine, un autre protège, un marquage : les quatre couleurs
     await mode(pg, 'cible'); await glisser(pg, '.tr-moi[data-id="%d"]' % cg, '.tr-adv[data-id="%d"]' % a0); await mode(pg, 'cible')
