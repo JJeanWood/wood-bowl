@@ -47,6 +47,15 @@ function trJoueurMoi(p,pos,B,etq,F){const fo=Math.round(p.forme),sel=mcSel&&mcSe
 function trJoueurAdv(p,pos,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-adv'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+'</span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
+/* 26/12 (Juju : « il faut absolument pouvoir viser les remplaçants adverses ») : LEUR BANC, en haut à droite du terrain, dans la bande du nom du club.
+   Ceux que la feuille de match d'en face garde en remplaçants (onzeDe : quatre au plus, jamais la réserve, jamais un prêt). Un rond plus petit qu'un
+   titulaire, la même vie : petite fiche au toucher, cible des flèches Viser, Assassiner et Marquer. L'ordre reste attaché au joueur (son id) : s'il
+   passe titulaire, ou l'inverse, la flèche le suit. */
+function trAdvVus(adv){const F=onzeDe(adv),tit=F.tit.filter(p=>!p.temp),banc=F.reste.filter(p=>!p.temp);return{tit,banc,tous:tit.concat(banc)}}
+function trRempAdv(p,o){const n=dangerDe(p.id);
+  return'<button class="tr-g tr-rb'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur leur banc'+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
+    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
+function trBancAdvHTML(R,f){return R.length?'<div class="tr-rbs" role="group" aria-label="Leur banc"><span class="tr-rbt" aria-hidden="true">Leur banc</span>'+R.map(f).join('')+'</div>':''}
 function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.filter(p=>!p.titulaire&&!p.reserve);
   const un=p=>{const sel=mcSel&&mcSel.id===p.id,f=trFo(p),fem=p.sexe==='f';
     return'<button class="tr-g tr-b fo-'+f+(sel?' sel':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="'+(fl?'flBanc':'trJ')+'" data-id="'+p.id+'" data-z="banc" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur le banc, forme '+Math.round(p.forme)+'"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(f==='b'?(fem?'fraîche':'frais'):f==='m'?(fem?'moyenne':'moyen'):(fem?'fatiguée':'fatigué'))+'</small></button>'};
@@ -90,16 +99,17 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
   const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
-  const A=onzeDe(adv).tit.filter(p=>!p.temp),M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
-  /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ; l'étiquette « vise X » ne reste
-     que pour une cible qu'on ne voit pas sur le terrain (un remplaçant d'en face, visé seulement s'il entre) */
-  const FLE=flEtat(moi,adv,M,A),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
+  const AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
+  /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
+     26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
+  const FLE=flEtat(moi,adv,M,AV.tous),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
   h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
-    +'<button class="tr-tete" data-act="mAff" aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+'<small class="tr-rg">'+rang+(rang===1?'er':'e')+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small><span class="tr-eux">'+esc(eux)+'</span><i class="tr-chev">›</i></button>'
+    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+rang+(rang===1?'er':'e')+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
+    +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
     +FLE.boutons
     +'<button class="tr-plan" data-act="etape" data-v="plan" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="Votre plan : '+esc(t.nom)+'. Toucher pour en changer.">'+embDisque(cur,52)+'</button>'
     +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+esc(V.t)+'</p>')
@@ -196,9 +206,8 @@ function flEtat(moi,adv,M,A){const mode=flMode(),{L,hors}=flLiens(moi,adv,M,A);t
   if(!mode){tUI.mode=null;tUI.src=null}
   let src=mode&&tUI.src!=null?M.find(p=>p.id===tUI.src):null;if(src&&flRefus(mode,src))src=null;if(!src)tUI.src=null;
   const vises=new Set(L.filter(x=>x.t==='cible'||x.t==='asn').map(x=>x.vers)),gardes=new Set(L.filter(x=>x.t==='garde').map(x=>x.vers)),etq={};
-  hors.forEach(x=>{etq[x.de]=['vise','vise '+trPrenom(x.q)+' (banc)']});
   const lien=p=>L.find(x=>x.de===p.id&&x.t===mode&&!x.auto);
-  const dit=p=>L.filter(x=>x.de===p.id).map(x=>FL[x.t].verbe+' '+flNom(moi,adv,x.vers)).concat(L.filter(x=>x.vers===p.id).map(x=>'protégé par '+flNom(moi,adv,x.de))).join(', ');
+  const dit=p=>L.filter(x=>x.de===p.id).map(x=>FL[x.t].verbe+' '+flNom(moi,adv,x.vers)).concat(hors.filter(x=>x.de===p.id).map(x=>'vise '+trPrenom(x.q)+', qui n\'est pas sur leur feuille de match')).concat(L.filter(x=>x.vers===p.id).map(x=>'protégé par '+flNom(moi,adv,x.de))).join(', ');
   const possibles=mode?M.filter(p=>!flRefus(mode,p)):[];
   let phrase='';
   if(mode){const note=tUI.note&&Date.now()<tUI.note.fin?tUI.note.t:'';
@@ -218,7 +227,7 @@ function flEtat(moi,adv,M,A){const mode=flMode(),{L,hors}=flLiens(moi,adv,M,A);t
     moi:p=>({mode,src:!!src&&src.id===p.id,dit:dit(p),cl:(gardes.has(p.id)?' garde':'')+(mode?(src&&src.id===p.id?' fl-de':flRefus(mode,p)?(mode==='garde'&&src?' fl-ok':' fl-non'):(mode==='garde'&&src?' fl-ok':' fl-peut')):'')})}}
 function flDire(t){tUI.note={t,fin:Date.now()+6000}}
 /* tracer (ou enlever) le lien : mêmes écritures que la petite fiche (trViser, trMarquer) et que la liste « Ordres aux joueurs » */
-function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const adv=pm.adv,M=trMesTit(moi),A=onzeDe(adv).tit.filter(p=>!p.temp);
+function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const adv=pm.adv,M=trMesTit(moi),AV=trAdvVus(adv),A=AV.tous,surBanc=id=>AV.banc.some(z=>z.id===id);
   const p=M.find(q=>q.id===de);if(!p)return false;const non=flRefus(mode,p);if(non){flDire(non);return false}
   if(mode==='garde'){const q=M.find(z=>z.id===vers&&z!==p);if(!q){flDire('Protéger : la flèche va vers un coéquipier titulaire.');return false}
     const O=c.ordres||(c.ordres={}),x=O[de];if(x&&x.k==='garde'&&x.id===vers){delete O[de];flDire(trPrenom(p)+' ne protège plus '+trPrenom(q)+'.')}
@@ -227,18 +236,23 @@ function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(
   const q=A.find(z=>z.id===vers);if(!q){flDire(FL[mode].nom+' : la flèche va vers un adversaire.');return false}
   if(mode==='marque'){const m=c.marque===vers?marqueurDe(M,c.marqueur):null,meme=!!m&&m.id===de;
     if(meme){action0({dataset:{act:'trMarquer',id:String(vers)}});flDire('Plus de marquage sur '+trPrenom(q)+'.')}
-    else{c.marqueur=de;if(c.marque!==vers)action0({dataset:{act:'trMarquer',id:String(vers)}});else Son.jouer('bascule');flDire('<b>'+trPrenom(p)+'</b> marque '+trPrenom(q)+'. Un seul marquage à la fois.')}
+    else{c.marqueur=de;if(c.marque!==vers)action0({dataset:{act:'trMarquer',id:String(vers)}});else Son.jouer('bascule');flDire('<b>'+trPrenom(p)+'</b> marque '+trPrenom(q)+(surBanc(vers)?', s\''+flIl(q)+' débute le match.':'. Un seul marquage à la fois.'))}
     return true}
   const x=(c.ordres||{})[de],meme=!!x&&x.k==='cible'&&x.id===vers;
   action0({dataset:{act:'trViser',id:String(vers),v:String(de)}});
   flDire(meme?trPrenom(p)+' ne vise plus '+trPrenom(q)+'.'
     :c.tactique==='ombres'?'Avec les Ombres, le contrat passe avant cette cible.'
     :mode==='asn'?'<b>'+trPrenom(p)+'</b> : s\''+flIl(p)+' tente un assassinat, ce sera sur '+trPrenom(q)+'.'
+    :surBanc(vers)?'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+', dès qu\''+flIl(q)+' entre en jeu.'
     :'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+' : ses coups vont surtout sur '+(q.sexe==='f'?'elle':'lui')+'.');
   return true}
 /* enlever le lien que porte ce joueur dans ce mode */
-function flOter(mode,de){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const M=trMesTit(moi),A=onzeDe(pm.adv).tit.filter(p=>!p.temp);
-  const x=flLiens(moi,pm.adv,M,A).L.find(z=>z.de===de&&z.t===mode&&!z.auto);if(!x)return false;return flLier(mode,de,x.vers)}
+function flOter(mode,de){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const M=trMesTit(moi),A=trAdvVus(pm.adv).tous;
+  const x=flLiens(moi,pm.adv,M,A).L.find(z=>z.de===de&&z.t===mode&&!z.auto);
+  if(!x){ /* 26/12 : une cible qui n'est plus sur leur feuille de match (ni titulaire, ni remplaçant) n'a pas de flèche ; retoucher le joueur enlève quand même son ordre */
+    const o=(c.ordres||{})[de],p=M.find(q=>q.id===de);if(!p||(mode!=='cible'&&mode!=='asn')||flRefus(mode,p)||!o||o.k!=='cible'||A.some(q=>q.id===o.id))return false;
+    delete c.ordres[de];flDire(trPrenom(p)+' ne vise plus personne.');Son.jouer('bascule');return true}
+  return flLier(mode,de,x.vers)}
 /* les touchers en mode flèche (boutons du terrain : flMode, flMoi, flAdv, flBanc) */
 function flAction(act,id,v){const moi=moiT();
   if(act==='flMode'){tUI.mode=tUI.mode===v||!FL[v]?null:v;tUI.src=null;tUI.note=null;mcSel=null;Son.jouer('clic');return true}
@@ -269,7 +283,7 @@ function flBords(svg,de,vers,dec){const o=svg.getBoundingClientRect(),ra=de.quer
 function flTrace(B){const L=11,l=5.5,bx=B.x2-B.ux*L,by=B.y2-B.uy*L,f=v=>v.toFixed(1);
   return{ligne:'M'+f(B.x1)+' '+f(B.y1)+'L'+f(B.x2-B.ux*(L-2))+' '+f(B.y2-B.uy*(L-2)),pointe:'M'+f(B.x2)+' '+f(B.y2)+'L'+f(bx-B.uy*l)+' '+f(by+B.ux*l)+'L'+f(bx+B.uy*l)+' '+f(by-B.ux*l)+'Z'}}
 function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.querySelector('.tr-fil'),g=svg&&svg.querySelector('.fl-g');if(!g)return;
-  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]'),L=tUI.liens||[];let h='';
+  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]'),L=tUI.liens||[];let h='';
   L.forEach((x,i)=>{const a=T.querySelector('.tr-moi[data-id="'+x.de+'"]'),b=rond(x.vers);if(!a||!b)return;
     /* deux flèches entre les deux mêmes joueurs (il le vise ET le marque) : côte à côte */
     const memes=L.filter(y=>(y.de===x.de&&y.vers===x.vers)||(y.de===x.vers&&y.vers===x.de)),k=memes.indexOf(x),dec=(k-(memes.length-1)/2)*9*(x.de<x.vers?1:-1);
@@ -278,7 +292,7 @@ function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.que
   g.innerHTML=h}
 /* ----- glisser : en mode flèche, poser le doigt sur un titulaire et tirer jusqu'à la cible (hors mode : l'échange banc / titulaire de la mini-composition) ----- */
 let flDrag=null;
-const flCible=(x,y,d)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest(d.mode==='garde'?'.tr-terrain .tr-moi[data-id]':'.tr-terrain .tr-adv[data-id]'):null;return c&&c!==d.el?c:null};
+const flCible=(x,y,d)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest(d.mode==='garde'?'.tr-terrain .tr-moi[data-id]':'.tr-terrain .tr-adv[data-id],.tr-terrain .tr-rb[data-id]'):null;return c&&c!==d.el?c:null};
 function flVif(d,x,y,c){const svg=document.querySelector('.tr-terrain .tr-fil');if(!svg)return;let g=svg.querySelector('.fl-vif');
   if(!g){g=document.createElementNS(FL_NS,'g');g.setAttribute('class','fl-l fl-vif fl-'+d.mode);svg.appendChild(g)}
   let B;if(c)B=flBords(svg,d.el,c,0);else{const o=svg.getBoundingClientRect(),r=d.el.querySelector('.tr-rond').getBoundingClientRect(),ax=r.left+r.width/2-o.left,ay=r.top+r.height/2-o.top,bx=x-o.left,by=y-o.top,dd=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/dd,uy=(by-ay)/dd,deb=Math.min(r.width/2+3,dd);

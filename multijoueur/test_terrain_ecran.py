@@ -21,6 +21,7 @@ SOLO = """()=>{R=graine(7);S=nouvellePartie('Les Barbes de Fer','nain');courant(
   for(let i=0;i<3;i++){jouerJournee(S);S.evt=null}S.teams[0].joueurs.forEach(p=>{p.blesse=0;p.suspendu=0;p.forme=Math.max(p.forme,70)});choisirTitulaires(S.teams[0]);rangerReserve(S.teams[0]);
   S.choix.ordres={};S.choix.marque=null;S.danger={};partieId=nouvelId();sauver();ecran='jeu';vue='vestiaire';sous.vestiaire='match';medNouv.length=0;rendre()}"""
 PROPRE = "(()=>{medNouv.length=0;message=null;confirmation=null;if(S.notions)Object.keys(NOTIONS).forEach(k=>{S.notions[k]=S.notions[k]||'vu'});try{nvxToutOuvrir()}catch(e){}rendre()})()"
+BANC_ADV = """(()=>{const adv=prochainMatch(S).adv,F=onzeDe(adv),s=a=>JSON.stringify(a.slice().sort((x,y)=>x-y)),B=[...document.querySelectorAll('.tr-rb')].map(e=>+e.dataset.id),ids=new Set(adv.joueurs.map(p=>p.id));return[s(B)===s(F.reste.filter(p=>!p.temp).map(p=>p.id)),B.length,B.every(i=>ids.has(i)&&!adv.joueurs.find(p=>p.id===i).reserve),[...document.querySelectorAll('.tr-rb')].every(e=>{const r=e.getBoundingClientRect(),T=document.querySelector('.tr-terrain').getBoundingClientRect();return r.width>=44&&r.height>=44&&r.top>=T.top&&r.right<=T.right+1})]})()"""
 async def petites_cibles(pg, sel):
     return await pg.evaluate("(sel)=>[...document.querySelectorAll(sel)].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.width<43.5||r.height<43.5)}).map(e=>(e.dataset.act||e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))", sel)
 async def solo(b, port):
@@ -36,6 +37,9 @@ async def solo(b, port):
     verifier(nA == 6 and nM == 6 and 1 <= nB <= 4, 'six adversaires, six titulaires, le banc (%d, %d, %d)' % (nA, nM, nB))
     r = await pg.evaluate("(()=>{const pm=prochainMatch(S),A=onzeDe(pm.adv).tit.filter(p=>!p.temp).map(p=>p.id).sort(),M=onzeDe(moiT()).tit.map(p=>p.id).sort();const a=[...document.querySelectorAll('.tr-adv')].map(e=>+e.dataset.id).sort(),m=[...document.querySelectorAll('.tr-moi')].map(e=>+e.dataset.id).sort();return JSON.stringify(A)===JSON.stringify(a)&&JSON.stringify(M)===JSON.stringify(m)})()")
     verifier(r, 'les ronds sont les titulaires probables d\'en face et ma feuille de match (onzeDe)')
+    # 26/12 (Juju) : leur banc est sur le terrain (les remplaçants de la feuille d'en face, jamais la réserve)
+    r = await pg.evaluate(BANC_ADV); print('  leur banc :', r)
+    verifier(r[0] and 1 <= r[1] <= 4 and r[2] and r[3] and 'leur banc' in (await pg.locator('.tr-rbs').inner_text()).lower(), 'leur banc : les remplaçants de onzeDe(adv), en haut du terrain, 44 px au toucher (%s)' % r)
     verifier(await pg.evaluate("[...document.querySelectorAll('.tr-terrain img')].every(i=>i.complete&&i.naturalWidth>0)"), 'tous les portraits du terrain sont de vraies images chargées')
     verifier(await pg.locator('.tr-moi .brassard').count() == 1, 'le capitaine garde sa pastille')
     pc = await petites_cibles(pg, '.tr-ecran button, .tr-ecran [data-aide], .barre-jouer button')
@@ -98,6 +102,19 @@ async def solo(b, port):
     verifier(await pg.locator('.tr-moi.garde').count() == 1 and 'protégé' in await pg.locator('.tr-moi.garde').get_attribute('aria-label') and await pg.locator('.tr-fil .fl-l.fl-garde').count() == 1, 'un joueur gardé : une flèche « protéger » arrive sur lui, son libellé dit « protégé par … »')
     verifier(await pg.locator('.tr-fil .fl-l.fl-cible').count() == 0, 'l\'ordre remplacé : plus de flèche « viser »')
     await cap(pg, 'solo_5_protege')
+    # 26/12 (Juju) : un remplaçant adverse se note, se vise et se marque comme un titulaire
+    idR = await pg.evaluate("+document.querySelector('.tr-rb').dataset.id")
+    await pg.locator('.tr-rb[data-id="%d"]' % idR).click(); await pg.wait_for_timeout(300)
+    verifier(await pg.locator('.tr-fa').count() == 1 and 'sur leur banc' in await pg.locator('.tr-fa').inner_text() and await pg.locator('.tr-fa [data-act="trFiche"]').count() == 1, 'toucher un remplaçant adverse ouvre sa petite fiche, qui dit « sur leur banc »')
+    await pg.locator('.tr-fa [data-act="dangerFicheNiv"]').nth(0).click(); await pg.wait_for_timeout(250); await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(250)
+    verifier(await pg.evaluate("S.danger[%d]===1&&document.querySelector('.tr-rb[data-id=\"%d\"] .tr-l').querySelectorAll('svg').length===1" % (idR, idR)), 'une tête de mort (l\'icône du jeu) sous le rond d\'un remplaçant')
+    await fleche('cible', idM, idR); await fleche('marque', idP, idR)
+    verifier(await pg.evaluate("(()=>{const o=ordresValides(S)[%d];return!!o&&o.k==='cible'&&o.id===%d&&S.choix.marque===%d&&S.choix.marqueur===%d})()" % (idM, idR, idR, idP)), 'viser et marquer un remplaçant adverse par les flèches : les ordres existants, gardés par ordresValides')
+    verifier(await pg.locator('.tr-rb.vise.marque[data-id="%d"]' % idR).count() == 1 and await pg.locator('.tr-fil .fl-l.fl-cible[data-vers="%d"]' % idR).count() == 1 and await pg.locator('.tr-fil .fl-l.fl-marque[data-vers="%d"]' % idR).count() == 1 and await pg.locator('.tr-moi .tr-l.etq').count() == 0, 'deux flèches vont jusqu\'à son rond, sans étiquette « (banc) »')
+    h = await pg.evaluate(H); verifier(h <= 844, 'un remplaçant visé et marqué : toujours un écran (%d)' % h)
+    await cap(pg, 'solo_5b_remplacant_adverse')
+    await fleche('cible', idM, idR); await fleche('marque', idP, idR)
+    verifier(await pg.evaluate("!ordresValides(S)[%d]&&S.choix.marque===null" % idM), 'refaire les mêmes flèches les enlève')
     # « Voir sa fiche »
     await pg.locator('.tr-adv').nth(0).click(); await pg.wait_for_timeout(250)
     await pg.locator('[data-act="trFiche"]').click(); await pg.wait_for_timeout(300)
@@ -178,6 +195,11 @@ async def solo(b, port):
     print('  effectif de 14 : %d joueurs, %d sur le banc, hauteur %d px, terrain %d px' % tuple(r))
     verifier(r[0] == 14 and r[1] == 4 and r[2] <= 844, 'effectif de 14 : le banc montre les 4 de la feuille, un écran (%s)' % r)
     await cap(pg, 'solo_12_effectif_14')
+    await pg.evaluate("(()=>{const adv=prochainMatch(S).adv;adv.joueurs.forEach(p=>{p.blesse=0;p.suspendu=0});while(adv.joueurs.filter(p=>!p.temp).length<14){adv.joueurs.push(nouveauJoueur(S,adv.joueurs[0].race,0))}rangerReserve(adv);rendre()})()"); await pg.wait_for_timeout(400)
+    r = await pg.evaluate(BANC_ADV); h = await pg.evaluate(H); print('  14 joueurs des deux côtés : hauteur %d px, terrain %d px, leur banc %s' % (h, await pg.evaluate("document.querySelector('.tr-terrain').offsetHeight"), r))
+    verifier(r[0] and r[1] == 4 and r[2] and r[3] and h <= 844, '14 joueurs en face aussi : quatre remplaçants montrés, pas la réserve, un écran (%d)' % h)
+    verifier(await pg.evaluate("(()=>{const R=[...document.querySelectorAll('.tr-terrain .tr-g .tr-rond')].map(e=>e.getBoundingClientRect()),c=r=>[r.left+r.width/2,r.top+r.height/2,r.width/2];for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=c(R[i]),b=c(R[j]);if(Math.hypot(a[0]-b[0],a[1]-b[1])<a[2]+b[2]-.5)return false}return true})()"), '14 joueurs des deux côtés : aucun portrait du terrain n\'en chevauche un autre')
+    await cap(pg, 'solo_12b_effectif_14_des_deux_cotes')
     # --- thèmes
     for th in ['stade', 'fer', 'orage', 'forge']:
         await pg.evaluate("(t)=>{localStorage.setItem('woodbowl-theme',t);try{poserTheme()}catch(e){}rendre()}", th); await pg.wait_for_timeout(350)
@@ -235,6 +257,8 @@ async def ligue(b, port):
     # les joueurs montrés sont ceux de la copie que le serveur m'envoie (rien de plus que la fiche du club adverse)
     r = await pg.evaluate("(()=>{const adv=prochainMatch(S).adv,ids=new Set(adv.joueurs.map(p=>p.id));return[...document.querySelectorAll('.tr-adv')].every(e=>ids.has(+e.dataset.id))&&document.querySelectorAll('.tr-adv').length===onzeDe(adv).tit.filter(p=>!p.temp).length})()")
     verifier(r, 'ligue : les adversaires affichés viennent de la vue reçue du serveur')
+    r = await pg.evaluate(BANC_ADV); print('  ligue, leur banc :', r)
+    verifier(r[0] and r[2] and r[3], 'ligue : leur banc ne montre que les remplaçants de la vue reçue du serveur (%s)' % r)
     await pg.locator('.tr-adv').nth(2).click(); await pg.wait_for_timeout(300)
     t = await pg.locator('.tr-fa').inner_text()
     verifier(not any(x in t for x in ['mental', 'régularité', 'robustesse', 'FORME', 'potentiel']), 'ligue : la petite fiche d\'un adversaire ne montre aucune note cachée')
