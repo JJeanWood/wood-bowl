@@ -140,11 +140,11 @@ function vueTitre(){
   const C=r&&r.cartes&&r.cartes.length===3?r.cartes:null;
   const cartes=C?C.map((x,i)=>'<div class="carte-titre c'+i+' '+(x[2]||'')+'"><img alt="" src="'+img(x[0],x[1])+'"><span>'+esc(x[3])+'<small>'+esc((x[4]||'').toLowerCase())+'</small></span></div>').join('')
     :['orque_s3','nain_v1','elfe_fs1'].map((k,i)=>'<img class="carte-fond c'+i+'" alt="" src="img/'+k+'.jpg">').join('');
-  const une=r&&r.une?'<button class="une-titre" data-act="ouvrir" data-v="'+r.id+'"><span class="une-tete">L\'Écho du Gourdin <small>saison '+r.une.sa+' · journée '+((r.une.j||0)+1)+'</small></span><b>'+esc(r.une.t)+'</b>'+(r.une.s?'<span class="une-score">'+esc(r.une.s)+'</span>':'')+'<span class="une-suite">Reprendre la partie ›</span></button>':'';
   return'<section class="titre-ecran"><div class="titre-fond" style="background-image:url(img/sig/'+TITRE_FOND+'.jpg)"></div><div class="torche g"></div><div class="torche d"></div><div class="eventail'+(C?' vrai':'')+'" aria-hidden="true">'+cartes+'</div>'+logo('grand')
-    +'<p class="accroche">'+TITRE_ACC+'</p>'+une
+    +'<p class="accroche">'+TITRE_ACC+'</p>'
     +'<div class="menu">'
-    +(r?(une?'':'<button class="gros" data-act="ouvrir" data-v="'+r.id+'">Continuer<small>'+esc(r.nom)+' · '+etatPartie(r)+'</small></button>'):'<button class="gros" data-act="ecran" data-v="nouvelle">Fonder mon premier club</button>')
+    /* 26/12 (Juju) : « Reprendre la partie » est un bouton comme les autres (la gazette de l'écran titre ne collait pas au reste) */
+    +(r?'<button class="menu-btn" data-act="ouvrir" data-v="'+r.id+'"><b>Reprendre la partie</b><small>'+esc(r.nom)+' · '+etatPartie(r)+'</small></button>':'<button class="gros" data-act="ecran" data-v="nouvelle">Fonder mon premier club</button>')
     +'<button class="menu-btn" data-act="ecran" data-v="solo"><b>Partie solo</b><small>'+(L.length?pl(L.length,'équipe enregistrée','équipes enregistrées')+' · nouvelle équipe':'Votre club contre 5 clubs de l\'ordinateur')+'</small></button>'
     +(window.LABO?'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur <span class="bientot">dans l\'appli</span></b><small>Le Labo ne se joue qu\'en solo</small></button>':'<button class="menu-btn" data-act="ecran" data-v="multi"><b>Multijoueur</b><small>Une ligue entre amis : créer, rejoindre, draft</small></button>')
     +'<button class="menu-btn" data-act="ecran" data-v="reglages"><b>Réglages</b><small>Son, apparence, tutoriel</small></button>'
