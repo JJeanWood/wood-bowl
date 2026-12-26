@@ -21,12 +21,12 @@ Branche `ateliers-cartes`, partie de `labo-10` (4f3e0b5). Rien de fusionné, rie
 
 ## Un écran, sans défiler : les crans de taille
 
-L'écran laisse 580 px aux ateliers (530 quand la barre du bas porte une alerte, moins encore en ligue). La carte de la maquette fait 93 px de haut : elle ne tient
+L'écran laisse 580 px aux ateliers (530 quand la barre du bas porte une alerte, moins encore en ligue). La carte de la maquette fait 97 px de haut : elle ne tient
 que si deux ou trois bandes sont occupées. `atAjusterCartes` part donc de la maquette et serre TOUTES les cartes d'un cran tant que la page déborde :
 
 | Cran | Carte | Quand |
 |---|---|---|
-| 0 | celle de la maquette (64 × 93 px, portrait 34) | peu de bandes occupées |
+| 0 | celle de la maquette (64 × 97 px, portrait 34) | deux bandes occupées (mesuré : 10 joueurs dans deux ateliers) |
 | 1 | la même en plus petit (62 × 74 px, portrait 26) | 10 joueurs rangés dans trois ateliers, taverne vide |
 | 2 | portrait à gauche des notes, prénom au-dessus (68 à 82 × 49 px) | le cas courant dès qu'il y a du monde à la taverne, ou quatre ateliers occupés |
 | 3 | les cartes du cran 2 sur UNE rangée par bande, qui défile de côté ; la bande le dit (« 6 joueurs : faites défiler › ») | barre du bas haute + cinq lieux occupés + plus de cinq joueurs dans une bande |
@@ -41,11 +41,12 @@ Toutes les cartes font au moins 44 × 44 px à tous les crans. La place qui rest
 | Solo, 10 joueurs, Barnabus range tout | 844 px | 1 |
 | Solo, 10 joueurs, un joueur pris | 844 px | 1 |
 | Solo, 10 joueurs, blessé + alerte | 844 px | 2 |
-| Solo, 10 joueurs, tous à la taverne | 844 px | 2 |
+| Solo, 10 joueurs, tous à la taverne | 844 px | 1 |
+| Solo, 10 joueurs dans deux ateliers | 844 px | 0 |
 | Solo, 14 joueurs, répartis par Barnabus | 844 px | 2 |
 | Solo, 14 joueurs, tous dans le même atelier | 844 px | 2 (trois rangées de cinq, rien ne défile) |
 | Solo, 14 joueurs, tous à la taverne | 844 px | 2 |
-| Solo, 14 joueurs, fatigué + blessé + protégé + alerte | 844 px | 2 ou 3 |
+| Solo, 14 joueurs, fatigué + blessé + un au repos + protégé + alerte | 844 px | 3, serré |
 | Solo, 14 joueurs, pire cas (alerte, cinq lieux, encart, six dans une bande) | 844 px | 3 |
 | Le même sur un écran de 812 px de haut | 812 px | 3, serré |
 | Ligue de test (6 à 7 joueurs), à l'arrivée et après rechargement | 844 px | 2 |
