@@ -3654,6 +3654,8 @@ html.fx-off .tr-g.bouge .tr-rond{animation:none}
 .tr-br{flex:1;display:flex;justify-content:space-around;gap:2px;min-width:0}
 .tr-b,.tr-b.tr-g{position:static;transform:none;display:flex;flex-direction:column;align-items:center;gap:0;flex:1 1 0;min-width:44px;max-width:74px;min-height:58px;background:none;border:0;padding:0;color:var(--creme);cursor:pointer}
 .tr-banc .tr-b:active{transform:none}
+.tr-banc.aspire,.mc-z.aspire{border-color:var(--or);box-shadow:0 0 0 2px rgba(242,184,28,.6),0 0 14px rgba(242,184,28,.5)}
+.tr-bplus .tr-rond{display:flex;align-items:center;justify-content:center;border:2px dashed var(--or);background:none;color:var(--or);font-size:20px;box-shadow:none}
 .tr-b .tr-rond{width:36px;height:36px;border-width:2.5px}
 .tr-b b{font-family:var(--etroit);font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tr-b small{font-size:11.5px;line-height:1.05;color:var(--creme-sourde)}

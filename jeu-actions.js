@@ -108,7 +108,10 @@ function action0(b,ev){
     case'trViser':{const O=S.choix.ordres||(S.choix.ordres={}),x=O[v];if(x&&x.k==='cible'&&x.id===id)delete O[v];else O[v]={k:'cible',id};Son.jouer('bascule');break}
     case'trMarquer':S.choix.marque=S.choix.marque===id?null:id;Son.jouer('bascule');break;
     case'flMode':case'flMoi':case'flAdv':case'flBanc':return flAction(act,id,v); /* 25/12 : les flèches du terrain (jeu-terrain.js) */
-    case'trJ':{const z=b.dataset.z;mcFlash=[];if(mcSel||z==='banc')mcToucher(id,z);else{fiche=id;Son.jouer('carte')}break}
+    case'trJ':{const z=b.dataset.z;mcFlash=[]; /* 26/12 (Juju) : toucher un joueur, titulaire ou remplaçant, le prend ; toucher l'autre les échange ; le retoucher ouvre sa fiche */
+      if(mcSel&&mcSel.id===id){mcSel=null;fiche=id;Son.jouer('carte')}
+      else if(mcSel&&mcSel.z==='jeu'&&z==='jeu'){mcSel={id,z};Son.jouer('prise')} /* deux titulaires : on change seulement de joueur pris (le brassard ne se donne pas par mégarde) */
+      else mcToucher(id,z);break}
     case'fermerCourrier':fermerCourrier();break;
     case'mainFam':mUI.fam=v;mUI.dqX=null;break;
     case'varPaquet':mUI.varFam=mUI.varFam===v?null:v;mUI.fam=v;break; /* 21/12 : le paquet des variantes verrouillées d'une famille */

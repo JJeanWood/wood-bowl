@@ -52,11 +52,12 @@ function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.filter
     return'<button class="tr-g tr-b fo-'+f+(sel?' sel':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="'+(fl?'flBanc':'trJ')+'" data-id="'+p.id+'" data-z="banc" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur le banc, forme '+Math.round(p.forme)+'"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(f==='b'?(fem?'fraîche':'frais'):f==='m'?(fem?'moyenne':'moyen'):(fem?'fatiguée':'fatigué'))+'</small></button>'};
   const ab=p=>'<button class="tr-b tr-abs" data-act="fiche" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', absent"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(p.blesse>0?(p.sexe==='f'?'blessée':'blessé'):p.suspendu>0?(p.sexe==='f'?'suspendue':'suspendu'):(p.sexe==='f'?'absente':'absent'))+'</small></button>';
   const L=Z.banc.map(un).concat(abs.map(ab));
+  if(!fl&&mcSel&&mcSel.z==='jeu'&&L.length<BANC_MAX)L.push('<button class="tr-b tr-bplus" data-act="mcVide" data-v="banc" aria-label="Place libre sur le banc"><span class="tr-rond">+</span><b>Au banc</b></button>'); /* 26/12 : faire sortir un titulaire sans échange */
   return'<section class="tr-banc'+(fl?' fl-non':'')+'" aria-label="Le banc"><span class="tr-bt">Le banc</span><div class="tr-br">'+(L.length?L.join(''):'<p class="tr-bvide">Personne sur le banc.</p>')+'</div>'
     +'<button class="tr-compo" data-act="etape" data-v="compo" aria-label="Toute la composition : terrain, banc et réserve">Toute la compo<i>›</i></button></section>'}
 /* la ligne sous le banc : seulement quand il y a quelque chose à dire (un joueur pris, une équipe incomplète, un point à régler) */
 function trLigneCompo(moi,msg0){
-  if(mcSel){const p=moi.joueurs.find(x=>x.id===mcSel.id);if(p)return'<p class="tr-info"><span><b>'+trPrenom(p)+'</b> est '+(p.sexe==='f'?'prise':'pris')+' : touchez un titulaire pour les échanger.</span> <button class="lien" data-act="fiche" data-id="'+p.id+'">Sa fiche</button></p>'}
+  if(mcSel){const p=moi.joueurs.find(x=>x.id===mcSel.id);if(p)return'<p class="tr-info"><span><b>'+trPrenom(p)+'</b> est '+(p.sexe==='f'?'prise':'pris')+' : touchez '+(mcSel.z==='jeu'?'un remplaçant':'un titulaire')+' pour les échanger.</span> <button class="lien" data-act="fiche" data-id="'+p.id+'">Sa fiche</button></p>'}
   /* le mot de la composition (« Équipe complétée… ») reste quelques secondes : un second rendu, juste après, ne l'efface pas */
   if(compoMsg||msg0){tUI.msg={t:compoMsg||msg0,fin:Date.now()+6000};compoMsg=''}
   const msg=tUI.msg&&Date.now()<tUI.msg.fin?tUI.msg.t:'';

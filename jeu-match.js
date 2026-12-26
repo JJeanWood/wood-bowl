@@ -334,18 +334,30 @@ function mcToucher(id,z){if(mcSel&&mcSel.id===id){mcSel=null;Son.jouer('clic');r
   const a=mcSel;mcSel=null;if(!mcEchanger(a,{id,z})){if(id!=null&&z===a.z&&z!=='banc'){mcSel={id,z};Son.jouer('prise')}else Son.jouer('clic')}}
 /* glisser au doigt : la vignette suit le doigt, la cible s'allume, retour à sa place si on lâche ailleurs */
 const MC_PRISE='.mc .mc-v[data-id],.tr-g[data-z]'; /* 25/12 : les ronds du terrain (titulaires et banc) se glissent comme les vignettes */
-function cibleMini(x,y){const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;return el.closest(MC_PRISE+',.mc .mc-vide')}
+/* 26/12 (Juju : « on peut bouger les joueurs, mais on ne peut pas vraiment les placer ailleurs ») : plus besoin de lâcher pile sur un joueur.
+   Remplaçant lâché n'importe où dans ma moitié du terrain : il prend la place du titulaire le plus proche (il s'allume). Titulaire lâché sur le banc :
+   il s'échange avec le remplaçant qu'il touche, sinon il va s'asseoir à côté (banc plein : le plus proche). Fenêtre de la composition : toute la bande d'une zone compte. */
+function cibleMini(x,y,d){const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;const c=el.closest(MC_PRISE+',.mc .mc-vide');if(c)return c;
+  const zone=el.closest('.mc .mc-z');if(zone)return d&&zone.dataset.z!==d.z?zone:null;
+  if(!d||!d.el.classList.contains('tr-g'))return null;
+  const proche=(L,max)=>{let m=null,dm=max;L.forEach(e=>{const r=e.getBoundingClientRect(),k=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y);if(k<dm){dm=k;m=e}});return m};
+  const T=el.closest('.tr-terrain'),B=el.closest('.tr-banc');
+  if(T&&d.z==='banc'){const r=T.getBoundingClientRect();return y>r.top+r.height*.5?proche(T.querySelectorAll('.tr-moi[data-z]'),1e4):null}
+  if(B&&d.z==='jeu'){const L=B.querySelectorAll('.tr-b[data-z]');return proche(L,B.querySelectorAll('.tr-b').length>=BANC_MAX?1e4:34)||B}
+  return null}
+const mcVise=c=>c.classList.contains('mc-vide')?{id:null,z:c.dataset.v}:c.classList.contains('mc-z')?{id:null,z:c.dataset.z}:c.classList.contains('tr-banc')?{id:null,z:'banc'}:{id:+c.dataset.id,z:c.dataset.z};
+const mcEteindre=()=>document.querySelectorAll('.mc .aspire,.tr-g.aspire,.tr-banc.aspire').forEach(e=>e.classList.remove('aspire'));
 document.addEventListener('pointerdown',ev=>{const v=ev.target.closest&&ev.target.closest(MC_PRISE);if(!v||ev.button>0)return;mcDrag={id:+v.dataset.id,z:v.dataset.z,el:v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,actif:false}});
 document.addEventListener('pointermove',ev=>{const d=mcDrag;if(!d||ev.pointerId!==d.pid)return;const dx=ev.clientX-d.x0,dy=ev.clientY-d.y0;
   if(!d.actif){if(Math.hypot(dx,dy)<8)return;d.actif=true;const r=d.el.getBoundingClientRect();d.r0=r;const g=d.el.cloneNode(true);g.classList.add('mc-fantome');g.style.width=r.width+'px';g.style.height=r.height+'px';
     document.body.appendChild(g);d.g=g;d.el.classList.add('souleve');document.body.classList.add('en-glisse');Son.jouer('prise');vibrer(10)}
   ev.preventDefault();d.g.style.transform='translate('+(ev.clientX-d.r0.width/2)+'px,'+(ev.clientY-d.r0.height/2)+'px) scale(1.15) rotate('+Math.max(-8,Math.min(8,dx/12)).toFixed(1)+'deg)';
   if(ev.clientY<70&&dy<0)window.scrollBy(0,-8);else if(ev.clientY>innerHeight-120&&dy>0)window.scrollBy(0,8);
-  const c=cibleMini(ev.clientX,ev.clientY);document.querySelectorAll('.mc .aspire,.tr-g.aspire').forEach(e=>e.classList.remove('aspire'));if(c&&c!==d.el){c.classList.add('aspire');if(d.c!==c){d.c=c;vibrer(5)}}else d.c=null},{passive:false});
+  const c=cibleMini(ev.clientX,ev.clientY,d);mcEteindre();if(c&&c!==d.el){c.classList.add('aspire');if(d.c!==c){d.c=c;vibrer(5)}}else d.c=null},{passive:false});
 function finMini(ev){const d=mcDrag;if(!d||ev.pointerId!==d.pid)return;mcDrag=null;if(!d.actif)return;document.body.classList.remove('en-glisse');dragFini=Date.now();
-  const c=ev.type==='pointerup'?cibleMini(ev.clientX,ev.clientY):null;document.querySelectorAll('.mc .aspire,.tr-g.aspire').forEach(e=>e.classList.remove('aspire'));
+  const c=ev.type==='pointerup'?cibleMini(ev.clientX,ev.clientY,d):null;mcEteindre();
   const fin=()=>{if(d.g)d.g.remove();d.el.classList.remove('souleve')};
-  if(c&&c!==d.el){const ok=mcEchanger({id:d.id,z:d.z},c.classList.contains('mc-vide')?{id:null,z:c.dataset.v}:{id:+c.dataset.id,z:c.dataset.z});mcSel=null;
+  if(c&&c!==d.el){const w=mcVise(c),ok=mcEchanger({id:d.id,z:d.z},w);mcSel=null;if(!ok&&!compoMsg&&d.z==='jeu'&&w.z==='jeu'&&w.id!=null)compoMsg='Ces deux joueurs sont déjà sur le terrain. Pour en faire sortir un, glissez-le sur le banc.';
     if(ok){const r=c.getBoundingClientRect();fin();if(S)sauver();rendre();etincelles(r.left+r.width/2,r.top+r.height/2);return}}
   /* lâchée ailleurs (ou échange impossible) : la vignette revient à sa place */
   if(fxCalme()){fin();if(compoMsg){if(S)sauver();rendre()}return}d.g.classList.add('retour');d.g.style.transform='translate('+d.r0.left+'px,'+d.r0.top+'px) scale(1) rotate(0deg)';
