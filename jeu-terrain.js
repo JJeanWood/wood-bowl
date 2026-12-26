@@ -8,7 +8,7 @@
      le nom de l'adversaire → « Avant le match » (affiche, éclaireur, stratège, sac de bonus, avis de recherche) ;
      le médaillon du plan   → le plan de jeu (les orbites, inchangées) ;
      « Toute la composition » → la composition de dernière minute (terrain, banc, réserve, absents) ;
-     « Réglages »           → à la pause, arbitre, prime de match (26/12 : le marquage et les ordres aux joueurs se donnent par les flèches), consignes permanentes, « Tout régler comme le coach ». */
+     « Réglages »           → à la pause (26/12 : le marquage et les ordres se donnent par les flèches ; 27/12 : l'arbitre et la prime sont sous la consigne), consignes permanentes, « Tout régler comme le coach ». */
 const MATCH_TERRAIN=true;
 const ENTR_ATELIERS=true;
 const tUI={adv:null,h:0};
@@ -118,10 +118,27 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
     +'</section>'
     +trBancHTML(moi)+trLigneCompo(moi,msg0);
   {const cc=(()=>{try{return conseilCoach()}catch(e){return{}}})(),autre=cc&&cc.src&&cc.consigne!==c.consigne;
-    h+='<section class="tr-cons m-cons" aria-label="Consigne"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+trMaj(k)+(autre&&cc.consigne===k?'<i class="tr-etoile" aria-label="conseillé">★</i>':'')+'</button>').join('')+'</div>'
-      +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'L\'éclaireur')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,''))+'</section>'}
+    h+='<div class="tr-bas"><section class="tr-cons m-cons" aria-label="Consigne"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+trMaj(k)+(autre&&cc.consigne===k?'<i class="tr-etoile" aria-label="conseillé">★</i>':'')+'</button>').join('')+'</div>'
+      +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'L\'éclaireur')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,'')+trLevAide())+'</section>'+trLeviersHTML(moi)+'</div>'}
   h+=trChancesHTML()+'<i class="tr-fin" aria-hidden="true"></i></div>';
   return h}
+/* 27/12 (Juju : « les pots-de-vin pourraient apparaître directement sur l'écran… la prime de match également ») : LES LEVIERS du match, deux interrupteurs sous la
+   consigne : payer l'arbitre (S.choix.pot) et promettre la prime (S.choix.prime). Mêmes données, mêmes droits qu'avant ; ils ont quitté « Réglages ».
+   Impossible = grisé, et le toucher dit pourquoi. L'étoile de la prime vient de primeConseillee (le calcul court ; surtout pas reglagesConseilles, qui refait toute la composition). */
+function trLeviers(moi){const c=S.choix,L=[],hu=huissiers(S,moi);
+  if(ouvert('coups')){const po=coutPot(moi,S),ferme=po>=99999,ok=!ferme&&moi.or>=po&&!hu;if(c.pot&&!ok)c.pot=false;
+    L.push({k:'pot',ico:'loi',on:!!c.pot,ok,po,non:'Payer l\'arbitre',oui:'Arbitre payé',court:'Arbitre',titre:'Pas de pot-de-vin',
+      raison:ferme?'Les arbitres sont intouchables en ce moment : personne n\'accepte de bourse.':hu?'Les huissiers surveillent votre caisse : pas de pot-de-vin.':'Il vous faut '+po+' po pour payer l\'arbitre, vous en avez '+Math.floor(moi.or)+'.'})}
+  if(typeof coutPrime==='function'&&typeof PRIME!=='undefined'&&notionVue('prime')){const po=coutPrime(S,moi),ok=moi.or>=po&&!hu;if(c.prime&&!ok)c.prime=false;
+    let rc=null;try{rc=primeConseillee(S,moi)}catch(e){}
+    L.push({k:'prime',ico:'bourse',on:!!c.prime,ok,po,etoile:!!rc,non:'Prime de match',oui:'Prime promise',court:'Prime',titre:'Pas de prime',
+      raison:hu?'Les huissiers surveillent votre caisse : pas de prime.':'Il vous faut '+po+' po pour promettre la prime, vous en avez '+Math.floor(moi.or)+'.'})}
+  return L}
+function trLevAide(){let t='';if(ouvert('coups'))t+=' Payer l\'arbitre : il garde ses cartons en poche et peut siffler une pénalité pour vous ; petit risque de scandale.';
+  if(typeof PRIME!=='undefined'&&notionVue('prime'))t+=' Promettre une prime : +'+PRIME.forme+' de forme et +'+Math.round((PRIME.plan-1)*100)+' % sur le terrain ; versée seulement si vous gagnez, et plus chère à chaque fois.';return t}
+function trLeviersHTML(moi){const L=trLeviers(moi);return L.length?'<section class="tr-levs" aria-label="Coups de pouce pour ce match">'+L.map(x=>'<button class="tr-lev'+(x.on?' on':'')+(x.ok?'':' non')+'" data-act="trLev" data-v="'+x.k+'" role="switch" aria-checked="'+x.on+'"'+(x.ok?'':' aria-disabled="true"')+' aria-label="'+esc((x.on?x.oui:x.non)+(x.po<99999?', '+x.po+' po':'')+(x.etoile&&!x.on?', conseillé':'')+(x.ok?'':', impossible pour l\'instant'))+'">'
+    +picto(x.ico,20)+'<span class="tl-t"><b class="tl-l">'+(x.on?x.oui:x.non)+'</b><b class="tl-c">'+x.court+'</b><small>'+(x.po<99999?x.po+' po':'refusé')+(x.etoile&&!x.on?' <i class="tr-etoile">★</i>':'')+'</small></span><i class="tl-i" aria-hidden="true"></i></button>').join('')+'</section>':''}
+function trLevier(v){const x=trLeviers(moiT()).find(y=>y.k===v);if(!x)return;if(!x.ok){informer(x.titre,esc(x.raison));return}S.choix[v]=!x.on;Son.jouer(S.choix[v]?'piece':'bascule')}
 /* le bouton « Réglages » de la barre du bas (à gauche de « Jouer ») */
 function trBoutonReglages(){let n=0;try{const pm=prochainMatch(S),e=pm&&etapeReglages(moiT(),pm.adv,S.choix,S.rapport);n=e&&/^\d+/.test(e.v)?parseInt(e.v,10):0;const mt=S.choix.mt||{};n+=['devant','egal','mene'].filter(k=>mt[k]&&TACTIQUES[mt[k]]).length}catch(e){}
   return'<button class="tr-regl" data-act="etape" data-v="ordres" aria-label="Réglages du match'+(n?' ('+pl(n,'actif','actifs')+')':'')+'">Réglages'+(n?'<b>'+n+'</b>':'')+'</button>'}
@@ -162,11 +179,13 @@ function vueTerrainFen(){
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */
-function trAjuster(){try{atAjuster()}catch(x){}const e=document.querySelector('.tr-terrain'),fin=document.querySelector('.tr-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!e||!fin||!b||!app)return;
+const TR_SERRE=372,TR_MIN_SERRE=322; /* 27/12 : sous 372 px de terrain (ligue : validation, courrier, alerte), le bas se resserre : consigne et leviers sur une rangée, sans les petites légendes */
+function trAjuster(){try{atAjuster()}catch(x){}const ec=document.querySelector('.tr-ecran');if(ec){ec.classList.remove('serre');if(trPoser(TR_MIN)<TR_SERRE&&ec.querySelector('.tr-levs')){ec.classList.add('serre');trPoser(TR_MIN_SERRE)}try{flDessiner()}catch(x){}}}
+function trPoser(min){const e=document.querySelector('.tr-terrain'),fin=document.querySelector('.tr-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!e||!fin||!b||!app)return 999;
   const pb=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2;app.style.setProperty('--tr-pb',pb+'px');
   let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}
-  const H=Math.round(Math.max(TR_MIN,Math.min(TR_MAX,e.offsetHeight+(window.innerHeight-pb-y))));
-  if(Math.abs(H-e.offsetHeight)>=1)e.style.height=H+'px';tUI.h=H;try{flDessiner()}catch(x){}}
+  const H=Math.round(Math.max(min,Math.min(TR_MAX,e.offsetHeight+(window.innerHeight-pb-y))));
+  if(Math.abs(H-e.offsetHeight)>=1)e.style.height=H+'px';tUI.h=H;return H}
 try{window.addEventListener('resize',()=>{try{trAjuster()}catch(e){}},{passive:true})}catch(e){}
 
 /* ================= 25/12 (Juju : « tirer des flèches entre nos personnages et les autres ») : LES FLÈCHES — LABO SEULEMENT =================

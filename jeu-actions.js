@@ -102,6 +102,7 @@ function action0(b,ev){
     case'atPose':atSel=null;atMettre(id,v);break;
     case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
+    case'trLev':trLevier(v);break; /* 27/12 : arbitre et prime, sous la consigne du terrain */
     case'trFermer':trFermer();break;
     case'trVoile':if(ev.target.closest('.fiche'))return false;trFermer();break;
     case'trFiche':tUI.adv=null;fiche=id;Son.jouer('carte');break;
@@ -388,7 +389,7 @@ document.addEventListener('click',ev=>{
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
   const compoAct=['titulaire','auto','selJ','basculeJ'].includes(b.dataset.act)&&S,avantC=compoAct?photoCompo():null;flashJ=[];
   const fait=action(b,ev);if(fait===false)return;if(compoAct)suivreCompo(avantC);
-  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','mcJ','mcVide','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','mcJ','mcVide','trLev','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
   if(S)sauver();
   rendre();

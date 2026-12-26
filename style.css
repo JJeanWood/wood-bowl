@@ -3877,3 +3877,31 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .ateliers.cartes.serre .at-spec p.at-ti b{font-size:13px;white-space:normal;line-height:1.1}
 .ateliers.cartes.serre .at-bas button{min-height:44px}
 .at-k.bloque .at-q,.at-k.bloque .at-p img{opacity:.4;filter:grayscale(1)}.at-k.bloque .so{color:#f0907c;font-weight:800}
+
+/* ================= 27/12 (Juju) : LES LEVIERS DU MATCH (arbitre, prime) sous la consigne du terrain ================= */
+.tr-bas{display:flex;flex-direction:column;gap:6px}
+.tr-levs{display:flex;gap:6px}
+.tr-lev{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;gap:7px;padding:3px 8px;border:1px solid var(--trait);border-radius:8px;background:var(--fond);color:var(--creme);text-align:left;cursor:pointer}
+.tr-lev svg{flex:none;color:var(--or)}
+.tl-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.tl-t b{font-family:var(--etroit);font-weight:700;font-size:13.5px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-t small{font-size:12.5px;color:var(--creme-sourde)}
+.tl-t .tl-c{display:none}
+.tl-i{flex:none;position:relative;width:30px;height:17px;border-radius:9px;border:1.5px solid var(--creme-sourde);box-sizing:border-box}
+.tl-i::after{content:'';position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--creme-sourde);transition:transform .15s ease}
+.tr-lev.on{background:var(--or);border-color:var(--or);color:var(--sur-or)}
+.tr-lev.on svg,.tr-lev.on small,.tr-lev.on .tr-etoile{color:inherit}
+.tr-lev.on .tl-i{border-color:currentColor}.tr-lev.on .tl-i::after{background:currentColor;transform:translateX(13px)}
+.tr-lev.non{border-style:dashed}.tr-lev.non>*{opacity:.55}
+/* serré : tout sur une rangée */
+.tr-ecran.serre .tr-bas{flex-direction:row;gap:4px}
+.tr-ecran.serre .tr-cons{flex:1 1 auto;gap:4px;min-width:0}
+.tr-ecran.serre .tr-cons .seg{gap:3px;min-width:0}
+.tr-ecran.serre .tr-cons .seg button{padding:0 2px;min-width:0;font-size:13.5px;letter-spacing:0}
+.tr-ecran.serre .tr-cons .tr-etoile{position:absolute;right:2px;top:1px;margin:0;font-size:11px;line-height:1}
+.tr-ecran.serre .tr-levs{flex:none;gap:4px}
+.tr-ecran.serre .tr-lev{flex:none;width:56px;flex-direction:column;gap:0;justify-content:center;padding:2px}
+.tr-ecran.serre .tr-lev svg,.tr-ecran.serre .tl-i,.tr-ecran.serre .tl-l{display:none}
+.tr-ecran.serre .tl-t{flex:none;align-items:center}.tr-ecran.serre .tl-t .tl-c{display:block}
+.tr-ecran.serre .tr-b small,.tr-ecran.serre .tr-ch .orb-ch>.t{display:none}
+.tr-ecran.serre .tr-b,.tr-ecran.serre .tr-b.tr-g{min-height:50px}
