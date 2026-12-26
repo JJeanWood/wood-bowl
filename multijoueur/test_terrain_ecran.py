@@ -199,7 +199,7 @@ async def solo(b, port):
     await pg.locator('.tr-tete').click(); await pg.wait_for_timeout(300)
     t = await pg.locator('.tr-fen-aff').inner_text()
     verifier('Observer' in t and await pg.locator('.tr-fen-aff .m-ecl').count() >= 1, '« Avant le match » : l\'affiche (Observer) et le rapport d\'éclaireur')
-    verifier(await pg.locator('.tr-fen-aff .taverne').count() == 1, '« Avant le match » : la taverne')
+    verifier(await pg.locator('.tr-fen-aff .taverne').count() == 0, '« Avant le match » : plus de paris ni de pronostics (27/12)')
     await cap(pg, 'solo_10_avant_match')
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(200)
     # --- équipe incomplète : l'alerte et « Compléter comme le coach »

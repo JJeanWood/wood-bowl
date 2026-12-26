@@ -32,6 +32,7 @@ run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entra�
 run fleches_ecran python3 multijoueur/test_fleches_ecran.py # 25/12 : les flèches du terrain (viser, marquer, protéger, assassiner : toucher-toucher, glisser, doigt simulé, ligue)
 run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier match guidé et la visite guidée sur le terrain et les ateliers
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
+run paris_fermes node multijoueur/test_paris_fermes.js "$F" # 27/12 : plus de paris ni de pronostics sur les autres matchs, mise rendue une fois
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]

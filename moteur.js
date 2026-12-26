@@ -58,6 +58,10 @@ const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;
    ni de choix par l'ordinateur ou l'intendant ; la maîtrise PAR STRATÉGIE (T.strat.xpPlan, qui ne servait qu'à elles) continue d'être tenue mais ne s'affiche plus :
    une seule jauge, celle de la famille. CONNAISSANCE_EN_PAUSE : ce qu'un joueur connaît d'un plan (p.pm, PM_K) ne compte plus et ne s'affiche plus. */
 const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=true;
+/* 27/12 (Juju : « on peut complètement enlever la partie où on fait des paris sur les autres équipes ») : plus de paris en po ni de pronostics 1/N/2 sur les matchs
+   des autres (taverne, trophées du devin et du bookmaker, questions du bilan). Le moteur et le serveur refusent, une mise déjà posée est rendue une fois (rembourserParis).
+   L'événement « Le bookmaker gobelin » (vestiaire) et le registre des pronostics de la gazette (regP) sont autre chose : ils restent. */
+const PARIS_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
 RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */
@@ -3599,13 +3603,18 @@ function cotesMatch(S,jour,m){const M=S.calendrier[jour]&&S.calendrier[jour][m];
   const d=clamp((forceClub(A)+2-forceClub(B))/8,-3,3);let pH=.47+.042*d,pA=.33-.038*d,pN=Math.max(.14,1-pH-pA);const t=pH+pA+pN;pH/=t;pA/=t;pN/=t;
   const c=x=>Math.max(1.1,Math.round(.9/x*10)/10);return{'1':c(pH),'N':c(pN),'2':c(pA)}}
 const issueMatch=r=>r.score[0]>r.score[1]?'1':r.score[0]<r.score[1]?'2':'N';
-function parier(S,T,m,choix,mise){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pari pour l\'instant.';
+const PARIS_FERMES='Les paris sont fermés.';
+/* 27/12 : une mise posée avant la fermeture revient dans la caisse, une seule fois (le pari est effacé dans le même geste), avec une ligne dans la gazette suivante */
+function rembourserParis(S){if(!PARIS_EN_PAUSE||!S||!S.teams)return 0;let n=0;humains(S).forEach(T=>{const g=G(S,T);if(!g)return;registreDe(g);
+  const m=g.pari?Math.max(0,Math.floor(Number(g.pari.mise)||0)):0;if(g.pari){g.pari=null;if(m){T.or+=m;n++;(g.lignesGaz=g.lignesGaz||[]).push('Le bookmaker gobelin a fermé boutique : vos '+m+' po de mise vous sont rendus.')}}
+  if(g.pronos)g.pronos=null});return n}
+function parier(S,T,m,choix,mise){if(PARIS_EN_PAUSE)return PARIS_FERMES;const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pari pour l\'instant.';
   const M=S.calendrier[jour]&&S.calendrier[jour][m];if(!M)return'Match introuvable.';if(M[0]===T.id||M[1]===T.id)return'On ne parie pas sur son propre match.';
   if(!['1','N','2'].includes(choix))return'Pari invalide.';mise=Math.floor(Number(mise)||0);if(mise<1||mise>PARI_MAX)return'La mise va de 1 à '+PARI_MAX+' po.';
   const ancien=g.pari&&g.pari.jour===jour?g.pari:null;const dispo=T.or+(ancien?ancien.mise:0);if(dispo<mise)return'Il vous faut '+mise+' po.';
   if(ancien)T.or+=ancien.mise;const cote=cotesMatch(S,jour,m)[choix];T.or-=mise;g.pari={jour,m,choix,mise,cote};return null}
-function annulerPari(S,T){const g=G(S,T);if(g.pari&&g.pari.jour===(S.jour||0)){T.or+=g.pari.mise;g.pari=null;return null}return'Aucun pari en cours.'}
-function pronostiquer(S,T,liste){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pronostic pour l\'instant.';const L={};
+function annulerPari(S,T){const g=G(S,T);if(PARIS_EN_PAUSE&&g.pari){rembourserParis(S);return null}if(g.pari&&g.pari.jour===(S.jour||0)){T.or+=g.pari.mise;g.pari=null;return null}return'Aucun pari en cours.'}
+function pronostiquer(S,T,liste){if(PARIS_EN_PAUSE)return PARIS_FERMES;const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pronostic pour l\'instant.';const L={};
   (S.calendrier[jour]||[]).forEach((M,m)=>{const c=liste&&liste[m];if(['1','N','2'].includes(c)&&M[0]!==T.id&&M[1]!==T.id)L[m]=c});registreDe(g);g.pronos={jour,L};return null}
 const DECL={chambre:['{moi} va manger {adv} tout cru. Prévenez leur kiné.','J\'ai déjà réservé la taverne pour fêter ça. {adv} peut venir, ils paieront la tournée.','{adv} ? Connais pas. On verra s\'ils existent encore après le match.'],
   respect:['Respect à {adv}. Ce sera un beau match, que le meilleur gagne.','{adv} joue bien au ballon. Il faudra être sérieux.','Grand respect pour {adv}. Mais on vient pour gagner.'],
@@ -3622,7 +3631,7 @@ function preparerPactes(S,jour){S._traitre={};(S.pactes||[]).forEach(x=>{if(!x.o
   x.jour=jour;x.traitres=[x.a,x.b].filter(id=>{const c=G(S,S.teams[id]).choix||{},adv=id===x.a?x.b:x.a;return c.consigne==='brutal'||Object.values(c.ordres||{}).some(o=>o&&o.k==='cible'&&S.teams[adv].joueurs.some(p=>p.id===o.id))});
   x.traitres.forEach(id=>{S._traitre[id]=true})})}
 /* après les matchs : paris, pronostics, déclarations, pactes */
-function reglerSocial(S,jour,resultats){const H=humains(S);const ligne=(T,t)=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)};
+function reglerSocial(S,jour,resultats){rembourserParis(S);const H=humains(S);const ligne=(T,t)=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)};
   H.forEach(T=>{const g=G(S,T);
     if(g.pari&&g.pari.jour===jour){const P=g.pari,M=S.calendrier[jour][P.m],r=M&&resultats.find(r=>r.dom===M[0]&&r.ext===M[1]);if(r){const nom=S.teams[M[0]].court+' – '+S.teams[M[1]].court,ch={'1':'victoire de '+S.teams[M[0]].court,'N':'match nul','2':'victoire de '+S.teams[M[1]].court}[P.choix];
       if(issueMatch(r)===P.choix){const gain=Math.round(P.mise*P.cote);T.or+=gain;g.parisGain=(g.parisGain||0)+gain-P.mise;ligne(T,'Le bookmaker gobelin vous paie '+gain+' po : votre pari ('+ch+' dans '+nom+', '+P.mise+' po à '+String(P.cote).replace('.',',')+') était le bon.')}
@@ -3648,8 +3657,8 @@ function tropheesSaison(S){const H=humains(S);const out=[];const tous=[];S.teams
   const add=(nom,b,txt)=>{if(!b)return;out.push({nom,joueur:b.o.p.nom,club:b.o.T.court,txt:txt(b)});palmares(S,b.o.T,nom+' : '+b.o.p.nom)};
   add('La Chope de la fidélité',top(p=>p.saisons||0,2),b=>b.v+' saisons au club');
   {const f=top(p=>p.cout>=20&&p.arr!=null&&p.arr<=30?Math.round(p.cout/Math.max(1,(p.sm||0)+(p.sb||0)*3)):0,3);add('Le Navet d\'argent (flop du mercato)',f,b=>'acheté '+b.o.p.cout+' po, pour '+(b.o.p.sm||0)+' match(s) et '+(b.o.p.sb||0)+' but(s)')}
-  {let b=null;H.forEach(T=>{const d=G(S,T).devin;if(d&&d.saison===S.saison&&d.pts>0&&(!b||d.pts>b.d.pts))b={T,d}});if(b){out.push({nom:'La Boule de cristal (devin de la saison)',joueur:'',club:b.T.court,txt:b.d.pts+' pronostics justes'});palmares(S,b.T,'Devin de la saison')}}
-  {let b=null;H.forEach(T=>{const x=G(S,T).parisGain||0;if(x>0&&(!b||x>b.x))b={T,x}});if(b)out.push({nom:'Le Sac du bookmaker (meilleur parieur)',joueur:'',club:b.T.court,txt:'+'+b.x+' po de bénéfice'})}
+  if(!PARIS_EN_PAUSE){let b=null;H.forEach(T=>{const d=G(S,T).devin;if(d&&d.saison===S.saison&&d.pts>0&&(!b||d.pts>b.d.pts))b={T,d}});if(b){out.push({nom:'La Boule de cristal (devin de la saison)',joueur:'',club:b.T.court,txt:b.d.pts+' pronostics justes'});palmares(S,b.T,'Devin de la saison')}}
+  if(!PARIS_EN_PAUSE){let b=null;H.forEach(T=>{const x=G(S,T).parisGain||0;if(x>0&&(!b||x>b.x))b={T,x}});if(b)out.push({nom:'Le Sac du bookmaker (meilleur parieur)',joueur:'',club:b.T.court,txt:'+'+b.x+' po de bénéfice'})}
   S.trophees={saison:S.saison,liste:out};out.forEach(t=>ligueNews(S,'Trophée : '+t.nom+' pour '+(t.joueur?t.joueur+' ('+t.club+')':t.club)+', '+t.txt+'.'));
   /* les candidats à l'action de la saison, pour le vote */
   const C=[];const h=(S.hist||[]).filter(x=>x.s===S.saison);
@@ -3668,6 +3677,7 @@ const BILAN_QUESTIONS=[{id:'garder',q:'Ce que je garde à tout prix',choix:['La 
   {id:'regles',q:'Les règles, pour moi',choix:['Claires','Un peu trop nombreuses','Beaucoup trop nombreuses']},
   {id:'rythme',q:'Le rythme des journées',choix:['Trop lent','Bien','Trop rapide']},
   {id:'envie',q:'Envie de rejouer une saison',choix:['Oui, vite !','Oui','Bof','Non']}];
+if(PARIS_EN_PAUSE)BILAN_QUESTIONS.forEach(Q=>{Q.choix=Q.choix.filter(c=>!/^Les paris/.test(c))});
 function repondreBilan(S,T,rep){if(!rep||typeof rep!=='object')return'Réponses vides.';const o={};BILAN_QUESTIONS.forEach(Q=>{const v=rep[Q.id];if(Q.multi){if(Array.isArray(v))o[Q.id]=v.filter(x=>Q.choix.includes(x)).slice(0,12)}else if(Q.choix.includes(v))o[Q.id]=v});
   (S.bilans=S.bilans||{})[T.id]={saison:S.saison,rep:o};return null}
 /* LABO (13/12) : les missions de rachat, pour les clubs humains du dernier tiers du classement, un match sur trois */
@@ -5315,7 +5325,7 @@ function migrer(o){
   if(o.decouverte===undefined){o.decouverte=false;o.decAnn=9}
   if(o.entrMode===undefined&&o.teams)o.entrMode='conseil'; /* l'entraînement en un seul choix : « Conseillé » pour les parties d'avant */
   /* un joueur venu gratuitement avant les garde-fous ne doit rien rapporter à son renvoi */
-  (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
+  (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));rembourserParis(o);migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
   o.v=3;o.phase='saison';o.vus=[];o.histOr=[];o.inter=null;o.sponsor=null;o.offresSponsor=offresSponsor();o.candidats=candidatsStaff();
   o.choix={consigne:(o.choix&&o.choix.consigne)||'normal',pot:false,marque:null};
   const up=p=>{

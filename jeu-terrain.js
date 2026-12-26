@@ -5,7 +5,7 @@
    ENTR_ATELIERS : l'entraînement « programme de la semaine » s'habille en quatre ateliers. À false : l'écran ongletEntrProg (jeu-equipe.js), intact.
    Aucune règle nouvelle : tout passe par les actions et les données d'avant (S.choix.ordres, S.choix.marque, mcEchanger, entrProg, entrProt…).
    Ce que l'ancien écran montrait d'un coup s'ouvre ici en fenêtre, d'un toucher :
-     le nom de l'adversaire → « Avant le match » (affiche, éclaireur, stratège, sac de bonus, avis de recherche, taverne) ;
+     le nom de l'adversaire → « Avant le match » (affiche, éclaireur, stratège, sac de bonus, avis de recherche) ;
      le médaillon du plan   → le plan de jeu (les orbites, inchangées) ;
      « Toute la composition » → la composition de dernière minute (terrain, banc, réserve, absents) ;
      « Réglages »           → à la pause, arbitre, prime de match (26/12 : le marquage et les ordres aux joueurs se donnent par les flèches), consignes permanentes, « Tout régler comme le coach ». */
