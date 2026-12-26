@@ -955,7 +955,7 @@ function gzBref(S,res,i,pq,choix){
   const o=1-i,nous=res.score[i],eux=res.score[o],r=nous>eux?'v':nous<eux?'d':'n',A=S.teams[i===0?res.ext:res.dom],M=S.teams[i===0?res.dom:res.ext];
   const J=(res.joueurs&&res.joueurs[i])||[];if(!J.length)return null;
   const joueur=id=>(M.joueurs||[]).find(q=>q.id===id);
-  const faits=pf=>{pf=pf||{};const L=[];if(pf.b)L.push(pl(pf.b,'but'));if(pf.pd)L.push(pl(pf.pd,'passe décisive','passes décisives'));if(pf.sort)L.push(pl(pf.sort,'adversaire sorti','adversaires sortis'));return L};
+  const faits=pf=>faitsPerf(pf); /* 27/12 : protections, sonnés, attaques repoussées comptent aussi */
   const h=J.filter(j=>!(j.perf&&j.perf.mort)).slice().sort((a,b)=>b.note-a.note||faits(b.perf).length-faits(a.perf).length)[0]||J[0];
   const hp=joueur(h.id);
   const heros={nom:h.nom,id:h.id,note:h.note,f:h.sexe==='f',faits:faits(h.perf),surnom:hp&&hp.surnom?hp.surnom.t:null};
