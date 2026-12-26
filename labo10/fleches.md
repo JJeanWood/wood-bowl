@@ -119,3 +119,23 @@ Captures : `labo10/fleches/` (01 à 15 : boutons, chaque mode, pendant le geste,
 2. Enlever un lien par « toucher le joueur puis le retoucher » : assez clair, ou faut-il un bouton « Enlever » ?
 3. Garder ou non les mots « visé » / « marqué » sur les adversaires (retirés : l'anneau et la flèche restent).
 4. Le cogneur « Pas de quartier » à qui la liste laisse donner un ordre de protéger que le match ignore : corriger la liste ?
+
+## 10. Leur banc sur le terrain (26/12, Juju)
+
+« Il faut absolument pouvoir viser les remplaçants adverses, sinon les joueurs vont les mettre remplaçants jusqu'au dernier moment. »
+Depuis le retrait des listes de « Réglages » (26/12 au matin), un remplaçant adverse ne pouvait plus être visé. Il est maintenant sur le terrain.
+
+- Où : en haut à droite, dans la bande du nom du club adverse (44 px de haut). C'est la seule place qui n'ajoute aucune hauteur : en ligue le terrain
+  descend à 336 px et, entre la bande du nom et les boutons de la ligne médiane, il n'y a que la rangée des titulaires. Le nom, le rang et le plan
+  d'en face tiennent à gauche, sur deux lignes.
+- Qui : `onzeDe(adv).reste` sans les prêts, quatre au plus. La réserve d'en face ne joue pas et ne se montre pas.
+- Comment : un rond de 28 px (44 px pour un titulaire), une cible de 44 × 44 px, le poste abrégé ou les têtes de mort dessous. Classe `.tr-rb`
+  (les titulaires gardent `.tr-adv`). Hors mode : la petite fiche (« sur leur banc »). En mode Viser, Assassiner, Marquer : une cible comme les autres,
+  au toucher-toucher et au glisser, avec une vraie flèche. L'étiquette « vise … (banc) » n'existe plus.
+- L'ordre tient au joueur : s'il passe titulaire (ou l'inverse), la flèche le suit. S'il quitte leur feuille de match (réserve, blessure), l'ordre
+  reste en place sans flèche ; retoucher mon joueur en mode Viser l'enlève.
+- Règles inchangées : un remplaçant visé ne l'est que s'il entre en jeu ; le marquage ne joue que si le marqué débute le match.
+  La phrase le dit simplement (« … vise X, dès qu'il entre en jeu. », « … marque X, s'il débute le match. »).
+- Hauteurs (390 × 844) : solo 844 px (terrain 445 à 481 px), 14 joueurs des deux côtés 844 px ; ligue 844 px (terrain 338 à 352 px) ;
+  ligue avec la ligne d'alerte 864 à 878 px (terrain 336 px), comme avant.
+- Captures : `labo10/banc_adverse/` (`banc_*`).
