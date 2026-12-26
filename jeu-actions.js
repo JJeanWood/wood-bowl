@@ -1,5 +1,5 @@
 'use strict';
-function action(b,ev){try{if(S&&b&&b.dataset&&b.dataset.act)noterGeste(b.dataset.act,b.dataset.v);
+function action(b,ev){try{if(S&&b&&b.dataset&&b.dataset.act)noterGeste(b.dataset.act,b.dataset.v,b.dataset.z);
   /* 18/12 (retouches) : un bouton du courrier qui mène ailleurs ferme le courrier ; un bouton qui règle quelque chose laisse « Fait : … » */
   const cr=S&&courrierVu&&b&&b.closest&&b.closest('.courrier')&&b.dataset&&b.dataset.act,trace=cr?crTrace(cr,b):null;
   if(cr&&CR_NAV.has(cr))fermerCourrier();
@@ -42,7 +42,7 @@ function action0(b,ev){
     case'notionOk':marquerNotionVue(v);AIDES_COUR.notion={ici:ecranAide(),k:null};Son.jouer('clic');break;
     case'toutAfficher':if(S&&S.enLigue){const o=notL();o.tout=true;o.vues=Object.keys(NOTIONS);ecrireNotL(o)}else if(S){S.decouverte=false;S.decAnn=9;S.notionsVues=Object.keys(NOTIONS);sauver()}informer('Tout est affiché','Ordres, signatures, coups bas, bonus d\'équipe, caractères, notes détaillées : plus rien n\'est caché. Les règles, elles, jouaient déjà toutes.');break;
     case'chiffres':try{localStorage.setItem('wb-chiffres',v)}catch(e){}Son.jouer('bascule');break;
-    case'creer':{const guide1=accueil.guide!==false,decouv=accueil.decouv!==false&&!HERITAGE;try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode',decouv?'expert':'simple')}catch(e){}const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(accueil.diff&&accueil.diff!=='normal'){S.diff=accueil.diff;S.teams[0].or+=accueil.diff==='tranquille'?60:-30;delete S.objPres;S.teams[0].objPres&&delete S.teams[0].objPres;fixerObjectif(S,S.teams[0])}if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}if(decouv){S.decouverte=true;S.decAnn=1}S.coachAuto=true; /* LABO 10/10 (t3) : un débutant joue les réglages du coach tant qu'il n'y touche pas */partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}{if(guide1){S.guide={e:0};S.intro=0;sauver()}}vue='vestiaire';sous.vestiaire='match';fiche=null;clubVu=null;offre=null;suite=[];decouvertes=[];ceremonie=null;direct=null;window.scrollTo(0,0);Son.jouer('fanfare');break} /* LABO : un club neuf s'ouvre en haut de l'onglet Match (avant : l'écran gardait le défilement du formulaire) */
+    case'creer':{const guide1=accueil.guide!==false,decouv=accueil.decouv!==false&&!HERITAGE;try{if(!localStorage.getItem('wb-mode'))localStorage.setItem('wb-mode',decouv?'expert':'simple')}catch(e){}const n=(document.getElementById('club').value||'').trim()||'Les Gros Bras de Varoque';S=courant(nouvellePartie(n.slice(0,26),accueil.race));if(accueil.diff&&accueil.diff!=='normal'){S.diff=accueil.diff;S.teams[0].or+=accueil.diff==='tranquille'?60:-30;delete S.objPres;S.teams[0].objPres&&delete S.teams[0].objPres;fixerObjectif(S,S.teams[0])}if(HERITAGE){const H0=HERITAGE;HERITAGE=null;S.heritage={club:H0.club,titres:H0.titres};S.musee=H0.musee.map(m=>Object.assign({ancien:H0.court},m));S.retires=H0.retires;S.records=H0.records;const me=S.teams[0];me.or+=40;if(H0.ancien){const st=nouveauStaff('prep',3);st.nom=H0.ancien;st.ancien=true;me.staff.prep=st}}if(decouv){S.decouverte=true;S.decAnn=1}S.coachAuto=true; /* LABO 10/10 (t3) : un débutant joue les réglages du coach tant qu'il n'y touche pas */partieId=nouvelId();accueil={nom:'',race:'humain'};sauver();Son.ambiance(AMB[vue]||'vestiaire');let dejaVu=false;try{dejaVu=localStorage.getItem('woodbowl-tuto')==='vu'}catch(e){}{if(guide1){S.guide={e:0,v:2};S.intro=0;sauver()}}vue='vestiaire';sous.vestiaire='match';fiche=null;clubVu=null;offre=null;suite=[];decouvertes=[];ceremonie=null;direct=null;window.scrollTo(0,0);Son.jouer('fanfare');break} /* LABO : un club neuf s'ouvre en haut de l'onglet Match (avant : l'écran gardait le défilement du formulaire) */
     case'sous-vue':{const[a,b2]=v.split(':');vue=a;sous[a]=b2;window.scrollTo(0,0);Son.ambiance(AMB[a]);break}
     case'preparer':vue='vestiaire';sous.vestiaire='match';window.scrollTo(0,0);Son.ambiance(AMB.vestiaire);break;
     case'tvProno':{const m=+id;if(S.enLigue&&window.LigueSolo){const L=Object.assign({},(S.pronos&&S.pronos.jour===(S.jour||0)?S.pronos.L:taverne.pronos));if(L[m]===v)delete L[m];else L[m]=v;taverne.pronos=L;S.pronos={jour:S.jour||0,L};LigueSolo.geste({k:'pronos',liste:L})}
@@ -92,8 +92,14 @@ function action0(b,ev){
     case'mcJ':mcFlash=[];mcToucher(id,b.dataset.z);break; /* 18/12 : composition de dernière minute */
     case'mcVide':mcFlash=[];mcToucher(null,v);break;
     /* 25/12 : le terrain (jeu-terrain.js). Mêmes données que les listes d'avant : S.choix.ordres (viser), S.choix.marque (marquer), mcToucher (échanger) */
-    case'atGroupe':atSel=atSel===v?null:v;Son.jouer(atSel?'prise':'clic');break; /* 25/12 : les ateliers : toucher un groupe, puis un atelier = l'action « entrProg » d'avant */
-    case'atDepot':{if(!atSel){informer('Les ateliers','Touchez d\'abord un groupe de joueurs (« Les cogneurs », « Les coureurs »…), puis l\'atelier où l\'envoyer.');break}const po=atSel;atSel=null;return action({dataset:{act:'entrProg',v:po+':'+v}})}
+    /* 25/12 : les ateliers, joueur par joueur. Toucher un joueur le prend (le retoucher ouvre sa fiche), toucher un lieu l'y envoie ; glisser fait la même chose (atPose). */
+    case'atJ':{const p=moi.joueurs.find(x=>x.id===id);if(!p)break;if(atSel===id){atSel=null;fiche=id;Son.jouer('carte');break}
+      if(atBloque(p)){atSel=null;atMettre(id,'f');break} /* blessé, en stage : la raison, tout de suite */
+      atSel=id;Son.jouer('prise');break}
+    case'atDepot':{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.at-j,.at-ch'))return false; /* le jeton et « Changer » ont leur propre geste */
+      if(atSel==null){if(v==='prot'){entrProtChoix=true;break}informer('Les ateliers','Touchez d\'abord un joueur, puis l\'endroit où l\'envoyer. Vous pouvez aussi le glisser.');break}
+      const qui=atSel;atSel=null;atMettre(qui,v);break}
+    case'atPose':atSel=null;atMettre(id,v);break;
     case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
     case'trFermer':trFermer();break;
@@ -170,12 +176,12 @@ function action0(b,ev){
     case'brassard':{const avant=photoCompo();if(brasNommer(moi,id||fiche)){Son.jouer('confirme');suivreCompo(avant);informer('Le brassard',compoMsg);compoMsg=''}break} /* 21/12 */
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
-    case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(p)p.entr=v;G(S,moi).entrMode='libre';break}
+    case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(typeof ateliersActifs==='function'&&ateliersActifs())atFiger(moi,G(S,moi)); /* 25/12 : en prenant la main, chacun garde ce qu'il faisait */if(p)p.entr=v;G(S,moi).entrMode='libre';{const g=G(S,moi);if(p&&g.entrProt&&g.entrProt.id===id){if(v==='repos')delete g.entrProt;else g.entrProt.k=v}}break}
     case'entrMode':{const g=G(S,moi);g.entrMode=v;if(v==='prog'&&!g.entrProg)g.entrProg=progDepart(moi);entrSelonMode(S,moi);entrProtChoix=false;Son.jouer('bascule');break}
     /* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
     case'entrProg':{const g=G(S,moi),[po,k]=String(v).split(':');if(!ENTR[k]||POSTE_IDS.indexOf(po)<0)break;g.entrMode='prog';g.entrProg=Object.assign(progDepart(moi),g.entrProg||{});g.entrProg[po]=k;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entrProtChoix':entrProtChoix=!entrProtChoix;break;
-    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi);const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
+    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;if(!(typeof ateliersActifs==='function'&&ateliersActifs())){g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi)}else if(modeEntr()==='repos')atFiger(moi,g); /* 25/12 (ateliers) : le protégé vit avec tous les modes ; l'ancien écran du programme le rangeait dans « prog » */const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
     case'entrProtNon':{const g=G(S,moi);delete g.entrProt;entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entr-tous':G(S,moi).entrMode='libre';moi.joueurs.forEach(p=>p.entr=(v!=='repos'&&p[v]>=p.cap[v])?conseilEntr(p):v);break;
     case'entrAide':entrAide=!entrAide;break;

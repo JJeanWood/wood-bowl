@@ -188,9 +188,10 @@ async def main():
             verifier(await pg.evaluate("notionsCachees().length>0"), 'ligue neuve : des notions attendent leur tour (dévoilement progressif)')
             await pg.evaluate("ecrireNotL(Object.assign(notL(),{tout:true}));rendre()"); await pg.wait_for_timeout(300)
             verifier(await pg.evaluate("!decLigueN()&&notionsCachees().length===0"), '« Je connais : tout afficher » fonctionne en ligue')
-        premier = await pg.evaluate("S.teams[0].joueurs[0].id"); await trouver_et_cliquer('[data-act="entrMode"][data-v="libre"]')
-        et = await pg.evaluate("[document.querySelectorAll('.e-liste .e-role.r-tit').length,onzeDe(S.teams[0]).tit.filter(p=>!p.temp).length,(document.querySelector('.e-liste .e-grp')||{className:''}).className,[...document.querySelectorAll('.e-liste .e-grp')].map(e=>e.className.replace('e-grp r-',''))]")
-        verifier(et[0] == et[1] and 'r-tit' in et[2] and et[3] == sorted(et[3], key=lambda k: ['tit','banc','res','hors','abs','soins'].index(k)), 'entraînement : chaque joueur dit s\'il est titulaire, au banc ou en réserve, dans cet ordre ' + str(et)); await trouver_et_cliquer('[data-act="entr"][data-id="%d"][data-v="repos"]' % premier); await pg.wait_for_timeout(700)
+        # 25/12 (ateliers, un jeton par joueur) : toucher un joueur puis la taverne l'envoie au repos ; l'ancienne liste en lignes (titulaire / banc / réserve) n'est plus proposée
+        premier = await pg.evaluate("(()=>{const m=S.teams[0],p=m.joueurs.find(p=>!p.temp&&p.blesse<=0&&p.forme>=55);return p.id})()"); await pg.evaluate("vue='vestiaire';sous.vestiaire='entr';rendre()"); await pg.wait_for_timeout(400)
+        await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.at-repos .at-ti').click(); await pg.wait_for_timeout(700)
+        verifier(await pg.evaluate("(id)=>S.teams[0].joueurs.find(p=>p.id===id).entr==='repos'&&modeEntr()==='libre'&&!!document.querySelector('.at-repos .at-j[data-id=\"'+id+'\"]')", premier), 'entraînement : un joueur touché puis la taverne, il est au repos (réglage par joueur)')
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and tit[0] not in o['titulaires'] and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}))
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)

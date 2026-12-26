@@ -455,7 +455,7 @@ function appliquerOrdres(S,T,o){
   /* 25/12 : le programme par poste et le protégé (privés, dans la gestion du club) */
   if(o.entrProg&&typeof o.entrProg==='object'){const q={};POSTE_IDS.forEach(k=>{if(ENTR[o.entrProg[k]])q[k]=o.entrProg[k]});g.entrProg=q}
   if(o.entrProt===null)delete g.entrProt;else if(o.entrProt&&typeof o.entrProt==='object'&&ENTR[o.entrProt.k]&&o.entrProt.k!=='repos'&&T.joueurs.some(p=>p.id===o.entrProt.id))g.entrProt={id:o.entrProt.id,k:o.entrProt.k};
-  if(g.entrMode==='prog')entrSelonMode(S,T);else T.joueurs.forEach(p=>{delete p.protege});
+  if(g.entrMode==='prog')entrSelonMode(S,T);else entrProteger(S,T); /* 25/12 (ateliers) : le protégé vaut aussi en réglage par joueur et quand Barnabus décide */
   if(o.perm!==undefined)g.permanentes=permPropres(o.perm); /* 18/12 : mes consignes permanentes */ /* l'entraînement en un seul choix */
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});

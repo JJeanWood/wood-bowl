@@ -1902,8 +1902,14 @@ function entrSelonMode(S,T){const g0=G(S,T),m=g0.entrMode||'conseil'; /* un club
   if(m==='prog'){const q=g0.entrProg||(g0.entrProg=progDepart(T));let pr=g0.entrProt;if(pr&&!T.joueurs.some(p=>p.id===pr.id&&!p.mort&&!p.temp)){delete g0.entrProt;pr=null}
     T.joueurs.forEach(p=>{if(p.temp||p.mort)return;const moi=!!(pr&&p.id===pr.id);if(moi)p.protege=true;else delete p.protege;
       p.entr=moi?entrValide(p,pr.k):p.forme<55?'repos':entrValide(p,q[p.poste]||conseilEntr(p))});return}
-  T.joueurs.forEach(p=>{delete p.protege});
-  if(m!=='conseil'&&m!=='repos')return;T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)})}
+  if(m==='conseil'||m==='repos')T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)});
+  entrProteger(S,T)}
+/* 25/12 (ateliers) : le protégé vit aussi hors du programme par poste (réglage par joueur, Barnabus décide) ; « tout au repos » le met au repos avec les autres,
+   sans l'oublier. Sans protégé (g.entrProt absent), rien ne change. */
+function entrProteger(S,T){const g0=G(S,T),m=g0.entrMode||'conseil';let pr=g0.entrProt;
+  if(pr&&!T.joueurs.some(p=>p.id===pr.id&&!p.mort&&!p.temp)){delete g0.entrProt;pr=null}
+  if(m==='repos'||(pr&&(!ENTR[pr.k]||pr.k==='repos')))pr=null;
+  T.joueurs.forEach(p=>{if(pr&&p.id===pr.id&&!p.temp&&!p.mort){p.protege=true;p.entr=entrValide(p,pr.k)}else delete p.protege})}
 function stagiaire(){return{id:-ri(1,1e6),nom:'un stagiaire',race:'humain',poste:'Coureur',f:40,v:40,t:40,forme:80,trait:'aucun',blesse:0,mort:false,temp:true,cicatrices:0,buts:0,victimes:0,matchs:0}}
 function camp(T,opt,dom){
   const{tit,reste}=onzeDe(T);

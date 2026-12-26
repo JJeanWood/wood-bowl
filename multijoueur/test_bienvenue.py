@@ -56,7 +56,8 @@ async def main():
         if not await g.count(): ko.append('premier-geste-absent')
         else:
             t=await g.inner_text();print('ensuite :',t[:70])
-            if 'Geste 1 sur 3' not in t: ko.append('geste-1')
+            if 'Geste 1 sur 4' not in t: ko.append('geste-1')
+            if not await pg.locator('.tr-terrain').count(): ko.append('premier-geste-pas-sur-le-terrain')
         if CAP: await pg.screenshot(path=os.path.join(CAP,'bienvenue_5_premier_geste.png'))
         r=await pg.evaluate("()=>[S.intro==null,!!S.guide,vue,sous.vestiaire]")
         if r!=[True,True,'vestiaire','match']: ko.append('etat-apres %s'%r)

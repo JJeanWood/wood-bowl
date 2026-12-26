@@ -176,8 +176,8 @@ async def solo(b, port):
 async def guide(b, port):
     print('— solo, premier match guidé et ancien écran')
     pg, err = await C.ouvrir_page(b, port)
-    await pg.evaluate("()=>{R=graine(3);S=nouvellePartie('Débutants','orque');courant(S);delete S.intro;S.guide={e:0};ecran='jeu';vue='vestiaire';sous.vestiaire='match';rendre()}"); await pg.wait_for_timeout(500)
-    verifier(await pg.locator('.tr-terrain').count() == 0 and await pg.locator('.m-etapes').count() == 1 and await pg.locator('.guide1').count() == 1, 'premier match guidé : l\'ancien écran en étapes, avec la bulle du guide')
+    await pg.evaluate("()=>{R=graine(3);S=nouvellePartie('Débutants','orque');courant(S);delete S.intro;S.guide={e:0,v:2};ecran='jeu';vue='vestiaire';sous.vestiaire='match';rendre()}"); await pg.wait_for_timeout(500)
+    verifier(await pg.locator('.tr-terrain').count() == 1 and await pg.locator('.m-etapes').count() == 0 and await pg.locator('.guide1').count() == 1, 'premier match guidé : il se joue sur le terrain, avec la bulle du guide (détail : test_guide_terrain.py)')
     await pg.evaluate("delete S.guide;rendre()"); await pg.wait_for_timeout(300)
     verifier(await pg.locator('.tr-terrain').count() == 1, 'le guide fini, le terrain')
     print('  hauteur, tout premier match (mission, philosophie, sponsors) :', await pg.evaluate(H), 'px'); await cap(pg, 'solo_13_premier_jour')
