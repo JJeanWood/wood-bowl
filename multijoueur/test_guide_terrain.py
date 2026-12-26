@@ -76,7 +76,7 @@ async def main():
             await pg.locator('.tr-banc .tr-b[data-act="trJ"]').first.click(); await pg.wait_for_timeout(250)
             verifier(await pg.evaluate("S.guide.e") == 0 and await pg.evaluate("!!mcSel"), 'geste 1 : toucher un remplaçant le prend, sans faire avancer le guide')
             await pg.locator('.tr-banc .tr-b[data-act="trJ"]').first.click(); await pg.wait_for_timeout(250)
-        await pg.evaluate("mcSel=null;rendre()"); await pg.wait_for_timeout(200)
+        await pg.evaluate("mcSel=null;fiche=null;rendre()"); await pg.wait_for_timeout(200)
         await pg.locator('.tr-moi').first.click(); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("fiche!==null") and await pg.locator('.guide1').count() == 0, 'geste 1 : toucher un titulaire ouvre sa carte (le guide se tait pendant qu\'on la lit)')
         await pg.evaluate("document.querySelector('.voile .fermer-x').click()"); await pg.wait_for_timeout(400)

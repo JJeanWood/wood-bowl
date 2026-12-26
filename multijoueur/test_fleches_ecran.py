@@ -35,7 +35,12 @@ GEO = """([t,de,vers])=>{const g=document.querySelector('.tr-fil .fl-l[data-t="'
   return{depart:d(l[0],l[1],a)-a[2],arrivee:d(p[0],p[1],b)-b[2],dansCible:p[0]>=br.left-o.left-6&&p[0]<=br.right-o.left+6&&p[1]>=br.top-o.top-6&&p[1]<=br.bottom-o.top+6,
     couleur:getComputedStyle(g.querySelector('.fl-a.p')).fill,tirets:getComputedStyle(g.querySelector('.fl-a:not(.p)')).strokeDasharray}}"""
 async def centre(pg, sel):
-    b = await pg.locator(sel + ' .tr-rond').bounding_box(); return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+    b = None
+    for _ in range(10): # un rendu entre deux images peut remplacer le rond pendant la mesure
+        b = await pg.locator(sel + ' .tr-rond').bounding_box()
+        if b: break
+        print('  (rond remplacé pendant la mesure :', sel, await pg.evaluate("document.querySelectorAll('.tr-terrain').length+' terrain, fiche '+fiche"), ')'); await pg.wait_for_timeout(100)
+    return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
 async def glisser(pg, de, vers, pendant=None, lacher=None):
     """Un vrai glisser à la souris, du rond `de` au rond `vers` (ou jusqu'au point `lacher`)."""
     x0, y0 = await centre(pg, de); x1, y1 = lacher if lacher else await centre(pg, vers)
@@ -73,7 +78,9 @@ async def solo(b, port):
     verifier(await pg.locator('.tr-fa').count() == 1, 'hors mode : toucher un adversaire ouvre sa petite fiche')
     await pg.locator('[data-act="trFermer"]').click(); await pg.wait_for_timeout(200)
     await pg.locator('.tr-moi[data-id="%d"]' % cg).click(); await pg.wait_for_timeout(250)
-    verifier(await pg.evaluate("fiche===%d" % cg), 'hors mode : toucher un de mes joueurs ouvre sa fiche')
+    verifier(await pg.evaluate("fiche===null&&!!mcSel&&mcSel.id===%d" % cg), 'hors mode : toucher un de mes joueurs le prend')
+    await pg.locator('.tr-moi[data-id="%d"]' % cg).click(); await pg.wait_for_timeout(250)
+    verifier(await pg.evaluate("fiche===%d" % cg), 'hors mode : le retoucher ouvre sa fiche')
     await pg.locator('.fermer-x').last.click(); await pg.wait_for_timeout(200)
     # --- VISER, au toucher-toucher
     await mode(pg, 'cible')

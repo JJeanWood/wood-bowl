@@ -109,7 +109,7 @@ function action0(b,ev){
     case'trMarquer':S.choix.marque=S.choix.marque===id?null:id;Son.jouer('bascule');break;
     case'flMode':case'flMoi':case'flAdv':case'flBanc':return flAction(act,id,v); /* 25/12 : les flèches du terrain (jeu-terrain.js) */
     case'trJ':{const z=b.dataset.z;mcFlash=[]; /* 26/12 (Juju) : toucher un joueur, titulaire ou remplaçant, le prend ; toucher l'autre les échange ; le retoucher ouvre sa fiche */
-      if(mcSel&&mcSel.id===id){mcSel=null;fiche=id;Son.jouer('carte')}
+      if((mcSel&&mcSel.id===id)||(!mcSel&&z==='jeu'&&S.guide)){mcSel=null;fiche=id; /* premier match guidé : le geste 1 montre la carte d'un titulaire */Son.jouer('carte')}
       else if(mcSel&&mcSel.z==='jeu'&&z==='jeu'){mcSel={id,z};Son.jouer('prise')} /* deux titulaires : on change seulement de joueur pris (le brassard ne se donne pas par mégarde) */
       else mcToucher(id,z);break}
     case'fermerCourrier':fermerCourrier();break;

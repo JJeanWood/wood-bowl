@@ -147,10 +147,30 @@ async def solo(b, port):
     r = await pg.evaluate("(()=>{const t=onzeDe(moiT()).tit.map(p=>p.id);return[t.includes(%d),t.includes(%d),fiche]})()" % (idB, idT))
     verifier(r == [True, False, None], 'toucher ensuite un titulaire les échange (%s)' % r)
     verifier(await pg.locator('.tr-moi[data-id="%d"]' % idB).count() == 1 and await pg.locator('.tr-banc .tr-g[data-id="%d"]' % idT).count() == 1, 'l\'échange se voit sur le terrain et sur le banc')
-    # un titulaire touché sans rien de pris : sa fiche
+    # 26/12 : un titulaire touché est PRIS ; le retoucher ouvre sa fiche ; un second titulaire change seulement de joueur pris
+    Z = "JSON.stringify((Z=>[Z.jeu.map(p=>p.id).sort(),Z.banc.map(p=>p.id).sort()])(zonesMini(moiT())))"
+    z0 = await pg.evaluate(Z); bras0 = await pg.evaluate("moiT().brassard")
     await pg.locator('.tr-moi').first.click(); await pg.wait_for_timeout(300)
-    verifier(await pg.evaluate("fiche!==null"), 'toucher un de mes titulaires ouvre sa fiche')
+    verifier(await pg.evaluate("fiche===null&&!!mcSel&&mcSel.z==='jeu'") and 'touchez un remplaçant' in await pg.locator('.tr-info').inner_text(), 'toucher un titulaire le prend')
+    verifier(await pg.evaluate(H) <= 844, 'un titulaire pris : toujours un écran')
+    await pg.locator('.tr-moi').nth(1).click(); await pg.wait_for_timeout(300)
+    verifier(await pg.evaluate("mcSel&&mcSel.id===+document.querySelectorAll('.tr-moi')[1].dataset.id") and await pg.evaluate(Z) == z0 and await pg.evaluate("moiT().brassard") == bras0, 'toucher un autre titulaire change le joueur pris, sans toucher au brassard')
+    await pg.locator('.tr-moi').nth(1).click(); await pg.wait_for_timeout(300)
+    verifier(await pg.evaluate("fiche!==null&&!mcSel"), 'le retoucher ouvre sa fiche')
     await pg.locator('.fermer-x').last.click(); await pg.wait_for_timeout(250)
+    # lâcher à côté : remplaçant sur la pelouse, titulaire sur le banc (vers le vide), deux titulaires
+    async def tirer(sel, n, x, y):
+        q = await pg.locator(sel).nth(n).bounding_box(); await pg.mouse.move(q['x'] + q['width'] / 2, q['y'] + 20); await pg.mouse.down(); await pg.mouse.move(x, y - 20, steps=8); await pg.mouse.move(x, y, steps=4); await pg.wait_for_timeout(80); await pg.mouse.up(); await pg.wait_for_timeout(500)
+    photo = await pg.evaluate("JSON.stringify(moiT().joueurs.map(p=>[p.id,p.titulaire,p.auBanc,p.reserve]))")
+    t = await pg.locator('.tr-terrain').bounding_box(); idR = await pg.evaluate("+document.querySelector('.tr-banc .tr-g').dataset.id")
+    await tirer('.tr-banc .tr-g', 0, t['x'] + t['width'] * .35, t['y'] + t['height'] * .78)
+    verifier(await pg.evaluate("moiT().joueurs.find(p=>p.id===%d).titulaire===true&&moiT().joueurs.filter(p=>p.titulaire).length===6" % idR), 'un remplaçant lâché sur la pelouse prend la place du titulaire le plus proche')
+    z1 = await pg.evaluate(Z); c5 = await pg.locator('.tr-moi').nth(4).bounding_box(); await tirer('.tr-moi', 0, c5['x'] + c5['width'] / 2, c5['y'] + 20)
+    verifier(await pg.evaluate(Z) == z1 and ('déjà sur le terrain' in ' '.join(await pg.locator('.tr-info').all_inner_texts()) or await pg.evaluate("moiT().brassard") != bras0), 'deux titulaires : rien ne bouge et le jeu dit pourquoi')
+    idS = await pg.evaluate("+document.querySelectorAll('.tr-moi')[2].dataset.id"); nb = await pg.evaluate("zonesMini(moiT()).banc.length"); k = await pg.locator('.tr-br').bounding_box()
+    await tirer('.tr-moi', 2, k['x'] + k['width'] - 4, k['y'] + k['height'] / 2)
+    verifier(await pg.evaluate("zonesMini(moiT()).banc.some(p=>p.id===%d)" % idS), 'un titulaire lâché sur le banc y va (%d remplaçants avant)' % nb)
+    await pg.evaluate("(L=>{L.forEach(x=>{const p=moiT().joueurs.find(q=>q.id===x[0]);p.titulaire=x[1];p.auBanc=x[2];p.reserve=x[3]});mcSel=null;compoMsg='';tUI.msg=null;rendre()})(%s)" % photo.replace('null', 'undefined')); await pg.wait_for_timeout(250)
     # glisser un remplaçant sur un titulaire
     a = await pg.locator('.tr-banc .tr-g[data-id="%d"] .tr-rond' % idT).bounding_box(); c = await pg.locator('.tr-moi[data-id="%d"] .tr-rond' % idB).bounding_box()
     await pg.mouse.move(a['x'] + 20, a['y'] + 20); await pg.mouse.down(); await pg.mouse.move(a['x'] + 30, a['y'] - 30, steps=4); await pg.mouse.move(c['x'] + 24, c['y'] + 24, steps=8); await pg.wait_for_timeout(100)
