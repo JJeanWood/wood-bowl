@@ -36,14 +36,16 @@ const trPrenom=p=>esc(p.nom.split(' ')[0]);
 function trPlacesAdv(n){return Array.from({length:n},(x,i)=>({x:n===1?50:8.5+83*i/(n-1),y:n>4?(i%2?24.5:20.5):22}))}
 function trPlacesMoi(n){const a=Math.ceil(n/2),b=n-a,out=[];
   const rang=(k,y,large)=>{for(let i=0;i<k;i++)out.push({x:k===1?50:50-large/2+large*i/(k-1),y})};
-  if(n<=3)rang(n,77,68);else{rang(a,68,a>=4?80:68);rang(b,87,b>=4?80:b===2?40:46)}
+  if(n<=3)rang(n,77,72);else{rang(a,67.5,a>=4?82:76);rang(b,87.5,b>=4?82:b===2?46:52)} /* 27/12 : un peu plus écartés, les flèches entre voisins respirent */
   return out}
 /* mes titulaires sur le terrain : coureurs et passeurs devant, cogneurs et piliers derrière */
 const TR_ORDRE=['Coureur','Passeur','Cogneur','Pilier'];
 function trMesTit(moi){return zonesMini(moi).jeu.sort((a,b)=>TR_ORDRE.indexOf(a.poste)-TR_ORDRE.indexOf(b.poste))}
+/* 27/12 : le protégé porte un petit bouclier (couleur de « Protéger ») */
+const TR_BOUCLIER='<svg class="tr-bouclier" viewBox="0 0 20 22" width="20" height="22" aria-hidden="true"><path d="M10 1.2 18.4 4v6.6c0 5-3.6 8.3-8.4 10.2C5.2 18.9 1.6 15.6 1.6 10.6V4z"/><path class="c" d="M5.4 8.2 10 12.4l4.6-4.2"/></svg>';
 function trJoueurMoi(p,pos,B,etq,F,rp){const fo=Math.round(p.forme),sel=mcSel&&mcSel.id===p.id,auto=!p.titulaire;F=F||{};
   return'<button class="tr-g tr-moi fo-'+trFo(p)+(sel?' sel':'')+(auto?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+(F.cl||'')+'" data-act="'+(F.mode?'flMoi':'trJ')+'" data-id="'+p.id+'" data-z="jeu"'+(F.mode?' aria-pressed="'+!!F.src+'"':'')+' style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', forme '+fo+(auto?', '+esc(rp||'entre d\'office'):'')+(F.dit?', '+esc(F.dit):'')+'">'
-    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':auto?'<span class="tr-l remp">'+esc(rp||'entre d\'office')+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
+    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+(/\bgarde\b/.test(F.cl||'')?TR_BOUCLIER:'')+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':auto?'<span class="tr-l remp">'+esc(rp||'entre d\'office')+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
 function trJoueurAdv(p,pos,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-adv'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+'</span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
@@ -107,7 +109,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
   h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
     +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+rang+(rang===1?'er':'e')+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
-    +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg>'
+    +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
     +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
     +FLE.boutons
@@ -301,22 +303,47 @@ function flBords(svg,de,vers,dec){const o=svg.getBoundingClientRect(),ra=de.quer
   return{x1:ax+ux*deb,y1:ay+uy*deb,x2:ax+ux*fin,y2:ay+uy*fin,ux,uy}}
 function flTrace(B){const L=11,l=5.5,bx=B.x2-B.ux*L,by=B.y2-B.uy*L,f=v=>v.toFixed(1);
   return{ligne:'M'+f(B.x1)+' '+f(B.y1)+'L'+f(B.x2-B.ux*(L-2))+' '+f(B.y2-B.uy*(L-2)),pointe:'M'+f(B.x2)+' '+f(B.y2)+'L'+f(bx-B.uy*l)+' '+f(by+B.ux*l)+'L'+f(bx+B.uy*l)+' '+f(by-B.ux*l)+'Z'}}
-function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.querySelector('.tr-fil'),g=svg&&svg.querySelector('.fl-g');if(!g)return;
-  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]'),L=tUI.liens||[];let h='';
-  L.forEach((x,i)=>{const a=T.querySelector('.tr-moi[data-id="'+x.de+'"]'),b=rond(x.vers);if(!a||!b)return;
+/* 27/12 (Juju : « les flèches pour protéger des joueurs juste à côté, on ne les voit pas, elles sont trop petites ») : ENTRE VOISINS, UN ARC.
+   Quand les deux ronds sont proches (moins de FL_COURT px de trait), ou qu'un coéquipier se trouve sur le chemin, la flèche sort du rond de départ en oblique,
+   passe par-dessus et retombe sur le rond d'arrivée. Elle est dessinée AU-DESSUS des portraits (second calque, .tr-fil.haut). Plusieurs arcs possibles (de part et
+   d'autre, trois hauteurs) : on garde celui qui cache le moins de monde et croise le moins les autres. */
+const FL_COURT=74,FL_ARCS=[[52,.42],[70,.62],[88,.86]];
+const flCentre=(svg,e)=>{const o=svg.getBoundingClientRect(),r=e.querySelector('.tr-rond').getBoundingClientRect();return{x:r.left+r.width/2-o.left,y:r.top+r.height/2-o.top,r:r.width/2}};
+function flEstProche(svg,a,b){const T=svg.closest('.tr-terrain'),A=flCentre(svg,a),B=flCentre(svg,b),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;if(d-A.r-B.r<FL_COURT)return true;
+  return[...T.querySelectorAll('.tr-moi')].some(e=>{if(e===a||e===b)return false;const C=flCentre(svg,e),t=((C.x-A.x)*dx+(C.y-A.y)*dy)/d;return t>0&&t<d&&Math.abs((C.x-A.x)*dy-(C.y-A.y)*dx)/d<C.r-2})}
+const flBez=(P,t)=>{const u=1-t,k=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];return[0,1].map(i=>k.reduce((s,q,j)=>s+q*P[j][i],0))};
+function flArc(svg,a,b,pris){const o=svg.getBoundingClientRect(),A=flCentre(svg,a),B=flCentre(svg,b),d=Math.hypot(B.x-A.x,B.y-A.y)||1,an=Math.atan2(B.y-A.y,B.x-A.x),T=svg.closest('.tr-terrain');
+  const ronds=[...T.querySelectorAll('.tr-moi')].map(e=>Object.assign(flCentre(svg,e),{moi:e===a||e===b})),boites=[...T.querySelectorAll('.tr-moi .tr-l,.tr-verdict,.fl-m,.tr-plan')].map(e=>{const r=e.getBoundingClientRect();return[r.left-o.left-2,r.top-o.top-2,r.right-o.left+2,r.bottom-o.top+2]});
+  let mieux=null;FL_ARCS.forEach(([deg,k],n)=>[1,-1].forEach(c=>{const th=deg*Math.PI/180*c,p=(M,ang,l)=>[M.x+Math.cos(ang)*l,M.y+Math.sin(ang)*l],q=k*Math.min(d,130);
+    const P=[p(A,an+th,A.r+2),p(A,an+th,A.r+2+q),p(B,an+Math.PI-th,B.r+4+q),p(B,an+Math.PI-th,B.r+4)],pts=[];let cout=n*2.2;
+    for(let i=0;i<=16;i++){const m=flBez(P,i/16);pts.push(m);if(m[0]<5||m[1]<5||m[0]>o.width-5||m[1]>o.height-5)cout+=8;
+      ronds.forEach(R=>{if(Math.hypot(m[0]-R.x,m[1]-R.y)<R.r+(R.moi?-1:3))cout+=R.moi?1.5:3});boites.forEach(z=>{if(m[0]>z[0]&&m[0]<z[2]&&m[1]>z[1]&&m[1]<z[3])cout+=1.6});
+      pris.forEach(L=>L.forEach(z=>{if(Math.hypot(m[0]-z[0],m[1]-z[1])<9)cout+=.9}))}
+    if(!mieux||cout<mieux.cout)mieux={cout,P,pts}}));
+  pris.push(mieux.pts);const P=mieux.P,f=v=>v.toFixed(1),L=13,l=7,E=P[3],ux0=E[0]-P[2][0],uy0=E[1]-P[2][1],m=Math.hypot(ux0,uy0)||1,ux=ux0/m,uy=uy0/m,bx=E[0]-ux*L,by=E[1]-uy*L;
+  return{arc:true,ligne:'M'+f(P[0][0])+' '+f(P[0][1])+'C'+f(P[1][0])+' '+f(P[1][1])+' '+f(P[2][0])+' '+f(P[2][1])+' '+f(E[0]-ux*(L-2))+' '+f(E[1]-uy*(L-2)),
+    pointe:'M'+f(E[0])+' '+f(E[1])+'L'+f(bx-uy*l)+' '+f(by+ux*l)+'L'+f(bx+uy*l)+' '+f(by-ux*l)+'Z'}}
+const flTraits=P=>'<path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/>';
+function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.querySelector('.tr-fil:not(.haut)'),g=svg&&svg.querySelector('.fl-g'),g2=T&&T.querySelector('.tr-fil.haut .fl-g');if(!g)return;
+  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]'),L=tUI.liens||[],pris=[];let h='',h2='';
+  /* les traits droits d'abord : les arcs les évitent */
+  const paire=x=>[T.querySelector('.tr-moi[data-id="'+x.de+'"]'),rond(x.vers)],court=x=>{const[a,b]=paire(x);return!!(x.t==='garde'&&g2&&a&&b&&flEstProche(svg,a,b))};
+  L.slice().sort((x,y)=>court(x)-court(y)).forEach(x=>{const a=T.querySelector('.tr-moi[data-id="'+x.de+'"]'),b=rond(x.vers);if(!a||!b)return;
     /* deux flèches entre les deux mêmes joueurs (il le vise ET le marque) : côte à côte */
     const memes=L.filter(y=>(y.de===x.de&&y.vers===x.vers)||(y.de===x.vers&&y.vers===x.de)),k=memes.indexOf(x),dec=(k-(memes.length-1)/2)*9*(x.de<x.vers?1:-1);
-    const P=flTrace(flBords(svg,a,b,dec));
-    h+='<g class="fl-l fl-'+x.t+(x.auto?' auto':'')+'" data-t="'+x.t+'" data-de="'+x.de+'" data-vers="'+x.vers+'"><path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/></g>'});
-  g.innerHTML=h}
+    const arc=x.t==='garde'&&g2&&flEstProche(svg,a,b),Bd=arc?null:flBords(svg,a,b,dec),P=arc?flArc(svg,a,b,pris):flTrace(Bd);
+    if(Bd&&x.t==='garde')pris.push(Array.from({length:9},(z,i)=>[Bd.x1+(Bd.x2-Bd.x1)*i/8,Bd.y1+(Bd.y2-Bd.y1)*i/8]));
+    const t='<g class="fl-l fl-'+x.t+(x.auto?' auto':'')+(arc?' arc':'')+'" data-t="'+x.t+'" data-de="'+x.de+'" data-vers="'+x.vers+'">'+flTraits(P)+'</g>';if(x.t==='garde'&&g2)h2+=t;else h+=t});
+  g.innerHTML=h;if(g2)g2.innerHTML=h2}
 /* ----- glisser : en mode flèche, poser le doigt sur un titulaire et tirer jusqu'à la cible (hors mode : l'échange banc / titulaire de la mini-composition) ----- */
 let flDrag=null;
 const flCible=(x,y,d)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest(d.mode==='garde'?'.tr-terrain .tr-moi[data-id]':'.tr-terrain .tr-adv[data-id],.tr-terrain .tr-rb[data-id]'):null;return c&&c!==d.el?c:null};
-function flVif(d,x,y,c){const svg=document.querySelector('.tr-terrain .tr-fil');if(!svg)return;let g=svg.querySelector('.fl-vif');
+function flVif(d,x,y,c){const svg=document.querySelector('.tr-terrain .tr-fil'+(d.mode==='garde'?'.haut':''));if(!svg)return;let g=svg.querySelector('.fl-vif');
   if(!g){g=document.createElementNS(FL_NS,'g');g.setAttribute('class','fl-l fl-vif fl-'+d.mode);svg.appendChild(g)}
+  if(c&&d.mode==='garde'&&flEstProche(svg,d.el,c)){g.innerHTML=flTraits(flArc(svg,d.el,c,[]));return}
   let B;if(c)B=flBords(svg,d.el,c,0);else{const o=svg.getBoundingClientRect(),r=d.el.querySelector('.tr-rond').getBoundingClientRect(),ax=r.left+r.width/2-o.left,ay=r.top+r.height/2-o.top,bx=x-o.left,by=y-o.top,dd=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/dd,uy=(by-ay)/dd,deb=Math.min(r.width/2+3,dd);
     B={x1:ax+ux*deb,y1:ay+uy*deb,x2:bx,y2:by,ux,uy}}
-  const P=flTrace(B);g.innerHTML='<path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/>'}
+  g.innerHTML=flTraits(flTrace(B))}
 /* cet écouteur passe APRÈS celui de la mini-composition (jeu-match.js, chargé avant) : en mode flèche, il lui reprend le geste */
 document.addEventListener('pointerdown',ev=>{const mode=flMode();if(!mode||!ev.target.closest)return;
   if(ev.target.closest('.tr-terrain .tr-g,.tr-banc .tr-g'))mcDrag=null;
