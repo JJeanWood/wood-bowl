@@ -316,6 +316,8 @@ document.addEventListener('pointerup',flFinGlisse);document.addEventListener('po
    Le chiffre : attenteEntr du moteur (sans tirage) ; à la taverne : la forme et ce qu'il va récupérer (apercuEntr). */
 const ATELIERS=[['f','La salle','Force'],['v','La piste','Vitesse'],['t','Les cibles','Adresse'],['sp','L’atelier','Spécialité']];
 const AT_NOTE={f:'la Force',v:'la Vitesse',t:'l\'Adresse',sp:'la Spécialité'};
+/* 26/12 (Juju, maquette n° 109) : les ateliers en CARTES (bloc « LES ATELIERS EN CARTES », en fin de fichier). À false : les jetons du 25/12, intacts. */
+const ATELIERS_CARTES=true;
 let atSel=null,atDrag=null;
 const ateliersActifs=()=>ENTR_ATELIERS; /* 25/12 (Juju) : la visite guidée montre elle aussi les ateliers */
 /* le gain attendu cette semaine : même calcul que entrainer() (préparateur, terrain d'entraînement, adjoint, protégé), sans la part de hasard */
@@ -350,7 +352,7 @@ function atJeton(moi,p,k,o){o=o||{};const fo=Math.round(p.forme),sel=atSel===p.i
     l2='<span class="at-n"><b>'+Math.round(p[k]||0)+'</b>'+(gn?' <i'+(gn.max?' class="max"':'')+'>'+gn.t+'</i>':'')+'</span>'+(redir&&ENTR[redir]&&redir!==k?'<small class="at-re">→ '+(redir==='repos'?'repos':ENTR_LONG[redir])+'</small>':'');
     dit=ENTR_LONG[k]+' '+Math.round(p[k]||0)+(gn?(gn.max?', au maximum'+(redir&&redir!==k?' : '+(p.sexe==='f'?'elle':'il')+' travaille '+(redir==='repos'?'au repos':AT_NOTE[redir]):''):', gain attendu '+gn.t):'')+', forme '+fo}
   return'<button class="at-j fo-'+trFo(p)+(sel?' sel':'')+(b?' bloque':'')+'" data-act="atJ" data-id="'+p.id+'" aria-pressed="'+sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+' : '+esc(dit)+'"><span class="at-p"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b>'+l2+'</button>'}
-function ongletAteliers(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
+function ongletAteliers(m){if(ATELIERS_CARTES)return ongletAteliersCartes(m);const moi=moiT(),g=G(S,moi),L=atListe(moi);
   if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
   const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});
   const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null;
@@ -397,10 +399,83 @@ function atFinGlisse(ev){const d=atDrag;if(!d||ev.pointerId!==d.pid)return;atDra
   else if(d.g&&d.r0){d.g.style.transition='transform .18s ease-out';d.g.style.transform='translate('+d.r0.left+'px,'+d.r0.top+'px) scale(1)';setTimeout(fin,190)}else fin()} /* lâché ailleurs : il retourne à sa place */
 document.addEventListener('pointerup',atFinGlisse);document.addEventListener('pointercancel',atFinGlisse);
 /* après l'affichage : les quatre ateliers prennent la place qui reste au-dessus de la barre du bas (un écran, sans défiler) */
-function atAjuster(){const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
+function atAjuster(){if(ATELIERS_CARTES)return atAjusterCartes();const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
   const pb=b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2:70;app.style.setProperty('--at-pb',pb+'px');
   const A=g.closest('.ateliers'),mes=()=>{let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}return Math.floor(window.innerHeight-pb-y)};
   g.style.height='';A.classList.remove('serre');let libre=mes();
   if(libre<0){A.classList.add('serre');libre=mes()} /* la page déborde : les ateliers de 4 à 6 joueurs passent aux petits jetons */
   if(libre>3)g.style.height=Math.min(440,g.offsetHeight+libre-1)+'px'} /* un pixel de marge : les hauteurs lues sont arrondies */
 try{window.addEventListener('resize',()=>{try{atAjuster()}catch(e){}},{passive:true})}catch(e){}
+
+/* ================= 26/12 (Juju, maquette n° 109 « Les cartes, un joueur pris ») : LES ATELIERS EN CARTES — LABO SEULEMENT =================
+   Juju : « on n'a pas les stats de chaque joueur, donc on ne sait pas quelle stat on veut lui faire augmenter ».
+   Mêmes données, mêmes gestes, mêmes actions que les jetons (atJ, atDepot, atPose, atMettre, atFiger, p.entr, g.entrProt) : seul l'habillage change.
+   Quatre BANDES l'une sous l'autre (une bande vide reste basse), puis la taverne, l'encart et les deux boutons. Chaque joueur est une petite CARTE :
+   portrait (anneau de forme 65 / 55), prénom, ses QUATRE notes en grille 2 × 2 (Force, Vitesse / Adresse, Spécialité, chacune de la couleur de son atelier),
+   celle qu'il travaille en pastille pleine, et le gain attendu (atGain) en haut à droite. À la taverne : aucune pastille pleine, la forme et la récupération.
+   Un joueur PRIS (touché, ou pendant le glisser) : chaque bande dit en jaune « Prénom ici : note, gain » (atIci, rien n'est tiré ni changé), avec « conseillé »
+   là où Barnabus le mettrait (entrConseille). Un écran sans défiler : atAjusterCartes serre les cartes d'un cran tant que la page déborde
+   (0 : la maquette ; 1 : plus petite ; 2 : portrait à gauche des notes ; 3 : une seule rangée par bande, qui défile de côté). */
+const AT_Q=['f','v','t','sp'];
+/* ce que le joueur pris trouverait dans chaque lieu, cette semaine */
+function atIci(moi,p){const o={};if(atBloque(p))return o;const pre=trPrenom(p),cons=entrConseille(p);
+  AT_Q.forEach(k=>{const g=atGain(moi,p,k,false);o[k]=pre+' ici : '+Math.round(p[k]||0)+(g?', '+g.t:'')+(cons===k?' · conseillé':'')});
+  const fo=Math.round(p.forme);let f2=fo;try{f2=Math.round(apercuEntr(moi,p,'repos').forme)}catch(e){}
+  o.repos=pre+' ici : forme '+fo+', puis '+f2+' au match'+(cons==='repos'?' · conseillé':'');return o}
+/* la carte d'un joueur dans le lieu k (f, v, t, sp, repos) ; o.prot : dans l'encart ; o.petit : toujours au format serré */
+function atCarte(moi,p,k,o){o=o||{};const fo=Math.round(p.forme),sel=atSel===p.id,b=atBloque(p),tr=!b&&k!=='repos'?k:null;let haut='',l2='',bas='',dit='';
+  const N=AT_Q.map(q=>Math.round(p[q]||0)),notes=AT_Q.map((q,i)=>ENTR_LONG[q]+' '+N[i]).join(', ');
+  if(b){l2='<span class="at-fo"><u>forme </u><span class="at-n"><b>'+fo+'</b> <i class="so">'+(b==='soins'?'soins':'stage')+'</i></span></span>';dit='forme '+fo+', '+(b==='soins'?'aux soins encore '+pl(p.blesse,'match'):'en stage')}
+  else if(k==='repos'){let r=null;try{r=Math.round(apercuEntr(moi,p,'repos').forme)-fo}catch(e){}l2='<span class="at-fo"><u>forme </u><span class="at-n"><b>'+fo+'</b>'+(r>0?' <i>+'+r+'</i>':'')+'</span></span>';dit='au repos, forme '+fo+(r>0?', +'+r+' d\'ici le match':'')}
+  else{const gn=atGain(moi,p,k,!!o.prot),redir=gn&&gn.max&&(S.enLigue||o.prot)?conseilEntr(p):null;
+    if(gn)haut='<em class="at-g'+(gn.max?' max':gn.t.length>2?' lg':'')+'">'+gn.t+'</em>';
+    if(redir&&ENTR[redir]&&redir!==k)bas='<small class="at-re">→ '+(redir==='repos'?'repos':ENTR_LONG[redir])+'</small>';
+    dit='travaille '+AT_NOTE[k]+(gn?(gn.max?', au maximum'+(redir&&redir!==k?' : '+(p.sexe==='f'?'elle':'il')+' travaille '+(redir==='repos'?'au repos':AT_NOTE[redir]):''):', gain attendu '+gn.t):'')+', forme '+fo}
+  return'<button class="at-j at-k fo-'+trFo(p)+(o.petit?' k2':'')+(sel?' sel':'')+(b?' bloque':'')+'" data-act="atJ" data-id="'+p.id+'" aria-pressed="'+sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+' : '+esc(dit)+'. '+esc(notes)+'"><span class="at-p"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b>'+l2
+    +'<span class="at-q">'+AT_Q.map((q,i)=>'<i class="q-'+q+(tr===q?' on':'')+'">'+N[i]+'</i>').join('')+'</span>'+haut+bas+'</button>'}
+function ongletAteliersCartes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
+  if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
+  const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});
+  const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
+  const etiq=k=>'<span class="at-ici" data-ici="'+k+'">'+(ici[k]||'')+'</span>';
+  const bande=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k);
+    return'<div class="at at-'+k+(P.length?' occ':'')+(P.length<5?' peu':'')+(ps&&psOu!==k?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+(ps&&ici[k]?'. '+esc(ici[k])+'. Toucher pour y envoyer '+esc(ps.nom):'')+'"><p class="at-ti"><b>'+nom+'</b>'+etiq(k)+'<small>'+quoi+'</small></p>'
+      +(P.length?'<div class="at-c">'+P.map(p=>atCarte(moi,p,k)).join('')+'</div>':'')+'</div>'};
+  const R=L.filter(p=>ou[p.id]==='repos');
+  const taverne='<div class="at at-repos'+(R.length?' occ':'')+(R.length<5?' peu':'')+(ps&&psOu!=='repos'?' cible':'')+'" data-act="atDepot" data-k="repos" data-v="repos" role="button" tabindex="0" aria-label="La taverne : repos, '+pl(R.length,'joueur')+(ps&&ici.repos?'. '+esc(ici.repos):'')+'"><p class="at-ti"><b>La taverne</b><small>Repos</small>'+etiq('repos')+'</p>'
+    +(R.length?'<div class="at-c">'+R.map(p=>atCarte(moi,p,'repos')).join('')+'</div>':'<p class="at-r">'+(m==='repos'?'Tout le monde récupère, cette journée seulement.':'Pas de progrès, mais de la forme pour samedi.')+'</p>')+'</div>';
+  let spec;const cibleP=ps&&psOu!=='prot'&&!atBloque(ps);
+  if(pr){const pj=pr.p,fem=pj.sexe==='f',gn=atGain(moi,pj,pr.k,true),vrai=gn&&gn.max?conseilEntr(pj):pr.k;
+    spec='<div class="at-spec on'+(cibleP?' cible':'')+'" data-act="atDepot" data-k="prot" data-v="prot" role="button" tabindex="0" aria-label="Entraînement spécifique : '+esc(pj.nom)+'">'+atCarte(moi,pj,pr.k,{prot:true,petit:true})
+      +'<div class="at-tx"><p class="at-ti"><b>Entraînement spécifique</b></p><p class="at-r"><b>'+trPrenom(pj)+'</b> '+(atBloque(pj)?'est '+(atBloque(pj)==='soins'?'aux soins':'en stage')+' : '+(fem?'elle':'il')+' reprendra ensuite.':vrai!==pr.k&&ENTR[vrai]&&vrai!=='repos'?'est au maximum en '+ENTR_LONG[pr.k]+' : '+(fem?'elle':'il')+' travaille '+AT_NOTE[vrai]+' à part.':'travaille '+AT_NOTE[pr.k]+' à part : plus de progrès, plus de fatigue.')+'</p></div><button class="at-ch" data-act="entrProtChoix">Changer</button></div>'}
+  else{const dort=m==='repos'&&g.entrProt&&L.find(p=>p.id===g.entrProt.id);
+    spec='<div class="at-spec'+(cibleP?' cible':'')+'" data-act="atDepot" data-k="prot" data-v="prot" role="button" tabindex="0" aria-label="Entraînement spécifique : personne"><div class="at-tx"><p class="at-ti"><b>Entraînement spécifique</b></p><p class="at-r">'+(dort?'<b>'+trPrenom(dort)+'</b> se repose aujourd\'hui avec les autres.':'Un seul joueur, à part : il progresse une fois et demie plus vite, mais se fatigue davantage.')+'</p></div><button class="at-ch" data-act="entrProtChoix">'+(dort?'Changer':'Choisir')+'</button></div>'}
+  const fem=ps&&ps.sexe==='f';
+  const aide=ps?(atBloque(ps)?'<b>'+trPrenom(ps)+'</b> reste à la taverne.':'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : chaque atelier dit en jaune ce qu\''+(fem?'elle':'il')+' y gagnerait. Touchez-'+(fem?'la':'le')+' encore pour voir sa fiche.')
+    :m==='conseil'?'Barnabus a rangé tout le monde. Touchez un joueur pour voir ce qu\'il gagnerait ailleurs.'
+    :m==='repos'?'Tout le monde est à la taverne, pour cette journée seulement.'
+    :m==='prog'?'Votre programme par poste est en place. Glissez un joueur vers un atelier pour le régler à part.'
+    :'Vous réglez l\'entraînement vous-même. Barnabus range tout : il reprend la main.';
+  /* la même aide en une ligne, pour l'écran serré (barre du bas haute) */
+  const court=ps?(atBloque(ps)?'<b>'+trPrenom(ps)+'</b> reste à la taverne.':'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : touchez l\'endroit où l\'envoyer.')
+    :m==='conseil'?'Barnabus a rangé tout le monde.':m==='repos'?'Tout le monde est à la taverne.':m==='prog'?'Votre programme par poste est en place.':'Vous réglez l\'entraînement vous-même.';
+  return'<section class="ateliers cartes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite"><span class="at-long">'+aide+'</span><span class="at-court">'+court+'</span></p><div class="at-grille">'+ATELIERS.map(bande).join('')+'</div>'+taverne+spec
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tout le monde au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+/* pendant le glisser (l'écran n'est pas redessiné) : les mêmes étiquettes jaunes, posées à la prise et retirées au lâcher. Rien d'autre ne change. */
+document.addEventListener('pointermove',ev=>{const d=atDrag;if(!ATELIERS_CARTES||!d||!d.actif||d.ici||ev.pointerId!==d.pid)return;d.ici=true;
+  try{const moi=moiT(),p=atListe(moi).find(x=>x.id===d.id);if(!p)return;const ici=atIci(moi,p);document.querySelectorAll('.ateliers.cartes .at-ici').forEach(e=>{e.textContent=ici[e.dataset.ici]||''})}catch(e){}});
+function atIciFin(){if(!ATELIERS_CARTES||atDrag)return;try{const A=document.querySelector('.ateliers.cartes');if(!A||A.classList.contains('pris'))return;A.querySelectorAll('.at-ici').forEach(e=>{e.textContent=''})}catch(e){}}
+document.addEventListener('pointerup',atIciFin);document.addEventListener('pointercancel',atIciFin);
+/* après l'affichage : tout dans un écran. On part des cartes de la maquette et on les serre d'un cran (les mêmes partout) tant que la page déborde ;
+   la place qui reste va aux bandes occupées. */
+function atAjusterCartes(){const A=document.querySelector('.ateliers.cartes'),g=A&&A.querySelector('.at-grille'),fin=A&&A.querySelector('.at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!A||!g||!fin||!app)return;
+  const pb=b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2:70;app.style.setProperty('--at-pb',pb+'px');
+  const mes=()=>{let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}return Math.floor(window.innerHeight-pb-y)};
+  const K=[...A.querySelectorAll('.at .at-k')],B=[...A.querySelectorAll('.at')];
+  const niv=n=>{A.dataset.n=n;K.forEach(e=>{e.classList.remove('k1','k2');if(n)e.classList.add(n>1?'k2':'k1')});B.forEach(e=>e.classList.toggle('n3',n>2))};
+  g.style.height='';A.classList.remove('serre');let n=0,libre;
+  for(;;){niv(n);libre=mes();if(libre>=0||n>=3)break;n++}
+  if(libre<0){A.classList.add('serre');libre=mes()} /* dernier recours : l'encart se tait */
+  B.forEach(e=>{const c=e.querySelector('.at-c'),t=e.querySelector('.at-ti');if(!t)return;if(n>2&&c&&c.scrollWidth>c.clientWidth+2)t.dataset.plus=pl(c.children.length,'joueur')+' : faites défiler ›';else delete t.dataset.plus}); /* une rangée qui défile le dit, pour que personne ne soit caché */
+  const occ=g.querySelectorAll('.at.occ').length;
+  if(libre>3&&occ)g.style.height=(g.offsetHeight+Math.min(libre-1,occ*56))+'px'} /* un pixel de marge : les hauteurs lues sont arrondies */
