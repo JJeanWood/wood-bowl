@@ -68,9 +68,9 @@ async def ouvrir_page(b, port, ligue=False, largeur=390, hauteur=844):
         await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)
     return pg, erreurs
 
-async def entrer_ligue(pg, journees=2):
+async def entrer_ligue(pg, journees=2, uid='u0'):
     lid = await pg.evaluate("__preparerLigue(%d)" % journees)
-    await pg.evaluate("(id)=>{localStorage.setItem('wb-accueil:'+id,'1');window.__uid='u0';Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,onglet:'ligue'});S=null;ecran='multi';rendre()}", lid)
+    await pg.evaluate("([id,uid])=>{localStorage.setItem('wb-accueil:'+id,'1');window.__uid=uid;Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,onglet:'ligue'});S=null;ecran='multi';rendre()}", [lid, uid])
     await pg.wait_for_timeout(500)
     await pg.locator('[data-l="ouvrir"]').first.click(); await pg.wait_for_timeout(500)
     if not await pg.evaluate("!!(S&&S.enLigue)") and await pg.locator('[data-l="onglet"][data-v="club"]').count():  # 21/12 : la saison lancée, ouvrir la ligue entre déjà dans le club

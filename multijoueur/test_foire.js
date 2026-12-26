@@ -1,13 +1,14 @@
 /* 19/12 : la grande foire de la relève (mercato de rentrée, une fois, ligue déjà commencée). node multijoueur/test_foire.js [fichier de ligue réel] */
 const fs=require('fs');const dir='.';const FICH=process.argv[2]||'/mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json';
 const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn{foireRentree,foireOuverte,completerIntersaison,meilleurs6,FOIRE_K,humains,G,notePoste,appliquerAction,nouvelleSaison,jouerJournee,renouvelerPrives,nouvelleLigue,graine,setR:f=>{R=f},courant,remonterLegendes,vuePour,prixPrive};')();
+  '\nreturn{rangerMouvements,foireRentree,foireOuverte,completerIntersaison,meilleurs6,FOIRE_K,humains,G,notePoste,appliquerAction,nouvelleSaison,jouerJournee,renouvelerPrives,nouvelleLigue,graine,setR:f=>{R=f},courant,remonterLegendes,vuePour,prixPrive};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;process.stdout.write('  ✗ '+m+'\n')}else if(process.env.V)process.stdout.write('  ✓ '+m+'\n')};
 const log=console.log;console.log=()=>{};
 E.setR(E.graine(5));
 /* une ligue neuve : jamais de foire */
 {const L=E.nouvelleLigue({nom:'N',taille:8,reglages:{},clubs:['A','B','C','D'].map((n,i)=>({nom:'FC '+n,pseudo:n,peuple:'humain'}))});L.phase='inter';ok(E.foireRentree(L)===null&&!L.foire,'ligue neuve : pas de foire')}
 if(fs.existsSync(FICH)){const S=JSON.parse(fs.readFileSync(FICH,'utf8')).etat;E.courant(S);E.remonterLegendes&&E.remonterLegendes(S);
+  E.rangerMouvements(S); /* 26/12 : un joueur en double (laissé partir, resté par erreur) est réparé d'abord */
   const notes=S.teams.map(T=>T.joueurs.map(p=>p.f+p.v+p.t).join());
   E.completerIntersaison(S);const H=E.humains(S);const tete=H.slice().sort((a,b)=>E.meilleurs6(b)-E.meilleurs6(a))[0];
   ok(S.foire&&S.foire.s===2,'la foire est posée pour la saison 2');

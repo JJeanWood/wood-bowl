@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg, erreurs = await ouvrir_page(b, port, ligue=True)
         await entrer_ligue(pg, 2)
-        await pg.evaluate("""async()=>{const id=LG.L.id;const x=await __db.etat(id);const S=x.etat;courant(S);S.fini=true;passerIntersaison(S);S.srv.phase='inter';S.srv.etape=null;S.srv.echeance=Date.now()+9e8;
+        await pg.evaluate("""async()=>{const id=LG.L.id;const x=await __db.etat(id);const S=x.etat;courant(S);S.fini=true;passerIntersaison(S);S.srv.phase='inter';S.srv.etape=null;S.srv.echeance=Date.now()+9e8;S.encheres={tour:'inter-'+S.saison};S.marche=[Object.assign(nouveauJoueur(S,'nain',0,{poste:'Cogneur'}),{vuPar:{},plancher:10})];
           await __db.sauverEtat(id,S,x.rev);await __Jeu.publier(__db,id,S);LG.touche=0;LG.signature='';await ligueRecharger(true)}""")
         # 1) par le marché
         await pg.evaluate("vue='marche';rendre()"); await pg.wait_for_timeout(400)
@@ -49,6 +49,17 @@ async def main():
         # 3) le marché montre ce qui est en vente ; la fiche d'un adversaire n'a pas de bouton
         await pg.evaluate("fiche=null;vue='marche';LG.touche=0;LG.signature='';ligueRecharger(false)"); await pg.wait_for_timeout(700)
         verifier('1 en vente' in await pg.locator('.vendre-m').inner_text(), 'le marché rappelle le joueur déjà en vente')
+        # 4) 26/12 : le joueur en vente est renvoyé depuis sa fiche : il n'est plus en vente nulle part (ni chez lui, ni au marché, ni pour les autres)
+        nomv = await pg.evaluate("(id=>S.teams[0].joueurs.find(p=>p.id===id).nom)(%s)" % repr(idv).replace("'", '"'))
+        verifier(nomv in await pg.locator('.lg-vivier').inner_text(), 'avant : son annonce est au marché (%s)' % nomv)
+        await pg.evaluate("id=>{fiche=id;rendre()}", idv); await pg.wait_for_timeout(300)
+        await pg.locator('[data-act="renvoyer"]').click(); await pg.wait_for_timeout(300)
+        await pg.locator('[role="alertdialog"] [data-act="oui"]').click(); await pg.wait_for_timeout(1000)
+        await pg.evaluate("message=null;confirmation=null;fiche=null;vue='marche';LG.touche=0;LG.signature='';ligueRecharger(false)"); await pg.wait_for_timeout(700)
+        verifier('en vente' not in (await pg.locator('.vendre-m').inner_text()).lower().replace('mettre en vente', '') and nomv not in await pg.locator('.lg-vivier').inner_text(), 'renvoyé : plus en vente chez lui, plus d\'annonce au marché')
+        reste = await pg.evaluate("(async(id)=>{const x=await __db.etat(LG.L.id);return[x.etat.marche.some(p=>p.id===id),x.etat.teams.some(T=>T.joueurs.some(p=>p.id===id))]})(%s)" % repr(idv).replace("'", '"'))
+        verifier(reste == [False, False], 'le serveur non plus ne le garde pas (%s)' % reste)
+        if CAP: await pg.screenshot(path=os.path.join(CAP, 'vente_4_renvoye.png'))
         verifier(not erreurs, 'aucune erreur dans la page %s' % erreurs[:2])
         await b.close()
     print('ÉCHEC : %d problème(s)' % len(ko) if ko else 'Tout est bon : la vente se trouve au marché et sur la fiche.')

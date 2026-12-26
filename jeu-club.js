@@ -157,7 +157,7 @@ function vueClub(){
   if(sous.club==='options')h+='<section class="bloc"><h2>Partie</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="titre">Écran titre</button><button class="discret" data-act="exporter" data-v="'+partieId+'">Exporter ce club</button><button class="discret danger" data-act="suppr" data-v="'+partieId+'">Supprimer ce club</button></div><p class="note">Votre club est sauvegardé automatiquement sur cet appareil, à chaque action. L\'écran titre permet de changer d\'équipe ou d\'en fonder une nouvelle.</p></div></section>';
   return h;
 }
-function formeClub(T){const H=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-4);
+function formeClub(T){const H=histMoi(S).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-4);
   return H.map(h=>{const a=h.d===T.id?h.sc[0]:h.sc[1],b=h.d===T.id?h.sc[1]:h.sc[0];const k=a>b?'v':a<b?'d':'n';return'<i class="f-'+k+'" title="'+(k==='v'?'Victoire':k==='d'?'Défaite':'Nul')+' '+a+'–'+b+'"></i>'}).join('')}
 /* LABO : un petit blason par club (couleur du club, motif tiré de son nom, initiale) */
 function blason(T,t){t=t||18;const c=T.couleur||'#888',n=(T.court||T.nom||'?').replace(/^(Les|La|Le|L')\s*/i,'');let h=0;for(const ch of (T.nom||n))h=(h*31+ch.charCodeAt(0))>>>0;const m=h%4;

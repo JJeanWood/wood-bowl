@@ -4013,7 +4013,7 @@ function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[
   R.regle6=S.saison;reveilKrom(S)}
 /* la mise à jour passe pendant l'intersaison, après une remise à l'ancienne (le Casque seul, au premier) : on donne les pièces des autres titres,
    et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
-function completerIntersaison(S){if(S&&S.teams&&typeof foireRentree==='function')try{foireRentree(S)}catch(e){} /* 19/12 : la grande foire de la relève (une fois, ligue déjà commencée) */
+function completerIntersaison(S){rangerMouvements(S); /* 26/12 */ if(S&&S.teams&&typeof foireRentree==='function')try{foireRentree(S)}catch(e){} /* 19/12 : la grande foire de la relève (une fois, ligue déjà commencée) */
   /* 22/12 (Juju) : une ligue entrée en intersaison AVANT la mise à jour n'a pas eu sa draft des espoirs : on l'ouvre (une fois) */
   if(S&&S.teams&&S.multi&&S.phase==='inter'&&S.classFinal&&!S.draftE&&S.espoirsRattr!==S.saison){try{creerDraftEspoirs(S);if(S.draftE)S.espoirsRattr=S.saison}catch(e){}}
   if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
@@ -4961,8 +4961,22 @@ function jokersCuillere(S,moi){const el=echelleLigue(S),cible=el?el+ECHELLE_K.jo
     if(typeof assurerCarriere==='function')assurerCarriere(p);const prime=Math.max(5,Math.round(valeur(p)*.5));
     out.push({k:'joker',p,prime,texte:'Cuillère de bois : '+p.nom+' ('+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste) accepte de vous rejoindre à moitié prix. Un seul des trois joueurs proposés.'})});
   return out}
+/* 26/12 (Juju : « un joueur mis aux enchères, puis laissé partir, est toujours en vente ») : LES MOUVEMENTS D'UN JOUEUR.
+   Un joueur parti (renvoyé, laissé partir, échangé, retraité…) n'est plus en vente : son annonce quitte le marché commun, sa marque aussi.
+   Réparation (ligue) : avant ce correctif, « le laisser partir » à l'intersaison ne le retirait pas de l'effectif (au serveur, la copie de la demande n'est pas
+   le joueur lui-même) : il se retrouvait à la fois chez son ancien club et chez le club de l'ordinateur. Il reste chez ce dernier : l'indemnité a été versée. */
+function rangerMouvements(S){if(!S||!Array.isArray(S.teams))return;const vrai=p=>p&&!p.mort&&!p.pret&&!p.temp&&!p.mercenaire;
+  if(S.multi)S.teams.forEach(X=>{if(estH(X))return;X.joueurs.slice().forEach(q=>{if(!vrai(q))return;const T=S.teams.find(t=>estH(t)&&t.joueurs.some(p=>vrai(p)&&p.id===q.id&&p.nom===q.nom));if(!T)return;
+    const I=T.gest&&T.gest.inter,cede=!!(I&&(I.journal||[]).some(t=>String(t).startsWith(q.nom+' part chez ')));
+    if(cede){T.joueurs=T.joueurs.filter(p=>p.id!==q.id);T.liste=(T.liste||[]).filter(k=>k!==q.id)}
+    else X.joueurs=X.joueurs.filter(p=>p!==q)})}); /* passé depuis chez un autre ami (échange) : c'est lui qui le garde */
+  S.teams.forEach(T=>{if(!estH(T))T.joueurs.forEach(p=>{delete p.enVente;delete p.offreV})});
+  if(Array.isArray(S.marche))S.marche=S.marche.filter(x=>{if(!x||!x.vente)return true;const V=S.teams[x.vente.club];return!!V&&V.joueurs.some(p=>p.id===x.id&&p.enVente&&!p.mort)})}
 function reponseArrivee(S,idx,oui,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter,a=I.arrivees[idx];if(!a)return null;
+  /* 26/12 : après un aller-retour par la sauvegarde, a.p n'est qu'une copie : on reprend le vrai joueur, dans son club */
+  if(a.k==='depart'){const p=moi.joueurs.find(x=>x.id===a.p.id&&!x.mort);if(!p){I.arrivees.splice(idx,1);return a.p.nom+' a déjà quitté le club.'}a.p=p;if(oui){delete p.enVente;delete p.offreV}}
+  else if(a.k==='migrant'){const V=S.teams[a.de],p=V&&V.joueurs.find(x=>x.id===a.p.id&&!x.mort);if(p)a.p=p}
   if(a.k==='depart'){
     I.arrivees.splice(idx,1);
     if(oui&&!clubsIA(S).length){/* ligue sans club de l'ordinateur : le joueur quitte la ligue */moi.joueurs=moi.joueurs.filter(x=>x!==a.p);moi.or+=a.indem;I.journal.push(a.p.nom+' quitte la ligue (+'+a.indem+' po)');return a.p.nom+' part tenter sa chance ailleurs. Vous touchez '+a.indem+' po.'}

@@ -556,7 +556,7 @@ function vueEchangesAmis(moi){const E=LG.L.etat,P=mesEch(),T=E.teams||[];LG.ech=
 function vueMercato(){
   const L=LG.L,E=L.etat,moi=monEquipe();if(!moi)return'';
   const lot=(LG.vue&&LG.vue.marche)||[],ouvert=!!(E.encheres&&E.encheres.tour)&&lot.length>0;
-  const nb=Object.keys(LG.mises).length,total=Object.values(LG.mises).reduce((s,x)=>s+x,0);
+  const mv=lot.filter(p=>LG.mises[p.id]!==undefined),nb=mv.length,total=mv.reduce((s,p)=>s+LG.mises[p.id],0); /* 26/12 : une mise sur un joueur retiré du marché ne compte plus */
   const priv=(moi.gest&&moi.gest.marcheP)||[];
   const nEch=mesEch().filter(e=>e.vers===moi.id).length;
   /* 25/12 (simplification, Juju) : trois portes seulement : Le mercato (marché commun, grand mercato, ventes, échanges entre amis), Le chineur (offres privées, foire de la relève comprise), Les espoirs (draft d'intersaison) */
@@ -602,7 +602,7 @@ function construireSolo(){
   E.calendrier=(E.calendrier||[]).map(j=>j.map(m=>m.map(perm)));
   E.histCal=(E.hist||[]).map(h=>({s:h.s,j:h.j,d:perm(h.d),e:perm(h.e),sc:h.sc})); /* les scores de toutes les journées, dans la numérotation de mon écran */
   if(typeof amicalAVenir==='function'&&amicalAVenir(Object.assign({},E,{enLigue:true}))&&E.calendrier.length)E.amicalCal=E.calendrier[E.calendrier.length-1].map(m=>m.slice()); /* l'adversaire de l'amical, sans toucher au vrai calendrier */
-  if(E.classFinal)E.classFinal=E.classFinal.map(perm);
+  if(E.classFinal)E.classFinal=E.classFinal.map(x=>x&&typeof x==='object'?Object.assign({},x,{id:perm(x.id)}):perm(x)); /* 26/12 (Juju) : les lignes du classement final sont des objets : leurs numéros n'étaient pas traduits (les pièces de Krom du club n° 0 s'affichaient sur la ligne de chaque ami) */
   if(LG.vue&&LG.vue.maPrime!=null)(E.primes||[]).forEach(x=>{if(x.cible===LG.vue.maPrime)x.par=0}); /* 24/12 : ma prime (avis de recherche) vient de ma vue : la copie publique ne dit pas qui l'a posée */
   if(E.draftE){E.draftE.ordre=(E.draftE.ordre||[]).map(perm);(E.draftE.faits||[]).forEach(f=>{f.club=perm(f.club)});E.draftE.listes={};if(LG.vue&&LG.vue.voeuE!==undefined)E.draftE.monVoeu=LG.vue.voeuE;if(E.draftE.monVoeu)E.draftE.listes[0]=E.draftE.monVoeu} /* 18/12 : la draft des espoirs, dans ma numérotation */
   if(E.bonnet&&E.bonnet.club!=null)E.bonnet=Object.assign({},E.bonnet,{club:perm(E.bonnet.club)}); /* LABO 10/10 (t2) : le bonnet d'âne au classement de Mon club */

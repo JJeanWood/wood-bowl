@@ -556,7 +556,7 @@ function appliquerAction(S,T,a){
       executerEchange(S,a.cible,donne,po,T);return ok(r.msg)}
   }
   return ko('Action inconnue.');
-  }finally{if(T&&estH(T)&&(!S.fini||S.phase==='inter'))rangerAttente(S,T)} /* 19/12 : aussi à l'intersaison (S.fini y reste vrai) */
+  }finally{rangerMouvements(S); /* 26/12 : un joueur parti n'est plus en vente */ if(T&&estH(T)&&(!S.fini||S.phase==='inter'))rangerAttente(S,T)} /* 19/12 : aussi à l'intersaison (S.fini y reste vrai) */
 }
 
 /* ---------- Échange entre deux amis ---------- */
@@ -578,12 +578,13 @@ function appliquerEchange(S,e,essai){
   if(essai)return null; /* 18/12 : simple vérification (proposition d'échange) */
   courant(S);
   A.joueurs=A.joueurs.filter(p=>!dA.includes(p)).concat(dB);B.joueurs=B.joueurs.filter(p=>!dB.includes(p)).concat(dA);
-  dA.concat(dB).forEach(p=>{p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
+  dA.concat(dB).forEach(p=>{delete p.enVente;delete p.offreV; /* 26/12 : son nouveau club ne l'a pas mis en vente */ p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
   A.or+=poB-poA;B.or+=poA-poB;
   [A,B].forEach(T=>{T.liste=(T.liste||[]).filter(id=>T.joueurs.some(p=>p.id===id));const c=G(S,T).choix;if(c.ordres)c.ordres={};choisirTitulairesSiVide(T)});
   dB.forEach(p=>varierTetes(A,p));dA.forEach(p=>varierTetes(B,p));
   (S.echanges||(S.echanges=[])).push({saison:S.saison,jour:S.jour,de:A.id,vers:B.id,donne:dA.map(p=>p.nom),recoit:dB.map(p=>p.nom),po:poA-poB});
   if(S.echanges.length>30)S.echanges.shift();
+  rangerMouvements(S); /* 26/12 : son annonce quitte le marché */
   return null;
 }
 
@@ -621,7 +622,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - les intentions de l'ordinateur, la gestion, la composition et l'entraînement des autres clubs humains sont retirés ;
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
-  const V=JSON.parse(JSON.stringify(S));
+  const V=JSON.parse(JSON.stringify(S));rangerMouvements(V); /* 26/12 : l'écran ne montre jamais l'annonce d'un joueur parti */
   if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerNeutre==='function')migrerNeutre(V);if(typeof migrerXpPlan==='function')migrerXpPlan(V);if(typeof migrerPm==='function')migrerPm(V);if(typeof migrerCapitaine==='function')migrerCapitaine(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};

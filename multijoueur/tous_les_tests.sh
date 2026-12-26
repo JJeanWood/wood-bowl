@@ -6,7 +6,7 @@ ok=0;ko=0;liste=""
 LOGD=/tmp/wb_tests_$(basename "$PWD");mkdir -p "$LOGD" # 19/12 : un dossier de journaux par copie de travail (plusieurs suites peuvent tourner en même temps)
 run(){ local nom="$1";shift; local t0=$(date +%s); if "$@" > $LOGD/test_$nom.log 2>&1; then ok=$((ok+1)); echo "OK  $nom ($(( $(date +%s)-t0 )) s)"; else ko=$((ko+1)); liste="$liste $nom"; echo "ÉCHEC $nom ($(( $(date +%s)-t0 )) s) : voir $LOGD/test_$nom.log"; tail -5 $LOGD/test_$nom.log; fi }
 # tests de la MAJ inter saison 1-2 (un par nouveauté)
-MAJ="decoupage virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat gazette_sens pronostic"
+MAJ="decoupage mouvements virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat gazette_sens pronostic"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
 run espoirs_rattrapage node multijoueur/test_espoirs_rattrapage.js "$F" # 22/12
@@ -17,6 +17,7 @@ run styles python3 multijoueur/test_styles.py .
 run nouveautes python3 multijoueur/test_nouveautes.py . # 21/12 (lisibilité) : une nouveauté par match
 run bienvenue python3 multijoueur/test_bienvenue.py . # 23/12 : la bienvenue du solo (4 cartes avant le premier geste guidé)
 run cadres_tuto python3 multijoueur/test_cadres_tuto.py . # 23/12 : les cadres dorés du didacticiel suivent leur cible au défilement
+run classement_inter python3 multijoueur/test_classement_inter_ecran.py # 26/12 : pièces, ligne « moi » et forme sur le bon club, vus par un ami
 run vente_ecran python3 multijoueur/test_vente_ecran.py # 23/12 : la vente se trouve au marché (« Vendre un de mes joueurs ») et sur la fiche (« Vendre ce joueur »)
 run echange_ecran python3 multijoueur/test_echange_ecran.py # 24/12 : un échange entre amis se propose, se voit chez l'autre et se conclut (intersaison et saison)
 run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissaire impose une apparence (Noël) à toute la ligue, puis rend la main
