@@ -3795,3 +3795,63 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .serre .at-grille .at{min-height:58px}
 .ateliers.serre .at-leg{display:none}
 .orb-guide .orb-n{cursor:default}.orb-guide{margin-bottom:8px}
+/* ================= 26/12 (Juju, maquette n° 109) : LES ATELIERS EN CARTES (jeu-terrain.js, bloc du même nom, ATELIERS_CARTES) — LABO SEULEMENT =================
+   Quatre bandes l'une sous l'autre, une carte par joueur : portrait, prénom, quatre notes en grille 2 × 2 (couleur de leur atelier), la note travaillée en plein.
+   Crans de taille posés par atAjusterCartes sur chaque carte : aucun (la maquette), k1 (plus petite), k2 (portrait à gauche des notes) ; n3 sur la bande : une rangée qui défile. */
+.ateliers.cartes{gap:5px}
+.cartes .at-aide{font-size:13px;line-height:1.22}
+.cartes .at-grille{display:flex;flex-direction:column;gap:5px}
+.cartes .at,.cartes .at-grille .at{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:2px 4px 3px;border-width:1.5px;box-sizing:border-box}
+.cartes .at-grille .at{flex:0 0 auto}.cartes .at-grille .at.occ{flex:1 0 auto}
+.cartes p.at-ti{flex:none;height:18px;align-items:center;justify-content:flex-start;gap:6px;padding:0 3px}
+.cartes .at-grille p.at-ti small{margin-left:auto}
+.cartes .at-ici{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f5c518;color:#17100a;border-radius:8px;padding:0 7px;font-size:12.5px;font-weight:700;line-height:18px}
+.cartes .at-ici:empty{display:none}
+.cartes p.at-ti:has(.at-ici:not(:empty)) small{display:none}
+.cartes .at-c{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;align-content:center;gap:3px 4px;min-height:0;max-width:none}
+.cartes .at-repos .at-c{flex:1;max-width:none;justify-content:flex-start}
+.cartes .at-r{margin:0 3px;font-size:13px;line-height:1.2}
+.at-k{--jw:64px;--jp:34px;--qh:19px;width:var(--jw);min-height:44px;padding:4px 3px 3px;gap:2px;border-radius:10px;background:rgba(7,15,20,.6);box-sizing:border-box;flex:none}
+.at-k .at-p{border-width:3px}
+.at-k>b{font-size:12px;line-height:1.05}
+.at-q{display:grid;grid-template-columns:1fr 1fr;gap:1px 2px;width:100%}
+.at-q i{display:flex;align-items:center;justify-content:center;height:var(--qh);border-radius:6px;font-style:normal;font-family:var(--titre);font-size:12px;line-height:1}
+.at-q .q-f{color:#e8735a}.at-q .q-v{color:#85b7eb}.at-q .q-t{color:#fac775}.at-q .q-sp{color:#c9a8f2}
+.at-q i.on{color:#17100a}.at-q .q-f.on{background:#e8735a}.at-q .q-v.on{background:#85b7eb}.at-q .q-t.on{background:#fac775}.at-q .q-sp.on{background:#c9a8f2}
+.at-g{position:absolute;right:1px;top:1px;z-index:1;padding:0 2px;border-radius:5px;background:rgba(7,15,20,.78);font-style:normal;font-family:var(--titre);font-size:11.5px;line-height:1.1;color:#a6ebc4}
+.at-g.max{font-family:var(--etroit);font-weight:700;font-size:11px;color:#c9c5b6}
+.at-fo{font-family:var(--etroit);font-weight:700;font-size:11px;line-height:1;color:#dfe9d6;white-space:nowrap}
+.at-fo u{text-decoration:none;font-weight:500;opacity:.85}.at-fo .at-n{font-family:var(--etroit);font-weight:700;font-size:11.5px}.at-fo .at-n b{font-weight:700}
+.at-k .at-re{width:100%;text-align:center}
+.at-k.k1{--jw:62px;--jp:26px;--qh:14px;padding:3px 2px 2px;gap:1px}
+.at-k.k1>b{font-size:11px}.at-k.k1 .at-p{border-width:2.5px}
+.at-k.k2{--jw:68px;--jp:24px;--qh:16px;display:grid;grid-template-columns:var(--jp) 1fr;grid-template-rows:11px auto;align-items:center;justify-items:stretch;gap:1px 2px;padding:2px}
+.at-k.k2>b{grid-column:1/3;justify-self:start;max-width:calc(100% - 25px);padding-left:1px;font-size:10.5px;line-height:11px}
+.at-k.k2 .at-p{grid-row:2;grid-column:1;border-width:2px}
+.at-k.k2 .at-q{grid-row:2;grid-column:2;gap:1px}.at-k.k2 .at-q i{font-size:11.5px;border-radius:5px}
+.at-k.k2 .at-g{top:1px;right:1px;padding:0 1px;background:none;font-size:10px}.at-k.k2 .at-g.max{font-size:10px}
+.at-k.k2 .at-fo{position:absolute;top:2px;right:2px;font-size:10px}.at-k.k2 .at-fo u{display:none}.at-k.k2 .at-fo .at-n{font-size:10.5px}
+.at-k.k2:has(.at-fo)>b{max-width:calc(100% - 36px)}
+.at-k.k2:has(.at-g.lg)>b{max-width:calc(100% - 31px)}
+.at-k.k2 .at-re{grid-column:1/3}
+.cartes .at-repos .at-k.k2{--jw:76px}
+.cartes .peu .at-k.k2{--jw:82px}
+.cartes .at.n3 .at-c{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.cartes .at.n3 .at-c::-webkit-scrollbar{display:none}
+.cartes .at.n3 .at-k{touch-action:pan-x}
+.cartes p.at-ti[data-plus]::after{content:attr(data-plus);flex:none;margin-left:8px;font-family:var(--etroit);font-weight:700;font-size:11.5px;letter-spacing:.04em;color:#f5c518;white-space:nowrap}
+.cartes p.at-ti[data-plus]:has(.at-ici:not(:empty))::after{display:none}
+.cartes .at.n3 .at-c{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.ateliers.cartes.pris .at-k:not(.sel),.ateliers.cartes.glisse .at-k:not(.souleve){opacity:.45}
+.at-k.sel,.at-fantome.at-k{opacity:1;background:rgba(7,15,20,.92);box-shadow:0 0 0 2px #f5c518,0 0 10px rgba(242,184,28,.5)}
+.cartes .at-spec{min-height:50px;padding:2px 4px 2px 6px;gap:6px}
+.cartes .at-spec p.at-ti{height:auto;padding:0}.cartes .at-spec.on p.at-ti b{font-size:13px;white-space:normal;line-height:1.1}.cartes .at-spec .at-r{margin:0;font-size:12.5px;line-height:1.15}
+.cartes .at-aide b{margin-right:0}
+.ateliers.cartes[data-n="2"] .at-c,.ateliers.cartes[data-n="3"] .at-c{gap:3px 2px}
+/* dernier recours (barre du bas haute : une alerte, la validation de ligue) : l'aide sur une ligne, l'encart sans sa phrase */
+.ateliers.cartes.serre,.ateliers.cartes.serre .at-grille{gap:3px}
+.ateliers.cartes.serre .at-k.k2{--qh:15px}
+.cartes .at-court,.ateliers.cartes.serre .at-long{display:none}.ateliers.cartes.serre .at-court{display:inline}
+.ateliers.cartes.serre .at-aide{min-height:18px}
+.ateliers.cartes.serre .at-spec .at-r{display:none}
+.ateliers.cartes.serre .at-spec p.at-ti b{font-size:13px;white-space:normal;line-height:1.1}
+.ateliers.cartes.serre .at-bas button{min-height:44px}
