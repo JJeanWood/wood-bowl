@@ -3605,7 +3605,7 @@ function cotesMatch(S,jour,m){const M=S.calendrier[jour]&&S.calendrier[jour][m];
 const issueMatch=r=>r.score[0]>r.score[1]?'1':r.score[0]<r.score[1]?'2':'N';
 const PARIS_FERMES='Les paris sont fermés.';
 /* 27/12 : une mise posée avant la fermeture revient dans la caisse, une seule fois (le pari est effacé dans le même geste), avec une ligne dans la gazette suivante */
-function rembourserParis(S){if(!PARIS_EN_PAUSE||!S||!S.teams)return 0;let n=0;humains(S).forEach(T=>{const g=G(S,T);if(!g)return;registreDe(g);
+function rembourserParis(S){if(!PARIS_EN_PAUSE||!S||!S.teams)return 0;let n=0;humains(S).forEach(T=>{const g=G(S,T);if(!g)return;if(Array.isArray(g.pronos))registreDe(g);
   const m=g.pari?Math.max(0,Math.floor(Number(g.pari.mise)||0)):0;if(g.pari){g.pari=null;if(m){T.or+=m;n++;(g.lignesGaz=g.lignesGaz||[]).push('Le bookmaker gobelin a fermé boutique : vos '+m+' po de mise vous sont rendus.')}}
   if(g.pronos)g.pronos=null});return n}
 function parier(S,T,m,choix,mise){if(PARIS_EN_PAUSE)return PARIS_FERMES;const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pari pour l\'instant.';
