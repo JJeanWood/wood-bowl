@@ -406,7 +406,7 @@ document.addEventListener('pointerdown',ev=>{const v=ev.target.closest&&ev.targe
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||ev.pointerId!==d.pid)return;const dx=ev.clientX-d.x0,dy=ev.clientY-d.y0;
   if(!d.actif){if(Math.hypot(dx,dy)<8)return;d.actif=true;const r=d.el.getBoundingClientRect();d.r0=r;d.chez=d.el.closest('[data-k]');const g=d.el.cloneNode(true);g.classList.add('at-fantome');g.classList.remove('sel');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('souleve');document.body.classList.add('en-glisse');const A=document.querySelector('.ateliers');if(A)A.classList.add('glisse');try{Son.jouer('prise');vibrer(10)}catch(e){}}
   ev.preventDefault();d.g.style.transform='translate('+(ev.clientX-d.r0.width/2)+'px,'+(ev.clientY-d.r0.height*.6)+'px) scale(1.12)';
-  let c=atCible(ev.clientX,ev.clientY);if(c===d.chez)c=null;document.querySelectorAll('.ateliers .aspire').forEach(e=>e.classList.remove('aspire'));if(c){c.classList.add('aspire');if(d.c!==c){d.c=c;try{vibrer(5)}catch(e){}}}else d.c=null},{passive:false});
+  let c=atCible(ev.clientX,ev.clientY);if(c===d.chez||d.el.classList.contains('bloque'))c=null; /* 26/12 : aucun atelier ne s'allume pour un blessé */ document.querySelectorAll('.ateliers .aspire').forEach(e=>e.classList.remove('aspire'));if(c){c.classList.add('aspire');if(d.c!==c){d.c=c;try{vibrer(5)}catch(e){}}}else d.c=null},{passive:false});
 function atFinGlisse(ev){const d=atDrag;if(!d||ev.pointerId!==d.pid)return;atDrag=null;if(!d.actif)return;document.body.classList.remove('en-glisse');dragFini=Date.now();
   let c=ev.type==='pointerup'?atCible(ev.clientX,ev.clientY):null;if(c===d.chez)c=null;document.querySelectorAll('.ateliers .aspire').forEach(e=>e.classList.remove('aspire'));const A=document.querySelector('.ateliers');if(A)A.classList.remove('glisse');
   const fin=()=>{if(d.g)d.g.remove();d.el.classList.remove('souleve')};
@@ -448,16 +448,18 @@ function atCarte(moi,p,k,o){o=o||{};const fo=Math.round(p.forme),sel=atSel===p.i
     dit='travaille '+AT_NOTE[k]+(gn?(gn.max?', au maximum'+(redir&&redir!==k?' : '+(p.sexe==='f'?'elle':'il')+' travaille '+(redir==='repos'?'au repos':AT_NOTE[redir]):''):', gain attendu '+gn.t):'')+', forme '+fo}
   return'<button class="at-j at-k fo-'+trFo(p)+(o.petit?' k2':'')+(sel?' sel':'')+(b?' bloque':'')+'" data-act="atJ" data-id="'+p.id+'" aria-pressed="'+sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+' : '+esc(dit)+'. '+esc(notes)+'"><span class="at-p"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b>'+l2
     +'<span class="at-q">'+AT_Q.map((q,i)=>'<i class="q-'+q+(tr===q?' on':'')+'">'+N[i]+'</i>').join('')+'</span>'+haut+bas+'</button>'}
+/* 26/12 (Juju : « les blessés peuvent s'entraîner, non ? ») : ils ne progressaient pas (`entrainer` les saute), mais l'écran allumait les ateliers quand on en prenait un */
+const atSoins=p=>'<b>'+trPrenom(p)+'</b> '+(atBloque(p)==='soins'?'est aux soins encore '+pl(p.blesse,'match'):'est en stage')+' : '+(p.sexe==='f'?'elle':'il')+' ne s\'entraîne pas cette semaine.';
 function ongletAteliersCartes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
   if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
   const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});
   const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
   const etiq=k=>'<span class="at-ici" data-ici="'+k+'">'+(ici[k]||'')+'</span>';
   const bande=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k);
-    return'<div class="at at-'+k+(P.length?' occ':'')+(P.length<5?' peu':'')+(ps&&psOu!==k?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+(ps&&ici[k]?'. '+esc(ici[k])+'. Toucher pour y envoyer '+esc(ps.nom):'')+'"><p class="at-ti"><b>'+nom+'</b>'+etiq(k)+'<small>'+quoi+'</small></p>'
+    return'<div class="at at-'+k+(P.length?' occ':'')+(P.length<5?' peu':'')+(ps&&!atBloque(ps)&&psOu!==k?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+(ps&&ici[k]?'. '+esc(ici[k])+'. Toucher pour y envoyer '+esc(ps.nom):'')+'"><p class="at-ti"><b>'+nom+'</b>'+etiq(k)+'<small>'+quoi+'</small></p>'
       +(P.length?'<div class="at-c">'+P.map(p=>atCarte(moi,p,k)).join('')+'</div>':'')+'</div>'};
   const R=L.filter(p=>ou[p.id]==='repos');
-  const taverne='<div class="at at-repos'+(R.length?' occ':'')+(R.length<5?' peu':'')+(ps&&psOu!=='repos'?' cible':'')+'" data-act="atDepot" data-k="repos" data-v="repos" role="button" tabindex="0" aria-label="La taverne : repos, '+pl(R.length,'joueur')+(ps&&ici.repos?'. '+esc(ici.repos):'')+'"><p class="at-ti"><b>La taverne</b><small>Repos</small>'+etiq('repos')+'</p>'
+  const taverne='<div class="at at-repos'+(R.length?' occ':'')+(R.length<5?' peu':'')+(ps&&!atBloque(ps)&&psOu!=='repos'?' cible':'')+'" data-act="atDepot" data-k="repos" data-v="repos" role="button" tabindex="0" aria-label="La taverne : repos, '+pl(R.length,'joueur')+(ps&&ici.repos?'. '+esc(ici.repos):'')+'"><p class="at-ti"><b>La taverne</b><small>Repos</small>'+etiq('repos')+'</p>'
     +(R.length?'<div class="at-c">'+R.map(p=>atCarte(moi,p,'repos')).join('')+'</div>':'<p class="at-r">'+(m==='repos'?'Tout le monde récupère, cette journée seulement.':'Pas de progrès, mais de la forme pour samedi.')+'</p>')+'</div>';
   let spec;const cibleP=ps&&psOu!=='prot'&&!atBloque(ps);
   if(pr){const pj=pr.p,fem=pj.sexe==='f',gn=atGain(moi,pj,pr.k,true),vrai=gn&&gn.max?conseilEntr(pj):pr.k;
@@ -466,13 +468,13 @@ function ongletAteliersCartes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
   else{const dort=m==='repos'&&g.entrProt&&L.find(p=>p.id===g.entrProt.id);
     spec='<div class="at-spec'+(cibleP?' cible':'')+'" data-act="atDepot" data-k="prot" data-v="prot" role="button" tabindex="0" aria-label="Entraînement spécifique : personne"><div class="at-tx"><p class="at-ti"><b>Entraînement spécifique</b></p><p class="at-r">'+(dort?'<b>'+trPrenom(dort)+'</b> se repose aujourd\'hui avec les autres.':'Un seul joueur, à part : il progresse une fois et demie plus vite, mais se fatigue davantage.')+'</p></div><button class="at-ch" data-act="entrProtChoix">'+(dort?'Changer':'Choisir')+'</button></div>'}
   const fem=ps&&ps.sexe==='f';
-  const aide=ps?(atBloque(ps)?'<b>'+trPrenom(ps)+'</b> reste à la taverne.':'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : chaque atelier dit en jaune ce qu\''+(fem?'elle':'il')+' y gagnerait. Touchez-'+(fem?'la':'le')+' encore pour voir sa fiche.')
+  const aide=ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : chaque atelier dit en jaune ce qu\''+(fem?'elle':'il')+' y gagnerait. Touchez-'+(fem?'la':'le')+' encore pour voir sa fiche.')
     :m==='conseil'?'Barnabus a rangé tout le monde. Touchez un joueur pour voir ce qu\'il gagnerait ailleurs.'
     :m==='repos'?'Tout le monde est à la taverne, pour cette journée seulement.'
     :m==='prog'?'Votre programme par poste est en place. Glissez un joueur vers un atelier pour le régler à part.'
     :'Vous réglez l\'entraînement vous-même. Barnabus range tout : il reprend la main.';
   /* la même aide en une ligne, pour l'écran serré (barre du bas haute) */
-  const court=ps?(atBloque(ps)?'<b>'+trPrenom(ps)+'</b> reste à la taverne.':'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : touchez l\'endroit où l\'envoyer.')
+  const court=ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : touchez l\'endroit où l\'envoyer.')
     :m==='conseil'?'Barnabus a rangé tout le monde.':m==='repos'?'Tout le monde est à la taverne.':m==='prog'?'Votre programme par poste est en place.':'Vous réglez l\'entraînement vous-même.';
   return'<section class="ateliers cartes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite"><span class="at-long">'+aide+'</span><span class="at-court">'+court+'</span></p><div class="at-grille">'+ATELIERS.map(bande).join('')+'</div>'+taverne+spec
     +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tout le monde au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}

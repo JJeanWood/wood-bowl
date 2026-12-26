@@ -3876,3 +3876,4 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .ateliers.cartes.serre .at-spec .at-r{display:none}
 .ateliers.cartes.serre .at-spec p.at-ti b{font-size:13px;white-space:normal;line-height:1.1}
 .ateliers.cartes.serre .at-bas button{min-height:44px}
+.at-k.bloque .at-q,.at-k.bloque .at-p img{opacity:.4;filter:grayscale(1)}.at-k.bloque .so{color:#f0907c;font-weight:800}

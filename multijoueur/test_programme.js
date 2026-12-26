@@ -5,6 +5,11 @@ const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].m
 const M=new Function(src+';return{nouvellePartie,jouerJournee,entrSelonMode,entrainer,G,graine,conseilEntr,progDepart,PROTEGE_K,ENTR,POSTE_IDS,setR:f=>{R=f}}')();
 let ko=[];const ok=(c,m)=>{if(!c)ko.push(m)};
 function partie(seed){M.setR(M.graine(seed));return M.nouvellePartie('Essai','nain')}
+{ /* 0. 26/12 : un blessé ne s'entraîne dans aucun mode, même protégé ; les autres, si */
+  let val=0;const somme=T=>T.joueurs.reduce((x,p)=>x+p.f+p.v+p.t+p.sp,0);['libre','conseil','prog'].forEach((m,i)=>{for(let n=1;n<=20;n++){const S=partie(100*i+n),T=S.teams[0],g=M.G(S,T),b=T.joueurs[0];g.entrMode=m;b.blesse=3;T.joueurs.forEach(p=>{p.entr='f';p.forme=90});g.entrProt={id:b.id,k:'f'};
+    M.entrSelonMode(S,T);const av=[b.f,b.v,b.t,b.sp].join(),s0=somme(T);M.entrainer(T);
+    ok([b.f,b.v,b.t,b.sp].join()===av&&!b.gain,'un blessé ne progresse pas ('+m+')');if(somme(T)>s0)val++}});
+  ok(val===60,'les autres progressent ('+val+'/60)')}
 { /* 1. le programme s'applique par poste ; les fatigués se reposent ; le protégé travaille ce qu'on lui dit */
   const S=partie(3),T=S.teams[0],g=M.G(S,T);
   g.entrMode='prog';g.entrProg=M.progDepart(T);g.entrProg.Cogneur='v';g.entrProg.Coureur='t';
