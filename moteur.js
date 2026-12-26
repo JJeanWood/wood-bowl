@@ -204,6 +204,9 @@ const BANC_MAX=4,RESERVE_MAX=4;
 const enReserve=p=>!!(p&&p.reserve&&!p.titulaire);
 /* range un club humain : jamais plus de BANC_MAX remplaçants valides sur la feuille (les derniers du banc descendent en réserve s'il y a de la place),
    jamais plus de RESERVE_MAX en réserve, jamais titulaire et en réserve à la fois. Renvoie les joueurs descendus en réserve. */
+/* 27/12 : remet une liste de joueurs dans l'ordre d'une liste d'identifiants (ordres de ligue : la compo, le banc et la réserve gardent le même ordre partout) ; null sans liste valable */
+function rangerSelon(L,ids){if(!Array.isArray(ids)||!ids.length)return null;const R=new Map();ids.slice(0,60).forEach((id,i)=>{if(!R.has(id))R.set(id,i)});const r=p=>R.has(p.id)?R.get(p.id):999;
+  return L.map((p,i)=>[p,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0])}
 function rangerReserve(T){if(!T||!T.joueurs)return[];const out=[];
   T.joueurs.forEach(p=>{if(p.reserve&&(p.titulaire||p.mort||p.temp||p.pret||p.mercenaire||p.krom))delete p.reserve});
   let R0=T.joueurs.filter(p=>p.reserve);while(R0.length>RESERVE_MAX){delete R0.pop().reserve}

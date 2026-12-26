@@ -293,33 +293,47 @@ function blocEquipeMatch(moi,num){const{tit}=onzeDe(moi),P=tit.filter(p=>!p.temp
    Aucune règle nouvelle : tout passe par deposer / placerAvant / echangerJ / mettreJeu / mettreReserve / sortirReserve et rangerReserve,
    comme l'écran Équipe ; les absents (blessés, suspendus) ne bougent pas ; en ligue, sauver() envoie les ordres. */
 let mcSel=null,mcDrag=null,mcFlash=[];
-function zonesMini(moi){const{tit}=onzeDe(moi),T=tit.filter(p=>!p.temp),dansT=new Set(T.map(p=>p.id)),vrais=moi.joueurs.filter(p=>!p.temp&&!p.mort);
-  return{jeu:enTeteCapitaine(T.sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste)),moi), /* 21/12 : le capitaine (ou le vice) en premier */
+/* 27/12 (Juju : « on bouge quelque chose dans Match et dans Effectif c'est plus la même chose ») : UNE SEULE LECTURE de la composition, pour le terrain, la fenêtre
+   « Toute la compo » et l'onglet Effectif. Titulaires = la vraie feuille de match (onzeDe), remplaçants entrés d'office compris (Z.remp : id → le titulaire absent
+   qu'il remplace, ou null) ; banc et réserve dans l'ordre du club ; absents (hors réserve : tout le monde les voit au même endroit).
+   Un titulaire de trop (un blessé guéri pendant que six autres jouaient) redescend pour de bon sur le banc : avant, il disparaissait du terrain et restait « en jeu » dans Effectif. */
+function zonesMini(moi){const dire=L=>{if(L.length&&!compoMsg)compoMsg='Banc complet ('+BANC_MAX+' au plus) : '+L.map(p=>esc(p.nom.split(' ')[0])).join(', ')+' '+(L.length>1?'passent':'passe')+' en réserve.'};
+  dire(rangerReserve(moi));const T=onzeDe(moi).tit.filter(p=>!p.temp),dansT=new Set(T.map(p=>p.id)),vrais=moi.joueurs.filter(p=>!p.temp&&!p.mort);
+  const trop=vrais.filter(p=>p.titulaire&&dispo(p)&&!dansT.has(p.id));if(trop.length){trop.forEach(p=>{p.titulaire=false;p.auBanc=true});dire(rangerReserve(moi))}
+  const jeu=vrais.filter(p=>dansT.has(p.id));if(!moi.ordreLibre)jeu.sort((a,b)=>POSTE_IDS.indexOf(a.poste)-POSTE_IDS.indexOf(b.poste));
+  const manque=vrais.filter(p=>p.titulaire&&!dispo(p)),remp=new Map(),auto=jeu.filter(p=>!p.titulaire);
+  auto.forEach(p=>{const k=manque.findIndex(q=>q.poste===p.poste);if(k>=0)remp.set(p.id,manque.splice(k,1)[0])});auto.forEach(p=>{if(!remp.has(p.id))remp.set(p.id,manque.shift()||null)});
+  return{jeu:enTeteCapitaine(jeu,moi), /* 21/12 : le capitaine (ou le vice) en premier */
     banc:vrais.filter(p=>dispo(p)&&!p.titulaire&&!p.reserve&&!dansT.has(p.id)),
-    reserve:vrais.filter(p=>dispo(p)&&p.reserve&&!p.titulaire&&!dansT.has(p.id)),
-    absents:vrais.filter(p=>!dispo(p))}}
+    reserve:vrais.filter(p=>p.reserve&&!p.titulaire&&!dansT.has(p.id)),
+    absents:vrais.filter(p=>!dispo(p)&&!(p.reserve&&!p.titulaire)),remp,
+    nBanc:vrais.filter(p=>!p.titulaire&&!p.reserve).length}} /* les places prises sur le banc, comme les compte rangerReserve (absents et entrés d'office compris) */
+const txtRemp=(Z,p)=>{const q=Z.remp.get(p.id);return Z.remp.has(p.id)?(q?'remplace '+q.nom.split(' ')[0]:'entre d\'office'):''};
 function vignetteMini(p,z,B){const fo=Math.round(p.forme),fc=fo>=65?'b':fo>=55?'m':'f',sel=mcSel&&mcSel.id===p.id;
   return'<button class="mc-v '+cad(p)+(sel?' sel':'')+(z==='jeu'&&!p.titulaire?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="mcJ" data-id="'+p.id+'" data-z="'+z+'" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', '+notePoste(p)+' au poste, forme '+fo+'">'
     +'<span class="mc-img"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+'</span><span class="mc-po p-'+p.poste.toLowerCase()+'">'+POSTES[p.poste].court+'</span><b class="mc-n">'+notePoste(p)+'</b>'+(z==='jeu'&&!p.titulaire?'<em class="mc-auto">auto</em>':'')+'<i class="mc-fo '+fc+'" style="width:'+Math.max(8,fo)+'%"></i></button>'}
-function miniCompo(moi){const desc=rangerReserve(moi);if(desc.length&&!compoMsg)compoMsg='Banc complet ('+BANC_MAX+' au plus) : '+desc.map(p=>esc(p.nom.split(' ')[0])).join(', ')+' '+(desc.length>1?'passent':'passe')+' en réserve.';
+function miniCompo(moi){
   const B=brasAffiche(moi),Z=zonesMini(moi),pl6=places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp));
-  if(mcSel&&!moi.joueurs.some(p=>p.id===mcSel.id&&dispo(p)))mcSel=null;
+  if(mcSel&&!moi.joueurs.some(p=>p.id===mcSel.id))mcSel=null;
   const vides=(z,n)=>n>0?Array.from({length:n},()=>'<button class="mc-vide" data-act="mcVide" data-v="'+z+'" aria-label="Place libre : '+(z==='jeu'?'terrain':z)+'">+</button>').join(''):'';
   /* une rangée vide (banc, réserve) tient en une bande ; sinon une seule place libre au bout, pour rester compact */
   const rang=(z,t,L,max,txt)=>'<div class="mc-z mc-'+z+'" data-z="'+z+'"><p class="mc-zt"><span>'+t+'</span><b>'+txt+'</b></p><div class="mc-r">'+(!L.length&&z!=='jeu'?'<button class="mc-vide large" data-act="mcVide" data-v="'+z+'">'+(z==='reserve'?'Glissez ici un joueur à mettre en réserve':'Glissez ici un joueur à mettre sur le banc')+'</button>':L.map(p=>vignetteMini(p,z,B)).join('')+vides(z,z==='jeu'?max-L.length:Math.min(1,max-L.length)))+'</div></div>';
   const nJ=Math.max(0,Math.round(NB_TIT-places(Z.jeu)));
   let h='<div class="mc'+(mcSel?' mc-pris':'')+'"><p class="mc-aide">'+(mcSel?'<b>'+esc((moi.joueurs.find(p=>p.id===mcSel.id)||{nom:''}).nom.split(' ')[0])+'</b> est pris : touchez le joueur avec qui l\'échanger, ou une place libre.':'Glissez un joueur sur un autre pour les échanger, ou touchez l\'un puis l\'autre.')+'</p>'
     +rang('jeu','Terrain',Z.jeu,Math.max(NB_TIT,Z.jeu.length)-0*nJ,fmtPlaces(Math.min(NB_TIT,places(Z.jeu)))+' / '+NB_TIT)
-    +rang('banc','Banc',Z.banc,Math.max(BANC_MAX,Z.banc.length),(Z.banc.length+Z.absents.filter(p=>!p.titulaire&&!p.reserve).length)+' / '+BANC_MAX) /* 19/12 : les absents du banc comptent */
+    +rang('banc','Banc',Z.banc,Math.max(BANC_MAX,Z.banc.length),Z.nBanc+' / '+BANC_MAX) /* 19/12 : les absents du banc comptent */
     +rang('reserve','Réserve',Z.reserve,Math.max(RESERVE_MAX,Z.reserve.length),Z.reserve.length+' / '+RESERVE_MAX);
   if(Z.absents.length)h+='<p class="mc-abs">Absents : '+Z.absents.map(p=>esc(p.nom.split(' ')[0])+' <small>('+(p.blesse>0?'soins '+p.blesse+' j':p.suspendu>0?'suspendu':'absent')+')</small>').join(', ')+'</p>';
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';compoMsg='';
-  if(Z.jeu.some(p=>!p.titulaire))h+='<p class="mc-abs">En pointillé, marqué « auto » : entre tout seul au coup d\'envoi pour compléter.</p>';
+  if(Z.jeu.some(p=>!p.titulaire))h+='<p class="mc-abs">En pointillé, entré d\'office pour compléter : '+Z.jeu.filter(p=>!p.titulaire).map(p=>'<b>'+esc(p.nom.split(' ')[0])+'</b> '+(Z.remp.get(p.id)?txtRemp(Z,p):'')).join(', ')+'.</p>';
   return h+'<div class="ligne-boutons mc-b"><button class="discret or" data-act="auto">Compo du coach</button>'+(annulCompo?'<button class="discret" data-act="annulCompo">↶ Annuler</button>':'')+'<button class="discret" data-act="sous" data-v="vestiaire:equipe">Écran Équipe</button></div></div>'}
 /* échange (ou déplacement vers une place libre) entre deux cases de la mini composition ; renvoie vrai si la composition a changé */
-function mcEchanger(a,b){const moi=moiT(),pa=moi.joueurs.find(x=>x.id===a.id);if(!pa||!dispo(pa))return false;
+function mcEchanger(a,b){const moi=moiT(),pa=moi.joueurs.find(x=>x.id===a.id);if(!pa)return false;
   const avant=photoCompo();let ok=false;
-  const pb=b.id!=null?moi.joueurs.find(x=>x.id===b.id):null;if(b.id!=null&&(!pb||!dispo(pb)))return false;
+  const pb=b.id!=null?moi.joueurs.find(x=>x.id===b.id):null;if(b.id!=null&&!pb)return false;
+  /* 27/12 : un blessé ou un suspendu peut changer de place entre le banc et la réserve, jamais entrer en jeu */
+  {const X=[[pa,b.z],[pb,a.z]].find(x=>x[0]&&!dispo(x[0])&&x[1]==='jeu');if(X){compoMsg=esc(X[0].nom.split(' ')[0])+' est '+(X[0].blesse>0?(X[0].sexe==='f'?'blessée':'blessé'):X[0].suspendu>0?(X[0].sexe==='f'?'suspendue':'suspendu'):(X[0].sexe==='f'?'absente':'absent'))+' : impossible de '+(X[0].sexe==='f'?'la':'le')+' faire jouer.';return false}}
+  [pa,pb].forEach(p=>{if(p&&!dispo(p)&&p.titulaire&&a.z!==b.z)p.titulaire=false});
   /* un remplaçant qui entre tout seul (en pointillé) compte comme un titulaire, comme dans l'écran Équipe (choisirJ) */
   const fixer=(p,z)=>{if(p&&z==='jeu'&&!p.titulaire){p.titulaire=true;delete p.auBanc;delete p.reserve}};
   if(!pb){if(a.z!==b.z){fixer(pa,a.z);ok=deposer(pa.id,a.z,{type:b.z})}}

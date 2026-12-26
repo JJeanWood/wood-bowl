@@ -61,7 +61,7 @@ function action0(b,ev){
     case'voter':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'vote',id:v},(r,ok)=>{if(ok&&S.vote)S.vote.moi=v});break}
     case'bilanC':{const Q=BILAN_QUESTIONS.find(q=>q.id===id);if(!Q)break;if(Q.multi){const L=bilanSaisie[id]=bilanSaisie[id]||[];const i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v)}else bilanSaisie[id]=bilanSaisie[id]===v?null:v;break}
     case'bilanEnvoi':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'bilan',rep:bilanSaisie},(r,ok)=>{if(ok){bilanEnvoye=true;informer('Merci !','Vos réponses sont envoyées au commissaire.')}});break}
-    case'vue':if(v==='club'&&sous.club==='options')sous.club='caisse'; /* sortir des réglages ⚙ quand on touche l'onglet Club */
+    case'vue':mcSel=null;if(v==='club'&&sous.club==='options')sous.club='caisse'; /* sortir des réglages ⚙ quand on touche l'onglet Club */
       {let w=v;if(w==='effectif'){if(dernEff==='marche'&&ouvertL('marche'))w='marche';else{w='vestiaire';sous.vestiaire=dernEff==='entr'&&S.phase!=='inter'?'entr':'equipe'}} /* 19/12 : l'onglet Effectif rouvre son dernier sous-onglet */
       else if(w==='vestiaire'&&b.dataset&&b.dataset.s)sous.vestiaire=S.phase==='inter'?'inter':b.dataset.s;
       vue=w;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(w);numero=-1;if(w==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[w]);break}
@@ -175,8 +175,12 @@ function action0(b,ev){
     case'annulCompo':annulerCompo();Son.jouer('bascule');break;
     case'ferFiche':selJ=null;break;
     case'selJ':choisirJ(id);break;
-    case'basculeJ':{const p=moi.joueurs.find(x=>x.id===id);if(p&&(p.reserve&&!p.titulaire?sortirReserve(moi,p):p.titulaire?mettreBanc(moi,p):mettreJeu(moi,p)))Son.jouer('confirme');break}
-    case'reserveJ':{const p=moi.joueurs.find(x=>x.id===(id||fiche));if(p&&(p.reserve&&!p.titulaire?sortirReserve(moi,p):mettreReserve(moi,p)))Son.jouer('confirme');else if(compoMsg)informer('Réserve',compoMsg),compoMsg='';break}
+    case'basculeJ':{/* 27/12 : sans place libre, la flèche prend le joueur et demande avec qui l'échanger (avant : un refus) */
+      const p=moi.joueurs.find(x=>x.id===id);if(!p)break;const z=(b.dataset.z||(p.reserve&&!p.titulaire?'reserve':p.titulaire?'jeu':'banc')),vers=z==='banc'?'jeu':'banc';
+      if(z==='jeu'&&!p.titulaire||zonePleine(moi,vers)){prendreLigne(id,z);break} /* entré d'office : le sortir, c'est choisir qui joue à sa place */
+      if(mcEchanger({id,z},{id:null,z:vers}))Son.jouer('confirme');break}
+    case'compoLacher':mcSel=null;break;
+    case'reserveJ':{const p=moi.joueurs.find(x=>x.id===(id||fiche));if(p&&(p.reserve&&!p.titulaire?sortirReserve(moi,p):mettreReserve(moi,p)))Son.jouer('confirme');else if(id&&vue==='vestiaire'&&sous.vestiaire==='equipe'&&fiche===null){compoMsg='';prendreLigne(id,'banc')}else if(compoMsg)informer('Réserve',compoMsg),compoMsg='';break}
     case'brassard':{const avant=photoCompo();if(brasNommer(moi,id||fiche)){Son.jouer('confirme');suivreCompo(avant);informer('Le brassard',compoMsg);compoMsg=''}break} /* 21/12 */
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
@@ -243,7 +247,7 @@ function action0(b,ev){
     case'filtre':filtre=v;break;
     case'reglages':vue='club';sous.club='options';fiche=null;clubVu=null;window.scrollTo(0,0);break;
     case'clubOuv':{const m=moiT(),ouvD=clubOuv===null&&!m.staff[v]&&v===ROLE_IDS.find(x=>!m.staff[x]);clubOuv=(clubOuv===v||ouvD)?'':v;break} /* 21/12 : le poste ouvert d'office se referme au premier toucher (avant : il fallait toucher deux fois) */
-    case'sous':{const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
+    case'sous':{mcSel=null;const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
     case'guide':guide=v||true;Son.jouer('carte');break;
     case'fermer-guide':guide=false;break;
     case'prono':prono=true;mission.chances=true;guide=false;Son.jouer('carte');break;
@@ -336,23 +340,56 @@ function mettreJeu(T,p){if(!p||!dispo(p)||p.titulaire)return false;
   p.titulaire=true;delete p.auBanc;delete p.reserve;return true}
 function placerAvant(T,p,c){const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.splice(T.joueurs.indexOf(c),0,p);return true}
 const versBanc=mettreBanc;
-function cibleSous(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
-  const r=el.closest('.compo-liste .rj[data-id]');if(r&&!r.classList.contains('out'))return{type:'ligne',el:r,id:+r.dataset.id,zone:r.dataset.zone};
+function cibleSous(x,y,tous){const el=document.elementFromPoint(x,y);if(!el)return null;
+  const r=el.closest('.compo-liste .rj[data-id]');if(r&&(tous||!r.classList.contains('out')))return{type:'ligne',el:r,id:+r.dataset.id,zone:r.dataset.zone};
   const z=el.closest('.zone-jeu,.zone-banc,.zone-reserve');if(z)return{type:z.classList.contains('zone-jeu')?'jeu':z.classList.contains('zone-reserve')?'reserve':'banc',el:z};return null}
-document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('.compo-liste .poignee[data-id]');if(!b||ev.button>0)return;
-  const r=b.closest('.rj');drag={id:+b.dataset.id,x0:ev.clientX,y0:ev.clientY,src:r,zone:r.dataset.zone,actif:false,pid:ev.pointerId}});
-document.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.pid)return;const dx=ev.clientX-drag.x0,dy=ev.clientY-drag.y0;
-  if(!drag.actif){if(Math.hypot(dx,dy)<6)return;drag.actif=true;const R=drag.src.getBoundingClientRect();drag.dy=drag.y0-R.top;
-    const g=drag.src.cloneNode(true);g.classList.add('fantome-ligne');g.style.width=R.width+'px';document.body.appendChild(g);drag.g=g;drag.gx=R.left;
-    drag.src.classList.add('glisse');document.body.classList.add('en-glisse');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}Son.jouer('bascule')}
-  ev.preventDefault();drag.g.style.transform='translate('+drag.gx+'px,'+(ev.clientY-drag.dy)+'px)';
-  /* défilement automatique près des bords */
-  if(ev.clientY<70&&dy<0)window.scrollBy(0,-8);else if(ev.clientY>innerHeight-140&&dy>0)window.scrollBy(0,8);
-  const c=cibleSous(ev.clientX,ev.clientY);document.querySelectorAll('.cible').forEach(e=>e.classList.remove('cible'));
+/* 27/12 (Juju : « qu'on puisse vraiment déplacer les joueurs au doigt : un appui long en restant appuyé ») : DÉPLACER DANS EFFECTIF.
+   - au doigt : appui long (APPUI_LONG) n'importe où sur la ligne, elle se soulève et suit le doigt ; bouger avant = la page défile comme d'habitude ;
+     la poignée ⠿ se prend tout de suite. À la souris : simple glisser, partout sur la ligne.
+   - lâcher sur un joueur d'une autre zone = échange ; sur la zone = il y va ; zone pleine = échange avec le joueur le plus proche du doigt (il s'allume avant de lâcher).
+   - toucher-toucher : la flèche ▲ ▼ sans place libre PREND le joueur (mcSel, le même que sur le terrain), on touche ensuite l'autre. */
+const APPUI_LONG=300;
+/* x (pris dans la zone zx) peut-il s'échanger avec p (zone z) ? Un blessé n'entre jamais en jeu ; deux joueurs de la même zone n'ont rien à échanger */
+function mcPossible(sel,p,z){const x=moiT().joueurs.find(q=>q.id===sel.id);if(!x||x===p||sel.z===z||p.pret||p.krom||p.mercenaire)return false;return(z!=='jeu'||dispo(x))&&(sel.z!=='jeu'||dispo(p))}
+function zonePleine(moi,z){const Z=zonesMini(moi);return z==='jeu'?places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))>=NB_TIT-EPS_PL:z==='banc'?Z.nBanc>=BANC_MAX:Z.reserve.length>=RESERVE_MAX}
+/* où tombe le joueur glissé : une ligne (échange), une zone (place libre), ou la ligne la plus proche si la zone est pleine */
+function cibleCompo(x,y,d){const moi=moiT(),c=cibleSous(x,y,true);if(!c)return null;const z=c.type==='ligne'?c.zone:c.type,sel={id:d.id,z:d.zone};
+  if(z===d.zone)return c;
+  if(c.type==='ligne'){const p=moi.joueurs.find(q=>q.id===c.id);if(p&&mcPossible(sel,p,z))return c}
+  const p0=moi.joueurs.find(q=>q.id===d.id);if(z==='jeu'&&p0&&!dispo(p0))return{type:'jeu',el:c.el.closest('.zone')||c.el,non:true};
+  const el=document.querySelector('.compo-liste .zone-'+z);if(!el)return null;if(!zonePleine(moi,z))return{type:z,el};
+  let m=null,dm=1e9;el.querySelectorAll('.rj[data-id]').forEach(e=>{const p=moi.joueurs.find(q=>q.id===+e.dataset.id);if(!p||!mcPossible(sel,p,z))return;const r=e.getBoundingClientRect(),k=Math.abs(r.top+r.height/2-y);if(k<dm){dm=k;m=e}});
+  return m?{type:'ligne',el:m,id:+m.dataset.id,zone:z}:{type:z,el,non:true}}
+document.addEventListener('pointerdown',ev=>{if(drag||ev.button>0||!ev.isPrimary)return;const r=ev.target.closest&&ev.target.closest('.compo-liste .rj[data-id]');if(!r)return;
+  const h=ev.target.closest('.poignee');if(r.querySelector('.poignee.vide'))return;
+  const d=drag={id:+r.dataset.id,x0:ev.clientX,y0:ev.clientY,x:ev.clientX,y:ev.clientY,src:r,zone:r.dataset.zone,actif:false,pid:ev.pointerId,doigt:ev.pointerType!=='mouse',poignee:!!h};
+  if(d.doigt)d.t=setTimeout(()=>{if(drag===d&&!d.actif)souleverLigne(d)},h?120:APPUI_LONG)});
+function souleverLigne(d){if(!d.src.isConnected){drag=null;return}d.actif=true;clearTimeout(d.t);const R=d.src.getBoundingClientRect();d.dy=d.y0-R.top;mcSel=null;try{cacherBulle()}catch(e){}
+  const g=d.src.cloneNode(true);g.classList.add('fantome-ligne');g.classList.remove('pris','offert','muet');g.style.width=R.width+'px';if(d.src.closest('.trois'))g.classList.add('trois');document.body.appendChild(g);d.g=g;d.gx=R.left;
+  d.src.classList.add('glisse');document.body.classList.add('en-glisse');vibrer(20);Son.jouer('prise');suivreLigne(d);
+  /* près des bords, la page défile toute seule tant que le doigt y reste */
+  const pas=()=>{if(drag!==d)return;const v=d.y<80?-7:d.y>innerHeight-150?7:0;if(v&&Math.abs(d.y-d.y0)>10){const s0=scrollY;window.scrollBy(0,v);if(scrollY!==s0)viserLigne(d)}requestAnimationFrame(pas)};requestAnimationFrame(pas)}
+function suivreLigne(d){d.g.style.transform='translate('+d.gx+'px,'+(d.y-d.dy)+'px) scale(1.02)'}
+function viserLigne(d){const c=cibleCompo(d.x,d.y,d);document.querySelectorAll('.compo-liste .cible,.compo-liste .refus').forEach(e=>e.classList.remove('cible','refus'));
   /* même liste : les autres joueurs s'écartent en direct pour lui faire de la place */
-  if(c&&c.type==='ligne'&&c.zone===drag.zone&&c.id!==drag.id){const R=c.el.getBoundingClientRect(),apres=ev.clientY>R.top+R.height/2;
-    const deja=apres?c.el.nextElementSibling===drag.src:c.el.previousElementSibling===drag.src;if(!deja){glisserDOM(drag.src,c.el,apres);drag.reord=true}return}
-  if(c&&!(c.type==='ligne'&&c.id===drag.id))c.el.classList.add('cible')},{passive:false});
+  if(c&&c.type==='ligne'&&c.zone===d.zone){d.vise=null;if(c.id===d.id)return;const R=c.el.getBoundingClientRect(),apres=d.y>R.top+R.height/2;
+    const deja=apres?c.el.nextElementSibling===d.src:c.el.previousElementSibling===d.src;if(!deja){glisserDOM(d.src,c.el,apres);d.reord=true}return}
+  if(c&&!(c.type===d.zone)){c.el.classList.add(c.non?'refus':'cible');if(d.vise!==c.el){d.vise=c.el;if(!c.non)vibrer(5)}}else d.vise=null}
+document.addEventListener('pointermove',ev=>{const d=drag;if(!d||ev.pointerId!==d.pid)return;d.x=ev.clientX;d.y=ev.clientY;const n=Math.hypot(d.x-d.x0,d.y-d.y0);
+  if(!d.actif){if(d.doigt&&!d.poignee){if(n>10){clearTimeout(d.t);drag=null}return} /* le doigt bouge avant l'appui long : c'est un défilement */
+    if(n<6)return;souleverLigne(d)}
+  ev.preventDefault();suivreLigne(d);viserLigne(d)},{passive:false});
+/* ligne soulevée : le doigt ne fait plus défiler la page ; ni menu du téléphone, ni image emportée par le navigateur */
+document.addEventListener('touchmove',ev=>{if(drag&&drag.actif&&ev.cancelable)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(drag&&drag.doigt||ev.target.closest&&ev.target.closest('.compo-liste .rj[data-id]')&&matchMedia('(pointer:coarse)').matches)ev.preventDefault()});
+document.addEventListener('dragstart',ev=>{if(ev.target.closest&&ev.target.closest('.compo-liste .rj'))ev.preventDefault()});
+/* un joueur est pris (flèche sans place libre) : toucher une autre ligne, n'importe où, les échange ; le retoucher le lâche */
+document.addEventListener('click',ev=>{if(!mcSel||!S||vue!=='vestiaire'||sous.vestiaire!=='equipe'||Date.now()-dragFini<150)return;const r=ev.target.closest&&ev.target.closest('.compo-liste .rj[data-id]');if(!r)return;
+  ev.stopPropagation();ev.preventDefault();toucherLigne(+r.dataset.id,r.dataset.zone);if(S)sauver();rendre()},true);
+function toucherLigne(id,z){const a=mcSel,p=moiT().joueurs.find(x=>x.id===id);if(a.id===id){mcSel=null;Son.jouer('clic');return}
+  if(a.z===z){mcSel={id,z};Son.jouer('prise');return}
+  if(!mcEchanger(a,{id,z})){Son.jouer('refus');return}mcSel=null}
+function prendreLigne(id,z){mcSel={id,z};Son.jouer('prise');vibrer(8)}
 /* déplace la ligne dans la page et fait glisser les voisines vers leur nouvelle place */
 function glisserDOM(src,cible,apres){const z=src.parentNode,L=[...z.querySelectorAll('.rj[data-id]')].filter(e=>e!==src),av=new Map(L.map(e=>[e,e.getBoundingClientRect().top]));
   if(apres)cible.after(src);else cible.before(src);
@@ -369,13 +406,14 @@ function deposer(id,zone,c){const moi=moiT(),p=moi.joueurs.find(x=>x.id===id);if
   if(c.type==='jeu'&&(zone==='banc'||zone==='reserve'))return mettreJeu(moi,p);
   if(c.type==='reserve'&&zone!=='reserve')return mettreReserve(moi,p); /* 17/12 */
   if(c.type==='banc'&&zone==='reserve')return sortirReserve(moi,p);return false}
-function finGlisse(ev){if(!drag||ev.pointerId!==drag.pid)return;const d=drag;drag=null;if(!d.actif)return;
-  d.g.remove();document.body.classList.remove('en-glisse');dragFini=Date.now();const avant=photoCompo();
-  const c=ev.type==='pointerup'?cibleSous(ev.clientX,ev.clientY):null;let ok;
-  if(d.reord&&ev.type==='pointerup'&&(!c||c.type==='ligne'&&c.zone===d.zone||c.type===d.zone)){const m=moiT();ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu'){m.ordreLibre=true;
+function finGlisse(ev){const d=drag;if(!d||ev.pointerId!==d.pid)return;drag=null;clearTimeout(d.t);if(!d.actif)return;
+  d.g.remove();document.body.classList.remove('en-glisse');dragFini=Date.now();const avant=photoCompo(),m=moiT();
+  const c=ev.type==='pointerup'?cibleCompo(ev.clientX,ev.clientY,d):null,z=c&&(c.type==='ligne'?c.zone:c.type);let ok=false;
+  if(d.reord&&ev.type==='pointerup'&&(!c||z===d.zone)){ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu'){m.ordreLibre=true;
     const t=d.src.parentNode&&d.src.parentNode.querySelector('.rj[data-id]:not(.out)'),id0=t?+t.dataset.id:null;if(id0!=null&&id0!==m.brassard)brasNommer(m,id0)}} /* 21/12 : en tête de la liste = le brassard */
-  else ok=deposer(d.id,d.zone,c);
-  if(ok)Son.jouer('confirme');suivreCompo(avant);if(S)sauver();rendre()}
+  else if(c&&z!==d.zone){if(mcEchanger({id:d.id,z:d.zone},c.type==='ligne'?{id:c.id,z}:{id:null,z})){if(S)sauver();rendre();return}
+    if(c.non&&!compoMsg)compoMsg='Pas de place : personne ici ne peut s\'échanger avec lui.'}
+  if(ok){Son.jouer('confirme');S.coachAuto=false}suivreCompo(avant);if(S)sauver();rendre()}
 document.addEventListener('pointerup',finGlisse);document.addEventListener('pointercancel',finGlisse);
 document.addEventListener('click',ev=>{if(Date.now()-dragFini<150){dragFini=0;ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener('click',ev=>{
@@ -387,9 +425,9 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;
   const premier=!Son.actif();Son.toucher();
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
-  const compoAct=['titulaire','auto','selJ','basculeJ'].includes(b.dataset.act)&&S,avantC=compoAct?photoCompo():null;flashJ=[];
+  const compoAct=['titulaire','auto','selJ'].includes(b.dataset.act)&&S,avantC=compoAct?photoCompo():null;flashJ=[];
   const fait=action(b,ev);if(fait===false)return;if(compoAct)suivreCompo(avantC);
-  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','mcJ','mcVide','trLev','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','compoLacher','mcJ','mcVide','trLev','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
   if(S)sauver();
   rendre();

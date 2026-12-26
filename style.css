@@ -3905,3 +3905,28 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .tr-ecran.serre .tl-t{flex:none;align-items:center}.tr-ecran.serre .tl-t .tl-c{display:block}
 .tr-ecran.serre .tr-b small,.tr-ecran.serre .tr-ch .orb-ch>.t{display:none}
 .tr-ecran.serre .tr-b,.tr-ecran.serre .tr-b.tr-g{min-height:50px}
+
+/* ================= 27/12 (Juju) : DÉPLACER LES JOUEURS AU DOIGT (onglet Effectif) ================= */
+.compo-liste .rj[data-id]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;cursor:grab}
+.compo-liste .rj[data-id] *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.compo-liste.trois .rj,.compo-liste.trois .rj-tete,.fantome-ligne.trois{grid-template-columns:32px 40px minmax(0,1fr) 40px 38px 32px 30px}
+@container compo (min-width:470px){.compo-liste.trois .rj{grid-template-columns:32px 44px minmax(90px,1fr) 88px 46px 46px 40px 32px}}
+.compo-liste:not(.trois) .rj{grid-template-columns:28px 40px minmax(0,1fr) repeat(6,28px) 30px}
+.poignee{position:relative;height:44px;font-size:21px;touch-action:none!important}
+.poignee::after{content:'';position:absolute;inset:0 -6px 0 -11px;touch-action:none}
+.poignee.vide::after{display:none}
+.fantome-ligne{background:linear-gradient(180deg,var(--planche-haut),var(--planche));color:var(--creme);box-shadow:0 14px 30px rgba(0,0,0,.65);opacity:.97;padding:3px 4px}
+.fantome-ligne .rj-puces{display:none}
+.rj.glisse{outline:2px dashed var(--or);outline-offset:-2px;border-radius:8px}
+.rj.cible{background:rgba(242,184,28,.22)}
+.zone.cible{box-shadow:inset 0 0 0 2px var(--or);border-radius:8px}
+.zone.refus,.rj.refus{box-shadow:inset 0 0 0 2px #c0503a}
+.rj.auto{border-left:2px dashed var(--or)}
+.rj-remp{font-style:italic;color:var(--or);font-weight:700}.rj-nom small:has(.rj-remp){opacity:1}
+.tr-l.remp{text-transform:none;letter-spacing:0;font-size:11.5px;color:#ffd97a}
+/* un joueur pris : la phrase reste en vue, ceux avec qui il peut s'échanger ressortent */
+.compo-pris{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:6;max-width:516px;min-height:56px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border-radius:8px;background:var(--or);color:var(--sur-or);font-size:14.5px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.compo-pris .discret{flex:none;min-height:44px;color:inherit;border-color:currentColor;background:none}
+.rj.pris{background:rgba(242,184,28,.3);box-shadow:inset 0 0 0 2px var(--or);border-radius:8px}
+.rj.offert{box-shadow:inset 3px 0 0 var(--or);cursor:pointer}.rj.muet{opacity:.45}
+@media (prefers-reduced-motion:no-preference){.fantome-ligne{animation:rjLeve .12s ease-out}@keyframes rjLeve{from{box-shadow:0 0 0 rgba(0,0,0,0);opacity:.6}}}

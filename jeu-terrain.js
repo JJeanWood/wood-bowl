@@ -40,10 +40,10 @@ function trPlacesMoi(n){const a=Math.ceil(n/2),b=n-a,out=[];
   return out}
 /* mes titulaires sur le terrain : coureurs et passeurs devant, cogneurs et piliers derrière */
 const TR_ORDRE=['Coureur','Passeur','Cogneur','Pilier'];
-function trMesTit(moi){return onzeDe(moi).tit.filter(p=>!p.temp).sort((a,b)=>TR_ORDRE.indexOf(a.poste)-TR_ORDRE.indexOf(b.poste))}
-function trJoueurMoi(p,pos,B,etq,F){const fo=Math.round(p.forme),sel=mcSel&&mcSel.id===p.id,auto=!p.titulaire;F=F||{};
-  return'<button class="tr-g tr-moi fo-'+trFo(p)+(sel?' sel':'')+(auto?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+(F.cl||'')+'" data-act="'+(F.mode?'flMoi':'trJ')+'" data-id="'+p.id+'" data-z="jeu"'+(F.mode?' aria-pressed="'+!!F.src+'"':'')+' style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', forme '+fo+(auto?', entre tout seul pour compléter':'')+(F.dit?', '+esc(F.dit):'')+'">'
-    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
+function trMesTit(moi){return zonesMini(moi).jeu.sort((a,b)=>TR_ORDRE.indexOf(a.poste)-TR_ORDRE.indexOf(b.poste))}
+function trJoueurMoi(p,pos,B,etq,F,rp){const fo=Math.round(p.forme),sel=mcSel&&mcSel.id===p.id,auto=!p.titulaire;F=F||{};
+  return'<button class="tr-g tr-moi fo-'+trFo(p)+(sel?' sel':'')+(auto?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+(F.cl||'')+'" data-act="'+(F.mode?'flMoi':'trJ')+'" data-id="'+p.id+'" data-z="jeu"'+(F.mode?' aria-pressed="'+!!F.src+'"':'')+' style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', forme '+fo+(auto?', '+esc(rp||'entre d\'office'):'')+(F.dit?', '+esc(F.dit):'')+'">'
+    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':auto?'<span class="tr-l remp">'+esc(rp||'entre d\'office')+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
 function trJoueurAdv(p,pos,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-adv'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+'</span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
@@ -56,12 +56,12 @@ function trRempAdv(p,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-rb'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur leur banc'+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
 function trBancAdvHTML(R,f){return R.length?'<div class="tr-rbs" role="group" aria-label="Leur banc"><span class="tr-rbt" aria-hidden="true">Leur banc</span>'+R.map(f).join('')+'</div>':''}
-function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.filter(p=>!p.titulaire&&!p.reserve);
+function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.slice(0,Math.max(1,6-Z.banc.length)); /* 27/12 : les mêmes absents que dans Effectif, titulaires blessés compris */
   const un=p=>{const sel=mcSel&&mcSel.id===p.id,f=trFo(p),fem=p.sexe==='f';
     return'<button class="tr-g tr-b fo-'+f+(sel?' sel':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="'+(fl?'flBanc':'trJ')+'" data-id="'+p.id+'" data-z="banc" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur le banc, forme '+Math.round(p.forme)+'"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(f==='b'?(fem?'fraîche':'frais'):f==='m'?(fem?'moyenne':'moyen'):(fem?'fatiguée':'fatigué'))+'</small></button>'};
   const ab=p=>'<button class="tr-b tr-abs" data-act="fiche" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', absent"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(p.blesse>0?(p.sexe==='f'?'blessée':'blessé'):p.suspendu>0?(p.sexe==='f'?'suspendue':'suspendu'):(p.sexe==='f'?'absente':'absent'))+'</small></button>';
   const L=Z.banc.map(un).concat(abs.map(ab));
-  if(!fl&&mcSel&&mcSel.z==='jeu'&&L.length<BANC_MAX)L.push('<button class="tr-b tr-bplus" data-act="mcVide" data-v="banc" aria-label="Place libre sur le banc"><span class="tr-rond">+</span><b>Au banc</b></button>'); /* 26/12 : faire sortir un titulaire sans échange */
+  if(!fl&&mcSel&&mcSel.z==='jeu'&&Z.nBanc<BANC_MAX)L.push('<button class="tr-b tr-bplus" data-act="mcVide" data-v="banc" aria-label="Place libre sur le banc"><span class="tr-rond">+</span><b>Au banc</b></button>'); /* 26/12 : faire sortir un titulaire sans échange */
   return'<section class="tr-banc'+(fl?' fl-non':'')+'" aria-label="Le banc"><span class="tr-bt">Le banc</span><div class="tr-br">'+(L.length?L.join(''):'<p class="tr-bvide">Personne sur le banc.</p>')+'</div>'
     +'<button class="tr-compo" data-act="etape" data-v="compo" aria-label="Toute la composition : terrain, banc et réserve">Toute la compo<i>›</i></button></section>'}
 /* la ligne sous le banc : seulement quand il y a quelque chose à dire (un joueur pris, une équipe incomplète, un point à régler) */
@@ -71,7 +71,7 @@ function trLigneCompo(moi,msg0){
   if(compoMsg||msg0){tUI.msg={t:compoMsg||msg0,fin:Date.now()+6000};compoMsg=''}
   const msg=tUI.msg&&Date.now()<tUI.msg.fin?tUI.msg.t:'';
   const aj=aCompleter(moi);
-  if(aj)return'<p class="tr-info al"><span>Il manque '+pl(Math.round(NB_TIT-places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))),'titulaire')+'.</span> <button class="lien" data-act="completer">Compléter comme le coach</button></p>';
+  if(aj)return'<p class="tr-info al"><span>'+(aj.L.length?pl(aj.L.length,'remplaçant entré','remplaçants entrés')+' d\'office.':'Il manque '+pl(Math.round(NB_TIT-places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))),'titulaire')+'.')+'</span> <button class="lien" data-act="completer">Compléter comme le coach</button></p>';
   const AL=feuilleDeMatch(true).filter(x=>x.startsWith('<li class="alerte'));
   if(AL.length)return'<p class="tr-info al"><button class="lien" data-act="etape" data-v="compo">'+pl(AL.length,'point à régler','points à régler')+' dans la composition ›</button></p>';
   return msg?'<p class="tr-info">'+msg+'</p>':''}
@@ -99,7 +99,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
   const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
-  const AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
+  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
   const FLE=flEtat(moi,adv,M,AV.tous),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
@@ -113,7 +113,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
     +FLE.boutons
     +'<button class="tr-plan" data-act="etape" data-v="plan" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="Votre plan : '+esc(t.nom)+'. Toucher pour en changer.">'+embDisque(cur,52)+'</button>'
     +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+esc(V.t)+'</p>')
-    +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id],FLE.moi(p))).join('')
+    +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id],FLE.moi(p),txtRemp(ZM,p))).join('')
     +(M.length?'':'<p class="tr-vide">Aucun titulaire : touchez « Toute la compo ».</p>')
     +'</section>'
     +trBancHTML(moi)+trLigneCompo(moi,msg0);

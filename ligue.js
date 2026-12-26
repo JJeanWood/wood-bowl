@@ -432,11 +432,11 @@ function appliquerOrdres(S,T,o){
   g.auto=0;
   const ids=new Set(T.joueurs.map(p=>p.id));
   if(Array.isArray(o.titulaires)){
-    const tit=[];o.titulaires.filter(id=>ids.has(id)).forEach(id=>{const p=T.joueurs.find(x=>x.id===id);if(p&&tientDans(tit.map(i=>T.joueurs.find(x=>x.id===i)),p))tit.push(id)});
+    const tit=[];o.titulaires.filter(id=>ids.has(id)).forEach(id=>{const p=T.joueurs.find(x=>x.id===id);if(p&&!tit.includes(id)&&(!dispo(p)||tientDans(tit.map(i=>T.joueurs.find(x=>x.id===i)).filter(dispo),p)))tit.push(id)}); /* 27/12 : un titulaire blessé ne prend pas la place d'un valide (avant : le 7e de la liste, valide, était écarté) */
     const banc=Array.isArray(o.banc)?o.banc.filter(id=>ids.has(id)&&!tit.includes(id)):null;
     T.joueurs.forEach(p=>{p.titulaire=tit.includes(p.id);delete p.auBanc;if(banc&&!p.titulaire&&!banc.includes(p.id))p.auBanc=true});
     if(banc){const rang=p=>p.titulaire?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
-      T.joueurs=T.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0])}
+      T.joueurs=rangerSelon(T.joueurs,o.ordre)||T.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0])}
     if(Array.isArray(o.reserve)){const R=o.reserve.filter(id=>ids.has(id)&&!tit.includes(id)).slice(0,RESERVE_MAX);T.joueurs.forEach(p=>{if(R.includes(p.id))p.reserve=true;else delete p.reserve})} /* 17/12 : la réserve */
   }else choisirTitulairesSiVide(T);
   rangerReserve(T);
