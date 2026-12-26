@@ -5,7 +5,7 @@
    ENTR_ATELIERS : l'entraînement « programme de la semaine » s'habille en quatre ateliers. À false : l'écran ongletEntrProg (jeu-equipe.js), intact.
    Aucune règle nouvelle : tout passe par les actions et les données d'avant (S.choix.ordres, S.choix.marque, mcEchanger, entrProg, entrProt…).
    Ce que l'ancien écran montrait d'un coup s'ouvre ici en fenêtre, d'un toucher :
-     le nom de l'adversaire → « Avant le match » (affiche, éclaireur, stratège, sac de bonus, avis de recherche) ;
+     le nom de l'adversaire → « Avant le match » (affiche, rapport du stratège, sac de bonus, avis de recherche) ;
      le médaillon du plan   → le plan de jeu (les orbites, inchangées) ;
      « Toute la composition » → la composition de dernière minute (terrain, banc, réserve, absents) ;
      « Réglages »           → à la pause (26/12 : le marquage et les ordres se donnent par les flèches ; 27/12 : l'arbitre et la prime sont sous la consigne), consignes permanentes, « Tout régler comme le coach ». */
@@ -121,7 +121,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
     +trBancHTML(moi)+trLigneCompo(moi,msg0);
   {const cc=(()=>{try{return conseilCoach()}catch(e){return{}}})(),autre=cc&&cc.src&&cc.consigne!==c.consigne;
     h+='<div class="tr-bas"><section class="tr-cons m-cons" aria-label="Consigne"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+trMaj(k)+(autre&&cc.consigne===k?'<i class="tr-etoile" aria-label="conseillé">★</i>':'')+'</button>').join('')+'</div>'
-      +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'L\'éclaireur')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,'')+trLevAide())+'</section>'+trLeviersHTML(moi)+'</div>'}
+      +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'Barnabus')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,'')+trLevAide())+'</section>'+trLeviersHTML(moi)+'</div>'}
   h+=trChancesHTML()+'<i class="tr-fin" aria-hidden="true"></i></div>';
   return h}
 /* 27/12 (Juju : « les pots-de-vin pourraient apparaître directement sur l'écran… la prime de match également ») : LES LEVIERS du match, deux interrupteurs sous la
@@ -177,7 +177,7 @@ function vueTerrainFen(){
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',
       (amicalAVenir(S)?'<div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div>':'')
-      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut?'':blocEclaireur(moi,adv))+'</div>'
+      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */

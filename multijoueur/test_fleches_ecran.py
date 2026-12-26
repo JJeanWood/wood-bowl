@@ -231,7 +231,7 @@ async def solo(b, port):
     r = await pg.evaluate("(()=>{const n=s=>s.match(/-?[\\d.]+/g).map(Number),a=n(document.querySelector('.fl-l.fl-cible .fl-a.p').getAttribute('d')),b=n(document.querySelector('.fl-l.fl-marque .fl-a.p').getAttribute('d'));return Math.hypot(a[0]-b[0],a[1]-b[1])})()")
     verifier(r >= 6, 'viser et marquer le même adversaire : deux flèches distinctes (%.1f px d\'écart)' % r)
     h = await pg.evaluate(H); verifier(h <= 844, 'toutes les flèches posées : toujours un écran (%d)' % h)
-    verifier(await pg.evaluate("document.querySelectorAll('.tr-terrain .tr-tag').length===0&&[...document.querySelectorAll('.tr-terrain svg')].every(s=>s.closest('.tr-fil,.fl-m,.tr-plan,.tr-l,.blason,.tr-tete'))"), 'pas d\'étiquette en trop sur le terrain, aucun dessin étranger')
+    verifier(await pg.evaluate("document.querySelectorAll('.tr-terrain .tr-tag').length===0&&[...document.querySelectorAll('.tr-terrain svg')].every(s=>s.closest('.tr-fil,.tr-bouclier,.fl-m,.tr-plan,.tr-l,.blason,.tr-tete'))"), 'pas d\'étiquette en trop sur le terrain, aucun dessin étranger')
     await cap(pg, '10_toutes_les_fleches')
     # --- ASSASSINER : seulement avec un elfe noir assassin titulaire
     idE = Q['autres'][1]

@@ -2980,7 +2980,7 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   const lignes=[];
   lignes.push('Composition probable : '+[cp.Cogneur&&pl(cp.Cogneur,'cogneur'),cp.Coureur&&pl(cp.Coureur,'coureur'),cp.Passeur&&pl(cp.Passeur,'passeur'),cp.Pilier&&pl(cp.Pilier,'pilier')].filter(Boolean).join(', ')+(peuple&&nb[peuple]>=3?' ; surtout des '+(RACES[peuple]?RACES[peuple].pl.toLowerCase():peuple)+' ('+nb[peuple]+')':'')+'.');
   if(menace)lignes.push('Le joueur à surveiller : '+menace.nom+' ('+menace.poste.toLowerCase()+').');
-  if(!td.n)lignes.push('Aucun match d\'eux observé : l\'éclaireur ne juge que sur la composition.');
+  if(!td.n)lignes.push('Aucun match d\'eux observé : il ne juge que sur la composition.');
   else{const I=['contre','sol','aerien','pressing','mur'].filter(k=>td.ind[k]);const sur=td.n>1?'Sur leurs '+td.n+' derniers matchs':'Sur leur dernier match';lignes.push(I.length?sur+' : '+I.map(k=>td.ind[k]).join(' ; ')+(td.ind.genre?' ('+td.ind.genre+')':'')+'.':sur+', rien de marquant : un jeu sans signature.')}
   if(td.ind.schema){const sk=tri.filter(k=>TACTIQUES[k].secret),con=sk.filter(k=>connaitTac(T,k)),inc=sk.length-con.length;lignes.push('Leur composition leur permet '+[con.map(nomP).join(', '),inc?(inc>1?inc+' formations spéciales que vous ne connaissez pas encore':'une formation spéciale que vous ne connaissez pas encore'):''].filter(Boolean).join(' et ')+'.')}
   if(td.ind.coach)lignes.push('Leur entraîneur a sa réputation : contre les équipes comme la vôtre, il aime '+nomP(td.ind.coach)+'.');

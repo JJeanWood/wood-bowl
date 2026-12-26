@@ -3937,3 +3937,15 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .fl-l.fl-garde .fl-a:not(.p){stroke-dasharray:5 7;stroke-width:4}
 .tr-bouclier{position:absolute;right:-9px;bottom:-1px;z-index:2;fill:var(--fl-garde,#8fe6c8);stroke:rgba(6,14,10,.9);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}
 .tr-bouclier .c{fill:none;stroke:rgba(6,14,10,.75);stroke-width:2;stroke-linecap:round}
+
+/* ================= 27/12 (Juju) : LE RAPPORT DU STRATÈGE (un seul, à son nom) ================= */
+.m-rap{margin:0 0 8px;padding:8px 12px}.m-rap summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;list-style:none}.m-rap summary::-webkit-details-marker{display:none}
+.m-rap summary::after{content:'▾';margin-left:auto;color:var(--or)}.m-rap[open] summary::after{content:'▴'}
+.m-rap .rap-t{margin:0;font-family:var(--titre);font-size:17px;color:var(--or)}
+.m-rap summary small{font-size:13px;opacity:.85}
+.m-rap .rapport{margin-top:0;border-top:0;padding-top:0}
+.m-rap .rap-cit{margin:0 0 6px;font-style:italic}
+.m-rap .rap-s{margin:8px 0 0;font-family:var(--etroit);font-weight:700;letter-spacing:.04em;font-size:14px;color:var(--creme)}
+.m-rap .ecl-strat{margin:8px 0;padding:8px 10px;border-left:3px solid var(--or);background:rgba(242,194,48,.08);border-radius:4px}
+.m-rap.sans .note{margin:6px 0}.m-rap .ligne-boutons{margin:6px 0 2px}
+.m-papier .m-rap{padding:6px 0;margin:0;border-top:1px solid var(--trait)}
