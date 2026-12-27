@@ -1,0 +1,1239 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_64_00001_.png [output]"
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Make the open mouth of this orc woman much smaller, about half as tall: she growls between her teeth, jaw only slightly open, no tongue visible. Remove the long pointed vampire fangs of her upper jaw: her upper teeth are short and even. She only has two short thick orc tusks growing up from her LOWER jaw at the corners of her mouth. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "901": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_16_00001_.png [output]"
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Make the white bandage on her face much smaller: just a small narrow strip of white tape across the bridge of her nose. Her cheeks are bare skin. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "902": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_101_00001_.png [output]"
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick dark blue metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "903": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_166_00001_.png [output]"
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick dark steel grey metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "904": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_195_00001_.png [output]"
+  }
+ },
+ "804": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "904",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "241": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "904",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick light steel grey metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "905": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_255_00001_.png [output]"
+  }
+ },
+ "805": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "905",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "251": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick black metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "906": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_111_00001_.png [output]"
+  }
+ },
+ "806": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "906",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "261": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick burgundy red metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "907": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_144_00001_.png [output]"
+  }
+ },
+ "807": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "907",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "271": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "907",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick dark grey metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Add big red football shoulder pads under her red jersey with short sleeves. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "908": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_153_00001_.png [output]"
+  }
+ },
+ "808": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "908",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "281": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "908",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick royal blue metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "909": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_163_00001_.png [output]"
+  }
+ },
+ "809": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "909",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "291": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "909",
+    0
+   ],
+   "prompt": "Add a real american football face mask to this helmet: a cage of thick black metal bars fixed to both sides of the helmet, passing in front of the cheeks, the mouth and the chin, two horizontal bars and three vertical bars, drawn with bold black ink outlines, and a white chin cup with its strap under the chin. The eyes stay fully visible above the bars and the face stays visible between the bars. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "910": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_244_00001_.png [output]"
+  }
+ },
+ "810": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "910",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "301": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "910",
+    0
+   ],
+   "prompt": "Give this goblin woman a typical goblin nose: very long, big, hooked and crooked, with a pink tip, pointing down over her mouth. Add wrinkles on her forehead and around her mouth, thicker black eyebrows, a sly mocking look. Do not change anything else: same character, same face, same expression, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+  }
+ },
+ "709": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "291",
+    0
+   ],
+   "conditioning_from": [
+    "301",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "708": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "281",
+    0
+   ],
+   "conditioning_from": [
+    "709",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "707": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "271",
+    0
+   ],
+   "conditioning_from": [
+    "708",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "706": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "261",
+    0
+   ],
+   "conditioning_from": [
+    "707",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "705": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "251",
+    0
+   ],
+   "conditioning_from": [
+    "706",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "704": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "241",
+    0
+   ],
+   "conditioning_from": [
+    "705",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "703": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "231",
+    0
+   ],
+   "conditioning_from": [
+    "704",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "703",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 52064,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_dar1_64"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 52016,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_dar1_16"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 52101,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_dar1_101"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "703",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "703",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 52166,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_dar1_166"
+  }
+ },
+ "242": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "704",
+    0
+   ]
+  }
+ },
+ "243": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "704",
+    0
+   ],
+   "negative": [
+    "242",
+    0
+   ],
+   "latent_image": [
+    "804",
+    0
+   ],
+   "seed": 52195,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "244": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "243",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "245": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "244",
+    0
+   ],
+   "filename_prefix": "wb_dar1_195"
+  }
+ },
+ "252": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "705",
+    0
+   ]
+  }
+ },
+ "253": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "705",
+    0
+   ],
+   "negative": [
+    "252",
+    0
+   ],
+   "latent_image": [
+    "805",
+    0
+   ],
+   "seed": 52255,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "254": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "253",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "255": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "254",
+    0
+   ],
+   "filename_prefix": "wb_dar1_255"
+  }
+ },
+ "262": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "706",
+    0
+   ]
+  }
+ },
+ "263": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "706",
+    0
+   ],
+   "negative": [
+    "262",
+    0
+   ],
+   "latent_image": [
+    "806",
+    0
+   ],
+   "seed": 52111,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "264": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "263",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "265": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "264",
+    0
+   ],
+   "filename_prefix": "wb_dar1_111"
+  }
+ },
+ "272": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "707",
+    0
+   ]
+  }
+ },
+ "273": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "707",
+    0
+   ],
+   "negative": [
+    "272",
+    0
+   ],
+   "latent_image": [
+    "807",
+    0
+   ],
+   "seed": 52144,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "274": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "273",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "275": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "274",
+    0
+   ],
+   "filename_prefix": "wb_dar1_144"
+  }
+ },
+ "282": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "708",
+    0
+   ]
+  }
+ },
+ "283": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "708",
+    0
+   ],
+   "negative": [
+    "282",
+    0
+   ],
+   "latent_image": [
+    "808",
+    0
+   ],
+   "seed": 52153,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "284": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "283",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "285": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "284",
+    0
+   ],
+   "filename_prefix": "wb_dar1_153"
+  }
+ },
+ "292": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "709",
+    0
+   ]
+  }
+ },
+ "293": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "709",
+    0
+   ],
+   "negative": [
+    "292",
+    0
+   ],
+   "latent_image": [
+    "809",
+    0
+   ],
+   "seed": 52163,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "294": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "293",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "295": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "294",
+    0
+   ],
+   "filename_prefix": "wb_dar1_163"
+  }
+ },
+ "302": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "301",
+    0
+   ]
+  }
+ },
+ "303": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "301",
+    0
+   ],
+   "negative": [
+    "302",
+    0
+   ],
+   "latent_image": [
+    "810",
+    0
+   ],
+   "seed": 52244,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "304": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "303",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "305": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "304",
+    0
+   ],
+   "filename_prefix": "wb_dar1_244"
+  }
+ }
+}
