@@ -208,7 +208,7 @@ async def solo(b, port):
     verifier(await pg.evaluate("prono===true"), 'toucher la barre ouvre le détail des chances')
     await pg.evaluate("prono=false;moiT().joueurs.forEach(p=>{p.forme=80});rendre()"); await pg.wait_for_timeout(200)
     # --- avant le match
-    await pg.locator('.tr-tete').click(); await pg.wait_for_timeout(300)
+    await pg.locator('.tr-tete').click(position={'x': 60, 'y': 20}); await pg.wait_for_timeout(300)
     t = await pg.locator('.tr-fen-aff').inner_text()
     verifier('Observer' in t and await pg.locator('.tr-fen-aff .m-rap').count() == 1, '« Avant le match » : l\'affiche (Observer) et le rapport du stratège')
     verifier(await pg.locator('.tr-fen-aff .taverne').count() == 0, '« Avant le match » : plus de paris ni de pronostics (27/12)')
