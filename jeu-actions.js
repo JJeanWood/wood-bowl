@@ -107,6 +107,7 @@ function action0(b,ev){
     case'trVoile':if(ev.target.closest('.fiche'))return false;trFermer();break;
     case'trFiche':tUI.adv=null;fiche=id;Son.jouer('carte');break;
     case'trViser':{const O=S.choix.ordres||(S.choix.ordres={}),x=O[v];if(x&&x.k==='cible'&&x.id===id)delete O[v];else tUI.remplace=donnerMission(S.choix,v,'cible',id);Son.jouer('bascule');break} /* 27/12 : une seule mission par joueur */
+    case'suivreStrat':suivreStratege();break; /* 27/12 : le réglage complet du stratège légendaire */
     case'trMarquer':S.choix.marque=S.choix.marque===id?null:id;if(!S.choix.marque)S.choix.marqueur=null;Son.jouer('bascule');break;
     case'flMode':case'flMoi':case'flAdv':case'flBanc':return flAction(act,id,v); /* 25/12 : les flèches du terrain (jeu-terrain.js) */
     case'trJ':{const z=b.dataset.z;mcFlash=[]; /* 26/12 (Juju) : toucher un joueur, titulaire ou remplaçant, le prend ; toucher l'autre les échange ; le retoucher ouvre sa fiche */
@@ -287,8 +288,8 @@ function action0(b,ev){
     case'carnetLu':try{localStorage.setItem('wb-carnet',signCarnet())}catch(e){}break;
     case'embaucher':{const c=S.candidats[v][id];if(!c)break;const cur=moi.staff[v];
       demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' Il remplace '+esc(cur.nom)+', qui part sans indemnité.':''),'Embaucher pour '+c.prime+' po',()=>{
-        if(moi.or>=c.prime&&!huissiers(S)){moi.or-=c.prime;moi.staff[v]=c;S.candidats[v]=S.candidats[v].filter(x=>x!==c);if(v==='chin')S.marche=nouveauMarche(S);preparerJournee(S);Son.jouer('piece')}});break}
-    case'licencier':{const c=moi.staff[v];if(c)demander('Renvoyer '+c.nom+' ?','Le poste de '+ROLES[v].nom.toLowerCase()+' restera vacant. Vous économisez '+c.sal+' po par match.','Renvoyer',()=>{delete moi.staff[v];preparerJournee(S)});break}
+        if(moi.or>=c.prime&&!huissiers(S)){moi.or-=c.prime;moi.staff[v]=c;S.candidats[v]=S.candidats[v].filter(x=>x!==c);if(v==='chin')S.marche=nouveauMarche(S);if(v==='strat'){S.rapport=null;preparerRapport(S,moi)} /* 27/12 : le nouveau stratège rend son rapport ; la journée n'est plus préparée une seconde fois (un stage ou un congé s'abrégeait) */Son.jouer('piece')}});break}
+    case'licencier':{const c=moi.staff[v];if(c)demander('Renvoyer '+c.nom+' ?','Le poste de '+ROLES[v].nom.toLowerCase()+' restera vacant. Vous économisez '+c.sal+' po par match.','Renvoyer',()=>{delete moi.staff[v];if(v==='strat')S.rapport=null});break}
     case'lister':{const pL=moi.joueurs.find(x=>x.id===id);if(pL&&tropRecent(pL))break;const i=moi.liste.indexOf(id);if(i>=0)moi.liste.splice(i,1);else moi.liste.push(id);S.inter.recues=S.inter.recues.filter(o=>o.veut!==id);break}
     case'ecouter':{const l=offresRecues(S);S.inter.ecoute=true;Son.jouer(l.length?'piece':'refus');break}
     case'accepter-offre':{const o=S.inter.recues[Number(v)];if(!o)break;const p=moi.joueurs.find(x=>x.id===o.veut);const q=o.donne?S.teams[o.de].joueurs.find(x=>x.id===o.donne):null;

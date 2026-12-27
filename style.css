@@ -3963,3 +3963,7 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .jb-l i{font-style:normal;font-size:20px;color:var(--or)}
 .jb-c p+p{margin-top:4px}
 .calendrier .jr-coupe b{font-size:14px}
+/* 27/12 : le réglage complet du stratège légendaire */
+.rap-leg{margin:8px 0;padding:8px 12px 10px;border:1px solid var(--or);border-radius:8px}
+.rap-leg .rap-s{margin-top:0}
+.rap-leg .rap-ok{margin:6px 0 0}

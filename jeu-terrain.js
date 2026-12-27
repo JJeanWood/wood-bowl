@@ -20,7 +20,7 @@ function terrainActif(){if(!MATCH_TERRAIN||!S||S.phase!=='saison'||S.fini)return
 const trSurMatch=()=>!!S&&vue==='vestiaire'&&sous.vestiaire==='match'&&terrainActif();
 /* le plan qu'on attend d'eux : mon propre pronostic, sinon la lecture du stratège (comme l'éclaireur et le plan de jeu : jamais deux lectures) ; sans stratège, rien */
 function trPred(moi,adv){let k=null;try{k=pronoEux(adv)}catch(e){}if(k)return{k,src:'vous'};
-  try{if(niv(moi,'strat')>=0){const ps=planStratege(moi,rapportEclaireur(S,moi,adv));if(ps&&ps.pred&&TACTIQUES[ps.pred])return{k:ps.pred,src:ps.lu?'lu':'tend'}}}catch(e){}
+  try{if(niv(moi,'strat')>=0){const ps=planStratege(moi,rapportEclaireur(S,moi,adv));if(ps&&ps.pred&&TACTIQUES[ps.pred])return{k:ps.pred,src:niv(moi,'strat')<1&&!(S.rapport&&S.rapport.marionnette)?'der':ps.lu?'lu':'tend'}}}catch(e){}
   return null}
 const trNomArt=k=>{if(NOM_PLAN_L[k])return NOM_PLAN_L[k];const n=((TACTIQUES[k]||SCHEMAS[k]||{}).nom||'ce plan');return /^(Le|La|Les|L')/.test(n)?n.charAt(0).toLowerCase()+n.slice(1):'« '+n+' »'};
 const trMaj=x=>x.charAt(0).toUpperCase()+x.slice(1);
@@ -111,7 +111,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   {const pre=trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
-  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
+  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
   const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */

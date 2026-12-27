@@ -639,6 +639,7 @@ function vuePour(S,id){
   /* Labo 10/10 (t8, décision de Juju) : les plans de chacun sont visibles APRÈS le match (comme dans l'appli) ; seule la gazette ne nomme pas le plan d'un ami. */
   /* 21/12 : le capitaine. Mon club : le leadership calculé ici avec les notes cachées (p.capL) ; les autres : on ne voit que QUI porte le brassard */
   if(typeof leadership==='function')V.teams.forEach((T,n)=>{const T0=S.teams[n];if(T.id===id&&T0){const P=onzeDe(T0).tit.filter(p=>!p.temp);T.joueurs.forEach(p=>{const q=T0.joueurs.find(x=>x.id===p.id);if(q)p.capL=leadership(T0,q,P.includes(q)?P:P.concat([q]))})}else{delete T.brasVus;delete T.brasPrec;delete T.brasJ;delete T.brasN;T.joueurs.forEach(p=>{delete p.capP;delete p.capL;delete p.capSais})}});
+  V.teams.forEach(T=>{delete T.vus});if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>{delete T.vus}); /* 27/12 : qui un club vise d'habitude : seul le rapport d'un stratège au moins Bon le dit (g.rapport, dans la vue privée) */
   V.teams.forEach(T=>{if(T.id!==id){delete T.strat;delete T.auto}}); /* 21/12 : les automatismes d'un autre club restent secrets */
   /* 18/12 (étape 4 ergonomie) : le registre des pronostics : à chacun le tableau agrégé de la ligue et les 15 derniers matchs (le détail reste au serveur) */
   {const L=(S.registre||[]);V.registre=typeof registreAgr==='function'?Object.assign(registreAgr(L),{derniers:L.slice(-15).map(e=>({cl:e.cl,a:e.a,s:e.s,j:e.j,v:e.v,n:e.n,d:e.d,r:e.r,sc:e.sc}))}):null}

@@ -1,9 +1,10 @@
 'use strict';
-const POURQUOI_STAFF={prep:'Vos joueurs récupèrent plus vite, progressent plus et guérissent plus tôt.',chin:'Le marché vous propose plus de joueurs, avec des notes plus précises, et il vous déniche des pépites : des jeunes au très gros potentiel, vendus au prix de ce qu\'ils valent aujourd\'hui.',strat:'Il épluche les matchs de votre adversaire, devine son plan et sa consigne, et vous conseille. Plus il est bon, plus il fouille loin.'};
+const POURQUOI_STAFF={prep:'Vos joueurs récupèrent plus vite, progressent plus et guérissent plus tôt.',chin:'Le marché vous propose plus de joueurs, avec des notes plus précises, et il vous déniche des pépites : des jeunes au très gros potentiel, vendus au prix de ce qu\'ils valent aujourd\'hui.',strat:'Il étudie votre prochain adversaire et vous fait un rapport. Chaque niveau garde ce que disait le précédent, et ajoute quelque chose.'};
 function effetSimple(r,n){const f=['un peu','correctement','bien','très bien','remarquablement'][n];
   if(r==='prep')return'Soins et progrès : '+f+' · relève '+Math.round(K.bord[n+1]*100)+' % des blessés'+(n>=2?' · peut sauver un mourant':'');
   if(r==='chin')return K.marche[n+1]+' joueurs au marché, notes à ±'+K.bruit[n+1]+(K.remise[n+1]?', '+K.remise[n+1]+' % de remise':'')+', une pépite '+['une journée sur 20','une journée sur 8','une journée sur 5','une journée sur 3','deux journées sur 5'][n];
-  return FOUILLE[n].charAt(0).toUpperCase()+FOUILLE[n].slice(1)+' ; confiance jusqu\'à '+Math.round(K.fiab[n+1]*100)+' %, +'+K.plan[n+1]+' % si vous suivez son conseil';}
+  /* 27/12 (Juju) : ce qu'on gagne en montant */
+  return'Vous dit '+STRAT_DIT.slice(0,n+1).map((t,k)=>k===n&&n?'<b>'+t+'</b>':t).join(' ; ')+'. '+(n?'Sûr de lui jusqu\'à '+Math.round(K.fiab[n+1]*100)+' %. ':'')+'+'+K.plan[n+1]+' % sur le terrain si sa consigne tombe juste.'}
 function vueClubComplet(){
   const moi=moiT();const pr=previsionParMatch(S);const sp=sponsorDe(S.sponsor);
   const lig=(l,v)=>'<tr><td>'+l+'</td><td class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v>0?'+':'')+v+' po</td></tr>';
