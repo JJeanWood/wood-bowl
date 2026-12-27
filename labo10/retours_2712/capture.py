@@ -26,6 +26,17 @@ async def main():
         await pg.click('.tr-regl'); await pg.wait_for_timeout(300); await cap(pg, 'solo_reglages'); await pg.click('[data-act="trFermer"]'); await pg.wait_for_timeout(200)
         await pg.click('.tr-tete'); await pg.wait_for_timeout(300); await cap(pg, 'solo_avant_match'); await pg.click('[data-act="trFermer"]')
         await pg.evaluate("sous.vestiaire='equipe';rendre();window.scrollTo(0,0)"); await pg.wait_for_timeout(300); await cap(pg, 'solo_effectif')
+        # la une après un match où un cogneur a tenu la baraque : UNE=graine,journée (le même match avant et après) ; sans UNE, on cherche
+        JOUER = "([g,j])=>{R=graine(g);S=nouvellePartie('Les Barbes de Fer','nain');courant(S);S.decouverte=false;delete S.intro;S.guide=null;for(let i=0;i<j;i++){choisirTitulaires(S.teams[0]);jouerJournee(S);S.evt=null}const h=S.gazettes[S.gazettes.length-1].homme;return[h.nom,h.poste,h.note,h.moi,typeof faitsPerf==='function'?faitsPerf(h.perf):[]]}"
+        une = os.environ.get('UNE'); gj = [int(x) for x in une.split(',')] if une else None
+        for g in ([] if gj else range(1, 80)):
+            for j in (1, 2, 3):
+                r = await pg.evaluate(JOUER, [g, j])
+                if gj is None and r[1] in ('Cogneur', 'Pilier') and r[3] and len(r[4]) >= 3 and 'but' not in r[4][0]: gj = [g, j]
+            if gj: break
+        print('une', gj, await pg.evaluate(JOUER, gj))
+        await pg.evaluate("()=>{S.deuils=[];vue='gazette';numero=-1;pageG=0;medNouv.length=0;message=null;rendre();const e=document.querySelector('.une-photo');window.scrollTo(0,e?e.offsetTop+e.offsetHeight-560:0)}"); await pg.wait_for_timeout(2500)
+        await cap(pg, 'une_joueur_du_match')
         await pg.close()
         pg, err = await C.ouvrir_page(b, port, ligue=True); await pg.evaluate("localStorage.setItem('wb-tout','1')"); await C.entrer_ligue(pg, 5, uid='u2')
         await pg.evaluate(PROPRE + ";S.deuils=[];(S.enLigue?(LG.etatDeuil=1):0);mUI.etape=null;vue='vestiaire';sous.vestiaire='match';rendre()"); await pg.wait_for_timeout(500)

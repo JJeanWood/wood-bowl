@@ -3949,3 +3949,4 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .m-rap .ecl-strat{margin:8px 0;padding:8px 10px;border-left:3px solid var(--or);background:rgba(242,194,48,.08);border-radius:4px}
 .m-rap.sans .note{margin:6px 0}.m-rap .ligne-boutons{margin:6px 0 2px}
 .m-papier .m-rap{padding:6px 0;margin:0;border-top:1px solid var(--trait)}
+.tr-ecran.serre .tr-verdict:not(.fl-dit){top:calc(46% + 24px)}
