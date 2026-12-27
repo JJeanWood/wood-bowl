@@ -1,0 +1,32 @@
+humain 60 non visé                           sort   7.2 bless   5.4 grav   1.5 morts   0.3 abs  13.3
+elfe 35 non visé                             sort   9.2 bless   6.6 grav   2.3 morts   0.3 abs  17.9
+elfe 90 non visé                             sort   8.3 bless   6.0 grav   2.1 morts   0.3 abs  16.5
+nain 35 non visé                             sort   4.7 bless   3.8 grav   0.7 morts   0.2 abs   8.3
+nain 90 non visé                             sort   3.7 bless   3.1 grav   0.5 morts   0.1 abs   6.5
+gobelin 60 non visé                          sort  10.2 bless   7.5 grav   2.1 morts   0.6 abs  18.3
+humain 60 visé par orque 60                  sort  18.4 bless  13.6 grav   4.0 morts   0.7 abs  35.2
+elfe 35 visé par orque 60                    sort  24.8 bless  16.6 grav   6.4 morts   1.7 abs  47.6
+elfe 90 visé par orque 60                    sort  21.4 bless  14.6 grav   5.4 morts   1.5 abs  41.4
+nain 35 visé par orque 60                    sort  10.0 bless   7.5 grav   2.3 morts   0.3 abs  18.7
+nain 90 visé par orque 60                    sort   7.0 bless   4.8 grav   1.9 morts   0.2 abs  13.8
+gobelin 60 visé par orque 60                 sort  23.4 bless  17.3 grav   4.9 morts   1.2 abs  43.2
+humain 60 visé par elfenoir 30               sort  20.3 bless  15.3 grav   3.7 morts   1.3 abs  36.0
+elfe 35 visé par elfenoir 30                 sort  24.6 bless  17.8 grav   5.8 morts   1.1 abs  46.5
+elfe 90 visé par elfenoir 30                 sort  20.9 bless  14.9 grav   5.2 morts   0.9 abs  40.3
+nain 35 visé par elfenoir 30                 sort  10.2 bless   7.5 grav   2.2 morts   0.5 abs  18.5
+nain 90 visé par elfenoir 30                 sort   6.5 bless   4.7 grav   1.4 morts   0.4 abs  11.9
+gobelin 60 visé par elfenoir 30              sort  24.2 bless  16.6 grav   6.3 morts   1.3 abs  46.0
+humain 60 visé par elfenoir 60               sort  31.3 bless  23.4 grav   6.0 morts   1.9 abs  56.2
+elfe 35 visé par elfenoir 60                 sort  37.9 bless  27.8 grav   8.7 morts   1.4 abs  71.5
+elfe 90 visé par elfenoir 60                 sort  32.8 bless  23.8 grav   7.8 morts   1.3 abs  63.0
+nain 35 visé par elfenoir 60                 sort  16.2 bless  12.1 grav   3.4 morts   0.7 abs  29.6
+nain 90 visé par elfenoir 60                 sort  11.5 bless   8.6 grav   2.3 morts   0.6 abs  20.6
+gobelin 60 visé par elfenoir 60              sort  37.5 bless  26.9 grav   8.6 morts   2.1 abs  69.7
+humain 60 visé par elfenoir 90               sort  41.8 bless  31.4 grav   8.2 morts   2.2 abs  75.8
+elfe 35 visé par elfenoir 90                 sort  50.8 bless  36.6 grav  11.8 morts   2.4 abs  93.9
+elfe 90 visé par elfenoir 90                 sort  44.6 bless  31.7 grav  10.6 morts   2.3 abs  83.3
+nain 35 visé par elfenoir 90                 sort  22.9 bless  16.8 grav   5.3 morts   0.8 abs  42.8
+nain 90 visé par elfenoir 90                 sort  15.3 bless  11.2 grav   3.5 morts   0.7 abs  28.3
+gobelin 60 visé par elfenoir 90              sort  51.2 bless  36.9 grav  11.5 morts   2.8 abs  95.8
+humain 60 visé par orque 60 GARDÉ            sort   9.6 bless   6.2 grav   2.8 morts   0.7 abs  18.8
+humain 60 visé par elfenoir 60 GARDÉ         sort  22.1 bless  14.4 grav   5.8 morts   1.9 abs  42.1
