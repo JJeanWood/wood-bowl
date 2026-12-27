@@ -1,0 +1,487 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_109",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Redraw this exact picture as a hand-inked 1980s anime trading card: same woman, same pose, same shouting mouth with visible teeth, same frown, same curly hair, same shoulders and shoulder pads, same helmet and face mask, same mint green background. Replace the smooth realistic shading and the thin engraving lines on her skin by flat cel colors with two tones only and big solid black ink shadows, bold brush outlines, simplified clean face, simplified hair in big flat black locks with a few highlights. Chipped paint, scratches and black ink stains on the helmet and the pads. Coarse halftone dots in the background. No text, no letters, no numbers."
+  }
+ },
+ "901": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_104",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Change this character into an elf woman warrior: long pointed ears, long loose dark brown black curly hair falling on her shoulders, pale blue grey eyes. Her helmet is steel blue with two black stripes, it fits her head tightly. Her jersey is steel blue with a black V-neck collar. Plain mint green background. She is shouting a war cry to her team mates before the charge: jaw dropped, mouth wide open in a tall oval, upper lip raised which shows a clean straight row of white upper teeth, lower teeth just visible, a red tongue lying at the bottom, dark throat, tense cheeks with deep folds from the nose to the mouth corners, wrinkled nose, furious frown. Natural human mouth, well drawn, no thick lips. Bust portrait with wide shoulders: both big blue armoured shoulder pads fully visible, tattoos on the neck. The helmet has a real american football face mask: a thin dark blue steel metal cage of two horizontal bars and two vertical bars in front of the mouth and the chin, eyes, nose and mouth fully visible, and a white chin strap. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "902": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_96",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Change this character into an elf woman warrior: long pointed ears, long loose dark brown black curly hair falling on her shoulders, pale blue grey eyes. Her helmet is steel blue with two black stripes, it fits her head tightly. Her jersey is steel blue with a black V-neck collar. Plain mint green background. Three-quarter view, she turns her head and yells an order to her team. She is shouting a war cry to her team mates before the charge: jaw dropped, mouth wide open in a tall oval, upper lip raised which shows a clean straight row of white upper teeth, lower teeth just visible, a red tongue lying at the bottom, dark throat, tense cheeks with deep folds from the nose to the mouth corners, wrinkled nose, furious frown. Natural human mouth, well drawn, no thick lips. Bust portrait with wide shoulders: both big blue armoured shoulder pads fully visible, tattoos on the neck. The helmet has a real american football face mask: a thin dark blue steel metal cage of two horizontal bars and two vertical bars in front of the mouth and the chin, eyes, nose and mouth fully visible, and a white chin strap. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "903": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da4_109_00001_.png [output]"
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "Redraw only her mouth and cheeks: She is shouting a war cry to her team mates before the charge: jaw dropped, mouth wide open in a tall oval, upper lip raised which shows a clean straight row of white upper teeth, lower teeth just visible, a red tongue lying at the bottom, dark throat, tense cheeks with deep folds from the nose to the mouth corners, wrinkled nose, furious frown. Natural human mouth, well drawn, no thick lips. Keep her steel face mask in front of the mouth, with thin bars. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "231",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 51093,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_dar5_1093"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 51094,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_dar5_1094"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 51095,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_dar5_1095"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "231",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "231",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 51096,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_dar5_1096"
+  }
+ }
+}
