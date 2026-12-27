@@ -1,0 +1,1189 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\hugo_sans",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Add two facial hair details to this man. First: short black sideburns in front of his ears, which stop at the level of the earlobe. Second: a small isolated black goatee tuft on the tip of his chin only. The cheeks, the jawline, the corners of the mouth and the area between the mustache and the goatee stay completely clean-shaven bare skin. The sideburns, the mustache and the goatee are three separate things which never touch each other. Change his eye color to dark brown. Do not change anything else: same face, same laugh, same mustache, same glasses, same hair, same pointing finger, same clothes, same ink lines, same flat colors, same background, same framing."
+  }
+ },
+ "901": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\hugo_sans",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Add two facial hair details to this man. First: short black sideburns in front of his ears, which stop at the level of the earlobe. Second: a small isolated black goatee tuft on the tip of his chin only. The cheeks, the jawline, the corners of the mouth and the area between the mustache and the goatee stay completely clean-shaven bare skin. The sideburns, the mustache and the goatee are three separate things which never touch each other. Change his eye color to dark brown. Do not change anything else: same face, same laugh, same mustache, same glasses, same hair, same pointing finger, same clothes, same ink lines, same flat colors, same background, same framing."
+  }
+ },
+ "902": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\hugo_barbe",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Shave this man's beard: remove all the hair on his cheeks, along his jawline and around his mouth, and show clean bare skin there. Keep only three separate things which never touch each other: short black sideburns in front of his ears stopping at the earlobe, the mustache, and a small isolated goatee tuft on the tip of the chin. There is bare skin between the mustache and the goatee, and bare skin between the sideburns and the goatee. Change his eye color to dark brown. Do not change anything else: same face, same laugh, same mustache, same glasses, same hair, same pointing finger, same clothes, same ink lines, same flat colors, same background, same framing."
+  }
+ },
+ "903": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\hugo_barbe",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "Shave this man's beard: remove all the hair on his cheeks, along his jawline and around his mouth, and show clean bare skin there. Keep only three separate things which never touch each other: short black sideburns in front of his ears stopping at the earlobe, the mustache, and a small isolated goatee tuft on the tip of the chin. There is bare skin between the mustache and the goatee, and bare skin between the sideburns and the goatee. Change his eye color to dark brown. Do not change anything else: same face, same laugh, same mustache, same glasses, same hair, same pointing finger, same clothes, same ink lines, same flat colors, same background, same framing."
+  }
+ },
+ "904": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_elfenoir_s3",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "804": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "904",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "241": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "904",
+    0
+   ],
+   "prompt": "Turn him into a creature of chaos, clearly not human and not an elf: ghostly ash-white skin split by thin jagged cracks glowing orange like embers, sunken black eye sockets with blazing orange eyes without pupils, a much too wide wicked grin full of sharp uneven fangs, black jagged war paint, no pointed ears. His helmet is warped blackened steel with crooked spikes and two huge twisted black horns of different sizes, one of them broken at the tip with orange embers. Dark purple torn jersey, black shoulder pads with long crooked spikes. Purple smoke rises behind him. Do not change the drawing style: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same chipped worn paint with black ink stains on the metal, same flat colors, same grainy halftone background, same framing. Only one person. No text, no letters, no logo."
+  }
+ },
+ "905": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_elfenoir1",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "805": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "905",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "251": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "prompt": "Turn him into a creature of chaos, clearly not human and not an elf: ghostly ash-white skin split by thin jagged cracks glowing orange like embers, sunken black eye sockets with blazing orange eyes without pupils, a much too wide wicked grin full of sharp uneven fangs, black jagged war paint, no pointed ears. His helmet is warped blackened steel with crooked spikes and two huge twisted black horns of different sizes, one of them broken at the tip with orange embers. Dark purple torn jersey, black shoulder pads with long crooked spikes. Purple smoke rises behind him. No beard, no braid. Do not change the drawing style: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same chipped worn paint with black ink stains on the metal, same flat colors, same grainy halftone background, same framing. Only one person. No text, no letters, no logo."
+  }
+ },
+ "906": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_orque5",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "806": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "906",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "261": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "prompt": "Turn him into a creature of chaos, clearly not human and not an elf: ghostly ash-white skin split by thin jagged cracks glowing orange like embers, sunken black eye sockets with blazing orange eyes without pupils, a much too wide wicked grin full of sharp uneven fangs, black jagged war paint, no pointed ears. His helmet is warped blackened steel with crooked spikes and two huge twisted black horns of different sizes, one of them broken at the tip with orange embers. Dark purple torn jersey, black shoulder pads with long crooked spikes. Purple smoke rises behind him. His skin is not green. Do not change the drawing style: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same chipped worn paint with black ink stains on the metal, same flat colors, same grainy halftone background, same framing. Only one person. No text, no letters, no logo."
+  }
+ },
+ "907": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\toy_poing",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "807": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "907",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "271": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "907",
+    0
+   ],
+   "prompt": "Make this orc much stronger and more massive: enormous thick neck as wide as his head, huge bulging trapezius and shoulder muscles, very broad chest which fills the whole width of the picture, small head compared to the body, heavy square jaw, veins on the muscles, one small scar on the cheek. Keep the same face, the same raised fist and the same clothes. Do not change the drawing style: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same chipped worn paint with black ink stains on the metal, same flat colors, same grainy halftone background, same framing. Only one person. No text, no letters, no logo."
+  }
+ },
+ "908": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_orque_s8",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "808": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "908",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "281": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "908",
+    0
+   ],
+   "prompt": "Make this orc much stronger and more massive: enormous thick neck as wide as his head, huge bulging trapezius and shoulder muscles, very broad chest which fills the whole width of the picture, small head compared to the body, heavy square jaw, veins on the muscles, one small scar on the cheek. Remove his helmet completely: he has very short black hair, pointed ears with a small gold ring, a heavy frowning brow, two big white tusks pointing up, a fierce toothy grin. He wears a sleeveless jersey with red and black vertical stripes, stretched by his chest, and worn golden shoulder pads with leather straps and one white bone tied on each of them. Do not change the drawing style: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same chipped worn paint with black ink stains on the metal, same flat colors, same grainy halftone background, same framing. Only one person. No text, no letters, no logo."
+  }
+ },
+ "909": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_orque_s7",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "809": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "909",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "291": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "909",
+    0
+   ],
+   "prompt": "Make this orc much stronger and more massive: enormous thick neck as wide as his head, huge bulging trapezius and shoulder muscles, very broad chest which fills the whole width of the picture, small head compared to the body, heavy square jaw, veins on the muscles, one small scar on the cheek. Remove his helmet completely: he has very short black hair, pointed ears with a small gold ring, a heavy frowning brow, two big white tusks pointing up, a fierce toothy grin. He wears a sleeveless jersey with red and black vertical stripes, stretched by his chest, and worn golden shoulder pads with leather straps and one white bone tied on each of them. No black mask on his face. Do not change the drawing style: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same chipped worn paint with black ink stains on the metal, same flat colors, same grainy halftone background, same framing. Only one person. No text, no letters, no logo."
+  }
+ },
+ "708": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "281",
+    0
+   ],
+   "conditioning_from": [
+    "291",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "707": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "271",
+    0
+   ],
+   "conditioning_from": [
+    "708",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "706": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "261",
+    0
+   ],
+   "conditioning_from": [
+    "707",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "705": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "251",
+    0
+   ],
+   "conditioning_from": [
+    "706",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "704": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "241",
+    0
+   ],
+   "conditioning_from": [
+    "705",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "703": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "231",
+    0
+   ],
+   "conditioning_from": [
+    "704",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "703",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 36000,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_ami8_1"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 36001,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_ami8_2"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 36002,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_ami8_3"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "703",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "703",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 36003,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_ami8_4"
+  }
+ },
+ "242": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "704",
+    0
+   ]
+  }
+ },
+ "243": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "704",
+    0
+   ],
+   "negative": [
+    "242",
+    0
+   ],
+   "latent_image": [
+    "804",
+    0
+   ],
+   "seed": 36004,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "244": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "243",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "245": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "244",
+    0
+   ],
+   "filename_prefix": "wb_ami8_g1"
+  }
+ },
+ "252": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "705",
+    0
+   ]
+  }
+ },
+ "253": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "705",
+    0
+   ],
+   "negative": [
+    "252",
+    0
+   ],
+   "latent_image": [
+    "805",
+    0
+   ],
+   "seed": 36005,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "254": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "253",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "255": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "254",
+    0
+   ],
+   "filename_prefix": "wb_ami8_g2"
+  }
+ },
+ "262": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "706",
+    0
+   ]
+  }
+ },
+ "263": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "706",
+    0
+   ],
+   "negative": [
+    "262",
+    0
+   ],
+   "latent_image": [
+    "806",
+    0
+   ],
+   "seed": 36006,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "264": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "263",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "265": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "264",
+    0
+   ],
+   "filename_prefix": "wb_ami8_g3"
+  }
+ },
+ "272": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "707",
+    0
+   ]
+  }
+ },
+ "273": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "707",
+    0
+   ],
+   "negative": [
+    "272",
+    0
+   ],
+   "latent_image": [
+    "807",
+    0
+   ],
+   "seed": 36007,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "274": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "273",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "275": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "274",
+    0
+   ],
+   "filename_prefix": "wb_ami8_t1"
+  }
+ },
+ "282": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "708",
+    0
+   ]
+  }
+ },
+ "283": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "708",
+    0
+   ],
+   "negative": [
+    "282",
+    0
+   ],
+   "latent_image": [
+    "808",
+    0
+   ],
+   "seed": 36008,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "284": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "283",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "285": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "284",
+    0
+   ],
+   "filename_prefix": "wb_ami8_t2"
+  }
+ },
+ "292": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "291",
+    0
+   ]
+  }
+ },
+ "293": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "291",
+    0
+   ],
+   "negative": [
+    "292",
+    0
+   ],
+   "latent_image": [
+    "809",
+    0
+   ],
+   "seed": 36009,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "294": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "293",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "295": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "294",
+    0
+   ],
+   "filename_prefix": "wb_ami8_t3"
+  }
+ }
+}
