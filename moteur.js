@@ -1530,8 +1530,20 @@ const AUGMENT={n:3,k:.2};
 const CIBLE={ecart:4,k:1.05}; /* écart et bonus réglés par mesure (/tmp/sim/ratt.js) */
 /* LABO (15/12) : le marqueur. Par défaut, le coach prend le meilleur défenseur (cogneurs et piliers d'abord, FOR + VIT) */
 const qualiteMarqueur=m=>clamp((eff(m,'v')*.6+eff(m,'f')*.4)/62,.5,1.5);
-function marqueurDe(terrain,id){const L=terrain.filter(p=>!p.temp);if(id)return L.find(p=>p.id===id)||null;
+/* 27/12 (Juju) : UNE SEULE MISSION PAR JOUEUR. Viser (ou assassiner), protéger, marquer : un joueur n'en porte qu'une, la dernière donnée (donnerMission).
+   ordres = les ordres en vigueur ({id:{k:'cible'|'garde',id}}). Un joueur qui a un ordre ne marque pas : le marquage passe au meilleur joueur libre ;
+   si personne n'est libre, il est abandonné. Un marqueur choisi à la main mais absent du terrain : le marquage tombe, comme avant. */
+function marqueurDe(terrain,id,ordres){const pris=p=>!!(ordres&&ordres[p.id]),T0=terrain.filter(p=>!p.temp);
+  if(id){const m=T0.find(p=>p.id===id);if(!m)return null;if(!pris(m))return m}
+  const L=T0.filter(p=>!pris(p));
   const D=L.filter(p=>p.poste==='Cogneur'||p.poste==='Pilier');return(D.length?D:L).slice().sort((a,b)=>(b.f+b.v)-(a.f+a.v))[0]||null}
+/* donner une mission : c = les choix du match (ordres, marque, marqueur) ; k = 'cible' | 'garde' | 'marque'. Rend l'ancienne mission remplacée ({k,id}) ou null. */
+function donnerMission(c,id,k,vers){id=Number(id);const O=c.ordres||(c.ordres={});let av=O[id]?{k:O[id].k,id:O[id].id}:c.marque&&c.marqueur===id?{k:'marque',id:c.marque}:null;
+  if(k==='marque'){delete O[id];c.marque=vers;c.marqueur=id}
+  else{if(c.marqueur===id){c.marque=null;c.marqueur=null}O[id]={k,id:vers}}
+  return av&&(av.k!==k||av.id!==vers)?av:null}
+/* anciennes sauvegardes, anciens ordres de ligue : un joueur qui visait (ou protégeait) ET marquait garde son ordre ; le marquage va à un joueur libre */
+function uneMission(c){if(c&&c.marqueur&&c.ordres&&c.ordres[c.marqueur])c.marqueur=null;return c}
 const MARQ_OFF=0.5,MARQ_TIR=0.4; /* part de son attaque que le marqueur garde ; poids de ses tirs et passes décisives (réglé par mesure, /tmp/sim/marq.js : ne pas marquer est le meilleur choix dans 31 % des situations) */
 /* LABO (15/12) : le marqueur agit selon son poste. Un cogneur cogne la star qu'il marque (il la vise, frappe plus fort, prend plus de cartons) ;
    un pilier la colle (marquage le plus fort) et ne charge plus qu'à moitié. Les autres postes marquent comme avant. Réglé par mesure (/tmp/sim/marq2.js). */
@@ -2213,16 +2225,6 @@ function simMatch(S,TA,TB,opts){_S=S;
   // marquages
   const marques=[];
   const starId=C.map(c=>{const t=c.terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a)||a.id-b.id)[0];return t?t.id:null}); /* 27/12 : le meilleur joueur de chaque équipe au coup d'envoi (note du match) */
-  C.forEach((c,i)=>{const o=1-i;let cible=null;const op=opts[i];
-    if(op.marque)cible=C[o].terrain.find(p=>p.id===op.marque);
-    else if(op.marqueAuto)cible=C[o].terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a))[0];
-    if(cible&&C[o].sigN>=3&&((C[o].tactique==='ballet'&&cible.race==='elfe')||(C[o].tactique==='orchestre'&&cible.poste==='Passeur'))){sig.push({m:0,c:o,k:'insaisissable',j:cible.nom});cible=null}
-    if(cible){/* LABO (15/12) : « qui le marque ? ». L'efficacité dépend du marqueur (VIT pour suivre, FOR pour gêner) ; le marqueur ne pense plus qu'à ça : il n'attaque presque plus.
-         Plus de coût forfaitaire : le prix du marquage, c'est le marqueur. Si le marqueur choisi n'est pas sur le terrain, le marquage tombe. */
-      const m=marqueurDe(c.terrain,op&&op.marqueur);
-      if(m){const MR=MARQ_ROLE[pj(m)]||null;cible._marque=Math.max(MARQ_K.min,1-(1-kk(c.T,'strat','marquage'))*MARQ_K.x*qualiteMarqueur(m)*(MR?MR.q:1));m._marqueur=1;m._mcible=cible.id;if(MR){m._mrole=MR.r;sig.push({m:0,c:i,k:MR.r==='cogne'?'marqCogne':'marqColle',j:m.nom,v:cible.nom})}marques.push({c:i,id:cible.id,nom:cible.nom,par:m.id,parNom:m.nom,role:MR?MR.r:null})}
-      c.marqueur=1}
-    else if(cible){cible._marque=kk(c.T,'strat','marquage');marques.push({c:i,id:cible.id,nom:cible.nom});c.marqueur=.97}else c.marqueur=1});
   /* ordres spéciaux : cibler un adversaire, ou protéger un coéquipier (garde du corps) */
   C.forEach((c,i)=>{const op=opts[i]||{},o=C[1-i];
     if(op.ordres)Object.entries(op.ordres).forEach(([id,x])=>{const p=c.terrain.find(q=>q.id===+id);if(!p||!x)return;
@@ -2234,6 +2236,16 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(star&&r<.22)c.ordres[p.id]={k:'cible',id:star.id};else if(maStar&&p.poste==='Cogneur'&&p.pv!=='quartier'&&r<.36)c.ordres[p.id]={k:'garde',id:maStar.id}})}
     if(c.contrats&&c.contrats.length){let k=0;c.terrain.filter(p=>!p.temp&&(p.poste==='Cogneur'||p.race==='elfenoir')).forEach(p=>{if(!c.ordres[p.id]||c.ordres[p.id].k!=='garde'){c.ordres[p.id]={k:'cible',id:c.contrats[k%c.contrats.length]};k++}})}
   });
+  C.forEach((c,i)=>{const o=1-i;let cible=null;const op=opts[i];
+    if(op.marque)cible=C[o].terrain.find(p=>p.id===op.marque);
+    else if(op.marqueAuto)cible=C[o].terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a))[0];
+    if(cible&&C[o].sigN>=3&&((C[o].tactique==='ballet'&&cible.race==='elfe')||(C[o].tactique==='orchestre'&&cible.poste==='Passeur'))){sig.push({m:0,c:o,k:'insaisissable',j:cible.nom});cible=null}
+    if(cible){/* LABO (15/12) : « qui le marque ? ». L'efficacité dépend du marqueur (VIT pour suivre, FOR pour gêner) ; le marqueur ne pense plus qu'à ça : il n'attaque presque plus.
+         Plus de coût forfaitaire : le prix du marquage, c'est le marqueur. Si le marqueur choisi n'est pas sur le terrain, ou si tous ont déjà un ordre, le marquage tombe. */
+      const m=marqueurDe(c.terrain,op&&op.marqueur,c.ordres) /* 27/12 : une seule mission par joueur : le marqueur est pris parmi ceux qui n'ont pas d'ordre */;
+      if(m){const MR=MARQ_ROLE[pj(m)]||null;cible._marque=Math.max(MARQ_K.min,1-(1-kk(c.T,'strat','marquage'))*MARQ_K.x*qualiteMarqueur(m)*(MR?MR.q:1));m._marqueur=1;m._mcible=cible.id;if(MR){m._mrole=MR.r;sig.push({m:0,c:i,k:MR.r==='cogne'?'marqCogne':'marqColle',j:m.nom,v:cible.nom})}marques.push({c:i,id:cible.id,nom:cible.nom,par:m.id,parNom:m.nom,role:MR?MR.r:null})}
+      c.marqueur=1}
+    else c.marqueur=1});
   /* LABO (15/12) : l'intimidant. Sa cible (ordre « cibler »), sinon la star adverse, perd une partie de ses moyens tout le match. */
   C.forEach((c,i)=>{const o=C[1-i];c.terrain.filter(p=>p.don==='intimidant'&&!p.temp).forEach(p=>{const oc=c.ordres[p.id];let t=oc&&oc.k==='cible'?o.terrain.find(q=>q.id===oc.id):null;
     if(!t||t._intim)t=o.terrain.filter(q=>!q.temp&&!q._intim).sort((a,b)=>puissance(b)-puissance(a))[0];if(t){t._intim=DONS_K.intim;sig.push({m:0,c:i,k:'intimide',j:p.nom,v:t.nom})}})});
@@ -5342,6 +5354,7 @@ function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Bo
 }
 function migrer(o){
   if(!o)return null;courant(o);
+  if(o.choix)uneMission(o.choix); /* 27/12 : une seule mission par joueur */
   if(!o.multi&&o.teams&&o.graine==null)o.graine=graineDe(o); /* Labo 10/10 (t4) : la graine de la partie (anciennes sauvegardes : tirée de la partie elle-même, donc la même à chaque chargement) */
   /* saison découverte : les anciennes parties ont déjà tout le jeu */
   if(o.decouverte===undefined){o.decouverte=false;o.decAnn=9}

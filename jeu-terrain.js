@@ -157,7 +157,7 @@ function trFenAdv(moi,adv,p){const c=S.choix,ord=ouvert('ordres'),tit=onzeDe(moi
         return'<button data-act="trViser" data-id="'+p.id+'" data-v="'+q.id+'" aria-pressed="'+on+'">'+trPrenom(q)+(autre?'<small>'+autre+'</small>':'')+'</button>'}).join('')+'</div>'
         +'<p class="effet">Touchez celui de vos joueurs qui '+(p.sexe==='f'?'la':'le')+' prend pour cible : ses coups '+(p.sexe==='f'?'la':'le')+' visent surtout (2 fois sur 3), un peu plus fort. Retoucher annule l\'ordre.'+(c.tactique==='ombres'?' Avec les Ombres, vos cogneurs et vos elfes noirs chassent d\'abord la victime du contrat.':'')+'</p>'
       :'<p class="effet">Il faut un cogneur parmi vos titulaires pour viser un adversaire.</p>')+'</div>';
-    const on=c.marque===p.id,mq=on?marqueurDe(tit,c.marqueur):null;
+    const on=c.marque===p.id,mq=on?marqueurDe(tit,c.marqueur,V):null;
     h+='<div class="tr-fa-o"><span class="t">'+(p.sexe==='f'?'La marquer':'Le marquer')+'</span><div class="tr-fa-b"><button data-act="trMarquer" data-id="'+p.id+'" aria-pressed="'+on+'">'+(on?'Marquage en place':'Marquer ce joueur')+'</button></div>'
       +'<p class="effet">'+(on?(mq?'<b>'+trPrenom(mq)+'</b> '+(p.sexe==='f'?'la':'le')+' colle. ':'')+'Pour choisir qui marque : le bouton « Marquer » du terrain. Retoucher enlève le marquage.':'Un de vos joueurs '+(p.sexe==='f'?'la':'le')+' colle : '+(p.sexe==='f'?'elle':'il')+' perd en efficacité, vous perdez un peu en attaque. Un seul marquage à la fois.')+'</p></div>'}
   return'<div class="voile haut tr-voile" data-act="trVoile"><div class="fiche tr-fa" role="dialog" aria-label="Joueur adverse : '+esc(p.nom)+'"><button class="fermer-x" data-act="trFermer" aria-label="Fermer">×</button>'+h+'<div class="actions"><button class="discret" data-act="trFiche" data-id="'+p.id+'">Voir sa fiche ›</button></div></div></div>'}
@@ -219,7 +219,7 @@ function flLiens(moi,adv,M,A){const L=[],hors=[];if(!ouvert('ordres'))return{L,h
   Object.keys(O).forEach(id=>{const x=O[id],p=M.find(q=>q.id===+id);if(!p)return;
     if(x.k==='cible'){if(A.some(q=>q.id===x.id))L.push({t:flType(p),de:p.id,vers:x.id});else{const q=adv.joueurs.find(z=>z.id===x.id);if(q)hors.push({de:p.id,q})}}
     else if(p.poste==='Cogneur'&&p.pv!=='quartier'&&M.some(q=>q.id===x.id&&q!==p))L.push({t:'garde',de:p.id,vers:x.id})});
-  if(c.marque&&A.some(q=>q.id===c.marque)){const m=marqueurDe(M,c.marqueur);if(m)L.push({t:'marque',de:m.id,vers:c.marque,auto:!c.marqueur})}
+  if(c.marque&&A.some(q=>q.id===c.marque)){const m=marqueurDe(M,c.marqueur,O);if(m)L.push({t:'marque',de:m.id,vers:c.marque,auto:c.marqueur!==m.id})}
   return{L,hors}}
 const flNom=(moi,adv,id)=>{const p=moi.joueurs.find(q=>q.id===id)||adv.joueurs.find(q=>q.id===id);return p?trPrenom(p):'?'};
 /* tout ce que le dessin du terrain a besoin de savoir : classes, boutons de mode, phrase, étiquettes */
@@ -246,26 +246,29 @@ function flEtat(moi,adv,M,A){const mode=flMode(),{L,hors}=flLiens(moi,adv,M,A);t
   return{mode,vises,etq,boutons,phrase,cl:mode?' fl-on fl-'+mode+(src?' fl-src':''):'',
     clAdv:p=>(mode?(versAdv?' fl-ok':' fl-non'):''),
     moi:p=>({mode,src:!!src&&src.id===p.id,dit:dit(p),cl:(gardes.has(p.id)?' garde':'')+(mode?(src&&src.id===p.id?' fl-de':flRefus(mode,p)?(mode==='garde'&&src?' fl-ok':' fl-non'):(mode==='garde'&&src?' fl-ok':' fl-peut')):'')})}}
+/* 27/12 (Juju) : une seule mission par joueur ; la phrase dit ce que la nouvelle remplace (« Il ne marque plus Grak. ») */
+const FL_FINI={cible:'ne vise plus',garde:'ne protège plus',marque:'ne marque plus'};
+const flFini=(moi,adv,p,av)=>av?' '+(p.sexe==='f'?'Elle ':'Il ')+FL_FINI[av.k]+' '+flNom(moi,adv,av.id)+'.':'';
 function flDire(t){tUI.note={t,fin:Date.now()+6000}}
 /* tracer (ou enlever) le lien : mêmes écritures que la petite fiche (trViser, trMarquer) et que la liste « Ordres aux joueurs » */
 function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const adv=pm.adv,M=trMesTit(moi),AV=trAdvVus(adv),A=AV.tous,surBanc=id=>AV.banc.some(z=>z.id===id);
   const p=M.find(q=>q.id===de);if(!p)return false;const non=flRefus(mode,p);if(non){flDire(non);return false}
   if(mode==='garde'){const q=M.find(z=>z.id===vers&&z!==p);if(!q){flDire('Protéger : la flèche va vers un coéquipier titulaire.');return false}
     const O=c.ordres||(c.ordres={}),x=O[de];if(x&&x.k==='garde'&&x.id===vers){delete O[de];flDire(trPrenom(p)+' ne protège plus '+trPrenom(q)+'.')}
-    else{O[de]={k:'garde',id:vers};flDire('<b>'+trPrenom(p)+'</b> protège '+trPrenom(q)+' : '+flIl(p)+' cogne deux fois moins.')}
+    else{const av=donnerMission(c,de,'garde',vers);flDire('<b>'+trPrenom(p)+'</b> protège '+trPrenom(q)+(av?'.'+flFini(moi,adv,p,av):' : '+flIl(p)+' cogne deux fois moins.'))}
     Son.jouer('bascule');return true}
   const q=A.find(z=>z.id===vers);if(!q){flDire(FL[mode].nom+' : la flèche va vers un adversaire.');return false}
-  if(mode==='marque'){const m=c.marque===vers?marqueurDe(M,c.marqueur):null,meme=!!m&&m.id===de;
+  if(mode==='marque'){const m=c.marque===vers?marqueurDe(M,c.marqueur,ordresValides(S)):null,meme=!!m&&m.id===de;
     if(meme){action0({dataset:{act:'trMarquer',id:String(vers)}});flDire('Plus de marquage sur '+trPrenom(q)+'.')}
-    else{c.marqueur=de;if(c.marque!==vers)action0({dataset:{act:'trMarquer',id:String(vers)}});else Son.jouer('bascule');flDire('<b>'+trPrenom(p)+'</b> marque '+trPrenom(q)+(surBanc(vers)?', s\''+flIl(q)+' débute le match.':'. Un seul marquage à la fois.'))}
+    else{const av=donnerMission(c,de,'marque',vers);Son.jouer('bascule');flDire('<b>'+trPrenom(p)+'</b> marque '+trPrenom(q)+(surBanc(vers)?', s\''+flIl(q)+' débute le match.':'.')+(av?flFini(moi,adv,p,av):surBanc(vers)?'':' Un seul marquage à la fois.'))}
     return true}
   const x=(c.ordres||{})[de],meme=!!x&&x.k==='cible'&&x.id===vers;
-  action0({dataset:{act:'trViser',id:String(vers),v:String(de)}});
+  tUI.remplace=null;action0({dataset:{act:'trViser',id:String(vers),v:String(de)}});const av=tUI.remplace;tUI.remplace=null;
   flDire(meme?trPrenom(p)+' ne vise plus '+trPrenom(q)+'.'
     :c.tactique==='ombres'?'Avec les Ombres, le contrat passe avant cette cible.'
-    :mode==='asn'?'<b>'+trPrenom(p)+'</b> : s\''+flIl(p)+' tente un assassinat, ce sera sur '+trPrenom(q)+'.'
-    :surBanc(vers)?'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+', dès qu\''+flIl(q)+' entre en jeu.'
-    :'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+' : ses coups vont surtout sur '+(q.sexe==='f'?'elle':'lui')+'.');
+    :mode==='asn'?'<b>'+trPrenom(p)+'</b> : s\''+flIl(p)+' tente un assassinat, ce sera sur '+trPrenom(q)+'.'+flFini(moi,adv,p,av)
+    :surBanc(vers)?'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+', dès qu\''+flIl(q)+' entre en jeu.'+flFini(moi,adv,p,av)
+    :'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+(av?'.'+flFini(moi,adv,p,av):' : ses coups vont surtout sur '+(q.sexe==='f'?'elle':'lui')+'.'));
   return true}
 /* enlever le lien que porte ce joueur dans ce mode */
 function flOter(mode,de){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const M=trMesTit(moi),A=trAdvVus(pm.adv).tous;

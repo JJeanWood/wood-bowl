@@ -459,6 +459,7 @@ function appliquerOrdres(S,T,o){
   if(o.perm!==undefined)g.permanentes=permPropres(o.perm); /* 18/12 : mes consignes permanentes */ /* l'entraînement en un seul choix */
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
+  uneMission(c); /* 27/12 : une seule mission par joueur (anciens ordres : l'ordre de viser ou de protéger gagne, le marquage va à un joueur libre) */
   c.coupeRot=!!o.coupeRot;
   if(Number.isInteger(o.cap)&&ids.has(o.cap)&&typeof nommerCapitaine==='function'&&(o.cap!==T.brassard||!T.brasChoisi))nommerCapitaine(T,o.cap); /* 21/12 : le capitaine (en tête des titulaires) */
   /* LABO : les gestes du jour de la signature (contrats des Ombres, gadgets de la Nuée, première charge du Bélier) */
