@@ -213,7 +213,7 @@ function cadreDe(S,p,vu){
    (grand mercato, défis, missions, primes, Semaine du Gourdin…). Le tour n se joue quand S.jour vaut plan[n].avant (jourCoupe).
    Seules les saisons commencées avec ce système l'ont (S.coupe.jours) ; une saison en cours finit avec l'ancien.
    gains : TOTAUX selon le parcours (demi-finaliste 20, finaliste 60, vainqueur 120), × l'argent de la division ; repos : la forme en plus d'une journée blanche. */
-const COUPE_K={gains:{demi:20,finale:60,vainqueur:120},repos:8};
+const COUPE_K={gains:{demi:20,finale:60,vainqueur:120},repos:8,entr:.5};
 const TOURS_COUPE=[{apres:2,nom:'Quarts de finale',gain:6},{apres:5,nom:'Demi-finales',gain:12},{apres:8,nom:'Finale',gain:25}];
 const COUPE_VICTOIRE=30;
 const COUPE_FINALISTE=12; /* 16/12 (Juju) : le finaliste malheureux repart avec un lot de consolation */

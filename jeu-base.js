@@ -191,7 +191,7 @@ const LEXIQUE_ESSAI=[
   ['Courrier',"Le courrier du vestiaire (✉) : en haut ce qui attend une décision, puis les nouvelles de la semaine en une ligne chacune, le reste replié. Rien n'y empêche de jouer."],
   ['Semaine du Gourdin',"La fin de saison : les 4 premiers jouent les demi-finales puis la finale (médailles d'or, d'argent et de bronze), les 4 derniers la Coupe de la Cuillère."],
   ['Coupe du Gourdin',"À élimination directe. Chaque tour est une journée à part, entre deux journées de championnat : demi-finaliste 20 po en tout, finaliste 60, vainqueur 120 (davantage dans les divisions supérieures)."],
-  ['Journée blanche',"Un jour de coupe où vous ne jouez pas. Ni salaires ni recette ; l'entraînement a lieu, les joueurs récupèrent davantage et les blessures avancent d'une semaine. Une suspension, elle, attend le prochain match."],
+  ['Journée blanche',"Un jour de coupe où vous ne jouez pas. Ni salaires ni recette ; l'entraînement compte pour moitié, les joueurs récupèrent davantage et les blessures avancent d'une semaine. Une suspension, elle, attend le prochain match."],
   ['Prêt de la ligue',"40 po avancés sans intérêts, une fois par saison. On rembourse 10 po après chaque victoire, rien après un nul ou une défaite."],
   ['Joueur prêté',"Prêté par un autre club pour un seul match, quand il vous reste trop peu de joueurs valides. Il repart juste après."],
   ['Huissiers',"Quand la caisse passe dans le rouge : plus de recrutement payant, d'embauche ni de pot-de-vin. Sous −60 po, ils vendent un joueur."],

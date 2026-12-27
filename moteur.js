@@ -1616,7 +1616,7 @@ function attenteEntr(T,p,k,reste,g){const K=PROG_K;if(reste<=0)return 0;
   if(k!=='sp')e*=freinProg(p[k]||0);
   if(ph==='formation'&&p.age&&p.age<=22)e*=K.formation;else if(ph==='vitrine')e*=K.vitrine;
   if(p.trait==='vedette')e*=K.vedette;if(p.race==='humain')e*=K.humain;if(p.mentore>0)e*=K.mentore;if(loiAct()==='jeunes'&&p.age<23)e*=K.loiJeunes;
-  e*=parAge(K.ages,a);
+  e*=parAge(K.ages,a);if(jourCoupe(_S))e*=COUPE_K.entr; /* 27/12, 6h (Juju) : demi-entraînement les jours de coupe, pour garder la courbe de progression */
   return e}
 function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=PROG_K;
   let e=attenteEntr(T,p,k,reste,g),mentor=null;const a=(p.age||25)-(p.ami?3:0);
