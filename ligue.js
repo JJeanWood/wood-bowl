@@ -248,7 +248,7 @@ function offrePrivee(S,T,vise,an){const b=kk(T,'chin','bruit');const po=vise?an.
   const bonus=ref?bonusPourNote(po,ref+cible):ri(-3,2)+divDe(S).marche+Math.max(0,nv);
   const jeune=pr==='pepite'||pr==='prometteur'||R()<.25;
   const p=nouveauJoueur(S,pick(RACE_IDS),bonus,{poste:po,jeune});if(vise)p.annonce=true;
-  if(pr==='pepite'){p.age=ri(18,21);poserPlafonds(p,margeTiree(p,{jeune:true})+16)}else if(pr==='prometteur'){p.age=ri(19,23);poserPlafonds(p,margeTiree(p,{jeune:true})+8)}
+  if(pr==='pepite'){p.age=ri(18,21);visageJeune(S,p);poserPlafonds(p,margeTiree(p,{jeune:true})+16)}else if(pr==='prometteur'){p.age=ri(19,23);visageJeune(S,p);poserPlafonds(p,margeTiree(p,{jeune:true})+8)}
   const v={};STATS.forEach(k=>{v[k]=clamp(p[k]+ri(-b,b)+(pr==='flop'?ri(5,9):0),10,99)});v.m=Math.max(0,marge(p)+ri(-Math.ceil(b/2),Math.ceil(b/2))-(pr==='pepite'?ri(10,16):0));p.vu=v;
   /* le prix : ce que le chineur croit voir */
   const vue=Object.assign({},p,{f:v.f,v:v.v,t:v.t,cap:Object.assign({},p.cap)});STATS.forEach(k=>{vue.cap[k]=Math.min(99,v[k]+Math.round(v.m))});
@@ -624,6 +624,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
   const V=JSON.parse(JSON.stringify(S));rangerMouvements(V); /* 26/12 : l'écran ne montre jamais l'annonce d'un joueur parti */
+  if(typeof rajeunirVisages==='function')rajeunirVisages(V); /* 27/12 : visages des jeunes, même choix que le serveur */
   if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerNeutre==='function')migrerNeutre(V);if(typeof migrerXpPlan==='function')migrerXpPlan(V);if(typeof migrerPm==='function')migrerPm(V);if(typeof migrerCapitaine==='function')migrerCapitaine(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};

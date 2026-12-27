@@ -375,6 +375,7 @@ function nouveauJoueur(S,race,bonus,opts){
   completerJoueur(p,opts,typeP);
   poserPlafonds(p,mg); /* après l'âge : un joueur de 29 ans n'a plus la marge d'un gamin */
   if(race==='chaos')donnerMutation(S,p,opts.mut);
+  visageJeune(S,p); /* 27/12 : un jeune a une tête de jeune */
   return p;
 }
 /* LABO (12/12) : la créature d'un joueur du Chaos (et son portrait, qui va avec) */
@@ -1346,7 +1347,7 @@ function poserStyle(T,st){delete T.style;delete T.styleTotal;if(st){T.style=st.p
 function postesClub(T){if(!T.style)return POSTES_DEPART;const nb=T.styleTotal?7:5;const reste=['Passeur','Coureur','Cogneur'].filter(po=>po!==T.style);
   return POSTES_DEPART.map((x,k)=>k<nb?T.style:reste[(k-nb)%reste.length])}
 /* ---------- Portraits : chaque visage n'est porté que par un seul joueur, tant que la réserve le permet ---------- */
-const PORTRAITS={"orque":{"std":["orque0","orque1","orque2","orque3","orque4","orque5","orque6","orque_s0","orque_s1","orque_s2","orque_s3","orque_s4","orque_s5","orque_s6","orque_s7","orque_s8","orque_s9","orque_s10","orque_s11","orque_s12"],"jeune":["orque_j0","orque_j1","orque_j2","orque_j3","orque_j4"],"veteran":["orque_v0","orque_v1","orque_v2","orque_v3","orque_v4"]},"humain":{"std":["humain0","humain1","humain2","humain3","humain4","humain5","humain6","humain_s0","humain_s1","humain_s2","humain_s3","humain_s4","humain_s5","humain_s6","humain_s7","humain_s8","humain_s9","humain_s10","humain_s11"],"jeune":["humain_j0","humain_j2","humain_j4","humain_j5","humain_j6"],"veteran":["humain_v0","humain_v1","humain_v2","humain_v3"]},"nain":{"std":["nain0","nain1","nain2","nain3","nain4","nain5","nain6","nain_s0","nain_s1","nain_s2","nain_s3","nain_s4","nain_s5","nain_s6","nain_s7","nain_s8","nain_s9","nain_s10","nain_s11","nain_s12"],"jeune":["nain_j0","nain_j1","nain_j2","nain_j3","nain_j4"],"veteran":["nain_v0","nain_v1","nain_v2","nain_v3","nain_v4"]},"elfe":{"std":["elfe0","elfe1","elfe2","elfe3","elfe4","elfe5","elfe_s0","elfe_s1","elfe_s2","elfe_s3","elfe_s4","elfe_s5","elfe_s6","elfe_s7","elfe_s8","elfe_s9"],"jeune":["elfe_j0","elfe_j1","elfe_j2","elfe_j3","elfe_j4"],"veteran":["elfe_v0","elfe_v1","elfe_v2","elfe_v3"]},"elfenoir":{"std":["elfenoir0","elfenoir1","elfenoir2","elfenoir3","elfenoir4","elfenoir5","elfenoir6","elfenoir_s0","elfenoir_s1","elfenoir_s2","elfenoir_s3","elfenoir_s4","elfenoir_s5","elfenoir_s6","elfenoir_s7","elfenoir_s8","elfenoir_s9","elfenoir_s10","elfenoir_s11","elfenoir_s12"],"jeune":["elfenoir_j0","elfenoir_j1","elfenoir_j2","elfenoir_j3"],"veteran":["elfenoir_v0","elfenoir_v1","elfenoir_v2","elfenoir_v3"]},"gobelin":{"std":["gobelin0","gobelin1","gobelin2","gobelin3","gobelin4","gobelin5","gobelin6","gobelin_s0","gobelin_s1","gobelin_s2","gobelin_s3","gobelin_s4","gobelin_s5","gobelin_s6","gobelin_s7","gobelin_s8","gobelin_s9","gobelin_s10"],"jeune":["gobelin_j0","gobelin_j1","gobelin_j2","gobelin_j3","gobelin_j4"],"veteran":["gobelin_v0","gobelin_v1","gobelin_v2"]}};
+const PORTRAITS={"orque":{"std":["orque0","orque1","orque2","orque3","orque4","orque5","orque6","orque_s0","orque_s1","orque_s2","orque_s3","orque_s4","orque_s5","orque_s6","orque_s7","orque_s8","orque_s9","orque_s10","orque_s11","orque_s12"],"jeune":["orque_j0","orque_j1","orque_j2","orque_j3","orque_j4"],"veteran":["orque_v0","orque_v1","orque_v2","orque_v3","orque_v4"]},"humain":{"std":["humain0","humain1","humain2","humain3","humain4","humain5","humain6","humain_s0","humain_s1","humain_s2","humain_s3","humain_s4","humain_s5","humain_s6","humain_s7","humain_s8","humain_s9","humain_s10","humain_s11"],"jeune":["humain_j0","humain_j2","humain_j4","humain_j6"],"veteran":["humain_v0","humain_v1","humain_v2","humain_v3"]},"nain":{"std":["nain0","nain1","nain2","nain3","nain4","nain5","nain6","nain_s0","nain_s1","nain_s2","nain_s3","nain_s4","nain_s5","nain_s6","nain_s7","nain_s8","nain_s9","nain_s10","nain_s11","nain_s12"],"jeune":["nain_j0","nain_j1","nain_j2","nain_j3","nain_j4"],"veteran":["nain_v0","nain_v1","nain_v2","nain_v3","nain_v4"]},"elfe":{"std":["elfe0","elfe1","elfe2","elfe3","elfe4","elfe5","elfe_s0","elfe_s1","elfe_s2","elfe_s3","elfe_s4","elfe_s5","elfe_s6","elfe_s7","elfe_s8","elfe_s9"],"jeune":["elfe_j0","elfe_j1","elfe_j2","elfe_j3","elfe_j4"],"veteran":["elfe_v0","elfe_v1","elfe_v2","elfe_v3"]},"elfenoir":{"std":["elfenoir0","elfenoir1","elfenoir2","elfenoir3","elfenoir4","elfenoir5","elfenoir6","elfenoir_s0","elfenoir_s1","elfenoir_s2","elfenoir_s3","elfenoir_s4","elfenoir_s5","elfenoir_s6","elfenoir_s7","elfenoir_s8","elfenoir_s9","elfenoir_s10","elfenoir_s11","elfenoir_s12"],"jeune":["elfenoir_j0","elfenoir_j1","elfenoir_j2","elfenoir_j3"],"veteran":["elfenoir_v0","elfenoir_v1","elfenoir_v2","elfenoir_v3"]},"gobelin":{"std":["gobelin0","gobelin1","gobelin2","gobelin3","gobelin4","gobelin5","gobelin6","gobelin_s0","gobelin_s1","gobelin_s2","gobelin_s3","gobelin_s4","gobelin_s5","gobelin_s6","gobelin_s7","gobelin_s8","gobelin_s9","gobelin_s10"],"jeune":["gobelin_j0","gobelin_j1","gobelin_j2","gobelin_j3","gobelin_j4"],"veteran":["gobelin_v0","gobelin_v1","gobelin_v2"]}};
 function portraitsPris(S){
   const actifs={},anciens={};
   (S.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1}));
@@ -1362,7 +1363,7 @@ function portraitsPris(S){
 }
 /* LABO : deux portraits par espèce de mastodonte */
 const PORTRAITS_MASTO={ogre:["pilier_ogre1","pilier_ogre2"],sanglier:["pilier_sanglier1","pilier_sanglier2"],troll:["pilier_troll1","pilier_troll2"],crapaud:["pilier_crapaud1","pilier_crapaud2"],golem:["pilier_golem1","pilier_golem2"],ours:["pilier_ours1","pilier_ours2"],minotaure:["pilier_minotaure1","pilier_minotaure2"],geant:["pilier_geant1","pilier_geant2"],arbre:["pilier_arbre1","pilier_arbre2"],cerf:["pilier_cerf1","pilier_cerf2"],gargouille:["pilier_gargouille1","pilier_gargouille2"]};
-const PORTRAITS_F={"orque":{"std":["orque_fs0","orque_fs1","orque_fs2","orque_fs3","orque_fs4","orque_fs5","orque_fs6","orque_fs7","orque_fs8","orque_fs9"],"jeune":["orque_fj0","orque_fj1","orque_fj2","orque_fj3"],"veteran":["orque_fv0","orque_fv1","orque_fv2"]},"humain":{"std":["humain_fs0","humain_fs1","humain_fs2","humain_fs3","humain_fs4","humain_fs5","humain_fs6","humain_fs7"],"jeune":["humain_fj0","humain_fj1","humain_fj2"],"veteran":["humain_fv0","humain_fv1","humain_fv2","humain_fv3","humain_fv4"]},"nain":{"std":["nain_fs0","nain_fs1","nain_fs2","nain_fs3","nain_fs4","nain_fs5","nain_fs6"],"jeune":["nain_fj0","nain_fj1","nain_fj2","nain_fj3"],"veteran":["nain_fv0","nain_fv1","nain_fv2","nain_fv3","nain_fv4"]},"elfe":{"std":["elfe_fs0","elfe_fs1","elfe_fs2","elfe_fs3","elfe_fs4","elfe_fs5","elfe_fs6","elfe_fs7","elfe_fs8"],"jeune":["elfe_fj0","elfe_fj1","elfe_fj2","elfe_fj3"],"veteran":["elfe_fv0","elfe_fv1","elfe_fv2","elfe_fv3"]},"elfenoir":{"std":["elfenoir_fs0","elfenoir_fs1","elfenoir_fs2","elfenoir_fs3","elfenoir_fs4","elfenoir_fs5","elfenoir_fs6","elfenoir_fs7"],"jeune":["elfenoir_fj0","elfenoir_fj1","elfenoir_fj2","elfenoir_fj3"],"veteran":["elfenoir_fv0","elfenoir_fv1","elfenoir_fv2","elfenoir_fv3","elfenoir_fv4"]},"gobelin":{"std":["gobelin_fs0","gobelin_fs1","gobelin_fs2","gobelin_fs3","gobelin_fs4","gobelin_fs5","gobelin_fs6","gobelin_fs7","gobelin_fs8"],"jeune":["gobelin_fj0","gobelin_fj1","gobelin_fj2","gobelin_fj3"],"veteran":["gobelin_fv0","gobelin_fv1","gobelin_fv2","gobelin_fv3"]}};
+const PORTRAITS_F={"orque":{"std":["orque_fs0","orque_fs1","orque_fs2","orque_fs3","orque_fs4","orque_fs5","orque_fs6","orque_fs7","orque_fs8","orque_fs9"],"jeune":["orque_fj0","orque_fj1","orque_fj2","orque_fj3"],"veteran":["orque_fv0","orque_fv1","orque_fv2"]},"humain":{"std":["humain_fs0","humain_fs1","humain_fs2","humain_fs3","humain_fs4","humain_fs5","humain_fs6","humain_fs7","humain_fs8"],"jeune":["humain_fj0","humain_fj1","humain_fj2"],"veteran":["humain_fv0","humain_fv1","humain_fv2","humain_fv3","humain_fv4"]},"nain":{"std":["nain_fs0","nain_fs1","nain_fs2","nain_fs3","nain_fs4","nain_fs5","nain_fs6"],"jeune":["nain_fj0","nain_fj1","nain_fj2","nain_fj3"],"veteran":["nain_fv0","nain_fv1","nain_fv2","nain_fv3","nain_fv4"]},"elfe":{"std":["elfe_fs0","elfe_fs1","elfe_fs2","elfe_fs3","elfe_fs4","elfe_fs5","elfe_fs6","elfe_fs7","elfe_fs8"],"jeune":["elfe_fj0","elfe_fj1","elfe_fj2","elfe_fj3"],"veteran":["elfe_fv0","elfe_fv1","elfe_fv2","elfe_fv3"]},"elfenoir":{"std":["elfenoir_fs0","elfenoir_fs1","elfenoir_fs2","elfenoir_fs3","elfenoir_fs4","elfenoir_fs5","elfenoir_fs6","elfenoir_fs7"],"jeune":["elfenoir_fj0","elfenoir_fj1","elfenoir_fj2","elfenoir_fj3"],"veteran":["elfenoir_fv0","elfenoir_fv1","elfenoir_fv2","elfenoir_fv3","elfenoir_fv4"]},"gobelin":{"std":["gobelin_fs0","gobelin_fs1","gobelin_fs2","gobelin_fs3","gobelin_fs4","gobelin_fs5","gobelin_fs6","gobelin_fs7","gobelin_fs8"],"jeune":["gobelin_fj0","gobelin_fj1","gobelin_fj2","gobelin_fj3"],"veteran":["gobelin_fv0","gobelin_fv1","gobelin_fv2","gobelin_fv3"]}};
 /* LABO (12/12) : portraits du Chaos, rangés par créature */
 const PORTRAITS_CHAOS={demon:{m:['chaos/demon_m1','chaos/demon_m2'],f:['chaos/demon_f1','chaos/demon_f2']},tentacule:{m:['chaos/tent_m1','chaos/tent_m2'],f:['chaos/tent_f1','chaos/tent_f2','chaos/tent_f3']},bouc:{m:['chaos/bouc_m1','chaos/bouc_m2'],f:['chaos/bouc_f1','chaos/bouc_f2']},possede:{m:['chaos/poss_m1','chaos/poss_m2'],f:['chaos/poss_f1','chaos/poss_f2']},instable:{m:['chaos/mut_m1','chaos/mut_m2'],f:['chaos/mut_f1','chaos/mut_f2']}};
 PORTRAITS.chaos={std:[].concat(...MUT_IDS.map(k=>PORTRAITS_CHAOS[k].m)),jeune:[],veteran:[]};
@@ -1389,14 +1390,49 @@ function choisirPortrait(S,race,type,sexe,espece,mut){
   const m=Math.min(...pool.map(score));
   const k=pick(pool.filter(k=>score(k)===m));(S._recents||(S._recents=[])).push(k);if(S._recents.length>160)S._recents.shift();return k;
 }
+/* 27/12 (Juju : « les nouveaux joueurs jeunes, ne pas leur mettre des têtes de vieillards ») : un visage qui va avec l'âge.
+   VISAGES_JEUNES = les portraits qui font vraiment 18-22 ans (vus un par un, quelle que soit leur réserve) ; VISAGES_AGES = ceux qui ne vont JAMAIS à un jeune.
+   Aucun tirage au sort de plus (le choix dépend du numéro du joueur). Le jeu tire déjà un visage quand deux joueurs ont le même : comparer deux versions avec ce tirage isolé (identique, vérifié le 27/12). Un portrait redessiné en jeune s'ajoute ici. */
+const AGE_JEUNE=22;
+const VISAGES_JEUNES={
+  humain:{m:['humain_j0','humain_j2','humain4','humain2','humain_j4','humain_j6'],f:['humain_fj0','humain_fj1','humain_fj2','humain_fs0','humain_fs1','humain_fs2','humain_fs3','humain_fs6']},
+  orque:{m:['orque_j0','orque_j1','orque_j2','orque_j3','orque_j4','orque4'],f:['orque_fj0','orque_fj1','orque_fs0','orque_fs1','orque_fs2','orque_fs3','orque_fj2','orque_fj3']},
+  elfe:{m:['elfe_j0','elfe_j1','elfe_j2','elfe_s0','elfe2','elfe3','elfe_j3','elfe_j4'],f:['elfe_fj0','elfe_fj1','elfe_fs0','elfe_fs1','elfe_fs2','elfe_fs3','elfe_fs4','elfe_fs7','elfe_fj2','elfe_fj3']},
+  elfenoir:{m:['elfenoir_j3','elfenoir3','elfenoir5','elfenoir6','elfenoir_s0','elfenoir_s1','elfenoir_j1','elfenoir_j2'],f:['elfenoir_fj0','elfenoir_fj1','elfenoir_fs0','elfenoir_fs1','elfenoir_fs2','elfenoir_fs3','elfenoir_fs4','elfenoir_fs6','elfenoir_fj3','elfenoir_fj2']},
+  nain:{m:['nain_j0','nain_j1','nain_j2','nain_j3','nain_j4'],f:['nain_fj0','nain_fj1','nain_fs0','nain_fs1','nain_fs2','nain_fj3','nain_fj2']},
+  gobelin:{m:['gobelin_j0','gobelin_j1','gobelin_j2','gobelin_j3','gobelin5'],f:['gobelin_fj0','gobelin_fj1','gobelin_fs0','gobelin_fs1','gobelin_fs2','gobelin_fs3','gobelin_fj2','gobelin_fj3']}};
+const VISAGES_AGES=['humain0','humain5','humain_s0','humain_s6','humain_s8','humain_s11','orque_s9','orque_s10','orque_s11','orque_fs5','elfe_s5','elfe_s8','elfenoir1','elfenoir4','elfenoir_s7','elfenoir_s12','elfenoir_fs7',
+  'nain2','nain6','nain_s8','nain_s9','nain_s10','nain_s11','nain_s12','nain_fs5','nain_fs6','gobelin2','gobelin_s8','gobelin_s9','gobelin_s10','gobelin_j4','gobelin_fs5','gobelin_fs8'];
+const visageAge=t=>typeof t==='string'&&(VISAGES_AGES.includes(t)||/^[a-z]+_f?v\d+$/.test(t));
+/* rend le visage qui convient à un jeune (ou null s'il a déjà le bon) ; un visage libre seulement, sauf si le sien est celui d'un ancien */
+function visagePourJeune(S,p){
+  if(!p||p.leg||p.ressuscite||p.veteran||p.poste==='Magicien'||typeof p.tete!=='string'||!(p.age<=AGE_JEUNE))return null;
+  const R0=VISAGES_JEUNES[p.race],L=R0&&R0[p.sexe==='f'?'f':'m'];if(!L||L.includes(p.tete))return null;
+  const{actifs}=portraitsPris(S),libre=L.filter(k=>!actifs[k]),n=Math.abs(Math.round(p.id||0));
+  if(libre.length)return libre[n%libre.length];
+  if(!visageAge(p.tete))return null;
+  const P0=(p.sexe==='f'?PORTRAITS_F:PORTRAITS)[p.race],autres=[].concat(P0.std,P0.jeune).filter(k=>!actifs[k]&&!visageAge(k));
+  if(autres.length)return autres[n%autres.length];
+  const m=Math.min(...L.map(k=>actifs[k]||0)),A=L.filter(k=>(actifs[k]||0)===m);return A[n%A.length];
+}
+function visageJeune(S,p){const k=visagePourJeune(S,p);if(!k)return p;const r=S._recents,i=r?r.lastIndexOf(p.tete):-1;if(i>=0)r[i]=k;p.tete=k;return p}
+/* une seule fois par partie : les jeunes encore à recruter prennent un visage de leur âge ; un joueur déjà sous contrat garde le sien, sauf s'il a la tête d'un ancien */
+const VISAGE_FRERE={orque_s11:'orque_j4'}; /* La Chiquenaude (21 ans, vraie ligue) : le même maillot en jeune */
+function rajeunirVisages(S){if(!S||!S.teams||S.visagesV1)return false;S.visagesV1=1;
+  const par={},met=(p,contrat)=>{if(!p||typeof p!=='object'||p.id===undefined)return;const x=par[p.id]||(par[p.id]={L:[],contrat:false});x.L.push(p);if(contrat)x.contrat=true};
+  S.teams.forEach(T=>(T.joueurs||[]).forEach(p=>met(p,true)));(S.marche||[]).forEach(p=>met(p));if(S.draftE&&S.draftE.vivier)S.draftE.vivier.forEach(p=>met(p));
+  [S].concat(S.teams.map(T=>T.gest)).forEach(g=>{if(!g)return;['marche','marcheP'].forEach(k=>{if(g!==S||k!=='marche')(Array.isArray(g[k])?g[k]:[]).forEach(p=>met(p))});if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>met(a&&a.p));if(g.prets&&g.prets.liste)g.prets.liste.forEach(p=>met(p))});
+  Object.keys(par).map(Number).sort((a,b)=>a-b).forEach(id=>{const x=par[id],p=x.L[0];if(x.contrat&&!visageAge(p.tete))return;
+    let k=visagePourJeune(S,p);if(!k)return;const f=VISAGE_FRERE[p.tete];if(x.contrat&&f&&!portraitsPris(S).actifs[f])k=f;x.L.forEach(q=>{q.tete=k})});
+  return true}
 function varierTetes(T,p){
   const S=window_S();if(!S)return;
   const autres=j=>{let n=0;const vu=new Set([j]);const c=x=>{if(x&&!vu.has(x)&&x.id!==j.id&&x.tete===j.tete)n++;if(x)vu.add(x)};(S.teams||[]).forEach(T=>T.joueurs.forEach(c));(S.marche||[]).forEach(c);if(S.evt&&S.evt.p)c(S.evt.p);return n};
   /* on ne change le visage d'un joueur que si quelqu'un d'AUTRE le porte déjà (un joueur acheté garde le sien) */
   const tenants=j=>{const out=[];(S.teams||[]).forEach(T=>T.joueurs.forEach(x=>{if(x!==j&&x.id!==j.id&&x.tete===j.tete)out.push([x,T.id])}));(S.marche||[]).forEach(x=>{if(x!==j&&x.id!==j.id&&x.tete===j.tete)out.push([x,-1])});return out};
-  if(p&&T&&estH(T)&&typeof p.tete==='string'&&!p.leg){const t=tenants(p);if(t.length&&t.every(([x,id])=>!estHId(S,id)&&!x.leg)){t.forEach(([x])=>{x.tete=null;x.tete=choisirPortrait(S,x.race,x.poste==='Magicien'?'mage':x.veteran?'veteran':x.jeune&&x.saisons===0?'jeune':'std',x.sexe,x.espece,x.mut)});return}}
+  if(p&&T&&estH(T)&&typeof p.tete==='string'&&!p.leg){const t=tenants(p);if(t.length&&t.every(([x,id])=>!estHId(S,id)&&!x.leg)){t.forEach(([x])=>{x.tete=null;x.tete=choisirPortrait(S,x.race,x.poste==='Magicien'?'mage':x.veteran?'veteran':x.jeune&&x.saisons===0?'jeune':'std',x.sexe,x.espece,x.mut);visageJeune(S,x)});return}}
   const faire=j=>{if(j.leg)return;if(typeof j.tete==='string'&&autres(j)===0)return;
-    const old=j.tete;j.tete=null;j.tete=choisirPortrait(S,j.race,typePortrait(j),j.sexe,j.espece,j.mut);};
+    const old=j.tete;j.tete=null;j.tete=choisirPortrait(S,j.race,typePortrait(j),j.sexe,j.espece,j.mut);visageJeune(S,j)};
   if(p)faire(p);else T.joueurs.forEach(faire);
 }
 let _S=null;const window_S=()=>_S;function courant(S){_S=S;return S}
@@ -4417,7 +4453,7 @@ const VEST={
   /* LABO : le centre de formation (un gamin du coin frappe à la porte) */
   formation:{titre:'Le centre de formation',cond:(S,T)=>!effectifPlein(T)&&(S.jour||0)>=2,cree(S,T){
     const races={};jVest(T).forEach(p=>{if(RACES[p.race]&&p.race!=='mastodonte')races[p.race]=(races[p.race]||0)+1});const race=Object.keys(races).sort((a,b)=>races[b]-races[a])[0]||'humain';
-    const p=nouveauJoueur(S,race,divDe(S).marche-3,{jeune:true});p.age=17;STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+8,p[k],95));p.sal=1;p.duCru=true;
+    const p=nouveauJoueur(S,race,divDe(S).marche-3,{jeune:true});p.age=17;visageJeune(S,p);STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+8,p[k],95));p.sal=1;p.duCru=true;
     return{p,texte:ieV(p,'Un gamin','Une gamine')+' du coin traîne depuis des semaines autour de l\'entraînement : '+p.nom+', 17 ans, '+p.poste.toLowerCase()+'. Encore tendre, mais les anciens lui trouvent un sacré potentiel. '+ieV(p,'Il','Elle')+' ne demande qu\'un repas chaud : 1 po par match.',
       choix:[['oui','Le prendre au centre de formation'],['non','Lui dire de revenir l\'an prochain']]}}},
   mentor:{titre:'Le mentor',cond:(S,T)=>jVest(T).some(p=>p.age>=29&&!p.exige)&&jVest(T).some(p=>p.age<=21&&!p.mentore),cree(S,T){
@@ -4464,7 +4500,7 @@ const VEST={
   releve:{titre:'La relève',cond:(S,T)=>!effectifPlein(T)&&!!parentDe(S,T),cree(S,T){
     const par=parentDe(S,T);const sexe=R()<.5?'f':'m';const L=sexe==='f'?NOMS_F:NOMS;
     const p=nouveauJoueur(S,par.race,divDe(S).marche-2,{jeune:true,poste:par.poste,sexe});
-    p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=18;STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],CAP_K.max));p.parent=par.nom;
+    p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=18;visageJeune(S,p);STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],CAP_K.max));p.parent=par.nom;
     return{p,parent:par.nom,texte:(sexe==='f'?'La fille':'Le fils')+' '+deNom(par.nom)+', ancienne gloire du club, se présente au centre de formation. Même regard, même caractère. Gratuit'+(sexe==='f'?'e':'')+', 1 po par match.',
       choix:[['oui','L\'accueillir'],['non','Pas de place']]}}}
 };
@@ -4989,7 +5025,7 @@ function creerDraftEspoirs(S){if(!S.classFinal||!S.classFinal.length)return;
   for(let i=0;i<n;i++){const po=i<postes.length?postes[i]:R()<.12&&!TROISQ_EN_PAUSE?TQ:pick(['Cogneur','Coureur','Passeur','Cogneur','Coureur']);
     const p=nouveauJoueur(S,pick(RACE_IDS),ri(ESPOIRS.bonus[0],ESPOIRS.bonus[1]),{poste:po,jeune:true});
     {const el=echelleLigue(S);if(el)calerNote(p,el+ECHELLE_K.espoir+ri(-3,3))} /* 19/12 : en ligue, sous l'échelle ancrée (gros potentiel quand même) */
-    p.age=ri(ESPOIRS.age[0],ESPOIRS.age[1]);poserPlafonds(p,margeTiree(p,{jeune:true})+ESPOIRS.marge);p.espoir=S.saison+1;
+    p.age=ri(ESPOIRS.age[0],ESPOIRS.age[1]);visageJeune(S,p);poserPlafonds(p,margeTiree(p,{jeune:true})+ESPOIRS.marge);p.espoir=S.saison+1;
     p.sal=Math.max(1,Math.round(salaire(p)*ESPOIRS.sal));p.titulaire=false;delete p.gratuit;vivier.push(p)}
   S.draftE={saison:S.saison,tours,vivier,ordre:ids.slice().reverse(),listes:{},faits:[],fini:false}}
 /* un vœu de club : liste d'identifiants d'espoirs, ou « passe » */
@@ -5058,7 +5094,7 @@ function genererArrivees(S,M){
 /* la note au poste d'un titulaire « moyen » de la ligue (médiane de tous les titulaires) */
 function noteMediane(S){const N=[];S.teams.forEach(T=>onzeDe(T).tit.forEach(p=>{if(!p.temp)N.push(notePoste(p))}));N.sort((a,b)=>a-b);return N.length?N[Math.floor(N.length/2)]:60}
 function jeuneLoterie(S,rang,n,poste){const t=n>1?(rang-1)/(n-1):0,el=echelleLigue(S),L=ECHELLE_K.loterie,cible=el?el+L[0]+L[1]*t:noteMediane(S)-6+10*t /* 19/12 : en ligue, l'échelle ancrée (ECHELLE_K.loterie : [écart, pente, marge, pente de la marge]) */,marge0=el?L[2]+Math.round(L[3]*t):20+Math.round(25*t); /* 18/12 : 20 à 45 (avant 15 à 40) */const races=RACE_IDS.filter(r=>RACES[r]&&!['mastodonte','chaos'].includes(r));
-  const p=nouveauJoueur(S,pick(races),0,{poste,jeune:true});p.age=ri(18,19);
+  const p=nouveauJoueur(S,pick(races),0,{poste,jeune:true});p.age=ri(18,19);visageJeune(S,p);
   for(let k=0;k<40&&Math.abs(notePoste(p)-cible)>1;k++){const d=notePoste(p)<cible?1:-1;STATS.forEach(x=>{p[x]=clamp(p[x]+d,10,95)})}
   STATS.forEach(x=>{p.cap[x]=clamp(p[x]+Math.round(marge0*freinHaut(p[x]))+ri(-3,3),p[x],CAP_K.max)});p.capV2=1;if(typeof assurerCarriere==='function')assurerCarriere(p);p.loterie=true;return p}
 function loterieJeunes(S,moi){const n=S.teams.length,rang=rangDe(S,moi.id);if(rang<=n/2)return[]; /* seulement la seconde moitié du classement */
@@ -5340,7 +5376,7 @@ function choisirTitulairesSiVide(T){if(places(T.joueurs.filter(p=>p.titulaire&&d
 /* ---------- Ancienne sauvegarde (Brutball) ---------- */
 function convertirPortraits(o){
   /* tous les portraits connus, joueurs ET joueuses (oublier les joueuses leur faisait perdre leur visage à chaque ouverture de la partie) */
-  const tous=new Set();[PORTRAITS,PORTRAITS_F].forEach(P=>Object.values(P).forEach(d=>Object.values(d).forEach(l=>l.forEach(k=>tous.add(k)))));Object.values(PORTRAITS_MASTO).forEach(l=>l.forEach(k=>tous.add(k)));
+  const tous=new Set(['humain_j5']); /* 27/12 (Juju) : ce visage est celui de La Jambe, plus donné à personne ; une vieille sauvegarde le garde */[PORTRAITS,PORTRAITS_F].forEach(P=>Object.values(P).forEach(d=>Object.values(d).forEach(l=>l.forEach(k=>tous.add(k)))));Object.values(PORTRAITS_MASTO).forEach(l=>l.forEach(k=>tous.add(k)));
   const conv=(race,t)=>{const k=typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));return tous.has(k)||k.includes('/')?k:race+'0'}; /* les légendes (leg/, amis/…) gardent toujours leur portrait */
   o.teams.forEach(T=>T.joueurs.forEach(p=>{p.tete=conv(p.race,p.tete)}));
   (o.marche||[]).forEach(p=>{p.tete=conv(p.race,p.tete)});
@@ -5427,7 +5463,7 @@ function migrer(o){
   if(o.decouverte===undefined){o.decouverte=false;o.decAnn=9}
   if(o.entrMode===undefined&&o.teams)o.entrMode='conseil'; /* l'entraînement en un seul choix : « Conseillé » pour les parties d'avant */
   /* un joueur venu gratuitement avant les garde-fous ne doit rien rapporter à son renvoi */
-  (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));rembourserParis(o);migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
+  (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));rembourserParis(o);rajeunirVisages(o);migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
   o.v=3;o.phase='saison';o.vus=[];o.histOr=[];o.inter=null;o.sponsor=null;o.offresSponsor=offresSponsor();o.candidats=candidatsStaff();
   o.choix={consigne:(o.choix&&o.choix.consigne)||'normal',pot:false,marque:null};
   const up=p=>{
@@ -5614,7 +5650,7 @@ function creerEssais(S,T){
   const postes=['Cogneur','Coureur','Passeur'].sort(()=>R()-.5),nc=niv(T,'chin');
   return postes.map((poste,i)=>{const race=i===0?fav:pick(RACE_IDS);
     const p=nouveauJoueur(S,race,divDe(S).marche-7,{jeune:true,portrait:'jeune',poste});
-    p.age=ri(16,18);const tier=wpick(Object.keys(ESSAIS_TIERS),x=>ESSAIS_TIERS[x].w),c=ESSAIS_TIERS[tier].cap,main=STAT_POSTE[poste];
+    p.age=ri(16,18);visageJeune(S,p);const tier=wpick(Object.keys(ESSAIS_TIERS),x=>ESSAIS_TIERS[x].w),c=ESSAIS_TIERS[tier].cap,main=STAT_POSTE[poste];
     Object.keys(p.cap).forEach(s=>{p.cap[s]=clamp(p[s]+ri(c[0],c[1])+(s===main?3:0)-(s==='sp'?2:0),p[s],s==='sp'?97:CAP_K.max)});
     p.sal=1;p.essai=tier;p.mystere=true;p.mystereN=clamp(6-Math.max(0,nc),2,6);delete p.destin;poserDestin(p);
     const src=pick(ESSAIS_SOURCES),honnete=R()<src[1],fort=honnete?(tier==='grand'||tier==='phenomene'||(tier==='bon'&&R()<.5)):R()<.5;

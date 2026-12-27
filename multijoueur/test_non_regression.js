@@ -5,7 +5,7 @@ function partie(E,seed){
   for(let s=0;s<3;s++){while(S.phase==='saison'&&!S.fini){S.teams[0].joueurs.forEach(p=>{p.entr=p.forme<55?'repos':E.conseilEntr(p)});E.choisirTitulaires(S.teams[0]);E.jouerJournee(S)}if(S.phase==='inter')E.nouvelleSaison(S)}
   /* 21/12 (lisibilité) : MATCHS=1 compare seulement le jeu (résultats, joueurs, clubs, caisses), pas les textes : la gazette, les messages et la mémoire
      anti-répétition de la gazette sont écartés (un texte reformulé ne change aucun match). Sans MATCHS : tout, textes compris. */
-  if(process.env.MATCHS){const T=new Set(['gazettes','memo','memoG','memoR','memoC' /* 22/12 : les mémoires anti-répétition des rubriques, des feuilletons et des coulisses sont de la gazette, pas du match */,'gz','gzMem','GZ_LEC','echo','vestEcho','ligueNews','journal','bref','tableau','pourquoi','texte','t','titre','court']);
+  if(process.env.MATCHS){const T=new Set([...(process.env.VISAGES?['tete','_recents','visagesV1','album']:[]) /* 27/12 : VISAGES=1 ne compare pas les portraits */,'gazettes','memo','memoG','memoR','memoC' /* 22/12 : les mémoires anti-répétition des rubriques, des feuilletons et des coulisses sont de la gazette, pas du match */,'gz','gzMem','GZ_LEC','echo','vestEcho','ligueNews','journal','bref','tableau','pourquoi','texte','t','titre','court']);
     /* 23/12 (pronostics) : le registre des pronostics garde le pourcentage ANNONCÉ par la gazette (v, n, d) : ce n'est pas le match. On compare
        le reste de chaque ligne (club, journée, résultat, score, adversaire), pas ces trois chiffres. */
     const sansAnnonce=L=>Array.isArray(L)?L.map(e=>e&&typeof e==='object'?Object.assign({},e,{v:undefined,n:undefined,d:undefined}):e):L;
