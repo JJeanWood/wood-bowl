@@ -1,0 +1,9 @@
+# 27/12 : reprises du lot 5 (292 sans mousse, 294 masque absurde, 299 sourire de publicité, 304 corne cassée en deux)
+exec(open('comfy/da_base.py').read())
+GROS=" Extreme close-up: the head is huge and fills most of the picture, the top of the helmet touches the top edge, both shoulders are visible at the bottom."
+lot([
+(292,"wb_da4_291","Change the colors: his jersey and shoulder pads become bright red with a dark red collar, the stripe on his wooden helmet becomes bright red, the background becomes plain dark blue. Keep his long green moss beard with leaves and his glowing green eyes. His brown bark face has deeper cracks and a crooked wooden nose."),
+(294,"wb_da4_293","Change only the colors: the green edges of his jersey become royal blue, his green helmet becomes royal blue, the number becomes royal blue, the dark green background becomes medium blue. His fur becomes lighter and greyer. No mask on his face, his eyes and forehead stay visible."),
+(299,85,"Replace this character by a wild giant from the mountains: a huge rough man with a very big square head, red weathered skin with wrinkles and scars, very messy long dark brown hair sticking out on all sides under the helmet, thick bushy dark brown beard, heavy eyebrows, small blue eyes, a crooked toothy grin with one missing tooth, half friendly half threatening. No tusks, no green skin, no horns, no spikes. His helmet is medium blue with one black stripe, much too small for his head. His jersey is dull blue. His shoulder pads are made of halves of wooden barrels tied with ropes. Plain sky blue background."+GROS),
+(304,"wb_da4_303","Change only the colors: his white jersey and shoulder pads become black with a golden yellow collar, the red stripe on his black helmet becomes golden yellow, the red background becomes plain light grey. His fur becomes very dark brown, almost black. Both horns stay whole and unbroken. No wound on his face."),
+],'dar6')
