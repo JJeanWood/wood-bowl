@@ -358,7 +358,7 @@ function coulisses(S,res,x,i){
   const garde=cand.slice(0,2).map(c=>c.z);mem._rub=garde.map(z=>z.id);
   /* ---------- 3. L'avant-match ---------- */
   let avant=null;
-  if(S.jour+1<S.calendrier.length){const m=S.calendrier[S.jour+1]&&S.calendrier[S.jour+1].find(([a,b])=>a===moi||b===moi);
+  if(!coupeEnsuite(S)&&S.jour+1<S.calendrier.length){ /* 27/12 : si un tour de coupe vient d'abord, on n'annonce pas le championnat */const m=S.calendrier[S.jour+1]&&S.calendrier[S.jour+1].find(([a,b])=>a===moi||b===moi);
     if(m){const adv=S.teams[m[0]===moi?m[1]:m[0]];
       const forme=(S.hist||[]).filter(hh=>hh.s===S.saison&&(hh.d===adv.id||hh.e===adv.id)).slice(-3).map(hh=>{const k=hh.d===adv.id?0:1;return hh.sc[k]>hh.sc[1-k]?'V':hh.sc[k]<hh.sc[1-k]?'D':'N'});
       const ab=adv.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.sb||0)-(a.sb||0))[0];
@@ -1495,7 +1495,7 @@ function tableauNoir(S,res,x,i){if(S.amicalMasque||!res||!res.tactique)return nu
   /* 21/12 (Juju) : l'identité d'une équipe qui rejoue la même famille de plan (par famille, par degré de maîtrise, variante) */
   if(typeof tnIdentite==='function'){const id=tnIdentite(S,res,i,moiT,t,mien);if(id)paras.push({k:'identite',t:id})}
   /* l'éclaireur : le prochain adversaire */
-  if(S.jour+1<(S.calendrier||[]).length){const m=(S.calendrier[S.jour+1]||[]).find(z=>z.includes(moiT.id));const N=m&&S.teams[m[0]===moiT.id?m[1]:m[0]];
+  if(!coupeEnsuite(S)&&S.jour+1<(S.calendrier||[]).length){const m=(S.calendrier[S.jour+1]||[]).find(z=>z.includes(moiT.id));const N=m&&S.teams[m[0]===moiT.id?m[1]:m[0]];
     if(N){const vus=(S.hist||[]).filter(h=>h.d===N.id||h.e===N.id).slice(-4).map(h=>h.o[h.d===N.id?0:1].t).filter(k=>TACTIQUES[k]);
       if(vus.length>=2){const coul=k=>(typeof couleurPlan==='function'&&couleurPlan(k))||'equilibre';const der=vus[vus.length-1];let k=0;for(let j=vus.length-1;j>=0&&coul(vus[j])===coul(der);j--)k++;
         const nb=new Set(vus.map(coul)).size,im=tnImg(S,der);
@@ -1660,3 +1660,49 @@ const VP_DUEL_CL={pour:['votre plan contrait le leur','votre plan était taillé
   A(GZ_PLAN.tacPs,["{va} n'avait pas d'ennemi en face, mais {lb} servait mieux leur équipe.","Pas de piège ce soir : simplement, {lb} allait mieux à leurs joueurs que {va} aux vôtres.","{lb} et {va} ne se sont pas croisés ; le leur tirait juste mieux parti de leur effectif.","Aucun contre, mais {lb} collait à leurs joueurs comme un gant : avantage pour eux.","{va} a joué sans encombre, mais {lb} était mieux taillé pour leur équipe.","Ni proie ni prédateur : {lb} servait mieux les siens que {va} les vôtres."]);
   A(GZ_PLAN.tacGs,["{va} n'avait pas d'ennemi en face, et il servait mieux votre équipe que {lb} la leur.","Pas de piège ce soir : simplement, {va} allait mieux à vos joueurs que {lb} aux leurs.","{va} et {lb} ne se sont pas croisés ; le vôtre tirait juste mieux parti de votre effectif.","Aucun contre, mais {va} collait à vos joueurs comme un gant : avantage pour vous.","{lb} a joué sans encombre, mais {va} était mieux taillé pour votre équipe.","Ni proie ni prédateur : {va} servait mieux les vôtres que {lb} les leurs."]);
 })();
+
+/* ================= 27/12 (Juju) : LA GAZETTE DES JOURNÉES DE COUPE =================
+   Un numéro court : le match de coupe (récit, notes, « Pourquoi ? », comptes du club) et les autres affiches du tour ; ou, pour un club au repos, une seule page.
+   Aucun texte du championnat ici (ni points, ni classement, ni rubriques). Peu de phrases, chacune vraie dans sa situation : {a} = l'adversaire, {s} = le score
+   (le nôtre d'abord), {v} le même, le leur d'abord, {t} / {tv} = les coups de pied au but, {r} = le tour suivant, {g} = la prime touchée, {k} = le nom de la coupe. */
+const GZ_COUPE={
+  passe:{titre:['Direction {r} !','Rendez-vous pour {r}','La route continue : place à {r}'],
+    chapo:['{s} contre {a} : vous passez le tour et empochez {g} po.','{a} rentre à la maison, vous continuez. {s}, et {g} po de prime dans la caisse.','Une manche de moins avant le trophée : {s} contre {a}, et {g} po de prime.'],
+    chapo0:['{s} contre {a} : vous passez le tour.','{a} rentre à la maison, vous continuez : {s}.'],
+    chapoT:['{s} contre {a} au coup de sifflet, puis {t} aux coups de pied au but : vous passez en serrant les dents.','Rien n\'a séparé les deux équipes ({s}), sauf les coups de pied au but : {t} pour vous.']},
+  sort:{titre:['La coupe s\'arrête là','Fin du voyage en coupe','La coupe, ce sera pour l\'an prochain'],
+    chapo:['{a} l\'emporte {v} : vous quittez la coupe. Il reste le championnat.','{a} passe, pas vous : {v}. Au prochain tour, vos joueurs auront une journée blanche pour souffler.','Battus {v} par {a}, vous regarderez la suite depuis la buvette.'],
+    chapoT:['{s} contre {a}, puis {tv} pour eux aux coups de pied au but : la coupe s\'arrête sur le fil.']},
+  gagne:{titre:['La {k} est à vous !','La {k} rentre à la maison'],
+    chapo:['{s} contre {a} en finale : vous soulevez la {k} et touchez {g} po de plus.','{a} s\'incline {s} en finale. Le trophée est à vous, avec {g} po de prime.'],
+    chapoT:['{s} contre {a}, puis {t} aux coups de pied au but : la {k} est à vous, au bout du suspense, avec {g} po de prime.']},
+  perdF:{titre:['Finalistes, la tête haute','Si près du trophée'],
+    chapo:['{a} l\'emporte {v} : la {k} vous échappe en finale. Votre parcours vous aura tout de même rapporté {tot} po.'],
+    chapoT:['{s} contre {a}, puis {tv} pour eux aux coups de pied au but : la {k} vous échappe d\'un rien. Votre parcours vous aura tout de même rapporté {tot} po.']},
+  blanche:{titre:['Journée blanche','Une semaine pour souffler','Pas de match, pas de bleus'],
+    chapo:['Pas de match pour vous cette semaine : la coupe s\'est jouée sans vous. Vos joueurs se sont entraînés et ont repris des forces.','La coupe occupait les terrains, vous aviez congé. Entraînement léger dans les jambes, longue sieste ensuite.','Pendant que d\'autres se battaient pour la coupe, vos joueurs ont soigné leurs bosses et travaillé leurs gammes.']},
+  breve:['Le trophée a été astiqué deux fois cette semaine. On ne sait jamais.','Les jours de coupe, la buvette ouvre une heure plus tôt.','Un supporter a apporté sa propre coupe, au cas où. Elle contenait de la soupe.','Le gardien du trophée dort avec. Il assure que c\'est pour la sécurité.']};
+const gzMaj1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const nomCoupeS=S=>S.coupe&&S.coupe.royaumes?'Coupe des Contrées lointaines':'Coupe du Gourdin';
+/* ce que le parcours a rapporté en tout à un club (gains totaux de COUPE_K) */
+function gainParcours(S,der){const G_=COUPE_K.gains,k=divDe(S).argent*(S.coupe&&S.coupe.royaumes?2:1);return Math.round((der===0?G_.finale:der===1?G_.demi:0)*k)}
+function gazetteCoupe(S,moi,res,o,cup,vue){const i=res.dom===moi.id?0:1,m=vue.mien,A=equipeCoupe(S,i?res.dom:res.ext),gagne=m.gagne,der=cup.der;
+  const cas=gagne?(der===0?'gagne':'passe'):der===0?'perdF':'sort',T=GZ_COUPE[cas],suite=(S.coupe.plan[S.coupe.plan.length-der]||{}).nom;
+  const tab=m.tab?(i?[m.tab[1],m.tab[0]]:m.tab):null,rem=t=>remplir(t,{a:A.court,s:res.score[i]+' à '+res.score[1-i],v:res.score[1-i]+' à '+res.score[i],t:tab?tab[0]+' à '+tab[1]:'',tv:tab?tab[1]+' à '+tab[0]:'',r:suite?nomTourCoupe(suite):'la suite',g:vue.gain,k:nomCoupeS(S),tot:gainParcours(S,der)});
+  const art=articleDe(S,res,o.cache),paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}if(p.k){q.k=p.k;q.nous=p.c===i}return q});
+  const pq=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null,choix=choixComptes(S,res,i);
+  const g={saison:S.saison,jour:o.jour,coupeJ:{tour:cup.tour,joue:true},article:{titre:rem(choisir(S,'cpT'+cas,T.titre)),score:(i?A.court:moi.court)+' '+res.score[0]+' – '+res.score[1]+' '+(i?moi.court:A.court),chapo:rem(choisir(S,'cpC'+cas+(tab?'t':''),tab?T.chapoT:gagne&&!vue.gain&&T.chapo0?T.chapo0:T.chapo)),paras,bilan:bilanCasse(res),choix,histo:null},
+    pourquoi:pq,tournant:tournantDe(S,res,i,pq),coulisses:null,rubriques:null,notes:res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)})),homme:hommeDe(S,res,moi.id),
+    ailleurs:[],matchs:null,mini:null,prochain:null,infirmerie:o.infirmerie,comptes:o.comptes,solde:o.solde,pop:o.pop,vente:o.vente,breve:choisir(S,'cpB',GZ_COUPE.breve),victoire:gagne?1:-1,recits:null,tableau:null,coupe:vue};
+  try{g.bref=gzBref(S,res,i,pq,choix)}catch(e){}
+  return corrigerObjet({teams:S.teams.slice().concat(S.coupe.invites)},g)}
+/* un club au repos : une page */
+function gazetteBlanche(S,moi,cup,vue,jour,infirmerie){const T=GZ_COUPE.blanche;
+  return gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>corrigerObjet({teams:S.teams.slice().concat(S.coupe.invites)},{saison:S.saison,jour,coupeJ:{tour:cup.tour,joue:false},article:{titre:choisir(S,'cpTb',T.titre),score:'',chapo:choisir(S,'cpCb',T.chapo),paras:[],choix:[],histo:null},
+    pourquoi:null,notes:[],homme:null,ailleurs:[],matchs:null,mini:null,infirmerie:infirmerie.concat(((g=>{const L=g.lignesGaz||[];g.lignesGaz=null;return L})(G(S,moi)))),comptes:[],solde:moi.or,pop:null,vente:null,breve:choisir(S,'cpB',GZ_COUPE.breve),victoire:0,recits:null,tableau:null,coupe:vue}))}
+/* l'édition commune de la ligue, un jour de coupe */
+function communeCoupe(S,cup,jour,C){return gazetteAPart(S,'c',jour*131+999,()=>{const cl=classement(S);return corrigerObjet({teams:S.teams.slice().concat(S.coupe.invites)},{saison:S.saison,jour,coupeJ:{tour:cup.tour},
+  matchs:cup.resultats.map((r,k)=>{const a=articleDe(S,r,C),A=equipeCoupe(S,r.dom),B=equipeCoupe(S,r.ext),m=cup.matchs[k];
+    return{dom:r.dom,ext:r.ext,nomDom:A.court,nomExt:B.court,cd:A.couleur,ce:B.couleur,score:r.score,tab:m.tab||null,titre:(m.v===r.dom?A:B).court+(cup.fin?' remporte la '+nomCoupeS(S):' passe')+(m.tab?' aux coups de pied au but':''),chapo:a.chapo,
+      paras:a.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl)q.bl=p.bl;if(p.but!==undefined){q.but=p.but;q.c=p.c}return q}),homme:hommeDe(S,r,-1),public:r.public}}),
+  classement:cl.map((T,k)=>({rang:k+1,id:T.id,nom:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts})),breve:choisir(S,'cpB',GZ_COUPE.breve),recits:null,tableau:[],coupe:{tour:cup.tour,matchs:cup.matchs,fin:cup.fin}})})}

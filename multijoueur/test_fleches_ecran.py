@@ -411,7 +411,7 @@ async def banc_adverse(b, port):
     # --- tout ensemble : titulaires et remplaçants visés, marqués
     await mode(pg, 'cible'); await glisser(pg, '.tr-moi[data-id="%d"]' % cg, '.tr-rb[data-id="%d"]' % b0); await glisser(pg, '.tr-moi[data-id="%d"]' % cg2, '.tr-adv[data-id="%d"]' % a0); await mode(pg, 'cible')
     F = await pg.evaluate(FLECHES); print('  flèches :', F)
-    verifier(sorted(F) == sorted(['cible:%d>%d' % (cg, b0), 'cible:%d>%d' % (cg2, a0), 'asn:%d>%d' % (idE, b0), 'marque:%d>%d' % (cg, b2)]), 'quatre flèches, vers leurs titulaires et vers leur banc : %s' % F)
+    verifier(sorted(F) == sorted(['cible:%d>%d' % (cg, b0), 'cible:%d>%d' % (cg2, a0), 'asn:%d>%d' % (idE, b0), ]) and await pg.evaluate("S.choix.marque===null&&S.choix.marqueur===null"), 'trois flèches, vers leurs titulaires et vers leur banc ; viser a remplacé le marquage du même cogneur (27/12 : une seule mission par joueur) : %s' % F)
     verifier(await pg.evaluate(H) <= 844 and await pg.evaluate(SANS_CHEVAUCHEMENT), 'toujours un écran, aucun portrait chevauché')
     await cap(pg, 'banc_05_tout')
     # --- la flèche suit le JOUEUR : le remplaçant visé devient titulaire (l'adversaire change sa feuille), puis l'inverse

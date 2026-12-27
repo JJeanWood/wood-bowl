@@ -1478,7 +1478,7 @@ function attractivite(S,T){
 /* 18/12 (MAJ inter saison 1-2, décision de Juju, version solo) : contre le power creep, le marché complet n'ouvre qu'au GRAND MERCATO de mi-saison
    (après la journée du milieu, 4 joueurs de plus) et à l'intersaison ; le reste de la saison, seulement les trouvailles du chineur (2 + son niveau),
    sa pépite, le jeune prometteur et le centre de formation. S.marcheQuotidien (réglage) rend l'ancien marché de chaque journée. */
-function fenetreSolo(S){if(S.fini||S.phase==='inter'||!(S.jour>0))return'inter';if(!S.po&&(S.jour||0)===Math.floor((S.calendrier||[]).length/2))return'grand';return S.marcheQuotidien?'quotidien':null}
+function fenetreSolo(S){if(S.fini||S.phase==='inter'||!(S.jour>0))return'inter';if(!S.po&&!jourCoupe(S)&&(S.jour||0)===Math.floor((S.calendrier||[]).length/2))return'grand';return S.marcheQuotidien?'quotidien':null}
 function nouveauMarche(S){
   const T=S.teams[0];const attr=attractivite(S,T);const fen=fenetreSolo(S);let n=kk(T,'chin','marche')+attr.palier+(petitAFaim(S,T)?1:0);
   if(fen==='grand')n+=4;else if(!fen)n=Math.min(n,2+Math.max(0,niv(T,'chin')));const nv=niv(T,'chin');const manque=postesManquants(T);const out=[];
@@ -1677,6 +1677,7 @@ const calJour=S=>(S.enLigue&&S.amicalCal&&(S.jour||0)===0&&S.amicalDu!==S.saison
 function prochainMatch(S,T){
   if(S.fini||S.phase!=='saison')return null;
   const id=T?T.id:0;
+  {const J=jourCoupe(S);if(J){const adv=J.adv(id);return adv?{adv,dom:J.dom(id),coupe:J.tour}:null}} /* 27/12 : journée de coupe : l'adversaire du tour, ou personne (journée blanche) */
   const m=calJour(S).find(([h,a])=>h===id||a===id);const dom=m[0]===id;
   return{adv:S.teams[dom?m[1]:m[0]],dom};
 }
@@ -1700,14 +1701,14 @@ function besoinPret(S,M){const moi=moiDe(S,M);return Math.max(0,Math.ceil(NB_TIT
 function offresPret(S,M){
   if(S.phase!=='saison'||S.fini)return[];
   const g=G(S,moiDe(S,M));
-  if(g.prets&&g.prets.jour===S.jour&&g.prets.saison===S.saison)return g.prets.liste;
+  const jp=S.jour+(jourCoupe(S)?.5:0);if(g.prets&&g.prets.jour===jp&&g.prets.saison===S.saison)return g.prets.liste;
   let adv=null;try{adv=prochainMatch(S,M).adv}catch(e){}
   let clubs=clubsIA(S).filter(T=>T!==adv);const D=typeof divDe==='function'?divDe(S):{ia:[-4,-1],argent:1};
   /* en ligue, il peut ne rester aucun club de l'ordinateur : les prêtés viennent alors des clubs des tavernes */
   if(!clubs.length)clubs=CLUBS_IA.map((c,i)=>({court:c.court,nom:c.nom,couleur:c.couleur,arch:i}));
   const liste=POSTE_IDS.map(po=>{const T=pick(clubs);const p=nouveauJoueur(S,pick(archDe(T).races),Math.round((D.ia[0]+D.ia[1])/2)-3,{poste:po});
     p.pret={club:T.court,clubNom:T.nom,couleur:T.couleur};p.prix=Math.round(PRIX_PRET*(D.argent||1));p.sal=0;return p});
-  g.prets={jour:S.jour,saison:S.saison,liste};return liste;
+  g.prets={jour:jp,saison:S.saison,liste};return liste;
 }
 function emprunterJoueur(S,id,M){
   const moi=moiDe(S,M);const L=offresPret(S,moi);const p=L.find(x=>x.id===id);
@@ -1721,6 +1722,9 @@ function preparerJournee0(S){
   const H=humains(S);
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
   if(S.fini||S.phase!=='saison')return;
+  /* 27/12 : avant une journée de coupe, rien de ce qui arrive « chaque journée » (événements, vestiaire, président, renforts) : cela attend la journée de championnat */
+  {const J=jourCoupe(S);if(J){H.forEach(T=>retoursConge(S,T));J.paires.forEach((id,i)=>{const T=equipeCoupe(S,id);if(!estH(T))S.opts[id]=id<100?optsIA(S,id,J.paires[i%2?i-1:i+1]):optsCoupe(T)});
+    S.teams.forEach(T=>{if(!estH(T))T.iaEntr=iaEntrainement(T)});H.forEach(T=>{if(J.dans(T.id))preparerRapport(S,T)});return}}
   if(S.jour===0)H.forEach(T=>fixerObjectif(S,T));
   happeningsJournee(S);
   H.forEach(T=>{journeeVestiaire(S,T);tirerEvenement(S,T);essaisTaverne(S,T);tirerVestiaire(S,T);presidentInvestit(S,T)});
@@ -3104,7 +3108,7 @@ function decisionDepart(S,p,choix,M){
 
 /* ---------- Une journée ---------- */
 /* guérisseur : une seule visite par joueur entre deux matchs */
-const cleSoin=S=>(S.saison||0)+'-'+(S.jour||0),dejaSoigne=(S,p)=>p.soinJ===cleSoin(S);
+const cleSoin=S=>(S.saison||0)+'-'+((S.jour||0)+(jourCoupe(S)?.5:0)),dejaSoigne=(S,p)=>p.soinJ===cleSoin(S);
 const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=14 /* 17/12 : 6 + banc de 4 + réserve de 4 */,MIN_EFFECTIF=6,MAX_ECHANGES=3;
 const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
@@ -3228,7 +3232,7 @@ function vueCoupe(S,cup,T){
 }
 /* En solo : jouerJournee(S). En ligue : jouerJournee(S,ordres), où ordres[id du club] contient les ordres de ce club
    (voir appliquerOrdres dans ligue.js) ; un club sans ordres passe en pilote automatique. */
-function jouerJournee(S,ordres){const r=avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres));try{coachEntreMatchs(S)}catch(e){}return r}
+function jouerJournee(S,ordres){const r=jourCoupe(S)?avecGraine(S,'jourCoupe',()=>jouerJourCoupe(S,ordres)):avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres)); /* 27/12 : les tours de coupe sont des journées à part */try{coachEntreMatchs(S)}catch(e){}return r}
 /* Labo 10/10 (t5) : le coach automatique (débutant, ou après « Régler comme le coach ») compose aussi : après chaque journée, il refait la compo
    (rotation des épuisés) et l'entraînement, tant que l'entraîneur n'a pas retouché lui-même la compo du coach (S.compoCoach = ses titulaires). */
 const idsTit=T=>T.joueurs.filter(p=>p.titulaire&&!p.temp).map(p=>p.id).sort((a,b)=>a-b).join(',');
@@ -3236,6 +3240,41 @@ function coachEntreMatchs(S){if(!S||S.multi||S.enLigue||!S.coachAuto||S.fini)ret
   if(S.compoCoach){const vus=new Set(S.compoCoach.split(',').map(Number)),now=T.joueurs.filter(p=>p.titulaire&&!p.temp);
     if(now.some(p=>!vus.has(p.id)))return} /* un titulaire que le coach n'avait pas choisi : l'entraîneur a pris la main */
   compoCoach(S,T);S.compoCoach=idsTit(T);} /* t5 : le coach ne verse PAS la prime lui-même (mesuré : elle mange l'argent que le président investit, 18 % → 32 % encore en division 4) */
+/* en ligue : les ordres reçus de chaque ami, ou l'intendant pour ceux qui ne sont pas passés */
+function recevoirOrdres(S,ordres,titre,auRepos){
+  humains(S).forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
+    if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
+    if(auRepos&&auRepos(T)){T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});return} /* 27/12 : une journée blanche ne compte pas comme une absence */
+    g.absent=(g.absent||0)+1;
+    /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
+       la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
+       Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
+    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,marqueur:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;const pt=typeof appliquerPermanentes==='function'?appliquerPermanentes(S,T):''; /* 18/12 : consignes permanentes */
+      (g.barnabus=g.barnabus||[]).push(titre+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).'+pt)}
+    else appliquerOrdres(S,T,null)});
+}
+/* la fin d'une journée pour un club : les morts, les blessures et suspensions, l'infirmerie. 27/12 : commune au championnat et à la coupe.
+   joue=false (journée blanche) : les blessures avancent, une suspension ne se purge pas, un mercenaire ou un joueur prêté attend toujours son match. */
+function finDeJournee(S,T,{jour,coupe,joue}){
+  const infirmerie=[];
+    T.joueurs.filter(p=>p.mort).forEach(p=>{funeraillesPiece(S,T,p); /* 19/12 : la Jambe gauche */const m={nom:p.nom,club:T.court,saison:S.saison,jour,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(coupe)m.coupe=coupe;if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour,coupe,T);try{enterrer(S,T,p,jour)}catch(e){} /* 18/12 : le Cimetière (et, après le réveil de Krom, le relevé) */});
+    T.joueurs=T.joueurs.filter(p=>!p.mort&&(!joue||(!p.mercenaire&&!p.pret)));
+    /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
+    T.joueurs.forEach(p=>{if(joue&&p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
+    const nichee=T.joueurs.some(q=>q.pv==='nichee'&&!q.mort); /* LABO (13/12) : la Mère Vermine soigne ses petits */
+    T.joueurs.forEach(p=>{
+      guerisonPiece(S,T,p); /* 19/12 : le Bras droit */
+      if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if((p.espece==='troll'||(nichee&&p.race==='rat'))&&p.blesse>0)p.blesse--}
+      if(p.frais2)delete p.frais2;else if(p.suspendu>0&&joue)p.suspendu--;
+      delete p.soigne;
+    });
+    if(!estH(T)){while(T.joueurs.length<EFF_IA-1){const manque=postesManquants(T);const n=jeuneDuPays(S,pick(archDe(T).races));if(manque.length){n.poste=manque[0]}T.joueurs.push(n);varierTetes(T,n)}}
+    else T.joueurs.forEach(p=>{
+      if(dispo(p))delete p.etaitTit;else if(p.titulaire)p.etaitTit=1; /* LABO : on se souvient du poste à remplacer */
+      if(p.blesse>0){p.titulaire=false;infirmerie.push(p.nom+' : blessé, encore '+pl(p.blesse,'match'))}
+      else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
+    });
+  return infirmerie}
 function jouerJournee0(S,ordres){
   courant(S);
   if(S.fini||S.phase!=='saison')return null;
@@ -3247,15 +3286,7 @@ function jouerJournee0(S,ordres){
   const H=humains(S);const jour=S.jour;
   const po=!!(S.po&&jour>=S.po.debut); /* LABO : un tour de la Semaine du Gourdin (playoffs) */
   /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (sans limite depuis le 13/12) */
-  if(S.multi)H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
-    if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
-    g.absent=(g.absent||0)+1;
-    /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
-       la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
-       Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
-    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,marqueur:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;const pt=typeof appliquerPermanentes==='function'?appliquerPermanentes(S,T):''; /* 18/12 : consignes permanentes */
-      (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).'+pt)}
-    else appliquerOrdres(S,T,null)});
+  if(S.multi)recevoirOrdres(S,ordres,'Journée '+(jour+1));
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   H.forEach(T=>entrSelonMode(S,T)); /* LABO (15/12) : l'entraînement en un seul choix */
   S.teams.forEach(T=>entrainer(T));
@@ -3295,26 +3326,7 @@ function jouerJournee0(S,ordres){
     A.serie=a>b?(A.serie||0)+1:0;B.serie=b>a?(B.serie||0)+1:0;
   });
   const infPar={};
-  S.teams.forEach(T=>{
-    const infirmerie=infPar[T.id]=[];
-    T.joueurs.filter(p=>p.mort).forEach(p=>{funeraillesPiece(S,T,p); /* 19/12 : la Jambe gauche */const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T);try{enterrer(S,T,p,jour+1)}catch(e){} /* 18/12 : le Cimetière (et, après le réveil de Krom, le relevé) */});
-    T.joueurs=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.pret);
-    /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
-    T.joueurs.forEach(p=>{if(p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
-    const nichee=T.joueurs.some(q=>q.pv==='nichee'&&!q.mort); /* LABO (13/12) : la Mère Vermine soigne ses petits */
-    T.joueurs.forEach(p=>{
-      guerisonPiece(S,T,p); /* 19/12 : le Bras droit */
-      if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if((p.espece==='troll'||(nichee&&p.race==='rat'))&&p.blesse>0)p.blesse--}
-      if(p.frais2)delete p.frais2;else if(p.suspendu>0)p.suspendu--;
-      delete p.soigne;
-    });
-    if(!estH(T)){while(T.joueurs.length<EFF_IA-1){const manque=postesManquants(T);const n=jeuneDuPays(S,pick(archDe(T).races));if(manque.length){n.poste=manque[0]}T.joueurs.push(n);varierTetes(T,n)}}
-    else T.joueurs.forEach(p=>{
-      if(dispo(p))delete p.etaitTit;else if(p.titulaire)p.etaitTit=1; /* LABO : on se souvient du poste à remplacer */
-      if(p.blesse>0){p.titulaire=false;infirmerie.push(p.nom+' : blessé, encore '+pl(p.blesse,'match'))}
-      else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
-    });
-  });
+  S.teams.forEach(T=>{infPar[T.id]=finDeJournee(S,T,{jour:jour+1,coupe:false,joue:true})});
   const cup=po?null:jouerCoupe(S,jour,mes);
   if(S.lanterne)revancheFaite(S,resultats);
   /* LABO (10/12) : feuilletons de saison et matchs de revanche (récits.js) — sans tirage du moteur */
@@ -3735,9 +3747,9 @@ function bilanClub(S,moi,x){
   if(g.mission&&g.mission.jour===jour&&!x.amical){const M=g.mission,ok=M.k==='victoire'?bm>be:M.k==='zero'?be===0:M.k==='trois'?bm>=2:M.k==='podium'?bm>=be:false;
     if(ok){moi.or+=M.po;infirmerie.push('Mission de rachat réussie : « '+M.txt+' ». La ligue vous verse '+M.po+' po, et toute la taverne en parle.');if(S.multi)ligueNews(S,moi.court+' a réussi sa mission de rachat : '+M.txt.charAt(0).toLowerCase()+M.txt.slice(1)+'. Les derniers n\'ont pas dit leur dernier mot.')}
     else infirmerie.push('Mission de rachat manquée (« '+M.txt+' »). Une autre viendra.');g.mission=null;g.missionJ=jour}
-  if(!x.amical&&!g.mission)nouvelleMission(S,moi,g,jour+1);
+  if(!x.amical&&!x.coupeJ&&!g.mission)nouvelleMission(S,moi,g,jour+1);
   /* LABO (13/12) : le joueur qui se souvient : ses grands moments s'inscrivent sur sa carte et dans la gazette */
-  if(!x.amical)(monMatch.joueurs[i]||[]).forEach(j=>{const p=moi.joueurs.find(q=>q.id===j.id);if(!p||p.temp||p.mort)return;const J=p.jalons=p.jalons||[];const a=(k,t)=>{if(J.some(x=>x.k===k))return;J.push({k,t,s:S.saison,j:jour+1});infirmerie.push(t)};
+  if(!x.amical)(monMatch.joueurs[i]||[]).forEach(j=>{const p=moi.joueurs.find(q=>q.id===j.id);if(!p||p.temp||p.mort)return;const J=p.jalons=p.jalons||[];const a=(k,t)=>{if(J.some(x=>x.k===k))return;J.push({k,t,s:S.saison,j:Math.floor(jour+1)});infirmerie.push(t)};
     if([50,100,150,200,300].includes(p.matchs))a('m'+p.matchs,p.nom+' dispute son '+p.matchs+'e match. On lui doit une chope.');
     if(p.buts===1&&j.perf&&j.perf.b)a('b1',p.nom+' marque son tout premier but ! Le ballon est déjà sous verre.');
     [10,25,50,100].forEach(n=>{if(p.buts>=n&&p.buts-((j.perf&&j.perf.b)||0)<n)a('b'+n,p.nom+' atteint les '+n+' buts. Les tribunes scandent son nom.')})});
@@ -3804,7 +3816,7 @@ function bilanClub(S,moi,x){
   if(S.multi){o.moi=moi.id;o.cache=x.cache}
   /* 18/12 (MAJ inter saison 1-2) : la gazette a sa propre graine (écrire une phrase de plus ne change plus jamais les matchs) et, en ligue, la mémoire
      anti-répétition de CE lecteur (GZ_LEC, gazette.js) */
-  const gz=gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>gazette(S,monMatch,x.ailleurs,o));
+  const gz=gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>x.coupeJ?gazetteCoupe(S,moi,monMatch,o,x.coupeJ,cup):gazette(S,monMatch,x.ailleurs,o));
   try{noterProno(S,moi,gz,x)}catch(e){}
   return gz;
 }
@@ -4653,9 +4665,10 @@ function presidentInvestit(S,T){if(!S||!T||S.phase!=='saison'||S.fini||!estH(T)|
   if(prop){const x=g.presProp;echo(g,'Le président a repéré '+x.nom+' ('+x.poste.toLowerCase()+', +'+x.gain+' au poste) au marché, pour '+x.prix+' po. « Un mot de vous et je signe ! » (onglet Match, « Cette semaine »)')}
   if(fait||prop){g.presN=prop?PRESIDENT.avertir:0;if(fait)delete g.presRefus}
   return fait}
+/* les congés et les stages d'une semaine s'achèvent (journée de coupe comprise : un stage pendant une journée blanche ne fait manquer aucun match) */
+function retoursConge(S,T){const g=G(S,T);T.joueurs.forEach(p=>{if(p.conge>0){p.conge--;if(!p.conge&&p.enStage){delete p.enStage;echo(g,p.nom+' est rentré'+(p.sexe==='f'?'e':'')+' de stage.')}if(!p.conge&&p.retourGonfle){delete p.retourGonfle;p.forme=100;camar(p,5);echo(g,p.nom+' est de retour, regonflé'+(p.sexe==='f'?'e':'')+' à bloc.')}}})}
 function journeeVestiaire(S,T){
-  const g=G(S,T);
-  T.joueurs.forEach(p=>{if(p.conge>0){p.conge--;if(!p.conge&&p.enStage){delete p.enStage;echo(g,p.nom+' est rentré'+(p.sexe==='f'?'e':'')+' de stage.')}if(!p.conge&&p.retourGonfle){delete p.retourGonfle;p.forme=100;camar(p,5);echo(g,p.nom+' est de retour, regonflé'+(p.sexe==='f'?'e':'')+' à bloc.')}}});
+  const g=G(S,T);retoursConge(S,T);
   if(g.taverne&&S.jour>=g.taverne.j){T.or-=15;T.pop=clamp(T.pop-4,5,100);echo(g,'La gazette a eu vent de l\'affaire '+g.taverne.nom+' à la Chope Fendue : amende de 15 po.');g.taverne=null}
   /* le contrôle de la Ligue : les clubs qui arrosent trop souvent l'arbitre */
   if(happActif(S)&&S.jour>0&&g.choix&&!(g.controleJ!=null&&g.controleS===S.saison&&S.jour-g.controleJ<4)){const L=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-5);
@@ -5293,7 +5306,7 @@ function convertirPortraits(o){
   o.teams.forEach(T=>T.joueurs.forEach(portraitLeg));(o.marche||[]).forEach(portraitLeg);(o.legAttente||[]).forEach(x=>portraitLeg(x&&x.p));
 }
 function vedettesV2(o){const f=p=>{if(p&&p.trait==='vedette'&&!p.vedV2&&!p.leg){p.vedV2=1;p.f=clamp(p.f+8,10,99);p.v=clamp(p.v+2,10,99);p.t=clamp(p.t+2,10,99);STATS.forEach(k=>{p.cap[k]=clamp(Math.max(p.cap[k]+8,p[k]),p[k],99)})}};(o.teams||[]).forEach(T=>T.joueurs.forEach(f));(o.marche||[]).forEach(f);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>f(a&&a.p?a.p:a))}
-function migrerCarriere(o){if(!o.teams)return;if(!o.div){o.div=4;o.divMax=4}(o.teams||[]).forEach(T=>T.joueurs.forEach(assurerCarriere));(o.marche||[]).forEach(assurerCarriere);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>assurerCarriere(a.p));if(o.coupe===undefined){if(o.phase==='saison'&&(o.jour||0)<=2)nouvelleCoupe(o);else o.coupe=null}if(o.coupe&&o.coupe.invites)o.coupe.invites.forEach(T=>T.joueurs.forEach(assurerCarriere))}
+function migrerCarriere(o){if(!o.teams)return;if(!o.div){o.div=4;o.divMax=4}(o.teams||[]).forEach(T=>T.joueurs.forEach(assurerCarriere));(o.marche||[]).forEach(assurerCarriere);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>assurerCarriere(a.p));if(o.coupe===undefined){if(o.phase==='saison'&&(o.jour||0)<=2)nouvelleCoupe(o,true);else o.coupe=null}if(o.coupe&&o.coupe.invites)o.coupe.invites.forEach(T=>T.joueurs.forEach(assurerCarriere))}
 /* LABO : les sauvegardes d'avant les 7 joueurs. La note Balle devient la Passe ; les Mains en sont déduites selon le poste et le peuple.
    Les clubs de l'ordinateur recrutent de quoi aligner leurs titulaires. */
 const MN_POSTE={Cogneur:0,Coureur:6,Passeur:-8},MN_RACE={humain:0,orque:2,nain:-3,elfe:-1,elfenoir:3,gobelin:6};

@@ -208,6 +208,12 @@ function cadreDe(S,p,vu){
 }
 
 /* ---------- 5. La Coupe du Gourdin ---------- */
+/* 27/12 (Juju) : LES JOURNÉES DE COUPE. Chaque tour est une vraie journée, intercalée dans la saison (avant : juste après un match de championnat).
+   S.jour reste le compteur du CHAMPIONNAT : il ne bouge pas pendant une journée de coupe, donc rien de ce qui se compte en journées ne se décale
+   (grand mercato, défis, missions, primes, Semaine du Gourdin…). Le tour n se joue quand S.jour vaut plan[n].avant (jourCoupe).
+   Seules les saisons commencées avec ce système l'ont (S.coupe.jours) ; une saison en cours finit avec l'ancien.
+   gains : TOTAUX selon le parcours (demi-finaliste 20, finaliste 60, vainqueur 120), × l'argent de la division ; repos : la forme en plus d'une journée blanche. */
+const COUPE_K={gains:{demi:20,finale:60,vainqueur:120},repos:8};
 const TOURS_COUPE=[{apres:2,nom:'Quarts de finale',gain:6},{apres:5,nom:'Demi-finales',gain:12},{apres:8,nom:'Finale',gain:25}];
 const COUPE_VICTOIRE=30;
 const COUPE_FINALISTE=12; /* 16/12 (Juju) : le finaliste malheureux repart avec un lot de consolation */
@@ -218,7 +224,7 @@ function equipeInvitee(S,id,d,archChoisi){
   ROLE_IDS.forEach(r=>{const nv=ri(D.staff[0],D.staff[1]);if(nv>=0)T.staff[r]=nouveauStaff(r,Math.min(3,nv))});
   remiseAZero(T);choisirTitulaires(T);return T;
 }
-function nouvelleCoupe(S){
+function nouvelleCoupe(S,ancien){
   const d=S.div||4;
   const dHaut=Math.max(1,d-1),dBas=d===4?3:Math.min(4,d+1);
   let inv;
@@ -236,6 +242,7 @@ function nouvelleCoupe(S){
   const ids=S.teams.map(T=>T.id).concat(inv.map(T=>T.id)).sort(()=>R()-.5);
   S.coupe={invites:inv,tableau:[ids],tours:[],vivant:true,vainqueur:null,royaumes};
   if(S.multi)S.coupe.plan=planCoupe(ids.length,S.calendrier.length);
+  if(!ancien){S.coupe.jours=1;S.coupe.plan=toursCoupe(S).map(t=>({nom:t.nom,avant:t.apres+1}))} /* 27/12 : des journées à part, mêmes places dans la saison (après les journées 3, 6 et 9 en solo) */
   inv.forEach(T=>varierTetes(T));
 }
 /* les tours de coupe : en solo, toujours quarts, demies, finale après les journées 3, 6 et 9.
@@ -251,6 +258,18 @@ function optsCoupe(T){
   const ia=T.ia||{brutal:.2,prudent:.2};const r=R();
   return{consigne:r<ia.brutal?'brutal':r<ia.brutal+ia.prudent?'prudent':'normal',pot:false,marqueAuto:R()<.35,tactique:pick(['equilibre','equilibre','sol','pressing','mur','contre']),pression:true,plan:1,ordresAuto:true};
 }
+/* la journée de coupe en cours (null si c'est une journée de championnat) : {n, tour, paires, dans(id), adv(id), dom(id)} */
+function jourCoupe(S){if(!S||!S.coupe||!S.coupe.jours||S.phase!=='saison'||S.fini||S.po)return null;const n=S.coupe.tours.length,t=S.coupe.plan[n];if(!t||t.avant!==(S.jour||0))return null;
+  const P=S.coupe.tableau[n];return P?{n,tour:t.nom,reste:S.coupe.plan.length-1-n,paires:P,dans:id=>P.includes(id),adv:id=>{const i=P.indexOf(id);return i<0?null:equipeCoupe(S,P[i%2?i-1:i+1])},dom:id=>P.indexOf(id)%2===0}:null}
+/* ce club est-il au repos aujourd'hui ? */
+const journeeBlanche=(S,T)=>{const J=jourCoupe(S);return!!J&&!J.dans(T?T.id:0)};
+/* la prochaine étape après la journée de championnat qu'on est en train de jouer (S.jour pas encore avancé) est-elle un tour de coupe ? */
+function coupeEnsuite(S){const C=S&&S.coupe;if(!C||!C.jours)return null;const n=C.tours.length,t=C.plan[n];return t&&t.avant===(S.jour||0)+1&&(S.jour||0)+1<S.calendrier.length?{tour:t.nom,paires:C.tableau[n]}:null}
+const nomTourCoupe=t=>/^Quart/.test(t)?'le quart de finale':/^Demi/.test(t)?'la demi-finale':/^Finale/.test(t)?'la finale':'le huitième de finale';
+/* un clin d'œil au nom de la journée : « journée 5 », ou « coupe, demi-finales » pour les numéros .5 (mort, deuil, gazette) */
+const nomJour=(j,coupe)=>j%1||coupe?'jour de coupe'+(typeof coupe==='string'?' ('+coupe.toLowerCase()+')':''):'journée '+j;
+/* pendant une journée de coupe, les clubs invités (n° 100 et plus) se lisent aussi dans S.teams, le temps d'un calcul (gazette, explications) */
+function avecInvites(S,f){const T0=S.teams;if(!S.coupe||typeof Proxy==='undefined')return f();S.teams=new Proxy(T0,{get:(t,k)=>typeof k==='string'&&/^\d{3,}$/.test(k)?S.coupe.invites.find(T=>T.id===+k):t[k]});try{return f()}finally{S.teams=T0}}
 /* prochain tour de coupe pour l'interface (null si rien à venir) */
 function prochainTourCoupe(S,M){
   if(!S.coupe||S.phase!=='saison')return null;
@@ -259,27 +278,31 @@ function prochainTourCoupe(S,M){
   const t=PLAN[n];const paires=S.coupe.tableau[n];
   const enCourse=paires.includes(id);
   let adv=null;if(enCourse){const i=paires.indexOf(id);adv=equipeCoupe(S,paires[i%2?i-1:i+1])}
+  if(S.coupe.jours)return{tour:t,num:n,journee:t.avant,adv,enCourse,jours:true,maintenant:S.jour===t.avant&&!S.po};
   return{tour:t,num:n,journee:t.apres+1,adv,enCourse,maintenant:S.jour===t.apres};
 }
 /* joue un tour de coupe si la journée le prévoit. Renvoie le résumé pour la gazette. */
-function jouerCoupe(S,jour,mes){
-  if(!S.coupe)return null;
+/* neuf (27/12) : appelé par une vraie journée de coupe (jouerJourCoupe) : les clubs jouent avec leurs réglages, les blessures et les morts sont réglés
+   par la fin de journée ordinaire, et les gains suivent COUPE_K. Sans neuf : l'ancien système, pour les saisons commencées avant. */
+function jouerCoupe(S,jour,mes,neuf){
+  if(!S.coupe||(!neuf&&S.coupe.jours))return null;
   const PLAN=toursCoupe(S);
-  const n=S.coupe.tours.length;const t=PLAN[n];if(!t||t.apres!==jour)return null;
+  const n=S.coupe.tours.length;const t=PLAN[n];if(!t||(neuf?t.avant!==S.jour:t.apres!==jour))return null;
+  const resultats=[],der=PLAN.length-1-n,G_=COUPE_K.gains;const gainTour=neuf?(der===2?G_.demi:der===1?G_.finale-G_.demi:der===0?G_.vainqueur-G_.finale:0):t.gain;
   const paires=S.coupe.tableau[n],vainqueurs=[],matchs=[];const par={};
   const H=humains(S);
   /* faire tourner l'effectif : les remplaçants démarrent le match de coupe */
   const rots=H.map(moi=>{
-    const rot=G(S,moi).choix.coupeRot;const sauve=moi.joueurs.map(p=>p.titulaire);
+    const rot=!neuf&&G(S,moi).choix.coupeRot;const sauve=moi.joueurs.map(p=>p.titulaire);
     if(rot){const d=moi.joueurs.filter(dispo);const bancs=d.filter(p=>!p.titulaire);if(bancs.length){d.forEach(p=>p.titulaire=false);bancs.forEach(p=>p.titulaire=true)}}
     return{moi,rot,sauve};
   });
-  const optsDe=T=>estH(T)?Object.assign({},mes[T.id],{pot:false,marque:null,pression:true}):optsCoupe(T);
+  const optsDe=neuf?T=>Object.assign({},mes[T.id]||(S.opts||{})[T.id]||optsCoupe(T),{pression:true}):T=>estH(T)?Object.assign({},mes[T.id],{pot:false,marque:null,pression:true}):optsCoupe(T);
   for(let i=0;i<paires.length;i+=2){
     const A=equipeCoupe(S,paires[i]),B=equipeCoupe(S,paires[i+1]);
     [A,B].forEach(T=>{if(!estH(T))choisirTitulaires(T)});
     const oA=Object.assign(optsDe(A),{coupe:true}),oB=Object.assign(optsDe(B),{coupe:true});
-    let res=simMatch(S,A,B,[oA,oB]);apresStrat(S,res,id=>equipeCoupe(S,id));let tab=null;
+    let res=simMatch(S,A,B,[oA,oB]);resultats.push(res);if(neuf&&typeof noterVus==='function')noterVus(S,res,id=>equipeCoupe(S,id),true);apresStrat(S,res,id=>equipeCoupe(S,id));let tab=null;
     let g=res.score[0]>res.score[1]?0:res.score[0]<res.score[1]?1:-1;
     if(g<0){/* séance de tirs au but : la balle et le mental décident */
       const tir=T=>{const{tit}=onzeDe(T);return tit.reduce((s,p)=>s+p.t*(.7+.6*((p.h&&p.h.m)||57)/95),0)};
@@ -296,14 +319,14 @@ function jouerCoupe(S,jour,mes){
       const mien=Object.assign({},m,{adv:(i0?A:B).nom,gagne:W===T,
         buts:res.ev.filter(e=>(e.k==='but'||e.k==='penalty'||e.k==='douce')&&e.c===i0).map(e=>e.j),
         blesses:res.ev.filter(e=>(e.k==='blesse'||e.k==='grave'||e.k==='mort')&&e.c!==i0).map(e=>e.v+(e.k==='mort'?' (mort)':e.k==='grave'?' (gravement)':'')),
-        rot:!!G(S,T).choix.coupeRot});
-      par[T.id]={mien,gain:W===T?Math.round(t.gain*divDe(S).argent*(S.coupe.royaumes?2:1)):0};
+        rot:!neuf&&!!G(S,T).choix.coupeRot});
+      par[T.id]={mien,gain:W===T?Math.round(gainTour*divDe(S).argent*(S.coupe.royaumes?2:1)):0};
       if(W===T&&typeof donnerBonus==='function')donnerBonus(S,T,null,'Qualifié en coupe');
     });
   }
   rots.forEach(({moi,rot,sauve})=>{if(rot)moi.joueurs.forEach((p,i)=>{p.titulaire=sauve[i]})});
   /* les blessures et cartons de coupe comptent dès la prochaine journée de championnat */
-  const toutes=S.teams.concat(S.coupe.invites);
+  const toutes=neuf?[]:S.teams.concat(S.coupe.invites);
   toutes.forEach(T=>{
     T.joueurs.filter(p=>p.mort).forEach(p=>{if(!T.invite){const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m)}if(estH(T))noterDeuil(S,p,jour+1,true,T)});
     T.joueurs=T.joueurs.filter(p=>!p.mort);
@@ -314,15 +337,48 @@ function jouerCoupe(S,jour,mes){
   if(vainqueurs.length>1)S.coupe.tableau.push(vainqueurs);
   else{
     const W=equipeCoupe(S,vainqueurs[0]);S.coupe.vainqueur=W.court;S.coupe.vainqueurNom=W.nom;
-    if(estH(W)){const moi=W,gw=G(S,W);gw.coupes=(gw.coupes||0)+1;par[W.id].gain+=Math.round(COUPE_VICTOIRE*divDe(S).argent);moi.pop=clamp(moi.pop+6,5,100);
+    if(estH(W)){const moi=W,gw=G(S,W);gw.coupes=(gw.coupes||0)+1;if(!neuf)par[W.id].gain+=Math.round(COUPE_VICTOIRE*divDe(S).argent);moi.pop=clamp(moi.pop+6,5,100);
       const cap=moi.joueurs.slice().sort((a,b)=>b.sb-a.sb||b.matchs-a.matchs)[0]||{};const e={titre:'Coupe du Gourdin',grand:true,nom:cap.nom||moi.nom,race:cap.race||'humain',tete:cap.tete,poste:cap.poste||'',club:moi.court,couleur:moi.couleur,moi:true,saison:S.saison,detail:'capitaine de l\'équipe victorieuse de la Coupe du Gourdin'};if(S.multi)e.cid=moi.id;S.fame.push(e)}
     fin={vainqueur:W.nom,id:W.id};
     /* 16/12 : lot du finaliste (prime, palmarès, mur) */
     {const mf=matchs[matchs.length-1],idL=mf?(mf.v===mf.ida?mf.idb:mf.ida):null,L=idL!=null?equipeCoupe(S,idL):null;
-      if(L&&estH(L)&&par[L.id]){const gl=G(S,L);gl.finales=(gl.finales||0)+1;par[L.id].gain+=Math.round(COUPE_FINALISTE*divDe(S).argent*(S.coupe.royaumes?2:1));par[L.id].finaliste=true;L.pop=clamp(L.pop+2,5,100);
+      if(L&&estH(L)&&par[L.id]){const gl=G(S,L);gl.finales=(gl.finales||0)+1;if(!neuf)par[L.id].gain+=Math.round(COUPE_FINALISTE*divDe(S).argent*(S.coupe.royaumes?2:1));par[L.id].finaliste=true;L.pop=clamp(L.pop+2,5,100);
         const cap=L.joueurs.slice().sort((a,b)=>b.sb-a.sb||b.matchs-a.matchs)[0]||{};const e={titre:'Finaliste de la Coupe du Gourdin',nom:cap.nom||L.nom,race:cap.race||'humain',tete:cap.tete,poste:cap.poste||'',club:L.court,couleur:L.couleur,moi:true,saison:S.saison,detail:'capitaine de l\'équipe finaliste de la Coupe du Gourdin'};if(S.multi)e.cid=L.id;S.fame.push(e);
         fin.finaliste=L.nom}}
   }
   S.teams.forEach(T=>{if(!estH(T)&&!T.invite)choisirTitulaires(T)});
-  return{tour:t.nom,matchs,par,libelle:'Coupe du Gourdin : '+(n===PLAN.length-1?'victoire finale':'qualification'),fin};
+  return{tour:t.nom,matchs,par,libelle:'Coupe du Gourdin : '+(n===PLAN.length-1?'victoire finale':neuf&&der===2?'place en demi-finale':neuf&&der===1?'place en finale':'qualification'),fin,resultats,der};
 }
+/* ---------- la journée de coupe ---------- */
+function jouerJourCoupe(S,ordres){const J=jourCoupe(S);if(!J)return null;courant(S);
+  const H=humains(S),jour=S.jour,jj=jour+.5; /* le numéro de cette journée dans la gazette, les morts, l'album : entre deux journées de championnat */
+  H.forEach(T=>rangerReserve(T));H.forEach(T=>{const g=G(S,T);if(g&&typeof g.presVu==='number'&&T.or<g.presVu-5)g.presDep=true});
+  if(S.multi)recevoirOrdres(S,ordres,'Jour de coupe',T=>!J.dans(T.id));
+  H.forEach(T=>entrSelonMode(S,T));S.teams.forEach(T=>entrainer(T));
+  /* journée blanche : les joueurs récupèrent davantage */
+  S.teams.forEach(T=>{if(!J.dans(T.id))T.joueurs.forEach(p=>{if(!p.mort)p.forme=clamp(p.forme+COUPE_K.repos,5,100)})});
+  /* les invités arrivent d'une autre contrée : plusieurs semaines ont passé depuis leur dernier tour */
+  S.coupe.invites.forEach(T=>{T.joueurs.forEach(p=>{p.blesse=Math.max(0,(p.blesse||0)-3);p.suspendu=0;p.forme=Math.max(p.forme,Math.min(85,p.forme+20))});if(J.dans(T.id))choisirTitulaires(T)});
+  S.teams.forEach(T=>{if(!estH(T))choisirTitulaires(T)});
+  const HJ=H.filter(T=>J.dans(T.id)),mes={};HJ.forEach(T=>{mes[T.id]=optsHumain(S,T,true)});
+  HJ.forEach(T=>{if(mes[T.id].prime)onzeDe(T).tit.forEach(p=>{if(!p.temp)p.forme=clamp(p.forme+PRIME.forme,5,100)})});
+  const cup=jouerCoupe(S,jour,mes,true);if(!cup)return null;
+  const infPar={};S.teams.forEach(T=>{infPar[T.id]=finDeJournee(S,T,{jour:jj,coupe:cup.tour,joue:J.dans(T.id)})});
+  S.coupe.invites.forEach(T=>{T.joueurs=T.joueurs.filter(p=>!p.mort);T.joueurs.forEach(p=>{delete p.frais;delete p.frais2})});
+  S.teams.forEach(T=>T.joueurs.forEach(p=>{delete p.attendMatch}));
+  clubsIA(S).forEach(T=>{if(J.dans(T.id))T.or=(T.or||0)+recetteIA(S,T)});
+  const cache=S.multi?{}:null,nums={},resDe={};cup.resultats.forEach(r=>{resDe[r.dom]=r;resDe[r.ext]=r});
+  H.forEach(T=>{const vue=vueCoupe(S,cup,T),res=resDe[T.id];
+    nums[T.id]=avecInvites(S,()=>res?bilanClub(S,T,{jour:jj-1,res,ailleurs:[],infirmerie:infPar[T.id],cup:vue,coupeJ:cup,potPaye:mes[T.id].pot,primePayee:mes[T.id].prime,cache}):gazetteBlanche(S,T,cup,vue,jj,infPar[T.id]))});
+  const M=(S.morts||[]).filter(m=>m.saison===S.saison&&m.jour===jj).map(m=>({nom:m.nom,club:m.club,race:m.race,tete:m.tete,leg:m.leg,par:m.par,moi:m.moi,cid:m.cid}));
+  H.forEach(T=>{const g=G(S,T),num=nums[T.id];g.choix.pot=false;g.choix.marque=null;g.choix.marqueur=null;
+    if(M.length)num.morts=M.map(m=>Object.assign({},m,{moi:S.multi?m.cid===T.id:m.moi}));
+    const d=(g.deuils||[]).filter(d=>d.saison===S.saison&&d.jour===jj);if(d.length){num.deuils=d;mortsDeLaJournee=d.length}
+    if(typeof g.presVu==='number')g.presVu=T.or; /* le président ne prend pas les salaires d'un match de coupe pour une dépense */
+    if(!S.multi){S.gazettes.push(num);if(S.gazettes.length>14)S.gazettes.shift()}});
+  const commune=S.multi?avecInvites(S,()=>communeCoupe(S,cup,jj,cache)):null;
+  /* le marché de la semaine reste ouvert tel quel : pas d'arrivages en plus, ni pour les offres privées, ni pour le chineur */
+  if(S.multi)S.marche=marcheCommun(S);
+  preparerJournee(S);if(S.multi)preparerPrets(S);
+  H.forEach(T=>rangerAttente(S,T));H.forEach(T=>{const g=G(S,T);if(g.entrMode==='repos')g.entrMode='conseil';entrSelonMode(S,T)});
+  return S.multi?{par:nums,commune}:nums[H[0].id]}

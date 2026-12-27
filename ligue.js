@@ -222,7 +222,7 @@ function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math
 const MERCATO_K={joursGM:3,pepGM:[.6,.2],pepInter:.5,legGM:.15};
 const marcheQuotidien=S=>!!(S&&S.reglages&&S.reglages.marcheQuotidien);
 function jourGrandMercato(S){const n=(S.calendrier||[]).length;const j=S.reglages&&+S.reglages.jourGM;return clamp(Number.isInteger(j)&&j>0?j:Math.floor(n/2),1,Math.max(1,n-1))}
-const estGrandMercato=S=>!!(S&&S.multi&&S.phase==='saison'&&!S.fini&&!S.po&&(S.jour||0)===jourGrandMercato(S));
+const estGrandMercato=S=>!!(S&&S.multi&&S.phase==='saison'&&!S.fini&&!S.po&&!jourCoupe(S)&&(S.jour||0)===jourGrandMercato(S)); /* 27/12 : si un tour de coupe tombe là, le grand mercato ouvre juste après, jamais deux fois */
 /* 'grand' | 'inter' | 'quotidien' | null (marché fermé) */
 function fenetreMercato(S){if(S.phase==='inter')return'inter';if(estGrandMercato(S))return'grand';return marcheQuotidien(S)?'quotidien':null}
 function ancreMarche(S){if(S.refMarche)return S.refMarche;const R0=refPostes(S);if(!R0.tous.n)return null;const A={s:S.saison||1},d=S.capLT?ECHELLE_K.ancre:0; /* 19/12 : une ligue neuve (S.capLT) ancre son échelle ECHELLE_K.ancre points sous la moyenne des amis ; une ligue déjà commencée, sur sa moyenne */
@@ -405,7 +405,7 @@ function piloteAuto(S,T){
   Object.assign(g.choix,{consigne:con,tactique:pl.t,pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false,mt:null});
   g.auto=(g.auto||0)+1;
   if(typeof SPE_K!=='undefined'&&SPE_K.on&&g.auto>=SPE_K.auto&&spePendantes(T).length)speAutoClub(S,T,true); /* 21/12 : absent depuis 3 matchs : l'intendant choisit les styles en attente */
-  let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne '+con+'.';
+  let t=(jourCoupe(S)?'Jour de coupe':'Journée '+(S.jour+1))+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne '+con+'.';
   if(PILOTE_K.malin||perm)t+=' Plan : '+nomPlanP(pl.t)+(pl.pourquoi?' ('+pl.pourquoi+').':'.');
   t+=kineBarnabus(S,T,g); /* 15/12 : le kiné de Barnabus est en essai */
   carnetBarnabus(g,t);
@@ -846,6 +846,7 @@ function defiOuvert(S,id){return(S.defis||[]).find(d=>(d.de===id||d.vers===id)&&
 function lancerDefi(S,T,vers,enjeu){
   if(S.phase!=='saison'||S.fini)return'Pas de défi pendant la pause.';if(!ENJEUX[enjeu])return'Enjeu inconnu.';
   if(S.po&&(S.jour||0)>=S.po.debut)return'Pendant la Semaine du Gourdin, l\'honneur se joue sur le terrain.';
+  if(jourCoupe(S))return'Pas de défi d\'honneur un jour de coupe : attendez la prochaine journée de championnat.';
   const pm=prochainMatch(S,T);if(!pm||pm.adv.id!==vers)return'On ne défie que son prochain adversaire.';if(!estH(pm.adv))return'L\'ordinateur ne relève pas les défis : il n\'a pas d\'honneur.';
   if(defiOuvert(S,T.id)||defiOuvert(S,vers))return'Un défi est déjà en cours pour ce match.';
   (S.defis=S.defis||[]).push({de:T.id,vers,enjeu,s:S.saison,j:S.jour||0,etat:'propose'});S.defis=S.defis.slice(-40);return null}
@@ -886,7 +887,7 @@ function tribuneApres(S,out){
     if(L.length&&(L.length===1||L[0][1].n>L[1][1].n)){const T=S.teams[+L[0][0]];palmares(S,T,'Gant de l\'honneur');ligueNews(S,'Le Gant de l\'honneur de la saison '+S.saison+' revient à '+T.court+' : '+L[0][1].n+' défis gagnés.');lignes.push('🥊 Le Gant de l\'honneur de la saison va à '+T.court+' ('+L[0][1].n+' défis d\'honneur gagnés).')}
     S.gants=null}
   /* 4. la journée qu'on vient de jouer devient commentable (on garde de quoi l'afficher sans relire la gazette) */
-  const ms=(out.commune.matchs||[]).map(m=>({dom:m.dom,ext:m.ext,score:(m.score||[0,0]).slice(),dom_:nom(m.dom),ext_:nom(m.ext)}));
+  const ms=(out.commune.matchs||[]).map(m=>({dom:m.dom,ext:m.ext,score:(m.score||[0,0]).slice(),dom_:m.nomDom||nom(m.dom),ext_:m.nomExt||nom(m.ext)}));
   S.dernJ=ms.length?{cle:S.saison+'-'+(out.commune.jour||0)+(out.commune.amical?'a':''),matchs:ms}:null;
   if(lignes.length){Object.keys(out.par||{}).forEach(k=>{const g=out.par[k];if(!g)return;g.rubriques=g.rubriques||{};g.rubriques.tribune=lignes.slice()});out.commune.tribune=lignes.slice()}
   return notifs}
