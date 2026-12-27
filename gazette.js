@@ -460,7 +460,7 @@ function gazette(S,res,ailleurs,x){
   const notes=res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)}));
   const cl=classement(S);
   const mini=cl.map((T,k)=>({rang:k+1,nom:T.court,pts:T.pts,moi:T.id===moi})).filter((t,k)=>k<3||t.moi);
-  const prochain=S.jour+1<S.calendrier.length?(()=>{const m=S.calendrier[S.jour+1].find(([h,a])=>h===moi||a===moi);return(m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===moi?m[1]:m[0]].nom+'.'})():null;
+  const cpS=coupeEnsuite(S),prochain=cpS?(()=>{const k=cpS.paires.indexOf(moi);if(k<0)return'Journée blanche : les autres jouent la coupe.';const A2=equipeCoupe(S,cpS.paires[k%2?k-1:k+1]);return cpS.tour+' de la coupe. '+(k%2?'Vous vous déplacez chez ':'Vous recevez ')+A2.nom+'.'})():S.jour+1<S.calendrier.length?(()=>{const m=S.calendrier[S.jour+1].find(([h,a])=>h===moi||a===moi);return(m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===moi?m[1]:m[0]].nom+'.'})():null;
   const titreM=r=>memo('t'+r.dom,()=>titreDe(S,r,faitsDuMatch(r)));
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
   const pq0=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null;

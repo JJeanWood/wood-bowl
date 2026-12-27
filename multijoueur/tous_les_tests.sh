@@ -36,6 +36,10 @@ run paris_fermes node multijoueur/test_paris_fermes.js "$F" # 27/12 : plus de pa
 run effectif_doigt python3 multijoueur/test_effectif_doigt.py # 27/12 : déplacer les joueurs dans Effectif, doigt simulé (appui long, poignée, échange) et souris
 run compo_synchro python3 multijoueur/test_compo_synchro.py # 27/12 : la même équipe sur le terrain, dans la composition et dans Effectif (solo, ligue, aller-retour au serveur)
 run rapport_stratege python3 multijoueur/test_rapport_stratege.py # 27/12 : un seul rapport, au nom du stratège
+run missions node multijoueur/test_missions.js # 27/12 : une seule mission par joueur ; un seul assassinat par match et par équipe
+run coupe_jours node multijoueur/test_coupe_jours.js # 27/12 : les journées de coupe, solo et ligue jusqu'au bout (6, 8, 10 clubs, vraie ligue)
+run stratege_niveaux node multijoueur/test_stratege_niveaux.js # 27/12 : le stratège par niveau (moteur, barre, ligue vue par un autre ami)
+run coupe_ecran python3 multijoueur/test_coupe_ecran.py # 27/12 : match de coupe, journée blanche, calendrier et gazette à l'écran (solo, ligue vue par u2)
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]

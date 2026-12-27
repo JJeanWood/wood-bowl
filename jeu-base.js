@@ -15,7 +15,7 @@ function ecrireIndex(L){try{localStorage.setItem(INDEX,JSON.stringify(L))}catch(
 const nouvelId=()=>Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
 function peupleDe(T){const n={};T.joueurs.forEach(p=>{if(!p.mort)n[p.race]=(n[p.race]||0)+1});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'humain'}
 function resumePartie(id,X){const T=X.teams[0];const vedette=T.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.f+b.v+b.t)-(a.f+a.v+a.t))[0];
-  return{id,nom:T.nom,couleur:T.couleur,peuple:peupleDe(T),saison:X.saison,jour:X.jour,nbJours:X.calendrier?X.calendrier.length:10,phase:X.phase,fini:!!X.fini,rang:rangDe(X,0),or:T.or,
+  return{id,nom:T.nom,couleur:T.couleur,peuple:peupleDe(T),saison:X.saison,jour:X.jour,coupe:!!(typeof jourCoupe==='function'&&jourCoupe(X)),nbJours:X.calendrier?X.calendrier.length:10,phase:X.phase,fini:!!X.fini,rang:rangDe(X,0),or:T.or,
     titres:X.titres||0,div:X.div||4,coupes:X.coupes||0,tete:vedette?[vedette.race,vedette.tete]:null,maj:Date.now(),
     cartes:T.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.leg?100:0)+b.f+b.v+b.t-(a.leg?100:0)-a.f-a.v-a.t).slice(0,3).map(p=>{let c='';try{c=cadreDe(X,p).cls}catch(e){}return[p.race,p.tete,c,p.nom.split(' ')[0],p.poste]}),
     une:(()=>{const g=(X.gazettes||[])[X.gazettes.length-1];return g&&g.article?{t:g.article.titre,s:g.article.score,j:g.jour,sa:g.saison}:null})()}}
@@ -125,10 +125,10 @@ const LEXIQUE=[
   ['Postes',"Cogneur (défend et fait mal), coureur (marque), passeur (fait jouer les autres), pilier (garde le ballon, protège toute l'équipe, la fatigue moins)"+(TROISQ_EN_PAUSE?"":", trois-quarts (bouche-trou de luxe : il prend la place qui manque, mais ne compte pour aucune combinaison de postes)")+". Repère : 3 cogneurs, 2 coureurs, 1 passeur."],
   ['Consigne','Trois identités, aucune ne bat une autre : prudente (moins de coups reçus et donnés, la défense se resserre, l\'attaque est timide, des joueurs plus frais), normale (l\'équilibre, avec un peu plus de maîtrise du ballon), brutale (des coups, des blessés en face, des cartons, la rage quand on est mené, une défense découverte, plus de fatigue). Prudente pour garder une avance ou ménager ses vedettes ; brutale contre des joueurs frêles (elfes, gobelins) ou en outsider ; normale contre les durs à cuire (nains, orques) ou quand rien ne s\'impose.'],
   ['Tactique avancée','Le plan de jeu (chaque plan en bat un autre), le marquage d\'un adversaire, l\'arbitre et les ordres aux cogneurs. Facultatif : « Équilibré » et rien d\'autre, ça marche très bien.'],
-  ['Consigne, plan, ordres','Les trois niveaux de réglage du match. La consigne dit à quel point on cogne (prudent, normal, brutal). Le plan de jeu dit comment on joue (une tactique classique ou votre signature). Les ordres visent des joueurs précis (marquage, cibler, garde du corps).'],
+  ['Consigne, plan, ordres','Les trois niveaux de réglage du match. La consigne dit à quel point on cogne (prudent, normal, brutal). Le plan de jeu dit comment on joue (une tactique classique ou votre signature). Les missions visent des joueurs précis : viser, assassiner, marquer ou protéger, une seule par joueur.'],
   ['Signature','Un plan de jeu spécial (16 en tout), jouable dès que vos titulaires le permettent : il apparaît alors sur le plan de jeu de l\'onglet Match, avec ce qu\'il demande. La première fois qu\'on le joue en match officiel, il entre dans l\'album des signatures. Il change une règle du match et gagne un pouvoir à chaque palier de maîtrise.'],
   ['Maîtrise','Un plan progresse à force d\'être joué : Brouillon, Rodée, Maîtrisée, Parfaite.'],
-  ['Pot-de-vin','Payer l\'arbitre : moins de cartons pour vous, parfois une pénalité entre les poteaux. Petit risque de scandale. Ne vaut que pour le match de championnat : l\'arbitre de la Coupe du Gourdin reste honnête.'],
+  ['Pot-de-vin','Payer l\'arbitre : moins de cartons pour vous, parfois une pénalité entre les poteaux. Petit risque de scandale. Vaut pour le prochain match, coupe comprise.'],
   ['États d\'équipe','Des bonus ou malus selon la composition (même peuple, alliances, rivalités…). Ils s\'affichent sous « Vos chances ».'],
   ['Cadres','La couleur du cadre du portrait dit le niveau au poste, de dizaine en dizaine : bois, fer (50), bronze (60), argent (70), or (80), et le mythril, rarissime, à partir de 90. Doré ouvragé : une légende.'],
   ['Pierres','Au coin du portrait : améthyste = expert de sa spécialité, émeraude = un atout, brume = un mystère encore caché.'],
@@ -166,8 +166,9 @@ const LEXIQUE_ESSAI=[
   ['Famille neutre',"L'Équilibré et ses deux variantes, la Lecture du jeu et le Chaos : à part des cinq grands plans, avec des liens plus légers. Elles s'ouvrent quand l'Équilibré est Maîtrisé."],
   ['Le collectif',"Ce qui vient en jouant, réuni en un seul indicateur : la maîtrise de votre plan, vos joueurs clés (les postes sur lesquels ce plan repose) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Touchez-le pour le détail. Il pèse quelques points, jamais plus qu'un effectif plus fort."],
   ['Réglages',"Facultatifs, le bouton à gauche de « Jouer » : ce que votre équipe change à la pause et, en ligue, vos consignes permanentes. Le marquage et les ordres se donnent par les flèches du terrain ; l'arbitre et la prime de match sont sous la consigne."],
-  ['Marquage',"Un de vos joueurs colle un adversaire : celui-ci perd en efficacité (plus votre stratège est bon, plus c'est serré), votre attaque perd 3 %."],
-  ['Pot-de-vin',"Payer l'arbitre (15 po) : moins de cartons pour vous, parfois une pénalité. Petit risque de scandale. En coupe, l'arbitre reste honnête."],
+  ['Missions',"Une seule par joueur ; en donner une nouvelle remplace l'ancienne. Viser : un cogneur frappe surtout sa cible. Assassiner : un elfe noir garde sa lame pour elle. Marquer : un joueur colle un adversaire et le gêne. Protéger : un cogneur prend les coups à la place d'un coéquipier."],
+  ['Marquage',"Un de vos joueurs colle un adversaire, qui perd en efficacité (plus votre stratège est bon, plus c'est serré). Votre marqueur, lui, n'attaque presque plus. Si vous ne choisissez pas, le coach prend un joueur qui n'a pas d'autre mission."],
+  ['Pot-de-vin',"Payer l'arbitre (15 po) : moins de cartons pour vous, parfois une pénalité. Petit risque de scandale. Vaut aussi en coupe."],
   ['Bonus d\'équipe',"Des bonus ou malus selon la composition, en trois familles : Peuples (même peuple, alliances, rivalités), Postes (combien de cogneurs, coureurs, passeurs) et Ambiance. Un seul malus compte à la fois, le plus lourd."],
   ['Ambiance',"La famille de bonus qui vient du groupe : camaraderie des titulaires, amitiés et brouilles."],
   ['Capitaine',"Le joueur en tête des titulaires porte le brassard (C). Ancien au club, solide dans sa tête, il tire toute l'équipe ; absent, un vice-capitaine (VC) le remplace, en moins bien. En changer trop souvent agace le vestiaire."],
@@ -189,7 +190,8 @@ const LEXIQUE_ESSAI=[
   ['Loterie des jeunes',"À l'intersaison, les clubs de la seconde moitié du classement reçoivent trois jeunes gratuits et en prennent un. Plus on a fini bas, meilleurs ils sont."],
   ['Courrier',"Le courrier du vestiaire (✉) : en haut ce qui attend une décision, puis les nouvelles de la semaine en une ligne chacune, le reste replié. Rien n'y empêche de jouer."],
   ['Semaine du Gourdin',"La fin de saison : les 4 premiers jouent les demi-finales puis la finale (médailles d'or, d'argent et de bronze), les 4 derniers la Coupe de la Cuillère."],
-  ['Coupe du Gourdin',"À élimination directe, glissée entre les journées. On peut y faire tourner l'effectif."],
+  ['Coupe du Gourdin',"À élimination directe. Chaque tour est une journée à part, entre deux journées de championnat : demi-finaliste 20 po en tout, finaliste 60, vainqueur 120 (davantage dans les divisions supérieures)."],
+  ['Journée blanche',"Un jour de coupe où vous ne jouez pas. Ni salaires ni recette ; l'entraînement a lieu, les joueurs récupèrent davantage et les blessures avancent d'une semaine. Une suspension, elle, attend le prochain match."],
   ['Prêt de la ligue',"40 po avancés sans intérêts, une fois par saison. On rembourse 10 po après chaque victoire, rien après un nul ou une défaite."],
   ['Joueur prêté',"Prêté par un autre club pour un seul match, quand il vous reste trop peu de joueurs valides. Il repart juste après."],
   ['Huissiers',"Quand la caisse passe dans le rouge : plus de recrutement payant, d'embauche ni de pot-de-vin. Sous −60 po, ils vendent un joueur."],
@@ -337,7 +339,7 @@ function effetSpe(p){const sp=p.sp||0,tous=n=>n<=1?'chaque match':'environ un ma
     case'orque':return'Ses charges blessent environ '+(1.25*(1+sp/SPE.orque)).toFixed(1).replace('.',',')+' fois plus que celles d\'un joueur ordinaire, et il charge plus souvent. L\'arbitre le voit un peu plus.';
     case'nain':return'Il se relève d\'une blessure '+Math.round(100*Math.min(SPE.nainMax,sp/90))+' fois sur 100'+(sp/90>=SPE.nainMax?' (le maximum)':'')+'.';
     case'elfe':return'Il esquive complètement '+Math.max(0,Math.round(sp/SPE.esquive*100))+' % des charges qui le visent.';
-    case'elfenoir':{if(sp<20)return'Pas encore d\'assassinat : il faut 20 en spécialité.';const t=1-Math.pow(1-sp/SPE.asn,8),ok=Math.max(.02,.0052*sp-.07);return'Il tente un assassinat dans '+Math.round(100*t)+' % des matchs, sur le meilleur adversaire (ou sur sa cible si vous lui en donnez une). Un assassinat qui fait vraiment mal : '+tous(Math.round(1/ok))+'.'}
+    case'elfenoir':{if(sp<20)return'Pas encore d\'assassinat : il faut 20 en spécialité.';const t=1-Math.pow(1-sp/SPE.asn,8),ok=Math.max(.02,.0052*sp-.07);return'Il tente un assassinat dans '+Math.round(100*t)+' % des matchs, sur le meilleur adversaire (ou sur sa cible si vous lui en donnez une). Un seul par match pour toute l\'équipe, et un garde du corps l\'arrête une fois sur deux. Un assassinat qui fait vraiment mal : '+tous(Math.round(1/ok))+'.'}
     case'gobelin':{if(sp<20)return'Pas encore d\'arme secrète : il faut 20 en spécialité.';const t=1-Math.pow(1-sp/SPE.arme,8);return'Il sort son arme secrète '+tous(Math.round(1/t))+' : une fois sur deux elle blesse un adversaire, sinon elle fait pschitt ou lui explose au nez. Il tente aussi des buts en douce.'}
     default:return SPECIALITES[p.race]?SPECIALITES[p.race].desc:''}}
 function jaugesJoueur(p,vu,bruit){
@@ -393,10 +395,16 @@ function carteJoueur(p,T,rang,nb,entrainement){
     +'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><div class="puces">'+puces(p,{gain:true})+'</div>'+jaugesJoueur(p)+'</div>'
     +'<div class="cmd">'+cmd+'</div>'+entr+'</div>';
 }
+/* 27/12 (Juju) : les journées de coupe à l'écran. jcS() = la journée de coupe en cours (ou null) ; titreJour() = son nom, ou « Journée n » */
+const jcS=()=>{try{return S?jourCoupe(S):null}catch(e){return null}};
+const courtTour=t=>nomTourCoupe(t||'').replace(/^(le |la )/,'');
+const titreJour=()=>{const J=jcS();return J?'Coupe, '+courtTour(J.tour):'Journée '+((S.jour||0)+1)};
+/* le nom d'un numéro de gazette */
+const nomNumero=g=>g.amical?'Match amical':g.po&&g.po.tour?'Semaine du Gourdin':g.coupeJ?'Coupe, '+courtTour(g.coupeJ.tour):'Journée '+g.jour;
 function entete(){
   const moi0=moiT(),av=direct&&direct.avant&&(direct.avant.ent||direct.avant);const moi=av?Object.assign(Object.create(moi0),{or:av.or}):moi0;const rang=av&&av.rang?av.rang:rangDe(S,0);
   /* 18/12 (ergonomie, étape 1) : l'en-tête tient sur une ligne (≈ 56 px) : logo, club, saison · journée · rang, caisse, ?, ⚙ */
-  const etat=av?(av.po?'Semaine du Gourdin':'J'+((av.jour||0)+1))+' · en direct':S.phase==='inter'?'Intersaison':S.po&&S.jour>=S.po.debut?'Semaine du Gourdin':'J'+(S.jour+1)+'/'+(S.po?S.po.debut:S.calendrier.length);
+  const etat=av?(av.po?'Semaine du Gourdin':av.coupe?'Coupe':'J'+((av.jour||0)+1))+' · en direct':S.phase==='inter'?'Intersaison':S.po&&S.jour>=S.po.debut?'Semaine du Gourdin':jcS()?'Coupe':'J'+(S.jour+1)+'/'+(S.po?S.po.debut:S.calendrier.length);
   const tient=(function(){const c=S.phase==='saison'?projCaisse(S):{n:null};return c.n!==null&&c.n<=10?'tient '+pl(c.n,'match'):''})();
   return'<header class="entete e1"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre"><img class="logo-mini" alt="Wood Bowl" src="icones/icone-192.png" width="36" height="36"></button>'
     +'<div class="e1-id"><h1>'+esc(moi.nom)+'</h1><div class="sous">S'+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+'</div></div>'

@@ -106,8 +106,9 @@ function action0(b,ev){
     case'trFermer':trFermer();break;
     case'trVoile':if(ev.target.closest('.fiche'))return false;trFermer();break;
     case'trFiche':tUI.adv=null;fiche=id;Son.jouer('carte');break;
-    case'trViser':{const O=S.choix.ordres||(S.choix.ordres={}),x=O[v];if(x&&x.k==='cible'&&x.id===id)delete O[v];else O[v]={k:'cible',id};Son.jouer('bascule');break}
-    case'trMarquer':S.choix.marque=S.choix.marque===id?null:id;Son.jouer('bascule');break;
+    case'trViser':{const O=S.choix.ordres||(S.choix.ordres={}),x=O[v];if(x&&x.k==='cible'&&x.id===id)delete O[v];else tUI.remplace=donnerMission(S.choix,v,'cible',id);Son.jouer('bascule');break} /* 27/12 : une seule mission par joueur */
+    case'suivreStrat':suivreStratege();break; /* 27/12 : le réglage complet du stratège légendaire */
+    case'trMarquer':S.choix.marque=S.choix.marque===id?null:id;if(!S.choix.marque)S.choix.marqueur=null;Son.jouer('bascule');break;
     case'flMode':case'flMoi':case'flAdv':case'flBanc':return flAction(act,id,v); /* 25/12 : les flèches du terrain (jeu-terrain.js) */
     case'trJ':{const z=b.dataset.z;mcFlash=[]; /* 26/12 (Juju) : toucher un joueur, titulaire ou remplaçant, le prend ; toucher l'autre les échange ; le retoucher ouvre sa fiche */
       if((mcSel&&mcSel.id===id)||(!mcSel&&z==='jeu'&&S.guide)){mcSel=null;fiche=id; /* premier match guidé : le geste 1 montre la carte d'un titulaire */Son.jouer('carte')}
@@ -208,7 +209,6 @@ function action0(b,ev){
     case'emprunter':{const err=emprunterJoueur(S,id);if(err)informer('Prêt impossible',esc(err));else{Son.jouer('carte');if(!besoinPret(S))pretVu=false}sauver();break}
     case'deuil-ok':deuil.vu=true;deuilSuivant();if(!deuil)fermerRetour(); /* LABO 10/10 (t4) : un jour de deuil, pas de fête : un seul geste */sauver();break;
     case'deuil-fun':if(moi.or>=10){moi.or-=10;moi.pop=clamp(moi.pop+3,5,100);deuil.vu=true;deuil.fun=true;informer('Funérailles','Tout le club suit le cortège. Les supporters ont apprécié le geste : +3 de ferveur.','triste')}deuilSuivant();if(!deuil)fermerRetour();sauver();break;
-    case'coupe-rot':S.choix.coupeRot=v==='1';sauver();break;
     case'oui':{const f=confirmation&&confirmation.fn;confirmation=null;if(f)f();Son.jouer('confirme');break}
     case'non':confirmation=null;break;
     /* LABO (13/12) : « Je ne comprends pas clairement » : un toucher, un mot facultatif, et le commissaire (ou vous, en solo) sait quel écran coince */
@@ -288,8 +288,8 @@ function action0(b,ev){
     case'carnetLu':try{localStorage.setItem('wb-carnet',signCarnet())}catch(e){}break;
     case'embaucher':{const c=S.candidats[v][id];if(!c)break;const cur=moi.staff[v];
       demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' Il remplace '+esc(cur.nom)+', qui part sans indemnité.':''),'Embaucher pour '+c.prime+' po',()=>{
-        if(moi.or>=c.prime&&!huissiers(S)){moi.or-=c.prime;moi.staff[v]=c;S.candidats[v]=S.candidats[v].filter(x=>x!==c);if(v==='chin')S.marche=nouveauMarche(S);preparerJournee(S);Son.jouer('piece')}});break}
-    case'licencier':{const c=moi.staff[v];if(c)demander('Renvoyer '+c.nom+' ?','Le poste de '+ROLES[v].nom.toLowerCase()+' restera vacant. Vous économisez '+c.sal+' po par match.','Renvoyer',()=>{delete moi.staff[v];preparerJournee(S)});break}
+        if(moi.or>=c.prime&&!huissiers(S)){moi.or-=c.prime;moi.staff[v]=c;S.candidats[v]=S.candidats[v].filter(x=>x!==c);if(v==='chin')S.marche=nouveauMarche(S);if(v==='strat'){S.rapport=null;preparerRapport(S,moi)} /* 27/12 : le nouveau stratège rend son rapport ; la journée n'est plus préparée une seconde fois (un stage ou un congé s'abrégeait) */Son.jouer('piece')}});break}
+    case'licencier':{const c=moi.staff[v];if(c)demander('Renvoyer '+c.nom+' ?','Le poste de '+ROLES[v].nom.toLowerCase()+' restera vacant. Vous économisez '+c.sal+' po par match.','Renvoyer',()=>{delete moi.staff[v];if(v==='strat')S.rapport=null});break}
     case'lister':{const pL=moi.joueurs.find(x=>x.id===id);if(pL&&tropRecent(pL))break;const i=moi.liste.indexOf(id);if(i>=0)moi.liste.splice(i,1);else moi.liste.push(id);S.inter.recues=S.inter.recues.filter(o=>o.veut!==id);break}
     case'ecouter':{const l=offresRecues(S);S.inter.ecoute=true;Son.jouer(l.length?'piece':'refus');break}
     case'accepter-offre':{const o=S.inter.recues[Number(v)];if(!o)break;const p=moi.joueurs.find(x=>x.id===o.veut);const q=o.donne?S.teams[o.de].joueurs.find(x=>x.id===o.donne):null;
@@ -438,7 +438,7 @@ document.addEventListener('change',ev=>{
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
-  if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else O[id]={k:b.value[0]==='c'?'cible':'garde',id:Number(b.value.slice(2))};Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else donnerMission(S.choix,id,b.value[0]==='c'?'cible':'garde',Number(b.value.slice(2)));Son.toucher();Son.jouer('bascule');sauver();rendre();return}
   if(b.dataset.act==='chine-p'){chineP=b.value;if(chineP==='Pilier')chineR='';Son.toucher();rendre();return}
   if(b.dataset.act==='chine-r'){chineR=b.value;Son.toucher();return}
   if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauver();rendre();return}
@@ -447,7 +447,7 @@ document.addEventListener('change',ev=>{
     else{const i=+k.slice(-1),c=k.slice(0,-1);const R0=[0,1,2].map(j=>Object.assign({},P.regles[j]||{}));R0[i][c]=v||undefined;P.regles=R0.filter(x=>x.si&&x.alors)
       .concat(R0.filter(x=>!(x.si&&x.alors)&&(x.si||x.alors)));P.regles=P.regles.slice(0,3)}
     S.permanentes=P;Son.toucher();Son.jouer('bascule');sauver();rendre();return} /* 18/12 : consignes permanentes */
-  if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;if(S.choix.marqueur&&S.choix.marque)donnerMission(S.choix,S.choix.marqueur,'marque',S.choix.marque);Son.toucher();Son.jouer('bascule');sauver();rendre();return}
   if(b.dataset.act!=='marque'||!S)return;
   S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();
 });

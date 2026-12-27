@@ -76,7 +76,7 @@ const H=3600000;
   now+=72*H;verifier((await J.tick(db,now)).length===0,'rien ne bouge pendant la pause');
   const rp=await D('u1',{action:'reprendre',ligue:L});verifier(rp.ok&&pub().phase==='saison'&&new Date(pub().echeance).getTime()>now,'reprise : les échéances sont décalées');
   /* --- une saison complète, heure par heure --- */
-  let journees=0,gard=0;const nJ=priv().calendrier.length;
+  let journees=0,gard=0,nCoupe=0;const nJ=priv().calendrier.length,jc27=!!priv().coupe.jours;
   while(priv().phase==='saison'&&gard++<200){
     const S=priv();
     if(pub().etape==='mercato'){miser(S.encheres.tour);
@@ -102,12 +102,13 @@ const H=3600000;
     if(avant==='preparation'){journees++;
       const loc=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',hour:'2-digit'}).format(new Date(ech));
       if(journees>1)verifier(/^(lundi|mercredi|vendredi) 21/.test(loc),'match joué un lundi, mercredi ou vendredi à 21 h : '+loc);
-      const gz=B.gazettes.filter(g=>g.journee===journees&&g.saison===1);
+      /* 27/12 : une journée de coupe s'intercale (journée 4,5, rangée 45 dans la colonne entière) */const enC=B.gazettes.filter(g=>g.saison===1&&g.club_index===-1&&g.journee%10===5).length;const estC=enC>nCoupe;nCoupe=enC;
+      const gz=B.gazettes.filter(g=>g.journee===(jc27?(journees-nCoupe)*10+(estC?5:0):journees)&&g.saison===1);
       verifier(gz.length===priv().teams.filter(T=>T.humain).length+1||journees===5,'une gazette par club humain + l\'édition commune (journée '+journees+' : '+gz.length+')');
       if(journees===2)verifier(gz.find(g=>g.club_index===-1).contenu.courrier&&!B.courrier.length,'courrier des lecteurs publié dans l\'édition commune');
       verifier(pub().version===journees,'version de la ligue = journées jouées')}
   }
-  verifier(journees===nJ+2&&pub().phase==='inter','saison complète de '+nJ+' journées et 2 tours de playoffs, puis intersaison');
+  verifier(journees===nJ+2+nCoupe&&nCoupe===(jc27?priv().coupe.plan.length:0)&&pub().phase==='inter','saison complète de '+nJ+' journées et 2 tours de playoffs, puis intersaison');
   verifier(new Date(pub().echeance).getTime()-now===3*24*H,'intersaison de 3 jours');
   /* le commissaire déplace la prochaine étape : un mercato de fin de saison allongé, puis une date précise */
   {const e0=new Date(pub().echeance).getTime();

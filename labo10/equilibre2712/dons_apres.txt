@@ -1,0 +1,24 @@
+sans                                   vict 45.4 écart   0.0 | /100 m : bless    2.9 grav    0.6 morts   0.15 abs      6 | star sortie    0.8 | rouges    0.6 | note 6.26 homme%    2.0
+don cogne                              vict 45.5 écart   0.2 | /100 m : bless    3.5 grav    1.0 morts   0.25 abs      8 | star sortie    0.8 | rouges    0.7 | note 6.30 homme%    2.3
+don cuir                               vict 45.1 écart  -0.3 | /100 m : bless    2.9 grav    0.6 morts   0.15 abs      6 | star sortie    0.8 | rouges    0.6 | note 6.27 homme%    2.1
+don discipline                         vict 45.3 écart  -0.1 | /100 m : bless    2.9 grav    0.6 morts   0.15 abs      6 | star sortie    0.8 | rouges    0.3 | note 6.27 homme%    1.9
+don increvable                         vict 45.4 écart   0.0 | /100 m : bless    2.9 grav    0.6 morts   0.15 abs      6 | star sortie    0.8 | rouges    0.6 | note 6.26 homme%    2.0
+don intimidant                         vict 48.6 écart   3.2 | /100 m : bless    2.6 grav    0.7 morts   0.15 abs      6 | star sortie    0.7 | rouges    0.6 | note 6.31 homme%    1.9
+intimidant 0.92                        vict 48.0 écart   2.6 | /100 m : bless    2.7 grav    0.7 morts   0.15 abs      6 | star sortie    0.7 | rouges    0.6 | note 6.29 homme%    2.1
+intimidant 0.88                        vict 49.0 écart   3.6 | /100 m : bless    2.7 grav    0.7 morts   0.15 abs      6 | star sortie    0.7 | rouges    0.6 | note 6.32 homme%    2.1
+intimidant 0.85                        vict 49.9 écart   4.5 | /100 m : bless    2.6 grav    0.8 morts   0.15 abs      6 | star sortie    0.7 | rouges    0.6 | note 6.33 homme%    1.9
+intimidant 0.8                         vict 51.7 écart   6.3 | /100 m : bless    2.6 grav    0.7 morts   0.15 abs      6 | star sortie    0.7 | rouges    0.6 | note 6.35 homme%    2.0
+trait brute                            vict 46.0 écart   0.6 | /100 m : bless    5.1 grav    1.4 morts   0.30 abs     12 | star sortie    1.2 | rouges    1.1 | note 6.38 homme%    3.2
+trait coriace                          vict 44.8 écart  -0.6 | /100 m : bless    2.9 grav    0.6 morts   0.15 abs      6 | star sortie    0.8 | rouges    0.6 | note 6.28 homme%    2.2
+trait verre                            vict 45.4 écart   0.0 | /100 m : bless    2.9 grav    0.7 morts   0.20 abs      7 | star sortie    0.8 | rouges    0.6 | note 6.24 homme%    1.9
+trait chanceux                         vict 46.3 écart   0.9 | /100 m : bless    2.9 grav    0.6 morts   0.15 abs      6 | star sortie    0.8 | rouges    0.6 | note 6.32 homme%    2.5
+trait fourbe                           vict 46.5 écart   1.2 | /100 m : bless    3.2 grav    0.8 morts   0.20 abs      8 | star sortie    0.9 | rouges    1.1 | note 6.28 homme%    2.5
+trait fetard                           vict 45.0 écart  -0.4 | /100 m : bless    2.5 grav    1.1 morts   0.15 abs      8 | star sortie    0.8 | rouges    0.3 | note 6.18 homme%    1.6
+trait maladroit                        vict 42.9 écart  -2.5 | /100 m : bless    2.4 grav    1.0 morts   0.25 abs      7 | star sortie    0.6 | rouges    0.6 | note 6.22 homme%    1.6
+trait chambreur                        vict 45.4 écart  -0.0 | /100 m : bless    2.6 grav    0.8 morts   0.15 abs      7 | star sortie    0.8 | rouges    0.6 | note 6.16 homme%    1.6
+trait raleur                           vict 45.1 écart  -0.3 | /100 m : bless    2.8 grav    0.7 morts   0.20 abs      6 | star sortie    0.7 | rouges    0.8 | note 6.18 homme%    1.9
+super rempart                          vict 52.9 écart   7.5 | /100 m : bless    2.6 grav    0.7 morts   0.10 abs      6 | star sortie    0.7 | rouges    0.5 | note 6.41 homme%    2.2
+super terreur                          vict 51.4 écart   6.0 | /100 m : bless    2.6 grav    0.7 morts   0.15 abs      6 | star sortie    0.7 | rouges    0.6 | note 6.38 homme%    2.0
+super boucher                          vict 48.8 écart   3.3 | /100 m : bless   12.1 grav    3.9 morts   0.70 abs     31 | star sortie    2.9 | rouges    2.5 | note 6.83 homme%    5.5
+super roc                              vict 48.9 écart   3.5 | /100 m : bless    2.9 grav    0.7 morts   0.10 abs      6 | star sortie    0.8 | rouges    0.4 | note 6.37 homme%    2.0
+super demolisseur                      vict 45.5 écart   0.2 | /100 m : bless   28.3 grav    7.4 morts   0.35 abs     69 | star sortie   32.2 | rouges   10.3 | note 6.54 homme%    6.0

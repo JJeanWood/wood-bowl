@@ -19,10 +19,15 @@ const CONSEILS=[
   ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 2 elfes, 2 orques, 2 piliers, 2 passeurs, un bric et broc de peuples… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
   ['L\'argent','Les salaires augmentent quand les joueurs progressent. 7 ou 8 joueurs suffisent souvent : un gros effectif coûte cher.','club:finances','Finances'],
   ['La fin de saison','Les deux premiers montent, le dernier descend. Le président juge sur son objectif, pas sur le titre.','ligue','Classement']];
-function conseilSemaine(){if(S.enLigue||S.saison!==1||modeExpertVeteran())return'';const c=CONSEILS[(S.jour||1)-1];if(!c)return'';
+function conseilSemaine(){if(jcS()||S.enLigue||S.saison!==1||modeExpertVeteran())return'';const c=CONSEILS[(S.jour||1)-1];if(!c)return'';
   const[a,b2]=c[2].split(':');return'<div class="encadre conseil-sem"><h3>Le conseil de la semaine : '+c[0]+'</h3><p>'+c[1]+'</p><button class="discret" data-act="'+(b2?'sous-vue':'vue')+'" data-v="'+(b2?c[2]:a)+'">'+c[3]+' ›</button></div>'}
 const modeExpertVeteran=()=>{try{return Object.keys(medaillesGagnees()).length>=8}catch(e){return false}};
-function semaineProchaine(){const pm=S&&prochainMatch(S,moiT());if(!pm)return'';const moi=moiT(),A=pm.adv,cl=classement(S),r=rangDe(S,moi.id),ra=rangDe(S,A.id);
+/* 27/12 : la semaine prochaine est un jour de coupe */
+function semaineCoupe(J){const moi=moiT(),A=J.adv(0),t=nomTourCoupe(J.tour);
+  return'<div class="encadre semaine"><h3>La semaine prochaine : la coupe</h3>'+(A?'<p class="sp-aff"><b>'+esc(moi.court)+'</b> '+(J.dom(0)?'reçoit':'va chez')+' <b class="sp-adv" style="--c:'+A.couleur+'">'+esc(A.nom)+'</b></p><ul><li>C\'est '+t+' : le vainqueur continue, le perdant s\'arrête là.</li><li>'+gainTourTxt(J)+'</li></ul>':'<p>Journée blanche : '+(/^Finale/.test(J.tour)?'la finale se joue':'le tour se joue')+' sans vous. L\'entraînement a lieu, et vos joueurs récupèrent davantage.</p>')+'<button class="gros" data-act="preparer">'+(A?'Préparer le match':'Préparer la semaine')+'</button></div>'}
+/* ce que rapporte une victoire à ce tour (gains totaux du parcours) */
+function gainTourTxt(J){const k=divDe(S).argent*(S.coupe.royaumes?2:1),G_=COUPE_K.gains,v=J.reste===2?G_.demi:J.reste===1?G_.finale:J.reste===0?G_.vainqueur:0;return v?'En cas de victoire, votre parcours vous aura rapporté '+Math.round(v*k)+' po.':'La prime commence en demi-finale.'}
+function semaineProchaine(){{const J=jcS();if(J)return semaineCoupe(J)}const pm=S&&prochainMatch(S,moiT());if(!pm)return'';const moi=moiT(),A=pm.adv,cl=classement(S),r=rangDe(S,moi.id),ra=rangDe(S,A.id);
   const L=[];const ecart=A.pts-moi.pts;
   if(ra===1&&r!==1)L.push('Vous recevez le chef : '+(ecart<=3?'une victoire vous met à sa hauteur.':'l\'occasion de le freiner.'));
   else if(r===1)L.push(ecart>=-3?'Vous êtes premier, mais '+esc(A.court)+' n\'est qu\'à '+pl(-ecart,'point')+'.':'Premier, vous devez tenir votre rang face à un '+ra+'e.');
@@ -63,7 +68,7 @@ function uneCanvas(g){return new Promise(ok=>{
     x.font='400 120px '+FG;x.fillText('L\'Écho du Gourdin',W/2,152,W-80);
     x.font='italic 30px '+FX;x.fillText('Le journal officiel du Wood Bowl, qui frappe avant de poser les questions',W/2,200,W-100);
     x.fillRect(50,226,W-100,6);x.fillRect(50,240,W-100,2);
-    x.font='600 30px '+FE;x.textAlign='left';x.fillText(('SAISON '+g.saison+' · '+(g.amical?'MATCH AMICAL':g.po&&g.po.tour?'SEMAINE DU GOURDIN':'JOURNÉE '+g.jour)).toUpperCase(),56,282);
+    x.font='600 30px '+FE;x.textAlign='left';x.fillText(('SAISON '+g.saison+' · '+nomNumero(g)).toUpperCase(),56,282);
     x.textAlign='right';if(noelTheme())x.fillStyle='#9a2b1c';x.fillText(noelTheme()?'✦ ÉDITION DE NOËL ✦':'PRIX : 2 SOUS',W-56,282);x.fillStyle=encre;x.fillRect(50,300,W-100,2);
     /* le titre */
     x.textAlign='center';let y=385;const TL=lignes(a.titre,W-120,'700 68px '+FT).slice(0,3);TL.forEach(l=>{x.font='700 68px '+FT;x.fillText(l,W/2,y,W-100);y+=78});
@@ -112,7 +117,7 @@ function uneCanvas(g){return new Promise(ok=>{
 let dessinerMort=null;
 async function partagerUne(g){
   try{if(document.fonts){const cs=getComputedStyle(document.documentElement);await Promise.all(['--gazette','--article','--etroit'].map(k=>document.fonts.load('40px '+cs.getPropertyValue(k).trim()).catch(()=>0)).concat(document.fonts.load('italic 40px '+cs.getPropertyValue('--article').trim()).catch(()=>0)));await document.fonts.ready}}catch(e){}
-  const cv=await uneCanvas(g),nom='Echo du Gourdin - saison '+g.saison+' journee '+g.jour+'.jpg';
+  const cv=await uneCanvas(g),nom='Echo du Gourdin - saison '+g.saison+(g.coupeJ?' coupe ':' journee ')+Math.floor(g.jour)+'.jpg';
   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob){informer('La une','Impossible de fabriquer l\'image sur cet appareil.');return}
   const f=typeof File==='function'?new File([blob],nom,{type:'image/jpeg'}):null;
   try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'L\'Écho du Gourdin',text:(g.article&&g.article.titre)||''});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -155,6 +160,10 @@ function rubriquesHTML(r){if(!r)return'';let h='';
   if(r.horo&&r.horo.length)h+='<h3 class="rub">L\'horoscope du Wood Bowl</h3><p class="note-gz">Prédictions garanties par la voyante de la buvette, remboursées en tourte.</p><ul class="horo">'+r.horo.map(([p,t])=>'<li><b>'+esc(p)+'</b> '+esc(t)+'</li>').join('')+'</ul>';
   return h}
 /* 25/12 (Juju) : la gazette était longue : plus de sommaire « Dans ce numéro » à la une, plus de page « Le tableau noir » (code gardé). */
+/* 27/12 : le numéro d'une journée blanche tient en une page */
+function pageBlanche(g){const c=g.coupe||{};return'<h2>'+esc(g.article.titre)+'</h2><p class="chapo">'+esc(g.article.chapo)+'</p>'
+  +'<h3>'+esc(c.tour||'')+'</h3><ul>'+(c.matchs||[]).map(x=>'<li>'+esc(x.a)+' '+x.score[0]+' – '+x.score[1]+' '+esc(x.b)+(x.tab?' (t.a.b. '+x.tab[0]+'-'+x.tab[1]+')':'')+'</li>').join('')+'</ul>'+(c.fin?'<p class="homme">🏆 '+esc(c.fin.vainqueur)+' remporte la '+nomCoupe()+'.</p>':'')
+  +(g.infirmerie.length?'<h3>À l\'infirmerie</h3><ul>'+g.infirmerie.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+'<p class="petit">Ni recette ni salaires cette semaine : '+g.solde+' po en caisse.</p><p class="breve">'+esc(g.breve)+'</p>'+(g===S.gazettes[S.gazettes.length-1]?semaineProchaine():'')}
 const GZ_SOMMAIRE=false,GZ_TABLEAU=false;
 function pagesGazette(g){
   const a=g.article,P=[];
@@ -162,9 +171,11 @@ function pagesGazette(g){
   /* 1. La une */
   const BREF=!!(g.bref&&g.pourquoi); /* LABO 10/10 : la une qui tient en un écran (voir uneBrefHTML) */
   let une='<div class="manchette'+(BREF?' compacte':'')+'"><div class="titre">L\'Écho du Gourdin</div><div class="devise">Le journal officiel du Wood Bowl, qui frappe avant de poser les questions</div>'+(noelTheme()?'<div class="edition-noel">✦ Édition de Noël ✦</div>':'')+'</div>'
-    +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':g.po&&g.po.tour?'Semaine du Gourdin · '+(g.po.tour===1?'premier tour':'dernier tour'):'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
+    +'<div class="dateline"><span>Saison '+g.saison+' · '+(g.amical?'Match amical (ne compte pas)':g.po&&g.po.tour?'Semaine du Gourdin · '+(g.po.tour===1?'premier tour':'dernier tour'):g.coupeJ?nomCoupe()+' · '+g.coupeJ.tour.toLowerCase():'Journée '+g.jour)+'</span><span>Prix : 2 sous</span></div>';
   if(g.final)une+='<p class="surtitre">Numéro spécial fin de saison</p>';
   if(g.po&&g.po.dernier){const d=g.po.dernier;une+='<p class="surtitre">'+esc(d.lab)+(d.v?' · '+esc(d.v)+(d.pen?' passe en prolongation':' passe'):' · match aller')+'</p>'}
+  if(g.coupeJ&&g.coupe&&g.coupe.mien){const m=g.coupe.mien;une+='<p class="surtitre">'+esc(gzMaj1(courtTour(g.coupeJ.tour)))+' de la coupe'+(m.tab?' · '+(m.gagne?'qualifiés':'éliminés')+' aux coups de pied au but, '+Math.max(m.tab[0],m.tab[1])+' à '+Math.min(m.tab[0],m.tab[1]):'')+'</p>'}
+  if(g.coupeJ&&!g.coupeJ.joue)return[{id:'une',court:'La une',html:une+pageBlanche(g)}].concat(g.deuils&&g.deuils.length?[{id:'necro',court:'† Carnet noir',html:pageNecro(g)}]:[],g.rubriques?[{id:'rubriques',court:'Rubriques',html:tete('Les rubriques')+rubriquesHTML(g.rubriques)}]:[]);
   const UT=uneEnTete(g);if(BREF)une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p>'+UT.h+uneBrefHTML(g)+UT.M;else une+='<h2>'+esc(a.titre)+'</h2><p class="score">'+esc(a.score)+'</p>'+UT.h+'<p class="chapo">'+esc(a.chapo)+(a.bilan?' <small class="casse">('+(a.bilan.bl||a.bilan.morts?[a.bilan.bl?pl(a.bilan.bl,'blessé'):'',a.bilan.morts?pl(a.bilan.morts,'mort'):''].filter(Boolean).join(', '):'aucun blessé')+')</small>':'')+'</p>'+UT.M+(a.histo?'<p class="histo-duel">'+esc(a.histo)+'</p>':'')+(a.choix&&a.choix.length?'<div class="choix-comptes"><span class="t">Vos choix ont compté</span>'+a.choix.map(([sg,t])=>'<p class="'+(sg==='+'?'pos':sg==='−'?'neg':'neu')+'"><b>'+sg+'</b> '+esc(t)+'</p>').join('')+'</div>':'');
   une+=relGazetteHTML(g);
   if(BREF&&g.carnet&&g.carnet.length)une+=carnetHTML(g.carnet);
@@ -191,7 +202,7 @@ function pagesGazette(g){
   if(g.deuils&&g.deuils.length)P.push({id:'necro',court:'† Carnet noir',html:pageNecro(g)});
   /* 2 bis. La Coupe du Gourdin */
   if(g.coupe){const c=g.coupe,m=c.mien;let h=tete('La coupe')+'<h3 class="rub">'+nomCoupe()+' · '+esc(c.tour)+'</h3>';
-    if(m)h+='<h2>'+(m.gagne?(c.fin?'Vous remportez la '+nomCoupe()+' !':'Qualifiés !'):(c.finaliste?'Finalistes, la tête haute':'Éliminés de la coupe'))+'</h2><p class="chapo">'+esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (coups de pied au but '+m.tab[0]+'-'+m.tab[1]+')':'')+'.'+(m.buts.length?' Buts : '+m.buts.map(esc).join(', ')+'.':'')+(m.blesses.length?' Touchés chez vous : '+m.blesses.map(esc).join(', ')+'.':'')+(m.rot?' L\'équipe bis a démarré la rencontre.':'')+'</p>';
+    if(m)h+='<h2>'+(m.gagne?(c.fin?'Vous remportez la '+nomCoupe()+' !':'Qualifiés !'):(c.finaliste?'Finalistes, la tête haute':'Éliminés de la coupe'))+'</h2><p class="chapo">'+esc(m.a)+' '+m.score[0]+' – '+m.score[1]+' '+esc(m.b)+(m.tab?' (coups de pied au but '+m.tab[0]+'-'+m.tab[1]+')':'')+'.'+(m.buts.length?' Buts : '+m.buts.map(esc).join(', ')+'.':'')+(m.blesses.length?' Touchés chez vous : '+m.blesses.map(esc).join(', ')+'.':'')+(m.rot?' L\'équipe bis a démarré la rencontre.':'')+'</p>'+(g.coupeJ?'<p class="chapo">'+esc(a.chapo)+'</p>':'');
     else h+='<p class="chapo">Vous n\'êtes plus en course. Les résultats du tour :</p>';
     h+='<ul>'+c.matchs.filter(x=>!x.moi).map(x=>'<li>'+esc(x.a)+' '+x.score[0]+' – '+x.score[1]+' '+esc(x.b)+(x.tab?' (t.a.b. '+x.tab[0]+'-'+x.tab[1]+')':'')+'</li>').join('')+'</ul>';
     if(c.fin)h+='<p class="homme">🏆 '+esc(c.fin.vainqueur)+' remporte la Coupe du Gourdin.</p>';
@@ -229,6 +240,7 @@ function pagesGazette(g){
   if(g.pop)cl+='<p class="petit">Ferveur du public : '+g.pop[0]+' → <b>'+g.pop[1]+'</b> sur 100.</p>';
   {const nt=BREF&&P.findIndex(x=>x.id==='notes');if(BREF&&nt>=0){const N=P.splice(nt,1)[0];cl=N._notes.replace(tete('Les notes'),tete('Votre club'))+cl.replace(tete('La vie du club'),'<h3 class="rub">La vie du club</h3>')} /* LABO 10/10 (t2) : les notes et la vie du club, sur la même page */
   P.push({id:'club',court:BREF&&nt>=0?'Votre club':'Le club',html:cl,_nt:BREF&&nt>=0})}}
+  if(g.coupeJ){P[P.length-1].html+='<p class="breve">'+esc(g.breve)+'</p>'+(g===S.gazettes[S.gazettes.length-1]?semaineProchaine():'');return BREF?classerPages(g,P):P} /* 27/12 : un jour de coupe, pas de page « La ligue » */
   /* 6. La ligue */
   let lg=tete('La ligue')+'<h3 class="rub">Ailleurs dans la ligue</h3>'+(g.matchs?g.matchs.map(m=>'<article class="autre-match"><h4>'+esc(m.titre)+'</h4><p class="am-score"><span style="--c:'+m.cd+'">'+esc(m.dom)+'</span> '+m.score[0]+' – '+m.score[1]+' <span style="--c:'+m.ce+'">'+esc(m.ext)+'</span></p>'+(m.texte?'<p class="am-txt">'+esc(m.texte)+'</p>':'')+carteHomme(m.homme)+'</article>').join(''):'<ul>'+g.ailleurs.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>');
   if(g.mini)lg+='<h3>Le classement</h3><table class="classt">'+g.mini.map(t=>'<tr class="'+(t.moi?'moi':'')+'"><td>'+t.rang+'. '+esc(t.nom)+'</td><td>'+pl(t.pts,'pt')+'</td></tr>').join('')+'</table>';
@@ -370,11 +382,11 @@ function vueGazette(){
   /* LABO (13/12, lot 6) : la gazette finit en suspens : l'affiche du prochain match et un bruit de taverne */
   if((pageG===P.length-1)&&idx===S.gazettes.length-1&&S.phase==='saison'&&!S.fini){const moi=moiT(),pm=prochainMatch(S,moi);if(pm){ /* 15/12 : gazette à suspense en essai */
     const carnet=(moi.strat&&moi.strat.carnet)||[],inc=SCHEMA_IDS.filter(k=>!carnet.includes(k)&&SCHEMAS[k].rumeur),ru=inc.length?SCHEMAS[inc[((S.jour||0)*7+S.saison)%inc.length]].rumeur:null;
-    pg.html+='<div class="gz-suspens"><span class="gz-s-t">À suivre</span><p class="gz-s-aff"><b>'+esc(pm.dom?moi.court:pm.adv.court)+'</b> – <b>'+esc(pm.dom?pm.adv.court:moi.court)+'</b><small>journée '+((S.jour||0)+1)+(declDe(S,pm.adv.id)?' · '+esc(pm.adv.court)+' a déjà parlé à la presse':'')+'</small></p>'+(ru?'<p class="gz-s-ru"><b>Bruit de taverne :</b> '+esc(ru)+'</p>':'')+'<button class="gz-preparer" data-act="preparer">Préparer le prochain match ›</button></div>'}} /* 18/12 (ergonomie) : de la dernière page au vestiaire en un toucher */
+    pg.html+='<div class="gz-suspens"><span class="gz-s-t">À suivre</span><p class="gz-s-aff"><b>'+esc(pm.dom?moi.court:pm.adv.court)+'</b> – <b>'+esc(pm.dom?pm.adv.court:moi.court)+'</b><small>'+titreJour().toLowerCase()+(declDe(S,pm.adv.id)?' · '+esc(pm.adv.court)+' a déjà parlé à la presse':'')+'</small></p>'+(ru?'<p class="gz-s-ru"><b>Bruit de taverne :</b> '+esc(ru)+'</p>':'')+'<button class="gz-preparer" data-act="preparer">Préparer le prochain match ›</button></div>'}} /* 18/12 (ergonomie) : de la dernière page au vestiaire en un toucher */
   let h=(S.gazettes.length>=2?astuce('gazette-noms','Touchez le nom d\'un joueur adverse dans la gazette pour noter sa dangerosité (1 à 3 crânes) : vous le retrouverez avant chaque match.'):'')+'<div class="gz-haut"><div class="sommaire" role="tablist" aria-label="Sommaire">'+P.map((x,i)=>'<button role="tab" data-act="pageG" data-v="'+i+'" aria-selected="'+(i===pageG)+'">'+x.court+'</button>').join('')+'</div>'
     +'</div>';
   if(pageG===0&&idx===S.gazettes.length-1&&primesActives().length)pg.html+=affichesRecherche('Avis de recherche du Gourdin').replace('<section class="bloc">','<section class="bloc gz-wanted">');
-  if(pageG===0&&S.gazettes.length>1)pg.html+='<label class="archives-l">Lire un ancien numéro <select class="archives" data-act="numeroSel">'+S.gazettes.map((x,i)=>'<option value="'+i+'"'+(i===idx?' selected':'')+'>Saison '+x.saison+', journée '+x.jour+(i===S.gazettes.length-1?' (dernier)':'')+'</option>').slice().reverse().join('')+'</select></label>';
+  if(pageG===0&&S.gazettes.length>1)pg.html+='<label class="archives-l">Lire un ancien numéro <select class="archives" data-act="numeroSel">'+S.gazettes.map((x,i)=>'<option value="'+i+'"'+(i===idx?' selected':'')+'>Saison '+x.saison+', '+nomNumero(x).replace(/^./,z=>z.toLowerCase())+(i===S.gazettes.length-1?' (dernier)':'')+'</option>').slice().reverse().join('')+'</select></label>';
   h+='<div class="gz-cadre"><article class="gazette pages'+(tombe?' tombe':'')+(sensG>0?' tourne-g':sensG<0?' tourne-d':'')+'" aria-live="polite">'+pg.html
     +'<div class="folio">— '+(pageG+1)+' / '+P.length+' —</div></article></div>';
   const der=pageG===P.length-1;

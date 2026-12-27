@@ -184,6 +184,10 @@ async def main():
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
+        # 27/12 : sans place libre sur le banc, la flèche PREND le joueur et l'on touche celui qui le remplace ; sans aucun remplaçant valide, personne ne peut sortir
+        rb = await pg.evaluate("[...document.querySelectorAll('.zone-banc .rj[data-id]:not(.out)')].map(e=>+e.dataset.id)[0]||null")
+        if await pg.evaluate("!!mcSel") and rb: await trouver_et_cliquer('.zone-banc .rj[data-id="%d"]' % rb)
+        sorti = bool(rb) or await pg.evaluate("(id)=>!S.teams[0].joueurs.find(p=>p.id===id).titulaire", tit[0]); await pg.evaluate("mcSel=null;rendre()"); await pg.wait_for_timeout(300)
         if await pg.evaluate("typeof decLigueN==='function'&&decLigueN()"):  # LABO 10/10 (t2) : début de ligue, les règles se dévoilent aussi en ligue
             verifier(await pg.evaluate("notionsCachees().length>0"), 'ligue neuve : des notions attendent leur tour (dévoilement progressif)')
             await pg.evaluate("ecrireNotL(Object.assign(notL(),{tout:true}));rendre()"); await pg.wait_for_timeout(300)
@@ -193,7 +197,7 @@ async def main():
         await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.at-repos .at-ti').click(); await pg.wait_for_timeout(700)
         verifier(await pg.evaluate("(id)=>S.teams[0].joueurs.find(p=>p.id===id).entr==='repos'&&modeEntr()==='libre'&&!!document.querySelector('.at-repos .at-j[data-id=\"'+id+'\"]')", premier), 'entraînement : un joueur touché puis la taverne, il est au repos (réglage par joueur)')
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
-        verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and tit[0] not in o['titulaires'] and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}))
+        verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and (tit[0] not in o['titulaires'] or not sorti) and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}) + ' ; mis au banc %s, titulaires %s, repos %s' % (tit[0], o['titulaires'], o['entr'].get(str(premier))))
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)
         # 18/12 : mes consignes permanentes (plan de jeu), envoyées avec les ordres
         await pg.evaluate("sous.vestiaire='match';rendre()"); await pg.wait_for_timeout(300)

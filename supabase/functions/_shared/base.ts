@@ -85,7 +85,7 @@ export function base(sb: any) {
     async abonnements(uids: string[]) { if (!uids.length) return []; return ok(await sb.from('abonnements_push').select('user_id,endpoint,cles').in('user_id', uids)) || []; },
     async poserAbonnement(uid: string, endpoint: string, cles: any) { ok(await sb.from('abonnements_push').upsert({ user_id: uid, endpoint, cles })); },
     async oterAbonnement(uid: string, endpoint: string) { ok(await sb.from('abonnements_push').delete().eq('user_id', uid).eq('endpoint', endpoint)); },
-    async liguesProches(de: string, a: string) { return ok(await sb.from('ligues').select('id,nom,phase,etape,echeance,reglages').gt('echeance', de).lte('echeance', a).in('phase', ['draft', 'saison', 'inter'])) || []; },
+    async liguesProches(de: string, a: string) { return ok(await sb.from('ligues').select('id,nom,phase,etape,echeance,reglages,etat').gt('echeance', de).lte('echeance', a).in('phase', ['draft', 'saison', 'inter'])) || []; },
     async marquerEnvoi(cle: string) {
       const r = await sb.from('notifs_envoyees').insert({ cle }); if (doublon(r)) return false; ok(r);
       await sb.from('notifs_envoyees').delete().lt('cree_le', new Date(Date.now() - 14 * 86400000).toISOString());

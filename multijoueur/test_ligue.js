@@ -5,7 +5,7 @@ const fs=require('fs');
 const dir=process.argv[2]||'.';
 const FICHIERS=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'];
 function moteur(){return new Function(FICHIERS.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+
-  '\nreturn {jourGrandMercato,estGrandMercato,effectifPlein,effPlaces,places,placeBanc,EPS_PL,revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
+  '\nreturn {jourGrandMercato,estGrandMercato,jourCoupe,effectifPlein,effPlaces,places,placeBanc,EPS_PL,revele,happening,LEG_AMIS,appliquerOrdres,nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,nouvelleSaison,appliquerAction,appliquerEchange,miseValide,vuePour,plancherDe,valeur,classement,humains,estH,G,dispo,prochainMatch,conseilEntr,toursCoupe,graine,MAX_EFFECTIF,MIN_EFFECTIF,STADE_IDS,ROLE_IDS,TACTIQUE_IDS,setR:f=>{R=f}};')()}
 let nbGrand=0,erreurs=0,nbSolid=0,nbDeparts=0,nbPO=0,nbAmicaux=0,nbStages=0,nbPrives=0,nbAttente=0,nbLegProg=0,nbAnnonces=0;const verifier=(c,msg)=>{if(!c){erreurs++;if(erreurs<=25)console.log('  ✗',msg)}};
 const NOMS=['Juju','Hugo','Léa','Sam','Inès','Tom','Zoé','Max','Nina','Paul'];
 const PEUPLES=['humain','orque','nain','elfe','elfenoir','gobelin'];
@@ -39,7 +39,7 @@ function partie(E,seed,nH,taille,o){
   });
   const nJ=S.calendrier.length,nT=S.teams.length;
   verifier(nJ===(o.allerSimple?nT-1:2*(nT-1)),'nombre de journées : '+nJ);
-  const plan=E.toursCoupe(S);verifier(plan[plan.length-1].apres<nJ&&plan.every((t,k)=>!k||t.apres>plan[k-1].apres),'tours de coupe placés dans la saison : '+plan.map(t=>t.apres).join(','));
+  const plan=E.toursCoupe(S);verifier(plan[plan.length-1].avant<nJ&&plan.every((t,k)=>!k||t.avant>plan[k-1].avant),'tours de coupe placés dans la saison : '+plan.map(t=>t.avant).join(','));
   verifier(S.coupe.tableau[0].length===(nT<=8?8:16),'tableau de coupe à 8 ou 16');
   /* --- saisons --- */
   let nbAuto=0,nbVentes=0,nbEchanges=0,nbActions=0;
@@ -73,9 +73,9 @@ function partie(E,seed,nH,taille,o){
         const d=T.joueurs.filter(E.dispo).sort(()=>alea()-.5);const pm=E.prochainMatch(S,T);
         O[T.id]={titulaires:d.slice(0,6).map(p=>p.id).concat(x>.9?[12345,-1]:[]),banc:d.slice(6).map(p=>p.id),
           entr:Object.fromEntries(T.joueurs.map(p=>[p.id,p.forme<55?'repos':pick(['f','v','t','sp',E.conseilEntr(p)])])),
-          consigne:pick(['prudent','normal','brutal','nawak']),tactique:pick(E.TACTIQUE_IDS.concat(['bidon'])),pot:alea()<.15,marque:alea()<.3?pick(pm.adv.joueurs).id:null,
-          ordres:alea()<.3&&d[0]?{[d[0].id]:{k:'cible',id:pick(pm.adv.joueurs).id},999:{k:'garde',id:1}}:{},coupeRot:alea()<.2}});
-      const jourAvant=S.jour,ptsAvant=S.teams.reduce((s,T)=>s+T.j,0);
+          consigne:pick(['prudent','normal','brutal','nawak']),tactique:pick(E.TACTIQUE_IDS.concat(['bidon'])),pot:alea()<.15,marque:pm&&alea()<.3?pick(pm.adv.joueurs).id:null,
+          ordres:pm&&alea()<.3&&d[0]?{[d[0].id]:{k:'cible',id:pick(pm.adv.joueurs).id},999:{k:'garde',id:1}}:{},coupeRot:alea()<.2}});
+      const JC=E.jourCoupe(S),jourAvant=S.jour,ptsAvant=S.teams.reduce((s,T)=>s+T.j,0);
       /* les 6 titulaires choisis par un ami sont bien ceux qui jouent */
       H.forEach(T=>{const o=O[T.id];if(!o)return;const g={titulaires:o.titulaires.slice(0,6)};const c=JSON.parse(JSON.stringify(T));E.appliquerOrdres(S,c,o);const t=c.joueurs.filter(p=>p.titulaire).map(p=>p.id);const voulus=o.titulaires.filter(id=>c.joueurs.some(p=>p.id===id)).slice(0,6);verifier(voulus.every(id=>t.includes(id)),'les 6 titulaires choisis sont retenus')});
       const avantAmical=JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]));
@@ -89,19 +89,19 @@ function partie(E,seed,nH,taille,o){
       if(out.commune.amical){nbAmicaux++;verifier(JSON.stringify(S.teams.map(T=>[T.or,T.pts,T.j,T.joueurs.map(p=>[p.id,p.blesse,p.forme,p.mort])]))===avantAmical&&S.jour===jourAvant,'le match amical ne change rien');
         H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.amical&&g.jour===0&&g.article.paras.length&&!g.comptes,'gazette du match amical pour '+T.nom)});
         verifier(out.commune.matchs.length===nT/2,'tous les clubs jouent le match amical');verifier(S.marche&&S.marche.length===0,'le marché commun reste fermé après l\'amical (grand mercato à la mi-saison)');continue}
-      verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+nT||S.phase==='inter'||!!(S.po&&S.jour-1>=S.po.debut),'chaque club a joué un match');
-      H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.article&&g.article.paras.length&&g.analyse.length&&Array.isArray(g.comptes),'gazette complète pour '+T.nom);
+      verifier(S.teams.reduce((s,T)=>s+T.j,0)===ptsAvant+(JC?0:nT)||S.phase==='inter'||!!(S.po&&S.jour-1>=S.po.debut),'chaque club a joué un match');
+      H.forEach(T=>{const g=out.par[T.id];verifier(g&&g.article&&(JC?g.article.titre&&g.article.chapo&&g.coupeJ&&!!g.coupeJ.joue===JC.dans(T.id)&&(JC.dans(T.id)?g.article.paras.length:true):g.article.paras.length&&g.analyse.length)&&Array.isArray(g.comptes),'gazette complète pour '+T.nom);
         verifier(Number.isFinite(T.or)&&Number.isFinite(T.pop),'caisse et ferveur valides');
         /* LABO : les suites du vestiaire (amendes, pacte…) tombent juste après la gazette, et sont annoncées au vestiaire */
         verifier(g.solde===T.or||!!g.final||(E.G(S,T).vestEcho||[]).length>0,'solde de la gazette = caisse');
-        verifier(g.mini.some(m=>m.moi),'le club se voit au classement de sa gazette');
+        verifier(JC?!!g.coupeJ:g.mini.some(m=>m.moi),'le club se voit au classement de sa gazette');
         if(!O[T.id])nbAuto++;
         T.joueurs.forEach(p=>['f','v','t','forme','sal'].forEach(k=>verifier(Number.isFinite(p[k]),'note valide '+k)))});
-      verifier(out.commune.matchs.length===nT/2&&out.commune.matchs.every(m=>m.titre&&m.paras.length),'édition commune : un article par match');
+      verifier(out.commune.matchs.length===(JC?JC.paires.length/2:nT/2)&&out.commune.matchs.every(m=>m.titre&&m.paras.length),'édition commune : un article par match');
       /* deux amis qui s'affrontent lisent le même récit */
-      const duel=S.calendrier[jourAvant].find(([h,a])=>E.estH(S.teams[h])&&E.estH(S.teams[a]));
-      if(duel)verifier(out.par[duel[0]].article.titre===out.par[duel[1]].article.titre&&out.par[duel[0]].article.paras.map(p=>p.t).join()===out.par[duel[1]].article.paras.map(p=>p.t).join(),'même article pour les deux adversaires');
-      verifier(S.phase!=='saison'||S.jour===jourAvant+1,'la journée avance');
+      const duel=(JC?JC.paires.reduce((l,x,i)=>i%2?l:l.concat([[x,JC.paires[i+1]]]),[]).filter(([h,a])=>S.teams[h]&&S.teams[a]):S.calendrier[jourAvant]).find(([h,a])=>E.estH(S.teams[h])&&E.estH(S.teams[a]));
+      if(duel)verifier((JC/* en coupe, le titre et le chapeau disent à chacun s'il passe ; le récit est le même */||out.par[duel[0]].article.titre===out.par[duel[1]].article.titre)&&out.par[duel[0]].article.paras.map(p=>p.t).join()===out.par[duel[1]].article.paras.map(p=>p.t).join(),'même article pour les deux adversaires');
+      verifier(S.phase!=='saison'||S.jour===jourAvant+(JC?0:1)&&(!JC||S.coupe.tours.length===JC.n+1),'la journée avance');
     }
     verifier(S.phase==='inter','intersaison atteinte');
     /* LABO : la Semaine du Gourdin (playoffs) */

@@ -93,9 +93,9 @@ function compterTraine(S,reg){const s=S.srv;
   const cle=s.etape+'-'+s.version;
   const H=humains(S);if(H.length<2)return;
   const V=(s.valides||[]).filter(x=>x.cle===cle).map(x=>x.club);
-  const non=H.filter(T=>!V.includes(T.id)&&((G(S,T).absent)||0)<3); /* un club confié à Barnabus (absent depuis 3 matchs) ne compte pas */
+  const non=H.filter(T=>!V.includes(T.id)&&!journeeBlanche(S,T)&& /* 27/12 : un club au repos n'a rien à préparer : il n'est jamais « à la traîne » */((G(S,T).absent)||0)<3); /* un club confié à Barnabus (absent depuis 3 matchs) ne compte pas */
   if(!V.length)return; /* personne n'a validé : pas de coupable */
-  const der=non.length?non:H.filter(T=>T.id===V[V.length-1]);
+  const Vj=V.filter(c=>!journeeBlanche(S,S.teams[c]));const der=non.length?non:H.filter(T=>T.id===Vj[Vj.length-1]);
   der.forEach(T=>{T.traine=(T.traine||0)+1;T.traineDer=s.version})}
 function traineTexte(S){const H=humains(S).filter(T=>(T.traine||0)>=2).sort((a,b)=>b.traine-a.traine||(b.traineDer||0)-(a.traineDer||0)).slice(0,2);
   if(!H.length)return null;const a=H.map(T=>T.court).join(' et ');const f=TRAINE_PHRASES[((S.saison||1)*7+(S.jour||0))%TRAINE_PHRASES.length];
@@ -138,13 +138,15 @@ async function avancer(db,id,now,force){
     }
     if(S.phase==='saison'&&(s.etape==='enchaine'||(s.etape!=='mercato'&&bilan.quoi!=='mercato'))){
       bilan.quoi=bilan.quoi==='mercato'?'mercato+journee':'journee';
-      const out=jouerJournee(S,await db.ordres(id,s.version+1));s.version++;out_=out;
+      const jc=!!(S.coupe&&S.coupe.jours),out=jouerJournee(S,await db.ordres(id,s.version+1));if(jc)out.coupeJours=true;s.version++;out_=out;
       try{if(S.phase==='inter'){const m=decernerTraine(S);if(m)ajouterTraineGazettes(out,'traine',{medaille:m})}
-        else if(S.jour>0&&S.jour%3===0){const t=traineTexte(S);if(t)ajouterTraineGazettes(out,'traine',{peloton:t})}}catch(e){}
+        else if(!out.commune.coupeJ&&S.jour>0&&S.jour%3===0){const t=traineTexte(S);if(t)ajouterTraineGazettes(out,'traine',{peloton:t})}}catch(e){}
       try{bilan.tribune=tribuneApres(S,out)}catch(e){bilan.tribune=[]} /* LABO 10/10 : défis d'honneur et réactions, dans le numéro */
       const lettres=await db.courrier(id);if(lettres.length){out.commune.courrier=lettres.slice(0,12);bilan.courrier=true}
-      bilan.gazettes=Object.keys(out.par).map(k=>({saison:out.par[k].saison,journee:out.par[k].jour,club_index:+k,contenu:out.par[k]}))
-        .concat([{saison:out.commune.saison,journee:out.commune.jour,club_index:-1,contenu:out.commune}]);
+      /* 27/12 : la colonne « journee » est un entier : dans une saison à journées de coupe, on range par dizaines (journée 4 → 40, le tour de coupe qui suit → 45) */
+      const rang=j=>out.coupeJours?Math.round(j*10):j;
+      bilan.gazettes=Object.keys(out.par).map(k=>({saison:out.par[k].saison,journee:rang(out.par[k].jour),club_index:+k,contenu:out.par[k]}))
+        .concat([{saison:out.commune.saison,journee:rang(out.commune.jour),club_index:-1,contenu:out.commune}]);
       if(S.phase==='inter'){s.phase='inter';s.etape=null;s.echeance=now+(reg.rythmeMin>0?reg.rythmeMin*60000:reg.interJ*24*HEURE);S.horaires={reprise:iso(s.echeance)};S.encheres={tour:'inter-'+S.saison}}
       else{const h=planifier(S,now);s.etape='mercato';s.echeance=uneEtape(reg)?h.match:h.mercato;S.encheres={tour:'mercato-'+(s.version+1)}}
     }else if(S.phase==='inter'&&bilan.quoi===null){
@@ -163,7 +165,7 @@ async function avancer(db,id,now,force){
     if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
     /* LABO : une sauvegarde de la ligue après chaque étape jouée (les 10 dernières sont gardées) ; sans la table, on continue sans */
-    if(bilan.quoi&&db.sauvegarder)try{await db.sauvegarder(id,'s'+S.saison+'-j'+S.jour+'-'+bilan.quoi,S);
+    if(bilan.quoi&&db.sauvegarder)try{await db.sauvegarder(id,'s'+S.saison+'-j'+S.jour+(out_&&out_.commune&&out_.commune.coupeJ?'-coupe':'')+'-'+bilan.quoi,S);
       /* et une copie par jour (la dernière de la journée), gardée 30 jours : pour revenir loin en arrière si un pépin passe inaperçu */
       await db.sauvegarder(id,'jour-'+jourLocal(now,reg.fuseau),S)}catch(e){}
     await publier(db,id,S);
@@ -208,12 +210,14 @@ function messagesEtape(S,bilan,av,out,reg){
   if(reg.rythmeMin>0)return[];const L=(bilan.tribune||[]).slice();const H=humains(S);
   const quand=k=>{const t=Date.parse((S.horaires||{})[k]);return t?heureLocale(t,reg.fuseau,bilan.now):''};
   if(/journee/.test(bilan.quoi||'')&&out&&out.commune){const c=out.commune,fin=S.phase==='inter';
-    const titre=(c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':'Journée '+c.jour)+' : L\'Écho du Gourdin est sorti';
+    const nomJ=c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':c.coupeJ?'Coupe, '+c.coupeJ.tour.toLowerCase():'Journée '+c.jour;
+    const titre=nomJ+' : L\'Écho du Gourdin est sorti';
     H.forEach(T=>{const m=(c.matchs||[]).find(x=>x.dom===T.id||x.ext===T.id);let corps='La gazette vous attend.';
       /* 15/12 : le titre de la notification est le vrai titre de la gazette du club (ex. « Grak sorti sur civière ! ») */
       const gz=out.par&&out.par[T.id],tt=gz&&gz.article&&gz.article.titre?String(gz.article.titre).slice(0,80):null;
+      if(!m&&c.coupeJ)corps='Vos joueurs ont soufflé. Les résultats de la coupe vous attendent.';
       if(m&&m.score){const d=m.dom===T.id,a=m.score[d?0:1],b=m.score[d?1:0],adv=d?m.nomExt:m.nomDom;
-        corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(d?' contre ':' chez ')+adv+(!tt&&m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')+(tt?' · '+(c.amical?'Match amical':c.po&&c.po.tour?'Semaine du Gourdin':'Journée '+c.jour)+', L\'Écho du Gourdin est sorti':'')}
+        corps=(a>b?'Victoire ':a<b?'Défaite ':'Match nul ')+a+'-'+b+(m.tab?' (tirs au but '+m.tab[d?0:1]+'-'+m.tab[d?1:0]+')':'')+(d?' contre ':' chez ')+adv+(!tt&&m.titre?' · « '+String(m.titre).slice(0,70)+' »':'')+(tt?' · '+nomJ+', L\'Écho du Gourdin est sorti':'')}
       if(fin)corps+=' · La saison est terminée !';
       L.push({club:T.id,type:'gazette',titre:tt||titre,corps})})}
   if(bilan.tour&&/^(draft|mercato)/.test(bilan.tour)){const draft=bilan.tour.startsWith('draft'),v=bilan.ventesListe||[];
@@ -256,7 +260,7 @@ async function rappels(db,now){
       const q=heureLocale(Date.parse(L.echeance),reg.fuseau,now);
       const it=type==='match'?{titre:'Coup d\'envoi '+q,corps:'Dernière heure pour vérifier votre composition et vos ordres.'}
         :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:uneEtape(reg)&&L.phase==='saison'?'Plus que deux heures pour vos mises et votre équipe : le match suit la clôture.':L.phase==='inter'?'Plus que deux heures pour vos mises et vos vœux de la draft des espoirs.' /* 18/12 */:'Plus que deux heures pour placer vos mises.'};
-      const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>Object.assign({club:c.club_index,type},it)))}}
+      const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id&&!(type==='match'&&L.etat&&journeeBlanche(L.etat,{id:c.club_index}))).map(c=>Object.assign({club:c.club_index,type},it)))}} /* 27/12 : pas de rappel « coup d'envoi » pour un club en journée blanche */
   return n;
 }
 /* les derniers à valider reçoivent un rappel gentil, dans le ton de la gazette */

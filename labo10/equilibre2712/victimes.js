@@ -1,6 +1,6 @@
 // node peuples.js <etape> [N] : ce que vaut le MÊME joueur (mêmes notes) selon son peuple / sa capacité, points de victoire ET casse. Vraie ligue du 21/12.
 const fs=require('fs');const etape=process.argv[2],N=+process.argv[3]||40;
-const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].map(f=>fs.readFileSync(__dirname+'/../../'+f,'utf8')).join('\n')+'\nreturn{courant,choisirTitulaires,graine,simMatch,setR:f=>{R=f},migrer,puissance,onzeDe,DONS_K,MARQ_ROLE};')();
+const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js'].map(f=>fs.readFileSync((process.env.RACINE||__dirname+'/../..')+'/'+f,'utf8')).join('\n')+'\nreturn{courant,choisirTitulaires,graine,simMatch,setR:f=>{R=f},migrer,puissance,onzeDe,DONS_K,MARQ_ROLE};')();
 const d=JSON.parse(fs.readFileSync('/mnt/user-data/uploads/11bc2b57-wood-bowl-la-ligue-hein-2026-12-21.json','utf8'));let S0=d.etat||d;E.courant(S0);
 try{E.migrer(S0)}catch(e){}
 S0.phase='saison';S0.jour=1;S0.po=null;['hist','marche','gazettes','archives','inter','encheres','cimetiere','calendrier'].forEach(k=>{if(k!=='calendrier')delete S0[k]});
