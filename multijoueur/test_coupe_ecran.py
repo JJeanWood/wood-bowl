@@ -22,6 +22,9 @@ async def blanche(pg, ou, bouton):
     verifier('journée blanche' in T and 'pas de match' in T and await pg.locator('.jb-l').count() >= 1, ou + ' : « Journée blanche » et ce qu\'on peut faire')
     verifier(await pg.locator('.tr-terrain').count() == 0 and await pg.locator(bouton).count() >= 1, ou + ' : pas de terrain, un bouton pour continuer')
     verifier(await pg.evaluate(H) <= 844, ou + ' : un écran (%d)' % await pg.evaluate(H))
+    # le pire cas : quatre affiches, un blessé, un suspendu (dans la copie de l'écran seulement)
+    pire = await pg.evaluate("(()=>{const J=moiT().joueurs,s=[J[0].blesse,J[1].suspendu],n=S.coupe.tours.length,P=S.coupe.tableau[n];J[0].blesse=2;J[1].suspendu=1;const m=S.coupe.tableau[n];S.coupe.tableau[n]=S.coupe.tableau[0].slice().filter(x=>x!==0).concat(100,100,100).slice(0,8);rendre();const h=%s,ok=!!document.querySelector('.jb-c.deux');J[0].blesse=s[0];J[1].suspendu=s[1];S.coupe.tableau[n]=m;rendre();return[h,ok]})()" % H)
+    verifier(pire[0] <= 844 and pire[1], ou + ' : un écran aussi avec quatre affiches, un blessé et un suspendu (%s)' % pire)
     await pg.locator('.jb-l').first.click(); await pg.wait_for_timeout(300); verifier(await pg.evaluate("vue==='vestiaire'&&sous.vestiaire==='entr'"), ou + ' : le premier choix mène à l\'entraînement'); await onglet(pg)
 async def main():
     h, port = C.serveur()

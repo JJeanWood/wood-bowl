@@ -100,7 +100,7 @@ function ongletBlanche(){const moi=moiT(),J=jcS();if(!J)return'';
     +(bl.length?li('sous-vue','vestiaire:equipe','Infirmerie',pl(bl.length,'blessé')+' : le guérisseur se demande sur la fiche du joueur'):'')
     +(!modeSimple()&&ouvert('ordres')?li('sous-vue','vestiaire:equipe','Envoyer un joueur en stage','cette semaine, il ne manquera aucun match'):'')
     +(ouvertL('marche')?li('vue','marche','Recruter','vos offres privées et le chineur'):'')+'</section>'
-    +'<section class="panneau jb-c"><p class="jb-k">Ils jouent la coupe</p>'+J.paires.filter((_,i)=>i%2===0).map((id,k)=>'<p><b>'+nom(id)+'</b> – <b>'+nom(J.paires[2*k+1])+'</b></p>').join('')+'</section></div>'}
+    +'<section class="panneau jb-c'+(J.paires.length>4?' deux':'')+'"><p class="jb-k">Ils jouent la coupe</p>'+J.paires.filter((_,i)=>i%2===0).map((id,k)=>'<p><b>'+nom(id)+'</b> – <b>'+nom(J.paires[2*k+1])+'</b></p>').join('')+'</section></div>'}
 function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes(mUI.etape))mUI.etape=null} /* on sort du match guidé : son étape ouverte ne devient pas une fenêtre */
   const msg0=compoMsg,moi=moiT(),c=S.choix,pm0=prochainMatch(S),{adv,dom}=pm0,rang=rangDe(S,adv.id),ami=amicalAVenir(S);
   const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0);
