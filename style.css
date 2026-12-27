@@ -3950,3 +3950,16 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .m-rap.sans .note{margin:6px 0}.m-rap .ligne-boutons{margin:6px 0 2px}
 .m-papier .m-rap{padding:6px 0;margin:0;border-top:1px solid var(--trait)}
 .tr-ecran.serre .tr-verdict:not(.fl-dit){top:calc(46% + 24px)}
+
+/* ================= 27/12 : LA JOURNÉE BLANCHE (un club au repos un jour de coupe) et la coupe dans le calendrier ================= */
+.jb{gap:10px}
+.jb p{margin:0}
+.jb .jb-k{margin:0 0 4px;font:700 12.5px/1.2 var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
+.jb-t h2{margin:0 0 6px;font-size:26px;line-height:1.1}
+.jb-f{display:flex;flex-direction:column;gap:6px}
+.jb-l{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 12px;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(0,0,0,.28);color:var(--creme);cursor:pointer}
+.jb-l b{display:block;font-size:16px;line-height:1.2}
+.jb-l small{display:block;font-size:13.5px;line-height:1.25;opacity:.9}
+.jb-l i{font-style:normal;font-size:20px;color:var(--or)}
+.jb-c p+p{margin-top:4px}
+.calendrier .jr-coupe b{font-size:14px}

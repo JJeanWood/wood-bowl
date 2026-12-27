@@ -266,7 +266,7 @@ let suite=[],suiteJouee=null;
 const PALIERS_M=[10,25,50,100,150,200,300],PALIERS_B=[1,10,25,50,100,150];
 const nomPalierM=n=>n+'e match',nomPalierB=n=>n===1?'premier but':n+'e but';
 function instantane(){try{const T=moiT();if(!T)return null;const N={},X={};Object.keys(TACTIQUES).forEach(k=>{N[k]=palierDe(T,k);X[k]=((T.strat||{}).xp||{})[k]||0});
-  return{ent:{or:T.or,rang:rangDe(S,0),jour:S.jour||0,po:!!(S.po&&S.jour>=S.po.debut),phase:S.phase},N,X,J:T.joueurs.filter(p=>!p.temp&&!p.mort).map(p=>({id:p.id,f:p.f,v:p.v,t:p.t,sp:p.sp||0,np:notePoste(p),m:p.matchs||0,b:p.buts||0}))}}catch(e){return null}}
+  return{ent:{or:T.or,rang:rangDe(S,0),coupe:!!jcS(),jour:S.jour||0,po:!!(S.po&&S.jour>=S.po.debut),phase:S.phase},N,X,J:T.joueurs.filter(p=>!p.temp&&!p.mort).map(p=>({id:p.id,f:p.f,v:p.v,t:p.t,sp:p.sp||0,np:notePoste(p),m:p.matchs||0,b:p.buts||0}))}}catch(e){return null}}
 function apresMatch(av){try{if(!av)return;const T=moiT();if(!T)return;
   Object.keys(av.N).forEach(k=>{const n=palierDe(T,k);if(n>av.N[k]&&connaitTac(T,k))suite.push({t:'niveau',k,n})});
   if(av.X)Object.keys(av.X).forEach(k=>{const x=((T.strat||{}).xp||{})[k]||0;if(x>av.X[k]&&palierDe(T,k)===av.N[k]&&connaitTac(T,k)&&palierDe(T,k)<3&&k!=='equilibre')suite.push({t:'xp',k,a:av.X[k]})}); /* LABO (15/12) : la barre d'expérience qui avance */

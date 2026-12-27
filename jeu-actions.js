@@ -208,7 +208,6 @@ function action0(b,ev){
     case'emprunter':{const err=emprunterJoueur(S,id);if(err)informer('Prêt impossible',esc(err));else{Son.jouer('carte');if(!besoinPret(S))pretVu=false}sauver();break}
     case'deuil-ok':deuil.vu=true;deuilSuivant();if(!deuil)fermerRetour(); /* LABO 10/10 (t4) : un jour de deuil, pas de fête : un seul geste */sauver();break;
     case'deuil-fun':if(moi.or>=10){moi.or-=10;moi.pop=clamp(moi.pop+3,5,100);deuil.vu=true;deuil.fun=true;informer('Funérailles','Tout le club suit le cortège. Les supporters ont apprécié le geste : +3 de ferveur.','triste')}deuilSuivant();if(!deuil)fermerRetour();sauver();break;
-    case'coupe-rot':S.choix.coupeRot=v==='1';sauver();break;
     case'oui':{const f=confirmation&&confirmation.fn;confirmation=null;if(f)f();Son.jouer('confirme');break}
     case'non':confirmation=null;break;
     /* LABO (13/12) : « Je ne comprends pas clairement » : un toucher, un mot facultatif, et le commissaire (ou vous, en solo) sait quel écran coince */

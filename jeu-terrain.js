@@ -90,8 +90,19 @@ function trAvantVoir(){const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour|
   try{const p=debut&&!S.decouverte?blocPhilo():'';if(p)L.push(['la philosophie du club',p])}catch(e){}
   try{const o=blocOffresClub();if(o)L.push(['les offres de sponsors',o])}catch(e){}
   return L}
+/* 27/12 (Juju) : UN CLUB AU REPOS UN JOUR DE COUPE. L'onglet Match dit « Journée blanche », ce qu'on peut faire de sa semaine, et les affiches du tour. */
+function ongletBlanche(){const moi=moiT(),J=jcS();if(!J)return'';
+  const nom=id=>{const T=equipeCoupe(S,id);return T?esc(T.court):'?'},bl=moi.joueurs.filter(p=>!p.mort&&p.blesse>0),fat=moi.joueurs.filter(p=>!p.mort&&!p.temp&&p.forme<65&&!(p.blesse>0)),su=moi.joueurs.filter(p=>p.suspendu>0);
+  const li=(act,v,t,d)=>'<button class="jb-l" data-act="'+act+'" data-v="'+v+'"><span><b>'+t+'</b><small>'+d+'</small></span><i>›</i></button>';
+  return'<div class="tr-ecran jb">'+trLigneCourrier()+'<section class="panneau jb-t"><p class="jb-k">'+nomCoupe()+' · '+esc(J.tour.toLowerCase())+'</p><h2>Journée blanche</h2><p>Les autres jouent la coupe, vous soufflez. Pas de match, pas de salaires. Vos joueurs s\'entraînent et récupèrent davantage'+(bl.length?', et les blessures avancent d\'une semaine':'')+'.'+(su.length?' Une suspension attend le prochain match.':'')+'</p></section>'
+    +'<section class="jb-f" aria-label="Ce que vous pouvez faire"><p class="jb-k">Pour occuper la semaine</p>'
+    +li('sous-vue','vestiaire:entr','Entraînement',fat.length?pl(fat.length,'joueur fatigué','joueurs fatigués')+' à reposer':'tout le monde est en forme')
+    +(bl.length?li('sous-vue','vestiaire:equipe','Infirmerie',pl(bl.length,'blessé')+' : le guérisseur se demande sur la fiche du joueur'):'')
+    +(!modeSimple()&&ouvert('ordres')?li('sous-vue','vestiaire:equipe','Envoyer un joueur en stage','cette semaine, il ne manquera aucun match'):'')
+    +(ouvertL('marche')?li('vue','marche','Recruter','vos offres privées et le chineur'):'')+'</section>'
+    +'<section class="panneau jb-c"><p class="jb-k">Ils jouent la coupe</p>'+J.paires.filter((_,i)=>i%2===0).map((id,k)=>'<p><b>'+nom(id)+'</b> – <b>'+nom(J.paires[2*k+1])+'</b></p>').join('')+'</section></div>'}
 function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes(mUI.etape))mUI.etape=null} /* on sort du match guidé : son étape ouverte ne devient pas une fenêtre */
-  const msg0=compoMsg,moi=moiT(),c=S.choix,{adv,dom}=prochainMatch(S),rang=rangDe(S,adv.id),ami=amicalAVenir(S);
+  const msg0=compoMsg,moi=moiT(),c=S.choix,pm0=prochainMatch(S),{adv,dom}=pm0,rang=rangDe(S,adv.id),ami=amicalAVenir(S);
   const debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0);
   /* ce qui n'arrive que de temps en temps reste au-dessus du terrain, comme avant : présentation d'une nouveauté,
      alertes du vestiaire (équipe incomplète, prêt d'urgence…) ; la mission, la philosophie et les sponsors du premier jour passent en fenêtre */
@@ -108,7 +119,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
   h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
-    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+rang+(rang===1?'er':'e')+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
+    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
     +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
@@ -177,7 +188,7 @@ function vueTerrainFen(){
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',
       (amicalAVenir(S)?'<div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div>':'')
-      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'
+      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':pm.coupe?'coupe, '+courtTour(pm.coupe)+', ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */

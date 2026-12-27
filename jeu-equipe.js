@@ -22,7 +22,7 @@ const NOTIONS={
   traits:{j:5,titre:'Les caractères',fac:'atouts',t:'Chaque joueur a son petit caractère (Coriace, Vedette, Verni…) et son peuple a un savoir-faire. Les pastilles sous les noms les montrent ; touchez-en une pour savoir ce qu\'elle fait.',declic:'Samedi, un savoir-faire de peuple a fait la différence.'},
   notes:{j:3,titre:'Les quatre notes',t:'Derrière la note de chaque joueur se cachent <b>Force</b>, <b>Vitesse</b>, <b>Adresse</b> et <b>Spécialité</b>. Barnabus les entraîne très bien tout seul ; à l\'entraînement, glissez un joueur vers un atelier pour choisir vous-même. Le détail est sur la fiche, ou d\'un geste avec « Notes détaillées ».'},
   marche:{j:1,titre:'Le marché',t:'Le marché ouvre ses étals. Une recrue qui comble un poste vide change une saison ; une vedette qui se dispute avec tout le monde, un peu moins.'},
-  coupe:{j:2,titre:'La Coupe du Gourdin',t:'À côté du championnat, une <b>coupe</b> à élimination directe : un match de coupe se glisse après certaines journées. Perdre ne coûte rien… sauf l\'honneur, et la gazette n\'oublie jamais.'},
+  coupe:{j:2,titre:'La Coupe du Gourdin',t:'À côté du championnat, une <b>coupe</b> à élimination directe : chaque tour est une <b>journée à part</b>. Éliminés, vos gars ont une <b>journée blanche</b> et récupèrent. Aller au bout rapporte gros : 20 po en demi-finale, 60 en finale, 120 pour le vainqueur.'},
   stade:{j:5,titre:'Le stade et le public',t:'Vos tribunes sont un talus en terre battue. Les <b>travaux</b> (Club › Le club) rapportent chaque match, et la <b>ferveur</b> du public monte avec les victoires.'},
   legendes:{j:6,titre:'Les légendes',t:'Certains joueurs sortent de l\'ordinaire : chacun a un <b>pouvoir</b> qui peut retourner un match. Ligue › Légendes les présente. Si vous en croisez un, saluez-le poliment.'},
   prime:{j:4,titre:'La prime de match',t:'Une bourse avant le coup d\'envoi, et vos gars courent comme si leur mère était en tribune : la <b>prime de match</b> (onglet Match, sous la consigne) se <b>promet</b> : +'+(typeof PRIME!=='undefined'?PRIME.forme:15)+' de forme aux titulaires et +'+(typeof PRIME!=='undefined'?Math.round((PRIME.plan-1)*100):5)+' % de préparation. Elle n\'est versée qu\'en cas de victoire, et son prix monte de '+(typeof PRIME!=='undefined'?PRIME.hausse:10)+' po à chaque prime promise : gardez-la pour les matchs qui comptent.'},
@@ -106,7 +106,7 @@ function conseilCoach(){const moi=moiT();let rc=null;try{rc=typeof reglagesConse
 function ligneConseilConsigne(c){try{const cc=conseilCoach();if(!cc.src||cc.consigne===c.consigne)return'';
   return' <span class="m-conseil">'+(cc.src==='strat'?'Votre stratège conseille : ':'Barnabus conseille : ')+cc.consigne+(cc.pqC&&cc.src!=='strat'?' ('+esc(cc.pqC)+')':'')+'. <button class="lien petit" data-act="consigne" data-v="'+cc.consigne+'">Appliquer</button></span>'}catch(e){return''}}
 /* un débutant (club neuf) : tant qu'il ne touche ni au plan ni à la consigne, le coach les règle à chaque journée (solo seulement) */
-const cleCoach=()=>(S.saison||1)+'-'+(S.jour||0);
+const cleCoach=()=>(S.saison||1)+'-'+(S.jour||0)+(jcS()?'c':'');
 function coachDefaut(){try{if(!S||!S.coachAuto||S.enLigue||S.multi||S.phase!=='saison'||S.fini||S.coachJ===cleCoach())return;
   const cc=conseilCoach();S.choix.consigne=cc.consigne;S.choix.tactique=cc.tactique;S.coachJ=cleCoach()}catch(e){}}
 /* 27/12 (Juju : « le rapport d'éclaireur devrait être le rapport du stratège, relié au stratège qu'on a ») : UN SEUL RAPPORT, signé du stratège (nom, niveau).

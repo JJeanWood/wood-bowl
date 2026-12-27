@@ -107,10 +107,11 @@ function vuePret(){
 function blocCoupe(){
   const C=S.coupe;if(!C)return'<section class="bloc"><h2>'+nomCoupe()+'</h2><div class="panneau"><p class="note" style="margin:0">La prochaine '+nomCoupe()+' commencera avec la prochaine saison.</p></div></section>';
   const nom=id=>{const T=equipeCoupe(S,id);return T?(id===0?'<b>'+esc(T.court)+'</b>':esc(T.court)+(T.invite?' <small>('+DIVS[T.div].court+')</small>':'')):'?'};
+  const gC=x=>Math.round(x*divDe(S).argent*(C.royaumes?2:1));
   let h='<section class="bloc"><h2>'+nomCoupe()+' <small>à élimination directe</small></h2><div class="panneau coupe">';
-  const nbC=(C.tableau[0]||[]).length,nbI=(C.invites||[]).length;h+='<p class="note" style="margin:0 0 8px">Les '+(nbC-nbI)+' clubs de la ligue'+(nbI?' et '+nbI+' invité'+(nbI>1?'s':'')+' d\'autres divisions':'')+'. Un seul match par tour, joué juste après la journée de championnat : vos joueurs enchaînent deux matchs. En cas d\'égalité, coups de pied au but. Victoire finale : '+Math.round(COUPE_VICTOIRE*divDe(S).argent)+' po, et un trophée.</p>';
+  const nbC=(C.tableau[0]||[]).length,nbI=(C.invites||[]).length;h+='<p class="note" style="margin:0 0 8px">Les '+(nbC-nbI)+' clubs de la ligue'+(nbI?' et '+nbI+' invité'+(nbI>1?'s':'')+' d\'autres divisions':'')+'. '+(C.jours?'Un seul match par tour, un jour à part entre deux journées de championnat ; les clubs qui ne jouent pas ont une journée blanche. En cas d\'égalité, coups de pied au but. Gains en tout : demi-finaliste '+gC(COUPE_K.gains.demi)+' po, finaliste '+gC(COUPE_K.gains.finale)+', vainqueur '+gC(COUPE_K.gains.vainqueur)+' et le trophée.':'Un seul match par tour, joué juste après la journée de championnat : vos joueurs enchaînent deux matchs. En cas d\'égalité, coups de pied au but. Victoire finale : '+Math.round(COUPE_VICTOIRE*divDe(S).argent)+' po, et un trophée.')+'</p>';
   toursCoupe(S).forEach((t,n)=>{const fait=C.tours[n],pr=C.tableau[n]; /* 18/12 : le vrai plan de la coupe (en ligue, les tours ne tombent pas après les mêmes journées qu'en solo) */
-    h+='<div class="tour-c"><span class="t">'+t.nom+' · après la journée '+(t.apres+1)+'</span>';
+    h+='<div class="tour-c"><span class="t">'+t.nom+' · après la journée '+(C.jours?t.avant:t.apres+1)+'</span>';
     if(fait)h+=fait.matchs.map(m=>'<div class="mc'+(m.moi?' moi':'')+'"><span class="'+(m.v===m.ida?'g':'')+'">'+nom(m.ida)+'</span><b>'+m.score[0]+' – '+m.score[1]+(m.tab?' <small>(t.a.b. '+m.tab[0]+'-'+m.tab[1]+')</small>':'')+'</b><span class="'+(m.v===m.idb?'g':'')+'">'+nom(m.idb)+'</span></div>').join('');
     else if(pr){for(let i=0;i<pr.length;i+=2)h+='<div class="mc'+(pr[i]===0||pr[i+1]===0?' moi':'')+'"><span>'+nom(pr[i])+'</span><b>contre</b><span>'+nom(pr[i+1])+'</span></div>'}
     else h+='<div class="mc vide"><span>À déterminer</span></div>';
@@ -118,12 +119,10 @@ function blocCoupe(){
   if(C.vainqueur)h+='<p class="coupe-v">🏆 '+esc(C.vainqueurNom)+' remporte la Coupe du Gourdin.</p>';
   return h+'</div></section>';
 }
+/* saison commencée avant les journées de coupe (27/12) : le tour se joue juste après la journée ; le choix « Faire tourner » a disparu */
 function encartCoupe(){
-  const c=prochainTourCoupe(S);if(!c||!c.maintenant)return'';
-  if(!c.enCourse)return'';
-  return'<section class="bloc"><div class="panneau coupe-ordre"><span class="t">'+nomCoupe()+' · '+c.tour.nom.toLowerCase()+'</span><p style="margin:2px 0 8px">Juste après : <b>'+esc(c.adv.nom)+'</b> en coupe. Deux matchs d\'affilée.</p>'
-    +'<div class="seg"><button data-act="coupe-rot" data-v="0" aria-pressed="'+!S.choix.coupeRot+'">Équipe type</button><button data-act="coupe-rot" data-v="1" aria-pressed="'+!!S.choix.coupeRot+'">Faire tourner</button></div>'
-    +'<p class="note" style="margin:6px 0 0">'+(S.choix.coupeRot?'Vos remplaçants démarreront le match de coupe. Les titulaires se reposent un peu.':'Vos titulaires jouent les deux matchs. Plus fort en coupe, mais plus fatigués ensuite.')+'</p></div></section>';
+  const c=prochainTourCoupe(S);if(!c||c.jours||!c.maintenant||!c.enCourse)return'';
+  return'<section class="bloc"><div class="panneau coupe-ordre"><span class="t">'+nomCoupe()+' · '+c.tour.nom.toLowerCase()+'</span><p style="margin:2px 0 0">Juste après : <b>'+esc(c.adv.nom)+'</b> en coupe. Deux matchs d\'affilée.</p></div></section>';
 }
 function bandeauDivision(){
   const d=S.div||4,D=divDe(S);
