@@ -17,4 +17,7 @@ const F=process.argv[2];if(F&&fs.existsSync(F)){const t=JSON.parse(fs.readFileSy
   const tetes=S=>[...new Set([].concat(...S.teams.map(T=>T.joueurs.map(p=>p.id+':'+p.tete))))].sort().join();ok(tetes(V)===tetes(S),'l’écran et le serveur ne montrent pas les mêmes visages');
   let m=0;const d=(a,b)=>{(a||[]).forEach((p,k)=>{if(b[k]&&p.tete!==b[k].tete)m++})};d(A.marche,S.marche);d(A.draftE&&A.draftE.vivier,S.draftE&&S.draftE.vivier);A.teams.forEach((T,i)=>d(T.gest&&T.gest.marcheP,S.teams[i].gest&&S.teams[i].gest.marcheP));console.log('à recruter : '+m+' visages rajeunis');
   const s2=JSON.stringify(S);M.rajeunirVisages(S);ok(JSON.stringify(S)===s2,'une seule fois')}
+/* 28/12 : une tête ne sert pas pour deux (Évandra elfe_fs7, Mirelle elfe_fs9) */
+if(F&&fs.existsSync(F)){const S=JSON.parse(fs.readFileSync(F,'utf8')).etat;S.visagesV1=1;const qui=()=>{const o={};(function w(x){if(Array.isArray(x))x.forEach(w);else if(x&&typeof x==='object'){if(x.nom&&x.tete&&x.id!==undefined&&/^elfe_fs[79]$/.test(x.tete))(o[x.tete]=o[x.tete]||new Set()).add(x.nom);Object.values(x).forEach(w)}})(S);return Object.keys(o).sort().map(k=>k+':'+[...o[k]].join('+')).join(' ')};
+  console.log('avant '+qui());M.rajeunirVisages(S);console.log('après '+qui());ok(!/\+/.test(qui()),'une tête sert encore pour deux : '+qui())}
 if(ko.length){console.log('ÉCHEC ('+ko.length+')\n- '+ko.slice(0,20).join('\n- '));process.exit(1)}console.log('OK : '+n+' vérifications');
