@@ -52,7 +52,7 @@
    "include_subfolders": false
   }
  },
- "105": {
+ "905": {
   "class_type": "LoadImagesFromFolderKJ",
   "inputs": {
    "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\style_L05",
@@ -64,7 +64,7 @@
    "include_subfolders": false
   }
  },
- "103": {
+ "903": {
   "class_type": "LoadImagesFromFolderKJ",
   "inputs": {
    "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\style_L03",
@@ -84,7 +84,7 @@
    "batch_size": 1
   }
  },
- "121": {
+ "221": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -100,13 +100,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. He throws the ball toward the viewer, the ball huge in the foreground, mouth open in a battle cry, strong perspective."
   }
  },
- "122": {
+ "222": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -122,13 +122,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": ""
   }
  },
- "123": {
+ "223": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -136,11 +136,11 @@
     0
    ],
    "positive": [
-    "121",
+    "221",
     0
    ],
    "negative": [
-    "122",
+    "222",
     0
    ],
    "latent_image": [
@@ -155,11 +155,11 @@
    "denoise": 1.0
   }
  },
- "124": {
+ "224": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "123",
+    "223",
     0
    ],
    "vae": [
@@ -168,17 +168,17 @@
    ]
   }
  },
- "125": {
+ "225": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "124",
+    "224",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_03"
   }
  },
- "131": {
+ "231": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -194,13 +194,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. He has taken his helmet off and holds it under his arm, his hair blowing in the wind, calm heroic look into the distance."
   }
  },
- "132": {
+ "232": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -216,13 +216,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": ""
   }
  },
- "133": {
+ "233": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -230,11 +230,11 @@
     0
    ],
    "positive": [
-    "131",
+    "231",
     0
    ],
    "negative": [
-    "132",
+    "232",
     0
    ],
    "latent_image": [
@@ -249,11 +249,11 @@
    "denoise": 1.0
   }
  },
- "134": {
+ "234": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "133",
+    "233",
     0
    ],
    "vae": [
@@ -262,17 +262,17 @@
    ]
   }
  },
- "135": {
+ "235": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "134",
+    "234",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_04"
   }
  },
- "141": {
+ "241": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -288,13 +288,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. Seen from below, dramatic low angle, arms crossed, torn cape floating behind his shoulder pads, stern look."
   }
  },
- "142": {
+ "242": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -310,13 +310,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": ""
   }
  },
- "143": {
+ "243": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -324,11 +324,11 @@
     0
    ],
    "positive": [
-    "141",
+    "241",
     0
    ],
    "negative": [
-    "142",
+    "242",
     0
    ],
    "latent_image": [
@@ -343,11 +343,11 @@
    "denoise": 1.0
   }
  },
- "144": {
+ "244": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "143",
+    "243",
     0
    ],
    "vae": [
@@ -356,17 +356,17 @@
    ]
   }
  },
- "145": {
+ "245": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "144",
+    "244",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_05"
   }
  },
- "151": {
+ "251": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -382,13 +382,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. Side profile, looking to the right, intense eye, sweat drops, motion lines, running with the ball under his arm."
   }
  },
- "152": {
+ "252": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -404,13 +404,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": ""
   }
  },
- "153": {
+ "253": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -418,11 +418,11 @@
     0
    ],
    "positive": [
-    "151",
+    "251",
     0
    ],
    "negative": [
-    "152",
+    "252",
     0
    ],
    "latent_image": [
@@ -437,11 +437,11 @@
    "denoise": 1.0
   }
  },
- "154": {
+ "254": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "153",
+    "253",
     0
    ],
    "vae": [
@@ -450,17 +450,17 @@
    ]
   }
  },
- "155": {
+ "255": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "154",
+    "254",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_06"
   }
  },
- "161": {
+ "261": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -476,13 +476,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. He grins and points a finger straight at the viewer, the other hand holding the ball on his hip."
   }
  },
- "162": {
+ "262": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -498,13 +498,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": ""
   }
  },
- "163": {
+ "263": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -512,11 +512,11 @@
     0
    ],
    "positive": [
-    "161",
+    "261",
     0
    ],
    "negative": [
-    "162",
+    "262",
     0
    ],
    "latent_image": [
@@ -531,11 +531,11 @@
    "denoise": 1.0
   }
  },
- "164": {
+ "264": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "163",
+    "263",
     0
    ],
    "vae": [
@@ -544,17 +544,17 @@
    ]
   }
  },
- "165": {
+ "265": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "164",
+    "264",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_07"
   }
  },
- "171": {
+ "271": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -570,13 +570,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. He holds a white chess knight between two fingers in front of his smiling face, eyes in the shadow of the helmet, mysterious strategist."
   }
  },
- "172": {
+ "272": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -592,13 +592,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": ""
   }
  },
- "173": {
+ "273": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -606,11 +606,11 @@
     0
    ],
    "positive": [
-    "171",
+    "271",
     0
    ],
    "negative": [
-    "172",
+    "272",
     0
    ],
    "latent_image": [
@@ -625,11 +625,11 @@
    "denoise": 1.0
   }
  },
- "174": {
+ "274": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "173",
+    "273",
     0
    ],
    "vae": [
@@ -638,17 +638,17 @@
    ]
   }
  },
- "175": {
+ "275": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "174",
+    "274",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_08"
   }
  },
- "181": {
+ "281": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -664,13 +664,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. Now a veteran: a small scar on the cheek, a bandage on the nose, black paint under the eyes, fierce determined grin, golden trim on his shoulder pads."
   }
  },
- "182": {
+ "282": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -686,13 +686,13 @@
     0
    ],
    "image2": [
-    "105",
+    "905",
     0
    ],
    "prompt": ""
   }
  },
- "183": {
+ "283": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -700,11 +700,11 @@
     0
    ],
    "positive": [
-    "181",
+    "281",
     0
    ],
    "negative": [
-    "182",
+    "282",
     0
    ],
    "latent_image": [
@@ -719,11 +719,11 @@
    "denoise": 1.0
   }
  },
- "184": {
+ "284": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "183",
+    "283",
     0
    ],
    "vae": [
@@ -732,17 +732,17 @@
    ]
   }
  },
- "185": {
+ "285": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "184",
+    "284",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_09"
   }
  },
- "191": {
+ "291": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -758,13 +758,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": "Redraw the character of picture 1 as a hand-painted 1980s Japanese anime cel, exactly in the drawing style of picture 2: clean thin ink lines, flat cel shading with only two tones, big expressive anime eyes, sharp anime nose and chin, thick shiny hair locks, white highlights on the helmet, radiating yellow and orange speed lines behind him. Do not copy the person of picture 2, only the drawing style. Not an american comic, no hatching, no realistic skin. No text, no letters, no border. Bust portrait, square format. He is a young man, a quarterback with messy brown hair, blue eyes, a dark red football helmet with a yellow stripe and a dark red jersey. He winks and raises two fingers in a victory sign next to his face, big joyful smile, sparkles around him."
   }
  },
- "192": {
+ "292": {
   "class_type": "TextEncodeQwenImageEditPlus",
   "inputs": {
    "clip": [
@@ -780,13 +780,13 @@
     0
    ],
    "image2": [
-    "103",
+    "903",
     0
    ],
    "prompt": ""
   }
  },
- "193": {
+ "293": {
   "class_type": "KSampler",
   "inputs": {
    "model": [
@@ -794,11 +794,11 @@
     0
    ],
    "positive": [
-    "191",
+    "291",
     0
    ],
    "negative": [
-    "192",
+    "292",
     0
    ],
    "latent_image": [
@@ -813,11 +813,11 @@
    "denoise": 1.0
   }
  },
- "194": {
+ "294": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
-    "193",
+    "293",
     0
    ],
    "vae": [
@@ -826,11 +826,11 @@
    ]
   }
  },
- "195": {
+ "295": {
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "194",
+    "294",
     0
    ],
    "filename_prefix": "wb_s2_lajambe_10"

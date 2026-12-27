@@ -22,11 +22,11 @@ W={"1":{"class_type":"UnetLoaderGGUF","inputs":{"unet_name":"qwen-image-edit-251
 def ld(f):return{"class_type":"LoadImagesFromFolderKJ","inputs":{"folder":B+f,"width":1024,"height":1024,"keep_aspect_ratio":"crop","image_load_cap":1,"start_index":0,"include_subfolders":False}}
 def mk(L,out):
   w=json.loads(json.dumps(W));w["10"]=ld("lajambe")
-  for st in{V[i][0]for i in L}:w["1"+st[1:]]=ld("style_"+st)
+  for st in{V[i][0]for i in L}:w["9"+st[1:]]=ld("style_"+st)
   w["13"]={"class_type":"EmptySD3LatentImage","inputs":{"width":1024,"height":1024,"batch_size":1}}
   for i in L:
-    st,t=V[i];b=str(100+i*10)[:-1]
-    im={"clip":["2",0],"vae":["3",0],"image1":["10",0],"image2":["1"+st[1:],0]}
+    st,t=V[i];b=str(20+i)
+    im={"clip":["2",0],"vae":["3",0],"image1":["10",0],"image2":["9"+st[1:],0]}
     w[b+"1"]={"class_type":"TextEncodeQwenImageEditPlus","inputs":dict(im,prompt=STYLE+WHO+t)}
     w[b+"2"]={"class_type":"TextEncodeQwenImageEditPlus","inputs":dict(im,prompt="")}
     w[b+"3"]={"class_type":"KSampler","inputs":{"model":["5",0],"positive":[b+"1",0],"negative":[b+"2",0],"latent_image":["13",0],"seed":8800+i,"steps":4,"cfg":1.0,"sampler_name":"euler","scheduler":"simple","denoise":1.0}}
