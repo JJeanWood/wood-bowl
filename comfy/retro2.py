@@ -1,0 +1,9 @@
+# 27/12 17h40 : essai avec le modèle actuel : partir d'un PRÉFÉRÉ, peu de changements, trait FIN (plus de « grosses ombres », plus de gros plan)
+exec(open('comfy/da_base.py').read())
+FIN=" Keep exactly the same drawing style as the picture: retro 1980s japanese anime and manga illustration, thin supple ink lines of varying width, clean simple face with very few lines, two flat skin tones, no hatching, muted vintage colors, old rounded leather and metal helmet with round ear caps, rivets, small white paint chips, halftone dots in the background. Same three-quarter view, same distance, neck and shoulders visible. Only one character. No text, no letters, no logo."
+lot([
+(75,74,"Change this character: he is a 20 year old rookie orc, slimmer face, smooth youthful cheeks, no wrinkles, messy black hair sticking out on the forehead under the helmet, big bright eyes, one tiny tusk, cheeky enthusiastic open smile. His helmet becomes orange brown leather with one cream stripe, a bit too big for him. His jersey becomes rust orange. The background becomes pale cream."),
+(309,48,"Change this character into a wild boar man: boar head with short dark brown fur, long snout with a pink nose, two ivory tusks, pointed hairy ears, sly amused look. No green skin, no eyepatch, no horns. His helmet becomes dark green. His jersey stays mustard. The background becomes pale orange."),
+(18,96,"Change this character into a human man of 25 years old: normal round human ears, short curly dark hair, dark brown skin, small goatee, relaxed charming smile. No braid. His helmet becomes faded teal, his jersey becomes teal. The background becomes aged pink."),
+(191,68,"Change this character into a stout dwarf woman: no green skin, warm peach skin, round freckled cheeks, round human ears, small round nose, thick ginger braid, big friendly laugh. Her helmet becomes grey iron with rivets. Her jersey becomes mustard yellow. The background becomes teal."),
+],'retro2')
