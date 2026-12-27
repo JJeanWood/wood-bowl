@@ -1,0 +1,50 @@
+
+=== équipes d'un seul peuple, spécialité de départ
+humain                 victoires 58.0  sortis infligés / match 0.43  subis 0.62  n 1000
+orque                  victoires 52.6  sortis infligés / match 0.95  subis 0.44  n 1000
+nain                   victoires 44.2  sortis infligés / match 0.59  subis 0.28  n 1000
+elfe                   victoires 46.9  sortis infligés / match 0.26  subis 0.94  n 1000
+elfenoir               victoires 52.1  sortis infligés / match 0.80  subis 0.57  n 1000
+gobelin                victoires 46.3  sortis infligés / match 0.64  subis 0.82  n 1000
+
+=== équipes d'un seul peuple, spécialité 70
+humain                 victoires 61.3  sortis infligés / match 0.40  subis 0.71  n 1000
+orque                  victoires 51.2  sortis infligés / match 1.15  subis 0.46  n 1000
+nain                   victoires 43.9  sortis infligés / match 0.60  subis 0.26  n 1000
+elfe                   victoires 44.6  sortis infligés / match 0.23  subis 0.97  n 1000
+elfenoir               victoires 50.8  sortis infligés / match 0.96  subis 0.66  n 1000
+gobelin                victoires 48.4  sortis infligés / match 0.70  subis 0.99  n 1000
+
+=== vrais clubs (ligue du 21/12)
+Les Guiboles           victoires 81.3  sortis infligés / match 0.32  subis 0.52  n 1400
+     2 nain, 2 humain, 1 elfe, 1 orque
+Les pigeons fringants  victoires 58.4  sortis infligés / match 1.00  subis 0.48  n 1400
+     4 gobelin, 1 orque, 1 mastodonte
+Les Chiens d’la Casse  victoires 49.3  sortis infligés / match 0.93  subis 0.40  n 1400
+     4 elfenoir, 1 humain, 1 mastodonte
+Chaos Gringos          victoires 54.0  sortis infligés / match 0.63  subis 0.50  n 1400
+     3 chaos, 1 gobelin, 1 elfenoir, 1 mastodonte
+Les Érudits de Vifs-Poings victoires 79.6  sortis infligés / match 0.49  subis 0.42  n 1400
+     1 gobelin, 2 humain, 1 elfe, 1 mastodonte, 1 elfenoir
+Les Tataneurs          victoires 48.5  sortis infligés / match 0.70  subis 0.40  n 1400
+     3 elfenoir, 2 orque, 1 mastodonte
+Groslard               victoires 15.5  sortis infligés / match 0.25  subis 0.65  n 1400
+     5 orque, 1 elfenoir
+Sylvebrune             victoires 13.4  sortis infligés / match 0.14  subis 1.08  n 1400
+     1 gobelin, 5 elfe
+
+=== mini-saisons, casse comprise, spécialité de départ
+humain                 victoires 63.1  sortis infligés / match 0.40  subis 0.57  n 1000
+orque                  victoires 53.0  sortis infligés / match 0.91  subis 0.41  n 1000
+nain                   victoires 47.3  sortis infligés / match 0.58  subis 0.26  n 1000
+elfe                   victoires 44.5  sortis infligés / match 0.23  subis 0.97  n 1000
+elfenoir               victoires 55.1  sortis infligés / match 0.86  subis 0.49  n 1000
+gobelin                victoires 37.0  sortis infligés / match 0.60  subis 0.89  n 1000
+
+=== mini-saisons, casse comprise, spécialité 70
+humain                 victoires 68.0  sortis infligés / match 0.38  subis 0.65  n 1000
+orque                  victoires 48.8  sortis infligés / match 1.22  subis 0.44  n 1000
+nain                   victoires 48.4  sortis infligés / match 0.54  subis 0.26  n 1000
+elfe                   victoires 45.1  sortis infligés / match 0.23  subis 1.03  n 1000
+elfenoir               victoires 54.6  sortis infligés / match 0.93  subis 0.60  n 1000
+gobelin                victoires 35.1  sortis infligés / match 0.68  subis 1.00  n 1000

@@ -35,7 +35,11 @@ function wpick(arr,w){let t=0;const ws=arr.map((x,i)=>{const k=Math.max(.0001,w(
 /* LABO : réglages des spécialités de peuple et de la fréquence des blessures (voir LABO.md, « tour des pouvoirs ») */
 /* Labo 10/10 : équilibre des peuples (orques 38 % → ~49 %, elfes/gobelins/nains ramenés vers 52 %) ; humains et elfes noirs inchangés */
 const PEUPLE_K={nain:.01,orque:.017,gob:.1};
-const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,esquive:380,nainMax:.6,humain:5000};
+const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,esquive:200,nainMax:.6,humain:5000};
+/* 27/12 (Juju) : réglages des peuples, regroupés ici. Elfes noirs : asnMax assassinat tenté par match et par équipe (avant : 2), quel que soit leur nombre
+   (la légende « Lame dans l'ombre » compte aussi) ; le garde du corps (ordre « Protéger ») arrête un assassinat gardeAsn fois (avant : 1 sur 4) ;
+   esquive des elfes : spécialité / SPE.esquive (avant : 380) ; Intimidant : DONS_K.intim .90 (avant : .96). Mesures : labo10/regles_2712.md. */
+const PEUPLES_K={asnMax:1,gardeAsn:.5};
 const RACES={
   humain:{nom:'Humain',pl:'Humains',base:{f:50,v:50,t:50},atout:"Bosseurs : progressent plus vite à l'entraînement.",faible:"Aucun don particulier : ni très forts, ni très rapides.",pouvoir:"Polyvalents : chaque humain titulaire renforce un peu l'attaque et la défense. Médiateurs : un humain apaise les rivalités entre peuples.",allies:['nain','elfe'],rivaux:[]},
   orque:{nom:'Orque',pl:'Orques',base:{f:70,v:44,t:36},atout:'Cogneurs nés : leurs charges blessent plus souvent, et chaque orque titulaire intimide l\'adversaire.',faible:"Indisciplinés : l'arbitre les remarque plus souvent.",pouvoir:'',allies:['gobelin'],rivaux:['nain']},
@@ -149,8 +153,8 @@ const SPECIALITES={
   humain:{nom:'Touche-à-tout',desc:"S'entraîner en spécialité fait progresser un peu la force, la vitesse et l'adresse en même temps. Plus la spécialité est haute, plus ces petits gains sont fréquents."},
   orque:{nom:'Grosse brute',desc:"Charge plus souvent et frappe plus fort. Revers : l'arbitre le repère plus facilement."},
   nain:{nom:'Tête de pioche',desc:"Peut encaisser une blessure comme si de rien n'était : il se relève, s'époussette et continue."},
-  elfe:{nom:'Pas de danse',desc:"Peut esquiver complètement une charge adverse, d'une pirouette. Compense sa fragilité."},
-  elfenoir:{nom:'Assassinat',desc:"À partir de 20, peut frapper en douce le meilleur joueur adverse (ou sa cible), avec des coups bien plus graves. De plus en plus souvent à mesure que la spécialité monte, et parfois mortel."},
+  elfe:{nom:'Pas de danse',desc:"Peut esquiver complètement une charge adverse, d'une pirouette : une fois sur quatre avec 50 de spécialité, presque une sur deux avec 90."},
+  elfenoir:{nom:'Assassinat',desc:"À partir de 20, peut frapper en douce le meilleur joueur adverse (ou sa cible), avec des coups bien plus graves. De plus en plus souvent à mesure que la spécialité monte, et parfois mortel. Un seul assassinat tenté par match pour toute l'équipe."},
   halfelin:{nom:'Cuisine',desc:"Depuis le banc, il sert le goûter à la mi-temps : +2 % en attaque et en défense en 2e mi-temps (+0,5 % tous les 25 points de spécialité). Après le match, ses titulaires récupèrent 3 points de forme de plus (+1 tous les 25 points). Deux cuisiniers au plus comptent. Petit : les coups au hasard le visent deux fois moins."},
   gobelin:{nom:'Arme secrète',desc:"Une fois par match, peut sortir un engin de sa fabrication : ça blesse un adversaire, ça fait pschitt, ou ça lui explose au nez. Aide aussi les buts en douce."}
 };
@@ -2474,8 +2478,8 @@ function simMatch(S,TA,TB,opts){_S=S;
       const cous=C[h].tactique==='cousins'?1+.06*(C[h].cousE||0):1;
       const base=({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0))*cous*(C[h].rage>ph?1+C[h].rageK:1)*(iaFairplay(C[h])?IA_FAIRPLAY.coups:1)*(speC(C[h]).length||speC(C[o]).length?speCoups(C[h]):1); /* 21/12 : styles (Rugueux, Massue, Rempart, Discipliné, Chaos brutal) */ /* Labo 10/10 : la riposte face aux brutes ; l'ordinateur fair-play de la ligue retient ses coups */
       /* spécialité elfe noir : l'assassinat */
-      let asn=null;if((C[h].nAsn||0)<2)C[h].terrain.forEach(p=>{const om=C[h].tactique==='ombres',spe=om?Math.max(25,p.sp||0):(p.sp||0);if(!asn&&!p.temp&&p.race==='elfenoir'&&spe>=20&&R()<spe/SPE.asn*cous)asn=p});
-      if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<LEG_OMBRE)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* au plus 2 assassinats tentés par match et par équipe */
+      let asn=null;if((C[h].nAsn||0)<PEUPLES_K.asnMax)C[h].terrain.forEach(p=>{const om=C[h].tactique==='ombres',spe=om?Math.max(25,p.sp||0):(p.sp||0);if(!asn&&!p.temp&&p.race==='elfenoir'&&spe>=20&&R()<spe/SPE.asn*cous)asn=p});
+      if(!asn&&(C[h].nAsn||0)<PEUPLES_K.asnMax){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<LEG_OMBRE)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* 27/12 : un seul assassinat tenté par match et par équipe */
       const force1=ph===0&&(aPouvoir(C[h].terrain,'quartier')||(C[h].tactique==='belier'&&C[h].sigN>=3));
       if(asn||force1||R()<base*Math.pow(notes(C[h]).cast/45,.8)){
         const ord=p=>C[h].ordres[p.id]&&C[h].ordres[p.id].k;
@@ -2505,7 +2509,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         const jambe=!!(ocJ||(voulu.pv==='maitre'&&(vise||asn||ranc)));if(jambe)C[o].feu=(C[o].feu||0)+1;
         /* le garde du corps s'interpose */
         const g=C[o].terrain.find(p=>p!==vi&&C[o].ordres[p.id]&&C[o].ordres[p.id].k==='garde'&&C[o].ordres[p.id].id===vi.id);
-        if(g&&R()<(asn?.25:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});{const x=P(g);x.prot=(x.prot||0)+1}vi=g;garde=true}
+        if(g&&R()<(asn?PEUPLES_K.gardeAsn:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});{const x=P(g);x.prot=(x.prot||0)+1}vi=g;garde=true}
         /* le pilier encaisse les coups destinés à ses coéquipiers */
         /* 17/12 (étape 3) : il protège tout le monde, même des coups visés (une fois sur trois) */
         if(!garde&&vi.poste!=='Pilier'){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp&&p!==vi);if(pil&&R()<(vise||asn||ranc?PILIER_K.proteVise:PILIER_K.prote)*(aSpe(C[o],'tranchee')?SPE_N.tranchee.prote:1)){if(vise||asn)ev.push({m,k:'garde',c:o,j:pil.nom,v:vi.nom,f:fr.nom,pilier:true});{const x=P(pil);if(vise||asn)x.prot=(x.prot||0)+1;else x.protP=(x.protP||0)+1}vi=pil}}
@@ -3447,10 +3451,10 @@ const DONS={
 /* le tirage tient compte du poste : uniquement des capacités utiles là où il joue */
 /* LABO (15/12, choix de Juju) : une capacité de plus par poste */
 DONS.millimetre={nom:'Passe millimétrée',desc:'Ses coureurs concluent plus facilement les actions qu\'il lance.'};
-DONS.intimidant={nom:'Intimidant',desc:'Le joueur qu\'il cible (à défaut, la star adverse) perd une partie de ses moyens pendant tout le match.'};
+DONS.intimidant={nom:'Intimidant',desc:'Le joueur qu\'il cible (à défaut, la star adverse) perd 10 % de ses moyens pendant tout le match.'};
 DONS.bulldozer={nom:'Bulldozer',desc:'Ouvre la voie : +2 % en attaque pour toute l\'équipe.'};
 DONS.pointe={nom:'Pointe de vitesse',desc:'Bien reposé (forme 80 ou plus), il apporte nettement plus en attaque.'};
-const DONS_K={milli:.97,intim:.96,bull:1.02,pointe:1.15};
+const DONS_K={milli:.97,intim:.90,bull:1.02,pointe:1.15};
 const DONS_POSTE={Coureur:['finition','esquive','cuir','increvable'],Passeur:['finition','esquive','cuir','increvable'],Cogneur:['cogne','cuir','discipline','increvable'],Pilier:['cogne','cuir','discipline','increvable'],Magicien:['esquive','cuir','increvable','finition'],'Trois-quarts':['cuir','increvable','esquive','discipline']}; /* 17/12 : le trois-quarts, des capacités génériques */
 const SUPER_POSTE={Magicien:['souffle','idole','sangfroid','capitaine'],Coureur:['eclair','finisseur','sangfroid','esquive','roublard'],Passeur:['meneur','capitaine','souffle','sangfroid','idole'],Cogneur:['rempart','terreur','boucher','roc'],Pilier:['rempart','roc','terreur','capitaine'],'Trois-quarts':['sangfroid','capitaine','souffle','roc']};
 const STAGES={

@@ -1,0 +1,25 @@
+humain 30 sans ordre                   vict 45.4 écart   0.0 | /100 m : bless    2.4 grav    0.6 morts   0.05 abs      6 | star sortie    0.8 | rouges    0.4 | note 6.17 homme%    1.3
+humain 35 vise la star                 vict 45.1 écart  -0.3 | /100 m : bless    3.8 grav    1.1 morts   0.35 abs      9 | star sortie    4.1 | rouges    0.6 | note 6.16 homme%    1.4
+humain 60 vise la star                 vict 45.7 écart   0.3 | /100 m : bless    3.8 grav    1.1 morts   0.35 abs      9 | star sortie    4.0 | rouges    0.6 | note 6.17 homme%    1.4
+humain 90 vise la star                 vict 46.7 écart   1.3 | /100 m : bless    3.8 grav    1.2 morts   0.35 abs     10 | star sortie    4.2 | rouges    0.6 | note 6.19 homme%    1.4
+orque 35 vise la star                  vict 42.3 écart  -3.1 | /100 m : bless    8.1 grav    2.8 morts   0.45 abs     21 | star sortie    8.6 | rouges    1.8 | note 6.11 homme%    1.4
+orque 60 vise la star                  vict 42.4 écart  -3.0 | /100 m : bless   11.3 grav    3.8 morts   0.90 abs     30 | star sortie   11.4 | rouges    2.9 | note 6.09 homme%    1.4
+orque 90 vise la star                  vict 42.8 écart  -2.6 | /100 m : bless   15.5 grav    5.3 morts   1.45 abs     42 | star sortie   15.6 | rouges    5.2 | note 6.04 homme%    1.4
+elfenoir 35 vise la star               vict 42.1 écart  -3.2 | /100 m : bless   11.2 grav    3.9 morts   0.85 abs     30 | star sortie   13.0 | rouges    2.3 | note 6.09 homme%    1.1
+elfenoir 60 vise la star               vict 43.6 écart  -1.7 | /100 m : bless   18.9 grav    5.9 morts   1.30 abs     49 | star sortie   21.8 | rouges    3.0 | note 6.15 homme%    1.3
+elfenoir 90 vise la star               vict 43.7 écart  -1.7 | /100 m : bless   28.8 grav    9.4 morts   2.15 abs     76 | star sortie   33.4 | rouges    3.2 | note 6.24 homme%    1.7
+gobelin 35 vise la star                vict 45.7 écart   0.3 | /100 m : bless   11.7 grav    3.3 morts   0.20 abs     28 | star sortie    5.7 | rouges    0.5 | note 6.20 homme%    0.8
+gobelin 60 vise la star                vict 46.3 écart   1.0 | /100 m : bless   16.4 grav    4.9 morts   0.20 abs     42 | star sortie    6.3 | rouges    0.7 | note 6.22 homme%    0.9
+gobelin 90 vise la star                vict 46.7 écart   1.4 | /100 m : bless   19.9 grav    5.5 morts   0.20 abs     49 | star sortie    6.9 | rouges    0.8 | note 6.24 homme%    1.2
+2 orque 35 visent la star              vict 35.3 écart -10.0 | /100 m : bless   23.8 grav    5.3 morts   1.75 abs     55 | star sortie   16.8 | rouges    3.9 | note 6.07 homme%    1.4
+2 orque 60 visent la star              vict 35.5 écart  -9.8 | /100 m : bless   29.1 grav    6.8 morts   2.15 abs     67 | star sortie   20.6 | rouges    6.3 | note 6.04 homme%    1.2
+2 orque 90 visent la star              vict 35.9 écart  -9.5 | /100 m : bless   36.1 grav    8.0 morts   2.30 abs     81 | star sortie   25.8 | rouges    7.7 | note 6.02 homme%    1.4
+2 elfenoir 35 visent la star           vict 40.6 écart  -4.8 | /100 m : bless   27.3 grav    5.5 morts   1.95 abs     59 | star sortie   23.6 | rouges    3.6 | note 6.14 homme%    1.1
+2 elfenoir 60 visent la star           vict 40.6 écart  -4.8 | /100 m : bless   36.3 grav    9.3 morts   2.60 abs     86 | star sortie   34.0 | rouges    4.9 | note 6.14 homme%    1.4
+2 elfenoir 90 visent la star           vict 42.4 écart  -3.0 | /100 m : bless   49.6 grav   12.7 morts   3.60 abs    119 | star sortie   46.4 | rouges    4.7 | note 6.23 homme%    1.4
+3 orque 35 visent la star              vict 32.3 écart -13.1 | /100 m : bless   27.6 grav    5.3 morts   2.00 abs     60 | star sortie   19.6 | rouges    5.0 | note 6.08 homme%    2.5
+3 orque 60 visent la star              vict 32.2 écart -13.2 | /100 m : bless   33.0 grav    7.2 morts   2.05 abs     75 | star sortie   23.7 | rouges    7.1 | note 6.08 homme%    2.5
+3 orque 90 visent la star              vict 31.7 écart -13.7 | /100 m : bless   40.8 grav    9.8 morts   2.30 abs     96 | star sortie   29.7 | rouges    9.5 | note 6.05 homme%    2.5
+3 elfenoir 35 visent la star           vict 41.0 écart  -4.4 | /100 m : bless   30.1 grav    6.0 morts   1.95 abs     65 | star sortie   26.4 | rouges    4.2 | note 6.13 homme%    1.1
+3 elfenoir 60 visent la star           vict 41.1 écart  -4.3 | /100 m : bless   40.1 grav    9.8 morts   2.25 abs     93 | star sortie   37.4 | rouges    5.3 | note 6.14 homme%    1.2
+3 elfenoir 90 visent la star           vict 42.0 écart  -3.4 | /100 m : bless   52.6 grav   12.8 morts   3.55 abs    123 | star sortie   49.2 | rouges    5.0 | note 6.19 homme%    1.4
