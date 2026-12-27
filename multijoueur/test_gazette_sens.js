@@ -21,7 +21,7 @@ const FORME=[
   ['undefined / null / NaN',/\bundefined\b|\bnull\b|\bNaN\b|\[object/],
   ['jeton oublié',/\{[\wÀ-ÿ<>]*\}|\[[^\]|]*\|[^\]]*@\w+\]/],
   ['ponctuation doublée',/\.,|[^.…]\.\.(?!\.)|[;:,] ?\.|[,;:] *[,;:]|[?!] ?[.,;]|\s,|,\s*$|« *»/],
-  ['« le les / de les / à les / de le » devant un nom',/(^|[^\wÀ-ÿ'])(?:(?:[Ll]e|[Ll]a|[Dd]e|[Àà]) les |(?:[Dd]e|[Àà]) le (?=[A-ZÀ-Ý])|(?:[Dd]e|[Àà]) Les? )/],
+  ['« le les / de les / à les / de le » devant un nom',/(^|[^\wÀ-ÿ'])(?:(?:[Ll]e|[Ll]a|[Dd]e|[Àà]) les (?!additionner|compter|relire|croire)|(?:[Dd]e|[Àà]) le (?=[A-ZÀ-Ý])|(?:[Dd]e|[Àà]) Les? )/],
   ['élision oubliée devant un nom',/(^|[^\wÀ-ÿ'-])(?:[Dd]e|[Qq]ue) [AEIOUÉÈÊÂÎÔ][a-zà-ÿ]/],
   ['phrase qui commence par une minuscule',/[^.…][.!?] [a-zàâçéèêîôû][a-zà-ÿ' ]/],
   ['début de phrase suivi d\'un point-virgule',/(?:^|[.!?] )(?:Sur|Après|Avant|Depuis|Pendant|D'une|D'un) [^,;.]{3,40} ; /]];
@@ -30,7 +30,7 @@ const FRAIS=/(?<!ni )\bfrais\b(?! qu| et dispos)|jambes de vingt ans|gardons|du 
 let nM=0,nT=0;
 for(let g=0;g<NG;g++){const [nom,peuple]=CLUBS[g%CLUBS.length];
   E.setR(E.graine(4100+g*7));const S=E.nouvellePartie(nom,peuple);E.courant(S);
-  for(let j=1;j<=NJ&&!S.fini;j++){if(S.evt)S.evt=null;E.choisirTitulaires(S.teams[0]);const r=E.jouerJournee(S);const D=E.dernier();if(!r||!D||D.g!==undefined&&!r.article)continue;
+  for(let j=1;j<=NJ&&!S.fini;j++){if(S.evt)S.evt=null;E.choisirTitulaires(S.teams[0]);const r=E.jouerJournee(S);const D=E.dernier();if(!r||r.coupeJ||!D||D.g!==undefined&&!r.article)continue;
     const res=D.res,i=res.dom===0?0:1,o=1-i,nous=res.score[i],eux=res.score[o],st=res.st[i],so=res.st[o],R_=nous>eux?'v':nous<eux?'d':'n';nM++;
     const ou=nom+' g'+g+' j'+j+' ('+nous+'-'+eux+', occ '+st.occ+'/'+so.occ+', forme '+st.formeMoy+'/'+so.formeMoy+')';
     /* ---- la forme des textes ---- */

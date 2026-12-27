@@ -374,6 +374,8 @@ function jouerJourCoupe(S,ordres){const J=jourCoupe(S);if(!J)return null;courant
   H.forEach(T=>{const g=G(S,T),num=nums[T.id];g.choix.pot=false;g.choix.marque=null;g.choix.marqueur=null;
     if(M.length)num.morts=M.map(m=>Object.assign({},m,{moi:S.multi?m.cid===T.id:m.moi}));
     const d=(g.deuils||[]).filter(d=>d.saison===S.saison&&d.jour===jj);if(d.length){num.deuils=d;mortsDeLaJournee=d.length}
+    if(J.dans(T.id)){if(g.fantome){echo(g,'Le fantôme de '+g.fantome+' a joué son dernier match, puis s\'est dissipé dans la brume.');g.fantome=null}g.galva=false;g.greve=false; /* un élan (ou une grève) ne vaut que pour un match, coupe comprise ; un match de coupe compte aussi pour apprendre un nouveau poste */
+      T.joueurs.forEach(p=>{if(p.reapp>0)p.reapp--;if(p.apprend>0&&!p.enStage)p.apprend--})}
     if(typeof g.presVu==='number')g.presVu=T.or; /* le président ne prend pas les salaires d'un match de coupe pour une dépense */
     if(!S.multi){S.gazettes.push(num);if(S.gazettes.length>14)S.gazettes.shift()}});
   const commune=S.multi?avecInvites(S,()=>communeCoupe(S,cup,jj,cache)):null;
