@@ -1,0 +1,698 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "905": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_humain5",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "805": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "905",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "955": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\pl_hugo",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "251": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "image2": [
+    "955",
+    0
+   ],
+   "prompt": "Edit picture 1. Give him the facial features and the hairstyle of the character shown in the small rough color sketch of picture 2. Remove his helmet completely: he has messy, tousled, wavy black hair, medium length, with loose pointed locks falling on his forehead and over his ears (not an afro, not a round ball of curls). He is a white European man with light skin and blue eyes. Give him a thick black mustache, no beard, thin round wire glasses, very raised eyebrows, wide open crazy eyes and a big joyful open-mouthed laugh. Recolor his jersey dark teal with a golden yellow collar, and his shoulder pads dark teal with small spikes. Do not change the drawing: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same black ink stains and white scratches of chipped paint on the armor, same flat colors, same halftone background, same framing. No text, no letters. The drawing style comes only from picture 1, never from picture 2."
+  }
+ },
+ "252": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "image2": [
+    "955",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "253": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "251",
+    0
+   ],
+   "negative": [
+    "252",
+    0
+   ],
+   "latent_image": [
+    "805",
+    0
+   ],
+   "seed": 32005,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "254": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "253",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "255": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "254",
+    0
+   ],
+   "filename_prefix": "wb_ami4_hugo_2"
+  }
+ },
+ "906": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_orque_v4",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "806": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "906",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "956": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\pl_corbak",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "261": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "image2": [
+    "956",
+    0
+   ],
+   "prompt": "Edit picture 1. Give him the facial features and the hairstyle of the character shown in the small rough color sketch of picture 2. Remove his helmet completely: he has a thick black mohawk with shaved sides, a black beard along his jaw, a heavy frowning brow and pointed ears. He has two eyes, no eye patch. He snarls furiously with clenched teeth and two big white tusks pointing up. Recolor his jersey red. Give him black steel shoulder pads with long spikes. Do not change the drawing: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same black ink stains and white scratches of chipped paint on the armor, same flat colors, same halftone background, same framing. No text, no letters. The drawing style comes only from picture 1, never from picture 2."
+  }
+ },
+ "262": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "image2": [
+    "956",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "263": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "261",
+    0
+   ],
+   "negative": [
+    "262",
+    0
+   ],
+   "latent_image": [
+    "806",
+    0
+   ],
+   "seed": 32006,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "264": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "263",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "265": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "264",
+    0
+   ],
+   "filename_prefix": "wb_ami4_corbak_2"
+  }
+ },
+ "907": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_orque0",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "807": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "907",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "957": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\pl_toytoy",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "271": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "907",
+    0
+   ],
+   "image2": [
+    "957",
+    0
+   ],
+   "prompt": "Edit picture 1. Give him the facial features and the hairstyle of the character shown in the small rough color sketch of picture 2. Remove his helmet completely: he has very short black hair, a heavy frowning brow and pointed ears. Keep his big jaw and his two white tusks pointing up, with a fierce toothy grin. Turn his jersey into red and black vertical stripes. Give him worn golden shoulder pads with leather straps and one white bone tied on each of them. Do not change the drawing: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same black ink stains and white scratches of chipped paint on the armor, same flat colors, same halftone background, same framing. No text, no letters. The drawing style comes only from picture 1, never from picture 2."
+  }
+ },
+ "272": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "907",
+    0
+   ],
+   "image2": [
+    "957",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "273": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "271",
+    0
+   ],
+   "negative": [
+    "272",
+    0
+   ],
+   "latent_image": [
+    "807",
+    0
+   ],
+   "seed": 32007,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "274": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "273",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "275": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "274",
+    0
+   ],
+   "filename_prefix": "wb_ami4_toytoy_2"
+  }
+ },
+ "908": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_humain6",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "808": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "908",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "958": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\pl_lajambe",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "281": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "908",
+    0
+   ],
+   "image2": [
+    "958",
+    0
+   ],
+   "prompt": "Edit picture 1. Give him the facial features and the hairstyle of the character shown in the small rough color sketch of picture 2. He is a young clean-shaven man with a straight nose, blue eyes and brown messy hair locks coming out of the helmet. Give him a calm, sly, closed half smile. Repaint his helmet dark red with one yellow stripe between two black stripes, with a golden metal face guard. Recolor his jersey dark red. Do not change the drawing: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same black ink stains and white scratches of chipped paint on the armor, same flat colors, same halftone background, same framing. No text, no letters. The drawing style comes only from picture 1, never from picture 2."
+  }
+ },
+ "282": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "908",
+    0
+   ],
+   "image2": [
+    "958",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "283": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "281",
+    0
+   ],
+   "negative": [
+    "282",
+    0
+   ],
+   "latent_image": [
+    "808",
+    0
+   ],
+   "seed": 32008,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "284": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "283",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "285": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "284",
+    0
+   ],
+   "filename_prefix": "wb_ami4_lajambe_2"
+  }
+ },
+ "909": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\st_humain_s4",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "809": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "909",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "959": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\pl_grexouille",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "291": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "909",
+    0
+   ],
+   "image2": [
+    "959",
+    0
+   ],
+   "prompt": "Edit picture 1. Give him the facial features and the hairstyle of the character shown in the small rough color sketch of picture 2. He is a clean-shaven man with pale skin, a long thin face, glowing orange eyes and a very wide wicked grin. Give him a black steel barbarian helmet with a nose plate and two long curved black horns pointing up. Recolor his jersey dark purple. Give him black shoulder pads with spikes. Do not change the drawing: same hand-inked 1980s anime brush lines, same big solid black shadows on the face and neck, same black ink stains and white scratches of chipped paint on the armor, same flat colors, same halftone background, same framing. No text, no letters. The drawing style comes only from picture 1, never from picture 2."
+  }
+ },
+ "292": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "909",
+    0
+   ],
+   "image2": [
+    "959",
+    0
+   ],
+   "prompt": ""
+  }
+ },
+ "293": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "291",
+    0
+   ],
+   "negative": [
+    "292",
+    0
+   ],
+   "latent_image": [
+    "809",
+    0
+   ],
+   "seed": 32009,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "294": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "293",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "295": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "294",
+    0
+   ],
+   "filename_prefix": "wb_ami4_grexouille_2"
+  }
+ }
+}
