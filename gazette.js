@@ -431,6 +431,13 @@ function hommeDe(S,res,moi){
 /* 18/12 : le récit d'un match, son titre et son résumé sont partagés (les deux clubs, l'édition commune) : ils puisent dans une mémoire commune à la ligue */
 const gzPartage=(f,lecteurs)=>function(S,res){const L0=GZ_LEC,X0=GZ_LECT;if(S&&S.multi){GZ_LEC='art';GZ_LECT=lecteurs&&res&&typeof estH==='function'?[res.dom,res.ext].filter(id=>S.teams[id]&&estH(S.teams[id])):null}
   try{return f.apply(this,arguments)}finally{GZ_LEC=L0;GZ_LECT=X0}};
+/* 27/12 (Juju : « une gazette où il y a eu 5 ou 6 remarques concernant La Jambe ») : JAMBE_MAX remarques au plus par récit sur ses esquives et ses airs.
+   On garde d'abord le coup qui l'a touché (il n'est pas intouchable), puis sa dernière esquive, puis le plan éventé, puis la première. Ses buts, blessures et cartons sont toujours racontés.
+   Le match ne change pas : seul le récit est allégé. Rend les événements à taire. */
+const JAMBE_MAX=2;
+function jambeTaire(ev){const L=ev.filter(e=>e.jambe||e.k==='jambeRate'||e.k==='coupAvance');if(L.length<=JAMBE_MAX)return new Set();
+  const esq=L.filter(e=>e.jambe),ordre=[L.find(e=>e.k==='jambeRate'),esq[esq.length-1],L.find(e=>e.k==='coupAvance'),esq[0]].filter((e,i,T)=>e&&T.indexOf(e)===i).slice(0,JAMBE_MAX);
+  return new Set(L.filter(e=>!ordre.includes(e)))}
 function articleDe(S,res,C){
   const k='a'+res.dom;if(C&&C[k])return C[k];
   const A=S.teams[res.dom],B=S.teams[res.ext];
@@ -441,8 +448,9 @@ function articleDe(S,res,C){
   if(!S.amicalMasque)[0,1].forEach(k=>{const t=(res.tac0||[])[k];if(!t||!SCHEMAS[t])return;const T=k===0?A:B,n=(res.sigN||[])[k]||0;if(planCache(S,T))return;
     paras.push({m:'Avant-match',sig:true,c:k,t:n>=3?SCHEMAS[t].surnom.charAt(0).toUpperCase()+SCHEMAS[t].surnom.slice(1)+' de '+T.court+' sont de sortie : « '+SCHEMAS[t].nom+' », leur signature.':remplir(choisir(S,'sigJoue'+(n>=2?'M':''),n>=2?['{c} joue « {s} », une signature maîtrisée.','{c} sort « {s} », une signature qu\'il connaît par cœur.','« {s} » au programme de {c} : une signature bien rodée.','{c} déroule « {s} », signature maison maîtrisée.','Signature maîtrisée pour {c} : « {s} ».']:['{c} joue « {s} ».','{c} tente « {s} ».','Au tableau noir de {c}, ce soir : « {s} ».','{c} sort « {s} » de son carnet.','« {s} » pour {c}, ce soir.','{c} essaie « {s} ».','Ce soir, {c} mise sur « {s} ».','{c} a dessiné « {s} » à la craie.']),{c:T.court,s:SCHEMAS[t].nom})})});
   const SG=S.amicalMasque?[]:(res.sig||[]).slice();(SG.filter(x=>(x.m||0)<=1)).forEach(x=>paras.push({m:'Avant-match',sig:true,c:x.c,t:phraseSig(S,res,x)}));
-  let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);
+  let sc=[0,0];const restes=SG.filter(x=>(x.m||0)>1);const taire=jambeTaire(res.ev);
   res.ev.forEach(e=>{while(restes.length&&restes[0].m<=e.m){const x=restes.shift();paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)})}
+    if(taire.has(e))return;
     const pv={nous:sc[e.c],eux:sc[1-e.c]};paras.push({m:e.m<=1?'1re':Math.min(80,e.m)+'e',t:phraseEvt(S,res,e,pv),but:!!e.s,c:e.c,bl:['blesse','grave','mort','armeOk'].includes(e.k)?(e.k==='mort'?2:1):0,v:e.v||null,k:['jaune','rouge','rouge2'].includes(e.k)?e.k:undefined});if(e.s)sc=[e.s[0],e.s[1]]});
   restes.forEach(x=>paras.push({m:Math.min(80,x.m)+'e',sig:true,c:x.c,t:phraseSig(S,res,x)}));
   if(!res.ev.length)paras.push({m:'',t:"Il ne s'est rien passé. Vraiment rien. Notre envoyé spécial s'est endormi."});
