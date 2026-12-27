@@ -1,0 +1,469 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da4_195_00001_.png [output]"
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Remove all the black makeup, black smudges and black drips around her eyes and on her cheeks: clean skin with freckles and a few wrinkles. Change her mouth: closed lips, a small confident crooked smirk, one corner of the mouth raised, as if she is about to crush her opponent. Keep her fierce frowning eyes and her steel face mask. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "901": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da4_195_00001_.png [output]"
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Remove all the black makeup, black smudges and black drips around her eyes and on her cheeks: clean skin with freckles and a few wrinkles. Change her expression: a small wicked grin on one side of her mouth, a few clenched teeth showing at the corner, she looks forward to hitting someone. Eyebrows low, one eyebrow slightly raised, fierce look. Keep her steel face mask. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "902": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da4_109_00001_.png [output]"
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Change only her mouth: she shouts a war cry with her mouth half open, less open than now, with a clear full row of white upper teeth and a row of white lower teeth visible, dark inside, tense angry lips. No tongue. Keep her steel face mask. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "903": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da4_109_00001_.png [output]"
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "Change only her mouth: she yells in rage with clenched jaw, lips pulled back, both rows of white teeth clearly visible and slightly apart, mouth much smaller. No tongue. Keep her steel face mask. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "231",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 51951,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_dar4_1951"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 51952,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_dar4_1952"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 51091,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_dar4_1091"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "231",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "231",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 51092,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_dar4_1092"
+  }
+ }
+}
