@@ -21,7 +21,7 @@ def lot(V,sortie):  # V : (n° à refaire, n° du modèle, texte)
         w[b+"4"]={"class_type":"VAEDecode","inputs":{"samples":[b+"3",0],"vae":["3",0]}}
         w[b+"5"]={"class_type":"SaveImage","inputs":{"images":[b+"4",0],"filename_prefix":f"wb_{sortie}_{c}"}}
     for x in w.values():
-        if x["class_type"].startswith("LoadIm"): assert x["inputs"]["folder"].startswith("D:"),x
+        if x["class_type"].startswith("LoadImagesFrom"): assert x["inputs"]["folder"].startswith("D:"),x
     json.dump(w,open(f"comfy/{sortie}.json","w"),ensure_ascii=False,indent=1);print(sortie,sorted({m for _,m,_ in V if not isinstance(m,str)}))
 
 FIN=" Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
