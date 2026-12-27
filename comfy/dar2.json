@@ -1,0 +1,1129 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da3_64_00001_.png [output]"
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Her hair is no longer bright orange: it becomes dark auburn red-brown hair, with many black ink strands and a few copper orange highlights, wild and tangled, messy locks. Add a thick bright red trim on her navy blue jersey: a red band all around the V-neck collar and a red band at the edge of each sleeve. She now growls with rage: upper lip raised, clenched teeth visible, small mouth, two short tusks growing up from the lower jaw, wrinkled nose, deep frown. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "901": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da3_67_00001_.png [output]"
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Her hair is no longer bright orange: it becomes dark auburn red-brown hair, with many black ink strands and a few copper orange highlights, wild and tangled, messy locks. Make her a tough brutal orc brawler: wider jaw, thick neck, broad muscular shoulders, heavy brow, black war paint and scars on her cheeks. She grins with clenched teeth, two short thick tusks growing up from her lower jaw, no pointed vampire fangs. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "902": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da3_65_00001_.png [output]"
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Close her mouth into a growl: clenched teeth, small mouth, two short thick tusks growing up from her lower jaw, no vampire fangs, no open mouth. Heavier brow and wider jaw, a black bruise around one eye. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "903": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da3_80_00001_.png [output]"
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "His hair and his eyebrows are no longer bright orange: they become dark reddish brown, with many black ink strands and a few copper highlights. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "904": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_109_00001_.png [output]"
+  }
+ },
+ "804": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "904",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "241": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "904",
+    0
+   ],
+   "prompt": "Redraw her helmet smaller, so that it fits her head tightly, and straight on her head, aligned with her face: the front edge of the helmet is just above her eyebrows. Her face becomes bigger inside the face mask. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "905": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_dar1_195_00001_.png [output]"
+  }
+ },
+ "805": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "905",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "251": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "prompt": "Make this woman a tough angry veteran football player, about forty years old: deep furious frown, wrinkled nose, clenched jaw with a sneer showing her teeth on one side, hard stare, crow's feet, a scar across her cheek, a broken nose, dirt and black eye paint under her eyes. Still the same stocky dwarf woman with freckles and red braids. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "906": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_244_00001_.png [output]"
+  }
+ },
+ "806": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "906",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "261": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "prompt": "Change only her nose: a slightly bigger witch-like aquiline nose with a small bump, normal length, green, it stops well above her upper lip. Her whole smiling mouth stays visible. Add wrinkles on her forehead and cheeks. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "907": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da3_245_00001_.png [output]"
+  }
+ },
+ "807": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "907",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "271": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "907",
+    0
+   ],
+   "prompt": "Make her nose much shorter and smaller: a normal sized hooked nose which stops well above her upper lip, entirely inside her face. Her clenched teeth grin is fully visible. More wrinkles, furious eyes. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "908": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da1_295_00001_.png [output]"
+  }
+ },
+ "808": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "908",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "281": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "908",
+    0
+   ],
+   "prompt": "Make this toad gigantic and closer to the viewer: his enormous wide head and swollen throat fill the whole width of the picture, massive huge shoulders cut by the edges of the picture. Darker olive green skin with many warts, wrinkles and black ink shadows. Heavy half-closed eyelids over his golden eyes and a big grumpy frown, a haughty scornful look. Keep the tiny purple helmet on top of his head. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "909": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da2_311_00001_.png [output]"
+  }
+ },
+ "809": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "909",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "291": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "909",
+    0
+   ],
+   "prompt": "Make his nose much shorter and smaller: a normal sized broad crooked troll nose, wide nostrils, it stops well above his upper lip, green like his skin. His whole mocking grin with clenched teeth is visible above the beard. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "708": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "281",
+    0
+   ],
+   "conditioning_from": [
+    "291",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "707": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "271",
+    0
+   ],
+   "conditioning_from": [
+    "708",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "706": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "261",
+    0
+   ],
+   "conditioning_from": [
+    "707",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "705": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "251",
+    0
+   ],
+   "conditioning_from": [
+    "706",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "704": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "241",
+    0
+   ],
+   "conditioning_from": [
+    "705",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "703": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "231",
+    0
+   ],
+   "conditioning_from": [
+    "704",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "703",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 50064,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_dar2_64"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 50067,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_dar2_67"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 50065,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_dar2_65"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "703",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "703",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 50080,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_dar2_80"
+  }
+ },
+ "242": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "704",
+    0
+   ]
+  }
+ },
+ "243": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "704",
+    0
+   ],
+   "negative": [
+    "242",
+    0
+   ],
+   "latent_image": [
+    "804",
+    0
+   ],
+   "seed": 50109,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "244": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "243",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "245": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "244",
+    0
+   ],
+   "filename_prefix": "wb_dar2_109"
+  }
+ },
+ "252": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "705",
+    0
+   ]
+  }
+ },
+ "253": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "705",
+    0
+   ],
+   "negative": [
+    "252",
+    0
+   ],
+   "latent_image": [
+    "805",
+    0
+   ],
+   "seed": 50195,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "254": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "253",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "255": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "254",
+    0
+   ],
+   "filename_prefix": "wb_dar2_195"
+  }
+ },
+ "262": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "706",
+    0
+   ]
+  }
+ },
+ "263": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "706",
+    0
+   ],
+   "negative": [
+    "262",
+    0
+   ],
+   "latent_image": [
+    "806",
+    0
+   ],
+   "seed": 50244,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "264": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "263",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "265": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "264",
+    0
+   ],
+   "filename_prefix": "wb_dar2_244"
+  }
+ },
+ "272": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "707",
+    0
+   ]
+  }
+ },
+ "273": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "707",
+    0
+   ],
+   "negative": [
+    "272",
+    0
+   ],
+   "latent_image": [
+    "807",
+    0
+   ],
+   "seed": 50245,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "274": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "273",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "275": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "274",
+    0
+   ],
+   "filename_prefix": "wb_dar2_245"
+  }
+ },
+ "282": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "708",
+    0
+   ]
+  }
+ },
+ "283": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "708",
+    0
+   ],
+   "negative": [
+    "282",
+    0
+   ],
+   "latent_image": [
+    "808",
+    0
+   ],
+   "seed": 50295,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "284": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "283",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "285": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "284",
+    0
+   ],
+   "filename_prefix": "wb_dar2_295"
+  }
+ },
+ "292": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "291",
+    0
+   ]
+  }
+ },
+ "293": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "291",
+    0
+   ],
+   "negative": [
+    "292",
+    0
+   ],
+   "latent_image": [
+    "809",
+    0
+   ],
+   "seed": 50311,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "294": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "293",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "295": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "294",
+    0
+   ],
+   "filename_prefix": "wb_dar2_311"
+  }
+ }
+}

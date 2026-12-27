@@ -25,5 +25,5 @@ def lot(V,sortie):  # V : (n° à refaire, n° du modèle, texte)
     json.dump(w,open(f"comfy/{sortie}.json","w"),ensure_ascii=False,indent=1);print(sortie,sorted({m for _,m,_ in V if not isinstance(m,str)}))
 
 FIN=" Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
-SEUL=" Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background, same framing. No text."
+SEUL=" Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
 def GR(c):return f" The helmet has a real american football face mask: a thin {c} metal cage of two horizontal bars and two vertical bars in front of the mouth and the chin, eyes, nose and mouth fully visible, and a white chin strap."

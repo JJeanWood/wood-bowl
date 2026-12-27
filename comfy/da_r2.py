@@ -1,0 +1,15 @@
+# 27/12, 13h44 (Juju) : reprises lots 1-3 (cheveux de la 64 comme avant + liseré rouge, nez proportionnés, Frida plus vénère, casque de la 109, crapaud plus gros).
+exec(open('comfy/da_base.py').read())
+ROUX="Her hair is no longer bright orange: it becomes dark auburn red-brown hair, with many black ink strands and a few copper orange highlights, wild and tangled, messy locks."
+lot([
+(64,"wb_da3_64",ROUX+" Add a thick bright red trim on her navy blue jersey: a red band all around the V-neck collar and a red band at the edge of each sleeve. She now growls with rage: upper lip raised, clenched teeth visible, small mouth, two short tusks growing up from the lower jaw, wrinkled nose, deep frown."),
+(67,"wb_da3_67",ROUX+" Make her a tough brutal orc brawler: wider jaw, thick neck, broad muscular shoulders, heavy brow, black war paint and scars on her cheeks. She grins with clenched teeth, two short thick tusks growing up from her lower jaw, no pointed vampire fangs."),
+(65,"wb_da3_65","Close her mouth into a growl: clenched teeth, small mouth, two short thick tusks growing up from her lower jaw, no vampire fangs, no open mouth. Heavier brow and wider jaw, a black bruise around one eye."),
+(80,"wb_da3_80","His hair and his eyebrows are no longer bright orange: they become dark reddish brown, with many black ink strands and a few copper highlights."),
+(109,"wb_da2_109","Redraw her helmet smaller, so that it fits her head tightly, and straight on her head, aligned with her face: the front edge of the helmet is just above her eyebrows. Her face becomes bigger inside the face mask."),
+(195,"wb_dar1_195","Make this woman a tough angry veteran football player, about forty years old: deep furious frown, wrinkled nose, clenched jaw with a sneer showing her teeth on one side, hard stare, crow's feet, a scar across her cheek, a broken nose, dirt and black eye paint under her eyes. Still the same stocky dwarf woman with freckles and red braids."),
+(244,"wb_da2_244","Change only her nose: a slightly bigger witch-like aquiline nose with a small bump, normal length, green, it stops well above her upper lip. Her whole smiling mouth stays visible. Add wrinkles on her forehead and cheeks."),
+(245,"wb_da3_245","Make her nose much shorter and smaller: a normal sized hooked nose which stops well above her upper lip, entirely inside her face. Her clenched teeth grin is fully visible. More wrinkles, furious eyes."),
+(295,"wb_da1_295","Make this toad gigantic and closer to the viewer: his enormous wide head and swollen throat fill the whole width of the picture, massive huge shoulders cut by the edges of the picture. Darker olive green skin with many warts, wrinkles and black ink shadows. Heavy half-closed eyelids over his golden eyes and a big grumpy frown, a haughty scornful look. Keep the tiny purple helmet on top of his head."),
+(311,"wb_da2_311","Make his nose much shorter and smaller: a normal sized broad crooked troll nose, wide nostrils, it stops well above his upper lip, green like his skin. His whole mocking grin with clenched teeth is visible above the beard."),
+],'dar2')
