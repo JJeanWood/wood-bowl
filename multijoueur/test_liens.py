@@ -35,7 +35,7 @@ window.__li={
       med:/medaille|med-/.test(String(e.className))||/🏅|🥇|🥈|🥉/.test(e.textContent)||/médaille/i.test(e.textContent),aide:e.hasAttribute('data-aide'),
       actif:['aria-selected','aria-pressed','aria-current','aria-checked'].some(a=>{const v=e.getAttribute(a);return v==='true'||v==='page'})||/(^| )(on|actif|sel|choisi)( |$)/.test(String(e.className)),html:e.outerHTML.slice(0,160)}},
   etat(){const ov=__st.racines('ov').map(e=>String(e.className).split(' ')[0]+':'+((e.querySelector('h2,h3,b,.t')||e).textContent||'').replace(/\s+/g,' ').trim().slice(0,40));
-    return{ecran:__st.ecran(),ov,photo:__st.photo('vue')+'¤'+__st.racines('ov').map(r=>r.innerText).join('¤'),bulle:!!document.querySelector('body>.bulle'),msg:(typeof message!=='undefined'&&message)?message.titre:(typeof confirmation!=='undefined'&&confirmation)?'? '+confirmation.titre:null,
+    return{ecran:__st.ecran(),ov,photo:__st.photo('vue')+'¤'+[...document.querySelectorAll('.tr-lev')].map(e=>e.getAttribute('aria-checked')).join()+'¤'+__st.racines('ov').map(r=>r.innerText).join('¤'),bulle:!!document.querySelector('body>.bulle'),msg:(typeof message!=='undefined'&&message)?message.titre:(typeof confirmation!=='undefined'&&confirmation)?'? '+confirmation.titre:null,
       lg:window.LG?LG.ecran+':'+LG.onglet:'',S:!!S}},
   joueurs(){try{const N=new Set();S.teams.forEach(T=>T.joueurs.forEach(p=>N.add(p.nom)));return[...N]}catch(e){return[]}}
 };

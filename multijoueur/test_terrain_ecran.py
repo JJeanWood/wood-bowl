@@ -301,16 +301,18 @@ async def ligue(b, port):
     idM = await pg.evaluate("(trMesTit(moiT()).find(p=>p.poste==='Cogneur')||{}).id||0")
     if idM and await pg.locator('.fl-m[data-v="cible"]').count():
         # 26/12 : les ordres se donnent par les flèches (bouton de mode, mon joueur, la cible)
-        for m in ('cible', 'marque'):
+        # 27/12 : une seule mission par joueur, donc un autre titulaire pour marquer
+        idK = await pg.evaluate("(id=>trMesTit(moiT()).find(p=>p.id!==id).id)(%d)" % idM)
+        for m, de in (('cible', idM), ('marque', idK)):
             await pg.locator('.fl-m[data-v="%s"]' % m).click(); await pg.wait_for_timeout(250)
-            await pg.locator('.tr-moi[data-id="%d"]' % idM).click(); await pg.wait_for_timeout(250)
+            await pg.locator('.tr-moi[data-id="%d"]' % de).click(); await pg.wait_for_timeout(250)
             await pg.locator('.tr-adv[data-id="%d"]' % idA).click(); await pg.wait_for_timeout(700)
             await pg.locator('.fl-m[data-v="%s"]' % m).click(); await pg.wait_for_timeout(300)
         o = await pg.evaluate(ORDRES)
-        reel = await pg.evaluate("[LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d,LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d]" % (idM, idM, idA, idA))
+        reel = await pg.evaluate("[LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d,LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d,LigueSolo.reelJoueur?LigueSolo.reelJoueur(%d):%d]" % (idM, idM, idA, idA, idK, idK))
         oo = (o.get('ordres') or {}); x = oo.get(str(reel[0])) or oo.get(str(idM)) or {}
         verifier(x.get('k') == 'cible' and x.get('id') in (reel[1], idA), 'ligue : l\'ordre de viser part au serveur : ' + str(oo))
-        verifier(o.get('marque') in (reel[1], idA) and o.get('marqueur') in (reel[0], idM), 'ligue : le marquage part au serveur (adversaire et marqueur) : %s %s' % (o.get('marque'), o.get('marqueur')))
+        verifier(o.get('marque') in (reel[1], idA) and o.get('marqueur') in (reel[2], idK), 'ligue : le marquage part au serveur (adversaire et marqueur) : %s %s' % (o.get('marque'), o.get('marqueur')))
         verifier(await pg.locator('.tr-adv.vise').count() == 1 and await pg.locator('.tr-fil .fl-l.fl-cible').count() == 1 and await pg.locator('.tr-fil .fl-l.fl-marque').count() == 1, 'ligue : visé et marqué, une flèche pour chacun')
         await cap(pg, 'ligue_2_vise')
     else:

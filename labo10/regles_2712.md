@@ -86,4 +86,10 @@ La barre des chances et les orbites n'utilisent que ce que le niveau permet. La 
 Nouveaux, dans `tous_les_tests.sh` : `test_missions.js`, `test_coupe_jours.js`, `test_stratege_niveaux.js`, `test_coupe_ecran.py`. Adaptés aux journées de coupe : `test_ligue`, `test_serveur`, `test_infra`, `test_troisquarts`, `test_capitaine`, `test_gazette_sens`, `test_rapport_stratege`, `test_fleches_ecran`, `test_terrain_ecran`.
 `MATCHS=1 test_non_regression` diffère d'avant : c'est voulu, les règles changent.
 
+Suite complète lancée sur une copie figée avec le fichier de ligue du 21/12, puis tout ce qui avait échoué relancé sur la version finale.
+- Réussis au bout du compte : tous sauf les deux ci-dessous (`test_bascule` sur le fichier du 21/12, `test_ligue`, `test_serveur`, `test_coupe_jours` 2 087 vérifications, `test_stabilite`…).
+- `test_automatismes` : 1 échec, le même avant ce lot (Barnabus ne commente plus les automatismes depuis le 26/12).
+- `test_liens` : « Votre club » dans la gazette a l'air cliquable et ne fait rien, comme avant ce lot.
+- Capricieux, selon la ligue tirée au hasard : `test_fleches_ecran` (166 ou 164 sur 166), `test_vente_ecran` (un échec, puis réussi), `test_ecrans` (« Appliquer » du courrier : un échec sur quatre passages).
 
+**Reste ouvert** : en ligue avec validation ET la ligne d'alerte « équipe incomplète », l'écran du match fait 852 px au lieu de 844 et la phrase d'aide des flèches peut mordre sur un portrait. Ce pire cas dépassait déjà (864 à 878 px mesurés le 26/12). Les autres cas tiennent dans 844 px.
