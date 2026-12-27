@@ -129,7 +129,8 @@ async function fichierReel(f){
     console.log('   Krom (nouveau code dès J13) : '+((E.reliques&&E.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
   /* 18/12 (étape 8) : le vrai scénario. La saison 1 se finit (dernière journée + Semaine du Gourdin) avec le code de l'appli (main), PUIS la mise à jour passe à l'intersaison :
      le Casque au premier (ancienne règle), puis une pièce au vainqueur de la Coupe du Gourdin et une au champion des playoffs (completerIntersaison). */
-  if(ANCIEN&&s0<2){const db2=fausseBase(),B2=db2.B;B2.ligues.push(Object.assign({},B.ligues[0],{etat:null}));B2.etats[id]={etat:JSON.parse(JSON.stringify(S)),rev:1};B.clubs.forEach(c=>B2.clubs.push(Object.assign({},c)));
+  /* 27/12 : un fichier déjà à l'intersaison a déjà ses trois pièces, ce scénario ne le concerne plus. */
+  if(ANCIEN&&s0<2&&S.phase!=='inter'){const db2=fausseBase(),B2=db2.B;B2.ligues.push(Object.assign({},B.ligues[0],{etat:null}));B2.etats[id]={etat:JSON.parse(JSON.stringify(S)),rev:1};B.clubs.forEach(c=>B2.clubs.push(Object.assign({},c)));
     if(s.pause){B2.ligues[0].phase=s.phase;B2.etats[id].etat.srv.pause=false}
     let now2=Math.max(Date.now(),s.echeance||0),m=0;const al2=NOUVEAU.graine(6);
     while(B2.etats[id].etat.phase!=='inter'&&m++<60){now2=await etape(ANCIEN,db2,id,al2,{now:now2,nouveau:false})}
