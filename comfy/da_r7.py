@@ -1,0 +1,9 @@
+# 27/12, 17h10 : reprises du lot 6 (302 trop humain, 305 trop pâle et trop propre, 243 trop elfe) + 75 (orque_j4) = un VRAI jeune orque de 20 ans (La Chiquenaude, demande de Juju)
+exec(open('comfy/da_base.py').read())
+GROS=" Extreme close-up: the head is huge and fills most of the picture, the top of the helmet touches the top edge, both shoulders are visible at the bottom."
+lot([
+(302,"wb_da5_301","Change only the colors of the clothes and of the background: his jersey becomes royal blue, the stripe on his stone helmet becomes royal blue, the dark teal background becomes plain golden yellow. His face, his neck and his helmet stay made of the same dark grey cracked rock, with more deep cracks. Add small glowing orange runes carved on his stone forehead."),
+(305,"wb_da6_305","Change his skin: rough brown grey skin with big black ink shadows under the eyebrows, on the cheeks and on the neck, warts, stubble on the chin. His pig nose becomes brown pink and a bit smaller. His dark red helmet on top of his head becomes bigger, a real football helmet shell, still too small for him. Angrier frown."),
+(243,"wb_dar2_244","Change the colors only: her hair becomes long straight white grey hair, her helmet becomes golden yellow with one red stripe, her jersey becomes golden yellow with a dark red collar, the background becomes plain ochre. Same goblin face, same big ears, same grin with small pointed teeth."),
+(75,74,"Change this character into another very young orc, a rookie of 20 years old: smooth fresh light green skin without any wrinkle or scar, round youthful face, big bright brown eyes full of enthusiasm, a cheeky confident grin with two small short tusks, short messy black hair coming out on his forehead under the helmet, thin neck of a teenager athlete. His helmet is dark teal with one golden yellow stripe. His jersey is dark teal with a cream collar. Plain bright orange background."+GROS),
+],'dar7')
