@@ -222,7 +222,7 @@ function bonusPourNote(poste,cible){const t=NOTE_MARCHE[poste];if(!t)return Math
 const MERCATO_K={joursGM:3,pepGM:[.6,.2],pepInter:.5,legGM:.15};
 const marcheQuotidien=S=>!!(S&&S.reglages&&S.reglages.marcheQuotidien);
 function jourGrandMercato(S){const n=(S.calendrier||[]).length;const j=S.reglages&&+S.reglages.jourGM;return clamp(Number.isInteger(j)&&j>0?j:Math.floor(n/2),1,Math.max(1,n-1))}
-const estGrandMercato=S=>!!(S&&S.multi&&S.phase==='saison'&&!S.fini&&!S.po&&(S.jour||0)===jourGrandMercato(S));
+const estGrandMercato=S=>!!(S&&S.multi&&S.phase==='saison'&&!S.fini&&!S.po&&!jourCoupe(S)&&(S.jour||0)===jourGrandMercato(S)); /* 27/12 : si un tour de coupe tombe là, le grand mercato ouvre juste après, jamais deux fois */
 /* 'grand' | 'inter' | 'quotidien' | null (marché fermé) */
 function fenetreMercato(S){if(S.phase==='inter')return'inter';if(estGrandMercato(S))return'grand';return marcheQuotidien(S)?'quotidien':null}
 function ancreMarche(S){if(S.refMarche)return S.refMarche;const R0=refPostes(S);if(!R0.tous.n)return null;const A={s:S.saison||1},d=S.capLT?ECHELLE_K.ancre:0; /* 19/12 : une ligue neuve (S.capLT) ancre son échelle ECHELLE_K.ancre points sous la moyenne des amis ; une ligue déjà commencée, sur sa moyenne */
@@ -405,7 +405,7 @@ function piloteAuto(S,T){
   Object.assign(g.choix,{consigne:con,tactique:pl.t,pot:false,marque:null,marqueur:null,ordres:{},coupeRot:false,mt:null});
   g.auto=(g.auto||0)+1;
   if(typeof SPE_K!=='undefined'&&SPE_K.on&&g.auto>=SPE_K.auto&&spePendantes(T).length)speAutoClub(S,T,true); /* 21/12 : absent depuis 3 matchs : l'intendant choisit les styles en attente */
-  let t='Journée '+(S.jour+1)+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne '+con+'.';
+  let t=(jourCoupe(S)?'Jour de coupe':'Journée '+(S.jour+1))+' : j\'ai composé l\'équipe et réglé l\'entraînement'+(repos.length?' ('+repos.slice(0,4).join(', ')+' au repos)':'')+', consigne '+con+'.';
   if(PILOTE_K.malin||perm)t+=' Plan : '+nomPlanP(pl.t)+(pl.pourquoi?' ('+pl.pourquoi+').':'.');
   t+=kineBarnabus(S,T,g); /* 15/12 : le kiné de Barnabus est en essai */
   carnetBarnabus(g,t);
@@ -432,11 +432,11 @@ function appliquerOrdres(S,T,o){
   g.auto=0;
   const ids=new Set(T.joueurs.map(p=>p.id));
   if(Array.isArray(o.titulaires)){
-    const tit=[];o.titulaires.filter(id=>ids.has(id)).forEach(id=>{const p=T.joueurs.find(x=>x.id===id);if(p&&tientDans(tit.map(i=>T.joueurs.find(x=>x.id===i)),p))tit.push(id)});
+    const tit=[];o.titulaires.filter(id=>ids.has(id)).forEach(id=>{const p=T.joueurs.find(x=>x.id===id);if(p&&!tit.includes(id)&&(!dispo(p)||tientDans(tit.map(i=>T.joueurs.find(x=>x.id===i)).filter(dispo),p)))tit.push(id)}); /* 27/12 : un titulaire blessé ne prend pas la place d'un valide (avant : le 7e de la liste, valide, était écarté) */
     const banc=Array.isArray(o.banc)?o.banc.filter(id=>ids.has(id)&&!tit.includes(id)):null;
     T.joueurs.forEach(p=>{p.titulaire=tit.includes(p.id);delete p.auBanc;if(banc&&!p.titulaire&&!banc.includes(p.id))p.auBanc=true});
     if(banc){const rang=p=>p.titulaire?-1:(banc.indexOf(p.id)<0?99:banc.indexOf(p.id));
-      T.joueurs=T.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0])}
+      T.joueurs=rangerSelon(T.joueurs,o.ordre)||T.joueurs.map((p,i)=>[p,i]).sort((a,b)=>rang(a[0])-rang(b[0])||a[1]-b[1]).map(x=>x[0])}
     if(Array.isArray(o.reserve)){const R=o.reserve.filter(id=>ids.has(id)&&!tit.includes(id)).slice(0,RESERVE_MAX);T.joueurs.forEach(p=>{if(R.includes(p.id))p.reserve=true;else delete p.reserve})} /* 17/12 : la réserve */
   }else choisirTitulairesSiVide(T);
   rangerReserve(T);
@@ -451,10 +451,15 @@ function appliquerOrdres(S,T,o){
   const pm=prochainMatch(S,T);
   c.marque=(o.marque&&pm&&pm.adv.joueurs.some(p=>p.id===o.marque))?o.marque:null;
   c.marqueur=(o.marqueur&&T.joueurs.some(p=>p.id===o.marqueur))?o.marqueur:null; /* LABO (15/12) : qui le marque */
-  if(['conseil','repos','libre'].includes(o.entrMode))g.entrMode=o.entrMode;
+  if(['conseil','repos','libre','prog'].includes(o.entrMode))g.entrMode=o.entrMode;
+  /* 25/12 : le programme par poste et le protégé (privés, dans la gestion du club) */
+  if(o.entrProg&&typeof o.entrProg==='object'){const q={};POSTE_IDS.forEach(k=>{if(ENTR[o.entrProg[k]])q[k]=o.entrProg[k]});g.entrProg=q}
+  if(o.entrProt===null)delete g.entrProt;else if(o.entrProt&&typeof o.entrProt==='object'&&ENTR[o.entrProt.k]&&o.entrProt.k!=='repos'&&T.joueurs.some(p=>p.id===o.entrProt.id))g.entrProt={id:o.entrProt.id,k:o.entrProt.k};
+  if(g.entrMode==='prog')entrSelonMode(S,T);else entrProteger(S,T); /* 25/12 (ateliers) : le protégé vaut aussi en réglage par joueur et quand Barnabus décide */
   if(o.perm!==undefined)g.permanentes=permPropres(o.perm); /* 18/12 : mes consignes permanentes */ /* l'entraînement en un seul choix */
   c.ordres={};
   if(o.ordres&&typeof o.ordres==='object')Object.entries(o.ordres).forEach(([id,x])=>{if(x&&(x.k==='cible'||x.k==='garde')&&ids.has(+id)&&Number.isInteger(x.id))c.ordres[id]={k:x.k,id:x.id}});
+  uneMission(c); /* 27/12 : une seule mission par joueur (anciens ordres : l'ordre de viser ou de protéger gagne, le marquage va à un joueur libre) */
   c.coupeRot=!!o.coupeRot;
   if(Number.isInteger(o.cap)&&ids.has(o.cap)&&typeof nommerCapitaine==='function'&&(o.cap!==T.brassard||!T.brasChoisi))nommerCapitaine(T,o.cap); /* 21/12 : le capitaine (en tête des titulaires) */
   /* LABO : les gestes du jour de la signature (contrats des Ombres, gadgets de la Nuée, première charge du Bélier) */
@@ -552,7 +557,7 @@ function appliquerAction(S,T,a){
       executerEchange(S,a.cible,donne,po,T);return ok(r.msg)}
   }
   return ko('Action inconnue.');
-  }finally{if(T&&estH(T)&&(!S.fini||S.phase==='inter'))rangerAttente(S,T)} /* 19/12 : aussi à l'intersaison (S.fini y reste vrai) */
+  }finally{rangerMouvements(S); /* 26/12 : un joueur parti n'est plus en vente */ if(T&&estH(T)&&(!S.fini||S.phase==='inter'))rangerAttente(S,T)} /* 19/12 : aussi à l'intersaison (S.fini y reste vrai) */
 }
 
 /* ---------- Échange entre deux amis ---------- */
@@ -574,12 +579,13 @@ function appliquerEchange(S,e,essai){
   if(essai)return null; /* 18/12 : simple vérification (proposition d'échange) */
   courant(S);
   A.joueurs=A.joueurs.filter(p=>!dA.includes(p)).concat(dB);B.joueurs=B.joueurs.filter(p=>!dB.includes(p)).concat(dA);
-  dA.concat(dB).forEach(p=>{p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
+  dA.concat(dB).forEach(p=>{delete p.enVente;delete p.offreV; /* 26/12 : son nouveau club ne l'a pas mis en vente */ p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
   A.or+=poB-poA;B.or+=poA-poB;
   [A,B].forEach(T=>{T.liste=(T.liste||[]).filter(id=>T.joueurs.some(p=>p.id===id));const c=G(S,T).choix;if(c.ordres)c.ordres={};choisirTitulairesSiVide(T)});
   dB.forEach(p=>varierTetes(A,p));dA.forEach(p=>varierTetes(B,p));
   (S.echanges||(S.echanges=[])).push({saison:S.saison,jour:S.jour,de:A.id,vers:B.id,donne:dA.map(p=>p.nom),recoit:dB.map(p=>p.nom),po:poA-poB});
   if(S.echanges.length>30)S.echanges.shift();
+  rangerMouvements(S); /* 26/12 : son annonce quitte le marché */
   return null;
 }
 
@@ -617,7 +623,7 @@ function preparerPrets(S){if(S.phase!=='saison'||S.fini)return;humains(S).forEac
    - les intentions de l'ordinateur, la gestion, la composition et l'entraînement des autres clubs humains sont retirés ;
    - au marché, chacun ne voit que l'estimation de son propre chineur. */
 function vuePour(S,id){
-  const V=JSON.parse(JSON.stringify(S));
+  const V=JSON.parse(JSON.stringify(S));rangerMouvements(V); /* 26/12 : l'écran ne montre jamais l'annonce d'un joueur parti */
   if(typeof migrerMaitrise==='function')migrerMaitrise(V);if(typeof migrerAutomatismes==='function')migrerAutomatismes(V);if(typeof migrerVariantes==='function')migrerVariantes(V);if(typeof migrerNeutre==='function')migrerNeutre(V);if(typeof migrerXpPlan==='function')migrerXpPlan(V);if(typeof migrerPm==='function')migrerPm(V);if(typeof migrerCapitaine==='function')migrerCapitaine(V); /* 21/12 : automatismes (même calcul que le serveur) */ /* 21/12 : une ligue pas encore migrée (simple republication) montre déjà la maîtrise de départ, la même que celle que posera le serveur */
   /* LABO : une note cachée de plus est dévoilée à chaque saison ; les autres restent sur le serveur */
   const cacher=p=>{if(!p)return;if(p.h){const h={};CACHE_IDS.forEach(k=>{if(revele(S,k))h[k]=p.h[k];else if(p.h[k]>=85)p.brume=true});if(Object.keys(h).length)p.h=h;else delete p.h}if(p.mortInfo&&!revele(S,'c'))delete p.mortInfo.rob};
@@ -633,6 +639,7 @@ function vuePour(S,id){
   /* Labo 10/10 (t8, décision de Juju) : les plans de chacun sont visibles APRÈS le match (comme dans l'appli) ; seule la gazette ne nomme pas le plan d'un ami. */
   /* 21/12 : le capitaine. Mon club : le leadership calculé ici avec les notes cachées (p.capL) ; les autres : on ne voit que QUI porte le brassard */
   if(typeof leadership==='function')V.teams.forEach((T,n)=>{const T0=S.teams[n];if(T.id===id&&T0){const P=onzeDe(T0).tit.filter(p=>!p.temp);T.joueurs.forEach(p=>{const q=T0.joueurs.find(x=>x.id===p.id);if(q)p.capL=leadership(T0,q,P.includes(q)?P:P.concat([q]))})}else{delete T.brasVus;delete T.brasPrec;delete T.brasJ;delete T.brasN;T.joueurs.forEach(p=>{delete p.capP;delete p.capL;delete p.capSais})}});
+  V.teams.forEach(T=>{delete T.vus});if(V.coupe&&V.coupe.invites)V.coupe.invites.forEach(T=>{delete T.vus}); /* 27/12 : qui un club vise d'habitude : seul le rapport d'un stratège au moins Bon le dit (g.rapport, dans la vue privée) */
   V.teams.forEach(T=>{if(T.id!==id){delete T.strat;delete T.auto}}); /* 21/12 : les automatismes d'un autre club restent secrets */
   /* 18/12 (étape 4 ergonomie) : le registre des pronostics : à chacun le tableau agrégé de la ligue et les 15 derniers matchs (le détail reste au serveur) */
   {const L=(S.registre||[]);V.registre=typeof registreAgr==='function'?Object.assign(registreAgr(L),{derniers:L.slice(-15).map(e=>({cl:e.cl,a:e.a,s:e.s,j:e.j,v:e.v,n:e.n,d:e.d,r:e.r,sc:e.sc}))}):null}
@@ -644,7 +651,7 @@ function vuePour(S,id){
     T.joueurs.forEach(cacher);
     if(T.humain&&T.id!==id){
       delete T.gest;delete T.infra;delete T.infraTot; /* 18/12 : les comptes du stade restent privés */if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
-      T.joueurs.forEach(p=>{delete p.entr;delete p.titulaire;delete p.auBanc;delete p.gain});
+      T.joueurs.forEach(p=>{delete p.entr;delete p.protege;delete p.titulaire;delete p.auBanc;delete p.gain});
     }
     if(T.id!==id){T.joueurs.forEach(p=>{delete p.pm}) /* 21/12 (E) : ce qu'un joueur d'un autre club connaît des plans reste secret */
     }
@@ -840,6 +847,7 @@ function defiOuvert(S,id){return(S.defis||[]).find(d=>(d.de===id||d.vers===id)&&
 function lancerDefi(S,T,vers,enjeu){
   if(S.phase!=='saison'||S.fini)return'Pas de défi pendant la pause.';if(!ENJEUX[enjeu])return'Enjeu inconnu.';
   if(S.po&&(S.jour||0)>=S.po.debut)return'Pendant la Semaine du Gourdin, l\'honneur se joue sur le terrain.';
+  if(jourCoupe(S))return'Pas de défi d\'honneur un jour de coupe : attendez la prochaine journée de championnat.';
   const pm=prochainMatch(S,T);if(!pm||pm.adv.id!==vers)return'On ne défie que son prochain adversaire.';if(!estH(pm.adv))return'L\'ordinateur ne relève pas les défis : il n\'a pas d\'honneur.';
   if(defiOuvert(S,T.id)||defiOuvert(S,vers))return'Un défi est déjà en cours pour ce match.';
   (S.defis=S.defis||[]).push({de:T.id,vers,enjeu,s:S.saison,j:S.jour||0,etat:'propose'});S.defis=S.defis.slice(-40);return null}
@@ -880,7 +888,7 @@ function tribuneApres(S,out){
     if(L.length&&(L.length===1||L[0][1].n>L[1][1].n)){const T=S.teams[+L[0][0]];palmares(S,T,'Gant de l\'honneur');ligueNews(S,'Le Gant de l\'honneur de la saison '+S.saison+' revient à '+T.court+' : '+L[0][1].n+' défis gagnés.');lignes.push('🥊 Le Gant de l\'honneur de la saison va à '+T.court+' ('+L[0][1].n+' défis d\'honneur gagnés).')}
     S.gants=null}
   /* 4. la journée qu'on vient de jouer devient commentable (on garde de quoi l'afficher sans relire la gazette) */
-  const ms=(out.commune.matchs||[]).map(m=>({dom:m.dom,ext:m.ext,score:(m.score||[0,0]).slice(),dom_:nom(m.dom),ext_:nom(m.ext)}));
+  const ms=(out.commune.matchs||[]).map(m=>({dom:m.dom,ext:m.ext,score:(m.score||[0,0]).slice(),dom_:m.nomDom||nom(m.dom),ext_:m.nomExt||nom(m.ext)}));
   S.dernJ=ms.length?{cle:S.saison+'-'+(out.commune.jour||0)+(out.commune.amical?'a':''),matchs:ms}:null;
   if(lignes.length){Object.keys(out.par||{}).forEach(k=>{const g=out.par[k];if(!g)return;g.rubriques=g.rubriques||{};g.rubriques.tribune=lignes.slice()});out.commune.tribune=lignes.slice()}
   return notifs}

@@ -2,7 +2,7 @@
    Catalogue (8 couleurs × 2 tours × 3), paliers Rodée/Parfaite (40/80, 21/12 18h26 Juju), choix gratuit puis stage tactique payant (prix croissant, maîtrise −5), aucun tirage de plus sans style,
    Lecture sans style intacte, chaque style joue sans erreur (variantes comprises), effets visibles, ordinateur et intendant, geste de ligue, confidentialité. */
 const fs=require('fs');const dir=process.argv[2]||'.';const LIGUE=process.argv[3]||'/mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json';
-const E=new Function(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn{ev:s=>eval(s),setR:f=>{R=f}};')();const ev=E.ev;
+const E=new Function(require('./lever_pauses.js')(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n'))+'\nreturn{ev:s=>eval(s),setR:f=>{R=f}};')();const ev=E.ev;
 let err=0;const ok=(c,m)=>{if(!c){err++;process.stdout.write('  ✗ '+m+'\n')}else if(process.env.V)process.stdout.write('  ✓ '+m+'\n')};
 console.log=()=>{};console.warn=()=>{};const log=t=>process.stdout.write(t+'\n');E.setR(ev('graine')(21));
 const K=ev('SPE_K'),TOURS=ev('SPE_TOURS'),STY=ev('STYLE'),N=ev('SPE_N'),COUL=ev('SPE_COUL'),p2x=ev('pctVersXp'),pend=ev('spePendantes'),spec=ev('specialiser'),maitPct=ev('maitPct');

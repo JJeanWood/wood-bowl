@@ -16,6 +16,7 @@ v(typeof M.happening(S,H[0],{k:'cadeau'})==='string','un second dépôt est refu
 const pub=JSON.stringify(M.vuePour(S,-1)),autre=JSON.stringify(M.vuePour(S,H[1].id).teams[H[0].id]);
 v(!pub.includes('cadeaux')&&!autre.includes('bonStage')&&!autre.includes('cadeaux'),'le paquet est privé : ni la copie publique ni un autre ami ne le voient');
 v((M.vueClub(S,H[0].id).club.gest.cadeaux||[]).length===1,'l\'ami le reçoit dans sa vue de club');
+const autreAvant=JSON.stringify([M.bonStage(S,H[1]),M.G(S,H[1]).cadeaux]); // 27/12 : dans la vraie ligue l'autre a pu déballer le sien
 const T=H[0],g=M.G(S,T),c=g.cadeaux[0];
 v(M.bonStage(S,T)===0,'avant de déballer : pas de bon');
 let r=M.appliquerAction(S,T,{k:'cadeauOuvrir',id:c.id});
@@ -28,5 +29,5 @@ v(r&&!r.erreur&&T.or===0&&M.bonStage(S,T)===0&&p1.stageS===S.saison,'avec le bon
 v(/Bon de stage utilisé/.test(r.msg||r.texte||JSON.stringify(r)),'le compte rendu dit que le bon a servi');
 r=M.appliquerAction(S,T,{k:'stage',v:'f',id:J[1].id});v(r&&r.erreur,'le bon ne sert qu\'une fois : le stage suivant redevient payant (refusé caisse vide)');
 T.or=100;r=M.appliquerAction(S,T,{k:'stage',v:'f',id:J[1].id});v(r&&!r.erreur&&T.or===100-M.STAGES.f.cout,'et se paie normalement ensuite ('+T.or+' po)');
-v(M.bonStage(S,H[1])===0&&(M.G(S,H[1]).cadeaux||[]).some(c=>!c.ouvert),'les autres amis gardent leur paquet fermé');
+v(JSON.stringify([M.bonStage(S,H[1]),M.G(S,H[1]).cadeaux])===autreAvant,'les autres amis gardent leur paquet fermé');
 console.log(ko?'ÉCHEC : '+ko+' problème(s)':'OK : cadeau du commissaire (dépôt à tous, déballage, stage gratuit une fois)');process.exit(ko?1:0);

@@ -14,7 +14,7 @@ function crResume(h,max){let t=crTxt(h);const e=t.match(/Enjeu ?: ?(.+)$/);if(e)
 /* une petite mémoire du courrier (conseil montré la semaine dernière, journée où l'on a vu chaque médaille) : dans la partie en solo, sur l'appareil en ligue */
 function crMem(){if(!S)return{};if(!S.enLigue)return S.crMem||(S.crMem={});try{const k='wb-cr:'+((typeof cleNotL==='function'&&cleNotL())||S.nom);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.__k=k;return o}catch(e){return{}}}
 function crMemOk(o){if(!S||!S.enLigue||!o.__k)return;try{const k=o.__k;delete o.__k;localStorage.setItem(k,JSON.stringify(o));o.__k=k}catch(e){}}
-const crJour=()=>S?(S.saison||1)*100+(S.jour||0):0;
+const crJour=()=>S?(S.saison||1)*100+(S.jour||0)+(jcS()?.5:0):0;
 const CR_DEPECHE=/^(Dépêche|Mercato|Livre d'Or|Prestige|Ambition|La loi|Minuit|Colporteur|Nouveauté|Ennemi juré|Le Casque)$/;
 function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm=S.phase==='saison'?prochainMatch(S,moi):null}catch(e){}
   const add=(k,rub,html,o)=>{if(html)I.push(Object.assign({k,rub,html,action:false,zone:'semaine'},o||{}))};
@@ -44,7 +44,7 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
     const vus=new Set(),cle=t=>crTxt(t).replace(/^Rumeur ?: ?/,'').slice(0,60).toLowerCase(); /* en ligue : une rumeur ne passe qu'une fois */
     P.forEach(x=>{if(x.action){add('nv:'+x.k,x.rub,x.html,{action:true,zone:'decider',ico:x.ico,nv:true,court:String(x.rub||'').toLowerCase()});return}
       const L=/<li[\s>]/.test(x.html)?(x.html.match(/<li[\s\S]*?<\/li>/g)||[]):[x.html];
-      L.forEach((h,i)=>{const c=cle(h);if(!c||vus.has(c))return;if(!nvxOuvert('styles')&&/évolu/.test(c)||!nvxOuvert('variantes')&&/variantes s.ouvrent/.test(c))return; /* une nouveauté pas encore ouverte ne se dévoile pas par la bande */vus.add(c);const com=/commissaire|amende/i.test(crTxt(h)),dep=CR_DEPECHE.test(x.rub||'')||x.k==='vecho';
+      L.forEach((h,i)=>{const c=cle(h);if(!c||vus.has(c))return;if((EVOLUTIONS_EN_PAUSE||!nvxOuvert('styles'))&&/évolu/.test(c)||!nvxOuvert('variantes')&&/variantes s.ouvrent/.test(c))return; /* une nouveauté pas encore ouverte ne se dévoile pas par la bande */vus.add(c);const com=/commissaire|amende/i.test(crTxt(h)),dep=CR_DEPECHE.test(x.rub||'')||x.k==='vecho';
         const hh=h.replace(/^<li[^>]*>|<\/li>$/g,'');add('nv:'+x.k+(L.length>1?':'+i:''),x.rub,hh,{ico:x.ico,nv:true,zone:com||!dep?'semaine':'aussi',court:String(x.rub||'').toLowerCase(),ligne:dep?'':'<b>'+esc(x.rub||'')+'</b> : '+esc(crResume(hh,100)).replace(/&amp;(#?\w+;)/g,'&$1'),det:crTxt(hh).length>crResume(hh,100).length+3})})})}
   /* le conseil de Barnabus : UN seul, le plus utile (le stratège d'abord), pas le même que la semaine dernière ; les autres, repliés, une ligne chacun */
   {let F=[];try{F=feuilleDeMatch(true).filter(x=>!x.startsWith('<li class="alerte')&&!x.startsWith('<li class="calc')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
@@ -99,7 +99,7 @@ function crLigneHTML(x){const e='<span class="cr-emo" aria-hidden="true">'+crEmo
   if(det)return'<details class="cr-row cr-det'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'"><summary>'+e+'<span class="cr-lt">'+lt+'</span><i class="cr-ch" aria-hidden="true">▾</i></summary><div class="cr-corps">'+x.html+'</div></details>';
   return'<div class="cr-row'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+e+'<span class="cr-lt">'+lt+'</span>'+(x.btn?'<span class="cr-bt">'+x.btn+'</span>':'')+'</div>'}
 function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),D=I.filter(x=>x.zone==='decider'),W=I.filter(x=>x.zone==='semaine'),A=I.filter(x=>x.zone==='aussi');
-  const etat=S.phase==='inter'?'Intersaison':'Journée '+((S.jour||0)+1);
+  const etat=S.phase==='inter'?'Intersaison':titreJour();
   const nMed=A.filter(x=>x.med).reduce((s,x)=>s+x.med,0),nRap=A.filter(x=>x.rappel).length,nAu=A.length-A.filter(x=>x.med||x.rappel).length;
   const resA=[nMed?pl(nMed,'médaille'):'',nRap?pl(nRap,'rappel du club','rappels du club'):'',nAu?pl(nAu,'nouvelle','nouvelles'):''].filter(Boolean).join(', ');
   const carte=x=>/^spe:/.test(x.k)?crLigneHTML(x):'<article class="cr-item action" data-k="'+esc(x.k)+'"><p class="cr-rub"><span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>'+esc(x.rub)+'</p><div class="cr-corps">'+x.html+'</div></article>';
@@ -119,11 +119,11 @@ function vueVestiaire(){
   const eff=sous.vestiaire==='equipe'||sous.vestiaire==='entr';if(eff)dernEff=sous.vestiaire;
   let h=eff?barreEffectif():'';
   if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
-  else if((sous.vestiaire==='match'))h+=ligneCourrier()+ongletMatch(); /* 18/12 (ergonomie, étape 3) : le carnet devient une ligne qui ouvre la boîte aux lettres */
+  else if((sous.vestiaire==='match'))h+=(typeof terrainActif==='function'&&(terrainActif()||journeeBlanche(S,moiT()))?'':ligneCourrier())+ongletMatch(); /* 25/12 (le terrain) : la ligne du courrier, mince, est dans le terrain (trLigneCourrier) */ /* 18/12 (ergonomie, étape 3) : le carnet devient une ligne qui ouvre la boîte aux lettres */
   else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1(),F=feuilleDeMatch();h+=carteAujourdhui(F,(F.match(/<li class="alerte/g)||[]).length,(F.match(/<li class="conseil/g)||[]).length)+cj+(cj?'':bulleSimple('match'))+ongletMatch()}
   else if(sous.vestiaire==='equipe')h+=bulleSimple('equipe')+ongletEquipe()+blocCohesion();
   else h+=bulleSimple('entr')+ongletEntr();
-  if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(sous.vestiaire==='match')?0:(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(nA?'<button class="alertes-jouer" data-act="coach" data-v="vite">⚠ '+pl(nA,'point à régler','points à régler')+' · le coach s\'en charge</button>':'')+'<button class="gros jouer-p" data-act="jouer"><span class="j-t">Jouer la journée '+(S.jour+1)+resumePret()+'</span></button></div>'} /* 21/12 (Juju) : le % de victoire n'est QUE dans la barre « Vos chances » */
+  if(!inter&&!(sous.vestiaire==='equipe'&&selJ!==null)){const nA=(sous.vestiaire==='match')?0:(feuilleDeMatch().match(/<li class="alerte/g)||[]).length;h+='<div class="barre-jouer">'+(sous.vestiaire==='match'&&typeof terrainActif==='function'&&terrainActif()?trBoutonReglages():(sous.vestiaire==='match'&&journeeBlanche(S,moiT()))||!nA&&sous.vestiaire==='entr'&&typeof atSurEcran==='function'&&atSurEcran()?'<i class="at-barre" aria-hidden="true"></i>':nA?'<button class="alertes-jouer" data-act="coach" data-v="vite">⚠ '+pl(nA,'point à régler','points à régler')+' · le coach s\'en charge</button>':'')+'<button class="gros jouer-p" data-act="jouer"><span class="j-t">'+(jcS()?(jcS().dans(0)?'Jouer '+nomTourCoupe(jcS().tour)+resumePret():'Passer la journée blanche'):'Jouer la journée '+(S.jour+1)+resumePret())+'</span></button></div>'} /* 21/12 (Juju) : le % de victoire n'est QUE dans la barre « Vos chances » */
   return h;
 }
 

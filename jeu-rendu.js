@@ -68,34 +68,44 @@ function vuePronostic(){
 /* ================= TUTORIEL : visite guidée ================= */
 const TUTO_ALL=[
   {ch:'Le but du jeu',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Bienvenue au club, patron !',texte:"Barnabus Crâne-Fêlé, quarante ans de pilier, trois dents en moins : votre intendant.<br>Le but : finir <b>premier</b>. Vous ne jouez pas les matchs, <b>vous les préparez</b>. Trois choses font gagner : une équipe <b>en forme</b>, de bons <b>ordres</b>, une <b>caisse</b> saine.<br>Suivez ma flèche, deux minutes."},
-  {ch:'Repères',vue:'vestiaire',sous:['vestiaire','match'],cible:'.entete',titre:'Le tableau noir',texte:"Tout en haut, l'essentiel : votre <b>caisse</b> en pièces d'or (po), la <b>journée</b> et votre <b>rang</b>. Le <b>?</b> ouvre le grand livre des règles, à tout moment. Les deux autres boutons font taire la fanfare ou les bruitages, si les voisins se plaignent."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-affiche, .affiche',titre:'L\'affiche de la semaine',texte:"Voilà qui on va cogner cette semaine. À domicile, le public vous donne <b>+5 %</b> (et il lance des choux sur l'arbitre). « Observer cette équipe » montre leurs joueurs. Embauchez un <b>stratège</b> (onglet Club) et il glissera ici son rapport : il devine leur plan et marque ses conseils d'une étoile ★."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.vos-chances',titre:'Ma boule de cristal',texte:"Le jeu <b>rejoue le match 300 fois</b> en cachette : <b style=\"color:#3d7a1f\">vert</b> victoire, <b style=\"color:#9a7a00\">jaune</b> nul, <b style=\"color:#b3261e\">rouge</b> défaite. Changez un ordre : <b>la barre bouge aussitôt</b>."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-cons .seg, .choix .seg',titre:'Ce qu\'on crie au vestiaire',texte:"<b>Prudent</b> : moins de bosses, attaque timide.<br><b>Normal</b> : on joue proprement… presque.<br><b>Brutal</b> : on cogne fort, l'arbitre sort ses cartons. Aucune ne bat les autres : c'est une question de style (les elfes pleurent vite)."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',titre:'Le plan de jeu',texte:"<b>Chaque couleur bat les deux couleurs que pointent ses flèches</b> : +11 % en attaque et en défense. Glissez un disque sur la roue, ou touchez-le. Dans le doute, « Équilibré », au centre, ne trahit jamais."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-roue, .seg.tactiques',n:2,titre:'Les bottes secrètes',texte:"Avec certains titulaires (trois orques, trois nains, deux mastodontes…), une <b>signature</b> devient jouable. Elle se range dans le <b>rond de sa couleur</b> : touchez un rond une fois pour le jouer, une deuxième fois pour ouvrir son éventail et choisir le plan rangé dedans. Les plans neutres (comme la Lecture du jeu) sont au centre. Le petit badge rouge montre les signatures que les titulaires d'en face leur permettent, et dans l'éventail, vous pouvez noter ce que vous pensez qu'ils joueront."},
-  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.feuille',titre:'Pressé ? Laissez faire le vieux',texte:"« <b>Prêt pour le match ?</b> » vérifie tout et s'ouvre tout seul s'il manque quelque chose. Et si vous avez un ragoût sur le feu : <b>Régler comme le coach</b>, et je choisis titulaires, repos et consigne à votre place. Pas parfait, mais jamais idiot."},
+  {ch:'Repères',vue:'vestiaire',sous:['vestiaire','match'],cible:'.entete',titre:'Le tableau noir',texte:"Tout en haut, l'essentiel : votre <b>caisse</b> en pièces d'or (po), la <b>journée</b> et votre <b>rang</b>. L'<b>enveloppe</b>, c'est votre courrier. Le <b>?</b> ouvre le grand livre des règles, à tout moment. La <b>roue dentée</b> ouvre les réglages : c'est là qu'on fait taire la fanfare, si les voisins se plaignent."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-affiche, .affiche',titre:'L\'affiche de la semaine',texte:"Voilà qui on va cogner cette semaine. À domicile, le public vous donne <b>+5 %</b> (et il lance des choux sur l'arbitre). « Observer cette équipe » montre leurs joueurs. Embauchez un <b>stratège</b> (onglet Club) et il glissera ici son rapport : il devine leur plan et marque ses conseils d'une étoile ★.",
+   tr:{cible:'.tr-tete',texte:"Voilà qui on va cogner cette semaine : son nom est en haut du terrain, et ses titulaires probables sont juste dessous. À domicile, le public vous donne <b>+5 %</b> (et il lance des choux sur l'arbitre). Touchez le nom pour tout savoir avant le match. Embauchez un <b>stratège</b> (onglet Club) et vous lirez ici le plan qu'il attend d'eux."}},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.vos-chances',tr:{cible:'.tr-ch'},titre:'Ma boule de cristal',texte:"Le jeu <b>rejoue le match 300 fois</b> en cachette : <b style=\"color:#3d7a1f\">vert</b> victoire, <b style=\"color:#9a7a00\">jaune</b> nul, <b style=\"color:#b3261e\">rouge</b> défaite. Changez un ordre : <b>la barre bouge aussitôt</b>."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.m-cons .seg, .choix .seg',tr:{cible:'.tr-cons .seg'},titre:'Ce qu\'on crie au vestiaire',texte:"<b>Prudent</b> : moins de bosses, attaque timide.<br><b>Normal</b> : on joue proprement… presque.<br><b>Brutal</b> : on cogne fort, l'arbitre sort ses cartons. Aucune ne bat les autres : c'est une question de style (les elfes pleurent vite)."},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.orbites, .m-roue, .seg.tactiques',titre:'Le plan de jeu',texte:PLATEAU_ORBITES?"Votre plan est au centre. <b>Il bat les deux plans du cercle vert, et craint les deux du cercle rouge.</b> Touchez un autre plan pour le choisir. Dans le doute, « Équilibré » ne trahit jamais.":"<b>Chaque couleur bat les deux couleurs que pointent ses flèches</b> : +11 % en attaque et en défense. Glissez un disque sur la roue, ou touchez-le. Dans le doute, « Équilibré », au centre, ne trahit jamais.",
+   tr:{fen:'plan',cible:'.tr-fen-plan .orbites',texte:"Le médaillon, au milieu du terrain, ouvre cette fenêtre. Votre plan est au centre. <b>Il bat les deux plans du cercle vert, et craint les deux du cercle rouge.</b> Touchez un autre plan pour le choisir. Dans le doute, « Équilibré » ne trahit jamais."}},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.orbites, .m-roue, .seg.tactiques',n:2,titre:'Les bottes secrètes',texte:PLATEAU_ORBITES?"Avec certains titulaires (deux orques, deux nains, deux mastodontes…), une <b>variante</b> de votre plan devient jouable. Touchez le <b>plan du centre</b> : sa famille s'ouvre juste dessous, avec ce qu'il manque à celles qui ne sont pas encore jouables.":"Avec certains titulaires (trois orques, trois nains, deux mastodontes…), une <b>signature</b> devient jouable. Elle se range dans le <b>rond de sa couleur</b> : touchez un rond une fois pour le jouer, une deuxième fois pour ouvrir son éventail et choisir le plan rangé dedans. Les plans neutres (comme la Lecture du jeu) sont au centre. Le petit badge rouge montre les signatures que les titulaires d'en face leur permettent, et dans l'éventail, vous pouvez noter ce que vous pensez qu'ils joueront.",
+   tr:{fen:'plan',cible:'.tr-fen-plan .orbites'}},
+  {ch:'Clé n° 2 : les ordres',vue:'vestiaire',sous:['vestiaire','match'],cible:'.feuille',titre:'Pressé ? Laissez faire le vieux',texte:"« <b>Prêt pour le match ?</b> » vérifie tout et s'ouvre tout seul s'il manque quelque chose. Et si vous avez un ragoût sur le feu : <b>Régler comme le coach</b>, et je choisis titulaires, repos et consigne à votre place. Pas parfait, mais jamais idiot.",
+   tr:{cible:'.tr-regl',titre:'Les réglages, et le vieux',texte:"Le bouton « <b>Réglages</b> » range ce qui est plus fin : ce qu'on change à la pause, et d'autres réglages qui arriveront avec le métier. On peut très bien s'en passer. Et si vous avez un ragoût sur le feu : tout en bas de cette fenêtre, « <b>Tout régler comme le coach</b> », et je choisis titulaires, repos et consigne à votre place. Pas parfait, mais jamais idiot."}},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste',titre:'Six sur le terrain',texte:"Six joueurs jouent. Le classique : <b>3 cogneurs, 2 coureurs, 1 passeur</b> (ou un pilier à la place d'un cogneur). Sans cogneur, coureur ou passeur : −8 à −10 %.<br>Pastilles <b>dorées</b> : ils s'entendent. <b>Rouges</b> : ils se détestent. « Compo du coach » fait un choix sûr."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste .rj',titre:'Lire un joueur',texte:"Chaque poste a sa note qui compte :<ul><li><b>Cogneur</b> : la force, pour défendre et cogner ;</li><li><b>Coureur</b> : la vitesse, pour marquer ;</li><li><b>Passeur</b> : l'adresse, pour attaquer et passer ;</li><li><b>Pilier</b> : la force. Facultatif, mais il garde le ballon, protège tous ses coéquipiers, les fatigue moins et ouvre la route à vos coureurs.</li>"+(TROISQ_EN_PAUSE?"":"<li><b>Trois-quarts</b> : toutes ses notes comptent autant. Bouche-trou de luxe : il joue le poste qui manque, presque aussi bien qu'un spécialiste, mais ne compte pour aucune combinaison de postes des signatures.</li>")+"</ul>Touchez le portrait pour la carte complète, et une pastille pour son explication."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','equipe'],cible:'.compo-liste .rj-puces',n:2,titre:'Les petites pastilles',texte:"Sous chaque nom, ce qui rend le gaillard unique : son <b>âge</b>, son <b>caractère</b>, le <b>talent de son peuple</b> (🗡 l'assassinat des elfes noirs, 💣 les pétards des gobelins…), un <b>pouvoir de légende</b> en doré, ses <b>cartons</b>, ou combien de matchs il passera à l'infirmerie. Touchez une pastille, elle s'explique."},
-  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','entr'],cible:'.e-liste',titre:'La forme, le piège n° 1',texte:"Le piège n° 1 : la forme <b>multiplie tout</b> (à 40, un joueur perd 12 % et casse plus vite). Chaque semaine : <b>repos</b> ou une <b>note à travailler</b>. Le mode « Conseillé » alterne pour vous."},
+  {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','entr'],cible:'.e-liste',titre:'La forme, le piège n° 1',texte:"Le piège n° 1 : la forme <b>multiplie tout</b> (à 40, un joueur perd 12 % et casse plus vite). Chaque semaine : <b>repos</b> ou une <b>note à travailler</b>. Le mode « Conseillé » alterne pour vous.",
+   at:{cible:'.ateliers, .e-liste',titre:'Les ateliers',texte:"Entre deux matchs, on s'entraîne. "+(typeof ATELIERS_CARTES!=='undefined'&&ATELIERS_CARTES?"Chaque joueur a sa carte : glissez-la vers <b>la salle</b> (force), <b>la piste</b> (vitesse), <b>les cibles</b> (adresse) ou <b>l'atelier</b> (spécialité). Sur la carte, ses quatre notes : celle en plein est celle qu'il travaille, et le chiffre du coin dit ce qu'il devrait gagner. ":"Chaque joueur a son jeton : glissez-le vers <b>la salle</b> (force), <b>la piste</b> (vitesse), <b>les cibles</b> (adresse) ou <b>l'atelier</b> (spécialité). Sous son nom : la note qu'il travaille, et ce qu'il devrait gagner. ")+"<b>La taverne</b>, c'est le repos, et le piège n° 1, c'est la forme : elle <b>multiplie tout</b> (à 40, un joueur perd 12 % et casse plus vite). « Barnabus range tout » s'en occupe pour vous."}},
   {ch:'Jouer',vue:'vestiaire',sous:['vestiaire','match'],cible:'.barre-jouer',titre:'Coup d\'envoi !',texte:"Tout est prêt ? Appuyez ici. Huit temps forts, un peu de chance, puis la gazette vous dit <b>ce qui a fait basculer le match</b>."},
   {ch:'Après le match',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="gazette"]',titre:'L\'Écho du Gourdin',texte:"Le journal du coin. Il raconte chaque journée, avec plus ou moins de bonne foi. Il se <b>feuillette</b> : rubriques en haut, flèches en bas, ou glissez le doigt. La page « L'analyse » dit <b>pourquoi</b> vous avez gagné ou perdu : c'est là qu'on apprend le métier."},
   {ch:'Clé n° 1 : l\'équipe',vue:'vestiaire',sous:['vestiaire','match'],cible:'nav.onglets button[data-v="effectif"]',titre:'Le marché',texte:"Onglet <b>Effectif</b>, puis <b>Recruter</b>. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité). Fauché ? Les <b>jeunes du pays</b> ne coûtent rien et poussent vite, comme la mauvaise herbe."},
-  {ch:'Coups bas',vue:'vestiaire',sous:['vestiaire','match'],cible:null,n:4,titre:'Les coups bas',texte:"Entre nous… Dans « <b>Ordres aux joueurs</b> », vos cogneurs peuvent <b>viser</b> un adversaire ou <b>protéger</b> un copain. Et depuis la fiche d'un adversaire, on peut <b>mettre sa tête à prix</b> (10 à 30 po) : trois journées durant, tous les cogneurs du championnat lui courent après. Prudence : certaines légendes se vengent."},
-  {ch:'Clé n° 3 : le club',vue:'club',sous:['club','finances'],cible:'.caisse',n:3,titre:'La caisse',texte:"Salaires et encadrement se paient <b>à chaque match</b> ; billetterie, télé et sponsor remplissent. Dans le rouge, les huissiers bloquent les achats.<br>Ici : signez un <b>sponsor</b>, embauchez un <b>stratège</b>, un <b>préparateur</b> ou un <b>chineur</b>."},
-  {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Votre semaine, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les fatigués.</li><li><b>Équipe</b> : six titulaires en forme.</li><li><b>Ordres</b> : consigne et plan, l'œil sur la boule de cristal.</li><li><b>Améliorer</b> : essayez les meilleurs leviers.</li><li><b>Jouez</b>, puis lisez la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>. Allez, patron : au boulot, et pas de quartier !"},
+  {ch:'Coups bas',vue:'vestiaire',sous:['vestiaire','match'],cible:null,n:4,titre:'Les coups bas',texte:"Entre nous… Dans « <b>Ordres aux joueurs</b> », vos cogneurs peuvent <b>viser</b> un adversaire ou <b>protéger</b> un copain. Et depuis la fiche d'un adversaire, on peut <b>mettre sa tête à prix</b> (10 à 30 po) : trois journées durant, tous les cogneurs du championnat lui courent après. Prudence : certaines légendes se vengent.",
+   tr:{texte:"Entre nous… Touchez un adversaire sur le terrain pour le noter comme dangereux. Les boutons de la ligne du milieu tracent des flèches : un cogneur peut <b>viser</b> un adversaire ou <b>protéger</b> un copain, et n'importe lequel de vos titulaires peut <b>marquer</b> quelqu'un d'en face. Une seule mission par joueur ! Et depuis la fiche d'un adversaire, on peut <b>mettre sa tête à prix</b> (10 à 30 po) : trois journées durant, tous les cogneurs du championnat lui courent après. Prudence : certaines légendes se vengent."}},
+  {ch:'Clé n° 3 : le club',vue:'club',sous:['club','caisse'],cible:'.caisse-g, .caisse',n:3,titre:'La caisse',texte:"Salaires et encadrement se paient <b>à chaque match</b> ; billetterie, télé et sponsor remplissent. Dans le rouge, les huissiers bloquent les achats.<br>Ici, on signe un <b>sponsor</b>. Juste à côté, dans « Encadrement », on embauche un <b>stratège</b>, un <b>préparateur</b> ou un <b>chineur</b>."},
+  {ch:'Votre routine',vue:'vestiaire',sous:['vestiaire','match'],cible:null,titre:'Votre semaine, en cinq gestes',texte:"<ol><li><b>Entraînement</b> : reposez les fatigués.</li><li><b>Équipe</b> : six titulaires en forme.</li><li><b>Match</b> : le plan et la consigne, l'œil sur la boule de cristal.</li><li><b>Améliorer</b> : touchez « Vos chances », j'y range les meilleurs réglages.</li><li><b>Jouez</b>, puis lisez la gazette.</li></ol>Toutes les règles sont dans le <b>?</b>. Allez, patron : au boulot, et pas de quartier !"},
 ];
 /* le texte d'une étape, ajusté à la partie (nombre de journées ; en ligue, le marché se fait aux enchères) */
 function texteTuto(t){let x=t.texte;const nJ=S&&S.calendrier&&S.calendrier.length;if(nJ)x=x.replace('au bout des 10 journées','au bout des '+nJ+' journées');
   if(S&&S.enLigue&&t.cible&&String(t.cible).includes('marche'))x="Pour recruter, en ligue : des <b>enchères secrètes</b>. Personne ne voit vos mises ; à la clôture, le plus offrant emporte le joueur et paie la deuxième offre + 1 po. Les notes sont estimées par votre <b>chineur</b> : sans lui, elles sont floues. Les pastilles disent si la recrue <b>s'entendra avec la bande</b> (alliance) ou pas (rivalité).";
   return x}
-const tutoListe=()=>TUTO_ALL.filter(t=>!t.n||decouv()>=t.n);
+const tutoListe=()=>TUTO_ALL.filter(t=>!t.n||decouv()>=t.n).map(t=>t.tr&&typeof MATCH_TERRAIN!=='undefined'&&MATCH_TERRAIN?Object.assign({},t,t.tr):t.at&&typeof ENTR_ATELIERS!=='undefined'&&ENTR_ATELIERS?Object.assign({},t,t.at):t);
 let tuto=-1,feuilleOuverte=false;
 function tutoAller(i){
-  tuto=i;if(i<0||i>=tutoListe().length){tuto=-1;try{localStorage.setItem('woodbowl-tuto','vu')}catch(e){}rendre();return}
-  const t=tutoListe()[i];vue=t.vue;if(t.sous)sous[t.sous[0]]=t.sous[1];fiche=null;clubVu=null;offre=null;guide=false;rendre();
+  tuto=i;if(i<0||i>=tutoListe().length){tuto=-1;try{localStorage.setItem('woodbowl-tuto','vu')}catch(e){}tutoFen(null);rendre();return}
+  const t=tutoListe()[i];vue=t.vue;if(t.sous)sous[t.sous[0]]=t.sous[1];fiche=null;clubVu=null;offre=null;guide=false;tutoFen(t);rendre();
 }
+/* 25/12 : sur le terrain, le plan vit dans une fenêtre ; la visite l'ouvre pour l'étape qui le montre, et referme tout en partant (rien ne reste ouvert après elle) */
+function tutoFen(t){if(typeof MATCH_TERRAIN==='undefined'||!MATCH_TERRAIN||typeof mUI==='undefined')return;
+  try{tUI.adv=null;mUI.aff=false;if(typeof courrierVu!=='undefined')courrierVu=false;prono=false;if(typeof mcSel!=='undefined')mcSel=null;if(typeof atSel!=='undefined')atSel=null;if(typeof entrProtChoix!=='undefined')entrProtChoix=false}catch(e){}
+  const v=t&&t.fen?t.fen:null;if(v||TR_FEN.includes(mUI.etape)){mUI.etape=v;mUI.plan=v==='plan';mUI.adv=false;if(v)mUI.orbV=false}}
 /* 23/12 (Juju) : `suivre` = l'écran vient de défiler ; on replace le cadre, la flèche et la bulle sur la cible SANS redéfiler (sinon le cadre restait figé au milieu de l'écran) */
 function tutoPlacer(suivre){
   const t=tutoListe()[tuto];if(!t)return;const bx=document.querySelector('.tuto-bulle'),hl=document.querySelector('.tuto-halo'),fl=document.querySelector('.tuto-fleche');if(!bx)return;
@@ -105,6 +115,7 @@ function tutoPlacer(suivre){
     const besoin=bx.offsetHeight+74;if(!suivre&&r.top<besoin&&innerHeight-r.bottom<besoin){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}
     /* cible plus haute que la place disponible : on n'en éclaire que le haut */
     {const maxH=innerHeight-besoin-90;if(r.height>maxH){if(!suivre&&(r.top<70||r.top>innerHeight/2)){window.scrollBy(0,r.top-70);r=el.getBoundingClientRect()}r={left:r.left,width:r.width,top:r.top,height:maxH,bottom:r.top+maxH}}}
+    hl.style.transition=bx.style.transition=suivre?'none':'';if(fl)fl.style.transition=suivre?'none':''; /* 25/12 : en suivant un défilement, le cadre colle à sa cible (sa glissade d'un quart de seconde le laissait en retard de quelques pixels) */
     Object.assign(hl.style,{display:'block',left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'});
     const bas=innerHeight-r.bottom>=r.top;bx.style.top=bas?Math.min(innerHeight-bx.offsetHeight-12,r.bottom+62)+'px':Math.max(12,r.top-bx.offsetHeight-62)+'px';
     /* la flèche : entre la bulle et la cible, elle pointe vers la cible et fait des allers-retours */
@@ -212,12 +223,13 @@ function rendre0(){cacherBulle();try{poserTheme()}catch(e){} /* 24/12 : l'appare
   if(EL)v=LigueSolo.bandeau()+LigueSolo.habiller(v);
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
   if(vue==='marche'){dernEff='marche';v=barreEffectif()+v}
-  $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div>'+navOnglets()
+  $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div>'+navOnglets()+(typeof vueTerrainFen==='function'?vueTerrainFen():'')
     +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+vueIntro()+vueCadeau()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
   tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
   if(S&&S.guide)requestAnimationFrame(guidePlacer);
+  if(S&&S.intro!=null)introTaper();
   const sel=document.querySelector('.sommaire [aria-selected="true"]');if(sel){const so=sel.parentNode;so.scrollLeft=sel.offsetLeft-so.clientWidth/2+sel.offsetWidth/2}
 }
 const AMB={vestiaire:'vestiaire',marche:'club',gazette:'gazette',ligue:'club',legendes:'gazette',club:'club'};
@@ -236,7 +248,7 @@ function lancerJournee(){
   if(S.saison===1&&!(S.jour||0))try{localStorage.setItem('wb-mission','ok')}catch(e){}
   completerEquipe(moiT()); /* LABO 10/10 (t2) : les remplaçants que le moteur aurait fait entrer deviennent titulaires (annoncé avant, dans le carnet et sous « Jouer ») */
   entAvant=avMatch&&avMatch.ent;const g=jouerJournee(S);try{trancherDefiH(S.gazettes[S.gazettes.length-1])}catch(e){}try{noterRevoir()}catch(e){}vue='gazette';numero=-1;pageG=0;tombe=true;
-  if(S.guide&&S.guide.e<=2){S.guide.e=3;const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.pourquoi)pageG=1}window.scrollTo(0,0);Son.ambiance('gazette');
+  if(S.guide){guideAJour();if(S.guide.e<GUIDE_FIN){S.guide.e=GUIDE_FIN;delete S.guide.pl;const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.pourquoi)pageG=1}}window.scrollTo(0,0);Son.ambiance('gazette');
   decouvertes=((moiT().strat||{}).carnet||[]).filter(k=>!carnetAvant.includes(k));apresMatch(avMatch);try{declicsNotions()}catch(e){}
   {const gz=S.gazettes[S.gazettes.length-1];if(gz&&gz.final){const E=etapesCeremonie(gz.final);if(E.length)ceremonie={E,i:0,s:gz.saison||S.saison}}}
   verifierMedailles();
@@ -254,7 +266,7 @@ let suite=[],suiteJouee=null;
 const PALIERS_M=[10,25,50,100,150,200,300],PALIERS_B=[1,10,25,50,100,150];
 const nomPalierM=n=>n+'e match',nomPalierB=n=>n===1?'premier but':n+'e but';
 function instantane(){try{const T=moiT();if(!T)return null;const N={},X={};Object.keys(TACTIQUES).forEach(k=>{N[k]=palierDe(T,k);X[k]=((T.strat||{}).xp||{})[k]||0});
-  return{ent:{or:T.or,rang:rangDe(S,0),jour:S.jour||0,po:!!(S.po&&S.jour>=S.po.debut),phase:S.phase},N,X,J:T.joueurs.filter(p=>!p.temp&&!p.mort).map(p=>({id:p.id,f:p.f,v:p.v,t:p.t,sp:p.sp||0,np:notePoste(p),m:p.matchs||0,b:p.buts||0}))}}catch(e){return null}}
+  return{ent:{or:T.or,rang:rangDe(S,0),coupe:!!jcS(),jour:S.jour||0,po:!!(S.po&&S.jour>=S.po.debut),phase:S.phase},N,X,J:T.joueurs.filter(p=>!p.temp&&!p.mort).map(p=>({id:p.id,f:p.f,v:p.v,t:p.t,sp:p.sp||0,np:notePoste(p),m:p.matchs||0,b:p.buts||0}))}}catch(e){return null}}
 function apresMatch(av){try{if(!av)return;const T=moiT();if(!T)return;
   Object.keys(av.N).forEach(k=>{const n=palierDe(T,k);if(n>av.N[k]&&connaitTac(T,k))suite.push({t:'niveau',k,n})});
   if(av.X)Object.keys(av.X).forEach(k=>{const x=((T.strat||{}).xp||{})[k]||0;if(x>av.X[k]&&palierDe(T,k)===av.N[k]&&connaitTac(T,k)&&palierDe(T,k)<3&&k!=='equilibre')suite.push({t:'xp',k,a:av.X[k]})}); /* LABO (15/12) : la barre d'expérience qui avance */
@@ -292,7 +304,7 @@ function vueRetour(){
     +meds.map(m=>'<div class="rp-l med"><span class="rp-ico">🏅</span><span><small>Médaille de manager</small><b>'+esc(m[1])+'</b><i>'+esc(m[2])+'</i></span></div>').join('')+'</div>';
   if(xp.length&&main.t!=='xp'||xp.length>1)r+=xp.filter(x=>x!==main).map(x=>'<div class="rp-xp"><small>Votre plan progresse</small><b>'+(SCHEMAS[x.k]?embleme(x.k,22)+' ':'')+esc(TACTIQUES[x.k].nom)+'</b>'+barreXP(T,x.k,{a:x.a})+'</div>').join('');
   if(bil)r+='<h3 class="rp-h">Ils ont progressé</h3>'+listeBilan(bil);
-  const bout='<div class="actions"><button class="gros" data-act="suiteOk">Au boulot !</button></div>';
+  const bout='<div class="actions"><button class="gros" data-act="suiteOk">Lire la gazette ›</button></div>';
   const voile=(c,st)=>'<div class="voile haut suite-voile'+(fixe?' fixe':'')+(c==='decouv'?' decouv-voile':'')+'"'+(st?' style="'+st+'"':'')+'>';
   if(main.t==='decouv'){const k=dk,sc=SCHEMAS[k],e=ETATS_SECRETS[k];
     const nom=esc((sc||e).nom),lettres=[...(sc||e).nom].map((c,i)=>'<span style="--i:'+i+'">'+(c===' '?'&nbsp;':esc(c))+'</span>').join('');
@@ -377,14 +389,14 @@ function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;co
     +(der&&!but&&der.bl&&der.v?'<div class="direct-civiere'+(der.vNous?' nous':'')+(der.bl>1?' mort':'')+'" aria-live="polite"><small>'+(der.bl>1?'Drame sur le terrain':'Civière !')+'</small><b>'+esc(der.v)+'</b></div>':'')
     +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+(der.decisif?' decisif':'')+'" aria-live="polite"><b>'+(der.decisif?(der.nous?'LE BUT DE LA VICTOIRE !':'Le but qui fait mal'):der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
     +'<div class="direct-fil">'+(vus.length?'':'<p class="note">Coup d\'envoi…</p>')+vus.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+(d.fini?'<p class="sifflet">Coup de sifflet final !</p>':'')+'</div>'
-    +(d.fini&&d.tq?tournantHTML(d.tq):'')+'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?'Lire la gazette':'Passer au résultat')+'</button></div></div></div>'}
+    +(d.fini&&d.tq?tournantHTML(d.tq):'')+'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?((typeof suite!=='undefined'&&suite.length)||decouvertes.length?'Voir le bilan du match ›':'Lire la gazette ›'):'Passer au résultat')+'</button></div></div></div>'}
 
 /* ===== LABO (15/12) : prise en main ===== */
 /* les gestes déjà faits sur cet appareil (pour ne proposer que ce qu'on n'a pas encore appris) */
 function gestesAppris(){try{return new Set(JSON.parse(localStorage.getItem('wb-appris')||'[]'))}catch(e){return new Set()}}
-function noterGeste(a,v){try{const G=gestesAppris(),k=a==='vue'||a==='sous'||a==='vue-club'?a+':'+v:a;if(G.has(k))return;G.add(k);localStorage.setItem('wb-appris',JSON.stringify([...G].slice(-120)))}catch(e){}
-  /* le premier match guidé avance au fil des gestes */
-  if(S&&S.guide){if(S.guide.e===0&&(a==='roueC'||a==='tactique'))S.guide.e=1;else if(S.guide.e===1&&a==='consigne')S.guide.e=2}}
+function noterGeste(a,v,z){try{if(S&&S.guide)guideGeste(a,v,z)}catch(e){} /* 25/12 : AVANT le reste (un geste déjà appris sur cet appareil quittait la fonction sans faire avancer le guide) */
+  try{const G=gestesAppris(),k=a==='vue'||a==='sous'||a==='vue-club'?a+':'+v:a;if(G.has(k))return;G.add(k);localStorage.setItem('wb-appris',JSON.stringify([...G].slice(-120)))}catch(e){}
+}
 const conseilsBarnabus2=()=>{try{return localStorage.getItem('wb-conseils')!=='non'}catch(e){return true}};
 /* la barre d'expérience d'un plan : elle se remplit avec les matchs joués, trois crans, et le nom du palier atteint (sans compter les matchs) */
 function barreXP(T,k,anim){const m=maitPct(T,k),n=palierDe(T,k),pct=Math.max(2,Math.min(100,m)); /* 21/12 (lisibilité) : la même jauge 0-100 partout, crans aux paliers (Rodée, Maîtrisée, Parfaite), sans chiffre */
@@ -392,40 +404,98 @@ function barreXP(T,k,anim){const m=maitPct(T,k),n=palierDe(T,k),pct=Math.max(2,M
   return'<div class="xp"><span class="xp-l">'+MAIT_NOMS[n]+'</span><div class="xp-b" style="--c:'+(SCHEMAS[k]?SCHEMAS[k].couleur:coulHex(k))+'"><i style="width:'+pct+'%'+(a!==null?';--a:'+a+'%;--b:'+pct+'%':'')+'"'+(a!==null?' class="monte"':'')+'></i>'+PALIERS_MAIT.map(x=>'<em style="left:'+x+'%"></em>').join('')+'</div></div>'}
 /* la découverte progressive en ligue (réglage de la ligue, première saison) : une nouveauté par journée */
 const DEC_L=[{j:0,k:'base',titre:'Équipe et consigne',t:'Six titulaires et une consigne : c\'est tout ce qu\'il faut pour ce premier match.'},
-  {j:1,k:'entr',titre:'L\'entraînement',t:'L\'entraînement arrive : « Conseillé » s\'occupe de tout, « Au cas par cas » si vous voulez choisir.',b:'vestiaire:entr'},
+  {j:1,k:'entr',titre:'L\'entraînement',t:'L\'entraînement arrive : « Barnabus range tout » s\'occupe de tout ; glissez un joueur vers un atelier si vous voulez choisir.',b:'vestiaire:entr'},
   {j:2,k:'marche',titre:'Le marché',t:'Le marché ouvre : un joueur qui comble un manque change tout.',b:'marche'},
   {j:3,k:'staff',titre:'L\'encadrement',t:'L\'encadrement arrive : un chineur, un préparateur ou un stratège change une saison.',b:'club:staff'},
-  {j:4,k:'sig',titre:'Les signatures',t:'Certaines compositions débloquent un plan spécial : il apparaît dans la roue avec son emblème.',b:'vestiaire:match'}];
+  {j:4,k:'sig',titre:'Les signatures',t:'Certaines compositions débloquent un plan spécial : il apparaît sur le plan de jeu avec son emblème.',b:'vestiaire:match'}];
 function decLigue(){return (!!S)&&!!S.enLigue&&!!(S.reglages&&S.reglages.decouverte)&&(S.saison||1)===1&&(S.jour||0)<5}
 function ouvertL(k){const p=DEC_L.find(x=>x.k===k);return!p||!decLigue()||(S.jour||0)>=p.j}
 const nouveauL=k=>{const p=DEC_L.find(x=>x.k===k);return!!p&&decLigue()&&(S.jour||0)===p.j&&p.j>0};
 /* 23/12 (Juju) : LA BIENVENUE du solo. Avant le premier geste technique, quatre cartes courtes : ce qu'est le jeu, le but, une journée, ce qu'on fait entre les matchs.
    S.intro = numéro de la carte (posé à la fondation du club quand le premier match guidé est choisi) ; absent = rien. Le premier match guidé attend la fin. */
+/* 25/12 (Juju) : la bienvenue racontée par Barnabus, au centre, une bulle à la fois, écrite au fil de sa voix (comme le professeur au début d'un jeu d'aventure).
+   Pas de titres, pas de listes, des phrases complètes. Texte brut (il est tapé lettre à lettre). */
 function introCartes(){const nJ=(S&&S.calendrier&&S.calendrier.length)||14,d=(S&&S.div)||4,D=typeof DIVS!=='undefined'?DIVS:{},ici=(D[d]||{}).nom||'votre championnat',haut=(D[1]||{}).nom||'la première division';
   const etapes=S&&S.decouverte&&(S.saison||1)===1;
-  return[
-    {ch:'Le jeu',titre:'Bienvenue au club, patron !',texte:"Wood Bowl est un <b>jeu de manager</b> : vous dirigez un club de joyeuses brutes, dans un championnat où l'on court, on passe et on cogne.<br><br>Vous ne jouez pas les matchs : <b>vous les préparez</b>, puis vous regardez ce que ça donne.<br><br>Moi, c'est Barnabus, votre intendant. Une minute, et vous saurez tout."},
-    {ch:'Le but',titre:'Monter jusqu\'au sommet',texte:"Vous démarrez tout en bas, en <b>"+esc(ici)+"</b>."+(d>1?" Tout en haut : <b>"+esc(haut)+"</b>.":"")+"<br><br>Une saison compte <b>"+nJ+" matchs</b>, un par journée. "+(d>1?"Finissez dans les <b>deux premiers</b> et le club monte d'une division.":"Finissez <b>premier</b> : c'est le titre.")+"<br><br>Et d'une saison à l'autre, votre équipe grandit, vieillit et se renouvelle."},
-    {ch:'Une journée',titre:'Chaque journée, quatre gestes',texte:"<ol><li><b>L'équipe</b> : six titulaires, de préférence en forme.</li><li><b>Le plan de jeu</b> : une couleur à choisir. Chaque couleur en bat deux autres.</li><li><b>Le coup d'envoi</b> : le match se joue tout seul.</li><li><b>La gazette</b> : elle raconte le match et vous dit <b>pourquoi</b> vous avez gagné ou perdu.</li></ol>Pressé ? Je règle tout à votre place : il ne reste qu'à lancer le match."},
-    {ch:'Entre les matchs',titre:'Et autour du terrain',texte:"<ul><li><b>Recruter</b> : le marché, pour combler un manque.</li><li><b>Entraîner</b> : faire progresser un joueur, ou le reposer.</li><li><b>Faire grandir le club</b> : la caisse paie les salaires, l'encadrement et le stade.</li></ul>"+(etapes?"Inutile de tout retenir : <b>chaque nouveauté arrive à son heure</b>, et je vous préviens.":"Inutile de tout retenir : le <b>?</b>, tout en haut, explique chaque écran.")+"<br><br>Allez : votre premier match, en <b>trois gestes</b>."}]}
+  return["Ah, vous voilà, patron ! Moi, c'est Barnabus Crâne-Fêlé, ancien pilier du club et aujourd'hui votre intendant.",
+    "Wood Bowl est un jeu de manager : vous dirigez un club de joyeuses brutes, dans un championnat où l'on court, où l'on passe et où l'on cogne.",
+    "Vous ne jouez pas les matchs vous-même. Vous les préparez, puis vous regardez ce que cela donne.",
+    d>1?"Nous démarrons tout en bas, en "+ici+". Chaque saison, les deux premiers montent d'une division, et tout en haut il y a "+haut+".":"Nous jouons en "+ici+", et il n'y a rien au-dessus : cette saison, nous visons le titre.",
+    "Allez, assez parlé. Votre premier match vous attend, et je vous explique tout en chemin."]}
+let introTape={i:-1,n:0,t:null},introVu=false; /* introVu : Barnabus est déjà entré en scène (son arrivée ne se rejoue pas à chaque rendu) */
+function introCalme(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function introEnCours(){const i=S&&S.intro!=null?S.intro|0:-1;return i>=0&&introTape.i===i&&introTape.n<(introCartes()[i]||'').length}
+function introFinir(){const i=S.intro|0;clearInterval(introTape.t);introTape={i,n:(introCartes()[i]||'').length,t:null}}
 function vueIntro(){if(!S||S.intro==null||S.enLigue||direct||ceremonie)return'';const L=introCartes(),i=Math.max(0,Math.min(L.length-1,S.intro|0)),t=L[i];
-  return'<div class="intro-voile"></div><div class="tuto-bulle intro-carte" role="dialog" aria-label="Bienvenue"><div class="tuto-qui'+(i===0?' grand':'')+'"><img src="img/guide_barnabus'+(i===0?'_grand':'')+'.jpg" alt="" width="56" height="56"><div><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div></div><div class="tuto-etape"><span>'+esc(t.ch)+'</span><span>'+(i+1)+' / '+L.length+'</span></div><div class="tuto-prog"><i style="width:'+Math.round((i+1)/L.length*100)+'%"></i></div><h3>'+esc(t.titre)+'</h3><div class="tuto-texte">'+t.texte+'</div>'
-    +'<div class="tuto-btns">'+(i<L.length-1?'<button class="discret" data-act="intro" data-v="fin">Passer</button>':'')+(i>0?'<button class="discret" data-act="intro" data-v="prec">Précédent</button>':'')+'<button class="discret or" data-act="intro" data-v="suiv">'+(i===L.length-1?'Mon premier match ›':'Suivant')+'</button></div></div>'}
-/* le premier match guidé : trois gestes dans le vrai écran (plan, consigne, jouer), puis la page « Pourquoi ? » de la gazette */
-const GUIDE=[{cible:'.m-roue',t:'<b>Geste 1 sur 3 : le plan.</b> Touchez une couleur de la roue. Chaque couleur bat les deux que montrent ses flèches.'},
+  let neuf=false;if(introTape.i!==i){clearInterval(introTape.t);introTape={i,n:introCalme()?t.length:0,t:null};neuf=true}
+  const fin=introTape.n>=t.length,der=i===L.length-1,entre=!introVu;introVu=true;
+  return'<div class="intro-voile"></div><div class="intro-scene'+(entre?' entre':'')+'" role="dialog" aria-label="Bienvenue"><div class="intro-fig"><span class="intro-halo" aria-hidden="true"></span><img class="intro-b'+(fin?'':' parle')+'" src="img/guide_barnabus_grand.jpg" alt="" width="168" height="168"></div><div class="intro-nom"><b>Barnabus Crâne-Fêlé</b><small>intendant du club, ancien pilier</small></div>'
+    +'<button class="intro-bulle'+(neuf?' pop':'')+'" data-act="intro" data-v="suiv" aria-label="'+esc(t)+'"><span class="fant" aria-hidden="true">'+esc(t)+'</span><span class="vrai" aria-hidden="true">'+esc(t.slice(0,introTape.n))+'</span></button>'
+    +'<div class="intro-pts" aria-hidden="true">'+L.map((x,k)=>'<i'+(k<=i?' class="on"':'')+'></i>').join('')+'</div>'
+    +'<div class="intro-btns">'+(der?'<span></span>':'<button class="lien petit" data-act="intro" data-v="fin">Passer la présentation</button>')+'<button class="discret or intro-suite" data-act="intro" data-v="suiv">'+(der&&fin?'Mon premier match ›':'Suite ›')+'</button></div></div>'}
+/* la voix de Barnabus : les lettres arrivent une à une, sans refaire l'écran ; un toucher pendant qu'il parle affiche la phrase entière */
+function introTaper(){if(!S||S.intro==null||introTape.t)return;const i=S.intro|0,t=introCartes()[i]||'';if(introTape.i!==i||introTape.n>=t.length)return;
+  const tic=()=>{const el=document.querySelector('.intro-bulle .vrai');if(!el||!S||S.intro==null||(S.intro|0)!==i){clearInterval(introTape.t);introTape.t=null;return}
+    introTape.n=Math.min(t.length,introTape.n+1);el.textContent=t.slice(0,introTape.n);
+    if(introTape.n>=t.length){clearInterval(introTape.t);introTape.t=null;const im=document.querySelector('.intro-b');if(im)im.classList.remove('parle');if(i===introCartes().length-1){const b=document.querySelector('.intro-suite');if(b)b.textContent='Mon premier match ›'}}};
+  /* à son arrivée, il attend d'être en place avant de parler */
+  const delai=introTape.n===0&&document.querySelector('.intro-scene.entre')&&!introCalme()?1250:0;
+  introTape.t=setTimeout(()=>{if(!S||S.intro==null||(S.intro|0)!==i){introTape.t=null;return}introTape.t=setInterval(tic,24)},delai)}
+/* le premier match guidé : des gestes dans le vrai écran, puis la page « Pourquoi ? » de la gazette.
+   25/12 (Juju : « le premier match guidé doit être fait avec les nouveaux écrans ») : il se joue SUR LE TERRAIN, en quatre gestes, dans l'ordre d'un match :
+   qui joue (titulaires et banc), le plan (le médaillon, puis la fenêtre des orbites), la consigne, « Jouer ». S.guide = {e:numéro du geste, v:2, pl:fenêtre du plan ouverte}.
+   Le joueur fait lui-même chaque geste ; rien n'est bloqué (tout le reste de l'écran répond) et « Passer » enlève le guide.
+   On n'y parle ni des têtes de mort, ni de viser, ni de marquer, ni du plan d'en face (sans stratège, le débutant ne le voit pas). */
+const GUIDE=[
+  {cible:'.tr-terrain .tr-moi, .tr-banc .tr-br',t:'<b>Geste 1 sur 4 : votre équipe.</b> Vos six titulaires sont sur votre moitié du terrain, et vos remplaçants attendent sur le banc, juste dessous. Touchez un titulaire pour voir sa carte.'},
+  {cible:'.tr-plan',t:'<b>Geste 2 sur 4 : le plan de jeu.</b> Le médaillon au milieu du terrain, c\'est le plan que votre équipe va suivre. Touchez-le pour voir les autres plans.',
+   fen:{cible:'.tr-fen-plan .orbites, .tr-fen-plan .orb-phrase',haut:true,t:'Votre plan est au centre. Chaque plan a ses forces et ses faiblesses : la phrase du bas dit lesquels il bat et lesquels il craint. Touchez-en un autre si vous voulez, puis fermez avec la croix.'}},
+  {cible:'.tr-cons .seg',t:'<b>Geste 3 sur 4 : la consigne.</b> C\'est la manière de jouer ce match. Prudente, votre équipe prend moins de coups. Brutale, elle fait plus mal, mais l\'arbitre sort ses cartons. Touchez celle que vous voulez.'},
+  {cible:'.barre-jouer .jouer-p',t:'<b>Geste 4 sur 4 : le coup d\'envoi.</b> Tout est prêt. Touchez « Jouer » pour lancer le match.'},
+  {cible:'.gazette',t:'Voici la page « Pourquoi ? » : je vous y explique ce qui a fait la différence dans ce match. Le reste du journal se feuillette.',fin:true}];
+/* l'écran d'avant (MATCH_TERRAIN à false) garde ses trois gestes : plan, consigne, jouer */
+const GUIDE_AV=[null,
+  {cible:'.orbites, .m-roue',t:PLATEAU_ORBITES?'<b>Geste 1 sur 3 : le plan.</b> Touchez un plan : il passe au centre. Il bat ceux du cercle vert et craint ceux du cercle rouge.':'<b>Geste 1 sur 3 : le plan.</b> Touchez une couleur de la roue. Chaque couleur bat les deux que montrent ses flèches.'},
   {cible:'.m-cons .seg',t:'<b>Geste 2 sur 3 : la consigne.</b> Prudent, normal ou brutal ? Touchez celle de ce soir.'},
   {cible:'.barre-jouer .gros',t:'<b>Geste 3 sur 3.</b> Tout est prêt : coup d\'envoi !'},
-  {cible:'.gazette',t:'« Pourquoi ? » : ici, je vous explique ce qui a fait la différence. Le reste du journal se feuillette.',fin:true}];
-function guideActif(){if((!S)||!S.guide||S.intro!=null)return null;const g=GUIDE[S.guide.e];if(!g)return null;
-  if(S.guide.e<3&&!(vue==='vestiaire'&&sous.vestiaire==='match'))return null;if(S.guide.e===3&&(vue!=='gazette'||direct||ceremonie))return null;
-  if(fiche!==null||message||confirmation||(typeof suite!=='undefined'&&suite.length)||decouvertes.length||(typeof medNouv!=='undefined'&&medNouv.length)||guide||prono)return null;return g}
+  GUIDE[4]];
+const GUIDE_FIN=4; /* le numéro de l'étape « gazette » ; avant elle, le guide vit sur l'onglet Match */
+const guideTerrain=()=>typeof MATCH_TERRAIN==='undefined'||MATCH_TERRAIN;
+/* une sauvegarde prise au milieu de l'ancien guide (trois gestes : 0 plan, 1 consigne, 2 jouer, 3 gazette) reprend au même endroit */
+function guideAJour(){const g=S.guide;if(g.v===2)return;g.e=Math.max(0,Math.min(GUIDE_FIN,(g.e|0)+1));g.v=2}
+/* le guide suit ce qui se passe à l'écran : la fenêtre du plan ouverte (même touchée en avance), puis refermée */
+function guideSuivre(){const g=S.guide;guideAJour();
+  if(!guideTerrain()){if(g.e===0)g.e=1;return}
+  const planOuv=vue==='vestiaire'&&sous.vestiaire==='match'&&typeof mUI!=='undefined'&&mUI.etape==='plan';
+  if(planOuv&&g.e<=1){g.e=1;g.pl=1}
+  else if(!planOuv&&g.e===1&&g.pl){g.e=2;delete g.pl}}
+/* les gestes qui font avancer (appelé par noterGeste, avant l'action) */
+function guideGeste(a,v,z){const g=S.guide;guideAJour();
+  if(!guideTerrain()){if(g.e<=1&&(a==='roueC'||a==='tactique'||a==='orbite'))g.e=2;else if(g.e===2&&a==='consigne')g.e=3;return}
+  if(g.e===0&&((a==='trJ'&&z!=='banc')||a==='fiche'))g.e=1;
+  else if(g.e<=2&&a==='consigne'){g.e=3;delete g.pl}}
+function guideActif(){if((!S)||!S.guide||S.intro!=null)return null;guideSuivre();let g=(guideTerrain()?GUIDE:GUIDE_AV)[S.guide.e];if(!g)return null;
+  if(S.guide.e<GUIDE_FIN&&!(vue==='vestiaire'&&sous.vestiaire==='match'))return null;if(S.guide.e===GUIDE_FIN&&(vue!=='gazette'||direct||ceremonie))return null;
+  if(fiche!==null||message||confirmation||(typeof suite!=='undefined'&&suite.length)||decouvertes.length||(typeof medNouv!=='undefined'&&medNouv.length)||guide||prono)return null;
+  if((typeof courrierVu!=='undefined'&&courrierVu)||(typeof carnetVu!=='undefined'&&carnetVu)||(typeof clubVu!=='undefined'&&clubVu!==null))return null;
+  /* une fenêtre du terrain est ouverte : le guide se tait (son cadre viserait ce qui est dessous), sauf dans celle du plan, où il continue */
+  if(S.guide.e<GUIDE_FIN&&typeof trFenOuverte==='function'&&trFenOuverte()){if(S.guide.e===1&&g.fen&&mUI.etape==='plan'&&tUI.adv==null)g=g.fen;else return null}
+  return g}
 function vueGuide1(){const g=guideActif();if(!g)return'';
   return'<div class="guide1-halo" aria-hidden="true"></div><div class="guide1" role="note"><img src="img/guide_barnabus.jpg" alt="" width="36" height="36"><p>'+g.t+'</p>'+(g.fin?'<button class="discret or" data-act="guideFin">Compris</button>':'<button class="lien petit" data-act="guideFin">Passer</button>')+'</div>'}
-function guidePlacer(){const g=guideActif();if(!g)return;const el=document.querySelector(g.cible),h=document.querySelector('.guide1-halo'),bx=document.querySelector('.guide1');if(!bx)return;
-  if(!el){if(h)h.style.display='none';bx.style.top='';bx.style.bottom='140px';return}
-  if(!guidePlacer.vu||guidePlacer.vu!==S.guide.e){guidePlacer.vu=S.guide.e;el.scrollIntoView({block:'center'})}
-  const r=el.getBoundingClientRect();Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:Math.min(r.height+10,innerHeight*.6)+'px'});
-  const bas=r.top>innerHeight/2;bx.style.bottom='';bx.style.top=(bas?Math.max(8,r.top-bx.offsetHeight-12):Math.min(innerHeight-bx.offsetHeight-80,r.bottom+12))+'px'}
+/* le rectangle qui entoure toutes les cibles visibles (un geste peut en montrer plusieurs : les six titulaires et le banc) */
+function guideRect(sel){let R=null,el=null;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<=0||r.height<=0)return;if(!el)el=e;
+  R=R?{left:Math.min(R.left,r.left),top:Math.min(R.top,r.top),right:Math.max(R.right,r.right),bottom:Math.max(R.bottom,r.bottom)}:{left:r.left,top:r.top,right:r.right,bottom:r.bottom}});
+  if(R){R.width=R.right-R.left;R.height=R.bottom-R.top}return{el,r:R}}
+function guidePlacer(){const g=guideActif();if(!g)return;const h=document.querySelector('.guide1-halo'),bx=document.querySelector('.guide1');if(!bx)return;
+  let c=guideRect(g.cible);
+  if(!c.el){if(h)h.style.display='none';bx.style.top='';bx.style.bottom='140px';return}
+  const cle=S.guide.e+(g.haut?'f':'');
+  if(guidePlacer.vu!==cle){guidePlacer.vu=cle;if(c.r.top<0||c.r.bottom>innerHeight){c.el.scrollIntoView({block:'center'});c=guideRect(g.cible)}}
+  const r=c.r,hh=Math.min(r.height+10,innerHeight*.7);Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:hh+'px'});
+  /* la bulle se met du côté où il reste le plus de place (dans la fenêtre du plan : tout en haut, la croix reste libre) */
+  const H=bx.offsetHeight,bas=r.top>innerHeight-(r.top-5+hh);bx.style.bottom='';
+  bx.style.top=(g.haut?8:bas?Math.max(8,r.top-H-14):Math.max(8,Math.min(innerHeight-H-(hh<r.height?140:8),r.top-5+hh+14)))+'px'} /* cible plus haute que l'écran (la page de la gazette) : la bulle reste en bas, au-dessus des flèches du journal */
 /* 23/12 (Juju) : les cadres dorés (visite guidée et premier match guidé) SUIVENT leur cible quand l'écran défile ou change de taille.
    Rien n'est bloqué : une fois le didacticiel fini, l'écouteur ne fait plus rien (aucun cadre à l'écran). */
 (function(){let att=false;const suivre=()=>{if(att)return;att=true;requestAnimationFrame(()=>{att=false;try{if(typeof tuto!=='undefined'&&tuto>=0&&document.querySelector('.tuto-bulle'))tutoPlacer(true);if(document.querySelector('.guide1'))guidePlacer()}catch(e){}})};
@@ -433,8 +503,8 @@ function guidePlacer(){const g=guideActif();if(!g)return;const el=document.query
 /* ce qu'on n'a pas encore appris, une chose à la fois, pendant la première saison (désactivable dans ⚙) */
 const APPRENDRE=[['fiche','Touchez un portrait : sa carte dit tout du joueur.',['fiche'],'<button class="discret" data-act="sous" data-v="vestiaire:equipe">Voir l\'équipe</button>'],
   ['chances','Touchez « Vos chances » : je rejoue le match des centaines de fois pour vous.',['prono'],'<button class="discret" data-act="prono">Voir</button>'],
-  ['plan','Changez de plan : chaque couleur bat les deux que montrent ses flèches.',['roueC','tactique'],''],
-  ['entr','Jetez un œil à l\'entraînement : « Conseillé » s\'occupe de tout.',['sous:vestiaire:entr','entrMode','entr'],'<button class="discret" data-act="sous" data-v="vestiaire:entr">Voir</button>'],
+  ['plan','Changez de plan : chacun a ses forces et ses faiblesses.',['roueC','tactique'],''],
+  ['entr','Jetez un œil à l\'entraînement : « Barnabus range tout » s\'occupe de tout.',['sous:vestiaire:entr','entrMode','entr'],'<button class="discret" data-act="sous" data-v="vestiaire:entr">Voir</button>'],
   ['marche','Faites un tour au marché : un joueur qui comble un manque change tout.',['vue:marche'],'<button class="discret" data-act="vue" data-v="marche">Marché</button>'],
   ['staff','Un chineur ou un préparateur change une saison : onglet Club, Encadrement.',['sous:club:staff','vue-club:staff','embaucher'],'<button class="discret" data-act="vue-club" data-v="staff">Voir</button>'],
   ['pourquoi','Dans la gazette, la page « Pourquoi ? » explique chaque résultat.',['vue:gazette','pageG'],'']];

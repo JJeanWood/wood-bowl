@@ -35,7 +35,11 @@ function wpick(arr,w){let t=0;const ws=arr.map((x,i)=>{const k=Math.max(.0001,w(
 /* LABO : réglages des spécialités de peuple et de la fréquence des blessures (voir LABO.md, « tour des pouvoirs ») */
 /* Labo 10/10 : équilibre des peuples (orques 38 % → ~49 %, elfes/gobelins/nains ramenés vers 52 %) ; humains et elfes noirs inchangés */
 const PEUPLE_K={nain:.01,orque:.017,gob:.1};
-const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,esquive:380,nainMax:.6,humain:5000};
+const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,esquive:200,nainMax:.6,humain:5000};
+/* 27/12 (Juju) : réglages des peuples, regroupés ici. Elfes noirs : asnMax assassinat tenté par match et par équipe (avant : 2), quel que soit leur nombre
+   (la légende « Lame dans l'ombre » compte aussi) ; le garde du corps (ordre « Protéger ») arrête un assassinat gardeAsn fois (avant : 1 sur 4) ;
+   esquive des elfes : spécialité / SPE.esquive (avant : 380) ; Intimidant : DONS_K.intim .90 (avant : .96). Mesures : labo10/regles_2712.md. */
+const PEUPLES_K={asnMax:1,gardeAsn:.5};
 const RACES={
   humain:{nom:'Humain',pl:'Humains',base:{f:50,v:50,t:50},atout:"Bosseurs : progressent plus vite à l'entraînement.",faible:"Aucun don particulier : ni très forts, ni très rapides.",pouvoir:"Polyvalents : chaque humain titulaire renforce un peu l'attaque et la défense. Médiateurs : un humain apaise les rivalités entre peuples.",allies:['nain','elfe'],rivaux:[]},
   orque:{nom:'Orque',pl:'Orques',base:{f:70,v:44,t:36},atout:'Cogneurs nés : leurs charges blessent plus souvent, et chaque orque titulaire intimide l\'adversaire.',faible:"Indisciplinés : l'arbitre les remarque plus souvent.",pouvoir:'',allies:['gobelin'],rivaux:['nain']},
@@ -53,6 +57,15 @@ const PEUPLES_EN_PAUSE=['halfelin','rat','chaos'],MAGES_EN_PAUSE=true,PACTES_COA
 /* 21/12 (Juju) : mis DE CÔTÉ pour plus tard, le code reste en place. TROISQ_EN_PAUSE : plus aucun trois-quarts créé (marché, draft, espoirs, renforts), plus de reconversion,
    le poste disparaît des listes et des aides ; un trois-quarts déjà présent dans une sauvegarde reste jouable. COHESION_EN_PAUSE : plus de stage de cohésion (écran, geste de ligue). */
 const TROISQ_EN_PAUSE=true,COHESION_EN_PAUSE=true;
+/* 25/12 (Juju : « le jeu est devenu trop compliqué ») : mis EN PAUSE, le code reste en place, les choix déjà enregistrés restent dans les sauvegardes, inertes.
+   EVOLUTIONS_EN_PAUSE : plus d'évolutions des plans (les « styles », SPE_K) : aucun effet en match, plus de carte sur le plateau, de ligne au courrier, de stage tactique,
+   ni de choix par l'ordinateur ou l'intendant ; la maîtrise PAR STRATÉGIE (T.strat.xpPlan, qui ne servait qu'à elles) continue d'être tenue mais ne s'affiche plus :
+   une seule jauge, celle de la famille. CONNAISSANCE_EN_PAUSE : ce qu'un joueur connaît d'un plan (p.pm, PM_K) ne compte plus et ne s'affiche plus. */
+const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=true;
+/* 27/12 (Juju : « on peut complètement enlever la partie où on fait des paris sur les autres équipes ») : plus de paris en po ni de pronostics 1/N/2 sur les matchs
+   des autres (taverne, trophées du devin et du bookmaker, questions du bilan). Le moteur et le serveur refusent, une mise déjà posée est rendue une fois (rembourserParis).
+   L'événement « Le bookmaker gobelin » (vestiaire) et le registre des pronostics de la gazette (regP) sont autre chose : ils restent. */
+const PARIS_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
 RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */
@@ -140,8 +153,8 @@ const SPECIALITES={
   humain:{nom:'Touche-à-tout',desc:"S'entraîner en spécialité fait progresser un peu la force, la vitesse et l'adresse en même temps. Plus la spécialité est haute, plus ces petits gains sont fréquents."},
   orque:{nom:'Grosse brute',desc:"Charge plus souvent et frappe plus fort. Revers : l'arbitre le repère plus facilement."},
   nain:{nom:'Tête de pioche',desc:"Peut encaisser une blessure comme si de rien n'était : il se relève, s'époussette et continue."},
-  elfe:{nom:'Pas de danse',desc:"Peut esquiver complètement une charge adverse, d'une pirouette. Compense sa fragilité."},
-  elfenoir:{nom:'Assassinat',desc:"À partir de 20, peut frapper en douce le meilleur joueur adverse (ou sa cible), avec des coups bien plus graves. De plus en plus souvent à mesure que la spécialité monte, et parfois mortel."},
+  elfe:{nom:'Pas de danse',desc:"Peut esquiver complètement une charge adverse, d'une pirouette : une fois sur quatre avec 50 de spécialité, presque une sur deux avec 90."},
+  elfenoir:{nom:'Assassinat',desc:"À partir de 20, peut frapper en douce le meilleur joueur adverse (ou sa cible), avec des coups bien plus graves. De plus en plus souvent à mesure que la spécialité monte, et parfois mortel. Un seul assassinat tenté par match pour toute l'équipe."},
   halfelin:{nom:'Cuisine',desc:"Depuis le banc, il sert le goûter à la mi-temps : +2 % en attaque et en défense en 2e mi-temps (+0,5 % tous les 25 points de spécialité). Après le match, ses titulaires récupèrent 3 points de forme de plus (+1 tous les 25 points). Deux cuisiniers au plus comptent. Petit : les coups au hasard le visent deux fois moins."},
   gobelin:{nom:'Arme secrète',desc:"Une fois par match, peut sortir un engin de sa fabrication : ça blesse un adversaire, ça fait pschitt, ou ça lui explose au nez. Aide aussi les buts en douce."}
 };
@@ -195,6 +208,9 @@ const BANC_MAX=4,RESERVE_MAX=4;
 const enReserve=p=>!!(p&&p.reserve&&!p.titulaire);
 /* range un club humain : jamais plus de BANC_MAX remplaçants valides sur la feuille (les derniers du banc descendent en réserve s'il y a de la place),
    jamais plus de RESERVE_MAX en réserve, jamais titulaire et en réserve à la fois. Renvoie les joueurs descendus en réserve. */
+/* 27/12 : remet une liste de joueurs dans l'ordre d'une liste d'identifiants (ordres de ligue : la compo, le banc et la réserve gardent le même ordre partout) ; null sans liste valable */
+function rangerSelon(L,ids){if(!Array.isArray(ids)||!ids.length)return null;const R=new Map();ids.slice(0,60).forEach((id,i)=>{if(!R.has(id))R.set(id,i)});const r=p=>R.has(p.id)?R.get(p.id):999;
+  return L.map((p,i)=>[p,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0])}
 function rangerReserve(T){if(!T||!T.joueurs)return[];const out=[];
   T.joueurs.forEach(p=>{if(p.reserve&&(p.titulaire||p.mort||p.temp||p.pret||p.mercenaire||p.krom))delete p.reserve});
   let R0=T.joueurs.filter(p=>p.reserve);while(R0.length>RESERVE_MAX){delete R0.pop().reserve}
@@ -394,7 +410,7 @@ function effetStaff(role,n){
   const i=n+1;
   if(role==='prep')return'Progrès ×'+String(K.gain[i]).replace('.',',')+' · '+(K.recup[i]?'+'+K.recup[i]+' de forme par semaine · ':'')+(K.guerison[i]?Math.round(K.guerison[i]*100)+' % de chances par semaine d\'écourter chaque blessure':'aucun soin')+(K.bord[i]?' · remet sur pied '+Math.round(K.bord[i]*100)+' % des blessés au bord du terrain':'')+(K.sauvetage[i]?' · '+Math.round(K.sauvetage[i]*100)+' % de chances de sauver un joueur mortellement touché':'');
   if(role==='chin')return K.marche[i]+' joueurs proposés par journée · notes estimées à ±'+K.bruit[i]+(K.remise[i]?' · '+K.remise[i]+' % de remise à la signature':'')+(n>=2?' · signale le joueur qui comble vos manques':'')+' · déniche une pépite '+['une journée sur 20','une journée sur 8','une journée sur 5','une journée sur 3','deux journées sur 5'][n];
-  return FOUILLE[n].charAt(0).toUpperCase()+FOUILLE[n].slice(1)+' · confiance jusqu\'à '+Math.round(K.fiab[i]*100)+' % · +'+K.plan[i]+' % sur le terrain si vous suivez un bon conseil · marquage plus serré'+(n>=1?' · devine les pots-de-vin adverses':'');
+  return'Vous dit '+STRAT_DIT.slice(0,n+1).join(' ; ')+(n>=1?' · confiance jusqu\'à '+Math.round(K.fiab[i]*100)+' %':'')+' · +'+K.plan[i]+' % sur le terrain si vous suivez un bon conseil · marquage plus serré'+(n>=1?' · devine les pots-de-vin adverses':'');
 }
 
 /* ---------- Sponsors ---------- */
@@ -680,11 +696,11 @@ const VAR_K={nuee:1.032,pacte:1.036,ballet:1.032,curee:1.036,verrou:1.028,vieill
 /* 21/12 (Juju, E) : les JOUEURS qui ont souvent joué un plan le maîtrisent mieux (presque invisible). p.pm[couleur] = matchs officiels joués sur le terrain avec ce plan
    ou une de ses variantes (titulaire 1, entré en jeu 0,5, plan de mi-temps 0,4) ; −2 % par match joué avec un autre plan ; suit le joueur s'il change de club.
    Pas de nouveau multiplicateur : dans executants(), un joueur au poste clé qui connaît le plan compte jusqu'à PM_K.max points de note de plus (PM_K.tau). */
-const PM_K={on:true,tau:10,max:4,sub:.5,mt:.4,erosion:.02,connait:.5};
+const PM_K={on:!CONNAISSANCE_EN_PAUSE,tau:10,max:4,sub:.5,mt:.4,erosion:.02,connait:.5};
 const pmNiv=x=>1-Math.exp(-(x||0)/PM_K.tau);
 const pmBonus=(p,col)=>PM_K.on&&p&&p.pm?PM_K.max*pmNiv(p.pm[col]):0;
 /* la fiche : les plans qu'un joueur connaît bien (couleurs) */
-const pmConnus=p=>p&&p.pm?Object.keys(p.pm).filter(k=>pmNiv(p.pm[k])>=PM_K.connait&&TACTIQUES[k]).sort((a,b)=>p.pm[b]-p.pm[a]):[];
+const pmConnus=p=>PM_K.on&&p&&p.pm?Object.keys(p.pm).filter(k=>pmNiv(p.pm[k])>=PM_K.connait&&TACTIQUES[k]).sort((a,b)=>p.pm[b]-p.pm[a]):[];
 function majPm(T,res,k){if(!PM_K.on||!res||!res.joueurs)return;const t0=(res.tac0||[])[k],mt=(res.mtT||[])[k];if(!t0)return;const c0=pmCoul(t0),c1=mt&&mt!==t0?pmCoul(mt):null;
   const tit=new Set(String(T.dernier||'').split(',').filter(Boolean).map(Number));
   (res.joueurs[k]||[]).forEach(j=>{const p=T.joueurs.find(q=>q.id===j.id);if(!p||p.temp)return;const X=p.pm||(p.pm={});
@@ -756,7 +772,7 @@ const PALIERS_MAIT=[40,50,80]; /* 21/12 18h26 (Juju) : Rodée à 40 (≈ 5-6 mat
 const palierM=m=>m>=PALIERS_MAIT[2]?3:m>=PALIERS_MAIT[1]?2:m>=PALIERS_MAIT[0]?1:0;
 /* le palier affiché d'une stratégie (une variante : celui de sa famille ; la Lecture et le Chaos gardent au moins leurs paliers d'avant, jamais diminués) */
 function palierDe(T,k,X){const n=palierM(maitPct(T,k,X));return k==='lecture'||k==='chaos'?Math.max(n,nivMait((((X||(T&&T.strat&&T.strat.xp))||{})[k])||0,k)):n}
-const PALIER_OUVRE=['','Première évolution à choisir pour cette stratégie.','Les variantes de la famille s\'ouvrent (si votre composition les permet).','Seconde évolution à choisir, et un contre vous fera moins mal.'];
+const PALIER_OUVRE=['',EVOLUTIONS_EN_PAUSE?'':'Première évolution à choisir pour cette stratégie.','Les variantes de la famille s\'ouvrent (si votre composition les permet).',EVOLUTIONS_EN_PAUSE?'Un contre vous fera moins mal.':'Seconde évolution à choisir, et un contre vous fera moins mal.'];
 /* ce que l'éclaireur et la gazette en disent (jamais le chiffre), avec les mots des paliers : 'aveugle' = Parfaite, 'rode' = Maîtrisée, 'decouvre' = Brouillon */
 function indiceRodage(m){const n=palierM(m);return n===3?'aveugle':n===2?'rode':n===0?'decouvre':null}
 /* l'expérience d'un club rejouée d'après les plans visibles (coups d'envoi de l'historique) : l'estimation de l'éclaireur, et la migration */
@@ -771,6 +787,14 @@ function gagnerXp(X,mx,t0,mt,r){const K=MAITRISE_K,g=K.gain*(r>0?K.gainV:r<0?K.g
   if(mt&&mt!==t0){add(mt,g*K.mt);if(estVariante(mt)&&FAMILLE_V[mt]!==t0)add(FAMILLE_V[mt],g*K.mt)}}
 /* l'estimation de l'éclaireur : ce que tout le monde a vu jouer (jamais T.strat d'un autre) */
 function maitriseEstimee(S,adv){return xpDepuisHist(S,adv)}
+/* 23/12 (pronostics) : dans une ligue ou une partie MIGRÉE (commencée avant la maîtrise des plans), la vraie maîtrise a été plafonnée à MAITRISE_K.depart
+   le jour de la migration (migrerMaitrise) ; l'estimation ci-dessus, elle, rejouait tout l'historique sans plafond : la barre « Vos chances » croyait
+   chaque adversaire bien plus rodé qu'il ne l'est (vraie ligue : 36 % de victoires annoncées contre un ami pour 42 % réelles). S.maitDepuis = [saison, jour]
+   de la migration : l'historique d'avant est rejoué, plafonné comme l'a été la vraie maîtrise, puis la suite normalement. Sert à la barre seulement. */
+function maitriseEstimeeProno(S,adv){const D=S&&S.maitDepuis;if(!Array.isArray(D))return xpDepuisHist(S,adv);
+  const X={},mx={},cap=pctVersXp(MAITRISE_K.depart);let fait=false;const plaf=()=>{if(fait)return;fait=true;Object.keys(X).forEach(k=>{if(X[k]>cap)X[k]=Math.round(cap*1000)/1000;mx[k]=X[k]})};
+  (S.hist||[]).forEach(h=>{const k=h.d===adv.id?0:h.e===adv.id?1:-1;if(k<0)return;if(!(h.s<D[0]||(h.s===D[0]&&h.j<D[1])))plaf();
+    const t=h.o&&h.o[k]&&h.o[k].t,sc=h.sc||[0,0];gagnerXp(X,mx,TACTIQUES[t]?t:null,null,sc[k]>sc[1-k]?1:sc[k]<sc[1-k]?-1:0)});plaf();return X}
 /* 21/12 (Juju, 13h07) : LA MAÎTRISE DE CHAQUE STRATÉGIE, à côté de celle de sa famille. T.strat.xpPlan[id] (record : xpPlanMax) : même courbe, mêmes gains
    et même oubli que la maîtrise de famille, mais seulement pour ce plan-là (le Jeu au sol ne compte pas les matchs joués en Orchestre). Elle ne sert qu'aux
    paliers des STYLES (SPE_K.seuils 40/80) ; la famille (T.strat.xp) garde tout le reste (ouverture des variantes à 50, contres, rodage). Privée comme T.strat. */
@@ -802,7 +826,7 @@ function repertoire(T,n){const X=(T&&T.strat&&T.strat.xp)||{};return Object.keys
    (d) tout reste dans l'esprit du plafond de RODAGE (un style pèse quelques points, jamais un écrasement) ;
    (e) changer un style déjà choisi = un « stage tactique » payé en po (de plus en plus cher si on change souvent) et la maîtrise de la couleur baisse un peu.
    Sans aucun style dans le match, le moteur ne consomme aucun tirage de plus (test_non_regression identique). */
-const SPE_K={on:true,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* Rodée 40 et Parfaite 80 */,
+const SPE_K={on:!EVOLUTIONS_EN_PAUSE,seuils:[PALIERS_MAIT[0],PALIERS_MAIT[2]] /* Rodée 40 et Parfaite 80 */,
   stage:{prix:30,pas:20,baisse:5}, /* stage tactique : 30 po, +20 po par stage déjà fait cette saison et la précédente ; −5 points de maîtrise de la couleur */
   auto:3                           /* un ami absent depuis 3 matchs : l'intendant choisit pour lui (pilote) */};
 const SPE_COUL=['sol','contre','pressing','aerien','mur','equilibre','chaos','lecture'];
@@ -952,7 +976,7 @@ function spePendantes(T){if(!SPE_K.on||!T||!T.strat)return[];const sp=T.strat.sp
 /* le prix du prochain stage tactique (changer un style déjà choisi) */
 function prixStage(S,T){const st=T&&T.strat||{},H=st.speStages||[],s=(S&&S.saison)||1,n=H.filter(x=>x>=s-1).length;return SPE_K.stage.prix+SPE_K.stage.pas*n}
 /* choisir (gratuit, palier atteint) ou changer (stage tactique, payant) un style ; renvoie {msg} ou {erreur} */
-function specialiser(S,T,c,t,id){if(!SPE_K.on)return{erreur:'Les évolutions ne sont pas ouvertes.'};t=+t;const st=stratDe(T);const fc=TACTIQUES[c]?couleurSpe(c):null;if(!fc)return{erreur:'Stratégie inconnue.'}; /* 21/12 (13h07) : c = la stratégie (id du plan) */
+function specialiser(S,T,c,t,id){if(!SPE_K.on)return{erreur:EVOLUTIONS_EN_PAUSE?'Les évolutions des plans sont en pause pour l\'instant.':'Les évolutions ne sont pas ouvertes.'};t=+t;const st=stratDe(T);const fc=TACTIQUES[c]?couleurSpe(c):null;if(!fc)return{erreur:'Stratégie inconnue.'}; /* 21/12 (13h07) : c = la stratégie (id du plan) */
   if(!(t===1||t===2)||!SPE_TOURS[fc][t-1].includes(id))return{erreur:'Cette évolution n\'existe pas pour cette stratégie.'};
   const sp=st.spe||(st.spe={}),cur=sp[c]||[],m=pctPlan(T,c),nom=TACTIQUES[c].nom;
   if(cur[t-1]===id)return{erreur:'C\'est déjà son évolution.'};
@@ -1010,7 +1034,19 @@ function autoInfo(T,P){const z={f:0,g:0};const A=T&&T.auto;if(!A)return z;const 
   return{f:Math.min(1,f/Math.max(NB_TIT*(NB_TIT-1)/2,n*(n-1)/2)),g}}
 function autoMoy(T,P){return autoInfo(T,P).f}
 const autoK=(T,P)=>1+AUTO_K.max*autoMoy(T,P);
-/* Barnabus, quand le groupe de titulaires qui se connaissent tous grandit (jamais de paire nommée) */
+/* 25/12 (simplification, Juju) : LE COLLECTIF en UN seul indicateur, sans chiffre, pour l'écran d'avant-match. C'est le facteur « rodage » du match (simMatch),
+   recalculé avant le coup d'envoi pour le plan k : maîtrise hors contre × joueurs clés (part positive du bonus du plan) × automatismes, bornés ensemble (RODAGE_K).
+   Renvoie le niveau n (0 à 3, COLLECTIF_NOMS) et de quoi écrire le détail au toucher (palier p, joueurs clés ex, titulaires liés g). Aucun tirage, aucun effet sur le match. */
+const COLLECTIF_NOMS=['fragile','en construction','solide','bien huilé'],COLLECTIF_SEUILS=[.997,1.012,1.026];
+function collectifDe(T,k,adv){const z={n:1,r:1,m:0,p:0,ex:'moyens',cles:false,g:0};if(!T||!TACTIQUES[k])return z;const P=onzeDe(T).tit,t=TACTIQUES[k],m=maitPct(T,k);
+  let e={f:1,txt:'moyens'};try{e=executants(T,k,P,adv?onzeDe(adv).tit:null)}catch(x){}
+  const ta=t.att||1,td=t.def||1;let rA=1,rD=1;if(EXE_K.on&&e.f!==1){if(ta>1)rA=(1+(ta-1)*e.f)/ta;if(td>1)rD=(1+(td-1)*e.f)/td}
+  const mk=MAITRISE_K.on?(k==='lecture'?Math.max(1,horsContre(m)):horsContre(m)):1,ak=AUTO_K.on?autoK(T,P):1,g=AUTO_K.on?autoInfo(T,P).g:0;
+  const r=clamp(Math.sqrt(rA*rD)*mk*ak,RODAGE_K.min,RODAGE_K.max),Q=COLLECTIF_SEUILS;
+  return{r,n:r<Q[0]?0:r<Q[1]?1:r<Q[2]?2:3,m,p:palierM(m),ex:e.txt,cles:!!EXE_K.cles[FAMILLE[k]||k],g}}
+/* Barnabus, quand le groupe de titulaires qui se connaissent tous grandit (jamais de paire nommée).
+   26/12 (Juju : « ça charge trop ») : il ne le dit plus (AUTO_BARNABUS=false) ; le collectif se lit au toucher d'un plan. */
+const AUTO_BARNABUS=false;
 const AUTO_GRP=g=>g>=NB_TIT?['Barnabus : « Toute l\'équipe joue ensemble les yeux fermés. Ça ne s\'achète pas, ça : gardez-la comme elle est. »','Barnabus : « Les six se connaissent par cœur. Trente ans que je traîne ici, je n\'ai jamais vu ça. »']
   :g>=4?['Barnabus : « '+g+' de vos titulaires jouent ensemble les yeux fermés. Si vous les séparez, ne venez pas pleurer. »','Barnabus : « '+g+' de vos titulaires se trouvent sans se regarder. Encore un peu, et ce sera toute l\'équipe. »']
   :['Barnabus : « '+g+' de vos titulaires commencent à se trouver sur le terrain. Ça ne s\'achète pas, ça. »','Barnabus : « Ils sont '+g+' à se chercher moins et à se trouver plus. Gardez-les ensemble. »'];
@@ -1131,9 +1167,18 @@ function migrerNeutre(S){if(!S||!S.teams||S.neutreV1)return false;S.neutreV1=1;c
     ['lecture','chaos'].forEach(k=>{if((X[k]||0)>0)L.add(k)});(S.hist||[]).forEach(h=>{const i=h.d===T.id?0:h.e===T.id?1:-1;const t=i>=0&&h.o&&h.o[i]&&h.o[i].t;if(t==='lecture'||t==='chaos')L.add(t)});
     if(L.size)st.varLib=[...L];
     const m=Math.min(cap,Math.max(X.lecture||0,X.chaos||0));if(m>(X.equilibre||0)){X.equilibre=Math.round(m*1000)/1000;st.max=st.max||{};st.max.equilibre=Math.max(st.max.equilibre||0,X.equilibre)}});return true}
+/* 23/12 (pronostics) : une ligue ou une partie migrée AVANT que la date de migration soit notée (S.maitDepuis) : on la retrouve. Pour chaque coupure
+   possible de l'historique, on rejoue la maîtrise comme la migration l'a posée (plafond avant la coupure) et on garde celle qui retombe le mieux sur la
+   vraie maîtrise des clubs qu'on connaît (tous au serveur, le sien dans l'appli). null = jamais migrée (née avec la maîtrise) : rien à plafonner. */
+function daterMaitrise(S){S.maitDepuis=null;const H=S.hist||[];if(!H.length)return;const cap=pctVersXp(MAITRISE_K.depart);
+  const T=S.teams.filter(t=>t&&t.strat&&t.strat.xp&&Object.keys(t.strat.xp).length);if(!T.length)return;
+  if(!T.some(t=>{const X=xpDepuisHist(S,t);return Object.keys(X).some(k=>X[k]>cap*1.05)}))return; /* le plafond ne changerait rien */
+  const ecart=D=>{const s0=S.maitDepuis;S.maitDepuis=D;let e=0;T.forEach(t=>{const X=D?maitriseEstimeeProno(S,t):xpDepuisHist(S,t),Y=t.strat.xp;new Set(Object.keys(X).concat(Object.keys(Y))).forEach(k=>{if(TACTIQUES[k])e+=Math.abs((X[k]||0)-(Y[k]||0))})});S.maitDepuis=s0;return e};
+  const der=H[H.length-1],C=[[der.s,(der.j||0)+1]],vus={};H.forEach(h=>{const c=h.s+':'+h.j;if(!vus[c]){vus[c]=1;C.push([h.s,h.j||0])}});
+  let best=null,eb=ecart(null);C.forEach(D=>{const e=ecart(D);if(e<eb-1e-6){eb=e;best=D}});S.maitDepuis=best}
 /* migration (une fois, S.maitV2) : la maîtrise de départ rejouée sur l'historique visible (saison en cours et précédente), plafonnée à MAITRISE_K.depart.
    L'ancienne expérience (st.xp, autre échelle : gains 1,5/1/0,5 et oubli par saison) est remplacée ; st.max garde le record pour les paliers. */
-function migrerMaitrise(S){if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;const cap=pctVersXp(MAITRISE_K.depart);
+function migrerMaitrise(S){if(S&&S.teams&&S.maitV2&&S.maitDepuis===undefined)daterMaitrise(S);if(!S||!S.teams||S.maitV2)return false;S.maitV2=1;if((S.hist||[]).length)S.maitDepuis=[S.saison||1,S.jour||0]; /* 23/12 : la date de la migration, pour l'estimation de la barre (maitriseEstimeeProno) */const cap=pctVersXp(MAITRISE_K.depart);
   S.teams.forEach(T=>{if(!T||!T.strat)return;const st=T.strat,X=xpDepuisHist(S,T),Y={};
     Object.keys(X).forEach(k=>{if(X[k]>0)Y[k]=Math.round(Math.min(cap,X[k])*1000)/1000});
     Object.keys(st.xp||{}).forEach(k=>{if(!(k in Y)&&st.xp[k]>0)Y[k]=Math.round(Math.min(cap,st.xp[k]*.5)*1000)/1000}); /* un plan joué hors de l'historique (coupe, Semaine du Gourdin, saison plus ancienne) : la moitié de l'ancienne expérience */
@@ -1433,7 +1478,7 @@ function attractivite(S,T){
 /* 18/12 (MAJ inter saison 1-2, décision de Juju, version solo) : contre le power creep, le marché complet n'ouvre qu'au GRAND MERCATO de mi-saison
    (après la journée du milieu, 4 joueurs de plus) et à l'intersaison ; le reste de la saison, seulement les trouvailles du chineur (2 + son niveau),
    sa pépite, le jeune prometteur et le centre de formation. S.marcheQuotidien (réglage) rend l'ancien marché de chaque journée. */
-function fenetreSolo(S){if(S.fini||S.phase==='inter'||!(S.jour>0))return'inter';if(!S.po&&(S.jour||0)===Math.floor((S.calendrier||[]).length/2))return'grand';return S.marcheQuotidien?'quotidien':null}
+function fenetreSolo(S){if(S.fini||S.phase==='inter'||!(S.jour>0))return'inter';if(!S.po&&!jourCoupe(S)&&(S.jour||0)===Math.floor((S.calendrier||[]).length/2))return'grand';return S.marcheQuotidien?'quotidien':null}
 function nouveauMarche(S){
   const T=S.teams[0];const attr=attractivite(S,T);const fen=fenetreSolo(S);let n=kk(T,'chin','marche')+attr.palier+(petitAFaim(S,T)?1:0);
   if(fen==='grand')n+=4;else if(!fen)n=Math.min(n,2+Math.max(0,niv(T,'chin')));const nv=niv(T,'chin');const manque=postesManquants(T);const out=[];
@@ -1485,8 +1530,20 @@ const AUGMENT={n:3,k:.2};
 const CIBLE={ecart:4,k:1.05}; /* écart et bonus réglés par mesure (/tmp/sim/ratt.js) */
 /* LABO (15/12) : le marqueur. Par défaut, le coach prend le meilleur défenseur (cogneurs et piliers d'abord, FOR + VIT) */
 const qualiteMarqueur=m=>clamp((eff(m,'v')*.6+eff(m,'f')*.4)/62,.5,1.5);
-function marqueurDe(terrain,id){const L=terrain.filter(p=>!p.temp);if(id)return L.find(p=>p.id===id)||null;
+/* 27/12 (Juju) : UNE SEULE MISSION PAR JOUEUR. Viser (ou assassiner), protéger, marquer : un joueur n'en porte qu'une, la dernière donnée (donnerMission).
+   ordres = les ordres en vigueur ({id:{k:'cible'|'garde',id}}). Un joueur qui a un ordre ne marque pas : le marquage passe au meilleur joueur libre ;
+   si personne n'est libre, il est abandonné. Un marqueur choisi à la main mais absent du terrain : le marquage tombe, comme avant. */
+function marqueurDe(terrain,id,ordres){const pris=p=>!!(ordres&&ordres[p.id]),T0=terrain.filter(p=>!p.temp);
+  if(id){const m=T0.find(p=>p.id===id);if(!m)return null;if(!pris(m))return m}
+  const L=T0.filter(p=>!pris(p));
   const D=L.filter(p=>p.poste==='Cogneur'||p.poste==='Pilier');return(D.length?D:L).slice().sort((a,b)=>(b.f+b.v)-(a.f+a.v))[0]||null}
+/* donner une mission : c = les choix du match (ordres, marque, marqueur) ; k = 'cible' | 'garde' | 'marque'. Rend l'ancienne mission remplacée ({k,id}) ou null. */
+function donnerMission(c,id,k,vers){id=Number(id);const O=c.ordres||(c.ordres={});let av=O[id]?{k:O[id].k,id:O[id].id}:c.marque&&c.marqueur===id?{k:'marque',id:c.marque}:null;
+  if(k==='marque'){delete O[id];c.marque=vers;c.marqueur=id}
+  else{if(c.marqueur===id){c.marque=null;c.marqueur=null}O[id]={k,id:vers}}
+  return av&&(av.k!==k||av.id!==vers)?av:null}
+/* anciennes sauvegardes, anciens ordres de ligue : un joueur qui visait (ou protégeait) ET marquait garde son ordre ; le marquage va à un joueur libre */
+function uneMission(c){if(c&&c.marqueur&&c.ordres&&c.ordres[c.marqueur])c.marqueur=null;return c}
 const MARQ_OFF=0.5,MARQ_TIR=0.4; /* part de son attaque que le marqueur garde ; poids de ses tirs et passes décisives (réglé par mesure, /tmp/sim/marq.js : ne pas marquer est le meilleur choix dans 31 % des situations) */
 /* LABO (15/12) : le marqueur agit selon son poste. Un cogneur cogne la star qu'il marque (il la vise, frappe plus fort, prend plus de cartons) ;
    un pilier la colle (marquage le plus fort) et ne charge plus qu'à moitié. Les autres postes marquent comme avant. Réglé par mesure (/tmp/sim/marq2.js). */
@@ -1559,7 +1616,7 @@ function attenteEntr(T,p,k,reste,g){const K=PROG_K;if(reste<=0)return 0;
   if(k!=='sp')e*=freinProg(p[k]||0);
   if(ph==='formation'&&p.age&&p.age<=22)e*=K.formation;else if(ph==='vitrine')e*=K.vitrine;
   if(p.trait==='vedette')e*=K.vedette;if(p.race==='humain')e*=K.humain;if(p.mentore>0)e*=K.mentore;if(loiAct()==='jeunes'&&p.age<23)e*=K.loiJeunes;
-  e*=parAge(K.ages,a);
+  e*=parAge(K.ages,a);if(jourCoupe(_S))e*=COUPE_K.entr; /* 27/12, 6h (Juju) : demi-entraînement les jours de coupe, pour garder la courbe de progression */
   return e}
 function gainEntr(T,p,reste,g,k){if(reste<=0)return{gain:0,mentor:null};const K=PROG_K;
   let e=attenteEntr(T,p,k,reste,g),mentor=null;const a=(p.age||25)-(p.ami?3:0);
@@ -1588,10 +1645,11 @@ function entrainer(T){
     if(p.cohesion>0){p.cohesion--;p.forme=clamp(p.forme+8,5,100);return} /* 18/12 : en stage de cohésion, pas d'entraînement cette semaine */
     const e=estH(T)?p.entr:(p.forme<58?'repos':iaEntrPour(p));
     if(e==='repos'||!e){p.forme=clamp(p.forme+18,5,100);return}
-    if(p.espece!=='golem')p.forme=clamp(p.forme-fat*(p.fatigueMV||1),5,100); /* 18/12 : un mort-vivant se fatigue plus vite (os raides) */
+    const prot=!!(p.protege&&estH(T)); /* 25/12 : le protégé du coach */
+    if(p.espece!=='golem')p.forme=clamp(p.forme-fat*(p.fatigueMV||1)*(prot?PROTEGE_K.fat:1),5,100); /* 18/12 : un mort-vivant se fatigue plus vite (os raides) */
     const reste=p.cap[e]-p[e];
     let gain,pa={mentor:null};
-    if(PROG_K.on){const r=gainEntr(T,p,reste,g,e);gain=r.gain;pa.mentor=r.mentor}
+    if(PROG_K.on){const r=gainEntr(T,p,reste,g*(prot?PROTEGE_K.gain:1),e);gain=r.gain;pa.mentor=r.mentor}
     else{ /* l'ancien réglage (avant le 17/12), gardé pour comparer : PROG_K.on=false */
     gain=reste>0?Math.max(1,Math.min(5,Math.round(reste/4*U(.6,1.2)*g))):0;
     {const ph=philoDe(T);if(gain&&ph==='formation'&&p.age&&p.age<=22)gain=Math.round(gain*1.35+.3);else if(gain&&ph==='vitrine')gain=Math.max(1,Math.round(gain*.75))}
@@ -1603,7 +1661,7 @@ function entrainer(T){
     pa=progresAge(T,p,gain,reste);gain=pa.gain}
     gain=gainPiece(T,p,gain); /* 19/12 : la Jambe droite pèse sur les deux meilleurs */
     if(gain>0&&estH(T)){const I=infraDe(T),nT=nivStade(T,'terrain');I.gain+=gain;if(nT)infraAjout(T,'terrain',gain*(1-1/TERRAIN_K[nT]))} /* 18/12 (étape 5) : la part du terrain d'entraînement */
-    p[e]+=gain;p.gain={k:e,n:gain};if(pa.mentor)p.gain.mentor=pa.mentor;
+    p[e]+=gain;p.gain={k:e,n:gain};if(prot)p.gain.prot=true;if(pa.mentor)p.gain.mentor=pa.mentor;
     if(estH(T)&&p[e]>=p.cap[e]){const n=conseilEntr(p);p.gain.max={de:e,vers:n};p.entr=n}
     if(e==='sp'&&p.race==='humain'){let n=0;STATS.forEach(k=>{if(p[k]<p.cap[k]&&R()<.35+p.sp/200){p[k]++;n++}});if(n)p.gain.tout=n}
   });
@@ -1619,6 +1677,7 @@ const calJour=S=>(S.enLigue&&S.amicalCal&&(S.jour||0)===0&&S.amicalDu!==S.saison
 function prochainMatch(S,T){
   if(S.fini||S.phase!=='saison')return null;
   const id=T?T.id:0;
+  {const J=jourCoupe(S);if(J){const adv=J.adv(id);return adv?{adv,dom:J.dom(id),coupe:J.tour}:null}} /* 27/12 : journée de coupe : l'adversaire du tour, ou personne (journée blanche) */
   const m=calJour(S).find(([h,a])=>h===id||a===id);const dom=m[0]===id;
   return{adv:S.teams[dom?m[1]:m[0]],dom};
 }
@@ -1642,14 +1701,14 @@ function besoinPret(S,M){const moi=moiDe(S,M);return Math.max(0,Math.ceil(NB_TIT
 function offresPret(S,M){
   if(S.phase!=='saison'||S.fini)return[];
   const g=G(S,moiDe(S,M));
-  if(g.prets&&g.prets.jour===S.jour&&g.prets.saison===S.saison)return g.prets.liste;
+  const jp=S.jour+(jourCoupe(S)?.5:0);if(g.prets&&g.prets.jour===jp&&g.prets.saison===S.saison)return g.prets.liste;
   let adv=null;try{adv=prochainMatch(S,M).adv}catch(e){}
   let clubs=clubsIA(S).filter(T=>T!==adv);const D=typeof divDe==='function'?divDe(S):{ia:[-4,-1],argent:1};
   /* en ligue, il peut ne rester aucun club de l'ordinateur : les prêtés viennent alors des clubs des tavernes */
   if(!clubs.length)clubs=CLUBS_IA.map((c,i)=>({court:c.court,nom:c.nom,couleur:c.couleur,arch:i}));
   const liste=POSTE_IDS.map(po=>{const T=pick(clubs);const p=nouveauJoueur(S,pick(archDe(T).races),Math.round((D.ia[0]+D.ia[1])/2)-3,{poste:po});
     p.pret={club:T.court,clubNom:T.nom,couleur:T.couleur};p.prix=Math.round(PRIX_PRET*(D.argent||1));p.sal=0;return p});
-  g.prets={jour:S.jour,saison:S.saison,liste};return liste;
+  g.prets={jour:jp,saison:S.saison,liste};return liste;
 }
 function emprunterJoueur(S,id,M){
   const moi=moiDe(S,M);const L=offresPret(S,moi);const p=L.find(x=>x.id===id);
@@ -1663,6 +1722,9 @@ function preparerJournee0(S){
   const H=humains(S);
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
   if(S.fini||S.phase!=='saison')return;
+  /* 27/12 : avant une journée de coupe, rien de ce qui arrive « chaque journée » (événements, vestiaire, président, renforts) : cela attend la journée de championnat */
+  {const J=jourCoupe(S);if(J){H.forEach(T=>retoursConge(S,T));J.paires.forEach((id,i)=>{const T=equipeCoupe(S,id);if(!estH(T))S.opts[id]=id<100?optsIA(S,id,J.paires[i%2?i-1:i+1]):optsCoupe(T)});
+    S.teams.forEach(T=>{if(!estH(T))T.iaEntr=iaEntrainement(T)});H.forEach(T=>{if(J.dans(T.id))preparerRapport(S,T)});return}}
   if(S.jour===0)H.forEach(T=>fixerObjectif(S,T));
   happeningsJournee(S);
   H.forEach(T=>{journeeVestiaire(S,T);tirerEvenement(S,T);essaisTaverne(S,T);tirerVestiaire(S,T);presidentInvestit(S,T)});
@@ -1738,6 +1800,9 @@ function noterMatch(S,res,prof,opts){
   S.hist=(S.hist||[]).filter(h=>h.s>=S.saison-1);
   S.hist.push({s:S.saison,j:S.jour,d:res.dom,e:res.ext,x:prof,o:opts.map(o=>({c:o.consigne,t:o.tactique||'equilibre',p:!!o.pot})),sc:res.score.slice()});
 }
+/* 27/12 (Juju) : LE STRATÈGE PAR NIVEAU, en solo et en ligue. Chaque niveau garde ce que donnent les précédents. Tout ce qui se montre du match à venir passe par là
+   (rapport, terrain, orbites, barre « Vos chances », conseil du coach) : jamais plus que le niveau du stratège. Sans stratège : ni plan probable, ni verdict. */
+const STRAT_DIT=['leur dernier plan joué','leur plan probable','qui ils visent d\'habitude, et lequel de vos joueurs est menacé','leurs habitudes face à une équipe comme la vôtre','le meilleur réglage complet contre eux (plan, consigne, qui viser, qui protéger), à suivre en un geste'];
 const FOUILLE=['ne regarde que leur dernier match','étudie leurs trois derniers matchs','étudie toute leur saison','compare votre équipe à celles qu\'ils ont affrontées','compare votre équipe à celles qu\'ils ont affrontées, se souvient du match aller et lit le classement'];
 function enquete(S,T,adv,n){
   const moi=profilClub(T);const tous=(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id);
@@ -1747,7 +1812,7 @@ function enquete(S,T,adv,n){
   /* Labo 10/10 (t8) : retour à l'appli : le stratège lit les plans joués (ils sont publics après le match), amis compris */
   L.forEach(h=>{const k=h.d===adv.id?0:1;const face=h.x[1-k];const contreMoi=(k===0?h.e:h.d)===T.id;
     const age=(S.saison-h.s)*S.calendrier.length+(S.jour-h.j);
-    let w=Math.pow(.93,age)*(n>=2?ressemblance(moi,face,n>=3):1);if(contreMoi)w*=n>=4?3:1.5;
+    let w=Math.pow(.93,age)*(n>=3?ressemblance(moi,face,true):1) /* 27/12 : comparer avec une équipe comme la vôtre, c'est le savoir d'un stratège Excellent (avant : dès Bon) */;if(contreMoi)w*=n>=4?3:1.5;
     const o=h.o[k];votes.c[o.c]=(votes.c[o.c]||0)+w;votes.t[o.t]=(votes.t[o.t]||0)+w;votes.p[o.p]=(votes.p[o.p]||0)+w;total+=w;
     traces.push({w,o,contreMoi,club:S.teams[k===0?h.e:h.d].court,genre:face.genre,j:h.j,s:h.s})});
   const top=v=>{const k=Object.keys(v).sort((a,b)=>v[b]-v[a])[0];return k===undefined?null:{k,part:v[k]/(total||1)}};
@@ -1764,7 +1829,7 @@ function enquete(S,T,adv,n){
     if(S.jour>=S.calendrier.length/2&&rangActuel(S,adv)===1&&!allerTxt){humeur='en tête, ils vont fermer le jeu';t={k:'mur',part:Math.max(.5,t?t.part:.5)}}}
   const cap=K.fiab[n+1];
   if(!c||!t){const ia=adv.ia||IA_NEUTRE;return{consigne:ia.brutal>ia.prudent?'brutal':ia.prudent>ia.brutal?'prudent':'normal',tactique:null,pot:null,conf:Math.round(cap*30)/100,traces:[],vide:true,humeur}}
-  const couverture=allerTxt?1:Math.min(1,total/(n>=2?2.2:1.2));
+  const couverture=allerTxt?1:Math.min(1,total/(n>=3?2.2:1.2));
   const conf=Math.min(cap,(.25+.75*(c.part+t.part)/2*couverture)*cap/.97*[1,1,1,.93,.9][n]);
   /* un stratège moyen lit mal ses notes : il se trompe parfois dans ses conclusions */
   if(R()<[.35,.25,.15,.07,0][n]){if(R()<.5)t={k:pick(TACTIQUE_IDS.filter(x=>x!==t.k)),part:t.part};else c={k:pick(['prudent','normal','brutal'].filter(x=>x!==c.k)),part:c.part}}
@@ -1783,15 +1848,59 @@ function lireSchema(S,T,adv,r,n){const t=r.tacPrediction;if(!t)return;
   if(!connaitTac(T,t)&&n>=3){st.vus.push(t);r.devine=true}
   if(!connaitTac(T,t)){r.inconnue=true;r.genre=TACTIQUES[t].genre;r.tacConseil=n>=2?contreDe(t):null;r.tacPrediction='?'}
 }
+function completerRapport(S,T,adv,r,n){const d=dernierPlanDe(S,adv);r.dernier=d;if(n===0){r.tacPrediction=d&&connaitTac(T,d.t)?d.t:d?'?':null;r.tacConseil=d&&connaitTac(T,d.t)?contreDe(d.t):null}
+  if(n>=2)r.vises=visesHabituels(adv,T);if(n>=3)r.face=habitudesFace(S,adv,T)}
+/* une sauvegarde d'avant le 27/12 : le rapport en cours est complété, sans rien retirer au sort */
+function migrerRapport(S){try{if(!S||S.multi||S.phase!=='saison'||S.fini||!S.rapport||S.rapport.dernier!==undefined)return;const T=S.teams[0],n=niv(T,'strat'),pm=n>=0&&prochainMatch(S,T);if(pm&&pm.adv.id===S.rapport.adv){S.rapport.niv=n;completerRapport(S,T,pm.adv,S.rapport,n)}}catch(e){}}
+/* leur dernier plan joué (public après le match) : {t, contre, sc:[eux, l'autre]} */
+function dernierPlanDe(S,adv){const h=(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id).pop();if(!h||!h.o)return null;const k=h.d===adv.id?0:1,V=S.teams[k?h.d:h.e];return TACTIQUES[h.o[k].t]?{t:h.o[k].t,contre:V?V.court:'?',sc:[h.sc[k],h.sc[1-k]]}:null}
+/* CE QU'ON A VU D'EUX : après chaque match (coupe comprise), qui ils ont visé et marqué (les ordres se voient sur le terrain) et qui leurs coups visés ont touché.
+   T.vus = VUS_MAX derniers matchs : {s,j,v:{poste:n},st:1 si leur meilleur joueur était visé,m:poste marqué}. Reste au serveur en ligue (vuePour) : seul le rapport d'un
+   stratège au moins Bon en parle. Aucun tirage : les matchs ne changent pas. */
+const VUS_MAX=8;
+function noterVus(S,res,eqDe,coupe){if(!res||!res.vises)return;[res.dom,res.ext].forEach((id,i)=>{const T=eqDe(id);if(!T)return;const x={s:S.saison||1,j:(S.jour||0)+(coupe?.5:0),v:{}};
+  const voir=(po,st)=>{if(po)x.v[po]=(x.v[po]||0)+1;if(st)x.st=1};
+  res.vises[i].forEach(o=>{if(o.k==='marque')x.m=o.poste;voir(o.poste,o.star)});
+  res.ev.forEach(e=>{if(e.c===i&&(e.vise||e.asn)&&e.vposte)voir(e.vposte,e.v===res.stars[1-i])});
+  (T.vus=T.vus||[]).push(x);if(T.vus.length>VUS_MAX)T.vus=T.vus.slice(-VUS_MAX)})}
+/* niveau Bon : qui ils visent d'habitude, et lequel de mes joueurs est le plus menacé. {n matchs vus, vise: matchs où ils ont visé quelqu'un, cible:'star'|poste|null, k, moi:id|null} */
+function visesHabituels(adv,T){const L=(adv.vus||[]).slice(-VUS_MAX),n=L.length,A=L.filter(x=>x.st||Object.keys(x.v).length);const r={n,vise:A.length,cible:null,k:0,moi:null};if(!A.length)return r;
+  const c={};let st=0;A.forEach(x=>{Object.keys(x.v).forEach(p=>{c[p]=(c[p]||0)+1});if(x.st)st++});const po=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+  if(st*2>=A.length&&st>=(c[po]||0)*.7){r.cible='star';r.k=st}else if(po){r.cible=po;r.k=c[po]}
+  const M=onzeDe(T).tit.filter(p=>!p.temp),rg=M.slice().sort((a,b)=>puissance(b)-puissance(a));if(!M.length)return r;
+  const danger=p=>(c[p.poste]||0)/A.length+(p===rg[0]?st/A.length:0)+puissance(p)/2000;const m=M.slice().sort((a,b)=>danger(b)-danger(a))[0];if(danger(m)>=.3)r.moi=m.id;return r}
+/* niveau Excellent : leurs habitudes face à une équipe comme la mienne (même genre). {genre, n, plan, kp, cons, kc, coach: ce que dit la réputation de leur entraîneur} */
+function habitudesFace(S,adv,T){const g=profilClub(T).genre,L=(S.hist||[]).filter(h=>(h.d===adv.id||h.e===adv.id)&&h.x&&h.o).map(h=>{const k=h.d===adv.id?0:1;return{o:h.o[k],g:h.x[1-k]&&h.x[1-k].genre}}).filter(x=>x.g===g).slice(-8);
+  const top=q=>{const c={};L.forEach(x=>{const k=x.o[q];c[k]=(c[k]||0)+1});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k?[k,c[k]]:[null,0]},[p,kp]=top('t'),[c,kc]=top('c');
+  return{genre:g,n:L.length,plan:p,kp,cons:c,kc,coach:!estH(adv)&&adv.coach&&adv.coach.regles&&adv.coach.regles[g]?adv.coach.regles[g].t:null}}
+/* niveau Légendaire : le meilleur réglage complet contre eux. Il rejoue le match avec ce que le stratège sait (jamais leurs choix secrets) : d'abord le plan, puis la consigne,
+   puis qui viser et qui protéger (une mission par joueur). N = matchs rejoués par essai. {tactique, consigne, ordres, vise:{par,id}|null, garde:{par,id}|null, v} */
+function conseilComplet(S,M,N){const moi=moiDe(S,M),pm=prochainMatch(S,moi);if(!pm||niv(moi,'strat')<4)return null;N=N||120;const adv=pm.adv,g=G(S,moi),r=g.rapport||{};
+  const P=onzeDe(moi).tit.filter(p=>!p.temp),ctx={dom:pm.dom,S,adv},ok=k=>tacPermise(moi,k,P,ctx);
+  const base={consigne:r.conseil||'normal',pot:!!g.choix.pot,prime:!!g.choix.prime,marque:null,marqueur:null,ordres:{}};
+  const essai=c=>{const x=pronostic(S,Object.assign({},base,c),N,null,moi);return x?x.v+x.n/2-.015*x.bl:-1};
+  const pred=r.tacPrediction&&TACTIQUES[r.tacPrediction]?r.tacPrediction:null;
+  const plans=TACTIQUE_IDS.filter(k=>!TACTIQUES[k].secret&&ok(k)).concat(schemasPossibles(moi,P,ctx).filter(k=>connaitTac(moi,k)&&ok(k))).sort((a,b)=>(pred?forceBat(b,pred)-forceBat(pred,b)-forceBat(a,pred)+forceBat(pred,a):0)+(maitPct(moi,b)-maitPct(moi,a))/200).slice(0,5);
+  const cur=g.choix.tactique||'equilibre';if(ok(cur)&&!plans.includes(cur))plans.push(cur);
+  let best=null;plans.forEach(k=>{const v=essai({tactique:k});if(!best||v>best.v)best={tactique:k,consigne:base.consigne,ordres:{},v}});if(!best)return null;
+  ['prudent','normal','brutal'].filter(k=>k!==base.consigne).forEach(k=>{const v=essai({tactique:best.tactique,consigne:k});if(v>best.v+.01)best=Object.assign({},best,{consigne:k,v})});
+  const eux=onzeDe(adv).tit.filter(p=>!p.temp),cible=eux.filter(p=>p.poste!=='Pilier').sort((a,b)=>puissance(b)-puissance(a))[0],asn=p=>p.race==='elfenoir'&&(p.sp||0)>=20;
+  const tueurs=P.filter(p=>p.poste==='Cogneur'||asn(p)).sort((a,b)=>(asn(b)?b.sp*1.5:0)+b.f-(asn(a)?a.sp*1.5:0)-a.f),vis=tueurs[0]&&cible?{par:tueurs[0].id,id:cible.id}:null;
+  const mv=(r.vises&&r.vises.moi&&P.find(p=>p.id===r.vises.moi))||null,ga=mv&&P.filter(p=>p.poste==='Cogneur'&&p.pv!=='quartier'&&p!==mv&&(!vis||p.id!==vis.par)).sort((a,b)=>b.f-a.f)[0],gar=ga?{par:ga.id,id:mv.id}:null;
+  const O=(a,b)=>Object.assign({},a?{[a.par]:{k:'cible',id:a.id}}:{},b?{[b.par]:{k:'garde',id:b.id}}:{});
+  [[vis,null],[null,gar],[vis,gar]].forEach(([a,b])=>{if(!a&&!b||(a&&b&&a.par===b.par))return;const v=essai({tactique:best.tactique,consigne:best.consigne,ordres:O(a,b)});if(v>best.v)best=Object.assign({},best,{ordres:O(a,b),vise:a,garde:b,v})});
+  return best}
 /* le rapport du stratège d'un club humain sur son prochain adversaire */
 function preparerRapport(S,T){
   const g=G(S,T);
-  const pm=prochainMatch(S,T);if(g.choix.marque&&!pm.adv.joueurs.some(p=>p.id===g.choix.marque))g.choix.marque=null;
+  const pm=prochainMatch(S,T);if(!pm){g.rapport=null;return} /* 27/12 : journée blanche */if(g.choix.marque&&!pm.adv.joueurs.some(p=>p.id===g.choix.marque))g.choix.marque=null;
   const n=niv(T,'strat');if(n<0)return;
   const adv=pm.adv,o=S.opts[adv.id];const E=enquete(S,T,adv,n);const menace=menaceDe(adv);
   const vrai=conseilIdeal(S,adv,{consigne:E.consigne},T);
   g.rapport={adv:adv.id,niv:n,conf:E.conf,fiable:o?o.consigne===E.consigne:null,conseil:vrai,prediction:E.consigne,pot:n>=1?E.pot:null,menace:menace?menace.id:null,
     humain:!o,tacPrediction:E.tactique,tacConseil:E.tactique?contreDe(E.tactique):null,traces:E.traces.map(x=>({c:x.o.c,t:x.o.t,moi:x.contreMoi,club:x.club,genre:x.genre,j:x.j,s:x.s})),humeur:E.humeur,vide:!!E.vide,nb:E.nb||0};
+  /* 27/12 : par niveau. Médiocre : leur dernier plan, un fait, pas une prédiction */
+  completerRapport(S,T,adv,g.rapport,n);
   /* LABO : le Marionnettiste devine toujours le plan d'un adversaire de l'ordinateur */
   if(o&&T.joueurs.some(p=>p.pv==='marionnette'&&dispo(p))){g.rapport.tacPrediction=o.tactique;g.rapport.tacConseil=contreDe(o.tactique);g.rapport.marionnette=true}
   /* 12/12 : le Marionnettiste d'en face brouille votre stratège : une fois sur deux, il annonce un faux plan (hasard à part : les matchs ne changent pas) */
@@ -1801,7 +1910,7 @@ function preparerRapport(S,T){
   if(n>=1)g.rapport.froids=T.joueurs.filter(p=>!p.temp&&!p.mort&&p.h&&typeof p.h.k==='number'&&p.h.k<=40).sort((a,b)=>a.h.k-b.h.k).slice(0,n>=3?3:2).map(p=>p.id);
   /* 17/12 (étape 2) : la Feinte se déguise en Mur défensif aux yeux de l'éclaireur et du stratège */
   if(g.rapport.tacPrediction==='feinte'){g.rapport.tacPrediction='mur';g.rapport.tacConseil=contreDe('mur')}
-  lireSchema(S,T,adv,g.rapport,n);
+  if(n>0||g.rapport.marionnette)lireSchema(S,T,adv,g.rapport,n);
 }
 
 /* ---------- Match ---------- */
@@ -1857,7 +1966,26 @@ function conseilEntr(p){
 /* LABO (15/12) : l'entraînement en un seul choix. « conseil » : chaque joueur suit le conseil du coach (repos sous 55 de forme),
    recalculé à chaque journée ; « repos » : tout le monde se repose ; sinon (« libre ») : le choix de chaque joueur est gardé. */
 const entrConseille=p=>p.forme<55?'repos':conseilEntr(p);
-function entrSelonMode(S,T){const m=G(S,T).entrMode||'conseil'; /* un club d'avant le choix unique est en « Conseillé » */if(m!=='conseil'&&m!=='repos')return;T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)})}
+/* 25/12 (Juju) : LE PROGRAMME DE LA SEMAINE. Mode « prog » : un travail par POSTE (g.entrProg : {Cogneur:'f',…}) et UN protégé
+   (g.entrProt : {id,k}) qui travaille ce qu'on lui choisit, progresse plus vite et se fatigue davantage (PROTEGE_K).
+   Sous 55 de forme on se repose d'office, sauf le protégé (c'est le choix du coach). Une note au plafond : le conseil prend le relais. */
+const PROTEGE_K={gain:1.5,fat:1.3};
+const entrValide=(p,k)=>!ENTR[k]?conseilEntr(p):(k!=='repos'&&p[k]>=p.cap[k])?conseilEntr(p):k;
+/* le travail qui sert le plus de joueurs du poste (pour démarrer un programme, et pour le point doré de l'écran) */
+function conseilPoste(T,poste){const n={};T.joueurs.forEach(p=>{if(p.poste!==poste||p.temp||p.mort)return;const k=conseilEntr(p);if(k!=='repos')n[k]=(n[k]||0)+1});let b='f',m=0;Object.keys(n).forEach(k=>{if(n[k]>m){m=n[k];b=k}});return b}
+function progDepart(T){const q={};POSTE_IDS.forEach(k=>{if(T.joueurs.some(p=>p.poste===k&&!p.temp&&!p.mort))q[k]=conseilPoste(T,k)});return q}
+function entrSelonMode(S,T){const g0=G(S,T),m=g0.entrMode||'conseil'; /* un club d'avant le choix unique est en « Conseillé » */
+  if(m==='prog'){const q=g0.entrProg||(g0.entrProg=progDepart(T));let pr=g0.entrProt;if(pr&&!T.joueurs.some(p=>p.id===pr.id&&!p.mort&&!p.temp)){delete g0.entrProt;pr=null}
+    T.joueurs.forEach(p=>{if(p.temp||p.mort)return;const moi=!!(pr&&p.id===pr.id);if(moi)p.protege=true;else delete p.protege;
+      p.entr=moi?entrValide(p,pr.k):p.forme<55?'repos':entrValide(p,q[p.poste]||conseilEntr(p))});return}
+  if(m==='conseil'||m==='repos')T.joueurs.forEach(p=>{if(!p.temp&&!p.mort)p.entr=m==='repos'?'repos':entrConseille(p)});
+  entrProteger(S,T)}
+/* 25/12 (ateliers) : le protégé vit aussi hors du programme par poste (réglage par joueur, Barnabus décide) ; « tout au repos » le met au repos avec les autres,
+   sans l'oublier. Sans protégé (g.entrProt absent), rien ne change. */
+function entrProteger(S,T){const g0=G(S,T),m=g0.entrMode||'conseil';let pr=g0.entrProt;
+  if(pr&&!T.joueurs.some(p=>p.id===pr.id&&!p.mort&&!p.temp)){delete g0.entrProt;pr=null}
+  if(m==='repos'||(pr&&(!ENTR[pr.k]||pr.k==='repos')))pr=null;
+  T.joueurs.forEach(p=>{if(pr&&p.id===pr.id&&!p.temp&&!p.mort){p.protege=true;p.entr=entrValide(p,pr.k)}else delete p.protege})}
 function stagiaire(){return{id:-ri(1,1e6),nom:'un stagiaire',race:'humain',poste:'Coureur',f:40,v:40,t:40,forme:80,trait:'aucun',blesse:0,mort:false,temp:true,cicatrices:0,buts:0,victimes:0,matchs:0}}
 function camp(T,opt,dom){
   const{tit,reste}=onzeDe(T);
@@ -2015,6 +2143,14 @@ function notes(c,rec){
    un banc plus court : sans eux, ses chances étaient surestimées. On les note pour l'explication d'après-match SEULEMENT (rien ne change
    dans le match) ; poids en « z » mesurés sur 77 000 matchs simulés en solo et en ligue (labo10/calibrage_gazette.md). */
 const HORS_FORCE_K={coups:-.109,coupsBanc:.0864,brutal:.0335,prudent:.0255,pot:.0379,poss:.743,stag:-.0221,mt:.0106};
+/* 23/12 (pronostics, labo10/pronostics.md) : le POUVOIR d'une légende agit surtout pendant le match (un but sauvé, un ballon chipé, un coup de folie),
+   pas par l'attaque et la défense du coup d'envoi : la gazette n'en comptait presque rien. Mesure : chaque pouvoir donné à un titulaire de chaque club
+   de la vraie ligue, mêmes matchs avec et sans (161 000 matchs, labo10/prono/pouvoirs.js) ; on ne garde que les écarts nets (plus de 2 points de chances).
+   En « z », ajouté au facteur « atouts » de l'explication seulement : aucun match ne change. */
+const POUVOIR_Z={delire:.042 /* mesuré .072 en duel ; ramené à .042 d'après la saison 2 simulée de la vraie ligue (jeu de réglage) : annoncé − réel du club porteur passait de −6,6 à +4,8 points */,millebras:.050,festin:.022,sangfroid:.021,loup:.020,filou:.017,souffle:.016,roublard:.015,chapardage:.013,metamorphose:.010,envol:.009,
+  rempart:-.011,carapace:-.009,sang:-.0085,capitaine:-.0075};
+/* et, quel que soit son pouvoir, une légende sur le terrain pèse un peu plus que ses notes (mesuré dans les trois contextes : +0,06 à +0,09 en logit) */
+const LEGENDE_Z=.008;
 function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math.exp(z),Math.exp(z))};
   const coups=(({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[c.consigne]||.16)*SPE.coup+(aPouvoir(P,'boucher')?.10:0))*(c.tactique==='cousins'?1+.06*(c.cousE||0):1)*(iaFairplay(c)?IA_FAIRPLAY.coups:1)*Math.pow(Math.max(cast,0)/45,.8);
   Z('rudesse',coups*(K.coups+K.coupsBanc*Math.max(0,2-((c.adv&&c.adv.banc)||[]).length)));
@@ -2023,6 +2159,7 @@ function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math
   Z('possession',K.poss*((c.poss||0)+possPilier(P)+possAmis(P)-(c.possMoins||0)+(aPouvoir(P,'meneur')?.045:0)));
   Z('effectif',K.stag*(c.stag||0));
   Z('mitemps',c.mt&&Object.values(c.mt).some(t=>t&&TACTIQUES[t])?K.mt:0);
+  {let zp=0;const vus={};P.forEach(p=>{if(p.temp)return;if(p.leg)zp+=LEGENDE_Z;if(p.pv&&POUVOIR_Z[p.pv]&&!vus[p.pv]){vus[p.pv]=1;zp+=POUVOIR_Z[p.pv]}});Z('atouts',zp)} /* 23/12 : les pouvoirs des légendes sur le terrain */
 }
 /* Labo 10/10 : réglages du cœur du match (bruit des duels, poids de la possession) */
 const MATCH_K={bruit:.25,poss:3,comp:.6,seuil:1.04}; /* 21/12 (mesure, labo10/reglages_2112.md) : comp revenu à .6 (valeur de l'appli) ; l'essai .9 du 17/12 faisait passer les Guiboles premiers de 54 à 65 % en S2 de la vraie ligue, avec un peu plus de hasard */ /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
@@ -2078,6 +2215,13 @@ const SORT_K={banc:.6,terrain:2.4,arbitre:1/6,arbitrePaye:1/20,fiasco:.11,fiasco
 const puissanceMage=p=>clamp(((p.sp||0)+20)/100*(1+clamp(((p.age||25)-30)*.02,0,.4))*(p.leg?1.25:1),.15,1.6);
 const fiascoMage=p=>p.race==='gobelin'?SORT_K.fiascoGob:clamp(SORT_K.fiasco-(puissanceMage(p)-.5)*.12,SORT_K.fiascoMin,SORT_K.fiasco);
 const sortDe=p=>p.pv==='archimage'?pick(['humain','elfe','nain']):SORTS[p.race]?p.race:'humain';
+/* 27/12 (Juju : « les cogneurs devraient compter par leur défense, leur impact, les protections ; c'est jamais eux les joueurs du match ») : LA NOTE DU MATCH.
+   En plus des buts, passes, occasions et sorties : coups détournés (garde du corps, pilier), adversaires sonnés, star adverse sortie, attaques repoussées
+   (chacune partagée entre les défenseurs présents selon leur part dans la défense), star marquée restée muette, match sans but encaissé.
+   Aucun tirage nouveau : les matchs ne changent pas. Réglé sur la vraie ligue (labo10/retours_2712/mesure_notes.js). */
+const NOTE_K={sansFait:9,prot:1.3,protPil:.2,sonne:.85,sort:1.3,star:.8,rep:2.5,repBase:.36,marq:.8,zero:{Cogneur:1.1,Pilier:.7,x:.2},part:{Cogneur:1.25,Pilier:1.45,x:.8}};
+function noteMatch(x,q){const Z=NOTE_K,def=q.place==='Cogneur'||q.place==='Pilier';
+  return Z.prot*(x.prot||0)+Z.protPil*(x.protP||0)+Z.sonne*(x.sonne||0)+Z.sort*(x.sort||0)+Z.star*(x.star||0)+Z.rep*((x.rep||0)-Z.repBase)*(def?1:.5)+(x.marqOk?Z.marq:0)+(q.contre===0?(Z.zero[q.place]||Z.zero.x):0)}
 function simMatch(S,TA,TB,opts){_S=S;
   const C=[camp(TA,opts[0],true),camp(TB,opts[1],false)];C[0].adv=C[1];C[1].adv=C[0];
   /* LABO : l'esprit de revanche de la Lanterne rouge, pour son premier match de la saison suivante contre le premier de la ligue */
@@ -2131,16 +2275,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   const P=p=>{if(p.temp)return{};return perf[p.id]||(perf[p.id]={b:0,pd:0,occ:0,sort:0,cj:0,cr:0,bl:0,mort:0})};
   // marquages
   const marques=[];
-  C.forEach((c,i)=>{const o=1-i;let cible=null;const op=opts[i];
-    if(op.marque)cible=C[o].terrain.find(p=>p.id===op.marque);
-    else if(op.marqueAuto)cible=C[o].terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a))[0];
-    if(cible&&C[o].sigN>=3&&((C[o].tactique==='ballet'&&cible.race==='elfe')||(C[o].tactique==='orchestre'&&cible.poste==='Passeur'))){sig.push({m:0,c:o,k:'insaisissable',j:cible.nom});cible=null}
-    if(cible){/* LABO (15/12) : « qui le marque ? ». L'efficacité dépend du marqueur (VIT pour suivre, FOR pour gêner) ; le marqueur ne pense plus qu'à ça : il n'attaque presque plus.
-         Plus de coût forfaitaire : le prix du marquage, c'est le marqueur. Si le marqueur choisi n'est pas sur le terrain, le marquage tombe. */
-      const m=marqueurDe(c.terrain,op&&op.marqueur);
-      if(m){const MR=MARQ_ROLE[pj(m)]||null;cible._marque=Math.max(MARQ_K.min,1-(1-kk(c.T,'strat','marquage'))*MARQ_K.x*qualiteMarqueur(m)*(MR?MR.q:1));m._marqueur=1;m._mcible=cible.id;if(MR){m._mrole=MR.r;sig.push({m:0,c:i,k:MR.r==='cogne'?'marqCogne':'marqColle',j:m.nom,v:cible.nom})}marques.push({c:i,id:cible.id,nom:cible.nom,par:m.id,parNom:m.nom,role:MR?MR.r:null})}
-      c.marqueur=1}
-    else if(cible){cible._marque=kk(c.T,'strat','marquage');marques.push({c:i,id:cible.id,nom:cible.nom});c.marqueur=.97}else c.marqueur=1});
+  const starId=C.map(c=>{const t=c.terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a)||a.id-b.id)[0];return t?t.id:null}); /* 27/12 : le meilleur joueur de chaque équipe au coup d'envoi (note du match) */
   /* ordres spéciaux : cibler un adversaire, ou protéger un coéquipier (garde du corps) */
   C.forEach((c,i)=>{const op=opts[i]||{},o=C[1-i];
     if(op.ordres)Object.entries(op.ordres).forEach(([id,x])=>{const p=c.terrain.find(q=>q.id===+id);if(!p||!x)return;
@@ -2152,6 +2287,16 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(star&&r<.22)c.ordres[p.id]={k:'cible',id:star.id};else if(maStar&&p.poste==='Cogneur'&&p.pv!=='quartier'&&r<.36)c.ordres[p.id]={k:'garde',id:maStar.id}})}
     if(c.contrats&&c.contrats.length){let k=0;c.terrain.filter(p=>!p.temp&&(p.poste==='Cogneur'||p.race==='elfenoir')).forEach(p=>{if(!c.ordres[p.id]||c.ordres[p.id].k!=='garde'){c.ordres[p.id]={k:'cible',id:c.contrats[k%c.contrats.length]};k++}})}
   });
+  C.forEach((c,i)=>{const o=1-i;let cible=null;const op=opts[i];
+    if(op.marque)cible=C[o].terrain.find(p=>p.id===op.marque);
+    else if(op.marqueAuto)cible=C[o].terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a))[0];
+    if(cible&&C[o].sigN>=3&&((C[o].tactique==='ballet'&&cible.race==='elfe')||(C[o].tactique==='orchestre'&&cible.poste==='Passeur'))){sig.push({m:0,c:o,k:'insaisissable',j:cible.nom});cible=null}
+    if(cible){/* LABO (15/12) : « qui le marque ? ». L'efficacité dépend du marqueur (VIT pour suivre, FOR pour gêner) ; le marqueur ne pense plus qu'à ça : il n'attaque presque plus.
+         Plus de coût forfaitaire : le prix du marquage, c'est le marqueur. Si le marqueur choisi n'est pas sur le terrain, ou si tous ont déjà un ordre, le marquage tombe. */
+      const m=marqueurDe(c.terrain,op&&op.marqueur,c.ordres) /* 27/12 : une seule mission par joueur : le marqueur est pris parmi ceux qui n'ont pas d'ordre */;
+      if(m){const MR=MARQ_ROLE[pj(m)]||null;cible._marque=Math.max(MARQ_K.min,1-(1-kk(c.T,'strat','marquage'))*MARQ_K.x*qualiteMarqueur(m)*(MR?MR.q:1));m._marqueur=1;m._mcible=cible.id;if(MR){m._mrole=MR.r;sig.push({m:0,c:i,k:MR.r==='cogne'?'marqCogne':'marqColle',j:m.nom,v:cible.nom})}marques.push({c:i,id:cible.id,nom:cible.nom,par:m.id,parNom:m.nom,role:MR?MR.r:null})}
+      c.marqueur=1}
+    else c.marqueur=1});
   /* LABO (15/12) : l'intimidant. Sa cible (ordre « cibler »), sinon la star adverse, perd une partie de ses moyens tout le match. */
   C.forEach((c,i)=>{const o=C[1-i];c.terrain.filter(p=>p.don==='intimidant'&&!p.temp).forEach(p=>{const oc=c.ordres[p.id];let t=oc&&oc.k==='cible'?o.terrain.find(q=>q.id===oc.id):null;
     if(!t||t._intim)t=o.terrain.filter(q=>!q.temp&&!q._intim).sort((a,b)=>puissance(b)-puissance(a))[0];if(t){t._intim=DONS_K.intim;sig.push({m:0,c:i,k:'intimide',j:p.nom,v:t.nom})}})});
@@ -2334,13 +2479,15 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(ph===4)C.forEach((c,i)=>{if(!aSpe(c,'relais')||c.relaisFait||!c.banc.length)return;const t=c.terrain.filter(p=>!p.temp&&p.poste!=='Pilier').sort((a,b)=>(a.forme||70)-(b.forme||70))[0];if(!t)return;
       const k=c.banc.findIndex(p=>pj(p)===pj(t)),r=c.banc.splice(k>=0?k:0,1)[0];c.terrain=c.terrain.filter(x=>x!==t);if(r.poste===TQ)r._role=baseRole(pj(t));c.terrain.push(r);c.joue.add(r);c.relaisFait=true;c._fusee=0;ev.push({m:m-1,k:'relais',c:i,j:r.nom,v:t.nom})}); /* 21/12 : Relais (style) */
     duelPh(ph);
+    /* 27/12 (note du match) : une attaque repoussée se partage entre les défenseurs présents */
+    const repousser=c=>{const L=c.terrain.map(p=>[p,Math.max(0,apport(p).d)*(NOTE_K.part[pj(p)]||NOTE_K.part.x)]),t=L.reduce((s,z)=>s+z[1],0);c.st.repoussees=(c.st.repoussees||0)+1;if(t)L.forEach(([p,w])=>{const x=P(p);x.rep=(x.rep||0)+w/t})};
     const N=[notes(C[0]),notes(C[1])];C.forEach((c,i)=>{if(c._spe&&c._spe.length||(C[1-i]._spe&&C[1-i]._spe.length)){const z=styleK(c);c._stZ=(c._stZ||0)+(z?.5*(Math.log(z[0])+Math.log(z[1])):0);c._stN=(c._stN||0)+1}const a=vpA[i];a.p+=Math.log(c._vpP||1);a.d+=Math.log(c._vpD||1);a.n++;if(duel[i]>0){a.c+=duel[i];a.k++}});
     const pA=clamp(.5+((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)-.5)*MATCH_K.poss+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss-(C[0].possMoins||0)+(C[1].possMoins||0)+possAmis(C[0].terrain)-possAmis(C[1].terrain)+possPilier(C[0].terrain)-possPilier(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
     const a=R()<pA?0:1,d=1-a;
     const murBloque=(C[d].tactique==='mur'&&!((C[d].planOff||0)>ph)&&R()<PLAN_K.murBloc*(aSpe(C[a],'mainFerme')?SPE_N.mainFerme.inter:1))||(aSpe(C[d],'anticipation')&&R()<SPE_N.anticipation.p); /* 21/12 : Main ferme, Anticipation (styles) */ /* Labo 10/10 : le mur repousse l'attaque avant le tir */
     const pelotePerd=!murBloque&&C[a].tactique==='pelote'&&!((C[a].planOff||0)>ph)&&R()<(C[a].sigN>=3?SIG2_K.pelotePerd3:SIG2_K.pelotePerd); /* 17/12 : la Pelote tricote, et oublie parfois de tirer */
     if(pelotePerd)C[a].st.pelote=(C[a].st.pelote||0)+1;
-    if(murBloque){C[d].st.blocs=(C[d].st.blocs||0)+1}
+    if(murBloque){C[d].st.blocs=(C[d].st.blocs||0)+1;repousser(C[d])}
     const spA=C[a].terrain.length&&!murBloque&&!pelotePerd&&speC(C[a]).length?speAttaque(C[a],a,ph,m):null; /* 21/12 : Coup de poker, Finition (styles) */
     if(spA&&spA.poker){sig.push({m,c:a,k:spA.but?'pokerBut':'pokerRate',j:spA.j});if(spA.but)butDe(a,spA.but,m,'but',{poker:true})}
     if(C[a].terrain.length&&!murBloque&&!pelotePerd&&!spA){
@@ -2354,6 +2501,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       let xd2=xd;if(tireur.pv==='envol'&&!C[a].envol){C[a].envol=true;xd2=xd*LEG_K.envolDef}
       if(xa>xd2*(tireur.pv==='finisseur'?1.05:tireur.don==='finition'?1.12:MATCH_K.seuil)*(aSpe(C[a],'finition')?SPE_N.finition.seuil:1)*(tireur.poste==='Coureur'&&C[a].terrain.some(p=>p.don==='millimetre'&&!p.temp&&p!==tireur)?DONS_K.milli:1))butDe(a,tireur,m,'but');
       else if(xa>xd2*.95){C[a].st.occ++;P(tireur).occ++;ev.push({m,k:'occasion',c:a,j:tireur.nom})}
+      else if(C[a].score===sc0)repousser(C[d]);
       if(cat){const c=C[a],cr=cat.cr,cg=cat.cg;sig.push({m,c:a,k:c.score>sc0?'catapulteBut':'catapulteRate',j:cg.nom,v:cr.nom});
         if(c.terrain.includes(cr)&&R()<(c.sigN>=3?SIG2_K.catMal3:SIG2_K.catMal)){if(R()<.5||cr.temp){cr.forme=clamp((cr.forme||70)-12,5,100);sig.push({m,c:a,k:'catapulteSonne',j:cg.nom,v:cr.nom})}
           else{const e={m,k:'blesse',c:a,j:cg.nom,fid:cg.id,v:cr.nom,vposte:cr.poste,ami:true};infliger(a,a,cg,cr,'blesse',e);ev.push(e);sig.push({m,c:a,k:'catapulteBlesse',j:cg.nom,v:cr.nom})}}}
@@ -2393,8 +2541,8 @@ function simMatch(S,TA,TB,opts){_S=S;
       const cous=C[h].tactique==='cousins'?1+.06*(C[h].cousE||0):1;
       const base=({prudent:.08,normal:.16,brutal:CONS_K.brutCoup}[C[h].consigne]*SPE.coup+(aPouvoir(C[h].terrain,'boucher')?.10:0))*cous*(C[h].rage>ph?1+C[h].rageK:1)*(iaFairplay(C[h])?IA_FAIRPLAY.coups:1)*(speC(C[h]).length||speC(C[o]).length?speCoups(C[h]):1); /* 21/12 : styles (Rugueux, Massue, Rempart, Discipliné, Chaos brutal) */ /* Labo 10/10 : la riposte face aux brutes ; l'ordinateur fair-play de la ligue retient ses coups */
       /* spécialité elfe noir : l'assassinat */
-      let asn=null;if((C[h].nAsn||0)<2)C[h].terrain.forEach(p=>{const om=C[h].tactique==='ombres',spe=om?Math.max(25,p.sp||0):(p.sp||0);if(!asn&&!p.temp&&p.race==='elfenoir'&&spe>=20&&R()<spe/SPE.asn*cous)asn=p});
-      if(!asn){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<LEG_OMBRE)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* au plus 2 assassinats tentés par match et par équipe */
+      let asn=null;if((C[h].nAsn||0)<PEUPLES_K.asnMax)C[h].terrain.forEach(p=>{const om=C[h].tactique==='ombres',spe=om?Math.max(25,p.sp||0):(p.sp||0);if(!asn&&!p.temp&&p.race==='elfenoir'&&spe>=20&&R()<spe/SPE.asn*cous)asn=p});
+      if(!asn&&(C[h].nAsn||0)<PEUPLES_K.asnMax){const o=C[h].terrain.find(p=>p.pv==='ombre');if(o&&R()<LEG_OMBRE)asn=o}if(asn)C[h].nAsn=(C[h].nAsn||0)+1;/* 27/12 : un seul assassinat tenté par match et par équipe */
       const force1=ph===0&&(aPouvoir(C[h].terrain,'quartier')||(C[h].tactique==='belier'&&C[h].sigN>=3));
       if(asn||force1||R()<base*Math.pow(notes(C[h]).cast/45,.8)){
         const ord=p=>C[h].ordres[p.id]&&C[h].ordres[p.id].k;
@@ -2424,13 +2572,13 @@ function simMatch(S,TA,TB,opts){_S=S;
         const jambe=!!(ocJ||(voulu.pv==='maitre'&&(vise||asn||ranc)));if(jambe)C[o].feu=(C[o].feu||0)+1;
         /* le garde du corps s'interpose */
         const g=C[o].terrain.find(p=>p!==vi&&C[o].ordres[p.id]&&C[o].ordres[p.id].k==='garde'&&C[o].ordres[p.id].id===vi.id);
-        if(g&&R()<(asn?.25:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});vi=g;garde=true}
+        if(g&&R()<(asn?PEUPLES_K.gardeAsn:.45+g.f/400)){ev.push({m,k:'garde',c:o,j:g.nom,v:vi.nom,f:fr.nom});{const x=P(g);x.prot=(x.prot||0)+1}vi=g;garde=true}
         /* le pilier encaisse les coups destinés à ses coéquipiers */
         /* 17/12 (étape 3) : il protège tout le monde, même des coups visés (une fois sur trois) */
-        if(!garde&&vi.poste!=='Pilier'){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp&&p!==vi);if(pil&&R()<(vise||asn||ranc?PILIER_K.proteVise:PILIER_K.prote)*(aSpe(C[o],'tranchee')?SPE_N.tranchee.prote:1)){if(vise||asn)ev.push({m,k:'garde',c:o,j:pil.nom,v:vi.nom,f:fr.nom,pilier:true});vi=pil}}
+        if(!garde&&vi.poste!=='Pilier'){const pil=C[o].terrain.find(p=>p.poste==='Pilier'&&!p.temp&&p!==vi);if(pil&&R()<(vise||asn||ranc?PILIER_K.proteVise:PILIER_K.prote)*(aSpe(C[o],'tranchee')?SPE_N.tranchee.prote:1)){if(vise||asn)ev.push({m,k:'garde',c:o,j:pil.nom,v:vi.nom,f:fr.nom,pilier:true});{const x=P(pil);if(vise||asn)x.prot=(x.prot||0)+1;else x.protP=(x.protP||0)+1}vi=pil}}
         /* LABO (15/12) : la super-capacité Garde du corps : même les coups ciblés sur son passeur ou sa star sont détournés une fois sur deux */
         if(!garde){const gc=C[o].terrain.find(p=>p.pv==='gardecorps'&&!p.temp&&p!==vi);if(gc){const star=C[o].terrain.filter(q=>!q.temp&&q!==gc).sort((a,b)=>puissance(b)-puissance(a))[0];
-          if((vi.poste==='Passeur'||vi===star)&&R()<(asn?SUPER_K.gardeAsn:SUPER_K.garde)){ev.push({m,k:'garde',c:o,j:gc.nom,v:vi.nom,f:fr.nom});vi=gc;garde=true}}}
+          if((vi.poste==='Passeur'||vi===star)&&R()<(asn?SUPER_K.gardeAsn:SUPER_K.garde)){ev.push({m,k:'garde',c:o,j:gc.nom,v:vi.nom,f:fr.nom});{const x=P(gc);x.prot=(x.prot||0)+1}vi=gc;garde=true}}}
         let inter=false;const tor=C[o].terrain.find(p=>p.pv==='carapace'&&!p.temp);
         if(tor&&tor!==vi&&!asn&&R()<LEG_K.carapaceInter){vi=tor;inter=true;ev.push({m,k:'carapace',c:o,j:tor.nom,f:fr.nom})}
         C[h].st.coups++;
@@ -2471,7 +2619,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         else if(sev){
           const e={m,k:sev,c:h,j:fr.nom,fid:fr.id,v:vi.nom,vposte:vi.poste,asn:!!asn,vise};if(ranc&&vi===ranc.t)e.ranc={perso:ranc.perso,nom:ranc.r.vnom||null,s:ranc.r.s};
           if(sev==='mort')vi.mortInfo={par:fr.nom,parPoste:fr.poste,parRace:fr.race,club:C[h].T.court,clubNom:C[h].T.nom,m,forme:Math.round(vi.forme),brutal:C[h].consigne==='brutal',prudent:C[o].consigne==='prudent',asn:!!asn,rapport:Math.round(100*eff(fr,'f')/Math.max(15,eff(vi,'f')))/100,rob:vi.h?vi.h.c:57,boucher:fr.pv==='boucher'};
-          if(sev!=='sonne')infliger(h,o,fr,vi,sev,e);
+          if(sev!=='sonne')infliger(h,o,fr,vi,sev,e);if(e.k==='sonne'){const x=P(fr);x.sonne=(x.sonne||0)+1}else if(starId[o]===vi.id){const x=P(fr);x.star=(x.star||0)+1}
           if(mc&&vi.id===fr._mcible){e.marq=true;if(sev!=='sonne')sig.push({m,c:h,k:'marqCogneBless',j:fr.nom,v:vi.nom,mort:sev==='mort'})}
           ev.push(e);
         }
@@ -2521,6 +2669,8 @@ function simMatch(S,TA,TB,opts){_S=S;
   ev.sort((x,y)=>x.m-y.m);
   // marquage : bilan avant de retirer l'effet
   const bilanMarq=marques.map(x=>{const pf=perf[x.id]||{};return Object.assign(x,{b:pf.b||0,pd:pf.pd||0,occ:pf.occ||0})});
+  /* 27/12 : la star marquée est restée muette (ni but ni passe) : bon point pour celui qui la collait */
+  marques.forEach(x=>{if(x.par!=null&&perf[x.par]&&!x.b&&!x.pd&&[...C[1-x.c].joue].some(p=>p.id===x.id))perf[x.par].marqOk=1});
   C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{delete p._intim;delete p._marque;delete p._jour;delete p._marqueur;delete p._mrole;delete p._mcible;delete p._role}));
   const placeDe={};C.forEach(c=>c.terrain.concat(c.banc,[...c.joue]).forEach(p=>{if(p._pl)placeDe[p.id]=p._pl;delete p._pl}));
   // notes de la rédaction
@@ -2528,6 +2678,8 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>{const o=1-i;const r=res[i]>res[o]?.5:res[i]<res[o]?-.4:0;
     c.joue.forEach(p=>{if(p.temp)return;const x=P(p);
       let n=5.5+1.5*x.b+.9*x.pd+.25*x.occ+.6*x.sort-.7*x.cj-2*x.cr+r+((placeDe[p.id]||p.poste)==='Cogneur'&&res[o]<=1?.5:0)+(p.forme-60)/50+U(-.5,.5)-(x.bl?.4:0);
+      x.n0=Math.round(clamp(n,2,10)*2)/2;if(res[o]===0&&['Cogneur','Pilier'].includes(placeDe[p.id]||p.poste))x.zero=1; /* l'ancienne note : seul « le déclic » des jeunes la lit encore (suitesEspoir), pour que la progression ne change pas */
+      {const q=noteMatch(x,{place:placeDe[p.id]||p.poste,contre:res[o]});if(q>0&&!(x.b||x.pd||x.sort||x.prot))n=Math.max(n,Math.min(n+q,NOTE_K.sansFait));else n+=q} /* sans rien de spectaculaire, une belle défense plafonne à 9 : le 10 se mérite */
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
@@ -2547,6 +2699,7 @@ function simMatch(S,TA,TB,opts){_S=S;
   const joueursDe=i=>[...C[i].joue].filter(p=>!p.temp).map(p=>({id:p.id,nom:p.nom,poste:p.poste,place:placeDe[p.id]||p.poste,race:p.race,tete:p.tete,sexe:p.sexe,leg:p.leg,note:notesM[p.id],perf:perf[p.id]||{}}));
   return{bonus:[C[0].bonus||null,C[1].bonus||null],rival:C[0].rival||0,sig,sigN:[C[0].sigN||0,C[1].sigN||0],dom:TA.id,ext:TB.id,liens,score:res,ev,pre,rapport,etats:[C[0].etats,C[1].etats],etatsMal:[C[0].etatsMal,C[1].etatsMal],
     st:[C[0].st,C[1].st],stag:[C[0].stag,C[1].stag],consigne:[C[0].consigne,C[1].consigne],pot:[opts[0].pot,opts[1].pot],prime:[!!opts[0].prime,!!opts[1].prime],plan:[C[0].plan,C[1].plan],tactique:[C[0].tactique,C[1].tactique],mtT:[C[0].mtT||null,C[1].mtT||null],tac0:[C[0].tac0,C[1].tac0],schVus:[C[0].schVus,C[1].schVus],secrets:[C[0].secrets,C[1].secrets],kC:[C[0].kC||1,C[1].kC||1],spe:C.map(c=>{const L=speDe(c.T,c.tac0);return L.length?L.slice():null}),styleZ:C.map(c=>c._stN?Math.round(c._stZ/c._stN*1e4)/1e4:0),bras:C.map(brasRes) /* 21/12 */,rodD:C.map(c=>{const d=c._rodD;if(!d)return null;const sg=x=>x>1.004?'+':x<.996?'-':'=';return{mk:sg(d.mk),ex:sg(d.ex),au:sg(d.au),g:d.g||0}}),duel,vp:vpMaitrise(verdictsPlan(vpA,vpE,duel),C),
+    vises:C.map((c,i)=>{const o=C[1-i],tous=[...o.joue],L=Object.values(c.ordres).filter(x=>x&&x.k==='cible').map(x=>({k:'cible',id:x.id})).concat(marques.filter(x=>x.c===i).map(x=>({k:'marque',id:x.id})));return L.map(x=>{const p=tous.find(q=>q.id===x.id);return p?{k:x.k,poste:p.poste,star:p.id===starId[1-i]}:null}).filter(Boolean)}),stars:C.map((c,i)=>{const p=[...c.joue].find(q=>q.id===starId[i]);return p?p.nom:null}), /* 27/12 : qui a été visé ou marqué, tel que tout le stade l'a vu (noterVus) */
     facteurs:rec0,styles:[C[0].fam,C[1].fam],marques:bilanMarq,idole:[!!C[0].idole,!!C[1].idole],joueurs:[joueursDe(0),joueursDe(1)],rangs:[rangDe(S,TA.id),rangDe(S,TB.id)],public:300+(TA.pop||40)*55+ri(0,600)};
 }
 
@@ -2620,9 +2773,22 @@ function textePlan(S,res,i){const v=vpDe(res,i),o=1-i;
 const sigm=x=>1/(1+Math.exp(-x));
 /* Labo 10/10 (tour 2) : la courbe tient compte de la « tension » t du match (somme des log des rapports attaque/défense) : deux équipes qui se neutralisent
    (attaques faibles contre défenses de fer) font beaucoup plus de nuls. Recalée sur 4 440 matchs du moteur du tour 2 (labo10/moteur2.md). */
-/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur actuel (tir moins comprimé du 17/12) ; mesuré avec les facteurs ci-dessus */
-const CHANCES_ECHELLE=1.14;
-const chancesZ=(z,t)=>{t=t||0;z*=CHANCES_ECHELLE;const a=-.412+.027*t-.206*Math.abs(z)-.372*Math.min(0,t)*Math.min(0,t),v=sigm(a+8.456*z),d=sigm(a-8.456*z);return{v,d,n:Math.max(0,1-v-d)}};
+/* 18/12 : z ×1,14 : la courbe du tour 2 était devenue trop prudente avec le moteur du 17/12 (tir moins comprimé) ; mesuré avec les facteurs ci-dessus */
+/* 23/12 (pronostics, labo10/pronostics.md) : courbe remesurée sur le moteur actuel (tir revenu à .6 le 21/12, maîtrise, collectif, capitaine, styles),
+   85 000 lignes de réglage (solo, ligue neuve, saison 2 de la vraie ligue), vérifiée sur d'autres graines. Trois causes d'écart corrigées à la source :
+   - plan : le bonus propre d'un plan (son attaque/défense au coup d'envoi) ne prédit RIEN (coefficient mesuré 0 ± 0,7 quand tous les autres facteurs
+     valent ≈ 10) : les plans sont équilibrés par construction (48-52 %) et certains bonus ne durent qu'un quart de match (Bélier, Commando).
+     Il ne compte plus dans le pourcentage (poids CHANCES_K.plan) ; le duel des plans (le contre), lui, compte toujours ;
+   - brutal, pot : une consigne brutale ou un arbitre acheté ajoutent du hasard (blessés, cartons, penalties) : le favori l'est un peu moins ;
+   - les pouvoirs des légendes (POUVOIR_Z, plus haut).
+   v = sigm(a + pente × z), d = sigm(a − pente × z), a = a0 + t × tension + absZ × |z| + tNeg × min(0, tension)². */
+const CHANCES_K={pente:9.66,a0:-.41,t:.045,absZ:-.35,tNeg:-.737,plan:0,brutal:.085,pot:.053};
+const chancesZ=(z,t,k)=>{t=t||0;const K=CHANCES_K,a=K.a0+K.t*t+K.absZ*Math.abs(z)+K.tNeg*Math.min(0,t)*Math.min(0,t),u=K.pente*z*(k==null?1:k),v=sigm(a+u),d=sigm(a-u);return{v,d,n:Math.max(0,1-v-d)}};
+/* la part de hasard du match (brutalité, arbitre acheté) : multiplie la pente */
+const chancesHasard=res=>{let n=0,m=0;[0,1].forEach(k=>{if(res.consigne&&res.consigne[k]==='brutal')n++;if(res.pot&&res.pot[k])m++});return Math.max(.5,1-CHANCES_K.brutal*n-CHANCES_K.pot*m)};
+/* trois pourcentages entiers qui font toujours 100 (plus fort reste) */
+function pctVND(ch){const x=[ch.v*100,ch.n*100,ch.d*100],s=x[0]+x[1]+x[2]||1,y=x.map(q=>q*100/s),f=y.map(Math.floor);let r=100-f[0]-f[1]-f[2];
+  [0,1,2].sort((a,b)=>(y[b]-f[b])-(y[a]-f[a])||a-b).forEach(k=>{if(r>0){f[k]++;r--}});return{v:f[0],n:f[1],d:f[2]}}
 const NOM_CONS={prudent:'prudente',normal:'normale',brutal:'brutale'};
 const EXPL_NOMS={capitaine:'Le capitaine',rodage:'Le collectif' /* 21/12 (lisibilité) : avant « Le rodage », qui se confondait avec le palier « Rodée » */,executants:'Vos joueurs clés' /* 21/12 (lisibilité) : pas de jargon */,automatismes:'Les automatismes',talent:'Le talent',forme:'La fraîcheur',marque:'Les marquages',effectif:'L\'effectif complet',etats:'La composition',strat:'Le stratège',
   plan:'Le plan de jeu',duel:'Le duel des plans',styles:'Le duel des styles',atouts:'Peuples, piliers et légendes',domicile:'Le terrain',verrou:'Le verrou adverse',philo:'La philosophie du club',cible:'La cible dans le dos',consigne:'La consigne',rudesse:'Les coups',arbitre:'L\'arbitre',possession:'La possession',mitemps:'Le plan de mi-temps',bonus:'Le bonus du jour'};
@@ -2676,10 +2842,11 @@ function expliquerMatch(S,res,i){
   const cles=new Set(['talent']);[0,1].forEach(k=>Object.keys(F[k]).forEach(c=>{if(c!=='_talent')cles.add(c)}));
   const val=(k,c)=>c==='talent'?lg(F[k]._talent):lg(F[k][c]);
   const contrib={};let z=0;cles.forEach(c=>{contrib[c]=val(i,c)-val(o,c);z+=contrib[c]});
+  if(contrib.plan)z-=contrib.plan*(1-CHANCES_K.plan); /* 23/12 : le bonus propre du plan ne compte plus dans le pourcentage (voir CHANCES_K) */
   /* 18/12 : « le plan de jeu » = UN facteur (plan de base × contre, sur tout le match), lu dans le verdict unique (res.vp) */
   if(cles.has('plan')||cles.has('duel')){const vv=vpDe(res,i);contrib.plan=res.vp?vv.x:(contrib.plan||0)+(contrib.duel||0);delete contrib.duel;cles.delete('duel');cles.add('plan')}
   if(res.styleZ&&(res.styleZ[0]||res.styleZ[1])){z-=contrib.style||0;contrib.style=res.styleZ[i]-res.styleZ[o];z+=contrib.style;cles.add('style')} /* 21/12 : le style, sur tout le match */
-  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const ch=chancesZ(z,tz);
+  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const kh=chancesHasard(res),ch=chancesZ(z,tz,kh);
   const st=res.st[i],so=res.st[o];const TA=S.teams[i===0?res.dom:res.ext],TB=S.teams[i===0?res.ext:res.dom];
   const F2={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};
   const fort=x=>Math.abs(x)>=.12?'nettement ':Math.abs(x)>=.05?'':'un peu ';
@@ -2719,7 +2886,7 @@ function expliquerMatch(S,res,i){
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
     }return''};
-  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos exécutants (vos joueurs clés pour ce plan, et ce qu\'ils en connaissent) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit trois choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite), vos joueurs clés (les postes sur lesquels ce plan repose'+(CONNAISSANCE_EN_PAUSE?'':', et ce qu\'ils en connaissent')+') et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
   /* pendant le match */
   const pend=[];
@@ -2775,7 +2942,8 @@ function expliquerMatch(S,res,i){
   /* Labo 10/10 (t5) : toute la typographie passe par typoFr() (élisions, majuscule en tête de phrase) ; fait.phrase = le fait seul, en phrase */
   fac.forEach(f=>{f.t=typoFr(f.t)});pend.forEach(x=>{x.t=typoFr(x.t)});verdict=typoFr(verdict);phrase=typoFr(phrase);
   if(fait){fait.t=elid(fait.t);fait.phrase=typoFr(fait.t)+'.';fait.sens=fait.pour==null?0:fait.pour===i?1:-1;fait.titre=r==='n'?(att==='v'?'decevant':att==='d'?'arrache':'proches'):r}
-  return{v:Math.round(ch.v*100),n:Math.round(ch.n*100),d:Math.round(ch.d*100),fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
+  const pc=pctVND(ch);
+  return{v:pc.v,n:pc.n,d:pc.d,_b:{z:Math.round(z*1e4)/1e4,t:Math.round(tz*1e3)/1e3,k:kh},fac,pend,verdict,phrase,fait,surprise:pRes<(r==='n'?.18:.3),lecon:typoFr(neg?LECON[neg.c]:(bp&&bp.conseil&&r!=='v'?bp.conseil:null)),r,plan:bp};
 }
 
 /* ---------- Labo 10/10 : l'éclaireur et le bilan du plan ----------
@@ -2800,7 +2968,7 @@ const ECL_NOMS={sol:'au sol',aerien:'par les airs',pressing:'en pressant haut',m
    2. son style vu dans ses derniers matchs (surtout contre des équipes qui ressemblent à la vôtre) ;
    3. votre propre dernier match : un entraîneur rusé l'a peut-être étudié pour le contrer. */
 function tendancesAdv(S,adv,T){const P=onzeDe(adv).tit.filter(p=>!p.temp),cp=compterPostes(P),L=(adv.obs||[]).filter(x=>x.s===S.saison||x.s===S.saison-1).slice(-5),n=L.length;
-  const monGenre=T?profilClub(T).genre:null;
+  const monGenre=T&&niv(T,'strat')>=3?profilClub(T).genre:null; /* 27/12 : comparer avec une équipe comme la mienne (et la réputation de leur entraîneur) : stratège Excellent */
   const w={equilibre:1.2,sol:cp.Coureur>=2?2:.3,aerien:cp.Passeur>=1?1.6:.3,pressing:1.1,mur:cp.Cogneur>=3?1.5:1,contre:1.1}; /* l'a priori : ce que permet sa composition */
   const ind={};
   if(n){const pw=x=>x.g&&x.g===monGenre?2:1,W=L.reduce((s,x)=>s+pw(x),0),sum=k=>L.reduce((s,x)=>s+(x[k]||0)*pw(x),0)*n/W;
@@ -2855,9 +3023,11 @@ function appliquerSolutionEffectif(S,T,o){T=moiDe(S,T);if(!o)return'Rien à fair
   if(o.k==='banc'){const p=T.joueurs.find(x=>x.id===o.id);if(!p||!dispo(p))return'Ce joueur n\'est plus disponible.';T.joueurs.forEach(x=>{if(x.titulaire&&!dispo(x)){x.etaitTit=true;x.titulaire=false}});p.titulaire=true;delete p.reserve;return null}
   if(o.k==='pret')return emprunterJoueur(S,o.id,T);
   return'Passez par le marché pour cette recrue.'}
+function planMaison(T){const L=TACTIQUE_IDS.filter(k=>!TACTIQUES[k].secret&&tacPermise(T,k)),n=k=>maitPct(T,k)+(EXE_K.on?200*(executants(T,k,onzeDe(T).tit,null).f-1):0);const k=L.sort((a,b)=>n(b)-n(a))[0];return k&&n(k)>5?k:'equilibre'}
 function reglagesConseilles(S,T){T=moiDe(S,T);const g=G(S,T),rc=g&&g.rapport,e=rapportEclaireur(S,T);
   const okT=t=>t&&TACTIQUES[t]&&(!TACTIQUES[t].secret||connaitTac(T,t));
-  const tactique=(rc&&okT(rc.tacConseil)&&rc.tacConseil)||(e&&okT(e.conseil)&&e.conseil)||'equilibre';
+  /* 27/12 : sans stratège (ou avec un Médiocre qui n'a rien vu), le conseil ne lit pas l'adversaire : le plan de base que vos joueurs jouent le mieux */
+  const tactique=(rc&&okT(rc.tacConseil)&&rc.tacConseil)||(niv(T,'strat')>=1&&e&&okT(e.conseil)&&e.conseil)||planMaison(T);
   /* Labo 10/10 (tour 3) : la consigne du stratège d'abord (il lit la vraie consigne adverse, et la suivre donne son bonus de préparation), puis la situation vue par l'éclaireur */
   const rcOk=rc&&rc.conseil&&e&&rc.adv===e.adv;
   const consigne=(rcOk&&rc.conseil)||(e&&e.consigne&&e.consigne.k)||'normal';
@@ -2880,7 +3050,7 @@ function rapportEclaireur(S,T,adv){if(!S||!T)return null;if(!adv){const pm=proch
   const lignes=[];
   lignes.push('Composition probable : '+[cp.Cogneur&&pl(cp.Cogneur,'cogneur'),cp.Coureur&&pl(cp.Coureur,'coureur'),cp.Passeur&&pl(cp.Passeur,'passeur'),cp.Pilier&&pl(cp.Pilier,'pilier')].filter(Boolean).join(', ')+(peuple&&nb[peuple]>=3?' ; surtout des '+(RACES[peuple]?RACES[peuple].pl.toLowerCase():peuple)+' ('+nb[peuple]+')':'')+'.');
   if(menace)lignes.push('Le joueur à surveiller : '+menace.nom+' ('+menace.poste.toLowerCase()+').');
-  if(!td.n)lignes.push('Aucun match d\'eux observé : l\'éclaireur ne juge que sur la composition.');
+  if(!td.n)lignes.push('Aucun match d\'eux observé : il ne juge que sur la composition.');
   else{const I=['contre','sol','aerien','pressing','mur'].filter(k=>td.ind[k]);const sur=td.n>1?'Sur leurs '+td.n+' derniers matchs':'Sur leur dernier match';lignes.push(I.length?sur+' : '+I.map(k=>td.ind[k]).join(' ; ')+(td.ind.genre?' ('+td.ind.genre+')':'')+'.':sur+', rien de marquant : un jeu sans signature.')}
   if(td.ind.schema){const sk=tri.filter(k=>TACTIQUES[k].secret),con=sk.filter(k=>connaitTac(T,k)),inc=sk.length-con.length;lignes.push('Leur composition leur permet '+[con.map(nomP).join(', '),inc?(inc>1?inc+' formations spéciales que vous ne connaissez pas encore':'une formation spéciale que vous ne connaissez pas encore'):''].filter(Boolean).join(' et ')+'.')}
   if(td.ind.coach)lignes.push('Leur entraîneur a sa réputation : contre les équipes comme la vôtre, il aime '+nomP(td.ind.coach)+'.');
@@ -2988,7 +3158,7 @@ function decisionDepart(S,p,choix,M){
 
 /* ---------- Une journée ---------- */
 /* guérisseur : une seule visite par joueur entre deux matchs */
-const cleSoin=S=>(S.saison||0)+'-'+(S.jour||0),dejaSoigne=(S,p)=>p.soinJ===cleSoin(S);
+const cleSoin=S=>(S.saison||0)+'-'+((S.jour||0)+(jourCoupe(S)?.5:0)),dejaSoigne=(S,p)=>p.soinJ===cleSoin(S);
 const COUT_POT=15,COUT_SOIN=10,DETTE_MAX=-60,MAX_EFFECTIF=14 /* 17/12 : 6 + banc de 4 + réserve de 4 */,MIN_EFFECTIF=6,MAX_ECHANGES=3;
 const PRIX_FIN=[60,45,35,28,24,22];
 /* prime de fin de saison selon le rang ; à 8 ou 10 clubs, on étire le même barème du premier au dernier */
@@ -3084,7 +3254,9 @@ function noterDeuil(S,p,jour,coupe,M){
 }
 /* ordres spéciaux du joueur : on ne garde que ceux qui ont encore un sens pour le prochain match */
 function ordresValides(S,M){
-  const moi=moiDe(S,M);const O=G(S,moi).choix.ordres||{},out={};let adv=null;try{adv=prochainMatch(S,moi).adv}catch(e){}
+  const moi=moiDe(S,M);let adv=null;try{adv=prochainMatch(S,moi).adv}catch(e){}
+  return filtrerOrdres(moi,adv,G(S,moi).choix.ordres||{})}
+function filtrerOrdres(moi,adv,O){const out={};
   Object.entries(O).forEach(([id,x])=>{const p=moi.joueurs.find(q=>q.id===+id);if(!p||!x)return;
     if(x.k==='cible'&&adv&&adv.joueurs.some(q=>q.id===x.id))out[id]=x;
     if(x.k==='garde'&&moi.joueurs.some(q=>q.id===x.id&&q!==p))out[id]=x});
@@ -3112,7 +3284,7 @@ function vueCoupe(S,cup,T){
 }
 /* En solo : jouerJournee(S). En ligue : jouerJournee(S,ordres), où ordres[id du club] contient les ordres de ce club
    (voir appliquerOrdres dans ligue.js) ; un club sans ordres passe en pilote automatique. */
-function jouerJournee(S,ordres){const r=avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres));try{coachEntreMatchs(S)}catch(e){}return r}
+function jouerJournee(S,ordres){const r=jourCoupe(S)?avecGraine(S,'jourCoupe',()=>jouerJourCoupe(S,ordres)):avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres)); /* 27/12 : les tours de coupe sont des journées à part */try{coachEntreMatchs(S)}catch(e){}return r}
 /* Labo 10/10 (t5) : le coach automatique (débutant, ou après « Régler comme le coach ») compose aussi : après chaque journée, il refait la compo
    (rotation des épuisés) et l'entraînement, tant que l'entraîneur n'a pas retouché lui-même la compo du coach (S.compoCoach = ses titulaires). */
 const idsTit=T=>T.joueurs.filter(p=>p.titulaire&&!p.temp).map(p=>p.id).sort((a,b)=>a-b).join(',');
@@ -3120,6 +3292,41 @@ function coachEntreMatchs(S){if(!S||S.multi||S.enLigue||!S.coachAuto||S.fini)ret
   if(S.compoCoach){const vus=new Set(S.compoCoach.split(',').map(Number)),now=T.joueurs.filter(p=>p.titulaire&&!p.temp);
     if(now.some(p=>!vus.has(p.id)))return} /* un titulaire que le coach n'avait pas choisi : l'entraîneur a pris la main */
   compoCoach(S,T);S.compoCoach=idsTit(T);} /* t5 : le coach ne verse PAS la prime lui-même (mesuré : elle mange l'argent que le président investit, 18 % → 32 % encore en division 4) */
+/* en ligue : les ordres reçus de chaque ami, ou l'intendant pour ceux qui ne sont pas passés */
+function recevoirOrdres(S,ordres,titre,auRepos){
+  humains(S).forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
+    if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
+    if(auRepos&&auRepos(T)){T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});return} /* 27/12 : une journée blanche ne compte pas comme une absence */
+    g.absent=(g.absent||0)+1;
+    /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
+       la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
+       Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
+    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,marqueur:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;const pt=typeof appliquerPermanentes==='function'?appliquerPermanentes(S,T):''; /* 18/12 : consignes permanentes */
+      (g.barnabus=g.barnabus||[]).push(titre+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).'+pt)}
+    else appliquerOrdres(S,T,null)});
+}
+/* la fin d'une journée pour un club : les morts, les blessures et suspensions, l'infirmerie. 27/12 : commune au championnat et à la coupe.
+   joue=false (journée blanche) : les blessures avancent, une suspension ne se purge pas, un mercenaire ou un joueur prêté attend toujours son match. */
+function finDeJournee(S,T,{jour,coupe,joue}){
+  const infirmerie=[];
+    T.joueurs.filter(p=>p.mort).forEach(p=>{funeraillesPiece(S,T,p); /* 19/12 : la Jambe gauche */const m={nom:p.nom,club:T.court,saison:S.saison,jour,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(coupe)m.coupe=coupe;if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour,coupe,T);try{enterrer(S,T,p,jour)}catch(e){} /* 18/12 : le Cimetière (et, après le réveil de Krom, le relevé) */});
+    T.joueurs=T.joueurs.filter(p=>!p.mort&&(!joue||(!p.mercenaire&&!p.pret)));
+    /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
+    T.joueurs.forEach(p=>{if(joue&&p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
+    const nichee=T.joueurs.some(q=>q.pv==='nichee'&&!q.mort); /* LABO (13/12) : la Mère Vermine soigne ses petits */
+    T.joueurs.forEach(p=>{
+      guerisonPiece(S,T,p); /* 19/12 : le Bras droit */
+      if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if((p.espece==='troll'||(nichee&&p.race==='rat'))&&p.blesse>0)p.blesse--}
+      if(p.frais2)delete p.frais2;else if(p.suspendu>0&&joue)p.suspendu--;
+      delete p.soigne;
+    });
+    if(!estH(T)){while(T.joueurs.length<EFF_IA-1){const manque=postesManquants(T);const n=jeuneDuPays(S,pick(archDe(T).races));if(manque.length){n.poste=manque[0]}T.joueurs.push(n);varierTetes(T,n)}}
+    else T.joueurs.forEach(p=>{
+      if(dispo(p))delete p.etaitTit;else if(p.titulaire)p.etaitTit=1; /* LABO : on se souvient du poste à remplacer */
+      if(p.blesse>0){p.titulaire=false;infirmerie.push(p.nom+' : blessé, encore '+pl(p.blesse,'match'))}
+      else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
+    });
+  return infirmerie}
 function jouerJournee0(S,ordres){
   courant(S);
   if(S.fini||S.phase!=='saison')return null;
@@ -3131,15 +3338,7 @@ function jouerJournee0(S,ordres){
   const H=humains(S);const jour=S.jour;
   const po=!!(S.po&&jour>=S.po.debut); /* LABO : un tour de la Semaine du Gourdin (playoffs) */
   /* LABO : un ami qui n'a rien réglé pour ce match garde ses derniers réglages (sans limite depuis le 13/12) */
-  if(S.multi)H.forEach(T=>{const g=G(S,T),o=ordres&&ordres[T.id];
-    if(o){g.derniersOrdres=o;g.absent=0;g.barnabus=[];appliquerOrdres(S,T,o);return} /* de retour aux commandes : le carnet de Barnabus est rangé */
-    g.absent=(g.absent||0)+1;
-    /* LABO (13/12, demande de Juju) : les réglages durent jusqu'à ce qu'on les change. Sans nouvel ordre, on garde la composition, le plan,
-       la consigne, l'entraînement et les gardes du corps ; seuls tombent ce qui vise l'adversaire du jour (marquage, cibles) et le pot-de-vin.
-       Garde-fou : un joueur à bout de forces (moins de 40) passe au repos. */
-    if(g.derniersOrdres&&g.absent<=2){appliquerOrdres(S,T,Object.assign({},g.derniersOrdres,{entr:null,pot:false,marque:null,marqueur:null,ordres:{}}));T.joueurs.forEach(p=>{p.entr=p.forme<55?'repos':conseilEntr(p)});choisirTitulairesSiVide(T);g.repris=(g.repris||0)+1;const pt=typeof appliquerPermanentes==='function'?appliquerPermanentes(S,T):''; /* 18/12 : consignes permanentes */
-      (g.barnabus=g.barnabus||[]).push('Journée '+(jour+1)+' : vous n\'étiez pas passé, j\'ai repris vos derniers réglages (et l\'entraînement conseillé).'+pt)}
-    else appliquerOrdres(S,T,null)});
+  if(S.multi)recevoirOrdres(S,ordres,'Journée '+(jour+1));
   if(jour===0)H.forEach(T=>fixerObjectif(S,T));
   H.forEach(T=>entrSelonMode(S,T)); /* LABO (15/12) : l'entraînement en un seul choix */
   S.teams.forEach(T=>entrainer(T));
@@ -3171,6 +3370,7 @@ function jouerJournee0(S,ordres){
     if(po)return; /* LABO : les playoffs ne touchent pas au classement de la saison */
     A.j++;B.j++;A.bp+=a;A.bc+=b;B.bp+=b;B.bc+=a;
     /* LABO : les à-côtés de la saison (trophées de fin de saison sans rapport avec le classement) */
+    try{noterVus(S,res,id=>S.teams[id])}catch(e){}
     [A,B].forEach((T,k)=>{try{noterObs(S,T,res,k)}catch(e){}}); /* Labo 10/10 : ce que l'éclaireur pourra lire */
     [A,B].forEach((T,k)=>{const x=T.sst||(T.sst={}),st=res.st[k];x.sortis=(x.sortis||0)+st.blInfl;x.cartons=(x.cartons||0)+st.jaunes+2*st.expuls;x.buts=(x.buts||0)+a+b;
       if(res.pot[k]&&!st.scandale)x.pots=(x.pots||0)+1;x.jeunes=(x.jeunes||0)+res.joueurs[k].filter(j=>{const p=T.joueurs.find(q=>q.id===j.id);return p&&p.age<=21}).length});
@@ -3179,26 +3379,7 @@ function jouerJournee0(S,ordres){
     A.serie=a>b?(A.serie||0)+1:0;B.serie=b>a?(B.serie||0)+1:0;
   });
   const infPar={};
-  S.teams.forEach(T=>{
-    const infirmerie=infPar[T.id]=[];
-    T.joueurs.filter(p=>p.mort).forEach(p=>{funeraillesPiece(S,T,p); /* 19/12 : la Jambe gauche */const m={nom:p.nom,club:T.court,saison:S.saison,jour:jour+1,buts:p.buts,race:p.race,tete:p.tete,leg:p.leg,par:p.mortInfo&&p.mortInfo.par,moi:estH(T)};if(S.multi)m.cid=T.id;S.morts.push(m);if(estH(T))noterDeuil(S,p,jour+1,false,T);try{enterrer(S,T,p,jour+1)}catch(e){} /* 18/12 : le Cimetière (et, après le réveil de Krom, le relevé) */});
-    T.joueurs=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.pret);
-    /* le titulaire qui avait cédé sa place à un mercenaire ou à un joueur prêté la retrouve */
-    T.joueurs.forEach(p=>{if(p.cedePour){if(!T.joueurs.some(q=>q.id===p.cedePour)&&!p.mort){p.titulaire=true;delete p.auBanc}delete p.cedePour}});
-    const nichee=T.joueurs.some(q=>q.pv==='nichee'&&!q.mort); /* LABO (13/12) : la Mère Vermine soigne ses petits */
-    T.joueurs.forEach(p=>{
-      guerisonPiece(S,T,p); /* 19/12 : le Bras droit */
-      if(p.frais)delete p.frais;else if(p.blesse>0){p.blesse--;if((p.espece==='troll'||(nichee&&p.race==='rat'))&&p.blesse>0)p.blesse--}
-      if(p.frais2)delete p.frais2;else if(p.suspendu>0)p.suspendu--;
-      delete p.soigne;
-    });
-    if(!estH(T)){while(T.joueurs.length<EFF_IA-1){const manque=postesManquants(T);const n=jeuneDuPays(S,pick(archDe(T).races));if(manque.length){n.poste=manque[0]}T.joueurs.push(n);varierTetes(T,n)}}
-    else T.joueurs.forEach(p=>{
-      if(dispo(p))delete p.etaitTit;else if(p.titulaire)p.etaitTit=1; /* LABO : on se souvient du poste à remplacer */
-      if(p.blesse>0){p.titulaire=false;infirmerie.push(p.nom+' : blessé, encore '+pl(p.blesse,'match'))}
-      else if(p.suspendu){p.titulaire=false;infirmerie.push(p.nom+' : suspendu au prochain match')}
-    });
-  });
+  S.teams.forEach(T=>{infPar[T.id]=finDeJournee(S,T,{jour:jour+1,coupe:false,joue:true})});
   const cup=po?null:jouerCoupe(S,jour,mes);
   if(S.lanterne)revancheFaite(S,resultats);
   /* LABO (10/12) : feuilletons de saison et matchs de revanche (récits.js) — sans tirage du moteur */
@@ -3347,10 +3528,10 @@ const DONS={
 /* le tirage tient compte du poste : uniquement des capacités utiles là où il joue */
 /* LABO (15/12, choix de Juju) : une capacité de plus par poste */
 DONS.millimetre={nom:'Passe millimétrée',desc:'Ses coureurs concluent plus facilement les actions qu\'il lance.'};
-DONS.intimidant={nom:'Intimidant',desc:'Le joueur qu\'il cible (à défaut, la star adverse) perd une partie de ses moyens pendant tout le match.'};
+DONS.intimidant={nom:'Intimidant',desc:'Le joueur qu\'il cible (à défaut, la star adverse) perd 10 % de ses moyens pendant tout le match.'};
 DONS.bulldozer={nom:'Bulldozer',desc:'Ouvre la voie : +2 % en attaque pour toute l\'équipe.'};
 DONS.pointe={nom:'Pointe de vitesse',desc:'Bien reposé (forme 80 ou plus), il apporte nettement plus en attaque.'};
-const DONS_K={milli:.97,intim:.96,bull:1.02,pointe:1.15};
+const DONS_K={milli:.97,intim:.90,bull:1.02,pointe:1.15};
 const DONS_POSTE={Coureur:['finition','esquive','cuir','increvable'],Passeur:['finition','esquive','cuir','increvable'],Cogneur:['cogne','cuir','discipline','increvable'],Pilier:['cogne','cuir','discipline','increvable'],Magicien:['esquive','cuir','increvable','finition'],'Trois-quarts':['cuir','increvable','esquive','discipline']}; /* 17/12 : le trois-quarts, des capacités génériques */
 const SUPER_POSTE={Magicien:['souffle','idole','sangfroid','capitaine'],Coureur:['eclair','finisseur','sangfroid','esquive','roublard'],Passeur:['meneur','capitaine','souffle','sangfroid','idole'],Cogneur:['rempart','terreur','boucher','roc'],Pilier:['rempart','roc','terreur','capitaine'],'Trois-quarts':['sangfroid','capitaine','souffle','roc']};
 const STAGES={
@@ -3521,13 +3702,18 @@ function cotesMatch(S,jour,m){const M=S.calendrier[jour]&&S.calendrier[jour][m];
   const d=clamp((forceClub(A)+2-forceClub(B))/8,-3,3);let pH=.47+.042*d,pA=.33-.038*d,pN=Math.max(.14,1-pH-pA);const t=pH+pA+pN;pH/=t;pA/=t;pN/=t;
   const c=x=>Math.max(1.1,Math.round(.9/x*10)/10);return{'1':c(pH),'N':c(pN),'2':c(pA)}}
 const issueMatch=r=>r.score[0]>r.score[1]?'1':r.score[0]<r.score[1]?'2':'N';
-function parier(S,T,m,choix,mise){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pari pour l\'instant.';
+const PARIS_FERMES='Les paris sont fermés.';
+/* 27/12 : une mise posée avant la fermeture revient dans la caisse, une seule fois (le pari est effacé dans le même geste), avec une ligne dans la gazette suivante */
+function rembourserParis(S){if(!PARIS_EN_PAUSE||!S||!S.teams)return 0;let n=0;humains(S).forEach(T=>{const g=G(S,T);if(!g)return;if(Array.isArray(g.pronos))registreDe(g);
+  const m=g.pari?Math.max(0,Math.floor(Number(g.pari.mise)||0)):0;if(g.pari){g.pari=null;if(m){T.or+=m;n++;(g.lignesGaz=g.lignesGaz||[]).push('Le bookmaker gobelin a fermé boutique : vos '+m+' po de mise vous sont rendus.')}}
+  if(g.pronos)g.pronos=null});return n}
+function parier(S,T,m,choix,mise){if(PARIS_EN_PAUSE)return PARIS_FERMES;const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pari pour l\'instant.';
   const M=S.calendrier[jour]&&S.calendrier[jour][m];if(!M)return'Match introuvable.';if(M[0]===T.id||M[1]===T.id)return'On ne parie pas sur son propre match.';
   if(!['1','N','2'].includes(choix))return'Pari invalide.';mise=Math.floor(Number(mise)||0);if(mise<1||mise>PARI_MAX)return'La mise va de 1 à '+PARI_MAX+' po.';
   const ancien=g.pari&&g.pari.jour===jour?g.pari:null;const dispo=T.or+(ancien?ancien.mise:0);if(dispo<mise)return'Il vous faut '+mise+' po.';
   if(ancien)T.or+=ancien.mise;const cote=cotesMatch(S,jour,m)[choix];T.or-=mise;g.pari={jour,m,choix,mise,cote};return null}
-function annulerPari(S,T){const g=G(S,T);if(g.pari&&g.pari.jour===(S.jour||0)){T.or+=g.pari.mise;g.pari=null;return null}return'Aucun pari en cours.'}
-function pronostiquer(S,T,liste){const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pronostic pour l\'instant.';const L={};
+function annulerPari(S,T){const g=G(S,T);if(PARIS_EN_PAUSE&&g.pari){rembourserParis(S);return null}if(g.pari&&g.pari.jour===(S.jour||0)){T.or+=g.pari.mise;g.pari=null;return null}return'Aucun pari en cours.'}
+function pronostiquer(S,T,liste){if(PARIS_EN_PAUSE)return PARIS_FERMES;const g=G(S,T),jour=S.jour||0;if(S.phase!=='saison')return'Pas de pronostic pour l\'instant.';const L={};
   (S.calendrier[jour]||[]).forEach((M,m)=>{const c=liste&&liste[m];if(['1','N','2'].includes(c)&&M[0]!==T.id&&M[1]!==T.id)L[m]=c});registreDe(g);g.pronos={jour,L};return null}
 const DECL={chambre:['{moi} va manger {adv} tout cru. Prévenez leur kiné.','J\'ai déjà réservé la taverne pour fêter ça. {adv} peut venir, ils paieront la tournée.','{adv} ? Connais pas. On verra s\'ils existent encore après le match.'],
   respect:['Respect à {adv}. Ce sera un beau match, que le meilleur gagne.','{adv} joue bien au ballon. Il faudra être sérieux.','Grand respect pour {adv}. Mais on vient pour gagner.'],
@@ -3544,7 +3730,7 @@ function preparerPactes(S,jour){S._traitre={};(S.pactes||[]).forEach(x=>{if(!x.o
   x.jour=jour;x.traitres=[x.a,x.b].filter(id=>{const c=G(S,S.teams[id]).choix||{},adv=id===x.a?x.b:x.a;return c.consigne==='brutal'||Object.values(c.ordres||{}).some(o=>o&&o.k==='cible'&&S.teams[adv].joueurs.some(p=>p.id===o.id))});
   x.traitres.forEach(id=>{S._traitre[id]=true})})}
 /* après les matchs : paris, pronostics, déclarations, pactes */
-function reglerSocial(S,jour,resultats){const H=humains(S);const ligne=(T,t)=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)};
+function reglerSocial(S,jour,resultats){rembourserParis(S);const H=humains(S);const ligne=(T,t)=>{const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)};
   H.forEach(T=>{const g=G(S,T);
     if(g.pari&&g.pari.jour===jour){const P=g.pari,M=S.calendrier[jour][P.m],r=M&&resultats.find(r=>r.dom===M[0]&&r.ext===M[1]);if(r){const nom=S.teams[M[0]].court+' – '+S.teams[M[1]].court,ch={'1':'victoire de '+S.teams[M[0]].court,'N':'match nul','2':'victoire de '+S.teams[M[1]].court}[P.choix];
       if(issueMatch(r)===P.choix){const gain=Math.round(P.mise*P.cote);T.or+=gain;g.parisGain=(g.parisGain||0)+gain-P.mise;ligne(T,'Le bookmaker gobelin vous paie '+gain+' po : votre pari ('+ch+' dans '+nom+', '+P.mise+' po à '+String(P.cote).replace('.',',')+') était le bon.')}
@@ -3570,8 +3756,8 @@ function tropheesSaison(S){const H=humains(S);const out=[];const tous=[];S.teams
   const add=(nom,b,txt)=>{if(!b)return;out.push({nom,joueur:b.o.p.nom,club:b.o.T.court,txt:txt(b)});palmares(S,b.o.T,nom+' : '+b.o.p.nom)};
   add('La Chope de la fidélité',top(p=>p.saisons||0,2),b=>b.v+' saisons au club');
   {const f=top(p=>p.cout>=20&&p.arr!=null&&p.arr<=30?Math.round(p.cout/Math.max(1,(p.sm||0)+(p.sb||0)*3)):0,3);add('Le Navet d\'argent (flop du mercato)',f,b=>'acheté '+b.o.p.cout+' po, pour '+(b.o.p.sm||0)+' match(s) et '+(b.o.p.sb||0)+' but(s)')}
-  {let b=null;H.forEach(T=>{const d=G(S,T).devin;if(d&&d.saison===S.saison&&d.pts>0&&(!b||d.pts>b.d.pts))b={T,d}});if(b){out.push({nom:'La Boule de cristal (devin de la saison)',joueur:'',club:b.T.court,txt:b.d.pts+' pronostics justes'});palmares(S,b.T,'Devin de la saison')}}
-  {let b=null;H.forEach(T=>{const x=G(S,T).parisGain||0;if(x>0&&(!b||x>b.x))b={T,x}});if(b)out.push({nom:'Le Sac du bookmaker (meilleur parieur)',joueur:'',club:b.T.court,txt:'+'+b.x+' po de bénéfice'})}
+  if(!PARIS_EN_PAUSE){let b=null;H.forEach(T=>{const d=G(S,T).devin;if(d&&d.saison===S.saison&&d.pts>0&&(!b||d.pts>b.d.pts))b={T,d}});if(b){out.push({nom:'La Boule de cristal (devin de la saison)',joueur:'',club:b.T.court,txt:b.d.pts+' pronostics justes'});palmares(S,b.T,'Devin de la saison')}}
+  if(!PARIS_EN_PAUSE){let b=null;H.forEach(T=>{const x=G(S,T).parisGain||0;if(x>0&&(!b||x>b.x))b={T,x}});if(b)out.push({nom:'Le Sac du bookmaker (meilleur parieur)',joueur:'',club:b.T.court,txt:'+'+b.x+' po de bénéfice'})}
   S.trophees={saison:S.saison,liste:out};out.forEach(t=>ligueNews(S,'Trophée : '+t.nom+' pour '+(t.joueur?t.joueur+' ('+t.club+')':t.club)+', '+t.txt+'.'));
   /* les candidats à l'action de la saison, pour le vote */
   const C=[];const h=(S.hist||[]).filter(x=>x.s===S.saison);
@@ -3590,6 +3776,7 @@ const BILAN_QUESTIONS=[{id:'garder',q:'Ce que je garde à tout prix',choix:['La 
   {id:'regles',q:'Les règles, pour moi',choix:['Claires','Un peu trop nombreuses','Beaucoup trop nombreuses']},
   {id:'rythme',q:'Le rythme des journées',choix:['Trop lent','Bien','Trop rapide']},
   {id:'envie',q:'Envie de rejouer une saison',choix:['Oui, vite !','Oui','Bof','Non']}];
+if(PARIS_EN_PAUSE)BILAN_QUESTIONS.forEach(Q=>{Q.choix=Q.choix.filter(c=>!/^Les paris/.test(c))});
 function repondreBilan(S,T,rep){if(!rep||typeof rep!=='object')return'Réponses vides.';const o={};BILAN_QUESTIONS.forEach(Q=>{const v=rep[Q.id];if(Q.multi){if(Array.isArray(v))o[Q.id]=v.filter(x=>Q.choix.includes(x)).slice(0,12)}else if(Q.choix.includes(v))o[Q.id]=v});
   (S.bilans=S.bilans||{})[T.id]={saison:S.saison,rep:o};return null}
 /* LABO (13/12) : les missions de rachat, pour les clubs humains du dernier tiers du classement, un match sur trois */
@@ -3613,9 +3800,9 @@ function bilanClub(S,moi,x){
   if(g.mission&&g.mission.jour===jour&&!x.amical){const M=g.mission,ok=M.k==='victoire'?bm>be:M.k==='zero'?be===0:M.k==='trois'?bm>=2:M.k==='podium'?bm>=be:false;
     if(ok){moi.or+=M.po;infirmerie.push('Mission de rachat réussie : « '+M.txt+' ». La ligue vous verse '+M.po+' po, et toute la taverne en parle.');if(S.multi)ligueNews(S,moi.court+' a réussi sa mission de rachat : '+M.txt.charAt(0).toLowerCase()+M.txt.slice(1)+'. Les derniers n\'ont pas dit leur dernier mot.')}
     else infirmerie.push('Mission de rachat manquée (« '+M.txt+' »). Une autre viendra.');g.mission=null;g.missionJ=jour}
-  if(!x.amical&&!g.mission)nouvelleMission(S,moi,g,jour+1);
+  if(!x.amical&&!x.coupeJ&&!g.mission)nouvelleMission(S,moi,g,jour+1);
   /* LABO (13/12) : le joueur qui se souvient : ses grands moments s'inscrivent sur sa carte et dans la gazette */
-  if(!x.amical)(monMatch.joueurs[i]||[]).forEach(j=>{const p=moi.joueurs.find(q=>q.id===j.id);if(!p||p.temp||p.mort)return;const J=p.jalons=p.jalons||[];const a=(k,t)=>{if(J.some(x=>x.k===k))return;J.push({k,t,s:S.saison,j:jour+1});infirmerie.push(t)};
+  if(!x.amical)(monMatch.joueurs[i]||[]).forEach(j=>{const p=moi.joueurs.find(q=>q.id===j.id);if(!p||p.temp||p.mort)return;const J=p.jalons=p.jalons||[];const a=(k,t)=>{if(J.some(x=>x.k===k))return;J.push({k,t,s:S.saison,j:Math.floor(jour+1)});infirmerie.push(t)};
     if([50,100,150,200,300].includes(p.matchs))a('m'+p.matchs,p.nom+' dispute son '+p.matchs+'e match. On lui doit une chope.');
     if(p.buts===1&&j.perf&&j.perf.b)a('b1',p.nom+' marque son tout premier but ! Le ballon est déjà sous verre.');
     [10,25,50,100].forEach(n=>{if(p.buts>=n&&p.buts-((j.perf&&j.perf.b)||0)<n)a('b'+n,p.nom+' atteint les '+n+' buts. Les tribunes scandent son nom.')})});
@@ -3682,7 +3869,7 @@ function bilanClub(S,moi,x){
   if(S.multi){o.moi=moi.id;o.cache=x.cache}
   /* 18/12 (MAJ inter saison 1-2) : la gazette a sa propre graine (écrire une phrase de plus ne change plus jamais les matchs) et, en ligue, la mémoire
      anti-répétition de CE lecteur (GZ_LEC, gazette.js) */
-  const gz=gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>gazette(S,monMatch,x.ailleurs,o));
+  const gz=gazetteAPart(S,S.multi?moi.id:null,jour*131+moi.id*17,()=>x.coupeJ?gazetteCoupe(S,moi,monMatch,o,x.coupeJ,cup):gazette(S,monMatch,x.ailleurs,o));
   try{noterProno(S,moi,gz,x)}catch(e){}
   return gz;
 }
@@ -3935,7 +4122,7 @@ function attribuerRelique(S){kromMig(S);const R=S.reliques||(S.reliques={liste:[
   R.regle6=S.saison;reveilKrom(S)}
 /* la mise à jour passe pendant l'intersaison, après une remise à l'ancienne (le Casque seul, au premier) : on donne les pièces des autres titres,
    et on pose les entraîneurs adjoints. Une seule fois (R.regle6). */
-function completerIntersaison(S){if(S&&S.teams&&typeof foireRentree==='function')try{foireRentree(S)}catch(e){} /* 19/12 : la grande foire de la relève (une fois, ligue déjà commencée) */
+function completerIntersaison(S){rangerMouvements(S); /* 26/12 */ if(S&&S.teams&&typeof foireRentree==='function')try{foireRentree(S)}catch(e){} /* 19/12 : la grande foire de la relève (une fois, ligue déjà commencée) */
   /* 22/12 (Juju) : une ligue entrée en intersaison AVANT la mise à jour n'a pas eu sa draft des espoirs : on l'ouvre (une fois) */
   if(S&&S.teams&&S.multi&&S.phase==='inter'&&S.classFinal&&!S.draftE&&S.espoirsRattr!==S.saison){try{creerDraftEspoirs(S);if(S.draftE)S.espoirsRattr=S.saison}catch(e){}}
   if(!S||!S.teams||S.phase!=='inter')return;const R=S.reliques;if(!R||R.regle6===S.saison||!R.liste.length)return;
@@ -4413,8 +4600,8 @@ function apresStrat(S,res,eqDe){
       else echo(g,'Découverte ! « '+ETATS_SECRETS[x].nom+' » ('+ETATS_SECRETS[x].cond+') : '+ETATS_SECRETS[x].effet+'. Il jouera tout seul, chaque fois que ce sera le cas.')});
     if(VARIANTES_K.on)Object.keys(pc0).forEach(c=>{if(pc0[c]<VARIANTES_K.seuil&&maitPct(T,c)>=VARIANTES_K.seuil){const V=Object.keys(FAMILLE_V).filter(k=>FAMILLE_V[k]===c).map(k=>TACTIQUES[k].nom);echo(g,'« '+TACTIQUES[c].nom+' » atteint le palier « Maîtrisée » : ses variantes s\'ouvrent ('+V.join(', ')+'), si votre composition les permet.')}}); /* 21/12 : les variantes */
     [t0,t1].filter((t,i,a)=>a.indexOf(t)===i).forEach(t=>{const n=palierDe(T,t);if(n>avant[t]){const nom=TACTIQUES[t].nom;
-      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'« '+nom+' » passe au palier « '+MAIT_NOMS[n]+' ». '+(estVariante(t)?'':PALIER_OUVRE[n]+' ')+'Mieux maîtrisé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
-    if(autoF&&autoF.g1>autoF.g0&&autoF.g1>=2){const L=AUTO_GRP(autoF.g1);echo(g,L[(S.jour+(S.saison||1)*3)%L.length])} /* 21/12 (Juju) : le groupe de titulaires qui se connaissent tous grandit */
+      echo(g,n===3?'« '+nom+' » : c\'est désormais votre signature ! '+(SIGNATURE[t]||'Vos joueurs le récitent les yeux fermés.')+' Un contre ne vous fera plus aussi mal.':'« '+nom+' » passe au palier « '+MAIT_NOMS[n]+' ». '+(estVariante(t)||!PALIER_OUVRE[n]?'':PALIER_OUVRE[n]+' ')+'Mieux maîtrisé, il encaisse mieux les contres, et vos contres avec lui font plus mal.')}});
+    if(AUTO_BARNABUS&&autoF&&autoF.g1>autoF.g0&&autoF.g1>=2){const L=AUTO_GRP(autoF.g1);echo(g,L[(S.jour+(S.saison||1)*3)%L.length])} /* 21/12 (Juju) : le groupe de titulaires qui se connaissent tous grandit */
     oublis.forEach(t=>echo(g,'Faute d\'être joué, « '+TACTIQUES[t].nom+' » s\'oublie un peu : il redescend au palier « '+MAIT_NOMS[palierDe(T,t)]+' ».')); /* 21/12 : l'oubli progressif */
     dec.forEach(t=>echo(g,'Votre stratège a percé le secret de la formation adverse : « '+TACTIQUES[t].nom+' ». '+TACTIQUES[t].desc));
   });
@@ -4531,9 +4718,10 @@ function presidentInvestit(S,T){if(!S||!T||S.phase!=='saison'||S.fini||!estH(T)|
   if(prop){const x=g.presProp;echo(g,'Le président a repéré '+x.nom+' ('+x.poste.toLowerCase()+', +'+x.gain+' au poste) au marché, pour '+x.prix+' po. « Un mot de vous et je signe ! » (onglet Match, « Cette semaine »)')}
   if(fait||prop){g.presN=prop?PRESIDENT.avertir:0;if(fait)delete g.presRefus}
   return fait}
+/* les congés et les stages d'une semaine s'achèvent (journée de coupe comprise : un stage pendant une journée blanche ne fait manquer aucun match) */
+function retoursConge(S,T){const g=G(S,T);T.joueurs.forEach(p=>{if(p.conge>0){p.conge--;if(!p.conge&&p.enStage){delete p.enStage;echo(g,p.nom+' est rentré'+(p.sexe==='f'?'e':'')+' de stage.')}if(!p.conge&&p.retourGonfle){delete p.retourGonfle;p.forme=100;camar(p,5);echo(g,p.nom+' est de retour, regonflé'+(p.sexe==='f'?'e':'')+' à bloc.')}}})}
 function journeeVestiaire(S,T){
-  const g=G(S,T);
-  T.joueurs.forEach(p=>{if(p.conge>0){p.conge--;if(!p.conge&&p.enStage){delete p.enStage;echo(g,p.nom+' est rentré'+(p.sexe==='f'?'e':'')+' de stage.')}if(!p.conge&&p.retourGonfle){delete p.retourGonfle;p.forme=100;camar(p,5);echo(g,p.nom+' est de retour, regonflé'+(p.sexe==='f'?'e':'')+' à bloc.')}}});
+  const g=G(S,T);retoursConge(S,T);
   if(g.taverne&&S.jour>=g.taverne.j){T.or-=15;T.pop=clamp(T.pop-4,5,100);echo(g,'La gazette a eu vent de l\'affaire '+g.taverne.nom+' à la Chope Fendue : amende de 15 po.');g.taverne=null}
   /* le contrôle de la Ligue : les clubs qui arrosent trop souvent l'arbitre */
   if(happActif(S)&&S.jour>0&&g.choix&&!(g.controleJ!=null&&g.controleS===S.saison&&S.jour-g.controleJ<4)){const L=(S.hist||[]).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-5);
@@ -4883,8 +5071,22 @@ function jokersCuillere(S,moi){const el=echelleLigue(S),cible=el?el+ECHELLE_K.jo
     if(typeof assurerCarriere==='function')assurerCarriere(p);const prime=Math.max(5,Math.round(valeur(p)*.5));
     out.push({k:'joker',p,prime,texte:'Cuillère de bois : '+p.nom+' ('+po.toLowerCase()+', '+RACES[p.race].nom.toLowerCase()+', '+p.age+' ans, '+notePoste(p)+' au poste) accepte de vous rejoindre à moitié prix. Un seul des trois joueurs proposés.'})});
   return out}
+/* 26/12 (Juju : « un joueur mis aux enchères, puis laissé partir, est toujours en vente ») : LES MOUVEMENTS D'UN JOUEUR.
+   Un joueur parti (renvoyé, laissé partir, échangé, retraité…) n'est plus en vente : son annonce quitte le marché commun, sa marque aussi.
+   Réparation (ligue) : avant ce correctif, « le laisser partir » à l'intersaison ne le retirait pas de l'effectif (au serveur, la copie de la demande n'est pas
+   le joueur lui-même) : il se retrouvait à la fois chez son ancien club et chez le club de l'ordinateur. Il reste chez ce dernier : l'indemnité a été versée. */
+function rangerMouvements(S){if(!S||!Array.isArray(S.teams))return;const vrai=p=>p&&!p.mort&&!p.pret&&!p.temp&&!p.mercenaire;
+  if(S.multi)S.teams.forEach(X=>{if(estH(X))return;X.joueurs.slice().forEach(q=>{if(!vrai(q))return;const T=S.teams.find(t=>estH(t)&&t.joueurs.some(p=>vrai(p)&&p.id===q.id&&p.nom===q.nom));if(!T)return;
+    const I=T.gest&&T.gest.inter,cede=!!(I&&(I.journal||[]).some(t=>String(t).startsWith(q.nom+' part chez ')));
+    if(cede){T.joueurs=T.joueurs.filter(p=>p.id!==q.id);T.liste=(T.liste||[]).filter(k=>k!==q.id)}
+    else X.joueurs=X.joueurs.filter(p=>p!==q)})}); /* passé depuis chez un autre ami (échange) : c'est lui qui le garde */
+  S.teams.forEach(T=>{if(!estH(T))T.joueurs.forEach(p=>{delete p.enVente;delete p.offreV})});
+  if(Array.isArray(S.marche))S.marche=S.marche.filter(x=>{if(!x||!x.vente)return true;const V=S.teams[x.vente.club];return!!V&&V.joueurs.some(p=>p.id===x.id&&p.enVente&&!p.mort)})}
 function reponseArrivee(S,idx,oui,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter,a=I.arrivees[idx];if(!a)return null;
+  /* 26/12 : après un aller-retour par la sauvegarde, a.p n'est qu'une copie : on reprend le vrai joueur, dans son club */
+  if(a.k==='depart'){const p=moi.joueurs.find(x=>x.id===a.p.id&&!x.mort);if(!p){I.arrivees.splice(idx,1);return a.p.nom+' a déjà quitté le club.'}a.p=p;if(oui){delete p.enVente;delete p.offreV}}
+  else if(a.k==='migrant'){const V=S.teams[a.de],p=V&&V.joueurs.find(x=>x.id===a.p.id&&!x.mort);if(p)a.p=p}
   if(a.k==='depart'){
     I.arrivees.splice(idx,1);
     if(oui&&!clubsIA(S).length){/* ligue sans club de l'ordinateur : le joueur quitte la ligue */moi.joueurs=moi.joueurs.filter(x=>x!==a.p);moi.or+=a.indem;I.journal.push(a.p.nom+' quitte la ligue (+'+a.indem+' po)');return a.p.nom+' part tenter sa chance ailleurs. Vous touchez '+a.indem+' po.'}
@@ -5157,7 +5359,7 @@ function convertirPortraits(o){
   o.teams.forEach(T=>T.joueurs.forEach(portraitLeg));(o.marche||[]).forEach(portraitLeg);(o.legAttente||[]).forEach(x=>portraitLeg(x&&x.p));
 }
 function vedettesV2(o){const f=p=>{if(p&&p.trait==='vedette'&&!p.vedV2&&!p.leg){p.vedV2=1;p.f=clamp(p.f+8,10,99);p.v=clamp(p.v+2,10,99);p.t=clamp(p.t+2,10,99);STATS.forEach(k=>{p.cap[k]=clamp(Math.max(p.cap[k]+8,p[k]),p[k],99)})}};(o.teams||[]).forEach(T=>T.joueurs.forEach(f));(o.marche||[]).forEach(f);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>f(a&&a.p?a.p:a))}
-function migrerCarriere(o){if(!o.teams)return;if(!o.div){o.div=4;o.divMax=4}(o.teams||[]).forEach(T=>T.joueurs.forEach(assurerCarriere));(o.marche||[]).forEach(assurerCarriere);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>assurerCarriere(a.p));if(o.coupe===undefined){if(o.phase==='saison'&&(o.jour||0)<=2)nouvelleCoupe(o);else o.coupe=null}if(o.coupe&&o.coupe.invites)o.coupe.invites.forEach(T=>T.joueurs.forEach(assurerCarriere))}
+function migrerCarriere(o){if(!o.teams)return;if(!o.div){o.div=4;o.divMax=4}(o.teams||[]).forEach(T=>T.joueurs.forEach(assurerCarriere));(o.marche||[]).forEach(assurerCarriere);if(o.inter&&o.inter.arrivees)o.inter.arrivees.forEach(a=>assurerCarriere(a.p));if(o.coupe===undefined){if(o.phase==='saison'&&(o.jour||0)<=2)nouvelleCoupe(o,true);else o.coupe=null}if(o.coupe&&o.coupe.invites)o.coupe.invites.forEach(T=>T.joueurs.forEach(assurerCarriere))}
 /* LABO : les sauvegardes d'avant les 7 joueurs. La note Balle devient la Passe ; les Mains en sont déduites selon le poste et le peuple.
    Les clubs de l'ordinateur recrutent de quoi aligner leurs titulaires. */
 const MN_POSTE={Cogneur:0,Coureur:6,Passeur:-8},MN_RACE={humain:0,orque:2,nain:-3,elfe:-1,elfenoir:3,gobelin:6};
@@ -5218,12 +5420,14 @@ function migrerLabo(o){[o].concat(o.multi?(o.teams||[]).map(T=>T.gest).filter(Bo
 }
 function migrer(o){
   if(!o)return null;courant(o);
+  if(o.choix)uneMission(o.choix); /* 27/12 : une seule mission par joueur */
+  migrerRapport(o);
   if(!o.multi&&o.teams&&o.graine==null)o.graine=graineDe(o); /* Labo 10/10 (t4) : la graine de la partie (anciennes sauvegardes : tirée de la partie elle-même, donc la même à chaque chargement) */
   /* saison découverte : les anciennes parties ont déjà tout le jeu */
   if(o.decouverte===undefined){o.decouverte=false;o.decAnn=9}
   if(o.entrMode===undefined&&o.teams)o.entrMode='conseil'; /* l'entraînement en un seul choix : « Conseillé » pour les parties d'avant */
   /* un joueur venu gratuitement avant les garde-fous ne doit rien rapporter à son renvoi */
-  (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
+  (o.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(p.gratuit&&typeof p.cout!=='number')p.cout=0}));rembourserParis(o);migrerLabo(o);vedettesV2(o);migrerCarriere(o);if(o.teams&&o.teams[0])o.teams[0].joueurs.forEach(p=>{if(p.entr&&p.entr!=='repos'&&p.cap&&p[p.entr]>=p.cap[p.entr])p.entr=conseilEntr(p)});if(o.v===3){o._sexe=o._sexe||{};o.teams.forEach(T=>T.joueurs.forEach(p=>{if(!p.sexe)p.sexe='m';o._sexe[p.nom]=p.sexe}));convertirPortraits(o);o.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=clamp(p.sp+ri(30,65),p.sp,99)}}));(o.marche||[]).forEach(p=>{if(p.sp===undefined){p.sp=ri(5,25);p.cap.sp=p.sp+40}});if(o.inter&&!o.inter.arrivees)o.inter.arrivees=genererArrivees(o);if(o.choix&&!o.choix.tactique)o.choix.tactique='equilibre';if(o.phase==='inter')o.teams.forEach(T=>T.joueurs.forEach(p=>{p.sj=0;p.suspendu=0}));return o}if(o.v!==2)return null;
   o.v=3;o.phase='saison';o.vus=[];o.histOr=[];o.inter=null;o.sponsor=null;o.offresSponsor=offresSponsor();o.candidats=candidatsStaff();
   o.choix={consigne:(o.choix&&o.choix.consigne)||'normal',pot:false,marque:null};
   const up=p=>{
@@ -5247,7 +5451,7 @@ if(typeof module!=='undefined')module.exports={};
    On rejoue le prochain match des centaines de fois sur des copies des deux équipes,
    avec exactement le moteur du vrai match. Les choix secrets de l'adversaire sont tirés
    au sort comme le ferait l'ordinateur ; un stratège rend ce tirage plus précis. */
-const PRONO_K={vrai:false,murmure:.5}; /* 19/12 : voir optsAdvPronostic */
+const PRONO_K={vrai:false,murmure:.5,contre:4,ami:'vu' /* 23/12 : 'hasard' = l'ancien tirage contre un ami (mesures) */}; /* 19/12 : voir optsAdvPronostic */
 function optsAdvPronostic(S,adv,M){
   const moi=moiDe(S,M),g=G(S,moi),rap=g.rapport;const connu=!!(S.opts&&S.opts[adv.id]);
   /* 19/12 (Juju : « sans effort, ma barre ne descend pas sous 95 % ») : la barre, le « meilleur réglage » de Barnabus et les écarts affichés
@@ -5256,15 +5460,32 @@ function optsAdvPronostic(S,adv,M){
      son plan est tiré selon les tendances du rapport (tendancesAdv), sa consigne et ses ordres selon ses habitudes (un nouveau tirage, pas le vrai) ;
      le stratège (ci-dessous) et le murmure du Casque précisent ce tirage. PRONO_K.vrai = true rend l'ancien comportement (mesures). */
   let o;if(connu&&(PRONO_K.vrai||estH(adv)))o=Object.assign({},S.opts[adv.id]);
-  else{o=optsIA(S,adv.id,moi.id);if(!estH(adv)){let td=null;try{td=tendancesAdv(S,adv,moi)}catch(e){td=null}
+  else{o=(adv.id>=100?optsCoupe(adv):optsIA(S,adv.id,moi.id));if(niv(moi,'strat')<1){ /* 27/12 : sans stratège, ou avec un Médiocre, la barre ne sait rien de leur plan : un plan de base au hasard, une consigne au hasard (le dernier plan vu par le Médiocre vient plus bas) */
+      const B=['equilibre','sol','contre','pressing','aerien','mur'];o.tactique=B[Math.floor(R()*B.length)];o.consigne=['prudent','normal','normal','brutal'][Math.floor(R()*4)];
+      const mu=g.murmure;if(mu&&mu.plan&&TACTIQUES[mu.plan]&&mu.advNom===adv.court&&R()<PRONO_K.murmure)o.tactique=mu.plan}
+    else if(!estH(adv)){if(niv(moi,'strat')<3){const w={prudent:1,normal:2,brutal:1};(S.hist||[]).filter(h=>h.d===adv.id||h.e===adv.id).slice(-6).forEach(h=>{const c=h.o&&h.o[h.d===adv.id?0:1].c;if(w[c]!=null)w[c]+=2});let x=R()*(w.prudent+w.normal+w.brutal);o.consigne=(x-=w.prudent)<0?'prudent':(x-=w.normal)<0?'normal':'brutal'} /* leurs consignes vues ; la réputation de leur entraîneur face à une équipe comme la vôtre : stratège Excellent */
+      let td=null;try{td=tendancesAdv(S,adv,moi)}catch(e){td=null}
     const P=td&&td.p?Object.keys(td.p).filter(k=>TACTIQUES[k]&&td.p[k]>0):[],tot=P.reduce((s,k)=>s+td.p[k],0);
     if(tot>0){let x=R()*tot;o.tactique=P[P.length-1];for(const k of P){x-=td.p[k];if(x<=0){o.tactique=k;break}}}
     const mu=g.murmure;if(mu&&mu.plan&&TACTIQUES[mu.plan]&&mu.advNom===adv.court&&R()<PRONO_K.murmure)o.tactique=mu.plan}}
   /* 17/12 (Juju) : en ligue, on ne connaît pas les ordres d'un ami : la barre de chances envisage tous ses plans et toutes ses consignes,
      au lieu de supposer qu'il jouera comme l'ordinateur (c'est ce qui donnait des 85 % trop sûrs d'eux) */
-  if(!connu&&typeof estH==='function'&&estH(adv)){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
+  if(!connu&&typeof estH==='function'&&estH(adv)&&niv(moi,'strat')<1&&PRONO_K.ami!=='hasard')Object.assign(o,{pot:false,marque:null,marqueAuto:false,marqueur:null,plan:1,ordres:{}});
+  else if(!connu&&typeof estH==='function'&&estH(adv)){
+    if(PRONO_K.ami==='hasard'){o.tactique=TACTIQUE_IDS[Math.floor(R()*TACTIQUE_IDS.length)];o.consigne=['prudent','normal','brutal'][Math.floor(R()*3)]}
+    else{/* 23/12 (pronostics, labo10/pronostics.md) : contre un ami, la barre était trop sombre (vraie ligue simulée : 36 % de victoires et 49 % de défaites annoncées
+         pour 40,5 / 40,5 réelles). On lui prêtait les manies de l'ordinateur (marquage de votre meilleur joueur, pot-de-vin, préparation), un plan tiré parmi
+         TOUS les plans du jeu et une consigne brutale une fois sur trois. Désormais : un coach sans a priori (ni marquage, ni pot-de-vin), et un plan et une
+         consigne tirés d'après ce que tout le monde l'a vu jouer (ses 10 derniers matchs de l'historique public), avec un fond de plans de base. */
+      const wt={},wc={prudent:1,normal:2,brutal:1};['equilibre','mur','contre','sol','aerien','pressing'].forEach(k=>{if(TACTIQUES[k])wt[k]=1});
+      (S.hist||[]).filter(h=>(h.d===adv.id||h.e===adv.id)&&(h.s===S.saison||h.s===S.saison-1)).slice(-10).forEach(h=>{const x=h.o&&h.o[h.d===adv.id?0:1];if(!x)return;if(TACTIQUES[x.t])wt[x.t]=(wt[x.t]||0)+2;if(wc[x.c]!=null)wc[x.c]+=2});
+      /* lui aussi prépare son match : le plan qui contre votre plan le plus joué récemment (vos 4 derniers matchs, publics) pèse davantage */
+      {const n={};(S.hist||[]).filter(h=>h.d===moi.id||h.e===moi.id).slice(-4).forEach(h=>{const x=h.o&&h.o[h.d===moi.id?0:1];if(x&&TACTIQUES[x.t])n[x.t]=(n[x.t]||0)+1});
+        const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];let c=null;try{c=top?contreDe(top):null}catch(e){c=null}if(c&&TACTIQUES[c]&&PRONO_K.contre>0)wt[c]=(wt[c]||0)+PRONO_K.contre}
+      const tirer=W=>{const K=Object.keys(W),tot=K.reduce((a,k)=>a+W[k],0);let x=R()*tot;for(const k of K){x-=W[k];if(x<=0)return k}return K[K.length-1]};
+      o={consigne:tirer(wc),tactique:tirer(wt),pot:false,marque:null,marqueur:null,plan:1,ordres:{}}}}
   /* la barre de chances croit le stratège à hauteur de sa confiance */
-  if(rap&&rap.adv===adv.id&&R()<(rap.conf||0)){if(rap.tacPrediction)o.tactique=rap.tacPrediction;o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
+  if(rap&&rap.adv===adv.id&&R()<(rap.conf||0)){if(rap.tacPrediction&&TACTIQUES[rap.tacPrediction])o.tactique=rap.tacPrediction;if(rap.niv!==0)o.consigne=rap.prediction;if(rap.pot!==null&&rap.pot!==undefined)o.pot=rap.pot}
   return o;
 }
 function graine(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -5273,7 +5494,7 @@ function pronostic(S,choix,N,modif,M){
   const pm=prochainMatch(S,moi);if(!pm)return null;
   const adv=pm.adv,dom=pm.dom;
   const gelMoi=JSON.stringify(moi),gelAdv=JSON.stringify(adv),rap=G(S,moi).rapport;
-  const xpAdv=PRONO_K.vrai?null:maitriseEstimee(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
+  const xpAdv=PRONO_K.vrai?null:maitriseEstimeeProno(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
   const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S,moi);
   let v=0,n=0,d=0,bp=0,bc=0,bl=0;
   const vraiR=R;EXPL_OFF=true;
@@ -5281,10 +5502,10 @@ function pronostic(S,choix,N,modif,M){
     R=graine(7919*k+13); /* mêmes tirages d'un réglage à l'autre : on compare à hasard égal */
     const A=JSON.parse(gelMoi),B=JSON.parse(gelAdv);if(xpAdv){const st=B.strat||{carnet:[],vus:[],dec:{},silence:0};B.strat=Object.assign({},st,{xp:Object.assign({},xpAdv),max:{}})}
     entrainer(A);entrainer(B);if(!estH(B))choisirTitulaires(B);if(modif)modif(A,B);
-    const mo={consigne:choix.consigne,pot:!!choix.pot&&potOk,marque:choix.marque,marqueur:choix.marqueur||null,plan:1,tactique:choix.tactique||'equilibre',pression:S.jour>=S.calendrier.length-2,ordres:ordresValides(S,moi)};
+    const mo={consigne:choix.consigne,pot:!!choix.pot&&potOk,marque:choix.marque,marqueur:choix.marqueur||null,plan:1,tactique:choix.tactique||'equilibre',pression:!!pm.coupe||S.jour>=S.calendrier.length-2,coupe:!!pm.coupe,ordres:choix.ordres&&choix!==G(S,moi).choix?filtrerOrdres(moi,adv,choix.ordres):ordresValides(S,moi)};
     if(rap&&rap.adv===adv.id&&choix.consigne===rap.conseil&&R()<(rap.conf||0))mo.plan=1+K.plan[rap.niv+1]/100;
     if(mo.marque&&!B.joueurs.some(p=>p.id===mo.marque))mo.marque=null;
-    const oa=Object.assign({},optsAdvPronostic(S,adv,moi),{pression:S.jour>=S.calendrier.length-2});
+    const oa=Object.assign({},optsAdvPronostic(S,adv,moi),{pression:!!pm.coupe||S.jour>=S.calendrier.length-2,coupe:!!pm.coupe});
     const r=dom?simMatch(S,A,B,[mo,oa]):simMatch(S,B,A,[oa,mo]);
     const a=dom?r.score[0]:r.score[1],b=dom?r.score[1]:r.score[0];
     bp+=a;bc+=b;if(a>b)v++;else if(a<b)d++;else n++;
@@ -5362,7 +5583,7 @@ function suitesEspoir(S,resultats){
       if(p.mystere){p.mystereJ=(p.mystereJ||0)+1;if(p.mystereJ>=(p.mystereN||5)){delete p.mystere;if(H){const t='On y voit plus clair : '+p.nom+' a un potentiel de '+etoilesTxt(etoilesPot(marge(p)))+'.';echo(g,t);gaz(g,t)}}}
       if(!jeuneIncertain(p))return;
       const r=hz('espoir',p.id,S.saison,S.jour);
-      if(p.destin==='declic'){const ch=.05+(j.note>=8?.22:j.note>=7?.1:j.note>=6?.03:0);if(r>=ch)return;
+      if(p.destin==='declic'){const nD=j.perf&&j.perf.n0!=null?j.perf.n0:j.note,ch=.05+(nD>=8?.22:nD>=7?.1:nD>=6?.03:0); /* 27/12 : l'ancienne note, le rythme des déclics reste le même */if(r>=ch)return;
         const x=declic(S,T,p);
         if(H){const t='LE DÉCLIC ! Après ce match, quelque chose a changé chez '+p.nom+' ('+p.age+' ans) : '+ilElleP(p,'il','elle')+' joue comme jamais. Son plafond en '+NOM_NOTE[x.k]+' bondit de '+x.g+' points, et ses autres plafonds suivent.';echo(g,t);gaz(g,t);
           if(S.multi)ligueNews(S,'Le déclic pour '+p.nom+' ('+T.court+') : '+ilElleP(p,'le gamin','la gamine')+' vient de changer de dimension.')}

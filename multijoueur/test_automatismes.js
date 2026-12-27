@@ -26,7 +26,7 @@ const K=ev('AUTO_K'),maj=ev('majAutomatismes'),cle=ev('autoCle'),niv=ev('autoNiv
 }
 {const S=ev('nouvellePartie')('FC Barn','orque');const T=S.teams[0];ev('choisirTitulaires')(T);T.auto={};const tit=T.joueurs.filter(p=>p.titulaire&&!p.temp);tit.forEach((a,i)=>tit.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=K.lien-.2}));
   S.vestEcho=[];S.choix=Object.assign(S.choix||{},{tactique:'equilibre',consigne:'normal'});ev('jouerJournee')(S);
-  const mot=(S.vestEcho||[]).find(t=>/^Barnabus/.test(t))||'';ok(/titulaires|équipe|six/.test(mot)&&!T.joueurs.some(p=>mot.includes(p.nom)),'le groupe grandit : un mot de Barnabus, sans nommer de paire ('+(mot||'rien')+')')}
+  const mot=(S.vestEcho||[]).find(t=>/^Barnabus/.test(t))||'';ok((ev('AUTO_BARNABUS')?/titulaires|équipe|six/.test(mot):!/titulaires|six/.test(mot))&&!T.joueurs.some(p=>mot.includes(p.nom)),'le groupe grandit : un mot de Barnabus, sans nommer de paire ('+(mot||'rien')+')')}
 /* 4b) 21/12 (Juju) : des liens dès AUTO_K.lien matchs ensemble ; l'effet grandit avec le nombre de titulaires liés, maximal quand les 6 se connaissent tous */
 {const P=[1,2,3,4,5,6].map(id=>({id})),info=ev('autoInfo'),grp=n=>{const T={auto:{}};const Q=P.slice(0,n);Q.forEach((a,i)=>Q.slice(i+1).forEach(b=>{T.auto[cle(a.id,b.id)]=28}));return info(T,P)};
   const G=[1,2,3,4,5,6].map(grp);ok(G.map(x=>x.g).join()==='0,2,3,4,5,6','le groupe : 0, 2, 3, 4, 5, 6 titulaires qui se connaissent tous ('+G.map(x=>x.g).join()+')');

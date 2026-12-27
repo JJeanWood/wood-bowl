@@ -84,7 +84,7 @@ function happeningsHTML(){
   if(S.loiProchaine)info.push('Loi choisie pour la saison prochaine : '+esc(LOIS[S.loiProchaine].nom)+'.');
   {const R=S.reliques,cq=R&&R.liste&&R.liste.find(r=>r.k==='casque'),T=cq&&S.teams[cq.club],moi=moiT();if(T){
     info.push('<b>⛑ Le Casque de Krom</b> : porté par <b>'+esc(T.court)+'</b>'+(T===moi?' (vous !)':'')+' depuis '+pl(cq.j||0,'journée','journées')+'. Il murmure à son porteur les secrets de l\'adversaire, et lui donne des cauchemars. <b>Le club qui bat son détenteur lui prend sa pièce de Krom la plus récente.</b>');
-    const pm=S.phase==='saison'&&!S.fini&&prochainMatch(S,moi);
+    const pm=S.phase==='saison'&&!S.fini&&!jcS()&&prochainMatch(S,moi); /* 27/12 : la coupe ne met pas les pièces en jeu */
     if(pm&&pm.adv.id===cq.club)info.push('<b>Votre prochain adversaire porte le Casque de Krom. Battez-le, et une pièce de Krom est à vous !</b>');
     else if(pm&&cq.club===moi.id)info.push('<b>Attention : si vous perdez contre '+esc(pm.adv.court)+', il vous prend une pièce de Krom.</b>')}}
   if(S.minuitOuvert===S.saison*100+S.jour)info.push('<b>Le marché de minuit est ouvert cette nuit !</b> Trois raretés au marché, parties à l\'aube.');
@@ -165,8 +165,8 @@ function alertesVestiaire(){const moi=moiT();let h='';
   /* LABO (14/12) : le pacte du Chaos (happening du commissaire) */
   if(S.pacteChaos&&S.pacteChaos.propose&&!S.pacteChaos.fait)h+=pas('pacte','eclair','Un pacte avec le Chaos',true,blocPacte(moi));
   /* LABO (13/12) : mission de rachat, « Rien à perdre », et le mot du kiné */
-  {const g=S,M=g.mission;if(M&&S.phase==='saison'&&M.jour===(S.jour||0))h+=pas('mission','drapeau','Mission de rachat',false,'<p class="pas-ligne"><b>Votre mission : '+esc(M.txt)+'.</b> Réussie, elle rapporte '+M.po+' po et fait parler toute la taverne.</p>')}
-  {const pm=S.phase==='saison'&&prochainMatch(S,moi);if(pm&&rienAPerdre(S,moi,pm.adv))h+=pas('rien','eclair','Rien à perdre',false,'<p class="pas-ligne"><b>Rien à perdre !</b> Derniers face à un club du podium : votre équipe joue libérée, +5 % en attaque ce soir.</p>')}
+  {const g=S,M=g.mission;if(M&&S.phase==='saison'&&M.jour===(S.jour||0)&&!jcS())h+=pas('mission','drapeau','Mission de rachat',false,'<p class="pas-ligne"><b>Votre mission : '+esc(M.txt)+'.</b> Réussie, elle rapporte '+M.po+' po et fait parler toute la taverne.</p>')}
+  {const pm=S.phase==='saison'&&!jcS()&&prochainMatch(S,moi);if(pm&&rienAPerdre(S,moi,pm.adv))h+=pas('rien','eclair','Rien à perdre',false,'<p class="pas-ligne"><b>Rien à perdre !</b> Derniers face à un club du podium : votre équipe joue libérée, +5 % en attaque ce soir.</p>')}
   {const k=motDuKine(moi);if(k)h+=pas('kine:'+k.replace(/<[^>]+>/g,'').slice(0,30),'casque','Le kiné prévient',false,'<p class="pas-ligne">'+k+'</p>')}
   if(S.evt)h+=pas('evt','eclair','Rebondissement',true,'<section class="bloc"><h2>Rebondissement</h2>'+evtPanneau()+'</section>');
   if(moi.or<0||moi.joueurs.length<6){const cs=[];
@@ -187,7 +187,7 @@ function alertesVestiaire(){const moi=moiT();let h='';
 
 /* ================= LABO (13/12, lot 4) : la taverne (paris, pronostics), le face-à-face, les pactes ================= */
 let taverne={m:null,choix:null,mise:2,pronos:{}};
-function blocTaverne(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),jour=S.jour||0,M=(S.calendrier[jour]||[]).map((x,m)=>({x,m})).filter(o=>o.x[0]!==moi.id&&o.x[1]!==moi.id);if(!M.length)return'';
+function blocTaverne(){if(PARIS_EN_PAUSE)return''; /* 27/12 (Juju) : plus de paris ni de pronostics sur les autres matchs */if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),jour=S.jour||0,M=(S.calendrier[jour]||[]).map((x,m)=>({x,m})).filter(o=>o.x[0]!==moi.id&&o.x[1]!==moi.id);if(!M.length)return'';
   const P=S.pari&&S.pari.jour===jour?S.pari:null,pr=(S.pronos&&S.pronos.jour===jour?S.pronos.L:null)||taverne.pronos;const nomC=id=>esc(S.teams[id].court);
   let h='<section class="bloc"><details class="panneau taverne"'+(P||Object.keys(pr).length?' open':'')+'><summary><b>🍺 La taverne</b> <small>'+pl(M.length,'autre match','autres matchs')+' à pronostiquer, un pari possible</small></summary>';
   h+='<p class="note">Pronostics gratuits (trophée du devin) et un pari par journée, '+PARI_MAX+' po au plus '+qm('Chaque bon pronostic compte pour le trophée du devin. Le pari se fait chez le bookmaker gobelin.')+'</p><div class="tv-l">';
@@ -199,7 +199,7 @@ function blocTaverne(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi
   else h+='<p class="note">Pour parier, touchez d\'abord un résultat ci-dessus.</p>';
   if(S.devin&&S.devin.saison===S.saison)h+='<p class="note">Vos pronostics cette saison : '+S.devin.pts+' justes sur '+S.devin.n+'.</p>';
   return h+'</details></section>'}
-function blocFaceAFace(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),pm=prochainMatch(S,moi);if(!pm)return'';const mien=declDe(S,moi.id),leur=declDe(S,pm.adv.id);
+function blocFaceAFace(){if(S.phase!=='saison'||amicalAVenir(S)||jcS())return'';const moi=moiT(),pm=prochainMatch(S,moi);if(!pm)return'';const mien=declDe(S,moi.id),leur=declDe(S,pm.adv.id);
   let h='<section class="bloc"><div class="panneau faf"><b>Le face-à-face</b> <small>ce que les coachs déclarent avant le match</small>';
   h+=leur?'<p class="faf-d"><b>'+esc(pm.adv.court)+' :</b> « '+esc(leur.t)+' »</p>':'<p class="note">'+esc(pm.adv.court)+' n\'a encore rien déclaré.</p>';
   h+=mien?'<p class="faf-d"><b>Vous :</b> « '+esc(mien.t)+' » <button class="lien" data-act="faf" data-v="'+mien.v+'">Autre phrase</button></p>':'';

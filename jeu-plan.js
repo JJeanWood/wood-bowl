@@ -6,7 +6,7 @@ function planCompact(moi,c,r,num){const L=tacDispo();let cur=c.tactique||'equili
     :niv(moi,'strat')<0?'Sans stratège, leur plan reste flou.':'Leur plan n\'est pas encore lu.';
   return'<section class="bloc m-plan m-plan-c"><span class="t">'+num(1)+'Plan de jeu <button class="lien petit" data-act="guide" data-v="plans">qui bat qui ?</button></span>'
     +'<div class="m-plan-l">'+pointCoul(cur)+'<b>'+esc(nomCourt(cur))+'</b><button class="discret" data-act="mPlan" aria-expanded="'+!!mUI.plan+'">'+(mUI.plan?'Fermer la roue':'Changer de plan')+'</button></div><p class="effet">'+face+'</p>'
-    +((mUI.plan||(S.guide&&S.guide.e===0))?planDeJeu(moi,c,r):'')+'</section>'}
+    +((mUI.plan||(S.guide&&S.guide.e===1))?planDeJeu(moi,c,r):'')+'</section>'}
 /* LABO : le plan de jeu, en boutons tous pareils ; chacun a sa pastille de couleur et dit ce qu'il donne face au plan attendu d'en face */
 const pointCoul=k=>{const f=couleurPlan(k);return f?'<span class="m-dot" style="background:'+COUL[f].c+'"></span>':'<span class="m-dot neutre" title="neutre"></span>'};
 /* LABO : la roue de l'onglet Match, qui sert aussi à choisir : on touche une couleur pour jouer ce plan de base, le centre pour Équilibré.
@@ -153,10 +153,11 @@ function planDeJeu(moi,c,r){const L=tacDispo();let cur=c.tactique||'equilibre';i
   const P0=onzeDe(moi).tit;
   const chip=k=>{const e=etatContre(k,pred),neuf=!carnet.includes(k);return'<button class="m-sig'+(cur===k?' on':'')+'" data-act="tactique" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+pointCoul(k)+'<span><b class="m-sig-n">'+esc(nomCourt(k))+(neuf?'<i class="m-neuf">nouvelle</i>':'')+(e?'<small class="'+e+'">'+(e==='v'?'les contre':'contré')+'</small>':'')+'</b>'+preuveHTML(preuveSig(k,P0))+'</span></button>'};
   const nSig=sigs.length;
+  if(PLATEAU_ORBITES)return(eux?'<p class="m-eux">'+eux+'</p>':'')+orbitesPlan(moi,c,L,cur,r)+(SCHEMAS[cur]?blocSignature():''); /* 25/12 (Juju, maquette 40) : le plan en orbites */
   return(eux?'<p class="m-eux">'+eux+'</p>':'')+'<div class="plan-table">'+roueMatch(cur,pred,devine)
     +plateauStrat(c,L,cur,r)+'</div>' /* 18/12 (étape 9) : le plateau des disques ; (ergonomie) roue + réceptacles + main de disques dans un seul écran */
     +'<p class="m-roue-p">'+phrase+'</p>' /* 21/12 (Juju) : une seule jauge de maîtrise, sous chaque disque ; l'album passe dans la ligne « qui bat qui ? » */
-    +(SCHEMAS[cur]?blocSignature():'')+(S.enLigue?blocPermanentes():'')}
+    +(SCHEMAS[cur]?blocSignature():'')} /* 25/12 : les consignes permanentes sont dans « Réglages avancés » */
 /* 18/12 (MAJ inter saison 1-2) : « Mes consignes permanentes », pour les amis pressés. Envoyées avec les ordres (perm) ; l'intendant s'en sert
    quand vous n'avez rien réglé pour un match. */
 const PERM_BASES=['sol','contre','pressing','aerien','mur','equilibre'];
@@ -188,13 +189,13 @@ function roueStatique(){const pos=[[170,6],[282,108],[246,236],[94,236],[58,108]
 /* LABO : l'état des volets de l'onglet Match (affiche, sac, pastille choisie, ordre ouvert) */
 const mUI={aff:false,sac:false,pas:null,ord:null,autres:false,fan:null,plan:false,adv:false,etape:null,fam:null,dqX:null};let etapeVisee=null;
 /* 18/12 (ergonomie) : après chaque dessin, l'étape qu'on vient d'ouvrir monte en haut de l'écran (sous les sous-onglets) ; la main de disques garde sa position */
-function apresDessinMatch(){try{const st=document.querySelector('.main-dq .dq-strip');
+function apresDessinMatch(){try{if(typeof trAjuster==='function')trAjuster()}catch(e){}try{if(typeof orbitesApres==='function')orbitesApres()}catch(e){}try{const st=document.querySelector('.main-dq .dq-strip');
   if(st){if(mUI.fam&&mUI.dqX===null){const g=st.querySelector('.dq-fam[data-fam="'+mUI.fam+'"]');if(g)mUI.dqX=g.offsetLeft-st.offsetLeft}if(mUI.dqX!==null)st.scrollLeft=mUI.dqX;st.addEventListener('scroll',()=>{mUI.dqX=st.scrollLeft},{passive:true})}
   if(etapeVisee){const e=document.querySelector('.m-etape[data-e="'+etapeVisee+'"]');etapeVisee=null;if(e){const so=document.querySelector('.vue>.sous');const y=e.getBoundingClientRect().top+scrollY-((so&&so.offsetHeight)||0)-6;window.scrollTo(0,Math.max(0,y))}}}catch(e){}}const pasVus=new Set(),pasConnus=new Set();
 /* LABO (13/12) : les pastilles déjà lues le restent d'une visite à l'autre */
 try{JSON.parse(localStorage.getItem('wb-pasvus')||'[]').forEach(k=>pasVus.add(k))}catch(e){}
 function noterPasVu(k){if(pasVus.has(k))return;pasVus.add(k);try{localStorage.setItem('wb-pasvus',JSON.stringify([...pasVus].slice(-200)))}catch(e){}}
-function blocMiTemps(c){const L=tacDispo(),mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+TACTIQUE_IDS.concat(L.filter(k=>TACTIQUES[k].secret)).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
+function blocMiTemps(c){const L=tacDispo(),mt=c.mt||{},opt=v=>'<option value="">Ne rien changer</option>'+[...new Set(L.concat(v&&TACTIQUES[v]?[v]:[]))].map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(TACTIQUES[k].nom)+'</option>').join('');
   return'<p class="note" style="margin:0 0 6px">Ce que votre équipe fera à la pause, selon le score. Un plan joué après la pause progresse aussi, un peu moins qu\'au coup d\'envoi.</p>'
     +[['devant','Si on mène'],['egal','À égalité'],['mene','Si on est mené']].map(([k,l])=>'<label class="lg-mini large">'+l+' <select data-act="mt" data-v="'+k+'">'+opt(mt[k])+'</select></label>').join('')}
 function tacOuverte(c){return true;let v=null;try{v=localStorage.getItem('wb-tac')}catch(e){}
@@ -217,7 +218,7 @@ function blocOrdresJoueurs(moi,cible,adv){
       +'<optgroup label="'+(assassin?'Cibler (assassinat ciblé)':'Cibler un adversaire')+'">'+cible.filter(q=>!q.temp).sort((a,b)=>dangerDe(b.id)-dangerDe(a.id)).map(q=>'<option value="c:'+q.id+'"'+(v==='c:'+q.id?' selected':'')+'>🎯 '+(dangerDe(q.id)?CRANE.repeat(dangerDe(q.id))+' ':'')+esc(q.nom)+' · '+q.poste.toLowerCase()+'</option>').join('')+'</optgroup>'
       +(()=>{const bancAdv=(adv?adv.joueurs:[]).filter(q=>dispo(q)&&!q.temp&&!cible.includes(q)).sort((a,b)=>dangerDe(b.id)-dangerDe(a.id));return bancAdv.length?'<optgroup label="Sur leur banc (visé seulement s\'il entre en jeu)">'+bancAdv.map(q=>'<option value="c:'+q.id+'"'+(v==='c:'+q.id?' selected':'')+'>🎯 '+(dangerDe(q.id)?CRANE.repeat(dangerDe(q.id))+' ':'')+esc(q.nom)+' · '+q.poste.toLowerCase()+' · banc</option>').join('')+'</optgroup>':''})()
       +(p.poste==='Cogneur'?'<optgroup label="Protéger un coéquipier">'+protegeables.map(q=>'<option value="g:'+q.id+'"'+(v==='g:'+q.id?' selected':'')+'>🛡 '+esc(q.nom)+' · '+q.poste.toLowerCase()+'</option>').join('')+'</optgroup>':'')+'</select>';
-    const eff=!x?'Il cogne au hasard des mêlées.':x.k==='cible'?(assassin?'S\'il tente un assassinat, ce sera sur sa cible. ':'')+'Ses coups visent surtout sa cible (2 fois sur 3), un peu plus fort. Il cogne aussi un peu plus souvent.':'Quand on frappe son protégé, il s\'interpose souvent (environ une fois sur deux, plus s\'il est fort) et encaisse à sa place, en amortissant. En échange, il cogne deux fois moins.';
+    const eff=!x?'Il cogne au hasard des mêlées.':x.k==='cible'?(assassin?'S\'il tente un assassinat, ce sera sur sa cible. ':'')+'Ses coups visent surtout sa cible (2 fois sur 3), un peu plus fort. Il cogne aussi un peu plus souvent.':'Quand on frappe son protégé, il s\'interpose souvent (environ une fois sur deux, plus s\'il est fort) et encaisse à sa place, en amortissant. Il arrête aussi un assassinat une fois sur deux. En échange, il cogne deux fois moins.';
     return'<div class="ordre-j"><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><div><b>'+esc(p.nom)+'</b><small>'+p.poste.toLowerCase()+(assassin?' · assassin':'')+' · FOR '+p.f+'</small>'+sel+(chasse[p.id]!==undefined?'<p class="effet contrat-ombres"><b>Remplacé par le contrat des Ombres</b> : au coup d\'envoi, il chasse '+(chasse[p.id]?esc(chasse[p.id]):'la victime du contrat')+(x&&x.k==='cible'?' au lieu de sa cible.':'.')+' Seul l\'ordre de protéger reste prioritaire.</p>':'<p class="effet">'+eff+'</p>')+'</div></div>'}).join('');
   const nb=Object.keys(valide).length;
   return'<section class="bloc"><details class="avance ordres-j"'+(nb?' open':'')+'><summary>Ordres aux joueurs <small>'+(nb?pl(nb,'ordre donné','ordres donnés'):'cibler ou protéger')+'</small></summary><p class="note" style="margin:6px 0 8px">Vos cogneurs peuvent <b>cibler</b> un adversaire pour lui faire mal, ou <b>protéger</b> un coéquipier en garde du corps. Vos elfes noirs assassins peuvent choisir leur victime. Les ordres restent valables tant que la cible est là.</p>'+(ombres&&Object.keys(chasse).length?'<p class="note contrat-ombres" style="margin:0 0 8px">Vous jouez <b>les Ombres</b> : vos cogneurs et vos elfes noirs chassent la victime du contrat, quel que soit leur ciblage. Pour viser quelqu\'un d\'autre, passez par un joueur qui n\'est ni cogneur ni elfe noir.</p>':'')+lignes+'</details></section>';
@@ -236,3 +237,14 @@ function pucesC(p){
   if(p.gain&&p.gain.n)h+=P('gain','gain','+'+p.gain.n+' '+ENTR[p.gain.k].court);if(p.gain&&p.gain.max)h+=P('maxi','max',ENTR[p.gain.max.de].court+' au max');
   return h;
 }
+/* 25/12 (simplification, Juju) : « Le collectif », UN seul indicateur sans chiffre (maîtrise du plan + joueurs clés + automatismes, voir collectifDe dans moteur.js) ;
+   le détail seulement au toucher (bulle d'aide). Sert au toucher d'un plan et sur la fiche d'un plan ; ne dépend pas du dessin du plateau. */
+function collectifInfo(k){const moi=moiT();if(typeof collectifDe!=='function'||!moi||!TACTIQUES[k])return null;let adv=null;try{const pm=S?prochainMatch(S,moi):null;adv=pm&&pm.adv||null}catch(e){}
+  let c;try{c=collectifDe(moi,k,adv)}catch(e){return null}
+  const liens=c.g>=NB_TIT?'toute l\'équipe se connaît':c.g>=2?c.g+' titulaires se connaissent bien':'vos titulaires se découvrent encore';
+  c.mot=COLLECTIF_NOMS[c.n];c.detail='Le collectif avec ce plan, ce soir. Maîtrise du plan : '+MAIT_NOMS[c.p]+'. '+(c.cles?'Joueurs clés du plan : '+c.ex+'. ':'')+'Automatismes : '+liens+'. Il se construit en gardant ses titulaires et en rejouant ses plans ; un effectif plus fort reste ce qui compte le plus.';return c}
+function collectifHTML(k){const c=collectifInfo(k);if(!c)return'';return'<span class="collectif c'+c.n+'" role="button" aria-label="Le collectif : '+c.mot+' (toucher pour le détail)"'+aide(c.detail)+'>Le collectif : <b>'+c.mot+'</b><i aria-hidden="true">?</i></span>'}
+/* 25/12 (simplification, Juju) : le plan de la mi-temps n'est plus sur le plateau (trois réceptacles) : UNE ligne repliée « À la pause » dans l'étape Plan,
+   fermée tant qu'on n'y a rien mis ; dedans, les trois choix de blocMiTemps (action « mt », envoyée avec les ordres en ligue). */
+function blocPause(c){const mt=(c&&c.mt)||{},MT=[['devant','si on mène'],['egal','à égalité'],['mene','si on est mené']].filter(x=>mt[x[0]]&&TACTIQUES[mt[x[0]]]);
+  return'<details class="regles m-pause"'+(MT.length?' open':'')+'><summary>À la pause <small>'+(MT.length?MT.map(x=>esc(nomCourt(mt[x[0]]))+' '+x[1]).join(', '):'rien de prévu : on garde le plan')+'</small></summary>'+blocMiTemps(c)+'</details>'}

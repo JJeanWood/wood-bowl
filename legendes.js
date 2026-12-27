@@ -17,7 +17,7 @@ const POUVOIRS={
   idole:{nom:'Idole des foules',desc:"Le public l'adore : +4 po à chaque match joué et la ferveur grimpe plus vite. Le public pousse : +5 % en attaque à domicile, +2 % à l'extérieur."},
   esquive:{nom:'Insaisissable',desc:"Esquive un coup sur deux, et on ne le rattrape pas, même ballon sous le bras : +4 % en attaque."},
   charmeur:{nom:'Charmeur',desc:"L'arbitre ne lui met jamais de carton, et penche un peu pour son équipe : +3 % en attaque et en défense."},
-  ombre:{nom:"Lame dans l'ombre",desc:"À chaque temps fort, 17 % de chances d'éliminer discrètement un adversaire. Le danger rôde : son équipe gagne +3 % en défense, l'adversaire n'ose plus s'avancer."},
+  ombre:{nom:"Lame dans l'ombre",desc:"À chaque temps fort, 17 % de chances de tenter d'éliminer discrètement un adversaire (une seule tentative par match pour toute l'équipe). Le danger rôde : son équipe gagne +3 % en défense, l'adversaire n'ose plus s'avancer."},
   roublard:{nom:'Roublard',desc:"Marque en douce : 6 % de chances à chaque temps fort, et l'arbitre ne voit rien une fois sur deux."},
   artificier:{nom:'Artificier',desc:"Arme secrète deux fois par match, et elle rate rarement. Ses explosions désorganisent l'adversaire : +4 % en attaque."}
 };

@@ -40,7 +40,7 @@ async def scenario(pg, phase):
     await ouvrir_comme(pg, uid_b)
     txt = await pg.locator('.lg-club, .lg').first.inner_text()
     verifier('On vous propose' in txt and await pg.locator('[data-l="echRep"][data-v="oui"]').count() == 1, 'l\'ami visé voit « On vous propose » avec le bouton Accepter')
-    verifier(await pg.locator('[data-l="mercOng"][data-v="ech"] i').count() == 1, 'l\'onglet Échanges porte une pastille')
+    verifier(await pg.locator('.portes [data-l="mercOng"][data-v="ench"] i').count() == 1, 'la porte « Le mercato » porte une pastille (25/12 : les échanges y sont rangés)')
     if await pg.locator('[data-l="echRep"][data-v="oui"]').count():
         await pg.locator('[data-l="echRep"][data-v="oui"]').click(); await pg.wait_for_timeout(300)
         await pg.locator('[role="alertdialog"] [data-act="oui"]').click(); await pg.wait_for_timeout(1200)

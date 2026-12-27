@@ -6,22 +6,40 @@ ok=0;ko=0;liste=""
 LOGD=/tmp/wb_tests_$(basename "$PWD");mkdir -p "$LOGD" # 19/12 : un dossier de journaux par copie de travail (plusieurs suites peuvent tourner en même temps)
 run(){ local nom="$1";shift; local t0=$(date +%s); if "$@" > $LOGD/test_$nom.log 2>&1; then ok=$((ok+1)); echo "OK  $nom ($(( $(date +%s)-t0 )) s)"; else ko=$((ko+1)); liste="$liste $nom"; echo "ÉCHEC $nom ($(( $(date +%s)-t0 )) s) : voir $LOGD/test_$nom.log"; tail -5 $LOGD/test_$nom.log; fi }
 # tests de la MAJ inter saison 1-2 (un par nouveauté)
-MAJ="decoupage virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat gazette_sens"
+MAJ="decoupage mouvements virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat gazette_sens pronostic"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
 run espoirs_rattrapage node multijoueur/test_espoirs_rattrapage.js "$F" # 22/12
 run solo python3 multijoueur/test_solo.py . --strict --themes stade,fer,orage,forge # 21/12 : les 4 thèmes du Labo, chaque article du courrier
-run plateau python3 multijoueur/test_plateau.py .
+run plateau python3 multijoueur/test_plateau.py . # 25/12 : le plan en orbites (maquette 40), solo et ligue
+run plateau_disques python3 multijoueur/test_plateau_disques.py . # l'ancien dessin (roue + main de disques), gardé derrière PLATEAU_ORBITES=false
 run styles python3 multijoueur/test_styles.py .
 run nouveautes python3 multijoueur/test_nouveautes.py . # 21/12 (lisibilité) : une nouveauté par match
 run bienvenue python3 multijoueur/test_bienvenue.py . # 23/12 : la bienvenue du solo (4 cartes avant le premier geste guidé)
 run cadres_tuto python3 multijoueur/test_cadres_tuto.py . # 23/12 : les cadres dorés du didacticiel suivent leur cible au défilement
+run classement_inter python3 multijoueur/test_classement_inter_ecran.py # 26/12 : pièces, ligne « moi » et forme sur le bon club, vus par un ami
 run vente_ecran python3 multijoueur/test_vente_ecran.py # 23/12 : la vente se trouve au marché (« Vendre un de mes joueurs ») et sur la fiche (« Vendre ce joueur »)
 run echange_ecran python3 multijoueur/test_echange_ecran.py # 24/12 : un échange entre amis se propose, se voit chez l'autre et se conclut (intersaison et saison)
 run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissaire impose une apparence (Noël) à toute la ligue, puis rend la main
 run reserve_blesse python3 multijoueur/test_reserve_blesse.py # 24/12 : un blessé descend en réserve et libère sa place sur le banc
+run programme node multijoueur/test_programme.js # 25/12 : le programme de la semaine (un travail par poste) et le protégé
+run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
+run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
+run terrain_ecran python3 multijoueur/test_terrain_ecran.py # 25/12 : l'onglet Match en un écran, « le terrain » (solo, ligue, intersaison, premier match guidé, ancien écran)
+run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entraînement en ateliers, un jeton par joueur (solo 10 et 14 joueurs, programme hérité, ligue, ancien écran)
+run fleches_ecran python3 multijoueur/test_fleches_ecran.py # 25/12 : les flèches du terrain (viser, marquer, protéger, assassiner : toucher-toucher, glisser, doigt simulé, ligue)
+run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier match guidé et la visite guidée sur le terrain et les ateliers
+run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
+run paris_fermes node multijoueur/test_paris_fermes.js "$F" # 27/12 : plus de paris ni de pronostics sur les autres matchs, mise rendue une fois
+run effectif_doigt python3 multijoueur/test_effectif_doigt.py # 27/12 : déplacer les joueurs dans Effectif, doigt simulé (appui long, poignée, échange) et souris
+run compo_synchro python3 multijoueur/test_compo_synchro.py # 27/12 : la même équipe sur le terrain, dans la composition et dans Effectif (solo, ligue, aller-retour au serveur)
+run rapport_stratege python3 multijoueur/test_rapport_stratege.py # 27/12 : un seul rapport, au nom du stratège
+run missions node multijoueur/test_missions.js # 27/12 : une seule mission par joueur ; un seul assassinat par match et par équipe
+run coupe_jours node multijoueur/test_coupe_jours.js # 27/12 : les journées de coupe, solo et ligue jusqu'au bout (6, 8, 10 clubs, vraie ligue)
+run stratege_niveaux node multijoueur/test_stratege_niveaux.js # 27/12 : le stratège par niveau (moteur, barre, ligue vue par un autre ami)
+run coupe_ecran python3 multijoueur/test_coupe_ecran.py # 27/12 : match de coupe, journée blanche, calendrier et gazette à l'écran (solo, ligue vue par u2)
 run ecrans python3 multijoueur/test_ecrans.py
 run espoirs_ecran python3 multijoueur/test_espoirs_ecran.py # 22/12 : la liste de vœux tient en ligue
 # 21/12 : chasse aux états d'écran qui se perdent (≈ 8 min) et aux liens morts (≈ 15 min) : LONGS=1 bash multijoueur/tous_les_tests.sh [fichier]

@@ -21,7 +21,7 @@ async def main():
           return out}""")
         for x in r: print('match',x['n'],'ouvertes :',','.join(k for k,v in sorted(x['ouv'].items(),key=lambda kv:kv[1])),'| courrier :',x['cr'])
         der=r[-1]['ouv'];nb=len(r[-1]['ouv'])
-        if nb!=7: ko.append('toutes-ouvertes (%d/7)'%nb)
+        if nb!=6 or 'styles' in der: ko.append('toutes-ouvertes (%d/6, sans les évolutions : en pause depuis le 25/12)'%nb)
         if max(der.values())>6: ko.append('avant-mi-saison (dernière au match %d)'%max(der.values()))
         vals=sorted(der.values())
         if len(set(vals))!=len(vals): ko.append('une-par-match')
@@ -34,15 +34,15 @@ async def main():
         # 3) déjà utilisé : un joueur en réserve, un capitaine choisi, une évolution choisie → visibles d'emblée
         d=await pg.evaluate("""()=>{R=graine(9);S=nouvellePartie('Test3','nain');courant(S);S.decouverte=false;const T=S.teams[0];choisirTitulaires(T);S.nvx=null;
           T.brasChoisi=true;stratDe(T).spe={mur:['murFer']};const q=T.joueurs.find(p=>!p.titulaire);if(q)q.reserve=true;vue='vestiaire';sous.vestiaire='match';rendre();
-          return ['reserve','capitaine','styles','maitrise'].map(nvxOuvert).concat([nvxOuvert('vente'),courrierItems().some(x=>x.k==='nvx:deja')])}""")
+          return ['reserve','capitaine','maitrise'].map(nvxOuvert).concat([nvxOuvert('vente'),courrierItems().some(x=>x.k==='nvx:deja')])}""")
         print('déjà utilisé :',d)
-        if d!=[True,True,True,True,False,True]: ko.append('deja-acquis')
+        if d!=[True,True,True,False,True]: ko.append('deja-acquis')
         # 4) « Tout montrer d'un coup »
         t=await pg.evaluate("()=>{nvxToutOuvrir();return NVX.every(N=>nvxOuvert(N.k))}")
         if not t: ko.append('tout-montrer')
         await b.close()
     h.shutdown()
     if errs: ko.append('erreurs : '+' | '.join(errs[:3]))
-    print('ÉCHECS :',ko) if ko else print('OK : nouveautés une par match, toutes au 7e match au plus tard (mi-saison : 14 journées), annoncées au courrier, cachées tant que fermées, déjà acquis visible, tout montrer')
+    print('ÉCHECS :',ko) if ko else print('OK : nouveautés une par match, toutes au 7e match au plus tard (sans les évolutions, en pause) (mi-saison : 14 journées), annoncées au courrier, cachées tant que fermées, déjà acquis visible, tout montrer')
     sys.exit(1 if ko else 0)
 asyncio.run(main())

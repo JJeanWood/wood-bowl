@@ -63,7 +63,7 @@ function blocEtats(T){
 function blocEspoirs(){const D=S.draftE;if(!D||D.fini||!D.vivier)return'';const moi=moiT();const rang=D.ordre.indexOf(moi.id);if(rang<0)return'';
   const L=D.listes&&D.listes[moi.id],passe=L==='passe',V=Array.isArray(L)?L:[];const nom=id=>{const T=S.teams.find(X=>X.id===id);return T?T.court:'?'};
   let h='<h3 style="margin:14px 0 6px">La draft des espoirs <small>'+(D.tours>1?'2 tours':'1 tour')+'</small></h3><div class="panneau espoirs">'
-    +'<p class="note" style="margin-top:0">Des jeunes de 17 à 20 ans, encore verts mais pleins de potentiel. Le dernier du classement choisit en premier. Touchez des espoirs pour faire votre liste de vœux, dans l\'ordre (5 au plus) : à la reprise, vous recevrez le premier encore libre. Sans liste, votre intendant choisira pour vous (le meilleur potentiel au poste qui vous manque). Salaire d\'espoir : la moitié d\'un salaire normal.</p>'
+    +'<p class="note" style="margin-top:0">Touchez des espoirs dans l\'ordre de vos vœux (5 au plus) : à la reprise, vous recevrez le premier encore libre. '+qm('Des jeunes de 17 à 20 ans, encore verts mais pleins de potentiel. Le dernier du classement choisit en premier. Sans liste, votre intendant choisira pour vous (le meilleur potentiel au poste qui vous manque). Salaire d\'espoir : la moitié d\'un salaire normal.')+'</p>' /* 25/12 : une ligne, le reste derrière « ? » */
     +'<p class="esp-ordre"><b>Ordre de choix</b> : '+D.ordre.map((id,k)=>'<span'+(id===moi.id?' class="moi"':'')+'>'+(k+1)+'. '+esc(nom(id))+'</span>').join(' ')+'</p>'
     +(effectifPlein(moi)?'<p class="note alerte">Effectif complet ('+MAX_EFFECTIF+' places) : libérez une place avant la reprise, sinon votre tour passera.</p>':'')
     +'<p class="esp-etat">'+(passe?'Vous passez votre tour.':V.length?'Vos vœux : '+V.map((id,k)=>{const p=D.vivier.find(x=>x.id===id);return(k+1)+'. '+(p?esc(p.nom):'?')}).join(' · '):'Pas encore de vœux.')+'</p>'
@@ -91,6 +91,13 @@ function blocCimetiere(){const C=S.cimetiere||[];const vivants=typeof mvActifs==
       :'<p class="note" style="margin-top:6px">Ici reposent les joueurs et joueuses tombés sur les pelouses de la ligue. Le fossoyeur a des ampoules, le marbrier une résidence secondaire.</p>')
     +(C.length?'<div class="tombes">'+C.slice().reverse().map(c=>'<div class="tombe'+(c.releve?' releve':'')+'"><img class="mort" alt="" src="'+img(c.p.race,c.p.tete)+'"><div><b class="barre">'+esc(c.p.nom)+'</b><small>'+esc(c.clubNom)+' · saison '+c.s+', journée '+c.j+(c.releve&&vivants?' · <span class="mv">tombe vide</span>':'')+'</small><i>'+esc(c.ep)+'</i></div></div>').join('')+'</div>':'<p class="note">Personne n\'est encore tombé. Le fossoyeur s\'ennuie.</p>')
     +'</details></section>'}
+/* 25/12 (simplification, Juju) : les arrivées de joueurs en TROIS PORTES (Recruter) : Le mercato, Le chineur, Les espoirs. La porte « Les espoirs » ne refait pas
+   la draft (elle reste UNE fois, dans l'étape de l'intersaison) : elle dit où on en est et y mène ; hors intersaison, elle dit quand la draft a lieu. */
+let interOuv=null;
+function espoirsEtat(){const D=S&&S.draftE,moi=moiT();if(!D||D.fini||!D.vivier||!moi)return null;const r=D.ordre.indexOf(moi.id);if(r<0)return null;const L=D.listes&&D.listes[moi.id];return{rang:r+1,passe:L==='passe',n:Array.isArray(L)?L.length:0}}
+function porteEspoirs(){const e=espoirsEtat();
+  return'<div class="panneau porte-esp"><b>Les espoirs</b>'+(e?'<p style="margin:4px 0 10px">La draft des espoirs est ouverte : vous choisissez en '+(e.rang===1?'premier':e.rang+'e position')+'. '+(e.passe?'Vous passez votre tour.':e.n?'Votre liste : '+pl(e.n,'vœu')+'.':'Pas encore de vœux.')+'</p><div class="ligne-boutons"><button class="discret or" data-act="espAller">'+(e.n||e.passe?'Revoir ma liste de vœux':'Faire ma liste de vœux')+' ›</button></div>'
+    :'<p class="note" style="margin:4px 0 0">La draft des espoirs a lieu à chaque intersaison : des jeunes de 17 à 20 ans, à gros potentiel. Le dernier du classement choisit en premier.</p>')+'</div>'}
 /* 21/12 (Juju, lisibilité) : l'intersaison EN ÉTAPES repliables, comme le match : la loi, le bilan, les arrivées, les espoirs,
    les contrats, la philosophie (AVANT le bouton), puis « Lancer la saison ». Une seule étape ouverte d'office : la première qui attend un choix. */
 function blocInter(){
@@ -128,7 +135,7 @@ function blocInter(){
     +'<button data-act="philo" data-v="" aria-pressed="'+(!S.philo)+'"><b>Sans philosophie</b><span>Ni avantage, ni prix.</span></button></div>'})}
   const premier=(ET.find(e=>e.todo)||{}).k;
   let h=boutonTiroir()+'<section class="bloc inter-b"><h2>Intersaison <small>avant la saison '+(S.saison+1)+'</small></h2><div class="effectif-photo" aria-label="Votre effectif">'+moi.joueurs.filter(p=>!p.temp).slice(0,14).map(p=>'<button data-act="fiche" data-id="'+p.id+'" title="'+esc(p.nom)+'"><img class="'+cad(p)+'" alt="'+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"></button>').join('')+'</div>'
-    +'<div class="inter-etapes">'+ET.map((e,i)=>'<details class="panneau inter-et'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'"'+(e.k===premier?' open':'')+'><summary><span class="ie-n">'+(i+1)+'</span><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details>').join('')+'</div>';
+    +'<div class="inter-etapes">'+ET.map((e,i)=>'<details class="panneau inter-et'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'"'+(e.k===premier||e.k===interOuv?' open':'')+'><summary><span class="ie-n">'+(i+1)+'</span><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details>').join('')+'</div>';
   h+='<button class="gros" data-act="lancer"'+(moi.joueurs.length<MIN_EFFECTIF?' disabled':'')+'>Lancer la saison '+(S.saison+1)+'</button>';
   if(moi.joueurs.length<MIN_EFFECTIF)h+='<p class="note alerte">Il vous faut au moins 6 joueurs : recrutez au marché.</p>';
   return h+'</section>';
@@ -174,7 +181,7 @@ function vueVestiaireAncien(){
     if(valides<NB_TIT){const ae=alerteEffectif();h+='<p class="note alerte">'+(ae?ae.t+' <span class="ligne-boutons">'+ae.b+'</span>':'Moins de 6 joueurs disponibles : des stagiaires compléteront l\'équipe.')+'</p>'}
     if(marques>NB_TIT+EPS_PL)h+='<p class="note alerte">Trop de titulaires désignés : seuls les 6 meilleurs débuteront. Retirez-en un.</p>';
     h+='<p class="note">L\'entraînement de chaque joueur est gardé d\'une semaine à l\'autre. La barre claire derrière chaque note montre son plafond : plus on s\'en approche, plus les progrès ralentissent.</p>';
-    h+='<button class="gros" data-act="jouer">Jouer la journée '+(S.jour+1)+'</button>';
+    h+='<button class="gros" data-act="jouer">'+(jcS()?'Jouer '+nomTourCoupe(jcS().tour):'Jouer la journée '+(S.jour+1))+'</button>';
   }
   return h+'</section>';
 }

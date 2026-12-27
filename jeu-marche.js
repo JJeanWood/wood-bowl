@@ -43,13 +43,13 @@ function vueLegendesEssai(){const vus=new Set(S.legVues||[]),ou={};S.teams.forEa
     +(I?'<div class="gal-c cachee"><span class="sil">+'+I+'</span><small>à découvrir</small></div>':'')+'</div></section>';
   if(S.fame.length)h+='<section class="bloc"><h2>Mur des légendes '+qm('Chaque fin de saison, les meilleurs joueurs de la ligue entrent au mur. '+CRITERES.map(c=>c.titre+' : '+c.crit).join(' ; ')+'.')+'</h2><div class="galerie mur-g">'+S.fame.slice().sort((x,y)=>(y.saison-x.saison)||((y.grand?1:0)-(x.grand?1:0))).map(f=>'<figure class="gal-c'+(f.grand?' grand':'')+'"><img alt="" src="'+tableau(f.race,f.tete)+'"><b>'+esc(f.nom.split(' ')[0])+'</b><small>'+esc(f.titre)+' · s'+f.saison+'</small></figure>').join('')+'</div></section>';
   else h+='<section class="bloc"><h2>Mur des légendes</h2><p class="note">Vide pour l\'instant : les meilleurs joueurs y entrent à la fin de chaque saison.</p></section>';
-  if(S.morts.length)h+='<section class="bloc"><details class="regles"><summary>Tombés au champ d\'honneur <small>('+S.morts.length+')</small></summary><ul style="margin:6px 0 0;padding-left:18px">'+S.morts.slice().reverse().map(m=>'<li'+(m.moi?' class="mien"':'')+'>'+(m.moi?'† <b>'+esc(m.nom)+'</b>':esc(m.nom))+' ('+esc(m.club)+'), saison '+m.saison+', journée '+m.jour+(m.par?', par '+esc(m.par):'')+'</li>').join('')+'</ul></details></section>';
+  if(S.morts.length)h+='<section class="bloc"><details class="regles"><summary>Tombés au champ d\'honneur <small>('+S.morts.length+')</small></summary><ul style="margin:6px 0 0;padding-left:18px">'+S.morts.slice().reverse().map(m=>'<li'+(m.moi?' class="mien"':'')+'>'+(m.moi?'† <b>'+esc(m.nom)+'</b>':esc(m.nom))+' ('+esc(m.club)+'), saison '+m.saison+', '+nomJour(m.jour,m.coupe)+(m.par?', par '+esc(m.par):'')+'</li>').join('')+'</ul></details></section>';
   return h}
 function vueLegendes(){
   let h=albumLegendes()+'<section class="bloc"><p class="note" style="margin-top:0">Chaque fin de saison, les meilleurs joueurs de la ligue entrent au mur, avec leur portrait peint. Le joueur de la saison a droit au grand cadre doré.</p></section>';
   h+='<section class="bloc"><h2>Mur des légendes</h2>'+(S.fame.length?'<div class="mur">'+S.fame.slice().sort((x,y)=>(y.saison-x.saison)||((y.grand?1:0)-(x.grand?1:0))).map(f=>'<figure class="tableau'+(f.grand?' grand':'')+'" style="margin:0"><div class="cadre'+(f.grand?'':' bois')+'"><img alt="Portrait peint de '+esc(f.nom)+'" src="'+tableau(f.race,f.tete)+'"></div><figcaption class="plaque"><div class="prix">'+esc(f.titre)+' · saison '+f.saison+'</div><div class="qui">'+esc(f.nom)+'</div><div class="ou">'+esc(f.club)+(f.detail?' · '+esc(f.detail):'')+'</div></figcaption></figure>').join('')+'</div>':'<div class="panneau"><p class="note" style="margin:0">Le mur attend ses premières légendes. Leurs portraits peints y seront accrochés à la fin de chaque saison.</p></div>')
     +'<ul class="criteres">'+CRITERES.map(c=>'<li><b>'+c.titre+'</b> : '+c.crit+'</li>').join('')+'</ul></section>';
-  if(S.morts.length)h+='<section class="bloc"><h2>Tombés au champ d\'honneur</h2><div class="panneau"><ul style="margin:0;padding-left:18px">'+S.morts.slice().reverse().map(m=>'<li'+(m.moi?' class="mien"':'')+'>'+(m.moi?'† <b>'+esc(m.nom)+'</b>':esc(m.nom))+' ('+esc(m.club)+'), saison '+m.saison+', journée '+m.jour+(m.par?', sous les coups de '+esc(m.par):'')+'</li>').join('')+'</ul></div></section>';
+  if(S.morts.length)h+='<section class="bloc"><h2>Tombés au champ d\'honneur</h2><div class="panneau"><ul style="margin:0;padding-left:18px">'+S.morts.slice().reverse().map(m=>'<li'+(m.moi?' class="mien"':'')+'>'+(m.moi?'† <b>'+esc(m.nom)+'</b>':esc(m.nom))+' ('+esc(m.club)+'), saison '+m.saison+', '+nomJour(m.jour,m.coupe)+(m.par?', sous les coups de '+esc(m.par):'')+'</li>').join('')+'</ul></div></section>';
   return h;
 }
 function vueLigueComplet(){
@@ -64,11 +64,18 @@ function vueLigueComplet(){
     +podium('Bouchers',p=>p.sv,x=>pl(x,'adversaire sorti','adversaires sortis'))+podium('Abonnés aux cartons',p=>p.sj,x=>pl(x,'jaune'))+'</div></section>';
   h+=blocCoupe();
   if(S.phase==='saison')h+='<section class="bloc"><h2>Votre calendrier</h2><p class="note"><a href="#cal-autres" class="lien-cal">Voir le calendrier des autres clubs ↓</a></p><div class="panneau calendrier">'+S.calendrier.map((m,j)=>{const x=m.find(([a,b])=>a===0||b===0);const adv=S.teams[x[0]===0?x[1]:x[0]];
-    return'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+(x[0]===0?'Domicile':'Extérieur')+' · '+adv.nom+(j<S.jour?' (joué)':'')+'</span></div>'}).join('')+'</div></section>'+calendrierComplet();
+    return calCoupe(j,0)+'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini&&!jcS()?'moi':'')+'">'+(x[0]===0?'Domicile':'Extérieur')+' · '+adv.nom+(j<S.jour?' (joué)':'')+'</span></div>'}).join('')+'</div></section>'+calendrierComplet();
   
   return h;
 }
 /* toutes les journées de la saison, avec les scores des matchs déjà joués (utile en ligue pour prévoir) */
+/* 27/12 : les journées de coupe dans le calendrier, à leur place (avant la journée j). k = le club suivi (-1 : tous) */
+function calCoupe(j,k){const C=S.coupe;if(!C||!C.jours)return'';const n=C.plan.findIndex(t=>t.avant===j);if(n<0)return'';const t=C.plan[n],P=C.tableau[n],F=C.tours[n],J=jcS(),ici=J&&J.n===n;
+  const nom=id=>{const T=equipeCoupe(S,id);return T?esc(id===0?'vous':T.court):'?'};let x;
+  if(k<0)x=F?F.matchs.map(m=>nom(m.ida)+' <b>'+m.score[0]+'–'+m.score[1]+'</b> '+nom(m.idb)).join(' · '):P?P.length/2+(P.length>2?' matchs':' match'):'à venir';
+  else if(!P)x=C.tours.length&&C.tableau[C.tours.length]&&!C.tableau[C.tours.length].includes(k)?'journée blanche':'si '+(k===0?'vous êtes qualifiés':'qualifiés');
+  else{const i=P.indexOf(k);if(i<0)x='journée blanche';else{const m=F&&F.matchs.find(m=>m.ida===k||m.idb===k);x='contre '+nom(P[i%2?i-1:i+1])+(m?' <b>'+(m.ida===k?m.score[0]+'–'+m.score[1]:m.score[1]+'–'+m.score[0])+'</b> '+(m.v===k?'(qualifiés)':'(éliminés)'):'')}}
+  return'<div class="jr jr-coupe"><b aria-label="Coupe">🏆</b><span class="'+(ici?'moi':'')+'">'+esc(gzMaj1(courtTour(t.nom)))+' · '+x+'</span></div>'}
 let calClub=-1; /* calendrier d'un autre club (-1 : toutes les journées) */
 function calendrierComplet(){if(!S.calendrier||!S.calendrier.length)return'';const H=S.histCal||S.hist||[];
   const nom=id=>{const T=S.teams[id];return T?esc(T.court||T.nom):'?'};
@@ -77,9 +84,9 @@ function calendrierComplet(){if(!S.calendrier||!S.calendrier.length)return'';con
   const choix='<label class="cal-choix">Voir : <select data-act="calClub" aria-label="Calendrier de quel club"><option value="-1"'+(calClub<0?' selected':'')+'>toutes les journées</option>'+ids.filter(k=>k!==0).map(k=>'<option value="'+k+'"'+(calClub===k?' selected':'')+'>le calendrier de '+nom(k)+'</option>').join('')+'</select></label>';
   const score=(j,a,b)=>j<S.jour?H.find(x=>x.s===S.saison&&x.j===j&&x.d===a&&x.e===b):null;
   let corps;
-  if(calClub>=0)corps=S.calendrier.map((J,j)=>{const m=J.find(([a,b])=>a===calClub||b===calClub);if(!m)return'<div class="jr"><b>J'+(j+1)+'</b><span>exempt</span></div>';const[a,b]=m,h=score(j,a,b),adv=a===calClub?b:a;
-    return'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'"'+(adv===0?' style="font-weight:700"':'')+'>'+(a===calClub?'Domicile':'Extérieur')+' · '+(adv===0?'contre vous':nom(adv))+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b>':'')+'</span></div>'}).join('');
-  else corps=S.calendrier.map((J,j)=>'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini?'moi':'')+'">'+J.map(([a,b])=>{
+  if(calClub>=0)corps=S.calendrier.map((J,j)=>{const m=J.find(([a,b])=>a===calClub||b===calClub);if(!m)return calCoupe(j,calClub)+'<div class="jr"><b>J'+(j+1)+'</b><span>exempt</span></div>';const[a,b]=m,h=score(j,a,b),adv=a===calClub?b:a;
+    return calCoupe(j,calClub)+'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini&&!jcS()?'moi':'')+'"'+(adv===0?' style="font-weight:700"':'')+'>'+(a===calClub?'Domicile':'Extérieur')+' · '+(adv===0?'contre vous':nom(adv))+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b>':'')+'</span></div>'}).join('');
+  else corps=S.calendrier.map((J,j)=>calCoupe(j,-1)+'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini&&!jcS()?'moi':'')+'">'+J.map(([a,b])=>{
       const h=score(j,a,b);const mien=a===0||b===0;
       return'<span style="display:block'+(mien?';font-weight:700':'')+'">'+nom(a)+(h?' <b>'+h.sc[0]+'–'+h.sc[1]+'</b> ':' – ')+nom(b)+'</span>'}).join('')+'</span></div>').join('');
   return'<section class="bloc"><h2>Calendrier des autres clubs<a id="cal-autres"></a></h2>'+choix+'<div class="panneau calendrier">'+corps+'</div></section>'}
@@ -259,7 +266,7 @@ function blocRival(p,T){const moi=moiT(),e=achatRivalPossible(S,moi,T,p),prix=pr
   return'<div class="panneau compact rival-achat" style="margin-top:10px"><b>L\'acheter à '+esc(T.court)+'</b><p class="note" style="margin:4px 0 8px">Une offre qu\'on ne refuse pas : '+prix+' po. '+esc(T.court)+' recrutera un remplaçant et vous en gardera rancune. '+RIVAUX_MAX+' achats de ce genre par saison au plus.</p>'
     +(e?'<p class="note alerte" style="margin:0">'+esc(e)+'</p>':'<button class="discret or" data-act="rival-acheter" data-id="'+p.id+'"'+(moi.or<prix?' disabled':'')+'>Acheter pour '+prix+' po</button>')+'</div>'}
 /* LABO (15/12) : le marché tient en une ligne d'en-tête : ce qui manque, un « ? » pour le détail, la mission du chineur repliée */
-let chineOuv=false;
+let chineOuv=false,marcheOng='merc'; /* 25/12 : la porte ouverte de « Recruter » en solo : merc (le mercato), chin (le chineur), esp (les espoirs) */
 /* LABO (15/12, Juju) : le marché rangé par poste (le poste qui manque en premier) et filtré par peuple d'un toucher */
 function pastillesPeuple(L){const ord=r=>{const i=RACE_IDS.indexOf(r);return i<0?99:i};const rs=[...new Set(L.map(p=>p.race))].sort((a,b)=>ord(a)-ord(b));
   if(filtreR!=='tous'&&!rs.includes(filtreR))filtreR='tous';filtre='tous';
@@ -272,18 +279,22 @@ function groupesPoste(L,ligne,moi){let manque=[];try{manque=postesManquants(moi)
     return'<div class="gp-t">'+esc((POSTES[po]||{pl:po}).pl)+' <small>'+G.length+'</small>'+(manque.includes(po)?' <span class="gp-m">il vous en manque</span>':'')+'</div>'+G.map(ligne).join('')}).join('')}
 function vueMarcheEssai(){if(!notionVue('marche'))return'<section class="bloc">'+bulleBarnabus('Le marché ouvre après la <b>'+NOTIONS.marche.j+'e journée</b>. D\'ici là, apprenez à connaître vos gars : on ne remplace pas quelqu\'un qu\'on n\'a pas vu jouer.','<button class="discret" data-act="notionForce" data-v="marche">Ouvrir le marché tout de suite</button>')+'</section>';
   const moi=moiT(),manque=postesManquants(moi),n=niv(moi,'chin'),g=G(S,moi),c=g.chine;
-  let h=boutonTiroir()+bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
+  const chineVisible=!S.multi&&!S.enLigue&&ouvert('coups'),chineAuto=c&&c.trouves;
+  /* 25/12 (simplification, Juju) : trois portes, comme en ligue : Le mercato (marché, ventes, échanges), Le chineur (sa mission), Les espoirs (draft d'intersaison) */
+  if(marcheOng==='chin'&&!chineVisible)marcheOng='merc';const eE=espoirsEtat();
+  let h=boutonTiroir()+'<div class="sous portes" role="tablist">'+[['merc','Le mercato',''],chineVisible?['chin','Le chineur',chineAuto?'!':'']:null,['esp','Les espoirs',eE&&!eE.n&&!eE.passe?'!':'']].filter(Boolean).map(([k,l,b])=>'<button role="tab" data-act="marcheOng" data-v="'+k+'" aria-selected="'+(marcheOng===k)+'">'+l+(b?' <i>'+b+'</i>':'')+'</button>').join('')+'</div>';
+  if(marcheOng==='chin')return h+blocChine(moi);
+  if(marcheOng==='esp')return h+'<section class="bloc">'+porteEspoirs()+'</section>';
+  h+=bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
   h+=blocVendreMarche(moi); /* 23/12 : vendre depuis le marché */
   const info=(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs aux mercatos, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+').')+' '+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge.':effectifPlein(moi)?'Effectif complet : une recrue ira en attente (1 place).':'Une recrue arrive tout de suite et peut jouer dès le prochain match.')+' Entre deux mercatos, seulement ses trouvailles. Repère : 3 cogneurs, 2 coureurs, 1 passeur.';
-  const chineVisible=!S.multi&&!S.enLigue&&ouvert('coups'),chineAuto=c&&c.trouves;
   /* 18/12 (MAJ inter saison 1-2) : solo, contre le power creep : le grand mercato à la mi-saison, sinon les seules trouvailles du chineur */
   if(!S.enLigue&&!S.multi&&typeof fenetreSolo==='function'){const fen=fenetreSolo(S),mi=Math.floor((S.calendrier||[]).length/2);
     h+='<div class="panneau'+(fen==='grand'?' lg-grand':'')+'" style="margin-bottom:8px">'+(fen==='grand'?'<b>Le grand mercato de mi-saison</b> : beaucoup plus de joueurs, jusqu\'au prochain match '+qm('Ensuite, seulement les trouvailles de votre chineur jusqu\'à l\'intersaison.')
       :fen==='inter'?'<b>Mercato ouvert</b> : le marché complet, jusqu\'au premier match de la saison.'
       :'<b>Entre deux mercatos</b> : seulement les trouvailles de votre chineur. Le grand mercato ouvre '+((S.jour||0)<mi?'après la journée '+mi:'à l\'intersaison')+'. On garde ses joueurs et on s\'y attache !')+'</div>'}
   h+='<section class="bloc"><h2>Agents libres</h2><div class="marche-tete"><span>'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b>':'Tous les postes sont couverts')+' '+qm(info)+'</span>'
-    +(chineVisible&&!chineAuto?'<button class="lien petit" data-act="chineOuv" aria-expanded="'+chineOuv+'">'+(c?'Chineur en mission':'Mission du chineur')+(chineOuv?' ▴':' ›')+'</button>':'')+'</div>';
-  if(chineVisible&&(chineOuv||chineAuto))h+=blocChine(moi).replace(/^<section class="bloc"><h2>[\s\S]*?<\/h2>/,'').replace(/<\/section>$/,'');
+    +'</div>'; /* 25/12 : la mission du chineur a sa porte (« Le chineur ») */
   h+=pastillesPeuple(S.marche);
   const liste=S.marche.filter(passeFiltres);
   h+='<div class="effectif">'+(liste.length?groupesPoste(liste,p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p),moi):'<div class="panneau">Personne ne correspond à ces filtres cette semaine.</div>')+'</div></section>';

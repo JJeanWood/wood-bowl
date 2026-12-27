@@ -279,7 +279,7 @@ function analyse(S,res,x){
   return L;
 }
 const COMMENTS={10:['Monstrueux','Intenable','Légendaire'],8.5:['Le patron','Tout bon','Héroïque','Impérial'],7:['Solide','Précieux','Efficace','Utile'],5.5:['Correct','Discret','Appliqué','Honnête','Sans plus'],4:['Transparent','Dans le dur','Fébrile','Hors du coup'],0:['Naufrage','Catastrophique','À oublier','Coupable']};
-function commentaire(j){const x=j.perf||{};if(x.mort)return'Paix à son âme';if(x.cr)return'Expulsé';if(x.bl)return'Sorti sur civière';if(x.b>=2)return pl(x.b,'but')+', '+pick(['un régal','quel finisseur','insatiable']);if(x.sort>=2)return pl(x.sort,'victime')+', '+pick(['terrifiant','un vrai boucher','sans pitié']);
+function commentaire(j){const x=j.perf||{};if(x.mort)return'Paix à son âme';if(x.cr)return'Expulsé';if(x.bl)return'Sorti sur civière';if(x.b>=2)return pl(x.b,'but')+', '+pick(['un régal','quel finisseur','insatiable']);if(x.sort>=2)return pl(x.sort,'victime')+', '+pick(['terrifiant','un vrai boucher','sans pitié']);if((x.prot||0)+(x.protP||0)>=2)return pl((x.prot||0)+(x.protP||0),'protection')+', '+pick(['un rempart','un mur','une armoire']);
   const n=j.note;const k=n>=9.5?10:n>=8.5?8.5:n>=7?7:n>=5.5?5.5:n>=4?4:0;return pick(COMMENTS[k])}
 function resume(S,res){
   const A=S.teams[res.dom],B=S.teams[res.ext];const f=faitsDuMatch(res);let t=A.court+' '+res.score[0]+' – '+res.score[1]+' '+B.court+'.';
@@ -415,10 +415,17 @@ function phraseSig0(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,
     case'verrouTient':return choisir(S,'sverr',['{j} est touché, mais le verrou tient : rien de grave.','Le verrou de {c} protège {j} : plus de peur que de mal.']).replace('{j}',j).replace('{c}',c);
     default:return''}}
 /* l'homme (ou la femme) du match, avec de quoi afficher son portrait */
+/* 27/12 (Juju) : ce qu'un joueur a fait de marquant, en quelques mots (joueur du match, héros du bref) : d'abord buts, passes, sorties, puis le travail de l'ombre des
+   cogneurs et des piliers (note du match, NOTE_K). Trois faits au plus, jamais « 0 but » ; rien d'inventé : tout est compté pendant le match (perf). */
+function faitsPerf(p,court){p=p||{};const L=[],n=(x,a,b)=>{if(x>0&&L.length<3)L.push(pl(x,a,b))};
+  n(p.b,'but');n(p.pd,court?'passe déc.':'passe décisive',court?'passes déc.':'passes décisives');n(p.sort,court?'sorti':'adversaire sorti',court?'sortis':'adversaires sortis');
+  n((p.prot||0)+(p.protP||0),'protection');n(p.sonne,court?'sonné':'adversaire sonné',court?'sonnés':'adversaires sonnés');
+  if(L.length<3)n(Math.round(p.rep||0),court?'attaque stoppée':'attaque repoussée',court?'attaques stoppées':'attaques repoussées');
+  if(L.length<3&&p.marqOk)L.push('marquage réussi');if(L.length<3&&p.zero)L.push('aucun but encaissé');return L}
 function hommeDe(S,res,moi){
   const tous=res.joueurs[0].concat(res.joueurs[1]);const h=tous.slice().sort((a,b)=>b.note-a.note)[0];if(!h)return null;
   const T=S.teams[res.joueurs[0].includes(h)?res.dom:res.ext];
-  return{nom:h.nom,f:h.sexe?h.sexe==='f':(S._sexe&&S._sexe[h.nom])==='f',note:h.note,club:T.court,couleur:T.couleur,race:h.race,tete:h.tete,poste:h.poste,leg:h.leg,perf:{b:h.perf.b||0,pd:h.perf.pd||0,sort:h.perf.sort||0},moi:T.id===(moi||0)};
+  return{nom:h.nom,f:h.sexe?h.sexe==='f':(S._sexe&&S._sexe[h.nom])==='f',note:h.note,club:T.court,couleur:T.couleur,race:h.race,tete:h.tete,poste:h.poste,leg:h.leg,perf:['b','pd','sort','prot','protP','sonne','marqOk','zero'].reduce((o,k)=>{if(h.perf[k]||k==='b'||k==='pd'||k==='sort')o[k]=h.perf[k]||0;return o},h.perf.rep>=.5?{rep:Math.round(h.perf.rep)}:{}),moi:T.id===(moi||0)};
 }
 /* l'article d'un match : écrit une seule fois par journée en ligue (x.cache), pour que tous les amis lisent le même récit */
 /* 18/12 : le récit d'un match, son titre et son résumé sont partagés (les deux clubs, l'édition commune) : ils puisent dans une mémoire commune à la ligue */
@@ -453,7 +460,7 @@ function gazette(S,res,ailleurs,x){
   const notes=res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)}));
   const cl=classement(S);
   const mini=cl.map((T,k)=>({rang:k+1,nom:T.court,pts:T.pts,moi:T.id===moi})).filter((t,k)=>k<3||t.moi);
-  const prochain=S.jour+1<S.calendrier.length?(()=>{const m=S.calendrier[S.jour+1].find(([h,a])=>h===moi||a===moi);return(m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===moi?m[1]:m[0]].nom+'.'})():null;
+  const cpS=coupeEnsuite(S),prochain=cpS?(()=>{const k=cpS.paires.indexOf(moi);if(k<0)return'Journée blanche : les autres jouent la coupe.';const A2=equipeCoupe(S,cpS.paires[k%2?k-1:k+1]);return cpS.tour+' de la coupe. '+(k%2?'Vous vous déplacez chez ':'Vous recevez ')+A2.nom+'.'})():S.jour+1<S.calendrier.length?(()=>{const m=S.calendrier[S.jour+1].find(([h,a])=>h===moi||a===moi);return(m[0]===moi?'Vous recevez ':'Vous vous déplacez chez ')+S.teams[m[0]===moi?m[1]:m[0]].nom+'.'})():null;
   const titreM=r=>memo('t'+r.dom,()=>titreDe(S,r,faitsDuMatch(r)));
   const resumeM=r=>memo('r'+r.dom,()=>resume(S,r));
   const pq0=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null;

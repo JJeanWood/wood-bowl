@@ -27,10 +27,12 @@ const NOUVEAU=moteur(lireNouveau);
 let ANCIEN=null;try{ANCIEN=moteur(lireAncien)}catch(e){if(!fichier){console.log('Ancien code introuvable ('+refAncien+') : '+e.message);process.exit(1)}}
 
 /* --- ce qui doit être identique au moment de la bascule --- */
-function photo(J,S){S=JSON.parse(JSON.stringify(S));J.courant(S);const out={};
+/* 26/12 : un joueur « laissé partir » restait par erreur dans deux clubs (l'ami et l'ordinateur) ; le nouveau code répare (rangerMouvements) : lui seul est écarté de la comparaison */
+const enDouble=S=>new Set(S.teams.filter(T=>T.humain).flatMap(T=>T.joueurs.filter(p=>S.teams.some(X=>!X.humain&&X.joueurs.some(q=>q.id===p.id&&q.nom===p.nom))).map(p=>p.id)));
+function photo(J,S){const D=enDouble(S);S=JSON.parse(JSON.stringify(S));J.courant(S);const out={};
   S.teams.forEach(T=>{if(!T.humain)return;const V=J.vuePour(S,T.id),M=V.teams[T.id],g=M.gest||{};
     out[T.id]={or:M.or,nom:M.nom,pts:T.pts,
-      joueurs:M.joueurs.map(p=>[p.id,p.nom,p.poste,p.race,p.f,p.v,p.t,Math.round(p.forme),p.blesse||0,p.susp||0,!!p.titulaire,p.entr||null,p.sal,p.age,!!p.mort].join('|')),
+      joueurs:M.joueurs.filter(p=>!D.has(p.id)).map(p=>[p.id,p.nom,p.poste,p.race,p.f,p.v,p.t,Math.round(p.forme),p.blesse||0,p.susp||0,!!p.titulaire,p.entr||null,p.sal,p.age,!!p.mort].join('|')),
       choix:JSON.stringify({t:(g.choix||{}).tactique,c:(g.choix||{}).consigne,m:(g.choix||{}).marque}),
       staff:JSON.stringify(Object.keys(M.staff||{}).map(k=>[k,M.staff[k]&&M.staff[k].nom])),
       strat:JSON.stringify([...new Set(Object.keys((M.strat||{}).xp||{}).filter(k=>M.strat.xp[k]>0).map(k=>(NOUVEAU.FAMILLE&&NOUVEAU.FAMILLE[k])||k))].sort()), /* 21/12 : par famille (une variante rode désormais sa famille ; Lecture et Chaos : famille neutre, FAMILLE_V) */ /* 21/12 : la maîtrise des plans est volontairement recalculée à la bascule (migrerMaitrise, plafond 60) : on vérifie que les plans connus restent les mêmes */sponsor:JSON.stringify(g.sponsor||null)}});
@@ -127,7 +129,8 @@ async function fichierReel(f){
     console.log('   Krom (nouveau code dès J13) : '+((E.reliques&&E.reliques.log||[]).slice(0,3).reverse().join(' | ')||'?'))}
   /* 18/12 (étape 8) : le vrai scénario. La saison 1 se finit (dernière journée + Semaine du Gourdin) avec le code de l'appli (main), PUIS la mise à jour passe à l'intersaison :
      le Casque au premier (ancienne règle), puis une pièce au vainqueur de la Coupe du Gourdin et une au champion des playoffs (completerIntersaison). */
-  if(ANCIEN&&s0<2){const db2=fausseBase(),B2=db2.B;B2.ligues.push(Object.assign({},B.ligues[0],{etat:null}));B2.etats[id]={etat:JSON.parse(JSON.stringify(S)),rev:1};B.clubs.forEach(c=>B2.clubs.push(Object.assign({},c)));
+  /* 27/12 : un fichier déjà à l'intersaison a déjà ses trois pièces, ce scénario ne le concerne plus. */
+  if(ANCIEN&&s0<2&&S.phase!=='inter'){const db2=fausseBase(),B2=db2.B;B2.ligues.push(Object.assign({},B.ligues[0],{etat:null}));B2.etats[id]={etat:JSON.parse(JSON.stringify(S)),rev:1};B.clubs.forEach(c=>B2.clubs.push(Object.assign({},c)));
     if(s.pause){B2.ligues[0].phase=s.phase;B2.etats[id].etat.srv.pause=false}
     let now2=Math.max(Date.now(),s.echeance||0),m=0;const al2=NOUVEAU.graine(6);
     while(B2.etats[id].etat.phase!=='inter'&&m++<60){now2=await etape(ANCIEN,db2,id,al2,{now:now2,nouveau:false})}

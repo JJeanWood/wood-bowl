@@ -168,32 +168,42 @@ async def main():
             await pg.evaluate("document.querySelectorAll('details.feuille').forEach(d=>d.open=true)")
             await pg.locator(sel).first.click(); await pg.wait_for_timeout(500)
         await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(700); t = (await txt()).lower()
-        verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
+        verifier(await solo() and await pg.locator('nav.onglets').count() == 1 and await pg.locator('.vos-chances, .tr-ch').count() == 1, 'Mon club = le vestiaire du solo, avec « Vos chances »')
         verifier(await pg.locator('[data-act="jouer"]').count() == 0 and 'coup d\'envoi' in t, 'le bouton « Jouer la journée » est remplacé par l\'heure du match')
         verifier(await pg.evaluate("__B.ordres.length") == 1, 'ouvrir son club vaut présence : des ordres sont déposés')
         # 18/12 (ergonomie, étape 2) : l'écran du match en 4 étapes repliables, une seule ouverte à la fois
-        verifier(await pg.locator('.m-etape[data-e]').count() >= 3 and await pg.locator('.m-etape.ouverte').count() == 0, 'match en étapes repliables (%d), toutes fermées au départ' % await pg.locator('.m-etape[data-e]').count())
-        await clic('[data-act="etape"][data-v="cons"]'); await trouver_et_cliquer('[data-act="consigne"][data-v="brutal"]')
-        verifier('Brutal' in await pg.locator('.m-etape[data-e="cons"] .m-et-v').inner_text(), 'la ligne de l\'étape ④ résume la consigne choisie')
-        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.m-etape.ouverte').count() == 1 and await pg.locator('.m-etape[data-e="plan"] [data-act="roueC"]').count() >= 6, 'plan de jeu : la roue dans l\'étape ① (une seule étape ouverte)'); await trouver_et_cliquer('[data-act="roueC"][data-v="mur"]')
+        # 25/12 (le terrain) : l'écran du match en un écran ; la consigne dessus, le plan en orbites derrière le médaillon (l'ancien écran en étapes : test_simplification, interrupteur levé)
+        for _ in range(4):
+            x = await pg.query_selector('.vue [data-act="decOk"], .vue .bulle-barn .discret.or')
+            if not x: break
+            await x.click(); await pg.wait_for_timeout(200)
+        verifier(await pg.locator('.tr-terrain').count() == 1 and await pg.locator('.tr-fen').count() == 0 and await pg.locator('.tr-adv').count() >= 4, 'match : le terrain, aucune fenêtre ouverte au départ (%d adversaires)' % await pg.locator('.tr-adv').count())
+        await trouver_et_cliquer('.tr-cons [data-act="consigne"][data-v="brutal"]')
+        verifier(await pg.locator('.tr-cons [data-v="brutal"][aria-pressed="true"]').count() == 1, 'la consigne choisie est allumée sur le terrain')
+        await clic('[data-act="etape"][data-v="plan"]'); verifier(await pg.locator('.tr-fen').count() == 1 and await pg.locator('.tr-fen-plan .orbites .orb-n').count() >= 6, 'plan de jeu : le médaillon ouvre le plan en orbites (une seule fenêtre)'); await trouver_et_cliquer('.orbites .orb-n[data-v="mur"]'); await clic('[data-act="trFermer"]')  # 25/12 : maquette 40
         await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"]'); tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)")
         if not tit: await trouver_et_cliquer('[data-act="auto"]'); await pg.keyboard.press('Escape')
         tit = await pg.evaluate("S.teams[0].joueurs.filter(p=>p.titulaire&&dispo(p)).map(p=>p.id)"); await trouver_et_cliquer('.zone-jeu [data-act="basculeJ"][data-id="%d"]' % tit[0])
+        # 27/12 : sans place libre sur le banc, la flèche PREND le joueur et l'on touche celui qui le remplace ; sans aucun remplaçant valide, personne ne peut sortir
+        rb = await pg.evaluate("[...document.querySelectorAll('.zone-banc .rj[data-id]:not(.out)')].map(e=>+e.dataset.id)[0]||null")
+        if await pg.evaluate("!!mcSel") and rb: await trouver_et_cliquer('.zone-banc .rj[data-id="%d"]' % rb)
+        sorti = bool(rb) or await pg.evaluate("(id)=>!S.teams[0].joueurs.find(p=>p.id===id).titulaire", tit[0]); await pg.evaluate("mcSel=null;rendre()"); await pg.wait_for_timeout(300)
         if await pg.evaluate("typeof decLigueN==='function'&&decLigueN()"):  # LABO 10/10 (t2) : début de ligue, les règles se dévoilent aussi en ligue
             verifier(await pg.evaluate("notionsCachees().length>0"), 'ligue neuve : des notions attendent leur tour (dévoilement progressif)')
             await pg.evaluate("ecrireNotL(Object.assign(notL(),{tout:true}));rendre()"); await pg.wait_for_timeout(300)
             verifier(await pg.evaluate("!decLigueN()&&notionsCachees().length===0"), '« Je connais : tout afficher » fonctionne en ligue')
-        premier = await pg.evaluate("S.teams[0].joueurs[0].id"); await trouver_et_cliquer('[data-act="entrMode"][data-v="libre"]')
-        et = await pg.evaluate("[document.querySelectorAll('.e-liste .e-role.r-tit').length,onzeDe(S.teams[0]).tit.filter(p=>!p.temp).length,(document.querySelector('.e-liste .e-grp')||{className:''}).className,[...document.querySelectorAll('.e-liste .e-grp')].map(e=>e.className.replace('e-grp r-',''))]")
-        verifier(et[0] == et[1] and 'r-tit' in et[2] and et[3] == sorted(et[3], key=lambda k: ['tit','banc','res','hors','abs','soins'].index(k)), 'entraînement : chaque joueur dit s\'il est titulaire, au banc ou en réserve, dans cet ordre ' + str(et)); await trouver_et_cliquer('[data-act="entr"][data-id="%d"][data-v="repos"]' % premier); await pg.wait_for_timeout(700)
+        # 25/12 (ateliers, un jeton par joueur) : toucher un joueur puis la taverne l'envoie au repos ; l'ancienne liste en lignes (titulaire / banc / réserve) n'est plus proposée
+        premier = await pg.evaluate("(()=>{const m=S.teams[0],p=m.joueurs.find(p=>!p.temp&&p.blesse<=0&&p.forme>=55);return p.id})()"); await pg.evaluate("vue='vestiaire';sous.vestiaire='entr';rendre()"); await pg.wait_for_timeout(400)
+        await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.at-repos .at-ti').click(); await pg.wait_for_timeout(700)
+        verifier(await pg.evaluate("(id)=>S.teams[0].joueurs.find(p=>p.id===id).entr==='repos'&&modeEntr()==='libre'&&!!document.querySelector('.at-repos .at-j[data-id=\"'+id+'\"]')", premier), 'entraînement : un joueur touché puis la taverne, il est au repos (réglage par joueur)')
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
-        verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and tit[0] not in o['titulaires'] and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}))
+        verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and (tit[0] not in o['titulaires'] or not sorti) and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}) + ' ; mis au banc %s, titulaires %s, repos %s' % (tit[0], o['titulaires'], o['entr'].get(str(premier))))
         await pg.screenshot(path=SORTIE + '/ecran7_club.png', full_page=True)
         # 18/12 : mes consignes permanentes (plan de jeu), envoyées avec les ordres
         await pg.evaluate("sous.vestiaire='match';rendre()"); await pg.wait_for_timeout(300)
-        if not await pg.locator('details.perm').count() and await pg.locator('[data-act="etape"][data-v="plan"]').count(): await clic('[data-act="etape"][data-v="plan"]')
+        if not await pg.locator('details.perm').count() and await pg.locator('[data-act="etape"][data-v="ordres"]').count(): await clic('[data-act="etape"][data-v="ordres"]')  # 25/12 : dans « Réglages avancés »
         await pg.evaluate("document.querySelectorAll('details.perm').forEach(d=>d.open=true)")
-        verifier(await pg.locator('select[data-act="perm"][data-v="plan"]').count() == 1, 'les consignes permanentes sont dans le plan de jeu ' + str(await pg.evaluate("[S.enLigue,!!document.querySelector('.m-etape[data-e=plan]'),document.querySelectorAll('[data-act=etape]').length,typeof blocPermanentes,sous&&sous.vestiaire,(document.querySelector('main')||document.body).innerText.slice(0,200)]")))
+        verifier(await pg.locator('select[data-act="perm"][data-v="plan"]').count() == 1, 'les consignes permanentes sont dans « Réglages avancés » ' + str(await pg.evaluate("[S.enLigue,!!document.querySelector('.m-etape[data-e=plan]'),document.querySelectorAll('[data-act=etape]').length,typeof blocPermanentes,sous&&sous.vestiaire,(document.querySelector('main')||document.body).innerText.slice(0,200)]")))
         if await pg.locator('select[data-act="perm"][data-v="plan"]').count():
             await pg.locator('select[data-act="perm"][data-v="plan"]').select_option('contre'); await pg.wait_for_timeout(300)
             await pg.evaluate("document.querySelectorAll('details.perm').forEach(d=>d.open=true)")
@@ -248,7 +258,7 @@ async def main():
         await clic('[data-act="vue"][data-v="marche"]'); verifier('mercato ouvert' in (await txt()).lower(), 'mercato ouvert dans l\'onglet Marché')
         await clic('[data-l="mercOng"][data-v="prive"]'); await pg.wait_for_timeout(300)
         if await pg.locator('.ligne-marche[data-l="lgOuvrir"]').count(): await pg.locator('.ligne-marche[data-l="lgOuvrir"]').first.click(); await pg.wait_for_timeout(300)  # Labo : liste courte, on ouvre la première offre
-        verifier('Vos offres privées' in await txt() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petites annonces' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
+        verifier('vos offres privées' in (await txt()).lower() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petites annonces' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
         await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400)}")
         await clic('[data-l="annonce"][data-v="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
         verifier(await pg.evaluate("!!(__B.etats[LG.L.id].etat.teams[0].gest.annonce)"), 'petite annonce passée et payée')
@@ -369,7 +379,7 @@ async def main():
             await clic('.sommaire [data-act="pageG"][data-v="%d"]' % k)
         verifier(n >= 4, 'toutes les pages de la gazette se feuillettent (%d pages)' % n)
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
-        await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances').count() == 1, 'vestiaire de la journée suivante')
+        await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances, .tr-ch').count() == 1, 'vestiaire de la journée suivante')
         await clic('nav [data-v="effectif"]'); await clic('.sous-eff [data-act="sous"][data-v="vestiaire:equipe"]'); await pg.wait_for_timeout(300); verifier(await pg.locator('.rj .rj-peuple').count() >= 6, 'peuple affiché sur chaque ligne de la composition (%d)' % await pg.locator('.rj .rj-peuple').count())
         # LABO 10/10 (t3) : écrans de mon club en ligue (équipe, match), plan d'un ami « tenu secret », réglage du président transmis au serveur
         await pg.screenshot(path=SORTIE + '/ecran_lg_equipe.png', full_page=True)

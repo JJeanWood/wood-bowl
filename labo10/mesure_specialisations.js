@@ -5,7 +5,7 @@
    PATCH='SPE_N.rouleau.a=.96' : essai de réglage. ADAPTE=1 : en plus, l'apport du style choisi par speAuto (adapté à l'effectif) contre le pire et le meilleur. */
 const fs=require('fs');const dir=process.argv[2]||require('path').join(__dirname,'..'),N=+process.argv[3]||10;
 const LIGUE=process.argv[4]||'/mnt/user-data/uploads/c43a40c5-wood-bowl-la-ligue-hein-2026-12-18.json';
-const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n');
+const src=require('../multijoueur/lever_pauses.js')(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n'));
 const E=new Function(src+'\nreturn {ev:s=>eval(s),setR:f=>{R=f},setExpl:v=>{EXPL_OFF=v}};')();const ev=E.ev;E.setExpl(true);
 if(process.env.PATCH)process.env.PATCH.split(';').filter(Boolean).forEach(a=>ev(a));
 const log=console.log;console.log=()=>{};console.warn=()=>{};

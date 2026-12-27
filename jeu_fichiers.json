@@ -6,6 +6,7 @@
  "jeu-fiche.js",
  "jeu-vestiaire.js",
  "jeu-match.js",
+ "jeu-terrain.js",
  "jeu-plan.js",
  "jeu-plateau.js",
  "jeu-equipe.js",

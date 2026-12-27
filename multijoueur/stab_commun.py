@@ -58,14 +58,19 @@ async def ouvrir_page(b, port, ligue=False, largeur=390, hauteur=844):
     erreurs = []
     pg.on('pageerror', lambda e: erreurs.append(str(e)[:300]))
     if ligue: await pg.add_init_script(init_ligue())
+    # 25/12 : WB_ANCIENS_ECRANS=match,entr rallume l'ancien écran du match (étapes) et/ou l'ancien programme d'entraînement (interrupteurs de jeu-terrain.js)
+    anc = os.environ.get('WB_ANCIENS_ECRANS', '')
+    if anc:
+        from lever_pauses import anciens_ecrans
+        await anciens_ecrans(pg, RACINE, match='match' in anc, entr='entr' in anc)
     await pg.goto('http://127.0.0.1:%d/index.html' % port); await pg.evaluate(PREFS); await pg.wait_for_timeout(800)
     if ligue and not await pg.evaluate("typeof vueLigueAmis==='function'"):
         await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)
     return pg, erreurs
 
-async def entrer_ligue(pg, journees=2):
+async def entrer_ligue(pg, journees=2, uid='u0'):
     lid = await pg.evaluate("__preparerLigue(%d)" % journees)
-    await pg.evaluate("(id)=>{localStorage.setItem('wb-accueil:'+id,'1');window.__uid='u0';Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,onglet:'ligue'});S=null;ecran='multi';rendre()}", lid)
+    await pg.evaluate("([id,uid])=>{localStorage.setItem('wb-accueil:'+id,'1');window.__uid=uid;Object.assign(LG,{etat:'debut',ecran:'accueil',id:null,L:null,ligues:null,onglet:'ligue'});S=null;ecran='multi';rendre()}", [lid, uid])
     await pg.wait_for_timeout(500)
     await pg.locator('[data-l="ouvrir"]').first.click(); await pg.wait_for_timeout(500)
     if not await pg.evaluate("!!(S&&S.enLigue)") and await pg.locator('[data-l="onglet"][data-v="club"]').count():  # 21/12 : la saison lancée, ouvrir la ligue entre déjà dans le club
@@ -100,7 +105,7 @@ window.__st={
   boutons(scope){const L=[];this.racines(scope).forEach(r=>r.querySelectorAll('[data-act],[data-l]').forEach(b=>{if(!this.vis(b)||b.disabled||b.tagName==='SELECT'||b.tagName==='INPUT'||b.closest('summary'))return;const a=b.dataset.act||b.dataset.l;
     if(/^(vue|sous|sous-vue|ecran|titre|ouvrir|vue-club|reglages|preparer|voile|fermer-x|fermerCourrier|onglet|aller|quitter|supprimer|jouer|lancer|raz|importer|exporter|tuto|guide|boite|prono|carnet|album|fiche|club|numero|son|clicSon|theme|demarrer|pause|reprendre|nouvelle|creer|effacer|telecharger|restaurer|revenir|exclure|lgSortir|sortir|deconnexion|sortirClub)$/.test(a))return;
     L.push({a,v:b.dataset.v||'',id:b.dataset.id||'',t:(b.innerText||b.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim().slice(0,30)})}));const vu=new Set();return L.filter(x=>{const k=x.a+'|'+x.v+'|'+x.id;if(vu.has(k))return false;vu.add(k);return true})},
-  toutFermer(){const z=(n,v)=>{try{eval(n+'=v')}catch(e){}};[['fiche',null],['clubVu',null],['offre',null],['tiroir',false],['pretVu',false],['legVue',null],['prono',false],['guide',false],['carnetVu',false],['albumVu',false],['courrierVu',false],['dangerVu',null],['stageVu',null],['medVu',null],['message',null],['confirmation',null],['deuil',null],['suite',[]],['ceremonie',null],['direct',null],['tuto',-1]].forEach(([n,v])=>z(n,v))},
+  toutFermer(){const z=(n,v)=>{try{eval(n+'=v')}catch(e){}};try{if(S&&S.intro!=null)delete S.intro}catch(e){} /* 25/12 : la bienvenue (23/12), rouverte par « Revoir la bienvenue » du guide, couvrait tout l'écran et bloquait la suite du test */[['fiche',null],['clubVu',null],['offre',null],['tiroir',false],['pretVu',false],['legVue',null],['prono',false],['guide',false],['carnetVu',false],['albumVu',false],['courrierVu',false],['dangerVu',null],['stageVu',null],['medVu',null],['tUI.adv',null],['mUI.aff',false],['entrProtChoix',false],['atSel',null],['message',null],['confirmation',null],['deuil',null],['suite',[]],['ceremonie',null],['direct',null],['tuto',-1]].forEach(([n,v])=>z(n,v))},
   restaurer(e){const a=JSON.parse(e);this.toutFermer();vue=a[0];Object.assign(sous,a[1]);const z=(n,v)=>{try{eval(n+'=v')}catch(_){}};['fiche','clubVu','courrierVu','guide','prono','albumVu','carnetVu'].forEach((n,i)=>z(n,a[2+i]));pageG=a[9];mUI.etape=a[10];rendre()},
   async secouer(n){for(let i=0;i<(n||2);i++){rendre();
     if(window.LG&&S&&S.enLigue&&window.__B){const B=__B,id=LG.L.id;LG.touche=0;
