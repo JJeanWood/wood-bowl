@@ -1400,7 +1400,7 @@ const VISAGES_JEUNES={
   elfe:{m:['elfe_j0','elfe_j1','elfe_j2','elfe_s0','elfe2','elfe3','elfe_j3','elfe_j4'],f:['elfe_fj0','elfe_fj1','elfe_fs0','elfe_fs1','elfe_fs2','elfe_fs3','elfe_fs4','elfe_fs7','elfe_fj2','elfe_fj3']},
   elfenoir:{m:['elfenoir_j3','elfenoir3','elfenoir5','elfenoir6','elfenoir_s0','elfenoir_s1','elfenoir_j1','elfenoir_j2'],f:['elfenoir_fj0','elfenoir_fj1','elfenoir_fs0','elfenoir_fs1','elfenoir_fs2','elfenoir_fs3','elfenoir_fs4','elfenoir_fs6','elfenoir_fj3','elfenoir_fj2']},
   nain:{m:['nain_j0','nain_j1','nain_j2','nain_j3','nain_j4'],f:['nain_fj0','nain_fj1','nain_fs0','nain_fs1','nain_fs2','nain_fj3','nain_fj2']},
-  gobelin:{m:['gobelin_j0','gobelin_j1','gobelin_j2','gobelin_j3','gobelin5'],f:['gobelin_fj0','gobelin_fj1','gobelin_fs0','gobelin_fs1','gobelin_fs2','gobelin_fs3','gobelin_fj2']}};
+  gobelin:{m:['gobelin_j0','gobelin_j1','gobelin_j2','gobelin_j3','gobelin5'],f:['gobelin_fj0','gobelin_fj1','gobelin_fs0','gobelin_fs1','gobelin_fs2','gobelin_fs3','gobelin_fj2','gobelin_fj3']}};
 const VISAGES_AGES=['humain0','humain5','humain_s0','humain_s6','humain_s8','humain_s11','orque_s9','orque_s10','orque_s11','orque_fs5','elfe_s5','elfe_s8','elfenoir1','elfenoir4','elfenoir_s7','elfenoir_s12','elfenoir_fs7',
   'nain2','nain6','nain_s8','nain_s9','nain_s10','nain_s11','nain_s12','nain_fs5','nain_fs6','gobelin2','gobelin_s8','gobelin_s9','gobelin_s10','gobelin_j4','gobelin_fs5','gobelin_fs8'];
 const visageAge=t=>typeof t==='string'&&(VISAGES_AGES.includes(t)||/^[a-z]+_f?v\d+$/.test(t));
