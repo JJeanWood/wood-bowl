@@ -3877,3 +3877,76 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .ateliers.cartes.serre .at-spec p.at-ti b{font-size:13px;white-space:normal;line-height:1.1}
 .ateliers.cartes.serre .at-bas button{min-height:44px}
 .at-k.bloque .at-q,.at-k.bloque .at-p img{opacity:.4;filter:grayscale(1)}.at-k.bloque .so{color:#f0907c;font-weight:800}
+
+/* ================= 27/12 (Juju) : LES LEVIERS DU MATCH (arbitre, prime) sous la consigne du terrain ================= */
+.tr-bas{display:flex;flex-direction:column;gap:6px}
+.tr-levs{display:flex;gap:6px}
+.tr-lev{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;gap:7px;padding:3px 8px;border:1px solid var(--trait);border-radius:8px;background:var(--fond);color:var(--creme);text-align:left;cursor:pointer}
+.tr-lev svg{flex:none;color:var(--or)}
+.tl-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.tl-t b{font-family:var(--etroit);font-weight:700;font-size:13.5px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-t small{font-size:12.5px;color:var(--creme-sourde)}
+.tl-t .tl-c{display:none}
+.tl-i{flex:none;position:relative;width:30px;height:17px;border-radius:9px;border:1.5px solid var(--creme-sourde);box-sizing:border-box}
+.tl-i::after{content:'';position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--creme-sourde);transition:transform .15s ease}
+.tr-lev.on{background:var(--or);border-color:var(--or);color:var(--sur-or)}
+.tr-lev.on svg,.tr-lev.on small,.tr-lev.on .tr-etoile{color:inherit}
+.tr-lev.on .tl-i{border-color:currentColor}.tr-lev.on .tl-i::after{background:currentColor;transform:translateX(13px)}
+.tr-lev.non{border-style:dashed}.tr-lev.non>*{opacity:.55}
+/* serré : tout sur une rangée */
+.tr-ecran.serre .tr-bas{flex-direction:row;gap:4px}
+.tr-ecran.serre .tr-cons{flex:1 1 auto;gap:4px;min-width:0}
+.tr-ecran.serre .tr-cons .seg{gap:3px;min-width:0}
+.tr-ecran.serre .tr-cons .seg button{padding:0 2px;min-width:0;font-size:13.5px;letter-spacing:0}
+.tr-ecran.serre .tr-cons .tr-etoile{position:absolute;right:2px;top:1px;margin:0;font-size:11px;line-height:1}
+.tr-ecran.serre .tr-levs{flex:none;gap:4px}
+.tr-ecran.serre .tr-lev{flex:none;width:56px;flex-direction:column;gap:0;justify-content:center;padding:2px}
+.tr-ecran.serre .tr-lev svg,.tr-ecran.serre .tl-i,.tr-ecran.serre .tl-l{display:none}
+.tr-ecran.serre .tl-t{flex:none;align-items:center}.tr-ecran.serre .tl-t .tl-c{display:block}
+.tr-ecran.serre .tr-b small,.tr-ecran.serre .tr-ch .orb-ch>.t{display:none}
+.tr-ecran.serre .tr-b,.tr-ecran.serre .tr-b.tr-g{min-height:50px}
+
+/* ================= 27/12 (Juju) : DÉPLACER LES JOUEURS AU DOIGT (onglet Effectif) ================= */
+.compo-liste .rj[data-id]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;cursor:grab}
+.compo-liste .rj[data-id] *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.compo-liste.trois .rj,.compo-liste.trois .rj-tete,.fantome-ligne.trois{grid-template-columns:32px 40px minmax(0,1fr) 40px 38px 32px 30px}
+@container compo (min-width:470px){.compo-liste.trois .rj{grid-template-columns:32px 44px minmax(90px,1fr) 88px 46px 46px 40px 32px}}
+.compo-liste:not(.trois) .rj{grid-template-columns:28px 40px minmax(0,1fr) repeat(6,28px) 30px}
+.poignee{position:relative;height:44px;font-size:21px;touch-action:none!important}
+.poignee::after{content:'';position:absolute;inset:0 -6px 0 -11px;touch-action:none}
+.poignee.vide::after{display:none}
+.fantome-ligne{background:linear-gradient(180deg,var(--planche-haut),var(--planche));color:var(--creme);box-shadow:0 14px 30px rgba(0,0,0,.65);opacity:.97;padding:3px 4px}
+.fantome-ligne .rj-puces{display:none}
+.rj.glisse{outline:2px dashed var(--or);outline-offset:-2px;border-radius:8px}
+.rj.cible{background:rgba(242,184,28,.22)}
+.zone.cible{box-shadow:inset 0 0 0 2px var(--or);border-radius:8px}
+.zone.refus,.rj.refus{box-shadow:inset 0 0 0 2px #c0503a}
+.rj.auto{border-left:2px dashed var(--or)}
+.rj-remp{font-style:italic;color:var(--or);font-weight:700}.rj-nom small:has(.rj-remp){opacity:1}
+.tr-l.remp{text-transform:none;letter-spacing:0;font-size:11.5px;color:#ffd97a}
+/* un joueur pris : la phrase reste en vue, ceux avec qui il peut s'échanger ressortent */
+.compo-pris{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:6;max-width:516px;min-height:56px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border-radius:8px;background:var(--or);color:var(--sur-or);font-size:14.5px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.compo-pris .discret{flex:none;min-height:44px;color:inherit;border-color:currentColor;background:none}
+.rj.pris{background:rgba(242,184,28,.3);box-shadow:inset 0 0 0 2px var(--or);border-radius:8px}
+.rj.offert{box-shadow:inset 3px 0 0 var(--or);cursor:pointer}.rj.muet{opacity:.45}
+@media (prefers-reduced-motion:no-preference){.fantome-ligne{animation:rjLeve .12s ease-out}@keyframes rjLeve{from{box-shadow:0 0 0 rgba(0,0,0,0);opacity:.6}}}
+
+/* ================= 27/12 (Juju) : FLÈCHES ENTRE VOISINS (arcs au-dessus des portraits) et bouclier du protégé ================= */
+.tr-fil.haut{z-index:3}
+.fl-l.fl-garde .fl-o{stroke-width:8}.fl-l.fl-garde .fl-o.p{stroke-width:4}
+.fl-l.fl-garde .fl-a:not(.p){stroke-dasharray:5 7;stroke-width:4}
+.tr-bouclier{position:absolute;right:-9px;bottom:-1px;z-index:2;fill:var(--fl-garde,#8fe6c8);stroke:rgba(6,14,10,.9);stroke-width:1.6;stroke-linejoin:round;pointer-events:none}
+.tr-bouclier .c{fill:none;stroke:rgba(6,14,10,.75);stroke-width:2;stroke-linecap:round}
+
+/* ================= 27/12 (Juju) : LE RAPPORT DU STRATÈGE (un seul, à son nom) ================= */
+.m-rap{margin:0 0 8px;padding:8px 12px}.m-rap summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;list-style:none}.m-rap summary::-webkit-details-marker{display:none}
+.m-rap summary::after{content:'▾';margin-left:auto;color:var(--or)}.m-rap[open] summary::after{content:'▴'}
+.m-rap .rap-t{margin:0;font-family:var(--titre);font-size:17px;color:var(--or)}
+.m-rap summary small{font-size:13px;opacity:.85}
+.m-rap .rapport{margin-top:0;border-top:0;padding-top:0}
+.m-rap .rap-cit{margin:0 0 6px;font-style:italic}
+.m-rap .rap-s{margin:8px 0 0;font-family:var(--etroit);font-weight:700;letter-spacing:.04em;font-size:14px;color:var(--creme)}
+.m-rap .ecl-strat{margin:8px 0;padding:8px 10px;border-left:3px solid var(--or);background:rgba(242,194,48,.08);border-radius:4px}
+.m-rap.sans .note{margin:6px 0}.m-rap .ligne-boutons{margin:6px 0 2px}
+.m-papier .m-rap{padding:6px 0;margin:0;border-top:1px solid var(--trait)}
+.tr-ecran.serre .tr-verdict:not(.fl-dit){top:calc(46% + 24px)}

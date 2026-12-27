@@ -1,0 +1,7 @@
+2240 matchs · empreinte des scores et des événements 4198414790
+Passeur      note moyenne 7.02 · joueur du match 33.2 % · 9 et plus 16.5 % · 10 sur 10 6.2 % · part des joueurs alignés 21.1 %
+Cogneur      note moyenne 6.81 · joueur du match 24.6 % · 9 et plus 10.6 % · 10 sur 10 3.2 % · part des joueurs alignés 37.2 %
+Coureur      note moyenne 6.89 · joueur du match 36.1 % · 9 et plus 14.4 % · 10 sur 10 4.6 % · part des joueurs alignés 32.1 %
+Pilier       note moyenne 6.93 · joueur du match 6.1 % · 9 et plus 11.4 % · 10 sur 10 2.9 % · part des joueurs alignés 9.6 %
+cogneurs + piliers joueurs du match : 30.7 % · note moyenne d'un buteur (au moins un but) : 8.19
+joueur du match, fait principal : {"but":1515,"autre":122,"passe":195,"sortie":293,"protection":115} · cogneurs et piliers : {"autre":122,"but":170,"sortie":281,"protection":115}

@@ -187,7 +187,7 @@ function alertesVestiaire(){const moi=moiT();let h='';
 
 /* ================= LABO (13/12, lot 4) : la taverne (paris, pronostics), le face-à-face, les pactes ================= */
 let taverne={m:null,choix:null,mise:2,pronos:{}};
-function blocTaverne(){if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),jour=S.jour||0,M=(S.calendrier[jour]||[]).map((x,m)=>({x,m})).filter(o=>o.x[0]!==moi.id&&o.x[1]!==moi.id);if(!M.length)return'';
+function blocTaverne(){if(PARIS_EN_PAUSE)return''; /* 27/12 (Juju) : plus de paris ni de pronostics sur les autres matchs */if(S.phase!=='saison'||amicalAVenir(S))return'';const moi=moiT(),jour=S.jour||0,M=(S.calendrier[jour]||[]).map((x,m)=>({x,m})).filter(o=>o.x[0]!==moi.id&&o.x[1]!==moi.id);if(!M.length)return'';
   const P=S.pari&&S.pari.jour===jour?S.pari:null,pr=(S.pronos&&S.pronos.jour===jour?S.pronos.L:null)||taverne.pronos;const nomC=id=>esc(S.teams[id].court);
   let h='<section class="bloc"><details class="panneau taverne"'+(P||Object.keys(pr).length?' open':'')+'><summary><b>🍺 La taverne</b> <small>'+pl(M.length,'autre match','autres matchs')+' à pronostiquer, un pari possible</small></summary>';
   h+='<p class="note">Pronostics gratuits (trophée du devin) et un pari par journée, '+PARI_MAX+' po au plus '+qm('Chaque bon pronostic compte pour le trophée du devin. Le pari se fait chez le bookmaker gobelin.')+'</p><div class="tv-l">';

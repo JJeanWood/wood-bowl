@@ -5,10 +5,10 @@
    ENTR_ATELIERS : l'entraînement « programme de la semaine » s'habille en quatre ateliers. À false : l'écran ongletEntrProg (jeu-equipe.js), intact.
    Aucune règle nouvelle : tout passe par les actions et les données d'avant (S.choix.ordres, S.choix.marque, mcEchanger, entrProg, entrProt…).
    Ce que l'ancien écran montrait d'un coup s'ouvre ici en fenêtre, d'un toucher :
-     le nom de l'adversaire → « Avant le match » (affiche, éclaireur, stratège, sac de bonus, avis de recherche, taverne) ;
+     le nom de l'adversaire → « Avant le match » (affiche, rapport du stratège, sac de bonus, avis de recherche) ;
      le médaillon du plan   → le plan de jeu (les orbites, inchangées) ;
      « Toute la composition » → la composition de dernière minute (terrain, banc, réserve, absents) ;
-     « Réglages »           → à la pause, arbitre, prime de match (26/12 : le marquage et les ordres aux joueurs se donnent par les flèches), consignes permanentes, « Tout régler comme le coach ». */
+     « Réglages »           → à la pause (26/12 : le marquage et les ordres se donnent par les flèches ; 27/12 : l'arbitre et la prime sont sous la consigne), consignes permanentes, « Tout régler comme le coach ». */
 const MATCH_TERRAIN=true;
 const ENTR_ATELIERS=true;
 const tUI={adv:null,h:0};
@@ -36,14 +36,16 @@ const trPrenom=p=>esc(p.nom.split(' ')[0]);
 function trPlacesAdv(n){return Array.from({length:n},(x,i)=>({x:n===1?50:8.5+83*i/(n-1),y:n>4?(i%2?24.5:20.5):22}))}
 function trPlacesMoi(n){const a=Math.ceil(n/2),b=n-a,out=[];
   const rang=(k,y,large)=>{for(let i=0;i<k;i++)out.push({x:k===1?50:50-large/2+large*i/(k-1),y})};
-  if(n<=3)rang(n,77,68);else{rang(a,68,a>=4?80:68);rang(b,87,b>=4?80:b===2?40:46)}
+  if(n<=3)rang(n,77,72);else{rang(a,67.5,a>=4?82:76);rang(b,87.5,b>=4?82:b===2?46:52)} /* 27/12 : un peu plus écartés, les flèches entre voisins respirent */
   return out}
 /* mes titulaires sur le terrain : coureurs et passeurs devant, cogneurs et piliers derrière */
 const TR_ORDRE=['Coureur','Passeur','Cogneur','Pilier'];
-function trMesTit(moi){return onzeDe(moi).tit.filter(p=>!p.temp).sort((a,b)=>TR_ORDRE.indexOf(a.poste)-TR_ORDRE.indexOf(b.poste))}
-function trJoueurMoi(p,pos,B,etq,F){const fo=Math.round(p.forme),sel=mcSel&&mcSel.id===p.id,auto=!p.titulaire;F=F||{};
-  return'<button class="tr-g tr-moi fo-'+trFo(p)+(sel?' sel':'')+(auto?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+(F.cl||'')+'" data-act="'+(F.mode?'flMoi':'trJ')+'" data-id="'+p.id+'" data-z="jeu"'+(F.mode?' aria-pressed="'+!!F.src+'"':'')+' style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', forme '+fo+(auto?', entre tout seul pour compléter':'')+(F.dit?', '+esc(F.dit):'')+'">'
-    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
+function trMesTit(moi){return zonesMini(moi).jeu.sort((a,b)=>TR_ORDRE.indexOf(a.poste)-TR_ORDRE.indexOf(b.poste))}
+/* 27/12 : le protégé porte un petit bouclier (couleur de « Protéger ») */
+const TR_BOUCLIER='<svg class="tr-bouclier" viewBox="0 0 20 22" width="20" height="22" aria-hidden="true"><path d="M10 1.2 18.4 4v6.6c0 5-3.6 8.3-8.4 10.2C5.2 18.9 1.6 15.6 1.6 10.6V4z"/><path class="c" d="M5.4 8.2 10 12.4l4.6-4.2"/></svg>';
+function trJoueurMoi(p,pos,B,etq,F,rp){const fo=Math.round(p.forme),sel=mcSel&&mcSel.id===p.id,auto=!p.titulaire;F=F||{};
+  return'<button class="tr-g tr-moi fo-'+trFo(p)+(sel?' sel':'')+(auto?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+(F.cl||'')+'" data-act="'+(F.mode?'flMoi':'trJ')+'" data-id="'+p.id+'" data-z="jeu"'+(F.mode?' aria-pressed="'+!!F.src+'"':'')+' style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', forme '+fo+(auto?', '+esc(rp||'entre d\'office'):'')+(F.dit?', '+esc(F.dit):'')+'">'
+    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+(/\bgarde\b/.test(F.cl||'')?TR_BOUCLIER:'')+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':auto?'<span class="tr-l remp">'+esc(rp||'entre d\'office')+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
 function trJoueurAdv(p,pos,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-adv'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+'</span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
@@ -56,12 +58,12 @@ function trRempAdv(p,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-rb'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur leur banc'+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
 function trBancAdvHTML(R,f){return R.length?'<div class="tr-rbs" role="group" aria-label="Leur banc"><span class="tr-rbt" aria-hidden="true">Leur banc</span>'+R.map(f).join('')+'</div>':''}
-function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.filter(p=>!p.titulaire&&!p.reserve);
+function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.slice(0,Math.max(1,6-Z.banc.length)); /* 27/12 : les mêmes absents que dans Effectif, titulaires blessés compris */
   const un=p=>{const sel=mcSel&&mcSel.id===p.id,f=trFo(p),fem=p.sexe==='f';
     return'<button class="tr-g tr-b fo-'+f+(sel?' sel':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="'+(fl?'flBanc':'trJ')+'" data-id="'+p.id+'" data-z="banc" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur le banc, forme '+Math.round(p.forme)+'"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(f==='b'?(fem?'fraîche':'frais'):f==='m'?(fem?'moyenne':'moyen'):(fem?'fatiguée':'fatigué'))+'</small></button>'};
   const ab=p=>'<button class="tr-b tr-abs" data-act="fiche" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', absent"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(p.blesse>0?(p.sexe==='f'?'blessée':'blessé'):p.suspendu>0?(p.sexe==='f'?'suspendue':'suspendu'):(p.sexe==='f'?'absente':'absent'))+'</small></button>';
   const L=Z.banc.map(un).concat(abs.map(ab));
-  if(!fl&&mcSel&&mcSel.z==='jeu'&&L.length<BANC_MAX)L.push('<button class="tr-b tr-bplus" data-act="mcVide" data-v="banc" aria-label="Place libre sur le banc"><span class="tr-rond">+</span><b>Au banc</b></button>'); /* 26/12 : faire sortir un titulaire sans échange */
+  if(!fl&&mcSel&&mcSel.z==='jeu'&&Z.nBanc<BANC_MAX)L.push('<button class="tr-b tr-bplus" data-act="mcVide" data-v="banc" aria-label="Place libre sur le banc"><span class="tr-rond">+</span><b>Au banc</b></button>'); /* 26/12 : faire sortir un titulaire sans échange */
   return'<section class="tr-banc'+(fl?' fl-non':'')+'" aria-label="Le banc"><span class="tr-bt">Le banc</span><div class="tr-br">'+(L.length?L.join(''):'<p class="tr-bvide">Personne sur le banc.</p>')+'</div>'
     +'<button class="tr-compo" data-act="etape" data-v="compo" aria-label="Toute la composition : terrain, banc et réserve">Toute la compo<i>›</i></button></section>'}
 /* la ligne sous le banc : seulement quand il y a quelque chose à dire (un joueur pris, une équipe incomplète, un point à régler) */
@@ -71,7 +73,7 @@ function trLigneCompo(moi,msg0){
   if(compoMsg||msg0){tUI.msg={t:compoMsg||msg0,fin:Date.now()+6000};compoMsg=''}
   const msg=tUI.msg&&Date.now()<tUI.msg.fin?tUI.msg.t:'';
   const aj=aCompleter(moi);
-  if(aj)return'<p class="tr-info al"><span>Il manque '+pl(Math.round(NB_TIT-places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))),'titulaire')+'.</span> <button class="lien" data-act="completer">Compléter comme le coach</button></p>';
+  if(aj)return'<p class="tr-info al"><span>'+(aj.L.length?pl(aj.L.length,'remplaçant entré','remplaçants entrés')+' d\'office.':'Il manque '+pl(Math.round(NB_TIT-places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))),'titulaire')+'.')+'</span> <button class="lien" data-act="completer">Compléter comme le coach</button></p>';
   const AL=feuilleDeMatch(true).filter(x=>x.startsWith('<li class="alerte'));
   if(AL.length)return'<p class="tr-info al"><button class="lien" data-act="etape" data-v="compo">'+pl(AL.length,'point à régler','points à régler')+' dans la composition ›</button></p>';
   return msg?'<p class="tr-info">'+msg+'</p>':''}
@@ -99,7 +101,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
   const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
-  const AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
+  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
   const FLE=flEtat(moi,adv,M,AV.tous),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
@@ -107,21 +109,38 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
   h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
     +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+rang+(rang===1?'er':'e')+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
-    +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg>'
+    +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
     +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
     +FLE.boutons
     +'<button class="tr-plan" data-act="etape" data-v="plan" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="Votre plan : '+esc(t.nom)+'. Toucher pour en changer.">'+embDisque(cur,52)+'</button>'
     +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+esc(V.t)+'</p>')
-    +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id],FLE.moi(p))).join('')
+    +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id],FLE.moi(p),txtRemp(ZM,p))).join('')
     +(M.length?'':'<p class="tr-vide">Aucun titulaire : touchez « Toute la compo ».</p>')
     +'</section>'
     +trBancHTML(moi)+trLigneCompo(moi,msg0);
   {const cc=(()=>{try{return conseilCoach()}catch(e){return{}}})(),autre=cc&&cc.src&&cc.consigne!==c.consigne;
-    h+='<section class="tr-cons m-cons" aria-label="Consigne"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+trMaj(k)+(autre&&cc.consigne===k?'<i class="tr-etoile" aria-label="conseillé">★</i>':'')+'</button>').join('')+'</div>'
-      +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'L\'éclaireur')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,''))+'</section>'}
+    h+='<div class="tr-bas"><section class="tr-cons m-cons" aria-label="Consigne"><div class="seg">'+['prudent','normal','brutal'].map(k=>'<button data-act="consigne" data-v="'+k+'" aria-pressed="'+(c.consigne===k)+'">'+trMaj(k)+(autre&&cc.consigne===k?'<i class="tr-etoile" aria-label="conseillé">★</i>':'')+'</button>').join('')+'</div>'
+      +qm((autre?'★ '+(cc.src==='strat'?'Le stratège':'Barnabus')+' conseille « '+cc.consigne+' ». ':'')+CONSIGNES[c.consigne].replace(/<[^>]+>/g,'')+trLevAide())+'</section>'+trLeviersHTML(moi)+'</div>'}
   h+=trChancesHTML()+'<i class="tr-fin" aria-hidden="true"></i></div>';
   return h}
+/* 27/12 (Juju : « les pots-de-vin pourraient apparaître directement sur l'écran… la prime de match également ») : LES LEVIERS du match, deux interrupteurs sous la
+   consigne : payer l'arbitre (S.choix.pot) et promettre la prime (S.choix.prime). Mêmes données, mêmes droits qu'avant ; ils ont quitté « Réglages ».
+   Impossible = grisé, et le toucher dit pourquoi. L'étoile de la prime vient de primeConseillee (le calcul court ; surtout pas reglagesConseilles, qui refait toute la composition). */
+function trLeviers(moi){const c=S.choix,L=[],hu=huissiers(S,moi);
+  if(ouvert('coups')){const po=coutPot(moi,S),ferme=po>=99999,ok=!ferme&&moi.or>=po&&!hu;if(c.pot&&!ok)c.pot=false;
+    L.push({k:'pot',ico:'loi',on:!!c.pot,ok,po,non:'Payer l\'arbitre',oui:'Arbitre payé',court:'Arbitre',titre:'Pas de pot-de-vin',
+      raison:ferme?'Les arbitres sont intouchables en ce moment : personne n\'accepte de bourse.':hu?'Les huissiers surveillent votre caisse : pas de pot-de-vin.':'Il vous faut '+po+' po pour payer l\'arbitre, vous en avez '+Math.floor(moi.or)+'.'})}
+  if(typeof coutPrime==='function'&&typeof PRIME!=='undefined'&&notionVue('prime')){const po=coutPrime(S,moi),ok=moi.or>=po&&!hu;if(c.prime&&!ok)c.prime=false;
+    let rc=null;try{rc=primeConseillee(S,moi)}catch(e){}
+    L.push({k:'prime',ico:'bourse',on:!!c.prime,ok,po,etoile:!!rc,non:'Prime de match',oui:'Prime promise',court:'Prime',titre:'Pas de prime',
+      raison:hu?'Les huissiers surveillent votre caisse : pas de prime.':'Il vous faut '+po+' po pour promettre la prime, vous en avez '+Math.floor(moi.or)+'.'})}
+  return L}
+function trLevAide(){let t='';if(ouvert('coups'))t+=' Payer l\'arbitre : il garde ses cartons en poche et peut siffler une pénalité pour vous ; petit risque de scandale.';
+  if(typeof PRIME!=='undefined'&&notionVue('prime'))t+=' Promettre une prime : +'+PRIME.forme+' de forme et +'+Math.round((PRIME.plan-1)*100)+' % sur le terrain ; versée seulement si vous gagnez, et plus chère à chaque fois.';return t}
+function trLeviersHTML(moi){const L=trLeviers(moi);return L.length?'<section class="tr-levs" aria-label="Coups de pouce pour ce match">'+L.map(x=>'<button class="tr-lev'+(x.on?' on':'')+(x.ok?'':' non')+'" data-act="trLev" data-v="'+x.k+'" role="switch" aria-checked="'+x.on+'"'+(x.ok?'':' aria-disabled="true"')+' aria-label="'+esc((x.on?x.oui:x.non)+(x.po<99999?', '+x.po+' po':'')+(x.etoile&&!x.on?', conseillé':'')+(x.ok?'':', impossible pour l\'instant'))+'">'
+    +picto(x.ico,20)+'<span class="tl-t"><b class="tl-l">'+(x.on?x.oui:x.non)+'</b><b class="tl-c">'+x.court+'</b><small>'+(x.po<99999?x.po+' po':'refusé')+(x.etoile&&!x.on?' <i class="tr-etoile">★</i>':'')+'</small></span><i class="tl-i" aria-hidden="true"></i></button>').join('')+'</section>':''}
+function trLevier(v){const x=trLeviers(moiT()).find(y=>y.k===v);if(!x)return;if(!x.ok){informer(x.titre,esc(x.raison));return}S.choix[v]=!x.on;Son.jouer(S.choix[v]?'piece':'bascule')}
 /* le bouton « Réglages » de la barre du bas (à gauche de « Jouer ») */
 function trBoutonReglages(){let n=0;try{const pm=prochainMatch(S),e=pm&&etapeReglages(moiT(),pm.adv,S.choix,S.rapport);n=e&&/^\d+/.test(e.v)?parseInt(e.v,10):0;const mt=S.choix.mt||{};n+=['devant','egal','mene'].filter(k=>mt[k]&&TACTIQUES[mt[k]]).length}catch(e){}
   return'<button class="tr-regl" data-act="etape" data-v="ordres" aria-label="Réglages du match'+(n?' ('+pl(n,'actif','actifs')+')':'')+'">Réglages'+(n?'<b>'+n+'</b>':'')+'</button>'}
@@ -158,15 +177,17 @@ function vueTerrainFen(){
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',
       (amicalAVenir(S)?'<div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div>':'')
-      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut?'':blocEclaireur(moi,adv))+'</div>'
+      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */
-function trAjuster(){try{atAjuster()}catch(x){}const e=document.querySelector('.tr-terrain'),fin=document.querySelector('.tr-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!e||!fin||!b||!app)return;
+const TR_SERRE=372,TR_MIN_SERRE=322; /* 27/12 : sous 372 px de terrain (ligue : validation, courrier, alerte), le bas se resserre : consigne et leviers sur une rangée, sans les petites légendes */
+function trAjuster(){try{atAjuster()}catch(x){}const ec=document.querySelector('.tr-ecran');if(ec){ec.classList.remove('serre');if(trPoser(TR_MIN)<TR_SERRE&&ec.querySelector('.tr-levs')){ec.classList.add('serre');trPoser(TR_MIN_SERRE)}try{flDessiner()}catch(x){}}}
+function trPoser(min){const e=document.querySelector('.tr-terrain'),fin=document.querySelector('.tr-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!e||!fin||!b||!app)return 999;
   const pb=b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2;app.style.setProperty('--tr-pb',pb+'px');
   let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}
-  const H=Math.round(Math.max(TR_MIN,Math.min(TR_MAX,e.offsetHeight+(window.innerHeight-pb-y))));
-  if(Math.abs(H-e.offsetHeight)>=1)e.style.height=H+'px';tUI.h=H;try{flDessiner()}catch(x){}}
+  const H=Math.round(Math.max(min,Math.min(TR_MAX,e.offsetHeight+(window.innerHeight-pb-y))));
+  if(Math.abs(H-e.offsetHeight)>=1)e.style.height=H+'px';tUI.h=H;return H}
 try{window.addEventListener('resize',()=>{try{trAjuster()}catch(e){}},{passive:true})}catch(e){}
 
 /* ================= 25/12 (Juju : « tirer des flèches entre nos personnages et les autres ») : LES FLÈCHES — LABO SEULEMENT =================
@@ -282,22 +303,47 @@ function flBords(svg,de,vers,dec){const o=svg.getBoundingClientRect(),ra=de.quer
   return{x1:ax+ux*deb,y1:ay+uy*deb,x2:ax+ux*fin,y2:ay+uy*fin,ux,uy}}
 function flTrace(B){const L=11,l=5.5,bx=B.x2-B.ux*L,by=B.y2-B.uy*L,f=v=>v.toFixed(1);
   return{ligne:'M'+f(B.x1)+' '+f(B.y1)+'L'+f(B.x2-B.ux*(L-2))+' '+f(B.y2-B.uy*(L-2)),pointe:'M'+f(B.x2)+' '+f(B.y2)+'L'+f(bx-B.uy*l)+' '+f(by+B.ux*l)+'L'+f(bx+B.uy*l)+' '+f(by-B.ux*l)+'Z'}}
-function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.querySelector('.tr-fil'),g=svg&&svg.querySelector('.fl-g');if(!g)return;
-  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]'),L=tUI.liens||[];let h='';
-  L.forEach((x,i)=>{const a=T.querySelector('.tr-moi[data-id="'+x.de+'"]'),b=rond(x.vers);if(!a||!b)return;
+/* 27/12 (Juju : « les flèches pour protéger des joueurs juste à côté, on ne les voit pas, elles sont trop petites ») : ENTRE VOISINS, UN ARC.
+   Quand les deux ronds sont proches (moins de FL_COURT px de trait), ou qu'un coéquipier se trouve sur le chemin, la flèche sort du rond de départ en oblique,
+   passe par-dessus et retombe sur le rond d'arrivée. Elle est dessinée AU-DESSUS des portraits (second calque, .tr-fil.haut). Plusieurs arcs possibles (de part et
+   d'autre, trois hauteurs) : on garde celui qui cache le moins de monde et croise le moins les autres. */
+const FL_COURT=74,FL_ARCS=[[52,.42],[70,.62],[88,.86]];
+const flCentre=(svg,e)=>{const o=svg.getBoundingClientRect(),r=e.querySelector('.tr-rond').getBoundingClientRect();return{x:r.left+r.width/2-o.left,y:r.top+r.height/2-o.top,r:r.width/2}};
+function flEstProche(svg,a,b){const T=svg.closest('.tr-terrain'),A=flCentre(svg,a),B=flCentre(svg,b),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;if(d-A.r-B.r<FL_COURT)return true;
+  return[...T.querySelectorAll('.tr-moi')].some(e=>{if(e===a||e===b)return false;const C=flCentre(svg,e),t=((C.x-A.x)*dx+(C.y-A.y)*dy)/d;return t>0&&t<d&&Math.abs((C.x-A.x)*dy-(C.y-A.y)*dx)/d<C.r-2})}
+const flBez=(P,t)=>{const u=1-t,k=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];return[0,1].map(i=>k.reduce((s,q,j)=>s+q*P[j][i],0))};
+function flArc(svg,a,b,pris){const o=svg.getBoundingClientRect(),A=flCentre(svg,a),B=flCentre(svg,b),d=Math.hypot(B.x-A.x,B.y-A.y)||1,an=Math.atan2(B.y-A.y,B.x-A.x),T=svg.closest('.tr-terrain');
+  const ronds=[...T.querySelectorAll('.tr-moi')].map(e=>Object.assign(flCentre(svg,e),{moi:e===a||e===b})),boites=[...T.querySelectorAll('.tr-moi .tr-l,.tr-verdict,.fl-m,.tr-plan')].map(e=>{const r=e.getBoundingClientRect();return[r.left-o.left-2,r.top-o.top-2,r.right-o.left+2,r.bottom-o.top+2]});
+  let mieux=null;FL_ARCS.forEach(([deg,k],n)=>[1,-1].forEach(c=>{const th=deg*Math.PI/180*c,p=(M,ang,l)=>[M.x+Math.cos(ang)*l,M.y+Math.sin(ang)*l],q=k*Math.min(d,130);
+    const P=[p(A,an+th,A.r+2),p(A,an+th,A.r+2+q),p(B,an+Math.PI-th,B.r+4+q),p(B,an+Math.PI-th,B.r+4)],pts=[];let cout=n*2.2;
+    for(let i=0;i<=16;i++){const m=flBez(P,i/16);pts.push(m);if(m[0]<5||m[1]<5||m[0]>o.width-5||m[1]>o.height-5)cout+=8;
+      ronds.forEach(R=>{if(Math.hypot(m[0]-R.x,m[1]-R.y)<R.r+(R.moi?-1:3))cout+=R.moi?1.5:3});boites.forEach(z=>{if(m[0]>z[0]&&m[0]<z[2]&&m[1]>z[1]&&m[1]<z[3])cout+=1.6});
+      pris.forEach(L=>L.forEach(z=>{if(Math.hypot(m[0]-z[0],m[1]-z[1])<9)cout+=.9}))}
+    if(!mieux||cout<mieux.cout)mieux={cout,P,pts}}));
+  pris.push(mieux.pts);const P=mieux.P,f=v=>v.toFixed(1),L=13,l=7,E=P[3],ux0=E[0]-P[2][0],uy0=E[1]-P[2][1],m=Math.hypot(ux0,uy0)||1,ux=ux0/m,uy=uy0/m,bx=E[0]-ux*L,by=E[1]-uy*L;
+  return{arc:true,ligne:'M'+f(P[0][0])+' '+f(P[0][1])+'C'+f(P[1][0])+' '+f(P[1][1])+' '+f(P[2][0])+' '+f(P[2][1])+' '+f(E[0]-ux*(L-2))+' '+f(E[1]-uy*(L-2)),
+    pointe:'M'+f(E[0])+' '+f(E[1])+'L'+f(bx-uy*l)+' '+f(by+ux*l)+'L'+f(bx+uy*l)+' '+f(by-ux*l)+'Z'}}
+const flTraits=P=>'<path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/>';
+function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.querySelector('.tr-fil:not(.haut)'),g=svg&&svg.querySelector('.fl-g'),g2=T&&T.querySelector('.tr-fil.haut .fl-g');if(!g)return;
+  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]'),L=tUI.liens||[],pris=[];let h='',h2='';
+  /* les traits droits d'abord : les arcs les évitent */
+  const paire=x=>[T.querySelector('.tr-moi[data-id="'+x.de+'"]'),rond(x.vers)],court=x=>{const[a,b]=paire(x);return!!(x.t==='garde'&&g2&&a&&b&&flEstProche(svg,a,b))};
+  L.slice().sort((x,y)=>court(x)-court(y)).forEach(x=>{const a=T.querySelector('.tr-moi[data-id="'+x.de+'"]'),b=rond(x.vers);if(!a||!b)return;
     /* deux flèches entre les deux mêmes joueurs (il le vise ET le marque) : côte à côte */
     const memes=L.filter(y=>(y.de===x.de&&y.vers===x.vers)||(y.de===x.vers&&y.vers===x.de)),k=memes.indexOf(x),dec=(k-(memes.length-1)/2)*9*(x.de<x.vers?1:-1);
-    const P=flTrace(flBords(svg,a,b,dec));
-    h+='<g class="fl-l fl-'+x.t+(x.auto?' auto':'')+'" data-t="'+x.t+'" data-de="'+x.de+'" data-vers="'+x.vers+'"><path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/></g>'});
-  g.innerHTML=h}
+    const arc=x.t==='garde'&&g2&&flEstProche(svg,a,b),Bd=arc?null:flBords(svg,a,b,dec),P=arc?flArc(svg,a,b,pris):flTrace(Bd);
+    if(Bd&&x.t==='garde')pris.push(Array.from({length:9},(z,i)=>[Bd.x1+(Bd.x2-Bd.x1)*i/8,Bd.y1+(Bd.y2-Bd.y1)*i/8]));
+    const t='<g class="fl-l fl-'+x.t+(x.auto?' auto':'')+(arc?' arc':'')+'" data-t="'+x.t+'" data-de="'+x.de+'" data-vers="'+x.vers+'">'+flTraits(P)+'</g>';if(x.t==='garde'&&g2)h2+=t;else h+=t});
+  g.innerHTML=h;if(g2)g2.innerHTML=h2}
 /* ----- glisser : en mode flèche, poser le doigt sur un titulaire et tirer jusqu'à la cible (hors mode : l'échange banc / titulaire de la mini-composition) ----- */
 let flDrag=null;
 const flCible=(x,y,d)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest(d.mode==='garde'?'.tr-terrain .tr-moi[data-id]':'.tr-terrain .tr-adv[data-id],.tr-terrain .tr-rb[data-id]'):null;return c&&c!==d.el?c:null};
-function flVif(d,x,y,c){const svg=document.querySelector('.tr-terrain .tr-fil');if(!svg)return;let g=svg.querySelector('.fl-vif');
+function flVif(d,x,y,c){const svg=document.querySelector('.tr-terrain .tr-fil'+(d.mode==='garde'?'.haut':''));if(!svg)return;let g=svg.querySelector('.fl-vif');
   if(!g){g=document.createElementNS(FL_NS,'g');g.setAttribute('class','fl-l fl-vif fl-'+d.mode);svg.appendChild(g)}
+  if(c&&d.mode==='garde'&&flEstProche(svg,d.el,c)){g.innerHTML=flTraits(flArc(svg,d.el,c,[]));return}
   let B;if(c)B=flBords(svg,d.el,c,0);else{const o=svg.getBoundingClientRect(),r=d.el.querySelector('.tr-rond').getBoundingClientRect(),ax=r.left+r.width/2-o.left,ay=r.top+r.height/2-o.top,bx=x-o.left,by=y-o.top,dd=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/dd,uy=(by-ay)/dd,deb=Math.min(r.width/2+3,dd);
     B={x1:ax+ux*deb,y1:ay+uy*deb,x2:bx,y2:by,ux,uy}}
-  const P=flTrace(B);g.innerHTML='<path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/>'}
+  g.innerHTML=flTraits(flTrace(B))}
 /* cet écouteur passe APRÈS celui de la mini-composition (jeu-match.js, chargé avant) : en mode flèche, il lui reprend le geste */
 document.addEventListener('pointerdown',ev=>{const mode=flMode();if(!mode||!ev.target.closest)return;
   if(ev.target.closest('.tr-terrain .tr-g,.tr-banc .tr-g'))mcDrag=null;

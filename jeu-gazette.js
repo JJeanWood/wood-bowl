@@ -3,7 +3,7 @@
 let pageG=0,sensG=0;
 /* la carte de l'homme ou de la femme du match, façon vignette de journal */
 function carteHomme(h){
-  if(!h)return'';const p=h.perf||{};const faits=[];if(p.b)faits.push(pl(p.b,'but'));if(p.pd)faits.push(pl(p.pd,'passe décisive','passes décisives'));if(p.sort)faits.push(pl(p.sort,'adversaire sorti','adversaires sortis'));
+  if(!h)return'';const p=h.perf||{};const faits=faitsPerf(p);
   return'<div class="homme-carte'+(h.moi?' moi':'')+'"><div class="hc-photo" style="--c:'+(h.couleur||'#333')+'">'+(h.tete||h.race?'<img alt="" src="'+img(h.race,h.tete)+'">':'')+'</div>'
     +'<div class="hc-txt"><small>'+(h.f?'Femme':'Homme')+' du match</small><b>'+esc(h.nom)+'</b><span>'+(h.poste?h.poste.toLowerCase()+' · ':'')+esc(h.club)+'</span><span class="hc-note">'+fr(h.note)+' / 10'+(faits.length?' · '+faits.join(', '):'')+'</span></div></div>';
 }
@@ -81,7 +81,7 @@ function uneCanvas(g){return new Promise(ok=>{
       const cx=px+pw+40,cw=W-60-cx;let yy=top+44;x.fillStyle=encre;
       let fz=44;while(fz>26){x.font='800 '+fz+'px '+FT;if(String(h.nom).split(/\s+/).every(m=>x.measureText(m).width<=cw))break;fz-=2}lignes(h.nom,cw,'800 '+fz+'px '+FT).slice(0,3).forEach(l=>{x.font='800 '+fz+'px '+FT;x.fillText(l,cx,yy,cw);yy+=fz+6});
       yy+=4;lignes((h.poste?h.poste.toLowerCase()+' · ':'')+h.club,cw,'italic 27px '+FX).slice(0,2).forEach(l=>{x.font='italic 27px '+FX;x.fillStyle='#3a2c1c';x.fillText(l,cx,yy);yy+=34});
-      const p=h.perf||{},faits=[];if(p.b)faits.push(pl(p.b,'but'));if(p.pd)faits.push(pl(p.pd,'passe déc.','passes déc.'));if(p.sort)faits.push(pl(p.sort,'sorti','sortis'));
+      const p=h.perf||{},faits=faitsPerf(p,true);
       x.fillStyle='#9a2b1c';x.font='700 30px '+FE;x.fillText(String(h.note).replace('.',',')+' / 10',cx,yy+4);yy+=40;if(faits.length){lignes(faits.join(', '),cw,'600 25px '+FE).slice(0,2).forEach(l=>{x.font='600 25px '+FE;x.fillText(l,cx,yy);yy+=32})}
       x.fillStyle=encre;x.fillRect(cx,yy,cw,2);yy+=44;
       const D=dessinerMort,basM=D?top+ph-150:top+ph;
@@ -130,7 +130,7 @@ const FRISE_ICO={but:'●',bl:'✚',mort:'†',jaune:'',rouge:''};
 const FRISE_NOM={but:'but',bl:'sortie sur civière',mort:'mort',jaune:'carton jaune',rouge:'carton rouge'};
 /* LABO (15/12, Juju) : sous le score, à la place de la frise : la photo du joueur du match, et les morts en noir et blanc */
 /* la une : le joueur du match en grand, comme une vraie photo de journal ; les morts en petit, en noir et blanc */
-function unePhoto(h){if(!h||!h.race)return'';const p=h.perf||{};const faits=[];if(p.b)faits.push(pl(p.b,'but'));if(p.pd)faits.push(pl(p.pd,'passe décisive','passes décisives'));if(p.sort)faits.push(pl(p.sort,'adversaire sorti','adversaires sortis'));
+function unePhoto(h){if(!h||!h.race)return'';const p=h.perf||{};const faits=faitsPerf(p);
   return'<figure class="une-photo'+(h.moi?' moi':'')+'"><div class="up-cadre"><img alt="'+esc(h.nom)+'" src="'+img(h.race,h.tete)+'"><span class="up-sur">'+(h.f?'Femme':'Homme')+' du match</span></div>'
     +'<figcaption><b>'+esc(h.nom)+'</b><span>'+(h.poste?esc(h.poste.toLowerCase())+' · ':'')+esc(h.club)+'</span><span class="up-note">'+fr(h.note)+' / 10'+(faits.length?' · '+faits.join(', '):'')+'</span></figcaption></figure>'}
 function uneEnTete(g){const h=unePhoto(g.homme);const M=g.morts&&g.morts.length?'<div class="une-morts"><span class="une-morts-t">'+(g.morts.length>1?'Tombés au combat':'Tombé au combat')+'</span><div class="une-morts-l">'+g.morts.slice(0,4).map(m=>'<figure class="une-mort'+(m.moi?' moi':'')+'"><img alt="" src="'+img(m.race,m.tete)+'"><figcaption><b>'+esc(m.nom)+'</b><small>'+esc(m.club)+(m.par?' · par '+esc(m.par):'')+'</small></figcaption></figure>').join('')+'</div></div>':'';
