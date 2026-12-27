@@ -43,7 +43,7 @@
  "900": {
   "class_type": "LoadImagesFromFolderKJ",
   "inputs": {
-   "folder": "Make the two huge ivory tusks of this orc much smaller: they become two SMALL short conical tusks which grow from the lower jaw at the corners of the mouth, inside the outline of the face, point UP and stop at the level of the upper lip. Remove the long fangs which hang down from the upper teeth: the upper teeth are normal, short and even. The face behind the old tusks is green skin and black beard. Clenched teeth.corbak22",
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\corbak22",
    "width": 1024,
    "height": 1024,
    "keep_aspect_ratio": "crop",
@@ -86,7 +86,7 @@
  "901": {
   "class_type": "LoadImagesFromFolderKJ",
   "inputs": {
-   "folder": "Make the two huge ivory tusks of this orc much smaller: they become two SMALL short conical tusks which grow from the lower jaw at the corners of the mouth, inside the outline of the face, point UP and stop at the level of the upper lip. Remove the long fangs which hang down from the upper teeth: the upper teeth are normal, short and even. The face behind the old tusks is green skin and black beard. Clenched teeth.corbak22",
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\corbak22",
    "width": 1024,
    "height": 1024,
    "keep_aspect_ratio": "crop",
@@ -129,7 +129,7 @@
  "902": {
   "class_type": "LoadImagesFromFolderKJ",
   "inputs": {
-   "folder": "Make the two huge ivory tusks of this orc much smaller: they become two SMALL short conical tusks which grow from the lower jaw at the corners of the mouth, inside the outline of the face, point UP and stop at the level of the upper lip. Remove the long fangs which hang down from the upper teeth: the upper teeth are normal, short and even. The face behind the old tusks is green skin and black beard. Clenched teeth.corbak34",
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\corbak34",
    "width": 1024,
    "height": 1024,
    "keep_aspect_ratio": "crop",

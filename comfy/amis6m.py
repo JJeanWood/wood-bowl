@@ -18,4 +18,6 @@ for i,(r,t,k) in enumerate(V):
     w[b+"3"]={"class_type":"KSampler","inputs":{"model":["5",0],"positive":pos,"negative":[b+"2",0],"latent_image":[str(800+i),0],"seed":40000+i,"steps":4,"cfg":1.0,"sampler_name":"euler","scheduler":"simple","denoise":1.0}}
     w[b+"4"]={"class_type":"VAEDecode","inputs":{"samples":[b+"3",0],"vae":["3",0]}}
     w[b+"5"]={"class_type":"SaveImage","inputs":{"images":[b+"4",0],"filename_prefix":f"wb_ami12_corbak_{k}"}}
+for x in w.values():
+    if x["class_type"].startswith("LoadIm"): assert x["inputs"]["folder"].startswith("D:"),x
 json.dump(w,open("comfy/amis6m.json","w"),ensure_ascii=False,indent=1)

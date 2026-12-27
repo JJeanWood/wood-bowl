@@ -2,7 +2,8 @@
 import json,sys
 src=open('comfy/amis_s2.py').read();B=src.split('B="')[1].split('"\n')[0].replace('\\\\','\\')
 exec('W={'+src.split('W={')[1].split('def ld')[0])
-def ld(f):return{"class_type":"LoadImagesFromFolderKJ","inputs":{"folder":B+f,"width":1024,"height":1024,"keep_aspect_ratio":"crop","image_load_cap":1,"start_index":0,"include_subfolders":False}}
+DOSSIER_REF=B
+def ld(f):return{"class_type":"LoadImagesFromFolderKJ","inputs":{"folder":DOSSIER_REF+f,"width":1024,"height":1024,"keep_aspect_ratio":"crop","image_load_cap":1,"start_index":0,"include_subfolders":False}}
 GARDE=" Keep exactly the same retro 1980s anime drawing style as the original: same ink brush lines, same flat colors, same black ink shadows and ink splatters, same worn chipped paint and scratches on the helmet and pads, same halftone dots, same framing. No text, no letters, no border."
 QUI={
 "lajambe":"a young human quarterback with messy brown hair, blue eyes and a clean-shaven square jaw, a dark red helmet with one yellow stripe, a dark red jersey",
