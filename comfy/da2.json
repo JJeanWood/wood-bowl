@@ -1,0 +1,957 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_107",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Change this character into another elf woman: long thick black curly hair falling on her shoulders, she screams a war cry with her mouth wide open, furious frown. Same long pointed ears. Her helmet is dark blue with one black stripe and a steel face guard. Her jersey is light blue. Plain mint green background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "901": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_106",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Change this character into another elf woman with light skin: straight black hair cut in a bob at the jaw, dark brown eyes, dark red lips, a cold haughty look, closed mouth, no mask on her face. Same long pointed ears. Her helmet is dark green with one burgundy stripe. Her jersey is dark green. Plain salmon red background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "902": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_143",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Change this character into another dark elf woman: dark grey skin, short black hair, red eyes, a calm menacing look, closed mouth. Same long pointed ears. Her helmet is bright red with one cream white stripe and a steel face guard. Her jersey is red. Plain orange background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "903": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_157",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "Change this character into another dark elf woman, young, smooth face without wrinkles: dark grey skin, straight black hair falling on her shoulders, no bun, red eyes, an icy proud look, closed mouth. Same long pointed ears. Her helmet is royal blue with one light blue stripe. Her jersey and her shoulder pads are royal blue. Plain orange background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "904": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_141",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "804": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "904",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "241": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "904",
+    0
+   ],
+   "prompt": "Change this character into another dark elf man: dark grey skin, very long straight white hair falling on both shoulders, no crest on the helmet, narrow red eyes, a cold emotionless face, closed mouth. Same long pointed ears. His helmet is black with one red stripe and a steel face guard. His jersey is black leather. Plain turquoise background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "905": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_240",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "805": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "905",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "251": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "prompt": "Change this character into another goblin woman: green skin, long thick brown curly hair falling on her shoulders, no helmet on her head, long hooked nose, small gold earrings, a wicked amused grin, yellow eyes. Same big pointed ears. Her jersey is orange. She holds in front of her an orange football helmet with one green stripe. Plain salmon background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "906": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_81",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "806": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "906",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "261": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "prompt": "Change this character into an old veteran orc man: green skin, wrinkles, big tusks, gloomy tired eyes, a long white braid tied with a leather cord falling on his shoulder. Pointed ears. His helmet is dark teal with one golden yellow stripe and a steel face guard. His jersey is dark teal. Plain cream background. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "907": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_92",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "807": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "907",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "271": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "907",
+    0
+   ],
+   "prompt": "Change this character into a huge troll: mossy green rough skin with moles, big pointed ears, a long crooked nose, a shaggy dark green beard, small tusks, a stupid mocking grin, his two big arms crossed on his chest. His helmet is worn dark blue with one brown stripe. His jersey is blue with clumsy sewn patches. Plain lime green background without any text. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "706": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "261",
+    0
+   ],
+   "conditioning_from": [
+    "271",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "705": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "251",
+    0
+   ],
+   "conditioning_from": [
+    "706",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "704": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "241",
+    0
+   ],
+   "conditioning_from": [
+    "705",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "703": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "231",
+    0
+   ],
+   "conditioning_from": [
+    "704",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "703",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 50109,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_da2_109"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 50111,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_da2_111"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 50144,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_da2_144"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "703",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "703",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 50153,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_da2_153"
+  }
+ },
+ "242": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "704",
+    0
+   ]
+  }
+ },
+ "243": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "704",
+    0
+   ],
+   "negative": [
+    "242",
+    0
+   ],
+   "latent_image": [
+    "804",
+    0
+   ],
+   "seed": 50163,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "244": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "243",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "245": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "244",
+    0
+   ],
+   "filename_prefix": "wb_da2_163"
+  }
+ },
+ "252": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "705",
+    0
+   ]
+  }
+ },
+ "253": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "705",
+    0
+   ],
+   "negative": [
+    "252",
+    0
+   ],
+   "latent_image": [
+    "805",
+    0
+   ],
+   "seed": 50244,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "254": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "253",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "255": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "254",
+    0
+   ],
+   "filename_prefix": "wb_da2_244"
+  }
+ },
+ "262": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "706",
+    0
+   ]
+  }
+ },
+ "263": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "706",
+    0
+   ],
+   "negative": [
+    "262",
+    0
+   ],
+   "latent_image": [
+    "806",
+    0
+   ],
+   "seed": 50079,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "264": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "263",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "265": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "264",
+    0
+   ],
+   "filename_prefix": "wb_da2_79"
+  }
+ },
+ "272": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "271",
+    0
+   ]
+  }
+ },
+ "273": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "271",
+    0
+   ],
+   "negative": [
+    "272",
+    0
+   ],
+   "latent_image": [
+    "807",
+    0
+   ],
+   "seed": 50311,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "274": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "273",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "275": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "274",
+    0
+   ],
+   "filename_prefix": "wb_da2_311"
+  }
+ }
+}
