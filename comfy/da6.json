@@ -1,0 +1,823 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da5_301_00001_.png [output]"
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Change the colors: his jersey becomes royal blue, the stripe on his stone helmet becomes royal blue, the background becomes plain golden yellow. His stone skin becomes warmer beige grey. Add small glowing orange carved lines on his forehead. His mouth is turned down, very sulky, deep frown. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "901": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_62",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "801": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "901",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "901",
+    0
+   ],
+   "prompt": "Change this character into a huge ogre with beige pink human-like skin, not green: very big bald head with wrinkles and scars, flat pig nose, thick eyebrows, small tired eyes, pointed ears, wide sulky mouth turned down with two short tusks growing up from the lower jaw. A tiny dark red helmet with a cream stripe, much too small, sits on top of his bald head. His jersey and his shoulder pads are dark red. Plain mustard yellow background. Extreme close-up: the head is huge and fills most of the picture, the top of the helmet touches the top edge, both shoulders are visible at the bottom. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "902": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_da5_307_00001_.png [output]"
+  }
+ },
+ "802": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "902",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "221": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "902",
+    0
+   ],
+   "prompt": "Change the colors: his leather armour becomes a dark green jersey with brown leather shoulder pads, the background becomes plain bright orange without the circle, the stripe on his brown helmet becomes orange. His mouth is slightly open with small lower teeth visible, he looks friendlier and curious. His fur becomes golden brown. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "903": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_85",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "803": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "903",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "231": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "903",
+    0
+   ],
+   "prompt": "Replace this character by a wild boar standing like a man: a real boar head with very dark brown bristly fur, long snout with a big dark pink nose, two big curved ivory tusks growing up from the lower jaw, small furious yellow eyes, pointed hairy ears. No human face, no green skin, no horns. His helmet is dark green with one mustard stripe. His jersey is dark green, his shoulder pads are black with steel spikes. Plain bright orange background. Extreme close-up: the head is huge and fills most of the picture, the top of the helmet touches the top edge, both shoulders are visible at the bottom. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "904": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_52",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "804": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "904",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "241": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "904",
+    0
+   ],
+   "prompt": "Replace this character by a wild boar standing like a man: a real boar head with reddish brown bristly fur and a black mane, long snout with a big pink nose, two long curved ivory tusks growing up from the lower jaw, one tusk is shorter, mouth open roaring, small angry eyes, pointed hairy ears. No human face, no green skin, no horns. His helmet is brown with one mustard stripe. His jersey is brown, his shoulder pads are dark iron with spikes. Plain light blue background. The helmet has a real american football face mask: a thin dark iron metal cage of two horizontal bars and two vertical bars in front of the mouth and the chin, eyes, nose and mouth fully visible, and a white chin strap. Extreme close-up: the head is huge and fills most of the picture, the top of the helmet touches the top edge, both shoulders are visible at the bottom. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "905": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\da_92",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "805": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "905",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "251": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "905",
+    0
+   ],
+   "prompt": "Change this character into an old bridge troll: long wrinkled grey green face, long pointed ears, medium sized bumpy nose, thick moss green beard and eyebrows, crooked teeth in a cunning grimace, no big tusks, tired yellow eyes. A small dark red helmet with a steel face mask pushed up on his forehead, above the eyes. His jersey is brick red with sewn grey patches. Plain cream background. Extreme close-up: the head is huge and fills most of the picture, the top of the helmet touches the top edge, both shoulders are visible at the bottom. Do not change the drawing style: same hand-inked 1980s anime brush lines, big solid black ink shadows on the face, the neck and the clothes, flat colors, many scratches, chipped paint and black ink stains on the helmet and the pads, visible grainy halftone dots in the background, same framing. Only one character. No text, no letters, no logo."
+  }
+ },
+ "906": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "wb_dar2_244_00001_.png [output]"
+  }
+ },
+ "806": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "906",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "261": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "906",
+    0
+   ],
+   "prompt": "Change this goblin woman: long straight white grey hair falling on both sides of her helmet, bright green skin, a mischievous closed-mouth smile, sharp eyebrows, a thin pointed nose of normal size. Her helmet becomes golden yellow with one red stripe, without face mask. Her jersey becomes golden yellow with a dark red collar. The background becomes plain ochre. Do not change anything else: same character, same hair, same clothes, same colors, same ink lines, same background. No text."
+  }
+ },
+ "705": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "251",
+    0
+   ],
+   "conditioning_from": [
+    "261",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "704": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "241",
+    0
+   ],
+   "conditioning_from": [
+    "705",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "703": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "231",
+    0
+   ],
+   "conditioning_from": [
+    "704",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "702": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "221",
+    0
+   ],
+   "conditioning_from": [
+    "703",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "701": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "211",
+    0
+   ],
+   "conditioning_from": [
+    "702",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "701",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 50302,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_da6_302"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "701",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "701",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "801",
+    0
+   ],
+   "seed": 50305,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_da6_305"
+  }
+ },
+ "222": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "702",
+    0
+   ]
+  }
+ },
+ "223": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "702",
+    0
+   ],
+   "negative": [
+    "222",
+    0
+   ],
+   "latent_image": [
+    "802",
+    0
+   ],
+   "seed": 50308,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "224": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "223",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "225": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "224",
+    0
+   ],
+   "filename_prefix": "wb_da6_308"
+  }
+ },
+ "232": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "703",
+    0
+   ]
+  }
+ },
+ "233": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "703",
+    0
+   ],
+   "negative": [
+    "232",
+    0
+   ],
+   "latent_image": [
+    "803",
+    0
+   ],
+   "seed": 50309,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "234": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "233",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "235": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "234",
+    0
+   ],
+   "filename_prefix": "wb_da6_309"
+  }
+ },
+ "242": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "704",
+    0
+   ]
+  }
+ },
+ "243": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "704",
+    0
+   ],
+   "negative": [
+    "242",
+    0
+   ],
+   "latent_image": [
+    "804",
+    0
+   ],
+   "seed": 50310,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "244": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "243",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "245": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "244",
+    0
+   ],
+   "filename_prefix": "wb_da6_310"
+  }
+ },
+ "252": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "705",
+    0
+   ]
+  }
+ },
+ "253": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "705",
+    0
+   ],
+   "negative": [
+    "252",
+    0
+   ],
+   "latent_image": [
+    "805",
+    0
+   ],
+   "seed": 50312,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "254": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "253",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "255": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "254",
+    0
+   ],
+   "filename_prefix": "wb_da6_312"
+  }
+ },
+ "262": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "261",
+    0
+   ]
+  }
+ },
+ "263": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "261",
+    0
+   ],
+   "negative": [
+    "262",
+    0
+   ],
+   "latent_image": [
+    "806",
+    0
+   ],
+   "seed": 50243,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "264": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "263",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "265": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "264",
+    0
+   ],
+   "filename_prefix": "wb_da6_243"
+  }
+ }
+}
