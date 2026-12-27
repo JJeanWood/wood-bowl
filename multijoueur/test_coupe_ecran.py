@@ -19,7 +19,7 @@ PROPRE = "(()=>{window.PROPRE=()=>{medNouv.length=0;suite.length=0;decouvertes.l
 async def onglet(pg): await pg.evaluate("PROPRE();vue='vestiaire';sous.vestiaire='match';rendre()"); await pg.wait_for_timeout(350)
 async def blanche(pg, ou, bouton):
     await onglet(pg); t = await pg.locator('#app').inner_text(); T = t.lower()
-    verifier('journée blanche' in T and 'pas de match' in T and await pg.locator('.jb-l').count() >= 1, ou + ' : « Journée blanche » et ce qu\'on peut faire')
+    verifier('journée blanche' in T and 'ni match ni salaires' in T and await pg.locator('.jb-l').count() >= 1, ou + ' : « Journée blanche » et ce qu\'on peut faire')
     verifier(await pg.locator('.tr-terrain').count() == 0 and await pg.locator(bouton).count() >= 1, ou + ' : pas de terrain, un bouton pour continuer')
     verifier(await pg.evaluate(H) <= 844, ou + ' : un écran (%d)' % await pg.evaluate(H))
     # le pire cas : quatre affiches, un blessé, un suspendu (dans la copie de l'écran seulement)
