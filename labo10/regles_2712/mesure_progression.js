@@ -1,0 +1,8 @@
+// node mesure_progression.js [N] : les journées de coupe donnent 3 entraînements de plus par saison. Combien de points de note en plus ? Vraie ligue du 21/12, saisons 2 à 4, amis au pilote automatique.
+const fs=require('fs');const N=+process.argv[2]||10,RC=__dirname+'/../../';
+const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(RC+f,'utf8').replace(/^'use strict';\s*/,'')).join('\n').replace("function expliquerMatch(S,res,i){","function expliquerMatch(S,res,i){return null;");
+const E=new Function(src+'\nreturn{courant,graine,setR:f=>{R=f},nouvelleSaison,jouerJournee,completerIntersaison,releverPlafonds,planCoupe,onzeDe,notePoste,humains};')();
+const base=(()=>{const x=JSON.parse(fs.readFileSync('/mnt/user-data/uploads/11bc2b57-wood-bowl-la-ligue-hein-2026-12-21.json','utf8')),S=x.etat||x;E.courant(S);E.setR(E.graine(1));try{E.completerIntersaison(S)}catch(e){}try{E.releverPlafonds(S)}catch(e){}return JSON.stringify(S)})();
+const moy=L=>L.reduce((a,b)=>a+b,0)/L.length,R={avant:[[],[],[]],apres:[[],[],[]]};
+for(let k=0;k<N;k++)for(const v of['avant','apres']){const S=JSON.parse(base);E.courant(S);E.setR(E.graine(500+k*13));for(let s=0;s<3;s++){E.nouvelleSaison(S);if(v==='avant'){delete S.coupe.jours;S.coupe.plan=E.planCoupe(S.coupe.tableau[0].length,S.calendrier.length)}let g=0;while(S.phase==='saison'&&g++<60){if(S.jour===S.calendrier.length-1&&!S.po)R[v][s].push(moy(E.humains(S).map(T=>moy(E.onzeDe(T).tit.map(p=>E.notePoste(p))))));E.jouerJournee(S,{})}}}
+['avant','apres'].forEach(v=>console.log((v==='avant'?'ancienne coupe      ':'journées de coupe   ')+'note au poste des titulaires des amis, fin de saison 2, 3, 4 : '+R[v].map(L=>moy(L).toFixed(1)).join('  ')));

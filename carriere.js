@@ -238,7 +238,7 @@ function nouvelleCoupe(S,ancien){
   const royaumes=!S.multi&&(S.titresD1||0)>=1;if(royaumes)inv=inv.map((T,k)=>equipeRoyaume(S,T.id,k+S.saison));
   if(happActif(S)&&inv.length){const k=inv.length-1;inv[k]=equipeGloires(S,inv[k].id)}
   /* l'invité ne doit pas porter le nom d'un club de la ligue */
-  inv.forEach(T=>{if(S.teams.some(x=>x.court===T.court)){T.nom+=' (réserve)'}});
+  inv.forEach(T=>{if(S.teams.some(x=>x.court===T.court)){T.nom+=' (réserve)';T.court+=' bis'}}); /* 27/12 : le nom court aussi : deux « Barbefer » à l'affiche, et le vainqueur de la coupe se reconnaît à son nom court */
   const ids=S.teams.map(T=>T.id).concat(inv.map(T=>T.id)).sort(()=>R()-.5);
   S.coupe={invites:inv,tableau:[ids],tours:[],vivant:true,vainqueur:null,royaumes};
   if(S.multi)S.coupe.plan=planCoupe(ids.length,S.calendrier.length);
