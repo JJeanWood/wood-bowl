@@ -44,5 +44,7 @@ P=[
 (243,'gb',Z+"old hag, long white hair, warts, wicked toothy grin, "+F+"golden football helmet with red stripe, metal grille face guard, yellow jersey",'purple'),
 (265,'gb',Z+"black braids, gloomy frown, wrinkles, "+F+"golden football helmet with teal stripe, metal grille face guard, yellow jersey",'hot pink'),
 (266,'gb',Z+"short black hair, thick eyebrows, earrings, big evil toothy grin, no helmet, "+F+"dark blue jersey",'bright orange'),
+(269,'gb',Z+"grey braids, scars, wrinkles, screaming, open mouth, crooked teeth, "+F+"brown football helmet with pink stripe, brown jersey",'turquoise'),
+(161,'jm',"dark elf, colored skin, blue grey skin, red mohawk, red hair, red eyes, long pointed ears, cocky smirk, "+F+"light blue football helmet with black stripe, metal grille face guard, light blue jersey",'bright yellow'),
 ]
 lot([('%d%s'%(n,v),96000+n*10+i,k,t,f) for n,k,t,f in P for i,v in enumerate('abcd')],'rz10')
