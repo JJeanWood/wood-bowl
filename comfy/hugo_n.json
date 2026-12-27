@@ -1,0 +1,236 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "qwen-image-edit-2511-Q4_K_M.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "5": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "shift": 3.1
+  }
+ },
+ "900": {
+  "class_type": "LoadImagesFromFolderKJ",
+  "inputs": {
+   "folder": "D:\\Comfy-Desktop\\ComfyUI-Installs\\ComfyUI\\ComfyUI\\models\\wb_ref\\hugo36",
+   "width": 1024,
+   "height": 1024,
+   "keep_aspect_ratio": "crop",
+   "image_load_cap": 1,
+   "start_index": 0,
+   "include_subfolders": false
+  }
+ },
+ "800": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "900",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "201": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Redraw only the facial hair of this man. Make his goatee bigger and more visible: a thick solid black pointed goatee on the chin, twice as wide and longer, ending in a sharp point below the chin. Make his sideburns longer and thicker: bold bushy solid black sideburns in front of the ears, going down to the bottom of the earlobes and widening at the end. The cheeks, the jaw line and the skin between the mustache, the goatee and the sideburns stay clean-shaven bare skin: three separate pieces of facial hair which never touch each other, no beard. Do not change anything else: same face, same eyes, same glasses, same expression, same hair, same mustache, same clothes, same ink lines, same flat colors, same background, same framing. No text."
+  }
+ },
+ "211": {
+  "class_type": "TextEncodeQwenImageEditPlus",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "image1": [
+    "900",
+    0
+   ],
+   "prompt": "Add thick black sideburns to this man: wide black sideburns coming down from his hair in front of each ear to the middle of his cheek, cut square. Enlarge the little black goatee under his lower lip into a full thick black goatee covering the chin, pointed at the bottom. The cheeks, the jaw line and the skin between the mustache, the goatee and the sideburns stay clean-shaven bare skin: three separate pieces of facial hair which never touch each other, no beard. Do not change anything else: same face, same eyes, same glasses, same expression, same hair, same mustache, same clothes, same ink lines, same flat colors, same background, same framing. No text."
+  }
+ },
+ "700": {
+  "class_type": "ConditioningAverage",
+  "inputs": {
+   "conditioning_to": [
+    "201",
+    0
+   ],
+   "conditioning_from": [
+    "211",
+    0
+   ],
+   "conditioning_to_strength": 1.0
+  }
+ },
+ "202": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "700",
+    0
+   ]
+  }
+ },
+ "203": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "700",
+    0
+   ],
+   "negative": [
+    "202",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 60061,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "204": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "203",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "205": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "204",
+    0
+   ],
+   "filename_prefix": "wb_ami13_hugo_1"
+  }
+ },
+ "212": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "211",
+    0
+   ]
+  }
+ },
+ "213": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "positive": [
+    "211",
+    0
+   ],
+   "negative": [
+    "212",
+    0
+   ],
+   "latent_image": [
+    "800",
+    0
+   ],
+   "seed": 60062,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "214": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "213",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "215": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "214",
+    0
+   ],
+   "filename_prefix": "wb_ami13_hugo_2"
+  }
+ }
+}
