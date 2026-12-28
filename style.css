@@ -4143,3 +4143,7 @@ i.f-v::after{content:"V"}i.f-n::after{content:"N"}i.f-d::after{content:"D";color
 .gz-nav .points button.pt:hover::after{background:var(--or);transform:scale(1.4)}
 @media (max-width:480px){.gz-nav>button{padding:9px 7px!important;font-size:14px}}
 .gz-nav .points button.pt:not(.on)::after{background:color-mix(in srgb,var(--creme) 45%,transparent)}
+
+/* 28/12 : le Mur des légendes, portraits encadrés (bois ; doré pour le joueur de la saison) */
+.mur-g .gal-c img{box-sizing:border-box;border:4px solid #8a5a30;box-shadow:inset 0 0 0 1px #2a1a0e,0 3px 6px rgba(0,0,0,.5)}
+.mur-g .gal-c.grand img{border-color:#e0b040}

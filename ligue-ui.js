@@ -688,7 +688,7 @@ function reconstruire(){
 const ACCUEIL=[['img/guide_barnabus_grand.jpg','Tu diriges un club.','Les matchs se jouent tout seuls, à heure fixe : pas besoin d\'être là au coup d\'envoi.'],
   ['img/embl/verrou.webp','Avant chaque match : ton plan et ta consigne.','Le reste (équipe, entraînement) se règle tout seul si tu n\'y touches pas.'],
   ['img/orque_s3.jpg','Au marché, tu mises en secret.','Le plus offrant emporte le joueur ; personne ne voit ta mise.'],
-  ['img/tableau/orque1.jpg','Après le match, la gazette raconte tout.','Les buts, les blessés, les coups bas… et de quoi chambrer les copains.']];
+  ['img/orque1.jpg','Après le match, la gazette raconte tout.','Les buts, les blessés, les coups bas… et de quoi chambrer les copains.']];
 const cleAccueil=()=>'wb-accueil:'+((LG.L&&LG.L.id)||'');
 function accueilVu(){try{return!!localStorage.getItem(cleAccueil())}catch(e){return true}}
 function finAccueil(){try{localStorage.setItem(cleAccueil(),'1')}catch(e){}LG.accueil=null}
