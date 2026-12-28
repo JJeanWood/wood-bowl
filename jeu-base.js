@@ -1,7 +1,7 @@
 'use strict';
 /* ================= WOOD BOWL · INTERFACE ================= */
 const CLE='woodbowl-v3',ANCIENNE='brutball-v2';
-let HERITAGE=null,filtreR='tous',filtreC='tous',S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,filtre='tous',accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
+let HERITAGE=null,S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- Sauvegardes : plusieurs équipes, chacune dans son emplacement ---------- */
@@ -407,7 +407,7 @@ function entete(){
   const etat=av?(av.po?'Semaine du Gourdin':av.coupe?'Coupe':'J'+((av.jour||0)+1))+' · en direct':S.phase==='inter'?'Intersaison':S.po&&S.jour>=S.po.debut?'Semaine du Gourdin':jcS()?'Coupe':'J'+(S.jour+1)+'/'+(S.po?S.po.debut:S.calendrier.length);
   const tient=(function(){const c=S.phase==='saison'?projCaisse(S):{n:null};return c.n!==null&&c.n<=10?'tient '+pl(c.n,'match'):''})();
   return'<header class="entete e1"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre"><img class="logo-mini" alt="Wood Bowl" src="icones/icone-192.png" width="36" height="36"></button>'
-    +'<div class="e1-id"><h1>'+esc(moi.nom)+'</h1><div class="sous">S'+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+'</div></div>'
+    +'<div class="e1-id"><h1 class="'+(moi.nom.length>17?'n3':moi.nom.length>8?'n2':'')+'">'+esc(moi.nom)+'</h1><div class="sous">S'+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+'</div></div>'
     +'<div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"'+(S.phase==='saison'?aide(texteCaisse(projCaisse(S))):'')+'><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b>'+(tient?'<small>'+tient+'</small>':'')+'</div>'
     +(av?'':(()=>{let n=0;try{n=courrierCompte()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Le courrier'+(n?' ('+n+' à décider)':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
     +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+('<button class="icone" data-act="reglages" aria-label="Réglages"><b style="font:400 20px sans-serif">⚙</b></button>')+'</div></div></header>';

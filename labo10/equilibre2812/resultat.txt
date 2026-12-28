@@ -1,0 +1,9 @@
+humain 52.4 · orque 49.8 · nain 49.8 · elfe 48.4 · elfenoir 49.8 · gobelin 49.9 | n 6000
+humain 54.4 · orque 47.8 · nain 49.5 · elfe 49.0 · elfenoir 49.4 · gobelin 49.9 | n 4000
+humain    orque 56 nain 55 elfe 53 elfenoir 56 gobelin 52
+orque     humain 44 nain 47 elfe 50 elfenoir 50 gobelin 48
+nain      humain 45 orque 53 elfe 51 elfenoir 49 gobelin 50
+elfe      humain 47 orque 50 nain 49 elfenoir 50 gobelin 48
+elfenoir  humain 44 orque 50 nain 51 elfe 50 gobelin 51
+gobelin   humain 48 orque 52 nain 50 elfe 52 elfenoir 49
+humain 51.3 · orque 49.1 · nain 49.0 · elfe 49.9 · elfenoir 50.9 · gobelin 49.8 | n 4000

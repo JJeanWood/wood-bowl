@@ -51,6 +51,8 @@ async def main():
         async def fermer_boite():
             if await pg.locator('.courrier').count(): await pg.locator('[data-act="fermerCourrier"]').click(); await pg.wait_for_timeout(250)
         async def clic(sel):
+            # 28/12 : Commissaire, Membres, Légendes… sont rangés derrière l'onglet « Plus »
+            if 'ligue:' in sel and not await pg.locator(sel).count() and await pg.locator('[data-act="sous"][data-v="ligue:plus"]').count(): await pg.locator('[data-act="sous"][data-v="ligue:plus"]').first.click(); await pg.wait_for_timeout(200)
             # LABO : l'après-match (niveau supérieur, bilan d'entraînement) peut s'ouvrir par-dessus : on le referme
             for _ in range(4):
                 b = await pg.query_selector('[data-act="suiteOk"]')
@@ -194,7 +196,7 @@ async def main():
             verifier(await pg.evaluate("!decLigueN()&&notionsCachees().length===0"), '« Je connais : tout afficher » fonctionne en ligue')
         # 25/12 (ateliers, un jeton par joueur) : toucher un joueur puis la taverne l'envoie au repos ; l'ancienne liste en lignes (titulaire / banc / réserve) n'est plus proposée
         premier = await pg.evaluate("(()=>{const m=S.teams[0],p=m.joueurs.find(p=>!p.temp&&p.blesse<=0&&p.forme>=55);return p.id})()"); await pg.evaluate("vue='vestiaire';sous.vestiaire='entr';rendre()"); await pg.wait_for_timeout(400)
-        await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.at-repos .at-ti').click(); await pg.wait_for_timeout(700)
+        await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.el-b [data-v="repos"]').click(); await pg.wait_for_timeout(700)
         verifier(await pg.evaluate("(id)=>S.teams[0].joueurs.find(p=>p.id===id).entr==='repos'&&modeEntr()==='libre'&&!!document.querySelector('.at-repos .at-j[data-id=\"'+id+'\"]')", premier), 'entraînement : un joueur touché puis la taverne, il est au repos (réglage par joueur)')
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and (tit[0] not in o['titulaires'] or not sorti) and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}) + ' ; mis au banc %s, titulaires %s, repos %s' % (tit[0], o['titulaires'], o['entr'].get(str(premier))))
@@ -233,7 +235,7 @@ async def main():
         await pg.evaluate("()=>{const m=LG.vue.club;m.gest.marcheP=(m.gest.marcheP||[]).filter(p=>p.id!==987654);LG.mercOng='ench'}")
         await clic('[data-act="vue"][data-v="vestiaire"]')
         for v in ('ligue', 'legendes', 'club', 'gazette', 'vestiaire'):
-            if v == 'legendes' and not await pg.locator('[data-act="vue"][data-v="legendes"]').count(): await clic('[data-act="sous"][data-v="ligue:legendes"]'); continue  # Labo : les Légendes sont dans Ligue
+            if v == 'legendes' and not await pg.locator('[data-act="vue"][data-v="legendes"]').count(): await pg.evaluate("vue='ligue';sous.ligue='plus';rendre()"); await clic('[data-act="sous"][data-v="ligue:legendes"]'); continue  # Labo : les Légendes sont dans Ligue
             await clic('[data-act="vue"][data-v="%s"]' % v)
         # 19/12 : navigation en 5 onglets ; l'onglet Ligue du club reprend Les matchs, Membres, Commissaire, Guide
         verifier(await pg.locator('nav.onglets button').count() == 5, 'barre du bas en 5 onglets')
@@ -276,7 +278,7 @@ async def main():
         verifier(refus in ('Effectif complet', 'Mise trop haute') or await pg.evaluate("__B.encheres.some(e=>e.tour==='mercato-1'&&e.club_index===0)"), 'mise de mercato déposée, ou refusée pour une bonne raison (%s)' % refus)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=SORTIE + '/ecran8_mercato.png')
-        verifier('mes ligues' in (await pg.locator('[data-l="sortirClub"]').first.inner_text()).lower(), '« ‹ Mes ligues » pour quitter son club (une seule navigation)')
+        verifier('ligues' in (await pg.locator('[data-l="sortirClub"]').first.inner_text()).lower(), '« ‹ Mes ligues » pour quitter son club (une seule navigation)')
         await clic('[data-l="sortirClub"]'); verifier('prochain match' in (await txt()).lower(), 'Les matchs de la ligue (onglet Ligue du club)')
         # --- le créateur envoie un cadeau à son propre club, puis un joueur sur mesure
         await clic('[data-l="onglet"][data-v="commissaire"]'); verifier('Créateur' in await txt() and 'Rythme de la ligue' in await txt(), 'rythme et créateur affichés')

@@ -1,15 +1,20 @@
 'use strict';
 /* LABO : mode simple (pour débuter) ou expert (tous les réglages). Réglage de l'appareil, valable pour toutes les parties. */
 /* LABO : la saison découverte (solo, saison 1) : les règles arrivent au fil des journées */
-const DEC_PALIERS=[{n:2,j:2,k:'sig',titre:'Les signatures',texte:"Trois orques, trois nains, deux mastodontes… Certaines compositions débloquent un <b>plan de jeu spécial</b>. Il apparaît dans les plans avec son emblème et l'étiquette <b>Nouveau</b>, et il progresse à chaque match joué."},
- {n:3,j:4,k:'ordres',titre:'Les ordres',texte:"Vos cogneurs peuvent maintenant <b>viser</b> un adversaire ou <b>protéger</b> un coéquipier. Vous pouvez aussi <b>marquer</b> leur meilleur joueur, prévoir la <b>mi-temps</b> ou envoyer quelqu'un en <b>stage</b>. Sur le terrain, choisissez « Viser », « Protéger » ou « Marquer » sur la ligne du milieu, puis touchez votre joueur et sa cible : une flèche les relie. Un joueur n'a qu'<b>une mission</b> à la fois. La mi-temps est rangée dans « Réglages ». On peut très bien s'en passer."},
- {n:4,j:6,k:'coups',titre:'Les coups bas',texte:"Bienvenue dans le vrai Wood Bowl. <b>Payer l'arbitre</b>, mettre une <b>tête à prix</b> (depuis la fiche d'un adversaire), piocher dans le <b>sac de bonus</b>… Et les <b>rancunes</b> entre clubs s'affichent avant chaque match."}];
+const DEC_PALIERS=[{n:2,j:4,k:'sig',titre:'Les signatures',texte:"Trois orques, trois nains, deux mastodontes… Certaines compositions débloquent un <b>plan de jeu spécial</b>. Il apparaît dans les plans avec son emblème et l'étiquette <b>Nouveau</b>, et il progresse à chaque match joué."},
+ {n:3,j:6,k:'ordres',titre:'Les ordres',texte:"Vos cogneurs peuvent maintenant <b>viser</b> un adversaire ou <b>protéger</b> un coéquipier. Vous pouvez aussi <b>marquer</b> leur meilleur joueur, prévoir la <b>mi-temps</b> ou envoyer quelqu'un en <b>stage</b>. Sur le terrain, choisissez « Viser », « Protéger » ou « Marquer » sur la ligne du milieu, puis touchez votre joueur et sa cible : une flèche les relie. Un joueur n'a qu'<b>une mission</b> à la fois. La mi-temps est rangée dans « Réglages ». On peut très bien s'en passer."},
+ {n:4,j:8,k:'coups',titre:'Les coups bas',texte:"Bienvenue dans le vrai Wood Bowl. <b>Payer l'arbitre</b>, mettre une <b>tête à prix</b> (depuis la fiche d'un adversaire), piocher dans le <b>sac de bonus</b>… Et les <b>rancunes</b> entre clubs s'affichent avant chaque match."}];
+/* 28/12 (audit, prise en main) : les TROIS PREMIERS MATCHS d'un débutant (solo, saison découverte) : une équipe, un plan, un bouton. Rien de nouveau à lire, pas de réglages.
+   Ensuite une seule nouveauté à la fois sur l'écran du match (palier, sinon notion) ; celles de NVX attendent la saison 2. */
+const DEBUT_MATCHS=3;
+function debutant(){return decSolo()&&(S.jour||0)<DEBUT_MATCHS}
 function decouv(){if(!S||S.multi||S.enLigue||!S.decouverte)return 9;if(S.saison>1)return 9;const j=S.jour||0;let n=1;DEC_PALIERS.forEach(p=>{if(j>=p.j)n=p.n});return n}
 function ouvert(k){if(k==='sig'&&decLigue())return ouvertL('sig');const p=DEC_PALIERS.find(x=>x.k===k);return!p||decouv()>=p.n}
 function blocNouveau(){if(!S||!S.decouverte||S.multi||S.enLigue)return'';const n=decouv(),vu=S.decAnn||1;
   if(n===9&&(vu<9||(AIDES_COUR.fin&&AIDES_COUR.fin.ici===ecranAide()&&AIDES_COUR.fin.k))&&aideCourante('fin',()=>vu<9?9:null,()=>{if(S){S.decAnn=9;sauver()}}))return'<section class="bloc"><div class="panneau nouveau-palier fin"><span class="np-tag">Saison découverte terminée</span><h3>Tout le jeu est à vous</h3><p>Ordres, signatures, coups bas, staff : plus rien n\'est caché. Bonne deuxième saison !</p><button class="discret or" data-act="decOk" data-v="9">En avant</button></div></section>';
   const pn=aideCourante('palier',()=>{const p=DEC_PALIERS.filter(x=>x.n<=n&&x.n>vu).pop();return p?p.n:null},m=>{if(S&&(S.decAnn||1)<m){S.decAnn=m;sauver()}}),p=DEC_PALIERS.find(x=>x.n===pn);if(!p)return'';
-  return'<section class="bloc"><div class="bulle-barn notion"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Barnabus vous présente : '+minus1(p.titre)+'</b><p>'+p.texte+'</p><div class="ligne-boutons"><button class="discret or" data-act="decOk" data-v="'+p.n+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></div></section>'}
+  /* 28/12 (audit) : une ligne qui s'ouvre, au lieu d'une bulle qui chassait le terrain */
+  return'<section class="bloc"><details class="notion-l"><summary><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span>Nouveau : <b>'+minus1(p.titre)+'</b></span><i>?</i></summary><div class="notion-c"><p>'+p.texte+'</p><div class="ligne-boutons"><button class="discret or" data-act="decOk" data-v="'+p.n+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></details></section>'}
 function prochainPalier(){if(decouv()>=9)return null;return DEC_PALIERS.find(p=>p.n>decouv())||null}
 /* ---------- LABO 10/10 : les notions se dévoilent quand elles deviennent utiles (solo, saison découverte) ----------
    Saison 1 d'un débutant : une douzaine de notions à l'écran (titulaires, poste, note, forme, blessures, plan, consigne,
@@ -18,10 +23,10 @@ function prochainPalier(){if(decouv()>=9)return null;return DEC_PALIERS.find(p=>
    (« Pourquoi ? » de la gazette) ; Barnabus la présente alors en deux phrases, une seule fois.
    « Tout afficher » (ou le mode expert) lève tout d'un geste. En ligue et dès la saison 2 : tout est visible. */
 const NOTIONS={
-  etats:{j:3,titre:'Les bonus d\'équipe',fac:'etats',t:'Mettez trois orques ensemble et ils se mettent à chanter. Certaines <b>compositions</b> donnent un bonus (ou un malus) à toute l\'équipe : il s\'affiche sous la liste de l\'onglet Équipe.',declic:'Samedi, la composition a pesé sur le match sans que vous le sachiez.'},
+  etats:{j:4,titre:'Les bonus d\'équipe',fac:'etats',t:'Mettez trois orques ensemble et ils se mettent à chanter. Certaines <b>compositions</b> donnent un bonus (ou un malus) à toute l\'équipe : il s\'affiche sous la liste de l\'onglet Équipe.',declic:'Samedi, la composition a pesé sur le match sans que vous le sachiez.'},
   traits:{j:5,titre:'Les caractères',fac:'atouts',t:'Chaque joueur a son petit caractère (Coriace, Vedette, Verni…) et son peuple a un savoir-faire. Les pastilles sous les noms les montrent ; touchez-en une pour savoir ce qu\'elle fait.',declic:'Samedi, un savoir-faire de peuple a fait la différence.'},
   notes:{j:3,titre:'Les quatre notes',t:'Derrière la note de chaque joueur se cachent <b>Force</b>, <b>Vitesse</b>, <b>Adresse</b> et <b>Spécialité</b>. Barnabus les entraîne très bien tout seul ; à l\'entraînement, glissez un joueur vers un atelier pour choisir vous-même. Le détail est sur la fiche, ou d\'un geste avec « Notes détaillées ».'},
-  marche:{j:1,titre:'Le marché',t:'Le marché ouvre ses étals. Une recrue qui comble un poste vide change une saison ; une vedette qui se dispute avec tout le monde, un peu moins.'},
+  marche:{j:3,titre:'Le marché',t:'Le marché ouvre ses étals. Une recrue qui comble un poste vide change une saison ; une vedette qui se dispute avec tout le monde, un peu moins.'},
   coupe:{j:2,titre:'La Coupe du Gourdin',t:'À côté du championnat, une <b>coupe</b> à élimination directe : chaque tour est une <b>journée à part</b>. Éliminés, vos gars ont une <b>journée blanche</b> et récupèrent. Aller au bout rapporte gros : 20 po en demi-finale, 60 en finale, 120 pour le vainqueur.'},
   stade:{j:5,titre:'Le stade et le public',t:'Vos tribunes sont un talus en terre battue. Les <b>travaux</b> (Club › Le club) rapportent chaque match, et la <b>ferveur</b> du public monte avec les victoires.'},
   legendes:{j:6,titre:'Les légendes',t:'Certains joueurs sortent de l\'ordinaire : chacun a un <b>pouvoir</b> qui peut retourner un match. Ligue › Légendes les présente. Si vous en croisez un, saluez-le poliment.'},
@@ -56,10 +61,10 @@ function nvxEtat(){if(!S||typeof moiT!=='function')return null;const T=moiT();if
   let chg=false;NVX.forEach(N=>{if(o.ouv[N.k]==null&&N.deja&&N.deja(T)&&!(N.cond&&n<(NVX_K.min[N.k]||0))){o.ouv[N.k]=n;chg=true}}); /* déjà utilisé entre-temps (ex. un joueur mis en réserve par le coach) */
   for(let m=(o.vu||0)+1;m<=n;m++){if(Object.values(o.ouv).some(x=>x===m))continue;const N=NVX.find(N=>o.ouv[N.k]==null&&m>=(NVX_K.min[N.k]||0)&&(!N.cond||N.cond(T)||m>=(N.fin||0)));if(N){o.ouv[N.k]=m;chg=true}}
   o.vu=n;o.vuS=s;nvxEcrire(o);return o}
-function nvxOuvert(k){if(!S||toutAfficher())return true;const o=nvxEtat();return!o||o.tout||o.ouv[k]!=null}
+function nvxOuvert(k){if(S&&!toutAfficher()&&decSolo())return k==='reserve'||k==='vente'||k==='capitaine';if(!S||toutAfficher())return true;const o=nvxEtat();return!o||o.tout||o.ouv[k]!=null}
 function nvxToutOuvrir(){const o=nvxEtat();if(!o)return;o.tout=true;NVX.forEach(N=>{if(o.ouv[N.k]==null)o.ouv[N.k]=o.vu||0});nvxEcrire(o)}
 /* les lignes du courrier : la nouveauté du jour (et celles ouvertes d'office à la mise à jour, en une ligne) */
-function nvxCourrier(add){const o=nvxEtat();if(!o||o.tout)return;const n=o.vu||0,T=moiT();
+function nvxCourrier(add){if(decSolo())return;const o=nvxEtat();if(!o||o.tout)return;const n=o.vu||0,T=moiT();
   NVX.filter(N=>o.ouv[N.k]===n&&!(n===0&&(o.d||[]).includes(N.k))).forEach(N=>add('nvx:'+N.k,'Nouveau',N.t,{zone:'semaine',court:'nouveau : '+N.court,ico:'nvx',det:true,
     ligne:'<b>Nouveau : '+esc(N.titre.charAt(0).toLowerCase()+N.titre.slice(1))+'</b>',html:'<p class="cr-p">'+N.t+'</p><div class="ligne-boutons">'+(N.v?'<button class="discret or" data-act="'+(N.v.startsWith('club:')?'vue-club':'sous-vue')+'" data-v="'+(N.v.startsWith('club:')?N.v.slice(5):N.v)+'">Voir</button>':'')+'<button class="lien petit" data-act="nvxTout">Tout montrer d\'un coup</button></div>'}));
   if(n===0&&(o.d||[]).length){const D=NVX.filter(N=>(o.d||[]).includes(N.k));add('nvx:deja','Nouveau','-',{zone:'aussi',ico:'nvx',ligne:'Déjà là pour vous : '+D.map(N=>esc(N.court)).join(', '),html:D.map(N=>'<p class="cr-p"><b>'+esc(N.titre)+'</b> : '+N.t+'</p>').join(''),det:true})}
@@ -180,7 +185,7 @@ function resumePret(){try{const moi=moiT(),c=S.choix||{},T=TACTIQUES[c.tactique|
   const m=modeEntr(),aj=aCompleter(moi);return'<small class="pret-res">'+esc(T?nomTacPour(moi,c.tactique||'equilibre'):'Plan')+' · '+(c.consigne||'normal')+' · '+(aj?'<span class="fp-r">'+n+'/'+NB_TIT+(aj.L.length?', le coach complète':'')+'</span>':n+'/'+NB_TIT)+' · entraînement '+(m==='conseil'?'conseillé':m==='repos'?'repos':m==='prog'?'mon programme':'à la carte')+'</small>'}catch(e){return''}}
 function marquerNotionVue(v){if(!S)return;if(S.enLigue){const o=notL();if(!(o.vues||[]).includes(v)){o.vues=(o.vues||[]).concat(v);ecrireNotL(o)}return}if(!(S.notionsVues||[]).includes(v)){S.notionsVues=(S.notionsVues||[]).concat(v);sauver()}}
 function blocNotion(){const k=aideCourante('notion',()=>notionAPresenter(),k=>marquerNotionVue(k));if(!k||!NOTIONS[k])return'';const N=NOTIONS[k],dec=S.notions&&S.notions[k]==='declic'&&N.declic;
-  return'<section class="bloc"><div class="bulle-barn notion"><img src="img/guide_barnabus.jpg" alt="" width="40" height="40"><div><b>Barnabus vous présente : '+minus1(N.titre)+'</b><p>'+(dec?'<i>'+N.declic+'</i> ':'')+N.t+'</p><div class="ligne-boutons"><button class="discret or" data-act="notionOk" data-v="'+k+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></div></section>'}
+  return'<section class="bloc"><details class="notion-l"><summary><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span>Nouveau : <b>'+minus1(N.titre)+'</b></span><i>?</i></summary><div class="notion-c"><p>'+(dec?'<i>'+N.declic+'</i> ':'')+N.t+'</p><div class="ligne-boutons"><button class="discret or" data-act="notionOk" data-v="'+k+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></details></section>'}
 /* ce qui reste caché, en une ligne (pour la carte « Bientôt ») */
 function notionsCachees(){if(!decNot())return[];return Object.keys(NOTIONS).filter(k=>!notionVue(k)).map(k=>NOTIONS[k]).concat(DEC_PALIERS.filter(p=>decouv()<p.n).map(p=>({titre:p.titre,j:p.j})))}
 /* les chiffres de la liste d'équipe : note, forme, état (par défaut) ou toutes les notes (au choix, sur cet appareil) */
@@ -357,7 +362,7 @@ const TXT_MODE_ENTR={conseil:'Barnabus décide pour chacun, à chaque journée :
   libre:'Vous choisissez pour chaque joueur ; c\'est gardé d\'une semaine à l\'autre.'};
 function ongletEntr(){
   {const m=modeEntr();
-    if(typeof ateliersActifs==='function'&&ateliersActifs())return ongletAteliers(m); /* 25/12 : les ateliers (jeu-terrain.js, ENTR_ATELIERS) ; « joueur par joueur » garde l'écran d'avant */
+    if(typeof ateliersActifs==='function'&&ateliersActifs())return ENTR_LIGNES?ongletLignes(m):ongletAteliers(m); /* 25/12 : les ateliers (jeu-terrain.js, ENTR_ATELIERS) ; « joueur par joueur » garde l'écran d'avant */
     return'<section class="bloc e-mode"><div class="seg">'+[['prog','Mon programme'],['conseil','Barnabus décide'],['repos','Tout au repos']].map(([k,l])=>'<button data-act="entrMode" data-v="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join('')+'</div></section>'
       +(m==='prog'?ongletEntrProg():m==='libre'?ongletEntrDetail(true):ongletEntrCompact(m))
       +(m==='libre'?'':'<p class="e-pied"><button class="lien petit" data-act="entrMode" data-v="libre">Régler joueur par joueur ›</button></p>')}

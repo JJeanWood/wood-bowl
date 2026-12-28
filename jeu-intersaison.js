@@ -93,7 +93,8 @@ function blocCimetiere(){const C=S.cimetiere||[];const vivants=typeof mvActifs==
     +'</details></section>'}
 /* 25/12 (simplification, Juju) : les arrivées de joueurs en TROIS PORTES (Recruter) : Le mercato, Le chineur, Les espoirs. La porte « Les espoirs » ne refait pas
    la draft (elle reste UNE fois, dans l'étape de l'intersaison) : elle dit où on en est et y mène ; hors intersaison, elle dit quand la draft a lieu. */
-let interOuv=null;
+let interOuv=null,interRang=0;
+/* 28/12 (audit, Juju) : L'INTERSAISON, UNE ÉTAPE PAR ÉCRAN. Les mêmes étapes qu'avant, une à la fois : ‹ Étape d'avant / Étape suivante ›, puis « Prêt pour la saison ». interOuv = la clé de l'étape montrée. */
 function espoirsEtat(){const D=S&&S.draftE,moi=moiT();if(!D||D.fini||!D.vivier||!moi)return null;const r=D.ordre.indexOf(moi.id);if(r<0)return null;const L=D.listes&&D.listes[moi.id];return{rang:r+1,passe:L==='passe',n:Array.isArray(L)?L.length:0}}
 function porteEspoirs(){const e=espoirsEtat();
   return'<div class="panneau porte-esp"><b>Les espoirs</b>'+(e?'<p style="margin:4px 0 10px">La draft des espoirs est ouverte : vous choisissez en '+(e.rang===1?'premier':e.rang+'e position')+'. '+(e.passe?'Vous passez votre tour.':e.n?'Votre liste : '+pl(e.n,'vœu')+'.':'Pas encore de vœux.')+'</p><div class="ligne-boutons"><button class="discret or" data-act="espAller">'+(e.n||e.passe?'Revoir ma liste de vœux':'Faire ma liste de vœux')+' ›</button></div>'
@@ -133,11 +134,14 @@ function blocInter(){
   if(!S.enLigue&&!S.multi){const cur=PHILOS[S.philo];ET.push({k:'philo',t:'La philosophie du club',res:cur?esc(cur.nom):'aucune pour l\'instant',corps:'<p class="note" style="margin-top:0">Un choix de fond pour toute la saison, avec un avantage et un prix.</p><div class="philos">'
     +Object.keys(PHILOS).map(k=>{const P0=PHILOS[k];return'<button data-act="philo" data-v="'+k+'" aria-pressed="'+(S.philo===k)+'"><b>'+P0.nom+'</b><span class="plus">'+P0.effet+'</span><span class="moins">'+P0.prix+'</span></button>'}).join('')
     +'<button data-act="philo" data-v="" aria-pressed="'+(!S.philo)+'"><b>Sans philosophie</b><span>Ni avantage, ni prix.</span></button></div>'})}
-  const premier=(ET.find(e=>e.todo)||{}).k;
-  let h=boutonTiroir()+'<section class="bloc inter-b"><h2>Intersaison <small>avant la saison '+(S.saison+1)+'</small></h2><div class="effectif-photo" aria-label="Votre effectif">'+moi.joueurs.filter(p=>!p.temp).slice(0,14).map(p=>'<button data-act="fiche" data-id="'+p.id+'" title="'+esc(p.nom)+'"><img class="'+cad(p)+'" alt="'+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"></button>').join('')+'</div>'
-    +'<div class="inter-etapes">'+ET.map((e,i)=>'<details class="panneau inter-et'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'"'+(e.k===premier||e.k===interOuv?' open':'')+'><summary><span class="ie-n">'+(i+1)+'</span><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details>').join('')+'</div>';
-  h+='<button class="gros" data-act="lancer"'+(moi.joueurs.length<MIN_EFFECTIF?' disabled':'')+'>Lancer la saison '+(S.saison+1)+'</button>';
-  if(moi.joueurs.length<MIN_EFFECTIF)h+='<p class="note alerte">Il vous faut au moins 6 joueurs : recrutez au marché.</p>';
+  ET.forEach(e=>{if(e.k==='bilan')e.corps=blocAlmanach().replace(/<\/?section[^>]*>/g,'')+e.corps});
+  const manque=moi.joueurs.length<MIN_EFFECTIF,reste=ET.filter(e=>e.todo).length;
+  ET.push({k:'pret',t:'Prêt pour la saison '+(S.saison+1)+' ?',res:reste?pl(reste,'chose','choses')+' à décider':'tout est réglé',corps:'<ul class="ie-recap">'+ET.map(e=>'<li class="'+(e.todo?'todo':'ok')+'"><button data-act="interPas" data-v="'+e.k+'"><b>'+e.t+'</b><small>'+e.res+'</small></button></li>').join('')+'</ul>'
+    +(manque?'<p class="note alerte">Il vous faut au moins 6 joueurs : recrutez au marché.</p>':'')+'<button class="gros" data-act="lancer"'+(manque?' disabled':'')+'>Lancer la saison '+(S.saison+1)+'</button>'});
+  let n=ET.findIndex(e=>e.k===interOuv);if(n<0)n=interOuv?Math.min(interRang,ET.length-1):0;interRang=n;interOuv=ET[n].k;const e=ET[n];
+  let h=boutonTiroir()+'<section class="bloc inter-b"><p class="ie-fil"><span>Intersaison, étape '+(n+1)+' sur '+ET.length+'</span>'+ET.map((x,i)=>'<button class="'+(i===n?'ici':'')+(x.todo?' todo':'')+'" data-act="interPas" data-v="'+x.k+'" aria-label="Étape '+(i+1)+' : '+esc(x.t)+(x.todo?', à décider':'')+'"><i></i></button>').join('')+'</p>'
+    +'<div class="inter-etapes"><details class="panneau inter-et seul'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'" open><summary><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details></div>'
+    +'<div class="ie-nav"><button class="discret" data-act="interPas" data-v="'+(n?ET[n-1].k:'')+'"'+(n?'':' disabled')+'>‹ Étape d\'avant</button>'+(n<ET.length-1?'<button class="discret or" data-act="interPas" data-v="'+ET[n+1].k+'">'+(e.todo?'Plus tard':'Étape suivante')+' ›</button>':'')+'</div>';
   return h+'</section>';
 }
 function vueVestiaireAncien(){

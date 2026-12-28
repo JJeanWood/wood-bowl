@@ -1689,9 +1689,9 @@ function gainParcours(S,der){const G_=COUPE_K.gains,k=divDe(S).argent*(S.coupe&&
 function gazetteCoupe(S,moi,res,o,cup,vue){const i=res.dom===moi.id?0:1,m=vue.mien,A=equipeCoupe(S,i?res.dom:res.ext),gagne=m.gagne,der=cup.der;
   const cas=gagne?(der===0?'gagne':'passe'):der===0?'perdF':'sort',T=GZ_COUPE[cas],suite=(S.coupe.plan[S.coupe.plan.length-der]||{}).nom;
   const tab=m.tab?(i?[m.tab[1],m.tab[0]]:m.tab):null,rem=t=>remplir(t,{a:A.court,s:res.score[i]+' à '+res.score[1-i],v:res.score[1-i]+' à '+res.score[i],t:tab?tab[0]+' à '+tab[1]:'',tv:tab?tab[1]+' à '+tab[0]:'',r:suite?nomTourCoupe(suite):'la suite',g:vue.gain,k:nomCoupeS(S),tot:gainParcours(S,der)});
-  const art=articleDe(S,res,o.cache),paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}if(p.k){q.k=p.k;q.nous=p.c===i}return q});
+  const art=articleDe(S,res,o.cache),paras=art.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl){q.bl=p.bl;if(p.v){q.v=p.v;q.vNous=p.c!==i}}if(p.sig){q.sig=true;q.nous=p.c===i}if(p.but!==undefined){q.but=p.but;q.nous=p.c===i}if(p.k){q.k=p.k;q.nous=p.c===i}if(p.j)q.j=p.j;if(p.ek)q.ek=p.ek;return q});
   const pq=typeof expliquerMatch==='function'?expliquerMatch(S,res,i):null,choix=choixComptes(S,res,i);
-  const g={saison:S.saison,jour:o.jour,coupeJ:{tour:cup.tour,joue:true},article:{titre:rem(choisir(S,'cpT'+cas,T.titre)),score:(i?A.court:moi.court)+' '+res.score[0]+' – '+res.score[1]+' '+(i?moi.court:A.court),chapo:rem(choisir(S,'cpC'+cas+(tab?'t':''),tab?T.chapoT:gagne&&!vue.gain&&T.chapo0?T.chapo0:T.chapo)),paras,bilan:bilanCasse(res),choix,histo:null},
+  const g={feuille:feuilleDirect(res,i),saison:S.saison,jour:o.jour,coupeJ:{tour:cup.tour,joue:true},article:{titre:rem(choisir(S,'cpT'+cas,T.titre)),score:(i?A.court:moi.court)+' '+res.score[0]+' – '+res.score[1]+' '+(i?moi.court:A.court),chapo:rem(choisir(S,'cpC'+cas+(tab?'t':''),tab?T.chapoT:gagne&&!vue.gain&&T.chapo0?T.chapo0:T.chapo)),paras,bilan:bilanCasse(res),choix,histo:null},
     pourquoi:pq,tournant:tournantDe(S,res,i,pq),coulisses:null,rubriques:null,notes:res.joueurs[i].slice().sort((a,b)=>b.note-a.note).map(j=>({nom:j.nom,poste:j.poste,note:j.note,com:commentaire(j)})),homme:hommeDe(S,res,moi.id),
     ailleurs:[],matchs:null,mini:null,prochain:null,infirmerie:o.infirmerie,comptes:o.comptes,solde:o.solde,pop:o.pop,vente:o.vente,breve:choisir(S,'cpB',GZ_COUPE.breve),victoire:gagne?1:-1,recits:null,tableau:null,coupe:vue};
   try{g.bref=gzBref(S,res,i,pq,choix)}catch(e){}
@@ -1706,3 +1706,6 @@ function communeCoupe(S,cup,jour,C){return gazetteAPart(S,'c',jour*131+999,()=>{
     return{dom:r.dom,ext:r.ext,nomDom:A.court,nomExt:B.court,cd:A.couleur,ce:B.couleur,score:r.score,tab:m.tab||null,titre:(m.v===r.dom?A:B).court+(cup.fin?' remporte la '+nomCoupeS(S):' passe')+(m.tab?' aux coups de pied au but':''),chapo:a.chapo,
       paras:a.paras.map(p=>{const q={m:p.m,t:p.t};if(p.bl)q.bl=p.bl;if(p.but!==undefined){q.but=p.but;q.c=p.c}return q}),homme:hommeDe(S,r,-1),public:r.public}}),
   classement:cl.map((T,k)=>({rang:k+1,id:T.id,nom:T.court,couleur:T.couleur,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,pts:T.pts})),breve:choisir(S,'cpB',GZ_COUPE.breve),recits:null,tableau:[],coupe:{tour:cup.tour,matchs:cup.matchs,fin:cup.fin}})})}
+
+/* 28/12 (audit) : la feuille du match, pour le direct en images : les six titulaires puis les entrés en jeu, à moi d'abord. Aucun tirage. */
+const feuilleDirect=(res,i)=>[i,1-i].map(k=>(res.joueurs[k]||[]).slice(0,10).map(j=>({nom:j.nom,race:j.race,tete:j.tete,poste:j.poste})));

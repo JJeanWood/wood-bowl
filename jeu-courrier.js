@@ -118,7 +118,7 @@ function vueVestiaire(){
   /* 19/12 (navigation en 5 onglets) : le Match n'a plus de sous-onglets ; Équipe et Entraînement passent sous l'onglet Effectif */
   const eff=sous.vestiaire==='equipe'||sous.vestiaire==='entr';if(eff)dernEff=sous.vestiaire;
   let h=eff?barreEffectif():'';
-  if(sous.vestiaire==='inter')h+=alertesVestiaire()+blocInter();
+  if(sous.vestiaire==='inter')h+=blocInter()+alertesVestiaire(); /* 28/12 : l'étape en cours d'abord */
   else if((sous.vestiaire==='match'))h+=(typeof terrainActif==='function'&&(terrainActif()||journeeBlanche(S,moiT()))?'':ligneCourrier())+ongletMatch(); /* 25/12 (le terrain) : la ligne du courrier, mince, est dans le terrain (trLigneCourrier) */ /* 18/12 (ergonomie, étape 3) : le carnet devient une ligne qui ouvre la boîte aux lettres */
   else if(sous.vestiaire==='match'){const cj=conseilsAvantJ1(),F=feuilleDeMatch();h+=carteAujourdhui(F,(F.match(/<li class="alerte/g)||[]).length,(F.match(/<li class="conseil/g)||[]).length)+cj+(cj?'':bulleSimple('match'))+ongletMatch()}
   else if(sous.vestiaire==='equipe')h+=bulleSimple('equipe')+ongletEquipe()+blocCohesion();

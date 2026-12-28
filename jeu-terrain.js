@@ -45,7 +45,7 @@ function trMesTit(moi){return zonesMini(moi).jeu.sort((a,b)=>TR_ORDRE.indexOf(a.
 const TR_BOUCLIER='<svg class="tr-bouclier" viewBox="0 0 20 22" width="20" height="22" aria-hidden="true"><path d="M10 1.2 18.4 4v6.6c0 5-3.6 8.3-8.4 10.2C5.2 18.9 1.6 15.6 1.6 10.6V4z"/><path class="c" d="M5.4 8.2 10 12.4l4.6-4.2"/></svg>';
 function trJoueurMoi(p,pos,B,etq,F,rp){const fo=Math.round(p.forme),sel=mcSel&&mcSel.id===p.id,auto=!p.titulaire;F=F||{};
   return'<button class="tr-g tr-moi fo-'+trFo(p)+(sel?' sel':'')+(auto?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+(F.cl||'')+'" data-act="'+(F.mode?'flMoi':'trJ')+'" data-id="'+p.id+'" data-z="jeu"'+(F.mode?' aria-pressed="'+!!F.src+'"':'')+' style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', forme '+fo+(auto?', '+esc(rp||'entre d\'office'):'')+(F.dit?', '+esc(F.dit):'')+'">'
-    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+(/\bgarde\b/.test(F.cl||'')?TR_BOUCLIER:'')+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':auto?'<span class="tr-l remp">'+esc(rp||'entre d\'office')+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
+    +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+badgeBras(p,B)+(fo<65?'<i class="tr-fat'+(fo<55?' r':'')+'" style="font-style:normal">'+fo+'</i>':'')+(/\bgarde\b/.test(F.cl||'')?TR_BOUCLIER:'')+'</span>'+(etq?'<span class="tr-l etq '+etq[0]+'">'+etq[1]+'</span>':auto?'<span class="tr-l remp">'+esc(rp||'entre d\'office')+'</span>':'<span class="tr-l">'+esc(p.poste)+'</span>')+'</button>'}
 function trJoueurAdv(p,pos,o){const n=dangerDe(p.id);
   return'<button class="tr-g tr-adv'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" style="left:'+pos.x.toFixed(1)+'%;top:'+pos.y+'%" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false">'+'</span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
@@ -107,25 +107,25 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   /* ce qui n'arrive que de temps en temps reste au-dessus du terrain, comme avant : présentation d'une nouveauté,
      alertes du vestiaire (équipe incomplète, prêt d'urgence…) ; la mission, la philosophie et les sponsors du premier jour passent en fenêtre */
   let alertes='';nouvellesDuMatch(moi,adv,x=>{alertes=x});
-  let h=(blocNouveau()||blocNotion())+alertes+proposerModeSimple();
-  {const pre=trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
+  const neuf=debutant();let h=(neuf?'':blocNouveau()||blocNotion())+alertes+(neuf?'':proposerModeSimple());
+  {const pre=neuf?[]:trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
-  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
-  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
+  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu'),dit=presseTete(adv);
+  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=neuf?[]:AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
   const FLE=flEtat(moi,adv,M,AV.tous),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
-  h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
-    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
+  h+='<div class="tr-ecran">'+(neuf?'':trLigneCourrier())+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
+    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,28)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':adv.prestige&&adv.prestige.stade?'à '+esc(adv.prestige.stade):'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+(neuf?'':esc(dit||eux))+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
     +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
     +FLE.boutons
     +'<button class="tr-plan" data-act="etape" data-v="plan" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="Votre plan : '+esc(t.nom)+'. Toucher pour en changer.">'+embDisque(cur,52)+'</button>'
-    +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+esc(V.t)+'</p>')
+    +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+(neuf?'Votre plan : '+esc(trNomArt(cur)):esc(V.t))+'</p>')
     +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id],FLE.moi(p),txtRemp(ZM,p))).join('')
     +(M.length?'':'<p class="tr-vide">Aucun titulaire : touchez « Toute la compo ».</p>')
     +'</section>'
@@ -153,7 +153,7 @@ function trLeviersHTML(moi){const L=trLeviers(moi);return L.length?'<section cla
     +picto(x.ico,20)+'<span class="tl-t"><b class="tl-l">'+(x.on?x.oui:x.non)+'</b><b class="tl-c">'+x.court+'</b><small>'+(x.po<99999?x.po+' po':'refusé')+(x.etoile&&!x.on?' <i class="tr-etoile">★</i>':'')+'</small></span><i class="tl-i" aria-hidden="true"></i></button>').join('')+'</section>':''}
 function trLevier(v){const x=trLeviers(moiT()).find(y=>y.k===v);if(!x)return;if(!x.ok){informer(x.titre,esc(x.raison));return}S.choix[v]=!x.on;Son.jouer(S.choix[v]?'piece':'bascule')}
 /* le bouton « Réglages » de la barre du bas (à gauche de « Jouer ») */
-function trBoutonReglages(){let n=0;try{const pm=prochainMatch(S),e=pm&&etapeReglages(moiT(),pm.adv,S.choix,S.rapport);n=e&&/^\d+/.test(e.v)?parseInt(e.v,10):0;const mt=S.choix.mt||{};n+=['devant','egal','mene'].filter(k=>mt[k]&&TACTIQUES[mt[k]]).length}catch(e){}
+function trBoutonReglages(){if(debutant())return'';let n=0;try{const pm=prochainMatch(S),e=pm&&etapeReglages(moiT(),pm.adv,S.choix,S.rapport);n=e&&/^\d+/.test(e.v)?parseInt(e.v,10):0;const mt=S.choix.mt||{};n+=['devant','egal','mene'].filter(k=>mt[k]&&TACTIQUES[mt[k]]).length}catch(e){}
   return'<button class="tr-regl" data-act="etape" data-v="ordres" aria-label="Réglages du match'+(n?' ('+pl(n,'actif','actifs')+')':'')+'">Réglages'+(n?'<b>'+n+'</b>':'')+'</button>'}
 /* ----- les fenêtres du terrain ----- */
 function trFenOuverte(){return trSurMatch()&&(tUI.adv!=null||TR_FEN.includes(mUI.etape)||!!mUI.aff)}
@@ -188,7 +188,7 @@ function vueTerrainFen(){
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',
       (amicalAVenir(S)?'<div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div>':'')
-      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':pm.coupe?'coupe, '+courtTour(pm.coupe)+', ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'
+      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':pm.coupe?'coupe, '+courtTour(pm.coupe)+', ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'+blocPresse()
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */
@@ -451,7 +451,7 @@ function ongletAteliers(m){if(ATELIERS_CARTES)return ongletAteliersCartes(m);con
     :m==='prog'?'Votre programme par poste est en place. Glissez un joueur vers un atelier pour le régler à part.'
     :'Vous réglez l\'entraînement vous-même. Barnabus range tout : il reprend la main.';
   return'<section class="ateliers'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite">'+aide+'</p><p class="at-leg">Sous chaque nom : la note travaillée, et le gain attendu cette semaine.</p><div class="at-grille">'+ATELIERS.map(cellule).join('')+'</div>'+taverne+spec
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tout le monde au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
 /* la fenêtre de l'entraînement spécifique : qui, et ce qu'il travaille (actions entrProt, entrProtNon, entrProtChoix) */
 function atFenProt(){const moi=moiT(),g=G(S,moi),L=atListe(moi),pr=atProtege(moi,g,modeEntr()),pj=pr&&pr.p;
   return'<div class="voile tr-voile" data-act="atVoile"><div class="fiche tr-fen at-fen" role="dialog" aria-label="L\'entraînement spécifique"><button class="fermer-x" data-act="entrProtChoix" aria-label="Fermer">×</button><h2 class="tr-fen-t">L\'entraînement spécifique</h2>'
@@ -474,11 +474,11 @@ function atFinGlisse(ev){const d=atDrag;if(!d||ev.pointerId!==d.pid)return;atDra
   else if(d.g&&d.r0){d.g.style.transition='transform .18s ease-out';d.g.style.transform='translate('+d.r0.left+'px,'+d.r0.top+'px) scale(1)';setTimeout(fin,190)}else fin()} /* lâché ailleurs : il retourne à sa place */
 document.addEventListener('pointerup',atFinGlisse);document.addEventListener('pointercancel',atFinGlisse);
 /* après l'affichage : les quatre ateliers prennent la place qui reste au-dessus de la barre du bas (un écran, sans défiler) */
-function atAjuster(){if(ATELIERS_CARTES)return atAjusterCartes();const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
+function atAjuster(){if(ENTR_LIGNES)return elAjuster();if(ATELIERS_CARTES)return atAjusterCartes();const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
   const pb=b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2:70;app.style.setProperty('--at-pb',pb+'px');
   const A=g.closest('.ateliers'),mes=()=>{let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}return Math.floor(window.innerHeight-pb-y)};
-  g.style.height='';A.classList.remove('serre');let libre=mes();
-  if(libre<0){A.classList.add('serre');libre=mes()} /* la page déborde : les ateliers de 4 à 6 joueurs passent aux petits jetons */
+  g.style.height='';A.classList.remove('serre','serre2');let libre=mes();
+  if(libre<0){A.classList.add('serre');libre=mes();if(libre<0){A.classList.add('serre2');libre=mes()}} /* la page déborde : les ateliers de 4 à 6 joueurs passent aux petits jetons */
   if(libre>3)g.style.height=Math.min(440,g.offsetHeight+libre-1)+'px'} /* un pixel de marge : les hauteurs lues sont arrondies */
 try{window.addEventListener('resize',()=>{try{atAjuster()}catch(e){}},{passive:true})}catch(e){}
 
@@ -492,6 +492,37 @@ try{window.addEventListener('resize',()=>{try{atAjuster()}catch(e){}},{passive:t
    là où Barnabus le mettrait (entrConseille). Un écran sans défiler : atAjusterCartes serre les cartes d'un cran tant que la page déborde
    (0 : la maquette ; 1 : plus petite ; 2 : portrait à gauche des notes ; 3 : une seule rangée par bande, qui défile de côté). */
 const AT_Q=['f','v','t','sp'];
+/* ================= 28/12, 11h41 (Juju : « on voit plus la fatigue… remettre l'écran comme avant, en ligne, avec toutes les infos sur chaque joueur, et déplacer son icône ») :
+   L'ENTRAÎNEMENT EN LIGNES. Cinq lieux l'un sous l'autre, une ligne par joueur : portrait (à prendre ou à glisser), nom, forme d'aujourd'hui et au coup d'envoi, quatre notes, gain.
+   Mêmes gestes et mêmes données que les ateliers (atJ, atDepot, atDrag). Choisi par Juju le 28/12 à 11h53 : « il faut pouvoir le faire à la main tout le temps, quitte à demander à Barnabus
+   de régler un ou deux trucs ». D'où l'avis de Barnabus joueur par joueur (étoile sur la note qu'il conseille quand elle diffère, lieu conseillé dans la barre du joueur pris).
+   L'écran « en trois gestes » du matin est supprimé. À false : les ateliers en cartes. */
+const ENTR_LIGNES=true;
+function elLigne(moi,p,k,pr){const fo=Math.round(p.forme),b=atBloque(p),sel=atSel===p.id,gn=!b&&k!=='repos'?atGain(moi,p,k,!!pr):null;let f2=fo;if(!b)try{f2=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}
+  const cons=b||pr?null:entrConseille(p),c=f=>f>=65?'b':f>=55?'m':'f';
+  return'<div class="el-j fo-'+c(fo)+(sel?' sel':'')+(b?' bloque':'')+(pr?' prot':'')+'"><button class="at-j el-p" data-act="atJ" data-id="'+p.id+'" aria-pressed="'+sel+'" aria-label="'+esc(p.nom)+', forme '+fo+'"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></button>'
+    +'<button class="el-n" data-act="'+(atSel!=null&&!sel?'atJ':'fiche')+'" data-id="'+p.id+'"><b>'+trPrenom(p)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+p.age+'<i> ans</i></small></button>'
+    +'<span class="el-f"><span><b class="'+c(fo)+'">'+fo+'</b>'+(b?'<small>'+(b==='soins'?'blessé':'stage')+'</small>':'<small class="'+c(f2)+'">→ '+f2+'</small>')+'</span><i><u class="'+c(fo)+'" style="width:'+fo+'%"></u></i></span>'
+    +AT_Q.map(q=>'<span class="el-q q-'+q+(!b&&k===q?' on':'')+(cons===q&&k!==q?' cons':'')+'">'+Math.round(p[q]||0)+'</span>').join('')
+    +'<span class="el-g'+(gn&&gn.max?' max':'')+'">'+(b?'':k==='repos'?'repos':cons==='repos'?'<em class="el-z">repos ★</em>':gn?gn.t:'')+'</span></div>'}
+/* la barre du joueur pris, toujours sous les yeux : les cinq lieux, ce qu'il y gagnerait, et l'avis de Barnabus */
+function elBarre(moi,p,ou){if(atBloque(p))return'';const cons=entrConseille(p),ici=k=>{if(k==='repos'){let f=0;try{f=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}return'forme '+f}const g=atGain(moi,p,k,false);return Math.round(p[k]||0)+(g?g.max?' max':' '+g.t:'')};
+  return'<div class="el-b" role="group" aria-label="Où envoyer '+esc(p.nom)+'"><p><b>'+trPrenom(p)+'</b>, forme '+Math.round(p.forme)+' : où l\'envoyer ?</p><div>'+ATELIERS.concat([['repos','La taverne']]).map(([k,nom])=>'<button class="at-'+k+'" data-act="atDepot" data-v="'+k+'"'+(ou===k?' disabled':'')+'><b>'+nom.replace(/^(La |Les |L[’'])/,'')+'</b><small>'+ici(k)+'</small>'+(cons===k?'<em>Barnabus</em>':'')+'</button>').join('')+'</div></div>'}
+/* on glisse un portrait près du haut ou du bas : la page défile toute seule */
+let elDefil=null;
+document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||!d.actif||!document.querySelector('.lignes'))return;const h=(document.querySelector('.barre-jouer')||{getBoundingClientRect:()=>({top:innerHeight-70})}).getBoundingClientRect().top,v=ev.clientY<150?-9:ev.clientY>h-60?9:0;
+  clearInterval(elDefil);elDefil=v?setInterval(()=>{if(!atDrag){clearInterval(elDefil);return}window.scrollBy(0,v)},16):null},{passive:true});
+document.addEventListener('pointerup',()=>clearInterval(elDefil));document.addEventListener('pointercancel',()=>clearInterval(elDefil));
+function elAjuster(){const e=document.querySelector('.el-b'),b=document.querySelector('.barre-jouer'),A=document.querySelector('.lignes'),app=document.getElementById('app');if(A&&app)app.style.setProperty('--at-pb',(b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+10:80)+(e?e.offsetHeight:0)+'px'); /* les boutons du bas passent au-dessus de « Jouer » */if(e&&b)e.style.bottom=Math.max(70,Math.round(window.innerHeight-b.getBoundingClientRect().top)+4)+'px'}
+function ongletLignes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
+  const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
+  const lieu=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k||(ou[p.id]==='prot'&&pr&&pr.k===k)),cib=ps&&!atBloque(ps)&&psOu!==k;
+    return'<div class="at el at-'+k+(cib?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+'"><p class="el-t"><b>'+nom+'</b><small>'+quoi+'</small>'+(P.length?'':'<em class="el-v">personne</em>')+'<span class="at-ici" data-ici="'+k+'">'+(cib?(k==='repos'?(ici[k]||'').replace(/ : forme (\d+), puis (\d+) au match/,' : $1 → $2'):ici[k]||''):'')+'</span></p>'+P.map(p=>elLigne(moi,p,k,pr&&pr.p===p)).join('')+'</div>'};
+  const las=L.filter(p=>!atBloque(p)&&p.forme<55).length;const div=m==='libre'||m==='prog'?L.filter(p=>!atBloque(p)&&ou[p.id]!=='prot'&&entrConseille(p)!==ou[p.id]).length:0;
+  return'<section class="ateliers lignes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="el-a" aria-live="polite">'+(ps&&atBloque(ps)?atSoins(ps):(las?'<b class="f">'+pl(las,'joueur fatigué','joueurs fatigués')+'</b>. ':'')+'Touchez ou glissez un portrait pour l\'envoyer ailleurs.'+(div?' <b class="o">★</b> l\'avis de Barnabus.':''))+'</p>'
+    +'<div class="el-h" aria-hidden="true"><span></span><span></span><span>Forme</span><span>For</span><span>Vit</span><span>Adr</span><span>Spé</span><span>Gain</span></div>'
+    +ATELIERS.concat([['repos','La taverne','Repos']]).map(lieu).join('')
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrProtChoix">'+(pr?'Protégé : '+trPrenom(pr.p):'Choisir un protégé')+'</button></div>'+(ps?elBarre(moi,ps,psOu):'')+'</section>'}
 /* ce que le joueur pris trouverait dans chaque lieu, cette semaine */
 function atIci(moi,p){const o={};if(atBloque(p))return o;const pre=trPrenom(p),cons=entrConseille(p);
   AT_Q.forEach(k=>{const g=atGain(moi,p,k,false);o[k]=pre+' ici : '+Math.round(p[k]||0)+(g?', '+g.t:'')+(cons===k?' · conseillé':'')});
@@ -537,7 +568,7 @@ function ongletAteliersCartes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
   const court=ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : touchez l\'endroit où l\'envoyer.')
     :m==='conseil'?'Barnabus a rangé tout le monde.':m==='repos'?'Tout le monde est à la taverne.':m==='prog'?'Votre programme par poste est en place.':'Vous réglez l\'entraînement vous-même.';
   return'<section class="ateliers cartes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite"><span class="at-long">'+aide+'</span><span class="at-court">'+court+'</span></p><div class="at-grille">'+ATELIERS.map(bande).join('')+'</div>'+taverne+spec
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tout le monde au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
 /* pendant le glisser (l'écran n'est pas redessiné) : les mêmes étiquettes jaunes, posées à la prise et retirées au lâcher. Rien d'autre ne change. */
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!ATELIERS_CARTES||!d||!d.actif||d.ici||ev.pointerId!==d.pid)return;d.ici=true;
   try{const moi=moiT(),p=atListe(moi).find(x=>x.id===d.id);if(!p)return;const ici=atIci(moi,p);document.querySelectorAll('.ateliers.cartes .at-ici').forEach(e=>{e.textContent=ici[e.dataset.ici]||''})}catch(e){}});

@@ -485,6 +485,7 @@ function appliquerAction(S,T,a){
     case'pari':{const e=parier(S,T,Math.floor(Number(a.m)),a.choix,a.mise);return e?ko(e):ok('Pari enregistré.')}
     case'annulerPari':{const e=annulerPari(S,T);return e?ko(e):ok()}
     case'pronos':{const e=pronostiquer(S,T,a.liste);return e?ko(e):ok()}
+    case'presse':{const e=annoncerPlan(S,T,String(a.p));return e?ko(e):ok()} /* 28/12 : la conférence de presse */
     case'declaration':{const e=declarer(S,T,a.v);return e?ko(e):ok()}
     case'pacte':{const e=proposerPacte(S,T,Math.floor(Number(a.avec)));return e?ko(e):ok('Proposition envoyée.')}
     case'pacteRep':{const e=repondrePacte(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok()}
@@ -512,6 +513,7 @@ function appliquerAction(S,T,a){
       T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.profilChine;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);const ou=recruter(S,T,p);return ok(ou==='attente'?p.nom+' est à vous ('+prix+' po) : effectif complet, '+(p.sexe==='f'?'elle':'il')+' attend qu\'une place se libère.':p.nom+' rejoint le club ('+prix+' po).')}
     case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
     case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
+    case'prestige':{const e=acheterPrestige(S,T,{o:a.o,nom:a.nom,id:a.id});return e?ko(e):ok()}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
     case'embaucher':{const c=g.candidats&&g.candidats[a.role]&&g.candidats[a.role][a.i];if(!c)return ko('Ce candidat n\'est plus disponible.');
       if(T.or<c.prime)return ko('Il vous faut '+c.prime+' po.');if(huissiers(S,T))return ko('Les huissiers bloquent les embauches.');

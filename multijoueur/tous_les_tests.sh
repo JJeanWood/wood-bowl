@@ -32,6 +32,12 @@ run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entra�
 run fleches_ecran python3 multijoueur/test_fleches_ecran.py # 25/12 : les flèches du terrain (viser, marquer, protéger, assassiner : toucher-toucher, glisser, doigt simulé, ligue)
 run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier match guidé et la visite guidée sur le terrain et les ateliers
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
+run prestige node multijoueur/test_prestige.js # 28/12 : le prestige
+run match_anime python3 multijoueur/test_match_anime.py # 28/12 : le nuage de bagarre et la musique du match
+run gazette_nav python3 multijoueur/test_gazette_nav.py # 28/12 : points de la gazette et sortie de partout
+run lignes python3 multijoueur/test_lignes_ecran.py # 28/12 : l'entraînement en lignes
+run filtres python3 multijoueur/test_filtres_ecran.py # 28/12 : les filtres du mercato
+run lisibilite python3 multijoueur/test_lisibilite.py # 28/12 : ni petit texte, ni petite cible
 run paris_fermes node multijoueur/test_paris_fermes.js "$F" # 27/12 : plus de paris ni de pronostics sur les autres matchs, mise rendue une fois
 run effectif_doigt python3 multijoueur/test_effectif_doigt.py # 27/12 : déplacer les joueurs dans Effectif, doigt simulé (appui long, poignée, échange) et souris
 run compo_synchro python3 multijoueur/test_compo_synchro.py # 27/12 : la même équipe sur le terrain, dans la composition et dans Effectif (solo, ligue, aller-retour au serveur)

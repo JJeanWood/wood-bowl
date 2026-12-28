@@ -13,7 +13,7 @@ async def main():
         b=await p.chromium.launch()
         pg,errs=await C.ouvrir_page(b,port,ligue=False)
         await pg.evaluate("()=>{R=graine(11);S=nouvellePartie('Essai','nain');courant(S);delete S.intro;S.guide=null;S.decouverte=false;ecran='jeu';vue='vestiaire';rendre()}");await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{direct=null;try{localStorage.setItem('wb-direct','non')}catch(e){};lancerJournee();if(direct)finirDirect();if(typeof fermerRetour==='function')fermerRetour();vue='gazette';rendre()}");await pg.wait_for_timeout(600)
+        await pg.evaluate("()=>{direct=null;try{localStorage.setItem('wb-direct','non')}catch(e){};lancerJournee();while(direct)finirDirect();if(typeof fermerRetour==='function')fermerRetour();vue='gazette';rendre()}");await pg.wait_for_timeout(600)
         n=0
         for i in range(12):
             n=await pg.locator('button.nom-danger').count()

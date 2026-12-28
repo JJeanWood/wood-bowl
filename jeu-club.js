@@ -105,8 +105,8 @@ function ongletLeClub(moi){
   const AL=albumDe(moi),VG=vignettesAlbum(AL);
   h+=repertoireHTML(moi); /* 21/12 : mes plans les plus maîtrisés */
   {const L=S.reliques?reliquesDe(S,moi.id):[];if(L.length)h+='<section class="bloc"><h2>Vos reliques de Krom</h2><div class="panneau">'+piecesDonsHTML(L)+'<p class="note">Un club qui vous bat en match officiel vous prend la plus récente.</p></div></section>'}
-  h+='<section class="bloc"><h2>Souvenirs</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="album">Album <small>'+VG.filter(v=>v.a).length+' / '+VG.length+'</small></button></div>'
-    +pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=registreDe(G(S,moi));return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
+  h+='<section class="bloc"><h2>Prestige et souvenirs</h2><div class="panneau"><div class="ligne-boutons"><button class="discret or" data-act="album">Album <small>'+VG.filter(v=>v.a).length+' / '+VG.length+'</small></button></div>'
+    +pli('prestige','Le prestige : stade, statues, blason d\'or',blocPrestige(moi).replace(/^<section class="bloc">|<\/section>$/g,''))+pli('musee','Le musée',museeHTML())+pli('medailles','Médailles de manager',medaillesHTML())+pli('registre','Le registre des pronostics',(()=>{const L=registreDe(G(S,moi));return'<div class="registre-b">'+registreHTML(registreAgr(L),L)+'</div>'})())+(typeof rivalitesHTML==='function'?pli('rivalites','Rivalités',rivalitesHTML(moi,moi.id)):'')+'</div></section>';
   if(!S.multi&&!S.enLigue)h+='<section class="bloc"><h2>Défi entre amis</h2><div class="panneau">'+pli('defi','Match amical contre un ami',vueDefi()+livreHTML())+'</div></section>';
   return h}
 /* LABO 10/10 (t3) : « Le président s'impatiente » (moteur : PRESIDENT, presidentInvestit). Trois réglages, par club :
@@ -159,22 +159,40 @@ function vueClub(){
 }
 function formeClub(T){const H=histMoi(S).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-4);
   return H.map(h=>{const a=h.d===T.id?h.sc[0]:h.sc[1],b=h.d===T.id?h.sc[1]:h.sc[0];const k=a>b?'v':a<b?'d':'n';return'<i class="f-'+k+'" title="'+(k==='v'?'Victoire':k==='d'?'Défaite':'Nul')+' '+a+'–'+b+'"></i>'}).join('')}
-/* LABO : un petit blason par club (couleur du club, motif tiré de son nom, initiale) */
-function blason(T,t){t=t||18;const c=T.couleur||'#888',n=(T.court||T.nom||'?').replace(/^(Les|La|Le|L')\s*/i,'');let h=0;for(const ch of (T.nom||n))h=(h*31+ch.charCodeAt(0))>>>0;const m=h%4;
-  const motif=m===0?'<path d="M2 9h20" stroke="#0006" stroke-width="3"/>':m===1?'<path d="M12 2v22" stroke="#0006" stroke-width="3"/>':m===2?'<path d="M3 3l18 18" stroke="#0006" stroke-width="3"/>':'<path d="M2 2h10v11H2z" fill="#0005"/>';
-  return'<svg class="blason" width="'+t+'" height="'+Math.round(t*1.15)+'" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v11c0 7-5 11-10 13C7 24 2 20 2 13z" fill="'+c+'" stroke="#f3e6c8" stroke-width="1.6"/>'+motif+'<text x="12" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#0008" stroke-width=".6" font-family="sans-serif">'+esc(n.charAt(0).toUpperCase())+'</text></svg>'}
+/* 28/12 (audit) : le blason de chaque club, à l'encre comme les cartes : gros contour, deux tons de sa couleur, une partition et une pièce tirées de son nom, l'initiale */
+const BLA_T={};
+function blason(T,t){t=t||18;const c=T.couleur||'#888',or=!!(T.prestige&&T.prestige.or),cle=(T.nom||'')+c+t+or;if(BLA_T[cle])return BLA_T[cle];const n=(T.court||T.nom||'?').replace(/^(Les|La|Le|L['’])\s*/i,'');let h=0;for(const ch of (T.nom||n))h=(h*31+ch.charCodeAt(0))>>>0;
+  const v=[1,3,5].map(k=>parseInt(c.length>4?c.slice(k,k+2):c[(k+1)/2]+c[(k+1)/2],16)||0),mix=(p,q)=>'rgb('+v.map(x=>Math.round(x+(q-x)*p)).join(',')+')',cl=mix(.42,255),fo=mix(.45,0),E='M3 3h26v13c0 9-7 14-13 17C10 30 3 25 3 16z';
+  const P=['<path d="M16 3v30C10 30 3 25 3 16V3z" fill="'+cl+'"/>','<path d="M3 3h26v9H3z" fill="'+cl+'"/>','<path d="M3 3h9l17 17c-1 3-3 6-5 8L3 8z" fill="'+cl+'"/>','<path d="M3 20L16 10l13 10c-1 3-3 5-5 7L16 20l-8 7c-2-2-4-4-5-7z" fill="'+cl+'"/>','<path d="M16 3h13v13H16zM3 16h13v17C10 30 3 25 3 16z" fill="'+cl+'"/>','<path d="M3 13h26v3c0 2 0 4-1 6H4c-1-2-1-4-1-6z" fill="'+cl+'"/>'][h%6];
+  const id='b'+(h%99991)+'t'+t;
+  return BLA_T[cle]='<svg class="blason" width="'+t+'" height="'+Math.round(t*1.12)+'" viewBox="'+(or?'0 -5 32 41':'0 0 32 36')+'" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+E+'"/></clipPath></defs><path d="'+E+'" fill="'+c+'"/><g clip-path="url(#'+id+')">'+P+'<path d="M22 0h10v36H16c7-8 8-20 6-36z" fill="'+fo+'" opacity=".5"/></g><path d="'+E+'" fill="none" stroke="#120d08" stroke-width="3.400" stroke-linejoin="round"/>'+(or?'<path d="'+E+'" fill="none" stroke="#f2c230" stroke-width="1.700"/><path d="M7 6l1-7 5 4 3-6 3 6 5-4 1 7z" fill="#f2c230" stroke="#120d08" stroke-width="1.500" stroke-linejoin="round"/>':'')+'<path d="M6 6h7" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".8"/><text x="16" y="23.500" text-anchor="middle" font-size="18" fill="#fff" stroke="#120d08" stroke-width="3.600" paint-order="stroke" stroke-linejoin="round" font-family="\'Bowlby One\',Impact,sans-serif">'+esc(n.charAt(0).toUpperCase())+'</text></svg>'}
+/* 28/12 (audit) : le prestige du club (données : T.prestige, acheterPrestige dans moteur.js) */
+let prestJ=null;
+const prestNom=()=>{const e=document.getElementById('prestNom');return e?e.value.trim():''};
+function prestFait(o){const moi=moiT();prestJ=null;Son.jouer('piece');informer(o==='stade'?'Le stade a un nom':o==='or'?'Un blason d\'or':'La statue est inaugurée',o==='stade'?'Vos adversaires liront ce nom à chaque déplacement chez vous.':o==='or'?'La couronne est posée. Toute la ligue la verra.':'Elle restera devant l\'entrée, même quand le joueur sera parti.','fanfare')}
+function statuesHTML(T){const L=(T.prestige&&T.prestige.statues)||[];return L.length?'<div class="statues">'+L.map(x=>'<figure><img src="'+img(x.race,x.tete)+'" alt=""><figcaption><b>'+esc(x.nom)+'</b><small>saison '+x.s+'</small></figcaption></figure>').join('')+'</div>':''}
+function blocPrestige(moi){const P=moi.prestige||{},b=(o,t,dis)=>{const c=prestigeCout(moi,o);return'<button class="discret or" data-act="prestige" data-v="'+o+'"'+(dis||moi.or<c?' disabled':'')+'>'+t+' · '+c+' po</button>'},cs=prestigeCout(moi,'statue');
+  const J=moi.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!(P.statues||[]).some(x=>x.pid===p.id)).sort((a,b)=>(b.leg?1:0)-(a.leg?1:0)||(b.jc||0)-(a.jc||0)).slice(0,8);if(prestJ!=null&&!J.some(p=>p.id===prestJ))prestJ=null;
+  return'<section class="bloc"><h2>Le prestige <small>pour la gloire</small></h2><div class="panneau prest"><p class="note">Rien ici n\'aide à gagner un match. Mais toute la ligue le verra.</p>'+statuesHTML(moi)
+    +'<label for="prestNom"><b>'+(P.stade?'Votre stade : '+esc(P.stade):'Baptiser le stade')+'</b></label><input type="text" id="prestNom" maxlength="24" placeholder="Le Chaudron de Varoque">'+b('stade',P.stade?'Rebaptiser':'Baptiser')
+    +(cs?'<b class="pr-t">Élever une statue</b><div class="pr-j">'+J.map(p=>'<button data-act="prestJ" data-id="'+p.id+'" aria-pressed="'+(prestJ===p.id)+'"><img src="'+img(p.race,p.tete)+'" alt=""><span>'+esc(p.nom.split(' ')[0])+'</span></button>').join('')+'</div>'+b('statue','Inaugurer',prestJ==null):'')
+    +(P.or?'':'<b class="pr-t">Couronner le blason</b><div class="pr-or">'+blason(Object.assign({},moi,{prestige:{or:true}}),44)+b('or','Couronner')+'</div>')+'</div></section>'}
 function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
   const LQ=S.enLigue&&window.LigueSolo&&LigueSolo.coquilleOnglets?LigueSolo.coquilleOnglets():[]; /* 19/12 : en ligue entre amis, Les matchs, Membres, Commissaire et Guide sont ici */
-  if(LQ.length){tabs.unshift(LQ[0]);tabs.push(...LQ.slice(1))}
+  /* 28/12 (audit) : quatre onglets et « Plus » (avant : huit onglets, coupés à droite) */
+  if(LQ.length){tabs.unshift(LQ[0]);const PL=tabs.filter(t=>t[0]==='adversaires'||t[0]==='legendes').concat(LQ.slice(1));PL.forEach(t=>{const i=tabs.indexOf(t);if(i>=0)tabs.splice(i,1)});tabs.push(['plus','Plus'+(PL.some(t=>/★/.test(t[1]))?' ★':'')]);
+    if(PL.some(t=>t[0]===sous.ligue)||sous.ligue==='plus'){const k=sous.ligue,barre=barreSous('ligue',tabs).replace('data-v="ligue:plus" aria-selected="false"','data-v="ligue:plus" aria-selected="true"');
+      if(k==='plus')return barre+'<nav class="lg-plus">'+PL.map(([c,l])=>'<button data-act="sous" data-v="ligue:'+c+'"><b>'+l+'</b><small>'+({adversaires:'Les joueurs à surveiller dans les autres clubs',legendes:'Les grands noms déjà croisés','lg-membres':'Qui joue dans la ligue','lg-commissaire':'Régler la ligue, lancer, mettre en pause','lg-guide':'Les règles du jeu entre amis'}[c]||'')+'</small></button>').join('')+'</nav>';
+      const c=k.startsWith('lg-')?LigueSolo.coquille(k):k==='legendes'?vueLegendesEssai():sections(vueLigueComplet(),/De qui/);return barre+'<p class="lg-retour"><button class="lien" data-act="sous" data-v="ligue:plus">‹ Plus</button></p>'+c}}
   if((sous.ligue==='calendrier')||!tabs.some(t=>t[0]===sous.ligue))sous.ligue=LQ.length?'lg-matchs':'classement';
   if(String(sous.ligue).startsWith('lg-'))return barreSous('ligue',tabs)+LigueSolo.coquille(sous.ligue);
   if((sous.ligue==='legendes'))return barreSous('ligue',tabs)+vueLegendesEssai();
-  if((sous.ligue==='classement')){const tout=vueLigueComplet(),cal=S.phase==='saison'?sections(tout,/calendrier/i):'';return barreSous('ligue',tabs)+affichesRecherche()+sections(tout,/Classement/)+vitrineReliques()+blocCimetiere()+(cal?'<section class="bloc"><details class="regles"><summary>Calendrier</summary>'+cal+'</details></section>':'')}
+  if((sous.ligue==='classement')){const tout=vueLigueComplet(),cal=S.phase==='saison'?sections(tout,/calendrier/i):'';return barreSous('ligue',tabs)+affichesRecherche()+sections(tout,/Classement/)+blocAlmanach()+vitrineReliques()+blocCimetiere()+(cal?'<section class="bloc"><details class="regles"><summary>Calendrier</summary>'+cal+'</details></section>':'')}
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';
   const t=S.phase==='saison'?tabs:tabs.filter(x=>x[0]!=='calendrier');
   const g={classement:/Classement/,coupe:/Coupe du Gourdin|Coupe des Contrées/,adversaires:/De qui/,calendrier:/calendrier/i}[sous.ligue]; /* « Calendrier des autres clubs » aussi */
-  return barreSous('ligue',t)+(sous.ligue==='classement'?affichesRecherche():'')+sections(vueLigueComplet(),g);
+  return barreSous('ligue',t)+(sous.ligue==='classement'?affichesRecherche():'')+sections(vueLigueComplet(),g)+(sous.ligue==='classement'?blocAlmanach():'');
 }
 function vueGuide(){
   const ids=new Set(etatsDe(moiT(),onzeDe(moiT()).tit).map(e=>e.id));

@@ -55,6 +55,14 @@ function action0(b,ev){
     case'chMots':{const m=!chancesEnMots();chMotsMem=m;try{localStorage.setItem('wb-chances',m?'mots':'pct')}catch(e){}break}
     case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
     case'tvAnnuler':{annulerPari(S,moiT());sauver();break}
+    case'dirSuiv':dirVoirSuite();return; /* 28/12 : le match en images */
+    case'dirVite':try{localStorage.setItem('wb-vite',dirVite()?'0':'1')}catch(e){}dirChangerVite();return;
+    case'presse':presseSel=presseSel===v?null:v;Son.jouer('clic');break; /* 28/12 */
+    case'presseOk':{const p=presseSel;if(!p)break;presseSel=null;if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'presse',p});else{annoncerPlan(S,moiT(),p);sauver()}Son.jouer('piece');break}
+    case'interPas':if(v){interOuv=v;Son.jouer('clic');window.scrollTo(0,0)}break;
+    case'alm':almVu={s:+v,p:0};Son.jouer('clic');break;
+    case'almPage':if(almVu)almVu.p=+v;Son.jouer('clic');break;
+    case'almFerme':almVu=null;break;
     case'faf':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'declaration',v});else{declarer(S,moiT(),v);sauver()}Son.jouer('clic');break}
     case'pacte':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'pacte',avec:LigueSolo.reelId(+v)},(r,ok)=>{if(ok)informer('Pacte proposé','Si '+esc(S.teams[+v].court)+' accepte, vous jouerez propre l\'un contre l\'autre. La ligue le saura.')});break}
     case'pacteRep':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'pacteRep',de:LigueSolo.reelId(+id),oui:v==='1'});break}
@@ -190,7 +198,7 @@ function action0(b,ev){
     /* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
     case'entrProg':{const g=G(S,moi),[po,k]=String(v).split(':');if(!ENTR[k]||POSTE_IDS.indexOf(po)<0)break;g.entrMode='prog';g.entrProg=Object.assign(progDepart(moi),g.entrProg||{});g.entrProg[po]=k;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entrProtChoix':entrProtChoix=!entrProtChoix;break;
-    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;if(!(typeof ateliersActifs==='function'&&ateliersActifs())){g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi)}else if(modeEntr()==='repos')atFiger(moi,g); /* 25/12 (ateliers) : le protégé vit avec tous les modes ; l'ancien écran du programme le rangeait dans « prog » */const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
+    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;if(!(typeof ateliersActifs==='function'&&ateliersActifs())){g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi)}else if(modeEntr()==='repos'){if(entrTrois())g.entrMode='conseil';else atFiger(moi,g)} /* 25/12 (ateliers) : le protégé vit avec tous les modes ; l'ancien écran du programme le rangeait dans « prog » */const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
     case'entrProtNon':{const g=G(S,moi);delete g.entrProt;entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entr-tous':G(S,moi).entrMode='libre';moi.joueurs.forEach(p=>p.entr=(v!=='repos'&&p[v]>=p.cap[v])?conseilEntr(p):v);break;
     case'entrAide':entrAide=!entrAide;break;
@@ -244,7 +252,7 @@ function action0(b,ev){
           if(ou==='attente')informer('En attente',p.nom+' est à vous. Votre effectif est complet : '+(p.sexe==='f'?'elle':'il')+' attend, sans salaire, qu\'une place se libère.','piece');else informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
     case'fiche-att':{const p=attenteDe(S,moi);if(p)informer(p.nom+' (en attente)',p.poste+' '+nomPeuple(p).toLowerCase()+', '+p.age+' ans. Force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.');break}
     case'attente-renoncer':{const p=attenteDe(S,moi);if(p)demander('Laisser partir '+p.nom+' ?','La place en attente se libère. La somme payée n\'est pas rendue.','Le laisser partir',()=>{informer('Au revoir',renoncerAttente(S,moi));sauver();rendre()});break}
-    case'filtre':filtre=v;break;
+    case'fm':filtrer(v);break;
     case'reglages':vue='club';sous.club='options';fiche=null;clubVu=null;window.scrollTo(0,0);break;
     case'clubOuv':{const m=moiT(),ouvD=clubOuv===null&&!m.staff[v]&&v===ROLE_IDS.find(x=>!m.staff[x]);clubOuv=(clubOuv===v||ouvD)?'':v;break} /* 21/12 : le poste ouvert d'office se referme au premier toucher (avant : il fallait toucher deux fois) */
     case'sous':{mcSel=null;const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
@@ -266,11 +274,12 @@ function action0(b,ev){
       const cc=conseilCoach();Object.assign(S.choix,{consigne:cc.consigne,tactique:cc.tactique,pot:false,marque:null,ordres:{}});S.compoCoach=idsTit(moi); /* LABO 10/10 (t6) : le coach automatique reconnaît sa compo et continue à composer */if(!S.enLigue&&!S.multi){S.coachAuto=true;S.coachJ=cleCoach()} /* LABO 10/10 (t3) : branché sur reglagesConseilles (moteur) */
       coachFait='Titulaires choisis, entraînement réglé (repos pour les fatigués), consigne '+S.choix.consigne+(cc.pqC?' ('+cc.pqC+')':'')+', plan '+TACTIQUES[S.choix.tactique].nom.toLowerCase()+(cc.pqT?' ('+cc.pqT+')':'')+'. '+(S.coachAuto&&!S.enLigue?'Le coach réglera plan et consigne à chaque match tant que vous n\'y touchez pas.':'Vous pouvez tout retoucher.');Son.jouer('bascule');sauver();break}
     case'prime':{const x=trouver(id);demander('Mettre sa tête à prix ?',(x?esc(x.p.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>{const r=poserPrime(S,null,id,+v);if(r)informer('Impossible',esc(r),'refus');else{Son.jouer('piece');sauver();rendre()}});break}
+    case'prestJ':prestJ=prestJ===id?null:id;break;
+    case'prestige':{const e=acheterPrestige(S,moi,{o:v,nom:prestNom(),id:prestJ});if(e)informer('Pas encore',esc(e),'refus');else{sauver();prestFait(v)}break}
     case'stade':{const B=STADE[v],n=nivStade(moi,v);demander('Construire : '+B.niv[n+1]+' ?',esc(B.effet(n+1))+'. Coût : <b>'+B.cout[n]+' po</b>, définitif.','Payer '+B.cout[n]+' po',()=>{const r=ameliorerStade(S,v);if(r)informer('Travaux impossibles',esc(r),'refus');else{Son.jouer('piece');informer('Travaux terminés',esc(B.niv[n+1])+' est prêt'+(v==='tribunes'||v==='buvette'?'e':'')+'. '+esc(B.effet(n+1))+'.','fanfare')}});break}
     case'arrivee':{const a=S.inter.arrivees[id];if(!a)break;const oui=v==='1';
       const go=()=>{const r=reponseArrivee(S,id,oui);if(r)informer(oui||a.k==='depart'?'C\'est réglé':'Refus',esc(r),oui?'piece':'refus')};
       if(oui||a.k==='depart')demander(a.k==='depart'?(oui?'Laisser partir '+a.p.nom+' ?':'Retenir '+a.p.nom+' ?'):'Engager '+a.p.nom+' ?',a.k==='depart'?(oui?'Il quitte le club définitivement. Vous recevez '+a.indem+' po.':'Il reste, mais commencera la saison fatigué et grognon.'):(a.prime?'Prime : <b>'+a.prime+' po</b>. ':'')+''+(a.p.sexe==='f'?'Elle':'Il')+' arrive tout de suite dans votre effectif.',oui?'Confirmer':'Le retenir',go);else go();break}
-    case'filtreR':filtreR=v;break;
     case'bonus':{const r=utiliserBonus(S,v);informer('Le sac de bonus',esc(r.erreur||r.msg),r.erreur?'carte':'piece');preparerOpts();break}
     case'acheterBonus':{const r=acheterBonus(S);informer('Le colporteur de minuit',esc(r.erreur||r.msg),r.erreur?'carte':'piece');break}
     case'vest':{const r=resoudreVestiaire(S,v);if(r)informer('Dans le vestiaire',esc(r),'piece');preparerOpts();break}
@@ -434,7 +443,6 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;
-  if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else if(b.dataset.v==='cadre')filtreC=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}

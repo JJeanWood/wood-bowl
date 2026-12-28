@@ -55,8 +55,8 @@ function vueLegendes(){
 function vueLigueComplet(){
   const fige=S.phase==='inter'&&S.classFinal;const cl=fige?S.classFinal:classement(S);const d=S.div||4;const nT=cl.length;
   const zone=i=>{if(fige&&S.inter&&S.inter.mouv){const dd=S.inter.mouv.de;return i<MONTEES&&dd>1?' monte':i===nT-1&&dd<4?' descend':''}return i<MONTEES&&d>1?' monte':i===nT-1&&d<4?' descend':''};
-  let h='<section class="bloc"><h2>Classement <small>'+(fige?'final · '+esc(S.classFinalDiv||'')+' · touchez un club pour l\'observer':'touchez un club pour l\'observer')+'</small></h2>'+(fige?'':bandeauDivision())+'<div class="panneau" style="padding:6px 10px"><table class="classement"><thead><tr><th></th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead><tbody>'
-    +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td>'+blason(T,16)+' '+((()=>{const V=fige?S.teams.find(t=>t.nom===T.nom):T,k=V?S.teams.indexOf(V):-1; /* 21/12 (Juju) : à l'intersaison aussi, on touche un club pour voir son effectif (échanges) */
+  let h='<section class="bloc"><h2>Classement <small>'+(fige?'final · '+(S.enLigue?'':esc(S.classFinalDiv||'')+' · ')+'touchez un club pour l\'observer':'touchez un club pour l\'observer')+'</small></h2>'+(fige?'':bandeauDivision())+'<div class="panneau" style="padding:6px 10px"><table class="classement"><thead><tr><th></th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead><tbody>'
+    +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td>'+blason(T,26)+' '+((()=>{const V=fige?S.teams.find(t=>t.nom===T.nom):T,k=V?S.teams.indexOf(V):-1; /* 21/12 (Juju) : à l'intersaison aussi, on touche un club pour voir son effectif (échanges) */
       return k<0?esc(T.court):'<button class="lien" data-act="club" data-id="'+k+'">'+esc(T.court)+'</button>'})())+medailleHTML(T)+bonnetHTML(T)+relPastille(T)+flamme(T)+'<span class="forme" aria-label="Forme récente">'+formeClub(T)+'</span></td><td>'+T.j+'</td><td>'+T.g+'</td><td>'+T.n+'</td><td>'+T.p+'</td><td>'+(T.bp-T.bc>0?'+':'')+(T.bp-T.bc)+'</td><td class="pts">'+T.pts+'</td></tr>').join('')+'</tbody></table></div></section>';
   h+='<section class="bloc"><h2>De qui se méfier <small>cette saison</small></h2><div class="panneau palmares">'
     +podium('Meilleures notes',p=>p.snb?Math.round(p.sn/p.snb*10)/10:0,x=>fr(x)+' de moyenne',3)
@@ -107,16 +107,37 @@ function statutMarche(p){
 function carteMarche(p,T){
   const moi=moiT();const b=kk(moi,'chin','bruit');const prix=prixMarche(S,p);const plein=!peutRecruter(S,moi,p);const bloque=huissiers(S)&&!p.gratuit;
   return'<div class="carte'+(p.coeur?' coeur':'')+(p.leg?' leg':'')+(p.espece?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Légende de passage au marché ✦</div>':'')+(p.espece?'<div class="bandeau-leg">✦ Un mastodonte se présente ✦</div>':'')+vignette(p,'#7a6650')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button>'+cranes(p.id)+(p.espece?'<div class="coeur-txt" style="color:var(--or);text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600">'+esc(ESPECES[p.espece].nom)+' : '+esc(ESPECES[p.espece].effet)+'</div>':'')+(p.coeur?'<div class="coeur-txt">Coup de cœur de votre chineur</div>':'')+(p.gratuit?'<div class="coeur-txt" style="color:var(--bon)"'+aide('Jeune du pays : le centre de formation vous le propose gratuitement tant que votre effectif compte moins de 7 joueurs, même si la caisse est dans le rouge. Il est faible au départ mais a un gros potentiel, et ne coûte que 1 po par match pendant sa première saison.')+'>Jeune du pays · gratuit</div>':'')+statutMarche(p)+'<div class="puces">'+puces(p)+relationMarche(p)+'</div>'+jaugesJoueur(p,p.vu,p.gratuit?0:(typeof p.flou==='number'?p.flou:b))
-    +'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(p.vu.m))+(b?' <span style="opacity:.8">(estimé)</span>':'')+' · '+ageCourt(p)+'</div>'+chezVous(p,p.vu)+'</div>'
-    +'<div class="achat"><div class="prix-po num">'+(prix?prix+' po':'Gratuit')+'</div>'+(p.club?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">transfert</div>':p.libre?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">prime d\'embauche</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">'+(p.gratuit?p.sal:salaire(p))+' po/match</div><button class="discret" data-act="acheter" data-id="'+p.id+'" '+((prix>0&&moi.or<prix)||plein||bloque?'disabled':'')+'>Recruter</button>'+(!plein&&effectifPlein(moi,p)?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">ira en attente</div>':'')+'</div></div>';
+    +'<div style="font-size:13px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(p.vu.m))+(b?' <span style="opacity:.8">(estimé)</span>':'')+' · '+ageCourt(p)+'</div>'+chezVous(p,p.vu)+'</div>'
+    +'<div class="achat"><div class="prix-po num">'+(prix?prix+' po':'Gratuit')+'</div>'+(p.club?'<div style="font-size:13px;color:var(--creme-sourde);text-align:center">transfert</div>':p.libre?'<div style="font-size:13px;color:var(--creme-sourde);text-align:center">prime d\'embauche</div>':'')+'<div style="font-size:13px;color:var(--creme-sourde);text-align:center">'+(p.gratuit?p.sal:salaire(p))+' po/match</div><button class="discret" data-act="acheter" data-id="'+p.id+'" '+((prix>0&&moi.or<prix)||plein||bloque?'disabled':'')+'>Recruter</button>'+(!plein&&effectifPlein(moi,p)?'<div style="font-size:13px;color:var(--creme-sourde);text-align:center">ira en attente</div>':'')+'</div></div>';
 }
-/* les filtres du marché : poste, peuple, et LABO : cadre minimum (le cadre tel que votre chineur le voit) */
-const FILTRE_CADRE=[['tous','Tous'],['fer','Fer +'],['bronze','Bronze +'],['argent','Argent +'],['or','Or +'],['mythril','Mythril'],['leg','Légendes']];
-function passeFiltres(p){
-  if(filtre!=='tous'&&p.poste!==filtre)return false;if(filtreR!=='tous'&&p.race!==filtreR)return false;
-  if(filtreC==='tous'||p.leg)return true;if(filtreC==='leg')return false;
-  const ordre=CADRES.map(c=>c.k);return ordre.indexOf(cadreDe(S,p,p.vu||null).tier.k)>=ordre.indexOf(filtreC);
-}
+/* 28/12 (Juju : « il me filtre tout ou juste les gobelins… il faut mettre toutes les races, les cadres aussi, qu'on puisse filtrer comme on veut ») : LES FILTRES DU MERCATO
+   (solo et ligue). Avant, seuls les peuples présents ce jour-là étaient proposés. Désormais tous les choix sont là, avec leur nombre (0 = pâle), plusieurs à la fois dans chaque
+   famille ; les familles se croisent. Le cadre est celui que voit votre chineur. */
+const FM={race:new Set(),poste:new Set(),cadre:new Set(),age:new Set(),po:new Set(),tri:'poste',ouv:false};
+const FM_AGES=[['jeune','22 ans et moins',p=>(p.age||25)<=22],['mur','23 à 28 ans',p=>(p.age||25)>22&&(p.age||25)<=28],['vieux','29 ans et plus',p=>(p.age||25)>28]];
+const FM_TRIS=[['poste','Par poste'],['note','Note'],['prix','Prix'],['age','Âge']];
+const fmPrix=p=>S&&S.enLigue?(p.plancher||0):prixMarche(S,p);
+const fmCadre=p=>p.leg?'leg':cadreDe(S,p,p.vu||null).tier.k;
+const FM_FAM=[
+  {k:'race',nom:'Peuple',L:()=>RACE_IDS.map(r=>[r,RACES[r].pl]).concat([['mastodonte','Mastodontes']]),de:(p,v)=>p.race===v},
+  {k:'poste',nom:'Poste',L:()=>POSTE_IDS.map(x=>[x,POSTES[x].pl]),de:(p,v)=>p.poste===v},
+  {k:'cadre',nom:'Cadre',L:()=>CADRES.map(c=>[c.k,c.nom||trMaj(c.k)]).concat([['leg','Légende']]),de:(p,v)=>fmCadre(p)===v},
+  {k:'age',nom:'Âge',L:()=>FM_AGES,de:(p,v)=>FM_AGES.find(a=>a[0]===v)[2](p)},
+  {k:'po',nom:'Prix',L:()=>[['ok','Dans mes moyens']],de:p=>fmPrix(p)<=moiT().or}];
+function passeFiltres(p,sauf){return FM_FAM.every(f=>f.k===sauf||!FM[f.k].size||[...FM[f.k]].some(v=>f.de(p,v)))}
+const fmNb=()=>FM_FAM.reduce((n,f)=>n+FM[f.k].size,0);
+function filtrer(v){if(v==='ouv')FM.ouv=!FM.ouv;else if(v==='vider')FM_FAM.forEach(f=>FM[f.k].clear());else{const[k,x]=v.split(':');if(k==='tri')FM.tri=x;else if(FM[k])FM[k].has(x)?FM[k].delete(x):FM[k].add(x)}}
+function panneauFiltres(L){const n=fmNb(),vus=L.filter(p=>passeFiltres(p)).length;
+  const chip=(k,v,l,on,nb)=>'<button class="pp'+(nb===0?' zero':'')+(k==='race'||k==='cadre'?' f-'+v:'')+'" data-act="fm" data-v="'+k+':'+v+'" aria-pressed="'+on+'">'+esc(l)+(nb===undefined?'':' <i>'+nb+'</i>')+'</button>';
+  const actifs=[].concat(...FM_FAM.map(f=>f.L().filter(([v])=>FM[f.k].has(v)).map(([v,l])=>'<button class="pp actif" data-act="fm" data-v="'+f.k+':'+v+'" aria-label="Enlever le filtre '+esc(l)+'">'+esc(l)+' ×</button>'))).join('');
+  let h='<div class="fm"><div class="fm-t"><button class="discret or" data-act="fm" data-v="ouv" aria-expanded="'+FM.ouv+'">'+(FM.ouv?'Fermer les filtres':'Filtrer et trier'+(n?' ('+n+')':''))+'</button><span>'+(n?vus+' sur '+pl(L.length,'joueur'):pl(L.length,'joueur'))+'</span>'+(n?'<button class="lien" data-act="fm" data-v="vider">Tout effacer</button>':'')+'</div>';
+  if(!FM.ouv)return h+(actifs?'<div class="pastilles-peuple">'+actifs+'</div>':'')+'</div>';
+  FM_FAM.forEach(f=>{const base=L.filter(p=>passeFiltres(p,f.k));h+='<div class="fm-l" role="group" aria-label="'+f.nom+'"><b>'+f.nom+'</b><div class="pastilles-peuple">'+f.L().map(([v,l])=>chip(f.k,v,l,FM[f.k].has(v),base.filter(p=>f.de(p,v)).length)).join('')+'</div></div>'});
+  return h+'<div class="fm-l" role="group" aria-label="Trier"><b>Trier</b><div class="pastilles-peuple">'+FM_TRIS.map(([v,l])=>chip('tri',v,l,FM.tri===v)).join('')+'</div></div></div>'}
+function listeFiltree(L,ligne,moi){const F=L.filter(p=>passeFiltres(p)),note=p=>notePoste(p,p.vu||null);
+  if(!F.length)return'<div class="panneau">Aucun joueur ne correspond en ce moment. <button class="lien" data-act="fm" data-v="vider">Tout effacer</button></div>';
+  if(FM.tri==='poste')return groupesPoste(F,ligne,moi);
+  return F.slice().sort(FM.tri==='note'?(a,b)=>note(b)-note(a):FM.tri==='prix'?(a,b)=>fmPrix(a)-fmPrix(b):(a,b)=>(a.age||25)-(b.age||25)).map(ligne).join('')}
 /* LABO : le marché en liste compacte (une ligne par joueur) ; toucher une ligne déplie sa carte complète */
 let marcheOuvert=null;
 function vueCompacte(){try{return localStorage.getItem('wb-marche-det')!=='1'}catch(e){return true}}
@@ -133,9 +154,9 @@ function flecheCompare(p,vu){const moi=moiT();if(!moi)return'';const v=notePoste
 let venteOuv=null,venteListe=false;
 function blocVendreMarche(moi){if(typeof valeurVente!=='function'||!moi)return'';const EL=!!S.enLigue;
   const J=moi.joueurs.filter(p=>!p.mort&&!p.pret&&!p.temp&&!p.krom&&!p.nouveau),enV=J.filter(p=>p.enVente);
-  let h='<div class="panneau vendre-m"><div class="vendre-tete"><div><b>Vendre un joueur</b><p class="note">'+(enV.length?enV.length+' en vente : '+enV.map(p=>esc(p.nom)+' ('+p.enVente.prix+' po)').join(', ')+'.':EL?'Votre joueur part aux enchères du marché commun ; vous touchez le prix moins 10 %.':'Un club de l\'ordinateur l\'achète à votre prix ; commission 10 %.')+'</p></div>'
+  let h='<div class="panneau vendre-m"><div class="vendre-tete"><div>'+(enV.length?'<p class="note">'+enV.length+' en vente : '+enV.map(p=>esc(p.nom)+' ('+p.enVente.prix+' po)').join(', ')+'.</p>':'')+'</div>'
     +'<button class="discret or" data-act="venteListe" aria-expanded="'+venteListe+'">'+(venteListe?'Fermer':'Vendre un de mes joueurs')+'</button></div>';
-  if(venteListe){h+='<p class="note" style="margin:8px 0 4px">Touchez le joueur à vendre : vous réglerez son prix sur sa fiche.</p><div class="vendre-liste">'
+  if(venteListe){h+='<p class="note" style="margin:8px 0 4px">Touchez le joueur à vendre : vous réglerez son prix sur sa fiche. '+(EL?'Il part aux enchères du marché commun, et vous touchez le prix moins 10 %.':'Un club de l\'ordinateur l\'achète à votre prix, moins 10 %.')+'</p><div class="vendre-liste">'
       +J.slice().sort((a,b)=>valeurVente(b)-valeurVente(a)).map(p=>{const e=p.enVente?null:venteImpossible(S,moi,p);
         return'<button class="vendre-l'+(e?' non':'')+'" data-act="venteChoix" data-id="'+p.id+'"><span><b>'+esc(p.nom)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+notePoste(p)+' · '+p.age+' ans</small></span><span class="vendre-px">'+(p.enVente?'en vente '+p.enVente.prix+' po':e?'pas vendable':'≈ '+valeurVente(p)+' po')+'</span></button>'}).join('')+'</div>'}
   return h+'</div>'}
@@ -152,12 +173,6 @@ function blocVente(p,moi){/* 22/12 (Juju) : le bouton est toujours là, un ami n
 function legLigne(p){if(!p||!p.leg)return'';const P=(typeof POUVOIRS!=='undefined'&&p.pv&&POUVOIRS[p.pv])?pvVu(p.pv,p):null;return'<span class="lm-leg"'+(P?aide(P.nom+' : '+P.desc):'')+'>✦ Légende'+(P?' · '+esc(P.nom):'')+'</span>'}
 function ligneMarche(p){const prix=prixMarche(S,p),v=p.vu||p;
   return'<button class="ligne-marche'+(p.leg||p.espece?' leg':'')+'" data-act="ouvrirMarche" data-id="'+p.id+'"><span class="lm-img '+cad(p,p.vu)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><span class="lm-c"><b>'+(p.leg?'✦ ':'')+esc(p.nom)+'</b>'+cranes(p.id)+'<small>'+p.poste+' · '+nomPeuple(p)+(notesDetaillees()||(p.age||25)>=30?' · '+ageCourt(p):'')+(p.coeur?' · coup de cœur':'')+(p.rumeur?' · <span style="color:var(--or)">la rumeur disait vrai</span>':'')+'</small>'+legLigne(p)+flecheCompare(p,p.vu)+'</span><span class="lm-n"><b>'+notePoste(p,v)+'</b><small>poste</small></span><span class="lm-p">'+(prix?prix+' po':'Gratuit')+'</span></button>'}
-function filtresMarche(){
-  const sel=(v,cur,L)=>'<select data-act="filtreSel" data-v="'+v+'">'+L.map(([k,l])=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
-  return'<div class="filtres trois"><label>Poste '+sel('poste',filtre,[['tous','Tous']].concat(POSTE_IDS.map(x=>[x,POSTES[x].pl])))+'</label>'
-    +'<label>Peuple '+sel('race',filtreR,[['tous','Tous']].concat(RACE_IDS.map(r=>[r,RACES[r].pl])))+'</label>'
-    +'<label>Cadre '+sel('cadre',filtreC,FILTRE_CADRE)+'</label></div>';
-}
 /* LABO : les conseils de Barnabus. Trois conseils avant la première journée de chaque saison (onglet Match), et, en mode simple,
    une bulle d'aide en haut de chaque onglet. Calculés à partir de l'état du club, sans rien changer au jeu. */
 function conseilsBarnabus(){const moi=moiT(),{tit}=onzeDe(moi),C=[],pr=p=>esc(String(p.nom).split(' ')[0]);
@@ -249,7 +264,7 @@ function blocChine(moi){if(S.multi||S.enLigue||!ouvert('coups'))return'';const g
   let h='<section class="bloc"><h2>Mission du chineur <small>un joueur sur mesure</small></h2><div class="panneau chine">';
   if(!chineDispo(S,moi))return h+'<p class="note" style="margin:0">Embauchez un chineur (onglet Club) : il pourra partir chercher pour vous un joueur précis, au niveau de votre équipe.</p></div></section>';
   if(c&&c.trouves){h+='<p style="margin:0 0 8px">'+esc(moi.staff.chin.nom)+' est rentré avec deux candidats '+(c.race?esc(RACES[c.race].pl.toLowerCase())+' ':'')+'au poste de '+c.poste.toLowerCase()+'. Ses notes sont sûres : il les a vus jouer.</p><div class="effectif">'
-      +c.trouves.map(p=>'<div class="carte">'+vignette(p,'#c9a227')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><div style="font-size:13px;color:var(--creme-sourde)">'+p.poste+' '+esc(nomPeuple(p).toLowerCase())+' · note '+notePoste(p)+' · FOR '+p.f+' · VIT '+p.v+' · ADR '+p.t+'</div><div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+ageCourt(p)+'</div></div>'
+      +c.trouves.map(p=>'<div class="carte">'+vignette(p,'#c9a227')+'<div style="min-width:0"><button class="nom" data-act="fiche" data-id="'+p.id+'">'+esc(p.nom)+'</button><div style="font-size:13px;color:var(--creme-sourde)">'+p.poste+' '+esc(nomPeuple(p).toLowerCase())+' · note '+notePoste(p)+' · FOR '+p.f+' · VIT '+p.v+' · ADR '+p.t+'</div><div style="font-size:13px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+ageCourt(p)+'</div></div>'
         +'<div class="achat"><div class="prix-po num">'+prixChine(p)+' po</div><button class="discret or" data-act="chine-signer" data-id="'+p.id+'"'+(moi.or<prixChine(p)||!peutRecruter(S,moi,p)?' disabled':'')+'>Signer</button></div></div>').join('')
       +'</div><p class="note">Vous ne pouvez en signer qu\'un. <button class="lien" data-act="chine-renoncer">Renoncer aux deux</button></p>';
     return h+'</div></section>'}
@@ -267,12 +282,7 @@ function blocRival(p,T){const moi=moiT(),e=achatRivalPossible(S,moi,T,p),prix=pr
     +(e?'<p class="note alerte" style="margin:0">'+esc(e)+'</p>':'<button class="discret or" data-act="rival-acheter" data-id="'+p.id+'"'+(moi.or<prix?' disabled':'')+'>Acheter pour '+prix+' po</button>')+'</div>'}
 /* LABO (15/12) : le marché tient en une ligne d'en-tête : ce qui manque, un « ? » pour le détail, la mission du chineur repliée */
 let chineOuv=false,marcheOng='merc'; /* 25/12 : la porte ouverte de « Recruter » en solo : merc (le mercato), chin (le chineur), esp (les espoirs) */
-/* LABO (15/12, Juju) : le marché rangé par poste (le poste qui manque en premier) et filtré par peuple d'un toucher */
-function pastillesPeuple(L){const ord=r=>{const i=RACE_IDS.indexOf(r);return i<0?99:i};const rs=[...new Set(L.map(p=>p.race))].sort((a,b)=>ord(a)-ord(b));
-  if(filtreR!=='tous'&&!rs.includes(filtreR))filtreR='tous';filtre='tous';
-  const cad=FILTRE_CADRE.find(c=>c[0]===filtreC);
-  return'<div class="pastilles-peuple" role="group" aria-label="Filtrer par peuple">'+[['tous','Tous']].concat(rs.map(r=>[r,(RACES[r]||{pl:r}).pl])).map(([k,l])=>'<button class="pp" data-act="filtreR" data-v="'+k+'" aria-pressed="'+(filtreR===k)+'">'+esc(l)+'</button>').join('')+'</div>'
-    +'<details class="regles plus-filtres"'+(filtreC!=='tous'?' open':'')+'><summary>Filtrer par cadre'+(filtreC!=='tous'&&cad?' : '+cad[1]:'')+'</summary><select data-act="filtreSel" data-v="cadre" aria-label="Cadre minimum">'+FILTRE_CADRE.map(([k,l])=>'<option value="'+k+'"'+(filtreC===k?' selected':'')+'>'+l+'</option>').join('')+'</select></details>'}
+/* LABO (15/12, Juju) : le marché rangé par poste (le poste qui manque en premier) */
 function groupesPoste(L,ligne,moi){let manque=[];try{manque=postesManquants(moi)||[]}catch(e){}
   const postes=[...new Set(L.map(p=>p.poste))].sort((a,b)=>(manque.includes(b)-manque.includes(a))||POSTE_IDS.indexOf(a)-POSTE_IDS.indexOf(b));
   return postes.map(po=>{const G=L.filter(p=>p.poste===po).sort((a,b)=>notePoste(b,b.vu||null)-notePoste(a,a.vu||null));
@@ -295,26 +305,10 @@ function vueMarcheEssai(){if(!notionVue('marche'))return'<section class="bloc">'
       :'<b>Entre deux mercatos</b> : seulement les trouvailles de votre chineur. Le grand mercato ouvre '+((S.jour||0)<mi?'après la journée '+mi:'à l\'intersaison')+'. On garde ses joueurs et on s\'y attache !')+'</div>'}
   h+='<section class="bloc"><h2>Agents libres</h2><div class="marche-tete"><span>'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b>':'Tous les postes sont couverts')+' '+qm(info)+'</span>'
     +'</div>'; /* 25/12 : la mission du chineur a sa porte (« Le chineur ») */
-  h+=pastillesPeuple(S.marche);
-  const liste=S.marche.filter(passeFiltres);
-  h+='<div class="effectif">'+(liste.length?groupesPoste(liste,p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p),moi):'<div class="panneau">Personne ne correspond à ces filtres cette semaine.</div>')+'</div></section>';
+  h+=panneauFiltres(S.marche);
+  h+='<div class="effectif">'+listeFiltree(S.marche,p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p),moi)+'</div></section>';
   return h}
-function vueMarche(){
-  return vueMarcheEssai();
-  const moi=moiT();let h=boutonTiroir()+bulleSimple('marche');
-  if(S.phase==='inter')h+=vueEchanges();
-  h+=blocChine(moi);
-  const manque=postesManquants(moi);const n=niv(moi,'chin');
-  h+='<section class="bloc"><h2>Agents libres <small>renouvelés à chaque journée</small></h2>';
-  h+='<div class="panneau" style="margin-bottom:10px"><p style="margin:0;font-size:14.5px">'+(manque.length?'Il vous manque : <b>'+manque.map(x=>x.toLowerCase()).join(', ')+'</b> (repère : 3 cogneurs, 2 coureurs, 1 passeur).':'Votre effectif couvre tous les postes.')+'</p>'
-    +((' '+qm((n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+'). Embauchez-en un dans l\'onglet Club.'))))+'</div>';
-  h+=filtresMarche();
-  const liste=S.marche.filter(passeFiltres);
-  const compact=vueCompacte();h+='<div class="seg vue-marche" style="margin:8px 0"><button data-act="vueMarche" data-v="1" aria-pressed="'+compact+'">Liste compacte</button><button data-act="vueMarche" data-v="0" aria-pressed="'+!compact+'">Cartes détaillées</button></div>';
-  h+='<div class="effectif">'+(liste.length?liste.map(p=>compact&&marcheOuvert!==p.id?ligneMarche(p):carteMarche(p)).join(''):'<div class="panneau">Personne ne correspond à ces filtres cette semaine. Élargissez la recherche, ou revenez après la prochaine journée.</div>')+'</div>';
-  h+='<p class="note">'+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge. Les jeunes du pays restent possibles.':effectifPlein(moi)?'Effectif complet ('+MAX_EFFECTIF+' joueurs) : renvoyez quelqu\'un avant de recruter.':'Une recrue arrive tout de suite : elle participe à l\'entraînement et peut jouer dès le prochain match. Ses notes réelles se révèlent à la signature.')+'</p></section>';
-  return h;
-}
+function vueMarche(){return vueMarcheEssai()}
 /* LABO 10/10 (t7) : trois repères par joueur, comme ailleurs (note au poste, forme, état) ; le détail est sur la fiche (toucher le nom) */
 function reperes3(p){const e=etatJ(p),f=Math.round(p.forme);
   return'<span class="rep3"><span'+aide(AIDE.poste)+'>poste <b>'+notePoste(p)+'</b></span><span'+aide(AIDE.Forme)+'>forme <b class="'+(f>=65?'b':f>=55?'m':'f')+'">'+f+'</b></span><span class="et '+e.c+'"'+aide(e.t)+'>'+e.s+'</span></span>'}

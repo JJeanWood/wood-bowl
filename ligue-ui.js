@@ -13,6 +13,9 @@ const LG={etat:'debut',erreur:null,uid:null,code:null,ligues:null,ecran:'accueil
   ordres:null,gaz:null,gazettes:[],statutOrdres:'',envoi:null,dernierEnvoi:'',ecoute:false,
   cs:{club:'',po:'10',motif:''},suivi:null,
   hap:{club:'',k:'don',po:'30',titre:'',texte:'',nom:'',sexe:'m',race:'humain',poste:'Coureur',f:'60',v:'60',t:'60',sp:'30',prime:'0'}};
+/* 28/12 (audit, prise en main) : LE LIEN D'INVITATION (…/?ligue=CODE) ouvre directement la création de son club, code déjà rempli */
+const lienInvit=c=>location.origin+location.pathname+'?ligue='+encodeURIComponent(c);
+try{const c=(new URLSearchParams(location.search).get('ligue')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(c){LG.form.code=c;LG.invite=c;LG.ecran='rejoindre';ecran='multi'}}catch(e){}
 window.LG=LG;window.ligueRecharger=s=>recharger(s); /* 18/12 : pour les tests d'écrans */
 
 /* ---------- Accès au serveur ---------- */
@@ -262,7 +265,7 @@ function vueCreer(){
     +'<p class="note">Vous recevrez un code d\'invitation à donner à vos amis (6 à 10 clubs ; l\'ordinateur complète les places vides). Rythme de départ : draft de 48 h, puis matchs les lundi, mercredi et vendredi à 21 h. Tout se règle ensuite.</p></section>';
 }
 function vueRejoindre(){
-  return'<section class="ecran-menu accueil">'+retour('Rejoindre une ligue','accueil')+champ('code','Code donné par votre ami',LG.form.code,12,'ABCDEF')+choixClub()
+  return'<section class="ecran-menu accueil">'+retour('Rejoindre une ligue','accueil')+(LG.invite?'<div class="panneau lg-bandeau"><b>Un ami vous invite dans sa ligue.</b> Donnez un nom à votre club, choisissez votre peuple, et c\'est parti.</div>':'')+(LG.invite&&LG.form.code===LG.invite?'':champ('code','Code donné par votre ami',LG.form.code,12,'ABCDEF'))+choixClub()
     +'<button class="gros" data-l="rejoindre"'+(LG.occupe?' disabled':'')+'>Rejoindre</button></section>';
 }
 
@@ -294,8 +297,8 @@ function vueLigueOuverte(){
 }
 function vueAttente(){
   const L=LG.L,n=LG.clubs.length;
-  return'<div class="panneau lg-invite"><span class="t">Code d\'invitation</span><p class="lg-code grand">'+esc(L.code)+'</p><button class="discret or" data-l="copier" data-v="'+esc(L.code)+'">Copier le code</button>'
-    +'<p class="note">Donnez ce code à vos amis. Dans Wood Bowl : écran titre, « Multijoueur », puis « Rejoindre une ligue avec un code ».</p></div>'
+  return'<div class="panneau lg-invite"><span class="t">Code d\'invitation</span><p class="lg-code grand">'+esc(L.code)+'</p><button class="gros" data-l="inviter" data-v="'+esc(L.code)+'">Inviter un ami</button><button class="discret" data-l="copier" data-v="'+esc(L.code)+'">Copier le code</button>'
+    +'<p class="note">Le lien d\'invitation ouvre directement la création du club. Avec le code seul, dans Wood Bowl : écran titre, « Multijoueur », puis « Rejoindre une ligue avec un code ».</p></div>'
     +'<div class="panneau"><b>'+pl(n,'club inscrit','clubs inscrits')+'</b><p class="note">'+(n<6?'À moins de 6, l\'ordinateur complète jusqu\'à 6 clubs.':n%2?'Nombre impair : l\'ordinateur prendra une place pour que tout le monde joue à chaque journée.':'Le compte est bon : aucun club de l\'ordinateur.')+' Maximum : 10 clubs.</p>'
     +'<p class="note">'+(estAdjoint()?'Quand tout le monde est là, lancez '+((L.reglages||{}).depart==='vestiaire'?'la ligue':'la draft')+' depuis l\'onglet « Commissaire ».':'Le commissaire lancera '+((L.reglages||{}).depart==='vestiaire'?'la ligue':'la draft')+' quand tout le monde sera inscrit.')+'</p></div>'
     +blocChoixVest()
@@ -393,8 +396,8 @@ function carteEnchere(p,moi){
   return'<div class="carte lg-carte'+(mise!==undefined?' misee':'')+(p.leg?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Légende de passage au marché ✦</div>':'')+(p.vente?'<div class="bandeau-vente">Mis'+(p.sexe==='f'?'e':'')+' en vente par '+esc(p.vente.moi?'vous':p.vente.clubNom)+' · prix de départ '+p.vente.prix+' po</div>':'')+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span>'+(p.brume?'<span class="puce"'+aide(CADRES_SPE.brume.desc)+'>Pierre de brume</span>':'')+(p.rumeur?'<span class="puce" style="color:var(--or)">la rumeur disait vrai</span>':'')+'</div>'
     +(()=>{try{return S&&S.enLigue&&typeof flecheCompare==='function'?flecheCompare(q,vu):''}catch(e){return''}})()
-    +(vu&&!p.leg?jaugesJoueur(q,vu,b):jaugesJoueur(q))+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu&&!p.leg?vu.m:marge(p)))+(b?' (estimé)':'')+' · environ '+salaire(q)+' po par match</div></div>'
-    +'<div class="achat"><div style="font-size:12px;color:var(--creme-sourde);text-align:center">mise minimale</div><div class="prix-po num">'+min+' po</div>'+(LG.repere&&LG.repere[p.id]?'<div class="lg-repere"'+aide('Repère du conseiller : ce que ce joueur pourrait coûter si tout le monde dépense son budget de draft selon la valeur des joueurs. Ce n\'est qu\'une estimation.')+'>repère ~'+LG.repere[p.id]+' po</div>':'')
+    +(vu&&!p.leg?jaugesJoueur(q,vu,b):jaugesJoueur(q))+'<div style="font-size:13px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu&&!p.leg?vu.m:marge(p)))+(b?' (estimé)':'')+' · environ '+salaire(q)+' po par match</div></div>'
+    +'<div class="achat"><div style="font-size:13px;color:var(--creme-sourde);text-align:center">mise minimale</div><div class="prix-po num">'+min+' po</div>'+(LG.repere&&LG.repere[p.id]?'<div class="lg-repere"'+aide('Repère du conseiller : ce que ce joueur pourrait coûter si tout le monde dépense son budget de draft selon la valeur des joueurs. Ce n\'est qu\'une estimation.')+'>repère ~'+LG.repere[p.id]+' po</div>':'')
     +(p.vente&&p.vente.moi?'<p class="note" style="margin:4px 0">Votre joueur : vous ne pouvez pas miser sur lui. Au dépouillement, s\'il a une mise valable, vous touchez le prix moins 10 % de commission.</p><button class="discret" data-l="venteRetirer" data-id="'+p.id+'">Retirer de la vente</button></div></div>':'')
     +'<input type="number" inputmode="numeric" class="lg-mise" data-mise="'+p.id+'" min="'+min+'" max="'+(moi?moi.or:999)+'" value="'+val+'" placeholder="'+min+'" aria-label="Votre mise pour '+esc(p.nom)+'">'
     +'<button class="discret or" data-l="miser" data-id="'+p.id+'">'+(mise!==undefined?'Modifier':'Miser')+'</button>'+(mise!==undefined?'<button class="discret" data-l="retirer" data-id="'+p.id+'">Retirer</button>':'')+'</div></div>';
@@ -454,13 +457,13 @@ function carteOffre(p,moi){const vu=p.vu||null,b=vu&&!p.leg&&!p.foire?kk(moi,'ch
   /* LABO (07/12) : une légende qui frappe à votre porte, à vous seul */
   return'<div class="carte lg-carte'+(p.leg?' leg':'')+'">'+(p.leg?'<div class="bandeau-leg">✦ Une légende frappe à votre porte, rien que pour vous ✦</div>':'')+vignette(q,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span></div>'
-    +(vu?jaugesJoueur(q,vu,b):jaugesJoueur(q))+(p.fourchette&&!p.leg&&!p.foire?'<div class="chine-fourchette"'+aide('Votre chineur estime sa note au poste dans cette fourchette. Plus il est bon, plus elle est étroite. Il lui arrive de se tromper : une bonne affaire de temps en temps… et parfois un flop.')+'>Estimation du chineur : <b>'+(p.fourchette[0]===p.fourchette[1]?p.fourchette[0]:p.fourchette[0]+' à '+p.fourchette[1])+'</b> au poste</div>':'')+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu?vu.m:0))+(b?' (estimé)':'')+' · environ '+(p.leg?Math.round(salaire(q)*1.5):salaire(q))+' po par match</div></div>'
-    +(p.annonce?'':'')+'<div class="achat">'+(p.foire?'<div class="puce" style="margin-bottom:4px">Grande foire de la relève</div>':p.annonce?'<div class="puce" style="margin-bottom:4px">Réponse à votre annonce</div>':'')+'<div style="font-size:12px;color:var(--creme-sourde);text-align:center">prix</div><div class="prix-po num">'+p.prixP+' po</div><button class="discret or" data-l="prive" data-id="'+p.id+'"'+(peut&&!LG.occupe?'':' disabled')+'>Acheter</button>'+(plein&&!attP?'<div style="font-size:11px;color:var(--creme-sourde);text-align:center">ira en attente</div>':'')+'</div></div>'}
+    +(vu?jaugesJoueur(q,vu,b):jaugesJoueur(q))+(p.fourchette&&!p.leg&&!p.foire?'<div class="chine-fourchette"'+aide('Votre chineur estime sa note au poste dans cette fourchette. Plus il est bon, plus elle est étroite. Il lui arrive de se tromper : une bonne affaire de temps en temps… et parfois un flop.')+'>Estimation du chineur : <b>'+(p.fourchette[0]===p.fourchette[1]?p.fourchette[0]:p.fourchette[0]+' à '+p.fourchette[1])+'</b> au poste</div>':'')+'<div style="font-size:13px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(vu?vu.m:0))+(b?' (estimé)':'')+' · environ '+(p.leg?Math.round(salaire(q)*1.5):salaire(q))+' po par match</div></div>'
+    +(p.annonce?'':'')+'<div class="achat">'+(p.foire?'<div class="puce" style="margin-bottom:4px">Grande foire de la relève</div>':p.annonce?'<div class="puce" style="margin-bottom:4px">Réponse à votre annonce</div>':'')+'<div style="font-size:13px;color:var(--creme-sourde);text-align:center">prix</div><div class="prix-po num">'+p.prixP+' po</div><button class="discret or" data-l="prive" data-id="'+p.id+'"'+(peut&&!LG.occupe?'':' disabled')+'>Acheter</button>'+(plein&&!attP?'<div style="font-size:13px;color:var(--creme-sourde);text-align:center">ira en attente</div>':'')+'</div></div>'}
 /* un joueur déjà dans votre club, vu pendant la draft (notes exactes, sans mise) */
 function carteMienne(p){
   return'<div class="carte lg-carte mien">'+vignette(p,'#7a6650')+'<div style="min-width:0"><span class="lg-nom">'+esc(p.nom)+'</span>'
     +'<div class="puces"><span class="puce">'+p.poste+'</span><span class="puce">'+RACES[p.race].nom+'</span>'+(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait]?'<span class="puce"'+aide(TRAITS[p.trait].desc)+'>'+TRAITS[p.trait].nom+'</span>':'')+'<span class="puce">'+p.age+' ans</span>'+(p.brume?'<span class="puce"'+aide(CADRES_SPE.brume.desc)+'>Pierre de brume</span>':'')+'</div>'
-    +jaugesJoueur(p)+'<div style="font-size:12.5px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+(p.sal||salaire(p))+' po par match'+(function(){const v=((LG.L.etat.draft||{}).ventes||[]).find(x=>x.id===p.id);return v?' · acheté '+v.prix+' po au tour '+v.tour:''})()+'</div></div></div>';
+    +jaugesJoueur(p)+'<div style="font-size:13px;color:var(--creme-sourde);margin-top:3px">Potentiel '+etoiles(etoilesPot(marge(p)))+' · '+(p.sal||salaire(p))+' po par match'+(function(){const v=((LG.L.etat.draft||{}).ventes||[]).find(x=>x.id===p.id);return v?' · acheté '+v.prix+' po au tour '+v.tour:''})()+'</div></div></div>';
 }
 /* 21/12 (Juju) : un joueur déjà à moi pendant la draft, en une ligne ; la carte complète au toucher (fiche) */
 function ligneMienne(p){const v=((LG.L.etat.draft||{}).ventes||[]).find(x=>x.id===p.id);
@@ -573,13 +576,9 @@ function vueMercato(){
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mises secrètes : le plus offrant paie la 2e offre + 1 po '+(typeof qm==='function'?qm('Comme à la draft. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.'):'')+'</p>':'')+'</div>';
   if(typeof blocVendreMarche==='function'&&window.LigueSolo&&S&&S.enLigue)h+=blocVendreMarche(moiT());
-  h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div><b>Échanger avec un ami</b>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
+  h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
   if(ouvert)h+='<p class="note lg-ench-t">Touchez une ligne pour voir le joueur et miser.</p>';
-  if(ouvert&&typeof pastillesPeuple==='function'){h+=pastillesPeuple(lot);const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
-  else if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
-  if(ouvert&&typeof groupesPoste==='function')h+='<div class="effectif lg-vivier">'+groupesPoste(lot.filter(p=>passeFiltres(p)),p=>lgCarteOuLigne(p,moi,'ench'),moi)+'</div>'; /* LABO (15/12) : rangé par poste */
-  else if(ouvert)h+='<div class="effectif lg-vivier">'+lot.filter(p=>typeof passeFiltres!=='function'||passeFiltres(p)).slice().sort((a,b)=>(b.plancher||0)-(a.plancher||0)).map(p=>lgCarteOuLigne(p,moi,'ench')).join('')+'</div>';
-
+  if(ouvert)h+=panneauFiltres(lot)+'<div class="effectif lg-vivier">'+listeFiltree(lot,p=>lgCarteOuLigne(p,moi,'ench'),moi)+'</div>'; /* 28/12 : les mêmes filtres qu'en solo */
   const M=E.mercato;
   if(M&&(M.ventes.length||M.jeunes.length))h+='<div class="panneau" style="margin-top:12px"><b>Dernier mercato</b><p class="note" style="margin-top:4px">'+M.ventes.map(v=>esc(v.nom)+' ('+POSTES[v.poste].court+') → '+esc(v.clubNom)+' pour '+v.prix+' po'+(v.second?' <small>(devant '+esc(v.second.clubNom)+')</small>':'')).concat(M.jeunes.map(j=>esc(j.nom)+' rejoint '+esc((E.teams[j.club]||{}).court||'')+' (centre de formation)')).join('<br>')+'</p></div>';
   else if(!ouvert)h+='<div class="panneau">Aucune recrue au dernier mercato.</div>';
@@ -759,9 +758,13 @@ window.LigueSolo={
   signaler(sig){geste({k:'signal',ecran:sig.ecran,mot:sig.mot},(r,ok)=>{if(ok)informer('Merci','Le commissaire saura que cet écran n\'est pas clair.')})},
   /* 18/12 (ergonomie, étape 3) : les avis de la ligue, lus aussi dans la boîte aux lettres du club (sans ceux qui renvoient au club lui-même) */
   avis(){try{return avisLigue().filter(a=>!/^(evt|vest|sponsor|g\d)/.test(a.k))}catch(e){return[]}},
-  bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
-    return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Mes ligues</button><span>'
-      +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
+  /* 28/12 (audit) : une seule ligne, toujours en haut : le retour, et LA chose à faire maintenant (ou « rien à faire » et l'heure) */
+  bandeau(){const L=LG.L,h=(L.etat.horaires)||{},moi=monEquipe(),pause=L.phase==='pause';let n=0;try{n=courrierCompte()}catch(e){}
+    const court=x=>quand(x).replace(/ \(.*\)$/,'').replace(/ (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/,'');
+    const quandDit=L.phase==='inter'?'reprise '+court(h.reprise):L.etape==='mercato'?'mercato jusqu\'à '+court(h.mercato):'match '+court(h.match);
+    let fait=false;try{fait=!validOuvertCli()||!!(moi&&moi.gest&&moi.gest.valide===cleEtape())}catch(e){fait=true}
+    const dit=pause?'<span>Ligue en pause</span>':n?'<button class="lg-faire" data-act="boite"><b>À faire :</b> '+pl(n,'réponse')+' à donner ›</button>':fait?'<span>Rien à faire, '+quandDit+'</span>':'<span><b>À faire :</b> valider, '+quandDit+'</span>';
+    return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Ligues</button>'+dit+'</div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
     if((typeof LG.accueil==='number'))html+=accueilHTML();
@@ -798,6 +801,7 @@ window.LigueSolo={
       case'delaisser':geste({k:'delaisser',id:v});return true;
       case'sponsor':geste({k:'sponsor',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'prime':{const x=(window.S&&S.teams||[]).map(T=>T.joueurs.find(p=>p.id===id)).find(Boolean);demander('Mettre sa tête à prix ?',(x?esc(x.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>geste({k:'prime',cible:id,montant:+v},(r,ok)=>{if(ok)Son.jouer('piece')}));return true}
+      case'prestige':geste({k:'prestige',o:v,nom:prestNom(),id:prestJ},(r,ok)=>{if(ok){prestFait(v)}});return true;
       case'stade':geste({k:'stade',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'embaucher':{const go=()=>geste({k:'embaucher',role:v,i:id},(r,ok)=>{if(ok)Son.jouer('piece')});const c=(S.candidats&&S.candidats[v]||[])[id],moiL=S.teams[0],cur=moiL&&moiL.staff&&moiL.staff[v]; /* 21/12 (Juju) : confirmer, et prévenir qu'on REMPLACE l'actuel (il part, la prime est perdue) */
         if(c&&typeof demander==='function'){demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' <b>Il remplace '+esc(cur.nom)+'</b>, qui part sans indemnité : vous n\'aurez toujours qu\'un seul '+ROLES[v].nom.toLowerCase()+'.':''),(cur?'Remplacer':'Embaucher')+' pour '+c.prime+' po',go);rendre()}else go();return true}
@@ -1118,13 +1122,14 @@ document.addEventListener('click',ev=>{
     case'pushOff':desactiverPush();return;
     case'pushType':typePush(v);return;
     case'pushEssai':essaiPush();return;
+    case'inviter':{const u=lienInvit(v),t='Rejoins ma ligue Wood Bowl : crée ton club ici.';if(navigator.share)navigator.share({title:'Wood Bowl',text:t,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+u).then(()=>{informer('Copié','Le lien d\'invitation est dans le presse-papiers : collez-le dans un message à votre ami.');redessiner()},()=>{});return}
     case'copier':if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{informer('Copié','Le code est dans le presse-papiers.');redessiner()},()=>{});return;
     case'ouvrir':ouvrir(v);return;
     case'formDec':f.decouverte=!!b.checked;return;
     case'creer':if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
       faire({action:'creer',nom:f.nomLigue,pseudo:f.pseudo,club:clubSaisi(),reglages:f.decouverte?{decouverte:true}:undefined},async r=>{LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'rejoindre':if(!f.code.trim()){informer('Il manque le code','Demandez le code d\'invitation à votre ami.');break}if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
-      faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
+      faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';if(LG.invite){LG.invite=null;try{history.replaceState(history.state,'',location.pathname)}catch(e){}}LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'ramener':if(!LG.code)break;empreinte(LG.code).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.ailleurs=false;LG.ligues=await API.ligues(LG.uid);informer('Clubs ramenés','Vos clubs sont de nouveau sur cet appareil. Pensez à réactiver les notifications ici si vous les voulez.')}));return
     case'retrouver':{const c=nettoyerCode(f.codeSecret);if(c.split('-').length<4){informer('Code incomplet','Le code secret compte quatre mots, par exemple : gourdin-orque-biere-lune.');break}
       empreinte(c).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.code=c;try{localStorage.setItem(CLE_CODE,c)}catch(e){}f.codeSecret='';LG.ligues=await API.ligues(LG.uid);informer('Clubs retrouvés','Vos clubs sont maintenant sur cet appareil. Pour rejouer sur l\'autre, ouvrez-y la ligue : un bouton « Ramener mes clubs ici » les y renverra.')}));return}

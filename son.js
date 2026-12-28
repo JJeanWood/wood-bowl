@@ -82,7 +82,7 @@ const Son=(()=>{
   function ambiance(lieu){
     if(!ctx)return;const nom=cible(lieu);
     const liste=nom.startsWith('seul:')?[nom.slice(5)]:PISTES[nom];
-    if(!liste||nom===piste)return;piste=nom;
+    if(!liste||nom===piste)return;piste=nom;if(part){couperPart(0,.8);part=null}
     clearTimeout(relais);
     /* si le morceau en cours fait partie de la nouvelle liste, on ne coupe rien : il continue */
     if(lecteur&&lecteur.s&&liste.includes(lecteur.nom)){
@@ -103,8 +103,27 @@ const Son=(()=>{
         relais=setTimeout(suite,MORCEAUX[n]*2000)};
       relais=setTimeout(suite,MORCEAUX[choix]*2000)}
     /* on précharge les autres morceaux discrètement */
-    Object.keys(MORCEAUX).forEach((k,i)=>setTimeout(()=>charger(k),1500+i*900));
+    ['match1',...Object.keys(MORCEAUX)].forEach((k,i)=>setTimeout(()=>charger(k),1500+i*900));
   }
+  /* ---------- 28/12 (Juju) : LA MUSIQUE DU MATCH, faite pour la durée de CE match ----------
+     « La Mêlée » est rangée en morceaux dans mus/match1.mp3 (début en secondes, nombre de mesures) : I l'entrée, A le thème, P la poursuite, B le second thème, T tous ensemble, X deux mesures de tambours,
+     F la dernière charge (F2 : la courte), E le coup final, C la cymbale d'un but. Le jeu dit combien de mesures dure le match (dirPlan, jeu-rendu.js) : on les pose bout à bout, le coup final tombe au sifflet.
+     Composition et rendu : labo10/match_anime/musique/. */
+  const PM={I:[0.25,2],A1:[6.0333,4],A2:[15.15,4],P1:[24.2667,4],P2:[33.3833,4],B1:[42.5,4],B2:[51.6167,4],T1:[60.7333,4],X:[69.85,2],F:[75.6333,4],F2:[84.75,2],E:[90.5333,1],C:[94.65,1]},MESURE=240/144;let part=null;
+  function blocsMatch(N,debut){const r=N-(debut?2:0),court=r<4,k=Math.floor((r-(court?2:4))/4),x=(r-(court?2:4))%4>=2;
+    const plein=k=>k>7?['A1','A2','P1','P2',...plein(k-4)]:[[],['A1'],['A1','P1'],['A1','P2','T1'],['A1','A2','P2','T1'],['A1','A2','P1','P2','T1'],['A1','A2','B1','P1','P2','T1'],['A1','A2','B1','B2','P1','P2','T1']][k];
+    const L=debut?plein(k):plein(Math.max(k,7)).slice(-k||99);if(!debut&&!k)L.length=0;if(x)L.splice(L[L.length-1]==='T1'?L.length-1:L.length,0,'X');return[...(debut?['I']:[]),...L,court?'F2':'F']}
+  function poser(nom,t){const b=tampons.match1,[o,n]=PM[nom],d=n*MESURE+(nom==='E'?2.15:2.15),ct=ctx.currentTime,ret=Math.max(0,ct+.01-t);if(ret>=d-.1)return;
+    const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.connect(g);g.connect(mus);if(ret>.02){g.gain.setValueAtTime(0,ct);g.gain.linearRampToValueAtTime(1,ct+.12)}s.start(t+ret,o+ret,d-ret);part.n.push({s,g,t,nom})}
+  /* tout ce qui joue s'éteint à l'instant t ; ce qui devait commencer après ne commence pas */
+  function couperPart(t,f){const ct=ctx.currentTime;t=Math.max(t,ct);part.n.forEach(n=>{try{if(n.t>=t-.02&&n.t>ct)n.s.stop();else{n.g.gain.cancelScheduledValues(ct);n.g.gain.setValueAtTime(1,t);n.g.gain.linearRampToValueAtTime(0,t+f);n.s.stop(t+f+.05)}}catch(e){}});part.n=[]}
+  const versCtx=ms=>ctx.currentTime+(ms-performance.now())/1000-Math.min(.25,ctx.outputLatency||ctx.baseLatency||0);
+  function jouerPart(){const p=part;if(!p||!tampons.match1)return;if(p.n.length)couperPart(p.coupe?versCtx(p.t0):0,.1);let t=versCtx(p.t0);blocsMatch(p.N,p.debut).forEach(b=>{poser(b,t);t+=PM[b][1]*MESURE});poser('E',t);p.buts.forEach(b=>poser('C',versCtx(b)))}
+  /* t0 : le début (heure de l'écran, en ms) ; N : nombre de mesures ; debut : avec l'entrée des équipes ; buts : les heures des buts */
+  function partition(t0,N,debut,buts){if(!ctx||MORCEAUX[reg.mode2])return;clearTimeout(relais);if(lecteur&&lecteur.s)arreter(lecteur,.5);lecteur=null;piste='match';
+    const n=part?part.n:[];part={t0,N,debut,buts,n,coupe:!debut};const p=part;if(tampons.match1)jouerPart();else charger('match1').then(()=>{if(part===p)jouerPart()})}
+  function finPartition(){if(!part||!tampons.match1)return;const ct=ctx.currentTime;if(part.n.some(n=>n.nom==='E'&&Math.abs(n.t-ct)<.35))return;couperPart(0,.05);poser('E',ct+.01)}
+  function butPartition(){if(!part||!tampons.match1)return;const ct=ctx.currentTime;if(!part.n.some(n=>n.nom==='C'&&Math.abs(n.t-ct)<.35))poser('C',ct+.01)}
   /* le bruit des boutons, au choix dans les réglages */
   const CLICS={
     /* le « pip » net et brillant des curseurs de menu des vieux jeux de rôle */
@@ -132,12 +151,14 @@ const Son=(()=>{
     journal(t){souffle(t,.08,.5,sfx,'lowpass',500,1);souffle(t+.03,.35,.25,sfx,'highpass',3000,.7,{att:.05})},
     fanfare(t){[62,66,69,74].forEach((m,i)=>[-8,8].forEach(d=>osc('sawtooth',hz(m),t+i*.14,i===3?.9:.18,.09,sfx,{det:d,lp:2400,att:.02,verb:1})));osc('sine',60,t+.42,.6,.4,sfx,{vers:40})},
     triste(t){[65,64,62].forEach((m,i)=>osc('sawtooth',hz(m-12),t+i*.4,.38,.13,sfx,{lp:800,vib:5,vibA:4,verb:1}));osc('sawtooth',hz(49),t+1.2,1.2,.16,sfx,{lp:700,vib:5,vibA:8,verb:1})},
+    /* 28/12 : la bagarre dans le nuage : trois ou quatre coups sourds, un « toc », jamais deux fois pareil */
+    bagarre(t){for(let i=0;i<4;i++){const u=t+i*.12+Math.random()*.05;osc('sine',150+Math.random()*60,u,.11,.34,sfx,{vers:60});souffle(u,.05,.2,sfx,'bandpass',500+Math.random()*900,1.2)}osc('triangle',500+Math.random()*300,t+.3,.09,.16,sfx,{vers:300});souffle(t,.5,.07,sfx,'bandpass',1800,.6,{att:.1,vers:700})},
     porte(t){osc('sine',70,t,.35,.9,sfx,{vers:38,versDur:.25});souffle(t,.18,.6,sfx,'lowpass',380,1);souffle(t+.02,.5,.18,sfx,'bandpass',900,.8,{att:.05,verb:1});osc('triangle',190,t+.05,.12,.15,sfx,{vers:120})},
     tambour(t){for(let i=0;i<12;i++)souffle(t+i*.055,.07,.12+i*.03,sfx,'lowpass',420,1);osc('sine',85,t+.68,.7,.7,sfx,{vers:40,versDur:.3,verb:1})}
   };
   /* Quand on quitte l'appli (autre appli, écran d'accueil, écran verrouillé, onglet caché), tout le son se tait.
      Il reprend au retour ; si le téléphone l'exige, au premier toucher. */
-  function veille(){if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})}
+  function veille(){if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().then(()=>{if(part&&part.n.length){part.coupe=false;jouerPart()}}).catch(()=>{})}
   document.addEventListener('visibilitychange',veille);
   addEventListener('pagehide',()=>{if(ctx)ctx.suspend().catch(()=>{})});
   addEventListener('pageshow',veille);
@@ -146,6 +167,7 @@ const Son=(()=>{
     toucher(){ if(init())reprendre() },
     jouer(nom){ if(!ctx||!reg.sons||!SFX[nom])return; try{SFX[nom](ctx.currentTime+.01)}catch(e){} },
     ambiance(nom){ if(!ctx)return; ambiance(nom) },
+    partition(...a){ try{partition(...a)}catch(e){} }, finPartition(){ try{finPartition()}catch(e){} }, butPartition(){ try{butPartition()}catch(e){} }, blocsMatch, MESURE, enPartition:()=>part&&part.n.map(n=>[n.nom,n.t]),
     NOMS_M,
     morceau:()=>lecteur&&lecteur.nom,
     changerMode(m,lieu){ reg.mode2=m;sauver();piste=null;if(ctx)ambiance(lieu) },
