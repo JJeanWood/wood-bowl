@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg, erreurs = await ouvrir_page(b, port, ligue=True)
         await entrer_ligue(pg, 2)
-        await pg.evaluate("""async()=>{const id=LG.L.id;const x=await __db.etat(id);const S=x.etat;courant(S);S.fini=true;passerIntersaison(S);S.srv.phase='inter';S.srv.etape=null;S.srv.echeance=Date.now()+9e8;S.encheres={tour:'inter-'+S.saison};S.marche=[Object.assign(nouveauJoueur(S,'nain',0,{poste:'Cogneur'}),{vuPar:{},plancher:10})];
+        await pg.evaluate("""async()=>{const id=LG.L.id;const x=await __db.etat(id);const S=x.etat;courant(S);while(S.teams[0].joueurs.length<10){const j=nouveauJoueur(S,'humain',10,{poste:'Coureur'});delete j.nouveau;S.teams[0].joueurs.push(j)}S.fini=true;passerIntersaison(S);S.srv.phase='inter';S.srv.etape=null;S.srv.echeance=Date.now()+9e8;S.encheres={tour:'inter-'+S.saison};S.marche=[Object.assign(nouveauJoueur(S,'nain',0,{poste:'Cogneur'}),{vuPar:{},plancher:10})];
           await __db.sauverEtat(id,S,x.rev);await __Jeu.publier(__db,id,S);LG.touche=0;LG.signature='';await ligueRecharger(true)}""")
         # 1) par le marché
         await pg.evaluate("vue='marche';rendre()"); await pg.wait_for_timeout(400)

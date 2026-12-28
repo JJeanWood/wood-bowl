@@ -171,6 +171,7 @@ function rendre(){
   const ae=document.activeElement,foc=estSaisie(ae)&&ae.closest('#app')?{k:cleSaisie(ae),a:ae.selectionStart,b:ae.selectionEnd}:null;
   const v0=DEFIL.voulu;
   try{rendre0()}catch(e){console.error(e);signalerPanne(e,'affichage')}
+  try{emoIcones($app)}catch(e){} /* 28/12 : les icônes dessinées remplacent les émojis AVANT de rouvrir les volets (leur clé est leur texte) */
   try{if(VOLETS.size){clesVolets().forEach((k,d)=>{if(VOLETS.has(k)&&d.open!==VOLETS.get(k))d.open=VOLETS.get(k)})}}catch(e){}
   try{if(SAISIES.size)document.querySelectorAll('#app input,#app textarea').forEach(i=>{const k=cleSaisie(i),m=k&&SAISIES.get(k);if(!m)return;if(i.defaultValue!==m.base){SAISIES.delete(k);return}if(i.value!==m.v)i.value=m.v})}catch(e){}
   try{if(foc&&foc.k){const n=[...document.querySelectorAll('#app input,#app textarea')].find(i=>cleSaisie(i)===foc.k);if(n&&document.activeElement!==n){n.focus({preventScroll:true});try{n.setSelectionRange(foc.a,foc.b)}catch(e){}}}}catch(e){}
