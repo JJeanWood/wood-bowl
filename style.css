@@ -3950,6 +3950,7 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .m-rap.sans .note{margin:6px 0}.m-rap .ligne-boutons{margin:6px 0 2px}
 .m-papier .m-rap{padding:6px 0;margin:0;border-top:1px solid var(--trait)}
 .tr-ecran.serre .tr-verdict:not(.fl-dit){top:calc(46% + 24px)}
+.tr-ecran.serre .tr-verdict.fl-dit{top:calc(46% + 21px);padding:1px 8px}
 
 /* ================= 27/12 : LA JOURNÉE BLANCHE (un club au repos un jour de coupe) et la coupe dans le calendrier ================= */
 .jb{gap:8px}
