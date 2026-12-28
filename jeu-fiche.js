@@ -142,7 +142,7 @@ function vueTitre(){
   const r=L.find(x=>x.id===der)||L[0];
   const C=r&&r.cartes&&r.cartes.length===3?r.cartes:null;
   const cartes=C?C.map((x,i)=>'<div class="carte-titre c'+i+' '+(x[2]||'')+'"><img alt="" src="'+img(x[0],x[1])+'"><span>'+esc(x[3])+'<small>'+esc((x[4]||'').toLowerCase())+'</small></span></div>').join('')
-    :['orque_s3','nain_v1','elfe_fs1'].map((k,i)=>'<img class="carte-fond c'+i+'" alt="" src="img/'+k+'.jpg">').join('');
+    :'';
   return'<section class="titre-ecran"><div class="titre-fond" style="background-image:url(img/sig/'+TITRE_FOND+'.jpg)"></div><div class="torche g"></div><div class="torche d"></div><div class="eventail'+(C?' vrai':'')+'" aria-hidden="true">'+cartes+'</div>'+logo('grand')
     +'<p class="accroche">'+TITRE_ACC+'</p>'
     +'<div class="menu">'
@@ -205,7 +205,7 @@ function themeChoisi(){let k='stade';try{k=localStorage.getItem('woodbowl-theme'
 /* 24/12 (Juju) : dans une ligue, le commissaire peut imposer une apparence (themeLigue, ligue-ui.js) ; elle passe devant le choix personnel, sans l'effacer */
 function themeImpose(){try{return typeof themeLigue==='function'?themeLigue()||'':''}catch(e){return''}}
 function themeActuel(){return themeImpose()||themeChoisi()}
-function poserTheme(){const k=themeActuel(),c=document.documentElement.classList,v=k==='stade'?null:'theme-'+k,la=[...c].filter(x=>x.startsWith('theme-'));if(la.length===(v?1:0)&&(!v||la[0]===v))return;la.forEach(x=>c.remove(x));if(v)c.add(v)}
+function poserTheme(){const k=themeActuel(),c=document.documentElement.classList,v=k==='stade'?null:'theme-'+k,la=[...c].filter(x=>x.startsWith('theme-'));if(la.length===(v?1:0)&&(!v||la[0]===v))return;la.forEach(x=>c.remove(x));if(v)c.add(v);if(typeof policesTheme==='function')policesTheme()}
 function noteThemeImpose(){const k=themeImpose();if(!k)return'';const t=THEMES.find(x=>x[0]===k);return'<p class="note theme-impose">Le commissaire impose l\'apparence « '+esc(t?t[1]:k)+' » à toute la ligue pour l\'instant. Votre choix ci-dessous est gardé : il reviendra tout seul.</p>'}
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}poserTheme()}
 if(typeof document!=='undefined')document.documentElement.classList.add('ui2'); /* crochet des styles de l'interface du 15/12 (tailles de boutons, onglet Match) */

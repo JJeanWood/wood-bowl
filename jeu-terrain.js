@@ -514,15 +514,23 @@ document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||!d.actif||!do
   clearInterval(elDefil);elDefil=v?setInterval(()=>{if(!atDrag){clearInterval(elDefil);return}window.scrollBy(0,v)},16):null},{passive:true});
 document.addEventListener('pointerup',()=>clearInterval(elDefil));document.addEventListener('pointercancel',()=>clearInterval(elDefil));
 function elAjuster(){const e=document.querySelector('.el-b'),b=document.querySelector('.barre-jouer'),A=document.querySelector('.lignes'),app=document.getElementById('app');if(A&&app)app.style.setProperty('--at-pb',(b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+10:80)+(e?e.offsetHeight:0)+'px'); /* les boutons du bas passent au-dessus de « Jouer » */if(e&&b)e.style.bottom=Math.max(70,Math.round(window.innerHeight-b.getBoundingClientRect().top)+4)+'px'}
+/* 28/12, 20h : mes réglages à la main ne se perdent plus : en passant à « Barnabus range tout » ou « Tous au repos », ils sont gardés sur cet appareil, et un bouton les reprend.
+   (Sans y toucher, un réglage à la main vaut déjà d'une semaine à l'autre.) */
+const entrCle=()=>'wb-entr-memo:'+(S&&S.enLigue&&typeof LG!=='undefined'?LG.id:partieId);
+function entrMemoriser(moi){const o={};moi.joueurs.forEach(p=>{if(!p.mort&&!p.temp)o[p.id]=p.entr||'repos'});try{localStorage.setItem(entrCle(),JSON.stringify(o))}catch(e){}}
+function entrMemo(){try{return JSON.parse(localStorage.getItem(entrCle())||'null')}catch(e){return null}}
+/* la dernière séance : qui a gagné quoi */
+function entrBilan(moi){const L=moi.joueurs.filter(p=>!p.mort&&!p.temp&&p.gain&&p.gain.n>0).sort((a,b)=>b.gain.n-a.gain.n);if(!L.length)return'';
+  return'<p class="el-r"><b>Dernière séance</b> '+L.map(p=>'<span>'+trPrenom(p)+' <i class="q-'+p.gain.k+'">+'+p.gain.n+' '+({f:'force',v:'vitesse',t:'adresse',sp:'spé'})[p.gain.k]+'</i></span>').join(' ')+'</p>'}
 function ongletLignes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
   const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
   const lieu=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k||(ou[p.id]==='prot'&&pr&&pr.k===k)),cib=ps&&!atBloque(ps)&&psOu!==k;
     return'<div class="at el at-'+k+(cib?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+'"><p class="el-t"><b>'+nom+'</b><small>'+quoi+'</small>'+(P.length?'':'<em class="el-v">personne</em>')+'<span class="at-ici" data-ici="'+k+'">'+(cib?(k==='repos'?(ici[k]||'').replace(/ : forme (\d+), puis (\d+) au match/,' : $1 → $2'):ici[k]||''):'')+'</span></p>'+P.map(p=>elLigne(moi,p,k,pr&&pr.p===p)).join('')+'</div>'};
   const las=L.filter(p=>!atBloque(p)&&p.forme<55).length;const div=m==='libre'||m==='prog'?L.filter(p=>!atBloque(p)&&ou[p.id]!=='prot'&&entrConseille(p)!==ou[p.id]).length:0;
   return'<section class="ateliers lignes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="el-a" aria-live="polite">'+(ps&&atBloque(ps)?atSoins(ps):(las?'<b class="f">'+pl(las,'joueur fatigué','joueurs fatigués')+'</b>. ':'')+'Touchez ou glissez un portrait pour l\'envoyer ailleurs.'+(div?' <b class="o">★</b> l\'avis de Barnabus.':''))+'</p>'
-    +'<div class="el-h" aria-hidden="true"><span></span><span></span><span>Forme</span><span>For</span><span>Vit</span><span>Adr</span><span>Spé</span><span>Gain</span></div>'
+    +entrBilan(moi)+'<div class="el-h" aria-hidden="true"><span></span><span></span><span>Forme</span><span>For</span><span>Vit</span><span>Adr</span><span>Spé</span><span>Gain</span></div>'
     +ATELIERS.concat([['repos','La taverne','Repos']]).map(lieu).join('')
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrProtChoix">'+(pr?'Protégé : '+trPrenom(pr.p):'Choisir un protégé')+'</button></div>'+(ps?elBarre(moi,ps,psOu):'')+'</section>'}
+    +'<div class="at-bas">'+(m!=='libre'&&entrMemo()?'<button data-act="entrRepris">Reprendre mes réglages</button>':'')+'<button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrProtChoix">'+(pr?'Protégé : '+trPrenom(pr.p):'Choisir un protégé')+'</button></div>'+(ps?elBarre(moi,ps,psOu):'')+'</section>'}
 /* ce que le joueur pris trouverait dans chaque lieu, cette semaine */
 function atIci(moi,p){const o={};if(atBloque(p))return o;const pre=trPrenom(p),cons=entrConseille(p);
   AT_Q.forEach(k=>{const g=atGain(moi,p,k,false);o[k]=pre+' ici : '+Math.round(p[k]||0)+(g?', '+g.t:'')+(cons===k?' · conseillé':'')});

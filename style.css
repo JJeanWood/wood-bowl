@@ -4151,3 +4151,27 @@ i.f-v::after{content:"V"}i.f-n::after{content:"N"}i.f-d::after{content:"D";color
 .titre-ecran .accroche,.titre-ecran>.note,.titre-ecran .pied{color:#f6ecd2;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7)}
 /* 28/12 : l'album ne laisse plus voir la page derrière lui */
 .fiche.carnet.album{background-color:var(--planche)!important}
+
+/* 28/12, 20h : le mercato replié par poste ; « facultatif » en haut de la ligue ; « Mon équipe » dans les boutons de l'intersaison */
+.gp{border:1px solid var(--trait);border-radius:10px;margin:0 0 8px;background:var(--planche-haut)}
+.gp>summary.gp-t{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:50px;margin:0;padding:0 12px;font-size:16px}
+.gp>summary::-webkit-details-marker{display:none}
+.gp>summary::before{content:"";flex:0 0 auto;width:8px;height:8px;border-right:3px solid var(--or);border-bottom:3px solid var(--or);transform:rotate(-45deg);transition:transform .15s}
+.gp[open]>summary::before{transform:rotate(45deg)}
+.gp .gp-r{margin-left:auto;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0;color:var(--creme-sourde);white-space:nowrap}
+.gp .gp-n{padding:2px 8px;border-radius:10px;background:var(--or);color:var(--sur-or);font-size:13px;text-transform:none;letter-spacing:0}
+.gp>.effectif{padding:0 8px 8px}
+.lg .effectif>.gp{grid-column:1/-1}
+.lg-faire.lg-fac{border-color:var(--trait);background:var(--planche-haut);color:var(--creme);display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+.lg-fac small{font:500 13px var(--texte);color:var(--creme-sourde)}
+.ie-nav .ie-eq{flex:0 1 auto;padding:0 12px}
+
+/* 28/12, 20h : la dernière séance d'entraînement, en une ligne qui se lit d'un coup d'œil */
+.el-r{display:flex;gap:4px 12px;overflow-x:auto;white-space:nowrap;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--planche-haut);font-size:14px;scrollbar-width:none}
+.el-r::-webkit-scrollbar{display:none}.el-r i{font-style:normal;font-weight:800;color:var(--or)}
+
+.patiente{opacity:.7;animation:patiente .9s ease-in-out infinite alternate}@keyframes patiente{to{opacity:1}}
+/* 28/12, 20h : trois polices dans le club (Bowlby One : nom du club et caisse ; Barlow Condensed : titres et boutons ; Alegreya Sans : textes) ; Alegreya et Pirata One restent au journal */
+.cr-ligne,.cr-ligne .cr-t,.cr-ouvrir{font-family:var(--texte)}
+html:not([class*="theme-"]) .fiche>h2,html:not([class*="theme-"]) .fiche.album>h2{font-family:var(--etroit);font-weight:800;font-size:26px;letter-spacing:.01em}
+.ie-nav button{white-space:nowrap}

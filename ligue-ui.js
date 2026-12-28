@@ -558,6 +558,10 @@ function vueEchangesAmis(moi){const E=LG.L.etat,P=mesEch(),T=E.teams||[];LG.ech=
     +'<label class="lg-mini large">Po (positif : vous payez ; négatif : il paie)<input type="number" data-ech="po" min="-500" max="500" step="5" value="'+(f.po||0)+'"></label>'
     +'<div class="actions"><button class="or" data-l="echEnvoyer"'+(LG.occupe||!(f.donne.length||f.recoit.length)?' disabled':'')+'>Proposer l\'échange</button></div></div>';
   return h}
+/* 28/12 : les offres du chineur déjà regardées (par ligue, sur cet appareil) */
+const cleOffres=()=>'wb-offres-vues:'+LG.id;
+function offresPasVues(L){let v=[];try{v=JSON.parse(localStorage.getItem(cleOffres())||'[]')}catch(e){}return L.filter(p=>!v.includes(p.id)).length}
+function noterOffresVues(L){try{localStorage.setItem(cleOffres(),JSON.stringify(L.map(p=>p.id)))}catch(e){}}
 function vueMercato(){
   const L=LG.L,E=L.etat,moi=monEquipe();if(!moi)return'';
   const lot=(LG.vue&&LG.vue.marche)||[],ouvert=!!(E.encheres&&E.encheres.tour)&&lot.length>0;
@@ -567,7 +571,7 @@ function vueMercato(){
   /* 25/12 (simplification, Juju) : trois portes seulement : Le mercato (marché commun, grand mercato, ventes, échanges entre amis), Le chineur (offres privées, foire de la relève comprise), Les espoirs (draft d'intersaison) */
   const porte=LG.mercOng==='prive'?'prive':LG.mercOng==='esp'?'esp':'ench',eE=typeof espoirsEtat==='function'&&S&&S.enLigue?espoirsEtat():null;
   let h='<div class="sous lg-merc portes" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(porte==='ench')+'">Le mercato'+(nEch?' <i>'+nEch+'</i>':'')+'</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(porte==='prive')+'">Le chineur'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button><button role="tab" data-l="mercOng" data-v="esp" aria-selected="'+(porte==='esp')+'">Les espoirs'+(eE&&!eE.n&&!eE.passe?' <i>!</i>':'')+'</button></div>';
-  if(porte==='prive')return h+vueOffres(moi,priv);
+  if(porte==='prive'){noterOffresVues(priv);return h+vueOffres(moi,priv)}
   if(porte==='esp')return h+(typeof porteEspoirs==='function'&&S&&S.enLigue?porteEspoirs():'<div class="panneau">La draft des espoirs a lieu à chaque intersaison.</div>');
   if(LG.mercOng==='ech')return h+'<p class="note" style="margin:0 0 8px"><button class="lien" data-l="mercOng" data-v="ench">‹ Le mercato</button></p>'+vueEchangesAmis(moi);
   if(ouvert&&grandCli())h+='<div class="panneau lg-grand"><b>Le grand mercato de mi-saison</b><p class="note" style="margin-top:4px">La seule grande fenêtre de la saison : beaucoup de joueurs aux enchères, les joueurs mis en vente par les clubs, et le bon moment pour les <button class="lien" data-l="mercOng" data-v="ech">échanges entre amis</button>. Ensuite, le marché commun ferme jusqu\'à l\'intersaison.</p></div>';
@@ -763,7 +767,10 @@ window.LigueSolo={
     const court=x=>quand(x).replace(/ \(.*\)$/,'').replace(/ (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/,'');
     const quandDit=L.phase==='inter'?'reprise '+court(h.reprise):L.etape==='mercato'?'mercato jusqu\'à '+court(h.mercato):'match '+court(h.match);
     let fait=false;try{fait=!validOuvertCli()||!!(moi&&moi.gest&&moi.gest.valide===cleEtape())}catch(e){fait=true}
-    const dit=pause?'<span>Ligue en pause</span>':n?'<button class="lg-faire" data-act="boite"><b>À faire :</b> '+pl(n,'réponse')+' à donner ›</button>':fait?'<span>Rien à faire, '+quandDit+'</span>':'<span><b>À faire :</b> valider, '+quandDit+'</span>';
+    /* 28/12, 20h : « Rien à faire » mentait quand le chineur avait des offres : une chose facultative se dit comme telle, et seulement tant qu'elle n'a pas été vue */
+    let fac=null;if(!n&&fait&&!pause)try{const g=(moi&&moi.gest)||{},P=offresPasVues(g.marcheP||[]);const ech=mesEch().filter(e=>e.vers===moi.id).length;
+      fac=ech?{l:'versPorte',v:'ech',t:pl(ech,'échange proposé','échanges proposés')+' ›'}:P?{l:'versPorte',v:'prive',t:pl(P,'offre du chineur','offres du chineur')+' à voir ›'}:null}catch(e){}
+    const dit=pause?'<span>Ligue en pause</span>':n?'<button class="lg-faire" data-act="boite"><b>À faire :</b> '+pl(n,'réponse')+' à donner ›</button>':fait?(fac?'<button class="lg-faire lg-fac" data-l="'+fac.l+'" data-v="'+fac.v+'"><b>'+fac.t+'</b><small>facultatif · '+quandDit+'</small></button>':'<span>Rien à faire, '+quandDit+'</span>'):'<span><b>À faire :</b> valider, '+quandDit+'</span>';
     return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Ligues</button>'+dit+'</div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
@@ -1163,6 +1170,7 @@ document.addEventListener('click',ev=>{
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;LG.lgOuvert=null;break;
+    case'versPorte':LG.mercOng=v;LG.lgOuvert=null;fiche=null;courrierVu=false;entrerClub('marche');window.scrollTo(0,0);break; /* 28/12 */
     case'echDonne':case'echRecoit':{const f=LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0},k=a==='echDonne'?'donne':'recoit';if(f[k].includes(id))f[k]=f[k].filter(x=>x!==id);else if(f[k].length<3)f[k].push(id);break}
     case'echEnvoyer':{const f=LG.ech;if(!f)break;geste({k:'echPropose',vers:f.vers,donne:f.donne,recoit:f.recoit,po:f.po},(r,ok)=>{if(ok){LG.ech={vers:f.vers,donne:[],recoit:[],po:0};Son.jouer('carte');informer('Échange',esc(r.msg||'Proposition envoyée.'))}});break}
     case'echRep':{const e=mesEch().find(x=>x.id===b.dataset.id);if(!e)break;
