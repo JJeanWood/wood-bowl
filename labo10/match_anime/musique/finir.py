@@ -6,4 +6,5 @@ for nom,d in json.load(open(D+'/durees.json')).items():
     if nom=='C': b*=.75
     out+=[np.zeros((round(AV*SR),2),np.float32),b]; P[nom]=[round(t+AV,4),round(d*144/240)]; t+=(round(AV*SR)+L)/SR
 x=np.concatenate(out); x*=.8/np.abs(x).max(); x.tofile(D+'/x.f32'); json.dump(P,open(D+'/places.json','w')); print(json.dumps(P),round(t,1),'s')
-subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar','44100','-ac','2','-i',D+'/x.f32','-af','highpass=f=35,acompressor=threshold=-16dB:ratio=2.5:attack=8:release=120,volume=%s'%(sys.argv[2] if len(sys.argv)>2 else '2.4dB'),'-ar','44100','-b:a','112k',D+'/match1.mp3'],check=True)
+gain=sys.argv[2] if len(sys.argv)>2 else '5dB'
+subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar','44100','-ac','2','-i',D+'/x.f32','-af','highpass=f=32,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=.9:g=1.5,treble=g=1.5:f=9000,acompressor=threshold=-20dB:ratio=2.2:attack=14:release=160:knee=6,volume=%s,alimiter=limit=.82:attack=3:release=60:level=0:latency=1'%gain,'-ar','44100','-b:a','160k',D+'/match1.mp3'],check=True)

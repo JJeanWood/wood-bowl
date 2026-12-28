@@ -16,10 +16,11 @@ PO=["D5:.5 D5:.5 F5:.5 D5:.5 A4:.5 D5:.5 F5:.5 A5:.5","G5:.5 F5:.5 E5:.5 D5:.5 C
 PO_R=["r:4","r:4","D4:.5 r:.5 D4:.5 r:.5 A4:1 F4:1","E4:.5 r:.5 E4:.5 r:.5 A3:1 r:1","r:4","r:4","D4:.5 E4:.5 F4:.5 G4:.5 A4:1 A4:1","A4:.5 A4:.5 A4:1 A4:1 r:1"]
 PO_CH=['Dm','C','Dm','A','Dm','Bb','Dm','A']
 class Song:
-    def __init__(s,bpm): s.bpm,s.ev,s.prog,s.rnd=bpm,{}, {},random.Random(7)
+    def __init__(s,bpm): s.bpm,s.ev,s.prog,s.rnd=bpm,{}, {},random.Random(7); s.brut=[]
     def inst(s,ch,p,vol=100,pan=64): s.prog[ch]=(p,vol,pan)
     def note(s,ch,p,t,d,v,hum=True):
         if p is None: return
+        s.brut.append([ch,p,t,d,v])
         j=s.rnd.uniform(-.01,.01) if hum else 0; v=max(1,min(127,int(v+(s.rnd.randint(-6,6) if hum else 0)))); a=max(0,int((t+j)*TPB)); b=max(a+10,int((t+d)*TPB))
         s.ev.setdefault(ch,[]).extend([(a,1,mido.Message('note_on',channel=ch,note=p,velocity=v)),(b,0,mido.Message('note_off',channel=ch,note=p,velocity=0))])
     def melody(s,ch,bars,b0,v,tr=0,leg=.92,stacc=False,doubles=False):
@@ -97,6 +98,7 @@ def E():   # le coup final (ré sans tierce : va avec la fanfare comme avec l'ai
 def C():   # but : cymbale et gros tambour, sans note (se pose sur n'importe quel accord)
     s=base(); s.note(9,CR,0,2,112,False); s.note(9,57,0,2,92,False); s.note(2,n('D2'),0,1,122,False); s.note(9,KICK,0,.5,122,False); return s,1
 SEG={'I':I,'A1':lambda:A(0),'A2':lambda:A(1),'P1':lambda:P(0),'P2':lambda:P(1),'B1':lambda:B(0),'B2':lambda:B(1),'T1':T,'X':X,'F':F,'F2':lambda:F(True),'E':E,'C':C}
-D=sys.argv[1]; os.makedirs(D,exist_ok=True); d={}
-for nom,f in SEG.items(): s,b=f(); d[nom]=s.save(D+'/'+nom+'.mid',b)
+D=sys.argv[1]; os.makedirs(D,exist_ok=True); d={}; notes={}
+for nom,f in SEG.items(): s,b=f(); d[nom]=s.save(D+'/'+nom+'.mid',b); notes[nom]=sorted(s.brut,key=lambda n:(n[2],n[0],n[1]))
+json.dump(notes,open(D+'/notes.json','w'))   # lu par orchestre.py
 json.dump(d,open(D+'/durees.json','w')); print(d)
