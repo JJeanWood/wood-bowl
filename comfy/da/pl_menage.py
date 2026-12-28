@@ -8,7 +8,7 @@ except Exception:nom={}
 def src(n,v):
     if v=='d':return f'/tmp/ret/{n}.jpg'
     for t in ('f',''):
-        for l in ('mn10','mn9','mn8','mn7','mn1','mn2','mn3','mn4','mn5','mn6'):
+        for l in ('mn11','mn10','mn9','mn8','mn7','mn1','mn2','mn3','mn4','mn5','mn6'):
             p=U+f'wb_{l}_{n}{v}{t}_00001_.png'
             if os.path.exists(p):return p
 if __name__=='__main__':
