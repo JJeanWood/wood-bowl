@@ -367,6 +367,7 @@ function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:nu
     }
   direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0,feuille:dirFeuille(g),homme:g.homme||null,ballon:0,coul:dirCouleurs(dom?m[4]:m[1])};
   /* en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
+  Son.ambiance('match');dirNuage();
   if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');rendre();dirSuite(900)}else{Son.jouer('clic');rendre()}},1000)}
   else dirSuite(1100);
   return true}
@@ -381,33 +382,76 @@ const dirQui=(d,n)=>{if(!n)return null;for(const k of[0,1]){const p=d.feuille[k]
 /* ce qu'un temps fort montre : {g : le grand mot, p : le joueur en carte, cl} ; null = pas de carte, le joueur s'allume seulement */
 function dirMoment(d,x){if(!x)return null;const j=dirQui(d,x.j)||(x.but?d.feuille[x.nous?0:1].filter(p=>x.t.includes(p.nom)).pop():null),v=dirQui(d,x.v);
   if(x.but)return{g:x.nous?'BUT !':'But adverse',p:j,cl:x.nous?'but nous':'but eux'};
-  if(x.bl&&x.v)return{g:x.bl>1?'Drame':'Civière !',p:v,cl:(x.bl>1?'mort':'civ')+(x.vNous?' nous':'')};
+  if(x.bl&&x.v)return{g:x.bl>1?'Drame':'Civière !',p:v,q:j,cl:(x.bl>1?'mort':'civ')+(x.vNous?' nous':'')};
   if(x.k)return{g:x.k==='jaune'?'Carton jaune':'Carton rouge',p:j,cl:'carton '+(x.k==='jaune'?'jaune':'rouge')};
-  if(['garde','carapace','sauvetage','miracle'].includes(x.ek))return{g:x.ek==='miracle'?'Miracle !':x.ek==='sauvetage'?'Sauvé !':'Protégé !',p:j,cl:'garde'};
+  if(['garde','carapace','sauvetage','miracle'].includes(x.ek))return{g:x.ek==='miracle'?'Miracle !':x.ek==='sauvetage'?'Sauvé !':'Protégé !',p:j,q:v,cl:'garde'};
   return null}
-function dirDuree(x){if(!x)return 900;const n=(x.t||'').length,base=Math.max(1700,Math.min(4300,900+n*24))+(x.but?900:x.bl?700:x.k?300:0);return Math.round(base/(dirVite()?2.2:1))}
+function dirDuree(x){if(!x)return 900;const n=(x.t||'').length,base=Math.max(1700,Math.min(4300,900+n*24))+(x.but?900:x.bl?700:x.k?300:0);return Math.round(base/(dirVite()?2.2:1))-(dirCalme()?0:dirPause())}
+const dirCalme=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}},dirPause=deb=>Math.round((deb?1100:650)/(dirVite()?2.2:1));
 function dirSuite(ms){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);direct.tic=setTimeout(dirPas,ms)}
 function dirPas(){const d=direct;if(!d||d.fini)return;
-  if(d.i>=d.L.length){d.fini=true;Son.jouer('sifflet');const f=d.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
-  const x=d.L[d.i];d.i++;
+  if(d.i>=d.L.length){d.fini=true;Son.ambiance('gazette');Son.jouer('sifflet');const f=d.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
+  /* la mêlée : entre deux faits, tout le monde se jette dans le nuage ; le temps est pris sur celui du fait (le match ne dure pas plus longtemps) */
+  if(!d.mel&&!dirCalme()){d.mel=true;Son.jouer('bagarre');dirPeindre();dirSuite(dirPause(d.i===0));return}
+  d.mel=false;const x=d.L[d.i];d.i++;
   if(x.but){d.sc[x.nous?0:1]++;Son.jouer('foule');if(x.nous)vibrer([60,40,140])}else if(x.bl&&x.v){Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}else if(x.k)Son.jouer('sifflet');
   if(x.nous!==undefined)d.ballon=x.but?(x.nous?1:-1):(x.nous?1:-1)*(x.ek==='occasion'?.8:.35);
   dirPeindre();dirSuite(dirDuree(x))}
 /* on ne refait pas tout l'écran à chaque phrase : on bouge ce qui change (le ballon glisse, la carte entre) */
 function dirPeindre(){const d=direct,e=document.querySelector('.dir-scene');if(!e){rendre();return}const t=document.createElement('template');t.innerHTML=dirScene(d);const n=t.content.firstElementChild;
   ['.direct-score','.dir-carte-z','.dir-dit','.dir-commandes'].forEach(q=>{const a=e.querySelector(q),b=n.querySelector(q);if(a&&b)a.replaceWith(b)});
-  const b=e.querySelector('.dir-ballon'),b2=n.querySelector('.dir-ballon');if(b&&b2)b.style.cssText=b2.style.cssText;const P=e.querySelectorAll('.dir-j'),Q=n.querySelectorAll('.dir-j');P.forEach((p,i)=>{if(Q[i])p.className=Q[i].className});
+  const b=e.querySelector('.dir-ballon'),b2=n.querySelector('.dir-ballon');if(b&&b2)b.style.cssText=b2.style.cssText;const P=e.querySelectorAll('.dir-j'),Q=n.querySelectorAll('.dir-j');P.forEach((p,i)=>{if(Q[i]){p.className=Q[i].className;p.style.cssText=Q[i].style.cssText}});
+  {const N=e.querySelector('.dir-nuage'),N2=n.querySelector('.dir-nuage');if(N&&N2){N.className=N2.className;N.style.cssText=N2.style.cssText}}
   const T=e.querySelector('.direct-temps i'),T2=n.querySelector('.direct-temps i');if(T&&T2)T.style.width=T2.style.width}
 const DIR_PL=n=>{const av=Math.min(3,n),ar=Math.max(0,n-av),L=[];for(let i=0;i<av;i++)L.push([(i+.5)/av*100,0]);for(let i=0;i<ar;i++)L.push([(i+.5)/ar*100,1]);return L};
-function dirScene(d){const x=d.i?d.L[d.i-1]:null,M=dirMoment(d,x),pct=Math.round(100*d.i/Math.max(1,d.L.length)),nJ=x&&x.j,nV=x&&x.v;
-  const eq=(k)=>{const L=d.feuille[k].slice(0,6),P=DIR_PL(L.length);return L.map((p,i)=>{const y=k?(P[i][1]?11:31):(P[i][1]?89:69);const on=p.nom===nJ,vi=p.nom===nV,sorti=d.L.slice(0,d.i).some(z=>(z.bl&&z.v===p.nom)||(z.k&&z.k!=='jaune'&&z.j===p.nom));
-    return'<span class="dir-j'+(k?' eux':' nous')+(on?' on':'')+(vi?' vise':'')+(sorti?' sorti':'')+'" style="left:'+P[i][0]+'%;top:'+y+'%;--c:'+d.coul[k]+'"><img src="'+img(p.race,p.tete)+'" alt=""><b>'+esc(p.nom.split(' ')[0])+'</b></span>'}).join('')};
+function dirScene(d){const x=d.i&&!d.mel?d.L[d.i-1]:null,dit=d.i?d.L[d.i-1]:null,M=dirMoment(d,x),pct=Math.round(100*d.i/Math.max(1,d.L.length)),nJ=x&&x.j,nV=x&&x.v,parti=d.i>0||d.mel;
+  /* 28/12 (Juju) : la bagarre en nuage. Au coup d'envoi tous courent au milieu et disparaissent dans la fumée ; à chaque fait, ceux dont on parle en jaillissent ; les sortis attendent au bord. */
+  const ny=50-Math.max(-1,Math.min(1,d.ballon))*9,seuls=[nJ,nV].filter(Boolean);
+  const eq=(k)=>{const L=d.feuille[k],P=DIR_PL(Math.min(6,L.length));let ns=0;return L.map((p,i)=>{const on=p.nom===nJ,vi=p.nom===nV,sorti=d.L.slice(0,d.i).some(z=>(z.bl&&z.v===p.nom)||(z.k&&z.k!=='jaune'&&z.j===p.nom));
+    const rp=i>=6;let X=rp?50:P[i][0],y=rp?50:k?(P[i][1]?11:31):(P[i][1]?89:69),c=rp?' dans':''; /* les remplaçants restent cachés tant qu'on ne parle pas d'eux */
+    if(parti){if(sorti){X=9+15*ns++;y=k?7:95;c=' sorti'}else if(!M&&(on||vi)){X=seuls.length<2?50+(d.i%2?21:-21):on?26:74;y=ny+(k?-19:21);c=on?' on':' vise'}else{X=50;y=ny;c=' dans'}}
+    return'<span class="dir-j'+(k?' eux':' nous')+c+'" style="left:'+X+'%;top:'+y+'%;--c:'+d.coul[k]+'"><img src="'+img(p.race,p.tete)+'" alt=""><b>'+esc(p.nom.split(' ')[0])+'</b></span>'}).join('')};
   const by=50-d.ballon*(Math.abs(d.ballon)>=1?46:42),bx=50+((d.i*37)%50-25)*(Math.abs(d.ballon)>=1?.3:1);
   return'<div class="dir-scene"><div class="direct-score'+(x&&x.but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+d.sc[0]+' – '+d.sc[1]+'</span><b>'+esc(d.eux)+'</b></div><div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
-    +'<button class="dir-terrain" data-act="dirSuiv" aria-label="Le terrain. Toucher pour passer à la suite."><i class="dir-l"></i>'+eq(1)+eq(0)+'<span class="dir-ballon" style="left:'+bx+'%;top:'+by+'%"><svg viewBox="0 0 24 24" width="26" height="26"><ellipse cx="12" cy="12" rx="10.500" ry="6.500" fill="#9a4b22" stroke="#fff3d6" stroke-width="1.600" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.200 11.400l2.400 2.400M11.600 10l2.400 2.400" stroke="#fff3d6" stroke-width="1.600" fill="none"/></svg></span>'
-    +'<span class="dir-carte-z">'+(M?'<span class="dir-carte '+M.cl+'">'+(M.p?'<img src="'+img(M.p.race,M.p.tete)+'" alt="">':'')+'<strong>'+M.g+'</strong>'+(M.p?'<em>'+esc(M.p.nom)+'</em>':'')+'</span>':'')+'</span></button>'
-    +'<p class="dir-dit" aria-live="polite">'+(x?(x.m?'<span class="m">'+esc(x.m)+'</span> ':'')+esc(x.t):'Les deux équipes entrent sur le terrain.')+'</p>'
+    +'<button class="dir-terrain" data-act="dirSuiv" aria-label="Le terrain. Toucher pour passer à la suite."><i class="dir-l"></i><canvas class="dir-nuage'+(parti?' la':'')+(M?' fond':'')+'" style="top:'+ny+'%" width="720" height="720" aria-hidden="true"></canvas>'+eq(1)+eq(0)+'<span class="dir-ballon" style="left:'+(d.mel?50:bx)+'%;top:'+(d.mel?ny:by)+'%;opacity:'+(d.mel?0:1)+'"><svg viewBox="0 0 24 24" width="26" height="26"><ellipse cx="12" cy="12" rx="10.500" ry="6.500" fill="#9a4b22" stroke="#fff3d6" stroke-width="1.600" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.200 11.400l2.400 2.400M11.600 10l2.400 2.400" stroke="#fff3d6" stroke-width="1.600" fill="none"/></svg></span>'
+    +'<span class="dir-carte-z">'+(M?'<span class="dir-carte '+M.cl+'">'+(M.p?'<img src="'+img(M.p.race,M.p.tete)+'" alt="">':'')+'<strong>'+M.g+'</strong>'+(M.p?'<em>'+esc(M.p.nom)+'</em>':'')+(M.q&&M.p&&M.q.nom!==M.p.nom?'<span class="dir-duo"><img src="'+img(M.q.race,M.q.tete)+'" alt=""><b>'+esc(M.q.nom.split(' ')[0])+'</b></span>':'')+'</span>':'')+'</span></button>'
+    +'<p class="dir-dit" aria-live="polite">'+(dit?(dit.m?'<span class="m">'+esc(dit.m)+'</span> ':'')+esc(dit.t):'Les deux équipes entrent sur le terrain.')+'</p>'
     +'<div class="dir-commandes actions"><button class="discret" data-act="dirVite" aria-pressed="'+dirVite()+'">'+(dirVite()?'Vitesse rapide':'Vitesse normale')+'</button><button class="discret" data-act="finDirect">Aller au résultat</button></div></div>'}
+/* ----- le nuage de bagarre (dessin animé) : une toile redessinée douze fois par seconde, comme un vrai dessin animé. Boules de fumée à l'encre, poings, bottes, casques et têtes qui dépassent, « PAF ! ».
+   Rien ici ne touche au match : c'est du décor. Animations réduites : une seule image, fixe. ----- */
+const NU={f:0,t:0,m:[],mots:['PAF !','BONG !','AÏE !','CRAC !','TCHAC !','OUILLE !','BING !','SCHLAK !'],im:{}};
+function dirNuage(){NU.f=0;NU.m=[];NU.t=0;cancelAnimationFrame(NU.r);const pas=t=>{if(!direct||direct.fini)return;NU.r=requestAnimationFrame(pas);if(document.hidden||t-NU.t<83)return;NU.t=t;const c=document.querySelector('.dir-nuage.la');if(!c)return;if(dirCalme()&&c.dataset.vu)return;c.dataset.vu=1;NU.f++;try{nuDessin(c.getContext('2d'),direct)}catch(e){}};NU.r=requestAnimationFrame(pas)}
+function nuDessin(g,d){const f=NU.f,E='#1c1408',fort=d.mel||dirCalme(),h=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,720);g.setTransform(2,0,0,2,360,360);g.lineJoin=g.lineCap='round';
+  const R=116*Math.min(1,.45+f*.09)*(fort?1.06:1);
+  /* ce qui dépasse : chacun sort, reste un instant, rentre */
+  if(!NU.m.length||(NU.m.length<(fort?10:6)&&h(f,1)<(fort?.95:.6))){const a=h(f,2)*6.283,q=h(f,3);NU.m.push({a,n:0,v:fort?7+h(f,4)*5:10,k:q<.36?'tete':q<.6?'poing':q<.75?'botte':q<.86?'casque':'mot',s:Math.floor(h(f,5)*999)})}
+  NU.m=NU.m.filter(m=>m.n++<m.v);
+  const membre=m=>{const p=Math.sin(Math.PI*Math.min(1,(m.n+.3)/m.v)),r=R*(.72+.42*p),x=Math.cos(m.a)*r,y=Math.sin(m.a)*r;g.save();g.translate(x,y);g.lineWidth=3;g.strokeStyle=E;
+    if(m.k==='tete'){const L=d.feuille[m.s%2].slice(0,6).filter(z=>!d.L.slice(0,d.i).some(w=>w.bl&&w.v===z.nom)),z=L[m.s%Math.max(1,L.length)];if(z){const u=img(z.race,z.tete);let I=NU.im[u];if(!I){I=NU.im[u]=new Image();I.src=u}g.rotate((h(m.s,9)-.5)*.9+(m.n%2?.1:-.1));g.beginPath();g.arc(0,0,31,0,7);g.fillStyle='#333';g.fill();g.save();g.clip();if(I.complete&&I.naturalWidth)g.drawImage(I,-31,-31,62,62);g.restore();g.lineWidth=7;g.stroke();g.lineWidth=4;g.strokeStyle=d.coul[m.s%2];g.stroke()}}
+    else if(m.k!=='mot'){g.rotate(m.a+Math.PI/2+(h(m.s,8)-.5)*.6);const c=d.coul[m.s%2];
+      g.fillStyle=c;g.beginPath();g.roundRect(-9,4,18,46,5);g.fill();g.stroke();
+      if(m.k==='poing'){g.fillStyle=['#e8b48a','#7da453','#c98d62','#8b8f86'][m.s%4];g.beginPath();g.roundRect(-16,-20,32,27,10);g.fill();g.stroke();g.beginPath();for(const u of[-7,0,7]){g.moveTo(u,-19);g.lineTo(u,-9)}g.moveTo(-15,-4);g.quadraticCurveTo(-2,-9,5,-1);g.stroke()}
+      else if(m.k==='botte'){g.fillStyle='#6b3f22';g.beginPath();g.moveTo(-11,8);g.lineTo(-11,-14);g.quadraticCurveTo(-9,-24,4,-22);g.quadraticCurveTo(26,-20,26,-10);g.lineTo(11,-6);g.lineTo(11,8);g.closePath();g.fill();g.stroke();g.fillStyle='#d8d2c2';for(const u of[0,9,18]){g.beginPath();g.moveTo(u-3,-22);g.lineTo(u,-29);g.lineTo(u+4,-21);g.closePath();g.fill();g.stroke()}}
+      else{g.fillStyle=c;g.beginPath();g.arc(0,-8,19,Math.PI*.95,Math.PI*2.05);g.lineTo(18,6);g.lineTo(-18,6);g.closePath();g.fill();g.stroke();g.fillStyle='#e8dcc0';g.beginPath();g.moveTo(-18,-12);g.quadraticCurveTo(-34,-18,-31,-34);g.quadraticCurveTo(-22,-26,-11,-24);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(18,-12);g.quadraticCurveTo(34,-18,31,-34);g.quadraticCurveTo(22,-26,11,-24);g.closePath();g.fill();g.stroke()}}
+    g.restore()};
+  NU.m.filter(m=>m.k!=='mot').forEach(membre);
+  /* la fumée : un seul contour à l'encre autour de toutes les boules, puis l'ombre et la lumière de chacune */
+  const B=[];for(let i=0;i<12;i++){const a=i/12*6.283+f*.05,q=h(i,Math.floor(f/2));B.push([Math.cos(a)*R*(.6+.09*q),Math.sin(a)*R*(.55+.09*q),R*(.3+.09*h(i,7)+.05*q)])}B.push([0,0,R*.66]);
+  const rond=(b,e)=>{g.beginPath();g.arc(b[0],b[1],Math.max(1,b[2]+e),0,7);g.fill()};
+  const C=['#fbf8f0','#cfc8ba','#a39b8c'];g.fillStyle=E;B.forEach(b=>rond(b,4));g.fillStyle=C[2];B.forEach(b=>rond(b,0));
+  /* chaque boule : son ombre, sa lumière, un bout de contour ; les plus basses d'abord */
+  const boule=(b,i)=>{g.save();g.beginPath();g.arc(b[0],b[1],b[2],0,7);g.clip();g.fillStyle=C[1];rond(b,0);g.fillStyle=C[0];rond([b[0]-b[2]*.16,b[1]-b[2]*.22,b[2]],-b[2]*.1);g.restore();g.strokeStyle=E;g.lineWidth=2.6;const a=Math.atan2(b[1],b[0])+Math.PI*(.75+.3*h(i,11));g.beginPath();g.arc(b[0],b[1],b[2],a,a+1.5);g.stroke()};
+  B.slice(0,12).sort((x,y)=>y[1]-x[1]).forEach(boule);
+  for(let i=0;i<5;i++){const a=i/5*6.283-f*.11,q=h(i,Math.floor(f/2)+60);boule([Math.cos(a)*R*(.3+.06*q),Math.sin(a)*R*(.27+.06*q),R*(.27+.07*q)],i+20)}
+  /* les traits de vitesse, et de petites bouffées qui s'échappent */
+  g.strokeStyle=E;g.lineWidth=4;for(let i=0;i<5;i++){const a=h(i,f)*6.283,r=R*(.2+.5*h(i,f+3));g.beginPath();g.arc(0,0,r,a,a+.35+.5*h(i,f+5));g.stroke()}
+  for(let i=0;i<4;i++){const k=(f+i*4)%16/16,a=h(i,Math.floor((f+i*4)/16)+80)*6.283,r=R*(.95+.38*k),q=R*.13*(1-k);if(q<2)continue;g.fillStyle=E;rond([Math.cos(a)*r,Math.sin(a)*r,q],3);g.fillStyle=C[0];rond([Math.cos(a)*r,Math.sin(a)*r,q],0)}
+  /* étoiles et gros mots de bande dessinée, devant */
+  const etoile=(x,y,r,n,c,ro)=>{g.save();g.translate(x,y);g.rotate(ro);g.beginPath();for(let k=0;k<n*2;k++){const q=k%2?r*.52:r,a=k*Math.PI/n;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath();g.fillStyle=c;g.strokeStyle=E;g.lineWidth=3;g.fill();g.stroke();g.restore()};
+  for(let i=0;i<(fort?5:3);i++){const a=h(i,Math.floor(f/4)+20)*6.283,r=R*(.55+.5*h(i,Math.floor(f/4)+40))+(f%4)*4;etoile(Math.cos(a)*r,Math.sin(a)*r,8+5*h(i,6),5,i%2?'#ffd24a':'#fff3d6',f*.4+i)}
+  if(!NU.po)NU.po=getComputedStyle(document.documentElement).getPropertyValue('--titre')||'sans-serif';
+  NU.m.filter(m=>m.k==='mot').forEach(m=>{const e=Math.min(1,m.n/2.5),r=R*.62;g.save();g.translate(Math.cos(m.a)*r,Math.sin(m.a)*r*.8);g.scale(e,e);g.rotate((h(m.s,2)-.5)*.5);const t=NU.mots[m.s%NU.mots.length];g.font='400 25px '+NU.po;const w=g.measureText(t).width;g.scale(1,.72);etoile(0,0,w*.78+10,11,m.s%2?'#ffd24a':'#ef5a45',m.s);g.scale(1,1/.72);g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle=E;g.strokeText(t,0,1);g.fillStyle='#fff8e6';g.fillText(t,0,1);g.restore()})}
 function dirFin(d){const sc=d.fin,V=sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<sc[1]?['defaite','Défaite']:['nul','Match nul'],H=d.homme;
   return'<div class="dir-scene fini"><p class="dir-verdict '+V[0]+'" aria-live="polite">'+V[1]+'</p><div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
     +(H&&H.tete!==undefined?'<figure class="dir-homme"><img src="'+img(H.race,H.tete)+'" alt=""><figcaption><small>'+(H.f?'Joueuse':'Joueur')+' du match</small><b>'+esc(H.nom)+'</b><span>'+esc(H.club||'')+' · '+fr(H.note)+' sur 10</span></figcaption></figure>':'')
@@ -415,8 +459,8 @@ function dirFin(d){const sc=d.fin,V=sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<
     +'<div class="actions"><button class="gros" data-act="finDirect">'+((typeof suite!=='undefined'&&suite.length)||decouvertes.length?'Voir le bilan du match ›':'Lire la gazette ›')+'</button></div></div>'}
 function vibrer(m){try{if(window.FX&&FX.vibreOk&&!FX.vibreOk())return;if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}} /* 18/12 : réglage « Vibrations » */
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);
-  if(!direct.fini){direct.fini=true;direct.i=direct.L.length;Son.jouer('sifflet');rendre();return} /* 28/12 : « Aller au résultat » montre d'abord le score et le joueur du match */
-  const a=direct.apres;direct=null;if(a)a();rendre()}
+  if(!direct.fini){direct.fini=true;direct.i=direct.L.length;Son.ambiance('gazette');Son.jouer('sifflet');rendre();return} /* 28/12 : « Aller au résultat » montre d'abord le score et le joueur du match */
+  const a=direct.apres;direct=null;if(a)a();rendre();Son.ambiance(AMB[vue])}
 function vueDirect(){const d=direct,H=c=>'<div class="direct-voile dir-plein"><div class="direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')+c+'</div></div>';
   if(d.compte>0)return H('<div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">–</span><b>'+esc(d.eux)+'</b></div><p class="direct-compte">Coup d\'envoi dans <b>'+d.compte+'</b></p><div class="actions"><button class="discret" data-act="finDirect">Aller au résultat</button></div>');
   return H(d.fini?dirFin(d):dirScene(d))}

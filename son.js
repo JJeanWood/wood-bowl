@@ -51,13 +51,14 @@ const Son=(()=>{
      Chaque fichier contient la boucle précédée et suivie d'une seconde de recouvrement :
      on lit entre PAD et PAD+dur, ce qui reste exact même si le décodeur décale le son. */
   const PAD=1;
-  const MORCEAUX={titre1:80,stade1:67.2,stade3:34*4*60/132,club1:60,gazette3:26*4*60/112};
-  const PISTES={titre:['titre1'],vestiaire:['stade1'],reste:['club1'],
+  const MORCEAUX={titre1:80,stade1:67.2,stade3:34*4*60/132,club1:60,gazette3:26*4*60/112,match1:70,match2:75};
+  const PISTES={titre:['titre1'],vestiaire:['stade1'],reste:['club1'],match:['match2','match1'], /* 28/12 (Juju) : la musique du match, une fois l'une, une fois l'autre */
     partie:['stade1','club1','stade3','gazette3','titre1']};
-  const NOMS_M={titre1:'Hymne du Bol de Bois',stade1:'Marche des Gourdins',stade3:'Le vestiaire',club1:'Le club',gazette3:'La gazette'};
+  const NOMS_M={titre1:'Hymne du Bol de Bois',stade1:'Marche des Gourdins',stade3:'Le vestiaire',club1:'Le club',gazette3:'La gazette',match1:'La Mêlée',match2:'La Grande Pagaille'};
+  let tourMatch=Math.floor(Math.random()*2);
   /* modes : 'continue' = une seule bande-son qui s'enchaîne, quel que soit l'onglet ;
      'lieux' = chaque lieu a sa musique ; un nom de morceau = ce morceau en boucle pendant toute la partie */
-  const cible=nom=>nom==='titre'?'titre':reg.mode2==='lieux'?(nom==='vestiaire'?'vestiaire':'reste'):MORCEAUX[reg.mode2]?'seul:'+reg.mode2:'partie';
+  const cible=nom=>nom==='titre'?'titre':nom==='match'&&!MORCEAUX[reg.mode2]?'match':reg.mode2==='lieux'?(nom==='vestiaire'?'vestiaire':'reste'):MORCEAUX[reg.mode2]?'seul:'+reg.mode2:'partie';
   const tampons={},enCours={};let lecteur=null,alterne=0,relais=null;
   function charger(nom){
     if(tampons[nom])return Promise.resolve(tampons[nom]);
@@ -92,7 +93,7 @@ const Son=(()=>{
           relais=setTimeout(suite,MORCEAUX[n]*2000)};
         relais=setTimeout(suite,MORCEAUX[lecteur.nom]*1000)}
       return}
-    if(nom==='partie')alterne=Math.floor(Math.random()*liste.length);
+    if(nom==='partie')alterne=Math.floor(Math.random()*liste.length);if(nom==='match')alterne=tourMatch++;
     const choix=liste[alterne++%liste.length];
     const ancien=lecteur;lecteur={nom:choix,s:null,g:null};
     if(ancien&&ancien.s)arreter(ancien,1.2);
@@ -132,6 +133,8 @@ const Son=(()=>{
     journal(t){souffle(t,.08,.5,sfx,'lowpass',500,1);souffle(t+.03,.35,.25,sfx,'highpass',3000,.7,{att:.05})},
     fanfare(t){[62,66,69,74].forEach((m,i)=>[-8,8].forEach(d=>osc('sawtooth',hz(m),t+i*.14,i===3?.9:.18,.09,sfx,{det:d,lp:2400,att:.02,verb:1})));osc('sine',60,t+.42,.6,.4,sfx,{vers:40})},
     triste(t){[65,64,62].forEach((m,i)=>osc('sawtooth',hz(m-12),t+i*.4,.38,.13,sfx,{lp:800,vib:5,vibA:4,verb:1}));osc('sawtooth',hz(49),t+1.2,1.2,.16,sfx,{lp:700,vib:5,vibA:8,verb:1})},
+    /* 28/12 : la bagarre dans le nuage : trois ou quatre coups sourds, un « toc », jamais deux fois pareil */
+    bagarre(t){for(let i=0;i<4;i++){const u=t+i*.12+Math.random()*.05;osc('sine',150+Math.random()*60,u,.11,.34,sfx,{vers:60});souffle(u,.05,.2,sfx,'bandpass',500+Math.random()*900,1.2)}osc('triangle',500+Math.random()*300,t+.3,.09,.16,sfx,{vers:300});souffle(t,.5,.07,sfx,'bandpass',1800,.6,{att:.1,vers:700})},
     porte(t){osc('sine',70,t,.35,.9,sfx,{vers:38,versDur:.25});souffle(t,.18,.6,sfx,'lowpass',380,1);souffle(t+.02,.5,.18,sfx,'bandpass',900,.8,{att:.05,verb:1});osc('triangle',190,t+.05,.12,.15,sfx,{vers:120})},
     tambour(t){for(let i=0;i<12;i++)souffle(t+i*.055,.07,.12+i*.03,sfx,'lowpass',420,1);osc('sine',85,t+.68,.7,.7,sfx,{vers:40,versDur:.3,verb:1})}
   };

@@ -55,7 +55,7 @@ function action0(b,ev){
     case'chMots':{const m=!chancesEnMots();chMotsMem=m;try{localStorage.setItem('wb-chances',m?'mots':'pct')}catch(e){}break}
     case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
     case'tvAnnuler':{annulerPari(S,moiT());sauver();break}
-    case'dirSuiv':if(direct&&!direct.fini){dirSuite(0)}return; /* 28/12 : le match en images */
+    case'dirSuiv':if(direct&&!direct.fini){direct.mel=true;dirSuite(0)}return; /* 28/12 : le match en images */
     case'dirVite':try{localStorage.setItem('wb-vite',dirVite()?'0':'1')}catch(e){}dirPeindre();return;
     case'presse':presseSel=presseSel===v?null:v;Son.jouer('clic');break; /* 28/12 */
     case'presseOk':{const p=presseSel;if(!p)break;presseSel=null;if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'presse',p});else{annoncerPlan(S,moiT(),p);sauver()}Son.jouer('piece');break}
