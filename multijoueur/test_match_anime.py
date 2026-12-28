@@ -28,7 +28,7 @@ async def m():
                 if r['but']: sc[0 if r['nous'] else 1] += 1
                 v(r['i'] == i + 1 and r['M'] == r['c'] and r['qui'] and r['duo'] and r['sc'] == sc, 'fait %d : la carte, les concernés et le score %s' % (i + 1, r))
                 if not r['M'] and r['dans'] and not r['so']: v(r['on'] >= 1, 'fait %d : celui dont on parle sort du nuage' % (i + 1))
-            await pg.evaluate("dirPas();clearTimeout(direct.tic);dirPas()")
+            await pg.evaluate("while(!direct.fini){dirPas();clearTimeout(direct.tic)}")
             v(await pg.evaluate("direct.fini&&direct.sc.join()===direct.fin.join()"), 'à la fin : le résultat'); await pg.evaluate("while(direct)finirDirect()")
         # toucher l'écran : la suite tout de suite, sans repasser par la mêlée
         await pg.evaluate(DEB, 12); await pg.locator('.dir-terrain').click(); await pg.wait_for_timeout(120); v(await pg.evaluate("direct.i===1&&!direct.mel"), 'toucher : la suite tout de suite')
@@ -38,12 +38,16 @@ async def m():
             r = await pg.evaluate("""v=>{const B=[];let nb=0,ecart=[];const me=Son.MESURE*1000,bt=me/4;localStorage.setItem('wb-direct','1');localStorage.setItem('wb-vite',v);
               for(let g=1;g<9;g++){R=graine(g);S=nouvellePartie('X','nain');courant(S);delete S.intro;S.guide=null;for(let j=0;j<6;j++){try{jouerJournee(S)}catch(e){break}__part.length=0;if(!lancerDirect(S.gazettes[S.gazettes.length-1],null,0))continue;clearTimeout(direct.tic);nb++;
                 const verif=(nom,deb)=>{const d=direct,[t0,N,db,buts]=__part[__part.length-1],Q=d.Q,m={I:2,X:2,F2:2},som=Son.blocsMatch(N,db).reduce((s,b)=>s+(m[b]||4),0),D=(x)=>Math.abs((x-d.G)/bt-Math.round((x-d.G)/bt))<1e-3;
-                  if(som!==N||N%2)B.push(nom+' mesures '+som+'/'+N);if(Math.abs(t0+N*me-Q[Q.length-1])>1)B.push(nom+' fin');if(!Q.every((q,i)=>!i||q-Q[i-1]>=bt*.9))B.push(nom+' pas trop serrés '+Q.map((q,i)=>i?Math.round(q-Q[i-1]):0));if(!Q.every(D))B.push(nom+' hors temps');
-                  const att=(d.L.length-d.i)*2+(d.mel?0:0)+1;if(!dirCalme()&&Q.length!==att)B.push(nom+' pas '+Q.length+'/'+att);if(buts.length!==d.L.slice(d.i).filter(x=>x.but).length)B.push(nom+' buts')};
-                verif('début',1);const id=1550+direct.L.reduce((s,x)=>s+dirDuree(x)+dirPause(),0),re=direct.finA-direct.G;ecart.push(re-id);
-                while(!direct.fini&&direct.i<direct.L.length){dirVoirSuite();clearTimeout(direct.tic);if(direct.i<=direct.L.length)verif('toucher '+direct.i)}
-                while(direct)finirDirect()}}return{B:B.slice(0,6),n:B.length,nb,max:Math.max(...ecart.map(Math.abs)),moy:ecart.reduce((a,b)=>a+b,0)/ecart.length}}""", vite)
-            v(r['n'] == 0 and r['nb'] >= 40, 'vitesse %s : %s' % (vite, r)); v(r['max'] < 5200 and abs(r['moy']) < 2000, 'vitesse %s : durée du match gardée (écart moyen %d ms, au plus %d)' % (vite, r['moy'], r['max']))
+                  if(som!==N||N%2)B.push(nom+' mesures '+som+'/'+N);if(Math.abs(t0+N*me-Q[Q.length-1])>1)B.push(nom+' fin');if(!Q.every((q,i)=>!i||q-Q[i-1]>=bt*.9))B.push(nom+' trop serrés '+Q.map((q,i)=>i?Math.round(q-Q[i-1]):0));if(!Q.every(D))B.push(nom+' hors temps');
+                  const att=(d.L.length-d.i)*2+1+(d.apres_||0);if(Q.length!==att)B.push(nom+' pas '+Q.length+'/'+att);if(buts.length!==d.L.slice(d.i).filter(x=>x.but).length)B.push(nom+' buts')};
+                verif('début',1);{const d=direct,imp=d.tout.filter(x=>dirMoment(d,x));if(imp.some(x=>!d.L.includes(x)))B.push('un fait important a disparu');if(d.L.some((x,i)=>i&&d.tout.indexOf(x)<d.tout.indexOf(d.L[i-1])))B.push('ordre');if(d.tout.length<10&&d.L.length<d.tout.length)B.push('coupé pour rien '+d.tout.length);
+                  const vus=[];for(let i=0;i<d.L.length;i++)vus.push((d.Q[2*i+2]-d.Q[2*i+1])/1000);ecart.push([Math.round((d.finA-d.G)/100)/10,d.tout.length,d.L.length,Math.round(Math.min(...vus)*10)/10])}
+                while(!direct.fini&&(direct.i<direct.L.length)){dirVoirSuite();clearTimeout(direct.tic);verif('toucher '+direct.i)}
+                while(direct)finirDirect()}}const S_=ecart.map(e=>e[0]);return{B:B.slice(0,6),n:B.length,nb,min:Math.min(...S_),max:Math.max(...S_),trente:S_.filter(x=>x<=30.1).length,coupes:ecart.filter(e=>e[2]<e[1]).map(e=>e[1]+'>'+e[2]),lire:Math.min(...ecart.map(e=>e[3]))}}""", vite)
+            print('   vitesse', vite, r)
+            v(r['n'] == 0 and r['nb'] >= 40, 'vitesse %s : %s' % (vite, r))
+            if vite == '0': v(r['min'] == 30 and r['max'] == 40 and r['trente'] >= r['nb'] * .5, 'un match dure 30 s, 40 au plus'); v(r['lire'] >= 1.6, 'chaque fait reste au moins 1,6 s (et son texte jusqu\'au suivant)')
+            else: v(r['max'] <= 20.1, 'vitesse rapide : 20 s au plus')
         # en vrai : le coup final au sifflet
         await pg.mouse.click(5, 5); await pg.evaluate("localStorage.setItem('wb-vite','1')"); await pg.evaluate("async()=>{Son.toucher();for(let i=0;i<50&&!Son.actif();i++)await new Promise(r=>setTimeout(r,50))}")
         await pg.evaluate(DEB.replace("'wb-vite','0'", "'wb-vite','1'"), 9); await pg.wait_for_timeout(2500); e0 = await pg.evaluate("Son.enPartition()"); v(bool(e0) and e0[-1][0] in 'EC' and any(x[0] == 'I' for x in e0), 'la musique est posée %s' % (e0 and [x[0] for x in e0]))

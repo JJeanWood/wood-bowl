@@ -367,7 +367,7 @@ function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:nu
     }
   direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0,feuille:dirFeuille(g),homme:g.homme||null,ballon:0,coul:dirCouleurs(dom?m[4]:m[1])};
   /* en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
-  dirNuage();
+  direct.tout=direct.L;dirChoisir(direct);dirNuage();
   if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);rendre();dirPlan(true)}else{Son.jouer('clic');rendre()}},1000)}
   else dirPlan(true);
   return true}
@@ -391,23 +391,36 @@ const dirCalme=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').mat
 /* ----- 28/12 (Juju) : LE MATCH ET SA MUSIQUE VONT ENSEMBLE. On compte ce que durerait le match (dirDuree), on l'arrondit à un nombre pair de mesures (1,67 s chacune), et chaque fait tombe sur un temps de la musique :
    une mesure pour l'entrée des équipes, une pour la ruée, puis les faits ; le dernier joue sur la dernière charge et le sifflet final tombe sur le coup final.
    d.Q = les heures des pas à venir (mêlée, fait, mêlée, fait… fin). Toucher l'écran ou changer de vitesse refait le plan à partir de la mesure suivante. ----- */
+/* 28/12 (Juju) : UN MATCH DURE 30 SECONDES (18 mesures), 40 au plus (24 mesures) quand il se passe beaucoup de choses. Trop de faits : ceux qui n'ont pas de carte (ni but, ni blessure, ni carton, ni sauvetage)
+   quittent l'écran, les moins parlants d'abord ; ils restent dans « Revoir tout le match » (d.tout). Peu de faits : la bagarre dure plus longtemps. En vitesse rapide : la moitié. */
+const DIR_BT=60000/144,dirTemps=x=>Math.round((Math.max(1700,Math.min(4300,900+(x.t||'').length*24))+(x.but?900:x.bl?700:x.k?300:0)-650)/DIR_BT);
+function dirChoisir(d){const besoin=L=>4+L.reduce((s,x)=>s+Math.max(4,Math.round(dirTemps(x)*.7))+2,0)-2,tient=(L,N)=>besoin(L)<=N*4-4,rang=x=>dirMoment(d,x)?9:x.sig?0:x.m==='Avant-match'?1:x.ek==='occasion'?4:x.j?3:2;let L=d.tout.slice();
+  for(const N of[18,20,22])if(tient(L,N)){d.L=L;d.N=N;return}
+  while(!tient(L,24)){const c=L.filter(x=>rang(x)<9);if(!c.length)break;const m=Math.min(...c.map(rang)),z=c.filter(x=>rang(x)===m);L.splice(L.indexOf(z[z.length>>1]),1)}
+  d.L=L;d.N=24}
+/* le plan du coup d'envoi, compté en temps de musique : chaque fait garde le temps de se lire, le reste va aux mêlées */
+function dirPlanEntier(d){const vite=dirVite(),n=d.L.length,N=vite?2*Math.round(d.N/4):d.N,pm=vite?1:2,mini=vite?2:4,libre=N*4-4-4-pm*Math.max(0,n-1),Q=[],calme=dirCalme();
+  let s=d.L.map(x=>Math.max(mini,Math.round(dirTemps(x)/(vite?2.2:1)*1.05)));let t=s.reduce((a,b)=>a+b,0),m=Array(n+1).fill(pm);m[0]=4;m[n]=0;
+  if(t>libre){const k=libre/t;s=s.map(x=>Math.max(mini,Math.floor(x*k)));t=s.reduce((a,b)=>a+b,0);for(let g=0;t!==libre&&g<400;g++){const i=t>libre?s.indexOf(Math.max(...s)):s.indexOf(Math.min(...s));if(t>libre&&s[i]<=1)break;s[i]+=t>libre?-1:1;t+=t>libre?-1:1}}
+  else{let r=libre-t;const fin=r>=(n+1)*3;for(let i=0;r>0;i=(i+1)%(n+1)){if(i===n&&!fin)continue;m[i]++;r--}if(!n)m[0]+=r}
+  let q=4,F=[];d.apres_=0;for(let i=0;i<n;i++){if(!calme)Q.push(q);q+=m[i];Q.push(q);F.push(q);q+=s[i]}if(m[n]&&!calme&&n){Q.push(q);d.apres_=1}q+=m[n];Q.push(N*4);return{N,Q,F}}
 function dirPlan(debut,c){const d=direct;if(!d||d.fini)return;const me=Son.MESURE*1000,bt=me/4,calme=dirCalme(),n=d.L.length,t=performance.now(),pm=dirVite()?1:2,mi=pm+(dirVite()?1:3),Q=[];
   let base,T,i0,N;
-  if(debut){d.G=t+80;T=d.G;base=T+2*me;i0=0;if(!calme)Q.push(T+me);Q.push(base);c=n?dirDuree(d.L[0]):0}
-  else{base=t;T=d.G+Math.ceil((t+60-d.G)/me)*me;i0=d.i-1}
+  if(debut){const P=dirPlanEntier(d);d.G=t+80;const h=b=>d.G+b*bt;d.Q=P.Q.map(h);d.finA=h(P.N*4);Son.partition(d.G,P.N,true,P.F.filter((b,i)=>d.L[i].but).map(h));dirSuite();return}
+  d.apres_=0;{base=t;T=d.G+Math.ceil((t+60-d.G)/me)*me;i0=d.i-1}
   const W=[];for(let i=i0;i<n;i++)W.push((i===i0?c:dirDuree(d.L[i]))+(i<n-1&&!calme?dirPause():0));const S0=W.reduce((a,b)=>a+b,0)||me;
-  N=Math.max(debut?4:2,2*Math.round((base+S0-T)/me/2));while(T+N*me-base<W.length*mi*bt)N+=2;const fin=T+N*me,k=(fin-base)/S0,H=[];
+  N=Math.max(2,2*Math.round((base+S0-T)/me/2));while(T+N*me-base<W.length*mi*bt)N+=2;const fin=T+N*me,k=(fin-base)/S0,H=[];
   let q=base;W.slice(0,-1).forEach(w=>{q+=w*k;H.push(d.G+Math.round((q-d.G)/bt)*bt)});
   for(let j=0;j<H.length;j++)H[j]=Math.max(H[j],(j?H[j-1]:base)+mi*bt-(j?0:bt*.99));for(let j=H.length-1;j>=0;j--)H[j]=Math.min(H[j],(j<H.length-1?H[j+1]:fin)-mi*bt);
   H.forEach(h=>{h=d.G+Math.round((h-d.G)/bt)*bt;if(!calme)Q.push(h-pm*bt);Q.push(h)});Q.push(fin);
-  const F=debut?[base,...H]:H,buts=F.filter((h,j)=>d.L[(debut?0:d.i)+j]&&d.L[(debut?0:d.i)+j].but);
-  d.Q=Q;d.fait=F;d.finA=fin;Son.partition(T,N,!!debut,buts);dirSuite()}
+  d.Q=Q;d.finA=fin;Son.partition(T,N,false,H.filter((h,j)=>d.L[d.i+j]&&d.L[d.i+j].but));dirSuite()}
 function dirSuite(ms){const d=direct;if(!d)return;clearInterval(d.tic);clearTimeout(d.tic);if(ms===undefined)ms=d.Q&&d.Q.length?Math.max(0,d.Q[0]-performance.now()):900;d.tic=setTimeout(()=>{if(direct===d){if(d.Q)d.Q.shift();dirPas()}},ms)}
 /* toucher l'écran : la suite tout de suite ; la musique reprend le fil à la mesure suivante */
 function dirVoirSuite(){const d=direct;if(!d||d.fini)return;clearTimeout(d.tic);d.mel=true;d.re=true;dirPas()}
 function dirChangerVite(){const d=direct;dirPeindre();if(!d||d.fini||d.compte>0)return;if(d.i&&!d.mel)dirPlan(false,Math.min(dirDuree(d.L[d.i-1]),Math.max(300,d.Q[0]-performance.now())));else d.re=true}
 const dirApresMus=()=>{const d=direct;setTimeout(()=>{if(direct===d)Son.ambiance('gazette')},3200)};
 function dirPas(){const d=direct;if(!d||d.fini)return;
+  if(d.i>=d.L.length&&d.apres_&&!d.mel){d.mel=true;Son.jouer('bagarre');dirPeindre();dirSuite();return} /* un match calme se finit dans la bagarre */
   if(d.i>=d.L.length){d.fini=true;Son.finPartition();dirApresMus();Son.jouer('sifflet');const f=d.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
   /* la mêlée : entre deux faits, tout le monde se jette dans le nuage ; le temps est pris sur celui du fait (le match ne dure pas plus longtemps) */
   if(!d.mel&&!dirCalme()){d.mel=true;if(!d.i)Son.jouer('sifflet');Son.jouer('bagarre');dirPeindre();dirSuite();return}
@@ -433,12 +446,12 @@ function dirScene(d){const x=d.i&&!d.mel?d.L[d.i-1]:null,dit=d.i?d.L[d.i-1]:null
   return'<div class="dir-scene"><div class="direct-score'+(x&&x.but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+d.sc[0]+' – '+d.sc[1]+'</span><b>'+esc(d.eux)+'</b></div><div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
     +'<button class="dir-terrain" data-act="dirSuiv" aria-label="Le terrain. Toucher pour passer à la suite."><i class="dir-l"></i><canvas class="dir-nuage'+(parti?' la':'')+(M?' fond':'')+'" style="top:'+ny+'%" width="720" height="720" aria-hidden="true"></canvas>'+eq(1)+eq(0)+'<span class="dir-ballon" style="left:'+(d.mel?50:bx)+'%;top:'+(d.mel?ny:by)+'%;opacity:'+(d.mel?0:1)+'"><svg viewBox="0 0 24 24" width="26" height="26"><ellipse cx="12" cy="12" rx="10.500" ry="6.500" fill="#9a4b22" stroke="#fff3d6" stroke-width="1.600" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.200 11.400l2.400 2.400M11.600 10l2.400 2.400" stroke="#fff3d6" stroke-width="1.600" fill="none"/></svg></span>'
     +'<span class="dir-carte-z">'+(M?'<span class="dir-carte '+M.cl+'">'+(M.p?'<img src="'+img(M.p.race,M.p.tete)+'" alt="">':'')+'<strong>'+M.g+'</strong>'+(M.p?'<em>'+esc(M.p.nom)+'</em>':'')+(M.q&&M.p&&M.q.nom!==M.p.nom?'<span class="dir-duo"><img src="'+img(M.q.race,M.q.tete)+'" alt=""><b>'+esc(M.q.nom.split(' ')[0])+'</b></span>':'')+'</span>':'')+'</span></button>'
-    +'<p class="dir-dit" aria-live="polite">'+(dit?(dit.m?'<span class="m">'+esc(dit.m)+'</span> ':'')+esc(dit.t):'Les deux équipes entrent sur le terrain.')+'</p>'
+    +'<p class="dir-dit" aria-live="polite">'+(dit?(dit.m?'<span class="m">'+esc(dit.m)+'</span> ':'')+esc(dit.t):d.mel?'Coup d\'envoi ! Tout le monde fonce dans le tas.':'Les deux équipes entrent sur le terrain.')+'</p>'
     +'<div class="dir-commandes actions"><button class="discret" data-act="dirVite" aria-pressed="'+dirVite()+'">'+(dirVite()?'Vitesse rapide':'Vitesse normale')+'</button><button class="discret" data-act="finDirect">Aller au résultat</button></div></div>'}
 /* ----- le nuage de bagarre (dessin animé) : une toile redessinée douze fois par seconde, comme un vrai dessin animé. Boules de fumée à l'encre, poings, bottes, casques et têtes qui dépassent, « PAF ! ».
    Rien ici ne touche au match : c'est du décor. Animations réduites : une seule image, fixe. ----- */
 const NU={f:0,t:0,m:[],mots:['PAF !','BONG !','AÏE !','CRAC !','TCHAC !','OUILLE !','BING !','SCHLAK !'],im:{}};
-function dirNuage(){NU.f=0;NU.m=[];NU.t=0;cancelAnimationFrame(NU.r);const pas=t=>{if(!direct||direct.fini)return;NU.r=requestAnimationFrame(pas);if(document.hidden||t-NU.t<83)return;NU.t=t;const c=document.querySelector('.dir-nuage.la');if(!c)return;if(dirCalme()&&c.dataset.vu)return;c.dataset.vu=1;NU.f++;try{nuDessin(c.getContext('2d'),direct)}catch(e){}};NU.r=requestAnimationFrame(pas)}
+function dirNuage(){NU.f=0;NU.m=[];NU.t=0;cancelAnimationFrame(NU.r);const pas=t=>{if(!direct||direct.fini)return;NU.r=requestAnimationFrame(pas);if(document.hidden||t-NU.t<83)return;NU.t=t;const c=document.querySelector('.dir-nuage.la');if(!c)return;if(dirCalme()&&c.dataset.vu)return;c.dataset.vu=1;NU.f++;if(direct.mel&&NU.f%19===0)Son.jouer('bagarre');try{nuDessin(c.getContext('2d'),direct)}catch(e){}};NU.r=requestAnimationFrame(pas)}
 function nuDessin(g,d){const f=NU.f,E='#1c1408',fort=d.mel||dirCalme(),h=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,720,720);g.setTransform(2,0,0,2,360,360);g.lineJoin=g.lineCap='round';
   const R=116*Math.min(1,.45+f*.09)*(fort?1.06:1);
@@ -473,7 +486,7 @@ function nuDessin(g,d){const f=NU.f,E='#1c1408',fort=d.mel||dirCalme(),h=(i,k)=>
 function dirFin(d){const sc=d.fin,V=sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<sc[1]?['defaite','Défaite']:['nul','Match nul'],H=d.homme;
   return'<div class="dir-scene fini"><p class="dir-verdict '+V[0]+'" aria-live="polite">'+V[1]+'</p><div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
     +(H&&H.tete!==undefined?'<figure class="dir-homme"><img src="'+img(H.race,H.tete)+'" alt=""><figcaption><small>'+(H.f?'Joueuse':'Joueur')+' du match</small><b>'+esc(H.nom)+'</b><span>'+esc(H.club||'')+' · '+fr(H.note)+' sur 10</span></figcaption></figure>':'')
-    +(d.tq?tournantHTML(d.tq):'')+'<details class="dir-tout"><summary>Revoir tout le match</summary><div class="direct-fil">'+d.L.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+'</div></details>'
+    +(d.tq?tournantHTML(d.tq):'')+'<details class="dir-tout"><summary>Revoir tout le match</summary><div class="direct-fil">'+d.tout.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+'</div></details>'
     +'<div class="actions"><button class="gros" data-act="finDirect">'+((typeof suite!=='undefined'&&suite.length)||decouvertes.length?'Voir le bilan du match ›':'Lire la gazette ›')+'</button></div></div>'}
 function vibrer(m){try{if(window.FX&&FX.vibreOk&&!FX.vibreOk())return;if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}} /* 18/12 : réglage « Vibrations » */
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);
