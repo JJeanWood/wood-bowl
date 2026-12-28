@@ -125,6 +125,7 @@ function encartCoupe(){
   return'<section class="bloc"><div class="panneau coupe-ordre"><span class="t">'+nomCoupe()+' · '+c.tour.nom.toLowerCase()+'</span><p style="margin:2px 0 0">Juste après : <b>'+esc(c.adv.nom)+'</b> en coupe. Deux matchs d\'affilée.</p></div></section>';
 }
 function bandeauDivision(){
+  if(S.multi||S.enLigue)return''; /* 28/12 (audit) : une ligue entre amis n'a qu'une division */
   const d=S.div||4,D=divDe(S);
   return'<div class="div-bandeau d'+d+'"><span class="div-n">Échelon '+(5-d)+' sur 4</span><b>'+D.nom+'</b><span>'+(d>1?'Les 2 premiers montent'+(d<4?', le dernier descend':''):'L\'élite. Le dernier descend.')+'</span></div>';
 }
