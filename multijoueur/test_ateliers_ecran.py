@@ -10,7 +10,7 @@
 import asyncio, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import stab_commun as C
-C.PREFS += ";localStorage.setItem('wb-entr-detail','1')"  # 28/12 : ici, l'écran joueur par joueur
+os.environ['WB_ANCIENS_ECRANS'] = 'cartes'  # 28/12 : l'entraînement est en lignes (test_lignes_ecran) ; ici, les ateliers d'avant (ENTR_LIGNES=false)
 from lever_pauses import anciens_ecrans
 from playwright.async_api import async_playwright
 CAP = sys.argv[1] if len(sys.argv) > 1 else None
@@ -58,7 +58,7 @@ async def essai(pg, nom, ligue=False):
     await pg.evaluate(ALLER); await pg.wait_for_timeout(400)
     verifier(await pg.locator('.ateliers .at-grille .at').count() == 4 and await pg.locator('.ateliers .at-repos').count() == 1 and await pg.locator('.ateliers .at-spec').count() == 1, nom + ' : quatre ateliers, la taverne, l\'entraînement spécifique')
     t = await pg.locator('.ateliers').inner_text(); vide = await pg.locator('.at-repos .at-j').count() == 0
-    verifier(all(x.lower() in t.lower() for x in ['La salle', 'La piste', 'Les cibles', 'L’atelier', 'La taverne', 'Entraînement spécifique', 'Barnabus range tout', 'Tous au repos', 'Écran simple'] + (['Pas de progrès, mais de la forme pour samedi.'] if vide else [])), nom + ' : les noms des lieux, la phrase de la taverne (quand elle est vide), les deux boutons du bas')
+    verifier(all(x.lower() in t.lower() for x in ['La salle', 'La piste', 'Les cibles', 'L’atelier', 'La taverne', 'Entraînement spécifique', 'Barnabus range tout', 'Tous au repos'] + (['Pas de progrès, mais de la forme pour samedi.'] if vide else [])), nom + ' : les noms des lieux, la phrase de la taverne (quand elle est vide), les deux boutons du bas')
     r = await pg.evaluate("(()=>{const B=[...document.querySelectorAll('.ateliers.cartes .at-grille .at')].map(e=>e.getBoundingClientRect()),T=document.querySelector('.at-repos').getBoundingClientRect(),Sp=document.querySelector('.at-spec').getBoundingClientRect(),Ba=document.querySelector('.at-bas').getBoundingClientRect();return[B.length,B.every(b=>b.width>350&&b.height>=44),B.every((b,i)=>!i||b.top>=B[i-1].bottom),T.top>=B[3].bottom&&Sp.top>=T.bottom&&Ba.top>=Sp.bottom,[...document.querySelectorAll('.at-grille .at')].map(e=>e.dataset.k).join()]})()")
     verifier(r == [4, True, True, True, 'f,v,t,sp'], nom + ' : quatre bandes sur toute la largeur, l\'une sous l\'autre (salle, piste, cibles, atelier), puis la taverne, l\'encart et les boutons ' + str(r))
     r = await pg.evaluate("[...document.querySelectorAll('.at-grille .at')].map(e=>[!!e.querySelector('.at-j'),Math.round(e.getBoundingClientRect().height)])")
@@ -261,7 +261,7 @@ async def main():
         await pg.evaluate("localStorage.setItem('woodbowl-theme','stade');try{poserTheme()}catch(e){}")
         verifier(not e1, 'solo : aucune erreur dans la page %s' % e1[:2]); await pg.close()
         # interrupteur levé : l'ancien écran
-        pg = await b.new_page(viewport={'width': 390, 'height': 844}); await anciens_ecrans(pg, C.RACINE, False, True)
+        pg = await b.new_page(viewport={'width': 390, 'height': 844}); await anciens_ecrans(pg, C.RACINE, False, True, True)
         await pg.goto('http://127.0.0.1:%d/index.html' % port); await pg.evaluate(C.PREFS); await pg.wait_for_timeout(600)
         await pg.evaluate("()=>{R=graine(11);S=nouvellePartie('Essai','nain');courant(S);delete S.intro;S.guide=null;ecran='jeu';vue='vestiaire';sous.vestiaire='entr';rendre()}"); await pg.wait_for_timeout(400)
         await pg.locator('[data-act="entrMode"][data-v="prog"]').click(); await pg.wait_for_timeout(300)
@@ -270,7 +270,7 @@ async def main():
         # ATELIERS_CARTES=false : les jetons du 25/12, intacts (Juju essaiera peut-être une autre maquette)
         pg = await b.new_page(viewport={'width': 390, 'height': 844}); ej = []; pg.on('pageerror', lambda e: ej.append(str(e)[:300]))
         src = open(os.path.join(C.RACINE, 'jeu-terrain.js'), encoding='utf-8').read(); assert 'const ATELIERS_CARTES=true;' in src
-        async def sans_cartes(route): await route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=src.replace('const ATELIERS_CARTES=true;', 'const ATELIERS_CARTES=false;'))
+        async def sans_cartes(route): await route.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=src.replace('const ATELIERS_CARTES=true;', 'const ATELIERS_CARTES=false;').replace('const ENTR_LIGNES=true;', 'const ENTR_LIGNES=false;'))
         await pg.route('**/jeu-terrain.js*', sans_cartes)
         await pg.goto('http://127.0.0.1:%d/index.html' % port); await pg.evaluate(C.PREFS); await pg.wait_for_timeout(600)
         await pg.evaluate(DIX); await pg.evaluate(ALLER); await pg.wait_for_timeout(500)
@@ -283,6 +283,7 @@ async def main():
         print('— solo, au doigt (écran tactile simulé)')
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)
         pg = await ctx.new_page(); ed = []; pg.on('pageerror', lambda e: ed.append(str(e)[:300]))
+        await anciens_ecrans(pg, C.RACINE, False, False, True)
         await pg.goto('http://127.0.0.1:%d/index.html' % port); await pg.evaluate(C.PREFS); await pg.wait_for_timeout(800)
         await pg.evaluate(DIX); await pg.evaluate(ALLER); await pg.wait_for_timeout(500)
         cdp = await ctx.new_cdp_session(pg)

@@ -451,7 +451,7 @@ function ongletAteliers(m){if(ATELIERS_CARTES)return ongletAteliersCartes(m);con
     :m==='prog'?'Votre programme par poste est en place. Glissez un joueur vers un atelier pour le régler à part.'
     :'Vous réglez l\'entraînement vous-même. Barnabus range tout : il reprend la main.';
   return'<section class="ateliers'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite">'+aide+'</p><p class="at-leg">Sous chaque nom : la note travaillée, et le gain attendu cette semaine.</p><div class="at-grille">'+ATELIERS.map(cellule).join('')+'</div>'+taverne+spec
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrVue" data-v="trois">Écran simple</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
 /* la fenêtre de l'entraînement spécifique : qui, et ce qu'il travaille (actions entrProt, entrProtNon, entrProtChoix) */
 function atFenProt(){const moi=moiT(),g=G(S,moi),L=atListe(moi),pr=atProtege(moi,g,modeEntr()),pj=pr&&pr.p;
   return'<div class="voile tr-voile" data-act="atVoile"><div class="fiche tr-fen at-fen" role="dialog" aria-label="L\'entraînement spécifique"><button class="fermer-x" data-act="entrProtChoix" aria-label="Fermer">×</button><h2 class="tr-fen-t">L\'entraînement spécifique</h2>'
@@ -474,7 +474,7 @@ function atFinGlisse(ev){const d=atDrag;if(!d||ev.pointerId!==d.pid)return;atDra
   else if(d.g&&d.r0){d.g.style.transition='transform .18s ease-out';d.g.style.transform='translate('+d.r0.left+'px,'+d.r0.top+'px) scale(1)';setTimeout(fin,190)}else fin()} /* lâché ailleurs : il retourne à sa place */
 document.addEventListener('pointerup',atFinGlisse);document.addEventListener('pointercancel',atFinGlisse);
 /* après l'affichage : les quatre ateliers prennent la place qui reste au-dessus de la barre du bas (un écran, sans défiler) */
-function atAjuster(){if(ATELIERS_CARTES)return atAjusterCartes();const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
+function atAjuster(){if(ENTR_LIGNES)return elAjuster();if(ATELIERS_CARTES)return atAjusterCartes();const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
   const pb=b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2:70;app.style.setProperty('--at-pb',pb+'px');
   const A=g.closest('.ateliers'),mes=()=>{let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}return Math.floor(window.innerHeight-pb-y)};
   g.style.height='';A.classList.remove('serre','serre2');let libre=mes();
@@ -494,24 +494,35 @@ try{window.addEventListener('resize',()=>{try{atAjuster()}catch(e){}},{passive:t
 const AT_Q=['f','v','t','sp'];
 /* ================= 28/12, 11h41 (Juju : « on voit plus la fatigue… remettre l'écran comme avant, en ligne, avec toutes les infos sur chaque joueur, et déplacer son icône ») :
    L'ENTRAÎNEMENT EN LIGNES. Cinq lieux l'un sous l'autre, une ligne par joueur : portrait (à prendre ou à glisser), nom, forme d'aujourd'hui et au coup d'envoi, quatre notes, gain.
-   Mêmes gestes et mêmes données que les ateliers (atJ, atDepot, atDrag). MAQUETTE proposée à Juju : ENTR_LIGNES=false tant qu'il n'a pas dit oui. */
-const ENTR_LIGNES=false;
+   Mêmes gestes et mêmes données que les ateliers (atJ, atDepot, atDrag). Choisi par Juju le 28/12 à 11h53 : « il faut pouvoir le faire à la main tout le temps, quitte à demander à Barnabus
+   de régler un ou deux trucs ». D'où l'avis de Barnabus joueur par joueur (étoile sur la note qu'il conseille quand elle diffère, lieu conseillé dans la barre du joueur pris).
+   L'écran « en trois gestes » du matin est supprimé. À false : les ateliers en cartes. */
+const ENTR_LIGNES=true;
 function elLigne(moi,p,k,pr){const fo=Math.round(p.forme),b=atBloque(p),sel=atSel===p.id,gn=!b&&k!=='repos'?atGain(moi,p,k,!!pr):null;let f2=fo;if(!b)try{f2=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}
-  const c=f=>f>=65?'b':f>=55?'m':'f';
+  const cons=b||pr?null:entrConseille(p),c=f=>f>=65?'b':f>=55?'m':'f';
   return'<div class="el-j fo-'+c(fo)+(sel?' sel':'')+(b?' bloque':'')+(pr?' prot':'')+'"><button class="at-j el-p" data-act="atJ" data-id="'+p.id+'" aria-pressed="'+sel+'" aria-label="'+esc(p.nom)+', forme '+fo+'"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></button>'
-    +'<button class="el-n" data-act="fiche" data-id="'+p.id+'"><b>'+trPrenom(p)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+p.age+'<i> ans</i></small></button>'
+    +'<button class="el-n" data-act="'+(atSel!=null&&!sel?'atJ':'fiche')+'" data-id="'+p.id+'"><b>'+trPrenom(p)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+p.age+'<i> ans</i></small></button>'
     +'<span class="el-f"><span><b class="'+c(fo)+'">'+fo+'</b>'+(b?'<small>'+(b==='soins'?'blessé':'stage')+'</small>':'<small class="'+c(f2)+'">→ '+f2+'</small>')+'</span><i><u class="'+c(fo)+'" style="width:'+fo+'%"></u></i></span>'
-    +AT_Q.map(q=>'<span class="el-q q-'+q+(!b&&k===q?' on':'')+'">'+Math.round(p[q]||0)+'</span>').join('')
-    +'<span class="el-g'+(gn&&gn.max?' max':'')+'">'+(b?'':k==='repos'?'repos':gn?gn.t:'')+'</span></div>'}
+    +AT_Q.map(q=>'<span class="el-q q-'+q+(!b&&k===q?' on':'')+(cons===q&&k!==q?' cons':'')+'">'+Math.round(p[q]||0)+'</span>').join('')
+    +'<span class="el-g'+(gn&&gn.max?' max':'')+'">'+(b?'':k==='repos'?'repos':cons==='repos'?'<em class="el-z">repos ★</em>':gn?gn.t:'')+'</span></div>'}
+/* la barre du joueur pris, toujours sous les yeux : les cinq lieux, ce qu'il y gagnerait, et l'avis de Barnabus */
+function elBarre(moi,p,ou){if(atBloque(p))return'';const cons=entrConseille(p),ici=k=>{if(k==='repos'){let f=0;try{f=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}return'forme '+f}const g=atGain(moi,p,k,false);return Math.round(p[k]||0)+(g?g.max?' max':' '+g.t:'')};
+  return'<div class="el-b" role="group" aria-label="Où envoyer '+esc(p.nom)+'"><p><b>'+trPrenom(p)+'</b>, forme '+Math.round(p.forme)+' : où l\'envoyer ?</p><div>'+ATELIERS.concat([['repos','La taverne']]).map(([k,nom])=>'<button class="at-'+k+'" data-act="atDepot" data-v="'+k+'"'+(ou===k?' disabled':'')+'><b>'+nom.replace(/^(La |Les |L[’'])/,'')+'</b><small>'+ici(k)+'</small>'+(cons===k?'<em>Barnabus</em>':'')+'</button>').join('')+'</div></div>'}
+/* on glisse un portrait près du haut ou du bas : la page défile toute seule */
+let elDefil=null;
+document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||!d.actif||!document.querySelector('.lignes'))return;const h=(document.querySelector('.barre-jouer')||{getBoundingClientRect:()=>({top:innerHeight-70})}).getBoundingClientRect().top,v=ev.clientY<150?-9:ev.clientY>h-60?9:0;
+  clearInterval(elDefil);elDefil=v?setInterval(()=>{if(!atDrag){clearInterval(elDefil);return}window.scrollBy(0,v)},16):null},{passive:true});
+document.addEventListener('pointerup',()=>clearInterval(elDefil));document.addEventListener('pointercancel',()=>clearInterval(elDefil));
+function elAjuster(){const e=document.querySelector('.el-b'),b=document.querySelector('.barre-jouer'),A=document.querySelector('.lignes'),app=document.getElementById('app');if(A&&app)app.style.setProperty('--at-pb',(b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+10:80)+(e?e.offsetHeight:0)+'px'); /* les boutons du bas passent au-dessus de « Jouer » */if(e&&b)e.style.bottom=Math.max(70,Math.round(window.innerHeight-b.getBoundingClientRect().top)+4)+'px'}
 function ongletLignes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
   const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
   const lieu=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k||(ou[p.id]==='prot'&&pr&&pr.k===k)),cib=ps&&!atBloque(ps)&&psOu!==k;
     return'<div class="at el at-'+k+(cib?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+'"><p class="el-t"><b>'+nom+'</b><small>'+quoi+'</small>'+(P.length?'':'<em class="el-v">personne</em>')+'<span class="at-ici" data-ici="'+k+'">'+(cib?(k==='repos'?(ici[k]||'').replace(/ : forme (\d+), puis (\d+) au match/,' : $1 → $2'):ici[k]||''):'')+'</span></p>'+P.map(p=>elLigne(moi,p,k,pr&&pr.p===p)).join('')+'</div>'};
-  const las=L.filter(p=>!atBloque(p)&&p.forme<55).length;
-  return'<section class="ateliers lignes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="el-a" aria-live="polite">'+(ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> : touchez le lieu où l\'envoyer.'):las?'<b class="f">'+pl(las,'joueur fatigué','joueurs fatigués')+'</b>. Glissez un portrait vers un autre lieu.':'Glissez un portrait vers un autre lieu, ou touchez-le puis touchez le lieu.')+'</p>'
+  const las=L.filter(p=>!atBloque(p)&&p.forme<55).length;const div=m==='libre'||m==='prog'?L.filter(p=>!atBloque(p)&&ou[p.id]!=='prot'&&entrConseille(p)!==ou[p.id]).length:0;
+  return'<section class="ateliers lignes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="el-a" aria-live="polite">'+(ps&&atBloque(ps)?atSoins(ps):(las?'<b class="f">'+pl(las,'joueur fatigué','joueurs fatigués')+'</b>. ':'')+'Touchez ou glissez un portrait pour l\'envoyer ailleurs.'+(div?' <b class="o">★</b> l\'avis de Barnabus.':''))+'</p>'
     +'<div class="el-h" aria-hidden="true"><span></span><span></span><span>Forme</span><span>For</span><span>Vit</span><span>Adr</span><span>Spé</span><span>Gain</span></div>'
     +ATELIERS.concat([['repos','La taverne','Repos']]).map(lieu).join('')
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrProtChoix">'+(pr?'Protégé : '+trPrenom(pr.p):'Choisir un protégé')+'</button></div></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrProtChoix">'+(pr?'Protégé : '+trPrenom(pr.p):'Choisir un protégé')+'</button></div>'+(ps?elBarre(moi,ps,psOu):'')+'</section>'}
 /* ce que le joueur pris trouverait dans chaque lieu, cette semaine */
 function atIci(moi,p){const o={};if(atBloque(p))return o;const pre=trPrenom(p),cons=entrConseille(p);
   AT_Q.forEach(k=>{const g=atGain(moi,p,k,false);o[k]=pre+' ici : '+Math.round(p[k]||0)+(g?', '+g.t:'')+(cons===k?' · conseillé':'')});
@@ -557,7 +568,7 @@ function ongletAteliersCartes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
   const court=ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : touchez l\'endroit où l\'envoyer.')
     :m==='conseil'?'Barnabus a rangé tout le monde.':m==='repos'?'Tout le monde est à la taverne.':m==='prog'?'Votre programme par poste est en place.':'Vous réglez l\'entraînement vous-même.';
   return'<section class="ateliers cartes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite"><span class="at-long">'+aide+'</span><span class="at-court">'+court+'</span></p><div class="at-grille">'+ATELIERS.map(bande).join('')+'</div>'+taverne+spec
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrVue" data-v="trois">Écran simple</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
 /* pendant le glisser (l'écran n'est pas redessiné) : les mêmes étiquettes jaunes, posées à la prise et retirées au lâcher. Rien d'autre ne change. */
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!ATELIERS_CARTES||!d||!d.actif||d.ici||ev.pointerId!==d.pid)return;d.ici=true;
   try{const moi=moiT(),p=atListe(moi).find(x=>x.id===d.id);if(!p)return;const ici=atIci(moi,p);document.querySelectorAll('.ateliers.cartes .at-ici').forEach(e=>{e.textContent=ici[e.dataset.ici]||''})}catch(e){}});
@@ -576,28 +587,3 @@ function atAjusterCartes(){const A=document.querySelector('.ateliers.cartes'),g=
   B.forEach(e=>{const c=e.querySelector('.at-c'),t=e.querySelector('.at-ti');if(!t)return;if(n>2&&c&&c.scrollWidth>c.clientWidth+2)t.dataset.plus=pl(c.children.length,'joueur')+' : faites défiler ›';else delete t.dataset.plus}); /* une rangée qui défile le dit, pour que personne ne soit caché */
   const occ=g.querySelectorAll('.at.occ').length;
   if(libre>3&&occ)g.style.height=(g.offsetHeight+Math.min(libre-1,occ*56))+'px'} /* un pixel de marge : les hauteurs lues sont arrondies */
-
-/* ================= 28/12 (audit, Juju) : L'ENTRAÎNEMENT EN TROIS GESTES =================
-   1. un thème pour la semaine (Barnabus décide, ou tout le groupe sur une qualité, ou repos) ; 2. un protégé en grande carte, ses quatre notes écrites en toutes lettres ;
-   3. rien d'autre : Barnabus s'occupe du reste, dit en une phrase. Mêmes données et mêmes règles qu'avant (entrMode, entrProg, entrProt). Les ateliers joueur par joueur restent
-   derrière un lien, et l'appareil s'en souvient (« wb-entr-detail »). */
-const entrTrois=()=>{try{return localStorage.getItem('wb-entr-detail')!=='1'}catch(e){return true}};
-const TH_ICO={f:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',v:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',t:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.1"/>',sp:'<path d="M12 3l2.600 6 6.400.500-5 4.200 1.600 6.300L12 16.600 6.400 20 8 13.700l-5-4.200 6.400-.500z"/>',repos:'<path d="M5 8h11v12H5zM16 10h3v7h-3"/><path d="M5 8c0-3 3-4 5-3 2-2 6-1 6 3"/>'};
-const TH=[['conseil','Barnabus décide','Chacun travaille ce qui lui manque'],['f','Force','Tout le groupe à la salle'],['v','Vitesse','Tout le groupe sur la piste'],['t','Adresse','Tout le groupe aux cibles'],['sp','Spécialité','Tout le groupe à l’atelier'],['repos','Repos','Tout le groupe à la taverne']];
-const themeEntr=(g,m)=>{if(m==='conseil'||m==='repos')return m;if(m==='prog'&&g.entrProg){const V=[...new Set(POSTE_IDS.map(po=>g.entrProg[po]))];if(V.length===1)return V[0]}return null};
-const FORME_MOT=f=>f>=65?'en forme':f>=55?'un peu fatigué':'épuisé';
-function trBilanSemaine(moi){const L=atListe(moi).filter(p=>p.gain&&p.gain.n>0),pr=L.find(p=>p.gain.prot);if(!L.length)return'';
-  return'<p class="et-hier">'+(pr?'<b>'+trPrenom(pr)+'</b> : +'+pr.gain.n+' en '+(ENTR_LONG[pr.gain.k]||'')+' la semaine dernière.':pl(L.length,'joueur')+' '+(L.length>1?'ont':'a')+' progressé la semaine dernière.')+'</p>'}
-function ongletTrois(m){const moi=moiT(),g=G(S,moi),L=atListe(moi),th=themeEntr(g,m),pr=atProtege(moi,g,m),pj=pr&&pr.p,dort=m==='repos'&&g.entrProt?L.find(p=>p.id===g.entrProt.id):null;
-  const n={};L.forEach(p=>{const k=atPlace(moi,g,m,p);n[k]=(n[k]||0)+1});const blesses=L.filter(p=>atBloque(p)).length,repos=(n.repos||0)-blesses;
-  const trav=AT_Q.filter(k=>n[k]).map(k=>n[k]+' en '+ENTR_LONG[k]);
-  const dit=m==='repos'?'Tout le monde récupère cette semaine.':[trav.length?trav.join(', '):'',repos>0?repos+' au repos':'',blesses?blesses+' aux soins':''].filter(Boolean).join(', ')+'.';
-  const bouton=([k,nom,quoi])=>'<button class="et-th et-'+k+'" data-act="entrTheme" data-v="'+k+'" aria-pressed="'+(th===k)+'"'+(k==='conseil'?'':' aria-label="'+nom+' : '+quoi+'"')+'>'+(k==='conseil'?'<img src="img/guide_barnabus.jpg" alt="" width="54" height="54"><span><b>'+nom+'</b><small>'+quoi+'</small></span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TH_ICO[k]+'</svg><b>'+nom+'</b>')+'</button>';
-  let h='<section class="entr3 ateliers">'+trBilanSemaine(moi)+'<h2 class="et-t">Le thème de la semaine</h2><div class="et-ths">'+TH.map(bouton).join('')+'</div><p class="et-dit" aria-live="polite">'+(th?'':'Vous avez réglé vos joueurs un par un : ')+dit+'</p>';
-  h+='<h2 class="et-t">Votre protégé</h2>';
-  if(pj||dort){const p=pj||dort,k=pj?pr.k:g.entrProt.k,bl=atBloque(p);
-    h+='<div class="et-prot"><button class="et-img" data-act="fiche" data-id="'+p.id+'" aria-label="Voir la fiche de '+esc(p.nom)+'"><img src="'+img(p.race,p.tete)+'" alt=""></button><div class="et-info"><b>'+esc(p.nom)+'</b><small>'+esc(p.poste)+', '+p.age+' ans, '+FORME_MOT(p.forme)+(p.sexe==='f'&&p.forme<65?'e':'')+' ('+Math.round(p.forme)+')</small>'
-      +'<div class="et-notes">'+AT_Q.map(q=>{const gn=atGain(moi,p,q,true);return'<button data-act="entrProt" data-id="'+p.id+'" data-v="'+q+'" class="et-'+q+'" aria-pressed="'+(k===q&&!dort)+'"'+(gn&&gn.max?' disabled':'')+'><span>'+ENTR_LONG[q]+'</span><b>'+Math.round(p[q]||0)+'</b><i>'+(gn?gn.max?'maximum':gn.t:'')+'</i></button>'}).join('')+'</div></div></div>'
-      +'<p class="et-dit">'+(dort?'<b>'+trPrenom(p)+'</b> se repose cette semaine avec les autres.':bl?atSoins(p):'<b>'+trPrenom(p)+'</b> travaille '+AT_NOTE[k]+' à part : une fois et demie plus de progrès, un peu plus de fatigue.')+' <button class="lien" data-act="entrProtChoix">Changer de protégé</button></p>'}
-  else h+='<button class="et-vide" data-act="entrProtChoix"><b>Choisir un joueur</b><small>Il s\'entraîne à part et progresse une fois et demie plus vite.</small></button>';
-  return h+'<p class="et-pied"><button class="lien" data-act="entrVue" data-v="detail">Régler joueur par joueur ›</button></p></section>'}
