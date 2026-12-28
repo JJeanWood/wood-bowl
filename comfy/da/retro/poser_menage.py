@@ -1,7 +1,7 @@
 # pose les choix de Juju (28/12) ; cadre (x, y, côté) sur 500 ; numéros en argument, sinon tous
 import json,sys,cv2,numpy as np
 from PIL import Image
-sys.path.insert(0,'comfy/da');from pl_menage import src
+sys.path.insert(0,'comfy/da');from pl_menage import src,MAIN
 d=json.load(open('comfy/da/numeros.json'));CH={int(k):v for k,v in json.load(open('comfy/da/choix_menage.json')).items()}
 K={59:(10,0,480),60:(30,15,440),67:(20,10,460),105:(5,0,480),116:(25,0,465),125:(20,0,470),147:(10,0,480),148:(10,0,480),149:(20,10,470),171:(15,0,470),172:(20,5,460),173:(20,0,470),193:(10,0,480),235:(5,0,480),260:(50,28,405),364:(20,5,470),323:(15,10,470),340:(15,0,475),342:(20,15,460),367:(15,5,475),11:(0,0,490),18:(60,35,420),20:(20,0,470),21:(5,0,480),22:(15,0,470),24:(5,0,480),25:(25,0,460),26:(66,36,380),27:(0,0,480),29:(50,25,420),36:(20,5,470),37:(5,0,485),44:(10,0,480),45:(5,10,480),46:(10,0,480),53:(30,0,455),70:(34,38,425),71:(5,0,480),72:(15,0,470),73:(10,10,475),84:(10,0,480),86:(15,0,475),87:(5,0,485),89:(15,0,475),90:(35,60,435),91:(15,0,475),92:(15,0,475),93:(10,0,480),102:(5,0,480),106:(15,0,470),107:(15,0,470),114:(15,10,460),117:(20,0,460),118:(25,10,450),119:(20,5,460),123:(15,10,470),124:(15,0,470),126:(5,0,480),132:(5,10,480),133:(30,0,450),134:(15,0,470),135:(15,5,475),137:(8,20,465),155:(10,0,475),156:(5,0,485),158:(15,10,460),170:(5,0,485)}
 def gris(im,h0,h1,smin,vmin,y1=.8):
@@ -10,7 +10,7 @@ def gris(im,h0,h1,smin,vmin,y1=.8):
     return Image.fromarray(cv2.cvtColor(np.clip(a*(1-w)+t*w,0,255).astype(np.uint8),cv2.COLOR_BGR2RGB))
 def image(n):
     v=CH[n]
-    if v=='d':return Image.open(f'/tmp/ret/{n}.jpg').convert('RGB').resize((480,480),Image.LANCZOS)
+    if v=='d' and n in MAIN:return Image.open(f'/tmp/ret/{n}.jpg').convert('RGB').resize((480,480),Image.LANCZOS)
     im=Image.open(src(n,v)).convert('RGB')
     if n==172:im=gris(im,150,8,25,60)
     x,y,c=K.get(n,(15,5,470));k=1024/500;return im.crop([round(q*k) for q in (x,y,x+c,y+c)]).resize((480,480),Image.LANCZOS)
