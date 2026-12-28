@@ -451,7 +451,7 @@ function ongletAteliers(m){if(ATELIERS_CARTES)return ongletAteliersCartes(m);con
     :m==='prog'?'Votre programme par poste est en place. Glissez un joueur vers un atelier pour le régler à part.'
     :'Vous réglez l\'entraînement vous-même. Barnabus range tout : il reprend la main.';
   return'<section class="ateliers'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite">'+aide+'</p><p class="at-leg">Sous chaque nom : la note travaillée, et le gain attendu cette semaine.</p><div class="at-grille">'+ATELIERS.map(cellule).join('')+'</div>'+taverne+spec
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tout le monde au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrVue" data-v="trois">Écran simple</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
 /* la fenêtre de l'entraînement spécifique : qui, et ce qu'il travaille (actions entrProt, entrProtNon, entrProtChoix) */
 function atFenProt(){const moi=moiT(),g=G(S,moi),L=atListe(moi),pr=atProtege(moi,g,modeEntr()),pj=pr&&pr.p;
   return'<div class="voile tr-voile" data-act="atVoile"><div class="fiche tr-fen at-fen" role="dialog" aria-label="L\'entraînement spécifique"><button class="fermer-x" data-act="entrProtChoix" aria-label="Fermer">×</button><h2 class="tr-fen-t">L\'entraînement spécifique</h2>'
@@ -477,8 +477,8 @@ document.addEventListener('pointerup',atFinGlisse);document.addEventListener('po
 function atAjuster(){if(ATELIERS_CARTES)return atAjusterCartes();const g=document.querySelector('.ateliers .at-grille'),fin=document.querySelector('.ateliers .at-fin'),b=document.querySelector('.barre-jouer'),app=document.getElementById('app');if(!g||!fin||!app)return;
   const pb=b?b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||0)+2:70;app.style.setProperty('--at-pb',pb+'px');
   const A=g.closest('.ateliers'),mes=()=>{let y=0,n=fin;while(n&&n!==document.body){y+=n.offsetTop;n=n.offsetParent}return Math.floor(window.innerHeight-pb-y)};
-  g.style.height='';A.classList.remove('serre');let libre=mes();
-  if(libre<0){A.classList.add('serre');libre=mes()} /* la page déborde : les ateliers de 4 à 6 joueurs passent aux petits jetons */
+  g.style.height='';A.classList.remove('serre','serre2');let libre=mes();
+  if(libre<0){A.classList.add('serre');libre=mes();if(libre<0){A.classList.add('serre2');libre=mes()}} /* la page déborde : les ateliers de 4 à 6 joueurs passent aux petits jetons */
   if(libre>3)g.style.height=Math.min(440,g.offsetHeight+libre-1)+'px'} /* un pixel de marge : les hauteurs lues sont arrondies */
 try{window.addEventListener('resize',()=>{try{atAjuster()}catch(e){}},{passive:true})}catch(e){}
 
@@ -537,7 +537,7 @@ function ongletAteliersCartes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);
   const court=ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> est pris'+(fem?'e':'')+' : touchez l\'endroit où l\'envoyer.')
     :m==='conseil'?'Barnabus a rangé tout le monde.':m==='repos'?'Tout le monde est à la taverne.':m==='prog'?'Votre programme par poste est en place.':'Vous réglez l\'entraînement vous-même.';
   return'<section class="ateliers cartes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="at-aide" aria-live="polite"><span class="at-long">'+aide+'</span><span class="at-court">'+court+'</span></p><div class="at-grille">'+ATELIERS.map(bande).join('')+'</div>'+taverne+spec
-    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tout le monde au repos</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrVue" data-v="trois">Écran simple</button></div><i class="at-fin" aria-hidden="true"></i></section>'}
 /* pendant le glisser (l'écran n'est pas redessiné) : les mêmes étiquettes jaunes, posées à la prise et retirées au lâcher. Rien d'autre ne change. */
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!ATELIERS_CARTES||!d||!d.actif||d.ici||ev.pointerId!==d.pid)return;d.ici=true;
   try{const moi=moiT(),p=atListe(moi).find(x=>x.id===d.id);if(!p)return;const ici=atIci(moi,p);document.querySelectorAll('.ateliers.cartes .at-ici').forEach(e=>{e.textContent=ici[e.dataset.ici]||''})}catch(e){}});

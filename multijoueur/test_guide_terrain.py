@@ -91,7 +91,7 @@ async def main():
         r = await pg.evaluate("(()=>{const g=document.querySelector('.guide1').getBoundingClientRect(),x=document.querySelector('.tr-fen-plan .fermer-x').getBoundingClientRect(),p=document.querySelector('.tr-fen-plan .orb-phrase').getBoundingClientRect(),e=document.elementFromPoint(x.left+x.width/2,x.top+x.height/2);return[g.bottom<=x.top+2,!!e.closest('.fermer-x'),g.bottom<=p.top]})()")
         verifier(r == [True, True, True], 'geste 2 : la bulle ne cache ni la croix ni la phrase du bas ' + str(r))
         p0 = await pg.evaluate("S.choix.tactique||'equilibre'")
-        await pg.locator('.tr-fen-plan .orb-n.k-bat').first.click(); await pg.wait_for_timeout(700)
+        await pg.locator('.tr-fen-plan .orb-n:not(.k-centre)').first.click(); await pg.wait_for_timeout(700)
         r = await pg.evaluate("[S.choix.tactique,S.guide.e,document.querySelectorAll('.tr-fen-plan').length,document.querySelectorAll('.guide1').length]")
         verifier(r[0] != p0 and r[1:] == [1, 1, 1], 'geste 2 : toucher un autre plan le choisit, la fenêtre et le guide restent ' + str(r))
         await cadre_ok(pg, 'geste 2, après un changement de plan', n_min=2)
@@ -120,7 +120,7 @@ async def main():
         await pg.locator('.tr-plan').click(); await pg.wait_for_timeout(350); ok1 = await pg.locator('.tr-fen-plan .orbites').count() == 1
         await pg.locator('.tr-fen-plan .fermer-x').click(); await pg.wait_for_timeout(300)
         await pg.locator('.tr-cons [data-v="brutal"]').click(); await pg.wait_for_timeout(300); ok2 = await pg.evaluate("S.choix.consigne") == 'brutal'
-        await pg.locator('.tr-regl').click(); await pg.wait_for_timeout(350); ok3 = await pg.locator('.tr-fen-regl').count() == 1; await pg.locator('.tr-fen-regl .fermer-x').click(); await pg.wait_for_timeout(300)
+        ok3 = await pg.locator('.tr-regl').count() == 0  # 28/12 : les trois premiers matchs d'un débutant se jouent sans « Réglages »
         await pg.locator('.tr-adv').first.click(); await pg.wait_for_timeout(350); ok4 = await pg.locator('.tr-fa').count() == 1; await pg.locator('.tr-fa .fermer-x').click(); await pg.wait_for_timeout(300)
         verifier(ok1 and ok2 and ok3 and ok4, 'deuxième match : le plan, la consigne, les réglages et la fiche d\'un adversaire répondent %s' % [ok1, ok2, ok3, ok4]); await cap(pg, 'deuxieme_match_sans_guide')
         await pg.locator('.barre-jouer [data-act="jouer"]').click(); await pg.wait_for_timeout(900); await finir_match(pg)

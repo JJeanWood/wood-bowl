@@ -58,7 +58,7 @@ function action0(b,ev){
     case'dirSuiv':if(direct&&!direct.fini){dirSuite(0)}return; /* 28/12 : le match en images */
     case'dirVite':try{localStorage.setItem('wb-vite',dirVite()?'0':'1')}catch(e){}dirPeindre();return;
     case'presse':presseSel=presseSel===v?null:v;Son.jouer('clic');break; /* 28/12 */
-    case'presseOk':{const p=presseSel;if(!p)break;presseSel=null;if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'annonce',p});else{annoncerPlan(S,moiT(),p);sauver()}Son.jouer('piece');break}
+    case'presseOk':{const p=presseSel;if(!p)break;presseSel=null;if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'presse',p});else{annoncerPlan(S,moiT(),p);sauver()}Son.jouer('piece');break}
     case'interPas':if(v){interOuv=v;Son.jouer('clic');window.scrollTo(0,0)}break;
     case'alm':almVu={s:+v,p:0};Son.jouer('clic');break;
     case'almPage':if(almVu)almVu.p=+v;Son.jouer('clic');break;

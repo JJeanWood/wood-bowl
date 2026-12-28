@@ -485,7 +485,7 @@ function appliquerAction(S,T,a){
     case'pari':{const e=parier(S,T,Math.floor(Number(a.m)),a.choix,a.mise);return e?ko(e):ok('Pari enregistré.')}
     case'annulerPari':{const e=annulerPari(S,T);return e?ko(e):ok()}
     case'pronos':{const e=pronostiquer(S,T,a.liste);return e?ko(e):ok()}
-    case'annonce':{const e=annoncerPlan(S,T,String(a.p));return e?ko(e):ok()} /* 28/12 : la conférence de presse */
+    case'presse':{const e=annoncerPlan(S,T,String(a.p));return e?ko(e):ok()} /* 28/12 : la conférence de presse */
     case'declaration':{const e=declarer(S,T,a.v);return e?ko(e):ok()}
     case'pacte':{const e=proposerPacte(S,T,Math.floor(Number(a.avec)));return e?ko(e):ok('Proposition envoyée.')}
     case'pacteRep':{const e=repondrePacte(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok()}
