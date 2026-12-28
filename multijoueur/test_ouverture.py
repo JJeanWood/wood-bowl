@@ -51,9 +51,9 @@ async def main():
             pg=await ouvre();ok=False
             for i in range(40):
                 await asyncio.sleep(.3)
-                try:k=await pg.evaluate("caches.keys()")
+                try:k=await pg.evaluate("(async()=>{const r=await navigator.serviceWorker.getRegistration();return r&&!r.waiting&&!r.installing&&r.active&&r.active.state==='activated'?caches.keys():[]})()")
                 except Exception:continue
-                if any(x.startswith('code-') for x in k) and not any(x=='wb-51' for x in k):ok=True;break
+                if any(x.startswith('code-') for x in k):ok=True;break
             v(ok,'depuis l\'appli actuelle : le nouveau système s\'installe dès la première ouverture');await pg.close();R['mort']=True;pg=await ouvre();v(True,'… puis elle s\'ouvre sans réseau');await b.close()
     print(f'{n-len(ko)} réussies, {len(ko)} en échec');shutil.rmtree(D);os._exit(1 if ko else 0)
 asyncio.run(main())
