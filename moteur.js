@@ -3318,6 +3318,16 @@ function infraLignes(S,T){const B=infraBilan(S,T);const L=[];const po=B.filter(b
   const pr=B.filter(b=>b.prochain&&b.prochain.matchs).sort((a,b)=>a.prochain.matchs-b.prochain.matchs)[0];
   if(pr)L.push('Le meilleur placement pour la suite : '+pr.nom.toLowerCase()+' ('+pr.prochain.cout+' po, remboursé en '+pl(pr.prochain.matchs,'match')+' environ).');
   return L}
+/* 28/12 (audit, durée de vie) : LE PRESTIGE, de quoi dépenser une caisse pleine quand les travaux sont finis. AUCUN effet sur les matchs, c'est de la gloire :
+   baptiser son stade, statues (figées avec le nom, le portrait et la saison), blason couronné d'or. T.prestige={stade, statues:[{nom,race,tete,poste,s}], or} : public. */
+const PRESTIGE_K={stade:60,statues:[90,160,260],or:350};
+function prestigeCout(T,o){const p=T.prestige||{};return o==='stade'?PRESTIGE_K.stade:o==='or'?(p.or?null:PRESTIGE_K.or):o==='statue'?(PRESTIGE_K.statues[(p.statues||[]).length]||null):null}
+function acheterPrestige(S,T,a){const c=prestigeCout(T,a.o);if(!c)return'Votre club a déjà tout ce prestige-là.';if(huissiers(S,T))return'Les huissiers surveillent votre caisse.';if(T.or<c)return'Il vous faut '+c+' po, vous en avez '+Math.floor(T.or)+'.';
+  const P=T.prestige||(T.prestige={});
+  if(a.o==='stade'){const n=String(a.nom||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,24);if(n.length<2)return'Donnez un nom à votre stade.';P.stade=n}
+  else if(a.o==='statue'){const j=T.joueurs.find(q=>q.id===a.id&&!q.temp&&!q.pret&&!q.mercenaire);if(!j)return'Choisissez un joueur de votre effectif.';if((P.statues||[]).some(x=>x.pid===j.id))return'Il a déjà sa statue.';(P.statues=P.statues||[]).push({pid:j.id,nom:j.nom,race:j.race,tete:j.tete,poste:j.poste,s:S.saison||1})}
+  else P.or=true;
+  T.or-=c;return null}
 function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=STADE[k].cout.length)return'Niveau maximum atteint.'; /* 15/12 : le 4e niveau était bloqué (n>=3) */const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
 function coefBillet(T){const L0=loiAct(),ph=philoDe(T);return(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0))}
 function billetterie(T,dom,buts){const k=coefBillet(T);return Math.round((dom?12+T.pop*.3+GAIN_TRIB()[nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}

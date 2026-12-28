@@ -805,6 +805,7 @@ window.LigueSolo={
       case'delaisser':geste({k:'delaisser',id:v});return true;
       case'sponsor':geste({k:'sponsor',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'prime':{const x=(window.S&&S.teams||[]).map(T=>T.joueurs.find(p=>p.id===id)).find(Boolean);demander('Mettre sa tête à prix ?',(x?esc(x.nom)+' : ':'')+v+' po pour le club qui le blessera dans les trois prochaines journées. Sans résultat, la prime vous revient moins 20 % de frais. L\'avis est public, mais votre nom reste secret.','Payer '+v+' po',()=>geste({k:'prime',cible:id,montant:+v},(r,ok)=>{if(ok)Son.jouer('piece')}));return true}
+      case'prestige':geste({k:'prestige',o:v,nom:prestNom(),id:prestJ},(r,ok)=>{if(ok){prestFait(v)}});return true;
       case'stade':geste({k:'stade',id:v},(r,ok)=>{if(ok)Son.jouer('piece')});return true;
       case'embaucher':{const go=()=>geste({k:'embaucher',role:v,i:id},(r,ok)=>{if(ok)Son.jouer('piece')});const c=(S.candidats&&S.candidats[v]||[])[id],moiL=S.teams[0],cur=moiL&&moiL.staff&&moiL.staff[v]; /* 21/12 (Juju) : confirmer, et prévenir qu'on REMPLACE l'actuel (il part, la prime est perdue) */
         if(c&&typeof demander==='function'){demander('Embaucher '+c.nom+' ?',ROLES[v].nom+' '+NIV[c.niv].toLowerCase()+'. Prime d\'embauche : <b>'+c.prime+' po</b>, puis '+c.sal+' po par match.'+(cur?' <b>Il remplace '+esc(cur.nom)+'</b>, qui part sans indemnité : vous n\'aurez toujours qu\'un seul '+ROLES[v].nom.toLowerCase()+'.':''),(cur?'Remplacer':'Embaucher')+' pour '+c.prime+' po',go);rendre()}else go();return true}

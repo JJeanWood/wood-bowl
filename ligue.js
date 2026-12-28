@@ -513,6 +513,7 @@ function appliquerAction(S,T,a){
       T.or-=p.prixP;G(S,T).marcheP=L.filter(x=>x!==p);const prix=p.prixP;delete p.prixP;delete p.profilChine;delete p.vu;delete p.annonce;delete p.privee;p.titulaire=false;p.entr='repos';if(!p.leg)p.sal=salaire(p);arriver(p,prix);const ou=recruter(S,T,p);return ok(ou==='attente'?p.nom+' est à vous ('+prix+' po) : effectif complet, '+(p.sexe==='f'?'elle':'il')+' attend qu\'une place se libère.':p.nom+' rejoint le club ('+prix+' po).')}
     case'adopter':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');if(!stratDe(T).carnet.includes(a.id))return ko('Signature pas encore découverte.');adopter(T,a.id);return ok()}
     case'delaisser':{if(!SCHEMAS[a.id])return ko('Signature inconnue.');delaisser(T,a.id);if(g.choix.tactique===a.id)g.choix.tactique='equilibre';return ok()}
+    case'prestige':{const e=acheterPrestige(S,T,{o:a.o,nom:a.nom,id:a.id});return e?ko(e):ok()}
     case'stade':{if(!STADE[a.id])return ko('Installation inconnue.');const e=ameliorerStade(S,a.id,T);return e?ko(e):ok()}
     case'embaucher':{const c=g.candidats&&g.candidats[a.role]&&g.candidats[a.role][a.i];if(!c)return ko('Ce candidat n\'est plus disponible.');
       if(T.or<c.prime)return ko('Il vous faut '+c.prime+' po.');if(huissiers(S,T))return ko('Les huissiers bloquent les embauches.');

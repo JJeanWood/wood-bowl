@@ -15,12 +15,15 @@
 <title>Wood Bowl</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Bowlby+One&family=Pirata+One&family=New+Rocker&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@500;600;700&family=Cinzel:wght@700;900&family=UnifrakturMaguntia&family=Spectral:ital,wght@0,400;0,600;1,400&family=Zilla+Slab:ital,wght@0,500;0,700;1,500&family=Graduate&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Big+Shoulders+Display:wght@700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<!-- 28/12 (rapidité) : les polices ne bloquent plus l'affichage ; le logo et l'ouverture se montrent avant le code -->
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=Bowlby+One&family=Pirata+One&family=New+Rocker&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Oswald:wght@500;600;700&family=Cinzel:wght@700;900&family=UnifrakturMaguntia&family=Spectral:ital,wght@0,400;0,600;1,400&family=Zilla+Slab:ital,wght@0,500;0,700;1,500&family=Graduate&family=Big+Shoulders+Stencil+Display:wght@800;900&family=Big+Shoulders+Display:wght@700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" href="img/logo_encre.webp" fetchpriority="high">
+<style>html{background:#0b161d}.ouv{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle at 50% 40%,#1c4a35,#0b161d 70%)}.ouv img{width:min(62vw,280px);height:auto}.ouv p{margin:0;color:#f3ecd8;font:600 17px/1.3 system-ui,sans-serif}.ouv i{display:block;width:180px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.ouv i::after{content:"";display:block;height:100%;width:100%;background:#f2c230;transform-origin:0 0;animation:ouv 5s cubic-bezier(.2,.7,.3,1) forwards}@keyframes ouv{from{transform:scaleX(.04)}to{transform:scaleX(.96)}}</style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="ouv"><img src="img/logo_encre.webp" alt="Wood Bowl" width="280" height="310"><i></i><p>Les joueurs enfilent leurs casques</p></div></div>
+<link rel="stylesheet" href="style.css">
 <script src="moteur.js"></script>
 <script src="legendes.js"></script>
 <script src="carriere.js"></script>
