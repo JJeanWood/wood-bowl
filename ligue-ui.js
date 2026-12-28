@@ -573,7 +573,7 @@ function vueMercato(){
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mises secrètes : le plus offrant paie la 2e offre + 1 po '+(typeof qm==='function'?qm('Comme à la draft. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.'):'')+'</p>':'')+'</div>';
   if(typeof blocVendreMarche==='function'&&window.LigueSolo&&S&&S.enLigue)h+=blocVendreMarche(moiT());
-  h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div><b>Échanger avec un ami</b>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
+  h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
   if(ouvert)h+='<p class="note lg-ench-t">Touchez une ligne pour voir le joueur et miser.</p>';
   if(ouvert&&typeof pastillesPeuple==='function'){h+=pastillesPeuple(lot);const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
   else if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
@@ -759,9 +759,13 @@ window.LigueSolo={
   signaler(sig){geste({k:'signal',ecran:sig.ecran,mot:sig.mot},(r,ok)=>{if(ok)informer('Merci','Le commissaire saura que cet écran n\'est pas clair.')})},
   /* 18/12 (ergonomie, étape 3) : les avis de la ligue, lus aussi dans la boîte aux lettres du club (sans ceux qui renvoient au club lui-même) */
   avis(){try{return avisLigue().filter(a=>!/^(evt|vest|sponsor|g\d)/.test(a.k))}catch(e){return[]}},
-  bandeau(){const L=LG.L,h=(L.etat.horaires)||{};
-    return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Mes ligues</button><span>'
-      +(L.phase==='pause'?'Ligue en pause':L.phase==='inter'?'Mercato de fin de saison · nouvelle saison '+quand(h.reprise):L.etape==='mercato'?'Mercato jusqu\'à '+quand(h.mercato):'Match '+quand(h.match))+'</span></div>'},
+  /* 28/12 (audit) : une seule ligne, toujours en haut : le retour, et LA chose à faire maintenant (ou « rien à faire » et l'heure) */
+  bandeau(){const L=LG.L,h=(L.etat.horaires)||{},moi=monEquipe(),pause=L.phase==='pause';let n=0;try{n=courrierCompte()}catch(e){}
+    const court=x=>quand(x).replace(/ \(.*\)$/,'').replace(/ (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/,'');
+    const quandDit=L.phase==='inter'?'reprise '+court(h.reprise):L.etape==='mercato'?'mercato jusqu\'à '+court(h.mercato):'match '+court(h.match);
+    let fait=false;try{fait=!validOuvertCli()||!!(moi&&moi.gest&&moi.gest.valide===cleEtape())}catch(e){fait=true}
+    const dit=pause?'<span>Ligue en pause</span>':n?'<button class="lg-faire" data-act="boite"><b>À faire :</b> '+pl(n,'réponse')+' à donner ›</button>':fait?'<span>Rien à faire, '+quandDit+'</span>':'<span><b>À faire :</b> valider, '+quandDit+'</span>';
+    return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Ligues</button>'+dit+'</div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
     if((typeof LG.accueil==='number'))html+=accueilHTML();

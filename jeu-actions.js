@@ -59,6 +59,7 @@ function action0(b,ev){
     case'dirVite':try{localStorage.setItem('wb-vite',dirVite()?'0':'1')}catch(e){}dirPeindre();return;
     case'presse':presseSel=presseSel===v?null:v;Son.jouer('clic');break; /* 28/12 */
     case'presseOk':{const p=presseSel;if(!p)break;presseSel=null;if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'annonce',p});else{annoncerPlan(S,moiT(),p);sauver()}Son.jouer('piece');break}
+    case'interPas':if(v){interOuv=v;Son.jouer('clic');window.scrollTo(0,0)}break;
     case'alm':almVu={s:+v,p:0};Son.jouer('clic');break;
     case'almPage':if(almVu)almVu.p=+v;Son.jouer('clic');break;
     case'almFerme':almVu=null;break;
@@ -195,9 +196,11 @@ function action0(b,ev){
     case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(typeof ateliersActifs==='function'&&ateliersActifs())atFiger(moi,G(S,moi)); /* 25/12 : en prenant la main, chacun garde ce qu'il faisait */if(p)p.entr=v;G(S,moi).entrMode='libre';{const g=G(S,moi);if(p&&g.entrProt&&g.entrProt.id===id){if(v==='repos')delete g.entrProt;else g.entrProt.k=v}}break}
     case'entrMode':{const g=G(S,moi);g.entrMode=v;if(v==='prog'&&!g.entrProg)g.entrProg=progDepart(moi);entrSelonMode(S,moi);entrProtChoix=false;Son.jouer('bascule');break}
     /* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
+    case'entrVue':try{localStorage.setItem('wb-entr-detail',v==='detail'?'1':'0')}catch(e){}atSel=null;Son.jouer('bascule');window.scrollTo(0,0);break; /* 28/12 : l'entraînement en trois gestes ou joueur par joueur */
+    case'entrTheme':{const g=G(S,moi);if(v==='conseil'||v==='repos')g.entrMode=v;else if(ENTR[v]){g.entrMode='prog';g.entrProg={};POSTE_IDS.forEach(po=>{g.entrProg[po]=v})}entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entrProg':{const g=G(S,moi),[po,k]=String(v).split(':');if(!ENTR[k]||POSTE_IDS.indexOf(po)<0)break;g.entrMode='prog';g.entrProg=Object.assign(progDepart(moi),g.entrProg||{});g.entrProg[po]=k;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entrProtChoix':entrProtChoix=!entrProtChoix;break;
-    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;if(!(typeof ateliersActifs==='function'&&ateliersActifs())){g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi)}else if(modeEntr()==='repos')atFiger(moi,g); /* 25/12 (ateliers) : le protégé vit avec tous les modes ; l'ancien écran du programme le rangeait dans « prog » */const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
+    case'entrProt':{const g=G(S,moi),pj=moi.joueurs.find(p=>p.id===id);if(!pj)break;if(!(typeof ateliersActifs==='function'&&ateliersActifs())){g.entrMode='prog';if(!g.entrProg)g.entrProg=progDepart(moi)}else if(modeEntr()==='repos'){if(entrTrois())g.entrMode='conseil';else atFiger(moi,g)} /* 25/12 (ateliers) : le protégé vit avec tous les modes ; l'ancien écran du programme le rangeait dans « prog » */const k=ENTR[v]&&v!=='repos'?v:(g.entrProt&&g.entrProt.id===id?g.entrProt.k:conseilEntr(pj));g.entrProt={id,k:k==='repos'?'f':k};entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('confirme');break}
     case'entrProtNon':{const g=G(S,moi);delete g.entrProt;entrProtChoix=false;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entr-tous':G(S,moi).entrMode='libre';moi.joueurs.forEach(p=>p.entr=(v!=='repos'&&p[v]>=p.cap[v])?conseilEntr(p):v);break;
     case'entrAide':entrAide=!entrAide;break;

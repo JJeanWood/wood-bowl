@@ -556,3 +556,28 @@ function atAjusterCartes(){const A=document.querySelector('.ateliers.cartes'),g=
   B.forEach(e=>{const c=e.querySelector('.at-c'),t=e.querySelector('.at-ti');if(!t)return;if(n>2&&c&&c.scrollWidth>c.clientWidth+2)t.dataset.plus=pl(c.children.length,'joueur')+' : faites défiler ›';else delete t.dataset.plus}); /* une rangée qui défile le dit, pour que personne ne soit caché */
   const occ=g.querySelectorAll('.at.occ').length;
   if(libre>3&&occ)g.style.height=(g.offsetHeight+Math.min(libre-1,occ*56))+'px'} /* un pixel de marge : les hauteurs lues sont arrondies */
+
+/* ================= 28/12 (audit, Juju) : L'ENTRAÎNEMENT EN TROIS GESTES =================
+   1. un thème pour la semaine (Barnabus décide, ou tout le groupe sur une qualité, ou repos) ; 2. un protégé en grande carte, ses quatre notes écrites en toutes lettres ;
+   3. rien d'autre : Barnabus s'occupe du reste, dit en une phrase. Mêmes données et mêmes règles qu'avant (entrMode, entrProg, entrProt). Les ateliers joueur par joueur restent
+   derrière un lien, et l'appareil s'en souvient (« wb-entr-detail »). */
+const entrTrois=()=>{try{return localStorage.getItem('wb-entr-detail')!=='1'}catch(e){return true}};
+const TH_ICO={f:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',v:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',t:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.1"/>',sp:'<path d="M12 3l2.600 6 6.400.500-5 4.200 1.600 6.300L12 16.600 6.400 20 8 13.700l-5-4.200 6.400-.500z"/>',repos:'<path d="M5 8h11v12H5zM16 10h3v7h-3"/><path d="M5 8c0-3 3-4 5-3 2-2 6-1 6 3"/>'};
+const TH=[['conseil','Barnabus décide','Chacun travaille ce qui lui manque'],['f','Force','Tout le groupe à la salle'],['v','Vitesse','Tout le groupe sur la piste'],['t','Adresse','Tout le groupe aux cibles'],['sp','Spécialité','Tout le groupe à l’atelier'],['repos','Repos','Tout le groupe à la taverne']];
+const themeEntr=(g,m)=>{if(m==='conseil'||m==='repos')return m;if(m==='prog'&&g.entrProg){const V=[...new Set(POSTE_IDS.map(po=>g.entrProg[po]))];if(V.length===1)return V[0]}return null};
+const FORME_MOT=f=>f>=65?'en forme':f>=55?'un peu fatigué':'épuisé';
+function trBilanSemaine(moi){const L=atListe(moi).filter(p=>p.gain&&p.gain.n>0),pr=L.find(p=>p.gain.prot);if(!L.length)return'';
+  return'<p class="et-hier">'+(pr?'<b>'+trPrenom(pr)+'</b> : +'+pr.gain.n+' en '+(ENTR_LONG[pr.gain.k]||'')+' la semaine dernière.':pl(L.length,'joueur')+' '+(L.length>1?'ont':'a')+' progressé la semaine dernière.')+'</p>'}
+function ongletTrois(m){const moi=moiT(),g=G(S,moi),L=atListe(moi),th=themeEntr(g,m),pr=atProtege(moi,g,m),pj=pr&&pr.p,dort=m==='repos'&&g.entrProt?L.find(p=>p.id===g.entrProt.id):null;
+  const n={};L.forEach(p=>{const k=atPlace(moi,g,m,p);n[k]=(n[k]||0)+1});const blesses=L.filter(p=>atBloque(p)).length,repos=(n.repos||0)-blesses;
+  const trav=AT_Q.filter(k=>n[k]).map(k=>n[k]+' en '+ENTR_LONG[k]);
+  const dit=m==='repos'?'Tout le monde récupère cette semaine.':[trav.length?trav.join(', '):'',repos>0?repos+' au repos':'',blesses?blesses+' aux soins':''].filter(Boolean).join(', ')+'.';
+  const bouton=([k,nom,quoi])=>'<button class="et-th et-'+k+'" data-act="entrTheme" data-v="'+k+'" aria-pressed="'+(th===k)+'"'+(k==='conseil'?'':' aria-label="'+nom+' : '+quoi+'"')+'>'+(k==='conseil'?'<img src="img/guide_barnabus.jpg" alt="" width="54" height="54"><span><b>'+nom+'</b><small>'+quoi+'</small></span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TH_ICO[k]+'</svg><b>'+nom+'</b>')+'</button>';
+  let h='<section class="entr3 ateliers">'+trBilanSemaine(moi)+'<h2 class="et-t">Le thème de la semaine</h2><div class="et-ths">'+TH.map(bouton).join('')+'</div><p class="et-dit" aria-live="polite">'+(th?'':'Vous avez réglé vos joueurs un par un : ')+dit+'</p>';
+  h+='<h2 class="et-t">Votre protégé</h2>';
+  if(pj||dort){const p=pj||dort,k=pj?pr.k:g.entrProt.k,bl=atBloque(p);
+    h+='<div class="et-prot"><button class="et-img" data-act="fiche" data-id="'+p.id+'" aria-label="Voir la fiche de '+esc(p.nom)+'"><img src="'+img(p.race,p.tete)+'" alt=""></button><div class="et-info"><b>'+esc(p.nom)+'</b><small>'+esc(p.poste)+', '+p.age+' ans, '+FORME_MOT(p.forme)+(p.sexe==='f'&&p.forme<65?'e':'')+' ('+Math.round(p.forme)+')</small>'
+      +'<div class="et-notes">'+AT_Q.map(q=>{const gn=atGain(moi,p,q,true);return'<button data-act="entrProt" data-id="'+p.id+'" data-v="'+q+'" class="et-'+q+'" aria-pressed="'+(k===q&&!dort)+'"'+(gn&&gn.max?' disabled':'')+'><span>'+ENTR_LONG[q]+'</span><b>'+Math.round(p[q]||0)+'</b><i>'+(gn?gn.max?'maximum':gn.t:'')+'</i></button>'}).join('')+'</div></div></div>'
+      +'<p class="et-dit">'+(dort?'<b>'+trPrenom(p)+'</b> se repose cette semaine avec les autres.':bl?atSoins(p):'<b>'+trPrenom(p)+'</b> travaille '+AT_NOTE[k]+' à part : une fois et demie plus de progrès, un peu plus de fatigue.')+' <button class="lien" data-act="entrProtChoix">Changer de protégé</button></p>'}
+  else h+='<button class="et-vide" data-act="entrProtChoix"><b>Choisir un joueur</b><small>Il s\'entraîne à part et progresse une fois et demie plus vite.</small></button>';
+  return h+'<p class="et-pied"><button class="lien" data-act="entrVue" data-v="detail">Régler joueur par joueur ›</button></p></section>'}

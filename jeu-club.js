@@ -166,7 +166,11 @@ function blason(T,t){t=t||18;const c=T.couleur||'#888',n=(T.court||T.nom||'?').r
 function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
   const LQ=S.enLigue&&window.LigueSolo&&LigueSolo.coquilleOnglets?LigueSolo.coquilleOnglets():[]; /* 19/12 : en ligue entre amis, Les matchs, Membres, Commissaire et Guide sont ici */
-  if(LQ.length){tabs.unshift(LQ[0]);tabs.push(...LQ.slice(1))}
+  /* 28/12 (audit) : quatre onglets et « Plus » (avant : huit onglets, coupés à droite) */
+  if(LQ.length){tabs.unshift(LQ[0]);const PL=tabs.filter(t=>t[0]==='adversaires'||t[0]==='legendes').concat(LQ.slice(1));PL.forEach(t=>{const i=tabs.indexOf(t);if(i>=0)tabs.splice(i,1)});tabs.push(['plus','Plus'+(PL.some(t=>/★/.test(t[1]))?' ★':'')]);
+    if(PL.some(t=>t[0]===sous.ligue)||sous.ligue==='plus'){const k=sous.ligue,barre=barreSous('ligue',tabs).replace('data-v="ligue:plus" aria-selected="false"','data-v="ligue:plus" aria-selected="true"');
+      if(k==='plus')return barre+'<nav class="lg-plus">'+PL.map(([c,l])=>'<button data-act="sous" data-v="ligue:'+c+'"><b>'+l+'</b><small>'+({adversaires:'Les joueurs à surveiller dans les autres clubs',legendes:'Les grands noms déjà croisés','lg-membres':'Qui joue dans la ligue','lg-commissaire':'Régler la ligue, lancer, mettre en pause','lg-guide':'Les règles du jeu entre amis'}[c]||'')+'</small></button>').join('')+'</nav>';
+      const c=k.startsWith('lg-')?LigueSolo.coquille(k):k==='legendes'?vueLegendesEssai():sections(vueLigueComplet(),/De qui/);return barre+'<p class="lg-retour"><button class="lien" data-act="sous" data-v="ligue:plus">‹ Plus</button></p>'+c}}
   if((sous.ligue==='calendrier')||!tabs.some(t=>t[0]===sous.ligue))sous.ligue=LQ.length?'lg-matchs':'classement';
   if(String(sous.ligue).startsWith('lg-'))return barreSous('ligue',tabs)+LigueSolo.coquille(sous.ligue);
   if((sous.ligue==='legendes'))return barreSous('ligue',tabs)+vueLegendesEssai();

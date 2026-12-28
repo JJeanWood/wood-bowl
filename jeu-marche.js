@@ -55,7 +55,7 @@ function vueLegendes(){
 function vueLigueComplet(){
   const fige=S.phase==='inter'&&S.classFinal;const cl=fige?S.classFinal:classement(S);const d=S.div||4;const nT=cl.length;
   const zone=i=>{if(fige&&S.inter&&S.inter.mouv){const dd=S.inter.mouv.de;return i<MONTEES&&dd>1?' monte':i===nT-1&&dd<4?' descend':''}return i<MONTEES&&d>1?' monte':i===nT-1&&d<4?' descend':''};
-  let h='<section class="bloc"><h2>Classement <small>'+(fige?'final · '+esc(S.classFinalDiv||'')+' · touchez un club pour l\'observer':'touchez un club pour l\'observer')+'</small></h2>'+(fige?'':bandeauDivision())+'<div class="panneau" style="padding:6px 10px"><table class="classement"><thead><tr><th></th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead><tbody>'
+  let h='<section class="bloc"><h2>Classement <small>'+(fige?'final · '+(S.enLigue?'':esc(S.classFinalDiv||'')+' · ')+'touchez un club pour l\'observer':'touchez un club pour l\'observer')+'</small></h2>'+(fige?'':bandeauDivision())+'<div class="panneau" style="padding:6px 10px"><table class="classement"><thead><tr><th></th><th>Club</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr></thead><tbody>'
     +cl.map((T,i)=>'<tr class="'+(T.id===0?'moi':'')+zone(i)+'"><td>'+(i+1)+'</td><td>'+blason(T,16)+' '+((()=>{const V=fige?S.teams.find(t=>t.nom===T.nom):T,k=V?S.teams.indexOf(V):-1; /* 21/12 (Juju) : à l'intersaison aussi, on touche un club pour voir son effectif (échanges) */
       return k<0?esc(T.court):'<button class="lien" data-act="club" data-id="'+k+'">'+esc(T.court)+'</button>'})())+medailleHTML(T)+bonnetHTML(T)+relPastille(T)+flamme(T)+'<span class="forme" aria-label="Forme récente">'+formeClub(T)+'</span></td><td>'+T.j+'</td><td>'+T.g+'</td><td>'+T.n+'</td><td>'+T.p+'</td><td>'+(T.bp-T.bc>0?'+':'')+(T.bp-T.bc)+'</td><td class="pts">'+T.pts+'</td></tr>').join('')+'</tbody></table></div></section>';
   h+='<section class="bloc"><h2>De qui se méfier <small>cette saison</small></h2><div class="panneau palmares">'
@@ -133,9 +133,9 @@ function flecheCompare(p,vu){const moi=moiT();if(!moi)return'';const v=notePoste
 let venteOuv=null,venteListe=false;
 function blocVendreMarche(moi){if(typeof valeurVente!=='function'||!moi)return'';const EL=!!S.enLigue;
   const J=moi.joueurs.filter(p=>!p.mort&&!p.pret&&!p.temp&&!p.krom&&!p.nouveau),enV=J.filter(p=>p.enVente);
-  let h='<div class="panneau vendre-m"><div class="vendre-tete"><div><b>Vendre un joueur</b><p class="note">'+(enV.length?enV.length+' en vente : '+enV.map(p=>esc(p.nom)+' ('+p.enVente.prix+' po)').join(', ')+'.':EL?'Votre joueur part aux enchères du marché commun ; vous touchez le prix moins 10 %.':'Un club de l\'ordinateur l\'achète à votre prix ; commission 10 %.')+'</p></div>'
+  let h='<div class="panneau vendre-m"><div class="vendre-tete"><div>'+(enV.length?'<p class="note">'+enV.length+' en vente : '+enV.map(p=>esc(p.nom)+' ('+p.enVente.prix+' po)').join(', ')+'.</p>':'')+'</div>'
     +'<button class="discret or" data-act="venteListe" aria-expanded="'+venteListe+'">'+(venteListe?'Fermer':'Vendre un de mes joueurs')+'</button></div>';
-  if(venteListe){h+='<p class="note" style="margin:8px 0 4px">Touchez le joueur à vendre : vous réglerez son prix sur sa fiche.</p><div class="vendre-liste">'
+  if(venteListe){h+='<p class="note" style="margin:8px 0 4px">Touchez le joueur à vendre : vous réglerez son prix sur sa fiche. '+(EL?'Il part aux enchères du marché commun, et vous touchez le prix moins 10 %.':'Un club de l\'ordinateur l\'achète à votre prix, moins 10 %.')+'</p><div class="vendre-liste">'
       +J.slice().sort((a,b)=>valeurVente(b)-valeurVente(a)).map(p=>{const e=p.enVente?null:venteImpossible(S,moi,p);
         return'<button class="vendre-l'+(e?' non':'')+'" data-act="venteChoix" data-id="'+p.id+'"><span><b>'+esc(p.nom)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+notePoste(p)+' · '+p.age+' ans</small></span><span class="vendre-px">'+(p.enVente?'en vente '+p.enVente.prix+' po':e?'pas vendable':'≈ '+valeurVente(p)+' po')+'</span></button>'}).join('')+'</div>'}
   return h+'</div>'}

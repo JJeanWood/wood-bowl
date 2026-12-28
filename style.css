@@ -4037,3 +4037,35 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .dir-tout summary{min-height:44px;display:flex;align-items:center;font-weight:700}.dir-plein .gros{flex:1;min-height:54px}
 @media (prefers-reduced-motion:reduce){.dir-carte{animation:none}.dir-ballon,.dir-j{transition:none}}
 html.fx-off .dir-carte{animation:none}
+
+/* 28/12 (audit) : l'entraînement en trois gestes */
+.entr3{padding:0 0 90px}.et-t{margin:9px 0 6px;font:800 19px/1.1 var(--etroit)}.et-hier{margin:4px 0 0;padding:6px 12px;border-radius:10px;background:#1c4a2c;font-size:15px;line-height:1.35}
+.et-ths{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.et-th{min-height:66px;padding:5px 2px;border-radius:12px;border:2px solid var(--ac,#6d7a7c);background:var(--af,#142226);color:#f3ecd8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit}
+.et-th svg{width:30px;height:30px;color:var(--ac)}.et-th b{font:800 14px/1 var(--etroit)}
+.et-conseil{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 12px;text-align:left;--ac:#e9b949;--af:#2b2110}.et-conseil img{border-radius:10px;object-fit:cover}.et-conseil b{display:block;font-size:19px}.et-conseil small{font-size:15px}
+.et-f{--ac:#e8735a;--af:#2a1513}.et-v{--ac:#85b7eb;--af:#10233a}.et-t.et-th,.et-notes .et-t{--ac:#fac775;--af:#2a200c}.et-sp{--ac:#c9a8f2;--af:#1e1832}.et-repos{--ac:#8fcf7a;--af:#12261a}
+.et-th.et-t{margin:0}
+.et-th[aria-pressed=true]{background:var(--ac);color:#17110a;box-shadow:0 0 0 3px #fff6}.et-th[aria-pressed=true] svg{color:#17110a}
+.et-dit{margin:7px 0 0;font-size:16px;line-height:1.4}.et-dit .lien{min-height:44px}
+.et-prot{display:flex;gap:12px;align-items:stretch}.et-img{flex:0 0 40%;padding:0;border:4px solid #e9b949;border-radius:14px;overflow:hidden;background:none}.et-img img{display:block;width:100%;height:100%;min-height:170px;object-fit:cover}
+.et-info{flex:1;min-width:0}.et-info>b{display:block;font:800 20px/1.1 var(--etroit)}.et-info>small{display:block;margin:3px 0 8px;font-size:14px}
+.et-notes{display:grid;gap:5px}.et-notes button{display:grid;grid-template-columns:1fr auto 4.2em;align-items:center;gap:6px;min-height:44px;margin:0;padding:3px 10px;border-radius:9px;border:2px solid var(--ac);background:var(--af);color:#f3ecd8;text-align:left;font:700 15px var(--etroit)}
+.et-notes b{font-size:20px}.et-notes i{font-style:normal;text-align:right;font-size:14px}.et-notes button[aria-pressed=true]{background:var(--ac);color:#17110a}.et-notes button:disabled{opacity:.55}
+.et-vide{display:block;width:100%;min-height:92px;border-radius:14px;border:2px dashed #e9b949;background:#0003;color:inherit;font:inherit}.et-vide b{display:block;font:800 19px var(--etroit)}.et-vide small{font-size:15px}
+.et-pied{margin:14px 0 0;text-align:center}.et-pied .lien,.e-pied .lien{min-height:44px;font-size:15px}
+
+/* 28/12 (audit) : l'intersaison étape par étape, « Plus » de la ligue, bandeau d'une ligne */
+.ie-fil{display:flex;align-items:center;gap:2px;margin:4px 0 6px;font:700 15px var(--etroit)}.ie-fil span{flex:1}.ie-fil button{width:30px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}.ie-fil i{width:12px;height:12px;border-radius:50%;border:2px solid var(--creme-sourde,#cbbf9f)}.ie-fil .todo i{border-color:var(--or)}.ie-fil .ici i{background:var(--or);border-color:var(--or);width:16px;height:16px}
+.inter-et.seul>summary{pointer-events:none}.inter-et.seul .ie-t b{font:800 22px/1.15 var(--etroit)}.inter-et.seul .ie-t small{font-size:15px}
+.ie-nav{display:flex;gap:8px}.ie-nav button{flex:1;min-height:50px;font-size:16px}.ie-nav button:disabled{visibility:hidden}
+.ie-recap{list-style:none;margin:0 0 14px;padding:0}.ie-recap button{display:block;width:100%;min-height:52px;padding:8px 12px 8px 42px;margin:0 0 6px;text-align:left;border-radius:10px;border:1px solid var(--trait);background:#0003;color:inherit;position:relative;font:inherit}.ie-recap b{display:block;font:800 16px var(--etroit)}.ie-recap small{font-size:14px}
+.ie-recap button::before{content:"";position:absolute;left:14px;top:50%;width:16px;height:9px;border:solid #7fd08a;border-width:0 0 4px 4px;transform:translateY(-75%) rotate(-45deg)}.ie-recap .todo button::before{content:"!";border:0;transform:translateY(-50%);height:auto;font:900 24px var(--etroit);color:var(--or)}
+.lg-bandeau-solo{min-height:44px;margin:4px 0;font-size:15px}.lg-bandeau-solo .discret{white-space:nowrap;flex:0 0 auto;min-height:44px}.lg-bandeau-solo span{overflow:hidden;text-overflow:ellipsis}
+.lg-faire{flex:1;min-height:44px;padding:0 12px;text-align:left;border-radius:9px;border:2px solid var(--or);background:#3a2a0c;color:#fbeed0;font:700 15px var(--etroit)}
+.lg-plus{display:grid;gap:8px;margin:12px 0}.lg-plus button{min-height:62px;padding:10px 14px;text-align:left;border-radius:12px;border:2px solid var(--trait);background:#0003;color:inherit;font:inherit}.lg-plus b{display:block;font:800 18px var(--etroit)}.lg-plus small{font-size:15px}.lg-retour{margin:4px 0}.lg-retour .lien{min-height:44px}
+
+.notion-l{border:2px dashed var(--or);border-radius:12px;background:#0004}.notion-l>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:3px 10px;cursor:pointer;list-style:none;font-size:15px}.notion-l>summary::-webkit-details-marker{display:none}.notion-l summary img{border-radius:50%}.notion-l summary span{flex:1}.notion-l summary i{font:800 17px var(--etroit);color:var(--or)}.notion-c{padding:0 12px 12px;font-size:15px}
+.vendre-tete>div:empty{display:none}.vendre-tete>button{flex:1}
+table.classement td:nth-child(2) .lien{white-space:normal;max-width:150px;text-align:left;line-height:1.1}
+.vendre-m:not(:has(.vendre-liste)):not(:has(.note)),.lg-ech-porte:not(:has(.note)){padding:0;border:0;background:none;box-shadow:none}

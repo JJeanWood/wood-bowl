@@ -18,7 +18,7 @@ async def main():
         verifier(r[1] == 'inter' and r[2], 'la ligue est à l\'intersaison avec une draft des espoirs (%s espoirs)' % r[3])
         await pg.evaluate("vue='vestiaire';rendre()"); await pg.wait_for_timeout(300)
         if not await pg.evaluate("(()=>{const d=document.querySelector('details[data-et=\"esp\"]');return !!d&&d.open})()"):
-            await pg.locator('details[data-et="esp"]>summary').click(); await pg.wait_for_timeout(200)
+            await pg.locator('.ie-fil [data-v="esp"]').click(); await pg.wait_for_timeout(200)
         n = await pg.locator('[data-act="espVoeu"]').count(); verifier(n >= 3, 'les espoirs sont à l\'écran (%d)' % n)
         if n >= 3:
             ids = await pg.evaluate("[...document.querySelectorAll('[data-act=\"espVoeu\"]')].slice(0,3).map(b=>b.dataset.id)")

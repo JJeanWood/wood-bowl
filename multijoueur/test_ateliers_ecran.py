@@ -10,6 +10,7 @@
 import asyncio, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import stab_commun as C
+C.PREFS += ";localStorage.setItem('wb-entr-detail','1')"  # 28/12 : ici, l'écran joueur par joueur
 from lever_pauses import anciens_ecrans
 from playwright.async_api import async_playwright
 CAP = sys.argv[1] if len(sys.argv) > 1 else None
