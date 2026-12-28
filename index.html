@@ -51,11 +51,22 @@
 <script src="ligue-ui.js"></script>
 <script>
 /* appli installable : seulement quand le jeu est servi depuis son propre site (pas dans l'aperçu Claude) */
-if('serviceWorker' in navigator&&!window.claude&&location.protocol==='https:'){
-  /* quand une nouvelle version de l'appli s'installe, on recharge une fois pour l'afficher */
-  var dejaControle=!!navigator.serviceWorker.controller,recharge=false;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){if(dejaControle&&!recharge){recharge=true;location.reload()}});
-  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})});
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search))){
+  /* 28/12 : l'appli s'ouvre avec la version gardée sur le téléphone. Une nouvelle version se télécharge à côté ; prête, elle prend la place aussitôt si l'on n'a encore rien touché
+     sur l'écran titre, sinon un bouton la propose (et elle sera là de toute façon à la prochaine ouverture). */
+  (function(){
+    var sw=navigator.serviceWorker,touche=false,demandee=false,reg=null,vu=Date.now();
+    document.addEventListener('pointerdown',function(){touche=true},true);
+    function passer(){if(reg&&reg.waiting){demandee=true;reg.waiting.postMessage('passe')}}
+    function prete(){if(!reg||!reg.waiting||!sw.controller)return;var titre=false;try{titre=!S&&ecran==='titre'}catch(e){}
+      if(titre&&!touche){passer();return}if(document.getElementById('maj'))return;
+      var b=document.createElement('button');b.id='maj';b.className='maj-prete';b.textContent='Nouvelle version prête : toucher pour l\'installer';b.onclick=function(){b.disabled=true;b.textContent='Installation…';passer()};document.body.appendChild(b)}
+    function suivre(w){if(w)w.addEventListener('statechange',function(){if(w.state==='installed')prete()})}
+    sw.addEventListener('controllerchange',function(){if(demandee){demandee=false;location.reload()}});
+    function lancer(){sw.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r;prete();suivre(r.installing);r.addEventListener('updatefound',function(){suivre(r.installing)});r.update().catch(function(){})}).catch(function(){})}
+    if(document.readyState==='complete')lancer();else window.addEventListener('load',lancer);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&reg&&Date.now()-vu>600000){vu=Date.now();reg.update().catch(function(){})}});
+  })();
 }
 </script>
 </body>
