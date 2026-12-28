@@ -1,0 +1,24 @@
+# pose les choix de Juju (28/12) ; cadre (x, y, côté) sur 500 ; numéros en argument, sinon tous
+import json,sys,cv2,numpy as np
+from PIL import Image
+sys.path.insert(0,'comfy/da');from pl_menage import src
+d=json.load(open('comfy/da/numeros.json'));CH={int(k):v for k,v in json.load(open('comfy/da/choix_menage.json')).items()}
+K={59:(10,0,480),60:(30,15,440),67:(20,10,460),105:(5,0,480),116:(25,0,465),125:(20,0,470),147:(10,0,480),148:(10,0,480),149:(20,10,470),171:(15,0,470),172:(20,5,460),173:(20,0,470),193:(10,0,480),235:(5,0,480),260:(50,28,405),364:(20,5,470),323:(15,10,470),340:(15,0,475),342:(20,15,460),367:(15,5,475)}
+def gris(im,h0,h1,smin,vmin,y1=.8):
+    a=cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR);H=cv2.cvtColor(a,cv2.COLOR_BGR2HSV);m=(((H[...,0]>=h0)|(H[...,0]<=h1))&(H[...,1]>=smin)&(H[...,1]<=125)&(H[...,2]>vmin)&(H[...,2]<190)).astype(np.uint8);m[int(y1*a.shape[0]):]=0
+    v=H[...,2].astype(float);r=np.percentile(v[m>0],80);t=np.clip(v/r,0,1.2)[...,None]*np.array((128,116,120.));w=cv2.GaussianBlur(m.astype(np.float32),(3,3),0)[...,None]
+    return Image.fromarray(cv2.cvtColor(np.clip(a*(1-w)+t*w,0,255).astype(np.uint8),cv2.COLOR_BGR2RGB))
+def image(n):
+    v=CH[n]
+    if v=='d':return Image.open(f'/tmp/ret/{n}.jpg').convert('RGB').resize((480,480),Image.LANCZOS)
+    im=Image.open(src(n,v)).convert('RGB')
+    if n==172:im=gris(im,150,8,25,60)
+    x,y,c=K.get(n,(15,5,470));k=1024/500;return im.crop([round(q*k) for q in (x,y,x+c,y+c)]).resize((480,480),Image.LANCZOS)
+if __name__=='__main__':
+    N=[int(a) for a in sys.argv[2:]] or sorted(CH);C=6;W=Image.new('RGB',(C*300,(len(N)+C-1)//C*300))
+    for i,n in enumerate(N):
+        im=image(n);W.paste(im.resize((296,296)),(i%C*300,i//C*300))
+        if sys.argv[1]=='poser':
+            im.save('/home/claude/wood-bowl/'+d[str(n)],quality=90)
+            if n==367:im.crop((70,0,430,360)).resize((192,192),Image.LANCZOS).save('/home/claude/wood-bowl/img/guide_barnabus.jpg',quality=90)
+    W.save('/tmp/ret/pose.jpg',quality=88);print(N)
