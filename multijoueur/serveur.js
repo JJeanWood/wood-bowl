@@ -162,7 +162,7 @@ async function avancer(db,id,now,force){
     if(portes&&portes.length){const cle='preparation-'+s.version;portes.forEach(c=>{s.valides.push({cle,club:c});const T=S.teams[c];if(T&&estH(T))G(S,T).valide=cle});
       if(humains(S).every(T=>portes.includes(T.id))){const t=sansNuit(now+Math.max(.25,reg.departMinH||0)*HEURE,reg);if(t<s.echeance){s.echeance=t;S.horaires=Object.assign({},S.horaires,{match:iso(t)})}}}
     ajusterTacite(S,now,reg);
-    if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
+    if(typeof separerVisages==='function')separerVisages(S); /* 28/12 : une tête par joueur */if(!(await db.sauverEtat(id,S,rev)))continue; /* quelqu'un d'autre a écrit entre-temps : on recommence sur l'état à jour */
     if(bilan.gazettes)await db.publierGazettes(id,bilan.gazettes);
     /* LABO : une sauvegarde de la ligue après chaque étape jouée (les 10 dernières sont gardées) ; sans la table, on continue sans */
     if(bilan.quoi&&db.sauvegarder)try{await db.sauvegarder(id,'s'+S.saison+'-j'+S.jour+(out_&&out_.commune&&out_.commune.coupeJ?'-coupe':'')+'-'+bilan.quoi,S);
@@ -324,7 +324,7 @@ async function modifier(db,id,fn){
     if(S.phase!=='fin')humains(S).forEach(T=>rangerAttente(S,T)); /* 19/12 (Juju) : une place libre accueille tout de suite le joueur en attente, même à l'intersaison */
     if(S.phase==='saison'&&S.srv&&S.srv.etape==='mercato'&&!(S.marche&&S.marche.length)){S.marche=marcheCommun(S);renouvelerPrives(S)} /* réparation : un mercato ouvert ne doit jamais être vide (bug de l'amical, 09/12) */
     const r=await fn(S);if(r&&r.erreur)return r;
-    if(await db.sauverEtat(id,S,rev)){await publier(db,id,S);return r||{ok:true}}
+    if(typeof separerVisages==='function')separerVisages(S); /* 28/12 : une tête par joueur */if(await db.sauverEtat(id,S,rev)){await publier(db,id,S);return r||{ok:true}}
   }
   return{erreur:'La ligue est très sollicitée, réessayez dans un instant.'};
 }

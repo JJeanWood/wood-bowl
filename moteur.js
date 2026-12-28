@@ -1420,20 +1420,41 @@ function visageJeune(S,p){const k=visagePourJeune(S,p);if(!k)return p;const r=S.
 const VISAGE_FRERE={orque_s11:'orque_j4'}; /* La Chiquenaude (21 ans, vraie ligue) : le même maillot en jeune */
 /* tous les joueurs de la partie par numéro : {L: ses copies, contrat} */
 function visagesPar(S){
-  const par={},met=(p,contrat)=>{if(!p||typeof p!=='object'||p.id===undefined)return;const x=par[p.id]||(par[p.id]={L:[],contrat:false});x.L.push(p);if(contrat)x.contrat=true};
-  S.teams.forEach(T=>(T.joueurs||[]).forEach(p=>met(p,true)));(S.marche||[]).forEach(p=>met(p));if(S.draftE&&S.draftE.vivier)S.draftE.vivier.forEach(p=>met(p));
-  [S].concat(S.teams.map(T=>T.gest)).forEach(g=>{if(!g)return;['marche','marcheP'].forEach(k=>{if(g!==S||k!=='marche')(Array.isArray(g[k])?g[k]:[]).forEach(p=>met(p))});if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>met(a&&a.p));if(g.prets&&g.prets.liste)g.prets.liste.forEach(p=>met(p))});
+  const par={},met=(p,contrat,humain)=>{if(!p||typeof p!=='object'||p.id===undefined||p.mort)return;const x=par[p.id]||(par[p.id]={L:[],contrat:false});x.L.push(p);if(contrat)x.contrat=true;if(humain)x.humain=true};
+  S.teams.forEach(T=>(T.joueurs||[]).forEach(p=>met(p,true,estH(T))));if(S.evt)met(S.evt.p);if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(p=>met(p));if(S.coupe&&S.coupe.invites)S.coupe.invites.forEach(T=>(T.joueurs||[]).forEach(p=>met(p,true)));(S.marche||[]).forEach(p=>met(p));if(S.draftE&&S.draftE.vivier)S.draftE.vivier.forEach(p=>met(p));
+  [S].concat(S.teams.map(T=>T.gest)).forEach(g=>{if(!g)return;['marche','marcheP'].forEach(k=>{if(g!==S||k!=='marche')(Array.isArray(g[k])?g[k]:[]).forEach(p=>met(p))});if(g.inter&&g.inter.arrivees)g.inter.arrivees.forEach(a=>met(a&&a.p));if(g.prets&&g.prets.liste)g.prets.liste.forEach(p=>met(p));met(g.attente);if(g!==S&&g.evt)met(g.evt.p)});
   return par}
-/* 28/12 (Juju : « je veux pas que la tête serve pour deux ») : elfe_fs7 est le visage d'Évandra (sous contrat) ; une autre qui le portait sans contrat (Mirelle, dans les prêts) prend elfe_fs9 */
+/* 28/12 (Juju : « que des têtes différentes quand c'est des joueurs différents ») : UNE TÊTE PAR JOUEUR dans toute la partie : clubs, marché, offres privées, prêts, espoirs, arrivées.
+   Qui garde la sienne : légende, puis joueur d'un humain, puis joueur de l'ordinateur, puis joueur à recruter (le plus ancien numéro d'abord). L'autre prend une tête LIBRE de son peuple, de son sexe et de son âge.
+   Aucun tirage au sort (choix selon le numéro) : l'écran et le serveur font le même choix. S'il n'y a plus de tête libre (créatures : peu de portraits par espèce), rien ne change. */
 const VISAGE_SOEUR={elfe_fs7:'elfe_fs9'};
-function separerVisages(S){const par=visagesPar(S),J=Object.values(par);
-  Object.keys(VISAGE_SOEUR).forEach(k=>{const H=J.filter(x=>x.L[0].tete===k),n=VISAGE_SOEUR[k];if(H.length<2||!H.some(x=>x.contrat)||J.some(x=>x.L[0].tete===n))return;
-    const x=H.filter(x=>!x.contrat).sort((a,b)=>a.L[0].id-b.L[0].id)[0];if(x)x.L.forEach(q=>{q.tete=n})})}
-function rajeunirVisages(S){if(!S||!S.teams)return false;separerVisages(S);if(S.visagesV1)return false;S.visagesV1=1;
+function teteLibre(p,pris){
+  if(p.race==='mastodonte')return(PORTRAITS_MASTO[p.espece]||[]).filter(k=>!pris[k]);
+  if(p.race==='chaos'){const M=PORTRAITS_CHAOS[p.mut];return M?((M[p.sexe]&&M[p.sexe].length)?M[p.sexe]:M.m).filter(k=>!pris[k]):[]}
+  const P=(p.sexe==='f'&&PORTRAITS_F[p.race]&&PORTRAITS_F[p.race].std.length?PORTRAITS_F:PORTRAITS)[p.race];if(!P)return[];
+  const V=VISAGES_JEUNES[p.race],jeunes=(V&&V[p.sexe==='f'?'f':'m'])||[],std=(P.std||[]).concat(P.jeune||[]),vieux=P.veteran||[],libre=L=>[...new Set(L)].filter(k=>!pris[k]);
+  const rangs=p.age<=AGE_JEUNE?[jeunes,std.filter(k=>!visageAge(k)),std]:p.veteran||p.age>=32?[vieux.concat(std.filter(visageAge)),std,vieux]:[std.filter(k=>!jeunes.includes(k)),std,vieux];
+  for(const L of rangs){const x=libre(L);if(x.length)return x}
+  return[];
+}
+function separerVisages(S){if(!S||!Array.isArray(S.teams))return 0;
+  const par=visagesPar(S),J=Object.values(par),fixe=p=>!!(p.leg||p.ressuscite||p.mythe||p.krom||p.poste==='Magicien'||typeof p.tete!=='string'||p.tete.includes('/')&&p.race!=='chaos'&&p.race!=='rat');
+  const rang=x=>fixe(x.L[0])?0:x.humain?1:x.contrat?2:3;
+  J.sort((a,b)=>rang(a)-rang(b)||a.L[0].id-b.L[0].id);
+  const pris={},tenues={},fait=new Set(),propres=Object.values(VISAGE_SOEUR).concat(Object.keys(VISAGE_SOEUR));J.forEach(x=>{const t=x.L[0].tete;if(typeof t==='string')tenues[t]=1});let n=0;
+  J.forEach(x=>{const p=x.L[0],t=p.tete;if(typeof t!=='string'||fait.has(x))return;if(!pris[t]||fixe(p)){pris[t]=1;return}
+    let L=teteLibre(p,tenues);
+    if(!L.length&&p.age<=AGE_JEUNE){ /* il ne reste que des têtes d'ancien : un adulte (jamais celui d'un ami) en prend une et laisse la sienne au jeune */
+      const y=J.find(y=>{const q=y.L[0];return y!==x&&!fait.has(y)&&!propres.includes(q.tete)&&rang(y)>1&&q.race===p.race&&q.sexe===p.sexe&&!(q.age<=AGE_JEUNE)&&typeof q.tete==='string'&&!visageAge(q.tete)&&J.filter(z=>z.L[0].tete===q.tete).length===1&&teteLibre(q,tenues).length});
+      if(y){const q=y.L[0],A=teteLibre(q,tenues),a=A[Math.abs(Math.round(q.id||0))%A.length],o=q.tete;y.L.forEach(z=>{z.tete=a});fait.add(y);pris[a]=1;tenues[a]=1;L=[o];n++}}
+    if(!L.length&&x.contrat)L=teteLibre(p,pris);if(!L.length)return; /* un joueur sous contrat passe avant un joueur à recruter */
+    const s=VISAGE_SOEUR[t],k=s&&L.includes(s)?s:L[Math.abs(Math.round(p.id||0))%L.length];x.L.forEach(q=>{q.tete=k});pris[k]=1;tenues[k]=1;n++});
+  return n}
+function rajeunirVisages(S){if(!S||!S.teams)return false;const deja=!!S.visagesV1;if(!deja)rajeunirUneFois(S);separerVisages(S);return!deja}
+function rajeunirUneFois(S){S.visagesV1=1;
   const par=visagesPar(S);
   Object.keys(par).map(Number).sort((a,b)=>a-b).forEach(id=>{const x=par[id],p=x.L[0];if(x.contrat&&!visageAge(p.tete))return;
-    let k=visagePourJeune(S,p);if(!k)return;const f=VISAGE_FRERE[p.tete];if(x.contrat&&f&&!portraitsPris(S).actifs[f])k=f;x.L.forEach(q=>{q.tete=k})});
-  return true}
+    let k=visagePourJeune(S,p);if(!k)return;const f=VISAGE_FRERE[p.tete];if(x.contrat&&f&&!portraitsPris(S).actifs[f])k=f;x.L.forEach(q=>{q.tete=k})})}
 function varierTetes(T,p){
   const S=window_S();if(!S)return;
   const autres=j=>{let n=0;const vu=new Set([j]);const c=x=>{if(x&&!vu.has(x)&&x.id!==j.id&&x.tete===j.tete)n++;if(x)vu.add(x)};(S.teams||[]).forEach(T=>T.joueurs.forEach(c));(S.marche||[]).forEach(c);if(S.evt&&S.evt.p)c(S.evt.p);return n};
