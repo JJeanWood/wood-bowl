@@ -1599,6 +1599,9 @@ function coefPrix(p){if(!p||p.leg)return 1;return(COEF_CADRE[rangCadre(notePoste
    (une offre privée de plus en ligue) et paie 10 % de moins. Rien avant la 3e journée (le classement ne veut encore rien dire). */
 /* LABO (15/12, axe rattrapage) : les vedettes du premier réclament leur part du titre (n joueurs, +k de salaire) */
 const AUGMENT={n:3,k:.2};
+/* 28/12 (audit, Juju : aucun club ne doit écraser la ligue) : en LIGUE, la cible vaut pour les `rang` premiers et grandit avec l'écart : `pas` par point d'avance, de k à `max`. Le solo garde CIBLE.ecart et CIBLE.k. */
+const CIBLE_L={ecart:3,rang:2,pas:.0125,max:1.1};
+const cibleK=(S,moi,eux)=>{const d=(eux.pts||0)-(moi.pts||0),r=rangDe(S,eux.id);if(!S.multi)return d>=CIBLE.ecart&&r===1?CIBLE.k:1;return d>=CIBLE_L.ecart&&r<=CIBLE_L.rang?Math.min(CIBLE_L.max,1+CIBLE_L.pas*d):1};
 const CIBLE={ecart:4,k:1.05}; /* écart et bonus réglés par mesure (/tmp/sim/ratt.js) */
 /* LABO (15/12) : le marqueur. Par défaut, le coach prend le meilleur défenseur (cogneurs et piliers d'abord, FOR + VIT) */
 const qualiteMarqueur=m=>clamp((eff(m,'v')*.6+eff(m,'f')*.4)/62,.5,1.5);
@@ -2181,10 +2184,12 @@ function notes(c,rec){
   if(c.punk)att*=1+LEG_K.punkAtt*Math.min(2,c.punk);
   /* La Jambe : plus on s'acharne sur lui (adversaires sur le terrain qui le ciblent), plus son équipe en profite */
   if(c.adv){const J=P.find(p=>p.pv==='maitre'&&!p.temp);if(J){att*=LEG_K.maitreBase;def*=LEG_K.maitreBase;const n=c.adv.terrain.filter(q=>(c.adv.ordres[q.id]&&c.adv.ordres[q.id].k==='cible'&&c.adv.ordres[q.id].id===J.id)||((q.rancunes||[]).some(r=>r.sev==='serment'&&r.id===J.id&&rancuneActive(r)))).length;if(n)c.jambeCible=true;else{const s=Math.min(LEG_K.maitreSereinMax,J.serein||0);att*=(1+LEG_K.maitreSerein*s)*(1+LEG_K.maitreSereinAtt*s);def*=1+LEG_K.maitreSerein*s} /* la sérénité : laissé tranquille match après match, il brille de plus en plus */const k=(1+LEG_K.maitreAtt*n)*(1+LEG_K.maitreFeu*Math.min(c.feu||0,8));att*=k;def*=k}}
+  /* 28/12 (audit) : en ligue, l'empilement des atouts (peuples, piliers, légendes) est dégressif : aucun atout n'est baissé, c'est leur somme qui plafonne. Ni le plan, ni la Lecture, ni le collectif n'y entrent. */
+  if(_S&&_S.multi&&ATOUTS_K.on){const f=x=>x>ATOUTS_K.seuil?ATOUTS_K.seuil+(x-ATOUTS_K.seuil)*ATOUTS_K.pente:x;att=a1*f(att/a1);def=d1*f(def/d1)}
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
   /* LABO (15/12, axe rattrapage) : la cible dans le dos. Face au premier du classement, quand il a au moins CIBLE.ecart points d'avance (4 points, +5 %), on se sublime. */
-  if(c.adv&&_S&&_S.phase==='saison'&&!c.coupe){const L=c.adv.T,d=(L.pts||0)-(c.T.pts||0);if(d>=CIBLE.ecart&&rangDe(_S,L.id)===1){att*=CIBLE.k;def*=CIBLE.k;c.cible=true;X('cible',CIBLE.k,CIBLE.k)}}
+  if(c.adv&&_S&&_S.phase==='saison'&&!c.coupe){const k=cibleK(_S,c.T,c.adv.T);if(k>1){att*=k;def*=k;c.cible=true;c.cibleK=k;X('cible',k,k)}}
   /* LABO : la philosophie du club (solo) */
   {const ph=philoDe(c.T);if(ph==='forteresse'){const k=c.dom?1.04:.96;att*=k;def*=k;X('philo',k,k)}}
   /* Labo 10/10 (tour 4) : chaque consigne a ses situations. Prudent : on ferme la boutique quand on mène (et on contre-attaque), on esquive les brutes ; mais des durs à cuire (3 nains ou orques) enfoncent une défense qui recule.
@@ -2280,6 +2285,7 @@ function intimDe(c){const P=(c.terrain||[]).filter(p=>!p.temp);const k=clamp(CON
    Contre : après une attaque adverse ratée, une chance de « contre éclair ». Sol : les coureurs marquent, mais prennent les coups.
    Pressing : le ballon se récupère haut (possession), au prix de fautes. Aérien : le passeur fait marquer (passes longues). Mur : peu de buts des deux côtés. */
 const PLAN_K={eclair:.35,eclairK:1.05,solVise:1.6,solTir:2.2,murBloc:.2,aerPasse:.88,pressCarton:1.3,pressPoss:.008,pressCast:1.15};
+const ATOUTS_K={on:true,seuil:1.08,pente:.3};
 const CUMUL={seuil:1.35,pente:.5,mesure:null};
 let EXPL_OFF=false;
 /* LABO : réglages des pouvoirs des légendes des amis (équilibrés en simulation) */
@@ -2960,7 +2966,7 @@ function expliquerMatch(S,res,i){
       case'cumul':return pour?'Leurs bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).':'Vos bonus s\'empilaient tellement qu\'ils ont perdu en efficacité (au-delà de +35 %, chaque bonus compte moitié).';
       case'atouts':return pour?'Vos peuples, vos piliers et vos légendes pesaient plus lourd que les leurs.':'Leurs peuples, leurs piliers et leurs légendes pesaient plus lourd que les vôtres.';
       case'philo':return pour?'Votre philosophie de forteresse : +4 % devant votre public.':'Votre philosophie de forteresse : −4 % loin de chez vous.';
-      case'cible':return pour?'Face au leader, vos joueurs se sont sublimés : +'+Math.round((CIBLE.k-1)*100)+' %, la cible dans le dos.':'Le leader avait une cible dans le dos : l\'outsider s\'est sublimé (+'+Math.round((CIBLE.k-1)*100)+' %).';
+      case'cible':if(S.multi)return pour?'Ils sont en haut du classement : vos joueurs voulaient se payer un gros, et ça s\'est vu.':'Vous êtes en haut du classement : tout le monde veut se payer votre club, et ils ont joué au-dessus de leur niveau.';return pour?'Face au leader, vos joueurs se sont sublimés : +'+Math.round((CIBLE.k-1)*100)+' %, la cible dans le dos.':'Le leader avait une cible dans le dos : l\'outsider s\'est sublimé (+'+Math.round((CIBLE.k-1)*100)+' %).';
       case'domicile':return pour?'Vous jouiez à domicile : +5 % devant votre public.':'Ils jouaient à domicile : +5 % devant leur public.';
       case'consigne':return'Consignes : '+NOM_CONS[res.consigne[i]]+' pour vous, '+NOM_CONS[res.consigne[o]]+' pour eux. '+(res.consigne[o]==='brutal'&&res.consigne[i]!=='brutal'?'Leurs brutes faisaient hésiter vos attaquants. ':res.consigne[i]==='brutal'&&res.consigne[o]!=='brutal'?'Vos brutes faisaient hésiter leurs attaquants. ':'')+(pour?'L\'équilibre attaque-défense penchait de votre côté.':'L\'équilibre attaque-défense penchait du leur.');
       case'rudesse':return pour?vr(['Les coups du match ont tourné à votre avantage : leur banc était trop court pour remplacer les blessés, ou leurs brutes ont pris des cartons.','Le match a été rude, et c\'est vous qui en avez profité.']):vr(['Les coups du match ont tourné à leur avantage : votre banc était trop court pour remplacer les blessés, ou vos brutes ont pris des cartons.','Le match a été rude, et c\'est eux qui en ont profité.']);
