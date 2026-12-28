@@ -4102,3 +4102,21 @@ i.f-v::after{content:"V"}i.f-n::after{content:"N"}i.f-d::after{content:"D";color
 .prest input[type=text]{display:block;width:100%;height:48px;margin:6px 0 0;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.25);border-radius:8px;box-sizing:border-box}
 .at-bas button{font-size:13px;padding-left:4px;padding-right:4px}
 .ateliers.cartes.serre2 .at-aide{display:none}.ateliers.cartes.serre2 .at-spec{min-height:44px}.ateliers.cartes.serre2 .at-spec img{max-height:40px}
+/* 28/12 : les filtres du mercato */
+.fm{margin:8px 0}.fm-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fm-t>span{font-size:14px;color:var(--creme-sourde)}
+.fm-l{display:grid;grid-template-columns:54px 1fr;gap:4px;align-items:start;padding:6px 0;border-top:1px solid var(--trait)}.fm-l>b{font:700 13px var(--etroit);text-transform:uppercase;letter-spacing:.04em;padding-top:15px;color:var(--creme-sourde)}
+.fm-l .pastilles-peuple{margin:0}.fm .pp{padding:4px 10px}.fm .pp i{font-style:normal;opacity:.7;margin-left:2px}.fm .pp.zero{opacity:.5}.fm .pp.actif{background:var(--or);color:#1a1208;border-color:var(--or)}
+.fm-t+.fm-l{margin-top:8px}
+/* 28/12 : l'entraînement en lignes (maquette, ENTR_LIGNES) */
+.lignes .el,.lignes .el-h{padding:0 6px}.el-h,.el-j{display:grid;grid-template-columns:40px minmax(0,1fr) 60px repeat(4,28px) 34px;gap:3px;align-items:center}
+.el-h{font:700 12px var(--etroit);text-transform:uppercase;color:var(--creme-sourde);text-align:center;border:2px solid transparent;margin-bottom:2px}
+.lignes .el{display:block;min-height:0;height:auto;margin:0 0 6px;border:2px solid var(--trait);border-left:5px solid var(--ac,#f2b81c);border-radius:8px;background:var(--planche);cursor:pointer}
+.el-t{display:flex;align-items:baseline;gap:8px;margin:0;padding:3px 0 2px;border:0;background:none}.el-t b{font-family:var(--titre);font-size:15px;color:var(--ac,#f2b81c)}.el-t small{font:700 13px var(--etroit);text-transform:uppercase;opacity:.85}.lignes .at-ici{margin-left:auto;font-size:13px;font-weight:700;color:#ffd84a}
+.el-j{min-height:44px;border-top:1px solid rgba(255,255,255,.1)}.el-v{font-size:13px;opacity:.7}.el-n small i{font-style:normal}@media(max-width:480px){.el-n small i{display:none}}.el-t{min-height:34px;align-items:center}
+.lignes .at-j.el-p{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:50%;overflow:hidden;border:3px solid #58c26a;cursor:grab;touch-action:none}.fo-m .el-p{border-color:#f2a53a!important}.fo-f .el-p{border-color:#ef5a45!important}.el-p img{width:100%;height:100%;object-fit:cover;display:block}
+.el-n{all:unset;min-width:0;cursor:pointer;line-height:1.15}.el-n b{display:block;font-size:14.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.el-n small{font-size:13px;color:var(--creme-sourde);white-space:nowrap}
+.el-f>span{display:flex;align-items:baseline;justify-content:center;gap:4px}.el-f b{font-size:18px}.el-f small{font-size:13px}.el-f .b{color:#7bdc8b}.el-f .m{color:#f7b55a}.el-f .f,.el-a .f{color:#ff7a66}.el-f i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}.el-f u{display:block;height:100%}.el-f u.b{background:#58c26a}.el-f u.m{background:#f2a53a}.el-f u.f{background:#ef5a45}
+.el-q{font-weight:700;font-size:15px;text-align:center;padding:3px 0;border-radius:6px}.el-q.q-f{color:#e8735a}.el-q.q-v{color:#85b7eb}.el-q.q-t{color:#fac775}.el-q.q-sp{color:#c9a8f2}.el-q.on{color:#17100a}.el-q.q-f.on{background:#e8735a}.el-q.q-v.on{background:#85b7eb}.el-q.q-t.on{background:#fac775}.el-q.q-sp.on{background:#c9a8f2}
+.el-g{text-align:center;font-weight:700;font-size:15px;color:#9ff0ae}.el-g.max,.at-repos .el-g{font-size:13px;color:var(--creme-sourde)}
+.el-j.sel{background:rgba(255,216,74,.2)}.el-j.sel .el-p{border-color:#ffd84a!important}.el-j.bloque{opacity:.6}.lignes .el.cible{border-color:#ffd84a;border-left-color:#ffd84a}.el-a{margin:4px 2px 6px;font-size:14px}.el-j.prot .el-n b::after{content:" ★";color:var(--or)}
+.lignes .at-bas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lignes .at-bas button{font-size:13px;padding:4px;line-height:1.15}.el-t b,.el-t small{white-space:nowrap}

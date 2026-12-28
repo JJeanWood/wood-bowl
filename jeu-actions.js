@@ -254,7 +254,7 @@ function action0(b,ev){
           if(ou==='attente')informer('En attente',p.nom+' est à vous. Votre effectif est complet : '+(p.sexe==='f'?'elle':'il')+' attend, sans salaire, qu\'une place se libère.','piece');else informer('Bienvenue au club','Ses vraies notes : force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.','piece')}});break}
     case'fiche-att':{const p=attenteDe(S,moi);if(p)informer(p.nom+' (en attente)',p.poste+' '+nomPeuple(p).toLowerCase()+', '+p.age+' ans. Force '+p.f+', vitesse '+p.v+', adresse '+p.t+'. Potentiel '+etoiles(etoilesPot(marge(p)))+'.');break}
     case'attente-renoncer':{const p=attenteDe(S,moi);if(p)demander('Laisser partir '+p.nom+' ?','La place en attente se libère. La somme payée n\'est pas rendue.','Le laisser partir',()=>{informer('Au revoir',renoncerAttente(S,moi));sauver();rendre()});break}
-    case'filtre':filtre=v;break;
+    case'fm':filtrer(v);break;
     case'reglages':vue='club';sous.club='options';fiche=null;clubVu=null;window.scrollTo(0,0);break;
     case'clubOuv':{const m=moiT(),ouvD=clubOuv===null&&!m.staff[v]&&v===ROLE_IDS.find(x=>!m.staff[x]);clubOuv=(clubOuv===v||ouvD)?'':v;break} /* 21/12 : le poste ouvert d'office se referme au premier toucher (avant : il fallait toucher deux fois) */
     case'sous':{mcSel=null;const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
@@ -282,7 +282,6 @@ function action0(b,ev){
     case'arrivee':{const a=S.inter.arrivees[id];if(!a)break;const oui=v==='1';
       const go=()=>{const r=reponseArrivee(S,id,oui);if(r)informer(oui||a.k==='depart'?'C\'est réglé':'Refus',esc(r),oui?'piece':'refus')};
       if(oui||a.k==='depart')demander(a.k==='depart'?(oui?'Laisser partir '+a.p.nom+' ?':'Retenir '+a.p.nom+' ?'):'Engager '+a.p.nom+' ?',a.k==='depart'?(oui?'Il quitte le club définitivement. Vous recevez '+a.indem+' po.':'Il reste, mais commencera la saison fatigué et grognon.'):(a.prime?'Prime : <b>'+a.prime+' po</b>. ':'')+''+(a.p.sexe==='f'?'Elle':'Il')+' arrive tout de suite dans votre effectif.',oui?'Confirmer':'Le retenir',go);else go();break}
-    case'filtreR':filtreR=v;break;
     case'bonus':{const r=utiliserBonus(S,v);informer('Le sac de bonus',esc(r.erreur||r.msg),r.erreur?'carte':'piece');preparerOpts();break}
     case'acheterBonus':{const r=acheterBonus(S);informer('Le colporteur de minuit',esc(r.erreur||r.msg),r.erreur?'carte':'piece');break}
     case'vest':{const r=resoudreVestiaire(S,v);if(r)informer('Dans le vestiaire',esc(r),'piece');preparerOpts();break}
@@ -446,7 +445,6 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;
-  if(b.dataset.act==='filtreSel'&&S){if(b.dataset.v==='poste')filtre=b.value;else if(b.dataset.v==='cadre')filtreC=b.value;else filtreR=b.value;Son.toucher();Son.jouer('bascule');rendre();return}
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}

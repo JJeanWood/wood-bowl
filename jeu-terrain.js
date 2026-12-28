@@ -492,6 +492,26 @@ try{window.addEventListener('resize',()=>{try{atAjuster()}catch(e){}},{passive:t
    là où Barnabus le mettrait (entrConseille). Un écran sans défiler : atAjusterCartes serre les cartes d'un cran tant que la page déborde
    (0 : la maquette ; 1 : plus petite ; 2 : portrait à gauche des notes ; 3 : une seule rangée par bande, qui défile de côté). */
 const AT_Q=['f','v','t','sp'];
+/* ================= 28/12, 11h41 (Juju : « on voit plus la fatigue… remettre l'écran comme avant, en ligne, avec toutes les infos sur chaque joueur, et déplacer son icône ») :
+   L'ENTRAÎNEMENT EN LIGNES. Cinq lieux l'un sous l'autre, une ligne par joueur : portrait (à prendre ou à glisser), nom, forme d'aujourd'hui et au coup d'envoi, quatre notes, gain.
+   Mêmes gestes et mêmes données que les ateliers (atJ, atDepot, atDrag). MAQUETTE proposée à Juju : ENTR_LIGNES=false tant qu'il n'a pas dit oui. */
+const ENTR_LIGNES=false;
+function elLigne(moi,p,k,pr){const fo=Math.round(p.forme),b=atBloque(p),sel=atSel===p.id,gn=!b&&k!=='repos'?atGain(moi,p,k,!!pr):null;let f2=fo;if(!b)try{f2=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}
+  const c=f=>f>=65?'b':f>=55?'m':'f';
+  return'<div class="el-j fo-'+c(fo)+(sel?' sel':'')+(b?' bloque':'')+(pr?' prot':'')+'"><button class="at-j el-p" data-act="atJ" data-id="'+p.id+'" aria-pressed="'+sel+'" aria-label="'+esc(p.nom)+', forme '+fo+'"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></button>'
+    +'<button class="el-n" data-act="fiche" data-id="'+p.id+'"><b>'+trPrenom(p)+'</b><small>'+esc(POSTES[p.poste].court)+' · '+p.age+'<i> ans</i></small></button>'
+    +'<span class="el-f"><span><b class="'+c(fo)+'">'+fo+'</b>'+(b?'<small>'+(b==='soins'?'blessé':'stage')+'</small>':'<small class="'+c(f2)+'">→ '+f2+'</small>')+'</span><i><u class="'+c(fo)+'" style="width:'+fo+'%"></u></i></span>'
+    +AT_Q.map(q=>'<span class="el-q q-'+q+(!b&&k===q?' on':'')+'">'+Math.round(p[q]||0)+'</span>').join('')
+    +'<span class="el-g'+(gn&&gn.max?' max':'')+'">'+(b?'':k==='repos'?'repos':gn?gn.t:'')+'</span></div>'}
+function ongletLignes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
+  const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
+  const lieu=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k||(ou[p.id]==='prot'&&pr&&pr.k===k)),cib=ps&&!atBloque(ps)&&psOu!==k;
+    return'<div class="at el at-'+k+(cib?' cible':'')+'" data-act="atDepot" data-k="'+k+'" data-v="'+k+'" role="button" tabindex="0" aria-label="'+nom+' : '+quoi+', '+pl(P.length,'joueur')+'"><p class="el-t"><b>'+nom+'</b><small>'+quoi+'</small>'+(P.length?'':'<em class="el-v">personne</em>')+'<span class="at-ici" data-ici="'+k+'">'+(cib?(k==='repos'?(ici[k]||'').replace(/ : forme (\d+), puis (\d+) au match/,' : $1 → $2'):ici[k]||''):'')+'</span></p>'+P.map(p=>elLigne(moi,p,k,pr&&pr.p===p)).join('')+'</div>'};
+  const las=L.filter(p=>!atBloque(p)&&p.forme<55).length;
+  return'<section class="ateliers lignes'+(ps?' pris':'')+'" data-mode="'+m+'"><p class="el-a" aria-live="polite">'+(ps?(atBloque(ps)?atSoins(ps):'<b>'+trPrenom(ps)+'</b> : touchez le lieu où l\'envoyer.'):las?'<b class="f">'+pl(las,'joueur fatigué','joueurs fatigués')+'</b>. Glissez un portrait vers un autre lieu.':'Glissez un portrait vers un autre lieu, ou touchez-le puis touchez le lieu.')+'</p>'
+    +'<div class="el-h" aria-hidden="true"><span></span><span></span><span>Forme</span><span>For</span><span>Vit</span><span>Adr</span><span>Spé</span><span>Gain</span></div>'
+    +ATELIERS.concat([['repos','La taverne','Repos']]).map(lieu).join('')
+    +'<div class="at-bas"><button data-act="entrMode" data-v="conseil" aria-pressed="'+(m==='conseil')+'">Barnabus range tout</button><button data-act="entrMode" data-v="repos" aria-pressed="'+(m==='repos')+'">Tous au repos</button><button data-act="entrProtChoix">'+(pr?'Protégé : '+trPrenom(pr.p):'Choisir un protégé')+'</button></div></section>'}
 /* ce que le joueur pris trouverait dans chaque lieu, cette semaine */
 function atIci(moi,p){const o={};if(atBloque(p))return o;const pre=trPrenom(p),cons=entrConseille(p);
   AT_Q.forEach(k=>{const g=atGain(moi,p,k,false);o[k]=pre+' ici : '+Math.round(p[k]||0)+(g?', '+g.t:'')+(cons===k?' · conseillé':'')});

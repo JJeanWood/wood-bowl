@@ -230,7 +230,7 @@ function blocPresse(){try{const moi=moiT();if(!presseOuverte(S,moi)||S.guide)ret
   else{h+='<p class="pr-q">'+(dit?'Et vous, que répondez-vous ?':'Annoncez votre plan à '+esc(adv.court)+'. Vrai ou bluff, la gazette le dira.')+'</p><div class="pr-choix">'+PRESSE_PLANS.map(k=>'<button data-act="presse" data-v="'+k+'" aria-pressed="'+(presseSel===k)+'">'+esc(trMaj(PRESSE_NOM[k]))+'</button>').join('')+'</div>'
     +(presseSel?'<button class="discret or pr-ok" data-act="presseOk">Annoncer '+esc(PRESSE_NOM[presseSel])+'</button><small class="pr-note">Une annonce ne se reprend pas. Votre vrai plan, lui, reste libre.</small>':'')}
   return h+'</section>'}catch(e){return''}}
-const presseTete=adv=>{try{const d=declDe(S,adv.id);return d&&d.v==='plan'?'annonce '+PRESSE_NOM[d.p]:''}catch(e){return''}};
+const presseTete=adv=>{if(PRESSE_EN_PAUSE)return'';try{const d=declDe(S,adv.id);return d&&d.v==='plan'?'annonce '+PRESSE_NOM[d.p]:''}catch(e){return''}};
 /* 28/12 (audit) : LA RÉPUTATION d'un club, tirée des seuls matchs déjà joués (S.hist, publics après coup) : son plan fétiche, son bilan avec, le plan qui le bat, sa bête noire, sa parole en conférence de presse */
 function reputationDe(T){const L=(S.hist||[]).filter(h=>h.d===T.id||h.e===T.id).slice(-28);if(L.length<3)return null;const P={},C={},E={};let v=0;
   L.forEach(h=>{const k=h.d===T.id?0:1,o=S.teams[k?h.d:h.e],moiP=h.o[k].t,sonP=h.o[1-k].t,r=Math.sign(h.sc[k]-h.sc[1-k]),con=t=>TACTIQUES[t]&&!(TACTIQUES[t].secret&&!connaitTac(moiT(),t));
@@ -241,7 +241,7 @@ function blocReputation(T){try{const r=reputationDe(T);if(!r)return'';const L=[]
   if(r.fet)L.push([plIcone(r.fet.k),'Plan fétiche',nomCourt(r.fet.k),pl(r.fet.v,'victoire')+' en '+r.fet.n+' matchs']);
   if(r.craint)L.push([plIcone(r.craint.k),'Craint',nomCourt(r.craint.k),'battu '+r.craint.n+' fois par ce plan']);
   if(r.noire)L.push(['<span class="rp-ic">'+svg('crane')+'</span>','Bête noire',r.noire.c,pl(r.noire.n,'défaite')]);
-  const n=T.presse?(T.presse.t||0)+(T.presse.b||0):0;if(n)L.push(['<span class="rp-ic">«\u00a0»</span>','Sa parole',(T.presse.t||0)+' sur '+n,'annonces tenues']);
+  const n=T.presse&&!PRESSE_EN_PAUSE?(T.presse.t||0)+(T.presse.b||0):0;if(n)L.push(['<span class="rp-ic">«\u00a0»</span>','Sa parole',(T.presse.t||0)+' sur '+n,'annonces tenues']);
   return L.length?'<div class="reput" aria-label="Réputation">'+L.map(x=>'<div>'+x[0]+'<small>'+x[1]+'</small><b>'+esc(x[2])+'</b><small>'+esc(x[3])+'</small></div>').join('')+'</div>':''}catch(e){return''}}
 const plIcone=k=>'<span class="rp-ic">'+(typeof embDisque==='function'?embDisque(k):'')+'</span>';
 function presseGazette(L){return'<h3 class="rub">La conférence de presse</h3>'+L.map(x=>presseBulle(x.par,x.t,x.club)+'<p class="pr-verdict '+(x.ok?'ok':'bluff')+'">'+(x.ok?'Promesse tenue.':'C\'était du bluff.')+'</p>').join('')}

@@ -1,6 +1,6 @@
 // 28/12 : conférence de presse et almanach. node multijoueur/test_presse_almanach.js [fichier de ligue]
 const fs=require('fs'),dir=__dirname+'/..';
-const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8').replace(/^'use strict';\s*/,'')).join('\n');
+const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8').replace(/^'use strict';\s*/,'')).join('\n').replace('const PRESSE_EN_PAUSE=true','const PRESSE_EN_PAUSE=false'); /* 28/12 : la presse est en pause, le test lève l'interrupteur */
 const ev=new Function(src+'\nreturn s=>eval(s);')();console.warn=()=>{};let n=0;const ok=(c,t)=>{n++;if(!c){console.log('ÉCHEC : '+t);process.exitCode=1}};
 /* solo : l'adversaire parle, sa parole est jugée, la gazette le dit ; deux saisons, un almanach par saison */
 let parle=0,vrai=0,juges=0;

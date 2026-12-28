@@ -578,11 +578,7 @@ function vueMercato(){
   if(typeof blocVendreMarche==='function'&&window.LigueSolo&&S&&S.enLigue)h+=blocVendreMarche(moiT());
   h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
   if(ouvert)h+='<p class="note lg-ench-t">Touchez une ligne pour voir le joueur et miser.</p>';
-  if(ouvert&&typeof pastillesPeuple==='function'){h+=pastillesPeuple(lot);const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
-  else if(ouvert&&typeof filtresMarche==='function'){h+=filtresMarche();const f=lot.filter(passeFiltres);if(!f.length)h+='<div class="panneau">Personne ne correspond à ces filtres.</div>'}
-  if(ouvert&&typeof groupesPoste==='function')h+='<div class="effectif lg-vivier">'+groupesPoste(lot.filter(p=>passeFiltres(p)),p=>lgCarteOuLigne(p,moi,'ench'),moi)+'</div>'; /* LABO (15/12) : rangé par poste */
-  else if(ouvert)h+='<div class="effectif lg-vivier">'+lot.filter(p=>typeof passeFiltres!=='function'||passeFiltres(p)).slice().sort((a,b)=>(b.plancher||0)-(a.plancher||0)).map(p=>lgCarteOuLigne(p,moi,'ench')).join('')+'</div>';
-
+  if(ouvert)h+=panneauFiltres(lot)+'<div class="effectif lg-vivier">'+listeFiltree(lot,p=>lgCarteOuLigne(p,moi,'ench'),moi)+'</div>'; /* 28/12 : les mêmes filtres qu'en solo */
   const M=E.mercato;
   if(M&&(M.ventes.length||M.jeunes.length))h+='<div class="panneau" style="margin-top:12px"><b>Dernier mercato</b><p class="note" style="margin-top:4px">'+M.ventes.map(v=>esc(v.nom)+' ('+POSTES[v.poste].court+') → '+esc(v.clubNom)+' pour '+v.prix+' po'+(v.second?' <small>(devant '+esc(v.second.clubNom)+')</small>':'')).concat(M.jeunes.map(j=>esc(j.nom)+' rejoint '+esc((E.teams[j.club]||{}).court||'')+' (centre de formation)')).join('<br>')+'</p></div>';
   else if(!ouvert)h+='<div class="panneau">Aucune recrue au dernier mercato.</div>';

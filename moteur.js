@@ -3824,13 +3824,15 @@ const declDe=(S,id,jour)=>{const d=((S.decl||{})[jour==null?(S.jour||0):jour]||{
    la gazette le dit après, et chaque club garde sa réputation (T.presse = {t : paroles tenues, b : bluffs}). Une annonce ne se reprend pas. Rien les jours de coupe ni à l'amical.
    En ligue, aucun effet sur le match : c'est l'autre ami qui y croit ou pas. En solo, l'entraîneur d'en face parle aussi, et il croit d'autant plus vos annonces que vous tenez parole
    (PRESSE_K) : s'il y croit, il prépare le contre du plan annoncé. */
+/* 28/12, 11h41 (Juju : « enlève l'annonce du plan à la presse, ça complique les choses ») : EN PAUSE, code gardé. Plus d'annonce, ni de l'ordinateur, ni d'un ami, et une annonce déjà faite ne se montre plus. L'almanach reste. */
+const PRESSE_EN_PAUSE=true;
 const PRESSE_K={parle:.55,francs:[.9,.65,.4],croit:.3,croitR:.4,jour:2};
 const PRESSE_PLANS=['sol','contre','pressing','aerien','mur','equilibre'];
 const PRESSE_NOM={sol:'le Jeu au sol',contre:'la Contre',pressing:'le Pressing',aerien:'le Jeu aérien',mur:'le Mur',equilibre:'l\'Équilibré'};
 const presseFam=t=>FAMILLE_V[t]||t||'equilibre';
 const presseH=(...a)=>{let h=2166136261;a.forEach(x=>{const t=String(x);for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619)});h^=h>>>15;h=Math.imul(h,0x5bd1e995);h^=h>>>13;return(h>>>0)/4294967296};
 const presseAmical=S=>!!((S.multi||S.enLigue)&&(S.jour||0)===0&&S.amicalDu!==S.saison&&!(S.reglages&&S.reglages.amical===false));
-const presseOuverte=(S,T)=>!!(S&&T&&S.phase==='saison'&&!S.fini&&!presseAmical(S)&&!jourCoupe(S)&&(S.multi||S.enLigue||(S.saison||1)>1||(S.jour||0)>=PRESSE_K.jour)&&prochainMatch(S,T));
+const presseOuverte=(S,T)=>!!(!PRESSE_EN_PAUSE&&S&&T&&S.phase==='saison'&&!S.fini&&!presseAmical(S)&&!jourCoupe(S)&&(S.multi||S.enLigue||(S.saison||1)>1||(S.jour||0)>=PRESSE_K.jour)&&prochainMatch(S,T));
 const presseVoix=T=>{const L=(T.joueurs||[]).filter(p=>!p.mort&&!p.pret);const p=L.find(x=>x.id===T.brassard)||L.find(x=>x.titulaire)||L[0];return p?{nom:p.nom,race:p.race,tete:p.tete}:null};
 function poserAnnonce(S,T,plan,adv){const f=[['Au prochain match, nous jouerons {p}. Que tout le monde le note.'],['Nous n\'avons rien à cacher : ce sera {p}.'],['Vous pouvez l\'écrire : contre {a}, nous sortirons {p}.']],k=Math.floor(presseH('ph',S.saison,S.jour,T.id)*f.length);
   ((S.decl=S.decl||{})[S.jour||0]=S.decl[S.jour||0]||{})[T.id]={v:'plan',p:plan,s:S.saison||1,t:f[k][0].replace('{p}',PRESSE_NOM[plan]).replace('{a}',adv.court),par:presseVoix(T)}}
@@ -3847,7 +3849,7 @@ function annonceIA(S){if(S.multi||S.enLigue)return;const T=S.teams[0];if(!presse
 function presseApres(S,jour,resultats){const D=(S.decl||{})[jour];if(!D)return;resultats.forEach(r=>[0,1].forEach(i=>{const id=i?r.ext:r.dom,d=D[id];if(!d||d.v!=='plan'||(d.s&&d.s!==(S.saison||1)))return;
   const T=S.teams[id],joue=presseFam((r.tac0||r.tactique||[])[i]);d.ok=joue===d.p;const x=T.presse=T.presse||{t:0,b:0};x[d.ok?'t':'b']++;
   if(S.multi&&estH(T)&&typeof ligueNews==='function')ligueNews(S,T.court+' avait annoncé '+PRESSE_NOM[d.p]+' à la presse. '+(d.ok?'Promesse tenue.':'C\'était du bluff.'))}))}
-function presseDe(S,jour,r){const D=(S.decl||{})[jour];if(!D||!r)return null;const L=[r.dom,r.ext].map(id=>({id,d:D[id]})).filter(x=>x.d&&x.d.v==='plan'&&x.d.ok!==undefined).map(x=>({club:S.teams[x.id].court,t:x.d.t,ok:x.d.ok,par:x.d.par,n:Object.assign({},S.teams[x.id].presse)}));return L.length?L:null}
+function presseDe(S,jour,r){if(PRESSE_EN_PAUSE)return null;const D=(S.decl||{})[jour];if(!D||!r)return null;const L=[r.dom,r.ext].map(id=>({id,d:D[id]})).filter(x=>x.d&&x.d.v==='plan'&&x.d.ok!==undefined).map(x=>({club:S.teams[x.id].court,t:x.d.t,ok:x.d.ok,par:x.d.par,n:Object.assign({},S.teams[x.id].presse)}));return L.length?L:null}
 /* 28/12 (audit, Juju : « OK pour l'almanach ») : L'ALMANACH DE LA SAISON, un petit livre souvenir fabriqué avec les vrais résultats. Rangé dans S.almanachs (un par saison),
    avec des noms et des portraits seulement (jamais de numéro de club : rien à traduire à l'écran). Aucun tirage. */
 function almanachDe(S){if(!S||!S.classFinal||!S.classFinal.length)return null;const s=S.saison||1,nom=id=>((S.teams.find(T=>T.id===id)||{}).court)||'?',carte=p=>p?{nom:p.nom,race:p.race,tete:p.tete,poste:p.poste}:null;

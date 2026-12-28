@@ -1,7 +1,7 @@
 'use strict';
 /* ================= WOOD BOWL · INTERFACE ================= */
 const CLE='woodbowl-v3',ANCIENNE='brutball-v2';
-let HERITAGE=null,filtreR='tous',filtreC='tous',S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,filtre='tous',accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
+let HERITAGE=null,S=null,vue='vestiaire',numero=-1,fiche=null,clubVu=null,offre=null,confirmation=null,message=null,accueil={nom:'',race:'humain'},tombe=false,finJournee=0;
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- Sauvegardes : plusieurs équipes, chacune dans son emplacement ---------- */
