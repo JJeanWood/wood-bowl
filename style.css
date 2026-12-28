@@ -4085,3 +4085,4 @@ button.pp{min-height:44px}button.rj-img{min-width:44px;min-height:44px}
 i.f-v::after{content:"V"}i.f-n::after{content:"N"}i.f-d::after{content:"D";color:#fff}
 .tr-fat{position:absolute;right:-7px;top:-6px;min-width:24px;padding:0 3px;border-radius:9px;background:#f0a43a;color:#1c1408;font:800 13px/19px var(--etroit);z-index:2}.tr-fat.r{background:#d5301f;color:#fff}
 .rj-nom{padding-left:5px}
+.tr-rbs::before,.tr-rbl{letter-spacing:0!important}

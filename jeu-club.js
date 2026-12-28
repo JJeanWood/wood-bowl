@@ -159,10 +159,13 @@ function vueClub(){
 }
 function formeClub(T){const H=histMoi(S).filter(h=>h.s===S.saison&&(h.d===T.id||h.e===T.id)).slice(-4);
   return H.map(h=>{const a=h.d===T.id?h.sc[0]:h.sc[1],b=h.d===T.id?h.sc[1]:h.sc[0];const k=a>b?'v':a<b?'d':'n';return'<i class="f-'+k+'" title="'+(k==='v'?'Victoire':k==='d'?'Défaite':'Nul')+' '+a+'–'+b+'"></i>'}).join('')}
-/* LABO : un petit blason par club (couleur du club, motif tiré de son nom, initiale) */
-function blason(T,t){t=t||18;const c=T.couleur||'#888',n=(T.court||T.nom||'?').replace(/^(Les|La|Le|L')\s*/i,'');let h=0;for(const ch of (T.nom||n))h=(h*31+ch.charCodeAt(0))>>>0;const m=h%4;
-  const motif=m===0?'<path d="M2 9h20" stroke="#0006" stroke-width="3"/>':m===1?'<path d="M12 2v22" stroke="#0006" stroke-width="3"/>':m===2?'<path d="M3 3l18 18" stroke="#0006" stroke-width="3"/>':'<path d="M2 2h10v11H2z" fill="#0005"/>';
-  return'<svg class="blason" width="'+t+'" height="'+Math.round(t*1.15)+'" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2h20v11c0 7-5 11-10 13C7 24 2 20 2 13z" fill="'+c+'" stroke="#f3e6c8" stroke-width="1.6"/>'+motif+'<text x="12" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" stroke="#0008" stroke-width=".6" font-family="sans-serif">'+esc(n.charAt(0).toUpperCase())+'</text></svg>'}
+/* 28/12 (audit) : le blason de chaque club, à l'encre comme les cartes : gros contour, deux tons de sa couleur, une partition et une pièce tirées de son nom, l'initiale */
+const BLA_T={};
+function blason(T,t){t=t||18;const c=T.couleur||'#888',cle=(T.nom||'')+c+t;if(BLA_T[cle])return BLA_T[cle];const n=(T.court||T.nom||'?').replace(/^(Les|La|Le|L['’])\s*/i,'');let h=0;for(const ch of (T.nom||n))h=(h*31+ch.charCodeAt(0))>>>0;
+  const v=[1,3,5].map(k=>parseInt(c.length>4?c.slice(k,k+2):c[(k+1)/2]+c[(k+1)/2],16)||0),mix=(p,q)=>'rgb('+v.map(x=>Math.round(x+(q-x)*p)).join(',')+')',cl=mix(.42,255),fo=mix(.45,0),E='M3 3h26v13c0 9-7 14-13 17C10 30 3 25 3 16z';
+  const P=['<path d="M16 3v30C10 30 3 25 3 16V3z" fill="'+cl+'"/>','<path d="M3 3h26v9H3z" fill="'+cl+'"/>','<path d="M3 3h9l17 17c-1 3-3 6-5 8L3 8z" fill="'+cl+'"/>','<path d="M3 20L16 10l13 10c-1 3-3 5-5 7L16 20l-8 7c-2-2-4-4-5-7z" fill="'+cl+'"/>','<path d="M16 3h13v13H16zM3 16h13v17C10 30 3 25 3 16z" fill="'+cl+'"/>','<path d="M3 13h26v3c0 2 0 4-1 6H4c-1-2-1-4-1-6z" fill="'+cl+'"/>'][h%6];
+  const id='b'+(h%99991)+'t'+t;
+  return BLA_T[cle]='<svg class="blason" width="'+t+'" height="'+Math.round(t*1.12)+'" viewBox="0 0 32 36" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+E+'"/></clipPath></defs><path d="'+E+'" fill="'+c+'"/><g clip-path="url(#'+id+')">'+P+'<path d="M22 0h10v36H16c7-8 8-20 6-36z" fill="'+fo+'" opacity=".5"/></g><path d="'+E+'" fill="none" stroke="#120d08" stroke-width="3.400" stroke-linejoin="round"/><path d="M6 6h7" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".8"/><text x="16" y="23.500" text-anchor="middle" font-size="18" fill="#fff" stroke="#120d08" stroke-width="3.600" paint-order="stroke" stroke-linejoin="round" font-family="\'Bowlby One\',Impact,sans-serif">'+esc(n.charAt(0).toUpperCase())+'</text></svg>'}
 function vueLigue(){
   const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
   const LQ=S.enLigue&&window.LigueSolo&&LigueSolo.coquilleOnglets?LigueSolo.coquilleOnglets():[]; /* 19/12 : en ligue entre amis, Les matchs, Membres, Commissaire et Guide sont ici */
