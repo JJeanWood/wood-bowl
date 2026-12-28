@@ -107,25 +107,25 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   /* ce qui n'arrive que de temps en temps reste au-dessus du terrain, comme avant : présentation d'une nouveauté,
      alertes du vestiaire (équipe incomplète, prêt d'urgence…) ; la mission, la philosophie et les sponsors du premier jour passent en fenêtre */
   let alertes='';nouvellesDuMatch(moi,adv,x=>{alertes=x});
-  let h=(blocNouveau()||blocNotion())+alertes+proposerModeSimple();
-  {const pre=trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
+  const neuf=debutant();let h=(neuf?'':blocNouveau()||blocNotion())+alertes+(neuf?'':proposerModeSimple());
+  {const pre=neuf?[]:trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
-  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège'),dit=presseTete(adv);
-  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
+  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu'),dit=presseTete(adv);
+  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=neuf?[]:AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
   const FLE=flEtat(moi,adv,M,AV.tous),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
-  h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
-    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,28)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(dit||eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
+  h+='<div class="tr-ecran">'+(neuf?'':trLigneCourrier())+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
+    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,28)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+(neuf?'':esc(dit||eux))+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
     +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
     +FLE.boutons
     +'<button class="tr-plan" data-act="etape" data-v="plan" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="Votre plan : '+esc(t.nom)+'. Toucher pour en changer.">'+embDisque(cur,52)+'</button>'
-    +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+esc(V.t)+'</p>')
+    +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+(neuf?'Votre plan : '+esc(trNomArt(cur)):esc(V.t))+'</p>')
     +M.map((p,i)=>trJoueurMoi(p,pM[i],B,etq[p.id],FLE.moi(p),txtRemp(ZM,p))).join('')
     +(M.length?'':'<p class="tr-vide">Aucun titulaire : touchez « Toute la compo ».</p>')
     +'</section>'
@@ -153,7 +153,7 @@ function trLeviersHTML(moi){const L=trLeviers(moi);return L.length?'<section cla
     +picto(x.ico,20)+'<span class="tl-t"><b class="tl-l">'+(x.on?x.oui:x.non)+'</b><b class="tl-c">'+x.court+'</b><small>'+(x.po<99999?x.po+' po':'refusé')+(x.etoile&&!x.on?' <i class="tr-etoile">★</i>':'')+'</small></span><i class="tl-i" aria-hidden="true"></i></button>').join('')+'</section>':''}
 function trLevier(v){const x=trLeviers(moiT()).find(y=>y.k===v);if(!x)return;if(!x.ok){informer(x.titre,esc(x.raison));return}S.choix[v]=!x.on;Son.jouer(S.choix[v]?'piece':'bascule')}
 /* le bouton « Réglages » de la barre du bas (à gauche de « Jouer ») */
-function trBoutonReglages(){let n=0;try{const pm=prochainMatch(S),e=pm&&etapeReglages(moiT(),pm.adv,S.choix,S.rapport);n=e&&/^\d+/.test(e.v)?parseInt(e.v,10):0;const mt=S.choix.mt||{};n+=['devant','egal','mene'].filter(k=>mt[k]&&TACTIQUES[mt[k]]).length}catch(e){}
+function trBoutonReglages(){if(debutant())return'';let n=0;try{const pm=prochainMatch(S),e=pm&&etapeReglages(moiT(),pm.adv,S.choix,S.rapport);n=e&&/^\d+/.test(e.v)?parseInt(e.v,10):0;const mt=S.choix.mt||{};n+=['devant','egal','mene'].filter(k=>mt[k]&&TACTIQUES[mt[k]]).length}catch(e){}
   return'<button class="tr-regl" data-act="etape" data-v="ordres" aria-label="Réglages du match'+(n?' ('+pl(n,'actif','actifs')+')':'')+'">Réglages'+(n?'<b>'+n+'</b>':'')+'</button>'}
 /* ----- les fenêtres du terrain ----- */
 function trFenOuverte(){return trSurMatch()&&(tUI.adv!=null||TR_FEN.includes(mUI.etape)||!!mUI.aff)}

@@ -13,6 +13,9 @@ const LG={etat:'debut',erreur:null,uid:null,code:null,ligues:null,ecran:'accueil
   ordres:null,gaz:null,gazettes:[],statutOrdres:'',envoi:null,dernierEnvoi:'',ecoute:false,
   cs:{club:'',po:'10',motif:''},suivi:null,
   hap:{club:'',k:'don',po:'30',titre:'',texte:'',nom:'',sexe:'m',race:'humain',poste:'Coureur',f:'60',v:'60',t:'60',sp:'30',prime:'0'}};
+/* 28/12 (audit, prise en main) : LE LIEN D'INVITATION (…/?ligue=CODE) ouvre directement la création de son club, code déjà rempli */
+const lienInvit=c=>location.origin+location.pathname+'?ligue='+encodeURIComponent(c);
+try{const c=(new URLSearchParams(location.search).get('ligue')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(c){LG.form.code=c;LG.invite=c;LG.ecran='rejoindre';ecran='multi'}}catch(e){}
 window.LG=LG;window.ligueRecharger=s=>recharger(s); /* 18/12 : pour les tests d'écrans */
 
 /* ---------- Accès au serveur ---------- */
@@ -262,7 +265,7 @@ function vueCreer(){
     +'<p class="note">Vous recevrez un code d\'invitation à donner à vos amis (6 à 10 clubs ; l\'ordinateur complète les places vides). Rythme de départ : draft de 48 h, puis matchs les lundi, mercredi et vendredi à 21 h. Tout se règle ensuite.</p></section>';
 }
 function vueRejoindre(){
-  return'<section class="ecran-menu accueil">'+retour('Rejoindre une ligue','accueil')+champ('code','Code donné par votre ami',LG.form.code,12,'ABCDEF')+choixClub()
+  return'<section class="ecran-menu accueil">'+retour('Rejoindre une ligue','accueil')+(LG.invite?'<div class="panneau lg-bandeau"><b>Un ami vous invite dans sa ligue.</b> Donnez un nom à votre club, choisissez votre peuple, et c\'est parti.</div>':'')+(LG.invite&&LG.form.code===LG.invite?'':champ('code','Code donné par votre ami',LG.form.code,12,'ABCDEF'))+choixClub()
     +'<button class="gros" data-l="rejoindre"'+(LG.occupe?' disabled':'')+'>Rejoindre</button></section>';
 }
 
@@ -294,8 +297,8 @@ function vueLigueOuverte(){
 }
 function vueAttente(){
   const L=LG.L,n=LG.clubs.length;
-  return'<div class="panneau lg-invite"><span class="t">Code d\'invitation</span><p class="lg-code grand">'+esc(L.code)+'</p><button class="discret or" data-l="copier" data-v="'+esc(L.code)+'">Copier le code</button>'
-    +'<p class="note">Donnez ce code à vos amis. Dans Wood Bowl : écran titre, « Multijoueur », puis « Rejoindre une ligue avec un code ».</p></div>'
+  return'<div class="panneau lg-invite"><span class="t">Code d\'invitation</span><p class="lg-code grand">'+esc(L.code)+'</p><button class="gros" data-l="inviter" data-v="'+esc(L.code)+'">Inviter un ami</button><button class="discret" data-l="copier" data-v="'+esc(L.code)+'">Copier le code</button>'
+    +'<p class="note">Le lien d\'invitation ouvre directement la création du club. Avec le code seul, dans Wood Bowl : écran titre, « Multijoueur », puis « Rejoindre une ligue avec un code ».</p></div>'
     +'<div class="panneau"><b>'+pl(n,'club inscrit','clubs inscrits')+'</b><p class="note">'+(n<6?'À moins de 6, l\'ordinateur complète jusqu\'à 6 clubs.':n%2?'Nombre impair : l\'ordinateur prendra une place pour que tout le monde joue à chaque journée.':'Le compte est bon : aucun club de l\'ordinateur.')+' Maximum : 10 clubs.</p>'
     +'<p class="note">'+(estAdjoint()?'Quand tout le monde est là, lancez '+((L.reglages||{}).depart==='vestiaire'?'la ligue':'la draft')+' depuis l\'onglet « Commissaire ».':'Le commissaire lancera '+((L.reglages||{}).depart==='vestiaire'?'la ligue':'la draft')+' quand tout le monde sera inscrit.')+'</p></div>'
     +blocChoixVest()
@@ -1122,13 +1125,14 @@ document.addEventListener('click',ev=>{
     case'pushOff':desactiverPush();return;
     case'pushType':typePush(v);return;
     case'pushEssai':essaiPush();return;
+    case'inviter':{const u=lienInvit(v),t='Rejoins ma ligue Wood Bowl : crée ton club ici.';if(navigator.share)navigator.share({title:'Wood Bowl',text:t,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+u).then(()=>{informer('Copié','Le lien d\'invitation est dans le presse-papiers : collez-le dans un message à votre ami.');redessiner()},()=>{});return}
     case'copier':if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{informer('Copié','Le code est dans le presse-papiers.');redessiner()},()=>{});return;
     case'ouvrir':ouvrir(v);return;
     case'formDec':f.decouverte=!!b.checked;return;
     case'creer':if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
       faire({action:'creer',nom:f.nomLigue,pseudo:f.pseudo,club:clubSaisi(),reglages:f.decouverte?{decouverte:true}:undefined},async r=>{LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'rejoindre':if(!f.code.trim()){informer('Il manque le code','Demandez le code d\'invitation à votre ami.');break}if(!f.pseudo.trim()){informer('Il manque votre pseudo','Choisissez le nom sous lequel vos amis vous verront.');break}
-      faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
+      faire({action:'rejoindre',code:f.code,pseudo:f.pseudo,club:clubSaisi()},async r=>{f.code='';if(LG.invite){LG.invite=null;try{history.replaceState(history.state,'',location.pathname)}catch(e){}}LG.ligues=await API.ligues(LG.uid);await ouvrir(r.ligue)});return;
     case'ramener':if(!LG.code)break;empreinte(LG.code).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.ailleurs=false;LG.ligues=await API.ligues(LG.uid);informer('Clubs ramenés','Vos clubs sont de nouveau sur cet appareil. Pensez à réactiver les notifications ici si vous les voulez.')}));return
     case'retrouver':{const c=nettoyerCode(f.codeSecret);if(c.split('-').length<4){informer('Code incomplet','Le code secret compte quatre mots, par exemple : gourdin-orque-biere-lune.');break}
       empreinte(c).then(h=>faire({action:'retrouver',hash:h},async()=>{LG.code=c;try{localStorage.setItem(CLE_CODE,c)}catch(e){}f.codeSecret='';LG.ligues=await API.ligues(LG.uid);informer('Clubs retrouvés','Vos clubs sont maintenant sur cet appareil. Pour rejouer sur l\'autre, ouvrez-y la ligue : un bouton « Ramener mes clubs ici » les y renverra.')}));return}
