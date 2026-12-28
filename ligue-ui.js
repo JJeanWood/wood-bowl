@@ -23,7 +23,7 @@ let sb=null;
 function chargerScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('script'));document.head.appendChild(s)})}
 const vraiAPI={
   async init(){
-    if(!window.supabase)await chargerScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    if(!window.supabase)await chargerScript('multijoueur/supabase.js').catch(()=>0);if(!window.supabase)await chargerScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); /* 28/12 : la bibliothèque est gardée avec l'appli */
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_CLE);
     let s=(await sb.auth.getSession()).data.session;
     if(!s){const r=await sb.auth.signInAnonymously();if(r.error)throw new Error(r.error.message);s=r.data.session}
@@ -40,7 +40,8 @@ const vraiAPI={
     const g=await sb.from('gazettes').select('saison,journee,contenu').eq('ligue_id',id).eq('club_index',-1).order('saison',{ascending:false}).order('journee',{ascending:false}).limit(40);
     if(g.error)throw new Error(g.error.message);return(g.data||[]).map(r=>r.contenu);
   },
-  async charger(id,uid){
+  passage(id){sb.rpc('passage',{l:id}).then(()=>{},()=>{})},
+  async charger(id,uid,avance){
     const[l,c,v]=await Promise.all([
       sb.from('ligues').select('id,code,nom,commissaire,reglages,phase,etape,echeance,version,etat').eq('id',id).maybeSingle(),
       sb.from('clubs_ligue').select('ligue_id,club_index,user_id,pseudo,nom_club,couleur,peuple,adjoint,dernier_passage,vestiaire').eq('ligue_id',id).order('club_index'),
@@ -48,14 +49,16 @@ const vraiAPI={
     if(l.error||!l.data)throw new Error(l.error?l.error.message:'Ligue introuvable.');
     const L=l.data,clubs=c.data||[],moi=clubs.find(x=>x.user_id===uid)||null;const mises={};
     const tour=L.etat&&L.etat.encheres&&L.etat.encheres.tour;
-    if(tour&&moi){const e=await sb.from('encheres').select('joueur_id,montant').eq('ligue_id',id).eq('club_index',moi.club_index).eq('tour',tour);(e.data||[]).forEach(x=>{mises[x.joueur_id]=x.montant})}
-    let ordres=null,gaz=null,gazettes=[];
-    if(moi&&L.phase!=='inscriptions'){
-      const o=await sb.from('ordres').select('contenu').eq('ligue_id',id).eq('club_index',moi.club_index).eq('journee',L.version+1).maybeSingle();ordres=o.data?o.data.contenu:null;
-      const g=await sb.from('gazettes').select('club_index,saison,journee,contenu').eq('ligue_id',id).in('club_index',[moi.club_index,-1]).order('saison',{ascending:false}).order('journee',{ascending:false}).limit(90);
+    let ordres=null,gaz=null,gazettes=[];const joue=moi&&L.phase!=='inscriptions',rien={data:null};
+    /* 28/12 : mises, ordres et gazettes demandés ENSEMBLE (avant : l'un après l'autre, trois attentes) */
+    const[e,o,g]=await Promise.all([tour&&moi?sb.from('encheres').select('joueur_id,montant').eq('ligue_id',id).eq('club_index',moi.club_index).eq('tour',tour):rien,
+      joue?sb.from('ordres').select('contenu').eq('ligue_id',id).eq('club_index',moi.club_index).eq('journee',L.version+1).maybeSingle():rien,
+      joue?sb.from('gazettes').select('club_index,saison,journee,contenu').eq('ligue_id',id).in('club_index',[moi.club_index,-1]).order('saison',{ascending:false}).order('journee',{ascending:false}).limit(90):rien]);
+    (e.data||[]).forEach(x=>{mises[x.joueur_id]=x.montant});
+    if(joue){ordres=o.data?o.data.contenu:null;
       const rows=g.data||[];gazettes=rows.filter(r=>r.club_index>=0).slice(0,45).reverse() /* LABO (13/12) : toute la saison et le début de la précédente, au lieu des 14 derniers numéros */.map(r=>r.contenu);const c=rows.find(r=>r.club_index===-1);gaz={commune:c?c.contenu:null};
     }
-    sb.rpc('passage',{l:id}).then(()=>{},()=>{});
+    if(!avance)this.passage(id);
     return{L,clubs,vue:v.data?v.data.vue:null,mises,ordres,gaz,gazettes};
   },
   async miser(id,club,tour,joueur,montant){const r=await sb.from('encheres').upsert({ligue_id:id,club_index:club,tour,joueur_id:joueur,montant,maj:new Date().toISOString()});return r.error?{erreur:'La mise n\'a pas été enregistrée (le tour est peut-être clos).'}:{ok:true}},
@@ -81,10 +84,19 @@ async function connecter(){
   redessiner();
 }
 const enClub=()=>!!(S&&S.enLigue);
+/* 28/12 (rapidité) : qui a déjà joué en ligue sur cet appareil est connecté pendant l'écran titre, et sa ligue (s'il n'en a qu'une) est chargée d'avance.
+   L'avance ne sert qu'une fois, à l'entrée, et seulement si elle a moins de 20 s ; sinon on redemande. Un échec ne se montre pas : on réessaiera à l'entrée. */
+let avance=null;
+async function prendreAvance(id){const a=avance;avance=null;if(!a||a.id!==id||Date.now()-a.t>20000)return null;try{const d=await a.p;if(!d||Date.now()-a.t>20000)return null;if(API.passage)API.passage(id);return d}catch(e){return null}}
+async function preparerLigue(){let code=null;try{code=localStorage.getItem(CLE_CODE)}catch(e){}
+  if(!code||LG.etat!=='debut'||S||typeof SUPABASE_URL==='undefined'&&!window.__API_LIGUE)return;
+  await connecter();if(LG.etat==='erreur'){if(ecran!=='multi'){LG.etat='debut';LG.erreur=null}return}
+  if(!LG.id&&LG.ligues&&LG.ligues.length===1){const id=LG.ligues[0].L.id,p=API.charger(id,LG.uid,true);p.catch(()=>0);avance={id,p,t:Date.now()}}}
+setTimeout(preparerLigue,300);
 function redessiner(){if((!S&&ecran==='multi')||enClub())rendre()}
 async function recharger(silencieux){
   if(!LG.id)return;
-  try{const d=await API.charger(LG.id,LG.uid);const sig=JSON.stringify([d.L.phase,d.L.etape,d.L.echeance,d.L.version,d.clubs,d.mises,d.vue&&d.vue.club&&[d.vue.club.or,d.vue.club.joueurs.length],d.L.etat&&d.L.etat.draft&&d.L.etat.draft.vivier.length,d.vue&&d.vue.club&&d.vue.club.gest&&[d.vue.club.gest.evt&&d.vue.club.gest.evt.titre,d.vue.club.gest.sponsor,d.vue.club.staff,d.vue.club.stade],d.vue&&d.vue.marche&&d.vue.marche.length,d.gaz&&d.gaz.commune&&[d.gaz.commune.saison,d.gaz.commune.jour],d.vue&&d.vue.club&&d.vue.club.joueurs.map(p=>[p.id,p.nom,p.blesse,p.forme])]);
+  try{const d=await prendreAvance(LG.id)||await API.charger(LG.id,LG.uid);const sig=JSON.stringify([d.L.phase,d.L.etape,d.L.echeance,d.L.version,d.clubs,d.mises,d.vue&&d.vue.club&&[d.vue.club.or,d.vue.club.joueurs.length],d.L.etat&&d.L.etat.draft&&d.L.etat.draft.vivier.length,d.vue&&d.vue.club&&d.vue.club.gest&&[d.vue.club.gest.evt&&d.vue.club.gest.evt.titre,d.vue.club.gest.sponsor,d.vue.club.staff,d.vue.club.stade],d.vue&&d.vue.marche&&d.vue.marche.length,d.gaz&&d.gaz.commune&&[d.gaz.commune.saison,d.gaz.commune.jour],d.vue&&d.vue.club&&d.vue.club.joueurs.map(p=>[p.id,p.nom,p.blesse,p.forme])]);
     const change=sig!==LG.signature;const attente=LG.envoi&&enClub()?contenuDepuisSolo():null;Object.assign(LG,d);LG.signature=sig;if(LG.enVol)LG.ordres=LG.enVol; /* des ordres en cours d'envoi priment sur la copie du serveur */
     if(attente)LG.ordres=attente; /* 21/12 : et ceux pas encore partis (350 ms après le dernier geste) aussi : avant, un rafraîchissement tombé juste après un choix (consigne, plan, compo, entraînement) le défaisait à l'écran, puis l'envoyait défait au serveur */
     if(S&&S.enLigue){if(!silencieux||(change&&!LG.envoi&&!LG.enVol))reconstruire()}
@@ -558,6 +570,10 @@ function vueEchangesAmis(moi){const E=LG.L.etat,P=mesEch(),T=E.teams||[];LG.ech=
     +'<label class="lg-mini large">Po (positif : vous payez ; négatif : il paie)<input type="number" data-ech="po" min="-500" max="500" step="5" value="'+(f.po||0)+'"></label>'
     +'<div class="actions"><button class="or" data-l="echEnvoyer"'+(LG.occupe||!(f.donne.length||f.recoit.length)?' disabled':'')+'>Proposer l\'échange</button></div></div>';
   return h}
+/* 28/12 : les offres du chineur déjà regardées (par ligue, sur cet appareil) */
+const cleOffres=()=>'wb-offres-vues:'+LG.id;
+function offresPasVues(L){let v=[];try{v=JSON.parse(localStorage.getItem(cleOffres())||'[]')}catch(e){}return L.filter(p=>!v.includes(p.id)).length}
+function noterOffresVues(L){try{localStorage.setItem(cleOffres(),JSON.stringify(L.map(p=>p.id)))}catch(e){}}
 function vueMercato(){
   const L=LG.L,E=L.etat,moi=monEquipe();if(!moi)return'';
   const lot=(LG.vue&&LG.vue.marche)||[],ouvert=!!(E.encheres&&E.encheres.tour)&&lot.length>0;
@@ -567,7 +583,7 @@ function vueMercato(){
   /* 25/12 (simplification, Juju) : trois portes seulement : Le mercato (marché commun, grand mercato, ventes, échanges entre amis), Le chineur (offres privées, foire de la relève comprise), Les espoirs (draft d'intersaison) */
   const porte=LG.mercOng==='prive'?'prive':LG.mercOng==='esp'?'esp':'ench',eE=typeof espoirsEtat==='function'&&S&&S.enLigue?espoirsEtat():null;
   let h='<div class="sous lg-merc portes" role="tablist"><button role="tab" data-l="mercOng" data-v="ench" aria-selected="'+(porte==='ench')+'">Le mercato'+(nEch?' <i>'+nEch+'</i>':'')+'</button><button role="tab" data-l="mercOng" data-v="prive" aria-selected="'+(porte==='prive')+'">Le chineur'+(priv.length?' <i>'+priv.length+'</i>':'')+'</button><button role="tab" data-l="mercOng" data-v="esp" aria-selected="'+(porte==='esp')+'">Les espoirs'+(eE&&!eE.n&&!eE.passe?' <i>!</i>':'')+'</button></div>';
-  if(porte==='prive')return h+vueOffres(moi,priv);
+  if(porte==='prive'){noterOffresVues(priv);return h+vueOffres(moi,priv)}
   if(porte==='esp')return h+(typeof porteEspoirs==='function'&&S&&S.enLigue?porteEspoirs():'<div class="panneau">La draft des espoirs a lieu à chaque intersaison.</div>');
   if(LG.mercOng==='ech')return h+'<p class="note" style="margin:0 0 8px"><button class="lien" data-l="mercOng" data-v="ench">‹ Le mercato</button></p>'+vueEchangesAmis(moi);
   if(ouvert&&grandCli())h+='<div class="panneau lg-grand"><b>Le grand mercato de mi-saison</b><p class="note" style="margin-top:4px">La seule grande fenêtre de la saison : beaucoup de joueurs aux enchères, les joueurs mis en vente par les clubs, et le bon moment pour les <button class="lien" data-l="mercOng" data-v="ech">échanges entre amis</button>. Ensuite, le marché commun ferme jusqu\'à l\'intersaison.</p></div>';
@@ -688,7 +704,7 @@ function reconstruire(){
 const ACCUEIL=[['img/guide_barnabus_grand.jpg','Tu diriges un club.','Les matchs se jouent tout seuls, à heure fixe : pas besoin d\'être là au coup d\'envoi.'],
   ['img/embl/verrou.webp','Avant chaque match : ton plan et ta consigne.','Le reste (équipe, entraînement) se règle tout seul si tu n\'y touches pas.'],
   ['img/orque_s3.jpg','Au marché, tu mises en secret.','Le plus offrant emporte le joueur ; personne ne voit ta mise.'],
-  ['img/tableau/orque1.jpg','Après le match, la gazette raconte tout.','Les buts, les blessés, les coups bas… et de quoi chambrer les copains.']];
+  ['img/orque1.jpg','Après le match, la gazette raconte tout.','Les buts, les blessés, les coups bas… et de quoi chambrer les copains.']];
 const cleAccueil=()=>'wb-accueil:'+((LG.L&&LG.L.id)||'');
 function accueilVu(){try{return!!localStorage.getItem(cleAccueil())}catch(e){return true}}
 function finAccueil(){try{localStorage.setItem(cleAccueil(),'1')}catch(e){}LG.accueil=null}
@@ -763,7 +779,10 @@ window.LigueSolo={
     const court=x=>quand(x).replace(/ \(.*\)$/,'').replace(/ (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/,'');
     const quandDit=L.phase==='inter'?'reprise '+court(h.reprise):L.etape==='mercato'?'mercato jusqu\'à '+court(h.mercato):'match '+court(h.match);
     let fait=false;try{fait=!validOuvertCli()||!!(moi&&moi.gest&&moi.gest.valide===cleEtape())}catch(e){fait=true}
-    const dit=pause?'<span>Ligue en pause</span>':n?'<button class="lg-faire" data-act="boite"><b>À faire :</b> '+pl(n,'réponse')+' à donner ›</button>':fait?'<span>Rien à faire, '+quandDit+'</span>':'<span><b>À faire :</b> valider, '+quandDit+'</span>';
+    /* 28/12, 20h : « Rien à faire » mentait quand le chineur avait des offres : une chose facultative se dit comme telle, et seulement tant qu'elle n'a pas été vue */
+    let fac=null;if(!n&&fait&&!pause)try{const g=(moi&&moi.gest)||{},P=offresPasVues(g.marcheP||[]);const ech=mesEch().filter(e=>e.vers===moi.id).length;
+      fac=ech?{l:'versPorte',v:'ech',t:pl(ech,'échange proposé','échanges proposés')+' ›'}:P?{l:'versPorte',v:'prive',t:pl(P,'offre du chineur','offres du chineur')+' à voir ›'}:null}catch(e){}
+    const dit=pause?'<span>Ligue en pause</span>':n?'<button class="lg-faire" data-act="boite"><b>À faire :</b> '+pl(n,'réponse')+' à donner ›</button>':fait?(fac?'<button class="lg-faire lg-fac" data-l="'+fac.l+'" data-v="'+fac.v+'"><b>'+fac.t+'</b><small>facultatif · '+quandDit+'</small></button>':'<span>Rien à faire, '+quandDit+'</span>'):'<span><b>À faire :</b> valider, '+quandDit+'</span>';
     return'<div class="lg-bandeau-solo"><button class="discret" data-l="sortirClub" aria-label="Retour à mes ligues">‹ Ligues</button>'+dit+'</div>'},
   /* le match ne se lance pas au bouton : on le remplace par l'heure du coup d'envoi */
   habiller(html){
@@ -1163,6 +1182,7 @@ document.addEventListener('click',ev=>{
     case'exclure':{const c=LG.clubs.find(x=>x.club_index===id);demander('Exclure '+(c?c.pseudo:'ce membre')+' ?',L.phase==='inscriptions'?'Son inscription sera annulée.':'Son club continuera de jouer, dirigé par l\'ordinateur. Vous pourrez le confier à un autre ami.','Exclure',()=>{faire({action:'exclure',ligue:L.id,club:id})});break}
     case'confier':faire({action:'confier',ligue:L.id,club:id},async r=>{informer('Code de reprise : '+r.code,'Donnez ce code à votre ami. Il le saisit dans « Rejoindre une ligue avec un code » et reprend le club tel qu\'il est. Le code ne sert qu\'une fois.')});return;
     case'mercOng':LG.mercOng=v;LG.lgOuvert=null;break;
+    case'versPorte':LG.mercOng=v;LG.lgOuvert=null;fiche=null;courrierVu=false;entrerClub('marche');window.scrollTo(0,0);break; /* 28/12 */
     case'echDonne':case'echRecoit':{const f=LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0},k=a==='echDonne'?'donne':'recoit';if(f[k].includes(id))f[k]=f[k].filter(x=>x!==id);else if(f[k].length<3)f[k].push(id);break}
     case'echEnvoyer':{const f=LG.ech;if(!f)break;geste({k:'echPropose',vers:f.vers,donne:f.donne,recoit:f.recoit,po:f.po},(r,ok)=>{if(ok){LG.ech={vers:f.vers,donne:[],recoit:[],po:0};Son.jouer('carte');informer('Échange',esc(r.msg||'Proposition envoyée.'))}});break}
     case'echRep':{const e=mesEch().find(x=>x.id===b.dataset.id);if(!e)break;

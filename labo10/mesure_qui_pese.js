@@ -1,0 +1,13 @@
+/* 28/12 : dans chaque équipe type, on remplace un titulaire par un humain sans don, sans pouvoir, de même note au poste : la perte dit ce que pèse son « plus » caché.
+   node labo10/mesure_qui_pese.js [N par joueur] [clubs 0,4] */
+const fs=require('fs'),dir=require('path').join(__dirname,'..'),N=+process.argv[2]||400,CL=(process.argv[3]||'0,4').split(',').map(Number);
+const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8').replace(/^'use strict';\s*/,'')).join('\n');
+const ev=new Function(src+'\nreturn s=>eval(s)')();ev('EXPL_OFF=true');if(process.env.PATCH)ev(process.env.PATCH);const log=console.log;console.log=()=>{};
+const S0=(x=>x.etat||x)(JSON.parse(fs.readFileSync('/mnt/user-data/uploads/b5507d44-wood-bowl-la-ligue-hein-2026-12-28.json','utf8')));ev('courant')(S0);ev('R=graine(3)');try{ev('completerIntersaison')(S0)}catch(e){}
+S0.teams.forEach(t=>{t.joueurs.forEach(p=>{p.blesse=0;p.suspendu=0;p.forme=95;delete p.reserve});ev('choisirTitulaires')(t)});
+const np=ev('notePoste'),ap=ev('apport'),PROF={Passeur:{f:58,v:66,t:88},Coureur:{f:58,v:88,t:66},Cogneur:{f:88,v:60,t:52},Pilier:{f:88,v:60,t:52}};
+const ord=(p)=>{const n=np(p);Object.assign(p,{race:'humain',leg:0,pv:null,trait:'aucun',don:null,sp:0,espece:null,mut:null,poste:p.poste==='Pilier'?'Cogneur':p.poste,rancunes:[]},PROF[p.poste]);for(let k=0;k<80&&np(p)!==n;k++){const d=np(p)<n?1:-1;p.f+=d;p.v+=d;p.t+=d}};
+const base=()=>({consigne:'normal',pot:false,marque:null,marqueur:null,plan:1,tactique:'equilibre',mt:null,pression:false,ordres:{},contrats:[],gadgets:[],charge:null,bonus:null});
+function force(c,mod){const Z=JSON.parse(JSON.stringify(S0));if(mod)mod(Z.teams[c]);const js=JSON.stringify(Z);let p=0,m=0;for(let i=0;i<N;i++){const S=JSON.parse(js);ev('courant')(S);ev('R=graine('+(i+1)+')');const O=[0,1,2,3,4,5].filter(x=>x!==c),b=O[i%5],d=(i%10)<5,r=d?ev('simMatch')(S,S.teams[c],S.teams[b],[base(),base()]).score:ev('simMatch')(S,S.teams[b],S.teams[c],[base(),base()]).score.slice().reverse();p+=r[0]>r[1]?1:r[0]===r[1]?.5:0;m++}return 100*p/m}
+for(const c of CL){const T=S0.teams[c],P=T.joueurs.filter(p=>p.titulaire),f0=force(c);log('\n'+T.nom+' : '+f0.toFixed(1)+' ; tous ordinaires : '+force(c,t=>t.joueurs.filter(p=>p.titulaire).forEach(ord)).toFixed(1)+' ; attaque '+(P.reduce((s,p)=>s+ap(p).a,0)/6*1.4).toFixed(1)+' défense '+(P.reduce((s,p)=>s+ap(p).d,0)/6).toFixed(1));
+  P.forEach(p=>{const f=force(c,t=>ord(t.joueurs.find(x=>x.id===p.id)));log('  '+p.nom.padEnd(26)+p.poste.padEnd(9)+p.race.padEnd(11)+np(p)+' f'+p.f+' v'+p.v+' t'+p.t+' sp'+(p.sp||0)+(p.pv?' '+p.pv:'')+(p.don?' '+p.don:'')+'  apporte '+(f0-f>0?'+':'')+(f0-f).toFixed(1))})}

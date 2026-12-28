@@ -1309,9 +1309,19 @@ function meilleurRemplacant(tit,reste,voulus){let best=null,bk=null;
   const avant=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]<b[j];return false};
   reste.forEach((p,i)=>{const k=cleRemplacant(p,tit,voulus,i);if(!bk||avant(k,bk)){best=p;bk=k}});
   return best}
+/* 28/12 : LA MEILLEURE ÉQUIPE, pour un club humain (bouton du coach, ami absent). Avant : un pilier d'office, même faible, puis un poste après l'autre selon la somme des notes :
+   dans la vraie ligue, cinq clubs sur six alignaient 3 à 5 points de moins que leur équipe type. Désormais : toutes les équipes possibles sont comparées, au moins un passeur,
+   un coureur et un cogneur, sur la note au poste (forme comprise), avec ce que valent un pilier (un seul) et une légende. Aucun tirage. Mesure : labo10/mesure_compo.js. */
+const COMPO_K={on:true,pil:6,leg:8,manque:6,res:5}; /* res : un joueur de la réserve remonte s'il vaut au moins 5 points de plus que le plus faible des six */
+function meilleureCompo(L){const V=L.filter(p=>!p.temp).map(p=>({p,po:p.poste,v:notePoste(p)*(.8+.2*Math.min(100,p.forme)/100)+(p.leg?COMPO_K.leg:0)+(p.poste==='Pilier'?COMPO_K.pil:0)})).sort((a,b)=>b.v-a.v).slice(0,14);
+  if(V.length<NB_TIT||L.some(p=>p.krom||placeDe(p)!==1))return null;let best=null,bs=-1e9;const T=[],vus=['Passeur','Coureur','Cogneur'];
+  (function va(i,s){if(T.length===NB_TIT){const n=T.filter(x=>x.po==='Pilier').length;let t=s-(n>1?COMPO_K.pil*(n-1)+4*(n-1):0);vus.forEach(k=>{if(!T.some(x=>x.po===k))t-=COMPO_K.manque*3});if(t>bs){bs=t;best=T.map(x=>x.p)}return}
+    if(V.length-i<NB_TIT-T.length)return;T.push(V[i]);va(i+1,s+V[i].v);T.pop();va(i+1,s)})(0,0);
+  return best}
 function choisirTitulaires(T){T.joueurs.forEach(p=>{delete p.auBanc}); // l'ordinateur : les meilleurs, en gardant au moins un joueur de chaque poste si possible
   const d=T.joueurs.filter(p=>dispo(p)&&!p.reserve).sort((a,b)=>puissance(b)-puissance(a)); /* 17/12 : jamais la réserve */
   T.joueurs.forEach(p=>p.titulaire=false);
+  if(estH(T)&&COMPO_K.on){let B=meilleureCompo(d);if(B){const m=Math.min(...B.map(p=>notePoste(p))),R=T.joueurs.filter(p=>p.reserve&&dispo(p)&&notePoste(p)>=m+COMPO_K.res);if(R.length)B=meilleureCompo(d.concat(R))||B;if(!T._sansRot)tournerFatigues(T,B);B.forEach(p=>p.titulaire=true);rangerReserve(T);return}} /* 28/12 */
   const tit=[];if(T.style&&!estH(T))d.forEach(p=>{if(p.poste===T.style&&tientDans(tit,p))tit.push(p)});
   if(!tit.length)['Pilier'].concat(PLACES).slice(0,d.some(p=>p.poste==='Pilier')?NB_TIT:99).forEach(po=>{const x=d.find(p=>p.poste===po&&!tit.includes(p)&&tientDans(tit,p));if(x)tit.push(x)});
   d.filter(p=>p.poste===TQ).concat(d.filter(p=>p.poste!==TQ)).forEach(p=>{if(!tit.includes(p)&&tientDans(tit,p))tit.push(p)}); /* 17/12 : une place restée vide (poste introuvable) revient d'abord à un trois-quarts */

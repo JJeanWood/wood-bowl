@@ -139,9 +139,9 @@ function blocInter(){
   ET.push({k:'pret',t:'Prêt pour la saison '+(S.saison+1)+' ?',res:reste?pl(reste,'chose','choses')+' à décider':'tout est réglé',corps:'<ul class="ie-recap">'+ET.map(e=>'<li class="'+(e.todo?'todo':'ok')+'"><button data-act="interPas" data-v="'+e.k+'"><b>'+e.t+'</b><small>'+e.res+'</small></button></li>').join('')+'</ul>'
     +(manque?'<p class="note alerte">Il vous faut au moins 6 joueurs : recrutez au marché.</p>':'')+'<button class="gros" data-act="lancer"'+(manque?' disabled':'')+'>Lancer la saison '+(S.saison+1)+'</button>'});
   let n=ET.findIndex(e=>e.k===interOuv);if(n<0)n=interOuv?Math.min(interRang,ET.length-1):0;interRang=n;interOuv=ET[n].k;const e=ET[n];
-  let h=boutonTiroir()+'<section class="bloc inter-b"><p class="ie-fil"><span>Intersaison, étape '+(n+1)+' sur '+ET.length+'</span>'+ET.map((x,i)=>'<button class="'+(i===n?'ici':'')+(x.todo?' todo':'')+'" data-act="interPas" data-v="'+x.k+'" aria-label="Étape '+(i+1)+' : '+esc(x.t)+(x.todo?', à décider':'')+'"><i></i></button>').join('')+'</p>'
+  let h='<section class="bloc inter-b"><p class="ie-fil"><span>Intersaison, étape '+(n+1)+' sur '+ET.length+'</span>'+ET.map((x,i)=>'<button class="'+(i===n?'ici':'')+(x.todo?' todo':'')+'" data-act="interPas" data-v="'+x.k+'" aria-label="Étape '+(i+1)+' : '+esc(x.t)+(x.todo?', à décider':'')+'"><i></i></button>').join('')+'</p>'
     +'<div class="inter-etapes"><details class="panneau inter-et seul'+(e.todo?' a-faire':'')+'" data-et="'+e.k+'" open><summary><span class="ie-t"><b>'+e.t+'</b><small>'+e.res+'</small></span></summary><div class="ie-c">'+e.corps+'</div></details></div>'
-    +'<div class="ie-nav"><button class="discret" data-act="interPas" data-v="'+(n?ET[n-1].k:'')+'"'+(n?'':' disabled')+'>‹ Étape d\'avant</button>'+(n<ET.length-1?'<button class="discret or" data-act="interPas" data-v="'+ET[n+1].k+'">'+(e.todo?'Plus tard':'Étape suivante')+' ›</button>':'')+'</div>';
+    +'<div class="ie-nav"><button class="discret ie-eq" data-act="tiroir">Mon équipe</button><button class="discret" data-act="interPas" data-v="'+(n?ET[n-1].k:'')+'"'+(n?'':' disabled')+'>‹ Étape d\'avant</button>'+(n<ET.length-1?'<button class="discret or" data-act="interPas" data-v="'+ET[n+1].k+'">'+(e.todo?'Plus tard':'Étape suivante')+' ›</button>':'')+'</div>';
   return h+'</section>';
 }
 function vueVestiaireAncien(){

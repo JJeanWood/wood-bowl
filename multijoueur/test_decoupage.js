@@ -16,8 +16,9 @@ const scripts=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1
 const i0=scripts.indexOf(L[0]);
 ok(i0>=0&&JSON.stringify(scripts.slice(i0,i0+L.length))===JSON.stringify(L),'index.html charge les fichiers de jeu_fichiers.json dans le même ordre, à la suite');
 ok(scripts.filter(s=>/^jeu/.test(s)).length===L.length,'index.html ne charge aucun autre fichier jeu*');
-ok(JSON.stringify(scripts.slice(0,i0))===JSON.stringify(['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','son.js','lz-string.js']),'index.html : les scripts d\'avant sont inchangés');
-ok(JSON.stringify(scripts.slice(i0+L.length))===JSON.stringify(['effets.js','multijoueur/config.js','ligue-ui.js']),'index.html : les scripts d\'après sont inchangés');
+ok(JSON.stringify(scripts.slice(0,i0))===JSON.stringify(['moteur.js','legendes.js','carriere.js','son.js','lz-string.js']),'index.html : les scripts d\'avant sont inchangés');
+ok(JSON.stringify(scripts.slice(i0+L.length))===JSON.stringify(['effets.js']),'index.html : les scripts d\'après sont inchangés');
+ok(html.includes("SUITE=['gazette.js','gazette2.js','multijoueur/config.js','ligue-ui.js']"),'index.html : la suite (gazette, ligue), chargée après l\'écran titre, dans cet ordre'); /* 28/12 */
 /* sw.js : la liste du code hors ligne */
 const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8');const code=(sw.match(/const CODE=\[([^\]]*)\]/)||[])[1]||'';
 const dansSw=[...code.matchAll(/'\.\/(jeu[^']*)'/g)].map(m=>m[1]);
@@ -28,5 +29,6 @@ for(const f of L){const t=fs.readFileSync(path.join(dir,f),'utf8');
   try{new Function(t)}catch(e){ok(false,f+' : erreur de syntaxe : '+e.message)}}
 /* le tout recollé se lit aussi d'un bloc (aucun nom de premier niveau déclaré deux fois) */
 try{new Function(lire(dir))}catch(e){ok(false,'les fichiers recollés ne se lisent pas : '+e.message)}
+{const E=require('./empreinte.js');ok(E.calcule()===E.ecrite(),'sw.js : CODE_V correspond au code (sinon : node multijoueur/empreinte.js --ecrire)')} /* 28/12 */
 console.log(ko?ko+' échec(s)':'Découpage de l\'interface : '+L.length+' fichiers, liste / index.html / sw.js d\'accord. Tout est bon.');
 process.exit(ko?1:0);

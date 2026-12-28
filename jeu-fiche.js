@@ -136,13 +136,13 @@ function dateCourte(t){const d=new Date(t),j=Math.round((Date.now()-t)/864e5);re
 function etatPartie(r){return r.phase==='inter'?'Saison '+r.saison+' · intersaison':r.fini?'Saison '+r.saison+' terminée':'Saison '+r.saison+(r.coupe?' · jour de coupe':' · journée '+(r.jour+1)+' sur '+r.nbJours)}
 /* LABO : l'écran titre vivant (illustration du jour, éventail de vos vedettes, la une de votre partie, accroche tournante, torches) */
 const ACCROCHES=["Le sport médiéval où les arbitres s'achètent<br>et où les joueurs finissent à l'infirmerie.","Le seul sport où l'arbitre a un tarif.","Ici, on compte les buts. Et les dents.","Un ballon, deux en-buts, et beaucoup de civières.","Où les orques chargent, les elfes dansent<br>et les gobelins trichent.","Le règlement tient sur une page. La liste des blessés, sur trois.","Les nains ne courent pas. Ils arrivent quand même.","Prenez une gourde, un casque, et votre testament.","La seule ligue où le public parie sur les civières.","Le Gourdin d'Or ne s'offre pas. Il s'arrache.","Ici, un plan de jeu vaut mieux qu'un bras en plus.","Un elfe noir ne rate jamais un rendez-vous.","Gagner, c'est bien. Gagner avec style, c'est une signature.","Même les mastodontes ont peur du mercato.","L'Écho du Gourdin : toutes les nouvelles, surtout les mauvaises.","Six joueurs, un ballon, et aucune pitié.","Les légendes ne meurent jamais. Sauf sur le terrain.","Bienvenue au seul sport où l'infirmier est une vedette.","Ici, on paie l'arbitre en pièces d'or, et le reste en os.","Fondez un club. Écrivez sa légende. Évitez les bombes."];
-const TITRE_FOND=(L=>L[Math.floor(Math.random()*L.length)])(['ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins']),TITRE_ACC=ACCROCHES[Math.floor(Math.random()*ACCROCHES.length)];
+const TITRE_FOND=(L=>L[Math.floor(Math.random()*L.length)])(['ballet','curee','verrou','septieme','ombres','nuee','belier','commando','academie','lecture','vieillegarde','pacte','troupeau','chaos','orchestre','cousins','pelote','feinte','capitaine','banc','catapulte','bouclier']),TITRE_ACC=ACCROCHES[Math.floor(Math.random()*ACCROCHES.length)];
 function vueTitre(){
   const L=(lireIndex()||[]).slice().sort((a,b)=>b.maj-a.maj);let der=null;try{der=localStorage.getItem(DERN)}catch(e){}
   const r=L.find(x=>x.id===der)||L[0];
   const C=r&&r.cartes&&r.cartes.length===3?r.cartes:null;
   const cartes=C?C.map((x,i)=>'<div class="carte-titre c'+i+' '+(x[2]||'')+'"><img alt="" src="'+img(x[0],x[1])+'"><span>'+esc(x[3])+'<small>'+esc((x[4]||'').toLowerCase())+'</small></span></div>').join('')
-    :['orque_s3','nain_v1','elfe_fs1'].map((k,i)=>'<img class="carte-fond c'+i+'" alt="" src="img/'+k+'.jpg">').join('');
+    :'';
   return'<section class="titre-ecran"><div class="titre-fond" style="background-image:url(img/sig/'+TITRE_FOND+'.jpg)"></div><div class="torche g"></div><div class="torche d"></div><div class="eventail'+(C?' vrai':'')+'" aria-hidden="true">'+cartes+'</div>'+logo('grand')
     +'<p class="accroche">'+TITRE_ACC+'</p>'
     +'<div class="menu">'
@@ -205,7 +205,7 @@ function themeChoisi(){let k='stade';try{k=localStorage.getItem('woodbowl-theme'
 /* 24/12 (Juju) : dans une ligue, le commissaire peut imposer une apparence (themeLigue, ligue-ui.js) ; elle passe devant le choix personnel, sans l'effacer */
 function themeImpose(){try{return typeof themeLigue==='function'?themeLigue()||'':''}catch(e){return''}}
 function themeActuel(){return themeImpose()||themeChoisi()}
-function poserTheme(){const k=themeActuel(),c=document.documentElement.classList,v=k==='stade'?null:'theme-'+k,la=[...c].filter(x=>x.startsWith('theme-'));if(la.length===(v?1:0)&&(!v||la[0]===v))return;la.forEach(x=>c.remove(x));if(v)c.add(v)}
+function poserTheme(){const k=themeActuel(),c=document.documentElement.classList,v=k==='stade'?null:'theme-'+k,la=[...c].filter(x=>x.startsWith('theme-'));if(la.length===(v?1:0)&&(!v||la[0]===v))return;la.forEach(x=>c.remove(x));if(v)c.add(v);if(typeof policesTheme==='function')policesTheme()}
 function noteThemeImpose(){const k=themeImpose();if(!k)return'';const t=THEMES.find(x=>x[0]===k);return'<p class="note theme-impose">Le commissaire impose l\'apparence « '+esc(t?t[1]:k)+' » à toute la ligue pour l\'instant. Votre choix ci-dessous est gardé : il reviendra tout seul.</p>'}
 function appliquerTheme(k){try{localStorage.setItem('woodbowl-theme',k)}catch(e){}poserTheme()}
 if(typeof document!=='undefined')document.documentElement.classList.add('ui2'); /* crochet des styles de l'interface du 15/12 (tailles de boutons, onglet Match) */

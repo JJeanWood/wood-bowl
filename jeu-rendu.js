@@ -395,6 +395,7 @@ const dirCalme=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').mat
    quittent l'écran, les moins parlants d'abord ; ils restent dans « Revoir tout le match » (d.tout). Peu de faits : la bagarre dure plus longtemps. En vitesse rapide : la moitié. */
 const DIR_BT=60000/144,dirTemps=x=>Math.round((Math.max(1700,Math.min(4300,900+(x.t||'').length*24))+(x.but?900:x.bl?700:x.k?300:0)-650)/DIR_BT);
 function dirChoisir(d){const besoin=L=>4+L.reduce((s,x)=>s+Math.max(4,Math.round(dirTemps(x)*.7))+2,0)-2,tient=(L,N)=>besoin(L)<=N*4-4,rang=x=>dirMoment(d,x)?9:x.sig?0:x.m==='Avant-match'?1:x.ek==='occasion'?4:x.j?3:2;let L=d.tout.slice();
+  if(L.length>=10){const M=L.slice();while(M.length>8&&!tient(M,18)){const c=M.filter(x=>rang(x)<4);if(!c.length)break;const m=Math.min(...c.map(rang)),z=c.filter(x=>rang(x)===m);M.splice(M.indexOf(z[z.length>>1]),1)}if(tient(M,18)){d.L=M;d.N=18;return}} /* 28/12, 20h30 : un match bavard sans plus de buts, de blessures ni d'occasions tient quand même en 30 s : les petits faits se lisent dans « Revoir tout le match » */
   for(const N of[18,20,22])if(tient(L,N)){d.L=L;d.N=N;return}
   while(!tient(L,24)){const c=L.filter(x=>rang(x)<9);if(!c.length)break;const m=Math.min(...c.map(rang)),z=c.filter(x=>rang(x)===m);L.splice(L.indexOf(z[z.length>>1]),1)}
   d.L=L;d.N=24}

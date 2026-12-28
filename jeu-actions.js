@@ -194,7 +194,8 @@ function action0(b,ev){
     case'monter':deplacer(moi,id,-1);break;
     case'descendre':deplacer(moi,id,1);break;
     case'entr':{const p=moi.joueurs.find(p=>p.id===id);if(typeof ateliersActifs==='function'&&ateliersActifs())atFiger(moi,G(S,moi)); /* 25/12 : en prenant la main, chacun garde ce qu'il faisait */if(p)p.entr=v;G(S,moi).entrMode='libre';{const g=G(S,moi);if(p&&g.entrProt&&g.entrProt.id===id){if(v==='repos')delete g.entrProt;else g.entrProt.k=v}}break}
-    case'entrMode':{const g=G(S,moi);g.entrMode=v;if(v==='prog'&&!g.entrProg)g.entrProg=progDepart(moi);entrSelonMode(S,moi);entrProtChoix=false;Son.jouer('bascule');break}
+    case'entrRepris':{const M=entrMemo();if(!M)break;const g=G(S,moi);atFiger(moi,g);moi.joueurs.forEach(p=>{const k=M[p.id];if(!k||p.mort)return;p.entr=k!=='repos'&&p.cap&&p[k]>=p.cap[k]?conseilEntr(p):k});g.entrMode='libre';atSel=null;Son.jouer('bascule');break} /* 28/12 */
+    case'entrMode':{const g=G(S,moi);if(modeEntr(S,moi)==='libre'&&v!=='libre')entrMemoriser(moi);g.entrMode=v;if(v==='prog'&&!g.entrProg)g.entrProg=progDepart(moi);entrSelonMode(S,moi);entrProtChoix=false;Son.jouer('bascule');break}
     /* 25/12 : le programme de la semaine (un travail par poste) et le protégé */
     case'entrProg':{const g=G(S,moi),[po,k]=String(v).split(':');if(!ENTR[k]||POSTE_IDS.indexOf(po)<0)break;g.entrMode='prog';g.entrProg=Object.assign(progDepart(moi),g.entrProg||{});g.entrProg[po]=k;entrSelonMode(S,moi);Son.jouer('bascule');break}
     case'entrProtChoix':entrProtChoix=!entrProtChoix;break;

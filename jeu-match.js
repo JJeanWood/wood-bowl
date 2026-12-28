@@ -18,7 +18,11 @@ function alerteEffectif(){const sol=solutionEff();const n=besoinPret(S);
     return{t:'<b>Effectif '+(sol.manque>0?'trop court':'à compléter')+'</b> : '+t,b:boutonsEffectif(sol),banc:!(sol.manque>0)}}
   if(!n)return null;
   return{t:'<b>Effectif trop court</b> : il manque '+pl(n,'joueur valide','joueurs valides')+'. Sans renfort, des stagiaires (40 partout) joueront.',b:boutonsEffectif(null)}}
-function completerEquipe(T){const a=aCompleter(T);if(!a||!a.L.length)return[];a.L.forEach(p=>{p.titulaire=true;delete p.auBanc});return a.L}
+function completerEquipe(T){const a=aCompleter(T);if(!a||!a.L.length)return[];
+  /* 28/12 : d'abord un poste qui manque (passeur, coureur, cogneur), s'il y en a un sur le banc ; ensuite le choix du moteur */
+  {const la=T.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp),banc=T.joueurs.filter(p=>dispo(p)&&!p.titulaire&&!p.temp&&!p.reserve),L=a.L.slice();['Passeur','Coureur','Cogneur'].forEach(k=>{if(la.concat(L).some(p=>p.poste===k))return;const x=banc.filter(p=>p.poste===k&&!L.includes(p)).sort((u,v)=>notePoste(v)-notePoste(u))[0];if(!x)return;
+    const o=L.slice().reverse().find(p=>placeDe(p)===placeDe(x)&&la.concat(L).filter(q=>q.poste===p.poste).length>1);if(o)L[L.indexOf(o)]=x});a.L=L}
+  a.L.forEach(p=>{p.titulaire=true;delete p.auBanc});return a.L}
 /* LABO 10/10 (t5) : faire tourner. Chaque titulaire épuisé (forme < 50) laisse sa place au remplaçant valide le plus frais (même poste d'abord),
    s'il a au moins 25 points de forme de plus (et 55 au moins). Utilisé par l'alerte « épuisés » (un geste) et par « Régler comme le coach ».
    Ne touche ni à la caisse ni à l'effectif : en ligue, la composition part au serveur comme toute composition. */

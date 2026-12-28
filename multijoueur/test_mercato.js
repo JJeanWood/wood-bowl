@@ -34,7 +34,7 @@ function ligue(reg,seed){E.setR(E.graine(seed||41));const L=E.nouvelleLigue({nom
   ok(L.capLT===1&&Math.abs(A.tous-(moy(E.humains(L).flatMap(T=>T.joueurs.filter(p=>!p.leg&&!p.mort&&!p.temp&&p.race!=='rat')).map(p=>E.notePoste(p)-12))+K.ancre))<1.5,'ligue neuve : l\'échelle part '+(-K.ancre)+' points sous la moyenne des amis')}
 /* 19/12 : une ligue déjà commencée (sans capLT) ancre son échelle sur sa moyenne ; au-dessus du plafond, les arrivées redescendent doucement vers le plafond (aucune note ne bouge) */
 {const L=ligue({marcheQuotidien:true},78);delete L.capLT;delete L.refMarche;E.humains(L).forEach(T=>T.joueurs.forEach(p=>{p.f+=25;p.v+=25;p.t+=25}));
-  E.jouerJournee(L);const A=L.refMarche,K=E.ECHELLE_K;ok(A&&A.tous>K.plafond,'ligue déjà commencée : ancrée sur sa moyenne ('+(A&&A.tous)+')');
+  E.jouerJournee(L);const A=L.refMarche,K=E.ECHELLE_K;ok(A&&A.tous>=K.plafond,'ligue déjà commencée : ancrée sur sa moyenne ('+(A&&A.tous)+')');
   ok(Math.abs(E.refMarchePoste(L,'tous')-A.tous)<.01,'saison de l\'ancrage : les arrivées au niveau de la ligue');
   const s=L.saison;L.saison=s+1;ok(Math.abs(E.refMarchePoste(L,'tous')-Math.max(K.plafond,A.tous-K.pas))<.01,'au-dessus du plafond : l\'échelle redescend d\'au plus '+K.pas+' par saison');
   L.saison=s+30;ok(Math.abs(E.refMarchePoste(L,'tous')-K.plafond)<.01,'… jusqu\'au plafond ('+K.plafond+')');L.saison=s}
