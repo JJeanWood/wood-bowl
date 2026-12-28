@@ -7,14 +7,14 @@ KO = []; N = [0]
 def v(c, t):
     N[0] += 1
     if not c: KO.append(t); print('  ✗', t)
-DEB = "(g)=>{localStorage.setItem('wb-direct','1');localStorage.setItem('wb-vite','0');R=graine(g);S=nouvellePartie('Les Costauds','nain');courant(S);delete S.intro;S.guide=null;S.decouverte=false;jouerJournee(S);ecran='jeu';vue='gazette';window.__amb=[];const a=Son.ambiance;Son.ambiance=n=>{__amb.push(n);a(n)};lancerDirect(S.gazettes[S.gazettes.length-1],null,0);rendre()}"
+DEB = "(g)=>{localStorage.setItem('wb-direct','1');localStorage.setItem('wb-vite','0');R=graine(g);S=nouvellePartie('Les Costauds','nain');courant(S);delete S.intro;S.guide=null;S.decouverte=false;jouerJournee(S);ecran='jeu';vue='gazette';window.__part=[];if(!Son.__p){Son.__p=Son.partition;Son.partition=(...a)=>{__part.push(a);Son.__p(...a)}};lancerDirect(S.gazettes[S.gazettes.length-1],null,0);rendre()}"
 async def m():
     h, port = serveur()
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg, e = await ouvrir_page(b, port)
         for g in (12, 9, 31):
             await pg.evaluate(DEB, g)
-            v(await pg.evaluate("__amb.includes('match')"), 'la musique du match est demandée')
+            v(await pg.evaluate("__part.length===1&&__part[0][2]===true"), 'la musique du match est demandée, avec son entrée')
             v(await pg.locator('.dir-j.dans').count() == await pg.evaluate("direct.feuille.reduce((s,L)=>s+Math.max(0,L.length-6),0)"), 'avant le coup d\'envoi, les titulaires sont en place')
             await pg.evaluate("clearTimeout(direct.tic);dirPas();clearTimeout(direct.tic)"); await pg.wait_for_timeout(700)
             v(await pg.evaluate("direct.mel&&direct.i===0&&[...document.querySelectorAll('.dir-j')].every(x=>x.classList.contains('dans'))&&!!document.querySelector('.dir-nuage.la')"), 'coup d\'envoi : tous dans le nuage')
@@ -29,17 +29,31 @@ async def m():
                 v(r['i'] == i + 1 and r['M'] == r['c'] and r['qui'] and r['duo'] and r['sc'] == sc, 'fait %d : la carte, les concernés et le score %s' % (i + 1, r))
                 if not r['M'] and r['dans'] and not r['so']: v(r['on'] >= 1, 'fait %d : celui dont on parle sort du nuage' % (i + 1))
             await pg.evaluate("dirPas();clearTimeout(direct.tic);dirPas()")
-            v(await pg.evaluate("direct.fini&&direct.sc.join()===direct.fin.join()&&__amb[__amb.length-1]==='gazette'"), 'à la fin : le résultat, et la musique change'); await pg.evaluate("while(direct)finirDirect()")
+            v(await pg.evaluate("direct.fini&&direct.sc.join()===direct.fin.join()"), 'à la fin : le résultat'); await pg.evaluate("while(direct)finirDirect()")
         # toucher l'écran : la suite tout de suite, sans repasser par la mêlée
         await pg.evaluate(DEB, 12); await pg.locator('.dir-terrain').click(); await pg.wait_for_timeout(120); v(await pg.evaluate("direct.i===1&&!direct.mel"), 'toucher : la suite tout de suite')
-        # durée : pas plus longue qu'avant (à deux secondes près)
-        v(await pg.evaluate("direct.L.reduce((s,x)=>s+dirDuree(x)+dirPause(),0)<=direct.L.reduce((s,x)=>s+Math.max(1700,Math.min(4300,900+x.t.length*24))+(x.but?900:x.bl?700:x.k?300:0),0)+50"), 'le match ne dure pas plus longtemps')
         await pg.evaluate("while(direct)finirDirect()")
+        # le plan : la musique dure exactement le temps du match, les faits tombent sur ses temps, les buts sur une cymbale
+        for vite in ('0', '1'):
+            r = await pg.evaluate("""v=>{const B=[];let nb=0,ecart=[];const me=Son.MESURE*1000,bt=me/4;localStorage.setItem('wb-direct','1');localStorage.setItem('wb-vite',v);
+              for(let g=1;g<9;g++){R=graine(g);S=nouvellePartie('X','nain');courant(S);delete S.intro;S.guide=null;for(let j=0;j<6;j++){try{jouerJournee(S)}catch(e){break}__part.length=0;if(!lancerDirect(S.gazettes[S.gazettes.length-1],null,0))continue;clearTimeout(direct.tic);nb++;
+                const verif=(nom,deb)=>{const d=direct,[t0,N,db,buts]=__part[__part.length-1],Q=d.Q,m={I:2,X:2,F2:2},som=Son.blocsMatch(N,db).reduce((s,b)=>s+(m[b]||4),0),D=(x)=>Math.abs((x-d.G)/bt-Math.round((x-d.G)/bt))<1e-3;
+                  if(som!==N||N%2)B.push(nom+' mesures '+som+'/'+N);if(Math.abs(t0+N*me-Q[Q.length-1])>1)B.push(nom+' fin');if(!Q.every((q,i)=>!i||q-Q[i-1]>=bt*.9))B.push(nom+' pas trop serrés '+Q.map((q,i)=>i?Math.round(q-Q[i-1]):0));if(!Q.every(D))B.push(nom+' hors temps');
+                  const att=(d.L.length-d.i)*2+(d.mel?0:0)+1;if(!dirCalme()&&Q.length!==att)B.push(nom+' pas '+Q.length+'/'+att);if(buts.length!==d.L.slice(d.i).filter(x=>x.but).length)B.push(nom+' buts')};
+                verif('début',1);const id=1550+direct.L.reduce((s,x)=>s+dirDuree(x)+dirPause(),0),re=direct.finA-direct.G;ecart.push(re-id);
+                while(!direct.fini&&direct.i<direct.L.length){dirVoirSuite();clearTimeout(direct.tic);if(direct.i<=direct.L.length)verif('toucher '+direct.i)}
+                while(direct)finirDirect()}}return{B:B.slice(0,6),n:B.length,nb,max:Math.max(...ecart.map(Math.abs)),moy:ecart.reduce((a,b)=>a+b,0)/ecart.length}}""", vite)
+            v(r['n'] == 0 and r['nb'] >= 40, 'vitesse %s : %s' % (vite, r)); v(r['max'] < 5200 and abs(r['moy']) < 2000, 'vitesse %s : durée du match gardée (écart moyen %d ms, au plus %d)' % (vite, r['moy'], r['max']))
+        # en vrai : le coup final au sifflet
+        await pg.mouse.click(5, 5); await pg.evaluate("localStorage.setItem('wb-vite','1')"); await pg.evaluate("async()=>{Son.toucher();for(let i=0;i<50&&!Son.actif();i++)await new Promise(r=>setTimeout(r,50))}")
+        await pg.evaluate(DEB.replace("'wb-vite','0'", "'wb-vite','1'"), 9); await pg.wait_for_timeout(2500); e0 = await pg.evaluate("Son.enPartition()"); v(bool(e0) and e0[-1][0] in 'EC' and any(x[0] == 'I' for x in e0), 'la musique est posée %s' % (e0 and [x[0] for x in e0]))
+        await pg.locator('.dir-terrain').click(); await pg.wait_for_timeout(300); e1 = await pg.evaluate("Son.enPartition()"); v(bool(e1) and not any(x[0] == 'I' for x in e1) and any(x[0] == 'E' for x in e1), 'après un toucher, la musique est refaite %s' % (e1 and [x[0] for x in e1]))
+        r = await pg.evaluate("async()=>{const d=direct,f=d.finA;while(!d.fini)await new Promise(r=>setTimeout(r,10));return performance.now()-f}"); v(-30 < r < 250, 'le sifflet final tombe sur le coup final (%d ms)' % r); await pg.evaluate("while(direct)finirDirect()")
         # animations réduites
         await pg.emulate_media(reduced_motion='reduce'); await pg.evaluate(DEB, 12); await pg.evaluate("clearTimeout(direct.tic);dirPas();clearTimeout(direct.tic)"); await pg.wait_for_timeout(300)
         v(await pg.evaluate("direct.i===1&&!direct.mel"), 'animations réduites : pas de mêlée'); await pg.evaluate("while(direct)finirDirect()")
-        # les deux musiques se chargent et se décodent, à la bonne longueur
-        for f, d in (('match1', 70), ('match2', 75)):
+        # le fichier se décode, à la bonne longueur
+        for f, d in (('match1', 96),):
             r = await pg.evaluate("async f=>{const c=new OfflineAudioContext(2,44100,44100),b=await c.decodeAudioData(await(await fetch('mus/'+f+'.mp3')).arrayBuffer());return b.duration}", f); v(r >= d + 1.9, '%s : %.1f s' % (f, r))
         v(not e, 'aucune erreur %s' % e[:2])
     print('Tout est bon : %d vérifications.' % N[0] if not KO else '%d en échec' % len(KO)); sys.exit(1 if KO else 0)

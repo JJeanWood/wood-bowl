@@ -391,8 +391,9 @@ function vueGazette(){
     +'<div class="folio">— '+(pageG+1)+' / '+P.length+' —</div></article></div>';
   const der=pageG===P.length-1;
   h+='<div class="gz-nav"><button class="discret" data-act="pageG" data-v="'+(pageG-1)+'" '+(pageG?'':'disabled')+' aria-label="Page précédente">‹ Préc.</button>'
-    +'<div class="points">'+P.map((x,i)=>'<i class="pt'+(i===pageG?' on':'')+'"></i>').join('')+'</div>'
-    +(der&&S.phase==='saison'&&!S.fini&&idx===S.gazettes.length-1?'<button class="discret or" data-act="vue" data-v="vestiaire">Au vestiaire ›</button>':'<button class="discret or" data-act="pageG" data-v="'+(pageG+1)+'" '+(der?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button>')+'</div>';
+    +'<div class="points">'+P.map((x,i)=>'<button class="pt'+(i===pageG?' on':'')+'" data-act="pageG" data-v="'+i+'" title="'+esc(x.court)+'" aria-label="Page '+(i+1)+' : '+esc(x.court)+'"'+(i===pageG?' aria-current="page"':'')+'></button>').join('')+'</div>'
+    +(der&&S.phase==='saison'&&!S.fini&&idx===S.gazettes.length-1?'<button class="discret or" data-act="vue" data-v="vestiaire">Au vestiaire ›</button>':'<button class="discret or" data-act="pageG" data-v="'+(pageG+1)+'" '+(der?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button>')
+    +(der||S.phase!=='saison'||S.fini?'':'<button class="discret gz-sortir" data-act="vue" data-v="vestiaire">Vestiaire</button>')+'</div>'; /* 28/12 (Juju) : sortir de la gazette quand on veut, de n'importe quelle page */
   sensG=0;
   return h;
 }

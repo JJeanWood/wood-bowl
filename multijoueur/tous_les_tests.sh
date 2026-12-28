@@ -34,6 +34,7 @@ run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
 run prestige node multijoueur/test_prestige.js # 28/12 : le prestige
 run match_anime python3 multijoueur/test_match_anime.py # 28/12 : le nuage de bagarre et la musique du match
+run gazette_nav python3 multijoueur/test_gazette_nav.py # 28/12 : points de la gazette et sortie de partout
 run lignes python3 multijoueur/test_lignes_ecran.py # 28/12 : l'entraînement en lignes
 run filtres python3 multijoueur/test_filtres_ecran.py # 28/12 : les filtres du mercato
 run lisibilite python3 multijoueur/test_lisibilite.py # 28/12 : ni petit texte, ni petite cible

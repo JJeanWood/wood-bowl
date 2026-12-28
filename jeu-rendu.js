@@ -367,9 +367,9 @@ function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:nu
     }
   direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0,feuille:dirFeuille(g),homme:g.homme||null,ballon:0,coul:dirCouleurs(dom?m[4]:m[1])};
   /* en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
-  Son.ambiance('match');dirNuage();
-  if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');rendre();dirSuite(900)}else{Son.jouer('clic');rendre()}},1000)}
-  else dirSuite(1100);
+  dirNuage();
+  if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);rendre();dirPlan(true)}else{Son.jouer('clic');rendre()}},1000)}
+  else dirPlan(true);
   return true}
 /* ================= 28/12 (audit, Juju) : LE MATCH EN IMAGES. Le terrain reste à l'écran, le ballon avance vers le but de celui qui attaque, le joueur dont on parle s'allume ;
    aux moments forts (but, blessure, carton, arrêt net), sa carte surgit en grand ; UNE phrase à la fois. Toucher l'image : la suite tout de suite. Deux vitesses (« wb-vite »).
@@ -388,15 +388,33 @@ function dirMoment(d,x){if(!x)return null;const j=dirQui(d,x.j)||(x.but?d.feuill
   return null}
 function dirDuree(x){if(!x)return 900;const n=(x.t||'').length,base=Math.max(1700,Math.min(4300,900+n*24))+(x.but?900:x.bl?700:x.k?300:0);return Math.round(base/(dirVite()?2.2:1))-(dirCalme()?0:dirPause())}
 const dirCalme=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}},dirPause=deb=>Math.round((deb?1100:650)/(dirVite()?2.2:1));
-function dirSuite(ms){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);direct.tic=setTimeout(dirPas,ms)}
+/* ----- 28/12 (Juju) : LE MATCH ET SA MUSIQUE VONT ENSEMBLE. On compte ce que durerait le match (dirDuree), on l'arrondit à un nombre pair de mesures (1,67 s chacune), et chaque fait tombe sur un temps de la musique :
+   une mesure pour l'entrée des équipes, une pour la ruée, puis les faits ; le dernier joue sur la dernière charge et le sifflet final tombe sur le coup final.
+   d.Q = les heures des pas à venir (mêlée, fait, mêlée, fait… fin). Toucher l'écran ou changer de vitesse refait le plan à partir de la mesure suivante. ----- */
+function dirPlan(debut,c){const d=direct;if(!d||d.fini)return;const me=Son.MESURE*1000,bt=me/4,calme=dirCalme(),n=d.L.length,t=performance.now(),pm=dirVite()?1:2,mi=pm+(dirVite()?1:3),Q=[];
+  let base,T,i0,N;
+  if(debut){d.G=t+80;T=d.G;base=T+2*me;i0=0;if(!calme)Q.push(T+me);Q.push(base);c=n?dirDuree(d.L[0]):0}
+  else{base=t;T=d.G+Math.ceil((t+60-d.G)/me)*me;i0=d.i-1}
+  const W=[];for(let i=i0;i<n;i++)W.push((i===i0?c:dirDuree(d.L[i]))+(i<n-1&&!calme?dirPause():0));const S0=W.reduce((a,b)=>a+b,0)||me;
+  N=Math.max(debut?4:2,2*Math.round((base+S0-T)/me/2));while(T+N*me-base<W.length*mi*bt)N+=2;const fin=T+N*me,k=(fin-base)/S0,H=[];
+  let q=base;W.slice(0,-1).forEach(w=>{q+=w*k;H.push(d.G+Math.round((q-d.G)/bt)*bt)});
+  for(let j=0;j<H.length;j++)H[j]=Math.max(H[j],(j?H[j-1]:base)+mi*bt-(j?0:bt*.99));for(let j=H.length-1;j>=0;j--)H[j]=Math.min(H[j],(j<H.length-1?H[j+1]:fin)-mi*bt);
+  H.forEach(h=>{h=d.G+Math.round((h-d.G)/bt)*bt;if(!calme)Q.push(h-pm*bt);Q.push(h)});Q.push(fin);
+  const F=debut?[base,...H]:H,buts=F.filter((h,j)=>d.L[(debut?0:d.i)+j]&&d.L[(debut?0:d.i)+j].but);
+  d.Q=Q;d.fait=F;d.finA=fin;Son.partition(T,N,!!debut,buts);dirSuite()}
+function dirSuite(ms){const d=direct;if(!d)return;clearInterval(d.tic);clearTimeout(d.tic);if(ms===undefined)ms=d.Q&&d.Q.length?Math.max(0,d.Q[0]-performance.now()):900;d.tic=setTimeout(()=>{if(direct===d){if(d.Q)d.Q.shift();dirPas()}},ms)}
+/* toucher l'écran : la suite tout de suite ; la musique reprend le fil à la mesure suivante */
+function dirVoirSuite(){const d=direct;if(!d||d.fini)return;clearTimeout(d.tic);d.mel=true;d.re=true;dirPas()}
+function dirChangerVite(){const d=direct;dirPeindre();if(!d||d.fini||d.compte>0)return;if(d.i&&!d.mel)dirPlan(false,Math.min(dirDuree(d.L[d.i-1]),Math.max(300,d.Q[0]-performance.now())));else d.re=true}
+const dirApresMus=()=>{const d=direct;setTimeout(()=>{if(direct===d)Son.ambiance('gazette')},3200)};
 function dirPas(){const d=direct;if(!d||d.fini)return;
-  if(d.i>=d.L.length){d.fini=true;Son.ambiance('gazette');Son.jouer('sifflet');const f=d.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
+  if(d.i>=d.L.length){d.fini=true;Son.finPartition();dirApresMus();Son.jouer('sifflet');const f=d.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
   /* la mêlée : entre deux faits, tout le monde se jette dans le nuage ; le temps est pris sur celui du fait (le match ne dure pas plus longtemps) */
-  if(!d.mel&&!dirCalme()){d.mel=true;Son.jouer('bagarre');dirPeindre();dirSuite(dirPause(d.i===0));return}
+  if(!d.mel&&!dirCalme()){d.mel=true;if(!d.i)Son.jouer('sifflet');Son.jouer('bagarre');dirPeindre();dirSuite();return}
   d.mel=false;const x=d.L[d.i];d.i++;
-  if(x.but){d.sc[x.nous?0:1]++;Son.jouer('foule');if(x.nous)vibrer([60,40,140])}else if(x.bl&&x.v){Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}else if(x.k)Son.jouer('sifflet');
+  if(x.but){d.sc[x.nous?0:1]++;Son.butPartition();Son.jouer('foule');if(x.nous)vibrer([60,40,140])}else if(x.bl&&x.v){Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}else if(x.k)Son.jouer('sifflet');
   if(x.nous!==undefined)d.ballon=x.but?(x.nous?1:-1):(x.nous?1:-1)*(x.ek==='occasion'?.8:.35);
-  dirPeindre();dirSuite(dirDuree(x))}
+  dirPeindre();if(d.re){d.re=false;dirPlan(false,dirDuree(x))}else dirSuite()}
 /* on ne refait pas tout l'écran à chaque phrase : on bouge ce qui change (le ballon glisse, la carte entre) */
 function dirPeindre(){const d=direct,e=document.querySelector('.dir-scene');if(!e){rendre();return}const t=document.createElement('template');t.innerHTML=dirScene(d);const n=t.content.firstElementChild;
   ['.direct-score','.dir-carte-z','.dir-dit','.dir-commandes'].forEach(q=>{const a=e.querySelector(q),b=n.querySelector(q);if(a&&b)a.replaceWith(b)});
@@ -459,7 +477,7 @@ function dirFin(d){const sc=d.fin,V=sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<
     +'<div class="actions"><button class="gros" data-act="finDirect">'+((typeof suite!=='undefined'&&suite.length)||decouvertes.length?'Voir le bilan du match ›':'Lire la gazette ›')+'</button></div></div>'}
 function vibrer(m){try{if(window.FX&&FX.vibreOk&&!FX.vibreOk())return;if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}} /* 18/12 : réglage « Vibrations » */
 function finirDirect(){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);
-  if(!direct.fini){direct.fini=true;direct.i=direct.L.length;Son.ambiance('gazette');Son.jouer('sifflet');rendre();return} /* 28/12 : « Aller au résultat » montre d'abord le score et le joueur du match */
+  if(!direct.fini){direct.fini=true;direct.i=direct.L.length;Son.finPartition();dirApresMus();Son.jouer('sifflet');rendre();return} /* 28/12 : « Aller au résultat » montre d'abord le score et le joueur du match */
   const a=direct.apres;direct=null;if(a)a();rendre();Son.ambiance(AMB[vue])}
 function vueDirect(){const d=direct,H=c=>'<div class="direct-voile dir-plein"><div class="direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')+c+'</div></div>';
   if(d.compte>0)return H('<div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">–</span><b>'+esc(d.eux)+'</b></div><p class="direct-compte">Coup d\'envoi dans <b>'+d.compte+'</b></p><div class="actions"><button class="discret" data-act="finDirect">Aller au résultat</button></div>');
