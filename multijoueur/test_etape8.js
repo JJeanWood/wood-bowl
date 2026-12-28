@@ -29,7 +29,7 @@ const titres=(L,c,p)=>{L.coupe=L.coupe||{};L.coupe.vainqueur=c.court;L.coupe.vai
 {const S={teams:[],reliques:{liste:[{k:'jambes',club:0,nom:'X',t:1}],prochaine:5,n:1,reveils:0,log:[]}};E.migrerKrom(S);ok(S.reliques.liste[0].k==='jambeg','ancienne sauvegarde : les Jambes deviennent la Jambe gauche')}
 /* l'entraîneur adjoint (21/12) : les 3 derniers AMIS du classement final (l'ordinateur ne compte pas), progression ×2 */
 ok([0,1,2,3,4,5,6,7,8,10].map(E.nbAdjoints).join()==='0,0,1,1,2,2,3,3,3,3','nombre d\'adjoints selon le nombre d\'amis : '+[1,2,3,4,5,6,8,10].map(n=>n+'→'+E.nbAdjoints(n)).join(' '));
-{const L=ligue(5);const am=E.classement(L).filter(T=>T.humain);E.poserAdjoints(L);const bas=am.slice(-3),haut=am.slice(0,-3);
+{const L=ligue(5);const am=E.classement(L).filter(T=>T.humain);am.forEach((T,i)=>T.joueurs.forEach(p=>['f','v','t'].forEach(k=>{p[k]=i<3?80:55;if(p.cap)p.cap[k]=95}))); /* 28/12 : il faut aussi une équipe faible */E.poserAdjoints(L);const bas=am.slice(-3),haut=am.slice(0,-3);
   ok(am.length===6&&bas.every(T=>T.adjoint===L.saison+1)&&haut.every(T=>!T.adjoint),'adjoint pour les 3 derniers amis ('+bas.map(T=>T.court).join(', ')+')');
   ok(L.teams.filter(T=>!T.humain).every(T=>!T.adjoint),'jamais pour l\'ordinateur');
   ok((L.ligueNews||[]).some(x=>/entraîneur adjoint/.test(x.t)),'la brève de la ligue');

@@ -111,7 +111,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   {const pre=trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
-  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège');
+  const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu, sans stratège'),dit=presseTete(adv);
   const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
@@ -119,7 +119,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
   h+='<div class="tr-ecran">'+trLigneCourrier()+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
-    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
+    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,22)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+esc(dit||eux)+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
     +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
@@ -188,7 +188,7 @@ function vueTerrainFen(){
   if(mUI.aff){const rang=rangDe(S,adv.id),debut=!S.enLigue&&!S.multi&&S.saison===1&&!(S.jour||0),sac=(S.bonus||[]).length&&ouvert('coups');let tv='';try{tv=blocTaverne()}catch(e){}
     return trFeuille('tr-fen-aff','Avant le match',
       (amicalAVenir(S)?'<div class="panneau lg-bandeau"><b>Match amical : il ne compte pas.</b> Ni points, ni blessures, ni argent, ni fatigue. Profitez-en pour tester votre équipe et vos réglages.</div>':'')
-      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':pm.coupe?'coupe, '+courtTour(pm.coupe)+', ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'
+      +'<div class="m-papier"><p class="m-pap-k"><span>Prochain match · '+(amicalAVenir(S)?'amical, ':pm.coupe?'coupe, '+courtTour(pm.coupe)+', ':'')+(typeof revancheEntre==='function'&&!amicalAVenir(S)&&revancheEntre(S,moi.id,adv.id)?'revanche, ':'')+(pm.dom?'à domicile (+5 %)':'à l\'extérieur')+'</span><span>'+esc(divDe(S).court||'')+'</span></p><div class="panneau m-aff-det">'+afficheDetHTML(moi,adv,rang,r)+'</div>'+(debut&&niv(moi,'strat')<0?'':blocEclaireur(moi,adv))+'</div>'+blocPresse()
       +(sac?blocBonus():'')+affichesRecherche()+(tv?tv.replace('<section class="bloc">','<section class="bloc m-taverne">'):''))}
   return''}
 /* après l'affichage : le terrain prend la place qui reste, pour que tout tienne dans l'écran sans défiler (entre TR_MIN et TR_MAX) */

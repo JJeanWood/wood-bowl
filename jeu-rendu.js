@@ -224,7 +224,7 @@ function rendre0(){cacherBulle();try{poserTheme()}catch(e){} /* 24/12 : l'appare
   const cleV=vue+':'+(sous[vue]||'');const neuf=cleV!==derniereVue;derniereVue=cleV;
   if(vue==='marche'){dernEff='marche';v=barreEffectif()+v}
   $app.innerHTML=lexEssai(entete()+'<div class="vue'+(neuf?' entre':'')+'">'+v+'</div>'+navOnglets()+(typeof vueTerrainFen==='function'?vueTerrainFen():'')
-    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+vueIntro()+vueCadeau()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
+    +(offre?vueOffre():fiche!==null?vueFiche():clubVu!==null?vueClubAdv():tiroir?vueTiroir():pretVu?vuePret():'')+(legVue?vueFicheLegende():'')+(prono?vuePronostic():'')+(guide?vueGuide():'')+(carnetVu?vueCarnet():'')+(courrierVu&&fiche===null&&!guide&&!offre&&clubVu===null&&!tiroir&&!pretVu&&!legVue&&!prono?vueCourrier():'')+(albumVu?vueAlbum():'')+(direct?vueDirect():ceremonie&&vue==='gazette'?vueCeremonie():(retourEnAttente()?vueRetour():''))+(!direct&&!ceremonie&&!retourEnAttente()&&medNouv.length?vueMedaille():'')+vueGuide1()+vueIntro()+vueCadeau()+vueAlmanach()+(dangerVu!==null?vueDanger():'')+(stageVu!==null?vueStageBulle():'')+(medVu!==null?vueMedailles():'')+(message?vueMessage():'')+(confirmation?vueConfirm():'')+(tuto>=0?vueTuto():'')+(deuil?vueDeuil():''));
   tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
@@ -363,33 +363,61 @@ function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:nu
   /* LABO (13/12, lot 6) : le but décisif (le dernier du vainqueur) se joue au ralenti. 15/12 (Juju) : retiré, il gâchait le suspense */
   {const gagne=+(dom?m[2]:m[3])>+(dom?m[3]:m[2])?true:+(dom?m[2]:m[3])<+(dom?m[3]:m[2])?false:null;
     }
-  direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0};
-  /* LABO : en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
-  const tic0=()=>setInterval(()=>{if(!direct)return;if(direct.pause>0){direct.pause--;return} /* LABO : le temps s'arrête un instant après un but */
-    if(direct.i>=direct.L.length+1){clearInterval(direct.tic);direct.fini=true;Son.jouer('sifflet');const f=direct.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
-    const x=direct.L[direct.i];if(x&&x.but){direct.sc[x.nous?0:1]++;Son.jouer('foule');direct.pause=x.decisif?3:1;if(x.nous)vibrer(x.decisif?[80,50,80,50,220]:[60,40,140])}
-    /* LABO (13/12) : la civière : le nom du blessé en grand, le temps s'arrête */
-    else if(x&&x.bl&&x.v){direct.pause=x.bl>1?3:2;Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}
-    /* le money time : les deux derniers temps forts se font attendre */
-    else if(direct.i>=direct.L.length-2&&Math.abs(direct.sc[0]-direct.sc[1])<=1)direct.pause=1;
-    direct.i++;rendre();
-    const f=document.querySelector('.direct-fil');if(f)f.scrollTop=f.scrollHeight},Math.max(550,Math.min(1300,Math.round(11000/Math.max(1,L.length)))));
-  if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');direct.tic=tic0()}else Son.jouer('clic');rendre()},1000)}
-  else direct.tic=tic0();
+  direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0,feuille:dirFeuille(g),homme:g.homme||null,ballon:0,coul:dirCouleurs(dom?m[4]:m[1])};
+  /* en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
+  if(direct.compte>0){Son.jouer('tambour');direct.tic=setInterval(()=>{if(!direct)return;direct.compte--;if(direct.compte<=0){clearInterval(direct.tic);Son.jouer('sifflet');rendre();dirSuite(900)}else{Son.jouer('clic');rendre()}},1000)}
+  else dirSuite(1100);
   return true}
+/* ================= 28/12 (audit, Juju) : LE MATCH EN IMAGES. Le terrain reste à l'écran, le ballon avance vers le but de celui qui attaque, le joueur dont on parle s'allume ;
+   aux moments forts (but, blessure, carton, arrêt net), sa carte surgit en grand ; UNE phrase à la fois. Toucher l'image : la suite tout de suite. Deux vitesses (« wb-vite »).
+   Données : paras de l'article (j = le joueur, v = la victime, ek = le genre de fait) et g.feuille (les joueurs des deux camps). Une vieille gazette sans feuille : visages du moment. ================= */
+function dirFeuille(g){if(g.feuille&&g.feuille[0]&&g.feuille[0].length)return g.feuille;const f=T=>T?onzeDe(T).tit.map(p=>({nom:p.nom,race:p.race,tete:p.tete,poste:p.poste})):[];const sc=g.article.score||'';
+  const adv=S.teams.find((T,k)=>k&&sc.includes(T.court));return[f(moiT()),f(adv)]}
+const dirCouleurs=eux=>[moiT().couleur||'#2f5fa8',(S.teams.find(T=>T.court===eux)||{}).couleur||'#8a3b2a'];
+const dirVite=()=>{try{return localStorage.getItem('wb-vite')==='1'}catch(e){return false}};
+const dirQui=(d,n)=>{if(!n)return null;for(const k of[0,1]){const p=d.feuille[k].find(x=>x.nom===n);if(p)return Object.assign({k},p)}const T=S.teams.map(t=>t.joueurs.find(p=>p.nom===n)).find(Boolean)||(S.morts||[]).find(p=>p.nom===n);return T?{k:-1,nom:T.nom,race:T.race,tete:T.tete,poste:T.poste}:null};
+/* ce qu'un temps fort montre : {g : le grand mot, p : le joueur en carte, cl} ; null = pas de carte, le joueur s'allume seulement */
+function dirMoment(d,x){if(!x)return null;const j=dirQui(d,x.j)||(x.but?d.feuille[x.nous?0:1].filter(p=>x.t.includes(p.nom)).pop():null),v=dirQui(d,x.v);
+  if(x.but)return{g:x.nous?'BUT !':'But adverse',p:j,cl:x.nous?'but nous':'but eux'};
+  if(x.bl&&x.v)return{g:x.bl>1?'Drame':'Civière !',p:v,cl:(x.bl>1?'mort':'civ')+(x.vNous?' nous':'')};
+  if(x.k)return{g:x.k==='jaune'?'Carton jaune':'Carton rouge',p:j,cl:'carton '+(x.k==='jaune'?'jaune':'rouge')};
+  if(['garde','carapace','sauvetage','miracle'].includes(x.ek))return{g:x.ek==='miracle'?'Miracle !':x.ek==='sauvetage'?'Sauvé !':'Protégé !',p:j,cl:'garde'};
+  return null}
+function dirDuree(x){if(!x)return 900;const n=(x.t||'').length,base=Math.max(1700,Math.min(4300,900+n*24))+(x.but?900:x.bl?700:x.k?300:0);return Math.round(base/(dirVite()?2.2:1))}
+function dirSuite(ms){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);direct.tic=setTimeout(dirPas,ms)}
+function dirPas(){const d=direct;if(!d||d.fini)return;
+  if(d.i>=d.L.length){d.fini=true;Son.jouer('sifflet');const f=d.fin;setTimeout(()=>{if(direct&&direct.fini)Son.jouer(f[0]>f[1]?'fanfare':f[0]<f[1]?'triste':'bois')},700);vibrer(f[0]>f[1]?[80,60,80,60,200]:[40]);rendre();return}
+  const x=d.L[d.i];d.i++;
+  if(x.but){d.sc[x.nous?0:1]++;Son.jouer('foule');if(x.nous)vibrer([60,40,140])}else if(x.bl&&x.v){Son.jouer(x.bl>1?'triste':'bois');if(x.vNous)vibrer([200])}else if(x.k)Son.jouer('sifflet');
+  if(x.nous!==undefined)d.ballon=x.but?(x.nous?1:-1):(x.nous?1:-1)*(x.ek==='occasion'?.8:.35);
+  dirPeindre();dirSuite(dirDuree(x))}
+/* on ne refait pas tout l'écran à chaque phrase : on bouge ce qui change (le ballon glisse, la carte entre) */
+function dirPeindre(){const d=direct,e=document.querySelector('.dir-scene');if(!e){rendre();return}const t=document.createElement('template');t.innerHTML=dirScene(d);const n=t.content.firstElementChild;
+  ['.direct-score','.dir-carte-z','.dir-dit','.dir-commandes'].forEach(q=>{const a=e.querySelector(q),b=n.querySelector(q);if(a&&b)a.replaceWith(b)});
+  const b=e.querySelector('.dir-ballon'),b2=n.querySelector('.dir-ballon');if(b&&b2)b.style.cssText=b2.style.cssText;const P=e.querySelectorAll('.dir-j'),Q=n.querySelectorAll('.dir-j');P.forEach((p,i)=>{if(Q[i])p.className=Q[i].className});
+  const T=e.querySelector('.direct-temps i'),T2=n.querySelector('.direct-temps i');if(T&&T2)T.style.width=T2.style.width}
+const DIR_PL=n=>{const av=Math.min(3,n),ar=Math.max(0,n-av),L=[];for(let i=0;i<av;i++)L.push([(i+.5)/av*100,0]);for(let i=0;i<ar;i++)L.push([(i+.5)/ar*100,1]);return L};
+function dirScene(d){const x=d.i?d.L[d.i-1]:null,M=dirMoment(d,x),pct=Math.round(100*d.i/Math.max(1,d.L.length)),nJ=x&&x.j,nV=x&&x.v;
+  const eq=(k)=>{const L=d.feuille[k].slice(0,6),P=DIR_PL(L.length);return L.map((p,i)=>{const y=k?(P[i][1]?11:31):(P[i][1]?89:69);const on=p.nom===nJ,vi=p.nom===nV,sorti=d.L.slice(0,d.i).some(z=>(z.bl&&z.v===p.nom)||(z.k&&z.k!=='jaune'&&z.j===p.nom));
+    return'<span class="dir-j'+(k?' eux':' nous')+(on?' on':'')+(vi?' vise':'')+(sorti?' sorti':'')+'" style="left:'+P[i][0]+'%;top:'+y+'%;--c:'+d.coul[k]+'"><img src="'+img(p.race,p.tete)+'" alt=""><b>'+esc(p.nom.split(' ')[0])+'</b></span>'}).join('')};
+  const by=50-d.ballon*(Math.abs(d.ballon)>=1?46:42),bx=50+((d.i*37)%50-25)*(Math.abs(d.ballon)>=1?.3:1);
+  return'<div class="dir-scene"><div class="direct-score'+(x&&x.but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+d.sc[0]+' – '+d.sc[1]+'</span><b>'+esc(d.eux)+'</b></div><div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+    +'<button class="dir-terrain" data-act="dirSuiv" aria-label="Le terrain. Toucher pour passer à la suite."><i class="dir-l"></i>'+eq(1)+eq(0)+'<span class="dir-ballon" style="left:'+bx+'%;top:'+by+'%"><svg viewBox="0 0 24 24" width="26" height="26"><ellipse cx="12" cy="12" rx="10.500" ry="6.500" fill="#9a4b22" stroke="#fff3d6" stroke-width="1.600" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.200 11.400l2.400 2.400M11.600 10l2.400 2.400" stroke="#fff3d6" stroke-width="1.600" fill="none"/></svg></span>'
+    +'<span class="dir-carte-z">'+(M?'<span class="dir-carte '+M.cl+'">'+(M.p?'<img src="'+img(M.p.race,M.p.tete)+'" alt="">':'')+'<strong>'+M.g+'</strong>'+(M.p?'<em>'+esc(M.p.nom)+'</em>':'')+'</span>':'')+'</span></button>'
+    +'<p class="dir-dit" aria-live="polite">'+(x?(x.m?'<span class="m">'+esc(x.m)+'</span> ':'')+esc(x.t):'Les deux équipes entrent sur le terrain.')+'</p>'
+    +'<div class="dir-commandes actions"><button class="discret" data-act="dirVite" aria-pressed="'+dirVite()+'">'+(dirVite()?'Vitesse rapide':'Vitesse normale')+'</button><button class="discret" data-act="finDirect">Aller au résultat</button></div></div>'}
+function dirFin(d){const sc=d.fin,V=sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<sc[1]?['defaite','Défaite']:['nul','Match nul'],H=d.homme;
+  return'<div class="dir-scene fini"><p class="dir-verdict '+V[0]+'" aria-live="polite">'+V[1]+'</p><div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
+    +(H&&H.tete!==undefined?'<figure class="dir-homme"><img src="'+img(H.race,H.tete)+'" alt=""><figcaption><small>'+(H.f?'Joueuse':'Joueur')+' du match</small><b>'+esc(H.nom)+'</b><span>'+esc(H.club||'')+' · '+fr(H.note)+' sur 10</span></figcaption></figure>':'')
+    +(d.tq?tournantHTML(d.tq):'')+'<details class="dir-tout"><summary>Revoir tout le match</summary><div class="direct-fil">'+d.L.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+'</div></details>'
+    +'<div class="actions"><button class="gros" data-act="finDirect">'+((typeof suite!=='undefined'&&suite.length)||decouvertes.length?'Voir le bilan du match ›':'Lire la gazette ›')+'</button></div></div>'}
 function vibrer(m){try{if(window.FX&&FX.vibreOk&&!FX.vibreOk())return;if(navigator.vibrate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))navigator.vibrate(m)}catch(e){}} /* 18/12 : réglage « Vibrations » */
-function finirDirect(){if(!direct)return;clearInterval(direct.tic);const a=direct.apres;direct=null;if(a)a();rendre()}
-function vueDirect(){const d=direct,vus=d.L.slice(0,d.i),sc=d.fini?d.fin:d.sc;const der=!d.fini&&vus[vus.length-1],but=der&&der.but;
-  const pct=d.fini?100:Math.round(100*d.i/Math.max(1,d.L.length+1));
-  if(d.compte>0)return'<div class="voile haut direct-voile"><div class="fiche direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">En direct</span></div><div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">–</span><b>'+esc(d.eux)+'</b></div><p class="direct-compte">Coup d\'envoi dans <b>'+d.compte+'</b></p><div class="actions"><button class="discret" data-act="finDirect">Passer au résultat</button></div></div></div>';
-  const verdict=d.fini?(sc[0]>sc[1]?['victoire','Victoire !']:sc[0]<sc[1]?['defaite','Défaite']:['nul','Match nul']):null;
-  return'<div class="voile haut direct-voile"><div class="fiche direct'+(but&&der.nous?' secousse':'')+'" role="dialog" aria-label="Match en direct">'+(verdict?'<div class="direct-verdict '+verdict[0]+'" aria-live="polite">'+verdict[1]+'</div>':'')+'<div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')
-    +'<div class="direct-score'+(but?' pulse':'')+'"><b>'+esc(d.nous)+'</b><span class="num">'+sc[0]+' – '+sc[1]+'</span><b>'+esc(d.eux)+'</b></div>'
-    +'<div class="direct-temps" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
-    +(der&&!but&&der.bl&&der.v?'<div class="direct-civiere'+(der.vNous?' nous':'')+(der.bl>1?' mort':'')+'" aria-live="polite"><small>'+(der.bl>1?'Drame sur le terrain':'Civière !')+'</small><b>'+esc(der.v)+'</b></div>':'')
-    +(but?'<div class="direct-but '+(der.nous?'nous':'eux')+(der.decisif?' decisif':'')+'" aria-live="polite"><b>'+(der.decisif?(der.nous?'LE BUT DE LA VICTOIRE !':'Le but qui fait mal'):der.nous?'BUT !':'But adverse')+'</b>'+(der.nous?'<span class="confettis">'+Array.from({length:14},(_,k)=>'<i style="--x:'+((k*37)%100)+'%;--d:'+(k%5)*.08+'s;--c:'+['#f2b81c','#e0503a','#fff','#5fbf5f'][k%4]+'"></i>').join('')+'</span>':'')+'</div>':'')
-    +'<div class="direct-fil">'+(vus.length?'':'<p class="note">Coup d\'envoi…</p>')+vus.map(x=>'<p class="'+(x.but?'but ':'')+(x.nous?'nous':'eux')+'"><span class="m">'+esc(x.m)+'</span> '+esc(x.t)+'</p>').join('')+(d.fini?'<p class="sifflet">Coup de sifflet final !</p>':'')+'</div>'
-    +(d.fini&&d.tq?tournantHTML(d.tq):'')+'<div class="actions"><button class="'+(d.fini?'gros':'discret')+'" data-act="finDirect">'+(d.fini?((typeof suite!=='undefined'&&suite.length)||decouvertes.length?'Voir le bilan du match ›':'Lire la gazette ›'):'Passer au résultat')+'</button></div></div></div>'}
+function finirDirect(){if(!direct)return;clearInterval(direct.tic);clearTimeout(direct.tic);
+  if(!direct.fini){direct.fini=true;direct.i=direct.L.length;Son.jouer('sifflet');rendre();return} /* 28/12 : « Aller au résultat » montre d'abord le score et le joueur du match */
+  const a=direct.apres;direct=null;if(a)a();rendre()}
+function vueDirect(){const d=direct,H=c=>'<div class="direct-voile dir-plein"><div class="direct" role="dialog" aria-label="Match en direct"><div class="direct-tete"><span class="direct-live">'+(d.fini?'Terminé':'En direct')+'</span>'+(d.amical?'<small>match amical</small>':'')+'</div>'+(d.manques>1?'<p class="direct-manques">Vous avez manqué '+d.manques+' journées : voici la dernière. Les autres sont dans la gazette.</p>':'')+c+'</div></div>';
+  if(d.compte>0)return H('<div class="direct-score"><b>'+esc(d.nous)+'</b><span class="num">–</span><b>'+esc(d.eux)+'</b></div><p class="direct-compte">Coup d\'envoi dans <b>'+d.compte+'</b></p><div class="actions"><button class="discret" data-act="finDirect">Aller au résultat</button></div>');
+  return H(d.fini?dirFin(d):dirScene(d))}
 
 /* ===== LABO (15/12) : prise en main ===== */
 /* les gestes déjà faits sur cet appareil (pour ne proposer que ce qu'on n'a pas encore appris) */

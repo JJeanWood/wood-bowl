@@ -170,11 +170,11 @@ function vueLigue(){
   if((sous.ligue==='calendrier')||!tabs.some(t=>t[0]===sous.ligue))sous.ligue=LQ.length?'lg-matchs':'classement';
   if(String(sous.ligue).startsWith('lg-'))return barreSous('ligue',tabs)+LigueSolo.coquille(sous.ligue);
   if((sous.ligue==='legendes'))return barreSous('ligue',tabs)+vueLegendesEssai();
-  if((sous.ligue==='classement')){const tout=vueLigueComplet(),cal=S.phase==='saison'?sections(tout,/calendrier/i):'';return barreSous('ligue',tabs)+affichesRecherche()+sections(tout,/Classement/)+vitrineReliques()+blocCimetiere()+(cal?'<section class="bloc"><details class="regles"><summary>Calendrier</summary>'+cal+'</details></section>':'')}
+  if((sous.ligue==='classement')){const tout=vueLigueComplet(),cal=S.phase==='saison'?sections(tout,/calendrier/i):'';return barreSous('ligue',tabs)+affichesRecherche()+sections(tout,/Classement/)+blocAlmanach()+vitrineReliques()+blocCimetiere()+(cal?'<section class="bloc"><details class="regles"><summary>Calendrier</summary>'+cal+'</details></section>':'')}
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';
   const t=S.phase==='saison'?tabs:tabs.filter(x=>x[0]!=='calendrier');
   const g={classement:/Classement/,coupe:/Coupe du Gourdin|Coupe des Contrées/,adversaires:/De qui/,calendrier:/calendrier/i}[sous.ligue]; /* « Calendrier des autres clubs » aussi */
-  return barreSous('ligue',t)+(sous.ligue==='classement'?affichesRecherche():'')+sections(vueLigueComplet(),g);
+  return barreSous('ligue',t)+(sous.ligue==='classement'?affichesRecherche():'')+sections(vueLigueComplet(),g)+(sous.ligue==='classement'?blocAlmanach():'');
 }
 function vueGuide(){
   const ids=new Set(etatsDe(moiT(),onzeDe(moiT()).tit).map(e=>e.id));

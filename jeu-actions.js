@@ -55,6 +55,13 @@ function action0(b,ev){
     case'chMots':{const m=!chancesEnMots();chMotsMem=m;try{localStorage.setItem('wb-chances',m?'mots':'pct')}catch(e){}break}
     case'tvParier':{const e=parier(S,moiT(),taverne.m,taverne.choix,taverne.mise);if(e)informer('Pari impossible',esc(e));else{Son.jouer('piece');sauver()}taverne.m=null;taverne.choix=null;break}
     case'tvAnnuler':{annulerPari(S,moiT());sauver();break}
+    case'dirSuiv':if(direct&&!direct.fini){dirSuite(0)}return; /* 28/12 : le match en images */
+    case'dirVite':try{localStorage.setItem('wb-vite',dirVite()?'0':'1')}catch(e){}dirPeindre();return;
+    case'presse':presseSel=presseSel===v?null:v;Son.jouer('clic');break; /* 28/12 */
+    case'presseOk':{const p=presseSel;if(!p)break;presseSel=null;if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'annonce',p});else{annoncerPlan(S,moiT(),p);sauver()}Son.jouer('piece');break}
+    case'alm':almVu={s:+v,p:0};Son.jouer('clic');break;
+    case'almPage':if(almVu)almVu.p=+v;Son.jouer('clic');break;
+    case'almFerme':almVu=null;break;
     case'faf':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'declaration',v});else{declarer(S,moiT(),v);sauver()}Son.jouer('clic');break}
     case'pacte':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'pacte',avec:LigueSolo.reelId(+v)},(r,ok)=>{if(ok)informer('Pacte proposé','Si '+esc(S.teams[+v].court)+' accepte, vous jouerez propre l\'un contre l\'autre. La ligue le saura.')});break}
     case'pacteRep':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'pacteRep',de:LigueSolo.reelId(+id),oui:v==='1'});break}
