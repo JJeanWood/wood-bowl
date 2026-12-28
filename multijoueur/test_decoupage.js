@@ -29,5 +29,6 @@ for(const f of L){const t=fs.readFileSync(path.join(dir,f),'utf8');
   try{new Function(t)}catch(e){ok(false,f+' : erreur de syntaxe : '+e.message)}}
 /* le tout recollé se lit aussi d'un bloc (aucun nom de premier niveau déclaré deux fois) */
 try{new Function(lire(dir))}catch(e){ok(false,'les fichiers recollés ne se lisent pas : '+e.message)}
+{const E=require('./empreinte.js');ok(E.calcule()===E.ecrite(),'sw.js : CODE_V correspond au code (sinon : node multijoueur/empreinte.js --ecrire)')} /* 28/12 */
 console.log(ko?ko+' échec(s)':'Découpage de l\'interface : '+L.length+' fichiers, liste / index.html / sw.js d\'accord. Tout est bon.');
 process.exit(ko?1:0);

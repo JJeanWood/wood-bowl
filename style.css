@@ -4175,3 +4175,5 @@ i.f-v::after{content:"V"}i.f-n::after{content:"N"}i.f-d::after{content:"D";color
 .cr-ligne,.cr-ligne .cr-t,.cr-ouvrir{font-family:var(--texte)}
 html:not([class*="theme-"]) .fiche>h2,html:not([class*="theme-"]) .fiche.album>h2{font-family:var(--etroit);font-weight:800;font-size:26px;letter-spacing:.01em}
 .ie-nav button{white-space:nowrap}
+/* 28/12 : une nouvelle version attend */
+.maj-prete{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9999;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:#f2c230;color:#1d1b18;font:700 16px/1.25 var(--texte);box-shadow:0 4px 14px rgba(0,0,0,.5)}
