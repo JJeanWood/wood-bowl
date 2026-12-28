@@ -1476,7 +1476,7 @@ details.rap-det>summary{font-weight:700;font-size:13px;color:var(--or,#f2c94c)}
 .gz-nav .points button.pt:hover::after{background:var(--or)}
 
 /* LABO : écran titre vivant */
-.titre-fond{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(6px) saturate(.9) brightness(.42);transform:scale(1.08);z-index:0;animation:titreZoom 30s ease-in-out infinite alternate}
+.titre-fond{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(2.5px) brightness(.5);transform:scale(1.08);z-index:0;animation:titreZoom 30s ease-in-out infinite alternate}
 .titre-ecran::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 30%,rgba(5,12,14,.85) 85%),linear-gradient(180deg,transparent 55%,rgba(5,12,14,.9));z-index:0;pointer-events:none}
 @keyframes titreZoom{from{transform:scale(1.08)}to{transform:scale(1.18) translate(-2%,1%)}}
 .titre-ecran>.titre-fond,.titre-ecran>.torche{position:absolute}
@@ -4147,3 +4147,7 @@ i.f-v::after{content:"V"}i.f-n::after{content:"N"}i.f-d::after{content:"D";color
 /* 28/12 : le Mur des légendes, portraits encadrés (bois ; doré pour le joueur de la saison) */
 .mur-g .gal-c img{box-sizing:border-box;border:4px solid #8a5a30;box-shadow:inset 0 0 0 1px #2a1a0e,0 3px 6px rgba(0,0,0,.5)}
 .mur-g .gal-c.grand img{border-color:#e0b040}
+/* 28/12 : écran titre sur les scènes en couleur : textes crème, ombrés */
+.titre-ecran .accroche,.titre-ecran>.note,.titre-ecran .pied{color:#f6ecd2;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7)}
+/* 28/12 : l'album ne laisse plus voir la page derrière lui */
+.fiche.carnet.album{background-color:var(--planche)!important}
