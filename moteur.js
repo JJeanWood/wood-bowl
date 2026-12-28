@@ -39,12 +39,16 @@ const SPE={arme:1200,coup:1.2,blesse:.14,grave:.033,mort:.008,asn:450,orque:90,e
 /* 27/12 (Juju) : réglages des peuples, regroupés ici. Elfes noirs : asnMax assassinat tenté par match et par équipe (avant : 2), quel que soit leur nombre
    (la légende « Lame dans l'ombre » compte aussi) ; le garde du corps (ordre « Protéger ») arrête un assassinat gardeAsn fois (avant : 1 sur 4) ;
    esquive des elfes : spécialité / SPE.esquive (avant : 380) ; Intimidant : DONS_K.intim .90 (avant : .96). Mesures : labo10/regles_2712.md. */
+/* 28/12 (audit, Juju) : L'ÉQUILIBRE DES PEUPLES, blessures comprises (cible 47-53, labo10/equilibre2812/). On remonte les faibles au lieu de punir les forts :
+   elfe : fragilité elfeFrele (avant 1,5) ; quand il esquive une charge, il repart avec le ballon (elfeRepart d'attaque pendant deux temps) ; chaque elfe titulaire : elfeAtt ;
+   gobelin : fragilité gobFrele (avant 1,35) ; chaque gobelin titulaire : gobAtt en attaque, gobDef en défense ; nain : nainAtt ; humain : humBase par humain, trois au plus (avant ,012). */
+const EQ_K={elfeFrele:1.35,elfeRepart:.15,elfeAtt:.01,elfeDef:.004,gobFrele:1.15,gobAtt:.014,gobDef:.005,nainAtt:.021,humBase:.003};
 const PEUPLES_K={asnMax:1,gardeAsn:.5};
 const RACES={
   humain:{nom:'Humain',pl:'Humains',base:{f:50,v:50,t:50},atout:"Bosseurs : progressent plus vite à l'entraînement.",faible:"Aucun don particulier : ni très forts, ni très rapides.",pouvoir:"Polyvalents : chaque humain titulaire renforce un peu l'attaque et la défense. Médiateurs : un humain apaise les rivalités entre peuples.",allies:['nain','elfe'],rivaux:[]},
   orque:{nom:'Orque',pl:'Orques',base:{f:70,v:44,t:36},atout:'Cogneurs nés : leurs charges blessent plus souvent, et chaque orque titulaire intimide l\'adversaire.',faible:"Indisciplinés : l'arbitre les remarque plus souvent.",pouvoir:'',allies:['gobelin'],rivaux:['nain']},
   nain:{nom:'Nain',pl:'Nains',base:{f:64,v:39,t:48},atout:'Coriaces : rarement blessés, récupèrent vite, et chaque nain titulaire renforce la défense.',faible:'Lents : peu dangereux balle en main.',pouvoir:'',allies:['humain','halfelin'],rivaux:['orque','gobelin']},
-  elfe:{nom:'Elfe',pl:'Elfes',base:{f:32,v:59,t:61},atout:"Virtuoses : les meilleurs passeurs et coureurs-nés du royaume.",faible:'Délicats : ils se blessent facilement.',pouvoir:'',allies:['humain'],rivaux:['elfenoir']},
+  elfe:{nom:'Elfe',pl:'Elfes',base:{f:32,v:59,t:61},atout:"Virtuoses : les meilleurs passeurs et coureurs-nés du royaume.",faible:'Délicats : ils se blessent facilement. Mais un elfe qui esquive une charge relance aussitôt son équipe.',pouvoir:'',allies:['humain'],rivaux:['elfenoir']},
   elfenoir:{nom:'Elfe noir',pl:'Elfes noirs',base:{f:42,v:58,t:52},atout:'Cruels : leurs coups visent le meilleur joueur adverse.',faible:"Sournois mais repérés : l'arbitre les surveille.",pouvoir:'',allies:['gobelin'],rivaux:['elfe']},
   gobelin:{nom:'Gobelin',pl:'Gobelins',base:{f:31,v:65,t:48},atout:'Fourbes : tentent des buts en douce.',faible:'Petits : un coup bien placé les envoie à l\'infirmerie.',pouvoir:'',allies:['orque','elfenoir'],rivaux:['nain']}
 };
@@ -2151,7 +2155,7 @@ function notes(c,rec){
   const a1=att,d1=def;
   const fx=fxPilier(P);att*=(fx.att||1)*(fx.domAtt&&c.dom?fx.domAtt:1);def*=fx.def||1;if(c.adv&&c.adv.peur)att*=c.adv.peur;
   const nb=r=>Math.min(3,P.filter(p=>p.race===r).length);
-  def*=1+PEUPLE_K.nain*nb('nain');att*=1+PEUPLE_K.orque*nb('orque');def*=1+PEUPLE_K.orque*nb('orque');{const hs=P.filter(p=>p.race==='humain'&&!p.temp).sort((a,b)=>(b.sp||0)-(a.sp||0)).slice(0,3).reduce((a,p)=>a+.012+(p.sp||0)/SPE.humain,0);att*=1+hs;def*=1+hs}
+  def*=1+PEUPLE_K.nain*nb('nain');att*=1+PEUPLE_K.orque*nb('orque');def*=1+PEUPLE_K.orque*nb('orque');{const hs=P.filter(p=>p.race==='humain'&&!p.temp).sort((a,b)=>(b.sp||0)-(a.sp||0)).slice(0,3).reduce((a,p)=>a+EQ_K.humBase+(p.sp||0)/SPE.humain,0);att*=1+hs;def*=1+hs}{const g=nb('gobelin'),e=nb('elfe');att*=(1+EQ_K.gobAtt*g)*(1+EQ_K.elfeAtt*e)*(1+EQ_K.nainAtt*nb('nain'));def*=(1+EQ_K.gobDef*g)*(1+EQ_K.elfeDef*e)}
   const nL=P.filter(p=>p.leg).length;if(nL){att*=1+.02*nL;def*=1+.02*nL} /* une légende inspire toute l'équipe */
   if(aPouvoir(P,'rempart'))def*=1.10;if(aPouvoir(P,'eclair'))att*=1.08;if(aPouvoir(P,'capitaine')){att*=1.05;def*=1.05}
   if(aPouvoir(P,'sangfroid')&&(c.phase||0)>=5)att*=1.15;if(c.adv&&aPouvoir(c.adv.terrain,'terreur'))att*=.93;
@@ -2664,13 +2668,13 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(vi.pv==='maitre'&&R()<LEG_K.maitreEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom,jambe:true,feu:C[o].feu});if(!C[h].pot&&R()<.5)jaune(C[h],h,fr,m,true);continue}
         if(vi.pv==='envol'&&R()<LEG_K.envolEsq){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
         /* spécialité elfe : le pas de danse */
-        if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/SPE.esquive)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});continue}
+        if((vi.race==='elfe'&&!vi.temp&&R()<(vi.sp||0)/SPE.esquive)||(vi.pv==='esquive'&&R()<.5)||(vi.don==='esquive'&&R()<.22)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});if(vi.race==='elfe'&&EQ_K.elfeRepart)(C[o].tmp=C[o].tmp||[]).push({j:ph+2,a:1+EQ_K.elfeRepart});continue}
         if(vi.mut==='possede'&&!vi.temp&&R()<MUT_K.possede*kMut(vi)){ev.push({m,k:'esquive',c:o,j:vi.nom,f:fr.nom});sig.push({m,c:o,k:'troisiemeOeil',j:vi.nom,v:fr.nom});continue} /* LABO (12/12) : le troisième œil */
         let mult=1;
         if(fr.race==='orque')mult*=1.25*(1+(fr.sp||0)/SPE.orque);if(C[h].tactique==='curee')mult*=1.3;if(fr.trait==='brute')mult*=1.2;if(fr.don==='cogne')mult*=1.3;if(fr.mut==='demon')mult*=MUT_K.demonCoup*(1+(fr.sp||0)/200);if(fr.pv==='fournaise')mult*=1.5;if(fr.pv==='quartier')mult*=LEG_K.quartierCoup;if(fr.pv==='punk')mult*=LEG_K.punkCoup;if(vi.don==='cuir')mult*=.7;if(fr.pv==='boucher')mult*=1.6;if(aPouvoir(C[o].terrain,'roc'))mult*=.7;
         if(asn)mult*=1.4+asn.sp/60;
         if(garde)mult*=.75*(vi.pv==='gardecorps'?SUPER_K.gardeCoup:1);if(vise)mult*=1.1;if(mc&&vi.id===fr._mcible)mult*=MARQ_ROLE.Cogneur.coup;if(ranc&&vi===ranc.t)mult*=1.25;
-        if(C[h].rage>ph)mult*=1+.25*C[h].rageK;if(vi.race==='elfe')mult*=1.5;if(vi.race==='gobelin')mult*=1.35;if(vi.race==='nain')mult*=.8;if(vi.trait==='verre')mult*=1.5;if(vi.trait==='coriace')mult*=.55;
+        if(C[h].rage>ph)mult*=1+.25*C[h].rageK;if(vi.race==='elfe')mult*=EQ_K.elfeFrele;if(vi.race==='gobelin')mult*=EQ_K.gobFrele;if(vi.race==='nain')mult*=.8;if(vi.trait==='verre')mult*=1.5;if(vi.trait==='coriace')mult*=.55;
         if(vi.forme<30)mult*=1.9;else if(vi.forme<50)mult*=1.4;
         if(C[h].consigne==='brutal')mult*=CONS_K.brutMult;if(C[o].consigne==='prudent')mult*=CONS_K.prudProt;
         mult*=clamp(eff(fr,'f')/Math.max(15,eff(vi,'f')),.6,1.6);
