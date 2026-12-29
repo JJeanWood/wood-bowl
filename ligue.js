@@ -815,12 +815,14 @@ function happening(S,T,h){
   if(h.k==='pacte'){if(g.pacteChaos&&!g.pacteChaos.fait)return'Un pacte attend déjà sa réponse.';g.pacteChaos={propose:true,saison:S.saison,jour:S.jour||0};
     gaz(g,'Une odeur de soufre dans le vestiaire. '+AVATAR_NOM+' vous propose un pacte : voyez l\'écran du match.');return null}
   if(h.k==='joueur'){const j=h.joueur||{};if(!RACES[j.race]||!POSTES[j.poste]||!j.nom)return'Il faut au moins un nom, un peuple et un poste.';
-    const p=nouveauJoueur(S,j.race,6,{poste:j.poste,sexe:j.sexe==='f'?'f':'m',trait:TRAITS[j.trait]?j.trait:'aucun'});
+    const p=nouveauJoueur(S,j.race,6,{poste:j.poste,sexe:j.sexe==='f'?'f':'m',trait:TRAITS[j.trait]?j.trait:'aucun',espece:ESPECE_IDS.includes(j.espece)?j.espece:undefined});
     p.nom=String(j.nom).slice(0,40);(S._sexe||(S._sexe={}))[p.nom]=p.sexe;
     STATS.forEach(k=>{if(Number.isFinite(j[k])){p[k]=clamp(Math.round(j[k]),15,97);p.cap[k]=clamp(Math.max(p.cap[k],p[k]+3),p[k],99)}});
     if(Number.isFinite(j.sp)){p.sp=clamp(Math.round(j.sp),0,95);p.cap.sp=clamp(Math.max(p.cap.sp,p.sp+5),p.sp,99)}
     if(Number.isFinite(j.age))p.age=clamp(Math.round(j.age),16,40);if(typeof j.tete==='string'&&/^[\w/-]{1,40}$/.test(j.tete)){p.tete=j.tete;p.teteC=1}
     if(j.pot>=1&&j.pot<=5)poserPotentiel(p,Math.round(j.pot)); /* 29/12 : le potentiel choisi, en étoiles */
+    /* 29/12 : capacité et super capacité choisies (de son poste seulement) ; atoutNe = il les avait en arrivant, la fiche ne dit pas « ramené de stage » */
+    if(donsPoste(posteDon(p)).includes(j.don)){p.don=j.don;p.atoutNe=true}if(superPoste(posteDon(p)).includes(j.pv)){p.pv=j.pv;p.pvStage=true;p.atoutNe=true}
     p.perso=true;p.sal=salaire(p);const prime=clamp(Math.floor(Number(j.prime)||0),0,500);
     g.evt={k:'invite',titre:String(h.titre||'On frappe à la porte du club').slice(0,80),p,cout:prime,texte:String(h.texte||(p.nom+' veut jouer pour vous.')).slice(0,600),oui:prime?'Signer pour '+prime+' po':'L\'accueillir',non:'Refuser',perso:true};return null}
   if(h.k==='legende'){const L=(typeof LEG_AMIS!=='undefined'?LEG_AMIS:[]).find(x=>x.id===h.id);if(!L)return'Légende inconnue.';

@@ -51,7 +51,7 @@ function atoutHTML(p,vu,mien){const L=[];const sp=SPECIALITES[p.race];
   if(sp&&!vu)L.push('<b style="color:inherit">'+esc(sp.nom)+'</b> <span class="atout-niv" style="color:inherit;opacity:.7">(spécialité '+NIV_SPE(p.sp||0).toLowerCase()+', '+(p.sp||0)+(mien?' / max '+(p.cap.sp||0):'')+')</span> : '+effetSpe(p));
   else if(sp)L.push('<b style="color:inherit">'+esc(sp.nom)+'</b> <span class="atout-niv" style="color:inherit;opacity:.7">(spécialité)</span> : '+sp.desc);
   if(p.trait&&p.trait!=='aucun'&&TRAITS[p.trait])L.push('<b style="color:inherit">'+esc(TRAITS[p.trait].nom)+'</b> : '+TRAITS[p.trait].desc);
-  if(p.don&&DONS[p.don])L.push('<b style="color:inherit">'+esc(DONS[p.don].nom)+'</b> <span class="atout-niv" style="color:inherit;opacity:.7">(ramené de stage)</span> : '+DONS[p.don].desc);
+  if(p.don&&DONS[p.don])L.push('<b style="color:inherit">'+esc(DONS[p.don].nom)+'</b>'+(p.atoutNe?'':' <span class="atout-niv" style="color:inherit;opacity:.7">(ramené de stage)</span>')+' : '+DONS[p.don].desc);
   return L.length?'<div class="savoir atout"><small>Son atout</small>'+L.join('<br>')+'</div>':''}
 /* LABO (15/12) : la fiche allégée. Visibles : notes, « Son atout », âge, contrat ou prix, potentiel. Le reste se replie dans « Plus sur ce joueur ». */
 function ficheDosEssai(p,T,mien,vu,b,note4){
@@ -70,7 +70,7 @@ function ficheDosEssai(p,T,mien,vu,b,note4){
     +(p.cicatrices?'<div class="savoir"><small>Le saviez-vous ?</small>'+pl(p.cicatrices,'cicatrice')+' de guerre, et une note abîmée à chaque fois.</div>':'')
     +(!p.leg&&p.tab?'<p class="note revele">Au mur des légendes : '+pl(p.tab,'tableau','tableaux')+'. Encore '+(LEG_SEUIL-p.tab)+' pour entrer dans la légende.</p>':'')
     +(p.legM?'<p class="note revele">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'')
-    +(p.pvStage&&!p.leg&&POUVOIRS[p.pv]?'<p class="note revele">Super capacité ramenée de stage : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'');
+    +(p.pvStage&&!p.leg&&POUVOIRS[p.pv]?'<p class="note revele">Super capacité'+(p.atoutNe?'':' ramenée de stage')+' : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'');
   return'<div class="dos">'+pouv+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div>'+atoutHTML(p,vu,mien)+ligne
     +(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')
     +'<details class="regles fe-plus"><summary style="color:inherit">Plus sur ce joueur</summary>'+plus+'</details></div>'}
