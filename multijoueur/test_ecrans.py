@@ -352,7 +352,11 @@ async def main():
         await pg.evaluate("localStorage.setItem('wb-direct','1');localStorage.setItem('wb-direct-vu-'+LG.id,'pas-encore-vu')")
         await pg.click('[data-l="sortirClub"]'); await pg.wait_for_timeout(500); verifier(await pg.locator('[data-l="ouvrir"]').count() >= 1, '« ‹ Mes ligues » ramène à la liste des ligues')
         await pg.locator('[data-l="ouvrir"]').first.click(); await pg.wait_for_timeout(1200)
-        verifier(await pg.evaluate("!!(S&&S.enLigue)"), 'la saison lancée, ouvrir la ligue mène tout droit dans son club')
+        # 29/12 (Juju) : ouvrir la ligue montre toujours la même page ; tant que le match n'est pas vu, elle n'en dit pas le résultat
+        verifier(await pg.evaluate("!S&&ecran==='multi'") and await pg.locator('.ecran-menu.lg [data-l="onglet"][data-v="club"]').count() >= 1, 'ouvrir la ligue mène à la page de la ligue (Mon club, Les matchs, Membres…)')
+        page_l = await txt(); verifier('Votre match est joué' in page_l and 'Voir mon match' in page_l and await pg.locator('.lg-match').count() == 0, 'le résultat du match pas encore vu ne se lit pas sur cette page')
+        await pg.locator('.ecran-menu.lg [data-l="avis"][data-v="match"]').first.click(); await pg.wait_for_timeout(1200)
+        verifier(await pg.evaluate("!!(S&&S.enLigue)"), '« Voir le match » mène dans son club')
         verifier(await pg.locator('.direct-voile').count() == 1, 'le dernier match pas encore vu se rejoue en direct à l\'ouverture du club')
         txt_d = await pg.locator('.direct-voile').inner_text(); print('   (direct :', 'manqué' in txt_d and 'journées manquées annoncées' or 'une seule journée', ')')
         # 21/12 (Juju) : rien du résultat derrière le direct (ni la une ni sa star, ni score, classement, caisse, médaille, deuil)

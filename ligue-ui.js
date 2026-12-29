@@ -285,8 +285,8 @@ function vueRejoindre(){
 function vueLigueOuverte(){
   const L=LG.L;if(!L)return'<section class="ecran-menu">'+retour('Ligue','accueil')+'<div class="panneau"><p style="margin:0">Chargement…</p></div></section>';
   const enJeu=!!(L.etat&&!L.etat.draft&&L.phase!=='inscriptions');
-  /* 21/12 (Juju) : une seule navigation : la saison lancée, on entre directement dans son club */
-  if(enJeu&&moiClub()&&LG.redir!==L.id+':'+L.version){LG.redir=L.id+':'+L.version;const o=LG.onglet;setTimeout(()=>{if(!enClub()&&LG.L===L&&allerClubDepuis(o))rendre()},0);return'<section class="ecran-menu">'+retour(L.nom,'accueil')+'<div class="panneau"><p style="margin:0">Ouverture de votre club…</p></div></section>'}
+  /* 29/12 (Juju) : ouvrir la ligue montre TOUJOURS cette page (Mon club, Les matchs, Membres, Commissaire, Guide). Avant, la première ouverture
+     sautait dans le club et les suivantes montraient cette page. */
   /* une fois la saison lancée, le classement et le marché se trouvent dans « Mon club » (onglets du bas, comme en solo) */
   const onglets=enJeu&&moiClub()?[['club','Mon club']]:[['ligue',L.phase==='inscriptions'?'Salle d\'attente':!enJeu?'Draft':'Ligue']];
   if(enJeu)onglets.push(['matchs','Les matchs']);onglets.push(['membres','Membres']);if(estAdjoint())onglets.push(['commissaire','Commissaire']);onglets.push(['guide','Guide']);
@@ -859,6 +859,9 @@ window.LigueSolo={
 const cleVu=()=>'woodbowl-vu-'+LG.id;
 function vusLigue(){try{return JSON.parse(localStorage.getItem(cleVu())||'{}')}catch(e){return{}}}
 function marquerVu(k){const v=vusLigue();v[k]=1;try{localStorage.setItem(cleVu(),JSON.stringify(v))}catch(e){}}
+/* 29/12 : mon dernier match n'a pas encore été vu en images : la page de la ligue n'en dit pas le résultat (il se joue en direct en entrant dans son club) */
+function matchAVoir(){try{const g=(LG.gazettes||[])[(LG.gazettes||[]).length-1],k='wb-direct-vu-'+LG.id;if(!g||!g.article||typeof directActif!=='function'||!directActif()||!localStorage.getItem(k+'-init'))return null;
+  return localStorage.getItem(k)!==g.saison+'-'+g.jour+(g.amical?'a':'')?g:null}catch(e){return null}}
 function avisLigue(){
   const L=LG.L;if(!L||!L.etat||L.phase==='inscriptions')return[];
   const E=L.etat,moi=monEquipe(),vu=vusLigue(),A=[],now=(window.__maintenant||Date.now)(),dans=t=>{const x=Date.parse(t);return x?x-now:Infinity},H=3600000;
@@ -868,7 +871,8 @@ function avisLigue(){
   if(E.draft&&moi){const r=dans(L.echeance);if(!nbMises&&r>0&&r<12*H)A.push({k:'draft',t:'La draft se termine dans '+duree(r)+' et vous n\'avez misé sur personne.',n:'urgent'})}
   if(!E.draft&&moi){
     const g=(LG.gazettes||[])[LG.gazettes.length-1];
-    if(g&&!vu['g'+g.saison+'-'+g.jour])A.push({k:'g'+g.saison+'-'+g.jour,t:(g.amical?'Match amical joué : ':g.po&&g.po.tour?'Semaine du Gourdin, match joué : ':g.coupeJ?(g.coupeJ.joue?'Match de coupe joué : ':'La coupe s\'est jouée sans vous'):'Journée '+g.jour+' jouée : ')+(g.article?g.article.score:'')+'. La gazette est sortie.',n:g.victoire>0?'bon':g.victoire<0?'mal':'info',b:['gazette','Lire']});
+    if(g&&!vu['g'+g.saison+'-'+g.jour]&&!enClub()&&matchAVoir())A.push({k:'g'+g.saison+'-'+g.jour,t:'Votre match est joué. Venez le voir : le résultat attend dans votre club.',n:'info',b:['match','Voir le match']});
+    else if(g&&!vu['g'+g.saison+'-'+g.jour])A.push({k:'g'+g.saison+'-'+g.jour,t:(g.amical?'Match amical joué : ':g.po&&g.po.tour?'Semaine du Gourdin, match joué : ':g.coupeJ?(g.coupeJ.joue?'Match de coupe joué : ':'La coupe s\'est jouée sans vous'):'Journée '+g.jour+' jouée : ')+(g.article?g.article.score:'')+'. La gazette est sortie.',n:g.victoire>0?'bon':g.victoire<0?'mal':'info',b:['gazette','Lire']});
     const M=E.mercato;if(M&&M.ventes){const mes=M.ventes.filter(v=>v.club===moi.id),k='m'+M.saison+'-'+M.jour;
       if(mes.length&&!vu[k])A.push({k,t:'Mercato : vous avez remporté '+mes.map(v=>v.nom+' ('+v.prix+' po)').join(', ')+'.',n:'bon',ok:1});
       const perdus=M.ventes.filter(v=>v.second&&v.second.club===moi.id);if(perdus.length&&!vu[k+'p'])A.push({k:k+'p',t:'Mercato : '+perdus.map(v=>v.nom+' est parti chez '+v.clubNom).join(', ')+', de peu.',n:'info',ok:1})}
@@ -900,6 +904,7 @@ function vueMatchs(){
   if(!LG.editions||LG.editions.v!==LG.L.version){chargerEditions();return'<div class="panneau">Chargement des matchs…</div>'}
   const Ls=LG.editions.liste;if(!Ls.length)return blocTribune()+'<div class="panneau">'+(LG.editions.erreur?'Impossible de charger les matchs pour l\'instant.':'Aucun match joué pour l\'instant.')+'</div>';
   const k=Math.min(Math.max(LG.edK||0,0),Ls.length-1),C=Ls[k],moi=monEquipe();
+  if(k===0&&!enClub()&&matchAVoir())return'<div class="panneau"><b>Les résultats de la dernière journée</b><p class="note" style="margin:4px 0 8px">Ils s\'affichent ici dès que vous avez vu votre match.</p><div class="ligne-boutons"><button class="discret or" data-l="onglet" data-v="club">Voir mon match</button>'+(Ls.length>1?'<button class="discret" data-l="edition" data-v="1">Les journées d\'avant</button>':'')+'</div></div>';
   let h=blocTribune()+'<div class="panneau lg-journees"><button class="discret" data-l="edition" data-v="'+(k+1)+'"'+(k>=Ls.length-1?' disabled':'')+'>‹ Avant</button><b>Saison '+C.saison+' · '+(C.amical?'match amical':C.coupeJ?'coupe, '+C.coupeJ.tour.toLowerCase():'journée '+C.jour)+'</b><button class="discret" data-l="edition" data-v="'+(k-1)+'"'+(k<=0?' disabled':'')+'>Après ›</button></div>';
   C.matchs.forEach((m,i)=>{const ouvert=LG.edMatch===C.saison+'-'+C.jour+'-'+i,mien=moi&&(m.dom===moi.id||m.ext===moi.id);
     /* 18/12 (ergonomie, étape 1) : les résultats en lignes ; un toucher montre le titre, le chapeau et l'homme du match ; le récit entier (la gazette le raconte) reste derrière « Tout le récit » */
@@ -1120,7 +1125,7 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.classList&&d.classList.contains('lg-reg'))LG.regOuvert=d.open},true);
 function clubSaisi(){const f=LG.form;return{nom:f.club.trim(),couleur:f.couleur,peuple:f.peuple}}
-async function ouvrir(id){LG.id=id;LG.L=null;LG.clubs=[];LG.vue=null;LG.mises={};LG.saisie={};LG.signature='';LG.ordres=null;LG.gaz=null;LG.gazettes=[];LG.dernierEnvoi='';LG.ecran='ligue';LG.onglet='ligue';redessiner();await recharger(false)}
+async function ouvrir(id){LG.id=id;LG.edK=0;LG.edMatch=null;LG.L=null;LG.clubs=[];LG.vue=null;LG.mises={};LG.saisie={};LG.signature='';LG.ordres=null;LG.gaz=null;LG.gazettes=[];LG.dernierEnvoi='';LG.ecran='ligue';LG.onglet='ligue';redessiner();await recharger(false)}
 document.addEventListener('click',ev=>{
   const b=ev.target.closest&&ev.target.closest('[data-l]');if(!b||(S&&!S.enLigue)||(!S&&ecran!=='multi'))return;
   if(b.disabled)return;
@@ -1166,7 +1171,7 @@ document.addEventListener('click',ev=>{
     case'edMatch':LG.edMatch=LG.edMatch===v?null:v;LG.edRecit=null;break;
     case'edRecit':LG.edRecit=LG.edRecit===v?null:v;break;
     case'avisOk':marquerVu(b.dataset.k);break;
-    case'avis':{const k=b.dataset.k;try{if(courrierVu)fermerCourrier()}catch(e){} /* 18/12 : le bouton d'un avis lu dans le courrier mène ailleurs : le courrier se ferme */if(k&&k[0]==='g')marquerVu(k);if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='club'||v==='gazette'){entrerClub(v==='club'?'vestiaire':'gazette');return}LG.onglet=v;break}
+    case'avis':{const k=b.dataset.k;try{if(courrierVu)fermerCourrier()}catch(e){} /* 18/12 : le bouton d'un avis lu dans le courrier mène ailleurs : le courrier se ferme */if(k&&k[0]==='g')marquerVu(k);if(v==='mercato'&&moiClub()&&LG.L&&LG.L.etat&&!LG.L.etat.draft){entrerClub('marche');return}if(v==='club'||v==='match'||v==='gazette'){entrerClub(v==='gazette'?'gazette':'vestiaire');return}LG.onglet=v;break}
     case'pause':faire({action:'pause',ligue:L.id});return;
     case'suivi':faire({action:'suivi',ligue:L.id},async r=>{LG.suivi=r});return;
     case'exporter':faire({action:'exporter',ligue:L.id},async r=>{const f=r.fichier;const d=(f.date||'').slice(0,10);
