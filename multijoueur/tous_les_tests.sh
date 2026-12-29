@@ -24,6 +24,7 @@ run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissai
 run reserve_blesse python3 multijoueur/test_reserve_blesse.py # 24/12 : un blessé descend en réserve et libère sa place sur le banc
 run ages_ecran python3 multijoueur/test_ages_ecran.py # 29/12 : l'équipe vieillit avec vous
 run entree_ligue python3 multijoueur/test_entree_ligue.py # 29/12 : toujours la même page en ouvrant la ligue
+run selection python3 multijoueur/test_selection.py # 29/12 : ce qu'on choisit reste choisi (doigt, serveur lent)
 run programme node multijoueur/test_programme.js # 25/12 : le programme de la semaine (un travail par poste) et le protégé
 run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette

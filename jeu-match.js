@@ -365,9 +365,11 @@ function cibleMini(x,y,d){const el=document.elementFromPoint(x,y);if(!el||!el.cl
   return null}
 const mcVise=c=>c.classList.contains('mc-vide')?{id:null,z:c.dataset.v}:c.classList.contains('mc-z')?{id:null,z:c.dataset.z}:c.classList.contains('tr-banc')?{id:null,z:'banc'}:{id:+c.dataset.id,z:c.dataset.z};
 const mcEteindre=()=>document.querySelectorAll('.mc .aspire,.tr-g.aspire,.tr-banc.aspire').forEach(e=>e.classList.remove('aspire'));
+/* 29/12 : un doigt qui tremble un peu n'est pas un glissement. À 8 pixels, un toucher ordinaire soulevait le joueur puis le reposait sans rien choisir ; le téléphone compte un toucher jusqu'à 15. */
+const SEUIL=ev=>ev.pointerType==='mouse'?8:14;
 document.addEventListener('pointerdown',ev=>{const v=ev.target.closest&&ev.target.closest(MC_PRISE);if(!v||ev.button>0)return;mcDrag={id:+v.dataset.id,z:v.dataset.z,el:v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,actif:false}});
 document.addEventListener('pointermove',ev=>{const d=mcDrag;if(!d||ev.pointerId!==d.pid)return;const dx=ev.clientX-d.x0,dy=ev.clientY-d.y0;
-  if(!d.actif){if(Math.hypot(dx,dy)<8)return;d.actif=true;const r=d.el.getBoundingClientRect();d.r0=r;const g=d.el.cloneNode(true);g.classList.add('mc-fantome');g.style.width=r.width+'px';g.style.height=r.height+'px';
+  if(!d.actif){if(Math.hypot(dx,dy)<SEUIL(ev))return;d.actif=true;const r=d.el.getBoundingClientRect();d.r0=r;const g=d.el.cloneNode(true);g.classList.add('mc-fantome');g.style.width=r.width+'px';g.style.height=r.height+'px';
     document.body.appendChild(g);d.g=g;d.el.classList.add('souleve');document.body.classList.add('en-glisse');Son.jouer('prise');vibrer(10)}
   ev.preventDefault();d.g.style.transform='translate('+(ev.clientX-d.r0.width/2)+'px,'+(ev.clientY-d.r0.height/2)+'px) scale(1.15) rotate('+Math.max(-8,Math.min(8,dx/12)).toFixed(1)+'deg)';
   if(ev.clientY<70&&dy<0)window.scrollBy(0,-8);else if(ev.clientY>innerHeight-120&&dy>0)window.scrollBy(0,8);

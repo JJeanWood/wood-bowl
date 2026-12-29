@@ -160,9 +160,14 @@ const estSaisie=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&/^(text|num
 document.addEventListener('input',e=>{const t=e.target;if(!estSaisie(t)||!t.closest('#app'))return;const k=cleSaisie(t);if(k)SAISIES.set(k,{v:t.value,base:t.defaultValue})},true);
 /* un bouton d'action vide les saisies de son bloc (la lettre envoyée, le nom validé ne reviennent pas) */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act],[data-l]');if(!b||!SAISIES.size)return;const z=b.closest('details,section,.fiche,.panneau,.lg-carte')||b.parentElement;if(!z)return;z.querySelectorAll('input,textarea').forEach(i=>{const k=cleSaisie(i);if(k)SAISIES.delete(k)})},true);
-const POINTE={bas:0,attente:false};
-document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)POINTE.bas=Date.now()},true);
-{const leve=()=>{POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};document.addEventListener('pointerup',leve,true);document.addEventListener('pointercancel',leve,true)}
+/* 29/12 (Juju : « des icônes se désélectionnent quand on les sélectionne ») : sur un téléphone, le « clic » arrive un court instant APRÈS que le doigt s'est levé.
+   Un écran redessiné entre les deux remplaçait le bouton : le toucher tombait dans le vide. On attend donc le clic (ou 120 ms s'il n'y en a pas) ; après un vrai glissement, il n'y en a jamais. */
+const POINTE={bas:0,attente:false,x:0,y:0,t:null};
+document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false){clearTimeout(POINTE.t);POINTE.bas=Date.now();POINTE.x=e.clientX;POINTE.y=e.clientY}},true);
+{const libre=()=>{clearTimeout(POINTE.t);POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};
+document.addEventListener('pointerup',e=>{if(e.isPrimary===false)return;clearTimeout(POINTE.t);if(e.pointerType==='mouse'||Math.hypot(e.clientX-POINTE.x,e.clientY-POINTE.y)>=16)libre();else if(POINTE.bas){POINTE.bas=Date.now();POINTE.t=setTimeout(libre,120)}},true);
+document.addEventListener('pointercancel',libre,true);
+document.addEventListener('click',libre,true)}
 function rendre(){
   if(POINTE.bas&&Date.now()-POINTE.bas<1500){POINTE.attente=true;return} /* le doigt est posé : on redessine dès qu'il se lève */
   POINTE.attente=false;
