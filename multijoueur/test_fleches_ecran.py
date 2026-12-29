@@ -366,7 +366,7 @@ async def banc_adverse(b, port):
     await pg.locator('.tr-moi[data-id="%d"]' % cg).click(); await pg.wait_for_timeout(200); await pg.locator('.tr-rb[data-id="%d"]' % b0).click(); await pg.wait_for_timeout(300)
     o = await pg.evaluate(ORD); t = await phrase(pg)
     verifier(o['o'].get(str(cg)) == {'k': 'cible', 'id': b0} and o['v'].get(str(cg)) == {'k': 'cible', 'id': b0}, 'viser un remplaçant au toucher-toucher : S.choix.ordres, gardé par ordresValides : %s' % o)
-    verifier('vise' in t and 'entre en jeu' in t, 'la phrase le dit sans alarmer : « %s »' % t)
+    verifier('vise' in t and 'ne joue pas' in t and "S'elle" not in t, 'la phrase le dit sans alarmer : « %s »' % t)
     g = await pg.evaluate(GEO, ['cible', cg, b0]); print('  flèche viser, vers leur banc :', g)
     verifier(g and g['couleur'] == 'rgb(242, 184, 28)' and g['dansCible'] and -1 <= g['depart'] <= 8 and g['arrivee'] <= 22, 'la flèche dorée arrive au bord de son rond (ou de son étiquette) : %s' % g)
     verifier(await pg.locator('.tr-rb.vise[data-id="%d"]' % b0).count() == 1 and ', visé' in await pg.locator('.tr-rb[data-id="%d"]' % b0).get_attribute('aria-label') and await pg.locator('.tr-moi .tr-l.etq').count() == 0, 'le remplaçant visé est entouré d\'or ; plus d\'étiquette « vise … (banc) »')

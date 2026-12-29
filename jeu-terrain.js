@@ -239,7 +239,7 @@ function flEtat(moi,adv,M,A){const mode=flMode(),{L,hors}=flLiens(moi,adv,M,A);t
   let src=mode&&tUI.src!=null?M.find(p=>p.id===tUI.src):null;if(src&&flRefus(mode,src))src=null;if(!src)tUI.src=null;
   const vises=new Set(L.filter(x=>x.t==='cible'||x.t==='asn').map(x=>x.vers)),gardes=new Set(L.filter(x=>x.t==='garde').map(x=>x.vers)),etq={};
   const lien=p=>L.find(x=>x.de===p.id&&x.t===mode&&!x.auto);
-  const dit=p=>L.filter(x=>x.de===p.id).map(x=>FL[x.t].verbe+' '+flNom(moi,adv,x.vers)).concat(hors.filter(x=>x.de===p.id).map(x=>'vise '+trPrenom(x.q)+', qui n\'est pas sur leur feuille de match')).concat(L.filter(x=>x.vers===p.id).map(x=>'protégé par '+flNom(moi,adv,x.de))).join(', ');
+  const dit=p=>L.filter(x=>x.de===p.id).map(x=>FL[x.t].verbe+' '+flNom(moi,adv,x.vers)).concat(hors.filter(x=>x.de===p.id).map(x=>'vise '+trPrenom(x.q)+', qui n\'est pas sur leur feuille de match : ce sera leur meilleur '+x.q.poste.toLowerCase())).concat(L.filter(x=>x.vers===p.id).map(x=>'protégé par '+flNom(moi,adv,x.de))).join(', ');
   const possibles=mode?M.filter(p=>!flRefus(mode,p)):[];
   let phrase='';
   if(mode){const note=tUI.note&&Date.now()<tUI.note.fin?tUI.note.t:'';
@@ -260,6 +260,8 @@ function flEtat(moi,adv,M,A){const mode=flMode(),{L,hors}=flLiens(moi,adv,M,A);t
 /* 27/12 (Juju) : une seule mission par joueur ; la phrase dit ce que la nouvelle remplace (« Il ne marque plus Grak. ») */
 const FL_FINI={cible:'ne vise plus',garde:'ne protège plus',marque:'ne marque plus'};
 const flFini=(moi,adv,p,av)=>av?' '+(p.sexe==='f'?'Elle ':'Il ')+FL_FINI[av.k]+' '+flNom(moi,adv,av.id)+'.':'';
+/* 29/12 : la cible n'est pas sur le terrain : la mission va au plus fort des leurs au même poste */
+const flAbs=q=>(q.sexe==='f'?'Si elle':'S\'il')+' ne joue pas : leur meilleur '+q.poste.toLowerCase()+'.';
 function flDire(t){tUI.note={t,fin:Date.now()+6000}}
 /* tracer (ou enlever) le lien : mêmes écritures que la petite fiche (trViser, trMarquer) et que la liste « Ordres aux joueurs » */
 function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const adv=pm.adv,M=trMesTit(moi),AV=trAdvVus(adv),A=AV.tous,surBanc=id=>AV.banc.some(z=>z.id===id);
@@ -271,14 +273,14 @@ function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(
   const q=A.find(z=>z.id===vers);if(!q){flDire(FL[mode].nom+' : la flèche va vers un adversaire.');return false}
   if(mode==='marque'){const m=c.marque===vers?marqueurDe(M,c.marqueur,ordresValides(S)):null,meme=!!m&&m.id===de;
     if(meme){action0({dataset:{act:'trMarquer',id:String(vers)}});flDire('Plus de marquage sur '+trPrenom(q)+'.')}
-    else{const av=donnerMission(c,de,'marque',vers);Son.jouer('bascule');flDire('<b>'+trPrenom(p)+'</b> marque '+trPrenom(q)+(surBanc(vers)?', s\''+flIl(q)+' débute le match.':'.')+(av?flFini(moi,adv,p,av):surBanc(vers)?'':' Un seul marquage à la fois.'))}
+    else{const av=donnerMission(c,de,'marque',vers);Son.jouer('bascule');flDire('<b>'+trPrenom(p)+'</b> marque '+trPrenom(q)+(surBanc(vers)?'. '+flAbs(q):'.')+(av&&!surBanc(vers)?flFini(moi,adv,p,av):surBanc(vers)?'':' Un seul marquage à la fois.'))}
     return true}
   const x=(c.ordres||{})[de],meme=!!x&&x.k==='cible'&&x.id===vers;
   tUI.remplace=null;action0({dataset:{act:'trViser',id:String(vers),v:String(de)}});const av=tUI.remplace;tUI.remplace=null;
   flDire(meme?trPrenom(p)+' ne vise plus '+trPrenom(q)+'.'
     :c.tactique==='ombres'?'Avec les Ombres, le contrat passe avant cette cible.'
     :mode==='asn'?'<b>'+trPrenom(p)+'</b> : s\''+flIl(p)+' tente un assassinat, ce sera sur '+trPrenom(q)+'.'+flFini(moi,adv,p,av)
-    :surBanc(vers)?'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+', dès qu\''+flIl(q)+' entre en jeu.'+flFini(moi,adv,p,av)
+    :surBanc(vers)?'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+'. '+flAbs(q)
     :'<b>'+trPrenom(p)+'</b> vise '+trPrenom(q)+(av?'.'+flFini(moi,adv,p,av):' : ses coups vont surtout sur '+(q.sexe==='f'?'elle':'lui')+'.'));
   return true}
 /* enlever le lien que porte ce joueur dans ce mode */

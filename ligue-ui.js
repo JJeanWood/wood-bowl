@@ -1252,7 +1252,8 @@ document.addEventListener('click',ev=>{
           const ok=enAttente.filter(x=>x.m>=(x.p.plancher||1)&&x.m<=moi.or),ko=enAttente.filter(x=>!ok.includes(x));
           demander('Placer vos mises ?','Vous avez tapé '+(enAttente.length>1?'des montants':'un montant')+' sans appuyer sur « Miser » :<br>'+enAttente.map(x=>'• '+esc(x.p.nom)+' : '+x.m+' po'+(ko.includes(x)?' <i>(impossible : minimum '+(x.p.plancher||1)+' po, caisse '+moi.or+' po)</i>':'')).join('<br>')+(ok.length?'<br>Elles seront placées, puis votre choix validé.':''),ok.length?'Placer et valider':'Valider quand même',
             async()=>{for(const x of ok){const r=await API.miser(L.id,moi.id,tour,x.p.id,x.m);if(!r.erreur){LG.mises[x.p.id]=x.m;delete LG.saisie[x.p.id]}}tout()});break}
-        if(!Object.keys(LG.mises).length){demander('Valider sans miser ?','Vous n\'avez misé sur personne. Si vous vouliez miser, tapez le montant puis appuyez sur « Miser » avant de valider.','Valider sans miser',tout);break}
+        /* 29/12 (Juju) : la question ne reste qu'à la draft d'ouverture, où passer un tour coûte des joueurs ; plus jamais au mercato (souvent fermé, et une mise oubliée est déjà signalée au-dessus) */
+        if(v.startsWith('draft-')&&!Object.keys(LG.mises).length){demander('Valider sans miser ?','Vous n\'avez misé sur personne. Si vous vouliez miser, tapez le montant puis appuyez sur « Miser » avant de valider.','Valider sans miser',tout);break}
       }
       if(v==='preparation'){demander('Votre équipe est prête ?',anticipeCli()?'Si tous les clubs valident, le match part plus tôt. Sinon, il se joue à l\'heure prévue. D\'ici là, vous pouvez encore changer vos réglages.':'Le match se jouera dès que tous les clubs auront validé. D\'ici là, vous pouvez encore changer vos réglages.','Je suis prêt',tout);break}
       tout();break}
