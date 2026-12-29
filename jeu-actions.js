@@ -109,6 +109,7 @@ function action0(b,ev){
       const qui=atSel;atSel=null;atMettre(qui,v);break}
     case'atPose':atSel=null;atMettre(id,v);break;
     case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
+    case'trPage':{const pm=prochainMatch(S);tUI.pgA=pm&&pm.adv?pm.adv.id:null;tUI.pg=Number(v)||0;Son.jouer('carte');break} /* 29/12 : leur banc ↔ leur réserve */
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
     case'trLev':trLevier(v);break; /* 27/12 : arbitre et prime, sous la consigne du terrain */
     case'trFermer':trFermer();break;

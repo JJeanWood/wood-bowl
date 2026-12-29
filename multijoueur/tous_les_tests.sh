@@ -48,6 +48,7 @@ run rapport_stratege python3 multijoueur/test_rapport_stratege.py # 27/12 : un s
 run joueur_sur_mesure python3 multijoueur/test_joueur_sur_mesure.py # 29/12
 run offres_privees node multijoueur/test_offres_privees.js "$F" # 29/12
 run camarades_amis node multijoueur/test_camarades_amis.js "$F" # 29/12
+run reserve_adverse python3 multijoueur/test_reserve_adverse.py # 29/12
 run relais node multijoueur/test_relais.js # 29/12 : cible absente du terrain → le plus fort du même poste
 run missions node multijoueur/test_missions.js # 27/12 : une seule mission par joueur ; un seul assassinat par match et par équipe
 run coupe_jours node multijoueur/test_coupe_jours.js # 27/12 : les journées de coupe, solo et ligue jusqu'au bout (6, 8, 10 clubs, vraie ligue)

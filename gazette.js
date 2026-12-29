@@ -107,8 +107,8 @@ function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext
   if(vp.contre&&vp.etat!=='egal'&&vp.etat!==vp.contre)L.push([vp.etat==='pour'?'+':'−',typeof VP_TOTAL!=='undefined'?choisir(S,'ccT'+vp.etat,VP_TOTAL[vp.etat]):'Au total, '+(typeof VP_TXT!=='undefined'?VP_TXT[vp.etat]:'')+'.']);
   (res.ev||[]).filter(e=>(e.k==='miTemps'||e.k==='ballet')&&e.c===i).forEach(e=>L.push(['·',(e.k==='ballet'?'Le Ballet a changé de figure':'Votre plan de mi-temps est entré en jeu')+' : '+nt(e.t).toLowerCase()+'.']));
   (res.marques||[]).filter(m=>m.c===i&&!m.relais).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
-  /* 29/12 : la cible n'était pas (ou plus) sur le terrain : la mission est passée au plus fort du même poste */
-  (res.reports||[]).filter(x=>x.c===i).slice(0,3).forEach(x=>L.push(['·',x.de+(x.parti?' a quitté le terrain':' ne débutait pas')+' : '+x.par+(x.k==='marque'?' a marqué ':' a visé ')+x.a+' à la place.']));
+  /* 29/12 : la cible n'était pas (ou plus) sur le terrain : la mission est passée à un autre */
+  (res.reports||[]).filter(x=>x.c===i).slice(0,3).forEach(x=>L.push(['·',x.de+(x.parti?' a quitté le terrain':' ne débutait pas')+' : '+x.par+(x.k==='marque'?' a marqué ':x.k==='garde'?' a protégé ':' a visé ')+x.a+' à la place.']));
   /* LABO : le bonus à usage unique joué */
   {const k=res.bonus&&res.bonus[i];if(k&&typeof BONUS!=='undefined'&&BONUS[k]){const pr=(res.pre||[]).concat(res.ev||[]),x=pr.find(e=>e.c===i&&/^(sorcier|supporter)/.test(e.k));
     const ok=k==='sorcier'?(x&&x.k==='sorcier'?'+':'−'):k==='supporter'?(x&&x.k==='supporter'?'+':'−'):'+';
