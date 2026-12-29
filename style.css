@@ -4177,3 +4177,8 @@ html:not([class*="theme-"]) .fiche>h2,html:not([class*="theme-"]) .fiche.album>h
 .ie-nav button{white-space:nowrap}
 /* 28/12 : une nouvelle version attend */
 .maj-prete{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:9999;min-height:48px;padding:8px 14px;border:0;border-radius:12px;background:#f2c230;color:#1d1b18;font:700 16px/1.25 var(--texte);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+/* 29/12 : l'équipe vieillit avec vous (intersaison) */
+.vv{display:grid;gap:10px}.vv-j{display:block;width:100%;text-align:left;background:rgba(0,0,0,.18);border:0;border-radius:12px;padding:10px;color:inherit;font-family:var(--texte)}
+.vv-d{display:grid;grid-template-columns:1fr auto 1.25fr;align-items:center;gap:8px;margin-bottom:8px}.vv-d img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:3px solid rgba(255,255,255,.75)}.vv-d img:first-child{filter:sepia(.55) saturate(.8)}.vv-d img.ap{border-color:#f2c230}.vv-d i{font:800 34px/1 var(--etroit);font-style:normal}
+.vv-j b{display:block;font-size:18px}.vv-j small{display:block;font-size:15px;line-height:1.35;margin-top:2px}

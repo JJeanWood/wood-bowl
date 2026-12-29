@@ -1364,17 +1364,34 @@ function postesClub(T){if(!T.style)return POSTES_DEPART;const nb=T.styleTotal?7:
   return POSTES_DEPART.map((x,k)=>k<nb?T.style:reste[(k-nb)%reste.length])}
 /* ---------- Portraits : chaque visage n'est porté que par un seul joueur, tant que la réserve le permet ---------- */
 const PORTRAITS={"orque":{"std":["orque0","orque1","orque2","orque3","orque4","orque5","orque6","orque_s0","orque_s1","orque_s2","orque_s3","orque_s4","orque_s5","orque_s6","orque_s7","orque_s8","orque_s9","orque_s10","orque_s11","orque_s12"],"jeune":["orque_j0","orque_j1","orque_j2","orque_j3","orque_j4"],"veteran":["orque_v0","orque_v1","orque_v2","orque_v3","orque_v4"]},"humain":{"std":["humain0","humain1","humain2","humain3","humain4","humain5","humain6","humain_s0","humain_s1","humain_s2","humain_s3","humain_s4","humain_s5","humain_s6","humain_s7","humain_s8","humain_s9","humain_s10","humain_s11"],"jeune":["humain_j0","humain_j2","humain_j4","humain_j6"],"veteran":["humain_v0","humain_v1","humain_v2","humain_v3"]},"nain":{"std":["nain0","nain1","nain2","nain3","nain4","nain5","nain6","nain_s0","nain_s1","nain_s2","nain_s3","nain_s4","nain_s5","nain_s6","nain_s7","nain_s8","nain_s9","nain_s10","nain_s11","nain_s12"],"jeune":["nain_j0","nain_j1","nain_j2","nain_j3","nain_j4"],"veteran":["nain_v0","nain_v1","nain_v2","nain_v3","nain_v4"]},"elfe":{"std":["elfe0","elfe1","elfe2","elfe3","elfe4","elfe5","elfe_s0","elfe_s1","elfe_s2","elfe_s3","elfe_s4","elfe_s5","elfe_s6","elfe_s7","elfe_s8","elfe_s9"],"jeune":["elfe_j0","elfe_j1","elfe_j2","elfe_j3","elfe_j4"],"veteran":["elfe_v0","elfe_v1","elfe_v2","elfe_v3"]},"elfenoir":{"std":["elfenoir0","elfenoir1","elfenoir2","elfenoir3","elfenoir4","elfenoir5","elfenoir6","elfenoir_s0","elfenoir_s1","elfenoir_s2","elfenoir_s3","elfenoir_s4","elfenoir_s5","elfenoir_s6","elfenoir_s7","elfenoir_s8","elfenoir_s9","elfenoir_s10","elfenoir_s11","elfenoir_s12"],"jeune":["elfenoir_j0","elfenoir_j1","elfenoir_j2","elfenoir_j3"],"veteran":["elfenoir_v0","elfenoir_v1","elfenoir_v2","elfenoir_v3"]},"gobelin":{"std":["gobelin0","gobelin1","gobelin2","gobelin3","gobelin4","gobelin5","gobelin6","gobelin_s0","gobelin_s1","gobelin_s2","gobelin_s3","gobelin_s4","gobelin_s5","gobelin_s6","gobelin_s7","gobelin_s8","gobelin_s9","gobelin_s10"],"jeune":["gobelin_j0","gobelin_j1","gobelin_j2","gobelin_j3","gobelin_j4"],"veteran":["gobelin_v0","gobelin_v1","gobelin_v2"]}};
+/* 29/12 (Juju : « une version jeune, une version d'âge moyen, une version d'âge mûr… l'équipe qui vieillit avec toi ») : LES TROIS ÂGES.
+   Un portrait montre un âge (ageMontre : j jusqu'à 23 ans, m de 24 à 29, v dès 30). Les autres âges du MÊME personnage sont dans img/age/<portrait>_<j|m|v>.jpg ; TETES_AGE dit lesquels existent.
+   p.tete porte alors « age/humain_fj1_m » : partout où l'on compare deux têtes, passer par teteBase. Un joueur sous contrat ne change de tête qu'à l'intersaison (vieillirVisage, dans vieillir), et jamais pour rajeunir ;
+   un joueur à recruter prend tout de suite l'âge juste (ageJuste, dans separerVisages). Légendes, morts-vivants, magiciens : jamais. Aucun tirage au sort. */
+const VISAGES_VIEILLISSENT=true;
+const TETES_AGE={}; /* rempli par labo10/ages/lister.py */
+const teteBase=t=>typeof t==='string'&&t.startsWith('age/')?t.slice(4).replace(/_[jmv]$/,'').replace(/^chaos-/,'chaos/'):t;
+const stadeAge=a=>a<24?'j':a<30?'m':'v',RANG_AGE={j:0,m:1,v:2};
+const TETES_MURES=['nain2','nain6','nain_s11','humain_s11','gobelin_fs5'];
+function ageNatif(b){if(TETES_MURES.includes(b)||/_f?v\d+$/.test(b))return'v';if(b==='gobelin_j4')return'm';if(/_f?j\d+$/.test(b)||Object.values(VISAGES_JEUNES).some(V=>V.m.includes(b)||V.f.includes(b)))return'j';return'm'}
+const ageMontre=t=>typeof t==='string'?(t.startsWith('age/')?t.slice(-1):ageNatif(t)):null;
+/* la tête du même personnage à cet âge, ou null si elle n'est pas dessinée */
+function teteA(t,st){const b=teteBase(t);if(typeof b!=='string')return null;if(ageNatif(b)===st)return b;return(TETES_AGE[b]||'').includes(st)?'age/'+b.replace('/','-')+'_'+st:null}
+const vieillitDeTete=p=>VISAGES_VIEILLISSENT&&!!p&&!p.leg&&!p.ressuscite&&!p.mythe&&!p.krom&&p.poste!=='Magicien'&&typeof p.tete==='string'&&!/^(leg|amis|mv|mythe|mage|rat)\//.test(p.tete);
+function ageJuste(p){if(!vieillitDeTete(p)||!(p.age>0))return;const k=teteA(p.tete,stadeAge(p.age));if(k)p.tete=k}
+/* à l'intersaison, l'âge venu : renvoie {avant,apres} si le portrait change */
+function vieillirVisage(p){if(!vieillitDeTete(p))return null;const st=stadeAge(p.age);if(RANG_AGE[st]<=RANG_AGE[ageMontre(p.tete)])return null;const k=teteA(p.tete,st);if(!k||k===p.tete)return null;const avant=p.tete;p.tete=k;return{avant,apres:k,st}}
 function portraitsPris(S){
   const actifs={},anciens={};
-  (S.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1}));
-  (S.marche||[]).forEach(p=>{if(typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1});
-  if(S.evt&&S.evt.p&&typeof S.evt.p.tete==='string')actifs[S.evt.p.tete]=1;
+  (S.teams||[]).forEach(T=>T.joueurs.forEach(p=>{if(typeof p.tete==='string'){const b=teteBase(p.tete);actifs[b]=(actifs[b]||0)+1}}));
+  (S.marche||[]).forEach(p=>{if(typeof p.tete==='string'){const b=teteBase(p.tete);actifs[b]=(actifs[b]||0)+1}});
+  if(S.evt&&S.evt.p&&typeof S.evt.p.tete==='string')actifs[teteBase(S.evt.p.tete)]=1;
   /* aussi les joueurs du vivier de draft, des marchés de chaque club (ligue) et des clubs invités de la coupe */
-  const vu=p=>{if(p&&typeof p.tete==='string')actifs[p.tete]=(actifs[p.tete]||0)+1};
+  const vu=p=>{if(p&&typeof p.tete==='string'){const b=teteBase(p.tete);actifs[b]=(actifs[b]||0)+1}};
   if(S.draft&&S.draft.vivier)S.draft.vivier.forEach(vu);(S.teams||[]).forEach(T=>{if(T.gest&&T.gest.marche)T.gest.marche.forEach(vu)});if(S.coupe&&S.coupe.invites)S.coupe.invites.forEach(T=>(T.joueurs||[]).forEach(vu));
   (S._recents||[]).forEach(k=>{actifs[k]=(actifs[k]||0)+1}); /* visages tout juste distribués (joueurs pas encore rangés dans une liste) */
-  (S.fame||[]).concat(S.morts||[]).forEach(f=>{if(typeof f.tete==='string')anciens[f.tete]=1});
-  const miens={};((S.teams||[])[0]||{joueurs:[]}).joueurs.forEach(p=>{if(typeof p.tete==='string')miens[p.tete]=1});
+  (S.fame||[]).concat(S.morts||[]).forEach(f=>{if(typeof f.tete==='string')anciens[teteBase(f.tete)]=1});
+  const miens={};((S.teams||[])[0]||{joueurs:[]}).joueurs.forEach(p=>{if(typeof p.tete==='string')miens[teteBase(p.tete)]=1});
   return{actifs,anciens,miens};
 }
 /* LABO : deux portraits par espèce de mastodonte */
@@ -1419,11 +1436,11 @@ const VISAGES_JEUNES={
   gobelin:{m:['gobelin_j0','gobelin_j1','gobelin_j2','gobelin_j3','gobelin5'],f:['gobelin_fj0','gobelin_fj1','gobelin_fs0','gobelin_fs1','gobelin_fs2','gobelin_fs3','gobelin_fj2','gobelin_fj3']}};
 const VISAGES_AGES=['humain0','humain5','humain_s0','humain_s6','humain_s8','humain_s11','orque_s9','orque_s10','orque_s11','orque_fs5','elfe_s5','elfe_s8','elfenoir1','elfenoir4','elfenoir_s7','elfenoir_s12','elfenoir_fs7',
   'nain2','nain6','nain_s8','nain_s9','nain_s10','nain_s11','nain_s12','nain_fs5','nain_fs6','gobelin2','gobelin_s8','gobelin_s9','gobelin_s10','gobelin_j4','gobelin_fs5','gobelin_fs8'];
-const visageAge=t=>typeof t==='string'&&(VISAGES_AGES.includes(t)||/^[a-z]+_f?v\d+$/.test(t));
+const visageAge=t0=>{const t=teteBase(t0);return typeof t==='string'&&!(typeof t0==='string'&&t0.endsWith('_j'))&&(VISAGES_AGES.includes(t)||/^[a-z]+_f?v\d+$/.test(t))};
 /* rend le visage qui convient à un jeune (ou null s'il a déjà le bon) ; un visage libre seulement, sauf si le sien est celui d'un ancien */
 function visagePourJeune(S,p){
   if(!p||p.leg||p.ressuscite||p.veteran||p.poste==='Magicien'||typeof p.tete!=='string'||!(p.age<=AGE_JEUNE))return null;
-  const R0=VISAGES_JEUNES[p.race],L=R0&&R0[p.sexe==='f'?'f':'m'];if(!L||L.includes(p.tete))return null;
+  const R0=VISAGES_JEUNES[p.race],L=R0&&R0[p.sexe==='f'?'f':'m'];if(!L||L.includes(teteBase(p.tete)))return null;if(VISAGES_VIEILLISSENT&&teteA(p.tete,'j'))return null; /* 29/12 : le même visage existe en jeune (ageJuste le posera) */
   const{actifs}=portraitsPris(S),libre=L.filter(k=>!actifs[k]),n=Math.abs(Math.round(p.id||0));
   if(libre.length)return libre[n%libre.length];
   if(!visageAge(p.tete))return null;
@@ -1454,17 +1471,18 @@ function teteLibre(p,pris){
   return[];
 }
 function separerVisages(S){if(!S||!Array.isArray(S.teams))return 0;
-  const par=visagesPar(S),J=Object.values(par),fixe=p=>!!(p.leg||p.ressuscite||p.mythe||p.krom||p.poste==='Magicien'||typeof p.tete!=='string'||p.tete.includes('/')&&p.race!=='chaos'&&p.race!=='rat');
+  const par=visagesPar(S),J=Object.values(par),fixe=p=>!!(p.leg||p.ressuscite||p.mythe||p.krom||p.poste==='Magicien'||typeof p.tete!=='string'||p.tete.includes('/')&&!p.tete.startsWith('age/')&&p.race!=='chaos'&&p.race!=='rat');
   const rang=x=>fixe(x.L[0])?0:x.humain?1:x.contrat?2:3;
   J.sort((a,b)=>rang(a)-rang(b)||a.L[0].id-b.L[0].id);
-  const pris={},tenues={},fait=new Set(),propres=Object.values(VISAGE_SOEUR).concat(Object.keys(VISAGE_SOEUR));J.forEach(x=>{const t=x.L[0].tete;if(typeof t==='string')tenues[t]=1});let n=0;
-  J.forEach(x=>{const p=x.L[0],t=p.tete;if(typeof t!=='string'||fait.has(x))return;if(!pris[t]||fixe(p)){pris[t]=1;return}
+  const pris={},tenues={},fait=new Set(),neufs=new Set(),propres=Object.values(VISAGE_SOEUR).concat(Object.keys(VISAGE_SOEUR));J.forEach(x=>{const t=teteBase(x.L[0].tete);if(typeof t==='string')tenues[t]=1});let n=0;
+  J.forEach(x=>{const p=x.L[0],t=teteBase(p.tete);if(typeof t!=='string'||fait.has(x))return;if(!pris[t]||fixe(p)){pris[t]=1;return}
     let L=teteLibre(p,tenues);
     if(!L.length&&p.age<=AGE_JEUNE){ /* il ne reste que des têtes d'ancien : un adulte (jamais celui d'un ami) en prend une et laisse la sienne au jeune */
-      const y=J.find(y=>{const q=y.L[0];return y!==x&&!fait.has(y)&&!propres.includes(q.tete)&&rang(y)>1&&q.race===p.race&&q.sexe===p.sexe&&!(q.age<=AGE_JEUNE)&&typeof q.tete==='string'&&!visageAge(q.tete)&&J.filter(z=>z.L[0].tete===q.tete).length===1&&teteLibre(q,tenues).length});
-      if(y){const q=y.L[0],A=teteLibre(q,tenues),a=A[Math.abs(Math.round(q.id||0))%A.length],o=q.tete;y.L.forEach(z=>{z.tete=a});fait.add(y);pris[a]=1;tenues[a]=1;L=[o];n++}}
+      const y=J.find(y=>{const q=y.L[0];return y!==x&&!fait.has(y)&&!propres.includes(teteBase(q.tete))&&rang(y)>1&&q.race===p.race&&q.sexe===p.sexe&&!(q.age<=AGE_JEUNE)&&typeof q.tete==='string'&&!visageAge(q.tete)&&J.filter(z=>teteBase(z.L[0].tete)===teteBase(q.tete)).length===1&&teteLibre(q,tenues).length});
+      if(y){const q=y.L[0],A=teteLibre(q,tenues),a=A[Math.abs(Math.round(q.id||0))%A.length],o=teteBase(q.tete);y.L.forEach(z=>{z.tete=a});fait.add(y);neufs.add(y);pris[a]=1;tenues[a]=1;L=[o];n++}}
     if(!L.length&&x.contrat)L=teteLibre(p,pris);if(!L.length)return; /* un joueur sous contrat passe avant un joueur à recruter */
-    const s=VISAGE_SOEUR[t],k=s&&L.includes(s)?s:L[Math.abs(Math.round(p.id||0))%L.length];x.L.forEach(q=>{q.tete=k});pris[k]=1;tenues[k]=1;n++});
+    const s=VISAGE_SOEUR[t],k=s&&L.includes(s)?s:L[Math.abs(Math.round(p.id||0))%L.length];x.L.forEach(q=>{q.tete=k});neufs.add(x);pris[k]=1;tenues[k]=1;n++});
+  J.forEach(x=>{if(!x.contrat||neufs.has(x))x.L.forEach(ageJuste)}); /* 29/12 : un joueur à recruter a la tête de son âge */
   return n}
 function rajeunirVisages(S){if(!S||!S.teams)return false;const deja=!!S.visagesV1;if(!deja)rajeunirUneFois(S);separerVisages(S);return!deja}
 function rajeunirUneFois(S){S.visagesV1=1;
@@ -1473,9 +1491,9 @@ function rajeunirUneFois(S){S.visagesV1=1;
     let k=visagePourJeune(S,p);if(!k)return;const f=VISAGE_FRERE[p.tete];if(x.contrat&&f&&!portraitsPris(S).actifs[f])k=f;x.L.forEach(q=>{q.tete=k})})}
 function varierTetes(T,p){
   const S=window_S();if(!S)return;
-  const autres=j=>{let n=0;const vu=new Set([j]);const c=x=>{if(x&&!vu.has(x)&&x.id!==j.id&&x.tete===j.tete)n++;if(x)vu.add(x)};(S.teams||[]).forEach(T=>T.joueurs.forEach(c));(S.marche||[]).forEach(c);if(S.evt&&S.evt.p)c(S.evt.p);return n};
+  const autres=j=>{let n=0;const vu=new Set([j]);const c=x=>{if(x&&!vu.has(x)&&x.id!==j.id&&teteBase(x.tete)===teteBase(j.tete))n++;if(x)vu.add(x)};(S.teams||[]).forEach(T=>T.joueurs.forEach(c));(S.marche||[]).forEach(c);if(S.evt&&S.evt.p)c(S.evt.p);return n};
   /* on ne change le visage d'un joueur que si quelqu'un d'AUTRE le porte déjà (un joueur acheté garde le sien) */
-  const tenants=j=>{const out=[];(S.teams||[]).forEach(T=>T.joueurs.forEach(x=>{if(x!==j&&x.id!==j.id&&x.tete===j.tete)out.push([x,T.id])}));(S.marche||[]).forEach(x=>{if(x!==j&&x.id!==j.id&&x.tete===j.tete)out.push([x,-1])});return out};
+  const tenants=j=>{const out=[];(S.teams||[]).forEach(T=>T.joueurs.forEach(x=>{if(x!==j&&x.id!==j.id&&teteBase(x.tete)===teteBase(j.tete))out.push([x,T.id])}));(S.marche||[]).forEach(x=>{if(x!==j&&x.id!==j.id&&teteBase(x.tete)===teteBase(j.tete))out.push([x,-1])});return out};
   if(p&&T&&estH(T)&&typeof p.tete==='string'&&!p.leg){const t=tenants(p);if(t.length&&t.every(([x,id])=>!estHId(S,id)&&!x.leg)){t.forEach(([x])=>{x.tete=null;x.tete=choisirPortrait(S,x.race,x.poste==='Magicien'?'mage':x.veteran?'veteran':x.jeune&&x.saisons===0?'jeune':'std',x.sexe,x.espece,x.mut);visageJeune(S,x)});return}}
   const faire=j=>{if(j.leg)return;if(typeof j.tete==='string'&&autres(j)===0)return;
     const old=j.tete;j.tete=null;j.tete=choisirPortrait(S,j.race,typePortrait(j),j.sexe,j.espece,j.mut);visageJeune(S,j)};
