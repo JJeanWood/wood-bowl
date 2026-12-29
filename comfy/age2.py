@@ -50,7 +50,7 @@ def fiche(k,a):
         elif a=='v':p+="greying "+(b or ("stubble" if r!='orque' else "chin stubble"))+", "
     if a=='j':t=re.sub(r'(, )?(scars?( on \w+| across \w+)?|scarred \w+|wrinkles)(?=,|$)','',t).strip(', ')
     p+=t+", fantasy american football player, ("+g+":1.1)"+(", brand new shiny gear" if a=='j' else ", worn scratched gear" if a=='v' else "")
-    if re.search('shaved|bald|buzz|crew cut|mohawk',h):p+='('+h.split(',')[0]+':1.3), ';n+='long hair, bangs, '
+    if re.search('shaved|bald|buzz|crew cut|mohawk',h):p+='('+h.split(',')[0]+':1.3), ';n+='' if 'long' in h else 'long hair, bangs, '
     if 'no helmet' in h:n+="helmet, "
     if a=='m' and not b and not f:pass
     return p+ST2%fo,n
