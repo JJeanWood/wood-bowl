@@ -8,8 +8,8 @@ for(const r in M.VISAGES_JEUNES)for(const x of['m','f']){const P=(x==='f'?M.PORT
 M.VISAGES_AGES.forEach(k=>ok(fs.existsSync(path.join(R0,'img',k+'.jpg')),k+' : image absente'));
 /* 400 jeunes et 400 adultes créés dans des parties neuves */
 let j=0,bons=0;for(let g=1;g<=20;g++){M.setR(M.graine(g));const S=M.nouvellePartie('Essai','nain');
-  for(let i=0;i<20;i++){const p=M.nouveauJoueur(S,M.RACE_IDS[i%M.RACE_IDS.length],0,{jeune:true,poste:['Cogneur','Coureur','Passeur'][i%3]});const L=M.VISAGES_JEUNES[p.race];if(!L||!(p.age<=M.AGE_JEUNE))continue;j++;ok(!M.visageAge(p.tete),p.nom+' ('+p.age+' ans) a une tête d’ancien : '+p.tete);if(L[p.sexe].includes(p.tete))bons++}}
-ok(j>200,'assez de jeunes ('+j+')');console.log(j+' jeunes créés, '+Math.round(100*bons/j)+' % avec un visage de la liste jeune, aucun avec une tête d’ancien');
+  for(let i=0;i<20;i++){const p=M.nouveauJoueur(S,M.RACE_IDS[i%M.RACE_IDS.length],0,{jeune:true,poste:['Cogneur','Coureur','Passeur'][i%3]});const L=M.VISAGES_JEUNES[p.race];if(!L||!(p.age<=M.AGE_JEUNE))continue;j++;ok(!M.visageAge(p.tete),p.nom+' ('+p.age+' ans) a une tête d’ancien : '+p.tete);if(L[p.sexe].includes(p.tete)||/^age\/.*_j$/.test(p.tete))bons++}}
+ok(j>200,'assez de jeunes ('+j+')');console.log(j+' jeunes créés, '+Math.round(100*bons/j)+' % avec un visage jeune, aucun avec une tête d’ancien');
 /* la vraie ligue */
 const F=process.argv[2];if(F&&fs.existsSync(F)){const t=JSON.parse(fs.readFileSync(F,'utf8')).etat,av=JSON.stringify(t),S=JSON.parse(av);M.setR(M.graine(5));const V=M.vuePour(JSON.parse(av),0);M.rangerMouvements(S);M.rajeunirVisages(S);
   const A=JSON.parse(av);M.rangerMouvements(A);let c=[];A.teams.forEach((T,i)=>T.joueurs.forEach((p,k)=>{const q=S.teams[i].joueurs[k];if(p.tete!==q.tete)c.push(p.nom+' ('+p.age+' ans) '+p.tete+' → '+q.tete);ok(Object.assign({},p,{tete:0})&&JSON.stringify(Object.assign({},p,{tete:0}))===JSON.stringify(Object.assign({},q,{tete:0})),p.nom+' : autre chose que le visage a changé')}));

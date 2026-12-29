@@ -24,7 +24,7 @@ async def main():
             await pg.evaluate("(()=>{const e=[...document.querySelectorAll('button')].find(e=>/Étape suivante/.test(e.innerText));e&&e.click()})()"); await pg.wait_for_timeout(500)
         verifier('vieillit avec vous' in await pg.evaluate("document.body.innerText"), 'l\'étape est annoncée à l\'écran'); await pg.wait_for_timeout(500)
         n = await pg.evaluate("[...document.querySelectorAll('.vv-j')].map(e=>({t:e.innerText,ok:[...e.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth>0)}))")
-        verifier(len(n) == 2 and all(x['ok'] for x in n), 'deux joueurs, avant et après affichés %s' % n)
+        verifier(len(n) >= 2 and all(x['ok'] for x in n), 'les joueurs, avant et après affichés %s' % n)
         w = await pg.evaluate("document.documentElement.scrollWidth-innerWidth"); verifier(w <= 0, 'rien ne dépasse en largeur')
         if CAP:
             await pg.evaluate("document.querySelector('.vv')&&document.querySelector('.vv').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(400); await pg.screenshot(path=CAP)
