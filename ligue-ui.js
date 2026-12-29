@@ -12,7 +12,7 @@ const LG={etat:'debut',erreur:null,uid:null,code:null,ligues:null,ecran:'accueil
   id:null,L:null,clubs:[],vue:null,mises:{},saisie:{},filtre:'tous',montrerCode:false,signature:'',
   ordres:null,gaz:null,gazettes:[],statutOrdres:'',envoi:null,dernierEnvoi:'',ecoute:false,
   cs:{club:'',po:'10',motif:''},suivi:null,
-  hap:{club:'',k:'don',po:'30',titre:'',texte:'',nom:'',sexe:'m',race:'humain',poste:'Coureur',f:'60',v:'60',t:'60',sp:'30',prime:'0',age:'',trait:'aucun',pot:'0',tete:''}};
+  hap:{club:'',k:'don',po:'30',titre:'',texte:'',nom:'',sexe:'m',race:'humain',poste:'Coureur',f:'60',v:'60',t:'60',sp:'30',prime:'0',age:'',trait:'aucun',pot:'0',tete:'',don:'',pv:'',espece:'ogre'}};
 /* 28/12 (audit, prise en main) : LE LIEN D'INVITATION (…/?ligue=CODE) ouvre directement la création de son club, code déjà rempli */
 const lienInvit=c=>location.origin+location.pathname+'?ligue='+encodeURIComponent(c);
 try{const c=(new URLSearchParams(location.search).get('ligue')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(c){LG.form.code=c;LG.invite=c;LG.ecran='rejoindre';ecran='multi'}}catch(e){}
@@ -1108,10 +1108,15 @@ function vueRythme(){
   return h;
 }
 /* 29/12 (Juju : « exactement le même joueur ») : le portrait d'un joueur sur mesure se choisit ; un visage déjà porté dans un club de la ligue est barré (une tête par joueur) */
-const tetesDuPeuple=f=>{const P=((f.sexe==='f'?PORTRAITS_F:PORTRAITS)||{})[f.race]||PORTRAITS[f.race];return P?[...new Set([].concat(P.std||[],P.jeune||[],P.veteran||[]))]:[]};
+const tetesDuPeuple=f=>{if(f.poste==='Pilier')return PORTRAITS_MASTO[f.espece]||[];const P=((f.sexe==='f'?PORTRAITS_F:PORTRAITS)||{})[f.race]||PORTRAITS[f.race];return P?[...new Set([].concat(P.std||[],P.jeune||[],P.veteran||[]))]:[]};
 function tetesHap(f){const L=tetesDuPeuple(f);if(!L.length)return'';const pris={};LG.L.etat.teams.forEach(t=>(t.joueurs||[]).forEach(p=>{if(!p.mort)pris[teteBase(p.tete)]=p.nom+' ('+t.court+')'}));
   return'<span class="lab" style="display:block;margin-top:10px">Portrait</span><div class="hap-tetes" role="group" aria-label="Portrait"><button data-l="hapTete" data-v="" aria-pressed="'+!L.includes(f.tete)+'">Au hasard</button>'
-    +L.map((k,i)=>'<button data-l="hapTete" data-v="'+k+'" aria-pressed="'+(f.tete===k)+'"'+(pris[k]?' disabled title="Déjà porté par '+esc(pris[k])+'"':'')+' aria-label="Portrait '+(i+1)+(pris[k]?', déjà porté par '+esc(pris[k]):'')+'"><img alt="" loading="lazy" src="'+img(f.race,k)+'"></button>').join('')+'</div>'}
+    +L.map((k,i)=>'<button data-l="hapTete" data-v="'+k+'" aria-pressed="'+(f.tete===k)+'"'+(pris[k]?' disabled title="Déjà porté par '+esc(pris[k])+'"':'')+' aria-label="Portrait '+(i+1)+(pris[k]?', déjà porté par '+esc(pris[k]):'')+'"><img alt="" loading="lazy" src="'+img(f.poste==='Pilier'?'mastodonte':f.race,k)+'"></button>').join('')+'</div>'}
+/* 29/12 (Juju : « ajoute toutes les nouveautés, même au truc de commissaire ») : capacité et super capacité, celles de son poste seulement (donsPoste, superPoste) ; un pilier est une créature, pas un peuple */
+function atoutsHap(f,sel){const D=donsPoste(f.poste),P=superPoste(f.poste);if(!D.includes(f.don))f.don='';if(!P.includes(f.pv))f.pv='';
+  const dit=(x,q)=>'<p class="note"><b>'+esc(x.nom)+'</b> : '+esc(x.desc)+'</p>';
+  return'<label class="lg-mini large">Capacité'+sel('hap:don',[['','Aucune']].concat(D.map(k=>[k,DONS[k].nom])),f.don)+'</label>'+(f.don?dit(DONS[f.don]):'')
+    +'<label class="lg-mini large">Super capacité (très rare)'+sel('hap:pv',[['','Aucune']].concat(P.map(k=>[k,POUVOIRS[k].nom])),f.pv)+'</label>'+(f.pv?dit(POUVOIRS[f.pv]):'')}
 function vueCreateur(){
   const L=LG.L,f=LG.hap,T=L.etat.teams.filter(t=>t.humain);if(!f.club&&T.length)f.club=String(T[0].id);
   const ch=(k,lab,max,ph)=>'<label for="lg-hap-'+k+'">'+lab+'</label><input type="text" id="lg-hap-'+k+'" data-hap="'+k+'" maxlength="'+max+'" placeholder="'+esc(ph||'')+'" value="'+esc(f[k]||'')+'" autocomplete="off">';
@@ -1129,8 +1134,8 @@ function vueCreateur(){
   if(f.k==='cadeau')h+=ch('titre','Titre du paquet',80,'Un cadeau sous le sapin')+ch('texte','Votre mot',600,'Le commissaire a pensé à vous. Joyeux Noël, patron !')+'<p class="note"><b>Pour tous les amis d\'un coup</b> (le club choisi plus haut ne compte pas). Chacun trouve un paquet dans son courrier, le déballe et reçoit <b>un bon pour un stage gratuit</b> : le prochain stage d\'un de ses joueurs (de note ou de talent) ne lui coûtera rien. Immédiat, même à l\'intersaison.</p>';
   if(f.k==='don')h+=nb('po','Montant (po)',1,500)+ch('titre','Titre',80,'Un cadeau tombé du ciel')+ch('texte','Votre texte',600,'Merci pour tes retours sur le jeu !')+'<p class="note">Immédiat, à tout moment (même à l\'intersaison) : les po arrivent tout de suite dans sa caisse, sans rien à accepter.</p>';
   if(f.k==='joueur')h+=ch('nom','Nom du joueur',40,'Hugo le Terrible')+'<div class="lg-grille">'
-    +'<label class="lg-mini">Joueur ou joueuse'+sel('hap:sexe',[['m','Joueur'],['f','Joueuse']],f.sexe)+'</label><label class="lg-mini">Peuple'+sel('hap:race',RACE_IDS.map(k=>[k,RACES[k].nom]),f.race)+'</label><label class="lg-mini">Poste'+sel('hap:poste',POSTE_IDS.map(k=>[k,k]),f.poste)+'</label>'
-    +nb('f','Force',15,97)+nb('v','Vitesse',15,97)+nb('t','Balle',15,97)+nb('sp','Spécialité',0,95)+nb('age','Âge',16,40)+'<label class="lg-mini">Trait'+sel('hap:trait',[['aucun','Aucun']].concat(TRAIT_IDS.map(k=>[k,TRAITS[k].nom])),f.trait)+'</label><label class="lg-mini">Potentiel'+sel('hap:pot',[['0','Au hasard'],['1','1 étoile'],['2','2 étoiles'],['3','3 étoiles'],['4','4 étoiles'],['5','5 étoiles']],f.pot)+'</label>'+nb('prime','Prime à payer (po)',0,500)+'</div>'+tetesHap(f)
+    +'<label class="lg-mini">Joueur ou joueuse'+sel('hap:sexe',[['m','Joueur'],['f','Joueuse']],f.sexe)+'</label>'+(f.poste==='Pilier'?'<label class="lg-mini">Créature'+sel('hap:espece',ESPECE_IDS.map(k=>[k,ESPECES[k].nom]),f.espece)+'</label>':'<label class="lg-mini">Peuple'+sel('hap:race',RACE_IDS.map(k=>[k,RACES[k].nom]),f.race)+'</label>')+'<label class="lg-mini">Poste'+sel('hap:poste',POSTE_IDS.map(k=>[k,k]),f.poste)+'</label>'
+    +nb('f','Force',15,97)+nb('v','Vitesse',15,97)+nb('t','Adresse',15,97)+nb('sp','Spécialité',0,95)+nb('age','Âge',16,40)+'<label class="lg-mini">Trait'+sel('hap:trait',[['aucun','Aucun']].concat(TRAIT_IDS_LABO.map(k=>[k,TRAITS[k].nom])),f.trait)+'</label><label class="lg-mini">Potentiel'+sel('hap:pot',[['0','Au hasard'],['1','1 étoile'],['2','2 étoiles'],['3','3 étoiles'],['4','4 étoiles'],['5','5 étoiles']],f.pot)+'</label>'+nb('prime','Prime à payer (po)',0,500)+'</div>'+atoutsHap(f,sel)+tetesHap(f)
     +ch('titre','Titre',80,'Une légende frappe à la porte')+ch('texte','Votre texte',600,'Il a entendu parler de votre club et veut en être.')
     +'<p class="note">Repères : un bon joueur de départ a environ 60 à 70 dans sa note principale ; au-delà de 85, c\'est une vedette. Âge vide : au hasard. Un joueur déjà proche de ses plafonds n\'atteint pas toujours les étoiles demandées.</p>';
   return h+'<button class="gros" data-l="happening"'+(LG.occupe?' disabled':'')+'>Envoyer le happening</button></div>';
@@ -1282,7 +1287,7 @@ document.addEventListener('click',ev=>{
       if(f.k==='don')hp={k:'don',po:Number(f.po),titre:f.titre,texte:f.texte};
       else if(f.k==='cadeau')hp={k:'cadeau',titre:f.titre,texte:f.texte};
       else if(f.k==='salaire')hp={k:'salaire',id:Number(f.jid),sal:Number(f.sal)};
-      else if(f.k==='joueur'){if(!f.nom.trim()){informer('Il manque le nom du joueur','');break}hp={k:'joueur',titre:f.titre,texte:f.texte,joueur:{nom:f.nom.trim(),sexe:f.sexe,race:f.race,poste:f.poste,f:Number(f.f),v:Number(f.v),t:Number(f.t),sp:Number(f.sp),prime:Number(f.prime),trait:f.trait,pot:Number(f.pot)||0,...(Number(f.age)?{age:Number(f.age)}:{}),...(f.tete&&tetesDuPeuple(f).includes(f.tete)?{tete:f.tete}:{})}}}
+      else if(f.k==='joueur'){if(!f.nom.trim()){informer('Il manque le nom du joueur','');break}hp={k:'joueur',titre:f.titre,texte:f.texte,joueur:{nom:f.nom.trim(),sexe:f.sexe,race:f.race,poste:f.poste,f:Number(f.f),v:Number(f.v),t:Number(f.t),sp:Number(f.sp),prime:Number(f.prime),trait:f.trait,pot:Number(f.pot)||0,...(f.don?{don:f.don}:{}),...(f.pv?{pv:f.pv}:{}),...(f.poste==='Pilier'?{espece:f.espece}:{}),...(Number(f.age)?{age:Number(f.age)}:{}),...(f.tete&&tetesDuPeuple(f).includes(f.tete)?{tete:f.tete}:{})}}}
       else if(f.k==='legende')hp={k:'legende',id:f.leg,prime:Number(f.prime)||0,dans:Number(f.dans)||0,titre:f.titre,texte:f.texte};
       else hp={k:f.k};
       faire({action:'happening',ligue:L.id,club:Number(f.club),happening:hp},async()=>{if(hp.k==='cadeau'){informer('Cadeaux déposés','Chaque ami a un paquet qui l\'attend dans son courrier. Il le verra à sa prochaine ouverture de l\'appli.');return}if(hp.k==='don'){informer('Virement fait',hp.po+' po sont déjà dans la caisse du club. L\'ami le verra dans son courrier (« Virement de la ligue ») et dans sa gazette.');return}informer('Happening envoyé',hp.dans>0?'La légende frappera à sa porte dans '+pl(hp.dans,'match')+'. Personne n\'est prévenu, pas même lui.':'Le club le découvrira dans son onglet « Mon club ».')});return}
