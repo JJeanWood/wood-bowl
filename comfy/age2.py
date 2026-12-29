@@ -15,7 +15,7 @@ def natif(k):
     if k in VJ or re.search(r'_f?j\d+$',k):return 'j'
     return 'm'
 ESP={'humain':'','orque':'orc, colored skin, green skin, small tusks, ','elfe':'elf, long pointed ears, ','elfenoir':'dark elf, colored skin, dark grey skin, long pointed ears, ','nain':'fantasy dwarf, stout, wide face, big nose, thick neck, ','gobelin':'goblin, colored skin, green skin, huge pointed ears, '}
-NC=M+"dripping, slime, tears, saliva, sweat, text on helmet, child, loli, nude, cleavage, sexy, makeup, "+N0+N1
+NC=M+"dripping, slime, tears, saliva, sweat, text on helmet, child, loli, nude, cleavage, sexy, makeup, "+N0+N1+", "
 ST2=", upper body portrait, looking at viewer, 1980s vintage sports illustration, retro comic art, bold black ink outlines, halftone dots, screentone shading, vivid flat colors, plain flat vivid %s background"
 def fiche(k,a):
     """renvoie (positif, négatif)"""
