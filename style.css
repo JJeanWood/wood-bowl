@@ -4186,3 +4186,10 @@ html:not([class*="theme-"]) .fiche>h2,html:not([class*="theme-"]) .fiche.album>h
 /* 29/12 : le serveur prend son temps : le toucher est bien pris en compte */
 #lg-temoin{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;padding:7px 14px;border-radius:999px;background:#2b2118;color:#f4ecd8;border:1px solid #c9a24a;font-size:14px;pointer-events:none;box-shadow:0 3px 10px #0008;animation:lg-temoin .2s ease-out}
 @keyframes lg-temoin{from{opacity:0}}
+
+/* 29/12 : le portrait d'un joueur sur mesure (Commissaire, happening) */
+.hap-tetes{display:flex;flex-wrap:wrap;gap:6px;max-height:250px;overflow-y:auto;margin:6px 0 10px;padding:4px}
+.hap-tetes button{padding:0;width:58px;height:58px;min-width:58px;border-radius:9px;overflow:hidden;font-size:13px;border:2px solid transparent}
+.hap-tetes button img{width:100%;height:100%;object-fit:cover;display:block}
+.hap-tetes button[aria-pressed="true"]{border-color:var(--or,#d9b44a);box-shadow:0 0 0 2px var(--or,#d9b44a)}
+.hap-tetes button:disabled{opacity:.25}

@@ -328,6 +328,9 @@ const freinHaut=x=>clamp((100-x)/CAP_K.tete,CAP_K.teteMin,1);
 const parAge=(L,a)=>(L.find(x=>(a||25)<=x[0])||L[L.length-1])[1];
 function margeTiree(p,opts){const t=wpick(CAP_K.tiers,x=>x[2]);return ri(t[0],t[1])+(p.trait==='vedette'?CAP_K.vedette:0)+(opts&&opts.jeune?CAP_K.jeune:0)+(_S&&_S.multi?CAP_K.ligue:0)} /* 19/12 (courbe de Juju) : en ligue, CAP_K.ligue de marge en plus (une ligue monte de ≈ 30 points en 5 saisons) */
 function poserPlafonds(p,mg){const ka=parAge(CAP_K.age,p.age);p.cap=p.cap||{};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+Math.round(mg*ka*freinHaut(p[k]))+ri(-3,3),p[k],Math.max(p[k],capMax(p)))});p.capV2=1}
+/* 29/12 : un potentiel choisi en étoiles (joueur sur mesure du commissaire) : la marge la plus proche du milieu du palier, une note déjà au plafond ne bouge pas */
+function poserPotentiel(p,n){const E=CAP_K.etoiles,bas=n<2?0:E[n-2]+1,haut=n>4?E[3]+5:E[n-1],vise=Math.round((bas+haut)/2);p.cap=p.cap||{};
+  for(let x=0;x<=80;x++){STATS.forEach(k=>{p.cap[k]=clamp(p[k]+x,p[k],Math.max(p[k],capMax(p)))});if(marge(p)>=vise)break}p.capV2=1}
 /* un joueur normal ne dépasse jamais CAP_K.max de plafond (une note déjà plus haute n'est pas retouchée : elle ne monte plus) */
 function bornerJoueur(p){if(!p||!p.cap||horsEchelle(p))return;STATS.forEach(k=>{const m=Math.max(p[k]||0,CAP_K.max);if((p.cap[k]||0)>m)p.cap[k]=m})}
 /* les joueurs d'avant le 18/12 : plafonds relevés une fois (règle claire, notes inchangées) */
@@ -1472,7 +1475,7 @@ function teteLibre(p,pris){
 }
 function separerVisages(S){if(!S||!Array.isArray(S.teams))return 0;poserCamAmis(S);
   const par=visagesPar(S),J=Object.values(par),fixe=p=>!!(p.leg||p.ressuscite||p.mythe||p.krom||p.poste==='Magicien'||typeof p.tete!=='string'||p.tete.includes('/')&&!p.tete.startsWith('age/')&&p.race!=='chaos'&&p.race!=='rat');
-  const rang=x=>fixe(x.L[0])?0:x.humain?1:x.contrat?2:3;
+  const rang=x=>fixe(x.L[0])?0:x.humain?1:x.contrat?2:x.L[0].teteC?2.5:3; /* teteC : portrait choisi par le commissaire, avant les autres joueurs à recruter */
   J.sort((a,b)=>rang(a)-rang(b)||a.L[0].id-b.L[0].id);
   const pris={},tenues={},fait=new Set(),neufs=new Set(),propres=Object.values(VISAGE_SOEUR).concat(Object.keys(VISAGE_SOEUR));J.forEach(x=>{const t=teteBase(x.L[0].tete);if(typeof t==='string')tenues[t]=1});let n=0;
   J.forEach(x=>{const p=x.L[0],t=teteBase(p.tete);if(typeof t!=='string'||fait.has(x))return;if(!pris[t]||fixe(p)){pris[t]=1;return}
