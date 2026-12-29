@@ -19,7 +19,7 @@ async def main():
         await sel('club', cid); await sel('k', 'joueur'); await sel('race', 'elfenoir'); await sel('poste', 'Coureur')
         await pg.fill('[data-hap="nom"]', 'Ilvar le Rancunier')
         for k, v in dict(f=54, v=96, t=71, sp=53, age=27, prime=5).items(): await pg.fill('[data-hap="%s"]' % k, str(v))
-        n = await pg.locator('[data-champ="hap:trait"] option').count()
+        n = await pg.locator('select[data-sel="hap:trait"] option').count()
         verifier(n == 11, 'les dix traits (et « Aucun ») sont proposés : %d' % n)
         verifier('Balle' not in await pg.locator('.lg-createur').last.inner_text(), 'la note s’appelle Adresse')
         await sel('trait', 'chanceux'); await sel('pot', '4')
