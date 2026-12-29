@@ -28,8 +28,8 @@ def fiche(k,a):
     if f:
         gob=r in('gobelin','orque');p+="monster girl, rough face, (big nose:1.1), " if r=='gobelin' else "tough brutish female, " if r=='orque' else "1girl, ";n+=("1girl, pretty, beautiful, bishoujo, lipstick, small nose, " if r=='gobelin' else "lipstick, ")+"1boy, beard, moustache, facial hair, "
         if a=='j':p+="(young woman, fresh young face:1.2), smooth skin, big bright eyes, ";n+="old, mature, wrinkles, grey hair, scars, "
-        if a=='m':p+="(mature female, adult woman:1.3), (sharp narrow eyes:1.2), high cheekbones, (strong defined jaw:1.1), long face, thin lips, confident, small scar, ";n+="old, wrinkles, big round eyes, blush, teenager, cute, "
-        if a=='v':p+="(old woman, mature female, middle-aged:1.3), (wrinkles:1.25), nasolabial folds, crow's feet, eye bags, thin lips, narrow tired eyes, scars, weathered face, ";n+="young, smooth skin, big round eyes, long eyelashes, blush, teenager, cute, pretty, "
+        if a=='m':p+="(mature female, adult woman:1.4), (small narrow sharp eyes:1.3), (high cheekbones, strong defined jaw:1.2), long face, faint lines under eyes, thin lips, confident, small scar, ";n+="old, wrinkles, big round eyes, blush, teenager, cute, "
+        if a=='v':p+="(mature female, middle-aged woman:1.35), (wrinkles:1.05), nasolabial folds, crow's feet, eye bags, thin lips, narrow tired eyes, scars, weathered face, ";n+="young, smooth skin, big round eyes, long eyelashes, blush, teenager, cute, pretty, "
     else:
         p+="1boy, male focus, ";n+="1girl, female, breasts, long eyelashes, lipstick, "
         if a=='j':p+="(young man, fresh young face:1.2), smooth skin, bright eager eyes, ";n+="old, wrinkles, grey hair, white hair, scars, "+("long beard, " if nain else "beard, moustache, stubble, ")
@@ -50,6 +50,7 @@ def fiche(k,a):
         elif a=='v':p+="greying "+(b or ("stubble" if r!='orque' else "chin stubble"))+", "
     if a=='j':t=re.sub(r'(, )?(scars?( on \w+| across \w+)?|scarred \w+|wrinkles)(?=,|$)','',t).strip(', ')
     p+=t+", fantasy american football player, ("+g+":1.1)"+(", brand new shiny gear" if a=='j' else ", worn scratched gear" if a=='v' else "")
+    if re.search('shaved|bald|buzz|crew cut|mohawk',h):p+='('+h.split(',')[0]+':1.3), ';n+='long hair, bangs, '
     if 'no helmet' in h:n+="helmet, "
     if a=='m' and not b and not f:pass
     return p+ST2%fo,n
