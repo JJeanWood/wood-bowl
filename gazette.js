@@ -106,7 +106,9 @@ function choixComptes(S,res,i){const o=1-i,L=[],vw=S.teams[i===0?res.dom:res.ext
     else if(vp.contre==='contre')L.push(['−',remplir(choisir(S,'ccC',['Leur plan a contré le vôtre ({n}).','Aïe : leur plan a contré le vôtre ({n}).','Pris à revers : leur plan a contré le vôtre ({n}).','Mauvaise pioche : leur plan a contré le vôtre ({n}).','Leur plan a contré le vôtre ({n}) : ça s\'est payé sur le terrain.','Leur plan a contré le vôtre ({n}). La craie était contre vous.','Le tableau noir a souri d\'en face : leur plan a contré le vôtre ({n}).','Leur plan a contré le vôtre ({n}), et leurs joueurs en ont profité.']),{n})])}
   if(vp.contre&&vp.etat!=='egal'&&vp.etat!==vp.contre)L.push([vp.etat==='pour'?'+':'−',typeof VP_TOTAL!=='undefined'?choisir(S,'ccT'+vp.etat,VP_TOTAL[vp.etat]):'Au total, '+(typeof VP_TXT!=='undefined'?VP_TXT[vp.etat]:'')+'.']);
   (res.ev||[]).filter(e=>(e.k==='miTemps'||e.k==='ballet')&&e.c===i).forEach(e=>L.push(['·',(e.k==='ballet'?'Le Ballet a changé de figure':'Votre plan de mi-temps est entré en jeu')+' : '+nt(e.t).toLowerCase()+'.']));
-  (res.marques||[]).filter(m=>m.c===i).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
+  (res.marques||[]).filter(m=>m.c===i&&!m.relais).forEach(m=>L.push([m.b?'−':'+','Votre marquage sur '+m.nom+' : '+(m.b?pl(m.b,'but')+' quand même.':m.occ?'aucun but, '+pl(m.occ,'occasion')+' seulement.':'il n\'a rien pu faire.')]));
+  /* 29/12 : la cible n'était pas (ou plus) sur le terrain : la mission est passée au plus fort du même poste */
+  (res.reports||[]).filter(x=>x.c===i).slice(0,3).forEach(x=>L.push(['·',x.de+(x.parti?' a quitté le terrain':' ne débutait pas')+' : '+x.par+(x.k==='marque'?' a marqué ':' a visé ')+x.a+' à la place.']));
   /* LABO : le bonus à usage unique joué */
   {const k=res.bonus&&res.bonus[i];if(k&&typeof BONUS!=='undefined'&&BONUS[k]){const pr=(res.pre||[]).concat(res.ev||[]),x=pr.find(e=>e.c===i&&/^(sorcier|supporter)/.test(e.k));
     const ok=k==='sorcier'?(x&&x.k==='sorcier'?'+':'−'):k==='supporter'?(x&&x.k==='supporter'?'+':'−'):'+';
@@ -266,7 +268,7 @@ function analyse(S,res,x){
   }
   tag('strat');
   // marquage
-  res.marques.forEach(m=>{
+  res.marques.forEach(m=>{if(m.relais)return; /* 29/12 : les relais sont dits dans « vos choix » */
     if(m.c===i)L.push(m.b?m.nom+' a échappé à votre marquage : '+pl(m.b,'but')+' quand même.':choisir(S,'marqOk',["Le marquage de {n} a tenu : pas un but de sa part.","{n} a passé le match avec un de vos joueurs collé à ses basques. Muet.","Bien vu : {n}, marqué de près, n'a rien pu faire."]).replace('{n}',m.nom));
     else L.push(typeof GZV!=='undefined'&&GZV.marqueSubi?remplir(choisir(S,m.b?'anmarqB':'anmarq',m.b?GZV.marqueSubiB:GZV.marqueSubi),{n:m.nom}):m.nom+' était marqué de près par l\'adversaire'+(m.b?', mais a marqué quand même.':' et n\'a rien pu faire.'));
   });
@@ -328,6 +330,7 @@ function phraseSig0(S,res,x){const T=S.teams[x.c===0?res.dom:res.ext],c=T.court,
     case'marqCogne':return choisir(S,'smcogne',['{j} est chargé de {v}. Pas pour lui faire des guillis.','{j} marque {v} à sa façon : avec les coudes.','Consigne simple pour {j} : {v}, et cogner.']).replace('{j}',j).replace('{v}',v);
     case'marqCogneBless':return x.mort?choisir(S,'smcm',['{j} avait {v} pour mission. Il l\'a remplie jusqu\'au bout, et au-delà.']).replace('{j}',j).replace('{v}',v):choisir(S,'smcb',['{j} finit par avoir {v} : la star sort sur une civière.','À force de cogner, {j} envoie {v} à l\'infirmerie.','{v} ne se relève pas du marquage de {j}.']).replace('{j}',j).replace('{v}',v);
     case'intimide':return choisir(S,'sintim',['{j} a fixé {v} droit dans les yeux au coup d\'envoi. {v} ne s\'en est jamais remis.','Un regard de {j}, et {v} a joué tout le match en tremblant.','{v} a passé la soirée à surveiller {j} du coin de l\'œil, et à oublier le reste.']).replace(/\{j\}/g,j).replace(/\{v\}/g,v);
+    case'marqRelais':return choisir(S,x.deb?'smrel0':'smrel',x.deb?['{w} ne débute pas ? Peu importe : {j} s\'occupe de {v}.','Pas de {w} au coup d\'envoi. {j} se rabat sur {v}.']:['Plus de {w} à surveiller : {j} change de client et colle {v}.','{w} n\'est plus là. {j} cherche du regard, et trouve {v}.']).replace('{w}',x.w).replace('{j}',j).replace('{v}',v);
     case'marqLibre':return choisir(S,'smlib',['Plus personne à marquer : {j} retourne au jeu.','Sa cible partie, {j} est libre de jouer.']).replace('{j}',j);
     case'insaisissable':return choisir(S,'sinsai',['{j} glisse entre les doigts de son marqueur : impossible à suivre.','Le marquage sur {j} ? Il n\'a jamais tenu.']).replace('{j}',j);
     /* 17/12 (étape 2) : les six nouvelles signatures (sans jamais nommer le plan : en ligue, celui d'un ami reste secret) */
