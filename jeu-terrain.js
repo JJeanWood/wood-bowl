@@ -53,11 +53,16 @@ function trJoueurAdv(p,pos,o){const n=dangerDe(p.id);
    Ceux que la feuille de match d'en face garde en remplaçants (onzeDe : quatre au plus, jamais la réserve, jamais un prêt). Un rond plus petit qu'un
    titulaire, la même vie : petite fiche au toucher, cible des flèches Viser, Assassiner et Marquer. L'ordre reste attaché au joueur (son id) : s'il
    passe titulaire, ou l'inverse, la flèche le suit. */
-function trAdvVus(adv){const F=onzeDe(adv),tit=F.tit.filter(p=>!p.temp),banc=F.reste.filter(p=>!p.temp);return{tit,banc,tous:tit.concat(banc)}}
+function trAdvVus(adv){const F=onzeDe(adv),tit=F.tit.filter(p=>!p.temp),banc=F.reste.filter(p=>!p.temp),
+  /* 29/12 (Juju : « une petite flèche au bord de leur banc pour passer à leur réserve… il faut qu'on puisse vraiment cibler tous ceux qu'on veut ») */
+  res=adv.joueurs.filter(p=>dispo(p)&&!p.temp&&!tit.includes(p)&&!banc.includes(p)).sort((a,b)=>puissance(b)-puissance(a)||a.id-b.id);return{tit,banc,res,tous:tit.concat(banc,res)}}
+/* les pages du coin en haut à droite : leur banc, puis leur réserve (quatre par page) */
+function trPagesAdv(AV){const P=[];if(AV.banc.length||!AV.res.length)P.push({t:'Leur banc',c:'Banc',L:AV.banc});for(let i=0;i<AV.res.length;i+=4)P.push({t:'Leur réserve',c:'Réserve',L:AV.res.slice(i,i+4),res:true});return P}
 function trRempAdv(p,o){const n=dangerDe(p.id);
-  return'<button class="tr-g tr-rb'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur leur banc'+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
+  return'<button class="tr-g tr-rb'+(o.vise?' vise':'')+(o.marque?' marque':'')+(o.cl||'')+'" data-act="'+(o.mode?'flAdv':'trAdv')+'" data-id="'+p.id+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+(o.res?', dans leur réserve':', sur leur banc')+(n?', noté dangereux '+n+' sur 3':'')+(o.vise?', visé':'')+(o.marque?', marqué':'')+'">'
     +'<span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><span class="tr-l'+(n?' cr':'')+'">'+(n?cranesSvg(n):POSTES[p.poste].court)+'</span></button>'}
-function trBancAdvHTML(R,f){return R.length?'<div class="tr-rbs" role="group" aria-label="Leur banc"><span class="tr-rbt" aria-hidden="true">Leur banc</span>'+R.map(f).join('')+'</div>':''}
+function trBancAdvHTML(P,n,f,cache){const p=P[n];if(!p||(!p.L.length&&P.length<2))return'';const s=P[(n+1)%P.length];
+  return'<div class="tr-rbs'+(p.res?' res':'')+'" role="group" aria-label="'+p.t+'">'+(P.length>1?'<button class="tr-rbn'+(cache?' '+cache:'')+'" data-act="trPage" data-v="'+(n+1)%P.length+'" aria-label="'+p.t+'. Voir '+(s.res?(p.res?'la suite de leur réserve':'leur réserve'):'leur banc')+(cache?' (un de vos ordres y est)':'')+'"><span class="tr-rbt" aria-hidden="true">'+p.c+'</span><i aria-hidden="true">›</i></button>':'<span class="tr-rbt" aria-hidden="true">'+p.t+'</span>')+p.L.map(f).join('')+'</div>'}
 function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.slice(0,Math.max(1,6-Z.banc.length)); /* 27/12 : les mêmes absents que dans Effectif, titulaires blessés compris */
   const un=p=>{const sel=mcSel&&mcSel.id===p.id,f=trFo(p),fem=p.sexe==='f';
     return'<button class="tr-g tr-b fo-'+f+(sel?' sel':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="'+(fl?'flBanc':'trJ')+'" data-id="'+p.id+'" data-z="banc" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', sur le banc, forme '+Math.round(p.forme)+'"><span class="tr-rond"><img alt="" src="'+img(p.race,p.tete)+'" draggable="false"></span><b>'+trPrenom(p)+'</b><small>'+(f==='b'?(fem?'fraîche':'frais'):f==='m'?(fem?'moyenne':'moyen'):(fem?'fatiguée':'fatigué'))+'</small></button>'};
@@ -112,17 +117,17 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';
   const eux=P?(P.src==='vous'?'selon vous : '+nomEux:P.src==='lu'?'devrait jouer '+nomEux:P.src==='der'?'dernier plan : '+nomEux:'joue souvent '+nomEux):(niv(moi,'strat')>=0?'plan encore flou':'plan inconnu'),dit=presseTete(adv);
-  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,RB=neuf?[]:AV.banc,M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
+  const ZM=zonesMini(moi),AV=trAdvVus(adv),A=AV.tit,PA=neuf?[]:trPagesAdv(AV),nP=PA.length?(tUI.pgA===adv.id?(tUI.pg||0):0)%PA.length:0,RB=PA.length?PA[nP].L:[],M=trMesTit(moi),pA=trPlacesAdv(A.length),pM=trPlacesMoi(M.length),B=brasAffiche(moi);
   /* 25/12 (les flèches) : chaque ordre en place est une flèche (flLiens, dessinée après l'affichage par flDessiner) ;
      26/12 : leur banc est sur le terrain lui aussi, un remplaçant visé a sa flèche (plus d'étiquette « vise … (banc) ») */
   const FLE=flEtat(moi,adv,M,AV.tous),vises=FLE.vises,etq=FLE.etq,mode=FLE.mode;
   const marque=ouvert('ordres')?c.marque:null;
   const C=couleurDisque(cur),t=TACTIQUES[cur]||SCHEMAS[cur];
   h+='<div class="tr-ecran">'+(neuf?'':trLigneCourrier())+'<section class="tr-terrain'+FLE.cl+'" aria-label="Le terrain du prochain match" style="--ca:'+(adv.couleur||'#c0503a')+(tUI.h?';height:'+tUI.h+'px':'')+'">'
-    +'<button class="tr-tete'+(RB.length?' avb':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,28)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':adv.prestige&&adv.prestige.stade?'à '+esc(adv.prestige.stade):'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+(neuf?'':esc(dit||eux))+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
+    +'<button class="tr-tete'+(RB.length?' avb':'')+(PA.length>1?' pg':'')+'" data-act="mAff"'+(RB.length?' style="--rb:'+RB.length+'"':'')+' aria-label="Avant le match : '+esc(adv.nom)+', '+esc(eux)+'">'+blason(adv,28)+(RB.length?'<span class="tr-tx"><span class="tr-t1">':'')+'<b>'+esc(adv.court)+'</b>'+flamme(adv)+(RB.length?'</span><span class="tr-t2">':'')+'<small class="tr-rg">'+(pm0.coupe?gzMaj1(courtTour(pm0.coupe)):rang+(rang===1?'er':'e'))+' · '+(ami?'amical':dom?'à domicile':adv.prestige&&adv.prestige.stade?'à '+esc(adv.prestige.stade):'à l\'extérieur')+'</small>'+(RB.length?' · ':'')+'<span class="tr-eux">'+(neuf?'':esc(dit||eux))+'</span>'+(RB.length?'</span></span>':'<i class="tr-chev">›</i>')+'</button>'
     +'<svg class="tr-fil" aria-hidden="true"><line class="tr-med" x1="0" y1="46%" x2="100%" y2="46%"/><g class="fl-g"></g></svg><svg class="tr-fil haut" aria-hidden="true"><g class="fl-g"></g></svg>'
     +A.map((p,i)=>trJoueurAdv(p,pA[i],{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)})).join('')
-    +trBancAdvHTML(RB,p=>trRempAdv(p,{vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}))
+    +trBancAdvHTML(PA,nP,p=>trRempAdv(p,{res:!!PA[nP].res,vise:vises.has(p.id),marque:marque===p.id,mode,cl:FLE.clAdv(p)}),(()=>{const H=PA.filter((x,i)=>i!==nP).flatMap(x=>x.L);return H.some(p=>vises.has(p.id))?'vise':H.some(p=>p.id===marque)?'marque':''})())
     +FLE.boutons
     +'<button class="tr-plan" data-act="etape" data-v="plan" style="--dc:'+C.c+';--df:'+C.f+'" aria-label="Votre plan : '+esc(t.nom)+'. Toucher pour en changer.">'+embDisque(cur,52)+'</button>'
     +(mode?'<p class="tr-verdict fl-dit" aria-live="polite">'+FLE.phrase+'</p>':'<p class="tr-verdict '+V.cl+'" aria-live="polite">'+(neuf?'Votre plan : '+esc(trNomArt(cur)):esc(V.t))+'</p>')
@@ -161,7 +166,7 @@ function trFermer(){if(tUI.adv!=null)tUI.adv=null;else if(TR_FEN.includes(mUI.et
 const trFeuille=(cl,titre,corps)=>'<div class="voile tr-voile" data-act="trVoile"><div class="fiche tr-fen '+cl+'" role="dialog" aria-label="'+esc(titre)+'"><button class="fermer-x" data-act="trFermer" aria-label="Fermer">×</button><h2 class="tr-fen-t">'+titre+'</h2>'+corps+'</div></div>';
 function trFenAdv(moi,adv,p){const c=S.choix,ord=ouvert('ordres'),tit=onzeDe(moi).tit.filter(q=>!q.temp),V=ord?ordresValides(S):{};
   const surT=onzeDe(adv).tit.includes(p);
-  let h='<div class="tr-fa-t"><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><div><h2>'+esc(p.nom)+'</h2><p class="note">'+esc(adv.court)+' · '+p.poste.toLowerCase()+' · '+nomPeuple(p)+(surT?'':' · sur leur banc')+'</p></div></div>'+dangerFicheHTML(p);
+  let h='<div class="tr-fa-t"><span class="mini-img '+cad(p)+'"><img alt="" src="'+img(p.race,p.tete)+'"></span><div><h2>'+esc(p.nom)+'</h2><p class="note">'+esc(adv.court)+' · '+p.poste.toLowerCase()+' · '+nomPeuple(p)+(surT?'':onzeDe(adv).reste.includes(p)?' · sur leur banc':' · dans leur réserve')+'</p></div></div>'+dangerFicheHTML(p);
   /* 26/12 (Juju) : plus de boutons « Le viser » / « Le marquer » ici : les flèches du terrain donnent ces ordres */
   if(ord&&!MATCH_TERRAIN){const elig=tit.filter(q=>q.poste==='Cogneur'||(q.race==='elfenoir'&&(q.sp||0)>=20));
     h+='<div class="tr-fa-o"><span class="t">'+(p.sexe==='f'?'La viser':'Le viser')+'</span>'+(elig.length?'<div class="tr-fa-b">'+elig.map(q=>{const x=V[q.id],on=!!x&&x.k==='cible'&&x.id===p.id,autre=x&&!on?(x.k==='garde'?'garde du corps':'vise déjà quelqu\'un'):'';
@@ -264,7 +269,7 @@ const flFini=(moi,adv,p,av)=>av?' '+(p.sexe==='f'?'Elle ':'Il ')+FL_FINI[av.k]+'
 const flAbs=q=>(q.sexe==='f'?'Si elle':'S\'il')+' ne joue pas : leur meilleur '+q.poste.toLowerCase()+'.';
 function flDire(t){tUI.note={t,fin:Date.now()+6000}}
 /* tracer (ou enlever) le lien : mêmes écritures que la petite fiche (trViser, trMarquer) et que la liste « Ordres aux joueurs » */
-function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const adv=pm.adv,M=trMesTit(moi),AV=trAdvVus(adv),A=AV.tous,surBanc=id=>AV.banc.some(z=>z.id===id);
+function flLier(mode,de,vers){const moi=moiT(),c=S.choix,pm=prochainMatch(S);if(!pm)return false;const adv=pm.adv,M=trMesTit(moi),AV=trAdvVus(adv),A=AV.tous,surBanc=id=>!AV.tit.some(z=>z.id===id);
   const p=M.find(q=>q.id===de);if(!p)return false;const non=flRefus(mode,p);if(non){flDire(non);return false}
   if(mode==='garde'){const q=M.find(z=>z.id===vers&&z!==p);if(!q){flDire('Protéger : la flèche va vers un coéquipier titulaire.');return false}
     const O=c.ordres||(c.ordres={}),x=O[de];if(x&&x.k==='garde'&&x.id===vers){delete O[de];flDire(trPrenom(p)+' ne protège plus '+trPrenom(q)+'.')}
@@ -307,7 +312,7 @@ function flAction(act,id,v){const moi=moiT();
   return true}
 /* ----- le dessin : une flèche par lien, du bord du rond de départ au bord de la cible (son rond, ou son étiquette si la flèche arrive par là) ----- */
 const FL_NS='http://www.w3.org/2000/svg';
-function flBords(svg,de,vers,dec){const o=svg.getBoundingClientRect(),ra=de.querySelector('.tr-rond').getBoundingClientRect(),rb=vers.querySelector('.tr-rond').getBoundingClientRect();
+function flBords(svg,de,vers,dec){const o=svg.getBoundingClientRect(),ra=(de.querySelector('.tr-rond')||de).getBoundingClientRect(),rb=(vers.querySelector('.tr-rond')||vers).getBoundingClientRect();
   let ax=ra.left+ra.width/2-o.left,ay=ra.top+ra.height/2-o.top,bx=rb.left+rb.width/2-o.left,by=rb.top+rb.height/2-o.top;const d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d;
   if(dec){ax+=-uy*dec;ay+=ux*dec;bx+=-uy*dec;by+=ux*dec}
   let fin=d-rb.width/2-4;
@@ -324,7 +329,7 @@ function flTrace(B){const L=11,l=5.5,bx=B.x2-B.ux*L,by=B.y2-B.uy*L,f=v=>v.toFixe
    passe par-dessus et retombe sur le rond d'arrivée. Elle est dessinée AU-DESSUS des portraits (second calque, .tr-fil.haut). Plusieurs arcs possibles (de part et
    d'autre, trois hauteurs) : on garde celui qui cache le moins de monde et croise le moins les autres. */
 const FL_COURT=74,FL_ARCS=[[52,.42],[70,.62],[88,.86]];
-const flCentre=(svg,e)=>{const o=svg.getBoundingClientRect(),r=e.querySelector('.tr-rond').getBoundingClientRect();return{x:r.left+r.width/2-o.left,y:r.top+r.height/2-o.top,r:r.width/2}};
+const flCentre=(svg,e)=>{const o=svg.getBoundingClientRect(),r=(e.querySelector('.tr-rond')||e).getBoundingClientRect();return{x:r.left+r.width/2-o.left,y:r.top+r.height/2-o.top,r:r.width/2}};
 function flEstProche(svg,a,b){const T=svg.closest('.tr-terrain'),A=flCentre(svg,a),B=flCentre(svg,b),dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;if(d-A.r-B.r<FL_COURT)return true;
   return[...T.querySelectorAll('.tr-moi')].some(e=>{if(e===a||e===b)return false;const C=flCentre(svg,e),t=((C.x-A.x)*dx+(C.y-A.y)*dy)/d;return t>0&&t<d&&Math.abs((C.x-A.x)*dy-(C.y-A.y)*dx)/d<C.r-2})}
 const flBez=(P,t)=>{const u=1-t,k=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];return[0,1].map(i=>k.reduce((s,q,j)=>s+q*P[j][i],0))};
@@ -341,7 +346,7 @@ function flArc(svg,a,b,pris){const o=svg.getBoundingClientRect(),A=flCentre(svg,
     pointe:'M'+f(E[0])+' '+f(E[1])+'L'+f(bx-uy*l)+' '+f(by+ux*l)+'L'+f(bx+uy*l)+' '+f(by-ux*l)+'Z'}}
 const flTraits=P=>'<path class="fl-o" d="'+P.ligne+'"/><path class="fl-o p" d="'+P.pointe+'"/><path class="fl-a" d="'+P.ligne+'"/><path class="fl-a p" d="'+P.pointe+'"/>';
 function flDessiner(){const T=document.querySelector('.tr-terrain'),svg=T&&T.querySelector('.tr-fil:not(.haut)'),g=svg&&svg.querySelector('.fl-g'),g2=T&&T.querySelector('.tr-fil.haut .fl-g');if(!g)return;
-  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]'),L=tUI.liens||[],pris=[];let h='',h2='';
+  const rond=id=>T.querySelector('.tr-moi[data-id="'+id+'"]')||T.querySelector('.tr-adv[data-id="'+id+'"]')||T.querySelector('.tr-rb[data-id="'+id+'"]')||T.querySelector('.tr-rbn'),L=tUI.liens||[],pris=[];let h='',h2='';
   /* les traits droits d'abord : les arcs les évitent */
   const paire=x=>[T.querySelector('.tr-moi[data-id="'+x.de+'"]'),rond(x.vers)],court=x=>{const[a,b]=paire(x);return!!(x.t==='garde'&&g2&&a&&b&&flEstProche(svg,a,b))};
   L.slice().sort((x,y)=>court(x)-court(y)).forEach(x=>{const a=T.querySelector('.tr-moi[data-id="'+x.de+'"]'),b=rond(x.vers);if(!a||!b)return;

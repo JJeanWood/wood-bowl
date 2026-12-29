@@ -436,11 +436,11 @@ async def banc_adverse(b, port):
     rid = await pg.evaluate("""(()=>{const adv=prochainMatch(S).adv;while(adv.joueurs.filter(p=>!p.temp).length<14){const p=nouveauJoueur(S,adv.joueurs[0].race,0);adv.joueurs.push(p)}rangerReserve(adv);
       const q=adv.joueurs.find(p=>p.reserve);S.choix.ordres={%d:{k:'cible',id:q.id}};S.choix.marque=null;S.choix.marqueur=null;rendre();return q.id})()""" % cg); await pg.wait_for_timeout(300)
     r = await pg.evaluate(BANC_JUSTE)
-    verifier(r[0] and r[1] and r[2] == 4 and r[3] and await pg.locator('.tr-rb[data-id="%d"], .tr-adv[data-id="%d"]' % (rid, rid)).count() == 0, 'effectif de 14 en face : quatre remplaçants, la réserve ne se montre pas : %s' % r)
+    verifier(r[0] and r[1] and r[2] == 4 and r[3] and await pg.locator('.tr-rb[data-id="%d"], .tr-adv[data-id="%d"]' % (rid, rid)).count() == 0, 'effectif de 14 en face : quatre remplaçants, la réserve attend derrière la petite flèche : %s' % r)
     o = await pg.evaluate(ORD)
-    verifier(o['v'].get(str(cg)) == {'k': 'cible', 'id': rid} and await pg.evaluate(FLECHES) == [] and await pg.locator('.tr-moi .tr-l.etq').count() == 0 and 'feuille de match' in await pg.locator('.tr-moi[data-id="%d"]' % cg).get_attribute('aria-label'), 'une cible en réserve : l\'ordre reste, sans flèche ni étiquette ; le libellé le dit')
+    verifier(o['v'].get(str(cg)) == {'k': 'cible', 'id': rid} and await pg.evaluate(FLECHES) == ['cible:%d>%d' % (cg, rid)] and await pg.locator('.tr-rbn.vise').count() == 1, 'une cible en réserve : la flèche va jusqu\'au bouton « leur réserve » (29/12)')
     await mode(pg, 'cible'); await pg.locator('.tr-moi[data-id="%d"]' % cg).click(); await pg.wait_for_timeout(200); await pg.locator('.tr-moi[data-id="%d"]' % cg).click(); await pg.wait_for_timeout(250); await mode(pg, 'cible')
-    verifier(not (await pg.evaluate(ORD))['o'], 'retoucher le joueur enlève aussi cet ordre sans flèche')
+    verifier(not (await pg.evaluate(ORD))['o'], 'retoucher le joueur enlève aussi cet ordre')
     # --- 14 joueurs des deux côtés
     await pg.evaluate("(()=>{const m=moiT();while(m.joueurs.filter(p=>!p.temp).length<14){const p=nouveauJoueur(S,'nain',0,{poste:['Cogneur','Coureur','Passeur','Pilier'][m.joueurs.length%4]});p.sal=salaire(p);m.joueurs.push(p)}choisirTitulaires(m);rangerReserve(m);rendre()})()"); await pg.wait_for_timeout(400)
     Q2 = await pg.evaluate(QUI); c14 = Q2['cog'][0]
@@ -611,4 +611,4 @@ async def main():
     print('\n%d vérifications réussies, %d en échec' % (n_ok, len(ko)))
     for k in ko: print(' -', k)
     sys.exit(1 if ko else 0)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

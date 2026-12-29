@@ -328,6 +328,9 @@ const freinHaut=x=>clamp((100-x)/CAP_K.tete,CAP_K.teteMin,1);
 const parAge=(L,a)=>(L.find(x=>(a||25)<=x[0])||L[L.length-1])[1];
 function margeTiree(p,opts){const t=wpick(CAP_K.tiers,x=>x[2]);return ri(t[0],t[1])+(p.trait==='vedette'?CAP_K.vedette:0)+(opts&&opts.jeune?CAP_K.jeune:0)+(_S&&_S.multi?CAP_K.ligue:0)} /* 19/12 (courbe de Juju) : en ligue, CAP_K.ligue de marge en plus (une ligue monte de ≈ 30 points en 5 saisons) */
 function poserPlafonds(p,mg){const ka=parAge(CAP_K.age,p.age);p.cap=p.cap||{};STATS.forEach(k=>{p.cap[k]=clamp(p[k]+Math.round(mg*ka*freinHaut(p[k]))+ri(-3,3),p[k],Math.max(p[k],capMax(p)))});p.capV2=1}
+/* 29/12 : un potentiel choisi en étoiles (joueur sur mesure du commissaire) : la marge la plus proche du milieu du palier, une note déjà au plafond ne bouge pas */
+function poserPotentiel(p,n){const E=CAP_K.etoiles,bas=n<2?0:E[n-2]+1,haut=n>4?E[3]+5:E[n-1],vise=Math.round((bas+haut)/2);p.cap=p.cap||{};
+  for(let x=0;x<=80;x++){STATS.forEach(k=>{p.cap[k]=clamp(p[k]+x,p[k],Math.max(p[k],capMax(p)))});if(marge(p)>=vise)break}p.capV2=1}
 /* un joueur normal ne dépasse jamais CAP_K.max de plafond (une note déjà plus haute n'est pas retouchée : elle ne monte plus) */
 function bornerJoueur(p){if(!p||!p.cap||horsEchelle(p))return;STATS.forEach(k=>{const m=Math.max(p[k]||0,CAP_K.max);if((p.cap[k]||0)>m)p.cap[k]=m})}
 /* les joueurs d'avant le 18/12 : plafonds relevés une fois (règle claire, notes inchangées) */
@@ -1472,7 +1475,7 @@ function teteLibre(p,pris){
 }
 function separerVisages(S){if(!S||!Array.isArray(S.teams))return 0;poserCamAmis(S);
   const par=visagesPar(S),J=Object.values(par),fixe=p=>!!(p.leg||p.ressuscite||p.mythe||p.krom||p.poste==='Magicien'||typeof p.tete!=='string'||p.tete.includes('/')&&!p.tete.startsWith('age/')&&p.race!=='chaos'&&p.race!=='rat');
-  const rang=x=>fixe(x.L[0])?0:x.humain?1:x.contrat?2:3;
+  const rang=x=>fixe(x.L[0])?0:x.humain?1:x.contrat?2:x.L[0].teteC?2.5:3; /* teteC : portrait choisi par le commissaire, avant les autres joueurs à recruter */
   J.sort((a,b)=>rang(a)-rang(b)||a.L[0].id-b.L[0].id);
   const pris={},tenues={},fait=new Set(),neufs=new Set(),propres=Object.values(VISAGE_SOEUR).concat(Object.keys(VISAGE_SOEUR));J.forEach(x=>{const t=teteBase(x.L[0].tete);if(typeof t==='string')tenues[t]=1});let n=0;
   J.forEach(x=>{const p=x.L[0],t=teteBase(p.tete);if(typeof t!=='string'||fait.has(x))return;if(!pris[t]||fixe(p)){pris[t]=1;return}
@@ -2399,26 +2402,29 @@ function simMatch(S,TA,TB,opts){_S=S;
   const marques=[];
   const starId=C.map(c=>{const t=c.terrain.filter(p=>!p.temp).sort((a,b)=>puissance(b)-puissance(a)||a.id-b.id)[0];return t?t.id:null}); /* 27/12 : le meilleur joueur de chaque équipe au coup d'envoi (note du match) */
   /* 29/12 (Juju) : LE RELAIS. La cible visée (ou marquée) n'est pas sur le terrain, au coup d'envoi ou en cours de match (réserve, banc, blessée, expulsée) :
-     la mission passe au plus fort des leurs AU MÊME POSTE. Si la cible choisie entre en jeu, on revient sur elle. Personne à ce poste : la mission attend. Aucun tirage.
-     On ne se rabat jamais sur La Jambe (le viser le renforce : il faut l'avoir voulu) ni sur Filou (qu'on ne peut pas viser). */
+     la mission passe au plus fort des leurs AU MÊME POSTE ; à défaut à celui qui l'a remplacé ; à défaut au plus fort de tous. Si la cible choisie entre en jeu, on revient sur elle.
+     Vaut aussi pour PROTÉGER (le protégé sorti : son garde du corps passe à un coéquipier, même règle). La Jambe n'est pas à part (Juju : « les gens veulent cibler La Jambe ») ;
+     seul Filou, qu'on ne peut pas viser, est sauté. Aucun tirage. */
   const posteDe=(o,id)=>{const p=o.terrain.concat(o.banc||[],o.T.joueurs).find(q=>q.id===id);return p?p.poste:null};
-  const relaisDe=(o,id,ok)=>{const po=posteDe(o,id);return po&&RELAIS_K.on?o.terrain.filter(q=>!q.temp&&q.poste===po&&q.id!==id&&ok(q)).sort((a,b)=>puissance(b)-puissance(a)||a.id-b.id)[0]||null:null};
+  const relaisDe=(o,id,ok)=>{const po=posteDe(o,id);if(!po||!RELAIS_K.on)return null;const L=o.terrain.filter(q=>!q.temp&&q.id!==id&&ok(q)).sort((a,b)=>puissance(b)-puissance(a)||a.id-b.id),meme=L.find(q=>q.poste===po);if(meme)return meme;
+    let r=id,n=0;while(o.rempl&&o.rempl[r]!=null&&n++<12){r=o.rempl[r];const q=L.find(z=>z.id===r);if(q)return q}
+    return L[0]||null};
   const visable=(o,q)=>!(o.tactique==='orchestre'&&o.sigN>=3&&q.poste==='Passeur'),marquable=(o,q)=>!(o.sigN>=3&&((o.tactique==='ballet'&&q.race==='elfe')||(o.tactique==='orchestre'&&q.poste==='Passeur')));
   const reports=[];
-  const relayer=m=>RELAIS_K.on&&C.forEach((c,i)=>{const o=C[1-i];Object.keys(c.ordres).forEach(id=>{const x=c.ordres[id];if(!x||x.de==null)return;
+  const relayer=m=>RELAIS_K.on&&C.forEach((c,i)=>{Object.keys(c.ordres).forEach(id=>{const x=c.ordres[id];if(!x||x.de==null)return;const k0=x.k0||(x.k0=x.k),g=k0==='garde',o=g?c:C[1-i];
     const t=o.terrain.find(q=>q.id===x.de);let but=t?t.id:null;
-    if(but==null&&!t){const act=x.id!=null&&x.id!==x.de&&o.terrain.find(q=>q.id===x.id),q=act||relaisDe(o,x.de,z=>visable(o,z)&&z.pv!=='maitre'&&z.pv!=='filou');but=q?q.id:null;
-      if(q&&!act){const p=c.terrain.find(z=>z.id===+id),w=o.terrain.concat(o.banc||[],[...o.joue],o.T.joueurs).find(z=>z.id===x.de);if(p&&w)reports.push({m,c:i,k:'cible',par:p.nom,de:w.nom,a:q.nom,parti:o.joue.has(w)})}}
-    x.id=but;x.k=but==null?'attente':'cible'})});
+    if(!t){const act=x.id!=null&&x.id!==x.de&&o.terrain.find(q=>q.id===x.id),q=act||relaisDe(o,x.de,g?z=>z.id!==+id:z=>visable(o,z)&&z.pv!=='filou');but=q?q.id:null;
+      if(q&&!act){const p=c.terrain.find(z=>z.id===+id),w=o.terrain.concat(o.banc||[],[...o.joue],o.T.joueurs).find(z=>z.id===x.de);if(p&&w)reports.push({m,c:i,k:k0,par:p.nom,de:w.nom,a:q.nom,parti:o.joue.has(w)})}}
+    x.id=but;x.k=but==null?'attente':k0})});
   /* ordres spéciaux : cibler un adversaire, ou protéger un coéquipier (garde du corps) */
   C.forEach((c,i)=>{const op=opts[i]||{},o=C[1-i];
     if(op.ordres)Object.entries(op.ordres).forEach(([id,x])=>{const p=c.terrain.find(q=>q.id===+id);if(!p||!x)return;
       if(x.k==='cible'&&posteDe(o,x.id)&&!o.terrain.some(q=>q.id===x.id&&!visable(o,q)))c.ordres[p.id]={k:'cible',id:x.id,de:x.id};/* 29/12 : absent du terrain, voir relayer() */
-      if(x.k==='garde'&&p.poste==='Cogneur'&&p.pv!=='quartier'&&c.terrain.some(q=>q.id===x.id&&q!==p))c.ordres[p.id]=x});
+      if(x.k==='garde'&&p.poste==='Cogneur'&&p.pv!=='quartier'&&x.id!==p.id&&posteDe(c,x.id))c.ordres[p.id]={k:'garde',id:x.id,de:x.id}});
     else if(!estH(c.T)||op.ordresAuto){/* l'ordinateur donne parfois des ordres à ses cogneurs */
       const star=o.terrain.filter(q=>!q.temp&&q.poste!=='Pilier').sort((a,b)=>puissance(b)-puissance(a))[0],maStar=c.terrain.filter(q=>!q.temp&&q.poste!=='Cogneur').sort((a,b)=>puissance(b)-puissance(a))[0];
       c.terrain.filter(p=>!p.temp&&(p.poste==='Cogneur'||(p.race==='elfenoir'&&(p.sp||0)>=20))).forEach(p=>{const r=R();
-        if(star&&r<.22)c.ordres[p.id]={k:'cible',id:star.id,de:star.id};else if(maStar&&p.poste==='Cogneur'&&p.pv!=='quartier'&&r<.36)c.ordres[p.id]={k:'garde',id:maStar.id}})}
+        if(star&&r<.22)c.ordres[p.id]={k:'cible',id:star.id,de:star.id};else if(maStar&&p.poste==='Cogneur'&&p.pv!=='quartier'&&r<.36)c.ordres[p.id]={k:'garde',id:maStar.id,de:maStar.id}})}
     if(c.contrats&&c.contrats.length){let k=0;c.terrain.filter(p=>!p.temp&&(p.poste==='Cogneur'||p.race==='elfenoir')).forEach(p=>{if(!c.ordres[p.id]||c.ordres[p.id].k!=='garde'){{const v=c.contrats[k%c.contrats.length];c.ordres[p.id]={k:'cible',id:v,de:v}}k++}})}
   });
   relayer(0);
@@ -2440,7 +2446,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     if(!t||t._intim)t=o.terrain.filter(q=>!q.temp&&!q._intim).sort((a,b)=>puissance(b)-puissance(a))[0];if(t){t._intim=DONS_K.intim;sig.push({m:0,c:i,k:'intimide',j:p.nom,v:t.nom})}})});
   C.forEach((c,i)=>{if(!aSpe(c,'pressCible'))return;const t=C[1-i].terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0];if(t){t._intim=(t._intim||1)*SPE_N.pressCible.star;c.speFx=c.speFx||{};c.speFx.pressCible=t.nom}}); /* 21/12 : Pressing ciblé (style) */
   /* LABO : le sorcier de passage (bonus à usage unique) foudroie le meilleur adversaire avant le coup d'envoi */
-  C.forEach((c,i)=>{if(c.bonus!=='sorcier')return;const o=C[1-i];const zap=(cc,p)=>{cc.terrain=cc.terrain.filter(x=>x!==p);if(cc.banc.length){const r=cc.banc.shift();if(r.poste===TQ)r._role=baseRole(pj(p));cc.terrain.push(r);cc.joue.add(r)}};
+  C.forEach((c,i)=>{if(c.bonus!=='sorcier')return;const o=C[1-i];const zap=(cc,p)=>{cc.terrain=cc.terrain.filter(x=>x!==p);if(cc.banc.length){const r=cc.banc.shift();(cc.rempl=cc.rempl||{})[p.id]=r.id;if(r.poste===TQ)r._role=baseRole(pj(p));cc.terrain.push(r);cc.joue.add(r)}};
     const t=o.terrain.filter(q=>!q.temp).sort((a,b)=>puissance(b)-puissance(a))[0],x=R();
     if(t&&x<.6){zap(o,t);pre.push({k:'sorcier',c:i,v:t.nom})}else if(x<.9||!c.terrain.length)pre.push({k:'sorcierRate',c:i,v:t?t.nom:''});else{const p=pick(c.terrain.filter(q=>!q.temp))||c.terrain[0];zap(c,p);pre.push({k:'sorcierRetour',c:i,v:p.nom})}});
   C.forEach((c,i)=>{
@@ -2480,8 +2486,8 @@ function simMatch(S,TA,TB,opts){_S=S;
   C.forEach((c,i)=>{if(penaltyPhase[i]<0&&c.tactique==='pacte'&&c.sigN>=2&&R()<.5){penaltyPhase[i]=ri(0,7);sig.push({m:0,c:i,k:'penaltyOffert'})}});
   const sc=()=>[C[0].score,C[1].score];
   const blitzPoss=(c,ph)=>c.tactique==='commando'&&c.sigN>=3&&c.blitzFin!=null&&ph<=c.blitzFin?.03:0;
-  const sortir=(c,p)=>{c.terrain=c.terrain.filter(x=>x!==p);c._sortRole=baseRole(pj(p));if(p.poste==='Pilier'&&!c.terrain.some(x=>x.poste==='Pilier'))c.effondre=true};
-  const remplacer=c=>{if(c.banc.length){const r=c.banc.shift();if(r.poste===TQ)r._role=c._sortRole||roleLibreTQ(r); /* 17/12 : il prend le rôle du sortant */c.terrain.push(r);c.joue.add(r);return r.nom}return null};
+  const sortir=(c,p)=>{c.terrain=c.terrain.filter(x=>x!==p);c._sortRole=baseRole(pj(p));c._sorti=p.id;if(p.poste==='Pilier'&&!c.terrain.some(x=>x.poste==='Pilier'))c.effondre=true};
+  const remplacer=c=>{if(c.banc.length){const r=c.banc.shift();if(c._sorti!=null)(c.rempl=c.rempl||{})[c._sorti]=r.id;if(r.poste===TQ)r._role=c._sortRole||roleLibreTQ(r); /* 17/12 : il prend le rôle du sortant */c.terrain.push(r);c.joue.add(r);return r.nom}return null};
   const rouge=(c,i,p,m,k,honte)=>{if(p.pv==='punk'&&!honte)c.punk=(c.punk||0)+1;c.st.expuls++;if(c.bras&&c.bras.p===p&&!c.bras.sorti){c.bras.sorti='rouge';sig.push({m,c:i,k:'capRouge',j:p.nom})} /* 21/12 : capitaine exclu */sortir(c,p);P(p).cr++;if(!p.temp){p.cr++;p.suspendu=1;p.frais2=true}ev.push({m,k,c:i,j:p.nom})};
   /* honte : un carton pris pour avoir raté La Jambe ne compte pas pour le Punk (on ne s'enflamme pas d'avoir frappé dans le vide) */
   const jaune=(c,i,p,m,honte)=>{
@@ -2775,8 +2781,8 @@ function simMatch(S,TA,TB,opts){_S=S;
         }
       }
     }
-    /* 29/12 (Juju) : la star marquée a quitté le terrain : son marqueur passe au plus fort du même poste ; celui qu'on voulait marquer entre en jeu : il revient sur lui.
-       Personne à ce poste : il reprend son jeu (15/12). */
+    /* 29/12 (Juju) : la star marquée a quitté le terrain : son marqueur passe au plus fort du même poste (sinon au remplaçant, sinon au plus fort) ; celui qu'on voulait marquer entre en jeu : il revient sur lui.
+       Plus personne à marquer : il reprend son jeu (15/12). */
     C.forEach((c,i)=>c.terrain.forEach(p=>{if(!p._mcible)return;const o=C[1-i],act=o.terrain.find(q=>q.id===p._mcible),voulu=p._mde!==p._mcible&&RELAIS_K.on?o.terrain.find(q=>q.id===p._mde&&marquable(o,q)):null;if(act&&!voulu)return;
       const av=[...o.joue,...o.terrain].find(q=>q.id===p._mcible),bm=marques.filter(x=>x.c===i&&x.id===p._mcible).pop();
       if(bm){bm.libre=m;const x=perf[bm.id]||{};bm.fin={b:x.b||0,pd:x.pd||0,occ:x.occ||0}}if(act)delete act._marque;
