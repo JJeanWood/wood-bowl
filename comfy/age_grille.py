@@ -33,3 +33,11 @@ while pile:
     vus.add(i);pile+=[v[0] for v in J[i]['inputs'].values() if isinstance(v,list)]
 J={i:J[i] for i in vus};json.dump(J,open('comfy/age/agA2.json','w'));json.dump(P,open('comfy/age/places.json','w'))
 print('A2',sum(d['class_type']=='KSampler' for d in J.values()),len(F))
+# lot A terminé sans planche : planches relues depuis le disque
+J=json.load(open('comfy/age/agA.json'));g={}
+for l in G['agA']:
+    S=[]
+    for i,_,f in lot(J):
+        if f.startswith('wb_'+l+'_'):g[i]={"class_type":"LoadImage","inputs":{"image":f+"_00001_.png [output]"}};S.append(([i,0],f))
+    grille(g,S,l,l+'G')
+json.dump(g,open('comfy/age/grA.json','w'));json.dump(P,open('comfy/age/places.json','w'))
