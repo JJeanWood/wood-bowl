@@ -1,0 +1,276 @@
+# cle | cheveux (couleur d'origine) | barbe | traits et expression | casque et maillot | fond   (29/12, vues à l'œil)
+humain0|dark brown hair|thin moustache|blue eyes, smirk|silver football helmet, blue jersey, silver shoulder pads|orange
+humain1|black hair||dark skin, clenched teeth, glare|dark green football helmet with face guard, dark green jersey|cream
+humain2|bright red spiky hair||green eyes, cocky grin|orange football helmet with face guard, dark red jersey, brown shoulder pads|bright yellow
+humain3|dark brown hair|stubble|eyepatch, scars, grin|black football helmet with black face guard, dark red jersey|turquoise
+humain4|long blond hair||blue eyes, shiny smile|white football helmet with red stripe, red and white jersey|dark blue
+humain5|black hair|big black handlebar moustache|bold smile|blue football helmet with white stripe, blue jersey|orange
+humain6|brown hair|stubble|bandage on nose, grim frown|dark green football helmet, green jersey|cream
+humain_fj0|messy cream blonde hair||teal eyes, bold grin|teal and white football helmet with face guard, teal jersey, white shoulder pads|blue
+humain_fj1|curly reddish brown hair||green eyes, freckles, happy smile|brown football helmet with face guard, brown jersey|teal
+humain_fj2|short dark blue hair||tan skin, brown eyes, smile|purple football helmet, purple jersey|bright yellow
+humain_fs0|wavy dark teal hair||freckles, brown eyes, parted lips|teal football helmet, teal jersey|bright yellow
+humain_fs1|messy dark teal hair||blue eyes, scar on cheek, serious|cream football helmet, blue jersey|light grey
+humain_fs2|long blonde braid||tan skin, cocky grin|red football helmet, red jersey|orange
+humain_fs3|short teal hair||freckles, big nose, stern|teal football helmet with face guard, teal jersey|bright red
+humain_fs4|black hair in two braids||dark brown skin, fierce glare|cream and black football helmet, blue jersey, cream shoulder pads|orange
+humain_fs5|long white hair||yellow eyes, scars, proud|yellow football helmet, yellow and white jersey|golden yellow
+humain_fs6|dark brown hair in two braids||brown skin, smile|purple football helmet with face guard, purple jersey|hot pink
+humain_fs7|black bob hair||green eyes, blowing pink bubble gum|dark green football helmet, black jersey|pink
+humain_fs8|dark red hair in two braids||clenched teeth, angry, blue eyes|yellow football helmet with face guard, yellow and green jersey|green
+humain_fv0|curly brown hair||freckles, warm smile|brown leather football helmet, blue jersey, brown shoulder pads|beige
+humain_fv1|long black braid||eyepatch, laughing, missing tooth|brown football helmet with feather, dark red jersey|turquoise
+humain_fv2|black hair in low bun||brown skin, thoughtful, serious|white and black football helmet, purple jersey|orange
+humain_fv3|big curly brown hair, no helmet||brown skin, round glasses, kind smile|yellow jersey, black shoulder pads|dark purple
+humain_fv4|short brown hair||bandage on nose, stern frown|blue football helmet, blue jersey|orange
+humain_j0|curly blond hair||blue eyes, bandage on nose, cocky smile|silver football helmet, blue jersey with orange trim|green
+humain_j1|messy brown hair||freckles, blue eyes, smile|white football helmet, white jersey with blue trim|orange
+humain_j2|black hair||smirk, brown eyes|black football helmet, black jersey with green trim|bright red
+humain_j3|big black afro hair||brown skin, bright smile|red football helmet, red and white jersey|blue
+humain_j4|long dark dreadlocks||dark skin, intense stare|dark green football helmet with face guard, green jersey|bright red
+humain_j5|messy reddish brown hair, no helmet|stubble|smug smile|red jersey with green trim|teal green
+humain_j6|brown hair||screaming, war cry, open mouth|teal football helmet with face guard, teal jersey|hot pink
+humain_s0|black hair|goatee and moustache|bandage, scar, angry|teal football helmet with feather, teal jersey|orange
+humain_s1|brown hair||blue eyes, cold stare|teal and black football helmet with face guard, teal jersey|sky blue
+humain_s10|black hair||bandage on nose, calm|pink football helmet with face guard, pink jersey|sky blue
+humain_s11|brown hair|moustache|black eye paint, stern|green football helmet with face guard, green jersey|bright yellow
+humain_s2|black hair|stubble|scowl, scar|teal football helmet, teal jersey|bright yellow
+humain_s3|black hair|stubble|black war paint tear, cocky grin|black football helmet, dark green jersey|orange
+humain_s4|long blond hair|blond beard|war cry, open mouth|dark blue horned football helmet, orange jersey|blue
+humain_s5|long dark teal hair|stubble|blue eyes, scar across nose, parted lips|teal football helmet, teal jersey|dark teal
+humain_s6|long black hair|big black moustache, stubble|laughing|yellow football helmet, yellow and green jersey|mustard yellow
+humain_s7|long dark brown hair||eyepatch, serious|dark green football helmet, teal jersey|orange
+humain_s8|dark blue hair|sideburns, light stubble|calm smile|orange football helmet, orange jersey with blue trim|bright yellow
+humain_s9|long black dreadlocks|goatee|dark skin, black eye paint, glare|pink football helmet with face guard, pink jersey|pink
+humain_v0|brown hair|huge long brown beard|big nose, chuckling|brown leather football helmet, blue jersey|beige
+humain_v1|brown hair|huge brown moustache and beard|monocle, grumpy|brown leather football helmet, green jersey|golden yellow
+humain_v2|brown swept back hair in ponytail, no helmet|short brown beard|eyepatch, clenched teeth grin|red jersey, black shoulder pads|turquoise
+humain_v3|dark brown hair|short brown beard|brown skin, big smile|brown football helmet, blue jersey, white fur collar|orange
+orque0|black hair||scar, thinking, hand on chin, smirk|red football helmet, red jersey|yellow
+orque1|bald||eyepatch, scarred face, wicked grin|black horned football helmet, yellow jersey, spiked black shoulder pads|cream
+orque2|bald||stern stare, bandage on nose|brown spiked football helmet with face guard, dark green jersey|orange
+orque3|black hair||white skull face paint|white and black football helmet, dark blue jersey, cream shoulder pads|cream
+orque4|black hair||confident grin|green football helmet with face guard, green jersey|pink
+orque5|bald||red war paint, angry grin|red horned football helmet with face guard, red jersey, spiked shoulder pads|cream
+orque6|red mohawk|red beard|red war paint over eye, grumpy|black football helmet, black jersey with chain|bright red
+orque_fj0|long black braid||blue eyes, blue war paint, serious|silver horned football helmet, blue jersey, silver shoulder pads|green
+orque_fj1|short messy dark blue hair, no helmet||freckles, cocky smile|black jersey, holding black football helmet|green
+orque_fj2|silver hair in two braids||green eyes, wide grin|yellow football helmet, yellow and blue jersey|blue
+orque_fj3|pink mohawk||screaming, open mouth, pink eyebrows|black football helmet, yellow jersey|blue
+orque_fs0|long black braid||scar on cheek, serious|dark blue football helmet, blue jersey|pink
+orque_fs1|long black hair with braid, bangs over eye||blood on cheek, calm|brown football helmet, teal jersey|orange
+orque_fs2|black hair in two braids||red eyes, scar, serious|black and white football helmet with face guard, blue jersey with orange trim|yellow
+orque_fs3|long black braid||brown eyes, blood on cheek|silver football helmet, teal jersey|orange
+orque_fs4|dark green messy hair||huge jaw, bared teeth, brutish|green dented football helmet, green shoulder pads|bright red
+orque_fs5|long white hair||black eyes, proud|purple football helmet, purple jersey|pink
+orque_fs6|long reddish brown hair, no helmet||black war paint, shouting|blue jersey with red trim|red and black
+orque_fs7|bright red hair in two braids||scars, frown|blue football helmet with face guard, blue jersey with green trim|light grey
+orque_fs8|long black hair, no helmet||scar on forehead, glare|yellow jersey, black shoulder pads|cream
+orque_fs9|long orange hair, no helmet||freckles, grin|teal jersey, blue shoulder pads|dark purple
+orque_fv0|long black braid||freckles, black tear paint, grin|brown football helmet, blue jersey, holding football|beige
+orque_fv1|long hair, half white half black, no helmet||scars, big smile|blue jersey, brown shoulder pads|yellow
+orque_fv2|long dark green dreadlocks||one white eye, pink eye, snarl, bone earring|black football helmet with face guard, red jersey|lime green
+orque_j0|black hair||friendly grin|silver football helmet, green jersey|purple
+orque_j1|orange mohawk||smirk|white football helmet, white and blue jersey|hot pink
+orque_j2|brown hair in ponytail, no helmet||scar on cheek, clenched teeth|brown jersey with white fur collar|orange yellow
+orque_j3|black hair||red face paint, grin|black spiked football helmet, dark blue jersey, chain necklace|green
+orque_j4|black mohawk||big grin|teal football helmet with face guard, teal jersey|cream
+orque_s0|bald||furious, bared teeth|black football helmet, dark blue jersey|bright red
+orque_s1|red mohawk||scars, snarl|black football helmet with face guard, black fur shoulder pads|yellow
+orque_s10|orange mohawk and ponytail|orange goatee|scars, smirk|dark green football helmet with face guard, purple jersey|purple
+orque_s11|white ponytail||black and white face paint, cold stare|teal football helmet with white pompom, teal jersey|orange yellow
+orque_s12|long reddish brown hair||blue war paint, snarl|brown football helmet with face guard, brown jersey|light grey
+orque_s2|bald||scar, frown|black and silver football helmet with face guard, teal jersey, brown shoulder pads|cream
+orque_s3|bald||angry stare|black football helmet with face guard, black shoulder pads|turquoise
+orque_s4|bald||black face paint, sneer|black horned spiked football helmet, dark blue jersey|orange
+orque_s5|bald||scar, cocky smirk|silver horned football helmet, blue jersey|orange
+orque_s6|orange ponytail||white face paint stripes, grin|black spiked horned football helmet, blue jersey|orange
+orque_s7|bald||grim smirk|black football helmet with huge horns, orange jersey, spiked shoulder pads|blue
+orque_s8|long purple hair|purple goatee|scars, sneer|teal football helmet, purple and teal jersey|yellow
+orque_s9|long red hair|red beard|freckles, snarl|brown and silver football helmet, brown jersey|blue
+orque_v0|black hair|short black beard|eyepatch, scowl|olive green football helmet, green jersey|orange
+orque_v1|long black hair in braid, no helmet|black beard|stern smirk|red jersey, black shoulder pads|dark teal
+orque_v2|brown hair|short brown beard|round glasses, clever smile|brown leather football helmet, yellow jersey|purple
+orque_v3|dark brown hair|dark goatee|scars, frown|black football helmet with face guard, green jersey|red and black
+orque_v4|brown hair|brown beard|red war paint, grumpy|green football helmet, dark red jersey|green
+elfe0|long blond ponytail||calm smirk|golden football helmet with face guard, white and gold jersey|teal
+elfe1|long silver hair|thin moustache|charming grin|silver football helmet, blue jersey|yellow
+elfe2|long brown braid||bright smile|green football helmet with leaf, green jersey|orange
+elfe3|spiky black hair||nose guard, big smile|white football helmet, light blue jersey|pink
+elfe4|red mohawk||big grin|golden football helmet with face guard, red jersey|turquoise
+elfe5|white hair|stubble|shadow over eyes, smirk|black football helmet, white and gold jersey, black collar|dark grey
+elfe_fj0|long straight blonde hair with bangs||green eyes, freckles, gentle smile|teal football helmet with face guard, teal jersey|light green
+elfe_fj1|long wavy white hair||blue eyes, freckles, playful smile|green and gold football helmet, green jersey|hot pink
+elfe_fj2|orange hair in two buns||freckles, smirk|green football helmet, green jersey|yellow
+elfe_fj3|bright red braid||green eyes, pouting|dark teal football helmet with face guard, teal jersey|orange
+elfe_fj4|long magenta hair, side shaved||green eyes, tongue out, ear piercings|dark teal football helmet, black jersey|green
+elfe_fs0|short mint green hair||green eyes, stern|cream and black football helmet, teal jersey|beige
+elfe_fs1|long wavy blonde hair||tan skin, blue eyes, parted lips|teal football helmet, teal jersey|hot pink
+elfe_fs10|long black ponytail, no helmet||green eyes, confident smirk|purple jersey, silver shoulder pads|yellow
+elfe_fs11|long dark purple braids, no helmet||dark skin, yellow eyes, war paint, serious|blue jersey, bronze shoulder pads|turquoise
+elfe_fs12|long wavy red hair, leaf crown, no helmet||green eyes, dreamy|green jersey, green shoulder pads, holding football|orange
+elfe_fs2|long white hair||eyes in helmet shadow, calm|black visor football helmet, black jersey|hot pink
+elfe_fs3|short mint green hair, side braid, no helmet||pink eyes, scars, earrings, grin|dark blue jersey|orange and black
+elfe_fs4|short orange hair||pink eyes, scars, serious|orange and black football helmet, green collar|cream
+elfe_fs5|curly black hair||shouting, dirt on cheek|teal football helmet, purple and teal jersey|light green
+elfe_fs6|long curly brown hair||green eyes, calm smile|blue football helmet with face guard, blue jersey|bright red
+elfe_fs7|short dark grey hair, no helmet||blue eyes, scar on nose, smirk|dark green jersey, holding football|yellow
+elfe_fs8|white hair in two braids||tan skin, blue eyes, calm|orange football helmet, orange jersey|pink
+elfe_fs9|short dark teal hair||blue eyes, smirk|black football helmet with feather, teal jersey|hot pink
+elfe_fv0|curly brown hair||blue eyes, grin|black football helmet, blue jersey, holding football|beige
+elfe_fv1|braided brown hair, no helmet||blue eyes, gentle smile|blue jersey|green
+elfe_fv2|curly black hair, no helmet||dark skin, golden earrings, smile|orange jersey, black shoulder pads|turquoise
+elfe_fv3|brown bob hair, no helmet||knowing smile|green jersey, brown shoulder pads|orange
+elfe_j0|short mint green hair||freckles, blue eyes, smile|dark blue football helmet, dark blue jersey|yellow
+elfe_j1|messy brown hair with leaf, no helmet||calm smile|green jersey with orange trim|orange
+elfe_j2|white hair||tan skin, yellow eyes, smirk|silver football helmet, red jersey|blue
+elfe_j3|long blond hair||blue eyes, confident smile|blue football helmet, blue jersey|orange
+elfe_j4|light brown hair||winking, big smile|yellow and blue football helmet, blue and yellow jersey|pink
+elfe_s0|mint green hair|stubble|blue eyes, worried frown|black and cream football helmet, blue jersey|cream
+elfe_s1|yellow green mohawk|stubble|sly grin|brown football helmet, olive jersey|dark brown
+elfe_s2|very long straight black hair, no helmet|thin moustache|red war paint over eye, arrogant|dark red jersey with bones|green
+elfe_s3|dark teal messy hair|stubble|crooked grin, scar|brown football helmet, green jersey|orange
+elfe_s4|bright red spiky hair, white headband, no helmet|stubble|bandage over eye, grin|brown jersey with red trim|blue
+elfe_s5|messy black hair||tan skin, green eyes, bared teeth|cream football helmet, green jersey|green
+elfe_s6|red mohawk||fierce stare|teal football helmet with face guard, teal jersey|yellow
+elfe_s7|long light brown hair||shouting|white football helmet, white jersey|hot pink
+elfe_s8|swept back orange hair, no helmet|stubble|stern, scar|blue jersey with yellow collar|yellow
+elfe_s9|short black hair||smirk|orange football helmet, orange jersey|turquoise
+elfe_v0|brown hair|long brown beard|jolly grin|brown leather football helmet, brown jersey|turquoise
+elfe_v1|short black hair, no helmet|short black goatee|stern, scar|blue and orange jersey|dark purple
+elfe_v2|long blond hair in two braids||green eyes, warm smile|green football helmet, green jersey|orange
+elfe_v3|long brown hair in braids, no helmet|brown beard|one white eye, snarl|green jersey|green
+elfenoir0|white mohawk||red eyes, smirk|black football helmet with face guard, dark pink jersey, spiked shoulder pads|pink
+elfenoir1|long white braid|white goatee|red eyes, big grin|black football helmet, black jersey with yellow trim|yellow
+elfenoir2|white mohawk||red eyes, evil grin|black football helmet with face guard, blue and red jersey|dark blue
+elfenoir3|white spiky hair||yellow eyes, black war paint, smile|purple football helmet, black jersey|orange
+elfenoir4|white hair|long white beard|red eyes, mean grin|black horned football helmet with face guard, teal jersey|turquoise
+elfenoir5|white mohawk||scar, sly smile|black football helmet with face guard, purple jersey|light grey
+elfenoir6|short black hair||red eyes, cold stare|red football helmet with star and face guard, black jersey|beige
+elfenoir_fj0|very long straight white hair||pink eyes, toothy smile|black football helmet with silver plate, black metal armor|turquoise
+elfenoir_fj1|long black hair||red eyes, grin, scar|red football helmet with face guard, red jersey|peach orange
+elfenoir_fj2|short cyan hair||red eyes, neck stitches, sweet smile|red football helmet, red jersey|pink
+elfenoir_fj3|long white ponytail||pink eyes, freckles, black lips, sly|purple football helmet with face guard, purple jersey|hot pink
+elfenoir_fs0|white hair in bun with bangs, no helmet||orange eyes, small smile|teal jersey, holding football|yellow
+elfenoir_fs1|very long white hair, no helmet||red eyes, scar on forehead, black lips, cold|teal jersey|red and black
+elfenoir_fs2|short curly white hair, no helmet||red eyes, golden earrings, wild laugh|teal jersey with yellow collar|hot pink
+elfenoir_fs3|long white braid||pink eyes, smirk|black football helmet, black armor, sword on back|purple
+elfenoir_fs4|long white braids||pink eyes, wicked smile|dark green visor football helmet, dark green armor|dark green
+elfenoir_fs5|long dark blue hair, no helmet||red eyes, nose ring, smile|brown jersey, blue shoulder pads|yellow
+elfenoir_fs6|long black hair||pink eyes|blue football helmet with blue face guard, blue jersey|orange
+elfenoir_fs7|long orange hair||red eyes, snarl|blue football helmet with face guard, blue jersey|dark grey
+elfenoir_fv0|white hair in top bun, no helmet||red eyes, sly smile|green jersey|orange
+elfenoir_fv1|long white hair with braids||red eyes, stern|purple football helmet, purple jersey|golden yellow
+elfenoir_fv2|white hair in bun||red eyes, playful grin|brown leather football helmet, teal jersey|beige
+elfenoir_fv3|short white hair, no helmet||eyepatch, smirk|red jersey, spiked brown shoulder pads|turquoise
+elfenoir_fv4|short white hair||red eyes, snarl|pink football helmet, pink jersey|orange
+elfenoir_j0|messy black hair||red eyes, glare|white and black football helmet with face guard, teal jersey|light grey
+elfenoir_j1|red mohawk||red eyebrows, smug smile|silver football helmet, teal jersey with red trim|yellow
+elfenoir_j2|black dreadlocks||red eyes, bandage on nose, clenched teeth|silver football helmet, red jersey|yellow
+elfenoir_j3|very long straight white hair||red eyes, calm smile|black football helmet, black shoulder pads, red collar|light grey
+elfenoir_s0|curly white hair||red eyes, scars, serious|dark brown football helmet, teal jersey|cream
+elfenoir_s1|messy white hair||cold stare|white and black football helmet with feather, teal jersey|cream
+elfenoir_s10|orange mohawk||eyepatch, grin|yellow football helmet, yellow jersey|orange
+elfenoir_s11|curly dark red hair||red eyes, black tears, screaming|blue football helmet, blue jersey|yellow
+elfenoir_s12|long black hair with thin braids, no helmet||pink eyes, haughty|pink jersey, pink shoulder pads|peach orange
+elfenoir_s2|wild white hair||green eyes, stern|teal and brown football helmet, teal jersey|orange
+elfenoir_s3|long black and pink hair|stubble|red eyes, grin|black football helmet, blue jersey|hot pink
+elfenoir_s4|spiky black hair||red eyes, black war paint, smirk|black football helmet, teal jersey|orange
+elfenoir_s5|black mohawk||red eyes, snarl|black football helmet with face guard, blue jersey with orange collar|green
+elfenoir_s6|red mohawk|stubble|red eyebrows, cocky grin|black football helmet with visor, black jersey|yellow
+elfenoir_s7|white topknot, no helmet|white goatee|one bleeding red eye, sinister smile|orange scarf, purple shoulder pads|orange
+elfenoir_s8|purple topknot|goatee|red eyes, menacing|black knight football helmet, black metal armor|bright red
+elfenoir_s9|swept back dark blue hair, no helmet|stubble|red eyes, seductive smirk|dark blue jersey with laces|orange
+elfenoir_v0|messy white hair|stubble|eyepatch with red star, sly|dark green football helmet, blue jersey|lime yellow
+elfenoir_v1|long white braid|white beard|red eyes, shouting|dark blue football helmet, blue jersey|green
+elfenoir_v2|long white hair, no helmet|white beard|red eyes, proud|purple jersey with yellow collar|yellow
+elfenoir_v3|long white hair|short white beard|red eyes, stern|dark red and black football helmet, dark red jersey|turquoise
+nain0|long red braid|big red beard|smirk|dark green football helmet, dark green jersey|teal
+nain1|black hair|braided black beard|furious|dark blue horned football helmet with face guard, blue jersey|orange
+nain2|brown hair|big brown beard|round goggles, grumpy|purple leather football helmet, purple jersey, blue shoulder pads|cream
+nain3|black hair|huge curly black beard and moustache|laughing|brown football helmet with face guard, yellow jersey|blue
+nain4|black hair|short black beard|eyepatch, smirk|black football helmet, dark red jersey, spiked shoulder pads|pink
+nain5|black hair|huge black beard with braid|angry|teal and black football helmet, brown jersey|yellow and black
+nain6|brown hair|huge brown beard|eyepatch, laughing|black horned football helmet, red jersey|blue
+nain_fj0|long red hair||freckles, round face, wide grin|dark blue football helmet, dark blue jersey|yellow
+nain_fj1|blonde hair in two braids||freckles, round face, pouting|white football helmet, green jersey|purple
+nain_fj2|orange hair in two braids||freckles, round face, smile|red football helmet, red jersey|lime green
+nain_fj3|dark blue hair in two braids||bandage on nose, round face, pouting|blue horned football helmet, blue jersey|yellow
+nain_fs0|long red hair with braid||scars, wild smile|black football helmet, teal jersey with yellow trim|orange
+nain_fs1|red braid||freckles, round face, cheeky grin|teal football helmet, teal jersey|teal
+nain_fs2|long bright red hair with braid||scar on arm, confident grin|silver football helmet, dark teal jersey, silver shoulder pads|dark grey
+nain_fs3|pink red hair in two braids||white bandage on face, big nose, smirk|pink football helmet, pink jersey|blue
+nain_fs4|orange hair in two braids||freckles, round face, big grin|blue horned football helmet, blue jersey|orange
+nain_fs5|white hair in two braids||dark skin, round face, scar, stern|black football helmet, black and purple jersey|red
+nain_fs6|light brown hair in two braids||big nose, worried snarl|yellow football helmet, yellow jersey|light green
+nain_fv0|long red braid||freckles, warm smile|brown football helmet with face guard, teal jersey|green
+nain_fv1|dark brown hair in bun, no helmet||brown skin, red cheek paint, proud|dark red jersey, brown shoulder pads|blue
+nain_fv2|brown hair in buns and braids, no helmet||shouting, furious|blue shoulder pads, blue jersey|cream
+nain_fv3|brown hair in two braids||gentle smile|silver football helmet, dark blue jersey|bright red
+nain_fv4|purple hair in two braids||bruise on cheek, big nose, frown|orange horned football helmet, orange and blue jersey|purple
+nain_j0|brown hair|bushy brown beard|big grin|black football helmet, blue jersey with orange trim|orange
+nain_j1|blond mohawk, no helmet|huge blond beard|smug grin|black jersey with yellow trim|green
+nain_j2|dark brown hair|huge curly brown beard|dark skin, smile|orange football helmet, white and orange jersey|turquoise
+nain_j3|orange hair|bushy orange beard|freckles, grumpy|green football helmet, green jersey|pink
+nain_j4|dark red hair|bushy red beard|bandage on nose, bright smile|red football helmet, red jersey|blue
+nain_s0|long dark brown hair|long dark brown beard|dark glare|white and black football helmet, white armor|dark grey
+nain_s1|brown hair|bushy brown beard|star face paint, snarl|black horned football helmet, red and white jersey, fur|bright red
+nain_s10|long brown braid|short brown beard|scared shouting, open mouth|red football helmet, orange jersey|yellow
+nain_s11|blond braid|big blond beard|blue eyes, noble|orange football helmet, blue jersey|orange
+nain_s12|brown hair in two braids|brown stubble beard|serious|green football helmet, green and yellow jersey|yellow
+nain_s2|dark grey hair|bushy black beard|sly snarl|teal horned football helmet, teal jersey|yellow
+nain_s3|bald with blond side hair, no helmet|huge blond beard|shouting|white jersey with blue trim|orange
+nain_s4|red hair|enormous red beard|furious, clenched teeth|brown horned football helmet, dark blue jersey|turquoise
+nain_s5|orange hair in braids|orange beard|eyepatch, grin|brown football helmet, purple jersey|green
+nain_s6|short black mohawk, no helmet|long black beard|angry|dark red jersey, dark blue shoulder pads|dark purple
+nain_s7|red hair|huge red beard and moustache|laughing|brown leather football helmet with goggles, orange jersey|teal blue
+nain_s8|brown hair|bushy brown beard|confused frown|teal football helmet, teal and yellow jersey|yellow
+nain_s9|long red braid|bushy red beard|shouting with joy|pink football helmet, pink and white jersey|orange
+nain_v0|long brown hair|short brown beard|big nose, wide smile|brown leather football helmet, dark green jersey|turquoise
+nain_v1|long brown hair in braid, no helmet|big brown beard|round glasses, wise|green jersey, brown shoulder pads|orange
+nain_v2|short brown hair, no helmet|big brown moustache and beard|smoking pipe, smug|dark red jersey, blue shoulder pads|purple
+nain_v3|brown hair|big brown beard|golden bead necklace, calm|golden orange football helmet, blue jersey|green
+nain_v4|long red braid|red beard|scars, stern|purple football helmet, purple jersey|golden yellow
+gobelin0|black hair||very long pointed nose, sly toothy grin|black and grey football helmet with face guard, orange jersey|purple
+gobelin1|black hair||crazy eyes, big nose, toothy grin|black football helmet, red scarf, red jersey|yellow
+gobelin2|brown hair||huge long nose, grin|brown football helmet with face guard, teal jersey|light grey
+gobelin3|black hair||chubby, big nose, tongue out|purple football helmet, dark pink jersey|orange
+gobelin4|black hair||big round goggles, long nose, grin|black football helmet, black jersey|hot pink
+gobelin5|black hair|stubble|red nose, grin, earring|blue football helmet, yellow jersey|red
+gobelin6|bald||huge mad eyes, wide open toothy laugh|black spiked football helmet with face guard, orange jersey|blue
+gobelin_fj0|pale teal hair||big nose, sweet smile|dark blue football helmet, blue jersey|green
+gobelin_fj1|long teal hair||freckles, wide happy grin|teal and white football helmet, purple jersey, silver shoulder pads|yellow
+gobelin_fj2|long white hair||yellow eyes, sneaky grin|teal football helmet, orange jersey, teal shoulder pads|hot pink
+gobelin_fj3|purple hair in twintails, orange goggles, no helmet||evil toothy grin|orange jersey, teal shoulder pads|dark purple
+gobelin_fs0|messy dark teal hair||red eyes, naughty grin|grey horned football helmet, blue jersey|beige
+gobelin_fs1|messy dark teal hair||blue eyes, scar, grin|silver football helmet, blue jersey|cream and black
+gobelin_fs2|long purple hair, no helmet||round glasses, crazy laugh|purple jersey|green
+gobelin_fs3|shaved grey hair, no helmet||green eyes, golden earrings, suspicious, crossed arms|red jersey|yellow
+gobelin_fs4|long blonde hair||huge ears, enormous toothy grin|green football helmet, green jersey|teal blue
+gobelin_fs5|long white hair||yellow eyes, huge grin|golden football helmet, yellow jersey|purple
+gobelin_fs6|long curly dark red hair, no helmet||golden earrings, laughing|teal jersey, holding orange football|orange
+gobelin_fs7|grey hair in two braids||blue eyes, toothy grin|purple football helmet, purple jersey|cream
+gobelin_fs8|long black hair||orange eyes, freckles, smile|white football helmet, white jersey|orange
+gobelin_fv0|curly brown hair||green eyes, laughing|brown leather football helmet, blue jersey|beige
+gobelin_fv1|long brown hair, no helmet||red eyes, knowing smile|blue jersey, brown shoulder pads|orange
+gobelin_fv2|long black hair||one eye closed, sneer|brown leather football helmet, green jersey|dark purple
+gobelin_fv3|long black hair with red headscarf, no helmet||golden earrings, golden tooth, smile|dark red jersey, brown shoulder pads|turquoise
+gobelin_j0|short teal hair||big round nose, happy smile|silver football helmet, blue jersey|green
+gobelin_j1|short black hair||big nose, thick eyebrows, wide grin|dark blue football helmet, dark blue jersey|mustard yellow
+gobelin_j2|messy black hair||big nose, sly grin|grey football helmet, blue jersey|pink
+gobelin_j3|short black hair||pointed nose, sly smile|black football helmet, blue jersey, necklace|green
+gobelin_j4|long dark grey ponytail||wicked grin|black football helmet, black jersey|sage green
+gobelin_s0|bald|goatee|scarred bare shoulder, frown|black football helmet with orange horns, black armor|blue
+gobelin_s1|short black hair|stubble|red nose, sullen|black football helmet, dark blue jersey|purple
+gobelin_s10|black hair in two braids||long nose, broad smug grin|golden football helmet, yellow jersey|yellow and black
+gobelin_s2|short black hair||scar across nose, big nose, sulking|grey football helmet, silver shoulder pads|orange
+gobelin_s3|long beige hair||scars, big nose, one eye half closed, grim|black football helmet, blue jersey|bright red
+gobelin_s4|short black hair||red eyes, bandage on nose, grin|black football helmet with small horns, blue jersey|orange
+gobelin_s5|short red hair||red eyebrows, laughing|black football helmet, red jersey|red
+gobelin_s6|bald||black mask over eyes, wide grin|grey spiked football helmet, blue and white jersey|orange
+gobelin_s7|long dark green hair||yellow eyes, huge ears, enormous grin|dark green football helmet, dark green jersey|orange
+gobelin_s8|black hair in braids||yellow eyes, big nose, disgusted frown|golden football helmet, yellow jersey|pink
+gobelin_s9|long black hair, no helmet||yellow eyes, toothy grin|blue jersey, holding football|orange
+gobelin_v0|curly brown hair||big red nose, jolly grin|brown leather football helmet, black jersey|beige
+gobelin_v1|short brown hair||blue eyes, clenched teeth, angry|blue football helmet, purple jersey, blue shoulder pads|pink
+gobelin_v2|brown hair in braids||long nose, screaming with rage, fist|brown football helmet, brown shoulder pads, pink trim|turquoise
