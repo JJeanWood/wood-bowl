@@ -6,7 +6,7 @@ ok=0;ko=0;liste=""
 LOGD=/tmp/wb_tests_$(basename "$PWD");mkdir -p "$LOGD" # 19/12 : un dossier de journaux par copie de travail (plusieurs suites peuvent tourner en même temps)
 run(){ local nom="$1";shift; local t0=$(date +%s); if "$@" > $LOGD/test_$nom.log 2>&1; then ok=$((ok+1)); echo "OK  $nom ($(( $(date +%s)-t0 )) s)"; else ko=$((ko+1)); liste="$liste $nom"; echo "ÉCHEC $nom ($(( $(date +%s)-t0 )) s) : voir $LOGD/test_$nom.log"; tail -5 $LOGD/test_$nom.log; fi }
 # tests de la MAJ inter saison 1-2 (un par nouveauté)
-MAJ="decoupage mouvements virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat gazette_sens jambe_gazette visages_jeunes pronostic"
+MAJ="decoupage mouvements virement pouvoir_secret verdict_plan gazette_textes vente espoirs cohesion necro chineur consignes mercato pilote tableau infra etape8 registre reprise pieces foire prono_secret maitrise en_pause automatismes variantes executants specialisations capitaine gazette_strat gazette_sens jambe_gazette visages_jeunes ages pronostic"
 for t in ligue serveur pourquoi tribune plans_visibles graphe troisquarts reserve cadres $MAJ; do run $t node multijoueur/test_$t.js; done
 run bascule node multijoueur/test_bascule.js "$F"
 run espoirs_rattrapage node multijoueur/test_espoirs_rattrapage.js "$F" # 22/12
@@ -22,6 +22,9 @@ run vente_ecran python3 multijoueur/test_vente_ecran.py # 23/12 : la vente se tr
 run echange_ecran python3 multijoueur/test_echange_ecran.py # 24/12 : un échange entre amis se propose, se voit chez l'autre et se conclut (intersaison et saison)
 run theme_impose python3 multijoueur/test_theme_impose.py # 24/12 : le commissaire impose une apparence (Noël) à toute la ligue, puis rend la main
 run reserve_blesse python3 multijoueur/test_reserve_blesse.py # 24/12 : un blessé descend en réserve et libère sa place sur le banc
+run ages_ecran python3 multijoueur/test_ages_ecran.py # 29/12 : l'équipe vieillit avec vous
+run entree_ligue python3 multijoueur/test_entree_ligue.py # 29/12 : toujours la même page en ouvrant la ligue
+run selection python3 multijoueur/test_selection.py # 29/12 : ce qu'on choisit reste choisi (doigt, serveur lent)
 run programme node multijoueur/test_programme.js # 25/12 : le programme de la semaine (un travail par poste) et le protégé
 run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette

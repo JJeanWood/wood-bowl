@@ -364,7 +364,7 @@ document.addEventListener('pointerdown',ev=>{const mode=flMode();if(!mode||!ev.t
   const v=ev.target.closest('.tr-terrain .tr-moi[data-id]');if(!v||ev.button>0)return;
   flDrag={mode,id:+v.dataset.id,el:v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,actif:false}});
 document.addEventListener('pointermove',ev=>{const d=flDrag;if(!d||ev.pointerId!==d.pid)return;
-  if(!d.actif){if(Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)<8)return;
+  if(!d.actif){if(Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)<SEUIL(ev))return;
     const p=trMesTit(moiT()).find(q=>q.id===d.id),non=p?flRefus(d.mode,p):'x';
     if(non){flDrag=null;if(p){tUI.note=null;flDire(non);tUI.src=null;dragFini=Date.now();rendre()}return}
     d.actif=true;const T=d.el.closest('.tr-terrain');T.classList.add('fl-tire');T.querySelectorAll('.fl-de').forEach(e=>e.classList.remove('fl-de'));d.el.classList.add('fl-de');document.body.classList.add('en-glisse');try{Son.jouer('prise');vibrer(10)}catch(e){}}
@@ -464,7 +464,7 @@ const atSurEcran=()=>!!S&&ateliersActifs()&&vue==='vestiaire'&&sous.vestiaire===
 const atCible=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.ateliers [data-k]'):null};
 document.addEventListener('pointerdown',ev=>{const v=ev.target.closest&&ev.target.closest('.ateliers .at-j[data-id]');if(!v||ev.button>0)return;atDrag={id:+v.dataset.id,el:v,x0:ev.clientX,y0:ev.clientY,pid:ev.pointerId,actif:false}});
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||ev.pointerId!==d.pid)return;const dx=ev.clientX-d.x0,dy=ev.clientY-d.y0;
-  if(!d.actif){if(Math.hypot(dx,dy)<8)return;d.actif=true;const r=d.el.getBoundingClientRect();d.r0=r;d.chez=d.el.closest('[data-k]');const g=d.el.cloneNode(true);g.classList.add('at-fantome');g.classList.remove('sel');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('souleve');document.body.classList.add('en-glisse');const A=document.querySelector('.ateliers');if(A)A.classList.add('glisse');try{Son.jouer('prise');vibrer(10)}catch(e){}}
+  if(!d.actif){if(Math.hypot(dx,dy)<SEUIL(ev))return;d.actif=true;const r=d.el.getBoundingClientRect();d.r0=r;d.chez=d.el.closest('[data-k]');const g=d.el.cloneNode(true);g.classList.add('at-fantome');g.classList.remove('sel');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('souleve');document.body.classList.add('en-glisse');const A=document.querySelector('.ateliers');if(A)A.classList.add('glisse');try{Son.jouer('prise');vibrer(10)}catch(e){}}
   ev.preventDefault();d.g.style.transform='translate('+(ev.clientX-d.r0.width/2)+'px,'+(ev.clientY-d.r0.height*.6)+'px) scale(1.12)';
   let c=atCible(ev.clientX,ev.clientY);if(c===d.chez||d.el.classList.contains('bloque'))c=null; /* 26/12 : aucun atelier ne s'allume pour un blessé */ document.querySelectorAll('.ateliers .aspire').forEach(e=>e.classList.remove('aspire'));if(c){c.classList.add('aspire');if(d.c!==c){d.c=c;try{vibrer(5)}catch(e){}}}else d.c=null},{passive:false});
 function atFinGlisse(ev){const d=atDrag;if(!d||ev.pointerId!==d.pid)return;atDrag=null;if(!d.actif)return;document.body.classList.remove('en-glisse');dragFini=Date.now();

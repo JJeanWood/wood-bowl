@@ -71,7 +71,7 @@ function charger(){
 const teteOk=(race,t)=>typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-cadre')}catch(e){document.documentElement.classList.add('dans-cadre')}
 const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1',rat:'rat/m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
-const img=(race,tete)=>'img/'+teteOk(race,tete)+'.jpg';
+const img=(race,tete)=>{const t=teteOk(race,tete);return window.AGE_IMG&&t.startsWith('age/')?window.AGE_IMG(t):'img/'+t+'.jpg'}; /* AGE_IMG : la copie du Labo (512 fichiers au plus) range les portraits des trois âges dans quatre paquets */
 const tableau=img; /* 28/12 : le Mur des légendes montre le portrait actuel (les anciens « portraits peints », img/tableau, montraient l'ancienne tête ou rien) */
 const moiT=()=>S.teams[0];
 const fr=x=>String(x).replace('.',',');

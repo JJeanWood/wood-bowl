@@ -114,6 +114,7 @@ function vieillir(S){
       p.age++;
       const a=p.age-(p.ami?3:0),rob=(p.h&&p.h.c)||57; /* LABO : les légendes des amis vieillissent plus lentement */
       if(a<=22){STATS.forEach(k=>{p.cap[k]=clamp(p.cap[k]+ri(0,2),p[k],Math.max(p[k],capMax(p)))});if(estH(T))bilanDe(T).croissances.push(p.nom)}
+      {const v=vieillirVisage(p);if(v&&estH(T)){const B=bilanDe(T);(B.visages=B.visages||[]).push(Object.assign({id:p.id,nom:p.nom,race:p.race,f:p.sexe==='f',age:p.age,saisons:p.saisons||0},v))}} /* 29/12 : le portrait prend de l'âge */
       if(a>=30&&S.loi!=='veterans'){
         const perte={};let tot=0;
         STATS.forEach(k=>{let n=ri(0,2)+(k==='v'?1:0)+(a>=32?ri(1,2):0)+(a>=34?ri(1,2):0);

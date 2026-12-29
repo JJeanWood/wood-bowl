@@ -151,6 +151,9 @@ const ctxVolet=d=>{const r=d.closest('#app>*');if(!r)return'?';if(r.classList.co
 const baseVolet=d=>{const s=d.querySelector(':scope>summary');if(!s)return null;if(d.dataset&&d.dataset.et)return ctxVolet(d)+'|inter-et|'+d.dataset.et; /* 22/12 (Juju) : une étape de l'intersaison garde sa clé quand elle n'est plus « à faire » (avant, le volet de la draft des espoirs se refermait au premier vœu) */const t=(s.querySelector('b,.t,.nv-titre,span')||s).textContent.replace(/[0-9]+/g,'').replace(/\s+/g,' ').trim().slice(0,40);return ctxVolet(d)+'|'+(d.className||'')+'|'+t};
 function clesVolets(){const n={},M=new Map();document.querySelectorAll('#app details').forEach(d=>{const b=baseVolet(d);if(!b)return;n[b]=(n[b]||0)+1;M.set(d,b+'#'+n[b])});return M}
 document.addEventListener('click',e=>{const sm=e.target&&e.target.closest&&e.target.closest('summary');if(sm&&sm.parentElement&&sm.parentElement.tagName==='DETAILS')sm.parentElement._user=1},true);
+/* 29/12 : le navigateur annonce l'ouverture d'un volet un instant APRÈS le toucher ; un rafraîchissement tombé entre les deux le remettait comme avant. On note le choix dès le toucher. */
+{let vise=null;document.addEventListener('click',e=>{vise=null;const t=e.target,sm=t&&t.closest&&t.closest('summary'),d=sm&&sm.parentElement;if(!d||d.tagName!=='DETAILS'||t.closest('button,a,input,select,textarea,label'))return;const k=clesVolets().get(d);if(k)vise={k,o:!d.open}},true);
+window.addEventListener('click',e=>{const x=vise;vise=null;if(x&&!e.defaultPrevented)VOLETS.set(x.k,x.o)})}
 /* 22/12 (Juju) : un geste DANS une étape ouverte de l'intersaison la garde ouverte (même ouverte d'office, sans toucher son titre) */
 document.addEventListener('click',e=>{const d=e.target&&e.target.closest&&e.target.closest('details.inter-et[open]');if(!d||e.target.closest('summary'))return;const k=clesVolets().get(d);if(k)VOLETS.set(k,true)},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS'||!d._user)return;d._user=0;const k=clesVolets().get(d);if(k)VOLETS.set(k,d.open)},true);
@@ -160,9 +163,14 @@ const estSaisie=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&/^(text|num
 document.addEventListener('input',e=>{const t=e.target;if(!estSaisie(t)||!t.closest('#app'))return;const k=cleSaisie(t);if(k)SAISIES.set(k,{v:t.value,base:t.defaultValue})},true);
 /* un bouton d'action vide les saisies de son bloc (la lettre envoyée, le nom validé ne reviennent pas) */
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-act],[data-l]');if(!b||!SAISIES.size)return;const z=b.closest('details,section,.fiche,.panneau,.lg-carte')||b.parentElement;if(!z)return;z.querySelectorAll('input,textarea').forEach(i=>{const k=cleSaisie(i);if(k)SAISIES.delete(k)})},true);
-const POINTE={bas:0,attente:false};
-document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)POINTE.bas=Date.now()},true);
-{const leve=()=>{POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};document.addEventListener('pointerup',leve,true);document.addEventListener('pointercancel',leve,true)}
+/* 29/12 (Juju : « des icônes se désélectionnent quand on les sélectionne ») : sur un téléphone, le « clic » arrive un court instant APRÈS que le doigt s'est levé.
+   Un écran redessiné entre les deux remplaçait le bouton : le toucher tombait dans le vide. On attend donc le clic (ou 120 ms s'il n'y en a pas) ; après un vrai glissement, il n'y en a jamais. */
+const POINTE={bas:0,attente:false,x:0,y:0,t:null};
+document.addEventListener('pointerdown',e=>{if(e.isPrimary!==false){clearTimeout(POINTE.t);POINTE.bas=Date.now();POINTE.x=e.clientX;POINTE.y=e.clientY}},true);
+{const libre=()=>{clearTimeout(POINTE.t);POINTE.bas=0;if(POINTE.attente){POINTE.attente=false;setTimeout(()=>{if(!POINTE.bas)rendre()},0)}};
+document.addEventListener('pointerup',e=>{if(e.isPrimary===false)return;clearTimeout(POINTE.t);if(e.pointerType==='mouse'||Math.hypot(e.clientX-POINTE.x,e.clientY-POINTE.y)>=16)libre();else if(POINTE.bas){POINTE.bas=Date.now();POINTE.t=setTimeout(libre,120)}},true);
+document.addEventListener('pointercancel',libre,true);
+document.addEventListener('click',libre,true)}
 function rendre(){
   if(POINTE.bas&&Date.now()-POINTE.bas<1500){POINTE.attente=true;return} /* le doigt est posé : on redessine dès qu'il se lève */
   POINTE.attente=false;
