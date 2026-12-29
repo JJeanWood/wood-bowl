@@ -63,7 +63,7 @@ def teindre(a,k):
     hsv=cv2.cvtColor(a,cv2.COLOR_BGR2HSV);m=((hsv[...,1]<75)&(hsv[...,2]>95)).astype(np.uint8)
     b=np.zeros_like(m);n,l,st,ce=cv2.connectedComponentsWithStats(m)
     for i in range(1,n):
-        if st[i,4]>900:b[l==i]=1
+        if st[i,4]>900 and i not in(l[12,12],l[12,-12],l[a.shape[0]//3,6],l[a.shape[0]//3,-6]):b[l==i]=1
     b=cv2.dilate(b,np.ones((3,3),np.uint8));w=cv2.GaussianBlur(b.astype(np.float32),(0,0),1.5)[...,None];g=cv2.cvtColor(a,cv2.COLOR_BGR2GRAY).astype(np.float32)[...,None]/225
     return np.clip(a*(1-w)+np.array(c,np.float32)*np.clip(g,0,1.1)*w,0,255).astype(np.uint8)
 def lire(k):
