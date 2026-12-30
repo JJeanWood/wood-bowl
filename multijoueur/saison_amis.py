@@ -366,6 +366,9 @@ class Ami:
             except Exception as x: await s.defaut('bouton « prêt » hors d\'atteinte', repr(x)[-500:]); return
             await s.calme(); await s.fenetres(); compter('validations')
         elif not await s.js("document.body.innerText.includes('Validé')"): await s.defaut('pas de bouton pour valider', await s.js("[S.phase,LG.L.etape,LG.L.phase].join()"))
+    async def calmement(s, f):
+        try: await f()
+        except Exception as x: await s.defaut('le robot a calé : %s' % f.__name__, repr(x)[:500])
     async def ronde(s, e):
         s.quand = 'S%s J%s %s' % (e['saison'], e['jour'], e['etape'] or e['phase'])
         async with FILE: await s.ronde_(e)
@@ -392,6 +395,8 @@ async def main():
         b = await p.chromium.launch(); SRV = await b.new_page(); fautes = []; SRV.on('pageerror', lambda e: fautes.append(str(e)[:400])); await SRV.add_init_script(HORLOGE + C.init_ligue()); await SRV.goto('http://127.0.0.1:%d/index.html' % port)
         i = await SRV.evaluate(CHARGER, open(FICHIER, encoding='utf-8').read()); LID = i['id']; print('ligue chargée', i, flush=True); off = i['off']
         H = await SRV.evaluate("(id)=>__B.etats[id].etat.teams.filter(T=>T.humain).map(T=>[T.id,T.nom])", LID); A = [Ami(k, c, n) for k, (c, n) in enumerate(H)]
+        for _ in range(int(os.environ.get('SAUT', '0'))):  # avancer d'abord sans les amis (pilote automatique), pour aller droit à la fin de la saison
+            off = (await SRV.evaluate("async(id)=>{const ec=__B.etats[id].etat.srv.echeance;window.__off+=ec-Date.now()+1000;window.__now=Date.now();const r=await __Jeu.tick(__db,window.__now);return[window.__off]}", LID))[0]
         for a in A: a.quand = 'ouverture'; await a.ouvrir(b, port, off)
         await A[0].pg.screenshot(path=os.path.join(SORTIE, 'ouverture.png'))
         sain = lambda: SRV.evaluate(SAIN, LID); tours = 0; joues = 0; fin = 0
@@ -421,8 +426,8 @@ async def main():
                 # l'équipe alignée = celle de l'écran au moment de valider
                 for a in A:
                     D = await SRV.evaluate("([id,c])=>{const T=__B.etats[id].etat.teams[c],G=__B.gazettes.filter(g=>g.ligue_id===id&&g.club_index===c).pop();const J=T.joueurs;return{dep:T.dernier&&T.dernier.map?T.dernier.map(p=>p&&p.id||p):null,hist:T.histT||null}}", [LID, a.club]); a.dep = D
-            for a in A: a.geste = 'revenir après l\'étape'; await a.js("async()=>{LG.touche=0;LG.signature='';await ligueRecharger(false)}"); await a.pg.wait_for_timeout(200); await a.spectacle()
-            if e2['v'] != e['v']: await asyncio.gather(*[a.gazette() for a in A])
+            for a in A: a.geste = 'revenir après l\'étape'; await a.js("async()=>{LG.touche=0;LG.signature='';await ligueRecharger(false)}"); await a.pg.wait_for_timeout(200); await a.calmement(a.spectacle)
+            if e2['v'] != e['v']: await asyncio.gather(*[a.calmement(a.gazette) for a in A])
             # de temps en temps on ferme l'appli et on la rouvre
             if tours % 4 == 3:
                 a = rnd.choice(A); await a.ctx.close(); a.geste = 'fermer et rouvrir l\'appli'; await a.ouvrir(b, port, off); compter('appli fermée puis rouverte')

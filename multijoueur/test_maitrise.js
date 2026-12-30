@@ -46,6 +46,10 @@ if(L){const S=JSON.parse(JSON.stringify(L));delete S.maitV2;const V0=ev('vuePour
   ok(ev('migrerMaitrise')(S)===true&&S.maitV2===1,'migration faite une fois');const avant=JSON.stringify(S.teams.map(T=>T.strat));ok(ev('migrerMaitrise')(S)===false&&JSON.stringify(S.teams.map(T=>T.strat))===avant,'pas deux fois');
   const tout=S.teams.flatMap(T=>Object.keys(T.strat.xp).map(k=>maitPct(T,k)));ok(Math.max(...tout)<=60,'plafonnée à 60 au départ (max '+Math.max(...tout)+')');
   const gui=S.teams.find(T=>/Guiboles/.test(T.nom));ok(gui&&maitPct(gui,'lecture')===60,'les Guiboles : Lecture du jeu à 60 (jouée 14 fois sur 16)');
+  /* 30/12 : l'expérience de la saison 1 rendue à tous, sans plafond, une seule fois, jamais moins qu'avant */
+  ev('migrerVariantes')(S);ev('migrerNeutre')(S);const xp0=S.teams.map(T=>Object.assign({},T.strat.xp));ok(ev('migrerXpPlan')(S)===true&&S.expRendue===1&&S.maitDepuis===null,'expérience rendue une fois');
+  ok(S.teams.every((T,i)=>Object.keys(xp0[i]).every(k=>T.strat.xp[k]>=xp0[i][k])),'aucun club ne perd rien');ok(maitPct(gui,'lecture')>=78,'les Guiboles : Lecture du jeu à '+maitPct(gui,'lecture'));
+  const x1=JSON.stringify(S.teams.map(T=>T.strat));ok(ev('migrerXpPlan')(S)===false&&JSON.stringify(S.teams.map(T=>T.strat))===x1,'pas deux fois');
   ok(JSON.stringify(V0.teams[0].strat.xp)===JSON.stringify(S.teams[0].strat.xp),'la vue d\'une ligue pas encore migrée montre déjà la même maîtrise');
   /* confidentialité */
   const V=ev('vuePour')(S,0);ok(V.teams.every(T=>T.id===0||!T.strat),'vuePour : la maîtrise des autres clubs ne sort pas du serveur');

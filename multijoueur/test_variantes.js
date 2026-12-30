@@ -40,7 +40,7 @@ const FV=ev('FAMILLE_V'),V=Object.keys(FV).filter(k=>SCH[k]);ok(V.length===22,'2
 let L=null;try{L=JSON.parse(fs.readFileSync(LIGUE,'utf8')).etat}catch(e){log('  (fichier de la vraie ligue absent)')}
 if(L){const S=ev('migrer')(JSON.parse(JSON.stringify(L)));ok(S.varV1===1&&S.neutreV1===1,'migration faite');const lib=[];
   S.teams.forEach(T=>{const j=new Set((L.hist||[]).filter(h=>h.d===T.id||h.e===T.id).map(h=>h.o[h.d===T.id?0:1].t).filter(t=>FV[t]&&SCH[t]));j.forEach(t=>{ok(ouv(T,t),T.court+' garde '+t);lib.push(T.court+' : '+t)})});
-  ok(S.teams.every(T=>Object.keys((T.strat||{}).xp||{}).every(k=>maitPct(T,k)<=60)),'maîtrises plafonnées à 60');
+  ok(S.teams.every(T=>Object.keys((T.strat||{}).xp||{}).every(k=>maitPct(T,k)<=100))&&S.expRendue===1,'30/12 : plus de plafond à 60, expérience rendue');
   {const by=x=>S.teams.find(T=>(T.court||T.nom).includes(x));[['Guiboles','lecture'],['Chaos Gringos','chaos'],['Tataneurs','lecture']].forEach(([n,k])=>{const T=by(n);ok(T&&ouv(T,k),n+' garde '+k)});
     log('  Famille neutre (maîtrise de l\'Équilibré) : '+S.teams.map(T=>T.court+' '+maitPct(T,'equilibre')).join(' · '))}
   log('  Variantes gardées de la saison 1 : '+lib.join(' · '));
