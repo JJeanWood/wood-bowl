@@ -527,12 +527,8 @@ const entrCle=()=>'wb-entr-memo:'+(S&&S.enLigue&&typeof LG!=='undefined'?LG.id:p
 function entrMemoriser(moi){const o={};moi.joueurs.forEach(p=>{if(!p.mort&&!p.temp)o[p.id]=p.entr||'repos'});try{localStorage.setItem(entrCle(),JSON.stringify(o))}catch(e){}}
 function entrMemo(){try{return JSON.parse(localStorage.getItem(entrCle())||'null')}catch(e){return null}}
 /* la dernière séance : qui a gagné quoi */
-function entrBilan(moi){const L=moi.joueurs.filter(p=>!p.mort&&!p.temp&&p.gain&&p.gain.n>0).sort((a,b)=>b.gain.n-a.gain.n);if(!L.length)return entrSaison(moi);
-  return'<p class="el-r"><b>Dernière séance</b> '+L.map(p=>'<span>'+trPrenom(p)+' <i class="q-'+p.gain.k+'">+'+p.gain.n+' '+({f:'force',v:'vitesse',t:'adresse',sp:'spé'})[p.gain.k]+'</i></span>').join(' ')+'</p>'+entrSaison(moi)}
-/* 30/12 (Juju : « monter la progression de chaque joueur sur la saison ») : replié, une ligne par joueur, du plus gros progrès au plus petit */
-const signe=x=>(x>0?'+':'−')+Math.abs(x);
-function entrSaison(moi){const L=moi.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret).map(p=>({p,d:progresSaison(S,p)})).filter(x=>x.d&&x.d.L.length).sort((a,b)=>b.d.n-a.d.n||b.d.L.reduce((s,x)=>s+x[2],0)-a.d.L.reduce((s,x)=>s+x[2],0));if(!L.length)return'';
-  return'<details class="el-s"><summary><b>Progression depuis le début de la saison</b></summary>'+L.map(({p,d})=>'<p><button class="lien" data-act="fiche" data-id="'+p.id+'">'+trPrenom(p)+'</button><span class="el-sn">'+d.n0+' → <b>'+(d.n0+d.n)+'</b></span><span>'+d.L.map(([k,l,x])=>'<i class="q-'+k+'">'+signe(x)+' '+(k==='sp'?'spé':l)+'</i>').join(' ')+'</span></p>').join('')+'<small>Le premier nombre est la note au poste au début de la saison, ou à son arrivée au club.</small></details>'}
+function entrBilan(moi){const L=moi.joueurs.filter(p=>!p.mort&&!p.temp&&p.gain&&p.gain.n>0).sort((a,b)=>b.gain.n-a.gain.n);if(!L.length)return'';
+  return'<p class="el-r"><b>Dernière séance</b> '+L.map(p=>'<span>'+trPrenom(p)+' <i class="q-'+p.gain.k+'">+'+p.gain.n+' '+({f:'force',v:'vitesse',t:'adresse',sp:'spé'})[p.gain.k]+'</i></span>').join(' ')+'</p>'}
 function ongletLignes(m){const moi=moiT(),g=G(S,moi),L=atListe(moi);if(atSel!=null&&!L.some(p=>p.id===atSel))atSel=null;
   const pr=m==='repos'?null:atProtege(moi,g,m),ou={};L.forEach(p=>{ou[p.id]=atPlace(moi,g,m,p)});const ps=atSel!=null?L.find(p=>p.id===atSel):null,psOu=ps?ou[ps.id]:null,ici=ps?atIci(moi,ps):{};
   const lieu=([k,nom,quoi])=>{const P=L.filter(p=>ou[p.id]===k||(ou[p.id]==='prot'&&pr&&pr.k===k)),cib=ps&&!atBloque(ps)&&psOu!==k;

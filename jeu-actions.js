@@ -211,8 +211,7 @@ function action0(b,ev){
     case'pageG':tournerPage(Number(v));break;
     case'partageUne':{const g=S.gazettes[numero<0||numero>=S.gazettes.length?S.gazettes.length-1:numero];if(g&&g.article)partagerUne(g);break}
     case'lancer':demander('Lancer la saison '+(S.saison+1)+' ?','Les échanges se ferment et les nouveaux contrats prennent effet.'+(S.sponsor?'':' <b>Vous n\'avez pas choisi de sponsor</b> : vous jouerez la saison sans.'),'Lancer la saison',()=>{nouvelleSaison(S);vue='vestiaire';Son.jouer('fanfare')});break;
-    case'cmp':cmpOuv=cmpOuv===fiche?null:fiche;break; /* 30/12 */
-    case'fiche':fiche=id;cmpOuv=null;Son.jouer('carte');break;
+    case'fiche':fiche=id;Son.jouer('carte');break;
     case'club':clubVu=id;fiche=null;Son.jouer('carte');break;
     case'fermer':if(legVue){legVue=null;break}if(pretVu){pretVu=false;break}if(offre)offre=null;else if(fiche!==null)fiche=null;else if(tiroir)tiroir=false;else clubVu=null;break;
     case'tiroir':tiroir=true;break;
@@ -447,7 +446,6 @@ document.addEventListener('click',ev=>{
 document.addEventListener('change',ev=>{
   const b=ev.target;
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
-  if(b.dataset.act==='cmpQui'&&S){cmpAvec=Number(b.value);Son.toucher();rendre();return} /* 30/12 */
   if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
   if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else donnerMission(S.choix,id,b.value[0]==='c'?'cible':'garde',Number(b.value.slice(2)));Son.toucher();Son.jouer('bascule');sauver();rendre();return}

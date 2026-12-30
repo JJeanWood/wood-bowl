@@ -1849,11 +1849,8 @@ function emprunterJoueur(S,id,M){
   return null;
 }
 function preparerJournee(S){const r=avecGraine(S,'preparerJournee',()=>preparerJournee0(S));try{murmureCasque(S)}catch(e){}return r} /* 19/12 : le crâne murmure (sans hasard) */
-/* 30/12 (Juju) : la progression sur la saison : les notes de départ de chacun (au début de la saison, ou à son arrivée), pour montrer le chemin parcouru */
-function noterDepart(S){humains(S).forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.pret||(p.dS&&p.dS.s===S.saison&&p.dS.c===T.id))return;p.dS={s:S.saison,c:T.id,j:S.jour||0,f:p.f,v:p.v,t:p.t,sp:p.sp||0,n:notePoste(p)}}))}
-function progresSaison(S,p){const d=p&&p.dS;if(!d||d.s!==S.saison)return null;const o={j:d.j,n0:d.n,n:notePoste(p)-d.n,L:[]};[['f','force'],['v','vitesse'],['t','adresse'],['sp','spécialité']].forEach(([k,l])=>{const x=(p[k]||0)-(d[k]||0);if(x)o.L.push([k,l,x])});return o}
 function preparerJournee0(S){
-  const H=humains(S);if(S.phase==='saison'&&!S.fini)noterDepart(S);
+  const H=humains(S);
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
   if(S.fini||S.phase!=='saison')return;
   /* 27/12 : avant une journée de coupe, rien de ce qui arrive « chaque journée » (événements, vestiaire, président, renforts) : cela attend la journée de championnat */

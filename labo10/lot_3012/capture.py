@@ -11,8 +11,6 @@ async def main():
         b = await p.chromium.launch()
         pg, err = await C.ouvrir_page(b, port); await pg.wait_for_function("window.WB_PRET"); await pg.evaluate("localStorage.setItem('wb-tout','1')"); await pg.evaluate(C.SOLO); await pg.evaluate(PROPRE)
         async def cap(n, full=False): await pg.wait_for_timeout(350); print(n, await pg.evaluate("document.documentElement.scrollHeight"), err); await pg.screenshot(path=D + '/' + n + '.png', full_page=full)
-        await pg.evaluate("S.teams[0].joueurs.slice(0,6).forEach((p,i)=>{p.dS={s:S.saison,c:0,j:0,f:p.f-i,v:p.v-2,t:p.t,sp:p.sp-(i%3),n:notePoste(p)-1}});sous.vestiaire='entr';rendre();document.querySelector('.el-s').open=true"); await cap('progression', True)
-        await pg.evaluate("sous.vestiaire='equipe';fiche=S.teams[0].joueurs[0].id;rendre()"); await pg.locator('[data-act="cmp"]').click(); await pg.locator('.cmpj').scroll_into_view_if_needed(); await pg.evaluate("document.querySelector('.cmpj').scrollIntoView()"); await cap('comparer')
         await pg.evaluate("fiche=null;vue='ligue';rendre();window.scrollTo(0,0)"); await cap('classement', True)
         await pg.evaluate("vue='club';sous.club='club';rendre()"); await pg.evaluate("document.querySelectorAll('.hp').forEach(e=>{let d=e.closest('details');d.open=true;e.querySelector('details').open=true;d.scrollIntoView()})"); await cap('plans')
         for nous in (True, False):

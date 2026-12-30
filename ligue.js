@@ -654,7 +654,7 @@ function vuePour(S,id){
     T.joueurs.forEach(cacher);
     if(T.humain&&T.id!==id){
       delete T.gest;delete T.infra;delete T.infraTot; /* 18/12 : les comptes du stade restent privés */if(!(V.reglages&&V.reglages.caissesVisibles))delete T.or;
-      T.joueurs.forEach(p=>{delete p.entr;delete p.protege;delete p.titulaire;delete p.auBanc;delete p.gain;delete p.dS});
+      T.joueurs.forEach(p=>{delete p.entr;delete p.protege;delete p.titulaire;delete p.auBanc;delete p.gain});
     }
     if(T.id!==id){T.joueurs.forEach(p=>{delete p.pm}) /* 21/12 (E) : ce qu'un joueur d'un autre club connaît des plans reste secret */
     }
