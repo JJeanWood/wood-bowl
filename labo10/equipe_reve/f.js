@@ -1,0 +1,16 @@
+const d=require('./d.js'),ev=d.ev,log=d.log,W=process.argv[2];
+const T4={Cogneur:['nain','orque','humain','gobelin'],Coureur:['elfe'],Passeur:['humain','elfe']};
+if(W==='1'){const ids=Object.keys(ev('TACTIQUES'));const V=(ev('SCHEMA_IDS')||[]).slice();
+ for(const [c,r] of [[[4,1,1,0],{Cogneur:['nain','orque','humain','gobelin'],Coureur:['orque'],Passeur:['elfe']}],[[2,2,2,0],{Cogneur:['orque','nain'],Coureur:['elfe','humain'],Passeur:['gobelin','elfe']}],[[6,0,0,0],{Cogneur:['nain','orque','humain','gobelin','elfe','elfenoir']}]]){
+  const L=ids.map(k=>{let z;try{z=d.mesure(c,k,1600,3e6,r)}catch(e){return[k,-1,0,0]}return[k,z.v,z.bp,z.bc]}).sort((a,b)=>b[1]-a[1]);log(c.join(''),L.slice(0,14).map(z=>z[0]+' '+z[1].toFixed(1)).join(' · '));
+  const k=L[0][0];['prudent','normal','brutal'].forEach(q=>{for(const kk of['contre','pressing','mur']){const z=d.mesure(c,kk,2000,5e6,r,q);log('   ',kk,q,z.v.toFixed(1),z.sor.toFixed(2))}})}
+}else{
+ const S0=d.S0,x=JSON.parse(require('fs').readFileSync('/tmp/ligue2912.json')),J=(x.etat||x).teams[0],st0=J.strat,adv=d.ADV,AJ=d.AJ;
+ const T0=JSON.parse(JSON.stringify(J));T0.joueurs.forEach(p=>{p.blesse=0;p.suspendu=0;p.forme=90;p.titulaire=false});
+ const run=(noms,rec,plan,real,n)=>{let v=0;for(let i=0;i<n;i++){const g=ev('graine')(9e6+i*37);require('./setR.js')(ev,g);const T=JSON.parse(JSON.stringify(T0));T.auto={};if(!real){T.strat=JSON.parse(JSON.stringify(S0.teams[adv[0]].strat))}
+   rec.forEach(([po,ra,niv])=>{const p=ev('nouveauJoueur')(S0,ra,14,{poste:po});p.f=94;p.v=70;p.t=66;p.don=null;p.pv=null;p.trait='aucun';p.sp=40;p.forme=90;p.blesse=0;ev('calerNote')(p,niv);p.titulaire=true;T.joueurs.push(p)});
+   T.joueurs.forEach(p=>{if(noms.some(q=>p.nom.startsWith(q)))p.titulaire=true});T.joueurs=T.joueurs.filter(p=>p.titulaire).concat(T.joueurs.filter(p=>!p.titulaire).slice(0,4));T.brassard=null;T.brasChoisi=null;
+   S0.teams[0]=T;const a=adv[i%5];S0.teams[a]=JSON.parse(AJ[a]);const pa=d.PL[Math.floor(i/5)%8],B=S0.teams[a],dom=Math.floor(i/40)%2;const r=dom?ev('simMatch')(S0,T,B,[d.base(plan),d.base(pa)]):ev('simMatch')(S0,B,T,[d.base(pa),d.base(plan)]);const s=dom?r.score:[r.score[1],r.score[0]];v+=s[0]>s[1]?1:s[0]===s[1]?.5:0}return(100*v/n).toFixed(1)};
+ const C=(r)=>['Cogneur',r,80];
+ const E={'actuelle 1-2-3':[['Frida','Urzha','Lirian','Rurik','LaJambe','Nakka'],[]],'Frida+Gorbag 2-2-2':[['Frida','Gorbag','Urzha','Nakka','LaJambe','Rurik'],[]],'2-1-3':[['Frida','Gorbag','Urzha','Lirian','LaJambe','Rurik'],[]],'3 cog (1 recrue) 3-1-2':[['Frida','Gorbag','Urzha','LaJambe','Rurik'],[C('humain')]],'3-2-1':[['Frida','Gorbag','Urzha','Nakka','LaJambe'],[C('humain')]],'4 cog (2 recrues) 4-1-1':[['Frida','Gorbag','Urzha','LaJambe'],[C('humain'),C('gobelin')]],'4-0-2':[['Frida','Gorbag','LaJambe','Rurik'],[C('humain'),C('gobelin')]],'4-1-1 Rurik':[['Frida','Gorbag','Urzha','Rurik'],[C('humain'),C('gobelin')]],'4 cog sans légende recrue 75':[['Frida','Gorbag','Urzha','LaJambe'],[['Cogneur','humain',75],['Cogneur','gobelin',75]]]};
+ for(const k in E)log(k.padEnd(30),['lecture','mur','contre','pressing','equilibre'].map(p=>p+' égal '+run(E[k][0],E[k][1],p,false,2000)+' réel '+run(E[k][0],E[k][1],p,true,2000)).join(' | '))}

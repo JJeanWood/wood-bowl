@@ -1,0 +1,2 @@
+const d=require('./d.js');const r=(c,k,x,cons)=>{const z=d.mesure(c,k,3000,7e5,x,cons);d.log(c.join(''),k,cons||'',JSON.stringify(x||''),z.v.toFixed(1),z.bp.toFixed(2),z.bc.toFixed(2),z.sor.toFixed(2),Object.entries(z.par).map(([q,v])=>q.slice(0,4)+Math.round(100*v[0]/v[1])).join(' '))};
+[[2,2,2,0],[3,2,1,0],[3,1,2,0],[4,1,1,0],[4,0,2,0],[4,2,0,0],[5,1,0,0],[5,0,1,0],[6,0,0,0],[3,1,1,1],[2,2,1,1]].forEach(c=>r(c,'contre'));
