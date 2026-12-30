@@ -1,0 +1,285 @@
+{
+ "defauts": {
+  "au hasard, bouton recouvert : lgOuvrir": {
+   "n": 2,
+   "ex": [
+    {
+     "qui": "Les pigeons fringants",
+     "quand": "S1 J16 inter",
+     "geste": "au hasard : lgOuvrir  600 «  »",
+     "detail": "intercepts pointer : hors de l'écran",
+     "img": "d000_0.png"
+    },
+    {
+     "qui": "Chaos Gringos",
+     "quand": "S2 J2 mercato",
+     "geste": "au hasard : lgOuvrir  668 «  »",
+     "detail": "intercepts pointer : <button data-act=\"vue\" data-v=\"gazette\" data-o=\"gazette\" class=\"o-gazette\" data-singe=\"bd68x5y\"><span class=\"o-ico\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=",
+     "img": "d000_1.png"
+    }
+   ]
+  },
+  "au hasard, bouton recouvert : stage-go": {
+   "n": 2,
+   "ex": [
+    {
+     "qui": "Les pigeons fringants",
+     "quand": "S1 J16 inter",
+     "geste": "au hasard : stage-go talent  «  »",
+     "detail": "intercepts pointer : <details class=\"regles vente-bloc\" open=\"\"><summary>Vendre au mercato <small>(conseillé : bien mieux que le renvoi)</small></summary><p class=\"note\" style=\"marg",
+     "img": "d001_0.png"
+    },
+    {
+     "qui": "Les Chiens d’la Casse",
+     "quand": "S2 J0 mercato",
+     "geste": "au hasard : stage-go talent  «  »",
+     "detail": "intercepts pointer : <button class=\"discret\" data-act=\"fermer\" data-singe=\"pucelsy\">Fermer</button>",
+     "img": "d001_1.png"
+    }
+   ]
+  },
+  "au hasard, bouton recouvert : carnet": {
+   "n": 1,
+   "ex": [
+    {
+     "qui": "Les Guiboles",
+     "quand": "S2 J0 mercato",
+     "geste": "au hasard : carnet   «  »",
+     "detail": "intercepts pointer : hors de l'écran",
+     "img": "d002_0.png"
+    }
+   ]
+  },
+  "texte cassé (marche/)": {
+   "n": 2,
+   "ex": [
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à marche/",
+     "detail": "NaN NaN ## <span class=\"lm-n\"><b>NaN</b><small>poste</small></span>",
+     "img": "d003_0.png"
+    },
+    {
+     "qui": "Les pigeons fringants",
+     "quand": "S2 J1 mercato",
+     "geste": "aller à marche/",
+     "detail": "NaN NaN ## <span class=\"lm-n\"><b>NaN</b><small>poste</small></span>",
+     "img": "d003_1.png"
+    }
+   ]
+  },
+  "texte cassé (offres du chineur)": {
+   "n": 2,
+   "ex": [
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à marche/",
+     "detail": "NaN NaN ## <span class=\"lm-n\"><b>NaN</b><small>poste</small></span>",
+     "img": "d004_0.png"
+    },
+    {
+     "qui": "Les pigeons fringants",
+     "quand": "S2 J1 mercato",
+     "geste": "aller à marche/",
+     "detail": "NaN NaN ## <span class=\"lm-n\"><b>NaN</b><small>poste</small></span>",
+     "img": "d004_1.png"
+    }
+   ]
+  },
+  "bouton absent : [data-l=\"echRep\"][data-v=\"non\"]": {
+   "n": 8,
+   "ex": [
+    {
+     "qui": "Chaos Gringos",
+     "quand": "S2 J0 mercato",
+     "geste": "répondre non à un échange",
+     "detail": "marche,equipe,,ech",
+     "img": "d005_0.png"
+    },
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J0 mercato",
+     "geste": "répondre non à un échange",
+     "detail": "marche,entr,,ech",
+     "img": "d005_1.png"
+    },
+    {
+     "qui": "Les Tataneurs",
+     "quand": "S2 J0 mercato",
+     "geste": "répondre non à un échange",
+     "detail": "marche,match,,ech",
+     "img": "d005_2.png"
+    },
+    {
+     "qui": "Les Chiens d’la Casse",
+     "quand": "S2 J1 mercato",
+     "geste": "répondre non à un échange",
+     "detail": "marche,match,,ech",
+     "img": "d005_3.png"
+    }
+   ]
+  },
+  "au hasard, bouton recouvert : prestJ": {
+   "n": 2,
+   "ex": [
+    {
+     "qui": "Chaos Gringos",
+     "quand": "S2 J0 mercato",
+     "geste": "au hasard : prestJ  288 «  »",
+     "detail": "intercepts pointer : hors de l'écran",
+     "img": "d006_0.png"
+    },
+    {
+     "qui": "Les Guiboles",
+     "quand": "S2 J2 mercato",
+     "geste": "au hasard : prestJ  33 «  »",
+     "detail": "intercepts pointer : hors de l'écran",
+     "img": "d006_1.png"
+    }
+   ]
+  },
+  "fenêtre qui ne se ferme pas": {
+   "n": 22,
+   "ex": [
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à vestiaire/match",
+     "detail": "✓ C'est validé ! | Il manque encore 5 coachs. Pas besoin de rappuyer : vous pouvez encore modifier jusqu'à la fin de l'étape. intercepts pointer : <div class=\"direct\" role=\"dialog\" aria-label=\"Match en direct\"><div class=\"direct-tete\"><span class=\"direct-live\">En direct</span></div><div class=\"direct-score",
+     "img": "d007_0.png"
+    },
+    {
+     "qui": "Les Tataneurs",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à vestiaire/match",
+     "detail": "✓ C'est validé ! | Il manque encore 4 coachs. Pas besoin de rappuyer : vous pouvez encore modifier jusqu'à la fin de l'étape. intercepts pointer : <div class=\"direct\" role=\"dialog\" aria-label=\"Match en direct\"><div class=\"direct-tete\"><span class=\"direct-live\">En direct</span></div><div class=\"direct-score",
+     "img": "d007_1.png"
+    },
+    {
+     "qui": "Chaos Gringos",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à vestiaire/match",
+     "detail": "✓ C'est validé ! | Il manque encore 2 coachs. Pas besoin de rappuyer : vous pouvez encore modifier jusqu'à la fin de l'étape. intercepts pointer : <div class=\"direct\" role=\"dialog\" aria-label=\"Match en direct\"><div class=\"direct-tete\"><span class=\"direct-live\">En direct</span></div><div class=\"direct-score",
+     "img": "d007_1.png"
+    },
+    {
+     "qui": "Les pigeons fringants",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à vestiaire/match",
+     "detail": "✓ C'est validé ! | Il manque encore 1 coach. Pas besoin de rappuyer : vous pouvez encore modifier jusqu'à la fin de l'étape. intercepts pointer : <div class=\"direct\" role=\"dialog\" aria-label=\"Match en direct\"><div class=\"direct-tete\"><span class=\"direct-live\">En direct</span></div><div class=\"direct-score",
+     "img": "d007_3.png"
+    },
+    {
+     "qui": "Les Guiboles",
+     "quand": "S2 J0 mercato",
+     "geste": "aller à vestiaire/match",
+     "detail": "✓ C'est validé ! | Il manque encore 3 coachs. Pas besoin de rappuyer : vous pouvez encore modifier jusqu'à la fin de l'étape. intercepts pointer : <div class=\"direct\" role=\"dialog\" aria-label=\"Match en direct\"><div class=\"direct-tete\"><span class=\"direct-live\">En direct</span></div><div class=\"direct-score",
+     "img": "d007_3.png"
+    }
+   ]
+  },
+  "l'appli attend encore le serveur après # s": {
+   "n": 4,
+   "ex": [
+    {
+     "qui": "Chaos Gringos",
+     "quand": "S2 J1 mercato",
+     "geste": "changer un entraînement",
+     "detail": "[false,false,true,null]",
+     "img": "d008_0.png"
+    },
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J1 mercato",
+     "geste": "flèche marque",
+     "detail": "[false,false,true,null]",
+     "img": "d008_1.png"
+    },
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J1 mercato",
+     "geste": "changer la consigne",
+     "detail": "[false,false,true,null]",
+     "img": "d008_2.png"
+    },
+    {
+     "qui": "Les Érudits de Vifs-Poings",
+     "quand": "S2 J1 mercato",
+     "geste": "changer un entraînement",
+     "detail": "[false,false,true,null]",
+     "img": "d008_3.png"
+    }
+   ]
+  },
+  "bouton absent : [data-l=\"echRep\"][data-v=\"oui\"]": {
+   "n": 1,
+   "ex": [
+    {
+     "qui": "Les pigeons fringants",
+     "quand": "S2 J2 mercato",
+     "geste": "répondre oui à un échange",
+     "detail": "marche,entr,,ech",
+     "img": "d009_0.png"
+    }
+   ]
+  }
+ },
+ "compte": {
+  "demandes au serveur": 1166,
+  "comparaisons": 798,
+  "gestes d'intersaison": 30,
+  "échanges proposés": 12,
+  "réponses au courrier": 34,
+  "touchers au hasard": 90,
+  "mises en vente": 14,
+  "ventes retirées": 4,
+  "réponses à un échange": 5,
+  "mises": 10,
+  "soins et stages": 9,
+  "gestes du club": 8,
+  "validations": 28,
+  "flèches tracées": 45,
+  "changements de composition": 71,
+  "réserve et banc": 21,
+  "entraînements réglés": 59,
+  "échanges conclus": 4,
+  "plans choisis": 21,
+  "matchs vus en images": 24,
+  "pages de gazette lues": 336,
+  "appli fermée puis rouverte": 1,
+  "demandes de plus de 2,5 s": 1
+ },
+ "etat": {
+  "phase": "saison",
+  "etape": "mercato",
+  "saison": 2,
+  "jour": 3,
+  "v": 21,
+  "ech": 1799176246609,
+  "n": 14,
+  "enc": "mercato-22",
+  "mises": 0,
+  "or": [
+   37,
+   -10,
+   42,
+   -9,
+   -36,
+   -36,
+   36,
+   51
+  ],
+  "nb": [
+   14,
+   14,
+   14,
+   13,
+   14,
+   14,
+   12,
+   12
+  ]
+ }
+}

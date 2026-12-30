@@ -200,7 +200,7 @@ class Ami:
         if await R.count():
             v = 'oui' if s.r.random() < .6 else 'non'; s.geste = 'répondre %s à un échange' % v
             e = await s.serveur("(S.propEch||[]).filter(e=>e.vers===T.id&&e.etat==='propose').map(e=>JSON.parse(JSON.stringify(e)))")
-            if await s.toucher('[data-l="echRep"][data-v="%s"]' % v):
+            if await s.pg.locator('[data-l="echRep"][data-v="%s"]' % v).count() and await s.toucher('[data-l="echRep"][data-v="%s"]' % v):
                 await s.calme(); m = await s.fenetres(); await s.calme(); m += await s.fenetres(); compter('réponses à un échange')
                 if v == 'oui' and any('conclu' in x.lower() for x in m) and e:
                     if not await s.serveur("%s.some(e=>(e.donne||[]).every(i=>T.joueurs.some(p=>p.id===i)||(g.attente&&g.attente.id===i)))" % json.dumps(e)): await s.defaut('échange conclu, mais le joueur n\'est pas arrivé', m)
@@ -375,7 +375,8 @@ class Ami:
             if e['phase'] == 'inter': G = [s.inter, s.acheter, s.vendre, s.miser, s.echanger, s.mon_club, s.fiche, s.courrier]
             else: G = [s.composer, s.viser, s.viser, s.plan, s.entrainer, s.reserve, s.courrier, s.mon_club, s.fiche, s.acheter, s.echanger, s.vendre] + ([s.miser] if e['enc'] else [])
             s.r.shuffle(G)
-            if s.r.random() < .5: G = G[:max(5, len(G) - 3)]
+            if os.environ.get('GESTES'): G = G[:int(os.environ['GESTES'])]  # essai rapide : quelques gestes tirés au sort par visite
+            elif s.r.random() < .5: G = G[:max(5, len(G) - 3)]
             for g in G:
                 try: await g()
                 except Exception as x: await s.defaut('le robot a calé : %s' % g.__name__, repr(x)[:600]); await s.js("()=>{try{message=null;confirmation=null;fiche=null}catch(e){}rendre()}")
