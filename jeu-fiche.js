@@ -72,6 +72,7 @@ function ficheDosEssai(p,T,mien,vu,b,note4){
     +(p.legM?'<p class="note revele">Légende née sur les terrains : '+pl(p.tab,'tableau','tableaux')+' au mur. Pouvoir : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'')
     +(p.pvStage&&!p.leg&&POUVOIRS[p.pv]?'<p class="note revele">Super capacité'+(p.atoutNe?'':' ramenée de stage')+' : <b>'+POUVOIRS[p.pv].nom+'</b>, '+POUVOIRS[p.pv].desc.charAt(0).toLowerCase()+POUVOIRS[p.pv].desc.slice(1)+'</p>':'');
   return'<div class="dos">'+pouv+'<div class="notes4">'+note4('FORCE','f')+note4('VITESSE','v')+note4('ADRESSE','t')+'<div>FORME<b>'+Math.round(p.forme)+'</b></div></div>'+atoutHTML(p,vu,mien)+ligne
+    +(mien?(()=>{const d=progresSaison(S,p);return d&&d.L.length?'<p class="fe-l">Cette saison : '+d.L.map(([k,l,x])=>signe(x)+' '+l).join(', ')+' <small>(note au poste '+d.n0+' → '+(d.n0+d.n)+')</small></p>':''})():'')
     +(!T?'<div class="savoir"><small>Comparé à votre effectif</small>'+chezVous(p,vu)+'</div>':'')
     +'<details class="regles fe-plus"><summary style="color:inherit">Plus sur ce joueur</summary>'+plus+'</details></div>'}
 /* 25/12 (Juju : « il n'y a plus les têtes de mort à mettre sur les joueurs dangereux ») : depuis le 21/12 un nom de la gazette ouvre la fiche, et le bouton
@@ -79,6 +80,17 @@ function ficheDosEssai(p,T,mien,vu,b,note4){
    à toucher directement (retoucher la note en place l'enlève) ; la fiche reste ouverte. */
 function dangerFicheHTML(p){const n=dangerDe(p.id);
   return'<div class="danger-fiche"><span class="t">'+(n?'Dangerosité notée':(p.sexe==='f'?'Dangereuse ?':'Dangereux ?'))+'</span><div class="df-b">'+[1,2,3].map(k=>'<button data-act="dangerFicheNiv" data-id="'+p.id+'" data-v="'+(n===k?0:k)+'" aria-pressed="'+(n===k)+'" aria-label="'+(n===k?'Retirer la note':k+' sur 3')+'">'+cranesSvg(k)+'</button>').join('')+'</div></div>'}
+/* 30/12 (Juju : « comparer deux joueurs côte à côte ») : dans la fiche même, avec un de mes joueurs au choix */
+let cmpOuv=null,cmpAvec=null;
+function blocComparer(p,vu,b,moi){const L=moi.joueurs.filter(q=>q.id!==p.id&&!q.mort&&!q.temp).sort((a,c)=>(c.poste===p.poste)-(a.poste===p.poste)||notePoste(c)-notePoste(a));if(!L.length)return'';
+  if(cmpOuv!==p.id)return'<div class="actions"><button class="discret" data-act="cmp">Comparer avec un de mes joueurs</button></div>';
+  const q=L.find(x=>x.id===cmpAvec)||L[0],F=!!(vu&&b),a=k=>vu?vu[k]:p[k];
+  const R=[['Au poste',notePoste(p,vu),notePoste(q),1],['Force',a('f'),q.f,1],['Vitesse',a('v'),q.v,1],['Adresse',a('t'),q.t,1],['Spécialité',p.sp||0,q.sp||0,1],['Forme',Math.round(p.forme),Math.round(q.forme),1],['Âge',p.age,q.age,-1],['Salaire',p.sal||salaire(p),q.sal,-1]];
+  const poste=x=>esc(x.poste)+(x.trait&&typeof TRAITS!=='undefined'&&TRAITS[x.trait]?'<br>'+esc(TRAITS[x.trait].nom):'');
+  return'<div class="cmpj"><label>Comparer avec <select data-act="cmpQui" aria-label="Avec quel joueur">'+L.map(x=>'<option value="'+x.id+'"'+(x===q?' selected':'')+'>'+esc(x.nom)+' ('+esc(x.poste.toLowerCase())+', '+notePoste(x)+')</option>').join('')+'</select></label>'
+    +'<table><thead><tr><th></th>'+[p,q].map(x=>'<th><img src="'+img(x.race,x.tete)+'" alt=""><b>'+esc(x.nom.split(' ')[0])+'</b><small>'+poste(x)+'</small></th>').join('')+'</tr></thead><tbody>'
+    +R.map(([l,x,y,s],i)=>'<tr><td>'+l+'</td><td'+((x-y)*s>0?' class="mieux"':'')+'>'+(F&&i<4?'~':'')+x+(l==='Salaire'?' po':'')+'</td><td'+((y-x)*s>0?' class="mieux"':'')+'>'+y+(l==='Salaire'?' po':'')+'</td></tr>').join('')+'</tbody></table>'
+    +(F?'<p class="note">~ : estimation de votre chineur.</p>':'')+'<button class="discret" data-act="cmp">Fermer la comparaison</button></div>'}
 function vueFiche(){
   const moi=moiT();const o=trouver(fiche);if(!o){fiche=null;return''}
   const p=o.p,T=o.T,mien=T&&T.id===0;const c=T?T.couleur:'#7a6650';const t=tamponDe(p);
@@ -88,7 +100,7 @@ function vueFiche(){
     +'<div class="c80'+(p.divin?' legendaire mythique divin':p.mythe?' legendaire mythique':p.leg?' legendaire':'')+'" style="--c:'+(p.divin?'#1f6b3a':p.mythe?'#8a1730':p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.divin?'✦ DIVIN ✦':p.mythe?'✦ MYTHIQUE ✦':p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b>'+(p.surnom&&p.surnom.t?'<small class="surnom" title="Surnom gagné en saison '+p.surnom.s+'">« '+esc(p.surnom.t)+' »</small>':'')+'</div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
-    +(T&&!mien?dangerFicheHTML(p):'')+(ficheDosEssai(p,T,mien,vu,b,note4));
+    +(T&&!mien?dangerFicheHTML(p):'')+(ficheDosEssai(p,T,mien,vu,b,note4))+blocComparer(p,vu,b,moi);
   /* LABO : le chemin vers la légende maison */
   
   

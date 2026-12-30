@@ -30,6 +30,10 @@ function fraisPour(T,p,pris){const banc=T.joueurs.filter(q=>dispo(q)&&!q.temp&&!
   return banc.filter(q=>q.poste===p.poste).sort((a,b)=>puissance(b)-puissance(a))[0]||null}
 function epuisesRemplacables(T){/* Labo 10/10 (t5, agent moteur) : une seule règle, celle du moteur (planRotation) : l'alerte, « Faire tourner », « Régler comme le coach » et le coach automatique disent la même chose */if(typeof planRotation==='function')return planRotation(T,onzeDe(T).tit).sw.map(x=>[x.sort,x.entre]);const pris=new Set();return T.joueurs.filter(p=>p.titulaire&&dispo(p)&&!p.temp&&p.forme<50).sort((a,b)=>a.forme-b.forme).map(p=>{const q=fraisPour(T,p,pris);if(q)pris.add(q);return q?[p,q]:null}).filter(Boolean)}
 function faireTourner(T){const L=epuisesRemplacables(T);L.forEach(([p,q])=>{p.titulaire=false;q.titulaire=true;delete q.auBanc});return L}
+/* 30/12 (Juju : « un seul bouton, tout est prêt, qui signale les oublis ») : ce qui reste à voir avant de valider, en phrases courtes */
+function oublis(){const O=[];try{const net=h=>h.replace(/<button[\s\S]*?<\/button>/g,'').replace(/<(?!\/?b>)[^>]*>/g,'').trim().replace(/\s*[^.]*:$/,'');
+  feuilleDeMatch(true).forEach(x=>{if(x.startsWith('<li class="alerte')||/repos conseillé/.test(x))O.push(net(x))});
+  const c=typeof courrierCompte==='function'?courrierCompte():0;if(c>0)O.push('Votre courrier attend '+pl(c,'réponse')+'.')}catch(e){}return O}
 function feuilleDeMatch(brut){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];
   const it=(cl,txt,btn)=>{const n=((btn||'').match(/<button/g)||[]).length;L.push('<li class="'+cl+(n>1?' multi':'')+'"><span>'+txt+'</span>'+(n>1?'<div class="lb">'+btn+'</div>':(btn||''))+'</li>')}; /* LABO 10/10 (t5) : plusieurs boutons → sous le texte */

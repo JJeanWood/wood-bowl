@@ -1847,8 +1847,11 @@ function emprunterJoueur(S,id,M){
   return null;
 }
 function preparerJournee(S){const r=avecGraine(S,'preparerJournee',()=>preparerJournee0(S));try{murmureCasque(S)}catch(e){}return r} /* 19/12 : le crâne murmure (sans hasard) */
+/* 30/12 (Juju) : la progression sur la saison : les notes de départ de chacun (au début de la saison, ou à son arrivée), pour montrer le chemin parcouru */
+function noterDepart(S){humains(S).forEach(T=>T.joueurs.forEach(p=>{if(p.mort||p.temp||p.pret||(p.dS&&p.dS.s===S.saison&&p.dS.c===T.id))return;p.dS={s:S.saison,c:T.id,j:S.jour||0,f:p.f,v:p.v,t:p.t,sp:p.sp||0,n:notePoste(p)}}))}
+function progresSaison(S,p){const d=p&&p.dS;if(!d||d.s!==S.saison)return null;const o={j:d.j,n0:d.n,n:notePoste(p)-d.n,L:[]};[['f','force'],['v','vitesse'],['t','adresse'],['sp','spécialité']].forEach(([k,l])=>{const x=(p[k]||0)-(d[k]||0);if(x)o.L.push([k,l,x])});return o}
 function preparerJournee0(S){
-  const H=humains(S);
+  const H=humains(S);if(S.phase==='saison'&&!S.fini)noterDepart(S);
   S.opts={};H.forEach(T=>{G(S,T).rapport=null});
   if(S.fini||S.phase!=='saison')return;
   /* 27/12 : avant une journée de coupe, rien de ce qui arrive « chaque journée » (événements, vestiaire, président, renforts) : cela attend la journée de championnat */
@@ -4694,7 +4697,7 @@ const VEST={
     const par=parentDe(S,T);const sexe=R()<.5?'f':'m';const L=sexe==='f'?NOMS_F:NOMS;
     const p=nouveauJoueur(S,par.race,divDe(S).marche-2,{jeune:true,poste:par.poste,sexe});
     p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=18;visageJeune(S,p);STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],CAP_K.max));p.parent=par.nom;
-    return{p,parent:par.nom,texte:(sexe==='f'?'La fille':'Le fils')+' '+deNom(par.nom)+', ancienne gloire du club, se présente au centre de formation. Même regard, même caractère. Gratuit'+(sexe==='f'?'e':'')+', 1 po par match.',
+    return{p,parent:par.nom,texte:(sexe==='f'?'La fille':'Le fils')+' '+deNom(par.nom)+(par.actif?', qui joue encore chez vous':', ancienne gloire du club')+', se présente au centre de formation. Même regard, même caractère. Gratuit'+(sexe==='f'?'e':'')+', 1 po par match.',
       choix:[['oui','L\'accueillir'],['non','Pas de place']]}}}
 };
 function pairePlaces(T){
@@ -4709,9 +4712,13 @@ function candidatPoste(T){
   return null;
 }
 function exile(T){const n={};const J=jVest(T);J.forEach(p=>{n[p.race]=(n[p.race]||0)+1});return J.find(p=>p.race!=='mastodonte'&&n[p.race]===1&&!p.conge&&!p.malpays&&dispo(p))||null}
+const PARENT_AGE=32;
 function parentDe(S,T){
   const g=G(S,T);const deja=new Set(g.releves||[]);
   const L=(S.fame||[]).concat(S.morts||[]).filter(e=>e.club===T.court&&e.moi&&e.nom&&e.race&&e.race!=='mastodonte'&&!e.legM&&!deja.has(e.nom)&&e.nom.indexOf(' ')>0);
+  /* 30/12 (Juju : « il jouait avec sa fille, il y avait quelque chose de vraiment super chouette ») : un ancien encore dans l'effectif peut aussi voir arriver son enfant, et ils jouent ensemble */
+  const A=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.leg&&!p.mythe&&!p.krom&&(p.age||0)>=PARENT_AGE&&p.race!=='mastodonte'&&p.race!=='mortvivant'&&p.race!=='rat'&&!deja.has(p.nom)&&p.nom.indexOf(' ')>0);
+  if(A.length&&(!L.length||R()<.5)){const p=pick(A);return{nom:p.nom,race:p.race,poste:p.poste||'Cogneur',actif:true}}
   if(!L.length)return null;const e=pick(L);return{nom:e.nom,race:e.race,poste:e.poste||'Cogneur'};
 }
 function tirerVestiaire(S,M){
@@ -5532,6 +5539,7 @@ function nouvelleSaison0(S){try{rangerAlmanach(S)}catch(e){} /* 28/12 */ try{S.t
   const H=humains(S);
   if(S.po&&S.po.fin&&S.po.fin.champion!=null)S.champPO={s:S.saison,id:S.po.fin.champion}; /* 18/12 : le champion des playoffs reste connu */
   S.saison++;S.jour=0;S.fini=false;S.phase='saison';delete S.po;
+  if(S.multi&&S.sansIA&&typeof enleverIA==='function')enleverIA(S); /* 30/12 (Juju) : la ligue sans club de l'ordinateur */
   /* LABO : l'ancien joueur devenu entraîneur touche son salaire à partir de sa deuxième saison */
   S.teams.forEach(T=>ROLE_IDS.forEach(r=>{const s=T.staff&&T.staff[r];if(s&&s.ancien&&!s.sal)s.sal=STAFF_SAL[s.niv]}));
   /* LABO : la loi de la saison (choisie à l'intersaison, sinon tirée au sort) */

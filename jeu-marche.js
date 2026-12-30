@@ -124,9 +124,12 @@ const FM_FAM=[
   {k:'cadre',nom:'Cadre',L:()=>CADRES.map(c=>[c.k,c.nom||trMaj(c.k)]).concat([['leg','Légende']]),de:(p,v)=>fmCadre(p)===v},
   {k:'age',nom:'Âge',L:()=>FM_AGES,de:(p,v)=>FM_AGES.find(a=>a[0]===v)[2](p)},
   {k:'po',nom:'Prix',L:()=>[['ok','Dans mes moyens']],de:p=>fmPrix(p)<=moiT().or}];
+/* 30/12 (Juju) : les filtres restent d'une visite à l'autre (sur cet appareil) */
+try{const o=JSON.parse(localStorage.getItem('wb-filtres')||'null');if(o){['race','poste','cadre','age','po'].forEach(k=>(o[k]||[]).forEach(x=>FM[k].add(x)));if(FM_TRIS.some(t=>t[0]===o.tri))FM.tri=o.tri}}catch(e){}
+function garderFiltres(){try{const o={tri:FM.tri};['race','poste','cadre','age','po'].forEach(k=>{o[k]=[...FM[k]]});localStorage.setItem('wb-filtres',JSON.stringify(o))}catch(e){}}
 function passeFiltres(p,sauf){return FM_FAM.every(f=>f.k===sauf||!FM[f.k].size||[...FM[f.k]].some(v=>f.de(p,v)))}
 const fmNb=()=>FM_FAM.reduce((n,f)=>n+FM[f.k].size,0);
-function filtrer(v){if(v==='ouv')FM.ouv=!FM.ouv;else if(v==='vider')FM_FAM.forEach(f=>FM[f.k].clear());else{const[k,x]=v.split(':');if(k==='tri')FM.tri=x;else if(FM[k])FM[k].has(x)?FM[k].delete(x):FM[k].add(x)}}
+function filtrer(v){if(v==='ouv')FM.ouv=!FM.ouv;else if(v==='vider')FM_FAM.forEach(f=>FM[f.k].clear());else{const[k,x]=v.split(':');if(k==='tri')FM.tri=x;else if(FM[k])FM[k].has(x)?FM[k].delete(x):FM[k].add(x)};garderFiltres()}
 function panneauFiltres(L){const n=fmNb(),vus=L.filter(p=>passeFiltres(p)).length;
   const chip=(k,v,l,on,nb)=>'<button class="pp'+(nb===0?' zero':'')+(k==='race'||k==='cadre'?' f-'+v:'')+'" data-act="fm" data-v="'+k+':'+v+'" aria-pressed="'+on+'">'+esc(l)+(nb===undefined?'':' <i>'+nb+'</i>')+'</button>';
   const actifs=[].concat(...FM_FAM.map(f=>f.L().filter(([v])=>FM[f.k].has(v)).map(([v,l])=>'<button class="pp actif" data-act="fm" data-v="'+f.k+':'+v+'" aria-label="Enlever le filtre '+esc(l)+'">'+esc(l)+' ×</button>'))).join('');

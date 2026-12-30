@@ -147,6 +147,7 @@ async function avancer(db,id,now,force){
       const lettres=await db.courrier(id);if(lettres.length){out.commune.courrier=lettres.slice(0,12);bilan.courrier=true}
       /* 27/12 : la colonne « journee » est un entier : dans une saison à journées de coupe, on range par dizaines (journée 4 → 40, le tour de coupe qui suit → 45) */
       const rang=j=>out.coupeJours?Math.round(j*10):j;
+      if(S.rejoue){Object.values(out.par).forEach(g=>{if(g)g.rej=S.rejoue});out.commune.rej=S.rejoue} /* 30/12 : saison repartie de zéro : la journée 1 est de nouveau à voir */
       bilan.gazettes=Object.keys(out.par).map(k=>({saison:out.par[k].saison,journee:rang(out.par[k].jour),club_index:+k,contenu:out.par[k]}))
         .concat([{saison:out.commune.saison,journee:rang(out.commune.jour),club_index:-1,contenu:out.commune}]);
       if(S.phase==='inter'){s.phase='inter';s.etape=null;s.echeance=now+(reg.rythmeMin>0?reg.rythmeMin*60000:reg.interJ*24*HEURE);S.horaires={reprise:iso(s.echeance)};S.encheres={tour:'inter-'+S.saison}}
@@ -316,7 +317,7 @@ function reglagesPropres(src,avantDepart){
   if(r.decouverte!==undefined)o.decouverte=!!r.decouverte; /* LABO (15/12) : découverte progressive pour les nouveaux joueurs */
   if(r.playoffs!==undefined)o.playoffs=!!r.playoffs; /* LABO : la Semaine du Gourdin (playoffs), activée par défaut */
   if(r.vestLegendes!==undefined)o.vestLegendes=!!r.vestLegendes;
-  if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[6,8,10].includes(+r.taille))o.taille=+r.taille}
+  if(avantDepart){if(r.depart==='draft'||r.depart==='vestiaire')o.depart=r.depart;ent('caisseVestiaire',0,500);ent('budget',100,1000);ent('vivierParClub',9,16);if(r.taille!==undefined&&[4,6,8,10].includes(+r.taille))o.taille=+r.taille}
   return o;
 }
 /* modifie l'état d'une ligue en cours, en recommençant si quelqu'un d'autre a écrit entre-temps */
@@ -529,6 +530,9 @@ async function demande(db,uid,q,now){
       return modifier(db,L.id,S=>{const k=String(q.loi||'');if(!S.loisChoix||!S.loisChoix.includes(k)||!LOIS[k])return{erreur:'Cette loi n\'est pas proposée en ce moment.'};
         if(S.phase==='saison'&&!S.loi){S.loi=k;S.loisChoix=null;S.loiProchaine=null;ligueNews(S,'Le commissaire a promulgué la loi de la saison : '+LOIS[k].nom+'.');return{ok:true,msg:'Loi en vigueur dès maintenant : '+LOIS[k].nom+'.'}}
         S.loiProchaine=k;return{ok:true,msg:'La saison prochaine sera placée sous la loi : '+LOIS[k].nom+'. Vous pouvez encore changer d\'avis jusqu\'à la reprise.'}})}
+    /* 30/12 (Juju) : la ligue sans les clubs de l'ordinateur (quand : 'maintenant', 'fin' ou 'non') */
+    case'sansIA':{if(!chef)return ko('Réservé au commissaire.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
+      return modifier(db,L.id,S=>{const r=retirerIA(S,String(q.quand||'fin'));if(r.recommence&&S.srv)S.srv.valides=[];return r})}
     /* LABO : corriger une caisse (une erreur, une récompense, une amende) ; tout le monde en est informé */
     case'caisse':{if(!chef)return ko('Réservé au commissaire.');if(!enCours)return ko('La partie n\'a pas encore commencé.');
       const po=Math.round(Number(q.po));if(!Number.isFinite(po)||!po||Math.abs(po)>300)return ko('Montant entre −300 et +300 po, différent de 0.');
