@@ -30,6 +30,10 @@ function fraisPour(T,p,pris){const banc=T.joueurs.filter(q=>dispo(q)&&!q.temp&&!
   return banc.filter(q=>q.poste===p.poste).sort((a,b)=>puissance(b)-puissance(a))[0]||null}
 function epuisesRemplacables(T){/* Labo 10/10 (t5, agent moteur) : une seule règle, celle du moteur (planRotation) : l'alerte, « Faire tourner », « Régler comme le coach » et le coach automatique disent la même chose */if(typeof planRotation==='function')return planRotation(T,onzeDe(T).tit).sw.map(x=>[x.sort,x.entre]);const pris=new Set();return T.joueurs.filter(p=>p.titulaire&&dispo(p)&&!p.temp&&p.forme<50).sort((a,b)=>a.forme-b.forme).map(p=>{const q=fraisPour(T,p,pris);if(q)pris.add(q);return q?[p,q]:null}).filter(Boolean)}
 function faireTourner(T){const L=epuisesRemplacables(T);L.forEach(([p,q])=>{p.titulaire=false;q.titulaire=true;delete q.auBanc});return L}
+/* 30/12 (Juju : « un seul bouton, tout est prêt, qui signale les oublis ») : ce qui reste à voir avant de valider, en phrases courtes */
+function oublis(){const O=[];try{const net=h=>h.replace(/<button[\s\S]*?<\/button>/g,'').replace(/<(?!\/?b>)[^>]*>/g,'').trim().replace(/\s*[^.]*:$/,'');
+  feuilleDeMatch(true).forEach(x=>{if(x.startsWith('<li class="alerte')||/repos conseillé/.test(x))O.push(net(x))});
+  const c=typeof courrierCompte==='function'?courrierCompte():0;if(c>0)O.push('Votre courrier attend '+pl(c,'réponse')+'.')}catch(e){}return O}
 function feuilleDeMatch(brut){
   const moi=moiT(),{tit}=onzeDe(moi),L=[];
   const it=(cl,txt,btn)=>{const n=((btn||'').match(/<button/g)||[]).length;L.push('<li class="'+cl+(n>1?' multi':'')+'"><span>'+txt+'</span>'+(n>1?'<div class="lb">'+btn+'</div>':(btn||''))+'</li>')}; /* LABO 10/10 (t5) : plusieurs boutons → sous le texte */
@@ -77,7 +81,7 @@ const mission={equipe:false,plan:false,chances:false};
    (classement, gazette) jusqu'au match suivant, ou doit écrire un éloge public de l'autre (la gazette s'en charge). Décliner se paie en moqueries.
    Rien n'est tiré au hasard du moteur : l'enjeu dépend de la journée. Données : S.defiH (facultatif), S.bonnet (même forme qu'en ligue). */
 const ENJEUX_H={bonnet:{ico:'🫏',t:'le perdant porte le bonnet d\'âne (au classement et dans la gazette) jusqu\'au match suivant'},eloge:{ico:'✍️',t:'le perdant publie un éloge du vainqueur au courrier des lecteurs'}};
-function defiHonneur(){if(!S||S.enLigue||S.multi||S.phase!=='saison'||S.fini||amicalAVenir(S)||jcS()||(S.saison===1&&(S.jour||0)<2))return null;const moi=moiT(),pm=prochainMatch(S,moi);if(!pm||!pm.adv||estH(pm.adv))return null;
+function defiHonneur(){if(TRIBUNE_EN_PAUSE||!S||S.enLigue||S.multi||S.phase!=='saison'||S.fini||amicalAVenir(S)||jcS()||(S.saison===1&&(S.jour||0)<2))return null;const moi=moiT(),pm=prochainMatch(S,moi);if(!pm||!pm.adv||estH(pm.adv))return null;
   const adv=pm.adv,j=S.jour||0,ennemi=S.nemesis===adv.id,riv=typeof rivNiv==='function'?rivNiv(S,moi.id,adv.id):0;if(!ennemi&&riv<1)return null;
   if(!S.defiH||S.defiH.j!==j||S.defiH.s!==S.saison||S.defiH.adv!==adv.id)S.defiH={s:S.saison,j,adv:adv.id,enjeu:(j+adv.id)%2?'eloge':'bonnet',etat:'propose',ennemi};
   return S.defiH}
@@ -86,7 +90,7 @@ function blocDefiHonneur(adv){const d=defiHonneur();if(!d)return'';const E=ENJEU
   if(d.etat==='propose')return'<p>'+tete+'</p><p class="note" style="margin:4px 0">Pas d\'argent, pas d\'effet sur le match : seulement l\'honneur, et la gazette.</p><div class="ligne-boutons"><button class="discret or" data-act="defiH" data-v="releve">Relever le défi</button><button class="discret" data-act="defiH" data-v="decline">Décliner</button></div>';
   return'<p>'+tete+'</p><p class="note" style="margin:4px 0">'+(d.etat==='releve'?'<b>Défi relevé.</b> Le Vieux Gaspard a déjà sorti son crayon.':'<b>Défi décliné.</b> On en parlera à la taverne, et pas en bien.')+'</p>'}
 /* après le match : le défi est tranché, la gazette le publie (rubrique « La tribune des coachs ») */
-function trancherDefiH(g){const d=S.defiH;if(!d||!g||d.s!==(g.saison||S.saison)||d.j!==(S.jour||0)-1||d.etat==='propose'||d.fait)return;d.fait=true;const A=S.teams[d.adv];if(!A)return;const moi=moiT(),v=g.victoire;let t;
+function trancherDefiH(g){if(TRIBUNE_EN_PAUSE)return;const d=S.defiH;if(!d||!g||d.s!==(g.saison||S.saison)||d.j!==(S.jour||0)-1||d.etat==='propose'||d.fait)return;d.fait=true;const A=S.teams[d.adv];if(!A)return;const moi=moiT(),v=g.victoire;let t;
   if(d.etat==='decline')t=moi.court+' a décliné le défi d\'honneur de '+A.court+'. '+['Le Vieux Gaspard parle de « prudence de gallinacé ».','À la buvette, on a imité la poule pendant tout le match.','Les supporters adverses ont chanté « Cot cot » jusqu\'au coup de sifflet.'][(S.jour||0)%3];
   else if(!v)t='Défi d\'honneur entre '+moi.court+' et '+A.court+' : match nul, chacun garde sa tête et sa plume. Personne n\'est content.';
   else{const W=v>0?moi:A,L=v>0?A:moi;
@@ -94,7 +98,7 @@ function trancherDefiH(g){const d=S.defiH;if(!d||!g||d.s!==(g.saison||S.saison)|
     else t='Défi d\'honneur : '+W.court+' l\'emporte. '+(v>0?'Éloge public de '+A.court+', arraché à la plume : « '+['Vous êtes les meilleurs. Cette fois. Peut-être.','Bravo. Voilà, c\'est dit, on n\'en parle plus.','Respect. Et rendez-nous notre fierté au match retour.'][(S.jour||0)%3]+' »':'Votre éloge public de '+A.court+' paraît au courrier : « '+['Vous êtes les meilleurs. Cette fois. Peut-être.','Bravo. Voilà, c\'est dit, on n\'en parle plus.','Respect. Et rendez-nous notre fierté au match retour.'][(S.jour||0)%3]+' »')}
   if(typeof corrigerClubs==='function')t=corrigerClubs(S,t);g.rubriques=g.rubriques||{};(g.rubriques.tribune=g.rubriques.tribune||[]).push(t);
   if(g.bref){g.carnet=g.carnet||[];g.carnet.push({t,k:'defi'})}}
-const bonnetHTML=T=>S&&S.bonnet&&S.bonnet.club===T.id&&S.bonnet.s===S.saison&&(S.jour||0)<=S.bonnet.j?' <span class="bonnet"'+aide('Bonnet d\'âne : '+T.court+' a perdu un défi d\'honneur. Il le porte jusqu\'au prochain match.')+'>🫏</span>':'';
+const bonnetHTML=T=>!TRIBUNE_EN_PAUSE&&S&&S.bonnet&&S.bonnet.club===T.id&&S.bonnet.s===S.saison&&(S.jour||0)<=S.bonnet.j?' <span class="bonnet"'+aide('Bonnet d\'âne : '+T.court+' a perdu un défi d\'honneur. Il le porte jusqu\'au prochain match.')+'>🫏</span>':'';
 /* LABO : la philosophie du club, choisie à l'intersaison (ou avant le premier match) */
 function blocPhilo(){if(S.enLigue||S.multi)return'';const libre=S.phase==='inter'||(S.saison===1&&!(S.jour||0));
   const cur=PHILOS[S.philo];

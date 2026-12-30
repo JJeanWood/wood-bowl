@@ -29,13 +29,13 @@ function nouvelleGestion(){
 }
 
 /* ---------- Création ---------- */
-/* cfg = {nom, taille (6, 8 ou 10 ; facultatif), reglages, clubs:[{nom, court, couleur, peuple, pseudo}]}
-   Les places que les amis n'occupent pas sont prises par l'ordinateur (toujours un nombre pair de clubs, 6 au minimum). */
+/* cfg = {nom, taille (4, 6, 8 ou 10 ; facultatif), reglages, clubs:[{nom, court, couleur, peuple, pseudo}]}
+   Les places que les amis n'occupent pas sont prises par l'ordinateur (toujours un nombre pair de clubs, 4 au minimum ; 30/12 : 6 avant). */
 function nouvelleLigue(cfg){
   cfg=cfg||{};const clubs=cfg.clubs||[];const nH=clubs.length;
   NOMS_RECENTS.length=0; /* une nouvelle ligue ne dépend pas des parties créées avant dans le même programme */
   if(nH<1||nH>10)throw new Error('Une ligue compte de 1 à 10 clubs humains.');
-  let n=Math.max(6,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
+  let n=Math.max(4,nH,cfg.taille||0);if(n%2)n++;n=Math.min(10,n);
   const reg=Object.assign({},REGLAGES_LIGUE,cfg.reglages||{});
   const S={v:3,maitV2:1,autoV1:1,varV1:1,pmV1:1,brasV1:1,multi:true,nom:cfg.nom||'Ligue des copains',nextId:1,saison:1,jour:0,fini:false,phase:'draft',teams:[],marche:[],morts:[],fame:[],vus:[],opts:{},
     reglages:reg,div:4,divMax:4,calendrier:[],coupe:null,draft:null,mercato:null,capLT:1}; /* capLT : ligue créée avec le cap à long terme (19/12) */
@@ -501,9 +501,9 @@ function appliquerAction(S,T,a){
     case'courrier':{/* LABO (15/12) : une lettre par ami et par journée, pour la gazette du prochain match */const txt=String(a.txt||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);if(!txt)return ko('Lettre vide.');
       S.courrier=(S.courrier||[]).filter(l=>!(l.j===(S.jour||0)&&l.club===T.court));S.courrier.push({j:S.jour||0,club:T.court,pseudo:T.pseudo||T.court,txt});S.courrier=S.courrier.filter(l=>l.j>=(S.jour||0)-2).slice(-40);g.courrierJ=S.jour||0;return ok()}
     /* LABO 10/10 (17/12) : la tribune des coachs (défis d'honneur et réactions), sans argent, sans effet sur les matchs */
-    case'defi':{const e=lancerDefi(S,T,Math.floor(Number(a.vers)),String(a.enjeu||''));return e?ko(e):ok('Défi lancé ! La gazette en parlera.')}
-    case'defiRep':{const e=repondreDefi(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok(a.oui?'Défi relevé !':'Défi décliné.')}
-    case'reagir':{const e=reagir(S,T,Math.floor(Number(a.m)),String(a.r||''));return e?ko(e):ok()}
+    case'defi':{if(TRIBUNE_EN_PAUSE)return ko('La tribune des coachs est fermée.');const e=lancerDefi(S,T,Math.floor(Number(a.vers)),String(a.enjeu||''));return e?ko(e):ok('Défi lancé ! La gazette en parlera.')}
+    case'defiRep':{if(TRIBUNE_EN_PAUSE)return ko('La tribune des coachs est fermée.');const e=repondreDefi(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok(a.oui?'Défi relevé !':'Défi décliné.')}
+    case'reagir':{if(TRIBUNE_EN_PAUSE)return ko('La tribune des coachs est fermée.');const e=reagir(S,T,Math.floor(Number(a.m)),String(a.r||''));return e?ko(e):ok()}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
@@ -741,6 +741,44 @@ function clubVersIA(S,T){
   if(S.phase==='saison'&&!S.fini){const pm=S.calendrier[S.jour].some(m=>m.includes(T.id));if(pm)S.opts[T.id]=optsIA(S,T.id);T.iaEntr=iaEntrainement(T)}
   return null;
 }
+/* 30/12 (Juju : « qu'on soit qu'entre joueurs ») : les clubs de l'ordinateur quittent la ligue.
+   Un nombre pair de clubs reste nécessaire : avec un nombre impair d'amis, un seul club de l'ordinateur demeure.
+   Les numéros de club sont des rangs dans S.teams : on ne sait retirer que des clubs rangés à la fin (toujours le cas, sauf si un ami est parti).
+   quand = 'fin' : à la prochaine reprise (drapeau S.sansIA, lu par nouvelleSaison) ; 'maintenant' : la saison repart de la 1re journée, sans eux. */
+const SANS_IA_JOUR=4; /* au-delà de ce nombre de journées jouées, on attend la fin de la saison */
+function clubsARetirer(S){const nH=humains(S).length,garde=Math.max(4,nH+nH%2);return S.teams.slice(garde)}
+function refusSansIA(S){const L=clubsARetirer(S);if(!L.length)return'Il n\'y a pas de club de l\'ordinateur à retirer (il faut un nombre pair de clubs, quatre au moins).';
+  if(L.some(estH))return'Un ami a quitté la ligue en cours de route et son club est rangé avant le vôtre : confiez d\'abord ce club à quelqu\'un.';return null}
+function enleverIA(S){if(refusSansIA(S))return 0;const L=clubsARetirer(S),n=S.teams.length-L.length,ote=x=>typeof x==='number'&&x>=n&&x<100,noms=new Set(L.map(T=>T.nom)),ids=new Set();L.forEach(T=>T.joueurs.forEach(p=>ids.add(p.id)));
+  S.teams.length=n;
+  S.hist=(S.hist||[]).filter(h=>!ote(h.d)&&!ote(h.e));
+  Object.keys(S.rivalites||{}).forEach(k=>{if(k.split('|').some(x=>noms.has(x)))delete S.rivalites[k]});
+  Object.keys(S.rancunes||{}).forEach(k=>{if(k.split('-').some(x=>ote(+x)))delete S.rancunes[k]});
+  Object.keys(S.opts||{}).forEach(k=>{if(ote(+k))delete S.opts[k]});
+  if(S.foire&&S.foire.clubs)Object.keys(S.foire.clubs).forEach(k=>{if(ote(+k))delete S.foire.clubs[k]});
+  if(S.cote&&Array.isArray(S.cote.L))S.cote.L=S.cote.L.filter(x=>!ote(x.id));
+  if(S.primes)S.primes=S.primes.filter(x=>!ids.has(x.cible)&&!ote(x.club)&&!ote(x.par)&&!ote(x.de));
+  if(S.pactes)S.pactes=S.pactes.filter(x=>!ote(x.a)&&!ote(x.b));
+  if(S.champPO&&ote(S.champPO.id))S.champPO=null;if(S.lanterne&&ote(S.lanterne.club))S.lanterne=null;if(S.bonnet&&ote(S.bonnet.club))S.bonnet=null;
+  S.dernJ=null;S.reactions=null;S.defis=[];
+  /* un objet rare détenu par un club qui s'en va revient au dernier du classement (validerReliques l'aurait donné au premier venu) */
+  if(S.reliques&&S.reliques.liste){const C=classement(S),D=C[C.length-1];S.reliques.liste.forEach(r=>{if(ote(r.club)){r.club=D.id;r.nom=D.court;r.j=0}})}
+  humains(S).forEach(T=>{const g=G(S,T);[g.danger,g.derniersOrdres&&g.derniersOrdres.danger].forEach(D=>{if(D)Object.keys(D).forEach(k=>{if(ids.has(+k))delete D[k]})})});
+  delete S.sansIA;ligueNews(S,L.map(T=>T.nom).join(' et ')+(L.length>1?' quittent':' quitte')+' la ligue : la saison se joue entre amis.');
+  return L.length}
+function retirerIA(S,quand){const r=refusSansIA(S);if(r)return{erreur:r};
+  if(quand==='non'){delete S.sansIA;return{ok:true,msg:'Les clubs de l\'ordinateur restent dans la ligue.'}}
+  if(quand!=='maintenant'||S.phase!=='saison'){S.sansIA=1;return{ok:true,msg:'C\'est noté : les clubs de l\'ordinateur partiront à la reprise de la prochaine saison.'}}
+  if(S.po||S.fini||(S.jour||0)>=SANS_IA_JOUR)return{erreur:'La saison est trop avancée pour repartir de zéro : choisissez « à la fin de la saison ».'};
+  const joue=(S.jour||0)>0||!!(S.coupe&&S.coupe.tours&&S.coupe.tours.length);
+  enleverIA(S);
+  S.hist=S.hist.filter(h=>h.s!==S.saison); /* les matchs annulés ne comptent plus dans les habitudes */
+  S.jour=0;if(joue)S.rejoue=(S.rejoue||0)+1; /* un numéro de gazette déjà vu doit compter comme neuf */
+  S.teams.forEach(T=>{remiseAZero(T);T.joueurs.forEach(p=>{p.sb=0;p.sv=0;p.sm=0;p.sj=0;p.spd=0;p.sn=0;p.snb=0})});
+  S.calendrier=calendrierSaison(S);nouvelleCoupe(S);
+  humains(S).forEach(T=>{const c=G(S,T).choix;if(c){c.ordres={};c.marque=null;c.marqueur=null}});
+  preparerJournee(S);preparerPrets(S);
+  return{ok:true,recommence:joue,msg:'Les clubs de l\'ordinateur sont partis. '+(joue?'Le championnat et la coupe repartent de la première journée ; joueurs, caisses et progrès sont gardés.':'Le nouveau calendrier est prêt.')}}
 /* un nouvel ami reprend un club dirigé par l'ordinateur (seulement un ancien club d'ami, ou n'importe lequel si le commissaire le veut) */
 function clubVersHumain(S,T,pseudo){
   if(!T||estH(T))return'Ce club a déjà un propriétaire.';const or0=T.or||0;
@@ -865,7 +903,7 @@ function reagir(S,T,m,r){if(S.phase==='draft')return'Rien à commenter pour l\'i
   const mien=R_.par[T.id]=R_.par[T.id]||{};if(!r||mien[m]===r)delete mien[m];else mien[m]=r;return null}
 /* appelé par le serveur juste après chaque journée jouée (out = résultat de jouerJournee). Renvoie les notifications à envoyer.
    Range dans chaque gazette du numéro la rubrique « tribune » : [lignes]. */
-function tribuneApres(S,out){
+function tribuneApres(S,out){if(TRIBUNE_EN_PAUSE){S.defis=[];S.reactions=null;S.bonnet=null;return[]}
   if(!S.multi||!out||!out.commune)return[];const notifs=[],lignes=[],H=humains(S),nom=id=>S.teams[id]?S.teams[id].court:'?';
   /* 1. les réactions à la journée précédente */
   const x=S.dernJ,R_=S.reactions;

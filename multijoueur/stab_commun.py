@@ -36,7 +36,7 @@ def init_ligue(racine=RACINE):
   /* une ligue de 3 amis en pleine saison, n journées jouées */
   window.__preparerLigue=async function(n){
     const D=async(uid,q)=>{window.__uid=uid;const r=await __API_LIGUE.demande(q);window.__uid='u0';if(r&&r.erreur)throw new Error(q.action+' : '+r.erreur);return r};
-    const r=await D('u0',{action:'creer',nom:'Ligue de test',pseudo:'Juju',club:{nom:'Les Gros Bras',couleur:'#c8402c',peuple:'orque'}});const id=r.ligue;
+    const r=await D('u0',{action:'creer',nom:'Ligue de test',pseudo:'Juju',club:{nom:'Les Gros Bras',couleur:'#c8402c',peuple:'orque'},reglages:{taille:6}});const id=r.ligue;
     const code=B.ligues.find(l=>l.id===id).code;
     await D('u1',{action:'rejoindre',code,pseudo:'Hugo',club:{nom:'FC Hugo',couleur:'#2c6bc8',peuple:'humain'}});
     await D('u2',{action:'rejoindre',code,pseudo:'Léa',club:{nom:'FC Léa',couleur:'#2cc86b',peuple:'nain'}});

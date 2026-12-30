@@ -3,7 +3,9 @@
    - défi d'honneur (lancer, relever, résultat dans la gazette, compteur des rancunes, notifications) ;
    - réactions à la journée précédente (dans le numéro suivant), refus de commenter son propre match ;
    - notifications sociales (défi, chambrage, courrier qui cite un club), préréglages du commissaire, clubs de l'ordinateur sparring-partners. */
-const J=require('./construire.js').charger(),W=J.Webpush;
+/* 30/12 : la tribune est en pause (Juju) : on vérifie qu'elle est bien fermée, puis on lève l'interrupteur pour garder le code en état */
+const C_=require('./construire.js'),J=new Function(C_.source().replace('const TRIBUNE_EN_PAUSE=true','const TRIBUNE_EN_PAUSE=false')+'\nreturn {'+C_.EXPORTS+'};')(),W=J.Webpush;
+{const F=C_.charger(),S={multi:true,phase:'saison',jour:3,saison:1,defis:[{etat:'accepte'}],reactions:{},teams:[]};if(F.tribuneApres(S,{commune:{}}).length||S.defis.length){console.log('  ✗ tribune en pause : rien ne doit en sortir');process.exit(1)}}
 const{fausseBase}=require('./fausse_base.js');
 const H=3600000;let erreurs=0;const verifier=(c,m)=>{if(!c){erreurs++;if(erreurs<=30)console.log('  ✗',m)}};
 const envoyes=[];W.envoyer=async(abo,msg)=>{envoyes.push({ep:abo.endpoint,msg});return{ok:true}};
