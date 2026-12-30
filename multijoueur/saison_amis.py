@@ -87,7 +87,7 @@ class Ami:
     async def texte(s, ou):
         """rien d'illisible, rien qui dépasse"""
         r = await s.js(r"()=>{const t=document.getElementById('app').innerText;const m=t.match(/.{0,50}(undefined|NaN|\[object|\bnull\b|&[a-z]+;|<\/?[a-z]+>|\{[a-zA-Z]{1,8}\}).{0,40}/);return[m&&m[0],document.documentElement.scrollWidth-innerWidth,t.trim().length]}")
-        if r[0]: await s.defaut('texte cassé (%s)' % ou, r[0])
+        if r[0]: await s.defaut('texte cassé (%s)' % ou, r[0] + ' ' + await s.js("(()=>{const w=document.createTreeWalker(document.getElementById('app'),4);let n;while(n=w.nextNode())if(/NaN|undefined|\\[object/.test(n.data)){const e=n.parentElement;return(e.closest('.carte,.fiche,.panneau')||e).innerText.slice(0,300)+' ## '+e.parentElement.outerHTML.slice(0,350)}})()"))
         if r[1] > 1: await s.defaut('dépasse en largeur (%s)' % ou, r[1])
         if r[2] < 30: await s.defaut('écran vide (%s)' % ou)
     async def accord(s, ou):
@@ -110,7 +110,9 @@ class Ami:
         s.ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, locale='fr-FR', timezone_id='Europe/Paris'); s.pg = await s.ctx.new_page(); s.pg.set_default_timeout(6000)
         s.pg.on('pageerror', lambda e: asyncio.ensure_future(s.defaut('erreur de l\'appli : ' + str(e)[:140], (getattr(e, 'stack', '') or str(e))[:700])))
         async def rpc(q):
-            k, a = json.loads(q); compter('demandes au serveur'); return await SRV.evaluate(RPC, [s.uid, k, a])
+            k, a = json.loads(q); compter('demandes au serveur'); t = time.time(); r = await SRV.evaluate(RPC, [s.uid, k, a])
+            if time.time() - t > 2.5: compter('demandes de plus de 2,5 s'); print('   lent', s.nom, k, (a[0] or {}).get('action') if a and isinstance(a[0], dict) else '', round(time.time() - t, 1), len(r or ''), flush=True)
+            return r
         await s.pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const c=document.createElement('style');c.textContent='*,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important;filter:none!important}';document.head.append(c)})")  # 2 processeurs pour six téléphones : sans animations ni ombres, l'essai va cinq fois plus vite
         await s.pg.expose_function('__rpc', rpc); await s.pg.add_init_script(HORLOGE + 'window.__off=%d;' % off + CLIENT % (json.dumps(s.uid), int(os.environ.get('ATTENTE', '350'))) + 'try{' + PREFS + '}catch(e){}')
         await s.pg.goto('http://127.0.0.1:%d/index.html' % port); await s.pg.wait_for_function('window.WB_PRET'); await s.pg.wait_for_timeout(300)
@@ -120,7 +122,7 @@ class Ami:
         await s.js("()=>{ecran='multi';rendre()}"); await s.pg.wait_for_timeout(200); await s.tap(s.pg.locator('[data-l="ouvrir"]').first); await s.pg.wait_for_timeout(900); await s.texte('accueil de la ligue')
         for _ in range(4):
             if await s.pg.locator('[data-l="accPasser"]').count(): await s.tap(s.pg.locator('[data-l="accPasser"]').first); await s.pg.wait_for_timeout(200)
-        await s.fenetres(oui=False); await s.tap(s.pg.locator('[data-l="onglet"][data-v="club"]').first); await s.pg.wait_for_function('S&&S.enLigue', timeout=9000); await s.pg.wait_for_timeout(300)
+        await s.pg.wait_for_timeout(900); await s.fenetres(oui=False); await s.tap(s.pg.locator('[data-l="onglet"][data-v="club"]').first); await s.pg.wait_for_function('S&&S.enLigue', timeout=20000); await s.pg.wait_for_timeout(300)
         await s.spectacle(); await s.js("()=>{try{nvxToutOuvrir()}catch(e){}}"); await s.fenetres(oui=False)
     async def spectacle(s):
         """le match en images, son bilan, la gazette page par page"""
