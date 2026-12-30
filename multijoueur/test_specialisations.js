@@ -58,7 +58,7 @@ const moy=(c,sp,b,f)=>{let x=0;for(let s=0;s<300;s++){const S=JSON.parse(JSON.st
   const T=S.teams[1];const P0=onze=>0;const L=ev('SPE_TOURS').pressing[1];ok(L.includes(ev('speAuto')(T,'pressing',2)),'speAuto choisit parmi les 3')}
 /* 6) la ligue : geste, intendant, confidentialité, gazette */
 let LG=null;try{LG=JSON.parse(fs.readFileSync(LIGUE,'utf8')).etat}catch(e){log('  (fichier de la vraie ligue absent)')}
-if(LG){const S=ev('migrer')(JSON.parse(JSON.stringify(LG)));ok(S.teams.every(T=>!(T.strat&&T.strat.spe)),'vraie ligue : rien de spécialisé au départ');ok(S.xpPlanV1===1&&S.teams.every(T=>!T.strat||Object.keys(T.strat.xpPlan||{}).every(k=>ev('pctPlan')(T,k)<=60)),'maîtrise par stratégie migrée (plafond 60)');
+if(LG){const S=ev('migrer')(JSON.parse(JSON.stringify(LG)));ok(S.teams.every(T=>!(T.strat&&T.strat.spe)),'vraie ligue : rien de spécialisé au départ');ok(S.xpPlanV1===1&&S.teams.every(T=>!T.strat||Object.keys(T.strat.xpPlan||{}).every(k=>ev('pctPlan')(T,k)<=100))&&S.expRendue===1,'maîtrise par stratégie migrée, expérience rendue (30/12)');
   log('  Vraie ligue, maîtrise par stratégie : '+S.teams.filter(T=>ev('estH')(T)).map(T=>T.court+' '+Object.keys(T.strat.xpPlan||{}).filter(k=>ev('pctPlan')(T,k)>=20).map(k=>k+' '+ev('pctPlan')(T,k)).join('/')).join(' · '));
   const H=S.teams.filter(T=>ev('estH')(T));const prets=H.map(T=>T.court+' '+ev('spePendantes')(T).map(x=>x.c+' '+x.m).join(', ')).filter(t=>/\d/.test(t));log('  Vraie ligue, stratégies déjà au palier Rodée (1er style possible dès la S2) : '+(prets.join(' · ')||'aucune'));
   const T=H.find(T=>ev('spePendantes')(T).length)||H[0];const x=ev('spePendantes')(T)[0];
