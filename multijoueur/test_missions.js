@@ -27,7 +27,8 @@ const A=S.teams[0],B=S.teams[1],M=E.onzeDe(A).tit,L=E.onzeDe(B).tit,cog=M.filter
 // sauvegarde ancienne
 {const X=JSON.parse(JSON.stringify(S));X.choix.ordres={[cog[0].id]:{k:'cible',id:L[0].id}};X.choix.marque=L[1].id;X.choix.marqueur=cog[0].id;E.migrer(X);v(X.choix.marqueur===null&&X.choix.ordres[cog[0].id]&&X.choix.marque===L[1].id,'une ancienne sauvegarde est mise en ordre')}
 // ordres de ligue
-{const d=JSON.parse(fs.readFileSync('/mnt/user-data/uploads/11bc2b57-wood-bowl-la-ligue-hein-2026-12-21.json','utf8')),X=d.etat||d;E.courant(X);const T=X.teams[2],p=T.joueurs[0],q=X.teams[3].joueurs[0];X.phase='saison';X.jour=1;X.po=null;X.fini=false;
+const LIGUE=process.env.LIGUE||'/mnt/user-data/uploads/11bc2b57-wood-bowl-la-ligue-hein-2026-12-21.json';
+if(!fs.existsSync(LIGUE))console.log('  (fichier de la vraie ligue absent : une vérification sautée)');else{const d=JSON.parse(fs.readFileSync(LIGUE,'utf8')),X=d.etat||d;E.courant(X);const T=X.teams[2],p=T.joueurs[0],q=X.teams[3].joueurs[0];X.phase='saison';X.jour=1;X.po=null;X.fini=false;
  const adv=(()=>{try{return E.prochainMatch(X,T).adv}catch(e){return X.teams[3]}})();const z=adv.joueurs[0];E.appliquerOrdres(X,T,{ordres:{[p.id]:{k:'cible',id:z.id}},marque:z.id,marqueur:p.id});const c=E.G(X,T).choix;
  v(c.ordres[p.id]&&c.marqueur===null&&c.marque===z.id,'ordres de ligue avec les deux : viser gagne, le marquage va à un autre')}
 console.log(n-ko.length+' vérifications réussies, '+ko.length+' en échec');process.exit(ko.length?1:0);
