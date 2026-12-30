@@ -816,7 +816,14 @@ function xpPlanDepuisHist(S,T){const X={},mx={};(S.hist||[]).forEach(h=>{const k
   const sc=h.sc||[0,0];gagnerXpPlan(X,mx,TACTIQUES[t]?t:null,null,sc[k]>sc[1-k]?1:sc[k]<sc[1-k]?-1:0)});return X}
 /* migration (une fois, S.xpPlanV1) : la maîtrise de chaque stratégie rejouée sur l'historique visible, plafonnée à MAITRISE_K.depart ; un plan absent de l'historique :
    la moitié de son expérience (de famille pour un plan de base) ; les styles déjà choisis par couleur restent au plan de base de cette couleur (mêmes clés). */
-function migrerXpPlan(S){if(!S||!S.teams||S.xpPlanV1)return false;S.xpPlanV1=1;const cap=pctVersXp(MAITRISE_K.depart);
+/* 30/12 (Juju : « il faut que ce qui a été fait soit gardé, comme expérience ») : une fois par partie, chaque club retrouve TOUTE l'expérience de ses plans,
+   rejouée sur l'historique visible sans le plafond de départ (60) ni l'oubli. Jamais moins que ce qu'il a déjà. Mêmes règles pour tous les clubs. */
+function rendreExperience(S){if(!S||!S.teams||S.expRendue||!S.maitV2)return false;S.expRendue=1;const o=MAITRISE_K.oubli;MAITRISE_K.oubli=0;
+  try{S.teams.forEach(T=>{const st=T&&T.strat;if(!st)return;const plus=(A,M,X)=>Object.keys(X).forEach(k=>{if(X[k]>(A[k]||0))A[k]=X[k];if(A[k]>(M[k]||0))M[k]=A[k]});
+    plus(st.xp||(st.xp={}),st.max||(st.max={}),xpDepuisHist(S,T));plus(st.xpPlan||(st.xpPlan={}),st.xpPlanMax||(st.xpPlanMax={}),xpPlanDepuisHist(S,T))})}finally{MAITRISE_K.oubli=o}
+  S.maitDepuis=null; /* plus de plafond : l'estimation de l'adversaire rejoue tout l'historique elle aussi */return true}
+function migrerXpPlan(S){const a=migrerXpPlan0(S),b=rendreExperience(S);return a||b}
+function migrerXpPlan0(S){if(!S||!S.teams||S.xpPlanV1)return false;S.xpPlanV1=1;const cap=pctVersXp(MAITRISE_K.depart);
   S.teams.forEach(T=>{if(!T||!T.strat||T.strat.xpPlan)return;const st=T.strat,X=xpPlanDepuisHist(S,T),Y={};
     Object.keys(X).forEach(k=>{if(X[k]>0)Y[k]=Math.round(Math.min(cap,X[k])*1000)/1000});
     Object.keys(st.xp||{}).forEach(k=>{if(!(k in Y)&&TACTIQUES[k]&&st.xp[k]>0)Y[k]=Math.round(Math.min(cap,st.xp[k]*.5)*1000)/1000});
