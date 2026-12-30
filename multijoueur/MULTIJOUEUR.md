@@ -56,7 +56,7 @@ En soirée, tout le monde est présent : pas de pilote automatique ni de notific
 - `clubs_ligue` : qui possède quel club (index de club dans l'état du jeu).
 - `ordres` : ordres d'un club pour une journée. **Privés** : seul le club et le serveur les lisent.
 - `encheres` : mises secrètes (draft et mercato). **Privées**.
-- `gazettes` : numéros publiés, lisibles par tous les membres de la ligue.
+- `gazettes` : numéros publiés : l'édition commune est lisible par tous les membres, celle d'un club par ce club seulement (`gazettes_privees.sql`).
 - `echanges` : propositions entre clubs humains, lisibles par les deux clubs concernés.
 - `courrier` : courrier des lecteurs (petits messages publiés dans la gazette).
 - `abonnements_push` : pour les notifications.

@@ -1,0 +1,5 @@
+const {run,E,P,C}=require('./jambe.js'),d=require('./d.js'),log=d.log,W=process.argv[2];const A=E['1 1-2-2+pil'],B=E['3 1-3-1+pil'],D=E['2 2-2-1+pil'],Z=E['0 actuelle 1-2-3'],N=2400;
+if(W==='0'){log('CIBLÉ (0/1/2/3 adversaires le visent)');for(const [n,e] of [['1-2-2+pil',A],['1-3-1+pil',B],['2-2-1+pil',D],['actuelle',Z]])log(n,['contre','mur'].map(p=>p+' '+[0,1,2,3].map(v=>run(e[0],e[1],p,{vise:v||undefined},N)).join('/')).join('  '));
+ log('niveau du pilier 65/70/75/80/84');for(const [n,e] of [['1-2-2+pil',A],['1-3-1+pil',B]])log(n,[65,70,75,80,84].map(v=>run(e[0],[['Pilier',v]],'contre',{},N)).join('/'))}
+else{log('CAPITAINE : plan pressing puis capitaine ; ancienneté +0,+25,+60');for(const cap of ['Frida','LaJambe'])for(const anc of [0,25,60])log(cap,anc,['pressing','capitaine','contre','mur'].map(p=>p+' '+run(B[0],B[1],p,{cap,anc,m:85},N)).join('  '));
+ const ev=d.ev,F=ev('forceBat');log('CONTRÉ par le plan qui nous bat');for(const k of ['contre','mur','capitaine']){const L=d.PL.map(q=>[q,ev('CONTRE')?0:0]);log(k,d.PL.map(q=>q+' '+run(B[0],B[1],k,{pa:q},800)).join(' '))}}

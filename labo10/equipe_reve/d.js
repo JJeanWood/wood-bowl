@@ -18,7 +18,7 @@ function mesure(comp,plan,n,g0,race,cons,pa0){let v=0,bp=0,bc=0,sv=0,sor=0,m=0,p
  const A=T,B=S.teams[a];const r=dom?ev('simMatch')(S,A,B,[o,base(pa)]):ev('simMatch')(S,B,A,[base(pa),o]);const s=dom?r.score:[r.score[1],r.score[0]];const w=s[0]>s[1]?1:s[0]===s[1]?.5:0;v+=w;bp+=s[0];bc+=s[1];m++;S.teams[a]=JSON.parse(AJ[a]);
  sor+=T.joueurs.filter(p=>p.blesse>0||p.mort).length;(par[pa]=par[pa]||[0,0])[0]+=w;par[pa][1]++}
  return{v:100*v/m,bp:bp/m,bc:bc/m,sor:sor/m,par}}
-module.exports={mesure,log,ev,PL,PO,RA,S0,np,base,AJ,ADV};
+module.exports={setR:E.setR,mesure,log,ev,PL,PO,RA,S0,np,base,AJ,ADV};
 if(require.main===module){const C=[];for(let c=0;c<=6;c++)for(let r=0;r<=6;r++)for(let p=0;p<=6;p++){const q=6-c-r-p;if(q>=0&&q<=2)C.push([c,r,p,q])}
  const [i0,mod]=(process.argv[2]||'0/1').split('/').map(Number),N=+process.argv[3]||160;
  C.forEach((c,i)=>{if(i%mod!==i0)return;PL.forEach(k=>{if(k==='lecture'&&c[2]<2)return;const z=mesure(c,k,N,1e5,null);log(c.join(''),k,z.v.toFixed(1),z.bp.toFixed(2),z.bc.toFixed(2),z.sor.toFixed(2))})})}
