@@ -14,7 +14,9 @@ const K=ev('MAITRISE_K'),gagner=ev('gagnerXp'),pct=ev('xpVersPct'),kC=ev('kContr
   const d=suite.map((v,i)=>v-(suite[i-1]||0));ok(d[0]>d[12],'de moins en moins vite ('+d[0]+' puis '+d[12]+')');
   const V={},W={};for(let n=0;n<5;n++)gagner(V,W,'sol',null,1);const D={},Z={};for(let n=0;n<5;n++)gagner(D,Z,'sol',null,-1);ok(pct(V.sol)>pct(D.sol),'un peu plus vite en gagnant');
   const T={},U={};gagner(T,U,'sol','mur',0);ok(T.mur>0&&T.mur<T.sol,'le plan de mi-temps compte moins');
-/* 2) l'oubli : lent, jamais à zéro */
+/* 2) 30/12 (Juju) : plus d'oubli, même après trois saisons sans jouer le plan */
+  {const x0=X.pressing,Y=Object.assign({},X),N=Object.assign({},M),P={pressing:16},Q={};for(let n=0;n<48;n++){gagner(Y,N,'mur',null,0);ev('gagnerXpPlan')(P,Q,'mur',null,0)}ok(K.oubli===0&&Y.pressing===x0&&P.pressing===16,'un plan délaissé trois saisons garde toute sa maîtrise')}
+  K.oubli=.025; /* la suite vérifie l'ancien oubli, gardé dans le code */
   const avant=pct(X.pressing);for(let n=0;n<16;n++)gagner(X,M,'mur',null,0);const apres=pct(X.pressing);
   ok(apres<avant&&apres>=55,'une saison sans le jouer : '+avant+' → '+apres+' (environ un niveau)');for(let n=0;n<200;n++)gagner(X,M,'mur',null,0);
   ok(X.pressing>=K.plancher*M.pressing-1e-9&&pct(X.pressing)>0,'jamais sous '+Math.round(K.plancher*100)+' % du record ('+pct(X.pressing)+')')}
@@ -22,6 +24,7 @@ const K=ev('MAITRISE_K'),gagner=ev('gagnerXp'),pct=ev('xpVersPct'),kC=ev('kContr
 {const rot=(n,m)=>{const X={},M={},P=['sol','contre','pressing','aerien','mur','equilibre'].slice(0,n);for(let j=0;j<m;j++)gagner(X,M,P[j%n],null,0);return Math.min(...P.map(k=>pct(X[k])))};
   const r2=rot(3,32),r3=rot(3,200),r6=rot(6,200);log('  Rotation de 3 plans : '+r2+' après 2 saisons, '+rot(3,48)+' après 3, '+r3+' à la longue ; de 6 plans : '+rot(6,32)+' après 2 saisons, '+r6+' à la longue');
   ok(r3>=85,'3 plans en rotation : tous ≥ 85 à la longue ('+r3+')');ok(r2>=45,'3 plans en rotation : ≥ 45 après 2 saisons ('+r2+')');ok(r6<=55,'6 plans en rotation : ≤ 55 à la longue ('+r6+')')}
+K.oubli=0;
 /* 4) la modulation du contre (cibles de Juju : 90/20 > 50/50 > 20/90 ; 90/90 > 50/50) et le hors contre */
 ok(kC(90,20)>kC(90,90)&&kC(90,90)>kC(50,50)&&kC(50,50)>kC(20,90),'kContre ordonné : '+[[90,20],[90,90],[50,50],[20,90]].map(a=>a.join('/')+' '+kC(...a).toFixed(2)).join(', '));
 ok(kC(100,0)<1,'jamais le contre plein de l\'ancien jeu');ok(hors(0)<1&&hors(100)>1&&Math.abs(hors(50)-1)<1e-9&&hors(100)-1<=.02,'hors contre modeste : '+hors(0).toFixed(3)+' … '+hors(100).toFixed(3));

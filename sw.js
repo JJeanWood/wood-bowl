@@ -5,7 +5,7 @@
      APRÈS TOUTE MODIFICATION DU CODE : node multijoueur/empreinte.js --ecrire, sinon personne ne reçoit la mise à jour (test_decoupage le vérifie).
    - Les images et musiques : d'abord le cache ; changer VERSION pour les renouveler. */
 const VERSION='wb-55';
-const CODE_V='a62e0fa99868be9c';
+const CODE_V='6925edd79956c193';
 const CODE=['./index.html','./style.css','./moteur.js','./legendes.js','./carriere.js','./gazette.js','./gazette2.js','./son.js','./lz-string.js','./jeu-base.js','./jeu-intersaison.js','./jeu-gazette.js','./jeu-marche.js','./jeu-fiche.js','./jeu-vestiaire.js','./jeu-match.js','./jeu-terrain.js','./jeu-plan.js','./jeu-plateau.js','./jeu-equipe.js','./jeu-courrier.js','./jeu-club.js','./jeu-rendu.js','./jeu-actions.js','./effets.js','./ligue-ui.js','./multijoueur/config.js','./multijoueur/supabase.js','./manifest.webmanifest'];
 const CC='code-'+CODE_V,POL='wb-polices';
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');

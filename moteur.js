@@ -749,7 +749,7 @@ const MAITRISE_K={
   xpMax:40,                  /* l'expérience ne monte pas au-delà (sinon un plan joué 3 saisons ne s'oublierait plus) */
   gain:1,gainV:1.2,gainD:.8, /* par match officiel au coup d'envoi */
   mt:.4,                     /* le plan de mi-temps compte moins */
-  oubli:.025,plancher:.35,   /* par match officiel joué sans ce plan ; jamais sous 35 % du record */
+  oubli:0,plancher:.35,      /* 30/12 (Juju : « ce qui a été fait soit gardé, comme expérience ») : un plan délaissé ne perd plus rien. Avant : .025 par match officiel joué sans lui, jamais sous 35 % du record */
   famille:.4,                /* part prêtée entre un plan de base et les signatures de sa couleur */
   /* kContre = base + contreur × m(contreur) − victime × m(victime), borné [min, max] ; réglé par mesure (labo10/maitrise.md) */
   base:.37,contreur:.0024,victime:.0008,min:.15,max:.75,
