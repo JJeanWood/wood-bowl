@@ -19,9 +19,9 @@ function action0(b,ev){
     case'clicSon':Son.choisirClic(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
     case'peuple':accueil.nom=document.getElementById('club').value;accueil.race=v;break;
-    case'diff':accueil.nom=document.getElementById('club').value;accueil.diff=v;break;
-    case'accGuide':accueil.nom=document.getElementById('club').value;accueil.guide=v==='1';break;
-    case'accDecouv':accueil.nom=document.getElementById('club').value;accueil.decouv=v==='1';break;
+    case'diff':accueil.nom=document.getElementById('club').value;accueil.diff=v;accueil.opt=1;break;
+    case'accGuide':accueil.nom=document.getElementById('club').value;accueil.guide=v==='1';accueil.opt=1;break;
+    case'accDecouv':accueil.nom=document.getElementById('club').value;accueil.decouv=v==='1';accueil.opt=1;break;
     case'courrier':{const t=(document.getElementById('courrier-txt')||{}).value||'';if(!t.trim()){informer('Courrier des lecteurs','Écrivez d\'abord votre lettre.');break}if(S.enLigue&&window.LigueSolo&&LigueSolo.courrier)LigueSolo.courrier(t,ok=>{if(ok){S.courrierJ=S.jour;informer('Courrier des lecteurs','Votre lettre est partie. Elle paraîtra après le prochain match.')}});break}
     case'carnetTout':carnetTout=!carnetTout;break;
     case'chineOuv':chineOuv=!chineOuv;break;

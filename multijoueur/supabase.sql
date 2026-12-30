@@ -150,10 +150,10 @@ create policy "mes encheres" on public.encheres
   for all using (club_index = public.mon_club(ligue_id))
   with check (club_index = public.mon_club(ligue_id));
 
--- Gazettes : lisibles par tous les membres (on peut lire les autres matchs).
+-- Gazettes : l'édition commune (-1) pour tous les membres ; celle d'un club, pour ce club seulement (30/12, audit).
 drop policy if exists "gazettes lisibles par les membres" on public.gazettes;
 create policy "gazettes lisibles par les membres" on public.gazettes
-  for select using (public.est_membre(ligue_id));
+  for select using (public.est_membre(ligue_id) and (club_index = -1 or club_index = public.mon_club(ligue_id)));
 
 -- Échanges : visibles par les deux clubs concernés ; on propose en son nom ;
 -- seul le destinataire accepte ou refuse, seul l'auteur annule, et seulement tant que la proposition est en attente.

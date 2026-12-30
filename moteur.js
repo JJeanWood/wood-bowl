@@ -175,7 +175,7 @@ const POSTES={
   Coureur:{pl:'Coureurs',court:'COU',mod:{f:-5,v:13,t:-4},role:"Porte la balle et marque la plupart des buts. Vit de sa vitesse."},
   Passeur:{pl:'Passeurs',court:'PAS',mod:{f:-8,v:-3,t:13},role:"Fait jouer les autres : sans lui, l'attaque tourne en rond. Vit de son adresse."},
   /* LABO : le gros du milieu. Un seul sert à la fois ; personne n'est obligé d'en avoir un. */
-  Pilier:{pl:'Piliers',court:'PIL',mod:{f:19,v:-15,t:-12},role:"Le gros du milieu de terrain. Tant qu'il est debout : +4,5 points de possession (deux piliers au plus), il se jette devant les coups destinés à ses coéquipiers (même les coups visés, parfois) et les encaisse d'un cran moins grave, ses coéquipiers fatiguent 15 % moins vite, et il ouvre les côtés à vos coureurs (+10 % pour eux). Il frappe très fort. Mais il est très lent, et s'il sort, l'équipe s'effondre (−7 % jusqu'à la fin du match). À trois piliers, ils se marchent dessus."} /* 17/12 (étape 3) : la refonte du pilier (labo10/pilier.md) */
+  Pilier:{pl:'Piliers',court:'PIL',mod:{f:19,v:-15,t:-12},role:"Le gros du milieu de terrain, l'ancre de l'équipe (+5 % en défense). Tant qu'il est debout : +4,5 points de possession (deux piliers au plus), il se jette devant les coups destinés à ses coéquipiers (même les coups visés, parfois) et les encaisse d'un cran moins grave, ses coéquipiers fatiguent 15 % moins vite, et il ouvre les côtés à vos coureurs (+10 % pour eux). Il frappe très fort. Mais il est très lent, et s'il sort, l'équipe s'effondre (−7 % jusqu'à la fin du match). À trois piliers, ils se marchent dessus."} /* 17/12 (étape 3) : la refonte du pilier (labo10/pilier.md) */
 };
 const POSTE_IDS=['Cogneur','Coureur','Passeur','Pilier'];
 /* les quatre postes de base : ceux qui comptent pour les styles et pour « il vous manque un… » */
@@ -1217,12 +1217,14 @@ const ETATS=[
   {id:'pur',nom:'Sang pur',cond:'6 titulaires du même peuple',effet:'+8 % en attaque et en défense',att:1.08,def:1.08,test:x=>x.max>=6-EPS_PL},
   {id:'clan',nom:'Esprit de clan',cond:'4 ou 5 titulaires du même peuple, ou deux peuples à 3 titulaires chacun',effet:'+4 % en attaque et en défense',att:1.04,def:1.04,test:x=>(x.max>=4-EPS_PL&&x.max<6-EPS_PL)||Object.values(x.r).filter(v=>v>=3-EPS_PL).length>=2}, /* t7 : le « 3 + 3 » (deux clans) n'avait aucun bonus : 37 % à force égale */
   {id:'bric',nom:'Bric et broc',cond:'3 peuples différents ou plus sur le terrain, aucun à 4 titulaires',effet:"+5 % en attaque et +3 % en défense : personne ne sait ce qu'ils vont faire",att:1.05,def:1.03,test:x=>x.nb>=3&&x.max<4-EPS_PL}, /* t7 : un club mélangé vaut un clan (avant : 4 peuples, +7 % en attaque ; mélangés 42 % à force égale) */
-  {id:'mur',nom:'Mur de brutes',cond:'4 cogneurs titulaires',effet:'+8 % en défense, charges plus fréquentes',def:1.08,cast:1.12,test:x=>x.p.Cogneur===4},
+  {id:'mur',nom:'Mur de brutes',cond:'4 cogneurs titulaires',effet:'+4 % en défense, charges plus fréquentes',def:1.04,cast:1.12,test:x=>x.p.Cogneur===4},
+  /* 30/12 (Juju : « le pilier doit être un poste important ») : mesuré sur des saisons entières (labo10/equipe_reve/saisons.js), un pilier ne changeait rien (51,6 contre 52,5). Avec l'Ancre : environ +5 points. */
+  {id:'ancre',nom:'L\'Ancre',cond:'1 ou 2 piliers titulaires',effet:'+5 % en défense : le pilier tient le milieu du terrain, et toute l\'équipe s\'appuie sur lui',def:1.05,test:x=>x.p.Pilier>=1&&x.p.Pilier<=2},
   {id:'feu',nom:'Jambes de feu',cond:'3 coureurs titulaires',effet:'+3 % en attaque, −4 % en défense',att:1.03,def:.96,test:x=>x.p.Coureur===3},
   {id:'leche',nom:'Jeu léché',cond:'2 ou 3 passeurs titulaires',effet:'+2 % en attaque',att:1.02,test:x=>x.p.Passeur>=2&&x.p.Passeur<=3},
   /* LABO : les styles de poste. À partir de 5 titulaires du même poste, l'équipe joue à sa façon : un point fort, un point faible. Réglés par simulation (voir LABO.md). */
-{id:'brutes',style:1,fam:'Cogneur',nom:'Bande de brutes',cond:'5 cogneurs titulaires',effet:'charges bien plus fréquentes (+35 %) et défense de fer, mais presque plus personne pour marquer : des matchs à un but',att:1.06,def:1.08,cast:1.35,test:x=>x.p.Cogneur===5},
-  {id:'rouleau',style:2,fam:'Cogneur',nom:'Le Rouleau',cond:'6 cogneurs titulaires',effet:"on ne joue plus au ballon, on écrase : l'adversaire finit le match décimé, deux fois plus de charges, et les buts sont rares des deux côtés (un nul sur trois)",att:1.14,def:1.14,cast:2,test:x=>x.p.Cogneur>=6},
+{id:'brutes',style:1,fam:'Cogneur',nom:'Bande de brutes',cond:'5 cogneurs titulaires',effet:'charges bien plus fréquentes (+35 %) et défense solide, mais presque plus personne pour marquer : des matchs à un but',att:1.04,def:1.05,cast:1.35,test:x=>x.p.Cogneur===5},
+  {id:'rouleau',style:2,fam:'Cogneur',nom:'Le Rouleau',cond:'6 cogneurs titulaires',effet:"on ne joue plus au ballon, on écrase : l'adversaire finit le match décimé, deux fois plus de charges, et les buts sont rares des deux côtés (un nul sur trois)",att:1.08,def:1.08,cast:2,test:x=>x.p.Cogneur>=6},
   {id:'charge',style:1,fam:'Coureur',nom:'La Charge',cond:'4 ou 5 coureurs titulaires',effet:'attaque à toute allure, mais −10 % en défense : des matchs à cinq buts',att:1,def:.9,test:x=>x.p.Coureur===4||x.p.Coureur===5},
   {id:'cavalerie',style:2,fam:'Coureur',nom:'La Cavalerie',cond:'6 coureurs titulaires',effet:"tout le monde court au but : une pluie d'occasions, et un boulevard derrière (−14 % en défense). Six buts par match en moyenne",att:1,def:.86,test:x=>x.p.Coureur>=6},
   {id:'fanfare',style:1,fam:'Passeur',nom:'La Fanfare',cond:'4 ou 5 passeurs titulaires',effet:"ils gardent le ballon plus que leur part, mais concluent moins bien (−11 % en attaque)",att:.89,def:1.03,poss:.07,test:x=>x.p.Passeur===4||x.p.Passeur===5},
@@ -1280,7 +1282,7 @@ function etatsDe(T,P){
 }
 /* LABO (13/12) : les trois familles de bonus : peuples, postes, vestiaire */
 const FAM_PEUPLE=new Set(['pur','clan','bric','horde','alliance','ouest','tordus','rancune','montagnes','mine','mediateur','gardemanger','nid','roirats']);
-const FAM_POSTE=new Set(['mur','feu','leche','bouchon','sanspas','sanscog','sanscou']);
+const FAM_POSTE=new Set(['mur','ancre','feu','leche','bouchon','sanspas','sanscog','sanscou']);
 function familleEtat(e){if(FAM_PEUPLE.has(e.id))return'peuple';if(FAM_POSTE.has(e.id)||e.style||e.fam)return'poste';return'vestiaire'}
 function famillesEtats(et){const F={peuple:{att:1,def:1,L:[]},poste:{att:1,def:1,L:[]},vestiaire:{att:1,def:1,L:[]}};et.forEach(e=>{const f=F[familleEtat(e)];f.att*=e.att||1;f.def*=e.def||1;f.L.push(e)});return F}
 /* après un match, deux joueurs qui ont joué ensemble peuvent se lier ou se fâcher, selon leur camaraderie cachée */
@@ -1324,7 +1326,7 @@ function meilleurRemplacant(tit,reste,voulus){let best=null,bk=null;
 /* 28/12 : LA MEILLEURE ÉQUIPE, pour un club humain (bouton du coach, ami absent). Avant : un pilier d'office, même faible, puis un poste après l'autre selon la somme des notes :
    dans la vraie ligue, cinq clubs sur six alignaient 3 à 5 points de moins que leur équipe type. Désormais : toutes les équipes possibles sont comparées, au moins un passeur,
    un coureur et un cogneur, sur la note au poste (forme comprise), avec ce que valent un pilier (un seul) et une légende. Aucun tirage. Mesure : labo10/mesure_compo.js. */
-const COMPO_K={on:true,pil:6,leg:8,manque:6,res:5}; /* res : un joueur de la réserve remonte s'il vaut au moins 5 points de plus que le plus faible des six */
+const COMPO_K={on:true,pil:12 /* 30/12 : 6 avant l'Ancre */,leg:8,manque:6,res:5}; /* res : un joueur de la réserve remonte s'il vaut au moins 5 points de plus que le plus faible des six */
 function meilleureCompo(L){const V=L.filter(p=>!p.temp).map(p=>({p,po:p.poste,v:notePoste(p)*(.8+.2*Math.min(100,p.forme)/100)+(p.leg?COMPO_K.leg:0)+(p.poste==='Pilier'?COMPO_K.pil:0)})).sort((a,b)=>b.v-a.v).slice(0,14);
   if(V.length<NB_TIT||L.some(p=>p.krom||placeDe(p)!==1))return null;let best=null,bs=-1e9;const T=[],vus=['Passeur','Coureur','Cogneur'];
   (function va(i,s){if(T.length===NB_TIT){const n=T.filter(x=>x.po==='Pilier').length;let t=s-(n>1?COMPO_K.pil*(n-1)+4*(n-1):0);vus.forEach(k=>{if(!T.some(x=>x.po===k))t-=COMPO_K.manque*3});if(t>bs){bs=t;best=T.map(x=>x.p)}return}
@@ -2331,6 +2333,10 @@ function intimDe(c){const P=(c.terrain||[]).filter(p=>!p.temp);const k=clamp(CON
 /* Labo 10/10 : l'identité des plans de base, visible dans le match.
    Contre : après une attaque adverse ratée, une chance de « contre éclair ». Sol : les coureurs marquent, mais prennent les coups.
    Pressing : le ballon se récupère haut (possession), au prix de fautes. Aérien : le passeur fait marquer (passes longues). Mur : peu de buts des deux côtés. */
+/* 30/12 (Juju : « on a utilisé les deux plans, les deux doivent faire leurs effets ») : la fatigue d'un match se compte par MI-TEMPS, chacune avec le plan qui y a été joué
+   (le sien et celui d'en face). Avant, seul le plan de la fin du match comptait. Sans changement à la pause, rien ne change. */
+function fatigueMi(c,o,p,t,to){return((p.race==='nain'?FATIGUE.nain:FATIGUE.match)+(c.consigne==='brutal'?CONS_K.fatBrutal:c.consigne==='prudent'?CONS_K.fatPrudent:0)+(t==='pressing'&&!(maitrise(c.T,t)>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(t==='banc'?SIG2_K.bancFat:0)+(to==='pelote'?SIG2_K.peloteFat:0)+(t==='troupeau'?12:0)+(t==='commando'?16:0))*(t==='academie'?.5:1)}
+const fatigueMatch=(c,o,p)=>(fatigueMi(c,o,p,c.tac0||c.tactique,o.tac0||o.tactique)+fatigueMi(c,o,p,c.tactique,o.tactique))/2;
 const PLAN_K={eclair:.35,eclairK:1.05,solVise:1.6,solTir:2.2,murBloc:.2,aerPasse:.88,pressCarton:1.3,pressPoss:.008,pressCast:1.15};
 const ATOUTS_K={on:true,seuil:1.08,pente:.3};
 const CUMUL={seuil:1.35,pente:.5,mesure:null};
@@ -2843,7 +2849,7 @@ function simMatch(S,TA,TB,opts){_S=S;
       n=Math.round(clamp(n,2,10)*2)/2;notesM[p.id]=n;p.sn+=n;p.snb++})});
   const liens=C.map(c=>lierJoueurs(c.T,[...c.joue]));
   C.forEach((c,i)=>{c.T.dr=res[i]<res[1-i]?'d':res[i]>res[1-i]?'v':'n'});
-  C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-((p.race==='nain'?FATIGUE.nain:FATIGUE.match)+(c.consigne==='brutal'?CONS_K.fatBrutal:c.consigne==='prudent'?CONS_K.fatPrudent:0)+(c.tactique==='pressing'&&!(c.maitN>=3)&&!aPouvoir([...c.joue],'sang')?8:0)+(c.tactique==='banc'?SIG2_K.bancFat:0)+(C[1-C.indexOf(c)].tactique==='pelote'?SIG2_K.peloteFat:0)+(c.tactique==='troupeau'?12:0)+(c.tactique==='commando'||c.tac0==='commando'?16:0))*(c.tactique==='academie'?.5:1)*(p.poste!=='Pilier'&&[...c.joue].some(q=>q.poste==='Pilier'&&!q.temp)?PILIER_K.fatigue:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
+  C.forEach(c=>{{const J=[...c.joue].find(p=>p.pv==='maitre');if(J)J.serein=c.jambeCible?0:Math.min(LEG_K.maitreSereinMax,(J.serein||0)+1)}c.T.dernier=c.depart;const souf=[...c.joue].some(p=>p.pv==='souffle');c.idole=[...c.joue].some(p=>p.pv==='idole');c.T.joueurs.forEach(p=>{if(p.mort)return;if(typeof p.arr==='number')p.arr++;if(typeof p.jc==='number'&&c.joue.has(p))p.jc++;p.dj=c.joue.has(p)?1:0;tempsJeu(S,c.T,p,c.joue.has(p));if(c.joue.has(p)){p.matchs++;p.sm++;if(p.espece==='golem')p.forme+=6;p.forme=clamp(p.forme-fatigueMatch(c,C[1-C.indexOf(c)],p)*(p.poste!=='Pilier'&&[...c.joue].some(q=>q.poste==='Pilier'&&!q.temp)?PILIER_K.fatigue:1)*(p.pv==='carapace'?.5:p.pv==='envol'?.75:1)+(souf&&p.pv!=='souffle'?5:0)+(p.don==='increvable'?6:0),5,100)}else p.forme=clamp(p.forme+8,5,100)})});
   C.forEach((c,i)=>{const o=C[1-i];if(!speC(c).length&&!speC(o).length)return;const x=speFat(c,o);if(x)c.joue.forEach(p=>{if(!p.temp&&!p.mort)p.forme=clamp(p.forme-x,5,100)})}); /* 21/12 : la fatigue des styles (Tranchée, Pressing haut/tournant, Relais, Mur collant, Usure, Sobre, La fête) */
   /* 17/12 (étape 2) : Le Banc qui chante. Chaque remplaçant resté sur le banc boude un peu (un sur deux à partir de « Rodée ») */
   C.forEach((c,i)=>{if(c.tac0!=='banc'&&c.tactique!=='banc')return;let n=0;(c.banc||[]).forEach(p=>{if(p.temp||p.mort||c.joue.has(p))return;n++;if(c.sigN>=2&&n%2===0)return;camar(p,-1)})});
