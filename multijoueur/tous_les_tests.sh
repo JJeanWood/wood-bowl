@@ -50,6 +50,8 @@ run offres_privees node multijoueur/test_offres_privees.js "$F" # 29/12
 run camarades_amis node multijoueur/test_camarades_amis.js "$F" # 29/12
 run reserve_adverse python3 multijoueur/test_reserve_adverse.py # 29/12
 run relais node multijoueur/test_relais.js # 29/12 : cible absente du terrain → le plus fort du même poste
+run pret_urgence node multijoueur/test_pret_urgence.js "$F" # 30/12 : la liste des prêts vient du serveur
+run mercato_ferme python3 multijoueur/test_mercato_ferme.py # 30/12 : pas de « mercato » à l'écran quand il est fermé ; légende en offre privée
 run missions node multijoueur/test_missions.js # 27/12 : une seule mission par joueur ; un seul assassinat par match et par équipe
 run coupe_jours node multijoueur/test_coupe_jours.js # 27/12 : les journées de coupe, solo et ligue jusqu'au bout (6, 8, 10 clubs, vraie ligue)
 run stratege_niveaux node multijoueur/test_stratege_niveaux.js # 27/12 : le stratège par niveau (moteur, barre, ligue vue par un autre ami)

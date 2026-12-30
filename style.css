@@ -922,7 +922,7 @@ li.mien{color:var(--creme)}
 .lg-filtres{margin:12px 0 10px;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
 .lg-nom{display:block;font-weight:800;font-size:16.5px;line-height:1.15;margin-bottom:3px}
 .lg-carte.misee{outline:2px solid var(--or,#f2c230);outline-offset:-2px}
-.lg-carte .achat{gap:5px}
+.lg-carte .achat{gap:5px;max-width:104px}.lg-carte .achat .puce{white-space:normal;text-align:center;line-height:1.2} /* 30/12 : « Grande foire de la relève » écrasait toute la fiche */
 .lg-mise{width:76px;padding:8px 6px;border-radius:4px;border:1px solid var(--trait);background:var(--planche);color:inherit;font:inherit;font-weight:700;text-align:center}
 .lg-class td{padding:4px 6px}.lg-class tr.moi td{color:var(--or,#f2c230)}.lg-class small{opacity:.7}
 /* Sur grand écran, seules les cartes de joueurs s'étalent sur toute la largeur (2 ou 3 par ligne).

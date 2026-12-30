@@ -373,6 +373,7 @@ function lancerDirect(g,apres,manques,live){const ea=(manques||0)<=1?entAvant:nu
   /* LABO (13/12, lot 6) : le but décisif (le dernier du vainqueur) se joue au ralenti. 15/12 (Juju) : retiré, il gâchait le suspense */
   {const gagne=+(dom?m[2]:m[3])>+(dom?m[3]:m[2])?true:+(dom?m[2]:m[3])<+(dom?m[3]:m[2])?false:null;
     }
+  if(message&&/C.est validé/.test(message.titre||''))message=null; /* 30/12 : le match part pendant qu'on lit « C'est validé » : l'avis « il manque encore 2 coachs » ne reste pas dessous, il réapparaissait après le match */
   direct={avant:ea,nous:moi,eux:dom?m[4]:m[1],L,i:0,sc:[0,0],fin:[+(dom?m[2]:m[3]),+(dom?m[3]:m[2])],apres,amical:!!g.amical,manques:manques||0,tq:g.tournant||null,compte:live?3:0,feuille:dirFeuille(g),homme:g.homme||null,ballon:0,coul:dirCouleurs(dom?m[4]:m[1])};
   /* en ligue, si l'appli était ouverte au moment du match : trois secondes de compte à rebours avant le coup d'envoi */
   direct.tout=direct.L;dirChoisir(direct);dirNuage();
