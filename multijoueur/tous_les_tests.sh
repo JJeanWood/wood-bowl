@@ -50,6 +50,7 @@ run offres_privees node multijoueur/test_offres_privees.js "$F" # 29/12
 run camarades_amis node multijoueur/test_camarades_amis.js "$F" # 29/12
 run reserve_adverse python3 multijoueur/test_reserve_adverse.py # 29/12
 run relais node multijoueur/test_relais.js # 29/12 : cible absente du terrain → le plus fort du même poste
+run releve node multijoueur/test_releve.js "$F" # 30/12 : enfants de joueurs plausibles
 run pret_urgence node multijoueur/test_pret_urgence.js "$F" # 30/12 : la liste des prêts vient du serveur
 run sans_ia node multijoueur/test_sans_ia.js "$F" # 30/12 : la ligue sans les clubs de l'ordinateur
 run mercato_ferme python3 multijoueur/test_mercato_ferme.py # 30/12 : pas de « mercato » à l'écran quand il est fermé ; légende en offre privée

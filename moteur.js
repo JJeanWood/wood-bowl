@@ -4692,11 +4692,11 @@ const VEST={
     const n=jVest(T).length;G(S,T).greveS=S.saison;
     return{prix:2*n,texte:'Avant ce match, le vestiaire se croise les bras : les joueurs réclament une prime collective de '+(2*n)+' po (2 po chacun). Sans elle, ils joueront sans entrain.',
       choix:[['payer','Payer ('+(2*n)+' po)'],['negocier','Négocier la moitié'],['refuser','Refuser']]}}},
-  releve:{titre:'La relève',cond:(S,T)=>!effectifPlein(T)&&!!parentDe(S,T),cree(S,T){
+  releve:{titre:'La relève',cond:(S,T)=>{if(effectifPlein(T))return false;const P=parentsPossibles(S,T);return P.actifs.length+P.anciens.length>0},cree(S,T){
     const par=parentDe(S,T);const sexe=R()<.5?'f':'m';const L=sexe==='f'?NOMS_F:NOMS;
     const p=nouveauJoueur(S,par.race,divDe(S).marche-2,{jeune:true,poste:par.poste,sexe});
-    p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=18;visageJeune(S,p);STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],CAP_K.max));p.parent=par.nom;
-    return{p,parent:par.nom,texte:(sexe==='f'?'La fille':'Le fils')+' '+deNom(par.nom)+(par.actif?', qui joue encore chez vous':', ancienne gloire du club')+', se présente au centre de formation. Même regard, même caractère. Gratuit'+(sexe==='f'?'e':'')+', 1 po par match.',
+    p.nom=pick(L[par.race][0])+' '+par.nom.split(' ').slice(1).join(' ');p.age=ageEnfant(par.age);visageJeune(S,p);STATS.forEach(k=>p.cap[k]=clamp(p.cap[k]+6,p[k],CAP_K.max));p.parent=par.nom;
+    return{p,parent:par.nom,texte:(sexe==='f'?'La fille':'Le fils')+' '+deNom(par.nom)+(par.actif?', qui joue encore chez vous à '+par.age+' ans':', ancienne gloire du club')+', se présente au centre de formation. '+p.age+' ans, même regard, même caractère. Gratuit'+(sexe==='f'?'e':'')+', 1 po par match.',
       choix:[['oui','L\'accueillir'],['non','Pas de place']]}}}
 };
 function pairePlaces(T){
@@ -4711,14 +4711,24 @@ function candidatPoste(T){
   return null;
 }
 function exile(T){const n={};const J=jVest(T);J.forEach(p=>{n[p.race]=(n[p.race]||0)+1});return J.find(p=>p.race!=='mastodonte'&&n[p.race]===1&&!p.conge&&!p.malpays&&dispo(p))||null}
-const PARENT_AGE=32;
+/* 30/12 (Juju : « il faut que ce soit plausible… un joueur qui a 33-34 ans et son fils qui a 16 ans ») : l'enfant a 16 ans au moins, le parent PARENT_K.ecart ans de plus au moins.
+   Un ancien dont on ne sait pas l'âge, ou qui joue encore quelque part (un trophée ne fait pas une « ancienne gloire »), n'a pas d'enfant. */
+const PARENT_K={enfant:[16,19],ecart:17};
+const ageEnfant=a=>ri(PARENT_K.enfant[0],Math.min(PARENT_K.enfant[1],a-PARENT_K.ecart));
+function parentsPossibles(S,T){
+  const deja=new Set(G(S,T).releves||[]),min=PARENT_K.enfant[0]+PARENT_K.ecart,bon=(nom,race)=>nom&&nom.indexOf(' ')>0&&!deja.has(nom)&&race&&race!=='mastodonte'&&race!=='mortvivant'&&race!=='rat';
+  /* 30/12 (Juju : « il jouait avec sa fille ») : un ancien encore dans l'effectif, et ils jouent ensemble */
+  const actifs=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.leg&&!p.mythe&&!p.krom&&(p.age||0)>=min&&bon(p.nom,p.race)).map(p=>({nom:p.nom,race:p.race,poste:p.poste||'Cogneur',age:p.age,actif:true}));
+  const jouent=new Set();S.teams.forEach(t=>t.joueurs.forEach(p=>{if(!p.mort)jouent.add(p.nom)}));
+  const anciens=[],vus=new Set(),voir=(nom,race,poste,age,s)=>{const a=age+Math.max(0,S.saison-s);if(!(a>=min)||!bon(nom,race)||jouent.has(nom)||vus.has(nom))return;vus.add(nom);anciens.push({nom,race,poste:poste||'Cogneur',age:a})};
+  (S.fame||[]).forEach(e=>{const m=e.titre==='Jubilé'&&/^(\d+) ans/.exec(e.detail||'');if(m&&e.moi&&!e.legM&&(e.cid!==undefined?e.cid===T.id:e.club===T.court))voir(e.nom,e.race,e.poste,Number(m[1]),e.saison)});
+  (S.cimetiere||[]).forEach(c=>{if(c.club===T.id&&c.p&&!c.p.leg&&!c.deja&&!c.releve)voir(c.p.nom,c.p.race,c.p.poste,c.p.age||0,c.s)});
+  return{actifs,anciens};
+}
 function parentDe(S,T){
-  const g=G(S,T);const deja=new Set(g.releves||[]);
-  const L=(S.fame||[]).concat(S.morts||[]).filter(e=>e.club===T.court&&e.moi&&e.nom&&e.race&&e.race!=='mastodonte'&&!e.legM&&!deja.has(e.nom)&&e.nom.indexOf(' ')>0);
-  /* 30/12 (Juju : « il jouait avec sa fille, il y avait quelque chose de vraiment super chouette ») : un ancien encore dans l'effectif peut aussi voir arriver son enfant, et ils jouent ensemble */
-  const A=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.leg&&!p.mythe&&!p.krom&&(p.age||0)>=PARENT_AGE&&p.race!=='mastodonte'&&p.race!=='mortvivant'&&p.race!=='rat'&&!deja.has(p.nom)&&p.nom.indexOf(' ')>0);
-  if(A.length&&(!L.length||R()<.5)){const p=pick(A);return{nom:p.nom,race:p.race,poste:p.poste||'Cogneur',actif:true}}
-  if(!L.length)return null;const e=pick(L);return{nom:e.nom,race:e.race,poste:e.poste||'Cogneur'};
+  const{actifs:A,anciens:L}=parentsPossibles(S,T);
+  if(A.length&&(!L.length||R()<.5))return pick(A);
+  return L.length?pick(L):null;
 }
 function tirerVestiaire(S,M){
   const T=moiDe(S,M),g=G(S,T);
