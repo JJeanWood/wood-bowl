@@ -83,7 +83,7 @@ function dangerFicheHTML(p){const n=dangerDe(p.id);
 /* 30/12 (Juju : « comparer deux joueurs côte à côte ») : dans la fiche même, avec un de mes joueurs au choix */
 let cmpOuv=null,cmpAvec=null;
 function blocComparer(p,vu,b,moi){const L=moi.joueurs.filter(q=>q.id!==p.id&&!q.mort&&!q.temp).sort((a,c)=>(c.poste===p.poste)-(a.poste===p.poste)||notePoste(c)-notePoste(a));if(!L.length)return'';
-  if(cmpOuv!==p.id)return'<div class="actions"><button class="discret" data-act="cmp">Comparer avec un de mes joueurs</button></div>';
+  if(cmpOuv!==p.id)return'<div class="actions cmp-b"><button class="discret or" data-act="cmp">Comparer avec un de mes joueurs</button></div>';
   const q=L.find(x=>x.id===cmpAvec)||L[0],F=!!(vu&&b),a=k=>vu?vu[k]:p[k];
   const R=[['Au poste',notePoste(p,vu),notePoste(q),1],['Force',a('f'),q.f,1],['Vitesse',a('v'),q.v,1],['Adresse',a('t'),q.t,1],['Spécialité',p.sp||0,q.sp||0,1],['Forme',Math.round(p.forme),Math.round(q.forme),1],['Âge',p.age,q.age,-1],['Salaire',p.sal||salaire(p),q.sal,-1]];
   const poste=x=>esc(x.poste)+(x.trait&&typeof TRAITS!=='undefined'&&TRAITS[x.trait]?'<br>'+esc(TRAITS[x.trait].nom):'');
@@ -100,7 +100,7 @@ function vueFiche(){
     +'<div class="c80'+(p.divin?' legendaire mythique divin':p.mythe?' legendaire mythique':p.leg?' legendaire':'')+'" style="--c:'+(p.divin?'#1f6b3a':p.mythe?'#8a1730':p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.divin?'✦ DIVIN ✦':p.mythe?'✦ MYTHIQUE ✦':p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b>'+(p.surnom&&p.surnom.t?'<small class="surnom" title="Surnom gagné en saison '+p.surnom.s+'">« '+esc(p.surnom.t)+' »</small>':'')+'</div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
-    +(T&&!mien?dangerFicheHTML(p):'')+(ficheDosEssai(p,T,mien,vu,b,note4))+blocComparer(p,vu,b,moi);
+    +(T&&!mien?dangerFicheHTML(p):'')+blocComparer(p,vu,b,moi)+(ficheDosEssai(p,T,mien,vu,b,note4)); /* 30/12 : juste sous la carte (Juju ne le trouvait pas en bas) */
   /* LABO : le chemin vers la légende maison */
   
   
