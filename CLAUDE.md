@@ -444,3 +444,4 @@ Serveur : logique dans `multijoueur/serveur.js`, fonctions Supabase dans `supaba
 - 30/12, 23h (Juju) : MÉTHODE D'AUDIT = `labo10/methode_audit.md` (l'ancienne enrichie de son prompt) : la suivre pour tout prochain audit.
 - 30/12, 23h : CONSEIL À JUJU (`labo10/equipe_reve/jambe.js`, nouvelles règles) : La Jambe seul passeur + un pilier, avec Frida et trois coureurs (Urzha, Nakka, Mathieu) = 78-79 % en Mur ou Contre, autant que deux passeurs + pilier ; Le Capitaine est inférieur au Mur et à la Contre-attaque pour lui.
 - Artefact du Labo : version 1798669082-72b4 (30/12, 23h18).
+- 30/12, 23h30 (Juju) : la règle Supabase des GAZETTES PRIVÉES est remise à plus tard (« pas la priorité ») : ne pas la relancer. CONSEIL donné : acheter le pilier Écrase-Tout Sans-Cou (27 po, 20 ans, ~70, cinq étoiles) ; équipe Frida, Urzha, Nakka, LaJambe, Lirian + lui, en Contre-attaque / Mur ; plus tard Faëlys à la place de Lirian = La Jambe seul passeur.

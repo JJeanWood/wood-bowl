@@ -1,0 +1,6 @@
+const {run,E,P,C}=require('./jambe.js'),d=require('./d.js'),log=d.log,ev=d.ev,W=process.argv[2],N=3000;
+const m=(t,n,r)=>log(t.padEnd(34),'contre',run(n,r,'contre',{},N),'mur',run(n,r,'mur',{},N));
+if(W==='0'){for(const x of ['Mathieu','Faëlys','Pétard'])m('3e coureur '+x,['Frida','Urzha','Nakka',x,'LaJambe'],[P]);
+ m('Gorbag au lieu de Frida',['Gorbag','Urzha','Nakka','Mathieu','LaJambe'],[P]);m('cogneur recrue 88 pour Frida',['Urzha','Nakka','Mathieu','LaJambe'],[P,['Cogneur',88]]);
+ m('Rurik, pas de 3e coureur',['Frida','Urzha','Nakka','Rurik','LaJambe'],[P]);m('Lirian, pas de 3e coureur',['Frida','Urzha','Nakka','Lirian','LaJambe'],[P]);m('actuelle',E['0 actuelle 1-2-3'][0],[]);m('sans pilier, 4 coureurs',['Frida','Urzha','Nakka','Mathieu','Faëlys','LaJambe'],[])}
+else{const nj=ev('nouveauJoueur');for(const e of ev('ESPECE_IDS').filter(x=>!['briscard','elephant'].includes(x))){const S=ev('ESPECES')[e];ev('ESPECE_IDS').length;ev("globalThis.__e='"+e+"'");ev("(()=>{if(!globalThis.__nj){globalThis.__nj=nouveauJoueur;nouveauJoueur=(S,r,b,o)=>globalThis.__nj(S,r,b,o&&o.poste==='Pilier'?{...o,espece:globalThis.__e}:o)}})()");log(e.padEnd(12),run(['Frida','Urzha','Nakka','Mathieu','LaJambe'],[P],'contre',{},N),S.nom,'|',(S.effet||'').slice(0,150))}}
