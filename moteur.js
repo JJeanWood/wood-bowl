@@ -70,6 +70,8 @@ const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=true;
    des autres (taverne, trophées du devin et du bookmaker, questions du bilan). Le moteur et le serveur refusent, une mise déjà posée est rendue une fois (rembourserParis).
    L'événement « Le bookmaker gobelin » (vestiaire) et le registre des pronostics de la gazette (regP) sont autre chose : ils restent. */
 const PARIS_EN_PAUSE=true;
+/* 30/12 (Juju : « la tribune des coachs, ça sert à rien, faut enlever ça… simplifie ») : défis d'honneur (solo et ligue), réactions et leur rubrique de la gazette. Code gardé. */
+const TRIBUNE_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
 RACES.halfelin={nom:'Halfelin',pl:'Halfelins',base:{f:30,v:52,t:57},atout:"Cuisiniers : depuis le banc, ils servent le goûter à la mi-temps (+2 % en attaque et en défense en 2e mi-temps chacun, deux au plus) et font récupérer de la forme après le match.",faible:"Tout petits : ils ne font peur à personne, mais les coups au hasard les visent deux fois moins.",pouvoir:'',allies:['nain'],rivaux:[]}; /* LABO (10/12) : alliés des nains (le Banquet) ; leur rival viendra avec les morts-vivants */

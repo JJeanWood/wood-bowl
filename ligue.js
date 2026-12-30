@@ -501,9 +501,9 @@ function appliquerAction(S,T,a){
     case'courrier':{/* LABO (15/12) : une lettre par ami et par journée, pour la gazette du prochain match */const txt=String(a.txt||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);if(!txt)return ko('Lettre vide.');
       S.courrier=(S.courrier||[]).filter(l=>!(l.j===(S.jour||0)&&l.club===T.court));S.courrier.push({j:S.jour||0,club:T.court,pseudo:T.pseudo||T.court,txt});S.courrier=S.courrier.filter(l=>l.j>=(S.jour||0)-2).slice(-40);g.courrierJ=S.jour||0;return ok()}
     /* LABO 10/10 (17/12) : la tribune des coachs (défis d'honneur et réactions), sans argent, sans effet sur les matchs */
-    case'defi':{const e=lancerDefi(S,T,Math.floor(Number(a.vers)),String(a.enjeu||''));return e?ko(e):ok('Défi lancé ! La gazette en parlera.')}
-    case'defiRep':{const e=repondreDefi(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok(a.oui?'Défi relevé !':'Défi décliné.')}
-    case'reagir':{const e=reagir(S,T,Math.floor(Number(a.m)),String(a.r||''));return e?ko(e):ok()}
+    case'defi':{if(TRIBUNE_EN_PAUSE)return ko('La tribune des coachs est fermée.');const e=lancerDefi(S,T,Math.floor(Number(a.vers)),String(a.enjeu||''));return e?ko(e):ok('Défi lancé ! La gazette en parlera.')}
+    case'defiRep':{if(TRIBUNE_EN_PAUSE)return ko('La tribune des coachs est fermée.');const e=repondreDefi(S,T,Math.floor(Number(a.de)),!!a.oui);return e?ko(e):ok(a.oui?'Défi relevé !':'Défi décliné.')}
+    case'reagir':{if(TRIBUNE_EN_PAUSE)return ko('La tribune des coachs est fermée.');const e=reagir(S,T,Math.floor(Number(a.m)),String(a.r||''));return e?ko(e):ok()}
     case'signal':{(S.signaux=S.signaux||[]).push({club:T.court,ecran:String(a.ecran||'').replace(/[<>]/g,'').slice(0,40),mot:String(a.mot||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,200),s:S.saison,j:(S.jour||0)+1});S.signaux=S.signaux.slice(-40);return ok()}
     case'annonce':{if(!POSTES[a.poste])return ko('Poste inconnu.');const niv=a.niv>1?2:1,cout=ANNONCE_PRIX[niv];
       if(G(S,T).annonce)return ko('Une annonce est déjà parue : attendez les prochaines offres.');if(huissiers(S,T))return ko('Les huissiers bloquent les dépenses.');if(T.or<cout)return ko('Il vous faut '+cout+' po.');
@@ -903,7 +903,7 @@ function reagir(S,T,m,r){if(S.phase==='draft')return'Rien à commenter pour l\'i
   const mien=R_.par[T.id]=R_.par[T.id]||{};if(!r||mien[m]===r)delete mien[m];else mien[m]=r;return null}
 /* appelé par le serveur juste après chaque journée jouée (out = résultat de jouerJournee). Renvoie les notifications à envoyer.
    Range dans chaque gazette du numéro la rubrique « tribune » : [lignes]. */
-function tribuneApres(S,out){
+function tribuneApres(S,out){if(TRIBUNE_EN_PAUSE){S.defis=[];S.reactions=null;S.bonnet=null;return[]}
   if(!S.multi||!out||!out.commune)return[];const notifs=[],lignes=[],H=humains(S),nom=id=>S.teams[id]?S.teams[id].court:'?';
   /* 1. les réactions à la journée précédente */
   const x=S.dernJ,R_=S.reactions;

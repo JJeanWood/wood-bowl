@@ -955,7 +955,7 @@ function vueMatchs(){
     if(ouvert)h+='<div class="lg-recit"><h3>'+esc(m.titre||'')+'</h3>'+(m.chapo?'<p class="chapo"><b>'+esc(m.chapo)+'</b></p>':'')+(tout?(m.paras||[]).map(p=>'<p>'+(p.m?'<span class="minute">'+esc(String(p.m))+'</span> ':'')+esc(p.t)+'</p>').join(''):((m.paras||[]).length?'<div class="ligne-boutons"><button class="discret" data-l="edRecit" data-v="'+cle+'">Tout le récit ('+pl((m.paras||[]).length,'action')+')</button>'+(mien?'<button class="discret or" data-l="avis" data-v="gazette">Lire dans la gazette</button>':'')+'</div>':''))
       +(m.homme?'<p class="note"><b>'+(m.homme.f?'Femme':'Homme')+' du match :</b> '+esc(m.homme.nom||'')+(m.homme.club?' ('+esc(m.homme.club)+(m.homme.note?', '+String(m.homme.note).replace('.',',')+' sur 10':'')+')':'')+'</p>':'')+(m.public?'<p class="note">'+Number(m.public).toLocaleString('fr-FR')+' spectateurs.</p>':'')+'</div>';
     h+='</div>'});
-  if(C.tribune&&C.tribune.length)h+='<div class="panneau"><b>Dans ce numéro : la tribune des coachs</b>'+C.tribune.map(t=>'<p class="note" style="margin-top:4px">'+esc(t)+'</p>').join('')+'</div>';
+  if(!TRIBUNE_EN_PAUSE&&C.tribune&&C.tribune.length)h+='<div class="panneau"><b>Dans ce numéro : la tribune des coachs</b>'+C.tribune.map(t=>'<p class="note" style="margin-top:4px">'+esc(t)+'</p>').join('')+'</div>';
   if(C.tableau&&C.tableau.length)h+='<div class="panneau"><b>Le tableau noir de la journée</b>'+C.tableau.map(t=>'<p class="note" style="margin-top:4px">'+esc(t)+'</p>').join('')+'</div>'; /* 18/12 (étape 4) */
   if(C.breve)h+='<div class="panneau"><b>La brève</b><p class="note" style="margin-top:4px">'+esc(C.breve)+'</p></div>';
   return h;
@@ -965,7 +965,7 @@ function vueMatchs(){
    Défi d'honneur pour son prochain match contre un ami (sans argent, sans effet sur le match), réactions aux matchs de la dernière journée.
    Tout paraît dans la gazette suivante (rubrique « La tribune des coachs »). */
 const ENJEUX_UI=[['bonnet','🫏 Bonnet d\'âne','le perdant porte le bonnet d\'âne dans la gazette'],['eloge','✍️ Éloge public','le perdant écrit l\'éloge du gagnant au courrier'],['tournee','🍺 La tournée','le perdant paie la tournée à la prochaine soirée (en vrai)']];
-function blocTribune(){const L=LG.L,E=L.etat||{},moi=monEquipe();if(!moi||E.phase!=='saison'||E.fini)return'';
+function blocTribune(){if(TRIBUNE_EN_PAUSE)return'';const L=LG.L,E=L.etat||{},moi=monEquipe();if(!moi||E.phase!=='saison'||E.fini)return'';
   const D=(E.defis||[]).filter(d=>d.s===E.saison&&d.j===(E.jour||0)&&(d.etat==='propose'||d.etat==='accepte'));const nom=id=>((E.teams||[])[id]||{}).court||'?';
   let h='<div class="panneau lg-tribune"><b>La tribune des coachs</b>';
   const recu=D.find(d=>d.vers===moi.id&&d.etat==='propose'),mien=D.find(d=>d.de===moi.id||d.vers===moi.id),en=d=>(ENJEUX_UI.find(x=>x[0]===d.enjeu)||[,'?'])[1];
