@@ -1823,6 +1823,7 @@ function offresPret(S,M){
   if(S.phase!=='saison'||S.fini)return[];
   const g=G(S,moiDe(S,M));
   const jp=S.jour+(jourCoupe(S)?.5:0);if(g.prets&&g.prets.jour===jp&&g.prets.saison===S.saison)return g.prets.liste;
+  if(S.enLigue)return[]; /* 30/12 : en ligue, seul le serveur tire la liste : un joueur inventé par le téléphone n'existerait pas là-bas */
   let adv=null;try{adv=prochainMatch(S,M).adv}catch(e){}
   let clubs=clubsIA(S).filter(T=>T!==adv);const D=typeof divDe==='function'?divDe(S):{ia:[-4,-1],argent:1};
   /* en ligue, il peut ne rester aucun club de l'ordinateur : les prêtés viennent alors des clubs des tavernes */

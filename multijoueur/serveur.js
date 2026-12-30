@@ -64,6 +64,8 @@ function planifier(S,now){
   return{mercato,match};
 }
 const iso=ms=>ms===null||ms===undefined?null:new Date(ms).toISOString();
+/* 30/12 (Juju) : le marché commun est-il ouvert ? Fermé entre deux grands mercatos : on ne parle alors que du match (texte des boutons et des notifications) */
+function marcheFerme(S){return!!S&&S.phase==='saison'&&!(S.marche&&S.marche.length)&&typeof fenetreMercato==='function'&&!fenetreMercato(S)}
 /* date du jour dans le fuseau de la ligue, au format 2026-12-04 */
 function jourLocal(ms,tz){try{return new Intl.DateTimeFormat('fr-CA',{timeZone:tz||'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))}catch(e){return new Date(ms).toISOString().slice(0,10)}}
 /* un fichier de sauvegarde est-il une vraie ligue de Wood Bowl ? */
@@ -228,7 +230,7 @@ function messagesEtape(S,bilan,av,out,reg){
       if(draft&&!bilan.finDraft)corps+=' · Deuxième tour ouvert.';else if(!/journee/.test(bilan.quoi||''))corps+=quand('match')?' · Coup d\'envoi '+quand('match')+'.':'';
       L.push({club:T.id,type:'mercato',titre,corps})})}
   if(/journee/.test(bilan.quoi||'')&&S.phase==='saison'&&S.horaires&&S.horaires.grand)H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'Le grand mercato de mi-saison est ouvert !',corps:'Enchères, ventes et échanges entre amis'+(quand('mercato')?' jusqu\'au '+quand('mercato'):'')+'. C\'est le moment de renforcer (ou de dégraisser) votre effectif.'})); /* 18/12 */
-  if(bilan.quoi==='reprise')H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'La saison '+S.saison+' commence !',corps:'Le mercato est ouvert'+(quand('mercato')?', clôture '+quand('mercato'):'')+'.'}));
+  if(bilan.quoi==='reprise')H.forEach(T=>L.push({club:T.id,type:'mercato',titre:'La saison '+S.saison+' commence !',corps:marcheFerme(S)?'Préparez votre équipe'+(quand('match')?' : coup d\'envoi au plus tard '+quand('match'):'')+'.':'Le mercato est ouvert'+(quand('mercato')?', clôture '+quand('mercato'):'')+'.'}));
   H.forEach(T=>{const g=G(S,T)||{},a=av[T.id]||{b:0,evt:null};
     if(g.evt&&(g.evt.k+'|'+g.evt.titre)!==a.evt)L.push({club:T.id,type:'happening',titre:String(g.evt.titre||'Un happening').slice(0,60),corps:'Une décision vous attend dans votre club.'});
     const b=g.barnabus||[];if(b.length>a.b)L.push({club:T.id,type:'barnabus',titre:'Barnabus a tenu votre club',corps:String(b[b.length-1]).slice(0,160)})});
@@ -258,7 +260,8 @@ async function rappels(db,now){
       if(type==='mercato'&&L.phase==='saison'&&!uneEtape(reg)&&L.etat&&Array.isArray(L.etat.marche)&&!L.etat.marche.length)continue; /* 18/12 : marché commun fermé (hors grand mercato) : pas de rappel */
       if(!bon||!(await db.marquerEnvoi(L.id+':'+type+':'+L.echeance)))continue;
       const q=heureLocale(Date.parse(L.echeance),reg.fuseau,now);
-      const it=type==='match'?{titre:'Coup d\'envoi '+q,corps:'Dernière heure pour vérifier votre composition et vos ordres.'}
+      const sansM=type==='mercato'&&L.phase==='saison'&&L.etat&&Array.isArray(L.etat.marche)&&!L.etat.marche.length; /* 30/12 : pas de mercato en ce moment : le rappel parle du match */
+      const it=type==='match'||sansM?{titre:'Coup d\'envoi '+q,corps:sansM?'Plus que deux heures pour vérifier votre composition et vos ordres.':'Dernière heure pour vérifier votre composition et vos ordres.'}
         :{titre:(L.phase==='draft'?'La draft':L.phase==='inter'?'Le mercato d\'intersaison':'Le mercato')+' ferme '+q,corps:uneEtape(reg)&&L.phase==='saison'?'Plus que deux heures pour vos mises et votre équipe : le match suit la clôture.':L.phase==='inter'?'Plus que deux heures pour vos mises et vos vœux de la draft des espoirs.' /* 18/12 */:'Plus que deux heures pour placer vos mises.'};
       const clubs=await db.clubs(L.id);n+=await notifier(db,L.id,clubs.filter(c=>c.user_id&&!(type==='match'&&L.etat&&journeeBlanche(L.etat,{id:c.club_index}))).map(c=>Object.assign({club:c.club_index,type},it)))}} /* 27/12 : pas de rappel « coup d'envoi » pour un club en journée blanche */
   return n;
@@ -266,9 +269,9 @@ async function rappels(db,now){
 /* les derniers à valider reçoivent un rappel gentil, dans le ton de la gazette */
 async function rappelRetardataires(db,id,r,reg){const une=reg&&uneEtape(reg)&&r.phase==='saison'&&r.etape==='mercato';
   if(!db.marquerEnvoi||!db.abonnements)return 0;
-  const match=r.etape==='preparation'&&r.phase==='saison',type=match?'match':'mercato',seul=r.reste.length===1;
-  const quand=r.phase==='draft'?'Quand vos mises sont faites':r.phase==='inter'?'Quand vous êtes prêt pour la reprise':match?'Quand votre équipe est prête':une?'Quand votre mercato et votre équipe sont prêts':'Quand votre mercato est bouclé';
-  const bouton=r.phase==='draft'?'« J\'ai fini mes mises »':r.phase==='inter'?'« Je suis prêt pour la reprise »':match?'« Mon équipe est prête »':une?'« Mercato et équipe prêts »':'« J\'ai fini mon mercato »';
+  const match=r.etape==='preparation'&&r.phase==='saison',type=match?'match':'mercato',seul=r.reste.length===1,eq=match||r.ferme; /* 30/12 : sans mercato ouvert, c'est l'équipe qu'on attend */
+  const quand=r.phase==='draft'?'Quand vos mises sont faites':r.phase==='inter'?'Quand vous êtes prêt pour la reprise':eq?'Quand votre équipe est prête':une?'Quand votre mercato et votre équipe sont prêts':'Quand votre mercato est bouclé';
+  const bouton=r.phase==='draft'?'« J\'ai fini mes mises »':r.phase==='inter'?'« Je suis prêt pour la reprise »':eq?'« Mon équipe est prête »':une?'« Mercato et équipe prêts »':'« J\'ai fini mon mercato »';
   const titres=seul?['On n\'attend plus que vous !','Dernier coach attendu au vestiaire']:['Plus que deux coachs à valider','Le Gourdin s\'impatiente'];
   const it={type,titre:titres[(r.tot+r.reste[0])%2],corps:(seul?'Tous les autres coachs ont validé. ':'Les autres coachs ont validé. ')+quand+', touchez '+bouton+' et la suite se lance.'};
   const L=[];for(const c of r.reste)if(await db.marquerEnvoi(id+':reste:'+r.cle+':'+c))L.push(Object.assign({club:c},it));
@@ -324,6 +327,7 @@ async function modifier(db,id,fn){
     if(S.phase!=='fin')humains(S).forEach(T=>rangerAttente(S,T)); /* 19/12 (Juju) : une place libre accueille tout de suite le joueur en attente, même à l'intersaison */
     if(S.phase==='saison'&&S.srv&&S.srv.etape==='mercato'&&!(S.marche&&S.marche.length)&&(typeof fenetreMercato!=='function'||fenetreMercato(S))){S.marche=marcheCommun(S);renouvelerPrives(S)} /* 29/12 : seulement si le marché commun est censé être OUVERT ; fermé (entre deux grands mercatos), il est vide et c'est normal : sinon chaque geste retirait toutes les offres privées (« Cette offre n'existe plus ») */ /* réparation : un mercato ouvert ne doit jamais être vide (bug de l'amical, 09/12) */
     const r=await fn(S);if(r&&r.erreur)return r;
+    if(typeof preparerPrets==='function')preparerPrets(S); /* 30/12 : un geste (vente, échange, renvoi, stage) peut laisser l'équipe trop courte : la liste du prêt d'urgence est tirée ICI. Sans elle, chaque téléphone inventait la sienne, différente à chaque rafraîchissement, et le joueur choisi « n'était plus disponible » */
     if(typeof separerVisages==='function')separerVisages(S); /* 28/12 : une tête par joueur */if(await db.sauverEtat(id,S,rev)){await publier(db,id,S);return r||{ok:true}}
   }
   return{erreur:'La ligue est très sollicitée, réessayez dans un instant.'};
@@ -423,7 +427,7 @@ async function demande(db,uid,q,now){
         ajusterTacite(S,now,Object.assign({},RYTHME,S.reglages||{}));
         /* LABO (13/12) : statistiques d'usage (le délai entre l'ouverture de l'étape et la validation, en minutes) */
         if(s.debut){const u=((S.usage=S.usage||{})[moi.club_index]=S.usage[moi.club_index]||{ecrans:{},delais:[]});u.delais=(u.delais||[]).concat(Math.round((now-s.debut)/60000)).slice(-60)}
-        const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id),reste=H.filter(id=>!s.valides.some(x=>x.club===id));return{ok:true,draft:s.phase==='draft',tous:!reste.length,reste,tot:H.length,cle,phase:s.phase,etape:s.etape,debut:s.debut||null}});
+        const H=humains(S).filter(T=>!(s.phase==='draft'&&T.vestiaire)).map(T=>T.id),reste=H.filter(id=>!s.valides.some(x=>x.club===id));return{ok:true,draft:s.phase==='draft',tous:!reste.length,reste,tot:H.length,cle,phase:s.phase,etape:s.etape,ferme:marcheFerme(S),debut:s.debut||null}});
       if(r.erreur)return r;
       const reg=Object.assign({},RYTHME,(await db.etat(L.id)).etat.reglages||{});
       if(r.tous&&(validOuvert(reg)||r.draft)){
@@ -431,7 +435,7 @@ async function demande(db,uid,q,now){
         const t0=!r.draft&&reg.mode!=='valid'&&reg.departMinH>0&&r.debut&&r.debut+reg.departMinH*HEURE>now?sansNuit(r.debut+reg.departMinH*HEURE,reg):0; /* un départ programmé ne tombe pas la nuit (23 h-8 h) si la ligue dort la nuit */
         if(t0>now){const m=await modifier(db,L.id,S=>{const s=S.srv;if(s.echeance>t0){s.echeance=t0;if(S.horaires&&S.phase==='saison')S.horaires[s.etape==='mercato'?'mercato':'match']=iso(t0)}return{ok:true,echeance:s.echeance}});
           try{if(db.marquerEnvoi&&await db.marquerEnvoi(L.id+':prets:'+r.cle)){const q=heureLocale(m.echeance||t0,reg.fuseau,now),match=r.etape==='preparation';
-            await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,type:'match',titre:'Tout le monde est prêt !',corps:(match?'Coup d\'envoi avancé : ':'Clôture du mercato avancée : ')+q+'.'})))}}catch(e){}
+            await notifier(db,L.id,clubs.filter(c=>c.user_id).map(c=>({club:c.club_index,type:'match',titre:'Tout le monde est prêt !',corps:(match||r.ferme?'Coup d\'envoi avancé : ':'Clôture du mercato avancée : ')+q+'.'})))}}catch(e){}
           return{ok:true,tous:true,avance:false,echeance:iso(m.echeance||t0)}}
         const a=await avancer(db,L.id,now,true);return Object.assign({ok:true,avance:true},a)}
       /* plus que 1 ou 2 coachs à valider : un petit rappel sur leur téléphone (une seule fois par étape et par club) */
