@@ -439,12 +439,14 @@ const SPONSORS=[
 ];
 /* LABO (13/12, décision de Juju) : quatre sponsors bien différents, chacun avec sa contrepartie.
    Les anciens restent connus (ancien:true) pour les clubs déjà sous contrat, mais ne sont plus proposés. */
+/* 31/12 (Juju : « les jeunes pousses, 21 ans ; les 4 ne sont pas équilibrés, trop peu ») : relevés et rapprochés. Mesuré sur la vraie ligue (labo10/mesure_sponsors.js) :
+   avant 6 / 5,9 / 3,9 / 4,8 po par match en moyenne ; après, 7,0 / 7,8 / 6,9 / 7,2 sans rien changer à son jeu, 10 et plus pour qui joue le jeu du sponsor. Un contrat déjà signé en profite. */
 SPONSORS.forEach(s=>{s.ancien=true});
 SPONSORS.push(
-  {id:'nains',nom:'Banque des Nains',ico:'⚖',court:'6 po par match, quoi qu\'il arrive',fixe:6,desc:'6 po par match, quoi qu\'il arrive. Le choix prudent.'},
-  {id:'gourdin',nom:'Brasserie du Gourdin',ico:'🍺',court:'12 po par victoire, 4 po d\'amende par défaite',fixe:2,desc:'2 po par match, 12 po par victoire, rien sur un nul, et 4 po d\'amende après une défaite.',victoire:12,defaite:-4},
-  {id:'brindezingue',nom:'Cirque Brindezingue',ico:'🎪',court:'3 po par carton et par adversaire sur civière',fixe:1,desc:'1 po par match, puis 3 po par carton reçu et 3 po par adversaire sorti sur civière : il faut du grabuge.',carton:3,sorti:3},
-  {id:'jeunespousses',nom:'École des Jeunes Pousses',ico:'🌱',court:'3 po par joueur de 20 ans ou moins qui joue',fixe:2,desc:'2 po par match, et 3 po par joueur de 20 ans ou moins qui a joué (3 au plus). Plus rien si vous n\'alignez que des vétérans.',jeune:3,ageMax:20,jeuneMax:3});
+  {id:'nains',nom:'Banque des Nains',ico:'⚖',court:'7 po par match, quoi qu\'il arrive',fixe:7,desc:'7 po par match, quoi qu\'il arrive. Le choix prudent.'},
+  {id:'gourdin',nom:'Brasserie du Gourdin',ico:'🍺',court:'3 po par match, 14 po par victoire, 4 po d\'amende par défaite',fixe:3,desc:'3 po par match, 14 po de plus par victoire, rien de plus sur un nul, et 4 po d\'amende après une défaite.',victoire:14,defaite:-4},
+  {id:'brindezingue',nom:'Cirque Brindezingue',ico:'🎪',court:'3 po par match, 4 po par carton et par adversaire sur civière',fixe:3,desc:'3 po par match, puis 4 po par carton reçu et 4 po par adversaire sorti sur civière : il faut du grabuge.',carton:4,sorti:4},
+  {id:'jeunespousses',nom:'École des Jeunes Pousses',ico:'🌱',court:'4 po par match, 3 po par joueur de 21 ans ou moins qui joue',fixe:4,desc:'4 po par match, et 3 po par joueur de 21 ans ou moins qui a joué (3 joueurs au plus, soit 13 po).',jeune:3,ageMax:21,jeuneMax:3});
 const sponsorDe=id=>SPONSORS.find(s=>s.id===id)||null;
 function offresSponsor(){return SPONSORS.filter(s=>!s.ancien).sort(()=>R()-.5).map(s=>s.id)} /* 15/12 (Juju) : les 4 sponsors, tous très différents, proposés ensemble */
 
