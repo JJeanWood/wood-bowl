@@ -115,7 +115,7 @@ function essaisHTML(e){
       +'<p class="petit">Potentiel : '+(p.estim?etoilesFourchette(p.estim)+' <span style="opacity:.8">selon votre chineur</span>':'<b class="mystere">?</b> <span style="opacity:.8">(sans chineur, impossible à dire)</span>')+'</p>'
       +'<button class="btn" data-act="vest" data-v="k'+i+'">Prendre '+esc(p.nom)+'</button></div></div>').join('')+'</div>'
     +'<div class="seg" style="margin-top:10px"><button data-act="vest" data-v="non">Aucun cette année</button></div>'
-    +'<p class="note" style="margin-top:8px">Le gamin choisi coûte 1 po par match. Son vrai potentiel se dévoile après quelques matchs joués. Les rumeurs du village ne sont pas toujours fiables… et un gamin peut aussi avoir un déclic, ou plafonner tôt.</p></div></section>';
+    +'<p class="note" style="margin-top:8px">Le gamin choisi coûte 1 po par match. Son vrai potentiel se dévoile après quelques matchs sur la feuille (terrain ou banc) : plus d\'une fois sur deux, c\'est une révélation, et il fait un bond. Les rumeurs du village, elles, ne sont pas toujours fiables.</p></div></section>';
 }
 const etoilesFourchette=([a,b])=>a===b?etoiles(a):'<span class="etoiles">'+'★'.repeat(a)+'<span style="opacity:.55">'+'★'.repeat(b-a)+'</span><span style="opacity:.2">'+'★'.repeat(5-b)+'</span></span> <small>('+a+' à '+b+')</small>';
 /* LABO : les nouvelles de la Ligue en dépêches : une rubrique en capitales, un pictogramme, le texte */
