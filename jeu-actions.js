@@ -103,14 +103,16 @@ function action0(b,ev){
     /* 25/12 : les ateliers, joueur par joueur. Toucher un joueur le prend (le retoucher ouvre sa fiche), toucher un lieu l'y envoie ; glisser fait la même chose (atPose). */
     case'atJ':{const p=moi.joueurs.find(x=>x.id===id);if(!p)break;if(atSel===id){atSel=null;fiche=id;Son.jouer('carte');break}
       if(atBloque(p)){atSel=null;atMettre(id,'f');break} /* blessé, en stage : la raison, tout de suite */
-      atSel=id;Son.jouer('prise');break}
+      atSel=id;elTous=false;Son.jouer('prise');break}
     case'atDepot':{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.at-j,.at-ch'))return false; /* le jeton et « Changer » ont leur propre geste */
       if(atSel==null){if(v==='prot'){entrProtChoix=true;break}informer('Les ateliers','Touchez d\'abord un joueur, puis l\'endroit où l\'envoyer. Vous pouvez aussi le glisser.');break}
-      const qui=atSel;atSel=null;atMettre(qui,v);break}
+      const qui=atSel,tous=elTous;atSel=null;elTous=false;if(tous&&v!=='prot')elMettreTous(qui,v);else atMettre(qui,v);break}
+    case'elTous':elTous=!elTous;Son.jouer('bascule');break;
     case'atPose':atSel=null;atMettre(id,v);break;
     case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
     case'trPage':{const pm=prochainMatch(S);tUI.pgA=pm&&pm.adv?pm.adv.id:null;tUI.pg=Number(v)||0;Son.jouer('carte');break} /* 29/12 : leur banc ↔ leur réserve */
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
+    case'trBonus':trBonusFen();break; /* 31/12 : ce que la composition change */
     case'trLev':trLevier(v);break; /* 27/12 : arbitre et prime, sous la consigne du terrain */
     case'trFermer':trFermer();break;
     case'trVoile':if(ev.target.closest('.fiche'))return false;trFermer();break;

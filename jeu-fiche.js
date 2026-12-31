@@ -79,6 +79,9 @@ function ficheDosEssai(p,T,mien,vu,b,note4){
    à toucher directement (retoucher la note en place l'enlève) ; la fiche reste ouverte. */
 function dangerFicheHTML(p){const n=dangerDe(p.id);
   return'<div class="danger-fiche"><span class="t">'+(n?'Dangerosité notée':(p.sexe==='f'?'Dangereuse ?':'Dangereux ?'))+'</span><div class="df-b">'+[1,2,3].map(k=>'<button data-act="dangerFicheNiv" data-id="'+p.id+'" data-v="'+(n===k?0:k)+'" aria-pressed="'+(n===k)+'" aria-label="'+(n===k?'Retirer la note':k+' sur 3')+'">'+cranesSvg(k)+'</button>').join('')+'</div></div>'}
+/* 31/12 : l'objectif de la saison, une ligne et une jauge (objectifDe, moteur.js) */
+function blocObjectif(p){if(debutant()||S.phase==='inter')return'';const o=objectifDe(S,p);if(!o)return'';const v=Math.min(o.v,o.n);
+  return'<div class="fi-obj'+(o.ok?' ok':'')+'"><span><b>Son objectif</b> '+esc(o.txt.charAt(0).toLowerCase()+o.txt.slice(1))+'</span><b class="n">'+(o.ok?'Atteint !':v+' / '+o.n)+'</b><i style="width:'+Math.round(100*v/o.n)+'%"></i></div>'}
 function vueFiche(){
   const moi=moiT();const o=trouver(fiche);if(!o){fiche=null;return''}
   const p=o.p,T=o.T,mien=T&&T.id===0;const c=T?T.couleur:'#7a6650';const t=tamponDe(p);
@@ -88,7 +91,7 @@ function vueFiche(){
     +'<div class="c80'+(p.divin?' legendaire mythique divin':p.mythe?' legendaire mythique':p.leg?' legendaire':'')+'" style="--c:'+(p.divin?'#1f6b3a':p.mythe?'#8a1730':p.leg?'#c99a2e':c)+'"><div class="haut"><span class="marque">'+(p.divin?'✦ DIVIN ✦':p.mythe?'✦ MYTHIQUE ✦':p.leg?'✦ LÉGENDE ✦':'WOOD BOWL')+'</span><span class="peuple">'+nomPeuple(p)+' · Saison '+S.saison+'</span></div>'
     +'<div class="photo '+cad(p,vu)+(t?' gris':'')+'"><img alt="Portrait de '+esc(p.nom)+'" src="'+img(p.race,p.tete)+'"><div class="rond">'+p.poste+'</div>'+(t?'<span class="tampon">'+t+'</span>':'')+'</div>'
     +'<div class="bandeau-nom"><b>'+esc(p.nom)+'</b>'+(p.surnom&&p.surnom.t?'<small class="surnom" title="Surnom gagné en saison '+p.surnom.s+'">« '+esc(p.surnom.t)+' »</small>':'')+'</div><div class="club"><span>'+(T?esc(T.court):'Agent libre')+'</span><span>N° '+p.id+'</span></div></div>'
-    +(T&&!mien?dangerFicheHTML(p):'')+ficheDosEssai(p,T,mien,vu,b,note4);
+    +(T&&!mien?dangerFicheHTML(p):'')+ficheDosEssai(p,T,mien,vu,b,note4)+(mien?blocObjectif(p):'');
   /* LABO : le chemin vers la légende maison */
   
   

@@ -1,7 +1,9 @@
 /* 29/12 : en saison (marché commun fermé), une offre privée ne disparaît pas quand quelqu'un fait un geste, et s'achète vraiment. node test_offres_privees.js <fichier de ligue> [racine] */
 const fs=require('fs'),R0=(process.argv[3]||__dirname+'/..')+'/multijoueur/',{source}=require(fs.realpathSync(R0)+'/construire.js');
 const J=new Function(source()+'\nreturn {demande,publier,graine,setR:f=>{R=f}}')(),{fausseBase}=require('./fausse_base.js');let n=0,ko=0;const v=(c,q)=>{n++;if(!c){ko++;console.log('  ÉCHEC :',q)}};
-(async()=>{const d=JSON.parse(fs.readFileSync(process.argv[2]||'/mnt/user-data/uploads/21e61027-wood-bowl-la-ligue-hein-2026-12-29.json')),L0=d.etat||d;
+const LIGUE=process.argv[2]||process.env.LIGUE||'/mnt/user-data/uploads/21e61027-wood-bowl-la-ligue-hein-2026-12-29.json';
+if(!fs.existsSync(LIGUE)){console.log('Fichier de la vraie ligue absent (GitHub) : test sauté.');process.exit(0)}
+(async()=>{const d=JSON.parse(fs.readFileSync(LIGUE)),L0=d.etat||d;
  const db=fausseBase(),B=db.B;let now=Date.parse('2026-12-29T15:00:00Z');J.setR(J.graine(9));
  const c=await J.demande(db,'u0',{action:'creer',nom:'HEIN',pseudo:'J',club:{nom:'x',couleur:'#c8402c',peuple:'orque'}},now),id=c.ligue;
  await J.demande(db,'u1',{action:'rejoindre',code:B.ligues[0].code,pseudo:'b',club:{nom:'y',couleur:'#2c6bc8',peuple:'humain'}},now);await J.demande(db,'u0',{action:'demarrer',ligue:id},now);

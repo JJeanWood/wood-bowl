@@ -44,6 +44,12 @@ async def solo(b, port):
     verifier(await pg.locator('.tr-moi .brassard').count() == 1, 'le capitaine garde sa pastille')
     pc = await petites_cibles(pg, '.tr-ecran button, .tr-ecran [data-aide], .barre-jouer button')
     verifier(not pc, 'cibles d\'au moins 44 px : ' + str(pc[:6]))
+    # 31/12 : ce que la composition rapporte, une ligne, mêmes chiffres que le moteur
+    r = await pg.evaluate("(()=>{const T=moiT();let a=1,d=1;etatsDe(T,onzeDe(T).tit).forEach(e=>{a*=e.att||1;d*=e.def||1});const e=document.querySelector('.tr-bonus');return[e?e.innerText:'',Math.round((a-1)*100),Math.round((d-1)*100)]})()")
+    if r[1] or r[2]:
+        verifier(str(abs(r[1])) + ' %' in r[0] and str(abs(r[2])) + ' %' in r[0], 'le bonus de composition dit vrai (%s)' % r)
+        await pg.locator('[data-act="trBonus"]').click(); await pg.wait_for_timeout(250); await cap(pg, 'solo_1b_bonus')
+        verifier(await pg.locator('.tr-bl li').count() >= 1, 'le détail du bonus s\'ouvre'); await pg.evaluate("message=null;rendre()"); await pg.wait_for_timeout(200)
     # --- un adversaire : têtes de mort, fiche ; puis viser, marquer, protéger par les flèches
     idA = await pg.evaluate("+document.querySelectorAll('.tr-adv')[1].dataset.id")
     await pg.locator('.tr-adv').nth(1).click(); await pg.wait_for_timeout(300)

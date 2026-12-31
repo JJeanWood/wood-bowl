@@ -55,6 +55,7 @@ function blocEtats(T){
     +'<li><b>Le pari du sang pur</b><span>6 titulaires du même peuple : +8 % partout. Simple et fort, mais vous héritez de toutes les faiblesses du peuple (des elfes purs se cassent vite, des nains purs n\'avancent pas).</span></li>'
     +'<li><b>Le jeu des alliances</b><span>Mélangez des alliés pour cumuler les petits bonus : un humain avec un nain et un elfe active la Vieille alliance et le Pacte de l\'Ouest. Un orque, un gobelin et un elfe noir activent la Horde et les Coups tordus.'+(typeof PEUPLES_EN_PAUSE!=='undefined'&&PEUPLES_EN_PAUSE.includes('halfelin')?'':' Un nain titulaire et un halfelin, même sur le banc, font le Banquet.')+'</span></li>'
     +'<li><b>Bric et broc</b><span>'+bonusTxt('bric')+'</span></li>'
+      +'<li><b>La Grande Tablée</b><span>'+bonusTxt('sixpeuples')+'</span></li>'
     +'<li><b>Les rivalités</b><span>Elfe et elfe noir, nain et orque, nain et gobelin se gênent sur le terrain. Évitez-les, ou alignez un humain médiateur.</span></li>'
     +'<li><b>Les formations</b><span>4 cogneurs (Mur de brutes) pour un plan Mur défensif ; 3 coureurs (Jambes de feu) pour le Jeu au sol ; 2 passeurs (Jeu léché) pour le Jeu aérien.</span></li>'+LI_STYLES+'</ul></details>'
     +'<details class="regles"><summary>Le rôle de chaque poste</summary><ul>'+POSTE_IDS.map(po=>'<li><b>'+po+'</b><span>'+POSTES[po].role+'</span></li>').join('')+'</ul></details>';

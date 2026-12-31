@@ -4222,3 +4222,21 @@ table.classement td{padding-top:3px;padding-bottom:3px}.classement td:nth-child(
 /* 30/12 : création du club, les options rangées */
 .accueil-opt{margin:14px 0 4px}.accueil-opt summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:44px;cursor:pointer;list-style:none}
 .accueil-opt summary::-webkit-details-marker{display:none}.accueil-opt summary b::before{content:'▸ ';color:var(--or,#f5c518)}.accueil-opt[open] summary b::before{content:'▾ '}.accueil-opt summary small{font-size:14px;opacity:.85}
+
+/* 31/12 : le bonus de la composition, sous le banc */
+.tr-ecran.serre .tr-bonus{display:none}.tr-bonus{padding:0!important;margin:0}.tr-bonus .lien{min-height:44px;margin:-7px 0}.tr-bl{list-style:none;margin:6px 0;padding:0;text-align:left}.tr-bl li{padding:8px 0;border-top:1px solid rgba(127,127,127,.35)}.tr-bl li:first-child{border-top:0}.tr-bl small{font-size:14px;opacity:.85}
+
+/* 31/12 : l'objectif du joueur, sur sa fiche */
+.fi-obj{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 4px;padding:9px 12px 13px;border:1px solid rgba(127,127,127,.45);border-radius:10px;overflow:hidden;font-size:15px;text-align:left}
+.fi-obj .n{white-space:nowrap}.fi-obj i{position:absolute;left:0;bottom:0;height:5px;background:var(--or,#f5c518)}.fi-obj.ok i{background:#3fae5a}
+
+/* 31/12 (audit) : « Le club » plus court : le répertoire sur deux colonnes, les volets des souvenirs serrés (44 px, toujours touchables) */
+.rep .rep-g{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.rep .rep-g .rep-l{display:grid;grid-template-columns:34px 1fr;gap:3px 9px;padding:6px 0;border-top:0;min-width:0}
+.rep .rep-g .rep-j{grid-column:1/-1;min-width:0;justify-content:stretch}.rep .rep-g .rep-j .dq-m{width:100%;height:6px}
+.rep .rep-g .rep-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rep .rep-g .rep-n{min-width:0}
+.panneau.souv>*{margin-top:0;margin-bottom:0}.panneau.souv details{padding:0;margin:0;border-top:1px solid var(--trait)}.panneau.souv details>summary{min-height:44px;display:flex;align-items:center;padding:0;margin:0}
+.panneau.souv .ligne-boutons{margin-bottom:6px}
+.stade-c .st-r{padding:4px 0}
+/* 31/12 : tout un poste d'un geste */
+.el-b p.el-qui{display:flex;align-items:center;justify-content:space-between;gap:8px}.el-b button.el-tous{min-height:44px;padding:4px 10px;border:1.5px solid rgba(243,230,204,.5);font-size:13px;line-height:1.1;flex:none}.el-b button.el-tous[aria-pressed="true"]{background:#ffd84a;color:#17100a;border-color:#ffd84a}

@@ -84,6 +84,12 @@ async function telephone(nom){
   const g=tels.u1.recus.find(m=>/^(Victoire|Défaite|Match nul) /.test(m.corps||'')); /* le titre est celui de la gazette du club */
   verifier(g&&/^(Victoire|Défaite|Match nul) \d+-\d+ (contre|chez) /.test(g.corps)&&g.ligue==='Ligue','gazette avec le résultat : '+JSON.stringify(g));
   verifier(!tels.u2.recus.some(m=>/Écho/.test(m.titre)),'qui a coupé la gazette ne la reçoit pas');
+  /* 31/12 : une étape qui échoue trois minutes de suite prévient le commissaire, lui seul, une seule fois ; puis tout repart */
+  {Object.values(tels).forEach(x=>{x.recus=[]});const lire=db.etat;db.etat=async()=>{throw new Error('panne simulée')};const t0=ech()+1000,lus=[];
+   for(let k=0;k<6;k++){await J.tick(db,t0+k*60000);lus.push(tels.u0.recus.length)}db.etat=lire;
+   verifier(lus.join()==='0,0,1,1,1,1','alerte de panne à la troisième minute, une fois : '+lus);verifier(/bloquée/.test((tels.u0.recus[0]||{}).titre||''),'texte de l\'alerte');
+   verifier(Object.keys(tels).filter(u=>u!=='u0').every(u=>!tels[u].recus.length),'les autres amis ne reçoivent rien');
+   const e0=ech();now=ech()+1000;await J.tick(db,now);verifier(ech()!==e0,'la ligue repart dès que la panne est finie')}
   /* soirée éclair : silence */
   const n0=Object.values(tels).reduce((s,x)=>s+x.recus.length,0);
   await D('u0',{action:'reglages',ligue:c.ligue,reglages:{rythmeMin:5}});

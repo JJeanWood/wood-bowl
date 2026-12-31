@@ -17,7 +17,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg, erreurs = await ouvrir_page(b, port, ligue=True)
         await entrer_ligue(pg, 2)
-        ids = await pg.evaluate("(()=>{const J=S.teams[0].joueurs;return [J.find(p=>!p.titulaire&&!p.reserve).id,J.find(p=>p.titulaire).id]})()")
+        ids = await pg.evaluate("(()=>{const J=S.teams[0].joueurs;return [(J.find(p=>!p.titulaire&&!p.reserve)||J.filter(p=>p.titulaire).slice(-1)[0]).id,J.find(p=>p.titulaire).id]})()")
         await pg.evaluate("""async(ids)=>{const id=LG.L.id;const x=await __db.etat(id);const S=x.etat;const J=S.teams[0].joueurs;J.find(p=>p.id===ids[0]).blesse=4;J.find(p=>p.id===ids[1]).blesse=3;
           await __db.sauverEtat(id,S,x.rev);await __Jeu.publier(__db,id,S);LG.touche=0;LG.signature='';await ligueRecharger(true)}""", ids)
         await pg.evaluate("vue='vestiaire';sous.vestiaire='equipe';rendre()"); await pg.wait_for_timeout(500)

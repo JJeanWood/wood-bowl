@@ -29,6 +29,14 @@ async def jouer(pg, nom, n):
     v(q is not None and await pg.locator('.el-q.cons, .el-z').count() >= 1, nom + ' : une étoile là où Barnabus ferait autrement')
     await pg.locator('.at-j[data-id="%d"]' % q[0]).click(); await pg.wait_for_timeout(200); await pg.locator('.el-b button:has(em)').click(); await pg.wait_for_timeout(400)
     v(await pg.evaluate(OU, q[0]) == q[1] and await pg.evaluate("modeEntr()") == 'libre', nom + ' : Barnabus en règle un seul, le reste est gardé')
+    # 31/12 : tout un poste d'un geste
+    r3 = await pg.evaluate("(()=>{const M=moiT(),g=G(S,M),L=atListe(M),pr=g.entrProt&&g.entrProt.id;const p=L.find(p=>!atBloque(p)&&p.id!==pr&&elMemes(M,p).length>1);return p?[p.id,elMemes(M,p).filter(x=>x.id!==pr).map(x=>x.id)]:null})()")
+    if r3:
+        await pg.locator('.at-j[data-id="%d"]' % r3[0]).click(); await pg.wait_for_timeout(200); await pg.locator('.el-tous').click(); await pg.wait_for_timeout(200)
+        import os
+        if os.environ.get('CAP'): await pg.screenshot(path=os.environ['CAP'] + nom + '.png')
+        await pg.locator('.el-b [data-act="atDepot"][data-v="repos"]').click(); await pg.wait_for_timeout(400)
+        v(await pg.evaluate("(L)=>{const M=moiT(),g=G(S,M);return L.every(i=>atPlace(M,g,modeEntr(),atListe(M).find(p=>p.id===i))==='repos')}", r3[1]) and await pg.evaluate("elTous") is False, nom + ' : tout un poste envoyé d\'un geste')
     # au glisser
     id_ = ids[-1]; k0 = await pg.evaluate(OU, id_); k = 'v' if k0 != 'v' else 'f'
     a = pg.locator('.at-j[data-id="%d"]' % id_); await a.scroll_into_view_if_needed(); await pg.evaluate("(i)=>{const e=document.querySelector('.at-j[data-id=\"'+i+'\"]').getBoundingClientRect();window.scrollBy(0,e.top-420)}", id_); await pg.wait_for_timeout(200)

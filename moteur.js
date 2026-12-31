@@ -1216,7 +1216,9 @@ function nomTacPour(T,k){const t=TACTIQUES[k];if(!t)return'une formation inconnu
 const ETATS=[
   {id:'pur',nom:'Sang pur',cond:'6 titulaires du même peuple',effet:'+8 % en attaque et en défense',att:1.08,def:1.08,test:x=>x.max>=6-EPS_PL},
   {id:'clan',nom:'Esprit de clan',cond:'4 ou 5 titulaires du même peuple, ou deux peuples à 3 titulaires chacun',effet:'+4 % en attaque et en défense',att:1.04,def:1.04,test:x=>(x.max>=4-EPS_PL&&x.max<6-EPS_PL)||Object.values(x.r).filter(v=>v>=3-EPS_PL).length>=2}, /* t7 : le « 3 + 3 » (deux clans) n'avait aucun bonus : 37 % à force égale */
-  {id:'bric',nom:'Bric et broc',cond:'3 peuples différents ou plus sur le terrain, aucun à 4 titulaires',effet:"+5 % en attaque et +3 % en défense : personne ne sait ce qu'ils vont faire",att:1.05,def:1.03,test:x=>x.nb>=3&&x.max<4-EPS_PL}, /* t7 : un club mélangé vaut un clan (avant : 4 peuples, +7 % en attaque ; mélangés 42 % à force égale) */
+  /* 31/12 (idée de Juju) : six titulaires, six peuples (un pilier compte comme un peuple à part). Remplace « Bric et broc », ne s'y ajoute pas. Mesure : labo10/equipe_reve/six_peuples.js */
+  {id:'sixpeuples',nom:'La Grande Tablée',cond:'6 titulaires de 6 peuples différents (un pilier compte comme un peuple)',effet:'+6 % en attaque et +3 % en défense : ils ne se comprennent pas toujours, mais chacun apporte sa recette',att:1.06,def:1.03,test:x=>x.six},
+  {id:'bric',nom:'Bric et broc',cond:'3 peuples différents ou plus sur le terrain, aucun à 4 titulaires',effet:"+5 % en attaque et +3 % en défense : personne ne sait ce qu'ils vont faire",att:1.05,def:1.03,test:x=>!x.six&&x.nb>=3&&x.max<4-EPS_PL}, /* t7 : un club mélangé vaut un clan (avant : 4 peuples, +7 % en attaque ; mélangés 42 % à force égale) */
   {id:'mur',nom:'Mur de brutes',cond:'4 cogneurs titulaires',effet:'+4 % en défense, charges plus fréquentes',def:1.04,cast:1.12,test:x=>x.p.Cogneur===4},
   /* 30/12 (Juju : « le pilier doit être un poste important ») : mesuré sur des saisons entières (labo10/equipe_reve/saisons.js), un pilier ne changeait rien (51,6 contre 52,5). Avec l'Ancre : environ +5 points. */
   {id:'ancre',nom:'L\'Ancre',cond:'1 ou 2 piliers titulaires',effet:'+5 % en défense : le pilier tient le milieu du terrain, et toute l\'équipe s\'appuie sur lui',def:1.05,test:x=>x.p.Pilier>=1&&x.p.Pilier<=2},
@@ -1270,7 +1272,7 @@ function etatsDe(T,P){
   const r={};P.forEach(j=>{if(j.temp||j.race==='mastodonte')return;r[j.race]=(r[j.race]||0)+placeDe(j)}); /* un rat compte une demi-place */
   const vals=Object.values(r);const ids=P.map(j=>j.id).sort((a,b)=>a-b).join(',');
   const cp=compterPostes(P);const avecH=P.filter(j=>!j.temp&&j.h&&typeof j.h.k==='number');
-  const x={pr:postesTenus(P,T),st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!j.reserve&&!(j.blesse>0)&&!(j.suspendu>0))};
+  const x={six:P.length===NB_TIT&&P.every(j=>!j.temp)&&new Set(P.map(j=>j.race)).size===NB_TIT,pr:postesTenus(P,T),st:cp.Cogneur>=5||cp.Coureur>=4||cp.Passeur>=4,defaite:T.dr==='d',cam:avecH.length>=5?avecH.reduce((s,j)=>s+j.h.k,0)/avecH.length:0,r,p:cp,maxP:Math.max(...POSTES_BASE.map(po=>cp[po])),max:Math.max(0,...vals),nb:vals.length,nbRat:P.filter(j=>j.race==='rat'&&!j.temp).length,memes:Math.abs(places(P)-NB_TIT)<EPS_PL&&!P.some(j=>j.temp)&&T.dernier===ids,half:!!(T&&T.joueurs||[]).find(j=>j.race==='halfelin'&&!j.temp&&!j.mort&&!j.reserve&&!(j.blesse>0)&&!(j.suspendu>0))};
   const out=ETATS.filter(e=>e.test(x));
   /* les amitiés et les brouilles nées au fil des matchs ne comptent que si les deux joueurs sont alignés ensemble */
   (T.liens||[]).forEach(L=>{const a=P.find(j=>j.id===L.a),b2=P.find(j=>j.id===L.b);if(!a||!b2)return;
@@ -1281,7 +1283,7 @@ function etatsDe(T,P){
   return out;
 }
 /* LABO (13/12) : les trois familles de bonus : peuples, postes, vestiaire */
-const FAM_PEUPLE=new Set(['pur','clan','bric','horde','alliance','ouest','tordus','rancune','montagnes','mine','mediateur','gardemanger','nid','roirats']);
+const FAM_PEUPLE=new Set(['pur','clan','bric','sixpeuples','horde','alliance','ouest','tordus','rancune','montagnes','mine','mediateur','gardemanger','nid','roirats']);
 const FAM_POSTE=new Set(['mur','ancre','feu','leche','bouchon','sanspas','sanscog','sanscou']);
 function familleEtat(e){if(FAM_PEUPLE.has(e.id))return'peuple';if(FAM_POSTE.has(e.id)||e.style||e.fam)return'poste';return'vestiaire'}
 function famillesEtats(et){const F={peuple:{att:1,def:1,L:[]},poste:{att:1,def:1,L:[]},vestiaire:{att:1,def:1,L:[]}};et.forEach(e=>{const f=F[familleEtat(e)];f.att*=e.att||1;f.def*=e.def||1;f.L.push(e)});return F}
@@ -1590,7 +1592,7 @@ function attractivite(S,T){
   const stade=Math.min(35,STADE_IDS.reduce((s,k)=>s+nivStade(T,k),0)*5);
   const ferveur=Math.round((T.pop||0)*.25);
   const viv=T.joueurs.filter(p=>!p.mort);const fid=Math.min(20,Math.round((viv.length?viv.reduce((s,p)=>s+Math.min(4,p.saisons||0),0)/viv.length:0)*6));
-  const et=etatsDe(T,onzeDe(T).tit);const style=et.some(e=>e.style||e.id==='pur'||e.id==='clan'||e.id==='bric')?10:0;
+  const et=etatsDe(T,onzeDe(T).tit);const style=et.some(e=>e.style||e.id==='pur'||e.id==='clan'||e.id==='bric'||e.id==='sixpeuples')?10:0;
   const score=clamp(stade+ferveur+fid+style,0,100);
   return{score,palier:score>=60?2:score>=32?1:0,detail:[['Stade',stade,35],['Ferveur du public',ferveur,25],['Fidélité (ancienneté des joueurs)',fid,20],['Jeu de caractère (style ou état de peuple)',style,10]]};
 }
@@ -4818,9 +4820,21 @@ function resoudreVestiaire(S,v,M){
   }
   return null;
 }
+/* 31/12 (idée acceptée par Juju le 30/12, « très simple ») : L'OBJECTIF DU JOUEUR. Un seul par saison, selon son poste, calculé (rien à choisir, rien à stocker) sur ce
+   qu'un titulaire fait en une saison (médianes de la vraie ligue : labo10/objectifs.md). Un jeune (21 ans ou moins) : jouer la moitié des matchs. Atteint : +OBJ_K.cam
+   d'entente, +OBJ_K.forme de forme et un mot de Barnabus, une fois par saison (p.objS). Aucun tirage. */
+const OBJ_K={jeune:.5,but:.7,passe:.8,sort:.15,place:.8,cam:4,forme:5};
+function objectifDe(S,p){if(!p||p.temp||p.mort||p.krom||!S||!S.calendrier)return null;const N=S.calendrier.length,n=k=>Math.max(1,Math.round(N*k));
+  const o=(p.age||25)<=21?{n:n(OBJ_K.jeune),v:p.sm||0,u:'match',us:'matchs',t:'Jouer '}:p.poste==='Coureur'?{n:n(OBJ_K.but),v:p.sb||0,u:'but',us:'buts',t:'Marquer '}
+    :p.poste==='Passeur'?{n:n(OBJ_K.passe),v:p.spd||0,u:'passe décisive',us:'passes décisives',t:'Donner '}:p.poste==='Cogneur'?{n:n(OBJ_K.sort),v:p.sv||0,u:'adversaire',us:'adversaires',t:'Sortir '}
+    :{n:n(OBJ_K.place),v:p.sm||0,u:'match',us:'matchs',t:'Tenir son poste pendant '};
+  o.txt=o.t+o.n+' '+(o.n>1?o.us:o.u);o.ok=o.v>=o.n;return o}
+function majObjectifs(S,T){if(!estH(T))return;T.joueurs.forEach(p=>{if(p.objS===S.saison)return;const o=objectifDe(S,p);if(!o||!o.ok)return;p.objS=S.saison;camar(p,OBJ_K.cam);p.forme=clamp((p.forme||70)+OBJ_K.forme,5,100);
+  echo(G(S,T),'Objectif atteint pour '+p.nom+' : '+o.txt.charAt(0).toLowerCase()+o.txt.slice(1)+'. Barnabus raye la ligne de son carnet, le vestiaire applaudit (+'+OBJ_K.forme+' de forme).')})}
 /* LABO : après un match officiel, la maîtrise progresse, les schémas et états secrets se découvrent,
    et on perce peu à peu les formations adverses */
 function apresStrat(S,res,eqDe){
+  [res.dom,res.ext].forEach(id=>{const T=eqDe(id);if(T)majObjectifs(S,T)});
   [res.dom,res.ext].forEach((id,k)=>{const T=eqDe(id);if(!T||!res.tac0)return;const st=stratDe(T),o=1-k;
     const sc=res.score[k],so=res.score[o],gain=sc>so?1.5:sc===so?1:.5;
     const t0=res.tac0[k],t1=res.tactique[k];

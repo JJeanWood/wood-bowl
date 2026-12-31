@@ -180,10 +180,19 @@ async function avancer(db,id,now,force){
   }
   return{erreur:'La ligue est très sollicitée, réessayez dans un instant.'};
 }
+/* 31/12 (piste acceptée par Juju le 30/12) : si une étape échoue, le commissaire est prévenu sur son téléphone, une seule fois par étape.
+   Seulement à la troisième minute d'échec : une coupure passagère de la base se répare seule à la minute suivante. Jamais bloquant. */
+const PANNE_MINUTES=3;
+async function alerter(db,id,echeance,now){
+  try{if(!db.marquerEnvoi||!db.abonnements)return 0;const cle=id+':panne:'+echeance;let n=0;
+    for(let k=1;k<=PANNE_MINUTES;k++)if(await db.marquerEnvoi(cle+':'+k)){n=k;break}
+    if(n!==PANNE_MINUTES)return 0;
+    const L=await db.ligue(id),c=L&&(await db.clubs(id)).find(x=>x.user_id===L.commissaire);if(!c)return 0;
+    return await notifier(db,id,[{club:c.club_index,type:'panne',titre:'Votre ligue est bloquée',corps:'L\'étape prévue n\'a pas pu se jouer. Rien n\'est perdu : ouvrez l\'onglet Commissaire, « Sauvegardes de la ligue », puis « Revenir ici ».'}])}catch(e){return 0}}
 /* appelé chaque minute : fait avancer toutes les ligues dont l'échéance est passée */
 async function tick(db,now){
   const dues=await db.liguesDues(iso(now));const out=[];
-  for(const L of dues){try{out.push(Object.assign({ligue:L.id},await avancer(db,L.id,now,false)))}catch(e){out.push({ligue:L.id,erreur:String(e&&e.message||e)})}}
+  for(const L of dues){try{out.push(Object.assign({ligue:L.id},await avancer(db,L.id,now,false)))}catch(e){out.push({ligue:L.id,erreur:String(e&&e.message||e)});await alerter(db,L.id,L.echeance||'?',now)}}
   try{await rappels(db,now)}catch(e){}
   return out;
 }
