@@ -2493,7 +2493,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(o.tactique==='lecture'){const lo=luDe(o,c);if(c.luPh>=lo)return}
         if(ph>=c.luPh){const ret=!!duel[1-i];if(ret){o.tacMult=1;duel[1-i]=0}c.tacMult=Math.max(c.tacMult,1+(CONTRE_BONUS-1)*LECTURE_K*(speC(c).length?lecK(c):1));duel[i]=1; /* 21/12 (consigne ferme de Juju) : la Lecture du jeu n'est JAMAIS diminuée : sa lecture garde tout son bonus, quelle que soit la maîtrise */if(c.luFait!==chg){c.luFait=chg;sig.push({m:ph*10+3,c:i,k:'lecture',retourne:ret})}}}});
     coupAvance()};
-  duelPh(0);const vpE=[duel[0],duel[1]],vpA=[{p:0,d:0,n:0,c:0,k:0},{p:0,d:0,n:0,c:0,k:0}]; /* 18/12 : le verdict unique du plan, sur tout le match */
+  duelPh(0);const vpE=[duel[0],duel[1]],vpA=[{p:0,d:0,n:0,c:0,k:0,b:0},{p:0,d:0,n:0,c:0,k:0,b:0}]; /* 18/12 : le verdict unique du plan, sur tout le match */
   const rec0=EXPL_OFF?null:[{},{}];
   const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
   C.forEach((c,i)=>{c.outsider=n0[i].att+n0[i].def<(n0[1-i].att+n0[1-i].def)*.97;c.chapPh=aPouvoir(c.terrain,'chapardage')?ri(0,7):9});
@@ -2644,7 +2644,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     duelPh(ph);
     /* 27/12 (note du match) : une attaque repoussée se partage entre les défenseurs présents */
     const repousser=c=>{const L=c.terrain.map(p=>[p,Math.max(0,apport(p).d)*(NOTE_K.part[pj(p)]||NOTE_K.part.x)]),t=L.reduce((s,z)=>s+z[1],0);c.st.repoussees=(c.st.repoussees||0)+1;if(t)L.forEach(([p,w])=>{const x=P(p);x.rep=(x.rep||0)+w/t})};
-    const N=[notes(C[0]),notes(C[1])];C.forEach((c,i)=>{if(c._spe&&c._spe.length||(C[1-i]._spe&&C[1-i]._spe.length)){const z=styleK(c);c._stZ=(c._stZ||0)+(z?.5*(Math.log(z[0])+Math.log(z[1])):0);c._stN=(c._stN||0)+1}const a=vpA[i];a.p+=Math.log(c._vpP||1);a.d+=Math.log(c._vpD||1);a.n++;if(duel[i]>0){a.c+=duel[i];a.k++}});
+    const N=[notes(C[0]),notes(C[1])];C.forEach((c,i)=>{if(c._spe&&c._spe.length||(C[1-i]._spe&&C[1-i]._spe.length)){const z=styleK(c);c._stZ=(c._stZ||0)+(z?.5*(Math.log(z[0])+Math.log(z[1])):0);c._stN=(c._stN||0)+1}const a=vpA[i];a.p+=Math.log(c._vpP||1);a.d+=Math.log(c._vpD||1);a.n++;if(duel[i]>0){a.c+=duel[i];a.k++;a.b+=Math.max(0,(c.tacMult||1)-1)} /* 31/12 (Juju) : b = le bonus de contre RÉELLEMENT joué (maîtrise du moment, demi-lien, La Jambe) */});
     const pA=clamp(.5+((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)-.5)*MATCH_K.poss+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss-(C[0].possMoins||0)+(C[1].possMoins||0)+possAmis(C[0].terrain)-possAmis(C[1].terrain)+possPilier(C[0].terrain)-possPilier(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
     const a=R()<pA?0:1,d=1-a;
     const murBloque=(C[d].tactique==='mur'&&!((C[d].planOff||0)>ph)&&R()<PLAN_K.murBloc*(aSpe(C[a],'mainFerme')?SPE_N.mainFerme.inter:1))||(aSpe(C[d],'anticipation')&&R()<SPE_N.anticipation.p); /* 21/12 : Main ferme, Anticipation (styles) */ /* Labo 10/10 : le mur repousse l'attaque avant le tir */
@@ -2883,16 +2883,17 @@ function verdictsPlan(A,E,D){return[0,1].map(i=>{const o=1-i,a=A[i],b=A[o],n=Mat
   const x=((a.p+a.d)-(b.p+b.d))/n,ci=a.c/n,co=b.c/n;
   const contre=ci>co&&ci>=VP_K.part?'pour':co>ci&&co>=VP_K.part?'contre':null;
   const f=contre==='pour'?a.c/Math.max(1,a.k):contre==='contre'?b.c/Math.max(1,b.k):0;
+  const bo=contre==='pour'?a.b/Math.max(1,a.k):contre==='contre'?b.b/Math.max(1,b.k):null;
   const etat=x>VP_K.seuil?'pour':x<-VP_K.seuil?'contre':'egal';
   const sens=(u,v)=>u>0?'pour':v>0?'contre':null;
-  return{etat,x:Math.round(x*1000)/1000,contre,f:Math.round(f*100)/100,envoi:sens(E[i],E[o]),fin:sens(D[i],D[o])}})}
+  return{etat,x:Math.round(x*1000)/1000,bo,contre,f:Math.round(f*100)/100,envoi:sens(E[i],E[o]),fin:sens(D[i],D[o])}})}
 /* 21/12 : ce que la maîtrise a pesé, en mots (jamais le chiffre) : rod / rodAdv = indiceRodage au coup d'envoi ;
    mt = 'manque' (votre contre manquait de rodage), 'encaisse' (votre plan rodé a encaissé leur contre), 'leurManque' (leur contre mal rodé), 'ilsEncaissent' */
 const MAIT_VP={bas:35,haut:75};
 function vpMaitrise(V,C){if(!MAITRISE_K.on)return V;return V.map((v,i)=>{const o=1-i,a=C[i].mait0||0,b=C[o].mait0||0;let mt=null;
   if(v.contre==='pour')mt=a<MAIT_VP.bas?'manque':b>=MAIT_VP.haut?'ilsEncaissent':null;
   else if(v.contre==='contre')mt=b<MAIT_VP.bas?'leurManque':a>=MAIT_VP.haut?'encaisse':null;
-  const x=v.contre==='pour'?i:v.contre==='contre'?o:-1,pc=x<0?null:Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1)*(C[x].kC||1));
+  const x=v.contre==='pour'?i:v.contre==='contre'?o:-1,pc=x<0?null:v.bo!=null?Math.max(1,Math.round(v.bo*100)):Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1)*(C[x].kC||1)); /* 31/12 : avant, le chiffre lisait la maîtrise de la FIN du match, même si le plan contré avait été quitté à la pause */delete v.bo;
   return Object.assign(v,{rod:indiceRodage(a),rodAdv:indiceRodage(b),mt,pc})})}
 /* pour un vieux résultat (sauvegarde d'avant) : on reconstruit un verdict à partir du duel de la fin */
 function vpDe(res,i){if(res&&res.vp&&res.vp[i])return res.vp[i];const o=1-i,d=(res&&res.duel)||[0,0];const c=d[i]?'pour':d[o]?'contre':null;
