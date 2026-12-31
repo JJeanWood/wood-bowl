@@ -754,9 +754,11 @@ const MAITRISE_K={
   oubli:0,plancher:.35,      /* 30/12 (Juju : « ce qui a été fait soit gardé, comme expérience ») : un plan délaissé ne perd plus rien. Avant : .025 par match officiel joué sans lui, jamais sous 35 % du record */
   famille:.4,                /* part prêtée entre un plan de base et les signatures de sa couleur */
   /* kContre = base + contreur × m(contreur) − victime × m(victime), borné [min, max] ; réglé par mesure (labo10/maitrise.md) */
-  base:.37,contreur:.0024,victime:.0008,min:.15,max:.75,
+  /* 31/12 (Juju : « l'idée, c'est vraiment que les choses se contrent ») : un contre est FORT par défaut ; bien travaillé il devient très fort, et c'est la maîtrise de la VICTIME qui l'amortit.
+     Avant : base .37, contreur .0024, victime .0008, min .15, max .75, impro .0035 (deux débutants : +4 % au lieu de +8 %) */
+  base:.75,contreur:.0035,victime:.005,min:.25,max:1.05,
   /* 28/12 (audit, Juju) : un contre IMPROVISÉ (plan bien moins maîtrisé que celui d'en face) perd l'essentiel de son bonus ; à maîtrises proches, rien ne change */
-  improSeuil:20,impro:.0035,
+  improSeuil:20,impro:0, /* 31/12 : inutile, la maîtrise de la victime protège déjà */
   hors:.006,                 /* ±0,6 % en attaque et en défense, de m = 0 à m = 100 (neutre à 50) ; s'y ajoutent les effets des niveaux (Parfaite) */
   depart:60,                 /* migration : maîtrise de départ plafonnée (vraie ligue, saison 1 → 2) */
   on:true                    /* false : l'ancien jeu (contre plein, +1 %/niveau) pour les mesures */
@@ -2891,8 +2893,8 @@ function verdictsPlan(A,E,D){return[0,1].map(i=>{const o=1-i,a=A[i],b=A[o],n=Mat
    mt = 'manque' (votre contre manquait de rodage), 'encaisse' (votre plan rodé a encaissé leur contre), 'leurManque' (leur contre mal rodé), 'ilsEncaissent' */
 const MAIT_VP={bas:35,haut:75};
 function vpMaitrise(V,C){if(!MAITRISE_K.on)return V;return V.map((v,i)=>{const o=1-i,a=C[i].mait0||0,b=C[o].mait0||0;let mt=null;
-  if(v.contre==='pour')mt=a<MAIT_VP.bas?'manque':b>=MAIT_VP.haut?'ilsEncaissent':null;
-  else if(v.contre==='contre')mt=b<MAIT_VP.bas?'leurManque':a>=MAIT_VP.haut?'encaisse':null;
+  if(v.contre==='pour')mt=a<MAIT_VP.bas&&C[i].kC<.6?'manque':b>=MAIT_VP.haut?'ilsEncaissent':null;
+  else if(v.contre==='contre')mt=b<MAIT_VP.bas&&C[o].kC<.6?'leurManque':a>=MAIT_VP.haut?'encaisse':null;
   const x=v.contre==='pour'?i:v.contre==='contre'?o:-1,pc=x<0?null:v.bo!=null?Math.max(1,Math.round(v.bo*100)):Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1)*(C[x].kC||1)); /* 31/12 : avant, le chiffre lisait la maîtrise de la FIN du match, même si le plan contré avait été quitté à la pause */delete v.bo;
   return Object.assign(v,{rod:indiceRodage(a),rodAdv:indiceRodage(b),mt,pc})})}
 /* pour un vieux résultat (sauvegarde d'avant) : on reconstruit un verdict à partir du duel de la fin */
@@ -3730,18 +3732,22 @@ const SUPER_K={demoP:.3,demoOk:.42,demoGrave:.2,demoRouge:.25,demoJaune:.2,garde
 function stagesPossibles(S,T,p){
   return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.talent)return!p.leg&&(!p.don||!p.pv);return x.note!=='sp'||!p.espece})}
 /* 24/12 (Juju, cadeau de Noël) : BON DE STAGE. `G(S,T).bonStage` = nombre de bons ; le prochain stage (de note ou de talent) est gratuit et consomme un bon. */
-function bonStage(S,T){try{return Math.max(0,G(S,T||S.teams[0]).bonStage|0)}catch(e){return 0}}
+/* 31/12 (Juju : « le premier stage après avoir reçu le cadeau, il faut qu'il soit gratuit ») : un paquet reçu mais PAS ENCORE DÉBALLÉ vaut déjà un bon ; le stage le déballe tout seul. */
+const paquetsStage=g=>((g&&g.cadeaux)||[]).filter(c=>!c.ouvert&&(!c.bon||c.bon==='stage'));
+function bonStage(S,T){try{const g=G(S,T||S.teams[0]);return Math.max(0,g.bonStage|0)+paquetsStage(g).length}catch(e){return 0}}
+function prendreBon(S,T){const g=G(S,T);if((g.bonStage|0)>0){g.bonStage=(g.bonStage|0)-1;return true}const c=paquetsStage(g)[0];if(c){c.ouvert=true;return true}return false}
 function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
   if(p.stageS===S.saison)return'Un seul stage par joueur et par saison.';
   if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';if(p.conge>0)return'Il est déjà absent.';
   if(!stagesPossibles(S,T,p).includes(k))return'Ce stage ne lui convient pas.';
+  if(bonStage(S,T))return null; /* 31/12 : gratuit, donc possible même caisse vide ou dans le rouge */
   if(huissiers(S,T))return'Les huissiers bloquent les dépenses.';
-  if(!bonStage(S,T)&&T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
+  if(T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
 function envoyerEnStage(S,k,id,T){
   T=T||S.teams[0];const p=T.joueurs.find(x=>x.id===id);const e=stageRefus(S,T,p,k);if(e)return{erreur:e};
-  const x=STAGES[k],bon=bonStage(S,T)>0;if(bon)G(S,T).bonStage=bonStage(S,T)-1;else T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
+  const x=STAGES[k],bon=prendreBon(S,T);if(!bon)T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
   const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=(bon?'Bon de stage utilisé : rien à payer. ':'')+p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
     if(R()<.75){const g=PROG_K.on?ri(2,4):ri(4,7),c=ri(3,6); /* 17/12 : un stage fait gagner +2 à +4 (avant +4 à +7) ; le plafond monte pareil */p.cap[n]=Math.min(Math.max(p.cap[n],n==='sp'?99:capMax(p)),p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}

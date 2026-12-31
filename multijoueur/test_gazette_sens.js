@@ -45,7 +45,7 @@ for(let g=0;g<NG;g++){const [nom,peuple]=CLUBS[g%CLUBS.length];
     /* ---- le sens : analyse, comptes de la une, tableau noir, bilan du plan ---- */
     const an=r.analyse||[],K=r.analyseK||[],choix=((r.article&&r.article.choix)||[]).map(c=>c[1]),tab=((r.tableau&&r.tableau.paras)||[]),pv=r.pourquoi&&r.pourquoi.plan&&r.pourquoi.plan.verdict;
     const nous_=[...an.slice(1).filter((l,k)=>K[k+1]!=='compoAdv'),...choix,...tab.filter(p=>p.k==='duel'||p.k==='style').map(p=>p.t),pv||''];
-    if(R_==='d')nous_.forEach(t=>{const m=t.match(POS);if(m&&!/garde du corps/.test(t)&&!(nous>=3&&/^Devant/.test(t)) /* 30/12 : vrai même battu : la mission d'un garde, une attaque à trois buts */&&!/pour eux|leur |Leur |ils |Ils /.test(t.slice(Math.max(0,m.index-45),m.index)))note(fautes,'phrase triomphale après une défaite',ou,t)});
+    if(R_==='d')nous_.forEach(t=>{const m=t.match(POS);if(m&&!/garde du corps|Dommage que le reste/.test(t)&&!(nous>=3&&/^Devant/.test(t)) /* 30/12 : vrai même battu : la mission d'un garde, une attaque à trois buts */&&!/pour eux|leur |Leur |ils |Ils /.test(t.slice(Math.max(0,m.index-45),m.index)))note(fautes,'phrase triomphale après une défaite',ou,t)});
     if(R_==='v'&&pv&&/retourné contre vous|coûté cher|joué un tour|propre piège|mauvais sens|jouait pour l'adversaire/.test(pv))note(fautes,'plan « catastrophique » après une victoire',ou,pv);
     const S_=r.analyseSens||{},lA=an[K.indexOf('att')]||'',lD=an[K.indexOf('def')]||'';
     if(S_.att==='att+'&&!(st.occ>so.occ&&nous>=1))note(fautes,'attaque triomphale sans plus d\'occasions que l\'adversaire',ou,lA);

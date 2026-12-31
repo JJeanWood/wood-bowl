@@ -18,7 +18,10 @@ v(!pub.includes('cadeaux')&&!autre.includes('bonStage')&&!autre.includes('cadeau
 v((M.vueClub(S,H[0].id).club.gest.cadeaux||[]).length===1,'l\'ami le reçoit dans sa vue de club');
 const autreAvant=JSON.stringify([M.bonStage(S,H[1]),M.G(S,H[1]).cadeaux]); // 27/12 : dans la vraie ligue l'autre a pu déballer le sien
 const T=H[0],g=M.G(S,T),c=g.cadeaux[0];
-v(M.bonStage(S,T)===0,'avant de déballer : pas de bon');
+{const C=JSON.parse(JSON.stringify(S)),U=C.teams.find(t=>t.id===T.id),q=U.joueurs.filter(p=>!p.blesse&&!p.conge&&!p.pret&&!p.temp&&p.stageS!==C.saison&&!p.leg);
+ v(M.bonStage(C,U)===1,'31/12 : le paquet encore fermé vaut déjà un bon');U.or=-5;const z=M.appliquerAction(C,U,{k:'stage',v:'talent',id:q[0].id});
+ v(z&&!z.erreur&&U.or===-5&&M.bonStage(C,U)===0&&M.G(C,U).cadeaux[0].ouvert,'31/12 : stage gratuit paquet fermé, même caisse dans le rouge ; le paquet se déballe tout seul');
+ U.or=100;const y=M.appliquerAction(C,U,{k:'stage',v:'f',id:q[1].id});v(!y.erreur&&U.or===70,'31/12 : une seule fois, le suivant se paie');}
 let r=M.appliquerAction(S,T,{k:'cadeauOuvrir',id:c.id});
 v(r&&!r.erreur&&M.bonStage(S,T)===1&&c.ouvert,'déballer donne un bon de stage ('+JSON.stringify(r).slice(0,60)+')');
 r=M.appliquerAction(S,T,{k:'cadeauOuvrir',id:c.id});v(r&&r.erreur,'on ne déballe pas deux fois');
