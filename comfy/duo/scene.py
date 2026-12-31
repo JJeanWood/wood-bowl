@@ -43,7 +43,7 @@ class Scene:
 def lot(L,sortie,n=3,seed=0,den=.92):
     """L : [(nom, Scene, gauche, droite, action, ajout g, ajout d, fond)]"""
     A=Image.new('RGBA',(W,H*len(L)));T=lambda t:{"class_type":"CLIPTextEncode","inputs":{"clip":["1",1],"text":t}}
-    g={"1":{"class_type":"CheckpointLoaderSimple","inputs":{"ckpt_name":"illustdipity_v10.safetensors"}},"1d":{"class_type":"DifferentialDiffusion","inputs":{"model":["1",0]}},"2":T(NEG+", third person, crowd, floating hands"),"3":{"class_type":"LoadImage","inputs":{"image":sortie+".png"}}}
+    g={"1":{"class_type":"CheckpointLoaderSimple","inputs":{"ckpt_name":"illustdipity_v10.safetensors"}},"1d":{"class_type":"DifferentialDiffusion","inputs":{"model":["1",0]}},"2":T(NEG+", third person, crowd, floating hands, jersey number, sports lettering, team name, ink drips, multiple views, panels"),"3":{"class_type":"LoadImage","inputs":{"image":sortie+".png"}}}
     for i,(nom,sc,a,b,act,xa,xb,fond) in enumerate(L):
         A.paste(sc.rgba(),(0,H*i));k='%d'%(100*(i+1))
         g[k+'i']={"class_type":"ImageCrop","inputs":{"image":["3",0],"width":W,"height":H,"x":0,"y":H*i}}
