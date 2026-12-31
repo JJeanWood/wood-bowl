@@ -21,7 +21,7 @@ class Scene:
         if mir:a,m,g=[z.transpose(Image.FLIP_LEFT_RIGHT) for z in (a,m,g)]
         a,m,g=a.resize((t,t),Image.LANCZOS),m.resize((t,t)),g.resize((t,t));x=cx-t//2
         # le maillot se prolonge vers le bas
-        d=ImageDraw.Draw(s.im);d.rectangle((x+int(.12*t),y+t-4,x+int(.88*t),H),fill=(30,28,30) if n=='toy' else MAN[n] if n!='corbak' else (196,38,44))
+        d=ImageDraw.Draw(s.im);d.rectangle((x+int(.12*t),y+t-4,x+int(.88*t),max(H,y+t)),fill=(30,28,30) if n=='toy' else MAN[n] if n!='corbak' else (196,38,44))
         s.im.paste(a,(x,y),m);full=Image.new('L',(W,H),0);full.paste(g,(x,y));full=np.array(full)/255.;am=Image.new('L',(W,H),0);am.paste(m,(x,y));am=np.array(am)/255.
         s.k=np.where(am>.5,full,s.k)
     def bras(s,n,pts,l=84,manche=.55):
