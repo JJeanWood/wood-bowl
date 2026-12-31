@@ -151,7 +151,7 @@ async def main():
         await pg.screenshot(path=SORTIE + '/ecran4_draft2.png', full_page=True)
         await clic('[data-l="onglet"][data-v="commissaire"]'); await clic('[data-l="lancer"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600)
         await clic('[data-l="onglet"][data-v="matchs"]')
-        t = await txt(); verifier('Saison 1 · journée 1 sur 14' in t and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0 and 'Clôture du mercato' in t and 'Vous ' in t, 'la saison démarre : classement et horaires')
+        t = await txt(); verifier('Saison 1 · journée 1 sur 14' in t and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0 and 'Prochain match' in t and 'Clôture du mercato' not in t and 'Vous ' in t, 'la saison démarre : classement et horaires')
         await pg.screenshot(path=SORTIE + '/ecran5_saison.png', full_page=True)
         # --- Mon club : en ligue, ce sont les écrans du solo
         solo = lambda: pg.evaluate("!!(S&&S.enLigue)")
