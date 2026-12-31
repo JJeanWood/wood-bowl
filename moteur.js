@@ -71,6 +71,7 @@ const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=true;
    L'événement « Le bookmaker gobelin » (vestiaire) et le registre des pronostics de la gazette (regP) sont autre chose : ils restent. */
 const PARIS_EN_PAUSE=true;
 /* 30/12 (Juju : « la tribune des coachs, ça sert à rien, faut enlever ça… simplifie ») : défis d'honneur (solo et ligue), réactions et leur rubrique de la gazette. Code gardé. */
+const OBJECTIFS_EN_PAUSE=true; /* 31/12, 7h57 (Juju : « je sais pas si ça apporte vraiment quelque chose », à discuter) : l'objectif de saison de chaque joueur, code gardé */
 const TRIBUNE_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
@@ -4824,7 +4825,7 @@ function resoudreVestiaire(S,v,M){
    qu'un titulaire fait en une saison (médianes de la vraie ligue : labo10/objectifs.md). Un jeune (21 ans ou moins) : jouer la moitié des matchs. Atteint : +OBJ_K.cam
    d'entente, +OBJ_K.forme de forme et un mot de Barnabus, une fois par saison (p.objS). Aucun tirage. */
 const OBJ_K={jeune:.5,but:.7,passe:.8,sort:.15,place:.8,cam:4,forme:5};
-function objectifDe(S,p){if(!p||p.temp||p.mort||p.krom||!S||!S.calendrier)return null;const N=S.calendrier.length,n=k=>Math.max(1,Math.round(N*k));
+function objectifDe(S,p){if(OBJECTIFS_EN_PAUSE||!p||p.temp||p.mort||p.krom||!S||!S.calendrier)return null;const N=S.calendrier.length,n=k=>Math.max(1,Math.round(N*k));
   const o=(p.age||25)<=21?{n:n(OBJ_K.jeune),v:p.sm||0,u:'match',us:'matchs',t:'Jouer '}:p.poste==='Coureur'?{n:n(OBJ_K.but),v:p.sb||0,u:'but',us:'buts',t:'Marquer '}
     :p.poste==='Passeur'?{n:n(OBJ_K.passe),v:p.spd||0,u:'passe décisive',us:'passes décisives',t:'Donner '}:p.poste==='Cogneur'?{n:n(OBJ_K.sort),v:p.sv||0,u:'adversaire',us:'adversaires',t:'Sortir '}
     :{n:n(OBJ_K.place),v:p.sm||0,u:'match',us:'matchs',t:'Tenir son poste pendant '};

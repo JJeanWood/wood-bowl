@@ -31,6 +31,12 @@ async def jouer(pg, nom, n):
     v(await pg.evaluate(OU, q[0]) == q[1] and await pg.evaluate("modeEntr()") == 'libre', nom + ' : Barnabus en règle un seul, le reste est gardé')
     # 31/12 : tout un poste d'un geste
     r3 = await pg.evaluate("(()=>{const M=moiT(),g=G(S,M),L=atListe(M),pr=g.entrProt&&g.entrProt.id;const p=L.find(p=>!atBloque(p)&&p.id!==pr&&elMemes(M,p).length>1);return p?[p.id,elMemes(M,p).filter(x=>x.id!==pr).map(x=>x.id)]:null})()")
+    if await pg.evaluate("ENTR_POSTE_EN_PAUSE"):
+        if r3:
+            await pg.locator('.at-j[data-id="%d"]' % r3[0]).click(); await pg.wait_for_timeout(200)
+            v(await pg.locator('.el-b').count() == 1 and await pg.locator('.el-tous').count() == 0, nom + ' : « Tous les… » en pause, la barre du joueur reste')
+            await pg.evaluate("atSel=null;rendre()"); await pg.wait_for_timeout(200)
+        r3 = None
     if r3:
         await pg.locator('.at-j[data-id="%d"]' % r3[0]).click(); await pg.wait_for_timeout(200); await pg.locator('.el-tous').click(); await pg.wait_for_timeout(200)
         import os
