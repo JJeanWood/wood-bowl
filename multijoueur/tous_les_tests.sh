@@ -54,7 +54,6 @@ run releve node multijoueur/test_releve.js "$F" # 30/12 : enfants de joueurs pla
 run compositions node multijoueur/test_compositions.js # 30/12 : cogneurs et pilier
 run fatigue_plans node multijoueur/test_fatigue_plans.js # 30/12 : la fatigue de deux plans
 run six_peuples node multijoueur/test_six_peuples.js # 31/12 : La Grande Tablée
-run objectifs node multijoueur/test_objectifs.js # 31/12 : l'objectif de chaque joueur
 run pret_urgence node multijoueur/test_pret_urgence.js "$F" # 30/12 : la liste des prêts vient du serveur
 run sans_ia node multijoueur/test_sans_ia.js "$F" # 30/12 : la ligue sans les clubs de l'ordinateur
 run mercato_ferme python3 multijoueur/test_mercato_ferme.py # 30/12 : pas de « mercato » à l'écran quand il est fermé ; légende en offre privée

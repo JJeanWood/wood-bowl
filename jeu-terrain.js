@@ -520,14 +520,8 @@ function elLigne(moi,p,k,pr){const fo=Math.round(p.forme),b=atBloque(p),sel=atSe
     +AT_Q.map(q=>'<span class="el-q q-'+q+(!b&&k===q?' on':'')+(cons===q&&k!==q?' cons':'')+'">'+Math.round(p[q]||0)+'</span>').join('')
     +'<span class="el-g'+(gn&&gn.max?' max':'')+'">'+(b?'':k==='repos'?'repos':cons==='repos'?'<em class="el-z">repos ★</em>':gn?gn.t:'')+'</span></div>'}
 /* la barre du joueur pris, toujours sous les yeux : les cinq lieux, ce qu'il y gagnerait, et l'avis de Barnabus */
-/* 31/12 (Juju : régler tout un poste d'un geste) : « Tous les cogneurs » allumé, le lieu touché vaut pour tous ceux du poste ; le protégé, les blessés et ceux qui sont au maximum là-bas ne bougent pas */
-const ENTR_POSTE_EN_PAUSE=true; /* 31/12, 7h57 (Juju, à discuter) : le bouton « Tous les cogneurs », code gardé */
-let elTous=false;
-const elMemes=(moi,p)=>atListe(moi).filter(x=>x.poste===p.poste&&!atBloque(x));
-function elMettreTous(id,k){const moi=moiT(),g=G(S,moi),p=atListe(moi).find(x=>x.id===id);if(!p)return;const pr=g.entrProt&&g.entrProt.id;
-  const L=elMemes(moi,p).filter(x=>x.id!==pr&&(k==='repos'||!((atGain(moi,x,k,false)||{}).max)));if(!L.length)return atMettre(id,k);L.forEach(x=>atMettre(x.id,k))}
 function elBarre(moi,p,ou){if(atBloque(p))return'';const cons=entrConseille(p),ici=k=>{if(k==='repos'){let f=0;try{f=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}return'forme '+f}const g=atGain(moi,p,k,false);return Math.round(p[k]||0)+(g?g.max?' max':' '+g.t:'')};
-  return'<div class="el-b" role="group" aria-label="Où envoyer '+esc(p.nom)+'"><p class="el-qui"><span><b>'+trPrenom(p)+'</b>, forme '+Math.round(p.forme)+' : où l\'envoyer ?</span>'+(!ENTR_POSTE_EN_PAUSE&&elMemes(moi,p).length>1?'<button class="el-tous" data-act="elTous" aria-pressed="'+elTous+'">Tous les '+esc(p.poste.toLowerCase())+'s</button>':'')+'</p><div>'+ATELIERS.concat([['repos','La taverne']]).map(([k,nom])=>'<button class="at-'+k+'" data-act="atDepot" data-v="'+k+'"'+(ou===k&&!elTous?' disabled':'')+'><b>'+nom.replace(/^(La |Les |L[’'])/,'')+'</b><small>'+(elTous?'tous':ici(k))+'</small>'+(cons===k&&!elTous?'<em>Barnabus</em>':'')+'</button>').join('')+'</div></div>'}
+  return'<div class="el-b" role="group" aria-label="Où envoyer '+esc(p.nom)+'"><p><b>'+trPrenom(p)+'</b>, forme '+Math.round(p.forme)+' : où l\'envoyer ?</p><div>'+ATELIERS.concat([['repos','La taverne']]).map(([k,nom])=>'<button class="at-'+k+'" data-act="atDepot" data-v="'+k+'"'+(ou===k?' disabled':'')+'><b>'+nom.replace(/^(La |Les |L[’'])/,'')+'</b><small>'+ici(k)+'</small>'+(cons===k?'<em>Barnabus</em>':'')+'</button>').join('')+'</div></div>'}
 /* on glisse un portrait près du haut ou du bas : la page défile toute seule */
 let elDefil=null;
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||!d.actif||!document.querySelector('.lignes'))return;const h=(document.querySelector('.barre-jouer')||{getBoundingClientRect:()=>({top:innerHeight-70})}).getBoundingClientRect().top,v=ev.clientY<150?-9:ev.clientY>h-60?9:0;
