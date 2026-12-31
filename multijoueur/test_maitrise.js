@@ -26,8 +26,9 @@ const K=ev('MAITRISE_K'),gagner=ev('gagnerXp'),pct=ev('xpVersPct'),kC=ev('kContr
   ok(r3>=85,'3 plans en rotation : tous ≥ 85 à la longue ('+r3+')');ok(r2>=45,'3 plans en rotation : ≥ 45 après 2 saisons ('+r2+')');ok(r6<=55,'6 plans en rotation : ≤ 55 à la longue ('+r6+')')}
 K.oubli=0;
 /* 4) la modulation du contre (cibles de Juju : 90/20 > 50/50 > 20/90 ; 90/90 > 50/50) et le hors contre */
-ok(kC(90,20)>kC(90,90)&&kC(90,90)>kC(50,50)&&kC(50,50)>kC(20,90),'kContre ordonné : '+[[90,20],[90,90],[50,50],[20,90]].map(a=>a.join('/')+' '+kC(...a).toFixed(2)).join(', '));
-ok(kC(100,0)<1,'jamais le contre plein de l\'ancien jeu');ok(hors(0)<1&&hors(100)>1&&Math.abs(hors(50)-1)<1e-9&&hors(100)-1<=.02,'hors contre modeste : '+hors(0).toFixed(3)+' … '+hors(100).toFixed(3));
+/* 31/12 (Juju) : fort par défaut, la maîtrise de la victime l'amortit */
+ok(kC(0,0)>=.7&&kC(90,20)>kC(50,50)&&kC(50,50)>kC(90,90)&&kC(90,90)>kC(20,90)&&kC(90,20)>2*kC(20,90),'kContre ordonné : '+[[90,20],[90,90],[50,50],[20,90]].map(a=>a.join('/')+' '+kC(...a).toFixed(2)).join(', '));
+ok(kC(100,0)<=1.05&&kC(0,100)>=.25,'contre borné entre 0,25 et 1,05');ok(hors(0)<1&&hors(100)>1&&Math.abs(hors(50)-1)<1e-9&&hors(100)-1<=.02,'hors contre modeste : '+hors(0).toFixed(3)+' … '+hors(100).toFixed(3));
 /* la famille : une signature profite d'une partie de la maîtrise de sa couleur */
 /* 21/12 : une variante (signature colorée) a la maîtrise de sa couleur, et ses paliers la suivent */
 {const T={strat:{xp:{pressing:16}}};ok(maitPct(T,'curee')===pct(16),'la Curée a la maîtrise du Pressing ('+maitPct(T,'curee')+')');ok(ev('maitrise')(T,'curee')===3,'et ses paliers suivent la couleur (85 : Parfaite)');

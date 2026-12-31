@@ -28,6 +28,8 @@ run selection python3 multijoueur/test_selection.py # 29/12 : ce qu'on choisit r
 run programme node multijoueur/test_programme.js # 25/12 : le programme de la semaine (un travail par poste) et le protégé
 run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
+run gamins node multijoueur/test_gamins.js # 31/12 : gamins de la taverne, blessés à la reprise
+run stage_offert node multijoueur/test_stage_offert.js # 31/12 : un stage offert à tous, dix salaires au plus
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
 run terrain_ecran python3 multijoueur/test_terrain_ecran.py # 25/12 : l'onglet Match en un écran, « le terrain » (solo, ligue, intersaison, premier match guidé, ancien écran)

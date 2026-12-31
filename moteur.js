@@ -754,9 +754,11 @@ const MAITRISE_K={
   oubli:0,plancher:.35,      /* 30/12 (Juju : « ce qui a été fait soit gardé, comme expérience ») : un plan délaissé ne perd plus rien. Avant : .025 par match officiel joué sans lui, jamais sous 35 % du record */
   famille:.4,                /* part prêtée entre un plan de base et les signatures de sa couleur */
   /* kContre = base + contreur × m(contreur) − victime × m(victime), borné [min, max] ; réglé par mesure (labo10/maitrise.md) */
-  base:.37,contreur:.0024,victime:.0008,min:.15,max:.75,
+  /* 31/12 (Juju : « l'idée, c'est vraiment que les choses se contrent ») : un contre est FORT par défaut ; bien travaillé il devient très fort, et c'est la maîtrise de la VICTIME qui l'amortit.
+     Avant : base .37, contreur .0024, victime .0008, min .15, max .75, impro .0035 (deux débutants : +4 % au lieu de +8 %) */
+  base:.75,contreur:.0035,victime:.005,min:.25,max:1.05,
   /* 28/12 (audit, Juju) : un contre IMPROVISÉ (plan bien moins maîtrisé que celui d'en face) perd l'essentiel de son bonus ; à maîtrises proches, rien ne change */
-  improSeuil:20,impro:.0035,
+  improSeuil:20,impro:0, /* 31/12 : inutile, la maîtrise de la victime protège déjà */
   hors:.006,                 /* ±0,6 % en attaque et en défense, de m = 0 à m = 100 (neutre à 50) ; s'y ajoutent les effets des niveaux (Parfaite) */
   depart:60,                 /* migration : maîtrise de départ plafonnée (vraie ligue, saison 1 → 2) */
   on:true                    /* false : l'ancien jeu (contre plein, +1 %/niveau) pour les mesures */
@@ -2891,8 +2893,8 @@ function verdictsPlan(A,E,D){return[0,1].map(i=>{const o=1-i,a=A[i],b=A[o],n=Mat
    mt = 'manque' (votre contre manquait de rodage), 'encaisse' (votre plan rodé a encaissé leur contre), 'leurManque' (leur contre mal rodé), 'ilsEncaissent' */
 const MAIT_VP={bas:35,haut:75};
 function vpMaitrise(V,C){if(!MAITRISE_K.on)return V;return V.map((v,i)=>{const o=1-i,a=C[i].mait0||0,b=C[o].mait0||0;let mt=null;
-  if(v.contre==='pour')mt=a<MAIT_VP.bas?'manque':b>=MAIT_VP.haut?'ilsEncaissent':null;
-  else if(v.contre==='contre')mt=b<MAIT_VP.bas?'leurManque':a>=MAIT_VP.haut?'encaisse':null;
+  if(v.contre==='pour')mt=a<MAIT_VP.bas&&C[i].kC<.6?'manque':b>=MAIT_VP.haut?'ilsEncaissent':null;
+  else if(v.contre==='contre')mt=b<MAIT_VP.bas&&C[o].kC<.6?'leurManque':a>=MAIT_VP.haut?'encaisse':null;
   const x=v.contre==='pour'?i:v.contre==='contre'?o:-1,pc=x<0?null:v.bo!=null?Math.max(1,Math.round(v.bo*100)):Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1)*(C[x].kC||1)); /* 31/12 : avant, le chiffre lisait la maîtrise de la FIN du match, même si le plan contré avait été quitté à la pause */delete v.bo;
   return Object.assign(v,{rod:indiceRodage(a),rodAdv:indiceRodage(b),mt,pc})})}
 /* pour un vieux résultat (sauvegarde d'avant) : on reconstruit un verdict à partir du duel de la fin */
@@ -3346,7 +3348,8 @@ const ECO_IA={cible:120,cibleLigue:140,pas:12};
 function recetteIA(S,T){const c=S.multi?ECO_IA.cibleLigue:ECO_IA.cible;const or=T.or||0;return or>=c?0:Math.min(ECO_IA.pas,Math.ceil((c-or)/8))} /* versés à chaque club à chaque journée */
 /* LABO (13/12, idée de Juju) : les droits télé « en cuvette » : on regarde le haut et le bas du classement, moins le ventre mou.
    Le premier et le dernier touchent 5 po, le milieu 3 po (avant la 3e journée, tout le monde touche 4 po). */
-function droitsTV(S,T){if(!S||!S.teams||!T||(S.jour||0)<2)return DROITS_TV;const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(n<3||r<1)return DROITS_TV;
+function droitsTV(S,T){return droitsTV0(S,T)+(PAIE_K.on&&S&&(S.multi||S.enLigue)?PAIE_K.tv:0)}
+function droitsTV0(S,T){if(!S||!S.teams||!T||(S.jour||0)<2)return DROITS_TV;const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(n<3||r<1)return DROITS_TV;
   const d=Math.abs(2*r-(n+1))/(n-1);return Math.round(DROITS_TV-1+2*d)}
 /* LABO (13/12) : le prêt de la ligue remplace le banquier : 40 po sans intérêts, une fois par saison,
    remboursés 10 po après chaque victoire seulement (rien après un nul ou une défaite). */
@@ -3412,7 +3415,14 @@ function acheterPrestige(S,T,a){const c=prestigeCout(T,a.o);if(!c)return'Votre c
 function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=STADE[k].cout.length)return'Niveau maximum atteint.'; /* 15/12 : le 4e niveau était bloqué (n>=3) */const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
 function coefBillet(T){const L0=loiAct(),ph=philoDe(T);return(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0))}
 function billetterie(T,dom,buts){const k=coefBillet(T);return Math.round((dom?12+T.pop*.3+GAIN_TRIB()[nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
-function masseSalariale(T){return T.joueurs.filter(p=>!p.mort).reduce((s,p)=>s+p.sal,0)}
+/* 31/12 (Juju : « ça n'a aucun intérêt d'avoir 14 places si on ne peut pas les payer… il faut que ça tienne financièrement ») : en ligue, le club paie DIX salaires au plus
+   (les plus gros), et jamais celui d'un blessé : la ligue prend le reste à sa charge. Un banc et une réserve complets ne coûtent donc plus rien de plus.
+   `tv` : droits de retransmission en plus par match, en ligue. Le solo garde son économie (divisions). */
+const PAIE_K={payes:10,tv:6,on:true};
+const paieLigue=()=>!!(PAIE_K.on&&_S&&(_S.multi||_S.enLigue));
+function paieDe(T){const J=T.joueurs.filter(p=>!p.mort),tout=J.reduce((s,p)=>s+p.sal,0);if(!paieLigue())return{du:tout,aide:0,n:0};
+  const L=J.filter(p=>!(p.blesse>0)).map(p=>p.sal).sort((a,b)=>b-a).slice(0,PAIE_K.payes),du=L.reduce((s,x)=>s+x,0);return{du,aide:tout-du,n:J.length-L.length}}
+function masseSalariale(T){return paieDe(T).du}
 function coutStaff(T){return ROLE_IDS.reduce((s,r)=>s+(T.staff[r]?T.staff[r].sal:0),0)}
 function previsionParMatch(S,M){
   const T=moiDe(S,M);const sp=sponsorDe(G(S,T).sponsor);
@@ -3734,6 +3744,10 @@ function stagesPossibles(S,T,p){
 const paquetsStage=g=>((g&&g.cadeaux)||[]).filter(c=>!c.ouvert&&(!c.bon||c.bon==='stage'));
 function bonStage(S,T){try{const g=G(S,T||S.teams[0]);return Math.max(0,g.bonStage|0)+paquetsStage(g).length}catch(e){return 0}}
 function prendreBon(S,T){const g=G(S,T);if((g.bonStage|0)>0){g.bonStage=(g.bonStage|0)-1;return true}const c=paquetsStage(g)[0];if(c){c.ouvert=true;return true}return false}
+/* 31/12 (Juju : « le prochain stage de tous les copains, c'est gratuit, et on ne s'occupe plus du cadeau ») : UNE FOIS par ligue où le cadeau de Noël a été déposé,
+   chaque ami a exactement un bon, que son paquet soit fermé, ouvert ou déjà utilisé. Appelée avant chaque geste, à chaque étape et pour l'affichage. */
+function offrirStages(S){if(!S||!S.multi||S.stagesOfferts||!Array.isArray(S.teams))return false;const H=S.teams.filter(estH);if(!H.some(T=>((T.gest||{}).cadeaux||[]).some(c=>(c.s==null?1:c.s)<(S.saison||1))))return false; /* le cadeau de l'intersaison passée ; un cadeau déposé plus tard se déballe normalement */
+  S.stagesOfferts=1;H.forEach(T=>{const g=G(S,T);(g.cadeaux||[]).forEach(c=>{if((c.s==null?1:c.s)<(S.saison||1))c.ouvert=true});g.bonStage=1});return true}
 function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
@@ -4060,7 +4074,7 @@ function bilanClub(S,moi,x){
     if(sp.victoire&&bm>be){s+=sp.victoire}
     if(sp.carton){s+=sp.carton*(monMatch.st[i].jaunes+monMatch.st[i].expuls)}
     comptes.push(['Sponsor : '+sp.nom,s])}
-  comptes.push(['Droits de retransmission'+(droitsTV(S,moi)>DROITS_TV?' (on regarde les extrêmes du classement)':droitsTV(S,moi)<DROITS_TV?' (ventre mou du classement)':''),Math.round(droitsTV(S,moi)*AR)]);
+  comptes.push(['Droits de retransmission'+(droitsTV0(S,moi)>DROITS_TV?' (on regarde les extrêmes du classement)':droitsTV0(S,moi)<DROITS_TV?' (ventre mou du classement)':''),Math.round(droitsTV(S,moi)*AR)]);
   /* 12/12, demande de Juju : en ligue entre amis, la ligue soutient les deux derniers du classement (pour casser le cercle vicieux) */
   if(S.multi&&!x.amical&&rangDe(S,moi.id)>=S.teams.length-1)comptes.push(['Prime de solidarité de la ligue (deux derniers)',PRIME_SOLIDARITE]);
   /* LABO : le fonds de soutien de la ligue, pour les clubs du dernier tiers (à partir de la 3e journée) : les petits ne décrochent pas */
@@ -4074,7 +4088,7 @@ function bilanClub(S,moi,x){
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
   /* 17/12 (Juju) : la Semaine du Gourdin (playoffs) : la ligue paie les salaires (joueurs et encadrement) ; recettes et primes restent au club */
   const poPaye=!!(S.po&&jour>=S.po.debut&&!x.amical);
-  if(poPaye)comptes.push(['Salaires de la Semaine du Gourdin : payés par la ligue',0]);else comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
+  if(poPaye)comptes.push(['Salaires de la Semaine du Gourdin : payés par la ligue',0]);else{const pa=paieDe(moi);comptes.push(['Salaires des joueurs'+(pa.aide?' (la ligue en paie '+pa.aide+' po pour vous)':''),-pa.du])}
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=poPaye?0:coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   {const cp=poPaye||x.amical?0:staffPiece(S,moi);if(cp)comptes.push(['Prime de risque du préparateur (il se méfie du Bras droit)',-cp])} /* 19/12 : Bras droit */
@@ -5333,7 +5347,7 @@ function jokersCuillere(S,moi){const el=echelleLigue(S),cible=el?el+ECHELLE_K.jo
    Un joueur parti (renvoyé, laissé partir, échangé, retraité…) n'est plus en vente : son annonce quitte le marché commun, sa marque aussi.
    Réparation (ligue) : avant ce correctif, « le laisser partir » à l'intersaison ne le retirait pas de l'effectif (au serveur, la copie de la demande n'est pas
    le joueur lui-même) : il se retrouvait à la fois chez son ancien club et chez le club de l'ordinateur. Il reste chez ce dernier : l'indemnité a été versée. */
-function rangerMouvements(S){if(!S||!Array.isArray(S.teams))return;const vrai=p=>p&&!p.mort&&!p.pret&&!p.temp&&!p.mercenaire;
+function rangerMouvements(S){if(!S||!Array.isArray(S.teams))return;try{offrirStages(S)}catch(e){} try{calerGamins(S)}catch(e){} /* 31/12 : les gamins de la taverne déjà proposés, au nouveau niveau */const vrai=p=>p&&!p.mort&&!p.pret&&!p.temp&&!p.mercenaire;
   if(S.multi)S.teams.forEach(X=>{if(estH(X))return;X.joueurs.slice().forEach(q=>{if(!vrai(q))return;const T=S.teams.find(t=>estH(t)&&t.joueurs.some(p=>vrai(p)&&p.id===q.id&&p.nom===q.nom));if(!T)return;
     const I=T.gest&&T.gest.inter,cede=!!(I&&(I.journal||[]).some(t=>String(t).startsWith(q.nom+' part chez ')));
     if(cede){T.joueurs=T.joueurs.filter(p=>p.id!==q.id);T.liste=(T.liste||[]).filter(k=>k!==q.id)}
@@ -5554,6 +5568,11 @@ function accepterOffre(S,k,M){
   I.journal.push(p.nom+' part à '+T.court+(q?' contre '+q.nom:'')+(o.po?(q?' et ':' contre ')+o.po+' po':''));
   return null;
 }
+/* 31/12 (Juju) : un joueur qui a fini la saison blessé a soigné sa blessure pendant la trêve : un match d'absence de moins à la reprise,
+   mais il revient un peu moins en forme (convalescence, pas de préparation). Aucun tirage. */
+const REPRISE_K={moins:1,forme:12};
+function repriseBlesse(S,T,p){if(!p||p.mort||!(p.blesse>0))return;p.blesse=Math.max(0,p.blesse-REPRISE_K.moins);p.forme=clamp(p.forme-REPRISE_K.forme,5,90-REPRISE_K.forme);
+  if(estH(T))echo(G(S,T),p.nom+' a passé la trêve à se soigner : '+(p.blesse?'encore '+pl(p.blesse,'match')+' d\'absence':(p.sexe==='f'?'elle est rétablie':'il est rétabli'))+', mais un peu court'+(p.sexe==='f'?'e':'')+' en forme.')}
 function nouvelleSaison(S){return avecGraine(S,'nouvelleSaison',()=>nouvelleSaison0(S))}
 function nouvelleSaison0(S){try{rangerAlmanach(S)}catch(e){} /* 28/12 */ try{S.teams.filter(estH).forEach(T=>majAlbum(S,T))}catch(e){}
   try{if(S.draftE&&!S.draftE.fini)depouillerEspoirs(S)}catch(e){if(typeof console!=='undefined')console.warn('espoirs',e)} /* 18/12 : la soirée de la draft, juste avant la reprise */
@@ -5566,7 +5585,7 @@ function nouvelleSaison0(S){try{rangerAlmanach(S)}catch(e){} /* 28/12 */ try{S.t
   S.teams.forEach(T=>ROLE_IDS.forEach(r=>{const s=T.staff&&T.staff[r];if(s&&s.ancien&&!s.sal)s.sal=STAFF_SAL[s.niv]}));
   /* LABO : la loi de la saison (choisie à l'intersaison, sinon tirée au sort) */
   S.loi=null;if(happActif(S)){S.loi=S.loiProchaine||(S.loisChoix&&pick(S.loisChoix))||pick(Object.keys(LOIS))}S.loiProchaine=null;S.loisChoix=null;S.calendrier=S.multi?calendrierSaison(S):calendrier(6);H.forEach(T=>{G(S,T).inter=null});S.mouv=null;S.classFinal=null;
-  S.teams.forEach(T=>{remiseAZero(T);T.dernier='';T.liste=[];T.joueurs.forEach(p=>{p.forme=clamp(p.forme+40,5,90);p.sb=0;p.sv=0;p.sm=0;p.sj=0;p.spd=0;p.sn=0;p.snb=0;p.suspendu=0})});
+  S.teams.forEach(T=>{remiseAZero(T);T.dernier='';T.liste=[];T.joueurs.forEach(p=>{p.forme=clamp(p.forme+40,5,90);repriseBlesse(S,T,p);p.sb=0;p.sv=0;p.sm=0;p.sj=0;p.spd=0;p.sn=0;p.snb=0;p.suspendu=0})});
   H.forEach(T=>{G(S,T).choix={consigne:'normal',pot:false,marque:null,tactique:'equilibre'}});
   /* en ligue entre amis, les clubs de l'ordinateur ne recrutent pas de légende */
   if(!S.multi&&R()<.35){const r=legendeIA(S);if(r)choisirTitulaires(r.T)}
@@ -5702,7 +5721,7 @@ function migrer(o){
   if(o.fini)passerIntersaison(o);
   o.marche=nouveauMarche(o);
   preparerJournee(o);
-  return o;
+  try{calerGamins(o)}catch(e){} /* 31/12 */ return o;
 }
 if(typeof module!=='undefined')module.exports={};
 
@@ -5821,7 +5840,7 @@ const ilElleP=(p,M,F)=>p&&p.sexe==='f'?F:M;
 /* ---------- 1. L'espoir : le destin caché des jeunes ----------
    Chaque joueur de 21 ans ou moins reçoit un destin secret : le déclic (ses plafonds bondissent d'un coup, après un grand match),
    le plafond précoce (il a déjà presque tout donné), ou rien de spécial. Rien ne l'annonce : on le découvre en le faisant jouer. */
-const DESTIN_P={normal:[.2,.18],commun:[.35,.05],bon:[.25,.15],grand:[.15,.25],phenomene:[.08,.3]};
+const DESTIN_P={normal:[.2,.18],commun:[.35,.05],bon:[.25,.1],grand:[.12,.04],phenomene:[.05,.04]};
 function poserDestin(p){if(!p||p.destin||p.temp||p.pret||p.mercenaire)return;
   if(p.leg||p.ami||(p.age||25)>21){p.destin='normal';return}
   const pr=DESTIN_P[p.essai]||DESTIN_P.normal,r=hz('destin',p.id,p.nom);
@@ -5836,10 +5855,12 @@ function plafonner(S,T,p){const r=hasardDe('plafondK',p.id,S.saison,S.jour);
   Object.keys(p.cap).forEach(s=>{p.cap[s]=Math.max(p[s],Math.min(p.cap[s],p[s]+hzI(r,1,3)))});p.plafond={s:S.saison,j:S.jour+1};delete p.mystere}
 const etoilesTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function suitesEspoir(S,resultats){
+  /* le potentiel des gamins de la taverne se dévoile ; 31/12 : un match sur la feuille compte (terrain OU banc), pour ne pas forcer à aligner un joueur encore trop tendre */
+  resultats.forEach(res=>[res.dom,res.ext].forEach((id,k)=>{const T=S.teams[id];if(!T||!estH(T))return;const g=G(S,T),o=onzeDe(T),L=new Set([...o.tit,...(o.reste||[])].map(p=>p.id).concat((res.joueurs[k]||[]).map(j=>j.id)));
+    T.joueurs.forEach(p=>{if(!p.mystere||p.mort||!L.has(p.id))return;p.mystereJ=(p.mystereJ||0)+1;if(p.mystereJ<(p.mystereN||5))return;const v=revelerGamin(S,T,p);echo(g,v.t);gaz(g,v.t);
+      if(v.top&&S.multi)ligueNews(S,'Une révélation chez '+T.court+' : '+p.nom+', '+p.age+' ans, sorti'+(p.sexe==='f'?'e':'')+' des essais de la taverne.')})}));
   resultats.forEach(res=>[0,1].forEach(k=>{const T=S.teams[k?res.ext:res.dom];if(!T)return;const H=estH(T),g=H?G(S,T):null;
     (res.joueurs[k]||[]).forEach(j=>{const p=T.joueurs.find(q=>q.id===j.id);if(!p||p.mort||p.temp)return;poserDestin(p);
-      /* le potentiel des gamins de la taverne se dévoile en jouant */
-      if(p.mystere){p.mystereJ=(p.mystereJ||0)+1;if(p.mystereJ>=(p.mystereN||5)){delete p.mystere;if(H){const t='On y voit plus clair : '+p.nom+' a un potentiel de '+etoilesTxt(etoilesPot(marge(p)))+'.';echo(g,t);gaz(g,t)}}}
       if(!jeuneIncertain(p))return;
       const r=hz('espoir',p.id,S.saison,S.jour);
       if(p.destin==='declic'){const nD=j.perf&&j.perf.n0!=null?j.perf.n0:j.note,ch=.05+(nD>=8?.22:nD>=7?.1:nD>=6?.03:0); /* 27/12 : l'ancienne note, le rythme des déclics reste le même */if(r>=ch)return;
@@ -5866,7 +5887,29 @@ const ESSAIS_EXPLOITS={
   Passeur:[['lance une pomme dans un seau à trente pas','a fait tomber le chapeau du bailli d\'un caillou, depuis le clocher','jongle avec cinq œufs sans en casser un','envoie le pain aux canards pile dans le bec'],
     ['vise assez bien les poules','a cassé moins de carreaux que les autres','lance les fers à cheval un peu mieux que son oncle','sait viser le seau, les jours sans vent']]
 };
-const estimeChineur=n=>n<0?null:n<=1?2:n<=3?1:0;
+const estimeChineur=n=>n<0?null:n<=1?2:1; /* 31/12 : même le meilleur chineur garde un doute (avant : 0, tout était dit) */
+/* 31/12 (Juju : « assez régulièrement, que ce soit un très bon élément qui se révèle au bout de 5 matchs… les joueurs râlent qu'ils sont trop faibles ») :
+   le niveau d'un gamin suit celui de la ligue (avant : ≈ 48 au poste dans une ligue à 80), et PLUS D'UNE FOIS SUR DEUX (grand + phenomene) c'est une révélation.
+   Tirages à part (hasardDe) : aucun match ne bouge, et les gamins déjà proposés ou pris sont recalés une seule fois (p.gamV2). */
+const GAMIN_K={ecart:[-15,-10],solo:-14,poids:[['commun',.13],['bon',.27],['grand',.38],['phenomene',.22]],cap:{commun:[10,14],bon:[18,23],grand:[27,32],phenomene:[34,42]},
+  revele:{commun:[0,1,0,0],bon:[2,4,0,2],grand:[5,8,2,4],phenomene:[8,11,4,6]}}; /* bond à la révélation : note principale (de, à), autres notes (de, à) */
+function calerGamin(S,T,p){if(!p||p.gamV2||!p.essai)return p;const r=hasardDe('gamin',p.id,p.nom),main=STAT_POSTE[p.poste]||'f';let x=r(),tier='bon';for(const[k,w]of GAMIN_K.poids){if(x<w){tier=k;break}x-=w}
+  const el=echelleLigue(S),but=el?el+hzI(r,GAMIN_K.ecart[0],GAMIN_K.ecart[1]):noteMediane(S)+GAMIN_K.solo;if(notePoste(p)<but||(el&&notePoste(p)>el-5))calerNote(p,but);
+  /* un gamin a de la marge dans sa note principale : jamais plus de 12 au-dessus de son niveau, le reste va dans ses autres notes */
+  if(p[main]>but+12){p[main]=but+12;for(let k=0;k<60&&notePoste(p)<but-1;k++)STATS.forEach(z=>{if(z!==main)p[z]=clamp(p[z]+1,10,but+8)})}
+  const c=GAMIN_K.cap[tier];Object.keys(p.cap).forEach(s=>{p.cap[s]=clamp(p[s]+hzI(r,c[0],c[1])+(s===main?3:0)-(s==='sp'?2:0),p[s],Math.max(p[s],s==='sp'?97:CAP_K.max))});
+  p.essai=tier;p.capV2=1;p.gamV2=1;delete p.destin;poserDestin(p);
+  const w=estimeChineur(niv(T,'chin'));if(w!=null){const s=clamp(etoilesPot(marge(p))+hzI(r,-1,1)*(w>1?1:0),1,5);p.estim=[Math.max(1,s-w),Math.min(5,s+w)]}else delete p.estim;
+  return p}
+function calerGamins(S){if(!S||!Array.isArray(S.teams)||S.phase==='draft')return;S.teams.forEach(T=>{if(!estH(T))return;const e=(G(S,T)||{}).vest;
+  if(e&&e.k==='essais'&&Array.isArray(e.kids))e.kids.forEach(p=>calerGamin(S,T,p));T.joueurs.forEach(p=>{if(p.mystere&&p.essai)calerGamin(S,T,p)})})}
+/* la révélation : au bout de quelques matchs sur la feuille, on sait enfin ce qu'il vaut, et les meilleurs font un bond */
+function revelerGamin(S,T,p){const r=hasardDe('revele',p.id,p.nom),main=STAT_POSTE[p.poste]||'f',et=etoilesPot(marge(p)),b=GAMIN_K.revele[p.essai]||[0,0,0,0];let g=0;
+  if(p.gamV2)STATS.forEach(s=>{const d=s===main?hzI(r,b[0],b[1]):hzI(r,b[2],b[3]),av=p[s];p[s]=clamp(p[s]+d,p[s],Math.max(p[s],p.cap[s]));if(s===main)g=p[s]-av});
+  delete p.mystere;const il=ilElleP(p,'il','elle'),top=p.gamV2&&(p.essai==='grand'||p.essai==='phenomene');
+  const t=top?'LA RÉVÉLATION ! '+p.nom+' ('+p.age+' ans), '+ilElleP(p,'le gamin','la gamine')+' de la taverne, cachait bien son jeu : potentiel '+etoilesTxt(et)+(g?', et déjà +'+g+' en '+NOM_NOTE[main]:'')+'. '+(p.essai==='phenomene'?'Un phénomène, à ne lâcher sous aucun prétexte.':'Un'+ilElleP(p,' très grand joueur','e très grande joueuse')+' en devenir.')
+    :'On y voit plus clair : '+p.nom+' a un potentiel de '+etoilesTxt(et)+(g?', et '+il+' a déjà pris +'+g+' en '+NOM_NOTE[main]:'')+'.';
+  if(top){p.forme=100;p.revele={s:S.saison,j:(S.jour||0)+1}}return{t,top}}
 function creerEssais(S,T){
   const races={};jVest(T).forEach(p=>{if(RACE_IDS.includes(p.race))races[p.race]=(races[p.race]||0)+1});
   const fav=Object.keys(races).sort((a,b)=>races[b]-races[a])[0]||pick(RACE_IDS);
@@ -5878,10 +5921,9 @@ function creerEssais(S,T){
     p.sal=1;p.essai=tier;p.mystere=true;p.mystereN=clamp(6-Math.max(0,nc),2,6);delete p.destin;poserDestin(p);
     const src=pick(ESSAIS_SOURCES),honnete=R()<src[1],fort=honnete?(tier==='grand'||tier==='phenomene'||(tier==='bon'&&R()<.5)):R()<.5;
     p.rumeur=src[0]+' qu\''+(p.sexe==='f'?'elle':'il')+' '+pick(ESSAIS_EXPLOITS[poste][fort?0:1])+'.';
-    const w=estimeChineur(nc);if(w!=null){const s=etoilesPot(marge(p));p.estim=[Math.max(1,s-w),Math.min(5,s+w)]}
-    return p})}
+    return calerGamin(S,T,p)})}
 VEST.essais={titre:'Les essais de la taverne',cond:()=>false,cree(S,T){const kids=creerEssais(S,T);
-  return{kids,texte:'Comme chaque saison, les gamins du coin se pressent à la Chope Fendue pour les essais. Trois sortent du lot. Ce qu\'ils valent vraiment ? Personne n\'en sait rien : il faudra les voir jouer. Un seul peut rejoindre le club, gratuitement (1 po par match).',
+  return{kids,texte:'Comme chaque saison, les gamins du coin se pressent à la Chope Fendue pour les essais. Trois sortent du lot. Ce qu\'ils valent vraiment ? Personne n\'en sait rien, mais plus d\'une fois sur deux, c\'est un futur grand qui se révèle après quelques matchs. Un seul peut rejoindre le club, gratuitement (1 po par match).',
     choix:kids.map((p,i)=>['k'+i,'Prendre '+p.nom]).concat([['non','Aucun cette année']])}}};
 function essaisTaverne(S,M){const T=moiDe(S,M),g=G(S,T);
   if(g.vest||!vestActif(S)||g.essaisS===S.saison||S.phase!=='saison'||S.fini||((S.jour||0)<1&&!S.laboHapp))return false;
@@ -5892,7 +5934,7 @@ function choisirEssai(S,T,e,v){const g=G(S,T);
   if(effectifPlein(T)){g.vest=e;return'Effectif complet ('+MAX_EFFECTIF+' joueurs) : libérez une place, les gamins attendent jusqu\'au prochain match.'}
   q.titulaire=false;arriver(q,0);q.mystereJ=0;T.joueurs.push(q);varierTetes(T,q);
   partirAilleurs(S,T,e.kids.filter(x=>x!==q));
-  return q.nom+' rejoint le club. Son vrai potentiel ? On le saura dans '+pl(q.mystereN,'match','matchs')+' joués.'}
+  return q.nom+' rejoint le club. Son vrai potentiel ? On le saura au bout de '+pl(q.mystereN,'match','matchs')+' sur la feuille (terrain ou banc).'}
 /* un des gamins refusés tente sa chance ailleurs : on pourrait le regretter */
 function partirAilleurs(S,T,L){const A=clubsIA(S).filter(X=>X.joueurs.length<EFF_IA+2);if(!L.length||!A.length)return;
   const q=pick(L),X=pick(A);q.refusePar=T.id;delete q.mystere;delete q.estim;q.titulaire=false;arriver(q,0);X.joueurs.push(q);varierTetes(X,q)}

@@ -17,7 +17,7 @@ const CONSEILS=[
   ['Le marché','Regardez le potentiel (étoiles) autant que les notes : un jeune à 4 étoiles devient vite meilleur qu\'un vieux briscard.','marche','Marché'],
   ['La consigne','Trois identités, sans pierre-feuille-ciseaux : la prudente protège (moins de blessés, défense, attaque timide), la normale équilibre (un peu plus de maîtrise du ballon), la brutale fait mal (blessés en face, cartons, fatigue). Brutale contre des frêles ou en outsider ; normale contre les nains et les orques ; prudente pour garder une avance.','vestiaire:match','Match'],
   ['Les signatures','Certaines compositions révèlent une signature, le style d\'un club : 2 elfes, 2 orques, 2 piliers, 2 passeurs, un bric et broc de peuples… Adoptez-la dans l\'album pour la jouer.','vestiaire:match','Match'],
-  ['L\'argent','Les salaires augmentent quand les joueurs progressent. 7 ou 8 joueurs suffisent souvent : un gros effectif coûte cher.','club:finances','Finances'],
+  ['L\'argent','Les salaires augmentent quand les joueurs progressent. En partie solo, un gros effectif coûte cher ; en ligue, vous payez dix salaires au plus, et jamais ceux des blessés.','club:finances','Finances'],
   ['La fin de saison','Les deux premiers montent, le dernier descend. Le président juge sur son objectif, pas sur le titre.','ligue','Classement']];
 function conseilSemaine(){if(jcS()||S.enLigue||S.saison!==1||modeExpertVeteran())return'';const c=CONSEILS[(S.jour||1)-1];if(!c)return'';
   const[a,b2]=c[2].split(':');return'<div class="encadre conseil-sem"><h3>Le conseil de la semaine : '+c[0]+'</h3><p>'+c[1]+'</p><button class="discret" data-act="'+(b2?'sous-vue':'vue')+'" data-v="'+(b2?c[2]:a)+'">'+c[3]+' ›</button></div>'}
