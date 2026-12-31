@@ -3348,7 +3348,8 @@ const ECO_IA={cible:120,cibleLigue:140,pas:12};
 function recetteIA(S,T){const c=S.multi?ECO_IA.cibleLigue:ECO_IA.cible;const or=T.or||0;return or>=c?0:Math.min(ECO_IA.pas,Math.ceil((c-or)/8))} /* versés à chaque club à chaque journée */
 /* LABO (13/12, idée de Juju) : les droits télé « en cuvette » : on regarde le haut et le bas du classement, moins le ventre mou.
    Le premier et le dernier touchent 5 po, le milieu 3 po (avant la 3e journée, tout le monde touche 4 po). */
-function droitsTV(S,T){if(!S||!S.teams||!T||(S.jour||0)<2)return DROITS_TV;const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(n<3||r<1)return DROITS_TV;
+function droitsTV(S,T){return droitsTV0(S,T)+(PAIE_K.on&&S&&(S.multi||S.enLigue)?PAIE_K.tv:0)}
+function droitsTV0(S,T){if(!S||!S.teams||!T||(S.jour||0)<2)return DROITS_TV;const cl=classement(S),n=cl.length,r=cl.findIndex(x=>x.id===T.id)+1;if(n<3||r<1)return DROITS_TV;
   const d=Math.abs(2*r-(n+1))/(n-1);return Math.round(DROITS_TV-1+2*d)}
 /* LABO (13/12) : le prêt de la ligue remplace le banquier : 40 po sans intérêts, une fois par saison,
    remboursés 10 po après chaque victoire seulement (rien après un nul ou une défaite). */
@@ -3414,7 +3415,14 @@ function acheterPrestige(S,T,a){const c=prestigeCout(T,a.o);if(!c)return'Votre c
 function ameliorerStade(S,k,M){const T=moiDe(S,M);T.stade=T.stade||{};const n=nivStade(T,k);if(n>=STADE[k].cout.length)return'Niveau maximum atteint.'; /* 15/12 : le 4e niveau était bloqué (n>=3) */const c=STADE[k].cout[n];if(T.or<c)return'Il vous faut '+c+' po.';if(huissiers(S,T))return'Les huissiers bloquent les travaux.';T.or-=c;T.stade[k]=n+1;return null}
 function coefBillet(T){const L0=loiAct(),ph=philoDe(T);return(ph==='vitrine'?1.2:ph==='formation'?.85:1)*(L0==='ferveur'?1.3:1)*(1+.05*((_S&&!_S.multi&&estH(T)&&_S.prestige)||0))}
 function billetterie(T,dom,buts){const k=coefBillet(T);return Math.round((dom?12+T.pop*.3+GAIN_TRIB()[nivStade(T,'tribunes')]:6+T.pop*.12)*k)+2*buts}
-function masseSalariale(T){return T.joueurs.filter(p=>!p.mort).reduce((s,p)=>s+p.sal,0)}
+/* 31/12 (Juju : « ça n'a aucun intérêt d'avoir 14 places si on ne peut pas les payer… il faut que ça tienne financièrement ») : en ligue, le club paie DIX salaires au plus
+   (les plus gros), et jamais celui d'un blessé : la ligue prend le reste à sa charge. Un banc et une réserve complets ne coûtent donc plus rien de plus.
+   `tv` : droits de retransmission en plus par match, en ligue. Le solo garde son économie (divisions). */
+const PAIE_K={payes:10,tv:6,on:true};
+const paieLigue=()=>!!(PAIE_K.on&&_S&&(_S.multi||_S.enLigue));
+function paieDe(T){const J=T.joueurs.filter(p=>!p.mort),tout=J.reduce((s,p)=>s+p.sal,0);if(!paieLigue())return{du:tout,aide:0,n:0};
+  const L=J.filter(p=>!(p.blesse>0)).map(p=>p.sal).sort((a,b)=>b-a).slice(0,PAIE_K.payes),du=L.reduce((s,x)=>s+x,0);return{du,aide:tout-du,n:J.length-L.length}}
+function masseSalariale(T){return paieDe(T).du}
 function coutStaff(T){return ROLE_IDS.reduce((s,r)=>s+(T.staff[r]?T.staff[r].sal:0),0)}
 function previsionParMatch(S,M){
   const T=moiDe(S,M);const sp=sponsorDe(G(S,T).sponsor);
@@ -3736,6 +3744,10 @@ function stagesPossibles(S,T,p){
 const paquetsStage=g=>((g&&g.cadeaux)||[]).filter(c=>!c.ouvert&&(!c.bon||c.bon==='stage'));
 function bonStage(S,T){try{const g=G(S,T||S.teams[0]);return Math.max(0,g.bonStage|0)+paquetsStage(g).length}catch(e){return 0}}
 function prendreBon(S,T){const g=G(S,T);if((g.bonStage|0)>0){g.bonStage=(g.bonStage|0)-1;return true}const c=paquetsStage(g)[0];if(c){c.ouvert=true;return true}return false}
+/* 31/12 (Juju : « le prochain stage de tous les copains, c'est gratuit, et on ne s'occupe plus du cadeau ») : UNE FOIS par ligue où le cadeau de Noël a été déposé,
+   chaque ami a exactement un bon, que son paquet soit fermé, ouvert ou déjà utilisé. Appelée avant chaque geste, à chaque étape et pour l'affichage. */
+function offrirStages(S){if(!S||!S.multi||S.stagesOfferts||!Array.isArray(S.teams))return false;const H=S.teams.filter(estH);if(!H.some(T=>((T.gest||{}).cadeaux||[]).some(c=>(c.s==null?1:c.s)<(S.saison||1))))return false; /* le cadeau de l'intersaison passée ; un cadeau déposé plus tard se déballe normalement */
+  S.stagesOfferts=1;H.forEach(T=>{const g=G(S,T);(g.cadeaux||[]).forEach(c=>{if((c.s==null?1:c.s)<(S.saison||1))c.ouvert=true});g.bonStage=1});return true}
 function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
@@ -4062,7 +4074,7 @@ function bilanClub(S,moi,x){
     if(sp.victoire&&bm>be){s+=sp.victoire}
     if(sp.carton){s+=sp.carton*(monMatch.st[i].jaunes+monMatch.st[i].expuls)}
     comptes.push(['Sponsor : '+sp.nom,s])}
-  comptes.push(['Droits de retransmission'+(droitsTV(S,moi)>DROITS_TV?' (on regarde les extrêmes du classement)':droitsTV(S,moi)<DROITS_TV?' (ventre mou du classement)':''),Math.round(droitsTV(S,moi)*AR)]);
+  comptes.push(['Droits de retransmission'+(droitsTV0(S,moi)>DROITS_TV?' (on regarde les extrêmes du classement)':droitsTV0(S,moi)<DROITS_TV?' (ventre mou du classement)':''),Math.round(droitsTV(S,moi)*AR)]);
   /* 12/12, demande de Juju : en ligue entre amis, la ligue soutient les deux derniers du classement (pour casser le cercle vicieux) */
   if(S.multi&&!x.amical&&rangDe(S,moi.id)>=S.teams.length-1)comptes.push(['Prime de solidarité de la ligue (deux derniers)',PRIME_SOLIDARITE]);
   /* LABO : le fonds de soutien de la ligue, pour les clubs du dernier tiers (à partir de la 3e journée) : les petits ne décrochent pas */
@@ -4076,7 +4088,7 @@ function bilanClub(S,moi,x){
   if(monMatch.idole&&monMatch.idole[i])comptes.push(['Produits dérivés de votre idole',4]);
   /* 17/12 (Juju) : la Semaine du Gourdin (playoffs) : la ligue paie les salaires (joueurs et encadrement) ; recettes et primes restent au club */
   const poPaye=!!(S.po&&jour>=S.po.debut&&!x.amical);
-  if(poPaye)comptes.push(['Salaires de la Semaine du Gourdin : payés par la ligue',0]);else comptes.push(['Salaires des joueurs',-masseSalariale(moi)]);
+  if(poPaye)comptes.push(['Salaires de la Semaine du Gourdin : payés par la ligue',0]);else{const pa=paieDe(moi);comptes.push(['Salaires des joueurs'+(pa.aide?' (la ligue en paie '+pa.aide+' po pour vous)':''),-pa.du])}
   if(normPret(moi)&&bm>be&&!x.amical){const r=Math.min(PRET.parVictoire,moi.pret.po);moi.pret.po-=r;comptes.push(['Remboursement du prêt de la ligue (après victoire'+(moi.pret.po>0?', reste '+moi.pret.po+' po':', soldé')+')',-r]);if(!(moi.pret.po>0))moi.pret=null}
   const cs=poPaye?0:coutStaff(moi);if(cs)comptes.push(['Salaires de l\'encadrement',-cs]);
   {const cp=poPaye||x.amical?0:staffPiece(S,moi);if(cp)comptes.push(['Prime de risque du préparateur (il se méfie du Bras droit)',-cp])} /* 19/12 : Bras droit */
@@ -5335,7 +5347,7 @@ function jokersCuillere(S,moi){const el=echelleLigue(S),cible=el?el+ECHELLE_K.jo
    Un joueur parti (renvoyé, laissé partir, échangé, retraité…) n'est plus en vente : son annonce quitte le marché commun, sa marque aussi.
    Réparation (ligue) : avant ce correctif, « le laisser partir » à l'intersaison ne le retirait pas de l'effectif (au serveur, la copie de la demande n'est pas
    le joueur lui-même) : il se retrouvait à la fois chez son ancien club et chez le club de l'ordinateur. Il reste chez ce dernier : l'indemnité a été versée. */
-function rangerMouvements(S){if(!S||!Array.isArray(S.teams))return;try{calerGamins(S)}catch(e){} /* 31/12 : les gamins de la taverne déjà proposés, au nouveau niveau */const vrai=p=>p&&!p.mort&&!p.pret&&!p.temp&&!p.mercenaire;
+function rangerMouvements(S){if(!S||!Array.isArray(S.teams))return;try{offrirStages(S)}catch(e){} try{calerGamins(S)}catch(e){} /* 31/12 : les gamins de la taverne déjà proposés, au nouveau niveau */const vrai=p=>p&&!p.mort&&!p.pret&&!p.temp&&!p.mercenaire;
   if(S.multi)S.teams.forEach(X=>{if(estH(X))return;X.joueurs.slice().forEach(q=>{if(!vrai(q))return;const T=S.teams.find(t=>estH(t)&&t.joueurs.some(p=>vrai(p)&&p.id===q.id&&p.nom===q.nom));if(!T)return;
     const I=T.gest&&T.gest.inter,cede=!!(I&&(I.journal||[]).some(t=>String(t).startsWith(q.nom+' part chez ')));
     if(cede){T.joueurs=T.joueurs.filter(p=>p.id!==q.id);T.liste=(T.liste||[]).filter(k=>k!==q.id)}

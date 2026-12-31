@@ -477,7 +477,7 @@ function appliquerOrdres(S,T,o){
    echangeIA {cible,donne:[ids],po} (avec un club de l'ordinateur, à l'intersaison) */
 function appliquerAction(S,T,a){
   if(!T||!estH(T)||!a)return{erreur:'Action inconnue.'};
-  courant(S);const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
+  courant(S);try{offrirStages(S)}catch(e){} /* 31/12 : avant le geste, sinon un stage demandé tout de suite serait payé */ const g=G(S,T);const ko=m=>({erreur:m}),ok=m=>({ok:true,msg:m||null});
   try{ /* LABO (15/12) : après chaque geste, une place libérée accueille le joueur en attente (voir finally) */
   switch(a.k){
     /* LABO (13/12) : « Je ne comprends pas clairement » */
