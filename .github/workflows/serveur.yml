@@ -47,6 +47,7 @@ jobs:
           node multijoueur/test_releve.js
           node multijoueur/test_compositions.js
           node multijoueur/test_fatigue_plans.js
+          node multijoueur/test_six_peuples.js
       - uses: supabase/setup-cli@v1
         with:
           version: latest

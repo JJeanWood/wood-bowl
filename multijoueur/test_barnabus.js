@@ -5,7 +5,7 @@ const F=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','lig
 const E=()=>new Function(F.map(f=>fs.readFileSync(dir+'/'+f,'utf8')).join('\n')+'\nreturn {nouvelleLigue,depouillerDraft,depouillerMercato,jouerJournee,humains,graine,setR:f=>{R=f},G};')();
 let err=0;const ok=(c,m)=>{if(!c){err++;console.log('  ✗',m)}};
 function partie(J,seed){J.setR(J.graine(seed));
-  const S=J.nouvelleLigue({nom:'T',taille:6,reglages:{amical:false},clubs:['humain','orque','nain','elfe'].map((p,i)=>({nom:'C'+i,pseudo:'p'+i,peuple:p,couleur:'#123'}))});
+  const S=J.nouvelleLigue({nom:'T',taille:6,reglages:{amical:false,marcheQuotidien:true},clubs:['humain','orque','nain','elfe'].map((p,i)=>({nom:'C'+i,pseudo:'p'+i,peuple:p,couleur:'#123'}))});
   J.depouillerDraft(S,[]);J.depouillerDraft(S,[]);const H=J.humains(S),T=H[0],g=J.G(S,T);T.or+=250;T.staff.prep=null;
   const present=T2=>({titulaires:T2.joueurs.filter(p=>p.titulaire).map(p=>p.id)});
   /* présent au 1er match, puis absent */
@@ -22,3 +22,4 @@ function partie(J,seed){J.setR(J.graine(seed));
   return JSON.stringify(S.teams.map(x=>[x.or,x.joueurs.map(p=>p.id)]))}
 for(let s=1;s<=8;s++){const a=partie(E(),s),b=partie(E(),s);ok(a===b,'rejouable à l\'identique (graine '+s+')')}
 console.log(err?'ÉCHECS : '+err:'Tout est bon : Barnabus reprend, gère, embauche, recrute, raconte, puis rend la main.');
+process.exit(err?1:0);

@@ -27,7 +27,7 @@ ok(E.miseValide(L,B,p.id,v+10)===null,'mise de B recevable');
 {const VB=E.vuePour(L,B.id),VA=E.vuePour(L,A.id);const qb=VB.marche.find(x=>x.vente&&x.id===p.id),qa=VA.marche.find(x=>x.vente&&x.id===p.id);
   ok(qb&&qb.vente.clubNom===A.court&&!qb.vente.moi,'vue de B : « mis en vente par '+A.court+' »');ok(qa&&qa.vente.moi,'vue de A : son propre joueur')}
 /* limites */
-{const q=A.joueurs.filter(x=>x!==p&&!x.leg&&!x.mort);r=E.appliquerAction(L,A,{k:'mettreEnVente',id:q[0].id,prix:1});ok(r.ok,'un 2e joueur en vente');
+{const q=A.joueurs.filter(x=>x!==p&&!x.leg&&!x.mort&&(x.jc||0)>=1); /* un joueur qui n’a pas encore joué ne se revend pas */r=E.appliquerAction(L,A,{k:'mettreEnVente',id:q[0].id,prix:1});ok(r.ok,'un 2e joueur en vente');
   ok(q[0].enVente.prix===E.bornesVente(q[0])[0],'prix trop bas ramené à 50 %');
   r=E.appliquerAction(L,A,{k:'mettreEnVente',id:q[1].id,prix:50});ok(r.erreur&&/Deux joueurs/.test(r.erreur),'pas de 3e joueur en vente');
   r=E.appliquerAction(L,A,{k:'retirerVente',id:q[0].id});ok(r.ok&&!q[0].enVente&&!L.marche.some(x=>x.vente&&x.id===q[0].id),'retrait de la vente (le marché aussi)')}

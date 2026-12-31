@@ -4,11 +4,13 @@
    ===================================================================== */
 
 /* ---------- 1. L'échelle des ligues ---------- */
+/* 31/12 (audit) : les divisions du haut étaient plus faciles que celle du bas (60 puis 63 % de victoires pour un joueur actif). Clubs relevés : environ 62 % en Comtés,
+   51 % en Royaumes, 53 % au Grand Bol (labo10/solo_divisions.md). Une partie en cours garde ses adversaires jusqu'à sa prochaine montée ou descente. */
 const DIVS={
   4:{en:'en Ligue des Tavernes',nom:'Ligue des Tavernes',court:'Tavernes',ia:[-4,-1],marche:0,argent:1,   staff:[-1,1],legIA:.5},
-  3:{en:'en Ligue des Comtés',nom:'Ligue des Comtés',  court:'Comtés',  ia:[4,8],  marche:1,argent:1.15,staff:[0,2], legIA:.6},
-  2:{en:'en Ligue des Royaumes',nom:'Ligue des Royaumes',court:'Royaumes',ia:[12,16],marche:3,argent:1.3, staff:[1,3], legIA:.75},
-  1:{en:'au Grand Bol de Bois',nom:'Le Grand Bol de Bois',court:'Grand Bol',ia:[20,24],marche:5,argent:1.5,staff:[2,3],legIA:.9}
+  3:{en:'en Ligue des Comtés',nom:'Ligue des Comtés',  court:'Comtés',  ia:[6,10], marche:1,argent:1.15,staff:[0,2], legIA:.6},
+  2:{en:'en Ligue des Royaumes',nom:'Ligue des Royaumes',court:'Royaumes',ia:[17,21],marche:3,argent:1.3, staff:[1,3], legIA:.75},
+  1:{en:'au Grand Bol de Bois',nom:'Le Grand Bol de Bois',court:'Grand Bol',ia:[29,33],marche:5,argent:1.5,staff:[3,3],legIA:.9}
 };
 const divDe=S=>DIVS[S.div||4];
 /* chaque club de l'ordinateur garde sa personnalité (peuples, style), mais change de nom selon la division */

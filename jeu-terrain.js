@@ -71,6 +71,13 @@ function trBancHTML(moi){const fl=flMode(),Z=zonesMini(moi),abs=Z.absents.slice(
   if(!fl&&mcSel&&mcSel.z==='jeu'&&Z.nBanc<BANC_MAX)L.push('<button class="tr-b tr-bplus" data-act="mcVide" data-v="banc" aria-label="Place libre sur le banc"><span class="tr-rond">+</span><b>Au banc</b></button>'); /* 26/12 : faire sortir un titulaire sans échange */
   return'<section class="tr-banc'+(fl?' fl-non':'')+'" aria-label="Le banc"><span class="tr-bt">Le banc</span><div class="tr-br">'+(L.length?L.join(''):'<p class="tr-bvide">Personne sur le banc.</p>')+'</div>'
     +'<button class="tr-compo" data-act="etape" data-v="compo" aria-label="Toute la composition : terrain, banc et réserve">Toute la compo<i>›</i></button></section>'}
+/* 31/12 (audit) : ce que la composition rapporte (peuples, postes, entente), en une ligne ; au toucher, le détail. Mêmes données que « Composition » (etatsDe).
+   Rien chez un débutant ; masquée quand l'écran est serré (.serre). */
+function trBonusListe(moi){return etatsDe(moi,onzeDe(moi).tit).filter(e=>(e.att||1)!==1||(e.def||1)!==1)}
+const trPc=k=>{const v=Math.round((k-1)*100);return(v>0?'+':v<0?'−':'')+Math.abs(v)+' %'};
+function trBonusHTML(moi){if(debutant())return'';const L=trBonusListe(moi);if(!L.length)return'';let a=1,d=1;L.forEach(e=>{a*=e.att||1;d*=e.def||1});
+  return'<p class="tr-info tr-bonus"><button class="lien" data-act="trBonus">Votre composition : attaque '+trPc(a)+', défense '+trPc(d)+' ›</button></p>'}
+function trBonusFen(){const L=trBonusListe(moiT());informer('Ce que votre composition change','<ul class="tr-bl">'+L.map(e=>'<li><b>'+esc(e.nom)+'</b> <span>'+(e.att&&e.att!==1?'attaque '+trPc(e.att):'')+(e.att&&e.att!==1&&e.def&&e.def!==1?', ':'')+(e.def&&e.def!==1?'défense '+trPc(e.def):'')+'</span><br><small>'+esc(e.cond.charAt(0).toUpperCase()+e.cond.slice(1))+'</small></li>').join('')+'</ul>')}
 /* la ligne sous le banc : seulement quand il y a quelque chose à dire (un joueur pris, une équipe incomplète, un point à régler) */
 function trLigneCompo(moi,msg0){
   if(mcSel){const p=moi.joueurs.find(x=>x.id===mcSel.id);if(p)return'<p class="tr-info"><span><b>'+trPrenom(p)+'</b> est '+(p.sexe==='f'?'prise':'pris')+' : touchez '+(mcSel.z==='jeu'?'un remplaçant':'un titulaire')+' pour les échanger.</span> <button class="lien" data-act="fiche" data-id="'+p.id+'">Sa fiche</button></p>'}
@@ -81,7 +88,7 @@ function trLigneCompo(moi,msg0){
   if(aj)return'<p class="tr-info al"><span>'+(aj.L.length?pl(aj.L.length,'remplaçant entré','remplaçants entrés')+' d\'office.':'Il manque '+pl(Math.round(NB_TIT-places(moi.joueurs.filter(p=>dispo(p)&&p.titulaire&&!p.temp))),'titulaire')+'.')+'</span> <button class="lien" data-act="completer">Compléter comme le coach</button></p>';
   const AL=feuilleDeMatch(true).filter(x=>x.startsWith('<li class="alerte'));
   if(AL.length)return'<p class="tr-info al"><button class="lien" data-act="etape" data-v="compo">'+pl(AL.length,'point à régler','points à régler')+' dans la composition ›</button></p>';
-  return msg?'<p class="tr-info">'+msg+'</p>':''}
+  return msg?'<p class="tr-info">'+msg+'</p>':trBonusHTML(moi)}
 /* la ligne du courrier, en version mince, seulement quand elle a quelque chose à dire (une décision à prendre, une nouvelle de la semaine) ;
    sinon le courrier s'ouvre par l'enveloppe de l'en-tête */
 function trLigneCourrier(){try{const I=courrierItems(),n=courrierCompte(I);
@@ -513,8 +520,14 @@ function elLigne(moi,p,k,pr){const fo=Math.round(p.forme),b=atBloque(p),sel=atSe
     +AT_Q.map(q=>'<span class="el-q q-'+q+(!b&&k===q?' on':'')+(cons===q&&k!==q?' cons':'')+'">'+Math.round(p[q]||0)+'</span>').join('')
     +'<span class="el-g'+(gn&&gn.max?' max':'')+'">'+(b?'':k==='repos'?'repos':cons==='repos'?'<em class="el-z">repos ★</em>':gn?gn.t:'')+'</span></div>'}
 /* la barre du joueur pris, toujours sous les yeux : les cinq lieux, ce qu'il y gagnerait, et l'avis de Barnabus */
+/* 31/12 (Juju : régler tout un poste d'un geste) : « Tous les cogneurs » allumé, le lieu touché vaut pour tous ceux du poste ; le protégé, les blessés et ceux qui sont au maximum là-bas ne bougent pas */
+const ENTR_POSTE_EN_PAUSE=true; /* 31/12, 7h57 (Juju, à discuter) : le bouton « Tous les cogneurs », code gardé */
+let elTous=false;
+const elMemes=(moi,p)=>atListe(moi).filter(x=>x.poste===p.poste&&!atBloque(x));
+function elMettreTous(id,k){const moi=moiT(),g=G(S,moi),p=atListe(moi).find(x=>x.id===id);if(!p)return;const pr=g.entrProt&&g.entrProt.id;
+  const L=elMemes(moi,p).filter(x=>x.id!==pr&&(k==='repos'||!((atGain(moi,x,k,false)||{}).max)));if(!L.length)return atMettre(id,k);L.forEach(x=>atMettre(x.id,k))}
 function elBarre(moi,p,ou){if(atBloque(p))return'';const cons=entrConseille(p),ici=k=>{if(k==='repos'){let f=0;try{f=Math.round(apercuEntr(moi,p,k).forme)}catch(e){}return'forme '+f}const g=atGain(moi,p,k,false);return Math.round(p[k]||0)+(g?g.max?' max':' '+g.t:'')};
-  return'<div class="el-b" role="group" aria-label="Où envoyer '+esc(p.nom)+'"><p><b>'+trPrenom(p)+'</b>, forme '+Math.round(p.forme)+' : où l\'envoyer ?</p><div>'+ATELIERS.concat([['repos','La taverne']]).map(([k,nom])=>'<button class="at-'+k+'" data-act="atDepot" data-v="'+k+'"'+(ou===k?' disabled':'')+'><b>'+nom.replace(/^(La |Les |L[’'])/,'')+'</b><small>'+ici(k)+'</small>'+(cons===k?'<em>Barnabus</em>':'')+'</button>').join('')+'</div></div>'}
+  return'<div class="el-b" role="group" aria-label="Où envoyer '+esc(p.nom)+'"><p class="el-qui"><span><b>'+trPrenom(p)+'</b>, forme '+Math.round(p.forme)+' : où l\'envoyer ?</span>'+(!ENTR_POSTE_EN_PAUSE&&elMemes(moi,p).length>1?'<button class="el-tous" data-act="elTous" aria-pressed="'+elTous+'">Tous les '+esc(p.poste.toLowerCase())+'s</button>':'')+'</p><div>'+ATELIERS.concat([['repos','La taverne']]).map(([k,nom])=>'<button class="at-'+k+'" data-act="atDepot" data-v="'+k+'"'+(ou===k&&!elTous?' disabled':'')+'><b>'+nom.replace(/^(La |Les |L[’'])/,'')+'</b><small>'+(elTous?'tous':ici(k))+'</small>'+(cons===k&&!elTous?'<em>Barnabus</em>':'')+'</button>').join('')+'</div></div>'}
 /* on glisse un portrait près du haut ou du bas : la page défile toute seule */
 let elDefil=null;
 document.addEventListener('pointermove',ev=>{const d=atDrag;if(!d||!d.actif||!document.querySelector('.lignes'))return;const h=(document.querySelector('.barre-jouer')||{getBoundingClientRect:()=>({top:innerHeight-70})}).getBoundingClientRect().top,v=ev.clientY<150?-9:ev.clientY>h-60?9:0;
