@@ -5883,6 +5883,8 @@ const GAMIN_K={ecart:[-15,-10],solo:-14,poids:[['commun',.13],['bon',.27],['gran
   revele:{commun:[0,1,0,0],bon:[2,4,0,2],grand:[5,8,2,4],phenomene:[8,11,4,6]}}; /* bond à la révélation : note principale (de, à), autres notes (de, à) */
 function calerGamin(S,T,p){if(!p||p.gamV2||!p.essai)return p;const r=hasardDe('gamin',p.id,p.nom),main=STAT_POSTE[p.poste]||'f';let x=r(),tier='bon';for(const[k,w]of GAMIN_K.poids){if(x<w){tier=k;break}x-=w}
   const el=echelleLigue(S),but=el?el+hzI(r,GAMIN_K.ecart[0],GAMIN_K.ecart[1]):noteMediane(S)+GAMIN_K.solo;if(notePoste(p)<but||(el&&notePoste(p)>el-5))calerNote(p,but);
+  /* un gamin a de la marge dans sa note principale : jamais plus de 12 au-dessus de son niveau, le reste va dans ses autres notes */
+  if(p[main]>but+12){p[main]=but+12;for(let k=0;k<60&&notePoste(p)<but-1;k++)STATS.forEach(z=>{if(z!==main)p[z]=clamp(p[z]+1,10,but+8)})}
   const c=GAMIN_K.cap[tier];Object.keys(p.cap).forEach(s=>{p.cap[s]=clamp(p[s]+hzI(r,c[0],c[1])+(s===main?3:0)-(s==='sp'?2:0),p[s],Math.max(p[s],s==='sp'?97:CAP_K.max))});
   p.essai=tier;p.capV2=1;p.gamV2=1;delete p.destin;poserDestin(p);
   const w=estimeChineur(niv(T,'chin'));if(w!=null){const s=clamp(etoilesPot(marge(p))+hzI(r,-1,1)*(w>1?1:0),1,5);p.estim=[Math.max(1,s-w),Math.min(5,s+w)]}else delete p.estim;
