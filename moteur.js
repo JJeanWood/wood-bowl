@@ -71,7 +71,6 @@ const EVOLUTIONS_EN_PAUSE=true,CONNAISSANCE_EN_PAUSE=true;
    L'événement « Le bookmaker gobelin » (vestiaire) et le registre des pronostics de la gazette (regP) sont autre chose : ils restent. */
 const PARIS_EN_PAUSE=true;
 /* 30/12 (Juju : « la tribune des coachs, ça sert à rien, faut enlever ça… simplifie ») : défis d'honneur (solo et ligue), réactions et leur rubrique de la gazette. Code gardé. */
-const OBJECTIFS_EN_PAUSE=true; /* 31/12, 7h57 (Juju : « je sais pas si ça apporte vraiment quelque chose », à discuter) : l'objectif de saison de chaque joueur, code gardé */
 const TRIBUNE_EN_PAUSE=true;
 const LEG_EN_PAUSE=['L38','L39','L40','L41','L42','L43','L44','L45','L46'],LEG_EN_ESSAI=['L37'];
 const essai=()=>typeof window!=='undefined'&&!!window.LABO;
@@ -2494,7 +2493,7 @@ function simMatch(S,TA,TB,opts){_S=S;
         if(o.tactique==='lecture'){const lo=luDe(o,c);if(c.luPh>=lo)return}
         if(ph>=c.luPh){const ret=!!duel[1-i];if(ret){o.tacMult=1;duel[1-i]=0}c.tacMult=Math.max(c.tacMult,1+(CONTRE_BONUS-1)*LECTURE_K*(speC(c).length?lecK(c):1));duel[i]=1; /* 21/12 (consigne ferme de Juju) : la Lecture du jeu n'est JAMAIS diminuée : sa lecture garde tout son bonus, quelle que soit la maîtrise */if(c.luFait!==chg){c.luFait=chg;sig.push({m:ph*10+3,c:i,k:'lecture',retourne:ret})}}}});
     coupAvance()};
-  duelPh(0);const vpE=[duel[0],duel[1]],vpA=[{p:0,d:0,n:0,c:0,k:0},{p:0,d:0,n:0,c:0,k:0}]; /* 18/12 : le verdict unique du plan, sur tout le match */
+  duelPh(0);const vpE=[duel[0],duel[1]],vpA=[{p:0,d:0,n:0,c:0,k:0,b:0},{p:0,d:0,n:0,c:0,k:0,b:0}]; /* 18/12 : le verdict unique du plan, sur tout le match */
   const rec0=EXPL_OFF?null:[{},{}];
   const n0=[notes(C[0],rec0&&rec0[0]),notes(C[1],rec0&&rec0[1])];
   C.forEach((c,i)=>{c.outsider=n0[i].att+n0[i].def<(n0[1-i].att+n0[1-i].def)*.97;c.chapPh=aPouvoir(c.terrain,'chapardage')?ri(0,7):9});
@@ -2645,7 +2644,7 @@ function simMatch(S,TA,TB,opts){_S=S;
     duelPh(ph);
     /* 27/12 (note du match) : une attaque repoussée se partage entre les défenseurs présents */
     const repousser=c=>{const L=c.terrain.map(p=>[p,Math.max(0,apport(p).d)*(NOTE_K.part[pj(p)]||NOTE_K.part.x)]),t=L.reduce((s,z)=>s+z[1],0);c.st.repoussees=(c.st.repoussees||0)+1;if(t)L.forEach(([p,w])=>{const x=P(p);x.rep=(x.rep||0)+w/t})};
-    const N=[notes(C[0]),notes(C[1])];C.forEach((c,i)=>{if(c._spe&&c._spe.length||(C[1-i]._spe&&C[1-i]._spe.length)){const z=styleK(c);c._stZ=(c._stZ||0)+(z?.5*(Math.log(z[0])+Math.log(z[1])):0);c._stN=(c._stN||0)+1}const a=vpA[i];a.p+=Math.log(c._vpP||1);a.d+=Math.log(c._vpD||1);a.n++;if(duel[i]>0){a.c+=duel[i];a.k++}});
+    const N=[notes(C[0]),notes(C[1])];C.forEach((c,i)=>{if(c._spe&&c._spe.length||(C[1-i]._spe&&C[1-i]._spe.length)){const z=styleK(c);c._stZ=(c._stZ||0)+(z?.5*(Math.log(z[0])+Math.log(z[1])):0);c._stN=(c._stN||0)+1}const a=vpA[i];a.p+=Math.log(c._vpP||1);a.d+=Math.log(c._vpD||1);a.n++;if(duel[i]>0){a.c+=duel[i];a.k++;a.b+=Math.max(0,(c.tacMult||1)-1)} /* 31/12 (Juju) : b = le bonus de contre RÉELLEMENT joué (maîtrise du moment, demi-lien, La Jambe) */});
     const pA=clamp(.5+((N[0].att+N[0].def)/(N[0].att+N[0].def+N[1].att+N[1].def)-.5)*MATCH_K.poss+(aPouvoir(C[0].terrain,'meneur')?.045:0)-(aPouvoir(C[1].terrain,'meneur')?.045:0)+C[0].poss-C[1].poss-(C[0].possMoins||0)+(C[1].possMoins||0)+possAmis(C[0].terrain)-possAmis(C[1].terrain)+possPilier(C[0].terrain)-possPilier(C[1].terrain)+blitzPoss(C[0],ph)-blitzPoss(C[1],ph),.05,.95);
     const a=R()<pA?0:1,d=1-a;
     const murBloque=(C[d].tactique==='mur'&&!((C[d].planOff||0)>ph)&&R()<PLAN_K.murBloc*(aSpe(C[a],'mainFerme')?SPE_N.mainFerme.inter:1))||(aSpe(C[d],'anticipation')&&R()<SPE_N.anticipation.p); /* 21/12 : Main ferme, Anticipation (styles) */ /* Labo 10/10 : le mur repousse l'attaque avant le tir */
@@ -2884,16 +2883,17 @@ function verdictsPlan(A,E,D){return[0,1].map(i=>{const o=1-i,a=A[i],b=A[o],n=Mat
   const x=((a.p+a.d)-(b.p+b.d))/n,ci=a.c/n,co=b.c/n;
   const contre=ci>co&&ci>=VP_K.part?'pour':co>ci&&co>=VP_K.part?'contre':null;
   const f=contre==='pour'?a.c/Math.max(1,a.k):contre==='contre'?b.c/Math.max(1,b.k):0;
+  const bo=contre==='pour'?a.b/Math.max(1,a.k):contre==='contre'?b.b/Math.max(1,b.k):null;
   const etat=x>VP_K.seuil?'pour':x<-VP_K.seuil?'contre':'egal';
   const sens=(u,v)=>u>0?'pour':v>0?'contre':null;
-  return{etat,x:Math.round(x*1000)/1000,contre,f:Math.round(f*100)/100,envoi:sens(E[i],E[o]),fin:sens(D[i],D[o])}})}
+  return{etat,x:Math.round(x*1000)/1000,bo,contre,f:Math.round(f*100)/100,envoi:sens(E[i],E[o]),fin:sens(D[i],D[o])}})}
 /* 21/12 : ce que la maîtrise a pesé, en mots (jamais le chiffre) : rod / rodAdv = indiceRodage au coup d'envoi ;
    mt = 'manque' (votre contre manquait de rodage), 'encaisse' (votre plan rodé a encaissé leur contre), 'leurManque' (leur contre mal rodé), 'ilsEncaissent' */
 const MAIT_VP={bas:35,haut:75};
 function vpMaitrise(V,C){if(!MAITRISE_K.on)return V;return V.map((v,i)=>{const o=1-i,a=C[i].mait0||0,b=C[o].mait0||0;let mt=null;
   if(v.contre==='pour')mt=a<MAIT_VP.bas?'manque':b>=MAIT_VP.haut?'ilsEncaissent':null;
   else if(v.contre==='contre')mt=b<MAIT_VP.bas?'leurManque':a>=MAIT_VP.haut?'encaisse':null;
-  const x=v.contre==='pour'?i:v.contre==='contre'?o:-1,pc=x<0?null:Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1)*(C[x].kC||1));
+  const x=v.contre==='pour'?i:v.contre==='contre'?o:-1,pc=x<0?null:v.bo!=null?Math.max(1,Math.round(v.bo*100)):Math.round((CONTRE_BONUS-1)*100*(v.f>0&&v.f<1?v.f:1)*(C[x].kC||1)); /* 31/12 : avant, le chiffre lisait la maîtrise de la FIN du match, même si le plan contré avait été quitté à la pause */delete v.bo;
   return Object.assign(v,{rod:indiceRodage(a),rodAdv:indiceRodage(b),mt,pc})})}
 /* pour un vieux résultat (sauvegarde d'avant) : on reconstruit un verdict à partir du duel de la fin */
 function vpDe(res,i){if(res&&res.vp&&res.vp[i])return res.vp[i];const o=1-i,d=(res&&res.duel)||[0,0];const c=d[i]?'pour':d[o]?'contre':null;
@@ -3730,18 +3730,22 @@ const SUPER_K={demoP:.3,demoOk:.42,demoGrave:.2,demoRouge:.25,demoJaune:.2,garde
 function stagesPossibles(S,T,p){
   return Object.keys(STAGES).filter(k=>{const x=STAGES[k];if(x.talent)return!p.leg&&(!p.don||!p.pv);return x.note!=='sp'||!p.espece})}
 /* 24/12 (Juju, cadeau de Noël) : BON DE STAGE. `G(S,T).bonStage` = nombre de bons ; le prochain stage (de note ou de talent) est gratuit et consomme un bon. */
-function bonStage(S,T){try{return Math.max(0,G(S,T||S.teams[0]).bonStage|0)}catch(e){return 0}}
+/* 31/12 (Juju : « le premier stage après avoir reçu le cadeau, il faut qu'il soit gratuit ») : un paquet reçu mais PAS ENCORE DÉBALLÉ vaut déjà un bon ; le stage le déballe tout seul. */
+const paquetsStage=g=>((g&&g.cadeaux)||[]).filter(c=>!c.ouvert&&(!c.bon||c.bon==='stage'));
+function bonStage(S,T){try{const g=G(S,T||S.teams[0]);return Math.max(0,g.bonStage|0)+paquetsStage(g).length}catch(e){return 0}}
+function prendreBon(S,T){const g=G(S,T);if((g.bonStage|0)>0){g.bonStage=(g.bonStage|0)-1;return true}const c=paquetsStage(g)[0];if(c){c.ouvert=true;return true}return false}
 function stageRefus(S,T,p,k){
   if(!p||!STAGES[k])return'Stage inconnu.';if(p.temp||p.pret)return'Il ne fait que passer au club.';
   if(S.phase!=='saison'&&S.phase!=='inter')return'Pas de stage pour l\'instant.';
   if(p.stageS===S.saison)return'Un seul stage par joueur et par saison.';
   if(p.blesse>0)return'Il est blessé : il faut d\'abord qu\'il guérisse.';if(p.conge>0)return'Il est déjà absent.';
   if(!stagesPossibles(S,T,p).includes(k))return'Ce stage ne lui convient pas.';
+  if(bonStage(S,T))return null; /* 31/12 : gratuit, donc possible même caisse vide ou dans le rouge */
   if(huissiers(S,T))return'Les huissiers bloquent les dépenses.';
-  if(!bonStage(S,T)&&T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
+  if(T.or<STAGES[k].cout)return'Il vous faut '+STAGES[k].cout+' po.';return null}
 function envoyerEnStage(S,k,id,T){
   T=T||S.teams[0];const p=T.joueurs.find(x=>x.id===id);const e=stageRefus(S,T,p,k);if(e)return{erreur:e};
-  const x=STAGES[k],bon=bonStage(S,T)>0;if(bon)G(S,T).bonStage=bonStage(S,T)-1;else T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
+  const x=STAGES[k],bon=prendreBon(S,T);if(!bon)T.or-=x.cout;p.stageS=S.saison;p.conge=x.talent?2:1;p.enStage=true;
   const il=p.sexe==='f'?'Elle':'Il',e_=p.sexe==='f'?'e':'';let msg=(bon?'Bon de stage utilisé : rien à payer. ':'')+p.nom+' part '+x.lieu+'. ';
   if(x.note){const n=x.note;p[n]=p[n]||0;p.cap[n]=Math.max(p.cap[n]||0,p[n]);
     if(R()<.75){const g=PROG_K.on?ri(2,4):ri(4,7),c=ri(3,6); /* 17/12 : un stage fait gagner +2 à +4 (avant +4 à +7) ; le plafond monte pareil */p.cap[n]=Math.min(Math.max(p.cap[n],n==='sp'?99:capMax(p)),p.cap[n]+c);p[n]=Math.min(p.cap[n],p[n]+g);msg+=il+' revient transformé'+e_+' : +'+g+' en '+ENTR[n].nom.toLowerCase()+', et son plafond monte de '+c+'.'}
@@ -4821,21 +4825,9 @@ function resoudreVestiaire(S,v,M){
   }
   return null;
 }
-/* 31/12 (idée acceptée par Juju le 30/12, « très simple ») : L'OBJECTIF DU JOUEUR. Un seul par saison, selon son poste, calculé (rien à choisir, rien à stocker) sur ce
-   qu'un titulaire fait en une saison (médianes de la vraie ligue : labo10/objectifs.md). Un jeune (21 ans ou moins) : jouer la moitié des matchs. Atteint : +OBJ_K.cam
-   d'entente, +OBJ_K.forme de forme et un mot de Barnabus, une fois par saison (p.objS). Aucun tirage. */
-const OBJ_K={jeune:.5,but:.7,passe:.8,sort:.15,place:.8,cam:4,forme:5};
-function objectifDe(S,p){if(OBJECTIFS_EN_PAUSE||!p||p.temp||p.mort||p.krom||!S||!S.calendrier)return null;const N=S.calendrier.length,n=k=>Math.max(1,Math.round(N*k));
-  const o=(p.age||25)<=21?{n:n(OBJ_K.jeune),v:p.sm||0,u:'match',us:'matchs',t:'Jouer '}:p.poste==='Coureur'?{n:n(OBJ_K.but),v:p.sb||0,u:'but',us:'buts',t:'Marquer '}
-    :p.poste==='Passeur'?{n:n(OBJ_K.passe),v:p.spd||0,u:'passe décisive',us:'passes décisives',t:'Donner '}:p.poste==='Cogneur'?{n:n(OBJ_K.sort),v:p.sv||0,u:'adversaire',us:'adversaires',t:'Sortir '}
-    :{n:n(OBJ_K.place),v:p.sm||0,u:'match',us:'matchs',t:'Tenir son poste pendant '};
-  o.txt=o.t+o.n+' '+(o.n>1?o.us:o.u);o.ok=o.v>=o.n;return o}
-function majObjectifs(S,T){if(!estH(T))return;T.joueurs.forEach(p=>{if(p.objS===S.saison)return;const o=objectifDe(S,p);if(!o||!o.ok)return;p.objS=S.saison;camar(p,OBJ_K.cam);p.forme=clamp((p.forme||70)+OBJ_K.forme,5,100);
-  echo(G(S,T),'Objectif atteint pour '+p.nom+' : '+o.txt.charAt(0).toLowerCase()+o.txt.slice(1)+'. Barnabus raye la ligne de son carnet, le vestiaire applaudit (+'+OBJ_K.forme+' de forme).')})}
 /* LABO : après un match officiel, la maîtrise progresse, les schémas et états secrets se découvrent,
    et on perce peu à peu les formations adverses */
 function apresStrat(S,res,eqDe){
-  [res.dom,res.ext].forEach(id=>{const T=eqDe(id);if(T)majObjectifs(S,T)});
   [res.dom,res.ext].forEach((id,k)=>{const T=eqDe(id);if(!T||!res.tac0)return;const st=stratDe(T),o=1-k;
     const sc=res.score[k],so=res.score[o],gain=sc>so?1.5:sc===so?1:.5;
     const t0=res.tac0[k],t1=res.tactique[k];

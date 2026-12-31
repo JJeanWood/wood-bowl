@@ -442,6 +442,8 @@ const modeValid=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.eta
 /* LABO (13/12) : une seule validation par journée (mises et composition ensemble) */
 /* 30/12 (Juju : « j'ai encore le bouton qui me dit finir le mercato, alors qu'on est déjà au début de la saison ») : entre deux grands mercatos le marché commun est fermé ; l'étape s'appelle toujours « mercato » au serveur, mais l'écran ne parle alors que du match */
 const marcheFermeCli=()=>{const E=LG.L&&LG.L.etat;return!!E&&LG.L.phase==='saison'&&!marcheQuotCli()&&!grandCli()&&!(E.marche&&E.marche.length)};
+/* 31/12 (capture de Juju, 8h26 : « mercato jusqu'à 08:00 ») : le mercato a-t-il sa PROPRE heure de fin ? Non en une étape (tout se ferme au coup d'envoi) ni entre deux grands mercatos : on ne parle alors que du match */
+const mercatoAHeure=()=>LG.L.etape==='mercato'&&!uneEtapeCli()&&!marcheFermeCli();
 const uneEtapeCli=()=>{const L=LG.L;const r=Object.assign({},L.reglages||{},(L.etat&&L.etat.reglages)||{});return modeValid()&&r.uneEtape!==false};
 /* LABO 10/10 : en heure fixe avec départ anticipé, la validation est proposée aussi (facultative : sans elle, l'heure fixe reste la règle) */
 /* 24/12 (Juju) : APPARENCE IMPOSÉE par le commissaire (réglage `themeImpose`, '' = chacun choisit). Elle ne vaut que dans cette ligue,
@@ -542,7 +544,7 @@ const moi0Blanc=E=>{const m=monEquipe();return!!m&&journeeBlanche(E,m)};
 function etatSaison(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv();
   return'<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':(E.po&&E.jour>=E.po.debut?'Saison '+E.saison+' · Semaine du Gourdin':jourCoupe(E)?'Saison '+E.saison+' · coupe, '+jourCoupe(E).tour.toLowerCase():'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+(E.po?E.po.debut:E.calendrier.length)))+'</b><p class="note">'
     +(E.phase==='inter'?'Nouvelle saison : '+quand(hq.reprise)+'<br>Le mercato de fin de saison est ouvert (Mon club › Marché) : le temps d\'échanger, de recruter, de souffler.'
-      :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
+      :(mercatoAHeure()?'Clôture du mercato : '+quand(hq.mercato)+'<br>':L.etape==='mercato'?'':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
     +(!pa&&moi0Blanc(E)?'<p style="margin:8px 0 0"><b>Journée blanche pour votre club</b></p>':'')+(pa?'<p style="margin:8px 0 0"><b>'+(pa.amical?'Match amical : ':pa.coupe?'Coupe : ':'')+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':pa.adv.invite?' (club invité)':' (ordinateur)')+'</p>':'')
     +'<div class="ligne-boutons" style="margin-top:8px"><button class="discret or" data-l="onglet" data-v="club">Aller à mon club</button>'+(hq.match&&Date.parse(hq.match)>Date.now()?'<button class="discret" data-l="agenda">Ajouter à mon agenda</button>':'')+'</div></div>'}
 /* LABO : le prochain match (et la clôture du mercato) dans l'agenda du téléphone, en fichier .ics : à défaut de notifications, l'agenda fait la sonnerie */
@@ -550,14 +552,14 @@ function fichierAgenda(){const L=LG.L,E=L.etat,hq=E.horaires||{},pa=prochainAdv(
   const ev=(id,quandIso,titre,desc,rappelMin)=>['BEGIN:VEVENT','UID:wb-'+L.id+'-'+id+'@wood-bowl','DTSTAMP:'+f(Date.now()),'DTSTART:'+f(quandIso),'DTEND:'+f(Date.parse(quandIso)+30*60000),'SUMMARY:'+titre,'DESCRIPTION:'+desc,'BEGIN:VALARM','TRIGGER:-PT'+rappelMin+'M','ACTION:DISPLAY','DESCRIPTION:'+titre,'END:VALARM','END:VEVENT'];
   let V=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wood Bowl//Ligue//FR'];
   if(hq.match)V=V.concat(ev('m'+E.saison+'-'+E.jour,hq.match,'Wood Bowl : '+(pa&&pa.amical?'match amical':pa&&pa.coupe?'match de coupe':moi0Blanc(E)?'jour de coupe (vous ne jouez pas)':'match')+(pa?' contre '+pa.adv.court:''),'Pensez à régler votre équipe dans l\'appli Wood Bowl.',120));
-  if(L.etape==='mercato'&&hq.mercato)V=V.concat(ev('c'+E.saison+'-'+E.jour,hq.mercato,'Wood Bowl : clôture du mercato','Dernières mises avant la clôture.',60));
+  if(mercatoAHeure()&&hq.mercato)V=V.concat(ev('c'+E.saison+'-'+E.jour,hq.mercato,'Wood Bowl : clôture du mercato','Dernières mises avant la clôture.',60));
   V.push('END:VCALENDAR');
   const b=new Blob([V.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wood-bowl-match.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function vueSaison(){
   const L=LG.L,E=L.etat,moi=monEquipe(),hq=E.horaires||{},pa=prochainAdv();
   let h='<div class="panneau lg-etat"><b>'+(L.phase==='inter'||E.phase==='inter'?'Mercato de fin de saison':(E.po&&E.jour>=E.po.debut?'Saison '+E.saison+' · Semaine du Gourdin':jourCoupe(E)?'Saison '+E.saison+' · coupe, '+jourCoupe(E).tour.toLowerCase():'Saison '+E.saison+' · journée '+Math.min(E.jour+1,E.calendrier.length)+' sur '+(E.po?E.po.debut:E.calendrier.length)))+'</b><p class="note">'
     +(E.phase==='inter'?'Nouvelle saison : '+quand(hq.reprise)+'<br>Le mercato de fin de saison est ouvert (Mon club › Marché) et chacun choisit son sponsor.'
-      :(L.etape==='mercato'?'Clôture du mercato : '+quand(hq.mercato)+'<br>':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
+      :(mercatoAHeure()?'Clôture du mercato : '+quand(hq.mercato)+'<br>':L.etape==='mercato'?'':'Mercato clos. ')+'Prochain match : '+quand(hq.match))+'</p>'
     +(!pa&&moi0Blanc(E)?'<p style="margin:8px 0 0"><b>Journée blanche pour votre club</b></p>':'')+(pa?'<p style="margin:8px 0 0"><b>'+(pa.amical?'Match amical : ':pa.coupe?'Coupe : ':'')+(pa.dom?'Vous recevez ':'Vous vous déplacez chez ')+esc(pa.adv.nom)+'</b>'+(pa.adv.humain?' ('+esc(pa.adv.pseudo||'un ami')+')':pa.adv.invite?' (club invité)':' (ordinateur)')+'</p>':'')+'</div>';
   const cl=classement(E);
   h+='<div class="panneau"><b>Classement</b><table class="comptes lg-class">'+cl.map((T,k)=>'<tr'+(moi&&T.id===moi.id?' class="moi"':'')+'><td>'+(k+1)+'. '+esc(T.court)+(T.humain?'':' <small>(ordinateur)</small>')+'</td><td>'+T.j+' j · '+T.g+' v '+T.n+' n '+T.p+' d · '+T.bp+'–'+T.bc+'</td><td><b>'+T.pts+' pts</b></td></tr>').join('')+'</table></div>';
@@ -818,7 +820,7 @@ window.LigueSolo={
   /* 28/12 (audit) : une seule ligne, toujours en haut : le retour, et LA chose à faire maintenant (ou « rien à faire » et l'heure) */
   bandeau(){const L=LG.L,h=(L.etat.horaires)||{},moi=monEquipe(),pause=L.phase==='pause';let n=0;try{n=courrierCompte()}catch(e){}
     const court=x=>quand(x).replace(/ \(.*\)$/,'').replace(/ (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/,'');
-    const quandDit=L.phase==='inter'?'reprise '+court(h.reprise):L.etape==='mercato'?'mercato jusqu\'à '+court(h.mercato):'match '+court(h.match);
+    const quandDit=L.phase==='inter'?'reprise '+court(h.reprise):mercatoAHeure()?'mercato jusqu\'à '+court(h.mercato):'match '+court(h.match);
     let fait=false;try{fait=!validOuvertCli()||!!(moi&&moi.gest&&moi.gest.valide===cleEtape())}catch(e){fait=true}
     /* 28/12, 20h : « Rien à faire » mentait quand le chineur avait des offres : une chose facultative se dit comme telle, et seulement tant qu'elle n'a pas été vue */
     let fac=null;if(!n&&fait&&!pause)try{const g=(moi&&moi.gest)||{},P=offresPasVues(g.marcheP||[]);const ech=mesEch().filter(e=>e.vers===moi.id).length;
@@ -919,7 +921,7 @@ function avisLigue(){
       if(mes.length&&!vu[k])A.push({k,t:'Mercato : vous avez remporté '+mes.map(v=>v.nom+' ('+v.prix+' po)').join(', ')+'.',n:'bon',ok:1});
       const perdus=M.ventes.filter(v=>v.second&&v.second.club===moi.id);if(perdus.length&&!vu[k+'p'])A.push({k:k+'p',t:'Mercato : '+perdus.map(v=>v.nom+' est parti chez '+v.clubNom).join(', ')+', de peu.',n:'info',ok:1})}
     const hq=E.horaires||{};
-    if(L.phase==='saison'&&L.etape==='mercato'){const r=dans(hq.mercato);if(r>0&&r<6*H&&!nbMises)A.push({k:'merc',t:'Le mercato ferme dans '+duree(r)+'. Aucune mise de votre part pour l\'instant.',n:'info',b:['mercato','Voir']})}
+    if(L.phase==='saison'&&mercatoAHeure()){const r=dans(hq.mercato);if(r>0&&r<6*H&&!nbMises)A.push({k:'merc',t:'Le mercato ferme dans '+duree(r)+'. Aucune mise de votre part pour l\'instant.',n:'info',b:['mercato','Voir']})}
     if(L.phase==='saison'){const r=dans(hq.match);if(r>0&&r<12*H&&!LG.ordres)A.push({k:'ordres',t:'Vous n\'êtes pas passé régler votre équipe pour le match de '+(r<6*H?'ce soir':'demain')+' (dans '+duree(r)+') : vos derniers réglages seront repris. Après deux matchs sans passage, le pilote automatique prend la main.',n:'urgent',b:['club','Régler']})}
     const ge=moi.gest||{};
     if(ge.evt)A.push({k:'evt',t:'Rebondissement : « '+ge.evt.titre+' ». Une décision vous attend.',n:'urgent',b:['club','Décider']});
@@ -1102,7 +1104,7 @@ function vueRythme(){
   h+='<label class="lg-mini large">Soirée éclair'+sel('reg:rythmeMin',[[0,'non : jours et heure ci-dessus'],[5,'un match toutes les 5 minutes'],[10,'toutes les 10 minutes'],[15,'toutes les 15 minutes'],[30,'toutes les 30 minutes'],[60,'toutes les heures']],r.rythmeMin)+'</label>'
     +'<p class="note">Un changement s\'applique à partir de la prochaine étape programmée. La soirée éclair enchaîne les journées sans attendre les jours de match : pensez à la remettre sur « non » à la fin.</p></details>';
   if(L.phase!=='inscriptions'&&L.phase!=='pause'&&L.echeance){
-    const quoi=L.phase==='draft'?'la clôture de la draft':L.phase==='inter'?'le début de la nouvelle saison':L.etape==='mercato'?'la clôture du mercato':'le prochain match';
+    const quoi=L.phase==='draft'?'la clôture de la draft':L.phase==='inter'?'le début de la nouvelle saison':L.etape==='mercato'&&!uneEtapeCli()?'la clôture du mercato':'le prochain match';
     const d=new Date(L.echeance),loc=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
     h+='<div class="panneau"><span class="lab">Déplacer la prochaine étape</span><p class="note">Prochaine étape : <b>'+quoi+'</b>, '+quand(L.echeance)+'. Les étapes suivantes se recalent sur le rythme choisi.</p>'
       +'<div class="seg lg-decaler"><button data-l="repousser" data-v="-24">− 1 jour</button><button data-l="repousser" data-v="-1">− 1 h</button><button data-l="repousser" data-v="1">+ 1 h</button><button data-l="repousser" data-v="24">+ 1 jour</button></div>'
