@@ -32,8 +32,12 @@ def chiffres(im,K):
     K=K*(1-cv2.GaussianBlur(cv2.dilate(N,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),3)*.5);return im,K
 def depart():
     im=Image.open(U+'duo3_x5_00001_.png').convert('RGB');K=np.ones((H,W),np.float32);im,K=chiffres(im,K);a=np.array(im).astype(np.float32)
-    O=np.zeros((H,W),np.uint8);cv2.ellipse(O,(528,205),(146,160),0,0,360,1,-1);cv2.ellipse(O,(770,258),(150,158),0,0,360,1,-1);O[250:400,868:1100]=0
+    O=np.zeros((H,W),np.uint8);cv2.ellipse(O,(528,205),(146,160),0,0,360,1,-1);cv2.ellipse(O,(776,245),(152,172),0,0,360,1,-1);O[250:400,868:1100]=0
     K*=1-cv2.GaussianBlur(O.astype(np.float32),(0,0),6)
+    b=a.astype(np.uint8).copy();ce,ax=(781,176),(118,88)
+    cv2.ellipse(b,ce,ax,-9,0,360,(12,16,20),-1,cv2.LINE_AA);cv2.ellipse(b,ce,(ax[0]-6,ax[1]-6),-9,0,360,(16,128,132),-1,cv2.LINE_AA)
+    for u in(-26,16):cv2.line(b,(770+u,90),(776+u,150),(244,240,230),13,cv2.LINE_AA)
+    cv2.ellipse(b,(740,128),(16,7),-35,0,360,(150,215,215),-1,cv2.LINE_AA);a=b.astype(np.float32)
     for n in('jojo','jambe'):
         c,v,g=carte(n);a=a*(1-v[...,None])+c*v[...,None];K=K*(1-v)+g*v
     im=Image.fromarray(a.clip(0,255).astype(np.uint8));im.putalpha(Image.fromarray((np.clip(K,0,1)*255).astype(np.uint8)));return im
