@@ -33,6 +33,8 @@ async def jouer(pg, nom, n):
     id_ = ids[-1]; k0 = await pg.evaluate(OU, id_); k = 'v' if k0 != 'v' else 'f'
     a = pg.locator('.at-j[data-id="%d"]' % id_); await a.scroll_into_view_if_needed(); await pg.evaluate("(i)=>{const e=document.querySelector('.at-j[data-id=\"'+i+'\"]').getBoundingClientRect();window.scrollBy(0,e.top-420)}", id_); await pg.wait_for_timeout(200)
     r = await a.bounding_box(); await pg.mouse.move(r['x'] + 20, r['y'] + 20); await pg.mouse.down(); await pg.mouse.move(r['x'] + 40, r['y'] + 0, steps=4)
+    g = await pg.evaluate("(()=>{const e=document.querySelector('.at-fantome'),i=e&&e.querySelector('img'),r=e&&e.getBoundingClientRect();return e?[getComputedStyle(e).borderRadius,getComputedStyle(i).borderRadius,Math.round(r.width),Math.round(r.height),parseFloat(getComputedStyle(e).borderTopWidth)]:null})()")
+    v(g and g[0] == '50%' and g[1] == '50%' and abs(g[2] - g[3]) <= 1 and g[4] >= 2, nom + ' : c\'est le disque du joueur qui suit le doigt %s' % g)
     y = await pg.evaluate("scrollY"); await pg.mouse.move(120, 148, steps=6); await pg.wait_for_timeout(1500); y2 = await pg.evaluate("scrollY"); v(y == 0 or y2 < y, nom + ' : la page défile pendant le glisser (%s → %s)' % (y, y2))
     await pg.mouse.move(120, 300, steps=3); await pg.wait_for_timeout(100)
     c = await pg.evaluate("(k)=>{const r=document.querySelector('.lignes [data-k=\"'+k+'\"] .el-t').getBoundingClientRect();return[r.left+100,r.top+10]}", k); await pg.mouse.move(c[0], c[1], steps=5); await pg.wait_for_timeout(60); c = await pg.evaluate("(k)=>{const r=document.querySelector('.lignes [data-k=\"'+k+'\"] .el-t').getBoundingClientRect();return[r.left+100,r.top+10]}", k); await pg.mouse.move(c[0], c[1]); await pg.mouse.up(); await pg.wait_for_timeout(600)
