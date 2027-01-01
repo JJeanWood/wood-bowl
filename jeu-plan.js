@@ -223,6 +223,8 @@ function blocOrdresJoueurs(moi,cible,adv){
   const nb=Object.keys(valide).length;
   return'<section class="bloc"><details class="avance ordres-j"'+(nb?' open':'')+'><summary>Ordres aux joueurs <small>'+(nb?pl(nb,'ordre donné','ordres donnés'):'cibler ou protéger')+'</small></summary><p class="note" style="margin:6px 0 8px">Vos cogneurs peuvent <b>cibler</b> un adversaire pour lui faire mal, ou <b>protéger</b> un coéquipier en garde du corps. Vos elfes noirs assassins peuvent choisir leur victime. Les ordres restent valables tant que la cible est là.</p>'+(ombres&&Object.keys(chasse).length?'<p class="note contrat-ombres" style="margin:0 0 8px">Vous jouez <b>les Ombres</b> : vos cogneurs et vos elfes noirs chassent la victime du contrat, quel que soit leur ciblage. Pour viser quelqu\'un d\'autre, passez par un joueur qui n\'est ni cogneur ni elfe noir.</p>':'')+lignes+'</details></section>';
 }
+/* 01/01 (Juju : « mon Jojo a la supercapacité Boucher, je veux que ça apparaisse ») : la super capacité d'un joueur qui n'est pas une légende */
+const superCap=p=>p&&p.pvStage&&!p.leg&&POUVOIRS[p.pv]?pvVu(p.pv,p):null;
 function pucesC(p){
   const P=(cl,k,txt)=>'<span class="puce '+cl+'"'+aide(aidePuce(k,p))+'>'+txt+'</span>';let h='';
   if(p.blesse>0)h+=P('alerte','blesse','✚ '+(p.blesse>1?p.blesse+' matchs':'1 match'));
@@ -231,7 +233,8 @@ function pucesC(p){
   if(p.sj%3)h+=P('jaune','jaune','🟨 '+p.sj%3);
   if(p.pret)h+='<span class="puce alerte"'+aide('Prêté par '+p.pret.clubNom+' pour un seul match.')+'>Prêté</span>';if(p.veteran)h+=P('trait','veteran','Vétéran');if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');if(p.mercenaire)h+=p.mythe?'<span class="puce or">Mythique</span>':P('alerte','mercenaire','Mercenaire');
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
-  else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles));
+  {const v=superCap(p);if(v)h+='<span class="puce sup"'+aide('Super capacité. '+v.nom+' : '+v.desc)+'>⚡ '+esc(v.nom)+'</span>'}
+  if(!p.leg&&p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles));
   if(p.trait!=='aucun')h+=P('trait','trait',TRAITS[p.trait].nom);
   if((p.sp||0)>=25)h+='<span class="puce spe"'+aide(SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc)+'>'+SPECIALITES[p.race].nom+'</span>';
   if(p.gain&&p.gain.n)h+=P('gain','gain','+'+p.gain.n+' '+ENTR[p.gain.k].court);if(p.gain&&p.gain.max)h+=P('maxi','max',ENTR[p.gain.max.de].court+' au max');

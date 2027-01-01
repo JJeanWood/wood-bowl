@@ -302,7 +302,7 @@ function pucesMini(p){const Q=(cl,txt,t)=>'<span class="pm '+cl+'"'+aide(t)+'>'+
   if(D&&p.blesse>0)h+=Q('al','✚ '+pl(p.blesse,'match'),'Blessé : encore '+pl(p.blesse,'match')+' sans jouer');if(D&&p.suspendu>0)h+=Q('al','Suspendu '+pl(p.suspendu,'match'),'Suspendu : encore '+pl(p.suspendu,'match'));if(D&&p.conge>0)h+=Q('al','Absent '+pl(p.conge,'match'),(p.enStage?'En stage':'Absent')+' : encore '+pl(p.conge,'match'));
   if(D&&p.age)h+=Q('age',p.age+' ans',p.age>=30?'Vétéran : il déclinera bientôt':p.age<=21?'Jeune : il progresse encore':'Âge');
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p)),v=pvVu(L.pv,p);h+=Q('leg','✦ '+esc(v.nom),'Légende. '+v.nom+' : '+v.desc)}
-  else if(p.etoiles)h+=Q('et','★'.repeat(p.etoiles),'Étoiles de carrière');
+  else{const v=superCap(p);if(v)h+=Q('sup','⚡ '+esc(v.nom),'Super capacité. '+v.nom+' : '+v.desc);if(p.etoiles)h+=Q('et','★'.repeat(p.etoiles),'Étoiles de carrière')}
   if(TR&&p.trait&&p.trait!=='aucun'&&TRAITS[p.trait])h+=Q('tr',esc(TRAITS[p.trait].nom),TRAITS[p.trait].nom+' : '+(TRAITS[p.trait].desc||''));
   if(TR&&(p.sp||0)>=25&&SPECIALITES[p.race])h+=Q('sp',(ICO_SPE[p.race]||'◆')+' '+esc(SPECIALITES[p.race].nom),SPECIALITES[p.race].nom+' niveau '+NIV_SPE(p.sp)+' : '+SPECIALITES[p.race].desc);
   if(TR&&p.don&&DONS[p.don])h+=Q('don','✚ '+esc(DONS[p.don].nom),DONS[p.don].nom+' : '+DONS[p.don].desc);
