@@ -3918,6 +3918,8 @@ html.fx-off .tr-terrain .tr-g .tr-rond{animation:none!important}
 .compo-liste.trois .rj,.compo-liste.trois .rj-tete,.fantome-ligne.trois{grid-template-columns:32px 40px minmax(0,1fr) 40px 38px 32px 30px}
 @container compo (min-width:470px){.compo-liste.trois .rj{grid-template-columns:32px 44px minmax(90px,1fr) 88px 46px 46px 40px 32px}}
 .compo-liste:not(.trois) .rj{grid-template-columns:28px 40px minmax(0,1fr) repeat(6,28px) 30px}
+/* 01/01 (Juju, capture) : notes détaillées sur écran large, la colonne du poste écrit en entier manquait : il passait sur la note */
+@container compo (min-width:470px){.compo-liste:not(.trois) .rj{grid-template-columns:28px 44px minmax(76px,1fr) 70px repeat(6,31px) 30px}}
 .poignee{position:relative;height:44px;font-size:21px;touch-action:none!important}
 .poignee::after{content:'';position:absolute;inset:0 -6px 0 -11px;touch-action:none}
 .poignee.vide::after{display:none}

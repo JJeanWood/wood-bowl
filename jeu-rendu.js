@@ -602,7 +602,7 @@ function guideGeste(a,v,z){const g=S.guide;guideAJour();
 const LEC_NAV=o=>({cible:'.nav5 [data-o="'+o+'"]'}),lecSurEff=()=>estEffectif();
 const LECONS=[
   {k:'fatigue',titre:'La fatigue',si:moi=>!journeeBlanche(S,moi)&&!!lecFatigue(moi),dep:moi=>onzeDe(moi).tit.map(p=>p.id).sort().join(),fait:(moi,d)=>onzeDe(moi).tit.map(p=>p.id).sort().join()!==d,
-    pas:moi=>{if(!lecMatch())return LEC_NAV('match');const x=lecFatigue(moi);if(!x)return null;
+    pas:moi=>{if(!lecMatch())return Object.assign(LEC_NAV('match'),{t:'Un de vos joueurs fatigue. Touchez « Match ».'});const x=lecFatigue(moi);if(!x)return null;
       return mcSel?{cible:mcSel.z==='banc'?'.tr-moi[data-id="'+x[0].id+'"]':'.tr-b[data-id="'+x[1].id+'"]',t:mcSel.z==='banc'?'Touchez maintenant le joueur fatigué : ils échangent leur place.':'Touchez '+lecNom(x[1])+', bien frais sur le banc : ils échangent leur place.'}
         :{cible:'.tr-moi[data-id="'+x[0].id+'"]',t:'Ce chiffre, c\'est sa <b>forme</b> : '+lecNom(x[0])+' fatigue. Touchez son portrait.'}},
     bravo:'Bien vu ! Un joueur reposé joue mieux et se blesse moins. Faites tourner votre équipe.'},
@@ -674,7 +674,9 @@ function guidePlacer(){const g=guideActif();if(!g)return;const h=document.queryS
   const r=c.r,hh=Math.min(r.height+10,innerHeight*.7);Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:hh+'px'});
   /* la bulle se met du côté où il reste le plus de place (dans la fenêtre du plan : tout en haut, la croix reste libre) */
   const H=bx.offsetHeight,bas=r.top>innerHeight-(r.top-5+hh);bx.style.bottom='';
-  bx.style.top=(g.haut?8:bas?Math.max(8,r.top-H-14):Math.max(8,Math.min(innerHeight-H-(hh<r.height?140:8),r.top-5+hh+14)))+'px'} /* cible plus haute que l'écran (la page de la gazette) : la bulle reste en bas, au-dessus des flèches du journal */
+  /* 01/01 (Juju, capture) : la bulle montrait un onglet du bas en cachant à moitié le bouton rouge : elle passe au-dessus de lui */
+  let haut=r.top-H-14;if(bas&&c.el.closest&&c.el.closest('.nav5')){const bj=document.querySelector('.barre-jouer'),q=bj&&bj.getBoundingClientRect();if(q&&q.height>0&&q.top<haut+H&&q.bottom>haut)haut=q.top-H-10}
+  bx.style.top=(g.haut?8:bas?Math.max(8,haut):Math.max(8,Math.min(innerHeight-H-(hh<r.height?140:8),r.top-5+hh+14)))+'px'} /* cible plus haute que l'écran (la page de la gazette) : la bulle reste en bas, au-dessus des flèches du journal */
 /* 23/12 (Juju) : les cadres dorés (visite guidée et premier match guidé) SUIVENT leur cible quand l'écran défile ou change de taille.
    Rien n'est bloqué : une fois le didacticiel fini, l'écouteur ne fait plus rien (aucun cadre à l'écran). */
 (function(){let att=false;const suivre=()=>{if(att)return;att=true;requestAnimationFrame(()=>{att=false;try{if(typeof tuto!=='undefined'&&tuto>=0&&document.querySelector('.tuto-bulle'))tutoPlacer(true);if(document.querySelector('.guide1'))guidePlacer()}catch(e){}})};
