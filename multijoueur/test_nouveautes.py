@@ -16,7 +16,7 @@ async def main():
         # 1) une partie neuve : un match à la fois, en jouant toujours le Jeu au sol
         r=await pg.evaluate("""()=>{localStorage.setItem('wb-tuto','fini');R=graine(7);S=nouvellePartie('Test','humain');courant(S);S.decouverte=false;choisirTitulaires(S.teams[0]);
           const out=[];vue='vestiaire';sous.vestiaire='match';rendre();
-          for(let i=0;i<9;i++){const o=nvxEtat();out.push({n:o.vu,ouv:Object.assign({},o.ouv),cr:courrierItems().filter(x=>/^nvx:/.test(x.k)).map(x=>x.k).join(',')});
+          for(let i=0;i<9;i++){const o=nvxEtat();out.push({n:o.vu,ouv:Object.assign({},o.ouv),cr:courrierTout().filter(x=>/^nvx:/.test(x.k)).map(x=>x.k).join(',')});
             S.choix.tactique='sol';jouerJournee(S);S.evt=null;rendre()}
           return out}""")
         for x in r: print('match',x['n'],'ouvertes :',','.join(k for k,v in sorted(x['ouv'].items(),key=lambda kv:kv[1])),'| courrier :',x['cr'])
@@ -34,7 +34,7 @@ async def main():
         # 3) déjà utilisé : un joueur en réserve, un capitaine choisi, une évolution choisie → visibles d'emblée
         d=await pg.evaluate("""()=>{R=graine(9);S=nouvellePartie('Test3','nain');courant(S);S.decouverte=false;const T=S.teams[0];choisirTitulaires(T);S.nvx=null;
           T.brasChoisi=true;stratDe(T).spe={mur:['murFer']};const q=T.joueurs.find(p=>!p.titulaire);if(q)q.reserve=true;vue='vestiaire';sous.vestiaire='match';rendre();
-          return ['reserve','capitaine','maitrise'].map(nvxOuvert).concat([nvxOuvert('vente'),courrierItems().some(x=>x.k==='nvx:deja')])}""")
+          return ['reserve','capitaine','maitrise'].map(nvxOuvert).concat([nvxOuvert('vente'),courrierTout().some(x=>x.k==='nvx:deja')])}""")
         print('déjà utilisé :',d)
         if d!=[True,True,True,False,True]: ko.append('deja-acquis')
         # 4) « Tout montrer d'un coup »

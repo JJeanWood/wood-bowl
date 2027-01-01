@@ -8,3 +8,7 @@ verify_jwt = false
 
 [functions.ligue]
 verify_jwt = false
+
+# « chances » (01/01/2027) : calcul pur, appelée par le serveur lui-même, qui montre sa clé secrète.
+[functions.chances]
+verify_jwt = false

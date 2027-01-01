@@ -29,6 +29,13 @@ run programme node multijoueur/test_programme.js # 25/12 : le programme de la se
 run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
 run gamins node multijoueur/test_gamins.js # 31/12 : gamins de la taverne, blessés à la reprise
+run prets node multijoueur/test_prets.js # 01/01 : prêts entre amis, paiement en plusieurs fois, règle de vente
+run banc_places node multijoueur/test_banc_places.js
+run vraies_chances node multijoueur/test_vraies_chances.js # 01/01 : la barre de la gazette = le match rejoué
+run prets_ecran python3 multijoueur/test_prets_ecran.py
+run eclat python3 multijoueur/test_eclat.py
+run courrier_court python3 multijoueur/test_courrier_court.py
+run lecons python3 multijoueur/test_lecons.py # 01/01 : la première saison en suivant les cadres de Barnabus
 run stage_offert node multijoueur/test_stage_offert.js # 31/12 : un stage offert à tous, dix salaires au plus
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
@@ -36,6 +43,7 @@ run terrain_ecran python3 multijoueur/test_terrain_ecran.py # 25/12 : l'onglet M
 run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entraînement en ateliers, un jeton par joueur (solo 10 et 14 joueurs, programme hérité, ligue, ancien écran)
 run fleches_ecran python3 multijoueur/test_fleches_ecran.py # 25/12 : les flèches du terrain (viser, marquer, protéger, assassiner : toucher-toucher, glisser, doigt simulé, ligue)
 run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier match guidé et la visite guidée sur le terrain et les ateliers
+run hommes_ecran python3 multijoueur/test_hommes_ecran.py # 01/01 : « Repose sur la force de vos cogneurs » sous le plan, détail au doigt
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
 run prestige node multijoueur/test_prestige.js # 28/12 : le prestige
 run match_anime python3 multijoueur/test_match_anime.py # 28/12 : le nuage de bagarre et la musique du match

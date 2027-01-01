@@ -1,0 +1,9 @@
+// effet : chaque club, son plan le mieux servi contre le plus mal servi, face à l'Équilibré ; et Bélier fort/faible
+const fs=require('fs');const dir=process.argv[2],N=+process.argv[3];const src=['moteur.js','legendes.js','carriere.js','gazette.js','gazette2.js','ligue.js'].map(f=>fs.readFileSync(dir+'/'+f,'utf8').replace(/^'use strict';\s*/,'')).join('\n');
+const E=new Function(src+'\nreturn{ev:s=>eval(s),setR:f=>{R=f},setExpl:v=>{EXPL_OFF=v}}')(),ev=E.ev;const log=console.log;console.log=console.warn=()=>{};E.setExpl(true);
+const S0=JSON.parse(fs.readFileSync('/tmp/ligue0101.json')).etat;ev('migrer')(S0);ev('courant')(S0);S0.teams.forEach(t=>{ev('choisirTitulaires')(t);t.joueurs.forEach(p=>p.forme=90)});const JS=JSON.stringify(S0);
+const base=t=>({consigne:'normal',pot:false,marque:null,marqueur:null,plan:1,tactique:t,mt:null,pression:false,ordres:{},contrats:[],gadgets:[],charge:null,bonus:null});
+function run(mod,t){let p=0,m=0,seed=1;for(let a=0;a<8;a++)for(let b=0;b<8;b++)if(a!==b)for(let k=0;k<N;k++){const S=JSON.parse(JS);ev('courant')(S);E.setR(ev('graine')(seed++));const A=S.teams[a],B=S.teams[b];mod&&mod(A);const d=k%2;const r=d?ev('simMatch')(S,A,B,[base(t),base('equilibre')]):ev('simMatch')(S,B,A,[base('equilibre'),base(t)]);const s=d?r.score:[r.score[1],r.score[0]];p+=s[0]>s[1]?1:s[0]===s[1]?.5:0;m++}return 100*p/m}
+// même note au poste, qualité demandée différente : les cogneurs troquent force contre vitesse
+const W=ev('POIDS_POSTE');const troc=(po,q,o,x)=>A=>A.joueurs.forEach(p=>{if(po.includes(p.poste)){const w=W[p.poste];p[q]+=x;p[o]-=x*w[q]/w[o]}});
+for(const [t,po,q,o] of [['sol',['Cogneur','Pilier'],'f','v'],['mur',['Cogneur','Pilier'],'f','v'],['pressing',['Cogneur'],'f','v'],['contre',['Coureur'],'v','t'],['aerien',['Passeur'],'t','v']]){const h=run(troc(po,q,o,8),t),l=run(troc(po,q,o,-8),t);log(t,'qualité +8 :',h.toFixed(1),' −8 :',l.toFixed(1),' écart',(h-l).toFixed(1))}

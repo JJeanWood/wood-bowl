@@ -1,0 +1,60 @@
+# 01/01 (Juju) : proposer un prêt à un ami, payé en plusieurs fois, à l'écran ; l'ami accepte ; chacun voit le prêt en cours et ce qui reste dû.
+# python3 multijoueur/test_prets_ecran.py [dossier de captures]
+import asyncio, sys, os, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stab_commun import *
+from playwright.async_api import async_playwright
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_echange_ecran.py'), encoding='utf8').read()
+exec(src[src.index('ko = []'):src.index('async def scenario')])
+CAP = sys.argv[1] if len(sys.argv) > 1 else None
+async def photo(pg, n, sel=None):
+    if CAP:
+        os.makedirs(CAP, exist_ok=True)
+        if sel: await pg.locator(sel).first.scroll_into_view_if_needed()
+        await pg.screenshot(path=os.path.join(CAP, n + '.png'))
+async def main():
+    httpd, port = serveur()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg, erreurs = await ouvrir_page(b, port, ligue=True)
+        await entrer_ligue(pg, 2)
+        await pg.evaluate("(async()=>{const x=await __db.etat(LG.L.id);x.etat.teams.forEach(T=>T.or=200);await __db.sauverEtat(LG.L.id,x.etat,x.rev);await __Jeu.publier(__db,LG.L.id,x.etat);LG.signature='';await ligueRecharger(true)})()")
+        await ouvrir_comme(pg, 'u0')
+        await pg.locator('[data-l="echType"][data-v="4"]').click(); await pg.wait_for_timeout(250)
+        verifier(await pg.locator('[data-sel="ech:pret"]').count() == 1, 'le bouton « Prêt » ouvre le choix de la durée')
+        await pg.locator('[data-l="echDonne"]').first.click(); await pg.wait_for_timeout(250)
+        await pg.locator('[data-l="echRecoit"]').first.click(); await pg.wait_for_timeout(250)  # les clubs de la ligue de test n'ont que 6 joueurs : prêt contre prêt, plus des po
+        await pg.locator('[data-sel="ech:sens"]').select_option('-1'); await pg.wait_for_timeout(250)
+        await pg.locator('[data-ech="po"]').fill('60'); await pg.locator('[data-ech="po"]').blur(); await pg.wait_for_timeout(250)
+        await pg.locator('[data-sel="ech:fois"]').select_option('3'); await pg.wait_for_timeout(250)
+        f = await pg.evaluate("JSON.parse(JSON.stringify(LG.ech))")
+        verifier(f['po'] == -60 and f['fois'] == 3 and f['pret'] == 4, 'lui paie 60 po en 3 fois, prêt de 4 journées (%s)' % f)
+        verifier('20 po tout de suite' in await pg.locator('.lg-prop').inner_text(), 'le premier versement est annoncé : 20 po')
+        verifier(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), 'rien ne dépasse en largeur')
+        await photo(pg, '1_proposer', '[data-l="echEnvoyer"]')
+        await pg.locator('[data-l="echEnvoyer"]').click(); await pg.wait_for_timeout(1000)
+        m = await pg.evaluate("message?message.texte:''"); verifier('envoyée' in m, 'la proposition part (%s)' % m)
+        await pg.evaluate("message=null;rendre()")
+        ub = await pg.evaluate("(v)=>__B.clubs.find(c=>c.ligue_id===LG.L.id&&c.club_index===v).user_id", f['vers'])
+        await ouvrir_comme(pg, ub)
+        t = await pg.locator('.lg-club, .lg').first.inner_text()
+        verifier('prêt pour 4 journées' in t and 'en 3 fois' in t, 'l\'ami lit « prêt pour 4 journées » et « en 3 fois »')
+        await photo(pg, '2_recu', '[data-l="echRep"]')
+        await pg.locator('[data-l="echRep"][data-v="oui"]').click(); await pg.wait_for_timeout(300)
+        d = await pg.locator('[role="alertdialog"]').inner_text()
+        verifier('Accepter le prêt' in d and 'récupère' in d, 'la confirmation explique le prêt'); await photo(pg, '3_confirmer')
+        await pg.locator('[role="alertdialog"] [data-act="oui"]').click(); await pg.wait_for_timeout(1200)
+        verifier('Prêt conclu' in await pg.evaluate("message?message.titre+' '+message.texte:''"), 'message « Prêt conclu »')
+        await pg.evaluate("message=null;rendre()"); await pg.wait_for_timeout(300)
+        t = await pg.locator('.lg-prets').inner_text()
+        verifier('prêté par' in t and 'encore 4 journées' in t and '40 po' in t, 'chez l\'emprunteur : prêt en cours et 40 po à verser'); await photo(pg, '4_en_cours', '.lg-prets')
+        await pg.evaluate("(id)=>{fiche=id;rendre()}", f['donne'][0]); await pg.wait_for_timeout(400)
+        fi = await pg.evaluate("document.body.innerText")
+        verifier(re.search(r'Prêtée? par .*, encore 4 journées', fi) and 'ni vente, ni renvoi' in fi, 'sa fiche dit « Prêté par …, encore 4 journées », sans vente ni renvoi'); await photo(pg, '5_fiche')
+        await pg.evaluate("fiche=null;rendre()")
+        await ouvrir_comme(pg, 'u0'); t = await pg.locator('.lg-prets').inner_text()
+        verifier('prêté à' in t and 'vous doit encore 40 po' in t, 'chez le prêteur : « vous doit encore 40 po »')
+        u3 = await pg.evaluate("(v)=>__B.clubs.find(c=>c.ligue_id===LG.L.id&&c.club_index!==v&&c.user_id&&c.user_id!=='u0').user_id", f['vers'])
+        await ouvrir_comme(pg, u3); verifier(await pg.locator('.lg-prets').count() == 0, 'un troisième ami n\'en voit rien sur son écran')
+        verifier(not erreurs, 'aucune erreur dans la page %s' % erreurs[:2]); await b.close()
+    print('ÉCHEC : %d problème(s)' % len(ko) if ko else 'Tout est bon : un prêt se propose, se paie en plusieurs fois et se suit à l\'écran.'); sys.exit(1 if ko else 0)
+asyncio.run(main())

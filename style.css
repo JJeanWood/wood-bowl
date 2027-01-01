@@ -1991,8 +1991,16 @@ html.theme-carte .bonus-ico,html.theme-programme .bonus-ico,html.theme-royaume .
 .direct-compte{text-align:center;font-size:18px;margin:18px 0}.direct-compte b{display:block;font-family:var(--titre);font-size:64px;color:var(--or,#e9b949);line-height:1.1;animation:pulseC 1s ease-out infinite}
 @keyframes pulseC{0%{transform:scale(1.25);opacity:.4}40%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.direct-compte b{animation:none}}
-.rj-img.brille{position:relative;overflow:hidden;box-shadow:0 0 0 2px #f2d36b}.rj-img.brille::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 62%);background-size:250% 100%;animation:reflet 3.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.rj-img.brille::after{animation:none}}
+.rj-img.brille{box-shadow:0 0 0 2px #f2d36b,0 0 10px rgba(242,211,107,.55)}
+.eclat{position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1}
+.eclat::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(255,222,120,.5) 100%),linear-gradient(115deg,transparent 38%,rgba(255,246,205,.25) 44%,rgba(255,255,255,.85) 50%,rgba(255,226,130,.35) 56%,transparent 62%) 130% 0/300% 100% no-repeat;animation:eclat-passe 4.2s ease-in-out infinite}
+.eclat i{position:absolute;width:19px;height:19px;margin:-9.5px;background:#fff6cf;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 2px #ffd65a);transform:scale(0);animation:eclat-pique 4.2s ease-in-out infinite}
+.eclat i:nth-child(1){left:86%;top:16%;animation-delay:1.5s}.eclat i:nth-child(2){left:10%;top:70%;width:15px;height:15px;margin:-7.5px;animation-delay:2.4s}.eclat i:nth-child(3){left:72%;top:92%;width:12px;height:12px;margin:-6px;animation-delay:3.1s}
+@keyframes eclat-passe{0%{background-position:0 0,130% 0}45%,100%{background-position:0 0,-30% 0}}
+@keyframes eclat-pique{0%,30%,100%{transform:scale(0) rotate(0)}12%{transform:scale(1.15) rotate(40deg)}20%{transform:scale(.7) rotate(60deg)}}
+@media (prefers-reduced-motion:reduce){.eclat::before,.eclat i{animation:none}.eclat::before{background-position:0 0,130% 0}.eclat i{transform:scale(1)}}
+.lignes .at-j.at-j.el-p{position:relative}
+html.fx-off .eclat::before,html.fx-off .eclat i{animation:none!important}html.fx-off .eclat i{transform:scale(1)}
 /* LABO : la révélation d'une signature */
 .decouv-voile{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--sc) 30%,#000) 0,#000d 55%,#000f 100%)}
 .decouverte{position:relative;overflow:visible}
@@ -4235,3 +4243,26 @@ table.classement td{padding-top:3px;padding-bottom:3px}.classement td:nth-child(
 .panneau.souv>*{margin-top:0;margin-bottom:0}.panneau.souv details{padding:0;margin:0;border-top:1px solid var(--trait)}.panneau.souv details>summary{min-height:44px;display:flex;align-items:center;padding:0;margin:0}
 .panneau.souv .ligne-boutons{margin-bottom:6px}
 .stade-c .st-r{padding:4px 0}
+
+/* 01/01 : les hommes du plan (« Repose sur la force de vos cogneurs : solide ») */
+.orb-hommes{margin:4px 4px 2px;text-align:center;font-size:14px;line-height:1.35;color:var(--creme-sourde)}
+.hommes{position:relative;cursor:help}.hommes b{color:var(--or,#f2b81c)}.hommes.h0 b{color:#f09595}.hommes.h2 b,.hommes.h3 b{color:#9fe09f}
+.hommes i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:12px;opacity:.7}
+.hommes::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+
+/* 01/01 : prêts entre amis */
+.ech-type.ech-type{position:static;margin:10px 0 6px;padding:0;background:none;border:0;box-shadow:none}.lg-prop>.lab,.lg-prop .lab{margin-top:10px;display:block}.ech-type button:disabled{opacity:.45}.ech-po{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ech-po .lg-mini{flex:1 1 105px;min-width:0}
+.lg-prets p{font-size:15px}
+
+/* 01/01 (Juju : « la petite flamme apparaît cachée ») : sous le nom, UNE ligne : les derniers matchs, puis la flamme, la médaille et les pièces. Rien ne se chevauche. */
+.cl-c{display:flex;align-items:center;gap:8px}.cl-x{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+table.classement .cl-x .lien.lien.lien{padding:0 0 10px;align-items:flex-end;min-height:44px;margin:-4px 0 -10px}
+.classement .cl-b{position:relative;pointer-events:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:20px}
+.classement .cl-b span.forme.forme{margin:0;display:flex}
+.classement .cl-b .medaille{all:unset;display:inline-flex;align-items:center}
+.classement .cl-b .flamme,.classement .cl-b .rel-past{margin:0;display:inline-flex;align-items:center;gap:1px;line-height:18px}
+/* 01/01 (Juju) : la super capacité, vert vif (la couleur de sa phrase sur la fiche), comme le doré des légendes */
+.pm.sup,.puce.sup{background:linear-gradient(90deg,#0f6b3c,#22a862);border:1px solid #6df0a8;color:#f2fff6;font-weight:700}
+
+/* 01/01 : les leçons de Barnabus */
+.guide1 .lec-n{display:block;font:700 12px/1.2 var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:var(--or);margin-bottom:3px}

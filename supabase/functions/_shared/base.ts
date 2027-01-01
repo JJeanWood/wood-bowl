@@ -11,6 +11,9 @@ export const cors: Record<string, string> = {
 export const json = (corps: unknown, statut = 200) =>
   new Response(JSON.stringify(corps), { status: statut, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+// La clé secrète du serveur : elle prouve à la fonction « chances » que c'est bien le serveur de ligue qui l'appelle.
+export const cleServeur = () => Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+
 // Client « serveur » : il passe outre les règles de lecture, donc il ne sort jamais d'ici.
 export function admin(): any {
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -30,6 +33,13 @@ export function base(sb: any) {
     async ligueParCode(code: string) { return ok(await sb.from('ligues').select(LIGUE).eq('code', code).maybeSingle()); },
     async liguesDues(iso: string) { return ok(await sb.from('ligues').select('id').lte('echeance', iso).in('phase', ['draft', 'saison', 'inter'])) || []; },
     async creerLigue(row: any) { const r = await sb.from('ligues').insert(row).select(LIGUE).maybeSingle(); if (doublon(r)) return null; return ok(r); },
+    /* 01/01/2027 : les vraies chances d'un match, calculées par la fonction « chances » (voir prevoirChances dans serveur.js) */
+    async chances(q: any) {
+      const r = await fetch(Deno.env.get('SUPABASE_URL')! + '/functions/v1/chances', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-wb-cle': cleServeur() }, body: JSON.stringify(q), signal: AbortSignal.timeout(8000),
+      });
+      return r.ok ? await r.json() : null;
+    },
     async majLigue(id: string, ch: any) { ok(await sb.from('ligues').update(ch).eq('id', id)); },
 
     async clubs(id: string) { return ok(await sb.from('clubs_ligue').select(CLUB).eq('ligue_id', id).order('club_index')) || []; },

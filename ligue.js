@@ -541,15 +541,15 @@ function appliquerAction(S,T,a){
     case'echRepond':{const r=repondreEchangeAmi(S,T,String(a.id||''),a.annule?null:!!a.oui);return r.erreur?ko(r.erreur):ok(r.msg)}
     case'specialiser':{const r=specialiser(S,T,String(a.c||''),Math.floor(Number(a.t)),String(a.id||''));return r.erreur?ko(r.erreur):ok(r.msg)} /* 21/12 : le style d'une couleur (gratuit au palier, stage tactique payant pour en changer) */
     case'cohesion':{const r=stageCohesion(S,Array.isArray(a.ids)?a.ids.map(Number):[],T);return r.erreur?ko(r.erreur):ok(r.msg)} /* 18/12 : stage de cohésion */
-    case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
+    case'renvoyer':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||p.pret)return ko('Joueur introuvable.');if(p.loc)return ko(p.nom+' est prêté par '+p.loc.nom+' : il rentrera chez lui à la fin du prêt.');if(T.joueurs.length<=MIN_EFFECTIF)return ko('Il vous faut au moins '+MIN_EFFECTIF+' joueurs.');
       const po=indemnite(p);T.or+=po;T.joueurs=T.joueurs.filter(x=>x!==p);T.liste=(T.liste||[]).filter(i=>i!==p.id);return ok(p.nom+' quitte le club (+'+po+' po).')}
     case'pret':{const e=emprunterJoueur(S,a.id,T);return e?ko(e):ok()}
     case'emprunt':{if(!pretPossible(S,T))return ko(normPret(T)?'Vous remboursez déjà un prêt.':'Un seul prêt par saison.');return emprunter(S,T)?ok():ko('Le banquier refuse.')}
     case'depart':{const p=T.joueurs.find(x=>x.id===a.id);if(!p||!p.depart)return ko('Ce joueur ne demande plus à partir.');if(!['promettre','vendre','filer'].includes(a.v))return ko('Décision inconnue.');const m=decisionDepart(S,p,a.v,T);if(!m||p.depart)return ko(m||'Décision impossible.');return ok(m)}
-    case'renommer':{const p=T.joueurs.find(x=>x.id===a.id);const n=String(a.nom||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,28);if(!p||!n||p.pret)return ko('Nom invalide.');if(S._sexe){delete S._sexe[p.nom];S._sexe[n]=p.sexe||'m'}p.nom=n;return ok()}
+    case'renommer':{const p=T.joueurs.find(x=>x.id===a.id);const n=String(a.nom||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,28);if(!p||!n||p.pret||p.loc)return ko('Nom invalide.');if(S._sexe){delete S._sexe[p.nom];S._sexe[n]=p.sexe||'m'}p.nom=n;return ok()}
     case'funerailles':{const d=(g.deuils||[])[a.i];if(!d||d.fun)return ko('Hommage déjà rendu.');if(T.or<10)return ko('Il vous faut 10 po.');T.or-=10;T.pop=clamp(T.pop+3,5,100);d.vu=true;d.fun=true;return ok()}
     case'arrivee':{if(S.phase!=='inter'||!g.inter)return ko('Ce n\'est pas l\'intersaison.');const m=reponseArrivee(S,a.i,!!a.oui,T);return ok(m)}
-    case'lister':{if(S.phase!=='inter'||!g.inter)return ko('Ce n\'est pas l\'intersaison.');if(!T.joueurs.some(p=>p.id===a.id))return ko('Joueur introuvable.');if(tropRecent(T.joueurs.find(p=>p.id===a.id)))return ko(gratuitDe(T.joueurs.find(p=>p.id===a.id))?'Venu gratuitement : pas de transfert avant son premier match joué pour le club.':'Il vient d\'arriver : pas de transfert avant '+MATCHS_AVANT_REVENTE+' matchs au club.');
+    case'lister':{if(S.phase!=='inter'||!g.inter)return ko('Ce n\'est pas l\'intersaison.');if(!T.joueurs.some(p=>p.id===a.id))return ko('Joueur introuvable.');if(tropRecent(T.joueurs.find(p=>p.id===a.id)))return ko(gratuitDe(T.joueurs.find(p=>p.id===a.id))?'Il vient d\'arriver : pas de transfert avant le prochain match du club.':'Il vient d\'arriver : pas de transfert avant '+MATCHS_AVANT_REVENTE+' matchs au club.');
       const i=T.liste.indexOf(a.id);if(i>=0)T.liste.splice(i,1);else T.liste.push(a.id);g.inter.recues=g.inter.recues.filter(o=>o.veut!==a.id);return ok()}
     case'offres':{if(S.phase!=='inter'||!g.inter)return ko('Ce n\'est pas l\'intersaison.');offresRecues(S,T);return ok()}
     case'offre':{if(S.phase!=='inter'||!g.inter)return ko('Ce n\'est pas l\'intersaison.');const e=accepterOffre(S,a.i,T);return e?ko(e):ok()}
@@ -568,24 +568,30 @@ function appliquerAction(S,T,a){
 function appliquerEchange(S,e,essai){
   const A=S.teams[e.de],B=S.teams[e.vers];
   if(!A||!B||A===B||!estH(A)||!estH(B))return'Échange impossible entre ces clubs.';
-  const liste=(T,x)=>{const ids=(x&&Array.isArray(x.joueurs)?x.joueurs:[]);const L=T.joueurs.filter(p=>ids.includes(p.id)&&!p.pret&&!p.mercenaire);return L.length===new Set(ids).size?L:null};
+  const liste=(T,x)=>{const ids=(x&&Array.isArray(x.joueurs)?x.joueurs:[]);const L=T.joueurs.filter(p=>ids.includes(p.id)&&!p.pret&&!p.mercenaire&&!p.mort);return L.length===new Set(ids).size?L:null};
   const dA=liste(A,e.donne),dB=liste(B,e.recoit);
   if(!dA||!dB)return'Un des joueurs n\'est plus dans son club.';
   const poA=Math.max(0,Math.floor(Number(e.donne&&e.donne.po)||0)),poB=Math.max(0,Math.floor(Number(e.recoit&&e.recoit.po)||0));
   if(!dA.length&&!dB.length)return'Il faut au moins un joueur dans l\'échange.';
-  if(poA>Math.max(0,A.or)||poB>Math.max(0,B.or))return'La caisse ne suffit pas.';
-  const nA=effPlaces(A)-places(dA,placeBanc)+places(dB,placeBanc),nB=effPlaces(B)-places(dB,placeBanc)+places(dA,placeBanc);
+  const pret=e.pret?Math.floor(Number(e.pret)):0,fois=clamp(Math.floor(Number(e.fois)||1),1,PRET_K.fois);
+  if(dA.concat(dB).some(p=>p.loc))return'Un joueur prêté n\'appartient pas au club qui l\'emploie : il ne peut ni être échangé, ni être prêté à nouveau.';
+  /* 01/01 (Juju) : en plusieurs fois, seul le premier versement doit être en caisse */
+  if(Math.ceil(poA/fois)>Math.max(0,A.or)||Math.ceil(poB/fois)>Math.max(0,B.or))return fois>1?'La caisse ne suffit pas pour le premier versement.':'La caisse ne suffit pas. Un paiement en plusieurs fois est possible.';
+  if(pret){const x=preterRefus(S,A,B,dA,dB,pret);if(x)return x}
+  const nA=pret?placesPret(A,dA,dB):effPlaces(A)-places(dA,placeBanc)+places(dB,placeBanc),nB=pret?placesPret(B,dB,dA):effPlaces(B)-places(dB,placeBanc)+places(dA,placeBanc);
   if(nA>MAX_EFFECTIF+EPS_PL||nB>MAX_EFFECTIF+EPS_PL)return'Un effectif dépasserait '+MAX_EFFECTIF+' places.';
-  if(nA<MIN_EFFECTIF||nB<MIN_EFFECTIF)return'Un effectif tomberait sous '+MIN_EFFECTIF+' joueurs.';
+  if(nA<MIN_EFFECTIF||nB<MIN_EFFECTIF||(pret&&(vivants(A)-dA.length+dB.length<MIN_EFFECTIF||vivants(B)-dB.length+dA.length<MIN_EFFECTIF)))return'Un effectif tomberait sous '+MIN_EFFECTIF+' joueurs.';
   if(dA.concat(dB).some(p=>p.ami||p.krom||p.temp))return'Les légendes des copains (et les joueurs de passage) ne s\'échangent pas.';
   if(essai)return null; /* 18/12 : simple vérification (proposition d'échange) */
   courant(S);
   A.joueurs=A.joueurs.filter(p=>!dA.includes(p)).concat(dB);B.joueurs=B.joueurs.filter(p=>!dB.includes(p)).concat(dA);
-  dA.concat(dB).forEach(p=>{delete p.enVente;delete p.offreV; /* 26/12 : son nouveau club ne l'a pas mis en vente */ p.titulaire=false;delete p.auBanc;p.entr='repos';p.sal=salaire(p)});
-  A.or+=poB-poA;B.or+=poA-poB;
+  dA.concat(dB).forEach(p=>{delete p.enVente;delete p.offreV; /* 26/12 : son nouveau club ne l'a pas mis en vente */ p.titulaire=false;delete p.auBanc;delete p.reserve;delete p.depart;delete p.impat;delete p.tj;p.entr='repos';if(!pret)p.sal=salaire(p)});
+  if(pret){dA.forEach(p=>noterPret(S,A,B,p,pret));dB.forEach(p=>noterPret(S,B,A,p,pret))}
+  else dA.concat(dB).forEach(p=>{p.arr=0;p.jc=0;p.cout=0}); /* 01/01 : arrivé par échange : un match avant de le revendre */
+  if(poA)payerEnFois(S,A,B,poA,fois,pret?'le prêt':'l\'échange');if(poB)payerEnFois(S,B,A,poB,fois,pret?'le prêt':'l\'échange');
   [A,B].forEach(T=>{T.liste=(T.liste||[]).filter(id=>T.joueurs.some(p=>p.id===id));const c=G(S,T).choix;if(c.ordres)c.ordres={};choisirTitulairesSiVide(T)});
   dB.forEach(p=>varierTetes(A,p));dA.forEach(p=>varierTetes(B,p));
-  (S.echanges||(S.echanges=[])).push({saison:S.saison,jour:S.jour,de:A.id,vers:B.id,donne:dA.map(p=>p.nom),recoit:dB.map(p=>p.nom),po:poA-poB});
+  (S.echanges||(S.echanges=[])).push({saison:S.saison,jour:S.jour,de:A.id,vers:B.id,donne:dA.map(p=>p.nom),recoit:dB.map(p=>p.nom),po:poA-poB,pret:pret||undefined});
   if(S.echanges.length>30)S.echanges.shift();
   rangerMouvements(S); /* 26/12 : son annonce quitte le marché */
   return null;
@@ -595,13 +601,48 @@ function appliquerEchange(S,e,essai){
    Un ami propose à un autre : ses joueurs (3 au plus), les joueurs de l'autre (3 au plus), et des po dans un sens ou dans l'autre (po > 0 : c'est lui qui paie).
    L'autre accepte ou refuse ; une proposition vit ECH_K.duree journées ; 3 propositions envoyées au plus. Mis en avant au grand mercato de mi-saison,
    mais possible toute la saison et à l'intersaison (c'est un jeu à somme nulle : pas de power creep). La ligue l'annonce dans ses nouvelles. */
+/* ---------- 01/01 (Juju) : LES PRÊTS ENTRE AMIS ----------
+   « prêter un joueur à une autre équipe contre soit un autre joueur, soit une somme d'argent… étaler le paiement en plusieurs fois ».
+   Même écran et même accord que l'échange : e.pret = nombre de journées (99 : jusqu'à la fin de la saison), e.fois = nombre de versements (1 à PRET_K.fois ; vaut aussi pour un échange).
+   Pendant le prêt (p.loc = {de, nom, reste}) l'emprunteur fait jouer le joueur, l'entraîne et paie son salaire ; il ne peut ni le vendre, ni le renvoyer, ni le prêter.
+   Le joueur garde sa place chez son club (T.dehors). Il rentre tout seul à la fin (S.prets, avancerPrets) ou avant l'intersaison (finirPrets), dans l'état où il est : blessé,
+   il rentre blessé ; mort, il est perdu. Les versements (S.dettesP, privés aux deux clubs) tombent à chaque journée ; une caisse vide paie ce qu'elle peut et le reste est repoussé ;
+   tout est soldé à la fin de la saison. */
+const PRET_K={durees:[2,4,6,99],fois:5};
+const vivants=T=>T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire).length;
+/* la place la plus haute que prendra l'effectif de T, pendant le prêt ou au retour de tout le monde */
+function placesPret(T,part,vient){const L=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.krom&&!part.includes(p)).concat(vient);
+  return Math.max(places(L,placeBanc),places(L.filter(p=>!p.loc&&!vient.includes(p)).concat(T.dehors||[],part),placeBanc))}
+function preterRefus(S,A,B,dA,dB,n){if(S.phase!=='saison'||S.fini)return'Les prêts se font pendant la saison : à l\'intersaison, chacun est chez soi.';
+  if(!PRET_K.durees.includes(n))return'Choisissez une durée de prêt.';
+  const x=dA.concat(dB).find(p=>p.enStage||p.conge>0);if(x)return x.nom+' est absent'+(x.sexe==='f'?'e':'')+' en ce moment : attendez son retour.';return null}
+function noterPret(S,A,B,p,n){p.loc={de:A.id,nom:A.court,reste:n};(A.dehors=A.dehors||[]).push({id:p.id,nom:p.nom,poste:p.poste,race:p.race,sp:p.sp||0,chez:B.court});
+  (S.prets=S.prets||[]).push({pid:p.id,nom:p.nom,de:A.id,vers:B.id,reste:n})}
+const noteClub=(S,T,t)=>{if(T&&estH(T)){const g=G(S,T);(g.lignesGaz=g.lignesGaz||[]).push(t)}};
+/* un joueur rentre chez lui */
+function rendrePret(S,x){const A=S.teams[x.de],B=S.teams[x.vers];if(A)A.dehors=(A.dehors||[]).filter(d=>d.id!==x.pid);
+  const p=B&&B.joueurs.find(q=>q.id===x.pid&&!q.mort);if(!p){noteClub(S,A,x.nom+' ne rentrera pas de son prêt chez '+(B?B.court:'?')+'. Le club perd un joueur ; '+(B?B.court:'l\'autre')+' a envoyé des fleurs.');return}
+  if(!A)return;B.joueurs=B.joueurs.filter(q=>q!==p);B.liste=(B.liste||[]).filter(i=>i!==p.id);delete p.loc;p.titulaire=false;delete p.auBanc;delete p.reserve;p.entr='repos';A.joueurs.push(p);varierTetes(A,p);
+  noteClub(S,A,p.nom+' est de retour de son prêt chez '+B.court+(p.blesse>0?', avec une blessure dans ses bagages':'')+'.');noteClub(S,B,'Le prêt de '+p.nom+' est fini : '+(p.sexe==='f'?'elle':'il')+' est reparti'+(p.sexe==='f'?'e':'')+' chez '+A.court+'.');
+  courant(S);[A,B].forEach(T=>{rangerReserve(T);choisirTitulairesSiVide(T)})}
+function verserDette(S,d,tout){const P=S.teams[d.par],A=S.teams[d.a];if(!P||!A){d.du=0;return}
+  const v=Math.min(d.du,tout?d.du:Math.ceil(d.du/Math.max(1,d.nb))),x=tout?v:Math.min(v,Math.max(0,P.or));P.or-=x;A.or+=x;d.du-=x;if(x>=v)d.nb=Math.max(1,d.nb-1);
+  if(x>0){noteClub(S,P,'Versement à '+A.court+' pour '+d.quoi+' : −'+x+' po'+(d.du?' (encore '+d.du+' po à payer)':', c\'est soldé')+'.');noteClub(S,A,'Versement de '+P.court+' pour '+d.quoi+' : +'+x+' po'+(d.du?' (encore '+d.du+' po à venir)':', c\'est soldé')+'.')}
+  else noteClub(S,A,P.court+' n\'avait pas de quoi payer cette semaine : le versement est repoussé.')}
+function payerEnFois(S,P,A,po,fois,quoi){const d={par:P.id,a:A.id,du:po,nb:fois,quoi},v=Math.ceil(po/fois);P.or-=v;A.or+=v;d.du-=v;d.nb=fois-1;if(d.du>0)(S.dettesP=S.dettesP||[]).push(d)}
+function avancerPrets(S){if(S.phase!=='saison')return;
+  (S.dettesP||[]).forEach(d=>verserDette(S,d));S.dettesP=(S.dettesP||[]).filter(d=>d.du>0);
+  (S.prets||[]).forEach(x=>{const B=S.teams[x.vers],p=B&&B.joueurs.find(q=>q.id===x.pid&&!q.mort);if(x.reste<99){x.reste--;if(p&&p.loc)p.loc.reste=x.reste}if(!p||x.reste<=0){rendrePret(S,x);x.fini=true}});
+  S.prets=(S.prets||[]).filter(x=>!x.fini)}
+function finirPrets(S){(S.prets||[]).forEach(x=>rendrePret(S,x));S.prets=[];(S.dettesP||[]).forEach(d=>verserDette(S,d,true));S.dettesP=[]}
 const ECH_K={max:3,duree:3,joueurs:3,po:500};
 function propEch(S){S.propEch=(S.propEch||[]).filter(e=>e.etat==='propose'&&e.s===S.saison&&(S.jour||0)-e.j<=ECH_K.duree&&S.teams[e.de]&&S.teams[e.vers]);return S.propEch}
-const echVersAppli=e=>({de:e.de,vers:e.vers,donne:{joueurs:e.donne,po:Math.max(0,e.po)},recoit:{joueurs:e.recoit,po:Math.max(0,-e.po)}});
+const echVersAppli=e=>({de:e.de,vers:e.vers,donne:{joueurs:e.donne,po:Math.max(0,e.po)},recoit:{joueurs:e.recoit,po:Math.max(0,-e.po)},pret:e.pret||0,fois:e.fois||1});
 function proposerEchangeAmi(S,T,a){if(S.phase!=='saison'&&S.phase!=='inter')return{erreur:'Pas d\'échange en ce moment.'};
   const vers=Math.floor(Number(a.vers));const B=S.teams[vers];if(!B||B===T||!estH(B))return{erreur:'Choisissez le club d\'un ami.'};
   const ids=x=>[...new Set((Array.isArray(x)?x:[]).map(Number).filter(Number.isInteger))].slice(0,ECH_K.joueurs);
   const e={id:'e'+(S.nextEch=(S.nextEch||0)+1),de:T.id,vers,donne:ids(a.donne),recoit:ids(a.recoit),po:clamp(Math.round(Number(a.po)||0),-ECH_K.po,ECH_K.po),s:S.saison,j:S.jour||0,etat:'propose'};
+  {const n=Math.floor(Number(a.pret)||0),k=clamp(Math.floor(Number(a.fois)||1),1,PRET_K.fois);if(n)e.pret=n;if(e.po&&k>1)e.fois=Math.min(k,Math.abs(e.po))}
   if(propEch(S).filter(x=>x.de===T.id).length>=ECH_K.max)return{erreur:'Vous avez déjà '+ECH_K.max+' propositions en attente : attendez les réponses ou annulez-en une.'};
   const err=appliquerEchange(S,echVersAppli(e),true);if(err)return{erreur:err};
   e.noms={donne:e.donne.map(id=>T.joueurs.find(p=>p.id===id).nom),recoit:e.recoit.map(id=>B.joueurs.find(p=>p.id===id).nom)};
@@ -613,7 +654,10 @@ function repondreEchangeAmi(S,T,id,oui){const e=propEch(S).find(x=>x.id===id);if
   const err=appliquerEchange(S,echVersAppli(e));if(err){e.etat='caduque';return{erreur:err}}
   e.etat='faite';const A=S.teams[e.de],B=S.teams[e.vers];
   const l=x=>x.length?x.join(' et '):'rien';
-  if(typeof ligueNews==='function')ligueNews(S,'ÉCHANGE ENTRE AMIS : '+A.court+' envoie '+l(e.noms.donne)+' chez '+B.court+', qui envoie '+l(e.noms.recoit)+(e.po>0?' (et '+A.court+' ajoute '+e.po+' po)':e.po<0?' (et '+B.court+' ajoute '+(-e.po)+' po)':'')+'. Poignée de main ferme, regards en coin.');
+  if(e.pret){const du=e.pret>=99?'jusqu\'à la fin de la saison':'pour '+e.pret+' journées';
+    if(typeof ligueNews==='function')ligueNews(S,'PRÊT ENTRE AMIS, '+du+' : '+[e.noms.donne.length?A.court+' prête '+l(e.noms.donne)+' à '+B.court:'',e.noms.recoit.length?B.court+' prête '+l(e.noms.recoit)+' à '+A.court:''].filter(Boolean).join(', ')+(e.po?' ('+Math.abs(e.po)+' po pour '+(e.po>0?B.court:A.court)+(e.fois>1?', en '+e.fois+' fois':'')+')':'')+'. On se rend les affaires en bon état, c\'est promis.');
+    return{ok:true,msg:'Prêt conclu !'}}
+  if(typeof ligueNews==='function')ligueNews(S,'ÉCHANGE ENTRE AMIS : '+A.court+' envoie '+l(e.noms.donne)+' chez '+B.court+', qui envoie '+l(e.noms.recoit)+(e.po>0?' (et '+A.court+' ajoute '+e.po+' po)':e.po<0?' (et '+B.court+' ajoute '+(-e.po)+' po)':'')+(e.fois>1?' en '+e.fois+' fois':'')+'. Poignée de main ferme, regards en coin.');
   return{ok:true,msg:'Échange conclu !'}}
 
 /* les prêts d'urgence sont tirés par le serveur, à l'avance, pour les clubs qui n'ont plus 5 joueurs valides */
@@ -646,6 +690,7 @@ function vuePour(S,id){
   V.teams.forEach(T=>{if(T.id!==id){delete T.strat;delete T.auto}}); /* 21/12 : les automatismes d'un autre club restent secrets */
   /* 18/12 (étape 4 ergonomie) : le registre des pronostics : à chacun le tableau agrégé de la ligue et les 15 derniers matchs (le détail reste au serveur) */
   {const L=(S.registre||[]);V.registre=typeof registreAgr==='function'?Object.assign(registreAgr(L),{derniers:L.slice(-15).map(e=>({cl:e.cl,a:e.a,s:e.s,j:e.j,v:e.v,n:e.n,d:e.d,r:e.r,sc:e.sc}))}):null}
+  V.dettesP=(S.dettesP||[]).filter(d=>d.par===id||d.a===id); /* 01/01 : les versements ne regardent que les deux clubs */
   V.propEch=(S.propEch||[]).filter(e=>e.etat==='propose'&&(e.de===id||e.vers===id)); /* 18/12 : chacun ne voit que ses propositions d'échange */
   /* LABO : le commanditaire d'une prime reste secret, sauf pour lui-même */
   (V.primes||[]).forEach(x=>{if(x.par!==id)delete x.par});
@@ -680,7 +725,7 @@ function vuePour(S,id){
 }
 
 /* ce que le serveur range pour un club : sa propre équipe (avec sa gestion) et le marché vu par son chineur */
-function vueClub(S,id){const V=vuePour(S,id);return{club:V.teams[id]||null,marche:V.marche,voeuE:V.draftE?V.draftE.monVoeu||null:null,propEch:V.propEch||[],maPrime:((V.primes||[]).find(x=>x.par===id)||{}).cible??null}} /* 24/12 (Juju : « l'échange ne fonctionne pas ») : ses propositions d'échange aussi, la copie publique n'en a aucune : la proposition partait mais personne ne la voyait */ /* 22/12 : ses vœux de la draft des espoirs (la copie publique ne les a pas : avant, la liste s'effaçait à chaque toucher) */
+function vueClub(S,id){const V=vuePour(S,id);return{club:V.teams[id]||null,marche:V.marche,voeuE:V.draftE?V.draftE.monVoeu||null:null,propEch:V.propEch||[],dettesP:V.dettesP||[],maPrime:((V.primes||[]).find(x=>x.par===id)||{}).cible??null}} /* 24/12 (Juju : « l'échange ne fonctionne pas ») : ses propositions d'échange aussi, la copie publique n'en a aucune : la proposition partait mais personne ne la voyait */ /* 22/12 : ses vœux de la draft des espoirs (la copie publique ne les a pas : avant, la liste s'effaçait à chaque toucher) */
 
 /* ---------- LABO : le vestiaire ----------
    Chacun peut ranger une COPIE de son club (le club continue sa vie dans sa ligue) pour venir avec dans une autre ligue.

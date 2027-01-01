@@ -29,7 +29,7 @@ async def main():
         await bt.click(); await pg.wait_for_timeout(1300)
         verifier(await pg.locator('.zone-reserve [data-id="%s"]' % ids[0]).count() >= 1, 'un toucher : le blessé passe dans la réserve')
         banc1 = await pg.locator('.zone-banc .zone-t b').inner_text()
-        verifier(int(banc1.split('/')[0]) == int(banc0.split('/')[0]) - 1, 'sa place sur le banc est libérée (%s → %s)' % (banc0.strip(), banc1.strip()))
+        verifier(int(banc1.split('/')[0]) == int(banc0.split('/')[0]), 'blessé, il ne prenait déjà plus de place sur le banc (01/01) (%s → %s)' % (banc0.strip(), banc1.strip()))
         if CAP: await pg.screenshot(path=os.path.join(CAP, 'reserve_2_apres.png'), full_page=True)
         e = await pg.evaluate(ETAT, ids)
         verifier(e[0] == [True, False], 'les ordres déposés au serveur le placent en réserve (%s)' % e[0])

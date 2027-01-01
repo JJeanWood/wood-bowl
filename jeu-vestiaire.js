@@ -109,13 +109,13 @@ function vestiaireHTML(){
 }
 /* LABO : les essais de la taverne (trois gamins au potentiel inconnu) */
 function essaisHTML(e){
-  return'<section class="bloc"><h2>Dans le vestiaire</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(e.titre)+'</div><p style="margin-top:8px">'+esc(e.texte)+'</p>'
+  return'<section class="bloc"><h2>Dans le vestiaire</h2><div class="panneau affiche evt"><div class="duel" style="font-size:20px">'+esc(e.titre)+'</div><p style="margin-top:8px">Un seul peut rejoindre le club : gratuit, puis 1 po par match. On saura ce qu\'il vaut vraiment après quelques matchs.</p>'
     +'<div class="essais">'+e.kids.map((p,i)=>'<div class="carte essai" style="box-shadow:none">'+vignette(p,'#7a6650')+'<div style="min-width:0"><b>'+esc(p.nom)+'</b> <small>'+p.age+' ans</small><div class="puces"><span class="puce">'+esc(p.poste)+'</span><span class="puce">'+esc(nomPeuple(p))+'</span></div>'
       +jaugesJoueur(p)+'<p class="rumeur">« '+esc(p.rumeur)+' »</p>'
       +'<p class="petit">Potentiel : '+(p.estim?etoilesFourchette(p.estim)+' <span style="opacity:.8">selon votre chineur</span>':'<b class="mystere">?</b> <span style="opacity:.8">(sans chineur, impossible à dire)</span>')+'</p>'
       +'<button class="btn" data-act="vest" data-v="k'+i+'">Prendre '+esc(p.nom)+'</button></div></div>').join('')+'</div>'
     +'<div class="seg" style="margin-top:10px"><button data-act="vest" data-v="non">Aucun cette année</button></div>'
-    +'<p class="note" style="margin-top:8px">Le gamin choisi coûte 1 po par match. Son vrai potentiel se dévoile après quelques matchs sur la feuille (terrain ou banc) : plus d\'une fois sur deux, c\'est une révélation, et il fait un bond. Les rumeurs du village, elles, ne sont pas toujours fiables.</p></div></section>';
+    +'</div></section>';
 }
 const etoilesFourchette=([a,b])=>a===b?etoiles(a):'<span class="etoiles">'+'★'.repeat(a)+'<span style="opacity:.55">'+'★'.repeat(b-a)+'</span><span style="opacity:.2">'+'★'.repeat(5-b)+'</span></span> <small>('+a+' à '+b+')</small>';
 /* LABO : les nouvelles de la Ligue en dépêches : une rubrique en capitales, un pictogramme, le texte */

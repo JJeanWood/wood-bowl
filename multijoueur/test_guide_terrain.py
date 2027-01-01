@@ -115,6 +115,7 @@ async def main():
         verifier(await pg.evaluate("!S.guide") and await pg.locator('.guide1, .guide1-halo').count() == 0, '« Compris » : le guide est fini')
         print('  les bulles :'); [print('   ·', x) for x in vus]
         # le deuxième match : sans guide, tout se manie
+        await pg.evaluate("()=>{S.lec={ok:LECONS.map(l=>l.k),j:''};sauver();rendre()}")  # 01/01 : les leçons ont leur propre test (test_lecons.py)
         await pg.evaluate("vue='vestiaire';sous.vestiaire='match';window.scrollTo(0,0);rendre()"); await pg.wait_for_timeout(500)
         verifier(await pg.locator('.tr-terrain').count() == 1 and await pg.locator('.guide1, .guide1-halo, .tuto-voile, .intro-voile').count() == 0, 'deuxième match : le terrain, sans guide ni voile')
         await pg.locator('.tr-plan').click(); await pg.wait_for_timeout(350); ok1 = await pg.locator('.tr-fen-plan .orbites').count() == 1

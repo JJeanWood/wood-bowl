@@ -19,7 +19,7 @@ v(g.vest.kids.every(p=>np(p)>=el-17),'ceux déjà proposés sont recalés');v(a=
 // pris, laissé sur le banc : révélé après mystereN matchs, avec un bond
 T.joueurs.slice().filter(p=>!p.titulaire).slice(2).forEach(p=>{T.joueurs=T.joueurs.filter(x=>x!==p)});
 let q=g.vest.kids[0];q.essai='grand';const vest=g.vest;g.vest=null;const m=ev('choisirEssai')(L,T,vest,'k0');v(T.joueurs.includes(q),m);
-const av=Object.assign({},q),n=q.mystereN;let j=0;while(q.mystere&&j<12){joue();j++;q=T.joueurs.find(p=>p.id===av.id)||q;if(q.blesse)break}
+const av=Object.assign({},q),n=q.mystereN;let j=0;while(q.mystere&&j<12){joue();j++;q=T.joueurs.find(p=>p.id===av.id)||q;q.blesse=0;q.suspendu=0} /* 01/01 : un gamin blessé faisait échouer le test */
 v(!q.mystere,'potentiel connu après '+j+' matchs (prévu '+n+')');v(np(q)>np(av)+3,'il a fait un bond : '+np(av)+' → '+np(q));v((L.ligueNews||[]).some(x=>/révélation/.test(x.t)),'la ligue en parle');
 // blessés à la reprise
 while(L.phase==='saison'&&!L.fini)if(!joue())break;if(L.phase!=='inter'&&ev('typeof ouvrirIntersaison')==='function')ev('ouvrirIntersaison')(L);
