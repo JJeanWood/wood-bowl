@@ -19,7 +19,7 @@ def depart():
     def colle(c,P):
         T,px,py=P;m,e=masque(c)
         if P is PA:
-            yy,xx=np.mgrid[0:1024,0:1024];a=np.array(c).astype(int);j=((a[...,0]>190)&(a[...,1]>140)&(a[...,2]<110)&((xx<260)|((xx>560)&(yy>640)&(yy<810))))|((xx<165)&(yy<625))|((xx<270)&(yy>560)&(yy<640)&(a.sum(2)<1000)&(a[...,0]-a[...,2]<90)&(xx<215))
+            yy,xx=np.mgrid[0:1024,0:1024];a=np.array(c).astype(int);j=((a[...,0]>190)&(a[...,1]>140)&(a[...,2]<110)&((xx<260)|((xx>560)&(yy>765)&(yy<810))))|((xx<165)&(yy<625))|((xx<270)&(yy>560)&(yy<640)&(a.sum(2)<1000)&(a[...,0]-a[...,2]<90)&(xx<215))
             j=cv2.morphologyEx(j.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15),np.uint8));j=cv2.GaussianBlur(j.astype(np.float32),(0,0),3);m=m*(1-j)
         q=lambda z:Image.fromarray((np.clip(z,0,1)*255).astype(np.uint8)).resize((T,T),Image.LANCZOS)
         im.paste(c.resize((T,T),Image.LANCZOS),(px,py),q(m*np.clip(e*3,0,1)));K.paste(0,(px,py),q(m));K.paste(q(m*e),(px,py),q(m))
