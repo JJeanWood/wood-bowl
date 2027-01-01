@@ -4,7 +4,7 @@ import fete3 as f
 from PIL import Image,ImageDraw,ImageFilter
 W,HH=1152,1152;N0=(14,14,16)
 ST=", upper body, waist up, standing, realistic body proportions, detailed uniform, fabric folds, dramatic shading, looking at viewer, 1980s vintage sports illustration, retro comic art, bold black ink outlines, halftone dots, screentone shading, muted retro color palette, plain flat %s background, simple background"
-NE=f.N+"chibi, big head, small body, short arms, doll, toy, thin arms, ball, football, full body, feet, "
+NE=f.N+"halo, ring behind head, sparkles, motion lines, chibi, big head, small body, short arms, doll, toy, thin arms, ball, football, full body, feet, "
 H=("masterpiece, best quality, solo, 1boy, male focus, masculine, ",NE+"1girl, female, breasts, makeup")
 F=("masterpiece, best quality, solo, 1girl, tough female athlete, broad shoulders, ",NE+"1boy, male, cleavage, bare midriff, revealing clothes, sexy")
 B=", black belt, white football pants"
@@ -14,7 +14,7 @@ C={
 'jambe':(H,"athletic muscular young man, brown hair, dark red football helmet with gold face guard, dark red football jersey, huge dark red shoulder pads, muscular forearms"+B+", one arm raised holding a green champagne bottle up, gold foil neck, champagne popping, white foam spray burst, other arm stretched out to the side",("light blue",(120,190,225)),(490,355,290),[],PE,(170,40,48),(150,32,42),(120,28,36)),
 'urzha':(F,"tall muscular orc woman, green skin, long black braids, silver helmet with black mohawk crest, white football jersey, huge white and gold shoulder pads, very muscular green arms"+B+", one fist raised in the air, other hand on hip, cheering, smile",("pink",(240,130,170)),(470,330,230),[],VO,(232,226,214),(235,228,214),(225,215,195)),
 'lirian':(H,"tall strong old elf man, long white hair, long white beard, golden laurel crown, dark green and gold football jersey, huge dark green shoulder pads with gold trim, muscular forearms"+B+", raising a champagne flute glass in one hand, other hand on hip, laughing",("orange",(245,150,60)),(480,330,250),[(345,350,150),(255,380,70)],PE,(45,120,62),(40,110,55),(36,95,50)),
-'nakka':(F,"short goblin woman, green skin, big pointed ears, green hair, blue baseball cap, big gold hoop earrings, purple football jersey, small purple shoulder pads, purple gloves, toned green arms"+B+", one fist raised in the air, other hand on hip, smirk",("yellow",(245,205,80)),(440,370,270),[(355,345,85),(395,300,45)],VN,(92,80,165),(84,72,150),(75,65,140)),
+'nakka':(F,"short goblin woman, green skin, big pointed ears, green hair, blue baseball cap, big gold hoop earrings, purple football jersey, small purple shoulder pads, purple gloves, toned green arms"+B+", one fist raised in the air, other hand on hip, smirk",("pink",(240,130,170)),(440,370,270),[(385,345,62)],VN,(92,80,165),(84,72,150),(75,65,140)),
 'jojo':(F,"athletic tomboy football player, short teal hair, teal football helmet, teal football jersey, big teal and white shoulder pads, toned arms"+B+", hands on own hips, proud, confident",("light yellow",(240,225,140)),(490,331,150),[],PE,(36,135,140),(40,140,150),(30,110,115))}
 def carte(n):
     im=f.tete(n) if n in('urzha','lirian','jojo') else Image.open(f.R+f.FI[n]+'.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS)
@@ -22,6 +22,10 @@ def carte(n):
 def depart(n,la=1.0):
     K,t,(fn,fc),(T,px,py),exc,pe,ma,ep,mc=C[n];im=Image.new('RGB',(W,HH),fc);d=ImageDraw.Draw(im)
     c=carte(n);m=f.isnet(c);yy,xx=np.mgrid[0:1024,0:1024];e=np.clip((np.minimum.reduce([xx,1023-xx,yy+20,1023-yy])-8)/70.,0,1)
+    if n=='nakka':
+        a=np.array(c).astype(int);j=(a[...,0]>205)&(a[...,1]>95)&(a[...,2]<115)&(a[...,0]-a[...,1]>-5);j&=~((xx<170)&(yy>670)&(yy<940))&~((xx>700)&(xx<835)&(yy>720)&(yy<920))&~((xx>400)&(xx<680)&(yy>600)&(yy<830))
+        j|=((xx<290)&(yy<330)&(a[...,0]>120)&(a[...,2]<90)&(a[...,0]>a[...,1]+5))
+        j=np.array(Image.fromarray((j*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(2)))/255.;e=e*(1-j);m=m*(1-j)
     for x,y,r in exc:e*=np.clip((np.hypot(xx-x*2.56,yy-y*2.56)/2.56-r)/14,0,1)
     cx=px+{'jambe':.50,'urzha':.52,'lirian':.50,'nakka':.44,'jojo':.5}[n]*T;ys=py+T*.86;w={'jambe':235,'urzha':235,'lirian':240,'nakka':170,'jojo':205}[n];h=ys+{'nakka':400}.get(n,455);lw=w*.68
     def limb(p,r,col):
@@ -48,7 +52,7 @@ def depart(n,la=1.0):
         for s in(-1,1):bras(s,(cx+s*(w+125),ys+235),(cx+s*lw*1.0,h-20))
     else:
         g=(95,70,140) if n=='nakka' else None;s=1 if n!='lirian' else 1
-        bras(-1,(cx-w-95*k,ys+225*k),(cx-lw*.95,h-20),g);m_=(cx+w+105*k,ys-250*k);bras(1,(cx+w+125*k,ys+30*k),m_,g)
+        bras(-1,(cx-w-95*k,ys+225*k),(cx-lw*.95,h-20),g);ec=70 if n=='nakka' else 0;m_=(cx+w+105*k+ec,ys-250*k);bras(1,(cx+w+125*k+ec,ys+30*k),m_,g)
         if n=='lirian':
             x,y=m_;d.line((x,y-30,x,y-120),fill=N0,width=14);d.polygon([(x-38,y-240),(x+38,y-240),(x+22,y-128),(x-22,y-128)],fill=(250,215,110),outline=N0,width=7)
     q=lambda z:Image.fromarray((np.clip(z,0,1)*255).astype(np.uint8)).resize((T,T),Image.LANCZOS)
@@ -90,4 +94,4 @@ if __name__=='__main__':
     P=Image.new('RGB',(5*400,400))
     for i,n in enumerate(C):P.paste(depart(n)[0].convert('RGB').resize((400,400)),(i*400,0))
     P.save('/tmp/fe/dep.jpg')
-    if len(sys.argv)>1:lot(list(C),'leg1',8100);clin()
+    if len(sys.argv)>1:lot(['nakka'],'leg2',8300,(.8,.8,.86,.9))
