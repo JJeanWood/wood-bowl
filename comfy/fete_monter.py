@@ -105,7 +105,7 @@ def titre(im,t,cx,cy,taille,c1,c2,arc=0,ang=0):
     for st,co,de in((46,(16,10,34),(14,18)),(46,(16,10,34),(0,0)),(24,c2,(0,0)),(0,c1,(0,0))):
         x=cx-tot/2
         for c,l in zip(t,L):
-            u=(x+l/2-cx)/(tot/2);b=Image.new('RGBA',(int(l)+200,int(taille*1.6)),(0,0,0,0));ImageDraw.Draw(b).text((b.width/2,b.height/2),c,font=F,fill=co,anchor='mm',stroke_width=st,stroke_fill=co)
+            u=(x+l/2-cx)/(tot/2);b=Image.new('RGBA',(int(l)+200,int(taille*2.1)),(0,0,0,0));ImageDraw.Draw(b).text((b.width/2,b.height/2),c,font=F,fill=co,anchor='mm',stroke_width=st,stroke_fill=co)
             b=b.rotate(-u*ang,resample=Image.BICUBIC,expand=False);C.alpha_composite(b,(max(0,int(x+l/2-b.width/2+de[0])),max(0,int(cy+arc*u*u-b.height/2+de[1]))));x+=l
     im.paste(C,(0,0),C)
 if __name__=='__main__':
