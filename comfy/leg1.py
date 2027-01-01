@@ -14,7 +14,7 @@ C={
 'jambe':(H,"athletic muscular young man, brown hair, dark red football helmet with gold face guard, dark red football jersey, huge dark red shoulder pads, muscular forearms"+B+", one arm raised holding a green champagne bottle up, gold foil neck, champagne popping, white foam spray burst, other arm stretched out to the side",("light blue",(120,190,225)),(490,355,290),[],PE,(170,40,48),(150,32,42),(120,28,36)),
 'urzha':(F,"tall muscular orc woman, green skin, long black braids, silver helmet with black mohawk crest, white football jersey, huge white and gold shoulder pads, very muscular green arms"+B+", one fist raised in the air, other hand on hip, cheering, smile",("pink",(240,130,170)),(470,330,230),[],VO,(232,226,214),(235,228,214),(225,215,195)),
 'lirian':(H,"tall strong old elf man, long white hair, long white beard, golden laurel crown, dark green and gold football jersey, huge dark green shoulder pads with gold trim, muscular forearms"+B+", raising a champagne flute glass in one hand, other hand on hip, laughing",("orange",(245,150,60)),(480,330,250),[(345,350,150),(255,380,70)],PE,(45,120,62),(40,110,55),(36,95,50)),
-'nakka':(F,"short goblin woman, green skin, big pointed ears, green hair, blue baseball cap, big gold hoop earrings, purple football jersey, small purple shoulder pads, purple gloves, toned green arms"+B+", one fist raised in the air, other hand on hip, smirk",("pink",(240,130,170)),(440,370,270),[(385,345,68),(398,290,34),(36,345,46)],VN,(92,80,165),(84,72,150),(75,65,140)),
+'nakka':(F,"short goblin woman, green skin, big pointed ears, green hair, blue baseball cap, big gold hoop earrings, purple football jersey, small purple shoulder pads, purple gloves, toned green arms"+B+", one fist raised in the air, other hand on hip, smirk",("pink",(240,130,170)),(440,370,270),[(385,345,68),(398,290,34),(36,312,44),(318,318,30)],VN,(92,80,165),(84,72,150),(75,65,140)),
 'jojo':(F,"athletic tomboy football player, short teal hair, teal football helmet, teal football jersey, big teal and white shoulder pads, toned arms"+B+", hands on own hips, proud, confident",("light yellow",(240,225,140)),(490,331,150),[],PE,(36,135,140),(40,140,150),(30,110,115))}
 def carte(n):
     im=f.tete(n) if n in('urzha','lirian','jojo') else Image.open(f.R+f.FI[n]+'.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS)
@@ -58,7 +58,7 @@ def depart(n,la=1.0):
     q=lambda z:Image.fromarray((np.clip(z,0,1)*255).astype(np.uint8)).resize((T,T),Image.LANCZOS)
     im.paste(c.resize((T,T),Image.LANCZOS),(px,py),q(m*np.clip(e*3,0,1)))
     if n=='nakka':
-        for bx,by in((34,350),(366,345)):x,y=px+bx*T/400,py+by*T/400;d.ellipse((x-26,y-36,x+26,y+44),outline=N0,width=18);d.ellipse((x-21,y-31,x+21,y+39),outline=(225,175,60),width=9)
+        for bx,by in((37,312),(314,316)):x,y=px+bx*T/400,py+by*T/400;d.ellipse((x-26,y-36,x+26,y+44),outline=N0,width=18);d.ellipse((x-21,y-31,x+21,y+39),outline=(225,175,60),width=9)
     k=Image.new('L',(W,HH),0);k.paste(q(m*e),(px,py));im.putalpha(k.filter(ImageFilter.GaussianBlur(3)));return im,(px,py,T)
 def lot(noms,sortie,seed,den=(.8,.8,.88,.88)):
     A=Image.new('RGBA',(W,HH*len(noms)));T=lambda t:{"class_type":"CLIPTextEncode","inputs":{"clip":["1",1],"text":t}}
