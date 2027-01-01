@@ -36,6 +36,7 @@ run terrain_ecran python3 multijoueur/test_terrain_ecran.py # 25/12 : l'onglet M
 run ateliers_ecran python3 multijoueur/test_ateliers_ecran.py # 25/12 : l'entraînement en ateliers, un jeton par joueur (solo 10 et 14 joueurs, programme hérité, ligue, ancien écran)
 run fleches_ecran python3 multijoueur/test_fleches_ecran.py # 25/12 : les flèches du terrain (viser, marquer, protéger, assassiner : toucher-toucher, glisser, doigt simulé, ligue)
 run guide_terrain python3 multijoueur/test_guide_terrain.py # 25/12 : le premier match guidé et la visite guidée sur le terrain et les ateliers
+run hommes_ecran python3 multijoueur/test_hommes_ecran.py # 01/01 : « Repose sur la force de vos cogneurs » sous le plan, détail au doigt
 run simplification python3 multijoueur/test_simplification.py # 25/12 : la simplification à l'écran, sur l'ancien écran du match en étapes (trois gestes, pause repliée, le collectif, trois portes ; vendre, échanger, offres, vœux en deux touchers)
 run prestige node multijoueur/test_prestige.js # 28/12 : le prestige
 run match_anime python3 multijoueur/test_match_anime.py # 28/12 : le nuage de bagarre et la musique du match

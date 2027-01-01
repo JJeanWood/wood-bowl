@@ -242,7 +242,7 @@ function pucesC(p){
 function collectifInfo(k){const moi=moiT();if(typeof collectifDe!=='function'||!moi||!TACTIQUES[k])return null;let adv=null;try{const pm=S?prochainMatch(S,moi):null;adv=pm&&pm.adv||null}catch(e){}
   let c;try{c=collectifDe(moi,k,adv)}catch(e){return null}
   const liens=c.g>=NB_TIT?'toute l\'équipe se connaît':c.g>=2?c.g+' titulaires se connaissent bien':'vos titulaires se découvrent encore';
-  c.mot=COLLECTIF_NOMS[c.n];c.detail='Le collectif avec ce plan, ce soir. Maîtrise du plan : '+MAIT_NOMS[c.p]+'. '+(c.cles?'Joueurs clés du plan : '+c.ex+'. ':'')+'Automatismes : '+liens+'. Il se construit en gardant ses titulaires et en rejouant ses plans ; un effectif plus fort reste ce qui compte le plus.';return c}
+  c.mot=COLLECTIF_NOMS[c.n];c.detail='Le collectif avec ce plan, ce soir. Maîtrise du plan : '+MAIT_NOMS[c.p]+'. '+'Automatismes : '+liens+'. Il se construit en gardant ses titulaires et en rejouant ses plans ; un effectif plus fort reste ce qui compte le plus.';return c}
 function collectifHTML(k){const c=collectifInfo(k);if(!c)return'';return'<span class="collectif c'+c.n+'" role="button" aria-label="Le collectif : '+c.mot+' (toucher pour le détail)"'+aide(c.detail)+'>Le collectif : <b>'+c.mot+'</b><i aria-hidden="true">?</i></span>'}
 /* 25/12 (simplification, Juju) : le plan de la mi-temps n'est plus sur le plateau (trois réceptacles) : UNE ligne repliée « À la pause » dans l'étape Plan,
    fermée tant qu'on n'y a rien mis ; dedans, les trois choix de blocMiTemps (action « mt », envoyée avec les ordres en ligue). */

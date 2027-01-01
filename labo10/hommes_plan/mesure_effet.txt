@@ -1,0 +1,5 @@
+sol qualité +8 : 54.8  −8 : 49.1  écart 5.7
+mur qualité +8 : 56.4  −8 : 49.5  écart 6.9
+pressing qualité +8 : 56.1  −8 : 49.5  écart 6.6
+contre qualité +8 : 56.3  −8 : 48.4  écart 7.9
+aerien qualité +8 : 53.5  −8 : 47.7  écart 5.8

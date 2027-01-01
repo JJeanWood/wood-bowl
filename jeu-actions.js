@@ -432,7 +432,7 @@ document.addEventListener('click',ev=>{
   const a=ev.target.closest('[data-aide]');
   /* 15/12 : un bouton placé dans une zone d'aide reste un bouton (avant, le clic ouvrait la bulle d'aide à la place) */
   const bIn=ev.target.closest('[data-act]');
-  if(a&&!a.closest('[data-act]')&&!(bIn&&a.contains(bIn))){const meme=bulle&&bulle._de===a;if(meme&&matchMedia('(hover:hover)').matches)return;cacherBulle();if(!meme){montrerBulle(a);bulle._de=a;Son.toucher();Son.jouer('clic')}return}
+  if(a&&!a.closest('[data-act]:not(.voile)')&& /* 01/01 : dans une fenêtre (son voile est un bouton « fermer »), les « ? » ne s'ouvraient pas au doigt */!(bIn&&a.contains(bIn))){const meme=bulle&&bulle._de===a;if(meme&&matchMedia('(hover:hover)').matches)return;cacherBulle();if(!meme){montrerBulle(a);bulle._de=a;Son.toucher();Son.jouer('clic')}return}
   cacherBulle();
   const b=ev.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;
   const premier=!Son.actif();Son.toucher();

@@ -4235,3 +4235,9 @@ table.classement td{padding-top:3px;padding-bottom:3px}.classement td:nth-child(
 .panneau.souv>*{margin-top:0;margin-bottom:0}.panneau.souv details{padding:0;margin:0;border-top:1px solid var(--trait)}.panneau.souv details>summary{min-height:44px;display:flex;align-items:center;padding:0;margin:0}
 .panneau.souv .ligne-boutons{margin-bottom:6px}
 .stade-c .st-r{padding:4px 0}
+
+/* 01/01 : les hommes du plan (« Repose sur la force de vos cogneurs : solide ») */
+.orb-hommes{margin:4px 4px 2px;text-align:center;font-size:14px;line-height:1.35;color:var(--creme-sourde)}
+.hommes{position:relative;cursor:help}.hommes b{color:var(--or,#f2b81c)}.hommes.h0 b{color:#f09595}.hommes.h2 b,.hommes.h3 b{color:#9fe09f}
+.hommes i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:12px;opacity:.7}
+.hommes::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
