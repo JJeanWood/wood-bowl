@@ -36,7 +36,7 @@ def depart():
     K*=1-cv2.GaussianBlur(O.astype(np.float32),(0,0),6)
     b=a.astype(np.uint8).copy();ce,ax=(781,176),(118,88)
     cv2.ellipse(b,ce,ax,-9,0,360,(12,16,20),-1,cv2.LINE_AA);cv2.ellipse(b,ce,(ax[0]-6,ax[1]-6),-9,0,360,(16,128,132),-1,cv2.LINE_AA)
-    for u in(-26,16):cv2.line(b,(770+u,90),(776+u,150),(244,240,230),13,cv2.LINE_AA)
+    for u in(-26,16):cv2.line(b,(773+u,108),(776+u,150),(244,240,230),13,cv2.LINE_AA)
     cv2.ellipse(b,(740,128),(16,7),-35,0,360,(150,215,215),-1,cv2.LINE_AA);a=b.astype(np.float32)
     for n in('jojo','jambe'):
         c,v,g=carte(n);a=a*(1-v[...,None])+c*v[...,None];K=K*(1-v)+g*v
