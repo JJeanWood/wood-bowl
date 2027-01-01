@@ -4,7 +4,12 @@
    avis de la ligue, médailles de manager nouvellement gagnées) est lu ici, sur papier, et plus au milieu de l'écran du match.
    Ce qui attend une réponse est en haut (tampon « Réponse attendue ») ; ce qui a été lu pâlit. Ouverte par ✉ dans l'en-tête ou la ligne du match. */
 let courrierVu=false;
-const lu=k=>pasVus.has('cr:'+k);
+/* 01/01 (Juju : « trop de choses écrites… ça me parle encore des 100 po ») : LE COURRIER COURT. (1) Ce qui a été lu disparaît (il restait, pâli, pendant des journées) :
+   seuls restent ce qui attend une réponse, le défi en cours (une ligne) et le conseil du jour. (2) Plus de « Et aussi » : médailles, rappels et dépêches sont déjà au club, au classement et dans la gazette.
+   (3) Un virement ou un brassard d'une saison passée n'est plus une nouvelle. À false : le courrier d'avant. */
+const COURRIER_COURT=true;
+const crCle=k=>'cr:'+k+(/^nv:/.test(k)?'@'+crJour():k==='bon:stage'?'@'+((S&&S.saison)||1):''); /* une nouvelle du match (comptes à régler…) revient au match suivant */
+function courrierItems(){const I=courrierTout();return COURRIER_COURT?I.filter(x=>x.action||x.zone==='decider'||x.zone!=='aussi'&&(/^(defi|conseil|fait):/.test(x.k)||!pasVus.has(crCle(x.k)))):I}
 /* 21/12 (audit de lisibilité, proposition 1 validée par Juju) : LE COURRIER « L'ESSENTIEL D'ABORD ». Chaque article a une ZONE :
    'decider' (ce qui attend une réponse : lettre, défi à choisir, style à choisir, proposition du président…), 'semaine' (ce qui compte pour le prochain match,
    UNE LIGNE chacun, le détail au toucher) et 'aussi' (le reste, replié : médailles regroupées, rappels du club, dépêches). Barnabus ne donne qu'UN conseil
@@ -16,7 +21,7 @@ function crMem(){if(!S)return{};if(!S.enLigue)return S.crMem||(S.crMem={});try{c
 function crMemOk(o){if(!S||!S.enLigue||!o.__k)return;try{const k=o.__k;delete o.__k;localStorage.setItem(k,JSON.stringify(o));o.__k=k}catch(e){}}
 const crJour=()=>S?(S.saison||1)*100+(S.jour||0)+(jcS()?.5:0):0;
 const CR_DEPECHE=/^(Dépêche|Mercato|Livre d'Or|Prestige|Ambition|La loi|Minuit|Colporteur|Nouveauté|Ennemi juré|Le Casque)$/;
-function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm=S.phase==='saison'?prochainMatch(S,moi):null}catch(e){}
+function courrierTout(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm=S.phase==='saison'?prochainMatch(S,moi):null}catch(e){}
   const add=(k,rub,html,o)=>{if(html)I.push(Object.assign({k,rub,html,action:false,zone:'semaine'},o||{}))};
   /* la lettre (rebondissement) : à décider, en entier (c'est le seul « objet » du courrier) */
   if(S.evt&&!S.evt.fait)add('evt:'+S.evt.titre,'Lettre',evtPanneau(),{action:true,zone:'decider',court:'une lettre',titre:S.evt.titre});
@@ -27,10 +32,10 @@ function courrierItems(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm
   (S.cadeaux||[]).filter(c=>!c.ouvert).forEach(c=>add('cad:'+c.id,'Un cadeau','<p class="cr-p">🎁 <b>'+esc(c.titre)+'</b> : un paquet vous attend.</p><div class="actions"><button class="discret or" data-act="cadeauVoir" data-v="'+esc(c.id)+'">Voir le paquet</button></div>',{action:true,zone:'decider',court:'un cadeau à déballer',titre:c.titre}));
   if((S.bonStage|0)>0)add('bon:stage','Bon de stage','<p class="cr-p">🎁 Vous avez <b>un bon pour un stage gratuit</b>. Ouvrez la fiche d\'un joueur, puis « Envoyer en stage » : le stage choisi ne coûtera rien.</p>',{court:'un bon de stage à utiliser'});
   /* 21/12 (Juju) : les virements du commissaire, déjà dans la caisse, restent au courrier deux journées */
-  (S.virements||[]).forEach((v,i)=>{if(S.saison<v.finS||(S.saison===v.finS&&(S.jour||0)<=v.finJ))add('vir:'+v.s+'-'+v.j+'-'+i,'Virement de la ligue','<p class="cr-p"><b>+'+v.po+' po</b>'+(v.s<S.saison?', versés pendant l\'intersaison et déjà comptés dans votre caisse.':' dans votre caisse.')+' <b>'+esc(v.titre)+'</b>'+(v.texte?' : '+esc(v.texte):'')+'</p>',{court:'un virement de '+v.po+' po'+(v.s<S.saison?' (déjà reçu à l\'intersaison)':''),ico:'journal'})});
+  (S.virements||[]).forEach((v,i)=>{if((!COURRIER_COURT||v.s===S.saison)&&(S.saison<v.finS||(S.saison===v.finS&&(S.jour||0)<=v.finJ)))add('vir:'+v.s+'-'+v.j+'-'+i,'Virement de la ligue','<p class="cr-p"><b>+'+v.po+' po</b>'+(v.s<S.saison?', versés pendant l\'intersaison et déjà comptés dans votre caisse.':' dans votre caisse.')+' <b>'+esc(v.titre)+'</b>'+(v.texte?' : '+esc(v.texte):'')+'</p>',{court:'un virement de '+v.po+' po'+(v.s<S.saison?' (déjà reçu à l\'intersaison)':''),ico:'journal'})});
   {const b=S.bienvenue;if(b&&b.t&&(S.saison<b.finS||(S.saison===b.finS&&(S.jour||0)<=b.finJ)))add('bienvenue:'+b.s+'-'+b.j,'Bienvenue au club','<p class="cr-p">'+esc(b.t)+'</p>',{court:'un mot de bienvenue',ico:'journal'})}
   /* 21/12 : le brassard (annonce de la mise à jour : qui est capitaine, et comment le changer) */
-  {const b=S.brasAnnonce;if(b&&b.t&&nvxOuvert('capitaine')&&((S.saison||1)===b.s||((S.saison||1)===b.s+1&&(S.jour||0)<=3)))add('brassard:'+b.s+'-'+b.j,'Le brassard','<p class="cr-p">'+esc(b.t)+'</p>',{court:'le brassard',ico:'journal'})}
+  {const b=S.brasAnnonce;if(b&&b.t&&nvxOuvert('capitaine')&&((S.saison||1)===b.s||(!COURRIER_COURT&&(S.saison||1)===b.s+1&&(S.jour||0)<=3)))add('brassard:'+b.s+'-'+b.j,'Le brassard','<p class="cr-p">'+esc(b.t)+'</p>',{court:'le brassard',ico:'journal'})}
   /* 21/12 : une stratégie prête à se spécialiser : UNE ligne qui mène au plateau des plans (la carte de choix n'est que là) */
   {const P=typeof spePendantes==='function'&&SPE_K.on&&nvxOuvert('styles')?spePendantes(moi):[];if(P.length){const x=P[0],nm=nomCoulSpe(x.c),q=x.t===1?'évoluer':'prendre sa seconde évolution';
     add('spe:'+x.c+x.t,'Évolution à choisir','<p class="cr-p">Votre « '+esc(nm)+' » est prêt à '+q+'.</p>',{action:true,zone:'decider',court:'votre « '+nm+' » est prêt à '+q,ligne:'Votre « '+esc(nm)+' » est prêt à '+q+(P.length>1?' <small>(et '+(P.length-1)+' autre'+(P.length>2?'s':'')+')</small>':''),
@@ -76,7 +81,7 @@ const CR_EMO={crane:'💀',lettre:'✉️',chope:'🍺',rancune:'😤',epees:'�
 function crEmo(x){const k=x.k||'';return k.startsWith('spe:')?'🎨':k.startsWith('fait:')?'✅':k.startsWith('nvx:')?(((NVX.find(N=>'nvx:'+N.k===k)||{}).ico)||'🆕'):k.startsWith('evt:')?'✉️':k.startsWith('barnabus:')?'📒':k.startsWith('defi:')?'🎯':k.startsWith('avis:')?'📣':k.startsWith('med:')?'🏅':CR_EMO[x.ico]||'📰'}
 let crFaits=[];const cleCr=()=>S?(S.saison||1)+'-'+(S.jour||0)+'-'+(S.phase||''):'';
 function phraseLevier(l){const d=Math.round(l.dv*100),pts=(d>0?'+':'')+d+' '+(Math.abs(d)>1?'points':'point')+' de chances de victoire',g=l.groupe;
-  const quoi=g==='Plan de jeu'?'avec le plan <b>'+esc(l.nom)+'</b>':g==='Consigne'?'avec la <b>'+esc(l.nom.toLowerCase())+'</b>':g==='Composition'?'avec la <b>composition du coach</b>':g==='Arbitre'?'avec <b>'+esc(l.nom.toLowerCase())+'</b>':'en choisissant <b>'+esc(l.nom)+'</b>';
+  const quoi=g==='Plan de jeu'?'avec le plan <b>'+esc(l.nom)+'</b>':g==='Consigne'?'avec la consigne <b>« '+esc(l.nom.toLowerCase().replace(/^consigne /,''))+' »</b>':g==='Composition'?'avec la <b>composition du coach</b>':g==='Arbitre'?'avec <b>'+esc(l.nom.toLowerCase())+'</b>':'en choisissant <b>'+esc(l.nom)+'</b>';
   return'Le stratège conseille : '+quoi+', '+pts+'.'}
 const CR_NAV=new Set(['speVoir','sous','vue','vue-club','sous-vue','reglages','preparer','voirFeuille','etape','mPlan','mAdv','aujVoir','carnet','album']);
 /* ce que chaque bouton « qui fait » laisse comme trace (texte calculé AVANT l'action) */
@@ -94,7 +99,7 @@ function ligneCourrier(){const I=courrierItems(),n=courrierCompte(I);
   const sem=I.filter(x=>x.zone==='semaine'&&x.court&&!/^(fait|conseil):/.test(x.k)),vu=new Set(),P=[];sem.forEach(x=>{if(!vu.has(x.court)){vu.add(x.court);P.push(x.court)}});
   const t=(n?pl(n,'chose à décider','choses à décider'):'Rien à décider')+(P.length?' · '+P.slice(0,3).join(' · '):'');
   return'<section class="bloc m-courrier"><button class="cr-ligne'+(n?' action':'')+'" data-act="boite" aria-label="Ouvrir le courrier ('+(n?pl(n,'chose à décider','choses à décider'):'rien à décider')+')"><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span class="cr-t">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</span><span class="cr-ouvrir">›</span></button></section>'}
-function crLigneHTML(x){const e='<span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>',lt=x.ligne||esc(crResume(x.html)),plein=x.plein,det=!plein&&(x.det||(!x.ligne&&crTxt(x.html).length>crTxt(lt).length+3)||/<button/.test(x.html)&&!x.btn);
+function crLigneHTML(x){const e='<span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>',lt=x.ligne||esc(crResume(x.html)).replace(/&amp;(#?\w+;)/g,'&$1'),plein=x.plein,det=!plein&&(x.det||(!x.ligne&&crTxt(x.html).length>crTxt(lt).length+3)||/<button/.test(x.html)&&!x.btn);
   if(plein)return'<div class="cr-row cr-plein'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+(/^(barnabus|defi):/.test(x.k)?'':e)+'<div class="cr-lt cr-corps">'+x.html+'</div></div>';
   if(det)return'<details class="cr-row cr-det'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'"><summary>'+e+'<span class="cr-lt">'+lt+'</span><i class="cr-ch" aria-hidden="true">▾</i></summary><div class="cr-corps">'+x.html+'</div></details>';
   return'<div class="cr-row'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+e+'<span class="cr-lt">'+lt+'</span>'+(x.btn?'<span class="cr-bt">'+x.btn+'</span>':'')+'</div>'}
@@ -102,15 +107,15 @@ function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),D=I.filter(x=
   const etat=S.phase==='inter'?'Intersaison':titreJour();
   const nMed=A.filter(x=>x.med).reduce((s,x)=>s+x.med,0),nRap=A.filter(x=>x.rappel).length,nAu=A.length-A.filter(x=>x.med||x.rappel).length;
   const resA=[nMed?pl(nMed,'médaille'):'',nRap?pl(nRap,'rappel du club','rappels du club'):'',nAu?pl(nAu,'nouvelle','nouvelles'):''].filter(Boolean).join(', ');
-  const carte=x=>/^spe:/.test(x.k)?crLigneHTML(x):'<article class="cr-item action" data-k="'+esc(x.k)+'"><p class="cr-rub"><span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>'+esc(x.rub)+'</p><div class="cr-corps">'+x.html+'</div></article>';
+  const carte=x=>/^nv:essais/.test(x.k)?crLigneHTML(Object.assign({},x,{det:true,ligne:'<b>Les essais de la taverne</b> : trois gamins, un seul à prendre, gratuitement'})):/^spe:/.test(x.k)?crLigneHTML(x):'<article class="cr-item action" data-k="'+esc(x.k)+'"><p class="cr-rub"><span class="cr-emo" aria-hidden="true">'+crEmo(x)+'</span>'+esc(x.rub)+'</p><div class="cr-corps">'+x.html+'</div></article>';
   return'<div class="voile courrier-voile" data-act="voile"><div class="courrier" role="dialog" aria-label="Le courrier du vestiaire"><div class="cr-barre"><span class="cr-wb">WB</span><span class="cr-bt"><b>Le courrier du vestiaire</b><small>'+etat+'</small></span><button class="fermer-x" data-act="fermerCourrier" aria-label="Fermer">×</button></div>'
     +'<div class="cr-papier">'
     +(D.length?'<section class="cr-zone cr-dec"><h3 class="cr-h">À décider <b class="cr-hn">'+D.length+'</b></h3>'+D.map(carte).join('')+'</section>':'')
     +(W.length?'<section class="cr-zone"><h3 class="cr-h">Cette semaine</h3>'+W.map(crLigneHTML).join('')+'</section>':'')
     +(A.length?'<details class="cr-zone cr-aussi"><summary class="cr-h">Et aussi <small>'+esc(resA)+'</small><i class="cr-ch" aria-hidden="true">▾</i></summary>'+A.map(crLigneHTML).join('')+'</details>':'')
-    +(I.length?'':'<p class="cr-vide">Rien au courrier cette semaine. Barnabus en profite pour cirer les crampons.</p>')
-    +'<p class="cr-pied">'+(n?'':'Rien à décider. ')+'Rien ici n\'empêche de jouer.</p></div></div></div>'}
-function fermerCourrier(){courrierItems().forEach(x=>{if(!x.action)noterPasVu('cr:'+x.k)});courrierVu=false}
+    +(I.length?'':'<p class="cr-vide">Rien de neuf au courrier.</p>')
+    +(COURRIER_COURT?'':'<p class="cr-pied">'+(n?'':'Rien à décider. ')+'Rien ici n\'empêche de jouer.</p>')+'</div></div></div>'}
+function fermerCourrier(){courrierItems().forEach(x=>{if(!x.action)noterPasVu(crCle(x.k))});courrierVu=false}
 function vueVestiaire(){
   const inter=S.phase==='inter';
   const tabs=inter?[['inter',S.enLigue?'Fin de saison':'Intersaison',(S.inter&&S.inter.arrivees&&S.inter.arrivees.length)||''],['equipe','Équipe']]:[['match','Match',S.evt?'✉':''],['equipe','Équipe'],['entr','Entraînement',nouveauL('entr')?'★':'']].filter(t=>t[0]!=='entr'||ouvertL('entr'));

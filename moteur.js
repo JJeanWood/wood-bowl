@@ -121,7 +121,7 @@ function creerAvatar(S){const p=nouveauJoueur(S,'chaos',0,{poste:'Passeur',sexe:
 const aAvatar=T=>T&&T.joueurs.find(p=>p.pv==='avatar'&&!p.mort);
 function signerPacte(S,T,ids){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';
   ids=[...new Set((ids||[]).map(Number))].slice(0,PACTE.max);if(!ids.length)return'Choisissez au moins un joueur à sacrifier.';
-  const L=ids.map(id=>T.joueurs.find(p=>p.id===id));if(L.some(p=>!p||p.leg||p.temp||p.pret||p.mercenaire||p.mort||p.pv==='avatar'))return'On ne sacrifie ni une légende, ni un joueur de passage.';
+  const L=ids.map(id=>T.joueurs.find(p=>p.id===id));if(L.some(p=>!p||p.leg||p.temp||p.pret||p.loc||p.mercenaire||p.mort||p.pv==='avatar'))return'On ne sacrifie ni une légende, ni un joueur de passage.';
   const nouveaux=[];L.forEach(old=>{const p=joueurDuPacte(S,old);old.mort=true;old.mortInfo={par:'l\'Avatar du Chaos',sacrifice:true};enterrerSacrifie(S,T,old);arriver(p,0);T.joueurs.push(p);varierTetes(T,p);nouveaux.push(p)});
   let txt=L.map(p=>p.nom).join(', ')+(L.length>1?' ont été sacrifiés':' a été sacrifié')+'. Le Chaos envoie '+nouveaux.map(p=>p.nom+' ('+MUTS[p.mut].nom.toLowerCase()+')').join(', ')+'.';
   /* 14/12 : à 3 sacrifices, l'Avatar frappe à la porte (on peut libérer une place pour lui). Un seul Avatar dans la ligue à la fois. */
@@ -135,7 +135,7 @@ function enterrerSacrifie(S,T,p){const j=(S.jour||0)+1;const m={nom:p.nom,club:T
 function refuserPacte(S,T){const g=G(S,T);if(!g.pacteChaos||g.pacteChaos.fait)return'Aucun pacte en attente.';g.pacteChaos=null;gaz(g,'L\'Avatar du Chaos est reparti dans un nuage de soufre. Il a dit qu\'il reviendrait. Ils disent tous ça.');return null}
 /* après les matchs : le festin de l'Avatar (un match sur six environ) */
 function festinAvatar(S,jour){S.teams.forEach(T=>{const a=aAvatar(T);if(!a||R()>=PACTE.devore)return;
-  const V=T.joueurs.filter(p=>p!==a&&!p.leg&&!p.temp&&!p.pret&&!p.mercenaire&&!p.mort);if(V.length<=6)return;const v=pick(V);
+  const V=T.joueurs.filter(p=>p!==a&&!p.leg&&!p.temp&&!p.pret&&!p.loc&&!p.mercenaire&&!p.mort);if(V.length<=6)return;const v=pick(V);
   v.mort=true;v.mortInfo={par:AVATAR_NOM,devore:true,club:T.court,clubNom:T.nom};const g=G(S,T);
   const fort=true; /* LABO (15/12) : chaque âme dévorée le rend plus fort (+3 partout, de la forme) */
   if(fort){STATS.forEach(k=>{a[k]=Math.min(99,a[k]+3);a.cap[k]=Math.max(a.cap[k]||0,Math.min(99,a[k]+2))});a.forme=Math.min(100,(a.forme||0)+15);a.ames=(a.ames||0)+1}
@@ -230,7 +230,9 @@ const placeDe=p=>p&&p.race==='rat'&&!p.temp?.5:(p&&p.temp&&p.race==='rat'?.5:1);
 const placeBanc=p=>p&&p.race==='rat'?((p.sp||0)>=RAT_SP_TIERS?1/3:.5):1;
 const places=(L,f)=>L.reduce((s,p)=>s+(f||placeDe)(p),0);
 const tientDans=(L,p,max,f)=>places(L,f)+(f||placeDe)(p)<=(max==null?NB_TIT:max)+EPS_PL;
-const effPlaces=T=>places(T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.krom),placeBanc); /* 15/12 : Krom non plus, il vient en plus */ /* le mercenaire d'un soir ne prend pas de place : il repart après le match */
+const effPlaces=T=>{const L=T.joueurs.filter(p=>!p.mort&&!p.mercenaire&&!p.krom),n=places(L,placeBanc);
+  /* 01/01 : un joueur prêté à un ami garde sa place chez lui (T.dehors) ; un joueur emprunté en prend une ; un prêt croisé n'en prend pas deux */
+  return T.dehors&&T.dehors.length?Math.max(n,places(L.filter(p=>!p.loc).concat(T.dehors),placeBanc)):n}; /* 15/12 : Krom non plus, il vient en plus */ /* le mercenaire d'un soir ne prend pas de place : il repart après le match */
 const effectifPlein=(T,p)=>effPlaces(T)+(p?placeBanc(p):1)>MAX_EFFECTIF+EPS_PL;
 /* LABO (15/12, idée de Juju) : la place « en attente ». Un joueur acheté avec un effectif complet attend, réservé au club,
    sans salaire et sans limite de temps. Il rejoint l'équipe dès qu'une place se libère (renvoi, vente, départ, décès).
@@ -3331,7 +3333,7 @@ const majInit=x=>x?x.charAt(0).toUpperCase()+x.slice(1):x;
    Ne se plaignent pas : les jeunes (20 ans ou moins, ou jeunes du pays) pendant leur première saison au club, les joueurs prêtés. Aucune note n'est jamais perdue. */
 const TJ_FENETRE=8,TJ_SEUIL=1;
 const delaiPatience=p=>{const k=p.h&&typeof p.h.k==='number'?p.h.k:57;return k>=70?5:k<=40?2:3};
-const tjExempt=p=>!!(p.temp||p.pret||p.accepte>0||p.conge>0||((p.jeune||p.age<=20)&&!p.saisons));
+const tjExempt=p=>!!(p.temp||p.pret||p.loc||p.accepte>0||p.conge>0||((p.jeune||p.age<=20)&&!p.saisons));
 const tjJoues=p=>(p.tj||[]).reduce((s,x)=>s+x,0);
 function tempsJeu(S,T,p,joue){
   if(!estH(T))return;
@@ -3504,7 +3506,7 @@ function vueCoupe(S,cup,T){
 }
 /* En solo : jouerJournee(S). En ligue : jouerJournee(S,ordres), où ordres[id du club] contient les ordres de ce club
    (voir appliquerOrdres dans ligue.js) ; un club sans ordres passe en pilote automatique. */
-function jouerJournee(S,ordres){const r=jourCoupe(S)?avecGraine(S,'jourCoupe',()=>jouerJourCoupe(S,ordres)):avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres)); /* 27/12 : les tours de coupe sont des journées à part */try{coachEntreMatchs(S)}catch(e){}return r}
+function jouerJournee(S,ordres){const r=jourCoupe(S)?avecGraine(S,'jourCoupe',()=>jouerJourCoupe(S,ordres)):avecGraine(S,'jouerJournee',()=>jouerJournee0(S,ordres)); /* 27/12 : les tours de coupe sont des journées à part */try{coachEntreMatchs(S)}catch(e){}if(S.multi&&typeof avancerPrets==='function')avancerPrets(S); /* 01/01 : prêts entre amis et paiements en plusieurs fois */return r}
 /* Labo 10/10 (t5) : le coach automatique (débutant, ou après « Régler comme le coach ») compose aussi : après chaque journée, il refait la compo
    (rotation des épuisés) et l'entraînement, tant que l'entraîneur n'a pas retouché lui-même la compo du coach (S.compoCoach = ses titulaires). */
 const idsTit=T=>T.joueurs.filter(p=>p.titulaire&&!p.temp).map(p=>p.id).sort((a,b)=>a-b).join(',');
@@ -4137,8 +4139,8 @@ function bilanClub(S,moi,x){
   // dettes
   let vente=null;
   if(moi.or<DETTE_MAX&&moi.joueurs.length>MIN_EFFECTIF){
-    const{tit}=onzeDe(moi);const cand=moi.joueurs.filter(p=>!tit.includes(p)).sort((a,b)=>valeur(b)-valeur(a));
-    const p=cand[0]||moi.joueurs.slice().sort((a,b)=>valeur(b)-valeur(a))[0];
+    const{tit}=onzeDe(moi);const cand=moi.joueurs.filter(p=>!tit.includes(p)&&!p.loc).sort((a,b)=>valeur(b)-valeur(a));
+    const p=cand[0]||moi.joueurs.filter(p=>!p.loc).sort((a,b)=>valeur(b)-valeur(a))[0]; /* 01/01 : jamais un joueur prêté */
     const prix=Math.round(valeur(p)*.6);moi.joueurs=moi.joueurs.filter(x=>x!==p);moi.or+=prix;
     vente={nom:p.nom,prix};comptes.push(['Vente forcée '+deNom(p.nom)+' par les huissiers',prix]);
   }
@@ -4829,6 +4831,7 @@ function resoudreVestiaire(S,v,M){
   const p=e.pid!=null?T.joueurs.find(x=>x.id===e.pid):null;
   if(e.pid!=null&&!p&&e.k!=='releve'){g.vest=null;return"L'affaire s'est réglée d'elle-même."}
   g.vest=null;
+  if(p&&p.loc&&(e.k==='offre'||e.k==='entraineur'))return p.nom+' n\'est que prêté'+(p.sexe==='f'?'e':'')+' : l\'affaire en reste là.';
   switch(e.k){
     case'offre':{p.offreS=S.saison;
       if(v==='vendre'){const A=S.teams[e.de];if(!A)return null;T.joueurs=T.joueurs.filter(x=>x!==p);T.or+=e.prix;p.titulaire=false;arriver(p,e.prix);A.joueurs.push(p);return p.nom+' part pour '+A.court+'. +'+e.prix+' po dans la caisse.'}
@@ -5230,6 +5233,7 @@ function trophees(S){
 /* ---------- Intersaison : contrats, listes, échanges ---------- */
 function passerIntersaison(S){return avecGraine(S,'passerIntersaison',()=>passerIntersaison0(S))}
 function passerIntersaison0(S){
+  if(S.multi&&typeof finirPrets==='function')finirPrets(S); /* 01/01 : les joueurs prêtés rentrent chez eux avant l'intersaison */
   S.phase='inter';
   attribuerRelique(S); /* LABO (15/12) : la relique de Krom de la saison */
   try{poserAdjoints(S)}catch(e){} /* 18/12 (étape 8) : le rattrapage de la saison suivante */
@@ -5452,7 +5456,7 @@ function executerEchange(S,cibleId,donneIds,po,M){
    (07/12, demande de Juju : même un joueur venu gratuitement doit valoir quelque chose), mais rien du tout avant 5 matchs
    du club (qu'il les ait joués ou non) ; un joueur venu gratuitement, dès qu'il a joué un match pour le club.
    Un joueur qui n'a pas encore joué pour le club ne peut pas non plus être mis sur la liste des transferts. */
-const MATCHS_AVANT_REVENTE=5;
+const MATCHS_AVANT_REVENTE=2; /* 01/01 (Juju) : 5 → 2 */
 /* ---------- 18/12 (MAJ inter saison 1-2, étape 6, corrigée le 18/12 avec Juju) : LE CIMETIÈRE ET LES MORTS-VIVANTS DE KROM ----------
    Les RELIQUES, ce sont UNIQUEMENT les six pièces du corps de Krom (S.reliques). Le nécromancien n'a pas de reliques à lui.
    Chaque joueur mort va au Cimetière (S.cimetiere : sa fiche complète, son épitaphe). Tant que Krom dort, il ne s'y passe RIEN (aucun texte
@@ -5511,16 +5515,17 @@ function mvAuMarcheSolo(S){if(!S.mvAttente||!S.mvAttente.length)return;const T=S
      de la ligue (VENTE.comm, 10 %). Sans mise valable, il reste au club (et reste en vente).
    - SOLO : les clubs de l'ordinateur font une offre de temps en temps, au prix ou en dessous selon sa valeur ; au prix, la vente se fait ; en dessous,
      l'offre attend votre réponse sur la fiche jusqu'au match suivant.
-   Limites : 2 joueurs en vente à la fois, l'effectif minimum reste garanti, ni légende de copain, ni prêté, ni joueur de passage, ni joueur arrivé il y a moins d'un match. */
+   Limites : 2 joueurs en vente à la fois, l'effectif minimum reste garanti, ni légende de copain, ni prêté, ni joueur de passage ; un joueur acheté ne se revend pas plus cher que son prix avant 2 matchs (bornesVente), un joueur arrivé autrement attend 1 match. */
 const VENTE={min:.5,max:1.5,comm:.1,maxEnVente:2,chance:.55,offre:[.8,1.15]};
 const valeurVente=p=>Math.max(5,Math.round(valeur(p)*PRIX_MARCHE*coefPrix(p)));
-const bornesVente=p=>{const v=valeurVente(p);return[Math.max(1,Math.ceil(v*VENTE.min)),Math.max(2,Math.round(v*VENTE.max))]};
+const bornesVente=p=>{const v=valeurVente(p),a=Math.max(1,Math.ceil(v*VENTE.min)),b=Math.max(2,Math.round(v*VENTE.max));if(!prixBloque(p))return[a,b];const m=Math.max(2,Math.min(b,p.cout));return[Math.min(a,m),m]};
 const enVenteDe=T=>(T&&T.joueurs||[]).filter(p=>p.enVente&&!p.mort);
 const legCopain=p=>!!(p&&p.leg&&typeof LEG_AMIS!=='undefined'&&LEG_AMIS.some(l=>l.id===p.leg));
 function venteImpossible(S,T,p){if(!T||!p||!T.joueurs.includes(p))return'Ce joueur n\'est pas à vous.';
+  if(p.loc)return p.nom+' est prêté par '+p.loc.nom+' : il n\'est pas à vous.';
   if(p.mort||p.pret||p.temp||p.mercenaire||p.krom||p.divin||p.pv==='avatar'||p.nouveau)return'Ce joueur ne peut pas être mis en vente.';
   if(legCopain(p))return'Une légende de copain ne se vend pas : elle est trop attachée au club.';
-  if(tropRecent(p))return'Arrivé trop récemment : attendez au moins un match avant de le revendre.';
+  if(tropRecent(p))return'Il vient d\'arriver : il pourra être vendu après le prochain match du club.';
   if(!p.enVente&&enVenteDe(T).length>=VENTE.maxEnVente)return'Deux joueurs en vente au plus à la fois.';
   if(!p.enVente&&T.joueurs.filter(x=>!x.mort).length-enVenteDe(T).length-1<MIN_EFFECTIF)return'Il vous faut au moins '+MIN_EFFECTIF+' joueurs qui ne sont pas en vente.';
   if(typeof huissiers==='function'&&huissiers(S,T))return'Les huissiers ont la main sur vos joueurs : pas de vente pour l\'instant.';
@@ -5564,9 +5569,11 @@ function accepterOffreVente(S,id,T){T=T||humains(S)[0];const p=T.joueurs.find(x=
 function arriver(p,cout){p.arr=0;p.jc=0;p.cout=Math.max(0,Math.round(cout||0));return p}
 /* un joueur venu gratuitement : il suffit qu'il ait joué un match pour le club ; les autres attendent 5 matchs du club */
 const gratuitDe=p=>!!p&&p.cout===0;
-/* 12/12, demande de Juju : un match joué pour le club suffit, pour tout le monde. Mais avant 5 matchs du club, le renvoi
-   ne rapporte jamais plus que ce que le joueur a coûté (pas de bénéfice à acheter puis renvoyer aussitôt). */
-const tropRecent=p=>!!p&&typeof p.jc==='number'&&p.jc<1;
+/* 01/01 (Juju) : ce sont les matchs du CLUB qui comptent depuis son arrivée (p.arr), plus ceux qu'il a joués lui-même (p.jc) : un joueur resté en réserve était
+   invendable toute la saison (« attendez encore un match »). Un joueur ACHETÉ se revend tout de suite, mais pas plus cher qu'il n'a coûté avant 2 matchs ;
+   un joueur arrivé autrement attend un match du club. */
+const tropRecent=p=>!!p&&typeof p.arr==='number'&&p.arr<1&&!(p.cout>0);
+const prixBloque=p=>!!p&&p.cout>0&&typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE;
 function indemnite(p){if(tropRecent(p)||p.pv==='avatar')return 0; /* l'Avatar repart sans rien demander */const v=Math.round(valeur(p)*.5);return typeof p.arr==='number'&&p.arr<MATCHS_AVANT_REVENTE&&!gratuitDe(p)?Math.min(v,p.cout||0):v}
 function offresRecues(S,M){
   const moi=moiDe(S,M);const I=G(S,moi).inter;const out=[];

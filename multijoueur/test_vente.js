@@ -13,6 +13,7 @@ for(let t=0;t<3&&L.phase==='draft';t++){const M=[];E.humains(L).forEach(T=>{L.dr
 if(L.phase==='draft'){L.draft=null;E.demarrerSaison(L)}
 E.jouerJournee(L);E.jouerJournee(L); /* les joueurs ont joué : revendables */
 ok(A.joueurs.length>E.MIN_EFFECTIF+2,'A a assez de joueurs ('+A.joueurs.length+')');
+A.joueurs.forEach(x=>{if(typeof x.arr==='number')x.arr=2}); /* 01/01 : un joueur tout juste acheté ne se revend pas plus cher que son prix (voir test_prets) */
 const p=A.joueurs.find(x=>!x.leg&&!x.mort&&!x.pret&&!x.temp);const v=E.valeurVente(p),[mn,mx]=E.bornesVente(p);
 ok(mn===Math.ceil(v*.5)&&mx===Math.round(v*1.5),'bornes 50 % – 150 % de la valeur ('+mn+' – '+mx+', valeur '+v+')');
 let r=E.appliquerAction(L,A,{k:'mettreEnVente',id:p.id,prix:v});ok(r.ok,'geste « mettreEnVente » : '+(r.msg||r.erreur));

@@ -575,26 +575,34 @@ const jourGMCli=()=>{const E=LG.L.etat,r=regLigue(),n=(E.calendrier||[]).length,
 const grandCli=()=>{const E=LG.L&&LG.L.etat;return!!E&&E.phase==='saison'&&!E.fini&&!E.po&&!jourCoupe(E)&&(E.jour||0)===jourGMCli()};
 const marcheQuotCli=()=>!!regLigue().marcheQuotidien;
 function texteMarcheFerme(){const E=LG.L.etat,j=jourGMCli(),r=regLigue(),nj=r.joursGM||3;
-  return E.phase==='saison'&&(E.jour||0)<j?'Marché commun fermé jusqu\'au <b>grand mercato de mi-saison</b> (après la journée '+j+', '+nj+' jour'+(nj>1?'s':'')+'). D\'ici là : offres privées, chineur, échanges.'
-    :'Marché commun fermé jusqu\'à l\'<b>intersaison</b>. D\'ici là : offres privées, chineur, échanges.'}
+  return E.phase==='saison'&&(E.jour||0)<j?'Marché commun fermé jusqu\'au <b>grand mercato de mi-saison</b> (après la journée '+j+', '+nj+' jour'+(nj>1?'s':'')+'). D\'ici là : offres privées, chineur, échanges et prêts.'
+    :'Marché commun fermé jusqu\'à l\'<b>intersaison</b>. D\'ici là : offres privées, chineur, échanges et prêts.'}
 /* les échanges entre amis (gestes echPropose / echRepond, ligue.js) */
 /* 24/12 : les propositions qui me concernent viennent de MA vue (vueClub.propEch) ; la copie publique de la ligue n'en contient aucune */
 function mesEch(){return(LG.vue&&Array.isArray(LG.vue.propEch)?LG.vue.propEch:(LG.L&&LG.L.etat&&LG.L.etat.propEch))||[]}
-function vueEchangesAmis(moi){const E=LG.L.etat,P=mesEch(),T=E.teams||[];LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};const f=LG.ech;
+function vueEchangesAmis(moi){const E=LG.L.etat,P=mesEch(),T=E.teams||[];LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};const f=LG.ech,pretOk=E.phase==='saison'&&!E.fini;if(!pretOk)f.pret=0;
   const amis=T.filter(X=>X.humain&&X.id!==moi.id);if(f.vers===null&&amis.length)f.vers=amis[0].id;const B=T[f.vers];
   const l=x=>x&&x.length?x.map(esc).join(', '):'rien';const poTxt=(e,pourMoi)=>e.po?(e.po>0===(e.de===moi.id)?' + '+Math.abs(e.po)+' po de '+(e.de===moi.id?'votre part':'leur part'):' + '+Math.abs(e.po)+' po de '+(e.de===moi.id?'leur part':'votre part')):'';
-  let h='<div class="panneau lg-ech"><b>Échanges entre amis</b><p class="note" style="margin-top:4px">Vos joueurs contre les siens, avec ou sans po ; valable 3 journées '+(typeof qm==='function'?qm('Il accepte ou refuse. Les légendes des copains ne s\'échangent pas.'):'')+(grandCli()?' <b>C\'est le grand mercato : le meilleur moment pour négocier !</b>':'')+'</p></div>';
+  const duree=n=>n>=99?'jusqu\'à la fin de la saison':'pour '+n+' journées',enF=e=>e.po&&e.fois>1?' (en '+e.fois+' fois)':'';
+  let h='<div class="panneau lg-ech"><b>Échanges et prêts entre amis</b><p class="note" style="margin-top:4px">Un joueur contre un autre, contre des po, ou les deux ; la proposition est valable 3 journées '+(typeof qm==='function'?qm('Il accepte ou refuse. Un prêt est un échange qui s\'annule tout seul à la fin : pendant ce temps, l\'emprunteur fait jouer le joueur et paie son salaire. Les légendes des copains ne bougent pas.'):'')+(grandCli()?' <b>C\'est le grand mercato : le meilleur moment pour négocier !</b>':'')+'</p></div>';
+  /* 01/01 (Juju) : les prêts en cours et les versements */
+  const pr=(E.prets||[]).filter(x=>x.de===moi.id||x.vers===moi.id),det=(LG.vue&&LG.vue.dettesP)||[],nomC=id=>esc((T[id]||{}).court||'?');
+  if(pr.length||det.length)h+='<div class="panneau lg-prets"><b>En cours</b>'+pr.map(x=>'<p style="margin:6px 0"><b>'+esc(x.nom)+'</b> : '+(x.de===moi.id?'prêté à '+nomC(x.vers):'prêté par '+nomC(x.de))+', '+(x.reste>=99?'jusqu\'à la fin de la saison':'encore '+pl(x.reste,'journée'))+'.</p>').join('')
+    +det.map(d=>'<p style="margin:6px 0">'+(d.par===moi.id?'Vous devez encore <b>'+d.du+' po</b> à '+nomC(d.a):nomC(d.par)+' vous doit encore <b>'+d.du+' po</b>')+', en '+pl(d.nb,'versement')+', un par journée.</p>').join('')+'</div>';
   const rec=P.filter(e=>e.vers===moi.id),env=P.filter(e=>e.de===moi.id);
-  if(rec.length)h+='<div class="panneau"><b>On vous propose</b>'+rec.map(e=>'<p style="margin:6px 0"><b>'+esc((T[e.de]||{}).court||'?')+'</b> : vous recevez '+l(e.noms.donne)+' contre '+l(e.noms.recoit)+poTxt(e)+'.</p><div class="ligne-boutons"><button class="or" data-l="echRep" data-v="oui" data-id="'+esc(e.id)+'">Accepter</button><button class="discret" data-l="echRep" data-v="non" data-id="'+esc(e.id)+'">Refuser</button></div>').join('')+'</div>';
-  if(env.length)h+='<div class="panneau"><b>Vos propositions</b>'+env.map(e=>'<p style="margin:6px 0">À <b>'+esc((T[e.vers]||{}).court||'?')+'</b> : '+l(e.noms.donne)+' contre '+l(e.noms.recoit)+poTxt(e)+'. <button class="discret" data-l="echRep" data-v="annule" data-id="'+esc(e.id)+'">Annuler</button></p>').join('')+'</div>';
+  if(rec.length)h+='<div class="panneau"><b>On vous propose</b>'+rec.map(e=>'<p style="margin:6px 0"><b>'+esc((T[e.de]||{}).court||'?')+'</b>'+(e.pret?' (<b>prêt</b> '+duree(e.pret)+')':'')+' : vous recevez '+l(e.noms.donne)+' contre '+l(e.noms.recoit)+poTxt(e)+enF(e)+'.</p><div class="ligne-boutons"><button class="discret or" data-l="echRep" data-v="oui" data-id="'+esc(e.id)+'">Accepter</button><button class="discret" data-l="echRep" data-v="non" data-id="'+esc(e.id)+'">Refuser</button></div>').join('')+'</div>';
+  if(env.length)h+='<div class="panneau"><b>Vos propositions</b>'+env.map(e=>'<p style="margin:6px 0">À <b>'+esc((T[e.vers]||{}).court||'?')+'</b>'+(e.pret?' (<b>prêt</b> '+duree(e.pret)+')':'')+' : '+l(e.noms.donne)+' contre '+l(e.noms.recoit)+poTxt(e)+enF(e)+'. <button class="discret" data-l="echRep" data-v="annule" data-id="'+esc(e.id)+'">Annuler</button></p>').join('')+'</div>';
   if(!amis.length)return h+'<div class="panneau">Aucun autre ami dans la ligue.</div>';
   const btn=(p,k,on)=>'<button class="coh'+(on?' on':'')+'" data-l="'+k+'" data-id="'+p.id+'" aria-pressed="'+on+'"><span>'+esc(p.nom)+'</span><small>'+esc(POSTES[p.poste]?POSTES[p.poste].court:p.poste)+(typeof notePoste==='function'?' · '+notePoste(p):'')+'</small></button>';
-  const mes=moi.joueurs.filter(p=>!p.mort&&!p.pret&&!p.ami&&!p.krom&&!p.temp),leurs=B?B.joueurs.filter(p=>!p.mort&&!p.pret&&!p.ami&&!p.krom&&!p.temp):[];
-  h+='<div class="panneau"><b>Nouvelle proposition</b><label class="lg-mini large">Avec'+sel('ech:vers',amis.map(X=>[X.id,X.nom]),f.vers)+'</label>'
-    +'<span class="lab">Vous donnez (3 au plus)</span><div class="coh-liste">'+mes.map(p=>btn(p,'echDonne',f.donne.includes(p.id))).join('')+'</div>'
-    +'<span class="lab">Vous recevez (3 au plus)</span><div class="coh-liste">'+leurs.map(p=>btn(p,'echRecoit',f.recoit.includes(p.id))).join('')+'</div>'
-    +'<label class="lg-mini large">Po (positif : vous payez ; négatif : il paie)<input type="number" data-ech="po" min="-500" max="500" step="5" value="'+(f.po||0)+'"></label>'
-    +'<div class="actions"><button class="or" data-l="echEnvoyer"'+(LG.occupe||!(f.donne.length||f.recoit.length)?' disabled':'')+'>Proposer l\'échange</button></div></div>';
+  const mes=moi.joueurs.filter(p=>!p.mort&&!p.pret&&!p.loc&&!p.ami&&!p.krom&&!p.temp),leurs=B?B.joueurs.filter(p=>!p.mort&&!p.pret&&!p.loc&&!p.ami&&!p.krom&&!p.temp):[];
+  const V1=f.pret?['Vous prêtez','Vous empruntez']:['Vous donnez','Vous recevez'],po0=Math.abs(f.po||0),po1=Math.ceil(po0/(f.fois||1));
+  h+='<div class="panneau lg-prop"><b>Nouvelle proposition</b><div class="sous ech-type" role="tablist"><button role="tab" data-l="echType" data-v="0" aria-selected="'+!f.pret+'">Échange définitif</button><button role="tab" data-l="echType" data-v="4" aria-selected="'+!!f.pret+'"'+(pretOk?'':' disabled')+'>Prêt</button></div>'+(f.pret?'<label class="lg-mini large">Durée'+sel('ech:pret',[[2,'2 journées'],[4,'4 journées'],[6,'6 journées'],[99,'Jusqu\'à la fin de la saison']],f.pret)+'</label>':'')+'<label class="lg-mini large">Avec'+sel('ech:vers',amis.map(X=>[X.id,X.nom]),f.vers)+'</label>'
+    +'<span class="lab">'+V1[0]+' (3 au plus)</span><div class="coh-liste">'+mes.map(p=>btn(p,'echDonne',f.donne.includes(p.id))).join('')+'</div>'
+    +'<span class="lab">'+V1[1]+' (3 au plus)</span><div class="coh-liste">'+leurs.map(p=>btn(p,'echRecoit',f.recoit.includes(p.id))).join('')+'</div>'
+    +'<div class="ech-po"><label class="lg-mini">Qui paie'+sel('ech:sens',[[0,'Personne'],[1,'Vous'],[-1,'Lui']],f.po>0?1:f.po<0?-1:(f.sens||0))+'</label>'
+    +(f.po||f.sens?'<label class="lg-mini">Combien de po<input type="number" inputmode="numeric" data-ech="po" min="0" max="500" step="5" value="'+po0+'"></label><label class="lg-mini">En combien de fois'+sel('ech:fois',[[1,'En une fois'],[2,'2 fois'],[3,'3 fois'],[4,'4 fois'],[5,'5 fois']],f.fois||1)+'</label>':'')+'</div>'
+    +(f.po&&f.fois>1?'<p class="note">'+po1+' po tout de suite, puis un versement par journée.</p>':'')
+    +'<div class="actions"><button class="discret or" data-l="echEnvoyer"'+(LG.occupe||!(f.donne.length||f.recoit.length)?' disabled':'')+'>'+(f.pret?'Proposer le prêt':'Proposer l\'échange')+'</button></div></div>';
   return h}
 /* 28/12 : les offres du chineur déjà regardées (par ligue, sur cet appareil) */
 const cleOffres=()=>'wb-offres-vues:'+LG.id;
@@ -612,13 +620,13 @@ function vueMercato(){
   if(porte==='prive'){noterOffresVues(priv);return h+vueOffres(moi,priv)}
   if(porte==='esp')return h+(typeof porteEspoirs==='function'&&S&&S.enLigue?porteEspoirs():'<div class="panneau">La draft des espoirs a lieu à chaque intersaison.</div>');
   if(LG.mercOng==='ech')return h+'<p class="note" style="margin:0 0 8px"><button class="lien" data-l="mercOng" data-v="ench">‹ Le mercato</button></p>'+vueEchangesAmis(moi);
-  if(ouvert&&grandCli())h+='<div class="panneau lg-grand"><b>Le grand mercato de mi-saison</b><p class="note" style="margin-top:4px">La seule grande fenêtre de la saison : beaucoup de joueurs aux enchères, les joueurs mis en vente par les clubs, et le bon moment pour les <button class="lien" data-l="mercOng" data-v="ech">échanges entre amis</button>. Ensuite, le marché commun ferme jusqu\'à l\'intersaison.</p></div>';
+  if(ouvert&&grandCli())h+='<div class="panneau lg-grand"><b>Le grand mercato de mi-saison</b><p class="note" style="margin-top:4px">La seule grande fenêtre de la saison : beaucoup de joueurs aux enchères, les joueurs mis en vente par les clubs, et le bon moment pour les <button class="lien" data-l="mercOng" data-v="ech">échanges et prêts entre amis</button>. Ensuite, le marché commun ferme jusqu\'à l\'intersaison.</p></div>';
   h+=uneEtapeCli()?(L.phase==='saison'&&L.etape==='mercato'?'<p class="note lg-ou-valider">'+(marcheFermeCli()?'Quand votre équipe est prête : bouton « Mon équipe est prête »':'Quand vos mises et votre équipe sont prêtes : bouton « Mercato et équipe prêts »')+', dans Mon club, onglet Match.</p>':''):blocValider('mercato'); /* 15/12 (Juju) : un seul bouton de validation, dans l'onglet Match */
   h+='<div class="panneau lg-etat"><b>'+(ouvert?'Mercato ouvert':'Mercato fermé')+'</b><p class="note">'+(ouvert?'Clôture : '+quand(L.echeance):(E.phase==='saison'&&!marcheQuotCli()?texteMarcheFerme():'Le marché rouvre après le prochain match, avec de nouveaux joueurs.'))+'</p>'
     +'<div class="lg-chiffres"><span><b class="num">'+moi.or+' po</b>en caisse</span><span><b class="num">'+fmtPlaces(effPlaces(moi))+' / '+MAX_EFFECTIF+'</b>places</span><span><b class="num">'+nb+'</b>'+(nb>1?'mises':'mise')+' ('+total+' po)</span></div>'
     +(ouvert?'<p class="note">Mises secrètes : le plus offrant paie la 2e offre + 1 po '+(typeof qm==='function'?qm('Comme à la draft. Les notes sont celles que voit votre chineur : sans chineur, elles sont approximatives. Un club à moins de 6 joueurs reçoit en plus un jeune de son centre de formation.'):'')+'</p>':'')+'</div>';
   if(typeof blocVendreMarche==='function'&&window.LigueSolo&&S&&S.enLigue)h+=blocVendreMarche(moiT());
-  h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
+  h+='<div class="panneau lg-ech-porte"><div class="vendre-tete"><div>'+(nEch?'<p class="note">'+pl(nEch,'proposition reçue','propositions reçues')+'.</p>':'')+'</div><button class="discret or" data-l="mercOng" data-v="ech">Échanges et prêts entre amis'+(nEch?' <i>'+nEch+'</i>':'')+'</button></div></div>'; /* 25/12 : les échanges sont dans « Le mercato » */ /* 23/12 (Juju) : vendre depuis le marché, un ami ne trouvait pas la vente */
   if(ouvert)h+='<p class="note lg-ench-t">Touchez une ligne pour voir le joueur et miser.</p>';
   if(ouvert)h+=panneauFiltres(lot)+'<div class="effectif lg-vivier">'+listeFiltree(lot,p=>lgCarteOuLigne(p,moi,'ench'),moi)+'</div>'; /* 28/12 : les mêmes filtres qu'en solo */
   const M=E.mercato;
@@ -1159,10 +1167,11 @@ document.addEventListener('input',ev=>{
   if(b.dataset.sup)LG.supNom=b.value;
   if(b.dataset.hap&&b.tagName==='INPUT')LG.hap[b.dataset.hap]=b.value;
   if(b.dataset.cs)LG.cs[b.dataset.cs]=b.value;
-  if(b.dataset.ech==='po'){LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};LG.ech.po=Math.round(Number(b.value)||0)} /* 18/12 : échanges entre amis */
+  if(b.dataset.ech==='po'){LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};LG.ech.po=(LG.ech.sens<0||LG.ech.po<0?-1:1)*Math.min(500,Math.abs(Math.round(Number(b.value)||0)));if(LG.ech.po)LG.ech.sens=Math.sign(LG.ech.po)} /* 18/12 : échanges entre amis */
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;if(!b||!b.dataset||(S&&!S.enLigue)||(!S&&ecran!=='multi'))return;
+  if(b.dataset.ech==='po'){rendre();return} /* 01/01 : le montant de chaque versement se met à jour */
   if(b.dataset.fichier==='ligue'&&b.files&&b.files[0]){const file=b.files[0];b.value='';const L=LG.L;
     file.text().then(t=>{let f;try{f=JSON.parse(t)}catch(e){informer('Fichier illisible','Ce fichier n\'est pas une sauvegarde de ligue Wood Bowl.');redessiner();return}
       const quand=f&&f.date?new Date(f.date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'?';
@@ -1172,7 +1181,9 @@ document.addEventListener('change',ev=>{
   if(c==='ann:poste'){LG.annPoste=v;return}
   if(c==='draft:race'){LG.filtreR=v;rendre();return}
   if(c.startsWith('cs:')){LG.cs[c.slice(3)]=v;return}
-  if(c==='ech:vers'){LG.ech={vers:Number(v),donne:(LG.ech&&LG.ech.donne)||[],recoit:[],po:(LG.ech&&LG.ech.po)||0};rendre();return}
+  if(c==='ech:vers'){LG.ech=Object.assign({donne:[],po:0},LG.ech||{},{vers:Number(v),recoit:[]});rendre();return}
+  if(c==='ech:pret'||c==='ech:fois'){LG.ech[c.slice(4)]=Number(v);rendre();return}
+  if(c==='ech:sens'){const f=LG.ech,n=Number(v);f.sens=n;f.po=n?n*Math.abs(f.po||0):0;if(!n)f.fois=1;rendre();return}
   if(c==='reg:ia'){faire({action:'reglages',ligue:L.id,reglages:{iaFairplay:v!=='normal',iaDouce:v==='sparring'}});return}
   if(c.startsWith('reg:')){const k=c.slice(4);faire({action:'reglages',ligue:L.id,reglages:{[k]:k==='amical'||k==='nuit'||k==='allerSimple'||k==='vestLegendes'||k==='iaFairplay'||k==='decouverte'||k==='anticipe'||k==='marcheQuotidien'?v==='1':k==='mode'||k==='depart'||k==='themeImpose'?v:Number(v)}});return}
 });
@@ -1245,9 +1256,10 @@ document.addEventListener('click',ev=>{
     case'mercOng':LG.mercOng=v;LG.lgOuvert=null;break;
     case'versPorte':LG.mercOng=v;LG.lgOuvert=null;fiche=null;courrierVu=false;entrerClub('marche');window.scrollTo(0,0);break; /* 28/12 */
     case'echDonne':case'echRecoit':{const f=LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0},k=a==='echDonne'?'donne':'recoit';if(f[k].includes(id))f[k]=f[k].filter(x=>x!==id);else if(f[k].length<3)f[k].push(id);break}
-    case'echEnvoyer':{const f=LG.ech;if(!f)break;geste({k:'echPropose',vers:f.vers,donne:f.donne,recoit:f.recoit,po:f.po},(r,ok)=>{if(ok){LG.ech={vers:f.vers,donne:[],recoit:[],po:0};Son.jouer('carte');informer('Échange',esc(r.msg||'Proposition envoyée.'))}});break}
+    case'echType':{const f=LG.ech=LG.ech||{vers:null,donne:[],recoit:[],po:0};f.pret=Number(b.dataset.v)||0;break}
+    case'echEnvoyer':{const f=LG.ech;if(!f)break;geste({k:'echPropose',vers:f.vers,donne:f.donne,recoit:f.recoit,po:f.po,pret:f.pret||0,fois:f.fois||1},(r,ok)=>{if(ok){LG.ech={vers:f.vers,donne:[],recoit:[],po:0};Son.jouer('carte');informer(f.pret?'Prêt':'Échange',esc(r.msg||'Proposition envoyée.'))}});break}
     case'echRep':{const e=mesEch().find(x=>x.id===b.dataset.id);if(!e)break;
-      if(v==='oui')demander('Accepter l\'échange ?','Vous recevez '+(e.noms.donne.length?e.noms.donne.map(esc).join(', '):'aucun joueur')+' contre '+(e.noms.recoit.length?e.noms.recoit.map(esc).join(', '):'aucun joueur')+(e.po?(e.po>0?' et '+e.po+' po de leur part':' et vous payez '+(-e.po)+' po'):'')+'. C\'est définitif.','Conclure',()=>geste({k:'echRepond',id:e.id,oui:true},(r,ok)=>{if(ok){Son.jouer('fanfare');informer('Échange conclu',esc(r.msg||''))}}));
+      if(v==='oui')demander(e.pret?'Accepter le prêt ?':'Accepter l\'échange ?',(e.pret?'Prêt '+(e.pret>=99?'jusqu\'à la fin de la saison':'de '+e.pret+' journées')+'. ':'')+'Vous recevez '+(e.noms.donne.length?e.noms.donne.map(esc).join(', '):'aucun joueur')+' contre '+(e.noms.recoit.length?e.noms.recoit.map(esc).join(', '):'aucun joueur')+(e.po?(e.po>0?' et '+e.po+' po de leur part':' et vous payez '+(-e.po)+' po'):'')+(e.po&&e.fois>1?', en '+e.fois+' fois (un versement par journée)':'')+'. '+(e.pret?'À la fin, chacun récupère ses joueurs. Un joueur blessé rentre blessé ; s\'il meurt, il est perdu.':'C\'est définitif.'),'Conclure',()=>geste({k:'echRepond',id:e.id,oui:true},(r,ok)=>{if(ok){Son.jouer('fanfare');informer('Échange conclu',esc(r.msg||''))}}));
       else geste({k:'echRepond',id:e.id,oui:false,annule:v==='annule'});break}
     case'lgOuvrir':LG.lgOuvert=id;break;
     case'venteRetirer':geste({k:'retirerVente',id},(r,ok)=>{if(ok&&r.msg)informer('Vente',esc(r.msg))});break; /* 18/12 */

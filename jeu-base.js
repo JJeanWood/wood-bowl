@@ -316,6 +316,7 @@ function puces(p,opt){
   if(p.leg){const L=(legendeDe(p.leg)||legMaison(p));h+='<span class="puce leg"'+aide('Légende du Wood Bowl. Pouvoir « '+pvVu(L.pv,p).nom+' » : '+pvVu(L.pv,p).desc+' Une légende inspire aussi toute son équipe (+2 % en attaque et en défense).')+'>✦ '+pvVu(L.pv,p).nom+'</span>'}
   else if(p.etoiles)h+=P('trait','legende','★'.repeat(p.etoiles)+' Légende');
   {const pr=(S&&S.primes||[]).find(x=>x.cible===p.id&&x.saison===S.saison&&(S.jour||0)<x.fin);if(pr)h+='<span class="puce alerte"'+aide('Tête mise à prix : '+pr.montant+' po pour le club qui le blessera, encore '+Math.max(1,pr.fin-(S.jour||0))+' match(s).')+'>◎ '+pr.montant+' po</span>'}
+  if(p.loc)h+='<span class="puce alerte"'+aide('Prêté par '+p.loc.nom+' : vous le faites jouer et payez son salaire. Il rentrera tout seul à la fin du prêt ; vous ne pouvez ni le vendre, ni le renvoyer.')+'>Prêté'+(p.sexe==='f'?'e':'')+' : '+(p.loc.reste>=99?'fin de saison':'encore '+pl(p.loc.reste,'journée'))+'</span>'; /* 01/01 : prêt entre amis */
   if(p.pret)h+='<span class="puce alerte"'+aide('Joueur prêté : par '+p.pret.clubNom+', pour un seul match. Il repart juste après, et ne prend une place dans votre effectif que le temps de ce match.')+'>Prêté · 1 match</span>';
   if(p.veteran)h+=P('trait','veteran','Vétéran');
   if(p.jeune&&!p.saisons)h+=P('gain','jeune','Recrue');
@@ -381,6 +382,8 @@ function texteConseil(p){const k=conseilEntr(p);if(p.mystere&&(k==='repos'||k===
 const tamponDe=p=>p.blesse>0?'Blessé'+(p.sexe==='f'?'e':''):p.suspendu?'Suspendu'+(p.sexe==='f'?'e':''):'';
 /* LABO : la carte brillante. Un joueur qui a fait un 10/10 sous votre maillot garde une carte qui brille, pour toujours (album compris) */
 function brille(p){try{const T=moiT(),a=T&&(G(S,T).album||{})[p.id];return!!(a&&a.top&&a.top.n>=10&&T.joueurs.some(x=>x.id===p.id))}catch(e){return false}}
+/* 01/01 (Juju : « que ce soit vraiment les images des personnages sur leur jeton qui scintillent ») : reflet doré DANS le portrait rond, et trois étincelles au bord */
+const eclat=p=>brille(p)?'<span class="eclat" aria-hidden="true"><i></i><i></i><i></i></span>':'';
 function vignette(p,couleur){const t=tamponDe(p);return'<div class="vignette '+cad(p,p.vu)+(t?' gris':'')+(p.leg||p.mythe?' leg':'')+(S&&brille(p)?' brille':'')+'" style="--c:'+couleur+'"><img alt="" src="'+img(p.race,p.tete)+'"><span class="pp">'+POSTES[p.poste].court+'</span>'+(t?'<span class="tampon'+(tamponNeuf(p,t)?' claque':'')+'">'+t+'</span>':'')+'</div>'}
 function carteJoueur(p,T,rang,nb,entrainement){
   const out=!dispo(p);const tit=p.titulaire&&!out;

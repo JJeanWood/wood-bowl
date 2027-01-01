@@ -29,6 +29,10 @@ run programme node multijoueur/test_programme.js # 25/12 : le programme de la se
 run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le programme à l'écran, solo et ligue
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
 run gamins node multijoueur/test_gamins.js # 31/12 : gamins de la taverne, blessés à la reprise
+run prets node multijoueur/test_prets.js # 01/01 : prêts entre amis, paiement en plusieurs fois, règle de vente
+run prets_ecran python3 multijoueur/test_prets_ecran.py
+run eclat python3 multijoueur/test_eclat.py
+run courrier_court python3 multijoueur/test_courrier_court.py
 run stage_offert node multijoueur/test_stage_offert.js # 31/12 : un stage offert à tous, dix salaires au plus
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)
