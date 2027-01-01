@@ -10,13 +10,13 @@ B=", plain white football pants with knee pads, black cleats, "
 VP=(140,165,80);PO=(236,165,125)
 # nom: genre, texte, fond(nom,rgb), tête (x,y,rx,ry en /400), peau, maillot, épaulières, pose, hauteur des pieds, largeur
 C={
-'jambe':(H,"athletic young man, brown hair, dark red football helmet with gold face guard, dark red football jersey, big dark red shoulder pads"+B+"holding a big green champagne bottle with both hands, champagne popping, white foam spraying upward",("light blue",(120,190,225)),(225,140,165,150),PO,(165,35,45),(130,25,35),'bouteille',1290,1.0),
+'jambe':(H,"athletic young man, brown hair, dark red football helmet with gold face guard, dark red football jersey, big dark red shoulder pads"+B+"holding a big green champagne bottle with gold foil neck in both hands, diagonal bottle, champagne popping, big white foam spray",("light blue",(120,190,225)),(225,140,165,150),PO,(165,35,45),(130,25,35),'bouteille',1290,1.0),
 'frida':(F,"stout muscular dwarf woman, short legs, wide body, long bright red braids, pink football helmet, pink football jersey, big pink shoulder pads, muscular arms"+B+"one fist raised, other hand on hip",("light green",(150,205,160)),(235,150,125,155),PO,(225,80,130),(235,110,155),'un',1130,1.25),
 'evandra':(F,"slim athletic elf woman, short dark hair, teal football jersey with dark red collar"+B+"hands on own hips",("yellow",(245,205,80)),(250,112,140,125),PO,(45,110,115),(45,110,115),'hanches',1290,.9),
 'steph':(H,"athletic elf man, black football helmet, teal football jersey, big brown shoulder pads"+B+"both fists raised in the air, cheering",("orange",(245,150,60)),(215,132,175,150),PO,(40,125,120),(110,70,50),'deux',1290,1.0),
 'petard':(H,"small skinny goblin, green skin, big pointed ears, spiked grey metal helmet, white football jersey with blue sleeves"+B+"one fist raised, other hand on hip, green hands",("orange",(245,150,60)),(200,150,205,150),VP,(230,225,210),(50,85,120),'un',1090,.9),
 'lily':(F,"athletic elf woman, wavy black hair, bright teal football helmet, teal football jersey, big teal and purple shoulder pads"+B+"both fists raised in the air, cheering",("light yellow",(240,225,140)),(220,145,195,160),PO,(25,150,150),(70,75,130),'deux',1290,.95),
-'urzha':(F,"tall muscular orc woman, green skin, long black braids, silver helmet with black feather crest, white football jersey, big white and gold shoulder pads"+B+"arms crossed, green arms",("light blue",(120,190,225)),(230,150,195,172),VP,(230,225,215),(225,215,195),'croises',1300,1.1),
+'urzha':(F,"tall muscular orc woman, green skin, long black braids, silver helmet, black mohawk crest, white football jersey, big white and gold shoulder pads"+B+"arms crossed, green arms",("light blue",(120,190,225)),(230,150,195,172),VP,(230,225,215),(225,215,195),'croises',1300,1.1),
 'gilou':(H,"stout dwarf man, short legs, wide body, huge red beard, long red braid, black football helmet, dark green football jersey, big black shoulder pads"+B+"hands on own hips",("light blue",(120,190,225)),(200,165,130,185),PO,(50,80,75),(35,38,42),'hanches',1110,1.3),
 'laeia':(F,"slim athletic elf woman, long flowing white hair, dark green and gold football helmet, dark green football jersey, green and gold shoulder pads"+B+"one fist raised, other hand on hip",("pink",(245,120,165)),(210,140,195,170),PO,(45,90,55),(60,110,65),'un',1290,.92),
 'jojo':(F,"athletic tomboy, short teal hair, teal football helmet, teal football jersey, big teal and white shoulder pads"+B+"hands on own hips",("light yellow",(240,225,140)),(205,150,165,160),PO,(30,125,135),(40,140,150),'hanches',1270,1.0),
@@ -26,6 +26,7 @@ C={
 'lirian':(H,"tall old elf man, long white hair, long white beard, golden laurel crown, green and gold football jersey, big green shoulder pads"+B+"arms crossed",("orange",(245,150,60)),(275,150,160,178),PO,(40,120,60),(35,100,50),'croises',1300,1.0)}
 FI={'jambe':'amis/la_jambe','frida':'nain_fs3','evandra':'elfe_fs7','steph':'elfe_s3','petard':'gobelin_s6','lily':'elfe_fs5','urzha':'leg/L10','gilou':'nain0','laeia':'elfe_fj1','jojo':'humain_fs3','nakka':'leg/L34','mathieu':'humain5','gorbag':'orque_s2','lirian':'leg/L24'}
 PT=440 # taille de la carte dans le dessin
+PTS={'jambe':380,'lily':365,'nakka':360,'urzha':370,'steph':400,'laeia':370,'petard':390,'evandra':420}
 def tete(n):
     f=ou+n+'.png';im=Image.open(f if os.path.exists(f) else R+FI[n]+'.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS);return im
 def isnet(im):
@@ -37,7 +38,7 @@ def garde(n):
     im=tete(n);m=isnet(im);x,y,rx,ry=[v*2.56 for v in C[n][3]];yy,xx=np.mgrid[0:1024,0:1024];r=np.hypot((xx-x)/rx,(yy-y)/ry)
     e=np.clip((1.06-r)/.1,0,1);b=np.minimum.reduce([xx,1023-xx,yy+30,1023-yy]);e*=np.clip((b-14)/22,0,1);return im,m,e
 def depart(n):
-    K,t,(fn,fc),(tx,ty,rx,ry),pe,ma,ep,pose,pied,la=C[n];im=Image.new('RGB',(W,HH),fc);d=ImageDraw.Draw(im);N0=(14,14,16)
+    K,t,(fn,fc),(tx,ty,rx,ry),pe,ma,ep,pose,pied,la=C[n];PT=PTS.get(n,440);im=Image.new('RGB',(W,HH),fc);d=ImageDraw.Draw(im);N0=(14,14,16)
     cx=448;hy=330 # centre de la tête
     bas=hy+(ry)*PT/400;ys=int(bas-22);yh=int(ys+(pied-ys)*.44);w=int(165*la)
     def L(p,l,c):
@@ -58,9 +59,10 @@ def depart(n):
     if pose=='croises':
         bras(-1,(cx-w-25,ys+165),(cx+w*.55,ys+150));bras(1,(cx+w+25,ys+170),(cx-w*.55,ys+185))
     if pose=='bouteille':
-        b0,b1,b2=(cx-20,ys+225),(cx+125,ys+95),(cx+185,ys+42)
-        L([b2,(cx+265,ys-60),(cx+330,ys-250)],46,(250,250,246));L([b2,(cx+370,ys-40)],30,(250,250,246))
-        L([b0,b1],74,(35,110,60));L([b1,b2],30,(200,165,60));bras(-1,(cx-w-50,ys+190),(cx-30,ys+190));bras(1,(cx+w+50,ys+185),(cx+50,ys+120))
+        b0,b1,b2=(cx-10,ys+300),(cx+150,ys+120),(cx+222,ys+40)
+        L([b2,(cx+300,ys-60),(cx+350,ys-230)],70,(250,250,246));L([(cx+300,ys-60),(cx+400,ys-90)],44,(250,250,246));d.ellipse((cx+300,ys-330,cx+420,ys-200),fill=(250,250,246),outline=N0,width=6)
+        L([b0,b1],104,(35,110,60));L([b1,b2],40,(215,170,60));L([(cx+45,ys+238),(cx+88,ys+190)],92,(240,232,205))
+        bras(-1,(cx-w-60,ys+215),(cx-25,ys+285));bras(1,(cx+w+75,ys+230),(cx+135,ys+150))
     for s in(-1,1):
         x,y=S(s);d.ellipse((x-80*la,y-70,x+80*la,y+52),fill=ep,outline=N0,width=7)
     a,m,g=garde(n);q=lambda z:Image.fromarray((z*255).astype(np.uint8)).resize((PT,PT),Image.LANCZOS);px,py=int(cx-tx*PT/400),int(hy-ty*PT/400)
