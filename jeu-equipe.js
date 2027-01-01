@@ -12,7 +12,7 @@ function decouv(){if(!S||S.multi||S.enLigue||!S.decouverte)return 9;if(S.saison>
 function ouvert(k){if(k==='sig'&&decLigue())return ouvertL('sig');const p=DEC_PALIERS.find(x=>x.k===k);return!p||decouv()>=p.n}
 function blocNouveau(){if(!S||!S.decouverte||S.multi||S.enLigue)return'';const n=decouv(),vu=S.decAnn||1;
   if(n===9&&(vu<9||(AIDES_COUR.fin&&AIDES_COUR.fin.ici===ecranAide()&&AIDES_COUR.fin.k))&&aideCourante('fin',()=>vu<9?9:null,()=>{if(S){S.decAnn=9;sauver()}}))return'<section class="bloc"><div class="panneau nouveau-palier fin"><span class="np-tag">Saison découverte terminée</span><h3>Tout le jeu est à vous</h3><p>Ordres, signatures, coups bas, staff : plus rien n\'est caché. Bonne deuxième saison !</p><button class="discret or" data-act="decOk" data-v="9">En avant</button></div></section>';
-  const pn=aideCourante('palier',()=>{const p=DEC_PALIERS.filter(x=>x.n<=n&&x.n>vu).pop();return p?p.n:null},m=>{if(S&&(S.decAnn||1)<m){S.decAnn=m;sauver()}}),p=DEC_PALIERS.find(x=>x.n===pn);if(!p)return'';
+  const pn=aideCourante('palier',()=>{const p=DEC_PALIERS.filter(x=>x.n<=n&&x.n>vu&&x.k!=='ordres').pop();return p?p.n:null},m=>{if(S&&(S.decAnn||1)<m){S.decAnn=m;sauver()}}),p=DEC_PALIERS.find(x=>x.n===pn);if(!p)return'';
   /* 28/12 (audit) : une ligne qui s'ouvre, au lieu d'une bulle qui chassait le terrain */
   return'<section class="bloc"><details class="notion-l"><summary><img src="img/guide_barnabus.jpg" alt="" width="34" height="34"><span>Nouveau : <b>'+minus1(p.titre)+'</b></span><i>?</i></summary><div class="notion-c"><p>'+p.texte+'</p><div class="ligne-boutons"><button class="discret or" data-act="decOk" data-v="'+p.n+'">Compris</button><button class="lien petit" data-act="toutAfficher">Je connais : tout afficher</button></div></div></details></section>'}
 function prochainPalier(){if(decouv()>=9)return null;return DEC_PALIERS.find(p=>p.n>decouv())||null}
@@ -87,7 +87,8 @@ function notionVue(k){if(!decNot())return true;const N=NOTIONS[k];if(!N)return o
 function declicsNotions(){if(!decSolo())return;const g=S.gazettes&&S.gazettes[S.gazettes.length-1],F=g&&g.pourquoi&&g.pourquoi.fac;if(!F)return;
   Object.keys(NOTIONS).forEach(k=>{const N=NOTIONS[k];if(!N.fac||notionVue(k))return;const f=F.find(x=>x.c===N.fac);if(f&&Math.abs(f.pts||0)>=4){S.notions=S.notions||{};S.notions[k]='declic'}})}
 /* la présentation par Barnabus : une notion à la fois, une seule fois */
-function notionAPresenter(){if(!decNot())return null;const vus=notionsVuesDe();return Object.keys(NOTIONS).find(k=>notionVue(k)&&!vus.includes(k))||null}
+function notionAPresenter(){if(!decNot())return null;const vus=notionsVuesDe();return Object.keys(NOTIONS).find(k=>notionVue(k)&&!vus.includes(k)&&!(decSolo()&&LEC_NOTIONS.includes(k)))||null}
+const LEC_NOTIONS=['marche','staff','stade','notes']; /* 01/01 : apprises en les faisant (LECONS) */
 /* LABO 10/10 : l'emplacement du rapport d'éclaireur (tendances de l'adversaire) et du « pourquoi votre plan a marché » ;
    s'affichent seulement si le moteur fournit rapportEclaireur(S,moi,adv) / explicationPlan(S,moi) (texte, HTML ou liste de lignes) */
 function lignesDe(x){if(!x)return'';if(Array.isArray(x))return x.length?'<ul class="raisons">'+x.map(l=>'<li>'+(typeof l==='string'?l:esc(l.t||l.texte||''))+'</li>').join('')+'</ul>':'';if(typeof x==='object')return lignesDe(x.lignes||x.L||[x.t||x.texte||'']);return'<p>'+x+'</p>'}

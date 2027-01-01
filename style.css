@@ -4263,3 +4263,6 @@ table.classement .cl-x .lien.lien.lien{padding:0 0 10px;align-items:flex-end;min
 .classement .cl-b .flamme,.classement .cl-b .rel-past{margin:0;display:inline-flex;align-items:center;gap:1px;line-height:18px}
 /* 01/01 (Juju) : la super capacité, vert vif (la couleur de sa phrase sur la fiche), comme le doré des légendes */
 .pm.sup,.puce.sup{background:linear-gradient(90deg,#0f6b3c,#22a862);border:1px solid #6df0a8;color:#f2fff6;font-weight:700}
+
+/* 01/01 : les leçons de Barnabus */
+.guide1 .lec-n{display:block;font:700 12px/1.2 var(--etroit);letter-spacing:.06em;text-transform:uppercase;color:var(--or);margin-bottom:3px}

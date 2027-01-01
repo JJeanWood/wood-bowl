@@ -54,7 +54,7 @@ function courrierTout(){if(!S)return[];const moi=moiT(),I=[];let pm=null;try{pm=
   /* le conseil de Barnabus : UN seul, le plus utile (le stratège d'abord), pas le même que la semaine dernière ; les autres, repliés, une ligne chacun */
   {let F=[];try{F=feuilleDeMatch(true).filter(x=>!x.startsWith('<li class="alerte')&&!x.startsWith('<li class="calc')&&(!x.startsWith('<li class="ok')||x.includes('Objectif du président')))}catch(e){}
     if(typeof decLigue==='function'&&decLigue()){const p0=DEC_L.filter(x=>x.j<=(S.jour||0)).pop();if(p0){const[a,b]=(p0.b||'').split(':');F.unshift('<li class="nouveau"><span><b>Nouveau cette semaine :</b> '+p0.t+'</span>'+(p0.b?'<button class="discret or" data-act="'+(b?(a==='club'?'vue-club':'sous-vue'):'vue')+'" data-v="'+(b?(a==='club'?b:p0.b):a)+'">Voir</button>':'')+'</li>')}}
-    const ap=aApprendre();if(ap)F.push('<li class="conseil"><span>💡 '+ap[1]+'</span>'+ap[3]+'</li>');
+    const ap=decSolo()?null:aApprendre();if(ap)F.push('<li class="conseil"><span>💡 '+ap[1]+'</span>'+ap[3]+'</li>');
     const parse=li=>{const cl=(li.match(/^<li class="([^"]*)"/)||[])[1]||'',sp=(li.match(/<span>([\s\S]*?)<\/span>/)||[])[1]||'',bt=(li.match(/<button[\s\S]*<\/button>/)||[])[0]||'';return{cl,sp,bt,t:crTxt(sp)}};
     const C=F.map(parse),mem=crMem(),j=crJour(),rappel=c=>/Objectif du président|sponsor|vacant|qui dorment|💡/.test(c.t)&&!/^idee/.test(c.cl);
     C.filter(c=>/presRefus/.test(c.bt)).forEach(c=>add('conseil:pres:'+c.t.slice(0,30),'Le président','<p class="cr-p">'+c.sp+'</p><div class="ligne-boutons">'+c.bt+'</div>',{action:true,zone:'decider',court:'le président',ico:'conseils'}));

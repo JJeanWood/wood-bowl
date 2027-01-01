@@ -238,7 +238,7 @@ function rendre0(){cacherBulle();try{poserTheme()}catch(e){} /* 24/12 : l'appare
   tombe=false;rouler();tamponsPrets=true;if(vue==='vestiaire')apresDessinMatch();
   if(vue==='gazette')try{lierNomsGazette()}catch(e){}
   if(tuto>=0)requestAnimationFrame(tutoPlacer);
-  if(S&&S.guide)requestAnimationFrame(guidePlacer);
+  if(S&&document.querySelector('.guide1'))requestAnimationFrame(guidePlacer);
   if(S&&S.intro!=null)introTaper();
   const sel=document.querySelector('.sommaire [aria-selected="true"]');if(sel){const so=sel.parentNode;so.scrollLeft=sel.offsetLeft-so.clientWidth/2+sel.offsetWidth/2}
 }
@@ -595,7 +595,64 @@ function guideGeste(a,v,z){const g=S.guide;guideAJour();
   if(!guideTerrain()){if(g.e<=1&&(a==='roueC'||a==='tactique'||a==='orbite'))g.e=2;else if(g.e===2&&a==='consigne')g.e=3;return}
   if(g.e===0&&((a==='trJ'&&z!=='banc')||a==='fiche'))g.e=1;
   else if(g.e<=2&&a==='consigne'){g.e=3;delete g.pl}}
-function guideActif(){if((!S)||!S.guide||S.intro!=null)return null;guideSuivre();let g=(guideTerrain()?GUIDE:GUIDE_AV)[S.guide.e];if(!g)return null;
+/* ---------- 01/01/2027 (Juju : « prendre par la main les nouveaux joueurs… qu'ils comprennent tous les rouages, sans les noyer sous du texte ») ----------
+   LES LEÇONS DE BARNABUS (solo, première saison d'un débutant) : après le premier match guidé, UNE leçon par match, à FAIRE avec le doigt (cadre doré, une phrase par geste),
+   puis une phrase de bilan. Rien n'est bloqué : on peut passer, ou jouer sans la faire (elle revient au match suivant). Une leçon qui n'a pas de sens ce jour-là
+   (personne n'est fatigué, caisse vide…) laisse sa place à la suivante. `pas()` renvoie le geste à montrer d'après ce qui est à l'écran ; `fait(d)` compare à l'état du départ `d`. */
+const LEC_NAV=o=>({cible:'.nav5 [data-o="'+o+'"]'}),lecSurEff=()=>estEffectif();
+const LECONS=[
+  {k:'fatigue',titre:'La fatigue',si:moi=>!journeeBlanche(S,moi)&&!!lecFatigue(moi),dep:moi=>onzeDe(moi).tit.map(p=>p.id).sort().join(),fait:(moi,d)=>onzeDe(moi).tit.map(p=>p.id).sort().join()!==d,
+    pas:moi=>{if(!lecMatch())return LEC_NAV('match');const x=lecFatigue(moi);if(!x)return null;
+      return mcSel?{cible:mcSel.z==='banc'?'.tr-moi[data-id="'+x[0].id+'"]':'.tr-b[data-id="'+x[1].id+'"]',t:mcSel.z==='banc'?'Touchez maintenant le joueur fatigué : ils échangent leur place.':'Touchez '+lecNom(x[1])+', bien frais sur le banc : ils échangent leur place.'}
+        :{cible:'.tr-moi[data-id="'+x[0].id+'"]',t:'Ce chiffre, c\'est sa <b>forme</b> : '+lecNom(x[0])+' fatigue. Touchez son portrait.'}},
+    bravo:'Bien vu ! Un joueur reposé joue mieux et se blesse moins. Faites tourner votre équipe.'},
+  {k:'sponsor',titre:'L\'argent',si:moi=>!G(S,moi).sponsor&&(S.offresSponsor||[]).length>0,dep:()=>0,fait:moi=>!!G(S,moi).sponsor,
+    pas:()=>vue!=='club'?Object.assign(LEC_NAV('club'),{t:'Un club, ça coûte cher. Allons chercher un <b>sponsor</b> : touchez « Club ».'}):sous.club!=='caisse'?{cible:'[data-act="sous"][data-v="club:caisse"]',t:'C\'est dans la <b>caisse</b>.'}
+      :{cible:'.tuiles',t:'Chacun paie à sa façon, à chaque match. Signez avec celui qui vous ressemble.'},
+    bravo:'Il vous paiera après chaque match, tout seul. Gardez un œil sur la caisse, en haut de l\'écran.'},
+  {k:'plan',titre:'Le bon plan',si:moi=>!journeeBlanche(S,moi),dep:()=>S.choix.tactique||'equilibre',fait:(moi,d)=>(S.choix.tactique||'equilibre')!==d,
+    pas:()=>{if(!lecMatch())return Object.assign(LEC_NAV('match'),{t:'Retour au terrain : touchez « Match ».'});if(mUI.etape==='plan')return{cible:'.tr-fen-plan .orbites',haut:true,t:'Touchez un autre plan, et regardez la barre <b>Vos chances</b> bouger.'};if(trFenOuverte())return null;
+      return{cible:'.tr-plan',t:'Chaque plan en bat certains et en craint d\'autres. Ouvrez le vôtre.'}},
+    bravo:'Gardez celui qui fait monter la barre, puis fermez avec la croix. Un plan souvent joué devient plus fort.'},
+  {k:'recrue',titre:'Le marché',si:moi=>notionVue('marche')&&moi.or>=25&&(S.marche||[]).length>0,dep:()=>0,fait:()=>typeof marcheOuvert!=='undefined'&&marcheOuvert!=null,
+    pas:()=>!lecSurEff()?Object.assign(LEC_NAV('effectif'),{t:'Vous avez de quoi recruter. Touchez « Effectif ».'}):vue!=='marche'?{cible:'.sous-eff [data-v="marche"]',t:'Le marché est ici.'}
+      :{cible:'.ligne-marche',un:true,t:'Une note à son poste, un prix. Touchez un joueur pour voir sa carte.'},
+    bravo:'Achetez surtout au poste où vous êtes faible. Rien ne presse : le marché change toutes les semaines.'},
+  {k:'entr',titre:'L\'entraînement',si:()=>typeof ENTR_LIGNES!=='undefined'&&ENTR_LIGNES,dep:moi=>lecEntr(moi),fait:(moi,d)=>lecEntr(moi)!==d,
+    pas:()=>!lecSurEff()?Object.assign(LEC_NAV('effectif'),{t:'Vos joueurs s\'entraînent entre deux matchs. Touchez « Effectif ».'}):sous.vestiaire!=='entr'||vue==='marche'?{cible:'.sous-eff [data-v="vestiaire:entr"]',t:'Puis « Entraînement ».'}
+      :atSel!=null?{cible:'.el-b',haut:true,t:'Choisissez un lieu : le chiffre dit ce qu\'il y gagnera.'}:{cible:'.el-j:not(.bloque) .el-p',un:true,t:'Chaque lieu fait progresser une note. Touchez un joueur pour le changer de lieu.'},
+    bravo:'Il y restera jusqu\'à nouvel ordre. L\'étoile ★ montre ce que je ferais à votre place.'},
+  {k:'viser',titre:'Les flèches',si:moi=>ouvert('ordres')&&!journeeBlanche(S,moi)&&onzeDe(moi).tit.some(p=>p.poste==='Cogneur'&&p.pv!=='quartier'&&!p.temp),dep:()=>JSON.stringify(S.choix.ordres||{}),fait:(moi,d)=>JSON.stringify(S.choix.ordres||{})!==d,
+    pas:()=>{if(!lecMatch())return Object.assign(LEC_NAV('match'),{t:'Une arme de plus, sur le terrain : touchez « Match ».'});if(trFenOuverte())return null;
+      return!tUI.mode?{cible:'.fl-m.fl-viser, .fl-m[data-v="cible"]',t:'Un cogneur peut s\'occuper de quelqu\'un. Touchez « Viser ».'}:tUI.src==null?{cible:'.tr-moi.fl-peut',t:'Touchez votre cogneur.'}:{cible:'.tr-adv',t:'Et maintenant sa cible : leur meilleur joueur, par exemple.'}},
+    bravo:'La flèche est posée : il ira le chercher. « Marquer » gêne un joueur, « Protéger » défend le vôtre.'},
+  {k:'staff',titre:'L\'encadrement',si:moi=>ROLE_IDS.some(r=>!moi.staff[r]&&((S.candidats||{})[r]||[]).some(c=>c.prime<=moi.or)),dep:moi=>ROLE_IDS.filter(r=>moi.staff[r]).length,fait:(moi,d)=>ROLE_IDS.filter(r=>moi.staff[r]).length>d,
+    pas:()=>vue!=='club'?Object.assign(LEC_NAV('club'),{t:'Ne restez pas seul : touchez « Club ».'}):sous.club!=='staff'?{cible:'[data-act="sous"][data-v="club:staff"]',t:'L\'<b>encadrement</b> travaille pour vous à chaque match.'}
+      :{cible:'.sc-cands',t:'Un préparateur soigne, un chineur déniche, un stratège espionne. Prenez-en un.'},
+    bravo:'Son salaire tombe à chaque match, mais il vous le rend bien.'},
+  {k:'stade',titre:'Le stade',si:moi=>notionVue('stade')&&STADE_IDS.some(k=>{const n=nivStade(moi,k);return n<STADE[k].cout.length&&STADE[k].cout[n]<=moi.or}),dep:moi=>STADE_IDS.reduce((a,k)=>a+nivStade(moi,k),0),fait:(moi,d)=>STADE_IDS.reduce((a,k)=>a+nivStade(moi,k),0)>d,
+    pas:()=>vue!=='club'?Object.assign(LEC_NAV('club'),{t:'La caisse est pleine ! Investissons : touchez « Club ».'}):sous.club!=='club'?{cible:'[data-act="sous"][data-v="club:club"]',t:'Votre stade est ici.'}:{cible:'.stade-c',t:'Chaque travail est pour toujours. Les tribunes et la buvette rapportent à chaque match.'},
+    bravo:'Voilà un club qui grandit. Vous savez tout faire : à vous de jouer !'}];
+const lecMatch=()=>vue==='vestiaire'&&sous.vestiaire==='match',lecNom=p=>'<b>'+esc(String(p.nom).split(' ')[0])+'</b>';
+/* le titulaire le plus fatigué et le remplaçant le plus frais (même poste si possible) */
+function lecFatigue(moi){const O=onzeDe(moi),f=O.tit.filter(p=>!p.temp&&p.titulaire&&p.forme<65).sort((a,b)=>a.forme-b.forme);
+  for(const p of f){const B=O.reste.filter(q=>!q.temp&&q.forme>=p.forme+12&&puissance(q)>=puissance(p)*.97).sort((a,b)=>(b.poste===p.poste)-(a.poste===p.poste)||b.forme-a.forme);if(B.length)return[p,B[0]]}return null}
+const lecEntr=moi=>S.entrMode+':'+moi.joueurs.filter(p=>!p.mort&&!p.temp).map(p=>p.id+(S.entrMode==='conseil'?'':p.entr||'')).join();
+const lecJour=()=>(S.saison||1)+'-'+(S.jour||0)+(jcS()?'c':'');
+function leconDe(k){return LECONS.find(L=>L.k===k)}
+/* la leçon du jour (null : rien aujourd'hui) ; S.lec = {ok:[faites ou passées], j: le jour de la dernière, k: celle en cours, d: l'état de départ, bravo} */
+function leconDuJour(){if(!decSolo()||S.guide||S.intro!=null||S.phase!=='saison'||S.fini||!(S.jour||0)||!conseilsBarnabus2())return null;const moi=moiT(),q=S.lec||(S.lec={ok:[],j:''});
+  if(q.bravo)return leconDe(q.bravo);if(q.j===lecJour())return null;
+  const ok=L=>{try{return L.si(moi)}catch(e){return false}};let L=q.k&&!q.ok.includes(q.k)?leconDe(q.k):null;
+  if(!L||(q.jk!==lecJour()&&!ok(L))){L=LECONS.find(x=>!q.ok.includes(x.k)&&ok(x))||null;q.k=L?L.k:null}
+  if(L&&(q.jk!==lecJour()||q.kd!==L.k)){q.jk=lecJour();q.kd=L.k;q.d=L.dep(moi)}return L}
+function leconPas(){let L=null;try{L=leconDuJour()}catch(e){return null}if(!L)return null;const q=S.lec,moi=moiT();
+  if(!q.bravo){let f=false;try{f=L.fait(moi,q.d)}catch(e){}if(f){q.bravo=L.k;if(!q.ok.includes(L.k))q.ok.push(L.k);q.j=lecJour();Son.jouer('enclenche');sauver()}}
+  const num='Leçon '+Math.min(LECONS.length,q.ok.length+(q.bravo?0:1))+' sur '+LECONS.length;
+  if(q.bravo)return{lecon:L,num,t:L.bravo,ok:true,cible:'.lecon-rien',haut:L.k==='plan'&&mUI.etape==='plan'};
+  let g=null;try{g=L.pas(moi)}catch(e){}return g?Object.assign({lecon:L,num},g):null}
+function guideActif(){if(S&&!S.guide&&S.intro==null){if(direct||ceremonie||fiche!==null||message||confirmation||(typeof suite!=='undefined'&&suite.length)||decouvertes.length||guide||prono||offre||tiroir||pretVu||(typeof tuto!=='undefined'&&tuto>=0)||(typeof courrierVu!=='undefined'&&courrierVu)||clubVu!==null||vue==='gazette'||vue==='ligue')return null;return leconPas()}
+  if((!S)||!S.guide||S.intro!=null)return null;guideSuivre();let g=(guideTerrain()?GUIDE:GUIDE_AV)[S.guide.e];if(!g)return null;
   if(S.guide.e<GUIDE_FIN&&!(vue==='vestiaire'&&sous.vestiaire==='match'))return null;if(S.guide.e===GUIDE_FIN&&(vue!=='gazette'||direct||ceremonie))return null;
   if(fiche!==null||message||confirmation||(typeof suite!=='undefined'&&suite.length)||decouvertes.length||(typeof medNouv!=='undefined'&&medNouv.length)||guide||prono)return null;
   if((typeof courrierVu!=='undefined'&&courrierVu)||(typeof carnetVu!=='undefined'&&carnetVu)||(typeof clubVu!=='undefined'&&clubVu!==null))return null;
@@ -603,15 +660,16 @@ function guideActif(){if((!S)||!S.guide||S.intro!=null)return null;guideSuivre()
   if(S.guide.e<GUIDE_FIN&&typeof trFenOuverte==='function'&&trFenOuverte()){if(S.guide.e===1&&g.fen&&mUI.etape==='plan'&&tUI.adv==null)g=g.fen;else return null}
   return g}
 function vueGuide1(){const g=guideActif();if(!g)return'';
-  return'<div class="guide1-halo" aria-hidden="true"></div><div class="guide1" role="note"><img src="img/guide_barnabus.jpg" alt="" width="36" height="36"><p>'+g.t+'</p>'+(g.fin?'<button class="discret or" data-act="guideFin">Compris</button>':'<button class="lien petit" data-act="guideFin">Passer</button>')+'</div>'}
+  return'<div class="guide1-halo" aria-hidden="true"></div><div class="guide1" role="note"><img src="img/guide_barnabus.jpg" alt="" width="36" height="36"><p>'+(g.lecon?'<small class="lec-n">'+g.num+' · '+g.lecon.titre+'</small>':'')+g.t+'</p>'+(g.lecon?(g.ok?'<button class="discret or" data-act="leconOk">Compris</button>':'<button class="lien petit" data-act="leconPasser">Passer</button>'):g.fin?'<button class="discret or" data-act="guideFin">Compris</button>':'<button class="lien petit" data-act="guideFin">Passer</button>')+'</div>'}
 /* le rectangle qui entoure toutes les cibles visibles (un geste peut en montrer plusieurs : les six titulaires et le banc) */
 function guideRect(sel){let R=null,el=null;document.querySelectorAll(sel).forEach(e=>{const r=e.getBoundingClientRect();if(r.width<=0||r.height<=0)return;if(!el)el=e;
   R=R?{left:Math.min(R.left,r.left),top:Math.min(R.top,r.top),right:Math.max(R.right,r.right),bottom:Math.max(R.bottom,r.bottom)}:{left:r.left,top:r.top,right:r.right,bottom:r.bottom}});
   if(R){R.width=R.right-R.left;R.height=R.bottom-R.top}return{el,r:R}}
 function guidePlacer(){const g=guideActif();if(!g)return;const h=document.querySelector('.guide1-halo'),bx=document.querySelector('.guide1');if(!bx)return;
+  if(g.un){const e=document.querySelector(g.cible);if(e)g.cible=e.id?'#'+e.id:(e.dataset.id?g.cible+'[data-id="'+e.dataset.id+'"]':g.cible)}
   let c=guideRect(g.cible);
-  if(!c.el){if(h)h.style.display='none';bx.style.top='';bx.style.bottom='140px';return}
-  const cle=S.guide.e+(g.haut?'f':'');
+  if(!c.el){if(h)h.style.display='none';bx.style.top=g.haut?'8px':'';bx.style.bottom=g.haut?'':'140px';return}
+  const cle=(S.guide?S.guide.e:g.lecon.k+g.cible)+(g.haut?'f':'');
   if(guidePlacer.vu!==cle){guidePlacer.vu=cle;if(c.r.top<0||c.r.bottom>innerHeight){c.el.scrollIntoView({block:'center'});c=guideRect(g.cible)}}
   const r=c.r,hh=Math.min(r.height+10,innerHeight*.7);Object.assign(h.style,{display:'block',left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:hh+'px'});
   /* la bulle se met du côté où il reste le plus de place (dans la fenêtre du plan : tout en haut, la croix reste libre) */

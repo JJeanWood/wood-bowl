@@ -35,6 +35,7 @@ run vraies_chances node multijoueur/test_vraies_chances.js # 01/01 : la barre de
 run prets_ecran python3 multijoueur/test_prets_ecran.py
 run eclat python3 multijoueur/test_eclat.py
 run courrier_court python3 multijoueur/test_courrier_court.py
+run lecons python3 multijoueur/test_lecons.py # 01/01 : la première saison en suivant les cadres de Barnabus
 run stage_offert node multijoueur/test_stage_offert.js # 31/12 : un stage offert à tous, dix salaires au plus
 run cadeau node multijoueur/test_cadeau.js "$F" # 24/12 : le cadeau du commissaire (bon pour un stage gratuit)
 run cadeau_ecran python3 multijoueur/test_cadeau_ecran.py # 24/12 : le cadeau à l'écran (dépôt, courrier, déballage, stage gratuit)

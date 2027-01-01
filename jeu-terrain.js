@@ -119,7 +119,7 @@ function ongletMatchTerrain(){if(tUI.ancien){tUI.ancien=false;if(TR_FEN.includes
   /* ce qui n'arrive que de temps en temps reste au-dessus du terrain, comme avant : présentation d'une nouveauté,
      alertes du vestiaire (équipe incomplète, prêt d'urgence…) ; la mission, la philosophie et les sponsors du premier jour passent en fenêtre */
   let alertes='';nouvellesDuMatch(moi,adv,x=>{alertes=x});
-  const neuf=debutant();let h=(neuf?'':blocNouveau()||blocNotion())+alertes+(neuf?'':proposerModeSimple());
+  const neuf=debutant();let h=(neuf||leconDuJour()?'':blocNouveau()||blocNotion())+alertes+(neuf?'':proposerModeSimple());
   {const pre=neuf?[]:trAvantVoir();if(pre.length)h+='<button class="tr-pre" data-act="etape" data-v="pre"><span><b>À voir avant le match :</b> '+etListe(pre.map(x=>x[0]))+'.</span><i>›</i></button>'}
   const L=tacDispo();let cur=c.tactique||'equilibre';if(!L.includes(cur))cur='equilibre';
   const P=trPred(moi,adv),V=trVerdict(moi,cur,P),nomEux=P?(connaitTac(moi,P.k)?trNomArt(P.k):'une formation inconnue'):'';

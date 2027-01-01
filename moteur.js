@@ -1587,6 +1587,9 @@ function graineDe(o){let h=2166136261;const t=(o.teams||[]).map(T=>T.nom).join('
 function avecGraine(S,cle,f){if(!S||S.multi||R!==Math.random)return f();if(S.graine==null)S.graine=graineDe(S);
   let h=(S.graine^Math.imul((S.saison||1)*1000+(S.jour||0)+1,0x9E3779B1))|0;for(let k=0;k<cle.length;k++)h=Math.imul(h^cle.charCodeAt(k),16777619);
   R=graine(h);try{return f()}finally{R=Math.random}}
+/* 01/01/2027 (Juju : « que la première saison se passe facilement ») : la division d'un débutant est un peu plus faible. Mesure (90 saisons, sans rien régler) : 35 % de victoires → 52 %. */
+const DEBUT_IA=5;
+function adoucirDebut(S){S.teams.slice(1).forEach(T=>T.joueurs.forEach(p=>{if(p.leg)return;['f','v','t'].forEach(k=>{if(typeof p[k]==='number')p[k]=Math.max(5,p[k]-DEBUT_IA)})}));return S}
 function nouvellePartie(nomClub,race){NOMS_RECENTS.length=0;
   const S={v:3,maitV2:1,autoV1:1,varV1:1,pmV1:1,brasV1:1,nextId:1,saison:1,jour:0,fini:false,phase:'saison',teams:[],gazettes:[],marche:[],morts:[],fame:[],vus:[],histOr:[],
     choix:{consigne:'normal',pot:false,marque:null,tactique:'equilibre'},sponsor:null,offresSponsor:offresSponsor(),candidats:candidatsStaff(),inter:null,opts:null,rapport:null,missions:{}};
