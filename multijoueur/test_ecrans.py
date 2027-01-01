@@ -36,7 +36,7 @@ async def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await pg.add_init_script(INIT)
-        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')"); await pg.wait_for_timeout(600)
+        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-eff-vue','liste');localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')"); await pg.wait_for_timeout(600)
         # le Labo ne charge pas les écrans de ligue (il ne se joue qu'en solo) : on les ajoute pour le test
         if not await pg.evaluate("typeof vueLigueAmis==='function'"):
             await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)
@@ -246,10 +246,10 @@ async def main():
         if await pg.evaluate("LG.L.etat.teams.some(T=>!T.humain)"): verifier('un nouvel ami reprend un club' in (await txt()).lower(), 'Commissaire : reprise d\'un club de l\'ordinateur (19/12)')
         await clic('[data-act="sous"][data-v="ligue:classement"]')
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
-        await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')
+        await clic('[data-act="vue"][data-v="club"]'); await clic('[data-act="sous"][data-v="club:sponsor"]'); await trouver_et_cliquer('[data-act="sponsor"]')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("!!__B.etats[LG.L.id].etat.teams[0].gest.sponsor") and await pg.evaluate("!!S.sponsor"), 'sponsor signé auprès du serveur')
-        await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];if(e.or<120){e.or=120;S.teams[0].or=120;rendre()}}"); or0 = await pg.evaluate("S.teams[0].or"); await trouver_et_cliquer('[data-act="stade"]:not([disabled])')
+        await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];if(e.or<120){e.or=120;S.teams[0].or=120}sous.club='stade';rendre()}"); or0 = await pg.evaluate("S.teams[0].or"); await trouver_et_cliquer('[data-act="stade"]:not([disabled])')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("S.teams[0].or") < or0 and await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].or") == await pg.evaluate("S.teams[0].or"), 'amélioration du stade payée côté serveur')
         # --- mercato : l'onglet Marché du solo montre les enchères
@@ -377,12 +377,12 @@ async def main():
             while await pg.locator('[data-act="deuil-ok"]').count(): await pg.locator('[data-act="deuil-ok"]').first.click(); await pg.wait_for_timeout(300)
             await pg.locator('[data-act="finDirect"]').first.click(); await pg.wait_for_timeout(400); n_cl += 1
         verifier(await pg.locator('.direct-voile').count() == 0 and await pg.evaluate("vue") == 'gazette' and await pg.evaluate("pageG") == 0, 'après le direct, on arrive sur la gazette du match, à la une')
-        await pg.evaluate("localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')")
+        await pg.evaluate("localStorage.setItem('wb-eff-vue','liste');localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')")
         await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
         verifier(await solo() and await pg.locator('article.gazette').count() == 1 and await pg.evaluate("S.gazettes.length") == 2 and await pg.evaluate("!!S.gazettes.find(g=>g.amical)"), 'la gazette du solo (amical + journée 1)')
-        n = await pg.locator('.sommaire [data-act="pageG"]').count()
+        n = await pg.locator('.gz-nav .pt[data-act="pageG"]').count()
         for k in range(n):
-            await clic('.sommaire [data-act="pageG"][data-v="%d"]' % k)
+            await clic('.gz-nav .pt[data-act="pageG"][data-v="%d"]' % k)
         verifier(n >= 4, 'toutes les pages de la gazette se feuillettent (%d pages)' % n)
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
         await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances, .tr-ch').count() == 1, 'vestiaire de la journée suivante')

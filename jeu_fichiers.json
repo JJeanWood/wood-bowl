@@ -12,6 +12,7 @@
  "jeu-equipe.js",
  "jeu-courrier.js",
  "jeu-club.js",
+ "jeu-ecran.js",
  "jeu-rendu.js",
  "jeu-actions.js"
 ]

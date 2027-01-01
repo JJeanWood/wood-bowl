@@ -453,7 +453,8 @@ function vueDanger(){const o=trouver(dangerVu);if(!o){dangerVu=null;return''}con
     +'<div class="seg">'+[1,2,3].map(k=>'<button data-act="dangerNiv" data-id="'+p.id+'" data-v="'+k+'" aria-pressed="'+(n===k)+'">'+cranesSvg(k)+'</button>').join('')+'</div>'
     +'<div class="actions">'+(n?'<button class="discret" data-act="dangerNiv" data-id="'+p.id+'" data-v="0">Retirer</button>':'')+'<button class="discret" data-act="dangerFiche" data-id="'+p.id+'">Voir sa fiche</button></div></div></div>'}
 /* dans la gazette, les noms des joueurs adverses deviennent des boutons */
-function lierNomsGazette(){const art=document.querySelector('article.gazette');if(!art||!S)return;const moi=moiT();
+function lierNomsGazette(){document.querySelectorAll('article.gazette').forEach(lierNomsDans)}
+function lierNomsDans(art){if(!art||!S)return;const moi=moiT();
   const noms=new Map();S.teams.forEach(T=>{if(T===moi)return;T.joueurs.forEach(p=>{if(p.nom&&p.nom.length>=4)noms.set(p.nom,p.id)})});if(!noms.size)return;
   const re=new RegExp('('+[...noms.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
   const w=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('button,select,option')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});

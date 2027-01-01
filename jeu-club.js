@@ -13,6 +13,7 @@ let clubOuv=null;
 const qm=t=>'<span class="qm"'+aide(t)+'>?</span>';
 function vueClubEssai(){const moi=moiT();
   if(sous.club==='options')return'<section class="bloc"><h2>Réglages</h2></section>'+optionsClubHTML();
+  if(UN_ECRAN)return ueClub(moi);
   const tabs=[['caisse','Caisse',(!S.sponsor&&S.offresSponsor&&S.offresSponsor.length)?'!':''],['staff','Encadrement',nouveauL('staff')?'★':ROLE_IDS.some(r=>!moi.staff[r])?'!':''],['club','Le club']].filter(t=>t[0]!=='staff'||(ouvertL('staff')&&notionVue('staff')));
   if(!tabs.some(t=>t[0]===sous.club))sous.club='caisse';
   const h=barreSous('club',tabs);
@@ -182,16 +183,18 @@ function blocPrestige(moi){const P=moi.prestige||{},b=(o,t,dis)=>{const c=presti
     +(cs?'<b class="pr-t">Élever une statue</b><div class="pr-j">'+J.map(p=>'<button data-act="prestJ" data-id="'+p.id+'" aria-pressed="'+(prestJ===p.id)+'"><img src="'+img(p.race,p.tete)+'" alt=""><span>'+esc(p.nom.split(' ')[0])+'</span></button>').join('')+'</div>'+b('statue','Inaugurer',prestJ==null):'')
     +(P.or?'':'<b class="pr-t">Couronner le blason</b><div class="pr-or">'+blason(Object.assign({},moi,{prestige:{or:true}}),44)+b('or','Couronner')+'</div>')+'</div></section>'}
 function vueLigue(){
-  const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires','Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
+  const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires',UN_ECRAN?'Vedettes':'Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
   const LQ=S.enLigue&&window.LigueSolo&&LigueSolo.coquilleOnglets?LigueSolo.coquilleOnglets():[]; /* 19/12 : en ligue entre amis, Les matchs, Membres, Commissaire et Guide sont ici */
   /* 28/12 (audit) : quatre onglets et « Plus » (avant : huit onglets, coupés à droite) */
   if(LQ.length){tabs.unshift(LQ[0]);const PL=tabs.filter(t=>t[0]==='adversaires'||t[0]==='legendes').concat(LQ.slice(1));PL.forEach(t=>{const i=tabs.indexOf(t);if(i>=0)tabs.splice(i,1)});tabs.push(['plus','Plus'+(PL.some(t=>/★/.test(t[1]))?' ★':'')]);
     if(PL.some(t=>t[0]===sous.ligue)||sous.ligue==='plus'){const k=sous.ligue,barre=barreSous('ligue',tabs).replace('data-v="ligue:plus" aria-selected="false"','data-v="ligue:plus" aria-selected="true"');
       if(k==='plus')return barre+'<nav class="lg-plus">'+PL.map(([c,l])=>'<button data-act="sous" data-v="ligue:'+c+'"><b>'+l+'</b><small>'+({adversaires:'Les joueurs à surveiller dans les autres clubs',legendes:'Les grands noms déjà croisés','lg-membres':'Qui joue dans la ligue','lg-commissaire':'Régler la ligue, lancer, mettre en pause','lg-guide':'Les règles du jeu entre amis'}[c]||'')+'</small></button>').join('')+'</nav>';
-      const c=k.startsWith('lg-')?LigueSolo.coquille(k):k==='legendes'?vueLegendesEssai():sections(vueLigueComplet(),/De qui/);return barre+'<p class="lg-retour"><button class="lien" data-act="sous" data-v="ligue:plus">‹ Plus</button></p>'+c}}
+      const c=k.startsWith('lg-')?LigueSolo.coquille(k):k==='legendes'?vueLegendesEssai():UN_ECRAN?ueVedettes():sections(vueLigueComplet(),/De qui/);return barre+'<p class="lg-retour"><button class="lien" data-act="sous" data-v="ligue:plus">‹ Plus</button></p>'+c}}
   if((sous.ligue==='calendrier')||!tabs.some(t=>t[0]===sous.ligue))sous.ligue=LQ.length?'lg-matchs':'classement';
   if(String(sous.ligue).startsWith('lg-'))return barreSous('ligue',tabs)+LigueSolo.coquille(sous.ligue);
   if((sous.ligue==='legendes'))return barreSous('ligue',tabs)+vueLegendesEssai();
+  if(UN_ECRAN&&sous.ligue==='classement')return barreSous('ligue',tabs)+ueLigueClassement(vueLigueComplet());
+  if(UN_ECRAN&&sous.ligue==='adversaires')return barreSous('ligue',tabs)+ueVedettes();
   if((sous.ligue==='classement')){const tout=vueLigueComplet(),cal=S.phase==='saison'?sections(tout,/calendrier/i):'';return barreSous('ligue',tabs)+affichesRecherche()+sections(tout,/Classement/)+blocAlmanach()+vitrineReliques()+blocCimetiere()+(cal?'<section class="bloc"><details class="regles"><summary>Calendrier</summary>'+cal+'</details></section>':'')}
   if(S.phase!=='saison'&&sous.ligue==='calendrier')sous.ligue='classement';
   const t=S.phase==='saison'?tabs:tabs.filter(x=>x[0]!=='calendrier');

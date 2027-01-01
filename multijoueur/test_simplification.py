@@ -45,7 +45,7 @@ async def solo(b, port):
     verifier('Maîtrise du plan' in bulle and 'Automatismes' in bulle, 'le détail du collectif s\'ouvre au toucher : ' + bulle[:90].replace('\n', ' '))
     await pg.evaluate("(()=>{document.body.click();fiche=onzeDe(S.teams[0]).tit[0].id;rendre()})()"); await pg.wait_for_timeout(300)
     verifier('Connaît bien' not in await pg.evaluate("document.body.innerText"), 'fiche du joueur : plus de « Connaît bien : … » (p.pm rempli dans la sauvegarde)')
-    await pg.evaluate("fiche=null;vue='club';sous.club='club';rendre()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("fiche=null;vue='club';sous.club='plans';rendre()"); await pg.wait_for_timeout(300)
     rep = await pg.evaluate("(()=>{const h=[...document.querySelectorAll('section.bloc h2')].find(x=>/répertoire/i.test(x.textContent));const s=h&&h.closest('section');return s?[s.querySelectorAll('.rep-l').length,s.querySelectorAll('.rep-sous').length,s.innerText]:null})()")
     verifier(bool(rep) and rep[0] >= 2 and rep[1] == 0 and 'volution' not in rep[2] and 'stage tactique' not in rep[2].lower(), 'Mon répertoire : une ligne par famille, ni sous-ligne de variante, ni évolution, ni stage tactique')
     await pg.evaluate("courrierVu=true;rendre()"); await pg.wait_for_timeout(300)
