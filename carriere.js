@@ -305,7 +305,7 @@ function jouerCoupe(S,jour,mes,neuf){
     const A=equipeCoupe(S,paires[i]),B=equipeCoupe(S,paires[i+1]);
     [A,B].forEach(T=>{if(!estH(T))choisirTitulaires(T)});
     const oA=Object.assign(optsDe(A),{coupe:true}),oB=Object.assign(optsDe(B),{coupe:true});
-    let res=simMatch(S,A,B,[oA,oB]);resultats.push(res);if(neuf&&typeof noterVus==='function')noterVus(S,res,id=>equipeCoupe(S,id),true);apresStrat(S,res,id=>equipeCoupe(S,id));let tab=null;
+    const vc=neuf?vraiesChances(S,A,B,[oA,oB]):null;let res=simMatch(S,A,B,[oA,oB]);if(vc)res.vraies=vc;resultats.push(res);if(neuf&&typeof noterVus==='function')noterVus(S,res,id=>equipeCoupe(S,id),true);apresStrat(S,res,id=>equipeCoupe(S,id));let tab=null;
     let g=res.score[0]>res.score[1]?0:res.score[0]<res.score[1]?1:-1;
     if(g<0){/* séance de tirs au but : la balle et le mental décident */
       const tir=T=>{const{tit}=onzeDe(T);return tit.reduce((s,p)=>s+p.t*(.7+.6*((p.h&&p.h.m)||57)/95),0)};
@@ -327,6 +327,7 @@ function jouerCoupe(S,jour,mes,neuf){
       if(W===T&&typeof donnerBonus==='function')donnerBonus(S,T,null,'Qualifié en coupe');
     });
   }
+  vraiFin(); /* 01/01 : voir matchsAPrevoir */
   rots.forEach(({moi,rot,sauve})=>{if(rot)moi.joueurs.forEach((p,i)=>{p.titulaire=sauve[i]})});
   /* les blessures et cartons de coupe comptent dès la prochaine journée de championnat */
   const toutes=neuf?[]:S.teams.concat(S.coupe.invites);

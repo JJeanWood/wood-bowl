@@ -30,6 +30,8 @@ run programme_ecran python3 multijoueur/test_programme_ecran.py # 25/12 : le pro
 run danger_ecran python3 multijoueur/test_danger_ecran.py # 25/12 : têtes de mort en haut de la fiche adverse, depuis la gazette
 run gamins node multijoueur/test_gamins.js # 31/12 : gamins de la taverne, blessés à la reprise
 run prets node multijoueur/test_prets.js # 01/01 : prêts entre amis, paiement en plusieurs fois, règle de vente
+run banc_places node multijoueur/test_banc_places.js
+run vraies_chances node multijoueur/test_vraies_chances.js # 01/01 : la barre de la gazette = le match rejoué
 run prets_ecran python3 multijoueur/test_prets_ecran.py
 run eclat python3 multijoueur/test_eclat.py
 run courrier_court python3 multijoueur/test_courrier_court.py

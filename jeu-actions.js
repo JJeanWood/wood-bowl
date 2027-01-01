@@ -344,7 +344,7 @@ function mettreReserve(T,p){if(!p||p.temp||p.pret||p.mercenaire||p.krom||(p.rese
   if(T.joueurs.filter(x=>x.reserve&&!x.titulaire).length>=RESERVE_MAX){compoMsg='Réserve complète ('+RESERVE_MAX+' au plus) : remontez d\'abord un joueur au banc.';return false}
   p.titulaire=false;delete p.auBanc;p.reserve=true;return true}
 function sortirReserve(T,p){if(!p||!p.reserve)return false;
-  if(T.joueurs.filter(x=>!x.titulaire&&!x.reserve&&!x.temp&&!x.mort).length>=BANC_MAX){compoMsg='Banc complet ('+BANC_MAX+' au plus) : glissez ce joueur sur un remplaçant pour les échanger, ou descendez-en un en réserve.';return false}
+  if(dispo(p)&&bancPris(T)>=BANC_MAX){compoMsg='Banc complet ('+BANC_MAX+' au plus) : glissez ce joueur sur un remplaçant pour les échanger, ou descendez-en un en réserve.';return false}
   delete p.reserve;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreBanc(T,p){if(!p||!p.titulaire)return false;p.titulaire=false;p.auBanc=true;const i=T.joueurs.indexOf(p);T.joueurs.splice(i,1);T.joueurs.push(p);return true}
 function mettreJeu(T,p){if(!p||!dispo(p)||p.titulaire)return false;

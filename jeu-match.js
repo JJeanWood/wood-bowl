@@ -314,7 +314,7 @@ function zonesMini(moi){const dire=L=>{if(L.length&&!compoMsg)compoMsg='Banc com
     banc:vrais.filter(p=>dispo(p)&&!p.titulaire&&!p.reserve&&!dansT.has(p.id)),
     reserve:vrais.filter(p=>p.reserve&&!p.titulaire&&!dansT.has(p.id)),
     absents:vrais.filter(p=>!dispo(p)&&!(p.reserve&&!p.titulaire)),remp,
-    nBanc:vrais.filter(p=>!p.titulaire&&!p.reserve).length}} /* les places prises sur le banc, comme les compte rangerReserve (absents et entrés d'office compris) */
+    nBanc:vrais.filter(p=>dispo(p)&&!p.titulaire&&!p.reserve&&!dansT.has(p.id)).length}} /* 01/01 : les places prises = les joueurs qu'on voit sur le banc (surBanc, bancPris) */
 const txtRemp=(Z,p)=>{const q=Z.remp.get(p.id);return Z.remp.has(p.id)?(q?'remplace '+q.nom.split(' ')[0]:'entre d\'office'):''};
 function vignetteMini(p,z,B){const fo=Math.round(p.forme),fc=fo>=65?'b':fo>=55?'m':'f',sel=mcSel&&mcSel.id===p.id;
   return'<button class="mc-v '+cad(p)+(sel?' sel':'')+(z==='jeu'&&!p.titulaire?' auto':'')+(mcFlash.includes(p.id)?' bouge':'')+'" data-act="mcJ" data-id="'+p.id+'" data-z="'+z+'" aria-pressed="'+!!sel+'" aria-label="'+esc(p.nom)+', '+esc(p.poste.toLowerCase())+', '+notePoste(p)+' au poste, forme '+fo+'">'
@@ -328,7 +328,7 @@ function miniCompo(moi){
   const nJ=Math.max(0,Math.round(NB_TIT-places(Z.jeu)));
   let h='<div class="mc'+(mcSel?' mc-pris':'')+'"><p class="mc-aide">'+(mcSel?'<b>'+esc((moi.joueurs.find(p=>p.id===mcSel.id)||{nom:''}).nom.split(' ')[0])+'</b> est pris : touchez le joueur avec qui l\'échanger, ou une place libre.':'Glissez un joueur sur un autre pour les échanger, ou touchez l\'un puis l\'autre.')+'</p>'
     +rang('jeu','Terrain',Z.jeu,Math.max(NB_TIT,Z.jeu.length)-0*nJ,fmtPlaces(Math.min(NB_TIT,places(Z.jeu)))+' / '+NB_TIT)
-    +rang('banc','Banc',Z.banc,Math.max(BANC_MAX,Z.banc.length),Z.nBanc+' / '+BANC_MAX) /* 19/12 : les absents du banc comptent */
+    +rang('banc','Banc',Z.banc,Math.max(BANC_MAX,Z.banc.length),Z.nBanc+' / '+BANC_MAX)
     +rang('reserve','Réserve',Z.reserve,Math.max(RESERVE_MAX,Z.reserve.length),Z.reserve.length+' / '+RESERVE_MAX);
   if(Z.absents.length)h+='<p class="mc-abs">Absents : '+Z.absents.map(p=>esc(p.nom.split(' ')[0])+' <small>('+(p.blesse>0?'soins '+p.blesse+' j':p.suspendu>0?'suspendu':'absent')+')</small>').join(', ')+'</p>';
   if(compoMsg)h+='<p class="compo-msg">'+compoMsg+'</p>';compoMsg='';

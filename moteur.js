@@ -217,11 +217,16 @@ const enReserve=p=>!!(p&&p.reserve&&!p.titulaire);
 /* 27/12 : remet une liste de joueurs dans l'ordre d'une liste d'identifiants (ordres de ligue : la compo, le banc et la réserve gardent le même ordre partout) ; null sans liste valable */
 function rangerSelon(L,ids){if(!Array.isArray(ids)||!ids.length)return null;const R=new Map();ids.slice(0,60).forEach((id,i)=>{if(!R.has(id))R.set(id,i)});const r=p=>R.has(p.id)?R.get(p.id):999;
   return L.map((p,i)=>[p,i]).sort((a,b)=>r(a[0])-r(b[0])||a[1]-b[1]).map(x=>x[0])}
+/* 01/01/2027 (Juju : « il est dit 4 sur 4 alors qu'il n'y a que 3 joueurs, et ça ne lui propose qu'un échange ») : les places prises sur le banc sont celles qu'on VOIT :
+   les remplaçants en état de jouer. Ni un blessé, un suspendu ou un absent, ni celui qui entre d'office à la place d'un titulaire manquant. (Remplace la règle du 19/12.) */
+const surBanc=T=>T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom&&!p.titulaire&&!p.reserve&&dispo(p));
+const entresOffice=T=>Math.max(0,NB_TIT-Math.round(places(T.joueurs.filter(p=>p.titulaire&&!p.temp&&dispo(p)))));
+const bancPris=T=>{const n=surBanc(T).length;return n-Math.min(n,entresOffice(T))};
 function rangerReserve(T){if(!T||!T.joueurs)return[];const out=[];
   T.joueurs.forEach(p=>{if(p.reserve&&(p.titulaire||p.mort||p.temp||p.pret||p.mercenaire||p.krom))delete p.reserve});
   let R0=T.joueurs.filter(p=>p.reserve);while(R0.length>RESERVE_MAX){delete R0.pop().reserve}
-  const banc=T.joueurs.filter(p=>!p.mort&&!p.temp&&!p.pret&&!p.mercenaire&&!p.krom&&!p.titulaire&&!p.reserve); /* 19/12 (Juju) : les blessés et suspendus du banc comptent dans ses 4 places */
-  while(banc.length>BANC_MAX&&R0.length<RESERVE_MAX){const p=banc.pop();p.reserve=true;delete p.auBanc;R0.push(p);out.push(p)}
+  const banc=surBanc(T),max=BANC_MAX+entresOffice(T);
+  while(banc.length>max&&R0.length<RESERVE_MAX){const p=banc.pop();p.reserve=true;delete p.auBanc;R0.push(p);out.push(p)}
   return out}
 /* LABO (13/12, idée de Juju) : les rats ne prennent qu'une demi-place sur le terrain (jusqu'à 12 rats en jeu),
    et une demi-place dans l'effectif, voire un tiers quand leur spécialité est haute. Tout ce qui comptait des joueurs compte désormais des places. */
@@ -1079,7 +1084,8 @@ function autoInfo(T,P){const z={f:0,g:0};const A=T&&T.auto;if(!A)return z;const 
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const x=A[autoCle(Q[i].id,Q[j].id)]||0;if(x>=AUTO_K.lien){f+=autoNiv(x);M[i][j]=M[j][i]=true}}
   let g=0;if(f>0&&n<=12)for(let m=1;m<(1<<n);m++){const I=[];for(let i=0;i<n;i++)if(m>>i&1)I.push(i);if(I.length<=g||I.length<2)continue;if(I.every((a,x)=>I.every((b,y)=>y<=x||M[a][b])))g=I.length}
   return{f:Math.min(1,f/Math.max(NB_TIT*(NB_TIT-1)/2,n*(n-1)/2)),g}}
-function autoMoy(T,P){return autoInfo(T,P).f}
+function autoMoy(T,P){const A=T&&T.auto;if(!A)return 0;const Q=(P||[]).filter(p=>p&&!p.temp),n=Q.length;if(n<2)return 0;let f=0; /* 01/01 : la même somme qu'autoInfo, sans chercher le groupe (lent, et inutile pendant un match) */
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const x=A[autoCle(Q[i].id,Q[j].id)]||0;if(x>=AUTO_K.lien)f+=autoNiv(x)}return Math.min(1,f/Math.max(NB_TIT*(NB_TIT-1)/2,n*(n-1)/2))}
 const autoK=(T,P)=>1+AUTO_K.max*autoMoy(T,P);
 /* 25/12 (simplification, Juju) : LE COLLECTIF en UN seul indicateur, sans chiffre, pour l'écran d'avant-match. C'est le facteur « rodage » du match (simMatch),
    recalculé avant le coup d'envoi pour le plan k : maîtrise hors contre × joueurs clés (part positive du bonus du plan) × automatismes, bornés ensemble (RODAGE_K).
@@ -2192,7 +2198,7 @@ function notes(c,rec){
   if(plan>1&&((TACTIQUES[c.tactique]||{}).fx||{}).cerveaux)plan=1+2*(plan-1);
   let att=A/NB_TIT*1.40*comp*c.mAtt*plan*c.marqueur,def=D/NB_TIT*comp*c.mDef*plan;
   X('effectif',comp,comp);X('etats',c.mAtt,c.mDef);X('strat',plan,plan);X('marquage',c.marqueur,1);
-  c._autoK=AUTO_K.on&&c.T?autoK(c.T,P):1;c._grp=AUTO_K.on&&c.T?autoInfo(c.T,P).g:0; /* 21/12 : les automatismes des titulaires (AUTO_K), appliqués avec le rodage (plus bas) */
+  c._autoK=AUTO_K.on&&c.T?autoK(c.T,P):1;c._grp=AUTO_K.on&&c.T&&!EXPL_OFF?autoInfo(c.T,P).g:0; /* 21/12 : les automatismes des titulaires (AUTO_K), appliqués avec le rodage (plus bas) */
   const tc=TACTIQUES[c.tactique]||TACTIQUES.equilibre;const cp=compterPostes(P);const actif=(typeof tc.cond!=='function'||tc.cond(cp))&&!((c.planOff||0)>(c.phase||0));
   if(actif){let ta=tc.att||1,td=tc.def||1;const N=c.maitN||0,fx=tc.fx||{},ph=c.phase||0;
     /* LABO : la signature d'une tactique de base */
@@ -2268,7 +2274,7 @@ function notes(c,rec){
   X('atouts',att/a1,def/d1);
   if(c.dom){att*=1.05;def*=1.05;X('domicile',1.05,1.05)}
   /* LABO (15/12, axe rattrapage) : la cible dans le dos. Face au premier du classement, quand il a au moins CIBLE.ecart points d'avance (4 points, +5 %), on se sublime. */
-  if(c.adv&&_S&&_S.phase==='saison'&&!c.coupe){const k=cibleK(_S,c.T,c.adv.T);if(k>1){att*=k;def*=k;c.cible=true;c.cibleK=k;X('cible',k,k)}}
+  if(c.adv&&_S&&_S.phase==='saison'&&!c.coupe){const k=EXPL_OFF?(c._ck!==undefined?c._ck:(c._ck=cibleK(_S,c.T,c.adv.T))):cibleK(_S,c.T,c.adv.T);if(k>1){att*=k;def*=k;c.cible=true;c.cibleK=k;X('cible',k,k)}}
   /* LABO : la philosophie du club (solo) */
   {const ph=philoDe(c.T);if(ph==='forteresse'){const k=c.dom?1.04:.96;att*=k;def*=k;X('philo',k,k)}}
   /* Labo 10/10 (tour 4) : chaque consigne a ses situations. Prudent : on ferme la boutique quand on mène (et on contre-attaque), on esquive les brutes ; mais des durs à cuire (3 nains ou orques) enfoncent une défense qui recule.
@@ -2315,6 +2321,8 @@ const HORS_FORCE_K={coups:-.109,coupsBanc:.0864,brutal:.0335,prudent:.0255,pot:.
    En « z », ajouté au facteur « atouts » de l'explication seulement : aucun match ne change. */
 const POUVOIR_Z={delire:.042 /* mesuré .072 en duel ; ramené à .042 d'après la saison 2 simulée de la vraie ligue (jeu de réglage) : annoncé − réel du club porteur passait de −6,6 à +4,8 points */,millebras:.050,festin:.022,sangfroid:.021,loup:.020,filou:.017,souffle:.016,roublard:.015,chapardage:.013,metamorphose:.010,envol:.009,
   rempart:-.011,carapace:-.009,sang:-.0085,capitaine:-.0075};
+/* 01/01/2027 : depuis que les atouts se tassent en ligue (ATOUTS_K), ce poids était trop fort : le club d'Hugo, favori, était annoncé à 75 % pour 68 réels (600 matchs rejoués 300 fois) */
+const POUVOIR_Z_LIGUE={delire:.010};
 /* et, quel que soit son pouvoir, une légende sur le terrain pèse un peu plus que ses notes (mesuré dans les trois contextes : +0,06 à +0,09 en logit) */
 const LEGENDE_Z=.008;
 function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math.exp(z),Math.exp(z))};
@@ -2325,7 +2333,7 @@ function noterHorsForce(c,P,cast,X){const K=HORS_FORCE_K,Z=(k,z)=>{if(z)X(k,Math
   Z('possession',K.poss*((c.poss||0)+possPilier(P)+possAmis(P)-(c.possMoins||0)+(aPouvoir(P,'meneur')?.045:0)));
   Z('effectif',K.stag*(c.stag||0));
   Z('mitemps',c.mt&&Object.values(c.mt).some(t=>t&&TACTIQUES[t])?K.mt:0);
-  {let zp=0;const vus={};P.forEach(p=>{if(p.temp)return;if(p.leg)zp+=LEGENDE_Z;if(p.pv&&POUVOIR_Z[p.pv]&&!vus[p.pv]){vus[p.pv]=1;zp+=POUVOIR_Z[p.pv]}});Z('atouts',zp)} /* 23/12 : les pouvoirs des légendes sur le terrain */
+  {let zp=0;const vus={};P.forEach(p=>{if(p.temp)return;if(p.leg)zp+=LEGENDE_Z;if(p.pv&&POUVOIR_Z[p.pv]&&!vus[p.pv]){vus[p.pv]=1;zp+=p.pv==='delire'&&_S&&_S.multi?POUVOIR_Z_LIGUE.delire:POUVOIR_Z[p.pv]}});Z('atouts',zp)} /* 23/12 : les pouvoirs des légendes sur le terrain */
 }
 /* Labo 10/10 : réglages du cœur du match (bruit des duels, poids de la possession) */
 const MATCH_K={bruit:.25,poss:3,comp:.6,seuil:1.04}; /* 21/12 (mesure, labo10/reglages_2112.md) : comp revenu à .6 (valeur de l'appli) ; l'essai .9 du 17/12 faisait passer les Guiboles premiers de 54 à 65 % en S2 de la vraie ligue, avec un peu plus de hasard */ /* Labo 10/10 tour 2 : bruit ±28 %, possession ×3 l'écart, tir comprimé (rapport^0,6, seuil 1,04) : les équipes très déséquilibrées (6 cogneurs…) marquent encore un peu ; 0–0 6,7 % → 2 %, raclées 16,6 % → 7 % */
@@ -3031,6 +3039,32 @@ function faitDuMatch(S,res,i,r,fac,want){const o=1-i,ev=res.ev||[];const W=r==='
     add('realisme',3,o,(res.score[i]?(res.score[i]<oa?'vous n\'avez marqué que '+pl(res.score[i],'but')+' sur '+pl(oa,'occasion'):'leur défense ne vous a laissé que '+pl(oa,'occasion')) /* 22/12 : plus de « 3 buts sur 3 occasions » présenté comme un manque */:(oa?'leur défense a tenu ('+pl(oa,'occasion')+' pour vous, aucune au fond)':'leur défense ne vous a laissé aucune occasion')));
     add('realisme',3,i,(res.score[o]?(res.score[o]<ob?'ils n\'ont marqué que '+pl(res.score[o],'but')+' sur '+pl(ob,'occasion'):'votre défense ne leur a laissé que '+pl(ob,'occasion')):(ob?'votre défense a tenu ('+pl(ob,'occasion')+' pour eux, aucune au fond)':'votre défense ne leur a laissé aucune occasion')))}
   const ok=L.filter(f=>want==null?true:f.pour===want);ok.sort((x,y)=>y.p-x.p);return ok[0]||null}
+/* 01/01/2027 (Juju : « que la barre de la gazette soit la vraie… trop décevant quand les joueurs voient autre chose ») : LES VRAIES CHANCES.
+   Juste avant le coup d'envoi, on rejoue CE match (mêmes joueurs, mêmes plans, mêmes ordres des deux côtés) des dizaines de fois sur des copies, avec un hasard à part,
+   et on compte. La gazette annonce ce compte, mêlé à la formule d'avant (qui vaut une quarantaine de matchs rejoués : mesure labo10/barre_0101.md).
+   Aucun tirage pris au vrai match : les résultats ne changent pas. En solo, le téléphone rejoue le match (80 fois). En ligue, une fonction du serveur a 2 secondes de calcul :
+   avant la journée, `matchsAPrevoir` relève les matchs, chacun est rejoué 250 fois par une AUTRE fonction (« chances », en parallèle : chancesMatch), et `VRAI.pre` les rend ici.
+   Si l'une ne répond pas à temps : la formule seule, et la journée se joue quand même. */
+const VRAI_K={on:true,ligue:0 /* rejoués sur place (mesures) */,serveur:250,solo:80,formule:45,sans:['album','marcheP','vest','candidats','attente','prets','deuils','virements','regP','gazettes','histOr','cadeaux','inter']};
+const VRAI={pre:null,capt:null}; /* pre = {'dom-ext':{n,v,d}} ; capt = la liste où l'on relève les matchs (puis on s'arrête : vraiFin) */
+const vraiGel=T=>T&&T.gest?Object.assign({},T,{gest:Object.fromEntries(Object.entries(T.gest).filter(([k])=>!VRAI_K.sans.includes(k)))}):T;
+const vraiFin=()=>{if(VRAI.capt)throw VRAI};
+function vraiRejouer(S,a,b,o,n,g){const vraiR=R,vS=_S,off=EXPL_OFF;let v=0,d=0;
+  try{EXPL_OFF=true;_S=S;for(let k=0;k<n;k++){R=graine(7919*k+g);const r=simMatch(S,JSON.parse(a),JSON.parse(b),JSON.parse(o));if(r.score[0]>r.score[1])v++;else if(r.score[0]<r.score[1])d++}return{n,v,d}}
+  catch(e){return null}finally{R=vraiR;_S=vS;EXPL_OFF=off}}
+function vraiesChances(S,A,B,oo){if(!VRAI_K.on||EXPL_OFF||!A||!B||!(estH(A)||estH(B)))return null;
+  const a=JSON.stringify(vraiGel(A)),b=JSON.stringify(vraiGel(B)),o=JSON.stringify(oo),g=(S.saison||1)*100003+(S.jour||0)*1009+(A.id||0)*31+(B.id||0)*77;
+  if(VRAI.capt){VRAI.capt.push({cle:A.id+'-'+B.id,a,b,o,g});return null}
+  if(VRAI.pre&&VRAI.pre[A.id+'-'+B.id])return VRAI.pre[A.id+'-'+B.id];
+  const n=S.multi?VRAI_K.ligue:VRAI_K.solo;return n?vraiRejouer(S,a,b,o,n,g):null}
+/* ligue, au serveur : les matchs d'amis de la journée qui vient, sans la jouer (sur une copie, hasard rendu) ; chacun est un paquet autonome pour chancesMatch */
+function matchsAPrevoir(S,ordres){const vraiR=R,vS=_S,L=[];
+  try{const X=JSON.parse(JSON.stringify(S));_S=X;VRAI.capt=L;R=graine((S.saison||1)*977+(S.jour||0)*31+5);jouerJournee(X,JSON.parse(JSON.stringify(ordres||{})))}catch(e){if(e!==VRAI)return[]}finally{VRAI.capt=null;R=vraiR;_S=vS}
+  const maigre={};Object.keys(S).forEach(k=>{if(k==='teams'||k==='srv'||S[k]===undefined)return;const j=JSON.stringify(S[k]);if(j&&(j.length<4000||k==='calendrier'))maigre[k]=S[k]});
+  maigre.teams=S.teams.map(T=>({id:T.id,nom:T.nom,court:T.court,humain:T.humain,pts:T.pts,j:T.j,g:T.g,n:T.n,p:T.p,bp:T.bp,bc:T.bc,serie:T.serie,joueurs:[],gest:{}}));
+  return L.map(x=>Object.assign({S:maigre},x))}
+function chancesMatch(q,n){return q&&q.S&&q.a&&q.b?vraiRejouer(q.S,q.a,q.b,q.o,Math.min(300,n||VRAI_K.serveur),q.g|0):null}
+function melerChances(res,i,f){const q=res.vraies;if(!q||!q.n)return f;const K=VRAI_K.formule,N=q.n+K,v=((i?q.d:q.v)+K*f.v)/N,d=((i?q.v:q.d)+K*f.d)/N;return{v,d,n:Math.max(0,1-v-d)}}
 function expliquerMatch(S,res,i){
   const F=res.facteurs;if(!F)return null;const o=1-i;
   /* des tournures qui varient d'un match à l'autre, sans toucher au hasard des matchs */
@@ -3043,7 +3077,7 @@ function expliquerMatch(S,res,i){
   /* 18/12 : « le plan de jeu » = UN facteur (plan de base × contre, sur tout le match), lu dans le verdict unique (res.vp) */
   if(cles.has('plan')||cles.has('duel')){const vv=vpDe(res,i);contrib.plan=res.vp?vv.x:(contrib.plan||0)+(contrib.duel||0);delete contrib.duel;cles.delete('duel');cles.add('plan')}
   if(res.styleZ&&(res.styleZ[0]||res.styleZ[1])){z-=contrib.style||0;contrib.style=res.styleZ[i]-res.styleZ[o];z+=contrib.style;cles.add('style')} /* 21/12 : le style, sur tout le match */
-  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const kh=chancesHasard(res),ch=chancesZ(z,tz,kh);
+  const tz=res.rapport?Math.log(res.rapport[i])+Math.log(res.rapport[o]):0;const kh=chancesHasard(res),chF=chancesZ(z,tz,kh),ch=melerChances(res,i,chF); /* 01/01 : chF = la formule (le poids de chaque facteur), ch = le chiffre annoncé (le match rejoué) */
   const st=res.st[i],so=res.st[o];const TA=S.teams[i===0?res.dom:res.ext],TB=S.teams[i===0?res.ext:res.dom];
   const F2={Cogneur:'cogneurs',Coureur:'coureurs',Passeur:'passeurs'};
   const fort=x=>Math.abs(x)>=.12?'nettement ':Math.abs(x)>=.05?'':'un peu ';
@@ -3089,7 +3123,7 @@ function expliquerMatch(S,res,i){
       case'possession':return pour?'Vous aviez le ballon plus souvent qu\'eux.':'Ils avaient le ballon plus souvent que vous.';
       case'mitemps':return pour?'Vous aviez prévu un plan de rechange pour la mi-temps.':'Ils avaient prévu un plan de rechange pour la mi-temps.';
     }return''};
-  const fac=[...cles].map(c=>{const x=contrib[c];const dv=ch.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit deux choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
+  const fac=[...cles].map(c=>{const x=contrib[c];const dv=chF.v-chancesZ(z-x,tz,kh).v;return{c,nom:EXPL_NOMS[c]||c,x,pts:Math.round(dv*100),t:texte(c,x),detail:c==='rodage'?'Le collectif réunit deux choses qui viennent en jouant : la maîtrise de votre plan (son palier : Brouillon, Rodée, Maîtrisée, Parfaite) et les automatismes (des titulaires qui jouent ensemble depuis longtemps). Le tout est plafonné : un effectif plus fort reste ce qui compte le plus.':null}})
     .filter(f=>Math.abs(f.pts)>=3).sort((a,b)=>Math.abs(b.pts)*(b.c==='domicile'?.5:1)-Math.abs(a.pts)*(a.c==='domicile'?.5:1)).slice(0,4);
   /* pendant le match */
   const pend=[];
@@ -3572,7 +3606,8 @@ function jouerJournee0(S,ordres){
   H.forEach(T=>{if(mes[T.id].prime)onzeDe(T).tit.forEach(p=>{if(!p.temp)p.forme=clamp(p.forme+PRIME.forme,5,100)})}); /* t5 : la prime de match */
   const optsDe=id=>mes[id]||Object.assign({},S.opts[id],{pression:pr});
   if(S.multi&&!PACTES_COACHS_EN_PAUSE)preparerPactes(S,jour);
-  const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const r=simMatch(S,S.teams[h],S.teams[a],oo);noterMatch(S,r,prof,oo);return r});
+  const resultats=S.calendrier[jour].map(([h,a])=>{const prof=[profilClub(S.teams[h]),profilClub(S.teams[a])],oo=[optsDe(h),optsDe(a)];const vc=vraiesChances(S,S.teams[h],S.teams[a],oo),r=simMatch(S,S.teams[h],S.teams[a],oo);if(vc)r.vraies=vc;noterMatch(S,r,prof,oo);return r});
+  vraiFin();
   piecesAuCoupDeSifflet(S,resultats); /* 19/12 : qui détenait quoi au coup d'envoi ; l'offrande et le miracle du Buste */
   reglerSocial(S,jour,resultats); /* 15/12 : taverne, pronostics et face-à-face en essai */
   festinAvatar(S,jour);

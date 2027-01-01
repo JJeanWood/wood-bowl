@@ -41,6 +41,8 @@ jobs:
           node multijoueur/test_decoupage.js
           node multijoueur/test_mouvements.js
           node multijoueur/test_prets.js
+          node multijoueur/test_banc_places.js
+          node multijoueur/test_vraies_chances.js
           node multijoueur/test_offres_privees.js
           node multijoueur/test_pret_urgence.js
           node multijoueur/test_relais.js

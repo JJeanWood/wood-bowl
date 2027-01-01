@@ -110,6 +110,12 @@ function decernerTraine(S){const H=humains(S);const max=Math.max(0,...H.map(T=>T
     res={clubs:gagnants.map(T=>T.court),ids:gagnants.map(T=>T.id),n:max,saison:S.saison}}
   H.forEach(T=>{T.traine=0;delete T.traineDer});return res}
 function ajouterTraineGazettes(out,cle,val){Object.keys(out.par||{}).forEach(k=>{const g=out.par[k];if(!g)return;g.rubriques=g.rubriques||{};g.rubriques[cle]=val});if(out.commune)out.commune[cle]=val}
+/* 01/01/2027 (Juju) : les vraies chances de chaque match, demandées à la fonction « chances » (une demande par match, en parallèle, chacune avec son propre temps de calcul).
+   Jamais bloquant : sans réponse à temps, la gazette annonce la formule seule. Le hasard de la ligue est rendu tel quel (d'autres demandes ont pu passer pendant l'attente). */
+async function prevoirChances(db,S,ordres){if(!db.chances)return null;const vR=R;let pre=null;
+  try{const L=matchsAPrevoir(S,ordres);R=vR;if(L.length){const r=await Promise.all(L.map(x=>db.chances({S:x.S,a:x.a,b:x.b,o:x.o,g:x.g}).catch(()=>null)));
+    L.forEach((x,i)=>{const c=r[i];if(c&&c.n>0&&c.v>=0&&c.d>=0&&c.v+c.d<=c.n)(pre||(pre={}))[x.cle]={n:c.n|0,v:c.v|0,d:c.d|0}})}}catch(e){}
+  R=vR;courant(S);return pre}
 /* ---------- Faire avancer une ligue d'une étape ---------- */
 async function avancer(db,id,now,force){
   for(let essai=0;essai<3;essai++){
@@ -140,7 +146,8 @@ async function avancer(db,id,now,force){
     }
     if(S.phase==='saison'&&(s.etape==='enchaine'||(s.etape!=='mercato'&&bilan.quoi!=='mercato'))){
       bilan.quoi=bilan.quoi==='mercato'?'mercato+journee':'journee';
-      const jc=!!(S.coupe&&S.coupe.jours),out=jouerJournee(S,await db.ordres(id,s.version+1));if(jc)out.coupeJours=true;s.version++;out_=out;
+      const jc=!!(S.coupe&&S.coupe.jours),ordresJ=await db.ordres(id,s.version+1),pre=await prevoirChances(db,S,ordresJ);
+      let out;try{VRAI.pre=pre;out=jouerJournee(S,ordresJ)}finally{VRAI.pre=null}if(jc)out.coupeJours=true;s.version++;out_=out;
       try{if(S.phase==='inter'){const m=decernerTraine(S);if(m)ajouterTraineGazettes(out,'traine',{medaille:m})}
         else if(!out.commune.coupeJ&&S.jour>0&&S.jour%3===0){const t=traineTexte(S);if(t)ajouterTraineGazettes(out,'traine',{peloton:t})}}catch(e){}
       try{bilan.tribune=tribuneApres(S,out)}catch(e){bilan.tribune=[]} /* LABO 10/10 : défis d'honneur et réactions, dans le numéro */

@@ -4256,8 +4256,8 @@ table.classement td{padding-top:3px;padding-bottom:3px}.classement td:nth-child(
 
 /* 01/01 (Juju : « la petite flamme apparaît cachée ») : sous le nom, UNE ligne : les derniers matchs, puis la flamme, la médaille et les pièces. Rien ne se chevauche. */
 .cl-c{display:flex;align-items:center;gap:8px}.cl-x{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-table.classement .cl-x .lien.lien.lien{padding-top:0;align-items:center;min-height:30px}
-.classement .cl-b{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:20px}
+table.classement .cl-x .lien.lien.lien{padding:0 0 10px;align-items:flex-end;min-height:44px;margin:-4px 0 -10px}
+.classement .cl-b{position:relative;pointer-events:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;min-height:20px}
 .classement .cl-b span.forme.forme{margin:0;display:flex}
 .classement .cl-b .medaille{all:unset;display:inline-flex;align-items:center}
 .classement .cl-b .flamme,.classement .cl-b .rel-past{margin:0;display:inline-flex;align-items:center;gap:1px;line-height:18px}
