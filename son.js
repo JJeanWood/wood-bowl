@@ -135,7 +135,6 @@ const Son=(()=>{
     grelot(t){osc('triangle',1568,t,.12,.11,sfx,{verb:1});osc('triangle',2093,t+.03,.1,.08,sfx,{verb:1})},
     ancien(t){osc('sine',700,t,.06,.35,sfx,{vers:420});souffle(t,.025,.15,sfx,'bandpass',2200,3)}
   };
-  const VOYELLES={a:[700,1200],e:[480,1500],i:[320,2100],o:[460,850],u:[340,1700]};
   const SFX={
     clic(t){(CLICS[reg.clic]||CLICS.ancien)(t)},
     /* 18/12 : le disque de stratégie qui s'enclenche (un « clac » de bois et un petit tintement) */
@@ -154,11 +153,11 @@ const Son=(()=>{
     triste(t){[65,64,62].forEach((m,i)=>osc('sawtooth',hz(m-12),t+i*.4,.38,.13,sfx,{lp:800,vib:5,vibA:4,verb:1}));osc('sawtooth',hz(49),t+1.2,1.2,.16,sfx,{lp:700,vib:5,vibA:8,verb:1})},
     /* 28/12 : la bagarre dans le nuage : trois ou quatre coups sourds, un « toc », jamais deux fois pareil */
     bagarre(t){for(let i=0;i<4;i++){const u=t+i*.12+Math.random()*.05;osc('sine',150+Math.random()*60,u,.11,.34,sfx,{vers:60});souffle(u,.05,.2,sfx,'bandpass',500+Math.random()*900,1.2)}osc('triangle',500+Math.random()*300,t+.3,.09,.16,sfx,{vers:300});souffle(t,.5,.07,sfx,'bandpass',1800,.6,{att:.1,vers:700})},
-    /* 02/01/2027 (Juju : « des petits bruits quand les lettres apparaissent, quand Barnabus parle ») : un grommellement grave par syllabe.
-       c = la voyelle écrite (elle donne la couleur du son), h = la hauteur (1 = sa voix normale ; plus bas en fin de phrase) */
-    voix(t,c,h){const F=VOYELLES[c]||VOYELLES.e,f=112*(h||1)*(.95+Math.random()*.1),d=.1,v=ctx.createGain(),G=v.gain;G.setValueAtTime(0,t);G.linearRampToValueAtTime(.62,t+.012);G.linearRampToValueAtTime(.5,t+.055);G.linearRampToValueAtTime(0,t+d);v.connect(sfx);
-      F.forEach((x,i)=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=x;b.Q.value=i?7:4;const g=ctx.createGain();g.gain.value=i?.7:1;b.connect(g);g.connect(v);
-        [['sawtooth',f],['square',f/2]].forEach(([ty,fr],k)=>{const o=ctx.createOscillator(),a=ctx.createGain();o.type=ty;o.frequency.setValueAtTime(fr*1.06,t);o.frequency.exponentialRampToValueAtTime(fr*.9,t+d);a.gain.value=k?.3:1;o.connect(a);a.connect(b);o.start(t);o.stop(t+d+.03)})})},
+    /* 02/01/2027 (Juju : « un bruit de quelque chose qui s'écrit ») : une plume qui gratte le parchemin, un trait par lettre ; n = 1 pour un trait appuyé (début de mot), plus long et plus grave */
+    plume(t,n){const d=(n?.07:.042)+Math.random()*.02,f=2300+Math.random()*1500,monte=Math.random()<.5,g=(n?1:.7)*(.75+Math.random()*.5);
+      souffle(t,d,.5*g,sfx,'bandpass',n?f*.8:f,1.6,{att:d*.35,vers:monte?f*1.5:f*.7});souffle(t,d*.8,.22*g,sfx,'bandpass',850+Math.random()*300,1.4,{att:.006})},
+    /* le point final, la virgule : la pointe tapote le papier */
+    pointe(t){souffle(t,.03,.5,sfx,'bandpass',1500,1.5,{att:.002});osc('triangle',300,t,.03,.1,sfx,{vers:190,lp:1200})},
     porte(t){osc('sine',70,t,.35,.9,sfx,{vers:38,versDur:.25});souffle(t,.18,.6,sfx,'lowpass',380,1);souffle(t+.02,.5,.18,sfx,'bandpass',900,.8,{att:.05,verb:1});osc('triangle',190,t+.05,.12,.15,sfx,{vers:120})},
     tambour(t){for(let i=0;i<12;i++)souffle(t+i*.055,.07,.12+i*.03,sfx,'lowpass',420,1);osc('sine',85,t+.68,.7,.7,sfx,{vers:40,versDur:.3,verb:1})}
   };
