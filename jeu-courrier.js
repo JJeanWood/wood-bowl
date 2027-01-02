@@ -93,6 +93,9 @@ function crTrace(act,b){const moi=moiT();
   if(act==='presMode')return'réglage du président changé.';
   if(act==='tourner'||act==='completer'||act==='solEff')return'composition changée (voir l\'étape ② du match).';
   return null}
+/* 02/01/2027 (Juju : « le 1 reste devant la petite lettre, et il n'y a rien à voir de nouveau ») : la pastille ne compte que ce qu'on n'a pas encore LU. Lu sans répondre : plus de pastille, la question reste dans le courrier. */
+const crCleVu=x=>'cv:'+((S&&S.saison)||1)+':'+x.k+'|'+crTxt(x.html).replace(/\d+/g,'#').slice(0,70);
+function courrierNeuf(I){return(I||courrierItems()).filter(x=>x.zone==='decider'&&!pasVus.has(crCleVu(x))).length}
 function courrierCompte(I){return(I||courrierItems()).filter(x=>x.zone==='decider').length} /* 21/12 : un seul compteur, qui ne compte que « À décider » */
 /* la ligne de l'écran du match : « 2 choses à décider · revanche · défi 3/4 » */
 function ligneCourrier(){const I=courrierItems(),n=courrierCompte(I);
@@ -103,7 +106,7 @@ function crLigneHTML(x){const e='<span class="cr-emo" aria-hidden="true">'+crEmo
   if(plein)return'<div class="cr-row cr-plein'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+(/^(barnabus|defi):/.test(x.k)?'':e)+'<div class="cr-lt cr-corps">'+x.html+'</div></div>';
   if(det)return'<details class="cr-row cr-det'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'"><summary>'+e+'<span class="cr-lt">'+lt+'</span><i class="cr-ch" aria-hidden="true">▾</i></summary><div class="cr-corps">'+x.html+'</div></details>';
   return'<div class="cr-row'+(x.cl?' '+x.cl:'')+'" data-k="'+esc(x.k)+'">'+e+'<span class="cr-lt">'+lt+'</span>'+(x.btn?'<span class="cr-bt">'+x.btn+'</span>':'')+'</div>'}
-function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),D=I.filter(x=>x.zone==='decider'),W=I.filter(x=>x.zone==='semaine'),A=I.filter(x=>x.zone==='aussi');
+function vueCourrier(){const I=courrierItems(),n=courrierCompte(I),D=I.filter(x=>x.zone==='decider'&&(noterPasVu(crCleVu(x)),true)),W=I.filter(x=>x.zone==='semaine'),A=I.filter(x=>x.zone==='aussi');
   const etat=S.phase==='inter'?'Intersaison':titreJour();
   const nMed=A.filter(x=>x.med).reduce((s,x)=>s+x.med,0),nRap=A.filter(x=>x.rappel).length,nAu=A.length-A.filter(x=>x.med||x.rappel).length;
   const resA=[nMed?pl(nMed,'médaille'):'',nRap?pl(nRap,'rappel du club','rappels du club'):'',nAu?pl(nAu,'nouvelle','nouvelles'):''].filter(Boolean).join(', ');

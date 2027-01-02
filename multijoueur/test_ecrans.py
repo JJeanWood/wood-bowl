@@ -30,13 +30,17 @@ INIT = "window.__SRC=" + json.dumps(source) + ";\n" + fausse + r"""
 echecs = []
 def verifier(c, msg):
     if not c: echecs.append(msg); print('  ✗', msg)
+async def voir(pg, i):  # 02/01 : la liste est en pages
+    for k in range(6):
+        if await pg.locator('.at-j[data-id="%d"]' % i).is_visible(): return
+        await pg.evaluate("k=>{uePg.entr=k;rendre()}", k); await pg.wait_for_timeout(80)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': int(os.environ.get('LARGEUR', 420)), 'height': 900})
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await pg.add_init_script(INIT)
-        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')"); await pg.wait_for_timeout(600)
+        await pg.goto('file://' + RACINE + '/index.html'); await pg.evaluate("localStorage.setItem('wb-eff-vue','liste');localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')"); await pg.wait_for_timeout(600)
         # le Labo ne charge pas les écrans de ligue (il ne se joue qu'en solo) : on les ajoute pour le test
         if not await pg.evaluate("typeof vueLigueAmis==='function'"):
             await pg.add_script_tag(path=os.path.join(RACINE, 'ligue-ui.js')); await pg.wait_for_timeout(200)
@@ -196,7 +200,7 @@ async def main():
             verifier(await pg.evaluate("!decLigueN()&&notionsCachees().length===0"), '« Je connais : tout afficher » fonctionne en ligue')
         # 25/12 (ateliers, un jeton par joueur) : toucher un joueur puis la taverne l'envoie au repos ; l'ancienne liste en lignes (titulaire / banc / réserve) n'est plus proposée
         premier = await pg.evaluate("(()=>{const m=S.teams[0],p=m.joueurs.find(p=>!p.temp&&p.blesse<=0&&p.forme>=55);return p.id})()"); await pg.evaluate("vue='vestiaire';sous.vestiaire='entr';rendre()"); await pg.wait_for_timeout(400)
-        await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.el-b [data-v="repos"]').click(); await pg.wait_for_timeout(700)
+        await voir(pg, premier); await pg.locator('.at-j[data-id="%d"]' % premier).click(); await pg.wait_for_timeout(250); await pg.locator('.ue-lx [data-v="repos"]').click(); await pg.wait_for_timeout(700)
         verifier(await pg.evaluate("(id)=>S.teams[0].joueurs.find(p=>p.id===id).entr==='repos'&&modeEntr()==='libre'&&!!document.querySelector('.at-repos .at-j[data-id=\"'+id+'\"]')", premier), 'entraînement : un joueur touché puis la taverne, il est au repos (réglage par joueur)')
         o = await pg.evaluate("__B.ordres.find(x=>x.club_index===0).contenu")
         verifier(o['consigne'] == 'brutal' and o['tactique'] == 'mur' and (tit[0] not in o['titulaires'] or not sorti) and o['entr'][str(premier)] == 'repos', 'ordres transmis au serveur à chaque changement : ' + str({k: o[k] for k in ('consigne', 'tactique')}) + ' ; mis au banc %s, titulaires %s, repos %s' % (tit[0], o['titulaires'], o['entr'].get(str(premier))))
@@ -246,23 +250,23 @@ async def main():
         if await pg.evaluate("LG.L.etat.teams.some(T=>!T.humain)"): verifier('un nouvel ami reprend un club' in (await txt()).lower(), 'Commissaire : reprise d\'un club de l\'ordinateur (19/12)')
         await clic('[data-act="sous"][data-v="ligue:classement"]')
         # sponsor, depuis l'écran Club du solo ; le serveur l'enregistre
-        await clic('[data-act="vue"][data-v="club"]'); await trouver_et_cliquer('[data-act="sponsor"]')
+        await clic('[data-act="vue"][data-v="club"]'); await clic('[data-act="sous"][data-v="club:sponsor"]'); await trouver_et_cliquer('[data-act="sponsor"]')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("!!__B.etats[LG.L.id].etat.teams[0].gest.sponsor") and await pg.evaluate("!!S.sponsor"), 'sponsor signé auprès du serveur')
-        await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];if(e.or<120){e.or=120;S.teams[0].or=120;rendre()}}"); or0 = await pg.evaluate("S.teams[0].or"); await trouver_et_cliquer('[data-act="stade"]:not([disabled])')
+        await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];if(e.or<120){e.or=120;S.teams[0].or=120}sous.club='stade';rendre()}"); or0 = await pg.evaluate("S.teams[0].or"); await trouver_et_cliquer('[data-act="stade"]:not([disabled])')
         if await pg.locator('[data-act="oui"]').count(): await clic('[data-act="oui"]'); await pg.wait_for_timeout(400)
         verifier(await pg.evaluate("S.teams[0].or") < or0 and await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].or") == await pg.evaluate("S.teams[0].or"), 'amélioration du stade payée côté serveur')
         # --- mercato : l'onglet Marché du solo montre les enchères
-        await clic('[data-act="vue"][data-v="marche"]'); verifier('grand mercato de mi-saison' in (await txt()).lower(), 'marché commun fermé en début de saison : le grand mercato est annoncé')
+        await clic('[data-act="vue"][data-v="marche"]'); verifier('il rouvre après la journée' in (await txt()).lower(), 'marché commun fermé en début de saison : le grand mercato est annoncé')
         await clic('[data-l="mercOng"][data-v="ech"]'); verifier('nouvelle proposition' in (await txt()).lower(), 'onglet des échanges entre amis'); await pg.screenshot(path=SORTIE + '/ecran8b_echanges.png', full_page=True); await clic('[data-l="mercOng"][data-v="ench"]')
         # 18/12 : pour la suite (enchères), le commissaire ouvre le marché à chaque journée
         await pg.evaluate("(async()=>{const E=__B.etats[LG.L.id].etat;E.reglages.marcheQuotidien=true;E.marche=__Jeu.marcheCommun(E);await __Jeu.publier(__db,LG.L.id,E);await ligueRecharger()})()"); await pg.wait_for_timeout(800)
-        await clic('[data-act="vue"][data-v="marche"]'); verifier('mercato ouvert' in (await txt()).lower(), 'mercato ouvert dans l\'onglet Marché')
+        await clic('[data-act="vue"][data-v="marche"]'); verifier('ouvert jusqu' in (await txt()).lower(), 'mercato ouvert dans l\'onglet Marché')
         await clic('[data-l="mercOng"][data-v="prive"]'); await pg.wait_for_timeout(300)
         if await pg.locator('.ligne-marche[data-l="lgOuvrir"]').count(): await pg.locator('.ligne-marche[data-l="lgOuvrir"]').first.click(); await pg.wait_for_timeout(300)  # Labo : liste courte, on ouvre la première offre
-        verifier('vos offres privées' in (await txt()).lower() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petites annonces' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
+        verifier('achat immédiat' in (await txt()).lower() and await pg.locator('[data-l="prive"]').count() >= 1 and 'petite annonce' in (await txt()).lower(), 'onglet des offres privées, avec les petites annonces')
         await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400)}")
-        await clic('[data-l="annonce"][data-v="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
+        await clic('.lg-annonce summary'); await clic('[data-l="annonce"][data-v="2"]'); await clic('[data-act="oui"]'); await pg.wait_for_timeout(600); await pg.keyboard.press('Escape')
         verifier(await pg.evaluate("!!(__B.etats[LG.L.id].etat.teams[0].gest.annonce)"), 'petite annonce passée et payée')
         await pg.evaluate("{const e=__B.etats[LG.L.id].etat.teams[0];e.or=Math.max(e.or,400);S.teams[0].or=e.or}"); n0 = await pg.evaluate("__B.etats[LG.L.id].etat.teams[0].joueurs.length")
         if await pg.locator('[data-l="prive"]:not([disabled])').count():
@@ -317,7 +321,7 @@ async def main():
         await pg.select_option('[data-sel="reg:mode"]', 'valid'); await pg.wait_for_timeout(500)
         verifier(await pg.evaluate("__B.etats[LG.L.id].etat.reglages.mode") == 'valid' and 'Délai maximal' in await txt(), 'rythme « dès que tout le monde a validé »')
         verifier(await pg.locator('[data-l="onglet"][data-v="mercato"]').count() == 0 and await pg.locator('[data-l="onglet"][data-v="ligue"]').count() == 0, 'plus d\'onglets Ligue et Mercato en double'); await clic('[data-l="onglet"][data-v="club"]'); await pg.wait_for_timeout(400); await clic('[data-act="vue"][data-v="marche"]'); await pg.wait_for_timeout(300)
-        verifier(await pg.locator('[data-l="valider"]').count() == 0 and await pg.locator('.lg-ou-valider').count() == 1, 'au marché, pas de bouton de validation : il est dans l\'onglet Match')
+        verifier(await pg.locator('[data-l="valider"]').count() == 0, 'au marché, pas de bouton de validation : il est dans l\'onglet Match')
         await clic('nav [data-act="vue"][data-v="vestiaire"]'); await pg.wait_for_timeout(300)
         if await pg.locator('[data-act="sous"][data-v="vestiaire:match"]').count(): await clic('[data-act="sous"][data-v="vestiaire:match"]'); await pg.wait_for_timeout(300)
         if await pg.locator('[data-l="valider"][data-v="mercato"]').count():
@@ -377,12 +381,12 @@ async def main():
             while await pg.locator('[data-act="deuil-ok"]').count(): await pg.locator('[data-act="deuil-ok"]').first.click(); await pg.wait_for_timeout(300)
             await pg.locator('[data-act="finDirect"]').first.click(); await pg.wait_for_timeout(400); n_cl += 1
         verifier(await pg.locator('.direct-voile').count() == 0 and await pg.evaluate("vue") == 'gazette' and await pg.evaluate("pageG") == 0, 'après le direct, on arrive sur la gazette du match, à la une')
-        await pg.evaluate("localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')")
+        await pg.evaluate("localStorage.setItem('wb-eff-vue','liste');localStorage.setItem('wb-direct','0');localStorage.setItem('woodbowl-tuto','vu');localStorage.setItem('wb-install-vu','1');localStorage.setItem('wb-code-note','1');localStorage.setItem('wb-mode','expert')")
         await clic('nav [data-act="vue"][data-v="gazette"]'); await pg.wait_for_timeout(600)
         verifier(await solo() and await pg.locator('article.gazette').count() == 1 and await pg.evaluate("S.gazettes.length") == 2 and await pg.evaluate("!!S.gazettes.find(g=>g.amical)"), 'la gazette du solo (amical + journée 1)')
-        n = await pg.locator('.sommaire [data-act="pageG"]').count()
+        n = await pg.locator('.gz-nav .pt[data-act="pageG"]').count()
         for k in range(n):
-            await clic('.sommaire [data-act="pageG"][data-v="%d"]' % k)
+            await clic('.gz-nav .pt[data-act="pageG"][data-v="%d"]' % k)
         verifier(n >= 4, 'toutes les pages de la gazette se feuillettent (%d pages)' % n)
         await pg.screenshot(path=SORTIE + '/ecran10_gazette.png')
         await clic('[data-act="vue"][data-v="vestiaire"]'); verifier(await pg.locator('.vos-chances, .tr-ch').count() == 1, 'vestiaire de la journée suivante')

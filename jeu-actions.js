@@ -13,8 +13,8 @@ function action0(b,ev){
   if(act.startsWith('defi-')){actionDefi(act);return true}
   switch(act){
     case'medailles':medVu=v||'';if(medNouv[0]===v)medNouv.shift();break;
-    case'fermer-x':if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
-    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir')||ev.target.closest('.courrier'))return false;if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(courrierVu&&fiche===null)fermerCourrier();else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'fermer-x':if(ueFenVue())ueFen=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
+    case'voile':if(ev.target.closest('.fiche')||ev.target.closest('.tiroir')||ev.target.closest('.courrier'))return false;if(ueFenVue())ueFen=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(courrierVu&&fiche===null)fermerCourrier();else if(carnetVu)carnetVu=false;else if(albumVu)albumVu=false;else{fiche=null;clubVu=null;offre=null;prono=false;legVue=null;tiroir=false;pretVu=false}break;
     case'son':Son.basculer(v);break;
     case'clicSon':Son.choisirClic(v);break;
     case'mode-mus':Son.changerMode(v,S?AMB[vue]:'titre');break;
@@ -69,7 +69,7 @@ function action0(b,ev){
     case'voter':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'vote',id:v},(r,ok)=>{if(ok&&S.vote)S.vote.moi=v});break}
     case'bilanC':{const Q=BILAN_QUESTIONS.find(q=>q.id===id);if(!Q)break;if(Q.multi){const L=bilanSaisie[id]=bilanSaisie[id]||[];const i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v)}else bilanSaisie[id]=bilanSaisie[id]===v?null:v;break}
     case'bilanEnvoi':{if(S.enLigue&&window.LigueSolo)LigueSolo.geste({k:'bilan',rep:bilanSaisie},(r,ok)=>{if(ok){bilanEnvoye=true;informer('Merci !','Vos réponses sont envoyées au commissaire.')}});break}
-    case'vue':mcSel=null;if(v==='club'&&sous.club==='options')sous.club='caisse'; /* sortir des réglages ⚙ quand on touche l'onglet Club */
+    case'vue':mcSel=null;elVu=null;ueFen=null;if(v==='club')sous.club=UN_ECRAN?'accueil':sous.club==='options'?'caisse':sous.club; /* sortir des réglages ⚙ quand on touche l'onglet Club */
       {let w=v;if(w==='effectif'){if(dernEff==='marche'&&ouvertL('marche'))w='marche';else{w='vestiaire';sous.vestiaire=dernEff==='entr'&&S.phase!=='inter'?'entr':'equipe'}} /* 19/12 : l'onglet Effectif rouvre son dernier sous-onglet */
       else if(w==='vestiaire'&&b.dataset&&b.dataset.s)sous.vestiaire=S.phase==='inter'?'inter':b.dataset.s;
       vue=w;if(S.enLigue&&window.LigueSolo&&LigueSolo.vu)LigueSolo.vu(w);numero=-1;if(w==='gazette')pageG=0;fiche=null;clubVu=null;offre=null;window.scrollTo(0,0);Son.ambiance(AMB[w]);break}
@@ -105,9 +105,12 @@ function action0(b,ev){
       if(atBloque(p)){atSel=null;atMettre(id,'f');break} /* blessé, en stage : la raison, tout de suite */
       atSel=id;Son.jouer('prise');break}
     case'atDepot':{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.at-j,.at-ch'))return false; /* le jeton et « Changer » ont leur propre geste */
+      if(atSel==null&&UN_ECRAN&&v!=='prot'){elVu=elVu===v?null:v;uePg.entr=0;Son.jouer('carte');break} /* 02/01 : personne en main : on regarde qui s'y entraîne */
       if(atSel==null){if(v==='prot'){entrProtChoix=true;break}informer('Les ateliers','Touchez d\'abord un joueur, puis l\'endroit où l\'envoyer. Vous pouvez aussi le glisser.');break}
-      const qui=atSel;atSel=null;atMettre(qui,v);break}
-    case'atPose':atSel=null;atMettre(id,v);break;
+      const qui=atSel;atSel=null;elBouge(qui,v,true);atMettre(qui,v);break}
+    case'atNote':atSel=null;if(atMettre(id,v))elBouge(id,v,!!elVu);break;
+    case'atTous':elVu=null;uePg.entr=0;Son.jouer('carte');break;
+    case'atPose':atSel=null;if(atMettre(id,v))elBouge(id,v);break;
     case'atVoile':if(ev.target.closest('.fiche'))return false;entrProtChoix=false;break;
     case'trPage':{const pm=prochainMatch(S);tUI.pgA=pm&&pm.adv?pm.adv.id:null;tUI.pg=Number(v)||0;Son.jouer('carte');break} /* 29/12 : leur banc ↔ leur réserve */
     case'trAdv':tUI.adv=id;Son.jouer('carte');break;
@@ -212,6 +215,8 @@ function action0(b,ev){
     case'jouer':lancerJournee();return true;
     case'numero':numero=Number(v);pageG=0;Son.jouer('journal');break;
     case'pageG':tournerPage(Number(v));break;
+    case'ueFen':case'gzPas':case'uePg':case'effVue':if(!ueAction(act,id,v))return false;break; /* 01/01/2027 : tout dans un écran (jeu-ecran.js) */
+    case'jtJ':{const z=b.dataset.z;mcFlash=[];if(mcSel&&mcSel.id===id){mcSel=null;fiche=id;Son.jouer('carte')}else if(mcSel&&mcSel.z===z){mcSel={id,z};Son.jouer('prise')}else mcToucher(id,z);break}
     case'partageUne':{const g=S.gazettes[numero<0||numero>=S.gazettes.length?S.gazettes.length-1:numero];if(g&&g.article)partagerUne(g);break}
     case'lancer':demander('Lancer la saison '+(S.saison+1)+' ?','Les échanges se ferment et les nouveaux contrats prennent effet.'+(S.sponsor?'':' <b>Vous n\'avez pas choisi de sponsor</b> : vous jouerez la saison sans.'),'Lancer la saison',()=>{nouvelleSaison(S);vue='vestiaire';Son.jouer('fanfare')});break;
     case'fiche':fiche=id;Son.jouer('carte');break;
@@ -260,7 +265,7 @@ function action0(b,ev){
     case'fm':filtrer(v);break;
     case'reglages':vue='club';sous.club='options';fiche=null;clubVu=null;window.scrollTo(0,0);break;
     case'clubOuv':{const m=moiT(),ouvD=clubOuv===null&&!m.staff[v]&&v===ROLE_IDS.find(x=>!m.staff[x]);clubOuv=(clubOuv===v||ouvD)?'':v;break} /* 21/12 : le poste ouvert d'office se referme au premier toucher (avant : il fallait toucher deux fois) */
-    case'sous':{mcSel=null;const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
+    case'sous':{mcSel=null;elVu=null;const[a,b2]=v.split(':');sous[a]=b2;if(['vestiaire','club','ligue'].includes(a)&&vue!==a){vue=a;fiche=null;clubVu=null;offre=null} /* 19/12 : un sous-onglet mène toujours à son écran (Joueurs depuis Recruter) */if(v==='vestiaire:equipe')mission.equipe=true;window.scrollTo(0,0);break}
     case'guide':guide=v||true;Son.jouer('carte');break;
     case'fermer-guide':guide=false;break;
     case'prono':prono=true;mission.chances=true;guide=false;Son.jouer('carte');break;
@@ -425,7 +430,7 @@ function finGlisse(ev){const d=drag;if(!d||ev.pointerId!==d.pid)return;drag=null
   const c=ev.type==='pointerup'?cibleCompo(ev.clientX,ev.clientY,d):null,z=c&&(c.type==='ligne'?c.zone:c.type);let ok=false;
   if(d.reord&&ev.type==='pointerup'&&(!c||z===d.zone)){ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu'){m.ordreLibre=true;
     const t=d.src.parentNode&&d.src.parentNode.querySelector('.rj[data-id]:not(.out)'),id0=t?+t.dataset.id:null;if(id0!=null&&id0!==m.brassard)brasNommer(m,id0)}} /* 21/12 : en tête de la liste = le brassard */
-  else if(c&&z!==d.zone){if(mcEchanger({id:d.id,z:d.zone},c.type==='ligne'?{id:c.id,z}:{id:null,z})){if(S)sauver();rendre();return}
+  else if(c&&z!==d.zone){if(mcEchanger({id:d.id,z:d.zone},c.type==='ligne'?{id:c.id,z}:{id:null,z})){if(S)sauverTot();rendre();return}
     if(c.non&&!compoMsg)compoMsg='Pas de place : personne ici ne peut s\'échanger avec lui.'}
   if(ok){Son.jouer('confirme');S.coachAuto=false}suivreCompo(avant);if(S)sauver();rendre()}
 document.addEventListener('pointerup',finGlisse);document.addEventListener('pointercancel',finGlisse);
@@ -441,28 +446,28 @@ document.addEventListener('click',ev=>{
   if(b.tagName==='INPUT'&&b.type==='checkbox'){/* la case se coche d'elle-même */}
   const compoAct=['titulaire','auto','selJ'].includes(b.dataset.act)&&S,avantC=compoAct?photoCompo():null;flashJ=[];
   const fait=action(b,ev);if(fait===false)return;if(compoAct)suivreCompo(avantC);
-  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','selJ','basculeJ','compoLacher','mcJ','mcVide','trLev','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
+  if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','gzPas','jtJ','selJ','basculeJ','compoLacher','mcJ','mcVide','trLev','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
-  if(S)sauver();
+  if(S)sauverTot();
   rendre();
 });
 document.addEventListener('change',ev=>{
   const b=ev.target;
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
-  if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;Son.toucher();Son.jouer('journal');rendre();return}
-  if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else donnerMission(S.choix,id,b.value[0]==='c'?'cible':'garde',Number(b.value.slice(2)));Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;ueFen=null;Son.toucher();Son.jouer('journal');rendre();return}
+  if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else donnerMission(S.choix,id,b.value[0]==='c'?'cible':'garde',Number(b.value.slice(2)));Son.toucher();Son.jouer('bascule');sauverTot();rendre();return}
   if(b.dataset.act==='chine-p'){chineP=b.value;if(chineP==='Pilier')chineR='';Son.toucher();rendre();return}
   if(b.dataset.act==='chine-r'){chineR=b.value;Son.toucher();return}
-  if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauverTot();rendre();return}
   if(b.dataset.act==='perm'&&S){const P=Object.assign({regles:[],rotation:true},S.permanentes||{}),k=b.dataset.v,v=b.value;P.regles=(P.regles||[]).slice();
     if(k==='plan')P.plan=v||null;else if(k==='consigne')P.consigne=v||null;else if(k==='rotation')P.rotation=v!=='0';
     else{const i=+k.slice(-1),c=k.slice(0,-1);const R0=[0,1,2].map(j=>Object.assign({},P.regles[j]||{}));R0[i][c]=v||undefined;P.regles=R0.filter(x=>x.si&&x.alors)
       .concat(R0.filter(x=>!(x.si&&x.alors)&&(x.si||x.alors)));P.regles=P.regles.slice(0,3)}
-    S.permanentes=P;Son.toucher();Son.jouer('bascule');sauver();rendre();return} /* 18/12 : consignes permanentes */
-  if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;if(S.choix.marqueur&&S.choix.marque)donnerMission(S.choix,S.choix.marqueur,'marque',S.choix.marque);Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+    S.permanentes=P;Son.toucher();Son.jouer('bascule');sauverTot();rendre();return} /* 18/12 : consignes permanentes */
+  if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;if(S.choix.marqueur&&S.choix.marque)donnerMission(S.choix,S.choix.marqueur,'marque',S.choix.marque);Son.toucher();Son.jouer('bascule');sauverTot();rendre();return}
   if(b.dataset.act!=='marque'||!S)return;
-  S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();
+  S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauverTot();rendre();
 });
 document.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const a=e.target.closest('[data-aide]');if(a){if(!bulle||bulle._de!==a){montrerBulle(a);bulle._de=a}}else if(bulle)cacherBulle()});
 addEventListener('scroll',cacherBulle,{passive:true});
@@ -470,15 +475,15 @@ addEventListener('scroll',cacherBulle,{passive:true});
 ['pointerup','keydown'].forEach(t=>document.addEventListener(t,function lancer(){if(Son.actif())return;Son.toucher();Son.ambiance(S?AMB[vue]:'titre')},{capture:true}));
 /* gazette : on tourne les pages d'un glissement du doigt, ou avec les flèches du clavier */
 let glisse=null;
-document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('.gazette.pages');glisse=t&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('.gazette.pages');glisse=t&&!gzJournal()&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!glisse||!S||vue!=='gazette')return;const c=e.changedTouches[0],dx=c.clientX-glisse.x,dy=c.clientY-glisse.y;const g0=glisse;glisse=null;
   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-g0.t<700)tournerPage(pageG+(dx<0?1:-1),true)},{passive:true});
-document.addEventListener('keydown',e=>{if(!S||vue!=='gazette'||tuto>=0||guide||prono||fiche!==null||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')tournerPage(pageG+1,true);else if(e.key==='ArrowLeft')tournerPage(pageG-1,true)});
-document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else if(courrierVu)fermerCourrier();else if(typeof atSurEcran==='function'&&entrProtChoix&&atSurEcran())entrProtChoix=false;else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();else return;rendre()});
+document.addEventListener('keydown',e=>{if(!S||vue!=='gazette'||tuto>=0||guide||prono||fiche!==null||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')gzPas(1,true);else if(e.key==='ArrowLeft')gzPas(-1,true)});
+document.addEventListener('keydown',e=>{if(tuto>=0&&e.key==='Escape'){tutoAller(-1);return}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.aide){montrerBulle(e.target);bulle._de=e.target;return}if(e.key!=='Escape')return;if(confirmation)confirmation=null;else if(message)message=null;else if(ueFenVue())ueFen=null;else if(medVu!==null)medVu=null;else if(stageVu!==null)stageVu=null;else if(dangerVu!==null)dangerVu=null;else if(guide)guide=false;else if(carnetVu)carnetVu=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;else if(clubVu!==null)clubVu=null;else if(courrierVu)fermerCourrier();else if(typeof atSurEcran==='function'&&entrProtChoix&&atSurEcran())entrProtChoix=false;else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();else return;rendre()});
 
 /* Le geste « retour » du téléphone ne fait plus sortir de l'appli : il ferme ce qui est ouvert (fiche, message, écran de menu), sinon il ne fait rien. */
 function retourArriere(){
-  if(confirmation)confirmation=null;else if(message)message=null;else if(medVu!==null)medVu=null;else if(guide)guide=false;else if(prono)prono=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;
+  if(confirmation)confirmation=null;else if(message)message=null;else if(ueFenVue())ueFen=null;else if(medVu!==null)medVu=null;else if(guide)guide=false;else if(prono)prono=false;else if(offre)offre=null;else if(fiche!==null)fiche=null;
   else if(clubVu!==null)clubVu=null;else if(tiroir)tiroir=false;else if(legVue)legVue=null;else if(pretVu)pretVu=false;
   else if(typeof atSurEcran==='function'&&entrProtChoix&&atSurEcran())entrProtChoix=false;else if(typeof trFenOuverte==='function'&&trFenOuverte())trFermer();
   else if(!S&&ecran==='multi'&&window.LG&&LG.ecran!=='accueil')LG.ecran='accueil';

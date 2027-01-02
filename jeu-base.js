@@ -20,16 +20,25 @@ function resumePartie(id,X){const T=X.teams[0];const vedette=T.joueurs.filter(p=
     cartes:T.joueurs.filter(p=>!p.mort).sort((a,b)=>(b.leg?100:0)+b.f+b.v+b.t-(a.leg?100:0)-a.f-a.v-a.t).slice(0,3).map(p=>{let c='';try{c=cadreDe(X,p).cls}catch(e){}return[p.race,p.tete,c,p.nom.split(' ')[0],p.poste]}),
     une:(()=>{const g=(X.gazettes||[])[X.gazettes.length-1];return g&&g.article?{t:g.article.titre,s:g.article.score,j:g.jour,sa:g.saison}:null})()}}
 function sauver(){if(S&&!S.enLigue&&S.teams&&attenteDe(S,S.teams[0])){const a=rangerAttente(S,S.teams[0]);if(a)setTimeout(()=>informer('Bienvenue au club',a.nom+' quitte la place en attente : '+(a.sexe==='f'?'elle':'il')+' rejoint l\'équipe.'),50)}
-  if(S&&S.enLigue){if(window.LigueSolo)LigueSolo.synchroniser();return}if(!S||!partieId)return;try{separerVisages(S)}catch(e){}/* 28/12 : une tête par joueur */try{const J=JSON.stringify(S);lsEcrire(PFX+partieId,J);copieSecours(partieId,J);const L=lireIndex()||[];const r=resumePartie(partieId,S);const i=L.findIndex(x=>x.id===partieId);if(i>=0)L[i]=r;else L.push(r);ecrireIndex(L);localStorage.setItem(DERN,partieId)}catch(e){}programmerEnvoi(partieId)}
+  if(S&&S.enLigue){if(window.LigueSolo)LigueSolo.synchroniser();return}if(!S||!partieId)return;try{separerVisages(S)}catch(e){}/* 28/12 : une tête par joueur */sauverNet(partieId,S)}
+/* 02/01/2027 (Juju : « que l'appli lag moins ») : compresser toute la partie à chaque toucher retardait l'écran (≈ 0,3 s sur un téléphone). Désormais la partie est écrite telle quelle,
+   juste après l'affichage (sauverTot), et compressée seulement quand on la quitte ou que l'appli passe derrière. lsLire lit les deux formes ; stockage plein : on compresse aussitôt. */
+let sauveT=null,sauveBrut=null;
+function sauverNet(id,X,serre){clearTimeout(sauveT);sauveT=null;try{const J=JSON.stringify(X);if(serre){lsEcrire(PFX+id,J);sauveBrut=null}else{try{localStorage.setItem(PFX+id,J);sauveBrut=id}catch(e){lsEcrire(PFX+id,J);sauveBrut=null}}copieSecours(id,J);const L=lireIndex()||[];const r=resumePartie(id,X);const i=L.findIndex(x=>x.id===id);if(i>=0)L[i]=r;else L.push(r);ecrireIndex(L);localStorage.setItem(DERN,id)}catch(e){}programmerEnvoi(id)}
+function sauverFinir(serre){if(!S||S.enLigue||!partieId)return;if(sauveT||(serre&&sauveBrut===partieId))sauverNet(partieId,S,serre)}
+if(typeof addEventListener==='function'){addEventListener('pagehide',()=>sauverFinir(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)sauverFinir(true)})}
+/* après un toucher : l'écran d'abord, l'écriture tout de suite après */
+function sauverTot(){if(!S||S.enLigue||!partieId){sauver();return}if(S.teams&&attenteDe(S,S.teams[0])){sauver();return}try{separerVisages(S)}catch(e){}
+  if(sauveT)return;const X=S,id=partieId;sauveT=setTimeout(()=>{sauveT=null;if(S===X&&partieId===id)sauverNet(id,X)},60)}
 function preparerSauvegardes(){ /* l'ancienne partie unique devient le premier emplacement */
   if(lireIndex())return;const L=[];const old=charger();
   if(old){const id=nouvelId();try{lsEcrire(PFX+id,JSON.stringify(old));localStorage.setItem(DERN,id)}catch(e){}courant(old);L.push(resumePartie(id,old))}
   ecrireIndex(L);
 }
-function ouvrirPartie(id){try{const t=lsLire(PFX+id);if(!t)return false;const o=migrer(JSON.parse(t));if(!o)return false;S=courant(o);partieId=id;vue='vestiaire';numero=-1;fiche=null;clubVu=null;offre=null;pageG=0;prono=false;guide=false;localStorage.setItem(DERN,id);return true}catch(e){return false}}
-function quitterPartie(){sauver();S=null;partieId=null;ecran='titre';vue='vestiaire';fiche=null;clubVu=null;offre=null;prono=false;guide=false;tuto=-1}
+function ouvrirPartie(id){sauverFinir(true);try{const t=lsLire(PFX+id);if(!t)return false;const o=migrer(JSON.parse(t));if(!o)return false;S=courant(o);partieId=id;vue='vestiaire';numero=-1;fiche=null;clubVu=null;offre=null;pageG=0;prono=false;guide=false;localStorage.setItem(DERN,id);return true}catch(e){return false}}
+function quitterPartie(){sauver();sauverFinir(true);S=null;partieId=null;ecran='titre';vue='vestiaire';fiche=null;clubVu=null;offre=null;prono=false;guide=false;tuto=-1}
 function supprimerPartie(id){if(NUAGE){aEnvoyer.delete(id);NUAGE.doc('p-'+id).delete().catch(()=>{})}try{localStorage.removeItem(PFX+id);localStorage.removeItem(PFX+id+'~secours');localStorage.removeItem(PFX+id+'~secours-info');if(localStorage.getItem(DERN)===id)localStorage.removeItem(DERN)}catch(e){}ecrireIndex((lireIndex()||[]).filter(x=>x.id!==id))}
-async function exporterPartie(id){try{const t=lsLire(PFX+id);const r=(lireIndex()||[]).find(x=>x.id===id);if(!t||!r)return;
+async function exporterPartie(id){sauverFinir();try{const t=lsLire(PFX+id);const r=(lireIndex()||[]).find(x=>x.id===id);if(!t||!r)return;
   const nom='WoodBowl - '+r.nom.replace(/[\\/:*?"<>|]/g,'')+' - S'+r.saison+'J'+(r.jour+1)+'.json',data=JSON.stringify({jeu:'Wood Bowl',format:1,partie:JSON.parse(t)});
   let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
   if(dl){try{await dl.save({filename:nom,data});return}catch(e){}}
@@ -51,8 +60,8 @@ async function brancherNuage(){
 }
 /* LABO : une copie de secours de chaque club, refaite toutes les trois journées (si la sauvegarde principale s'abîme, on repart de là) */
 const secoursFait={};
-function copieSecours(id,J){if(!S||S.phase!=='saison'&&S.phase!=='inter')return;const k=(S.saison||1)*100+(S.jour||0);if(k%3!==0&&S.phase==='saison')return;if(secoursFait[id]===k)return;secoursFait[id]=k;
-  try{lsEcrire(PFX+id+'~secours',J);localStorage.setItem(PFX+id+'~secours-info',JSON.stringify({saison:S.saison,jour:S.jour,phase:S.phase,maj:Date.now()}))}catch(e){}}
+function copieSecours(id,J){if(!S||S.phase!=='saison'&&S.phase!=='inter')return;const k=(S.saison||1)*100+(S.jour||0);if(k%3!==0&&S.phase==='saison')return;if(secoursFait[id]===k)return;secoursFait[id]=k;const info=JSON.stringify({saison:S.saison,jour:S.jour,phase:S.phase,maj:Date.now()});
+  setTimeout(()=>{try{if(!(lireIndex()||[]).some(x=>x.id===id))return;lsEcrire(PFX+id+'~secours',J);localStorage.setItem(PFX+id+'~secours-info',info)}catch(e){}},1500)} /* 02/01/2027 : hors du moment où l'on touche l'écran */
 function infoSecours(id){try{return JSON.parse(localStorage.getItem(PFX+id+'~secours-info')||'null')}catch(e){return null}}
 function programmerEnvoi(id){if(!NUAGE)return;aEnvoyer.add(id);clearTimeout(envoi);envoi=setTimeout(envoyer,1500)}
 let envoiEnCours=false;
@@ -71,7 +80,7 @@ function charger(){
 const teteOk=(race,t)=>typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-cadre')}catch(e){document.documentElement.classList.add('dans-cadre')}
 const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1',rat:'rat/m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
-const img=(race,tete)=>{const t=teteOk(race,tete);return window.AGE_IMG&&t.startsWith('age/')?window.AGE_IMG(t):'img/'+t+'.jpg'}; /* AGE_IMG : la copie du Labo (512 fichiers au plus) range les portraits des trois âges dans quatre paquets */
+const img=(race,tete)=>{const t=teteOk(race,tete);return window.AGE_IMG?window.AGE_IMG(t):'img/'+t+'.jpg'}; /* AGE_IMG : la copie du Labo (512 fichiers au plus) range les portraits des trois âges dans quatre paquets */
 const tableau=img; /* 28/12 : le Mur des légendes montre le portrait actuel (les anciens « portraits peints », img/tableau, montraient l'ancienne tête ou rien) */
 const moiT=()=>S.teams[0];
 const fr=x=>String(x).replace('.',',');
@@ -415,6 +424,6 @@ function entete(){
   return'<header class="entete e1"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre"><img class="logo-mini" alt="Wood Bowl" src="'+LOGO_MINI+'" width="36" height="36"></button>'
     +'<div class="e1-id"><h1 class="'+(moi.nom.length>17?'n3':moi.nom.length>8?'n2':'')+'">'+esc(moi.nom)+'</h1><div class="sous">S'+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+'</div></div>'
     +'<div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"'+(S.phase==='saison'?aide(texteCaisse(projCaisse(S))):'')+'><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b>'+(tient?'<small>'+tient+'</small>':'')+'</div>'
-    +(av?'':(()=>{let n=0;try{n=courrierCompte()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Le courrier'+(n?' ('+n+' à décider)':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
+    +(av?'':(()=>{let n=0;try{n=courrierNeuf()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Le courrier'+(n?' ('+n+' à décider)':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
     +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+('<button class="icone" data-act="reglages" aria-label="Réglages"><b style="font:400 20px sans-serif">⚙</b></button>')+'</div></div></header>';
 }

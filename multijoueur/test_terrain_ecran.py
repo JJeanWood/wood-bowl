@@ -204,8 +204,9 @@ async def solo(b, port):
     await pg.locator('.tr-cons [data-act="consigne"][data-v="prudent"]').click(); await pg.wait_for_timeout(300)
     verifier(await pg.evaluate("S.choix.consigne==='prudent'") and await pg.locator('.tr-cons [data-v="prudent"][aria-pressed="true"]').count() == 1, 'la consigne en trois boutons')
     verifier(await pg.locator('.tr-ch .barre-ch').count() == 1, 'la barre « Vos chances »')
+    await pg.wait_for_function("()=>!document.querySelector('.orb-ch.calc')", timeout=15000) # 02/01/2027 : la barre se calcule à côté, sans figer l'écran
     c0 = await pg.locator('.tr-ch .orb-ch').get_attribute('aria-label')
-    await pg.evaluate("(()=>{onzeDe(moiT()).tit.forEach(p=>{p.forme=30});rendre()})()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("(()=>{onzeDe(moiT()).tit.forEach(p=>{p.forme=30});rendre()})()"); await pg.wait_for_function("()=>!document.querySelector('.orb-ch.calc')", timeout=15000)
     c1 = await pg.locator('.tr-ch .orb-ch').get_attribute('aria-label')
     verifier(c0 != c1, 'la barre se recalcule (%s → %s)' % (c0, c1))
     verifier(await pg.locator('.tr-moi.fo-f').count() == 6, 'l\'anneau rouge des titulaires épuisés')

@@ -34,6 +34,9 @@ run banc_places node multijoueur/test_banc_places.js
 run vraies_chances node multijoueur/test_vraies_chances.js # 01/01 : la barre de la gazette = le match rejoué
 run prets_ecran python3 multijoueur/test_prets_ecran.py
 run eclat python3 multijoueur/test_eclat.py
+run un_ecran python3 multijoueur/test_un_ecran.py
+run fluidite python3 multijoueur/test_fluidite.py # 02/01/2027 : l'écran répond avant les calculs
+run entr_doigt python3 multijoueur/test_entr_doigt.py
 run notes_large python3 multijoueur/test_notes_large.py
 run courrier_court python3 multijoueur/test_courrier_court.py
 run lecons python3 multijoueur/test_lecons.py # 01/01 : la première saison en suivant les cadres de Barnabus

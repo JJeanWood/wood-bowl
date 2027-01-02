@@ -165,7 +165,7 @@ function pageBlanche(g){const c=g.coupe||{};return'<h2>'+esc(g.article.titre)+'<
   +'<h3>'+esc(c.tour||'')+'</h3><ul>'+(c.matchs||[]).map(x=>'<li>'+esc(x.a)+' '+x.score[0]+' – '+x.score[1]+' '+esc(x.b)+(x.tab?' (t.a.b. '+x.tab[0]+'-'+x.tab[1]+')':'')+'</li>').join('')+'</ul>'+(c.fin?'<p class="homme">🏆 '+esc(c.fin.vainqueur)+' remporte la '+nomCoupe()+'.</p>':'')
   +(g.infirmerie.length?'<h3>À l\'infirmerie</h3><ul>'+g.infirmerie.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+'<p class="petit">Ni recette ni salaires cette semaine : '+g.solde+' po en caisse.</p><p class="breve">'+esc(g.breve)+'</p>'+(g===S.gazettes[S.gazettes.length-1]?semaineProchaine():'')}
 const GZ_SOMMAIRE=false,GZ_TABLEAU=false;
-function pagesGazette(g){
+function pagesBrutes(g){ /* 01/01/2027 : pagesGazette (jeu-ecran.js) met ces pages en feuilles à la taille de l'écran */
   const a=g.article,P=[];
   const tete=(rub)=>'<div class="tete-page"><span>L\'Écho du Gourdin</span><span>'+rub+'</span></div>';
   /* 1. La une */
@@ -377,6 +377,7 @@ function classerPages(g,P){
   return Q}
 function vueGazette(){
   if(!S.gazettes.length)return'<section class="bloc"><div class="panneau"><p style="margin:0">Aucun numéro pour l\'instant. La gazette paraît après chaque journée.</p></div></section>';
+  if(gzJournal())return gzVue();
   const idx=numero<0||numero>=S.gazettes.length?S.gazettes.length-1:numero;const g=S.gazettes[idx];
   const P=pagesGazette(g);pageG=Math.max(0,Math.min(P.length-1,pageG));const pg=P[pageG];
   /* LABO (13/12, lot 6) : la gazette finit en suspens : l'affiche du prochain match et un bruit de taverne */
@@ -397,4 +398,4 @@ function vueGazette(){
   sensG=0;
   return h;
 }
-function tournerPage(n,seul){const g=S.gazettes[numero<0?S.gazettes.length-1:numero];if(!g)return;const N=pagesGazette(g).length;if(n<0||n>=N||n===pageG)return;sensG=n>pageG?1:-1;pageG=n;Son.toucher();Son.jouer('journal');if(seul)rendre();window.scrollTo(0,0)}
+function tournerPage(n,seul){const g=S.gazettes[numero<0?S.gazettes.length-1:numero];if(!g)return;const N=pagesGazette(g).length;if(n<0||n>=N||n===pageG)return;sensG=n>pageG?1:-1;if(gzJournal()&&(!gzDouble()||(n>>1)!==(pageG>>1)))gzAnim={de:pageG,vers:n};pageG=n;Son.toucher();Son.jouer('journal');if(seul)rendre();window.scrollTo(0,0)}

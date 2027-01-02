@@ -22,7 +22,7 @@ async def m():
             if len(sys.argv) > 1: await pg.screenshot(path=os.path.join(sys.argv[1], 'gznav_%s.png' % nom))
             v(await pg.evaluate("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.gz-nav>*')].every((e,i,L)=>!i||e.getBoundingClientRect().left>=L[i-1].getBoundingClientRect().right-1)"), nom + ' : rien ne déborde')
             for i in range(n):
-                await pg.evaluate("i=>{vue='gazette';pageG=i;rendre()}", i); await pg.wait_for_timeout(120); s = pg.locator('.gz-nav [data-act="vue"][data-v="vestiaire"]'); v(await pg.locator('[data-act="preparer"]').count() == (1 if i == n - 1 else 0), nom + ' p.%d : un seul « Préparer le match », à la dernière page' % (i + 1)); v(await s.count() == 1, nom + ' p.%d : une sortie' % (i + 1)); await s.click(); await pg.wait_for_timeout(200); v(await pg.evaluate("vue") == 'vestiaire', nom + ' p.%d : au vestiaire' % (i + 1))
+                await pg.evaluate("i=>{vue='gazette';pageG=i;rendre()}", i); await pg.wait_for_timeout(120); s = pg.locator('.gz-nav [data-act="vue"][data-v="vestiaire"]'); v(await pg.locator('[data-act="preparer"]').count() == (1 if (i == n - 1 or (nom == 'ordi' and (i + 1) // 2 == n // 2)) else 0), nom + ' p.%d : un seul « Préparer le match », à la dernière page' % (i + 1)); v(await s.count() == 1, nom + ' p.%d : une sortie' % (i + 1)); await s.click(); await pg.wait_for_timeout(200); v(await pg.evaluate("vue") == 'vestiaire', nom + ' p.%d : au vestiaire' % (i + 1))
             v(not er, '%s : aucune erreur %s' % (nom, er[:1])); await c.close()
     print('Tout est bon : %d vérifications.' % N[0] if not KO else '%d en échec' % len(KO)); sys.exit(1 if KO else 0)
 asyncio.run(m())

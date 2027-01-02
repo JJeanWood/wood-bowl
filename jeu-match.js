@@ -58,8 +58,9 @@ function feuilleDeMatch(brut){
   if(leviersCache.cle===c&&leviersCache.r){const top=leviersCache.r.leviers[0];
     if(top&&top.dv>=.03&&top.app)it('idee',phraseLevier(top),'<button class="discret or" data-act="levier" data-v="0">Appliquer</button>');
     else it('ok','Vos ordres sont déjà les meilleurs.')}
-  else{it('calc','Le stratège cherche votre meilleur réglage…');if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{if(!S||clePronostic()!==c){leviersCache.calcul=false;return}leviersCache={cle:c,r:leviersPronostic(S,S.choix,150),calcul:false};if(vue==='vestiaire'&&sous.vestiaire==='match')rendre()},400)}}
-  if(!S.sponsor&&S.saison>=1&&S.offresSponsor&&S.offresSponsor.length)it('conseil','Aucun sponsor : il paie à chaque match, sans rien coûter.','<button class="discret" data-act="vue-club" data-v="'+('caisse')+'">Choisir</button>');
+  else if(courrierVu||(vue==='vestiaire'&&sous.vestiaire==='match'&&!(typeof terrainActif==='function'&&terrainActif()))){ /* 02/01/2027 : cherché seulement là où le conseil se lit (le courrier, l'ancien écran du match) ; avant, à chaque réglage touché, l'appli se figeait pour une ligne qu'on ne voyait pas */
+    it('calc','Le stratège cherche votre meilleur réglage…');leviersDoux(c,LEV_N,()=>clePronostic()===c&&(courrierVu||(vue==='vestiaire'&&sous.vestiaire==='match')))}
+  if(!S.sponsor&&S.saison>=1&&S.offresSponsor&&S.offresSponsor.length)it('conseil','Aucun sponsor : il paie à chaque match, sans rien coûter.','<button class="discret" data-act="vue-club" data-v="'+(UN_ECRAN?'sponsor':'caisse')+'">Choisir</button>');
   if(!L.some(x=>x.startsWith('<li class="alerte')))L.unshift('<li class="ok"><span>Équipe complète et en état de jouer.</span></li>');
   {const o=S.objPres;if(o&&o.s===S.saison&&!o.fait){const r=rangDe(S,moiT().id);L.push('<li class="'+(r<=o.rang?'ok':'conseil')+'"><span>Objectif du président : <b>'+esc(o.txt)+'</b> Vous êtes '+r+(r===1?'er':'e')+'.</span></li>')}}
   {const moi2=moiT();ROLE_IDS.filter(r=>!moi2.staff[r]&&(S.candidats[r]||[]).length).slice(0,1).forEach(r=>it('conseil','Le poste de <b>'+ROLES[r].nom.toLowerCase()+'</b> est vacant.','<button class="discret" data-act="vue-club" data-v="staff">Candidats</button>'))}
@@ -116,7 +117,8 @@ function blocMission(){if(S.enLigue||S.multi||S.saison!==1||(S.jour||0)>0)return
 /* LABO : la carte « Aujourd'hui » : en haut de l'onglet Match, la seule chose à faire maintenant, avec son bouton.
    Dessous, la ligne « Prêt pour le match » (coches) et « Régler comme le coach ». */
 /* LABO : les missions d'apprentissage (clubs neufs) : la première pas encore faite, avec le bouton qui y mène */
-const BTN_MISSION={kine:'<button class="discret or" data-act="vue-club" data-v="staff">Encadrement</button>',sponsor:'<button class="discret or" data-act="vue-club" data-v="staff">Sponsors</button>',contre:'<button class="discret" data-act="guide" data-v="plans">Qui bat qui ?</button>'};
+const SPONSOR_ONG='sponsor'; /* 01/01/2027 : le sponsor a son écran (jeu-ecran.js) */
+const BTN_MISSION={kine:'<button class="discret or" data-act="vue-club" data-v="staff">Encadrement</button>',sponsor:'<button class="discret or" data-act="vue-club" data-v="'+SPONSOR_ONG+'">Sponsors</button>',contre:'<button class="discret" data-act="guide" data-v="plans">Qui bat qui ?</button>'};
 function missionAFaire(){try{const T=moiT(),g=G(S,T);if(!g||!g.missions||typeof MISSIONS==='undefined'||(S.saison===1&&!(S.jour||0)))return null;
   const n=MISSIONS.filter(m=>g.missions[m.k]).length;const m=MISSIONS.find(m=>!g.missions[m.k]&&(m.k==='contre'||!m.ok(S,T)));
   return m?{t:'('+(n+1)+' / '+MISSIONS.length+') '+m.t,po:m.po,b:BTN_MISSION[m.k]}:null}catch(e){return null}}
@@ -360,9 +362,10 @@ const MC_PRISE='.mc .mc-v[data-id],.tr-g[data-z]'; /* 25/12 : les ronds du terra
    Remplaçant lâché n'importe où dans ma moitié du terrain : il prend la place du titulaire le plus proche (il s'allume). Titulaire lâché sur le banc :
    il s'échange avec le remplaçant qu'il touche, sinon il va s'asseoir à côté (banc plein : le plus proche). Fenêtre de la composition : toute la bande d'une zone compte. */
 function cibleMini(x,y,d){const el=document.elementFromPoint(x,y);if(!el||!el.closest)return null;const c=el.closest(MC_PRISE+',.mc .mc-vide');if(c)return c;
-  const zone=el.closest('.mc .mc-z');if(zone)return d&&zone.dataset.z!==d.z?zone:null;
-  if(!d||!d.el.classList.contains('tr-g'))return null;
+  const zone=el.closest('.mc .mc-z');if(zone&&!zone.classList.contains('jt-z'))return d&&zone.dataset.z!==d.z?zone:null;
   const proche=(L,max)=>{let m=null,dm=max;L.forEach(e=>{const r=e.getBoundingClientRect(),k=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y);if(k<dm){dm=k;m=e}});return m};
+  if(zone)return!d||zone.dataset.z===d.z?null:zonePleine(moiT(),zone.dataset.z)?proche(zone.querySelectorAll('.jt[data-id]'),1e4):zone; /* 01/01/2027 : l'effectif en jetons, zone pleine = échange avec le plus proche */
+  if(!d||!d.el.classList.contains('tr-g'))return null;
   const T=el.closest('.tr-terrain'),B=el.closest('.tr-banc');
   if(T&&d.z==='banc'){const r=T.getBoundingClientRect();return y>r.top+r.height*.5?proche(T.querySelectorAll('.tr-moi[data-z]'),1e4):null}
   if(B&&d.z==='jeu'){const L=B.querySelectorAll('.tr-b[data-z]');return proche(L,B.querySelectorAll('.tr-b').length>=BANC_MAX?1e4:34)||B}
