@@ -20,6 +20,8 @@ async def main():
         else: await pg.locator('[data-act="creer"]').first.click()
         await pg.wait_for_timeout(600)
         # 25/12 : Barnabus raconte, au centre, une bulle à la fois, écrite au fil de sa voix
+        # 02/01/2027 : sa voix : un petit son par syllabe pendant qu'il parle, plus rien dès que la phrase est finie
+        await pg.evaluate("()=>{window.VX=0;const j=Son.jouer;Son.jouer=(n,...a)=>{if(n==='voix')VX++;return j(n,...a)}}")
         titres=[];n=await pg.evaluate("()=>introCartes().length")
         if await pg.locator('.intro-scene h3, .intro-scene ol, .intro-scene ul').count(): ko.append('titres-ou-listes')
         bb=await pg.locator('.intro-b').bounding_box()
@@ -38,6 +40,8 @@ async def main():
                 if not (0<len(vu)<len(plein)): ko.append('pas-ecrit-au-fur-et-a-mesure (%d/%d)'%(len(vu),len(plein)))
                 await pg.locator('.intro-bulle').click();await pg.wait_for_timeout(120)   # un toucher pendant qu'il parle : la phrase entière
                 if await pg.locator('.intro-bulle .vrai').inner_text()!=plein: ko.append('toucher-ne-finit-pas-la-phrase')
+                vx=await pg.evaluate("()=>VX");await pg.wait_for_timeout(300)
+                if not 1<=vx<=len(plein)/4+1 or vx!=await pg.evaluate("()=>VX"): ko.append('voix (%d)'%vx)
                 if await pg.evaluate("()=>S.intro")!=0: ko.append('toucher-a-saute-une-bulle')
             else:
                 await pg.locator('.intro-suite').click();await pg.wait_for_timeout(100)

@@ -577,9 +577,12 @@ function vueIntro(){if(!S||S.intro==null||S.enLigue||direct||ceremonie)return'';
     +'<div class="intro-pts" aria-hidden="true">'+L.map((x,k)=>'<i'+(k<=i?' class="on"':'')+'></i>').join('')+'</div>'
     +'<div class="intro-btns">'+(der?'<span></span>':'<button class="lien petit" data-act="intro" data-v="fin">Passer la présentation</button>')+'<button class="discret or intro-suite" data-act="intro" data-v="suiv">'+(der&&fin?'Mon premier match ›':'Suite ›')+'</button></div></div>'}
 /* la voix de Barnabus : les lettres arrivent une à une, sans refaire l'écran ; un toucher pendant qu'il parle affiche la phrase entière */
+/* 02/01/2027 : sa voix : un grommellement par syllabe (une voyelle, jamais deux sons à moins de 4 lettres), rien sur les espaces ni la ponctuation ; la hauteur baisse en fin de phrase et monte avant « ? » ou « ! » */
+function introVoix(t,n){const c=(t[n-1]||'').normalize('NFD')[0].toLowerCase().replace('y','i').replace('œ','e');if(!'aeiou'.includes(c)||n-(introTape.v||-9)<4||document.hidden)return;introTape.v=n;
+  const r=t.slice(n-1).search(/[.!?:,]/),q=r<0?'':t[n-1+r],h=r>=0&&r<8?(q==='.'?.86:q===','||q===':'?1.06:1.16):1+.07*Math.sin(n*.7);Son.jouer('voix',c,h)}
 function introTaper(){if(!S||S.intro==null||introTape.t)return;const i=S.intro|0,t=introCartes()[i]||'';if(introTape.i!==i||introTape.n>=t.length)return;
   const tic=()=>{const el=document.querySelector('.intro-bulle .vrai');if(!el||!S||S.intro==null||(S.intro|0)!==i){clearInterval(introTape.t);introTape.t=null;return}
-    introTape.n=Math.min(t.length,introTape.n+1);el.textContent=t.slice(0,introTape.n);
+    introTape.n=Math.min(t.length,introTape.n+1);el.textContent=t.slice(0,introTape.n);introVoix(t,introTape.n);
     if(introTape.n>=t.length){clearInterval(introTape.t);introTape.t=null;const im=document.querySelector('.intro-b');if(im)im.classList.remove('parle');if(i===introCartes().length-1){const b=document.querySelector('.intro-suite');if(b)b.textContent='Mon premier match ›'}}};
   /* à son arrivée, il attend d'être en place avant de parler */
   const delai=introTape.n===0&&document.querySelector('.intro-scene.entre')&&!introCalme()?1250:0;
