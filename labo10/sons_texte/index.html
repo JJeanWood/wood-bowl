@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dix sons pour Barnabus</title>
+<meta name="claude:search" content="Page d'écoute de Wood Bowl : dix petits bruits différents pour accompagner le texte de Barnabus quand il s'écrit lettre par lettre. On touche un son et Barnabus écrit sa phrase avec.">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b161d;color:#f4eedc;color-scheme:dark;font:16px/1.4 "Barlow",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:14px 16px 28px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap"></head><body><main>
+<style>
+.haut{position:sticky;top:0;background:#0b161d;padding:6px 0 12px;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;z-index:2}
+.haut img{width:96px;height:96px;border-radius:50%;border:3px solid #f5c518;object-fit:cover}
+.haut img.parle{animation:r .32s infinite alternate}@keyframes r{from{rotate:-2deg}to{rotate:2deg}}
+.bulle{position:relative;background:#e2dccb;color:#1d1b18;border-radius:14px;padding:12px 14px;font-size:17px}
+.bulle i{visibility:hidden;font-style:normal;display:block}.bulle span{position:absolute;inset:12px 14px}
+h1{font-size:24px;line-height:1.1;margin:4px 0 6px}p{margin:0 0 6px;color:#a3b7bc}
+ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:8px}
+button{width:100%;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;background:#16303b;border:2px solid transparent;border-radius:12px;padding:9px 12px;cursor:pointer;min-height:64px}
+button b{font-size:26px;text-align:center;color:#f5c518}button strong{display:block;font-size:17px}button small{font-size:14px;color:#b9cacd}
+button.on{border-color:#f5c518;background:#1d4150}button:focus-visible{outline:3px solid #fff}
+</style>
+<h1>Dix sons pour Barnabus</h1><p>Touche un son : Barnabus écrit sa phrase avec. Donne-moi ensuite le numéro qui te plaît.</p>
+<div class="haut"><img src="barnabus.jpg" alt="Barnabus"><div class="bulle"><i id="f"></i><span id="v"></span></div></div>
+<ol id="l"></ol>
+</main>
+<script src="sons.js"></script><script src="gains.js"></script>
+<script>{
+const T="Ah, vous voilà, patron ! Moi, c'est Barnabus Crâne-Fêlé, ancien pilier du club et aujourd'hui votre intendant.",$=i=>document.getElementById(i),im=document.querySelector('img');
+const NOMS=[["Bulles de bière", "Des petites bulles qui montent dans une chope."], ["Lames de bois", "Un petit xylophone tout doux, jamais deux fois le même air."], ["Gouttes dans la cave", "Des gouttes qui tombent, avec un peu d’écho."], ["Boîte à musique", "Une clochette légère par mot."], ["Toc-toc sur la table", "Barnabus tapote la table du bout des doigts."], ["Vieille machine à écrire", "Des touches étouffées, et un petit « ding » en fin de phrase."], ["Osselets", "Des petits os qui s’entrechoquent, clic-clac."], ["Luth de taverne", "Une note pincée par mot : un vrai petit air médiéval."], ["Petits pas de gobelin", "Un gobelin qui trottine, à gauche, à droite."], ["Vieux jeu de rôle", "Le petit « bip-bip » des dialogues de vieux jeux vidéo, adouci."]];
+$('f').textContent=$('v').textContent=T;
+$('l').innerHTML=NOMS.map(([n,d],k)=>'<li><button data-k="'+k+'"><b>'+(k+1)+'</b><span><strong>'+n+'</strong><small>'+d+'</small></span></button></li>').join('');
+let ctx,F,gain,minute;
+function stop(){clearInterval(minute);im.className='';document.querySelectorAll('button.on').forEach(b=>b.classList.remove('on'))}
+$('l').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;stop();
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination);F=fabrique(ctx,gain)}
+  if(ctx.state!=='running')await ctx.resume();
+  b.classList.add('on');im.className='parle';gain.gain.value=GAINS[k];F.raz();const S=F.L[k],m={v:-9};let n=0;$('v').textContent='';
+  clearInterval(minute);minute=setInterval(()=>{n++;$('v').textContent=T.slice(0,n);const q=quand(T,n,S,m),t=ctx.currentTime+.01;if(q==='fin'||q==='virg')S.p(t,q==='fin');else if(q)S.l(t,n,q==='mot');if(n>=T.length){clearInterval(minute);im.className=''}},24)});
+}</script>
+</body></html>
