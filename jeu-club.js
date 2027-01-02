@@ -183,7 +183,7 @@ function blocPrestige(moi){const P=moi.prestige||{},b=(o,t,dis)=>{const c=presti
     +(cs?'<b class="pr-t">Élever une statue</b><div class="pr-j">'+J.map(p=>'<button data-act="prestJ" data-id="'+p.id+'" aria-pressed="'+(prestJ===p.id)+'"><img src="'+img(p.race,p.tete)+'" alt=""><span>'+esc(p.nom.split(' ')[0])+'</span></button>').join('')+'</div>'+b('statue','Inaugurer',prestJ==null):'')
     +(P.or?'':'<b class="pr-t">Couronner le blason</b><div class="pr-or">'+blason(Object.assign({},moi,{prestige:{or:true}}),44)+b('or','Couronner')+'</div>')+'</div></section>'}
 function vueLigue(){
-  const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires',UN_ECRAN?'Vedettes':'Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
+  const tabs=[['classement','Classement'],['coupe','Coupe'],['adversaires',UN_ECRAN?'Meilleurs':'Rivaux'],['legendes','Légendes']].filter(t=>(t[0]!=='legendes'||notionVue('legendes'))&&(t[0]!=='coupe'||notionVue('coupe')));
   const LQ=S.enLigue&&window.LigueSolo&&LigueSolo.coquilleOnglets?LigueSolo.coquilleOnglets():[]; /* 19/12 : en ligue entre amis, Les matchs, Membres, Commissaire et Guide sont ici */
   /* 28/12 (audit) : quatre onglets et « Plus » (avant : huit onglets, coupés à droite) */
   if(LQ.length){tabs.unshift(LQ[0]);const PL=tabs.filter(t=>t[0]==='adversaires'||t[0]==='legendes').concat(LQ.slice(1));PL.forEach(t=>{const i=tabs.indexOf(t);if(i>=0)tabs.splice(i,1)});tabs.push(['plus','Plus'+(PL.some(t=>/★/.test(t[1]))?' ★':'')]);

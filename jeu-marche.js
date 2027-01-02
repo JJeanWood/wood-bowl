@@ -61,7 +61,7 @@ function vueLigueComplet(){
   h+='<section class="bloc"><h2>De qui se méfier <small>cette saison</small></h2><div class="panneau palmares">'
     +podium('Meilleures notes',p=>p.snb?Math.round(p.sn/p.snb*10)/10:0,x=>fr(x)+' de moyenne',3)
     +podium('Buteurs',p=>p.sb,x=>pl(x,'but'))+podium('Passeurs décisifs',p=>p.spd,x=>pl(x,'passe','passes'))
-    +podium('Bouchers',p=>p.sv,x=>pl(x,'adversaire sorti','adversaires sortis'))+podium('Abonnés aux cartons',p=>p.sj,x=>pl(x,'jaune'))+'</div></section>';
+    +podium('Plus de blessés',p=>p.sv,x=>pl(x,'adversaire sorti','adversaires sortis'))+podium('Abonnés aux cartons',p=>p.sj,x=>pl(x,'jaune'))+'</div></section>';
   h+=blocCoupe();
   if(S.phase==='saison')h+='<section class="bloc"><h2>Votre calendrier</h2><p class="note"><a href="#cal-autres" class="lien-cal">Voir le calendrier des autres clubs ↓</a></p><div class="panneau calendrier">'+S.calendrier.map((m,j)=>{const x=m.find(([a,b])=>a===0||b===0);const adv=S.teams[x[0]===0?x[1]:x[0]];
     return calCoupe(j,0)+'<div class="jr"><b>J'+(j+1)+'</b><span class="'+(j===S.jour&&!S.fini&&!jcS()?'moi':'')+'">'+(x[0]===0?'Domicile':'Extérieur')+' · '+adv.nom+(j<S.jour?' (joué)':'')+'</span></div>'}).join('')+'</div></section>'+calendrierComplet();

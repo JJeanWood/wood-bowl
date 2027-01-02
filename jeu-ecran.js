@@ -4,7 +4,7 @@
    Rien n'est perdu : ce qui ne sert pas à décider s'ouvre en touchant (fenêtre ueFen). UN_ECRAN=false : les écrans d'avant, intacts.
    - GAZETTE : chaque page du journal (pagesBrutes, jeu-gazette.js) est mise en feuilles à la taille de l'écran (gzFeuilles, mesurées pour de vrai) ; double page
      sur écran large ou téléphone couché ; la page se tourne au doigt (gzCouches).
-   - LIGUE : classement + prochain match, vedettes en visages. - CLUB : six tuiles, puis un écran par sujet. - EFFECTIF : des jetons (ou la liste, au choix). */
+   - LIGUE : classement + prochain match, les meilleurs joueurs en visages (jamais « vedettes » : c'est un trait). - CLUB : six tuiles, puis un écran par sujet. - EFFECTIF : des jetons (ou la liste, au choix). */
 const UN_ECRAN=true;
 /* ---------- la fenêtre « tout lire » ---------- */
 let ueFen=null; /* {k:'gz',v:id} une page entière du journal ; {k:'nums'} ; {k:'vedettes'|'cimetiere'|'reliques'|'calendrier'|'wanted'|'etats'} */
@@ -151,7 +151,7 @@ function ueLigueClassement(tout){const pm=S.phase==='saison'&&!S.fini&&!jcS()?pr
   let h=sections(tout,/Classement/);if(!(S.multi||S.enLigue))h=h.replace(/<small>touchez un club pour l'observer<\/small>/,'<small>'+esc(divDe(S).nom)+'</small>').replace(/<div class="div-bandeau[\s\S]*?<\/div>/,'');
   return'<div class="ue-ligue">'+h+(A?'<section class="bloc ue-pm"><button class="panneau" data-act="club" data-id="'+A.id+'"><small>'+(J?'Prochain match · '+esc(courtTour(J.tour))+' de coupe':'Prochain match · '+(pm.dom?'à domicile':'à l\'extérieur'))+'</small><span>'+blason(moi,40)+'<b>'+esc(moi.court)+'</b><i>vs</i><b>'+esc(A.court)+'</b>'+blason(A,40)+'</span></button></section>':'')+(B.length?'<div class="ue-liens">'+B.join('')+'</div>':'')+'</div>'}
 /* les vedettes : un visage par record, et le meilleur des vôtres */
-function ueVedettes(){const J=tousLesJoueurs(S),R=[['Meilleure note',p=>p.snb>=3?Math.round(p.sn/p.snb*10)/10:0,x=>fr(x)],['Meilleur buteur',p=>p.sb,x=>pl(x,'but')],['Meilleur passeur',p=>p.spd,x=>pl(x,'passe','passes')],['Boucher',p=>p.sv,x=>pl(x,'sorti','sortis')],['Cartons',p=>p.sj,x=>pl(x,'jaune')]];
+function ueVedettes(){const J=tousLesJoueurs(S),R=[['Meilleure note',p=>p.snb>=3?Math.round(p.sn/p.snb*10)/10:0,x=>fr(x)],['Meilleur buteur',p=>p.sb,x=>pl(x,'but')],['Meilleur passeur',p=>p.spd,x=>pl(x,'passe','passes')],['Plus de blessés',p=>p.sv,x=>pl(x,'sorti','sortis')],['Cartons',p=>p.sj,x=>pl(x,'jaune')]];
   const top=(f,L)=>L.filter(o=>f(o.p)>0).sort((a,b)=>f(b.p)-f(a.p))[0],carte=(t,o,v,m)=>o?'<button class="ue-v'+(m?' moi':'')+'" data-act="fiche" data-id="'+o.p.id+'"><small class="ue-k">'+t+'</small><img alt="" src="'+img(o.p.race,o.p.tete)+'"><b class="ue-n">'+v+'</b><span><b>'+esc(o.p.nom.split(' ')[0])+'</b><small>'+esc(o.T.court)+'</small></span></button>':'<div class="ue-v vide"><small class="ue-k">'+t+'</small><span class="sil">?</span><small>Personne pour l\'instant</small></div>';
   const M=J.filter(o=>o.T===moiT()),f0=p=>p.snb?Math.round(p.sn/p.snb*10)/10:0,mien=top(f0,M);
   return'<div class="ue-ved">'+R.map(([t,f,u])=>{const o=top(f,J);return carte(t,o,o?u(f(o.p)):'',o&&o.T===moiT())}).join('')+carte('Votre meilleur',mien,mien?fr(f0(mien.p)):'',true)+'</div><div class="ue-liens"><button class="discret" data-act="ueFen" data-v="vedettes">Les cinq premiers de chaque liste ›</button></div>'}
