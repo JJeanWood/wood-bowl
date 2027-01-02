@@ -51,10 +51,10 @@ const Son=(()=>{
      Chaque fichier contient la boucle précédée et suivie d'une seconde de recouvrement :
      on lit entre PAD et PAD+dur, ce qui reste exact même si le décodeur décale le son. */
   const PAD=1;
-  const MORCEAUX={titre1:80,stade1:67.2,stade3:34*4*60/132,club1:60,gazette3:26*4*60/112};
-  const PISTES={titre:['titre1'],vestiaire:['stade1'],reste:['club1'],
+  const MORCEAUX={titre2:44*4*60/100,titre1:80,stade1:67.2,stade3:34*4*60/132,club1:60,gazette3:26*4*60/112};
+  const PISTES={titre:['titre2'], /* 02/01/2027 (Juju : « une version épique, grandiose ») : la grande version de l'hymne au menu ; composition et rendu : labo10/musique_menu/ */vestiaire:['stade1'],reste:['club1'],
     partie:['stade1','club1','stade3','gazette3','titre1']};
-  const NOMS_M={titre1:'Hymne du Bol de Bois',stade1:'Marche des Gourdins',stade3:'Le vestiaire',club1:'Le club',gazette3:'La gazette'};
+  const NOMS_M={titre2:'Le grand hymne',titre1:'Hymne du Bol de Bois',stade1:'Marche des Gourdins',stade3:'Le vestiaire',club1:'Le club',gazette3:'La gazette'};
   /* modes : 'continue' = une seule bande-son qui s'enchaîne, quel que soit l'onglet ;
      'lieux' = chaque lieu a sa musique ; un nom de morceau = ce morceau en boucle pendant toute la partie */
   const cible=nom=>nom==='titre'?'titre':reg.mode2==='lieux'?(nom==='vestiaire'?'vestiaire':'reste'):MORCEAUX[reg.mode2]?'seul:'+reg.mode2:'partie';
@@ -74,7 +74,7 @@ const Son=(()=>{
       const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;
       const d=MORCEAUX[nom];s.loopStart=PAD;s.loopEnd=Math.min(b.duration,PAD+d);
       g.gain.value=0;s.connect(g);g.connect(mus);const t=ctx.currentTime+.05;s.start(t,PAD);
-      g.gain.linearRampToValueAtTime(1,t+fondu);
+      g.gain.linearRampToValueAtTime(1,t+(nom==='titre2'?.02:fondu)); /* le grand hymne s'ouvre sur un coup d'orchestre : pas de fondu, il l'avalerait */
       if(lecteur.s)arreter(lecteur,fondu);
       lecteur.s=s;lecteur.g=g;
     });
