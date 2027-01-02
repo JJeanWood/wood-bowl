@@ -4373,3 +4373,47 @@ table.classement .cl-x .lien.lien.lien{padding:0 0 10px;align-items:flex-end;min
 .ue-tuile:last-child:nth-child(odd){grid-column:1/-1}
 .ue-ved.serre .ue-v{padding:4px;gap:1px}.ue-ved.serre .ue-v img{width:48px;height:48px;border-width:2px}.ue-ved.serre .ue-v .ue-n{font-size:19px}.ue-ved.serre .ue-v span{font-size:14px}.ue-ved.serre .ue-k{font-size:13px}
 
+
+/* ================= 02/01/2027 (Juju) : tout tient, donc rien ne défile ================= */
+html.fixe,html.fixe body{overflow:hidden;overscroll-behavior:none}
+.pg-x{display:none!important}
+.ue-pgb{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 0}.ue-pgb .discret{min-width:64px;min-height:44px;font-size:22px;padding:0}.ue-pgb span{font:800 17px var(--etroit);min-width:52px;text-align:center}
+#app:has([data-pg]){padding-bottom:var(--ue-pb2,84px)!important}#app:has([data-pg]) .ateliers,#app:has([data-pg]) .vue{padding-bottom:0;margin-bottom:0}
+.pagine{touch-action:pan-y}
+/* le journal fermé : la une seule, au milieu */
+.gz-j.ferme .gz-liv:not(.tourne){transform:translateX(-25%)}.gz-rien{visibility:hidden}
+.gz-j.double.ferme .gz-liv>.gz-f+.gz-f{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 12px 0 14px -12px rgba(60,40,15,.5),3px 3px 0 #d8cba8,5px 5px 0 #b9ab86}
+/* mercato */
+.mk-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}.mk-t .fm{display:contents}.mk-t .fm-t{display:flex;align-items:center;gap:8px;margin:0;order:0}.mk-t>.discret{order:1;min-height:44px;margin-left:auto}.mk-t>.discret+.discret{margin-left:0}.mk-t .fm-l,.mk-t .pastilles-peuple{flex-basis:100%;order:3}.mk-t .fm-t span{font-size:14px;white-space:nowrap}
+.mk-e{margin:0 0 6px;font-size:15px}.mk-t+.vendre-m,.mk-t+.mk-e+.vendre-m{margin:0;padding:8px}.ue-pl .gp-t{margin:4px 0}.mk-t~.vendre-m .vendre-tete .discret{display:none}
+.gp-g .ligne-marche{margin:0 0 5px;padding:4px 8px}.gp-g .ligne-marche .lm-c{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.gp-g .ligne-marche .lm-c>b{flex-basis:100%}
+/* entraînement : les lieux en haut, une ligne par joueur */
+.ue-entr{padding-top:0}.ue-lx{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 4px}
+.lignes .ue-lx .at{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:3px 2px;border:2px solid var(--ac,#f2b81c);border-radius:9px;background:var(--planche);cursor:pointer;text-align:center}
+.ue-lx b{font:800 15px/1.1 var(--etroit);letter-spacing:.03em;text-transform:uppercase;color:var(--ac,#f2b81c)}.ue-lx small{font-size:13px;line-height:1.1;white-space:nowrap}.ue-lx i{position:absolute;right:3px;top:2px;font:800 13px var(--etroit);color:var(--creme-sourde)}
+.ue-entr.pris .ue-lx .cible,.ue-entr.glisse .ue-lx .at{border-color:#ffd84a;background:#1d3a46}.ue-entr .ue-lx .aspire{background:#ffd84a!important;transform:scale(1.06)}.ue-lx .aspire b,.ue-lx .aspire small,.ue-lx .aspire i{color:#17100a}.ue-entr.pris .ue-lx i{color:#ffd84a;font-size:15px}
+.ue-entr .el-a{margin:2px 2px 2px;min-height:20px}.ue-entr .at.el{min-height:0;border-width:0 0 0 5px;border-radius:4px;margin:0 0 4px}.ue-entr .el>.el-j:first-child{border-top:0}
+.ue-lh{display:grid;grid-template-columns:1fr}.ue-lh .el-h+.el-h{display:none}.ue-entr .el-h{border-width:0 0 0 5px;margin:0}
+.lignes.ue-entr .at-bas{display:flex;gap:5px;margin-top:6px}.lignes.ue-entr .at-bas button{flex:1 1 0;min-width:0;min-height:44px;font-size:13px;letter-spacing:.02em}
+@media (min-width:720px){#app:has([data-pg]){max-width:980px}.ue-entr .ue-pl{columns:2;column-gap:12px}.ue-entr .el-j{break-inside:avoid}.ue-entr .el-j:first-child{break-before:auto}.ue-lh{grid-template-columns:1fr 1fr;gap:12px}.ue-lh .el-h+.el-h{display:grid}
+.gp-g,.vendre-liste.ue-pl{display:grid!important;grid-template-columns:1fr 1fr;gap:0 10px}.gp-g .gp-t,.gp-g .carte{grid-column:1/-1}.ue-leg .galerie{grid-template-columns:repeat(8,1fr)!important}}
+/* coupe, encadrement, ligue : on serre d'un cran quand la fenêtre est basse */
+#app.c1 .ue-cp h3,#app.c1 .ue-cp h4{margin-top:6px;margin-bottom:3px}#app.c1 .ue-cp td,#app.c1 .ue-cp li{padding-top:4px;padding-bottom:4px}#app.c1 .ue-cp{padding:6px 12px}
+#app.c1 .bloc{margin-top:8px}#app.c1 .bloc>h2{margin-bottom:5px;padding-bottom:3px;font-size:19px}
+#app.c1 .staff-c{padding:8px 12px}#app.c1 .staff-c .sc-l>.note,#app.c1 .staff-c>.note{display:none}#app.c1 .sc-c{padding-top:3px;padding-bottom:3px}#app.c2 .sc-c small[data-aide],#app.c2 .sc-c>small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#app.c2 .sc-r{padding-top:5px;padding-bottom:5px}
+#app.c1 .ue-eff .jt-z.jt-res .jt-vide{min-height:0}#app.c1 .tr-cr{display:none}
+#app.c2 .ue-ligue .cl-b{display:none}#app.c2 .ue-ligue .classement td{padding-top:1px;padding-bottom:1px}#app.c3 .ue-ligue .cl-c{display:none}#app.c3 .ue-ligue .bloc>h2{display:none}
+@media (max-height:760px){.entete.e1{padding:2px 0 4px}.entete.e1 .logo-mini{width:32px;height:32px}.vue>.sous,.sous.portes{padding-top:2px!important;padding-bottom:3px!important}.nav5 button{padding-top:3px!important;padding-bottom:3px!important}.ue-retour{margin-top:4px}.gros.jouer-p .j-t{font-size:17px}}
+.ue-entr .el-a:has(.ue-pgb){display:flex;align-items:center;gap:8px}.ue-entr .el-a .ue-pgb{margin:0 0 0 auto;gap:4px;flex:none}.ue-entr .el-a .ue-pgb .discret{min-width:44px}
+.ue-lx .at b{padding:0 8px 0 0}
+#app.c1 .jt-z:has(.jt-large){display:flex;align-items:center;gap:10px}#app.c1 .jt-z:has(.jt-large) .jt-zt{margin:0;gap:8px;flex:none}#app.c1 .jt-z:has(.jt-large) .jt-r{flex:1;display:block}
+#app.c2 .jt-z{position:relative}#app.c2 .jt-z:not(:has(.jt-large)){padding-left:24px;padding-top:2px;padding-bottom:2px}#app.c2 .jt-z:not(:has(.jt-large)) .jt-zt{position:absolute;left:3px;top:0;bottom:0;width:18px;margin:0;writing-mode:vertical-rl;transform:rotate(180deg);justify-content:center;pointer-events:none;font-size:13px;line-height:18px}#app.c2 .jt-z:not(:has(.jt-large)) .jt-zt b{display:none}#app.c2 .jt-r{gap:2px 4px}#app.c3 .jt-bonus{display:none}
+#app.c3 .sc-c>small{display:none}#app.c3 .sc-c{padding-top:0;padding-bottom:0}
+#app.c1 .ue-ved .ue-v img{width:40px;height:40px}#app.c3 .staff-c .sc-r{padding-top:2px;padding-bottom:2px}#app.c3 .staff-c{padding:4px 12px}#app.c3 .sc-cands{padding-top:2px;padding-bottom:2px;margin-top:2px}#app.c3 .sc-c{row-gap:0}#app.c3 .bloc{margin-top:4px}
+#app.c2 .tr-moi .tr-rond{width:40px;height:40px}#app.c2 .tr-adv .tr-rond{width:36px;height:36px}#app.c2 .tr-moi{margin-top:-20px}#app.c2 .tr-adv{margin-top:-18px}#app.c2 .tr-l{font-size:12px;padding:1px 4px}
+#app.c1:has(.alertes-jouer) .alerte-eff{display:none}#app.c3:has(.alertes-jouer) .ue-eff .compo-barre{display:none}#app.c3 .barre-jouer .alertes-jouer{min-height:36px;margin-bottom:3px;padding:3px 12px}#app.c3 .jt-nom{font-size:13px;line-height:1}#app.c3 .jt-po{font-size:12px;line-height:1}#app.c3 .ue-eff{margin-top:3px}#app.c3 .jt-z{margin-bottom:3px}
+#app.c3 .ue-v span small{display:none}#app.c3 .tr-terrain{min-height:0}
+#app.c2 .notion-l{display:none}#app.c2 .ue-ved .ue-v img{width:34px;height:34px}#app.c3 .ue-ved .ue-v{padding:2px;gap:0}#app.c3 .ue-ved .ue-v img{display:none}
+.gz-notes.deux,.gz-notes.deux tbody{display:block}.gz-notes.deux tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.gz-notes.deux tr{display:flex;justify-content:space-between;align-items:center;min-width:0}
+#app.c4 .staff-c{zoom:.86}#app.c4 .tr-moi .tr-rond{width:34px;height:34px}#app.c4 .tr-adv .tr-rond{width:32px;height:32px}
+.lignes.ue-entr .at.el{cursor:default}

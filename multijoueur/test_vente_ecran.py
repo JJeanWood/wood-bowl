@@ -11,6 +11,10 @@ def verifier(c, m):
     print(('  ✓ ' if c else '  ✗ ') + m)
     if not c: ko.append(m)
 VISIBLE = "(sel)=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight}"
+async def ouvre(pg, o):  # 02/01 : la liste des ventes et le marché ne se montrent plus ensemble
+    if await pg.evaluate("venteListe") != o: await pg.locator('.mk-t [data-act="venteListe"]').click(); await pg.wait_for_timeout(250)
+async def marche(pg): await ouvre(pg, False); await pg.evaluate("document.querySelectorAll('.pg-x').forEach(e=>e.classList.remove('pg-x'))"); return await pg.locator('.ue-pl').inner_text()
+async def vente(pg): await ouvre(pg, True); return await pg.locator('.vendre-m').inner_text()
 async def main():
     httpd, port = serveur()
     async with async_playwright() as p:
@@ -21,7 +25,7 @@ async def main():
         # 1) par le marché
         await pg.evaluate("vue='marche';rendre()"); await pg.wait_for_timeout(400)
         bt = pg.locator('[data-act="venteListe"]')
-        verifier(await bt.count() == 1 and 'Vendre un de mes joueurs' in await bt.inner_text(), 'au marché de la ligue, un bouton « Vendre un de mes joueurs »')
+        verifier(await bt.count() == 1 and 'Vendre' in await bt.inner_text(), 'au marché de la ligue, un bouton « Vendre un de mes joueurs »')
         if CAP: await pg.screenshot(path=os.path.join(CAP, 'vente_1_marche.png'))
         await bt.click(); await pg.wait_for_timeout(300)
         n = await pg.locator('.vendre-l').count(); nb = await pg.evaluate("S.teams[0].joueurs.length")
@@ -48,15 +52,15 @@ async def main():
         verifier(await pg.evaluate("!!document.querySelector('details.vente-bloc[open]')") and (await pg.evaluate(VISIBLE, '[data-act="venteGo"]') or await pg.evaluate(VISIBLE, '.vente-bloc .note')), 'le toucher déplie la vente et l\'amène à l\'écran (bouton « Mettre en vente », ou la raison du refus)')
         # 3) le marché montre ce qui est en vente ; la fiche d'un adversaire n'a pas de bouton
         await pg.evaluate("fiche=null;vue='marche';LG.touche=0;LG.signature='';ligueRecharger(false)"); await pg.wait_for_timeout(700)
-        verifier('1 en vente' in await pg.locator('.vendre-m').inner_text(), 'le marché rappelle le joueur déjà en vente')
+        verifier('1 en vente' in await vente(pg) or '(1)' in await bt.inner_text(), 'le marché rappelle le joueur déjà en vente')
         # 4) 26/12 : le joueur en vente est renvoyé depuis sa fiche : il n'est plus en vente nulle part (ni chez lui, ni au marché, ni pour les autres)
         nomv = await pg.evaluate("(id=>S.teams[0].joueurs.find(p=>p.id===id).nom)(%s)" % repr(idv).replace("'", '"'))
-        verifier(nomv in await pg.locator('.lg-vivier').inner_text(), 'avant : son annonce est au marché (%s)' % nomv)
+        verifier(nomv in await marche(pg), 'avant : son annonce est au marché (%s)' % nomv)
         await pg.evaluate("id=>{fiche=id;rendre()}", idv); await pg.wait_for_timeout(300)
         await pg.locator('[data-act="renvoyer"]').click(); await pg.wait_for_timeout(300)
         await pg.locator('[role="alertdialog"] [data-act="oui"]').click(); await pg.wait_for_timeout(1000)
         await pg.evaluate("message=null;confirmation=null;fiche=null;vue='marche';LG.touche=0;LG.signature='';ligueRecharger(false)"); await pg.wait_for_timeout(700)
-        verifier('en vente' not in (await pg.locator('.vendre-m').inner_text()).lower().replace('mettre en vente', '') and nomv not in await pg.locator('.lg-vivier').inner_text(), 'renvoyé : plus en vente chez lui, plus d\'annonce au marché')
+        verifier('en vente' not in (await vente(pg)).lower().replace('mettre en vente', '') and nomv not in await marche(pg), 'renvoyé : plus en vente chez lui, plus d\'annonce au marché')
         reste = await pg.evaluate("(async(id)=>{const x=await __db.etat(LG.L.id);return[x.etat.marche.some(p=>p.id===id),x.etat.teams.some(T=>T.joueurs.some(p=>p.id===id))]})(%s)" % repr(idv).replace("'", '"'))
         verifier(reste == [False, False], 'le serveur non plus ne le garde pas (%s)' % reste)
         if CAP: await pg.screenshot(path=os.path.join(CAP, 'vente_4_renvoye.png'))

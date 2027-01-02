@@ -104,7 +104,7 @@ async def ligue(b, port):
     verifier(await pg.locator('[data-l="echDonne"]').count() >= 1 and await pg.locator('.portes [data-v="ench"][aria-selected="true"]').count() == 1, 'échanger, 1 toucher : « Échanges entre amis » (dans Le mercato) ouvre la proposition')
     # offres privées : 1 toucher
     await recruter(); await pg.click('.portes [data-l="mercOng"][data-v="prive"]'); await pg.wait_for_timeout(400)
-    verifier('offres privées' in await pg.evaluate("document.body.innerText"), 'offres privées, 1 toucher : la porte « Le chineur »')
+    verifier('achat immédiat' in await pg.evaluate("document.body.innerText"), 'offres privées, 1 toucher : la porte « Le chineur »')
     # vœux des espoirs : 2 touchers
     await recruter(); await pg.click('.portes [data-l="mercOng"][data-v="esp"]'); await pg.wait_for_timeout(300)
     verifier('draft des espoirs est ouverte' in await pg.locator('.porte-esp').inner_text(), 'espoirs, 1er toucher : la porte dit que la draft est ouverte et notre rang')

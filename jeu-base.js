@@ -71,7 +71,7 @@ function charger(){
 const teteOk=(race,t)=>typeof t==='string'?t:race+((race==='elfe'&&t===6)?2:(t||0));
 try{if(window.self!==window.top)document.documentElement.classList.add('dans-cadre')}catch(e){document.documentElement.classList.add('dans-cadre')}
 const IMG_PEUPLE={halfelin:'halfelin_m1',chaos:'chaos/demon_m1',rat:'rat/m1'}; /* LABO : visage du peuple dans « Nouveau club » quand il n'y a pas d'image race0 */
-const img=(race,tete)=>{const t=teteOk(race,tete);return window.AGE_IMG&&t.startsWith('age/')?window.AGE_IMG(t):'img/'+t+'.jpg'}; /* AGE_IMG : la copie du Labo (512 fichiers au plus) range les portraits des trois âges dans quatre paquets */
+const img=(race,tete)=>{const t=teteOk(race,tete);return window.AGE_IMG?window.AGE_IMG(t):'img/'+t+'.jpg'}; /* AGE_IMG : la copie du Labo (512 fichiers au plus) range les portraits des trois âges dans quatre paquets */
 const tableau=img; /* 28/12 : le Mur des légendes montre le portrait actuel (les anciens « portraits peints », img/tableau, montraient l'ancienne tête ou rien) */
 const moiT=()=>S.teams[0];
 const fr=x=>String(x).replace('.',',');
@@ -415,6 +415,6 @@ function entete(){
   return'<header class="entete e1"><div class="l1"><button class="logo-btn" data-act="titre" aria-label="Écran titre"><img class="logo-mini" alt="Wood Bowl" src="'+LOGO_MINI+'" width="36" height="36"></button>'
     +'<div class="e1-id"><h1 class="'+(moi.nom.length>17?'n3':moi.nom.length>8?'n2':'')+'">'+esc(moi.nom)+'</h1><div class="sous">S'+S.saison+' · '+etat+' · '+rang+(rang===1?'er':'e')+'</div></div>'
     +'<div class="droite"><div class="bourse'+(moi.or<0?' dette':'')+'"'+(S.phase==='saison'?aide(texteCaisse(projCaisse(S))):'')+'><b class="num" data-roule="or" data-v="'+moi.or+'">'+moi.or+' po</b>'+(tient?'<small>'+tient+'</small>':'')+'</div>'
-    +(av?'':(()=>{let n=0;try{n=courrierCompte()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Le courrier'+(n?' ('+n+' à décider)':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
+    +(av?'':(()=>{let n=0;try{n=courrierNeuf()}catch(e){}return'<button class="icone cr-ic" data-act="boite" aria-label="Le courrier'+(n?' ('+n+' à décider)':'')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'+(n?'<b class="cr-n">'+n+'</b>':'')+'</button>'})()) /* 18/12 (ergonomie, étape 3) : la boîte aux lettres */
     +'<button class="icone" data-act="guide" aria-label="Guide des règles"><b style="font:800 18px var(--etroit)">?</b></button>'+('<button class="icone" data-act="reglages" aria-label="Réglages"><b style="font:400 20px sans-serif">⚙</b></button>')+'</div></div></header>';
 }

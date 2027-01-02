@@ -36,7 +36,8 @@ function murmureHTML(adv,court){const m=murmureVu(adv);if(!m)return'';const moi=
     +(n?'Et il chuchote un secret sur '+esc(n.nom)+' ('+esc(n.poste.toLowerCase())+') : '+esc(n.q.toLowerCase())+' <b>« '+esc(n.mot)+' »</b>. Comment il le sait ? Mieux vaut ne pas demander.':'')+'</p>'}
 function relGazetteHTML(g){if((!g.reliques)||!g.reliques.length)return'';const rev=g.reliques.find(e=>e.k==='reveil');
   return'<div class="rel-gaz'+(rev?' reveil':'')+'"><span class="rel-gaz-t">'+(rev?'Krom se réveille !':'Les reliques de Krom')+'</span>'+g.reliques.map(e=>'<p>'+(e.r&&relique(e.r)?relique(e.r).ico+' ':'')+esc(e.t)+'</p>').join('')+'</div>'}
-function vueLegendesEssai(){const vus=new Set(S.legVues||[]),ou={};S.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.leg)ou[p.leg]=T}));
+function vueLegendesEssai(){return UN_ECRAN?'<div class="ue-pl ue-leg" data-pg="leg">'+legendesEssai()+'</div>':legendesEssai()}
+function legendesEssai(){const vus=new Set(S.legVues||[]),ou={};S.teams.forEach(T=>T.joueurs.forEach(p=>{if(p.leg)ou[p.leg]=T}));
   const A=LEGENDES.filter(legendeActive),V=A.filter(l=>vus.has(l.id)),I=A.length-V.length;
   let h='<section class="bloc"><h2>Les légendes <small>'+V.length+' sur '+A.length+' rencontrées</small> '+qm('Des joueurs uniques, chacun avec son pouvoir. On les croise au marché, à l\'intersaison ou chez un adversaire. Chacun n\'existe qu\'une fois par partie.')+'</h2><div class="galerie">'
     +V.map(L=>{const T=ou[L.id];return'<button class="gal-c" data-act="legende" data-v="'+L.id+'"><img alt="" src="img/leg/'+L.id+'.jpg"><b>'+esc(L.nom.split(' ')[0])+'</b><small>'+(T?(T.id===0?'chez vous':esc(T.court)):'libre')+'</small></button>'}).join('')
@@ -290,6 +291,8 @@ function groupesPoste(L,ligne,moi){let manque=[];try{manque=postesManquants(moi)
   const postes=[...new Set(L.map(p=>p.poste))].sort((a,b)=>(manque.includes(b)-manque.includes(a))||POSTE_IDS.indexOf(a)-POSTE_IDS.indexOf(b));
   /* 28/12 : une liste longue se replie par poste (le mercato faisait 2,6 écrans) : ouvert = le poste qui manque (sinon le premier), et tout poste où j'ai misé ; un filtre posé ouvre tout */
   const pli=L.length>8&&!(typeof fmNb==='function'&&fmNb()),mise=p=>typeof LG!=='undefined'&&LG.mises&&LG.mises[p.id]!==undefined,ouvre=po=>manque.includes(po)||(!manque.some(m=>postes.includes(m))&&po===postes[0])||L.some(p=>p.poste===po&&mise(p));
+  if(UN_ECRAN)return postes.map(po=>{const G=L.filter(p=>p.poste===po).sort((a,b)=>notePoste(b,b.vu||null)-notePoste(a,a.vu||null));
+    return'<div class="gp-g"><div class="gp-t">'+esc((POSTES[po]||{pl:po}).pl)+' <small>'+G.length+'</small>'+(manque.includes(po)?' <span class="gp-m">il vous en manque</span>':'')+'</div>'+G.map(ligne).join('')+'</div>'}).join(''); /* 02/01 : des pages au lieu de volets */
   if(pli)return postes.map(po=>{const G=L.filter(p=>p.poste===po).sort((a,b)=>notePoste(b,b.vu||null)-notePoste(a,a.vu||null)),px=G.map(p=>fmPrix(p)).filter(x=>x>0),nm=G.filter(mise).length;
     return'<details class="gp" data-et="gp-'+po+'"'+(ouvre(po)?' open':'')+'><summary class="gp-t"><b>'+esc((POSTES[po]||{pl:po}).pl)+' <small>'+G.length+'</small></b>'+(manque.includes(po)?'<span class="gp-m">il vous en manque</span>':'')+(nm?'<span class="gp-n">'+pl(nm,'mise')+'</span>':'')+'<span class="gp-r">jusqu\'à '+(G[0].vu?'~':'')+notePoste(G[0],G[0].vu||null)+(px.length?' · dès '+Math.min(...px)+' po':'')+'</span></summary><div class="effectif lg-vivier">'+G.map(ligne).join('')+'</div></details>'}).join('');
   return postes.map(po=>{const G=L.filter(p=>p.poste===po).sort((a,b)=>notePoste(b,b.vu||null)-notePoste(a,a.vu||null));
@@ -303,6 +306,7 @@ function vueMarcheEssai(){if(!notionVue('marche'))return'<section class="bloc">'
   if(marcheOng==='chin')return h+blocChine(moi);
   if(marcheOng==='esp')return h+'<section class="bloc">'+porteEspoirs()+'</section>';
   h+=bulleSimple('marche');if(S.phase==='inter')h+=vueEchanges();
+  if(UN_ECRAN)return h+ueMarche(S.marche,p=>marcheOuvert!==p.id?ligneMarche(p):carteMarche(p),moi);
   h+=blocVendreMarche(moi); /* 23/12 : vendre depuis le marché */
   const info=(n>=0?esc(moi.staff.chin.nom)+' ('+NIV[n].toLowerCase()+') vous propose '+K.marche[n+1]+' joueurs aux mercatos, notes estimées à ±'+K.bruit[n+1]+'.':'Sans chineur, vous voyez peu de joueurs et leurs notes sont très approximatives (±'+K.bruit[0]+').')+' '+(huissiers(S)?'Les huissiers bloquent les recrutements payants tant que la caisse est dans le rouge.':effectifPlein(moi)?'Effectif complet : une recrue ira en attente (1 place).':'Une recrue arrive tout de suite et peut jouer dès le prochain match.')+' Entre deux mercatos, seulement ses trouvailles. Repère : 3 cogneurs, 2 coureurs, 1 passeur.';
   /* 18/12 (MAJ inter saison 1-2) : solo, contre le power creep : le grand mercato à la mi-saison, sinon les seules trouvailles du chineur */

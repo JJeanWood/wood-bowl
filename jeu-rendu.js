@@ -624,7 +624,7 @@ const LECONS=[
     bravo:'Achetez surtout au poste où vous êtes faible. Rien ne presse : le marché change toutes les semaines.'},
   {k:'entr',titre:'L\'entraînement',si:()=>typeof ENTR_LIGNES!=='undefined'&&ENTR_LIGNES,dep:moi=>lecEntr(moi),fait:(moi,d)=>lecEntr(moi)!==d,
     pas:()=>!lecSurEff()?Object.assign(LEC_NAV('effectif'),{t:'Vos joueurs s\'entraînent entre deux matchs. Touchez « Effectif ».'}):sous.vestiaire!=='entr'||vue==='marche'?{cible:'.sous-eff [data-v="vestiaire:entr"]',t:'Puis « Entraînement ».'}
-      :atSel!=null?{cible:'.el-b',haut:true,t:'Choisissez un lieu : le chiffre dit ce qu\'il y gagnera.'}:{cible:'.el-j:not(.bloque) .el-p',un:true,t:'Chaque lieu fait progresser une note. Touchez un joueur pour le changer de lieu.'},
+      :atSel!=null?{cible:UN_ECRAN?'.ue-lx':'.el-b',haut:!UN_ECRAN,t:'Choisissez un lieu : le chiffre dit ce qu\'il y gagnera.'}:{cible:'.el-j:not(.bloque) .el-p',un:true,t:'Chaque lieu fait progresser une note. Touchez un joueur pour le changer de lieu.'},
     bravo:'Il y restera jusqu\'à nouvel ordre. L\'étoile ★ montre ce que je ferais à votre place.'},
   {k:'viser',titre:'Les flèches',si:moi=>ouvert('ordres')&&!journeeBlanche(S,moi)&&onzeDe(moi).tit.some(p=>p.poste==='Cogneur'&&p.pv!=='quartier'&&!p.temp),dep:()=>JSON.stringify(S.choix.ordres||{}),fait:(moi,d)=>JSON.stringify(S.choix.ordres||{})!==d,
     pas:()=>{if(!lecMatch())return Object.assign(LEC_NAV('match'),{t:'Une arme de plus, sur le terrain : touchez « Match ».'});if(trFenOuverte())return null;

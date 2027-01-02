@@ -21,6 +21,7 @@ const UE_FEN={
   reliques:{t:'La vitrine',h:()=>vitrineReliques()},
   calendrier:{t:'Calendrier',h:()=>sections(vueLigueComplet(),/calendrier/i)},
   wanted:{t:'Avis de recherche',h:()=>affichesRecherche()},
+  seance:{t:'Dernière séance',h:()=>entrBilan(moiT())},
   etats:{t:'Bonus d\'équipe',h:()=>'<div class="panneau compact">'+resumeEtats(moiT())+'</div>'}};
 
 /* ================= LA GAZETTE EN FEUILLES ================= */
@@ -28,6 +29,8 @@ let gzH=0,gzL=0,gzMarge=0,gzCache=new WeakMap(),gzAnim=null,gzTours=0;
 const gzNumero=()=>S&&S.gazettes&&S.gazettes[numero<0||numero>=S.gazettes.length?S.gazettes.length-1:numero];
 const gzJournal=()=>UN_ECRAN&&typeof document!=='undefined'&&!!document.getElementById('app')&&!!S;
 const gzDouble=()=>innerWidth>=900||(innerWidth>innerHeight&&innerWidth>=640);
+/* 02/01 (Juju : « il faut qu'elle commence fermée sur la première page ») : sur écran large, la une est SEULE (journal fermé, centré) ; on l'ouvre sur les pages 2-3, puis 4-5… */
+const gzA=i=>!gzDouble()?i:i<=0?0:i-(i-1)%2,gzPaire=a=>a<=0?[-1,0]:[a,a+1];
 function pagesGazette(g){return gzJournal()?gzFeuilles(g):pagesBrutes(g)}
 /* phrase raccourcie sans la couper au milieu d'une idée : on s'arrête à la fin d'une phrase, sinon à un point-virgule ou deux-points, sinon à un mot */
 function gzCourt(t,n){t=String(t||'').trim();if(t.length<=n)return t;const c=t.slice(0,n+1);let i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));if(i>n*.35)return c.slice(0,i+1);
@@ -53,7 +56,8 @@ function gzCouler(p,tient,max,pied,lien){const d=document.createElement('div');d
   const estT=b=>/^<h[234]|^<p class="(itw-qui|note-gz|surtitre|score)/.test(b),F=[];let cur='',i=0,reste=false;pied=pied||'';
   while(i<B.length){let j=i;while(j<B.length-1&&estT(B[j]))j++;const g=B.slice(i,j+1).join(''),der=F.length===max-1;
     if(tient(tete+cur+g+(der?(j<B.length-1?lien||'':'')+pied:''))){cur+=g;i=j+1;continue}
-    if(!cur){cur=g;i=j+1;if(!der)continue;reste=true;break}
+    if(!cur){let q=g;if(!tient(tete+q+(der?(lien||'')+pied:''))){const tx=crTxt(B[j]),av=B.slice(i,j).join('');for(let n=Math.min(tx.length-1,600);n>60;n=Math.floor(n*.75)){q=av+'<p>'+esc(gzCourt(tx,n))+'</p>';if(tient(tete+q+(lien||'')+(der?pied:'')))break}reste=true} /* un pavé plus haut que la feuille : on s'arrête à la fin d'une phrase, « Tout lire » donne la suite */
+      cur=q;i=j+1;if(!der){if(reste){cur+=lien||'';reste=false}continue}reste=reste||i<B.length;break}
     if(der){reste=true;break}F.push(tete+cur);cur=''}
   if(!reste&&pied&&!tient(tete+cur+pied)){if(F.length<max&&cur){F.push(tete+cur);cur=''}}
   F.push(tete+cur+(reste?lien||'':'')+pied);return F}
@@ -79,7 +83,7 @@ function gzQuoi(g){const x=g.pourquoi,b=g.bref||{},tr=g.tournant,lec=x.lecon||(t
     +(box>1&&tr&&tr.t&&!L.slice(0,n).some(f=>f.t===tr.t)?'<div class="gz-box"><b>Le tournant</b><p>'+esc(gzCourt(sansPct(tr.t),110))+'</p></div>':'')+(box>0&&lec?'<div class="gz-box"><b>'+(x.r==='v'?'Pour la suite':'La leçon')+'</b><p>'+esc(gzCourt(lec,130))+'</p></div>':'')+gzLien('pourquoi','Tous les chiffres')}
 /* votre club : les notes de l'équipe, l'infirmerie, la caisse */
 function gzClub(g){const so=(g.comptes||[]).reduce((a,c)=>a+c[1],0);
-  return(com,inf,car)=>gzTete('Votre club')+(g.notes&&g.notes.length?'<table class="notes gz-notes">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+(com?'<small>'+esc(gzCourt(n.com,com))+'</small>':'')+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>':'')
+  return(com,inf,car,deux)=>gzTete('Votre club')+(g.notes&&g.notes.length?'<table class="notes gz-notes'+(deux?' deux':'')+'">'+g.notes.map(n=>'<tr><td>'+esc(n.nom)+(com?'<small>'+esc(gzCourt(n.com,com))+'</small>':'')+'</td><td class="n">'+fr(n.note)+'</td></tr>').join('')+'</table>':'')
     +(inf&&g.infirmerie.length?'<h3>Infirmerie</h3><ul>'+g.infirmerie.slice(0,inf).map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+(g.vente?'<p><b>Les huissiers</b> ont vendu '+esc(g.vente.nom)+' pour '+g.vente.prix+' po.</p>':'')
     +(car&&g.carnet&&g.carnet.length?'<h3>Le carnet du club</h3><p>'+esc(g.carnet[0].t)+'</p>':'')
     +'<p class="gz-caisse"><span>En caisse</span><b>'+g.solde+' po</b><i class="'+(so<0?'neg':'pos')+'">'+(so>0?'+':'')+so+' cette semaine</i></p>'+gzLien('club','Les comptes et les détails')}
@@ -96,7 +100,7 @@ function gzFeuilles(g){const dbl=gzDouble();
   P0.forEach((p,i)=>{const id=p.id,bref=!!(g.bref&&g.pourquoi),pied=i===der?suite:'';p.html=gzPropre(p.html,id);let F;
     if(id==='une'&&bref){const mk=gzUne(g,p);F=[gzPremier([[4],[3],[2],[1],[0]],n=>mk(n),tient,pied)]}
     else if(id==='pourquoi'&&bref)F=[gzPremier([[6,2],[5,2],[4,2],[3,2],[3,1],[2,1],[2,0],[1,0]],gzQuoi(g),tient,pied)];
-    else if(id==='club'&&p._nt)F=[gzPremier([[90,4,1],[60,4,1],[60,3,0],[60,2,0],[42,2,0],[42,1,0],[42,0,0],[0,3,0],[0,0,0]],gzClub(g),tient,pied)];
+    else if(id==='club'&&p._nt)F=[gzPremier([[90,4,1],[60,4,1],[60,3,0],[60,2,0],[42,2,0],[42,1,0],[42,0,0],[0,3,0],[0,0,0],[0,2,0,1],[0,0,0,1]],gzClub(g),tient,pied)];
     else if(id==='ligue')F=[gzPremier([[1,1],[0,1],[1,0],[0,0]],gzLigue(g),tient,pied)];
     else{const max={recit:3,r1:2,r2:2,necro:4,saison:5,gourdin:4,coupe:3,feuilleton:2}[id]||1;
       let q=p;if(id==='coulisses'||id==='rubriques'){const d=document.createElement('div');d.innerHTML=p.html;const a=d.querySelector('.lettre-l.ami');if(a){const c=a.closest('.courrier'),h=c.previousElementSibling,t=d.querySelector('.tete-page');if(h&&t){t.after(h);h.after(c)}}q={html:d.innerHTML}} /* la lettre d'un ami passe devant */
@@ -106,24 +110,25 @@ function gzFeuilles(g){const dbl=gzDouble();
 function gzNumerosHTML(g){const idx=S.gazettes.indexOf(g);
   return(S.gazettes.length>1?'<label class="archives-l">Lire un ancien numéro <select class="archives" data-act="numeroSel">'+S.gazettes.map((x,i)=>'<option value="'+i+'"'+(i===idx?' selected':'')+'>Saison '+x.saison+', '+nomNumero(x).replace(/^./,z=>z.toLowerCase())+(i===S.gazettes.length-1?' (dernier)':'')+'</option>').reverse().join('')+'</select></label>':'<p class="note">C\'est le premier numéro : les suivants se rangeront ici.</p>')
     +'<div class="ligne-boutons" style="margin-top:14px"><button class="discret or" data-act="partageUne">Partager la une en image</button></div>'+(idx===S.gazettes.length-1&&primesActives().length?affichesRecherche('Avis de recherche du Gourdin'):'')}
-function gzFeuille(P,i,cl){const x=P[i],n=P.length;if(!x)return'<article class="gazette pages gz-f vide '+(cl||'')+'"><div class="gz-te">L\'Écho du Gourdin</div></article>';
-  return'<article class="gazette pages gz-f'+(gzBas(gzH)?' bas':'')+(tombe&&!cl?' tombe':'')+' '+(cl||'')+'" data-p="'+i+'">'+x.html+'<div class="folio">'+(i+1)+' / '+n+'</div>'+(i<n-1&&(!gzDouble()||i%2)?'<button class="gz-coin" data-act="gzPas" data-v="1" aria-label="Tourner la page"></button>':'')+'</article>'}
-function gzVue(){const g=gzNumero(),idx=S.gazettes.indexOf(g),P=gzFeuilles(g),n=P.length,dbl=gzDouble();pageG=Math.max(0,Math.min(n-1,pageG));const a=dbl?pageG-pageG%2:pageG,der=dbl?a+2>=n:a>=n-1,sort=S.phase==='saison'&&!S.fini;
-  return'<div class="gz-j'+(dbl?' double':'')+'" style="--gz-h:'+gzH+'px"><div class="gz-liv" aria-live="polite">'+gzFeuille(P,a)+(dbl?gzFeuille(P,a+1):'')+'</div></div>'
-    +'<div class="gz-nav"><button class="discret" data-act="gzPas" data-v="-1" '+(a?'':'disabled')+' aria-label="Page précédente">‹ Préc.</button><div class="points">'+P.map((x,i)=>{const on=i===a||(dbl&&i===a+1);return'<button class="pt'+(on?' on':'')+'" data-act="pageG" data-v="'+i+'" title="'+esc(x.court)+'" aria-label="Page '+(i+1)+' : '+esc(x.court)+'"'+(on?' aria-current="page"':'')+'></button>'}).join('')+'</div>'
+function gzFeuille(P,i,cl){const x=P[i],n=P.length;if(i<0)return'<article class="gz-f gz-rien '+(cl||'')+'" aria-hidden="true"></article>';if(!x)return'<article class="gazette pages gz-f vide '+(cl||'')+'"><div class="gz-te">L\'Écho du Gourdin</div></article>';
+  return'<article class="gazette pages gz-f'+(gzBas(gzH)?' bas':'')+(tombe&&!cl?' tombe':'')+' '+(cl||'')+'" data-p="'+i+'">'+x.html+'<div class="folio">'+(i+1)+' / '+n+'</div>'+(i<n-1&&(!gzDouble()||i%2===0)?'<button class="gz-coin" data-act="gzPas" data-v="1" aria-label="Tourner la page"></button>':'')+'</article>'}
+function gzVue(){const g=gzNumero(),idx=S.gazettes.indexOf(g),P=gzFeuilles(g),n=P.length,dbl=gzDouble();pageG=Math.max(0,Math.min(n-1,pageG));const a=gzA(pageG),[pg,pd]=dbl?gzPaire(a):[a,-1],der=dbl?pd>=n-1:a>=n-1,sort=S.phase==='saison'&&!S.fini;
+  return'<div class="gz-j'+(dbl?' double':'')+(dbl&&a===0?' ferme':'')+'" style="--gz-h:'+gzH+'px"><div class="gz-liv" aria-live="polite">'+gzFeuille(P,pg)+(dbl?gzFeuille(P,pd):'')+'</div></div>'
+    +'<div class="gz-nav"><button class="discret" data-act="gzPas" data-v="-1" '+(a?'':'disabled')+' aria-label="Page précédente">‹ Préc.</button><div class="points">'+P.map((x,i)=>{const on=i===a||(dbl&&i===pd);return'<button class="pt'+(on?' on':'')+'" data-act="pageG" data-v="'+i+'" title="'+esc(x.court)+'" aria-label="Page '+(i+1)+' : '+esc(x.court)+'"'+(on?' aria-current="page"':'')+'></button>'}).join('')+'</div>'
     +(der&&sort&&idx===S.gazettes.length-1?'<button class="discret or" data-act="vue" data-v="vestiaire">Au vestiaire ›</button>':'<button class="discret or" data-act="gzPas" data-v="1" '+(der?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button>'+(sort?'<button class="discret gz-sortir" data-act="vue" data-v="vestiaire">Vestiaire</button>':''))+'</div>'}
 /* avancer ou reculer d'une feuille (d'une double page sur écran large) */
-function gzCible(s){const P=pagesGazette(gzNumero()),n=P.length,pas=gzDouble()?2:1,a=pas===2?pageG-pageG%2:pageG,v=a+s*pas;return v<0||v>=n?null:v}
+function gzCible(s){const P=pagesGazette(gzNumero()),n=P.length,a=gzA(pageG),v=!gzDouble()?a+s:s>0?(a?a+2:1):a>1?a-2:a-1;return v<0||v>=n?null:v}
 function gzPas(s,seul){if(!gzJournal()){tournerPage(pageG+s,seul);return}const v=gzCible(s);if(v!=null)tournerPage(v,seul)}
 /* ---------- la page qui se tourne ----------
    Deux couches posées par-dessus le livre : ce qu'on découvre (dessous) et la feuille qui pivote autour de la pliure. p va de 0 (avant) à 1 (tournée). */
 function gzCouches(de,vers){const L=document.querySelector('.gz-liv');if(!L)return null;const P=pagesGazette(gzNumero()),dbl=gzDouble(),av=vers>de,c=document.createElement('div');c.className='gz-couche';c.setAttribute('aria-hidden','true');
   const F=(i,k)=>gzFeuille(P,i,k);let bas,leaf;
   if(!dbl){bas=F(av?vers:de,'c');leaf='<div class="gz-leaf simple">'+F(av?de:vers,'c')+'<i class="gz-omb"></i></div>'}
-  else{const g=x=>x-x%2,a=g(de),b=g(vers);bas=F(av?a:b,'c')+F(av?b+1:a+1,'c');leaf='<div class="gz-leaf"><div class="gz-face">'+F(av?a+1:b+1,'c')+'</div><div class="gz-face dos">'+F(av?b:a,'c')+'</div></div>'}
+  else{const[a1,a2]=gzPaire(gzA(de)),[b1,b2]=gzPaire(gzA(vers));bas=F(av?a1:b1,'c')+F(av?b2:a2,'c');leaf='<div class="gz-leaf"><div class="gz-face">'+F(av?a2:b2,'c')+'</div><div class="gz-face dos">'+F(av?b1:a1,'c')+'</div></div>'}
   c.innerHTML='<div class="gz-dessous">'+bas+'</div>'+leaf;L.appendChild(c);const f=c.querySelector('.gz-leaf'),o=c.querySelector('.gz-omb');
-  const pose=p=>{const t=av?p:1-p;f.style.transform='rotateY('+(-t*(dbl?180:112)).toFixed(1)+'deg)';if(!dbl)f.style.opacity=t>.82?((1-t)/.18).toFixed(2):'1';if(o)o.style.opacity=(t*.9).toFixed(2)};
-  pose(0);return{pose,fin:()=>c.remove()}}
+  const f0=dbl&&gzA(de)===0?1:0,f1=dbl&&gzA(vers)===0?1:0; /* le journal fermé est au milieu : il glisse à sa place en s'ouvrant */
+  const pose=p=>{const t=av?p:1-p;if(f0||f1)L.style.transform='translateX('+(-25*(f0+(f1-f0)*p)).toFixed(2)+'%)';f.style.transform='rotateY('+(-t*(dbl?180:112)).toFixed(1)+'deg)';if(!dbl)f.style.opacity=t>.82?((1-t)/.18).toFixed(2):'1';if(o)o.style.opacity=(t*.9).toFixed(2)};
+  L.classList.add('tourne');pose(0);return{pose,fin:()=>{c.remove();L.classList.remove('tourne');L.style.transform=''}}}
 function gzJouer(C,p0,p1,fini){const d=Math.max(120,420*Math.abs(p1-p0)),t0=performance.now();const pas=t=>{const x=Math.min(1,(t-t0)/d),e=1-Math.pow(1-x,3);C.pose(p0+(p1-p0)*e);if(x<1)requestAnimationFrame(pas);else fini()};requestAnimationFrame(pas)}
 let gzDrag=null;
 if(typeof document!=='undefined'&&document.addEventListener&&UN_ECRAN){
@@ -140,7 +145,7 @@ if(typeof document!=='undefined'&&document.addEventListener&&UN_ECRAN){
 /* après le dessin : la vraie place disponible (bandeau de ligue, barre de navigation…) ; si elle a changé, on refait la mise en page une fois */
 function gzPoser(){const J=document.querySelector('.gz-j'),N=document.querySelector('.gz-nav');if(!J||!N)return;const nav=document.querySelector('.nav5'),vis=nav&&nav.offsetHeight>0,basN=vis?nav.getBoundingClientRect().height:0;
   const y=J.getBoundingClientRect().top+scrollY,h=Math.max(260,Math.floor(innerHeight-basN-N.offsetHeight-y-14)),f=J.querySelector('.gz-f'),l=f?f.offsetWidth:gzL,deb=[...J.querySelectorAll('.gz-f')].some(e=>e.scrollHeight>e.clientHeight);
-  if(gzTours<4&&(Math.abs(h-gzH)>1||Math.abs(l-gzL)>1||deb)){gzTours++;if(Math.abs(h-gzH)<=1&&Math.abs(l-gzL)<=1)gzMarge+=14;gzH=h;gzL=l;rendre();gzTours--;return}
+  const mm=Math.abs(h-gzH)<=1&&Math.abs(l-gzL)<=1;if(gzTours<4&&(!mm||deb&&gzMarge<28)){gzTours++;if(mm)gzMarge+=14;gzH=h;gzL=l;rendre();gzTours--;return}
   const A=gzAnim;gzAnim=null;if(A&&!fxCalme()&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const C=gzCouches(A.de,A.vers);if(C)gzJouer(C,0,1,C.fin)}}
 
 /* ================= LA LIGUE ================= */
@@ -210,16 +215,45 @@ function ueEffectif(){const moi=moiT(),Z=zonesMini(moi),B=brasAffiche(moi);if(mc
     +(notionVue('etats')?'<button class="jt-bonus" data-act="ueFen" data-v="etats">Bonus d\'équipe : <b class="'+(E.A>1.001?'fp-v':E.A<.999?'fp-r':'')+'">'+pctF(E.A)+' en attaque</b>, <b class="'+(E.D>1.001?'fp-v':E.D<.999?'fp-r':'')+'">'+pctF(E.D)+' en défense</b> ›</button>':'');
   return h+'</section>'}
 /* la taille des jetons et des tuiles suit la place qui reste */
-function ueAjuster(){const e=document.querySelector('.ue-eff,.ue-club,.ue-stade,.ue-ved,.ue-ligue');if(!e)return;const nav=document.querySelector('.nav5'),bj=document.querySelector('.barre-jouer'),b=(nav?nav.offsetHeight:0)+(bj?bj.offsetHeight+6:0); /* ce qui suit sur la page (validation de ligue, liens) garde sa place */
+function ueAjuster0(){const e=document.querySelector('.ue-eff,.ue-club,.ue-stade,.ue-ved,.ue-ligue');if(!e)return;const nav=document.querySelector('.nav5'),bj=document.querySelector('.barre-jouer'),b=(nav?nav.offsetHeight:0)+(bj?bj.offsetHeight+6:0); /* ce qui suit sur la page (validation de ligue, liens) garde sa place */
   e.style.minHeight='';const V=e.closest('.vue'),li=V?Math.max(0,Math.round(V.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)):0;
   const h=innerHeight-(e.getBoundingClientRect().top+scrollY)-b-10-li;
-  e.classList.remove('serre');if(e.classList.contains('ue-eff')){let t=innerWidth>=520?74:84;for(;t>=46;t-=2){e.style.setProperty('--jt',t+'px');e.style.setProperty('--jb',Math.max(40,Math.round(t*.72))+'px');if(e.offsetHeight<=h)break}}
+  e.classList.remove('serre');if(e.classList.contains('ue-eff')){let t=innerWidth>=520?74:84;for(;t>=38;t-=2){e.style.setProperty('--jt',t+'px');e.style.setProperty('--jb',Math.max(t<44?36:40,Math.round(t*.72))+'px');if(e.offsetHeight<=h&&ueDep()<=2)break}}
   else if(e.classList.contains('ue-ligue')){if(e.offsetHeight>h)e.classList.add('serre')}
-  else{if(e.offsetHeight>h)e.classList.add('serre');e.style.minHeight=Math.max(400,Math.min(h,760))+'px'}
+  else{if(e.offsetHeight>h)e.classList.add('serre');e.style.minHeight=Math.max(0,Math.min(h,760))+'px'}
   document.getElementById('app').style.setProperty('--ue-pb',(b+8)+'px')}
-try{addEventListener('resize',()=>{try{ueAjuster()}catch(e){}},{passive:true})}catch(e){}
+/* ================= 02/01/2027 (Juju : « si l'écran tient, il ne faut pas qu'on puisse défiler du tout ») =================
+   Après chaque dessin : (1) si l'écran dépasse, on serre d'un cran, puis deux, puis trois (classes c1, c2, c3 sur #app : ce qui est accessoire disparaît d'abord) ;
+   (2) une liste trop longue ([data-pg]) se range en PAGES, comme le journal (‹ 1 / 3 ›, ou glisser de côté) ; (3) si tout tient, le défilement est coupé (html.fixe). */
+let ueCran=0,ueTard=0;const uePg={},ueDep=()=>document.documentElement.scrollHeight-innerHeight;
+function ueAjuster(){if(typeof document==='undefined')return;const R=document.documentElement,A=document.getElementById('app');R.classList.remove('fixe');if(!A)return;A.classList.remove('c1','c2','c3','c4');ueCran=0;
+  if(!UN_ECRAN||!S){ueVerrou();return}
+  try{if(vue==='vestiaire')trAjuster()}catch(e){}ueAjuster0();const z=A.querySelector('[data-pg]');if(z){const bj=A.querySelector('.barre-jouer'),nv=A.querySelector('.nav5');A.style.setProperty('--ue-pb2',Math.round(bj?innerHeight-bj.getBoundingClientRect().top+2:(nv?nv.offsetHeight:0)+6)+'px')}
+  if(vue!=='gazette')for(ueCran=0;ueCran<4&&ueDep()>2;){ueCran++;A.classList.add('c'+ueCran);try{trAjuster()}catch(e){}ueAjuster0();if(z&&ueCran===1)break}
+  if(z)uePager(z);else if(ueCran&&ueDep()>6){A.classList.remove('c1','c2','c3','c4');ueCran=0;try{if(vue==='vestiaire')trAjuster()}catch(e){}ueAjuster0()} /* trop long de toute façon (la liste détaillée, une fiche dépliée) : inutile de serrer, la page défile */
+  ueVerrou();clearTimeout(ueTard);ueTard=setTimeout(()=>{if(!gzDrag&&!document.querySelector('.gz-couche'))ueVerrou()},350)}
+function ueVerrou(){const R=document.documentElement;R.classList.remove('fixe');if(ueDep()<=6){R.classList.add('fixe');if(scrollY)scrollTo(0,0)}}
+function uePager(C){const k=C.dataset.pg,V=[];[...C.children].forEach(g=>{const q=g.matches('.el')?'.el-j':g.matches('.gp-g')?':scope>:not(.gp-t)':g.matches('.bloc')?'.gal-c,details':null,r=q?[...g.querySelectorAll(q)]:[];if(r.length)r.forEach(e=>V.push([e,g]));else V.push([g,null])});
+  if(ueDep()<=2||V.length<2)return;
+  const b=document.createElement('div');b.className='ue-pgb';b.innerHTML='<button class="discret" aria-label="Page précédente">‹</button><span>1 / 1</span><button class="discret" aria-label="Page suivante">›</button>';const q=k==='entr'&&document.querySelector('.ue-entr .el-a');if(q)q.appendChild(b);else C.after(b);C.classList.add('pagine');
+  const met=(x,on)=>{x[0].classList.toggle('pg-x',!on);if(x[1]&&on)x[1].classList.remove('pg-x')},cache=()=>{V.forEach(x=>{met(x,false);if(x[1])x[1].classList.add('pg-x')})};
+  cache();const P=[];let i=0;while(i<V.length){const d=i;while(i<V.length){met(V[i],true);if(ueDep()>2&&i>d){met(V[i],false);const g=V[i][1];if(g&&!V.slice(d,i).some(x=>x[1]===g))g.classList.add('pg-x');break}i++}P.push([d,i]);cache()}
+  /* la carte qu'on vient d'ouvrir, ou le joueur qu'on tient, reste sous les yeux */
+  const o=V.findIndex(x=>x[0].matches('.carte,.ouverte,.sel')),ok=o>=0?o+':'+(V[o][0].dataset.id||''):'';if(o>=0&&uePg['o'+k]!==ok)uePg[k]=P.findIndex(p=>o>=p[0]&&o<p[1]);uePg['o'+k]=ok;
+  const n=P.length,a=uePg[k]=Math.max(0,Math.min(n-1,uePg[k]|0));V.slice(P[a][0],P[a][1]).forEach(x=>met(x,true));
+  const[p,s]=b.querySelectorAll('button');p.disabled=!a;s.disabled=a>=n-1;p.dataset.act=s.dataset.act='uePg';p.dataset.v=k+':'+(a-1);s.dataset.v=k+':'+(a+1);b.querySelector('span').textContent=(a+1)+' / '+n}
+if(typeof document!=='undefined'&&document.addEventListener&&UN_ECRAN){let g=null; /* glisser la liste de côté = page suivante */
+  document.addEventListener('pointerdown',ev=>{const c=ev.target.closest&&ev.target.closest('.pagine');g=c&&c.dataset.pg!=='entr'&&ev.isPrimary?{x:ev.clientX,y:ev.clientY,k:c.dataset.pg}:null});
+  document.addEventListener('pointerup',ev=>{const d=g;g=null;if(!d)return;const dx=ev.clientX-d.x;if(Math.abs(dx)<50||Math.abs(ev.clientY-d.y)>40)return;dragFini=Date.now();uePg[d.k]=(uePg[d.k]|0)+(dx<0?1:-1);rendre()});
+  try{let t=0;new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{if(!gzDrag&&!document.querySelector('.gz-couche'))ueVerrou()})}).observe(document.getElementById('app')||document.body)}catch(e){}}
+try{let t=0,l0=innerWidth,h0=innerHeight;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!S||(innerWidth===l0&&innerHeight===h0))return;l0=innerWidth;h0=innerHeight;const f=document.activeElement;if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)){ueVerrou();return}if(vue!=='gazette'&&!direct)rendre()},160)},{passive:true})}catch(e){}
+/* le mercato : la liste d'abord ; filtres, vente (et échanges en ligue) en une rangée de boutons */
+function ueMarche(L,ligne,moi,o){o=o||{};const nV=moi.joueurs.filter(p=>p.enVente).length;
+  return'<div class="mk-t">'+(venteListe||!L?'':panneauFiltres(L))+'<button class="discret" data-act="venteListe" aria-expanded="'+venteListe+'">'+(venteListe?'‹ Le marché':'Vendre'+(nV?' ('+nV+')':''))+'</button>'+(o.plus||'')+'</div>'+(o.etat||'')
+    +(venteListe?blocVendreMarche(moi).replace('class="vendre-liste"','class="vendre-liste ue-pl" data-pg="vend"'):L?'<div class="effectif ue-pl" data-pg="merc">'+listeFiltree(L,ligne,moi)+'</div>':'')}
 function ueAction(a,id,v){
   if(a==='ueFen'){const i=String(v).indexOf(':');ueFen=i>0?{k:v.slice(0,i),v:v.slice(i+1)}:{k:v};return true}
+  if(a==='uePg'){const i=v.lastIndexOf(':');uePg[v.slice(0,i)]=Number(v.slice(i+1));return true}
   if(a==='gzPas'){gzPas(Number(v));return true}
   if(a==='effVue'){try{localStorage.setItem('wb-eff-vue',v)}catch(e){}mcSel=null;return true}
   return false}
