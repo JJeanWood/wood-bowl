@@ -152,9 +152,10 @@ function faire(q,apres){
 const moiClub=()=>LG.clubs.find(c=>c.user_id===LG.uid)||null;
 const estChef=()=>!!(LG.L&&LG.L.commissaire===LG.uid);
 const estAdjoint=()=>estChef()||!!(moiClub()&&moiClub().adjoint);
+const DTF={},dtf=(k,o)=>DTF[k]||(DTF[k]=new Intl.DateTimeFormat('fr-FR',o)); /* 02/01/2027 (fluidité) : un seul outil de date, gardé : en fabriquer un à chaque affichage coûtait plus que l'écran */
 function quand(isoT){
   if(!isoT)return'';const t=new Date(isoT),d=t-Date.now();
-  const j=t.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  if(isNaN(t))return'';const j=dtf('jlong',{weekday:'long',day:'numeric',month:'long'}).format(t)+' à '+dtf('hm',{hour:'2-digit',minute:'2-digit'}).format(t);
   if(d<=0)return j+' (d\'une minute à l\'autre)';
   const m=Math.round(d/60000),h=Math.floor(m/60),jj=Math.floor(h/24);
   return j+' (dans '+(jj?jj+' j '+(h%24)+' h':h?h+' h '+String(m%60).padStart(2,'0'):m+' min')+')';
@@ -466,7 +467,7 @@ function barreValider(etape){const L=LG.L,h=(L.etat&&L.etat.horaires)||{};if(L.p
   if(uneEtapeCli()&&etape==='preparation')etape='mercato';const ici=L.phase==='inter'?'inter':L.etape,v=validOuvertCli()&&ici===etape;if(v)noterEtape(etape+'-'+L.version);
   const moi=monEquipe(),ok=moi&&moi.gest&&moi.gest.valide===cleEtape(),vN=L.etat&&L.etat.nbPrets;
   const bl=!!L.etat&&moi0Blanc(L.etat),lab=bl&&etape!=='inter'?'Je suis prêt pour la suite':{mercato:marcheFermeCli()?'Mon équipe est prête':uneEtapeCli()||anticipeCli()?'Mercato et équipe prêts':"J'ai fini mon mercato",preparation:'Mon équipe est prête',inter:'Je suis prêt pour la reprise'}[etape];
-  const qc=(()=>{try{const d=new Date(h.match);if(isNaN(d))return quand(h.match);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(e){return quand(h.match)}})(); /* 16/12 : version courte, la barre du bas tient sur une ligne */
+  const qc=(()=>{try{const d=new Date(h.match);if(isNaN(d))return quand(h.match);return dtf('jc',{weekday:'short',day:'numeric'}).format(d)+' à '+dtf('hm',{hour:'2-digit',minute:'2-digit'}).format(d)}catch(e){return quand(h.match)}})(); /* 16/12 : version courte, la barre du bas tient sur une ligne */
   const ligne='<p class="lg-barre-l">'+(bl?'Jour de coupe, sans vous : ':validOuvertCli()?'Coup d\'envoi au plus tard ':'Coup d\'envoi ')+'<b>'+qc+'</b>'+(v&&vN&&vN.tot?' · <b>'+vN.n+' / '+vN.tot+'</b> prêts':'')+'</p>';
   if(!v)return ligne;
   return ligne+(ok?'<p class="lg-barre-ok">✓ Validé : on attend les autres (vous pouvez encore tout modifier)</p>':'<button class="gros" data-l="valider" data-v="'+etape+'"'+(LG.occupe?' disabled':'')+'>'+(LG.occupe?'Envoi…':lab)+'</button>')}

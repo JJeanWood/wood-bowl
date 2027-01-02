@@ -5843,17 +5843,19 @@ function optsAdvPronostic(S,adv,M){
   return o;
 }
 function graine(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function pronostic(S,choix,N,modif,M){
+function pronostic(S,choix,N,modif,M){const J=pronosticPas(S,choix,modif,M);if(!J)return null;for(let k=0;k<N;k++)J.pas();return J.bilan()}
+/* 02/01/2027 (Juju : « que l'appli lag moins ») : le même calcul, match par match : l'écran le fait par petits morceaux sans se figer (calculDoux, jeu-rendu.js). Mêmes tirages, mêmes résultats. */
+function pronosticPas(S,choix,modif,M){
   const moi=moiDe(S,M);
   const pm=prochainMatch(S,moi);if(!pm)return null;
   const adv=pm.adv,dom=pm.dom;
   const gelMoi=JSON.stringify(moi),gelAdv=JSON.stringify(adv),rap=G(S,moi).rapport;
   const xpAdv=PRONO_K.vrai?null:maitriseEstimeeProno(S,adv); /* 21/12 : leur maîtrise des plans, estimée d'après leurs plans joués (jamais leurs secrets) */
   const potOk=moi.or>=coutPot(moi,S)&&!huissiers(S,moi);
-  let v=0,n=0,d=0,bp=0,bc=0,bl=0;
-  const vraiR=R;EXPL_OFF=true;
-  try{for(let k=0;k<N;k++){
-    R=graine(7919*k+13); /* mêmes tirages d'un réglage à l'autre : on compare à hasard égal */
+  let v=0,n=0,d=0,bp=0,bc=0,bl=0,k=0;
+  const pas=()=>{const vraiR=R,off=EXPL_OFF;EXPL_OFF=true;
+  try{
+    R=graine(7919*k+13);k++; /* mêmes tirages d'un réglage à l'autre : on compare à hasard égal */
     const A=JSON.parse(gelMoi),B=JSON.parse(gelAdv);if(xpAdv){const st=B.strat||{carnet:[],vus:[],dec:{},silence:0};B.strat=Object.assign({},st,{xp:Object.assign({},xpAdv),max:{}})}
     entrainer(A);entrainer(B);if(!estH(B))choisirTitulaires(B);if(modif)modif(A,B);
     const mo={consigne:choix.consigne,pot:!!choix.pot&&potOk,marque:choix.marque,marqueur:choix.marqueur||null,plan:1,tactique:choix.tactique||'equilibre',pression:!!pm.coupe||S.jour>=S.calendrier.length-2,coupe:!!pm.coupe,ordres:choix.ordres&&choix!==G(S,moi).choix?filtrerOrdres(moi,adv,choix.ordres):ordresValides(S,moi)};
@@ -5864,8 +5866,8 @@ function pronostic(S,choix,N,modif,M){
     const a=dom?r.score[0]:r.score[1],b=dom?r.score[1]:r.score[0];
     bp+=a;bc+=b;if(a>b)v++;else if(a<b)d++;else n++;
     bl+=r.st[dom?0:1].blSubies;
-  }}finally{R=vraiR;EXPL_OFF=false}
-  return{v:v/N,n:n/N,d:d/N,bp:bp/N,bc:bc/N,bl:bl/N,N};
+  }finally{R=vraiR;EXPL_OFF=off}};
+  return{pas,bilan:()=>({v:v/k,n:n/k,d:d/k,bp:bp/k,bc:bc/k,bl:bl/k,N:k})};
 }
 /* Rapport de forces : attaque et défense moyennes de chaque camp, avec et sans bonus */
 function rapportForces(S,choix,M){
@@ -5884,11 +5886,12 @@ function rapportForces(S,choix,M){
   }finally{R=vraiR;EXPL_OFF=off}
 }
 /* Leviers : on change un seul réglage à la fois et on mesure l'effet sur les chances de gagner */
-function leviersPronostic(S,choix,N,M){
+function leviersPronostic(S,choix,N,M){const J=leviersPas(S,choix,N,M);if(!J)return null;while(J.pas());return J.bilan()}
+function leviersPas(S,choix,N,M){
   const moi=moiDe(S,M);
   const pm=prochainMatch(S,moi);if(!pm)return null;
-  const base=pronostic(S,choix,N,null,moi);const L=[];
-  const essai=(groupe,nom,ch,modif,app)=>{const r=pronostic(S,ch,N,modif,moi);L.push({groupe,nom,app,v:r.v,n:r.n,d:r.d,bp:r.bp,bc:r.bc,bl:r.bl,dv:r.v-base.v,dbl:r.bl-base.bl})};
+  let base=null;const L=[],F=[[choix,null,r=>{base=r}]]; /* la file des réglages à rejouer, N matchs chacun */
+  const essai=(groupe,nom,ch,modif,app)=>{F.push([ch,modif,r=>L.push({groupe,nom,app,v:r.v,n:r.n,d:r.d,bp:r.bp,bc:r.bc,bl:r.bl,dv:r.v-base.v,dbl:r.bl-base.bl})])};
   ['prudent','normal','brutal'].forEach(c=>{if(c!==choix.consigne)essai('Consigne','Consigne '+c,Object.assign({},choix,{consigne:c}),null,{consigne:c})});
   TACTIQUE_IDS.forEach(t=>{if(t!==(choix.tactique||'equilibre'))essai('Plan de jeu',TACTIQUES[t].nom,Object.assign({},choix,{tactique:t}),null,{tactique:t})});
   if(moi.or>=coutPot(moi,S)&&!huissiers(S,moi))essai('Arbitre',choix.pot?'Arbitre honnête':'Pot-de-vin ('+coutPot(moi,S)+' po)',Object.assign({},choix,{pot:!choix.pot}),null,{pot:!choix.pot});
@@ -5898,8 +5901,9 @@ function leviersPronostic(S,choix,N,M){
   const avant=onzeDe(moi).tit.map(p=>p.id).sort().join(',');
   const copie=JSON.parse(JSON.stringify(moi));choisirTitulaires(copie);
   if(onzeDe(copie).tit.map(p=>p.id).sort().join(',')!==avant)essai('Composition','Composition auto',choix,A=>choisirTitulaires(A),{compo:true});
-  L.sort((a,b)=>b.dv-a.dv);
-  return{base,leviers:L};
+  let i=0,k=0,J=null;
+  return{total:F.length*N,fait:()=>i*N+k,pas(){if(i>=F.length)return false;if(!J)J=pronosticPas(S,F[i][0],F[i][1],moi);J.pas();if(++k>=N){F[i][2](J.bilan());J=null;k=0;i++}return i<F.length},
+    bilan(){L.sort((a,b)=>b.dv-a.dv);return{base,leviers:L}}};
 }
 
 /* =====================================================================================

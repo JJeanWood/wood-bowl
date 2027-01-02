@@ -5,7 +5,25 @@
 /* ================= PRONOSTIC : vos chances, et ce qui les fait bouger ================= */
 let legVue=null,prono=false,pronoCache={cle:null,r:null},leviersCache={cle:null,r:null,calcul:false};
 function clePronostic(){const moi=moiT();return JSON.stringify([S.saison,S.jour,S.choix,onzeDe(moi).tit.map(p=>p.id),moi.joueurs.map(p=>[p.entr,p.forme,p.blesse]),S.rapport&&S.rapport.niv,moi.or>=coutPot(moi,S)])}
-function pronosticCourant(){const c=clePronostic();if(pronoCache.cle!==c)pronoCache={cle:c,r:pronostic(S,S.choix,200)};return pronoCache.r}
+/* 02/01/2027 (Juju : « que l'appli lag moins ») : LES CALCULS DOUX. Rejouer 200 matchs à chaque réglage figeait l'écran une demi-seconde à deux secondes (et l'essai de tous
+   les réglages, dix). L'écran se redessine d'abord ; le calcul avance par tranches de quelques millisecondes et s'efface dès qu'on touche l'écran. Mêmes résultats.
+   Les réglages déjà calculés sont gardés (PRONO_VUS) : revenir sur un plan est immédiat. */
+const LEV_N=150,PRONO_N=200,PRONO_VUS=new Map(),TRANCHE=9;let pronoJob=null,leviersJob=null;
+function calculDoux(pas,fin,vit){let mort=false;const t=()=>{if(mort)return;if(vit&&!vit()){mort=true;fin(false);return}
+  if(!POINTE.bas){const t0=performance.now();try{while(performance.now()-t0<TRANCHE)if(!pas()){mort=true;fin(true);return}}catch(e){mort=true;console.error(e);fin(false);return}}
+  setTimeout(t,POINTE.bas?40:3)};setTimeout(t,30);return()=>{mort=true}}
+function pronoRanger(c,r){pronoCache={cle:c,r};PRONO_VUS.delete(c);PRONO_VUS.set(c,r);if(PRONO_VUS.size>60)PRONO_VUS.delete(PRONO_VUS.keys().next().value)}
+function pronoPret(c){if(pronoCache.cle===c)return true;if(PRONO_VUS.has(c)){pronoRanger(c,PRONO_VUS.get(c));return true}return false}
+function pronoJobFinir(j){while(j.k<PRONO_N){j.J.pas();j.k++}j.stop();if(pronoJob===j)pronoJob=null;pronoRanger(j.c,j.J.bilan())}
+/* le résultat, tout de suite (une fenêtre qui en a besoin) */
+function pronosticCourant(){const c=clePronostic();if(!pronoPret(c)){if(pronoJob&&pronoJob.c===c&&pronoJob.J)pronoJobFinir(pronoJob);else pronoRanger(c,pronostic(S,S.choix,PRONO_N))}return pronoCache.r}
+/* le résultat s'il est prêt, sinon null : il est calculé à côté, et la barre se met à jour seule */
+function pronosticDoux(){const c=clePronostic();if(pronoPret(c))return pronoCache.r;if(pronoJob&&pronoJob.c===c)return null;
+  if(pronoJob){pronoJob.stop();pronoJob=null}
+  const X=S,J=pronosticPas(X,X.choix,null);if(!J){pronoRanger(c,null);return null}
+  const j=pronoJob={c,J,k:0};j.stop=calculDoux(()=>{J.pas();return ++j.k<PRONO_N},ok=>{if(pronoJob===j)pronoJob=null;if(!ok||!S)return;pronoRanger(c,J.bilan());orbChancesMaj()},()=>!!S&&pronoJob===j);return null}
+function leviersDoux(c,N,ici){if(leviersJob&&leviersJob.c===c)return;if(leviersJob)leviersJob.stop();const J=leviersPas(S,S.choix,N);if(!J)return;const j=leviersJob={c};
+  j.stop=calculDoux(()=>pronoJob?true:J.pas(),ok=>{if(leviersJob===j)leviersJob=null;if(!ok||!S)return;leviersCache={cle:c,r:J.bilan()};if(ici())rendre()},()=>!!S&&leviersJob===j&&ici())}
 const pc=x=>Math.round(x*100)+' %';
 /* LABO (13/12) : le curseur d'essai « pourcentages ou mots » pour afficher les chances (à comparer au Labo) */
 /* 15/12 : le choix est aussi gardé en mémoire (l'artefact du Labo peut refuser le stockage du navigateur) */
@@ -46,7 +64,7 @@ function vuePronostic(){
   const c=clePronostic();let reste='';
   if(leviersCache.cle!==c){
     h+='<p class="calcul">Le stratège rejoue le match avec chaque réglage…</p>';
-    if(!leviersCache.calcul){leviersCache.calcul=true;setTimeout(()=>{leviersCache={cle:c,r:leviersPronostic(S,S.choix,250),calcul:false};if(prono)rendre()},60)}
+    leviersDoux(c,LEV_N,()=>prono&&clePronostic()===c);
   }else{
     const L=leviersCache.r.leviers;
     const ligne=(l,i)=>{const dv=Math.round(l.dv*100),cl=dv>=2?'plus':dv<=-2?'moins':'egal';
@@ -54,7 +72,7 @@ function vuePronostic(){
     const bons=L.map((l,i)=>[l,i]).filter(([l])=>l.dv>=.02).slice(0,3);
     h+=bons.length?'<h3>Ce qui vous aiderait le plus</h3><div class="leviers">'+bons.map(([l,i])=>ligne(l,i)).join('')+'</div>':'<p class="note">Vos réglages sont déjà les bons : aucun changement ne gagne 2 points.</p>';
     const autres=L.map((l,i)=>[l,i]).filter(([l,i])=>!bons.some(b=>b[1]===i));
-    if(autres.length)reste+='<h3>Les autres réglages essayés</h3><div class="leviers">'+autres.map(([l,i])=>ligne(l,i)).join('')+'</div><p class="note">Chaque ligne change un seul réglage et rejoue 250 matchs. Les écarts de 1 ou 2 points relèvent du hasard.</p>';
+    if(autres.length)reste+='<h3>Les autres réglages essayés</h3><div class="leviers">'+autres.map(([l,i])=>ligne(l,i)).join('')+'</div><p class="note">Chaque ligne change un seul réglage et rejoue '+LEV_N+' matchs. Les écarts de 1 ou 2 points relèvent du hasard.</p>';
   }
   reste+='<h3>Le rapport de forces</h3>'
     +duelForces('Quand vous attaquez',f.moi.att,f.adv.def,'Votre attaque','Leur défense')

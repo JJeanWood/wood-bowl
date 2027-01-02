@@ -218,7 +218,8 @@ function ueEffectif(){const moi=moiT(),Z=zonesMini(moi),B=brasAffiche(moi);if(mc
 function ueAjuster0(){const e=document.querySelector('.ue-eff,.ue-club,.ue-stade,.ue-ved,.ue-ligue');if(!e)return;const nav=document.querySelector('.nav5'),bj=document.querySelector('.barre-jouer'),b=(nav?nav.offsetHeight:0)+(bj?bj.offsetHeight+6:0); /* ce qui suit sur la page (validation de ligue, liens) garde sa place */
   e.style.minHeight='';const V=e.closest('.vue'),li=V?Math.max(0,Math.round(V.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)):0;
   const h=innerHeight-(e.getBoundingClientRect().top+scrollY)-b-10-li;
-  e.classList.remove('serre');if(e.classList.contains('ue-eff')){let t=innerWidth>=520?74:84;for(;t>=38;t-=2){e.style.setProperty('--jt',t+'px');e.style.setProperty('--jb',Math.max(t<44?36:40,Math.round(t*.72))+'px');if(e.offsetHeight<=h&&ueDep()<=2)break}}
+  e.classList.remove('serre');if(e.classList.contains('ue-eff')){const met=t=>{e.style.setProperty('--jt',t+'px');e.style.setProperty('--jb',Math.max(t<44?36:40,Math.round(t*.72))+'px');return e.offsetHeight<=h&&ueDep()<=2}; /* la plus grande taille qui tient, cherchée par moitiés (avant : taille après taille, jusqu'à 24 mises en page) */
+    let a=0,b=innerWidth>=520?18:23;if(!met(38+2*b)){b--;while(a<b){const m=(a+b+1)>>1;if(met(38+2*m))a=m;else b=m-1}met(38+2*a)}}
   else if(e.classList.contains('ue-ligue')){if(e.offsetHeight>h)e.classList.add('serre')}
   else{if(e.offsetHeight>h)e.classList.add('serre');e.style.minHeight=Math.max(0,Math.min(h,760))+'px'}
   document.getElementById('app').style.setProperty('--ue-pb',(b+8)+'px')}
@@ -226,18 +227,23 @@ function ueAjuster0(){const e=document.querySelector('.ue-eff,.ue-club,.ue-stade
    Après chaque dessin : (1) si l'écran dépasse, on serre d'un cran, puis deux, puis trois (classes c1, c2, c3 sur #app : ce qui est accessoire disparaît d'abord) ;
    (2) une liste trop longue ([data-pg]) se range en PAGES, comme le journal (‹ 1 / 3 ›, ou glisser de côté) ; (3) si tout tient, le défilement est coupé (html.fixe). */
 let ueCran=0,ueTard=0,uePgSens=0;const uePg={},ueDep=()=>document.documentElement.scrollHeight-innerHeight;
-function ueAjuster(){if(typeof document==='undefined')return;const R=document.documentElement,A=document.getElementById('app');R.classList.remove('fixe');if(!A)return;A.classList.remove('c1','c2','c3','c4');ueCran=0;
-  if(!UN_ECRAN||!S){ueVerrou();return}
+function ueAjuster(){if(typeof document==='undefined')return;const R=document.documentElement,A=document.getElementById('app');if(!A)return;A.classList.remove('c1','c2','c3','c4');ueCran=0;
+  if(!UN_ECRAN||!S){if(UN_ECRAN)ueVerrou();else R.classList.remove('fixe');return}
   try{if(vue==='vestiaire')trAjuster()}catch(e){}ueAjuster0();const z=A.querySelector('[data-pg]');if(z){const bj=A.querySelector('.barre-jouer'),nv=A.querySelector('.nav5');A.style.setProperty('--ue-pb2',Math.round(bj?innerHeight-bj.getBoundingClientRect().top+2:(nv?nv.offsetHeight:0)+6)+'px')}
   if(vue!=='gazette')for(ueCran=0;ueCran<4&&ueDep()>2;){ueCran++;A.classList.add('c'+ueCran);try{trAjuster()}catch(e){}ueAjuster0();if(z&&ueCran===1)break}
   if(z)uePager(z);else if(ueCran&&ueDep()>6){A.classList.remove('c1','c2','c3','c4');ueCran=0;try{if(vue==='vestiaire')trAjuster()}catch(e){}ueAjuster0()} /* trop long de toute façon (la liste détaillée, une fiche dépliée) : inutile de serrer, la page défile */
-  ueVerrou();clearTimeout(ueTard);ueTard=setTimeout(()=>{if(!gzDrag&&!document.querySelector('.gz-couche'))ueVerrou()},350)}
-function ueVerrou(){const R=document.documentElement;R.classList.remove('fixe');if(ueDep()<=6){R.classList.add('fixe');if(scrollY)scrollTo(0,0)}}
+  ueVerrou();if(vue==='vestiaire'&&sous.vestiaire==='match')try{flDessiner()}catch(e){} /* les flèches en dernier, quand plus rien ne bouge */
+  clearTimeout(ueTard);ueTard=setTimeout(()=>{if(!gzDrag&&!document.querySelector('.gz-couche'))ueVerrou()},350)}
+/* 02/01/2027 (fluidité) : ne toucher à la classe que si elle change : l'enlever puis la remettre faisait recalculer le style de toute la page, trois fois par écran */
+function ueVerrou(){const R=document.documentElement,f=ueDep()<=6;if(R.classList.contains('fixe')!==f)R.classList.toggle('fixe',f);if(f&&scrollY)scrollTo(0,0)}
 function uePager(C){const k=C.dataset.pg,V=[];[...C.children].forEach(g=>{const q=g.matches('.el')?'.el-j':g.matches('.gp-g')?':scope>:not(.gp-t)':g.matches('.bloc')?'.gal-c,details':null,r=q?[...g.querySelectorAll(q)]:[];if(r.length)r.forEach(e=>V.push([e,g]));else V.push([g,null])});
   if(ueDep()<=2||V.length<2)return;
   const b=document.createElement('div');b.className='ue-pgb';b.innerHTML='<button class="discret" aria-label="Page précédente">‹</button><span>1 / 1</span><button class="discret" aria-label="Page suivante">›</button>';const q=k==='entr'&&document.querySelector('.ue-entr .el-a');if(q)q.appendChild(b);else C.after(b);C.classList.add('pagine');
   const met=(x,on)=>{x[0].classList.toggle('pg-x',!on);if(x[1]&&on)x[1].classList.remove('pg-x')},cache=()=>{V.forEach(x=>{met(x,false);if(x[1])x[1].classList.add('pg-x')})};
-  cache();const P=[];let i=0;while(i<V.length){const d=i;while(i<V.length){met(V[i],true);if(ueDep()>2&&i>d){met(V[i],false);const g=V[i][1];if(g&&!V.slice(d,i).some(x=>x[1]===g))g.classList.add('pg-x');break}i++}P.push([d,i]);cache()}
+  /* 02/01/2027 (fluidité) : la fin de chaque page se cherche par moitiés, à partir de la taille de la page d'avant, au lieu d'ajouter les lignes une à une */
+  cache();const P=[];let i=0,pas=0;const tient=(d,f)=>{cache();V.slice(d,f).forEach(x=>met(x,true));return ueDep()<=2};
+  while(i<V.length){const d=i;let a=d+1,b=V.length;if(pas&&d+pas<b){if(tient(d,d+pas)){a=d+pas;if(!tient(d,a+1))b=a}else b=d+pas-1}
+    while(a<b){const m=(a+b+1)>>1;if(tient(d,m))a=m;else b=m-1}i=Math.max(a,d+1);pas=i-d;P.push([d,i])}cache();
   /* la carte qu'on vient d'ouvrir, ou le joueur qu'on tient, reste sous les yeux */
   const o=V.findIndex(x=>x[0].matches('.carte,.ouverte,.sel')),ok=o>=0?o+':'+(V[o][0].dataset.id||''):'';if(o>=0&&uePg['o'+k]!==ok)uePg[k]=P.findIndex(p=>o>=p[0]&&o<p[1]);uePg['o'+k]=ok;
   const n=P.length,a=uePg[k]=Math.max(0,Math.min(n-1,uePg[k]|0));V.slice(P[a][0],P[a][1]).forEach(x=>met(x,true));

@@ -430,7 +430,7 @@ function finGlisse(ev){const d=drag;if(!d||ev.pointerId!==d.pid)return;drag=null
   const c=ev.type==='pointerup'?cibleCompo(ev.clientX,ev.clientY,d):null,z=c&&(c.type==='ligne'?c.zone:c.type);let ok=false;
   if(d.reord&&ev.type==='pointerup'&&(!c||z===d.zone)){ok=ordreDepuisDOM(m,d.src);if(ok&&d.zone==='jeu'){m.ordreLibre=true;
     const t=d.src.parentNode&&d.src.parentNode.querySelector('.rj[data-id]:not(.out)'),id0=t?+t.dataset.id:null;if(id0!=null&&id0!==m.brassard)brasNommer(m,id0)}} /* 21/12 : en tête de la liste = le brassard */
-  else if(c&&z!==d.zone){if(mcEchanger({id:d.id,z:d.zone},c.type==='ligne'?{id:c.id,z}:{id:null,z})){if(S)sauver();rendre();return}
+  else if(c&&z!==d.zone){if(mcEchanger({id:d.id,z:d.zone},c.type==='ligne'?{id:c.id,z}:{id:null,z})){if(S)sauverTot();rendre();return}
     if(c.non&&!compoMsg)compoMsg='Pas de place : personne ici ne peut s\'échanger avec lui.'}
   if(ok){Son.jouer('confirme');S.coachAuto=false}suivreCompo(avant);if(S)sauver();rendre()}
 document.addEventListener('pointerup',finGlisse);document.addEventListener('pointercancel',finGlisse);
@@ -448,7 +448,7 @@ document.addEventListener('click',ev=>{
   const fait=action(b,ev);if(fait===false)return;if(compoAct)suivreCompo(avantC);
   if(!['disque','oui','son','clicSon','jouer','acheter','embaucher','sponsor','renvoyer','licencier','lancer','raz','soigner','accepter-offre','refuser-offre','offre-proposer','offre-contre','ecouter','fiche','club','numero','creer','pot','pageG','gzPas','jtJ','selJ','basculeJ','compoLacher','mcJ','mcVide','trLev','trJ','trAdv','trFiche','trViser','trMarquer','flMode','flMoi','flAdv','flBanc'].includes(b.dataset.act))Son.jouer(b.dataset.act==='titulaire'||b.dataset.act==='entr'?'bascule':'clic');
   if(premier)Son.ambiance(S?AMB[vue]:'titre');
-  if(S)sauver();
+  if(S)sauverTot();
   rendre();
 });
 document.addEventListener('change',ev=>{
@@ -456,18 +456,18 @@ document.addEventListener('change',ev=>{
   if(b.dataset.act==='importer'&&b.files&&b.files[0]){importerFichier(b.files[0]);return}
   if(b.dataset.act==='calClub'&&S){calClub=Number(b.value);Son.toucher();rendre();return}
   if(b.dataset.act==='numeroSel'&&S){numero=Number(b.value);pageG=0;ueFen=null;Son.toucher();Son.jouer('journal');rendre();return}
-  if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else donnerMission(S.choix,id,b.value[0]==='c'?'cible':'garde',Number(b.value.slice(2)));Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='ordre'&&S){const O=S.choix.ordres||(S.choix.ordres={});const id=b.dataset.id;if(!b.value)delete O[id];else donnerMission(S.choix,id,b.value[0]==='c'?'cible':'garde',Number(b.value.slice(2)));Son.toucher();Son.jouer('bascule');sauverTot();rendre();return}
   if(b.dataset.act==='chine-p'){chineP=b.value;if(chineP==='Pilier')chineR='';Son.toucher();rendre();return}
   if(b.dataset.act==='chine-r'){chineR=b.value;Son.toucher();return}
-  if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+  if(b.dataset.act==='mt'&&S){const M=S.choix.mt||(S.choix.mt={});if(b.value)M[b.dataset.v]=b.value;else delete M[b.dataset.v];Son.toucher();Son.jouer('bascule');sauverTot();rendre();return}
   if(b.dataset.act==='perm'&&S){const P=Object.assign({regles:[],rotation:true},S.permanentes||{}),k=b.dataset.v,v=b.value;P.regles=(P.regles||[]).slice();
     if(k==='plan')P.plan=v||null;else if(k==='consigne')P.consigne=v||null;else if(k==='rotation')P.rotation=v!=='0';
     else{const i=+k.slice(-1),c=k.slice(0,-1);const R0=[0,1,2].map(j=>Object.assign({},P.regles[j]||{}));R0[i][c]=v||undefined;P.regles=R0.filter(x=>x.si&&x.alors)
       .concat(R0.filter(x=>!(x.si&&x.alors)&&(x.si||x.alors)));P.regles=P.regles.slice(0,3)}
-    S.permanentes=P;Son.toucher();Son.jouer('bascule');sauver();rendre();return} /* 18/12 : consignes permanentes */
-  if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;if(S.choix.marqueur&&S.choix.marque)donnerMission(S.choix,S.choix.marqueur,'marque',S.choix.marque);Son.toucher();Son.jouer('bascule');sauver();rendre();return}
+    S.permanentes=P;Son.toucher();Son.jouer('bascule');sauverTot();rendre();return} /* 18/12 : consignes permanentes */
+  if(b.dataset.act==='marqueur'&&S){S.choix.marqueur=b.value?Number(b.value):null;if(S.choix.marqueur&&S.choix.marque)donnerMission(S.choix,S.choix.marqueur,'marque',S.choix.marque);Son.toucher();Son.jouer('bascule');sauverTot();rendre();return}
   if(b.dataset.act!=='marque'||!S)return;
-  S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauver();rendre();
+  S.choix.marque=b.value?Number(b.value):null;Son.toucher();Son.jouer('bascule');sauverTot();rendre();
 });
 document.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const a=e.target.closest('[data-aide]');if(a){if(!bulle||bulle._de!==a){montrerBulle(a);bulle._de=a}}else if(bulle)cacherBulle()});
 addEventListener('scroll',cacherBulle,{passive:true});
