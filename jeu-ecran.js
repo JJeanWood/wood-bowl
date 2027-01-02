@@ -225,7 +225,7 @@ function ueAjuster0(){const e=document.querySelector('.ue-eff,.ue-club,.ue-stade
 /* ================= 02/01/2027 (Juju : « si l'écran tient, il ne faut pas qu'on puisse défiler du tout ») =================
    Après chaque dessin : (1) si l'écran dépasse, on serre d'un cran, puis deux, puis trois (classes c1, c2, c3 sur #app : ce qui est accessoire disparaît d'abord) ;
    (2) une liste trop longue ([data-pg]) se range en PAGES, comme le journal (‹ 1 / 3 ›, ou glisser de côté) ; (3) si tout tient, le défilement est coupé (html.fixe). */
-let ueCran=0,ueTard=0;const uePg={},ueDep=()=>document.documentElement.scrollHeight-innerHeight;
+let ueCran=0,ueTard=0,uePgSens=0;const uePg={},ueDep=()=>document.documentElement.scrollHeight-innerHeight;
 function ueAjuster(){if(typeof document==='undefined')return;const R=document.documentElement,A=document.getElementById('app');R.classList.remove('fixe');if(!A)return;A.classList.remove('c1','c2','c3','c4');ueCran=0;
   if(!UN_ECRAN||!S){ueVerrou();return}
   try{if(vue==='vestiaire')trAjuster()}catch(e){}ueAjuster0();const z=A.querySelector('[data-pg]');if(z){const bj=A.querySelector('.barre-jouer'),nv=A.querySelector('.nav5');A.style.setProperty('--ue-pb2',Math.round(bj?innerHeight-bj.getBoundingClientRect().top+2:(nv?nv.offsetHeight:0)+6)+'px')}
@@ -241,10 +241,11 @@ function uePager(C){const k=C.dataset.pg,V=[];[...C.children].forEach(g=>{const 
   /* la carte qu'on vient d'ouvrir, ou le joueur qu'on tient, reste sous les yeux */
   const o=V.findIndex(x=>x[0].matches('.carte,.ouverte,.sel')),ok=o>=0?o+':'+(V[o][0].dataset.id||''):'';if(o>=0&&uePg['o'+k]!==ok)uePg[k]=P.findIndex(p=>o>=p[0]&&o<p[1]);uePg['o'+k]=ok;
   const n=P.length,a=uePg[k]=Math.max(0,Math.min(n-1,uePg[k]|0));V.slice(P[a][0],P[a][1]).forEach(x=>met(x,true));
+  if(uePgSens&&!fxCalme())C.classList.add(uePgSens>0?'pg-av':'pg-ar');uePgSens=0;
   const[p,s]=b.querySelectorAll('button');p.disabled=!a;s.disabled=a>=n-1;p.dataset.act=s.dataset.act='uePg';p.dataset.v=k+':'+(a-1);s.dataset.v=k+':'+(a+1);b.querySelector('span').textContent=(a+1)+' / '+n}
 if(typeof document!=='undefined'&&document.addEventListener&&UN_ECRAN){let g=null; /* glisser la liste de côté = page suivante */
-  document.addEventListener('pointerdown',ev=>{const c=ev.target.closest&&ev.target.closest('.pagine');g=c&&c.dataset.pg!=='entr'&&ev.isPrimary?{x:ev.clientX,y:ev.clientY,k:c.dataset.pg}:null});
-  document.addEventListener('pointerup',ev=>{const d=g;g=null;if(!d)return;const dx=ev.clientX-d.x;if(Math.abs(dx)<50||Math.abs(ev.clientY-d.y)>40)return;dragFini=Date.now();uePg[d.k]=(uePg[d.k]|0)+(dx<0?1:-1);rendre()});
+  document.addEventListener('pointerdown',ev=>{const c=ev.target.closest&&ev.target.closest('.pagine');g=c&&ev.isPrimary&&!ev.target.closest('.el-p')?{x:ev.clientX,y:ev.clientY,k:c.dataset.pg}:null});
+  document.addEventListener('pointerup',ev=>{const d=g;g=null;if(!d)return;const dx=ev.clientX-d.x;if(Math.abs(dx)<50||Math.abs(ev.clientY-d.y)>40)return;dragFini=Date.now();uePgSens=dx<0?1:-1;uePg[d.k]=(uePg[d.k]|0)+uePgSens;rendre()});
   try{let t=0;new ResizeObserver(()=>{cancelAnimationFrame(t);t=requestAnimationFrame(()=>{if(!gzDrag&&!document.querySelector('.gz-couche'))ueVerrou()})}).observe(document.getElementById('app')||document.body)}catch(e){}}
 try{let t=0,l0=innerWidth,h0=innerHeight;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!S||(innerWidth===l0&&innerHeight===h0))return;l0=innerWidth;h0=innerHeight;const f=document.activeElement;if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)){ueVerrou();return}if(vue!=='gazette'&&!direct)rendre()},160)},{passive:true})}catch(e){}
 /* le mercato : la liste d'abord ; filtres, vente (et échanges en ligue) en une rangée de boutons */
@@ -253,7 +254,7 @@ function ueMarche(L,ligne,moi,o){o=o||{};const nV=moi.joueurs.filter(p=>p.enVent
     +(venteListe?blocVendreMarche(moi).replace('class="vendre-liste"','class="vendre-liste ue-pl" data-pg="vend"'):L?'<div class="effectif ue-pl" data-pg="merc">'+listeFiltree(L,ligne,moi)+'</div>':'')}
 function ueAction(a,id,v){
   if(a==='ueFen'){const i=String(v).indexOf(':');ueFen=i>0?{k:v.slice(0,i),v:v.slice(i+1)}:{k:v};return true}
-  if(a==='uePg'){const i=v.lastIndexOf(':');uePg[v.slice(0,i)]=Number(v.slice(i+1));return true}
+  if(a==='uePg'){const i=v.lastIndexOf(':'),k=v.slice(0,i),n=Number(v.slice(i+1));uePgSens=n>(uePg[k]|0)?1:-1;uePg[k]=n;Son.jouer('carte');return true}
   if(a==='gzPas'){gzPas(Number(v));return true}
   if(a==='effVue'){try{localStorage.setItem('wb-eff-vue',v)}catch(e){}mcSel=null;return true}
   return false}
